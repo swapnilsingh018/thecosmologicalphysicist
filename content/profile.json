@@ -223,7 +223,10 @@
   "countries": 7,
   "groups": 12,
   "funding_inr": 2360000,
-  "talks": 9
+  "talks": 9,
+  "citations_display": "110+",
+  "projects_display": "25+",
+  "groups_display": "15+"
  },
  "honours": [
   {

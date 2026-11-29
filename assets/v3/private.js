@@ -145,10 +145,8 @@
   }
 
   function capabilities() {
-    const name = id => (W.projects.find(p => p.id === id) || {}).short;
     return h('ol', { class: 'caps' }, W.capabilities.map(c => h('li', null,
-      h('div', { class: 'cap-head' }, h('h3', null, c.area),
-        h('p', { class: 'cap-links' }, 'See ', c.projects.map((id, i) => [i ? (i === c.projects.length - 1 ? ' and ' : ', ') : '', h('a', { href: `#case-${id}` }, name(id))]))),
+      h('div', { class: 'cap-head' }, h('h3', null, c.area)),
       h('p', { class: 'cap-how' }, c.how),
       h('dl', { class: 'cap-ev' }, c.evidence.map(([v, l]) => h('div', null, h('dt', null, l), h('dd', null, v)))))));
   }
@@ -160,9 +158,9 @@
         h('strong', null, p.results[0][0]),
         h('span', { class: 'ci-metric' }, p.results[0][1]),
         h('span', { class: 'ci-title' }, p.title)))));
-    const files = W.projects.map(p => h('article', { class: 'case', id: `case-${p.id}` },
+    const files = W.projects.map((p, i) => h('article', { class: 'case', id: `case-${p.id}` },
       h('header', { class: 'case-head' },
-        h('p', { class: 'case-meta' }, h('span', null, p.domain), h('span', null, p.status)),
+        h('p', { class: 'case-meta' }, h('span', null, `Case ${i + 1} of ${W.projects.length}`), h('span', null, p.status)),
         h('h3', null, p.title),
         h('p', { class: 'case-problem' }, p.problem)),
       results(p.results),
@@ -204,7 +202,7 @@
   function directions() {
     const groups = W.projects.filter(p => W.ideas.some(i => i.project === p.id));
     return h('div', { class: 'dir-groups' }, groups.map(p => h('section', { class: 'dir-group' },
-      h('header', { class: 'dir-head' }, h('h3', null, h('a', { href: `#case-${p.id}` }, p.title)), h('p', null, p.domain)),
+      h('header', { class: 'dir-head' }, h('h3', null, h('a', { href: `#case-${p.id}` }, p.title)), h('p', null, (n => `${n} open ${n === 1 ? 'problem' : 'problems'}`)(W.ideas.filter(i => i.project === p.id).length))),
       h('ol', { class: 'ideas' }, W.ideas.filter(i => i.project === p.id).map(i => h('li', null,
         h('h4', null, i.title),
         h('p', null, i.why),
@@ -230,7 +228,7 @@
 
   const SECTIONS = [
     ['methods', 'Methods and results', 'The methods behind the projects below and the results each produced.', capabilities],
-    ['projects', 'Projects', 'Seven projects with their workflows. Select a step to see its method, the check applied and the code used.', cases],
+    ['projects', 'Case files', 'Seven case files, each with its workflow. Select a step to see the method, the check applied and the code used.', cases],
     ['code', 'Code and reproduction', 'How the analyses are packaged so that every number can be regenerated.', code],
     ['manuscripts', 'Manuscripts in preparation', null, manuscripts],
     ['impact', 'Funding and impact', null, impact],

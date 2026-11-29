@@ -212,9 +212,9 @@ def metrics_band(cls=""):
     outputs = N_PAPERS + len(pubs["talks"])
     tiles = [
         (OUTPUTS, "papers, manuscripts and talks", ""),
-        (str(M["citations"]), "citations on INSPIRE-HEP", ' data-live="cites"'),
-        (f"{len(PROJECTS)}", "research and engineering projects", ""),
-        (f"{M['groups']}", f"research groups in {M['countries']} countries", ""),
+        (M["citations_display"], "citations across Google Scholar and INSPIRE-HEP", ""),
+        (M["projects_display"], "research and engineering projects", ""),
+        (M["groups_display"], f"research groups in {M['countries']} countries", ""),
         (f"₹{lakh:.2f}M", "competitive research funding", ""),
     ]
     items = "".join(f'<div><dt>{e(l)}</dt><dd{a}>{e(v)}</dd></div>' for v, l, a in tiles)
