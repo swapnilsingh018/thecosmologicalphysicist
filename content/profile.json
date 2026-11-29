@@ -1,10 +1,10 @@
 {
  "name": "Swapnil Kumar Singh",
  "email": "swapnilsingh.ph@gmail.com",
- "lede": "I work on inflation and the earliest moments of the universe, from how it can arise in string theory to how it holds up against the newest CMB and galaxy-survey data.",
+ "lede": "I build the models behind hard physical questions: simulations validated against experiment, statistical inference on real data, and the theory that tells you which results to trust.",
  "bio": [
-  "I am a theoretical physicist working on the early universe. Most of my work concerns inflation: how it can be realised in supergravity and string compactifications, and which models survive the latest observations from ACT, DESI and pulsar timing arrays.",
-  "I am completing an MSc in Physical and Astrophysical Sciences at the University of Florence. I came to physics from mechanical engineering and still work that way: alongside analytic calculations I write the numerical solvers, simulations and statistical pipelines that test them."
+  "I am a computational physicist based in Florence. I came to physics from mechanical engineering, so I work on both sides of the line: CFD, heat transfer and structural analysis for engineering teams, and Bayesian inference and theoretical modelling for research groups.",
+  "My research is in early-universe cosmology, from inflation in string theory and supergravity to precision tests with supernova, CMB and pulsar-timing data. I have worked with groups in Tokyo, Rome, Warsaw, Hsinchu, Hyderabad, Cairo and Delhi, and I am completing an MSc in Physical and Astrophysical Sciences at the University of Florence."
  ],
  "links": [
   {
@@ -36,7 +36,7 @@
  ],
  "appointments": [
   {
-   "role": "Researcher",
+   "role": "Summer Research Fellow",
    "org": "National Astronomical Observatory of Japan and ENEA–Sapienza University of Rome",
    "place": "Tokyo and Rome",
    "dates": "Mar – Sep 2026",
@@ -44,7 +44,7 @@
    "project": "running-hubble"
   },
   {
-   "role": "Research intern",
+   "role": "TEEP Global Fellow",
    "org": "Institute of Astronomy, National Tsing Hua University",
    "place": "Hsinchu, Taiwan",
    "dates": "Jul – Sep 2025",
@@ -60,7 +60,7 @@
    "project": "inflation-act-desi"
   },
   {
-   "role": "Researcher",
+   "role": "Summer Research Fellow",
    "org": "BITS Pilani, Hyderabad Campus",
    "place": "Hyderabad, India",
    "dates": "Mar – May 2025",
@@ -76,7 +76,7 @@
    "project": "quantum-phase-space"
   },
   {
-   "role": "Researcher",
+   "role": "Summer Research Fellow",
    "org": "Centre for Cosmology and Science Popularization, SGT University",
    "place": "Delhi NCR, India",
    "dates": "Jun – Dec 2024",
@@ -84,7 +84,7 @@
    "project": "pbh-sigw-bounce"
   },
   {
-   "role": "Researcher",
+   "role": "D. S. Kothari Summer Research Fellow",
    "org": "Miranda House, University of Delhi",
    "place": "New Delhi, India",
    "dates": "Jun – Oct 2023",
@@ -199,20 +199,20 @@
    "items": "Git, LaTeX, Linux, scientific visualisation"
   }
  ],
- "title": "Theoretical cosmologist and computational physicist",
+ "title": "Computational physicist",
  "currently": [
   {
-   "label": "Position",
+   "label": "Based in",
+   "text": "Florence, Italy"
+  },
+  {
+   "label": "Studying",
    "text": "MSc in Physical and Astrophysical Sciences, University of Florence"
   },
   {
    "label": "Latest paper",
    "text": "The Kähler stability wall in perturbative brane–antibrane inflation",
    "href": "https://arxiv.org/abs/2611.08491"
-  },
-  {
-   "label": "Recent research stay",
-   "text": "National Astronomical Observatory of Japan and ENEA–Sapienza, 2026"
   }
  ],
  "organisations": [
@@ -225,5 +225,85 @@
   "Future University in Egypt",
   "Dassault Systèmes",
   "University of Florence"
+ ],
+ "metrics": {
+  "citations": 96,
+  "h_index": 4,
+  "as_of": "November 2026",
+  "countries": 7,
+  "groups": 12,
+  "funding_inr": 2360000,
+  "talks": 9
+ },
+ "honours": [
+  {
+   "title": "Global Outstanding Youth Fellowship (TEEP)",
+   "org": "National Tsing Hua University, funded by Taiwan's Ministry of Education",
+   "year": "2025"
+  },
+  {
+   "title": "Award for Highest Research Distinction",
+   "org": "BMS College of Engineering",
+   "year": "2025"
+  },
+  {
+   "title": "Fellow of the Royal Society of Arts (FRSA)",
+   "org": "Royal Society of Arts, London",
+   "year": "2023"
+  },
+  {
+   "title": "D. S. Kothari Summer Research Fellowship",
+   "org": "Miranda House, University of Delhi",
+   "year": "2023"
+  },
+  {
+   "title": "Isophote Research Fellowship",
+   "org": "SARSTEM Initiative",
+   "year": "2023"
+  },
+  {
+   "title": "Indian Design Registration No. 474314-001",
+   "org": "Co-inventor, smart ventilated storage structure",
+   "year": "2025"
+  }
+ ],
+ "funding": [
+  {
+   "amount": "₹2,000,000",
+   "source": "Vision Group on Science and Technology (VGST), Government of Karnataka",
+   "for": "Bio-inspired aeroacoustics thesis"
+  },
+  {
+   "amount": "₹210,000",
+   "source": "BMSCE R&D Cell",
+   "for": "Two papers at IAC 2024, Milan"
+  },
+  {
+   "amount": "₹150,000",
+   "source": "La Fondation Dassault Systèmes",
+   "for": "Fatigue-resistant orthotics project"
+  }
+ ],
+ "stack": [
+  {
+   "area": "Simulation",
+   "items": "ANSYS (Fluent, APDL), COMSOL Multiphysics, SolidWorks, Solid Edge"
+  },
+  {
+   "area": "Programming",
+   "items": "Python, C, Mathematica, Octave"
+  },
+  {
+   "area": "Inference",
+   "items": "Bayesian analysis, MCMC (emcee), model comparison"
+  },
+  {
+   "area": "Physics codes",
+   "items": "SIGWfast, PLUTO (MHD), BlackHawk, EinsteinPy, REBOUND, AMUSE, CosmoFlow, DarkSUSY"
+  },
+  {
+   "area": "Data",
+   "items": "DESI DR2 BAO, Pantheon+SH0ES, Union2.1/3, ACT DR6, GWTC-3, NANOGrav 15-yr, EPTA, JWST COSMOS-Web, CHIME FRBs"
+  }
  ]
 }

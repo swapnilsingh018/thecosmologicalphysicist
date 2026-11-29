@@ -32,9 +32,9 @@ def project_href(slug, prefix=""):
 
 
 # ---------------------------------------------------------------- shell
-NAV = [("research", "Research", "research.html"), ("publications", "Publications", "publications.html"),
-       ("lab", "Lab", "lab.html"), ("consulting", "Consulting", "consulting.html"), ("about", "About", "cv.html"),
-       ("contact", "Contact", "#contact")]
+NAV = [("services", "Services", "services.html"), ("work", "Work", "work.html"),
+       ("research", "Research", "research.html"), ("publications", "Publications", "publications.html"),
+       ("about", "About", "about.html")]
 
 
 def head(*, title, description, path, prefix="", og_image="assets/portrait-public-v27.jpg", noindex=False, extra=""):
@@ -71,9 +71,10 @@ def head(*, title, description, path, prefix="", og_image="assets/portrait-publi
 def header(active, prefix="", transparent=False):
     items = []
     for key, label, href in NAV:
-        link = href if href.startswith("#") else prefix + href
         cur = ' aria-current="page"' if key == active else ""
-        items.append(f'<li><a href="{link}"{cur}>{label}</a></li>')
+        items.append(f'<li><a href="{prefix}{href}"{cur}>{label}</a></li>')
+    cta_cur = ' aria-current="page"' if active == "contact" else ""
+    items.append(f'<li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="{prefix}contact.html"{cta_cur}>Start a project</a></li>')
     t = " data-transparent" if transparent else ""
     return f"""
 <body>
@@ -91,22 +92,24 @@ def header(active, prefix="", transparent=False):
 
 def footer(prefix=""):
     links = "".join(f'<li><a href="{e(l["href"])}">{e(l["label"])}</a></li>' for l in profile["links"])
+    services = "".join(f'<li><a href="{prefix}services.html#{s["id"]}">{e(s["title"])}</a></li>' for s in consulting["services"])
     pages = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in
-                    [("Research", "research.html"), ("Publications", "publications.html"), ("Lab", "lab.html"),
-                     ("Consulting", "consulting.html"), ("About", "cv.html")])
+                    [("Work", "work.html"), ("Research", "research.html"), ("Publications", "publications.html"),
+                     ("Interactive lab", "lab.html"), ("About", "about.html")])
     return f"""
   <footer class="site-footer" id="contact">
     <div class="wrap top">
-      <div>
-        <h2>Contact</h2>
-        <p>Research questions, collaborations and consulting projects.</p>
+      <div class="footer-lead">
+        <h2>{e(NAME)}</h2>
+        <p>{e(profile["title"])} in Florence, Italy. Simulation, inference and theory for engineering and research teams.</p>
         <a class="email" href="mailto:{EMAIL}">{EMAIL}</a>
       </div>
-      <div><h3>Profiles</h3><ul>{links}</ul></div>
+      <div><h3>Services</h3><ul>{services}</ul></div>
       <div><h3>Pages</h3><ul>{pages}</ul></div>
+      <div><h3>Profiles</h3><ul>{links}</ul></div>
     </div>
     <div class="wrap bottom">
-      <span>© {YEAR} {e(NAME)}, Florence</span>
+      <span>© {YEAR} {e(NAME)}</span>
       <p class="visitor-count" data-visitor-count hidden><span class="live-dot" aria-hidden="true"></span><span><span data-visitor-number></span> unique visitors</span></p>
       <a href="{prefix}privacy.html">Privacy</a>
     </div>
@@ -114,6 +117,7 @@ def footer(prefix=""):
 </body>
 </html>
 """
+
 
 def page(path, body, *, title, description, active=None, transparent=False, noindex=False, og_image=None, extra=""):
     prefix = "../" if "/" in path else ""
@@ -126,6 +130,55 @@ def page(path, body, *, title, description, active=None, transparent=False, noin
 
 
 BUILT = []
+
+
+# ---------------------------------------------------------------- shared blocks
+M = profile["metrics"]
+N_PAPERS = len(pubs["articles"]) + len(pubs["preprints"])
+FIELD_LABEL = {"engineering": "Engineering and simulation", "data": "Data and inference", "theory": "Theory and modelling"}
+
+
+def metrics_band(cls=""):
+    lakh = M["funding_inr"] / 1e6
+    tiles = [
+        (f"{N_PAPERS}", "papers and preprints", ""),
+        (f"{M['citations']}", "citations on INSPIRE-HEP", ' data-live="cites"'),
+        (f"{M['h_index']}", "h-index", ' data-live="h"'),
+        (f"{M['countries']}", f"countries, {M['groups']} research groups", ""),
+        (f"₹{lakh:.2f}M", "competitive research funding", ""),
+    ]
+    items = "".join(f'<div><dt>{e(l)}</dt><dd{a}>{e(v)}</dd></div>' for v, l, a in tiles)
+    return f'<dl class="metrics {cls}" aria-label="Record in numbers">{items}</dl>'
+
+
+def results_list(p, cls="results"):
+    if not p.get("results"):
+        return ""
+    items = "".join(f"<div><dt>{e(lbl)}</dt><dd>{e(val)}</dd></div>" for val, lbl in p["results"])
+    return f'<dl class="{cls}">{items}</dl>'
+
+
+def work_card(p, prefix=""):
+    top = p["results"][0] if p.get("results") else None
+    metric = f'<p class="card-metric">{e(top[0])}<span>{e(top[1])}</span></p>' if top else ""
+    return f"""<li class="work-card"><a href="{project_href(p['slug'], prefix)}">
+      <p class="card-kind">{e(FIELD_LABEL.get(p.get('kind'), ''))}</p>
+      {metric}
+      <h3>{e(p['title'])}</h3>
+      <p class="card-org">{e(p.get('institution') or p.get('role') or '')}</p>
+    </a></li>"""
+
+
+def cta_band(title="Have a problem that needs a model?", text="Tell me what you need to decide, what data or drawings you already have, and when you need an answer.", prefix=""):
+    return f"""
+    <section class="cta-band" aria-labelledby="cta-h">
+      <div class="wrap">
+        <h2 id="cta-h">{e(title)}</h2>
+        <p>{e(text)}</p>
+        <div class="actions"><a class="btn btn-primary" href="{prefix}contact.html">Start a project</a><a class="btn" href="mailto:{EMAIL}?subject=Project%20enquiry">{EMAIL}</a></div>
+      </div>
+    </section>"""
+
 
 
 # ---------------------------------------------------------------- references
@@ -271,96 +324,55 @@ def fig_fold_interactive():
 
 
 # ---------------------------------------------------------------- pages
-def stats_line():
-    return ('<p class="stats" data-inspire-stats hidden><span data-inspire-papers></span> papers on '
-            '<a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a>, cited <span data-inspire-cites></span> times</p>')
-
-
-def orgs_block(heading="Research and engineering with"):
-    items = "".join(f"<li>{e(o)}</li>" for o in profile["organisations"])
-    return f'<div class="orgs"><h2>{heading}</h2><ul>{items}</ul></div>'
-
-
+# ---------------------------------------------------------------- pages
 def build_home():
-    selected = [p for p in pubs["articles"] if p.get("selected")]
-    total = len(pubs["articles"]) + len(pubs["preprints"])
-    bio = "".join(f"<p>{e(p)}</p>" for p in profile["bio"])
-    now = ""
-    for c in profile["currently"]:
-        t = f'<a href="{e(c["href"])}">{e(c["text"])}</a>' if c.get("href") else e(c["text"])
-        now += f"<div><dt>{e(c['label'])}</dt><dd>{t}</dd></div>"
-    themes = [
-        ("Inflation and the early universe", fig_inflation(),
-         "Which inflationary models survive ACT DR6 and DESI DR2, how α-attractors arise in supergravity, and how primordial black holes and induced gravitational waves form in a bouncing universe.",
-         [("inflation-act-desi", "Inflation under ACT and DESI"), ("pbh-sigw-bounce", "Black holes in a bounce")], ""),
-        ("String compactification and quantum gravity", fig_fold(),
-         "When a string vacuum can support inflation at all: moduli stabilisation and its limits in brane–antibrane inflation, deformed phase-space geometry, and higher-loop structure in supersymmetric gauge theory.",
-         [("kahler-stability-wall", "The Kähler stability wall"), ("quantum-phase-space", "Deformed phase space")], ""),
-        ("Late-time cosmology", fig_hubble(),
-         "Whether the Hubble constant drifts with redshift in supernova data, emergent cosmologies in dissipative f(T) gravity, and lensed fast radio bursts as distance probes.",
-         [("running-hubble", "A running Hubble constant"), ("emergent-ft-gravity", "Emergent f(T) cosmology"), ("frb-lensing", "FRB lensing")],
-         "Schematic, not data."),
-    ]
-    theme_html = ""
-    for title, svg, text, rel, note in themes:
-        links = "".join(f'<li><a href="{project_href(s)}">{e(t)}</a></li>' for s, t in rel)
-        cap = f"<figcaption>{e(note)}</figcaption>" if note else ""
-        theme_html += f"""
-          <article class="theme">
-            <figure class="figure">{svg}{cap}</figure>
-            <h3>{e(title)}</h3>
-            <p>{e(text)}</p>
-            <ul class="related">{links}</ul>
-          </article>"""
+    selected = [p for p in pubs["articles"] if p.get("selected")][:4]
+    featured = sorted([p for p in PROJECTS if p.get("featured")], key=lambda p: p["featured"])
+    services = "".join(f'<li><a href="services.html#{s["id"]}"><h3>{e(s["title"])}</h3><p>{e(s["short"])}</p></a></li>' for s in consulting["services"])
+    services += '<li class="service-more"><a href="contact.html"><div><h3>Not sure which fits?</h3><p>Describe the problem and I will tell you how I would approach it.</p></div><span class="go">Start a project</span></a></li>'
+    cards = "".join(work_card(p) for p in featured)
+    honours = "".join(f'<li><strong>{e(h["title"])}</strong><span>{e(h["org"])}, {e(h["year"])}</span></li>' for h in profile["honours"][:4])
     kw = ALL_PUBS["kahler-wall"]
     refs = "".join(ref(p) for p in selected)
-    services = "".join(f'<li><h3>{e(s["title"])}</h3><p>{e(s["short"])}</p></li>' for s in consulting["services"])
     body = f"""
     <section class="hero" aria-labelledby="name">
       <div class="bh-stage" id="blackhole-entry" data-gateway-mode="portal"><canvas id="blackhole-gateway-canvas" aria-hidden="true"></canvas></div>
       <div class="wrap">
         <div class="hero-copy">
-          <p class="role">{e(profile["title"])}</p>
+          <p class="role">{e(profile["title"])}, Florence</p>
           <h1 id="name">{e(NAME)}</h1>
           <p class="lede">{e(profile["lede"])}</p>
           <div class="actions">
-            <a class="btn btn-primary" href="research.html">Research</a>
-            <a class="btn" href="consulting.html">Consulting</a>
+            <a class="btn btn-primary" href="contact.html">Start a project</a>
+            <a class="btn" href="work.html">See my work</a>
           </div>
-          {stats_line()}
         </div>
       </div>
     </section>
 
-    <section class="section about" aria-labelledby="about-h">
-      <div class="wrap about-grid">
-        <figure class="portrait"><img src="assets/portrait-about.webp" width="1122" height="1402" alt="Portrait of {e(NAME)}" loading="lazy"></figure>
-        <div class="text">
-          <h2 id="about-h" class="sr-only">About</h2>
-          {bio}
-          <div class="actions"><a class="btn" href="cv.html">Full CV</a><a class="btn" href="publications.html">Publications</a></div>
-        </div>
-        <dl class="now">{now}</dl>
-      </div>
-      <div class="wrap">{orgs_block()}</div>
-    </section>
+    <section class="band" aria-label="Record in numbers"><div class="wrap">{metrics_band()}</div></section>
 
-    <section class="section" id="research-themes" aria-labelledby="research-h">
+    <section class="section" aria-labelledby="services-h">
       <div class="wrap">
-        <h2 class="section-title" id="research-h">Research</h2>
-        <div class="themes">{theme_html}
-        </div>
-        <p class="engineering-note">My earlier engineering work, in combustion, heat transfer, structures and space systems, is listed in the <a href="research.html#engineering">research index</a>.</p>
+        <div class="section-head"><h2 class="section-title" id="services-h">Services</h2><a class="text-link" href="services.html">All services</a></div>
+        <ul class="service-grid">{services}</ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="work-h">
+      <div class="wrap">
+        <div class="section-head"><h2 class="section-title" id="work-h">Selected work</h2><a class="text-link" href="work.html">All work</a></div>
+        <ul class="work-grid">{cards}</ul>
       </div>
     </section>
 
     <section class="section" id="latest" aria-labelledby="latest-h">
       <div class="wrap">
-        <h2 class="section-title" id="latest-h">Latest paper</h2>
+        <div class="section-head"><h2 class="section-title" id="latest-h">Latest research</h2><a class="text-link" href="research.html">Research</a></div>
         <div class="latest">
           <div>
             <h3><a href="https://arxiv.org/abs/{kw["arxiv"]}">The Kähler stability wall in perturbative brane–antibrane inflation</a></h3>
-            <p class="byline">S. K. Singh, arXiv:{kw["arxiv"]} [hep-th], November 2026</p>
+            <p class="byline">S. K. Singh, arXiv:{kw["arxiv"]} [hep-th], submitted to Phys. Rev. D</p>
             <div class="summary">
               <p>Brane–antibrane inflation needs the Kähler volume to stay stabilised while the anti-D3 tension drives inflation. That requirement sets an exact upper bound on the tension. Beyond it, the volume minimum and its barrier merge and disappear.</p>
               <p>The paper finds the boundary in closed form, derives how the modulus mass and barrier height vanish as it is approached, and turns the result into necessary conditions on the flux data of candidate compactifications.</p>
@@ -378,157 +390,210 @@ def build_home():
       </div>
     </section>
 
-    <section class="section" id="papers" aria-labelledby="papers-h">
+    <section class="section" aria-labelledby="papers-h">
       <div class="wrap">
-        <h2 class="section-title" id="papers-h">Selected papers</h2>
-        <div class="narrow"><ol class="refs">{refs}</ol>
-          <div class="actions more-link"><a class="btn" href="publications.html">All {total} papers and preprints</a><a class="btn" href="https://inspirehep.net/authors/2052015">INSPIRE-HEP profile</a></div>
-        </div>
+        <div class="section-head"><h2 class="section-title" id="papers-h">Selected publications</h2><a class="text-link" href="publications.html">All {N_PAPERS} papers and preprints</a></div>
+        <div class="narrow"><ol class="refs">{refs}</ol></div>
       </div>
     </section>
 
-    <section class="section" id="consulting" aria-labelledby="consult-h">
+    <section class="section" aria-labelledby="rec-h">
       <div class="wrap">
-        <h2 class="section-title" id="consult-h">Consulting</h2>
-        <div class="consult-teaser">
-          <p class="big">I also take on simulation and analysis work for engineering and research teams, drawing on a background in mechanical engineering and computational physics.</p>
-          <ul class="service-list">{services}</ul>
-          <div class="actions"><a class="btn btn-primary" href="consulting.html">How I can help</a><a class="btn" href="mailto:{EMAIL}?subject=Project%20enquiry">Describe your project</a></div>
-        </div>
+        <div class="section-head"><h2 class="section-title" id="rec-h">Recognition</h2><a class="text-link" href="about.html">About me</a></div>
+        <ul class="honours">{honours}</ul>
+        {orgs_block()}
       </div>
-    </section>"""
+    </section>
+    {cta_band()}"""
     extra = '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>\n  <script defer src="assets/v3/fold.js"></script>\n  <script type="application/ld+json">' + json.dumps({
         "@context": "https://schema.org", "@type": "Person", "name": NAME, "url": SITE, "email": "mailto:" + EMAIL,
-        "jobTitle": profile["title"], "affiliation": {"@type": "CollegeOrUniversity", "name": "University of Florence"},
-        "knowsAbout": ["Cosmology", "Inflation", "String compactification", "Computational physics", "Simulation"],
+        "jobTitle": profile["title"], "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"},
+        "knowsAbout": ["Computational physics", "CFD", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Cosmology"],
         "image": SITE + "assets/portrait-about.webp", "sameAs": [l["href"] for l in profile["links"]]}, ensure_ascii=False) + "</script>"
-    page("index.html", body, title=f"{NAME}, theoretical cosmologist and computational physicist",
-         description=profile["lede"], transparent=True, extra=extra)
+    page("index.html", body, title=f"{NAME}, computational physicist", description=profile["lede"], transparent=True, extra=extra)
 
-def build_consulting():
-    svc = ""
+
+def build_services():
+    blocks = ""
     for s in consulting["services"]:
+        probs = "".join(f"<li>{e(x)}</li>" for x in s["problems"])
+        dels = "".join(f"<li>{e(x)}</li>" for x in s["deliverables"])
         proof = "".join(f'<li><a href="{project_href(slug)}">{e(t)}</a></li>' for slug, t in s["proof"])
-        svc += f"""
-        <article class="service">
-          <h3>{e(s["title"])}</h3>
-          <p>{e(s["text"])}</p>
-          <dl class="facts"><div><dt>Tools</dt><dd>{e(s["tools"])}</dd></div></dl>
-          <h4>Past work</h4>
-          <ul class="related">{proof}</ul>
-        </article>"""
+        blocks += f"""
+      <section class="service-block" id="{s['id']}" aria-labelledby="h-{s['id']}">
+        <div class="service-intro">
+          <h2 id="h-{s['id']}">{e(s['title'])}</h2>
+          <p>{e(s['text'])}</p>
+          <dl class="facts"><div><dt>Methods and tools</dt><dd>{e(s['tools'])}</dd></div></dl>
+        </div>
+        <div class="service-detail">
+          <div><h3>Questions it answers</h3><ul class="ticks">{probs}</ul></div>
+          <div><h3>What you receive</h3><ul class="ticks">{dels}</ul></div>
+          <div><h3>Related work</h3><ul class="links">{proof}</ul></div>
+        </div>
+      </section>"""
+    aud = "".join(f"<li><h3>{e(a['title'])}</h3><p>{e(a['text'])}</p></li>" for a in consulting["audiences"])
+    eng = "".join(f"<li><h3>{e(a['title'])}</h3><p>{e(a['text'])}</p></li>" for a in consulting["engagements"])
     steps = "".join(f'<li><h3>{e(x["title"])}</h3><p>{e(x["text"])}</p></li>' for x in consulting["process"])
+    toc = "".join(f'<li><a href="#{s["id"]}">{e(s["title"])}</a></li>' for s in consulting["services"])
     body = f"""
     <header class="page-head"><div class="wrap">
       <h1>{e(consulting["title"])}</h1>
       <p class="lede">{e(consulting["lede"])}</p>
-      <div class="actions"><a class="btn btn-primary" href="mailto:{EMAIL}?subject=Project%20enquiry">Describe your project</a><a class="btn" href="#services">Services</a></div>
+      <ul class="toc">{toc}</ul>
     </div></header>
     <div class="wrap">
-      <section class="section" id="services" aria-labelledby="h-services">
-        <h2 class="section-title" id="h-services">Services</h2>
-        <div class="services">{svc}
-        </div>
+      <section class="section" aria-labelledby="h-who">
+        <h2 class="section-title" id="h-who">Who I work with</h2>
+        <ul class="three-col">{aud}</ul>
+      </section>
+      {blocks}
+      <section class="section" aria-labelledby="h-ways">
+        <h2 class="section-title" id="h-ways">Ways to work together</h2>
+        <ul class="three-col">{eng}</ul>
       </section>
       <section class="section" aria-labelledby="h-process">
         <h2 class="section-title" id="h-process">How a project runs</h2>
         <ol class="process">{steps}</ol>
       </section>
-      <section class="section" aria-labelledby="h-orgs">
-        <h2 class="sr-only" id="h-orgs">Organisations</h2>
-        {orgs_block("Experience gained at")}
-      </section>
-      <section class="section cta" aria-labelledby="h-start">
-        <h2 class="section-title" id="h-start">Start a project</h2>
-        <div class="narrow">
-          <p class="big">Send a short description of the problem, what you already have (drawings, data, earlier models) and when you need an answer. I will reply with questions or a first outline of how I would approach it.</p>
-          <div class="actions"><a class="btn btn-primary" href="mailto:{EMAIL}?subject=Project%20enquiry">{EMAIL}</a></div>
-        </div>
-      </section>
-    </div>"""
-    page("consulting.html", body, title=f"Consulting: simulation and analysis | {NAME}",
-         description="High-fidelity simulation, CFD and thermal engineering, FEA and design optimisation, and Bayesian data analysis for engineering and research teams.",
-         active="consulting")
+    </div>
+    {cta_band()}"""
+    page("services.html", body, title=f"Services: simulation, inference and physics expertise | {NAME}",
+         description="High-fidelity simulation, thermal and flow engineering, FEA and design optimisation, Bayesian data analysis and graduate-level physics expertise.",
+         active="services")
 
 
-def project_row(p):
-    meta = " · ".join(x for x in [p.get("period"), p.get("institution")] if x)
-    return f"""<li class="project-row"><a href="{project_href(p['slug'])}"><div><h3>{e(p['title'])}</h3><p>{e(p['question'])}</p></div><div class="meta">{e(meta)}</div></a></li>"""
-
-
-def build_research():
-    sections = ""
-    for i, f in enumerate(proj["fields"], 1):
-        rows = "".join(project_row(p) for p in PROJECTS if p["field"] == f["id"])
-        sections += f"""
-      <section class="field" id="{f['id'] if f['id'] != 'engineering' else 'engineering'}" aria-labelledby="h-{f['id']}">
-        <div class="wrap">
-          <h2 class="section-title" id="h-{f['id']}">{e(f['title'])}</h2>
-          <p class="section-intro">{e(f['intro'])}</p>
-          <ul class="project-list">{rows}</ul>
-        </div>
+def build_work():
+    groups = ""
+    for kind in ["engineering", "data", "theory"]:
+        ps = [p for p in PROJECTS if p.get("kind") == kind]
+        ps.sort(key=lambda p: (0 if p.get("featured") else 1, p.get("featured") or 99))
+        cards = "".join(work_card(p) for p in ps)
+        groups += f"""
+      <section class="section" id="{kind}" aria-labelledby="h-{kind}">
+        <h2 class="section-title" id="h-{kind}">{FIELD_LABEL[kind]}</h2>
+        <ul class="work-grid">{cards}</ul>
       </section>"""
+    toc = "".join(f'<li><a href="#{k}">{FIELD_LABEL[k]}</a></li>' for k in ["engineering", "data", "theory"])
     body = f"""
     <header class="page-head"><div class="wrap">
-      <h1>Research</h1>
-      <p class="lede">Theoretical cosmology first, with the astrophysics and engineering work that came before it.</p>
-    </div></header>{sections}"""
-    page("research.html", body, title=f"Research | {NAME}", description="Research projects of Swapnil Kumar Singh in cosmology, astrophysics and engineering.", active="research")
+      <h1>Work</h1>
+      <p class="lede">Case studies from engineering labs, observatories and theory groups. Each one sets out the problem, the method and what came out of it, in numbers where possible.</p>
+      <ul class="toc">{toc}</ul>
+    </div></header>
+    <div class="wrap">{groups}
+    </div>
+    {cta_band("Need something similar?")}"""
+    page("work.html", body, title=f"Work: case studies | {NAME}", description="Case studies in simulation, engineering analysis, Bayesian inference and theoretical physics.", active="work")
 
 
 def build_projects():
-    for f in proj["fields"]:
-        group = [p for p in PROJECTS if p["field"] == f["id"]]
-        for i, p in enumerate(group):
-            if p.get("href"):
-                continue
-            prev_p, next_p = group[i - 1] if i > 0 else None, group[i + 1] if i + 1 < len(group) else None
-            facts = ""
-            for label, key in [("Period", "period"), ("Institution", "institution"), ("Location", "location")]:
-                if p.get(key):
-                    facts += f"<div><dt>{label}</dt><dd>{e(p[key])}</dd></div>"
-            facts += f'<div><dt>Field</dt><dd><a href="../research.html#{f["id"]}">{e(f["title"])}</a></dd></div>'
-            tags = "".join(f"<li>{e(m)}</li>" for m in p.get("methods", []))
-            papers = [ALL_PUBS[x] for x in p.get("papers", []) if x in ALL_PUBS]
-            talks = [t for t in pubs["talks"] if t.get("project") == p["slug"]]
-            out = ""
-            if papers:
-                out += f'<h2 class="subhead">Publications</h2><ol class="refs">{"".join(ref(x, "../") for x in papers)}</ol>'
-            if talks:
-                items = "".join(
-                    f'<li class="ref"><div><span class="t">{e(t["title"])}</span><span class="v"><span>{e(t["kind"])}, {e(t["event"])}, {e(t["year"])}</span>' +
-                    (f'<span><a href="{e(t["url"])}">Record</a></span>' if t.get("url") else "") + "</span></div></li>" for t in talks)
-                out += f'<h2 class="subhead">Talks and posters</h2><ol class="refs">{items}</ol>'
-            nav = '<nav class="project-nav" aria-label="More projects in this field">'
-            nav += (f'<a href="{prev_p["slug"]}.html"><span>Previous</span><strong>{e(prev_p["title"])}</strong></a>' if prev_p and not prev_p.get("href") else
-                    (f'<a href="../{prev_p["href"]}"><span>Previous</span><strong>{e(prev_p["title"])}</strong></a>' if prev_p else "<span></span>"))
-            nav += (f'<a class="next" href="{next_p["slug"]}.html"><span>Next</span><strong>{e(next_p["title"])}</strong></a>' if next_p else "<span></span>")
-            nav += "</nav>"
-            body = f"""
-    <header class="page-head"><div class="wrap">
-      <p class="crumb"><a href="../research.html">Research</a> / <a href="../research.html#{f['id']}">{e(f['title'])}</a></p>
+    order = [p for p in PROJECTS if not p.get("href")]
+    for i, p in enumerate(order):
+        kind = p.get("kind")
+        facts = ""
+        for label, key in [("Role", "role"), ("Period", "period"), ("Institution", "institution"), ("Location", "location"), ("Supervised by", "supervisor")]:
+            if p.get(key):
+                facts += f"<div><dt>{label}</dt><dd>{e(p[key])}</dd></div>"
+        steps = "".join(f"<li>{e(s)}</li>" for s in p.get("approach", []))
+        papers = [ALL_PUBS[x] for x in p.get("papers", []) if x in ALL_PUBS]
+        talks = [t for t in pubs["talks"] if t.get("project") == p["slug"]]
+        outputs = ""
+        if papers:
+            outputs += f'<h2 class="subhead">Publications</h2><ol class="refs">{"".join(ref(x, "../") for x in papers)}</ol>'
+        if talks:
+            items = "".join(
+                f'<li class="ref"><div><span class="t">{e(t["title"])}</span><span class="v"><span>{e(t["kind"])}, {e(t["event"])}, {e(t["year"])}</span>' +
+                (f'<span><a href="{e(t["url"])}">Record</a></span>' if t.get("url") else "") + "</span></div></li>" for t in talks)
+            outputs += f'<h2 class="subhead">Talks and posters</h2><ol class="refs">{items}</ol>'
+        if p.get("output"):
+            outputs += f'<h2 class="subhead">Output</h2><p>{e(p["output"])}</p>'
+        nxt = order[(i + 1) % len(order)]
+        tools = f'<div><dt>Methods and tools</dt><dd>{e(p["tools"])}</dd></div>' if p.get("tools") else ""
+        body = f"""
+    <header class="page-head case-head"><div class="wrap">
+      <p class="crumb"><a href="../work.html">Work</a> / <a href="../work.html#{kind}">{e(FIELD_LABEL.get(kind, ''))}</a></p>
       <h1>{e(p['title'])}</h1>
       <p class="lede"><em>{e(p['question'])}</em></p>
+      {results_list(p, "results results-head")}
     </div></header>
     <div class="wrap project-body">
       <div class="article">
         <div class="main prose">
+          <h2 class="subhead">Overview</h2>
           <p class="big">{e(p['summary'])}</p>
-          <h2 class="subhead">Methods</h2>
-          <ul class="tags">{tags}</ul>
-          {out}
-          {nav}
+          {f'<h2 class="subhead">Approach</h2><ol class="steps">{steps}</ol>' if steps else ''}
+          {outputs}
+          <nav class="project-nav" aria-label="Next case study"><span></span><a class="next" href="{nxt['slug']}.html"><span>Next case study</span><strong>{e(nxt['title'])}</strong></a></nav>
         </div>
-        <aside class="margin"><dl class="facts">{facts}</dl></aside>
+        <aside class="margin"><dl class="facts">{facts}{tools}</dl></aside>
       </div>
-    </div>"""
-            page(f"projects/{p['slug']}.html", body, title=f"{p['title']} | {NAME}", description=p["question"], active="research")
+    </div>
+    {cta_band("Need something similar?", prefix="../")}"""
+        page(f"projects/{p['slug']}.html", body, title=f"{p['title']} | {NAME}", description=p["question"], active="work")
 
+
+def build_research():
+    themes = [
+        ("Inflation and the early universe", fig_inflation(),
+         "Which inflationary models survive ACT DR6 and DESI DR2, how α-attractors arise in supergravity, and how primordial black holes and induced gravitational waves form in a bouncing universe.",
+         [("inflation-act-desi", "Inflation under ACT and DESI"), ("pbh-sigw-bounce", "Black holes in a bounce")], ""),
+        ("String compactification and quantum gravity", fig_fold(),
+         "When a string vacuum can support inflation at all: moduli stabilisation and its limits in brane–antibrane inflation, deformed phase-space geometry, and higher-loop structure in supersymmetric gauge theory.",
+         [("kahler-stability-wall", "The Kähler stability wall"), ("quantum-phase-space", "Deformed phase space")], ""),
+        ("Late-time cosmology and data", fig_hubble(),
+         "Whether cosmological parameters drift with redshift in supernova data, emergent cosmologies in dissipative f(T) gravity, and lensed fast radio bursts as distance probes.",
+         [("running-hubble", "Redshift tomography with 3,714 supernovae"), ("emergent-ft-gravity", "Emergent f(T) cosmology"), ("frb-lensing", "FRB lensing")],
+         "Schematic, not data."),
+    ]
+    theme_html = ""
+    for title, svg, text, rel, note in themes:
+        links = "".join(f'<li><a href="{project_href(s)}">{e(t)}</a></li>' for s, t in rel)
+        cap = f"<figcaption>{e(note)}</figcaption>" if note else ""
+        theme_html += f"""
+          <article class="theme">
+            <figure class="figure">{svg}{cap}</figure>
+            <h3>{e(title)}</h3>
+            <p>{e(text)}</p>
+            <ul class="related">{links}</ul>
+          </article>"""
+    sections = ""
+    for f in proj["fields"]:
+        rows = "".join(project_row(p) for p in PROJECTS if p["field"] == f["id"])
+        sections += f"""
+      <section class="section" id="{f['id']}" aria-labelledby="h-{f['id']}">
+        <h2 class="section-title" id="h-{f['id']}">{e(f['title'])}</h2>
+        <p class="section-intro">{e(f['intro'])}</p>
+        <ul class="project-list">{rows}</ul>
+      </section>"""
+    body = f"""
+    <header class="page-head"><div class="wrap">
+      <h1>Research</h1>
+      <p class="lede">{e(profile["bio"][1].split(". ")[0])}.</p>
+      <div class="actions"><a class="btn btn-primary" href="publications.html">Publications</a><a class="btn" href="lab.html">Interactive lab</a></div>
+    </div></header>
+    <div class="wrap">
+      <section class="section" aria-labelledby="h-themes">
+        <h2 class="section-title" id="h-themes">Themes</h2>
+        <div class="themes">{theme_html}
+        </div>
+      </section>{sections}
+    </div>"""
+    page("research.html", body, title=f"Research | {NAME}", description="Research in early-universe cosmology, string compactification, late-time cosmology and engineering physics.", active="research")
+
+
+def project_row(p):
+    meta = ", ".join(x for x in [p.get("period"), p.get("institution")] if x)
+    return f"""<li class="project-row"><a href="{project_href(p['slug'])}"><div><h3>{e(p['title'])}</h3><p>{e(p['question'])}</p></div><div class="meta">{e(meta)}</div></a></li>"""
+
+
+def orgs_block(heading="Research and engineering with"):
+    items = "".join(f"<li>{e(o)}</li>" for o in profile["organisations"])
+    return f'<div class="orgs"><h2>{heading}</h2><ul>{items}</ul></div>'
 
 def build_publications():
     arts, pre, rev, talks = pubs["articles"], pubs["preprints"], pubs["in_review"], pubs["talks"]
     n1 = len(arts)
-    pre_html = "".join(ref(p) for p in pre)
     rev_html = "".join(f'<li class="ref"><div><span class="t">{e(p["title"])}</span><span class="a"><b>S. K. Singh</b></span><span class="v"><span class="status">{e(p["status"])}</span></span></div></li>' for p in rev)
     talk_html = "".join(
         f'<li class="ref"><div><span class="t">{e(t["title"])}</span><span class="v"><span>{e(t["kind"])}, {e(t["event"])}' + (f', {e(t["place"])}' if t.get("place") else "") + f' ({e(t["year"])})</span>' +
@@ -536,75 +601,123 @@ def build_publications():
     body = f"""
     <header class="page-head"><div class="wrap">
       <h1>Publications</h1>
-      <p class="lede">{len(arts)} journal articles and {len(pre)} preprints in cosmology, gravitation and high-energy theory.</p>
-      <p class="stats" data-inspire-stats hidden><span data-inspire-papers></span> records on <a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a>, cited <span data-inspire-cites></span> times</p>
+      <p class="lede">{len(arts)} journal articles and {len(pre)} preprints in cosmology, gravitation and high-energy theory, with {len(rev)} further manuscripts under review.</p>
+      {metrics_band("metrics-compact")}
     </div></header>
     <div class="wrap">
       <section class="section" id="articles" aria-labelledby="h-articles">
         <h2 class="section-title" id="h-articles">Journal articles</h2>
-        <div class="article"><div class="main"><ol class="refs">{''.join(ref(p) for p in arts)}</ol></div>
-        <aside class="margin"></aside></div>
+        <div class="narrow"><ol class="refs">{''.join(ref(p) for p in arts)}</ol></div>
       </section>
       <section class="section" id="preprints" aria-labelledby="h-preprints">
         <h2 class="section-title" id="h-preprints">Preprints</h2>
-        <div class="article"><div class="main"><ol class="refs" style="--start:{n1}">{pre_html}</ol></div>
-        <aside class="margin"></aside></div>
+        <div class="narrow"><ol class="refs" style="--start:{n1}">{''.join(ref(p) for p in pre)}</ol></div>
       </section>
       <section class="section" id="in-review" aria-labelledby="h-review">
-        <h2 class="section-title" id="h-review">Under review, not yet public</h2>
-        <div class="article"><div class="main"><ol class="refs" style="--start:{n1 + len(pre)}">{rev_html}</ol></div>
-        <aside class="margin"></aside></div>
+        <h2 class="section-title" id="h-review">Under review</h2>
+        <div class="narrow"><ol class="refs" style="--start:{n1 + len(pre)}">{rev_html}</ol></div>
       </section>
       <section class="section" id="talks" aria-labelledby="h-talks">
         <h2 class="section-title" id="h-talks">Talks and posters</h2>
-        <div class="article"><div class="main"><ol class="refs">{talk_html}</ol></div><aside class="margin"></aside></div>
+        <div class="narrow"><ol class="refs">{talk_html}</ol></div>
       </section>
     </div>"""
     page("publications.html", body, title=f"Publications | {NAME}", description="Journal articles, preprints and talks by Swapnil Kumar Singh in cosmology, gravitation and high-energy theory.", active="publications")
 
 
-def timeline(items):
-    out = ""
-    for a in items:
-        more = f' <a class="more" href="{project_href(a["project"])}">Project record</a>' if a.get("project") else ""
-        out += f"""<li><span class="when">{e(a['dates'])}</span><div><h3>{e(a['role'])}</h3><p class="org">{e(a['org'])}<span class="place">{e(a['place'])}</span></p><p>{e(a['text'])}{more}</p></div></li>"""
-    return f'<ol class="timeline">{out}</ol>'
-
-
-def build_cv():
-    edu = "".join(f"""<li><span class="when">{e(x['dates'])}</span><div><h3>{e(x['degree'])}</h3><p class="org">{e(x['place'])}</p><p>{e(x['detail'])}</p></div></li>""" for x in profile["education"])
-    acts = "".join(f"<li><b>{e(a['title'])}.</b> {e(a['text'])}</li>" for a in profile["activities"])
-    train = "".join(f"<li>{e(t)}</li>" for t in profile["training"])
-    skills = "".join(f"<div><dt>{e(s['area'])}</dt><dd>{e(s['items'])}</dd></div>" for s in profile["skills"])
+def build_about():
     bio = "".join(f"<p>{e(p)}</p>" for p in profile["bio"])
-    secs = [("education", "Education", f'<ol class="timeline">{edu}</ol>'),
-            ("appointments", "Research appointments", timeline(profile["appointments"])),
-            ("engineering", "Engineering", timeline(profile["engineering"])),
-            ("activities", "Scientific activities", f'<ul class="plain-list">{acts}</ul>'),
-            ("training", "Schools and courses", f'<ul class="plain-list">{train}</ul>'),
-            ("skills", "Methods and tools", f'<dl class="skills">{skills}</dl>')]
-    sec_html = "".join(f"""
-      <section class="section" id="{sid}" aria-labelledby="h-{sid}">
-        <h2 class="section-title" id="h-{sid}">{t}</h2>
-        <div class="article"><div class="main">{c}</div><aside class="margin"></aside></div>
-      </section>""" for i, (sid, t, c) in enumerate(secs, 1))
+    now = ""
+    for c in profile["currently"]:
+        t = f'<a href="{e(c["href"])}">{e(c["text"])}</a>' if c.get("href") else e(c["text"])
+        now += f"<div><dt>{e(c['label'])}</dt><dd>{t}</dd></div>"
+    roles = profile["appointments"] + profile["engineering"]
+    where = "".join(f'<li><a href="{project_href(a["project"])}"><strong>{e(a["org"])}</strong><span>{e(a["role"])}, {e(a["dates"])}</span></a></li>' for a in roles)
+    honours = "".join(f'<li><strong>{e(h["title"])}</strong><span>{e(h["org"])}, {e(h["year"])}</span></li>' for h in profile["honours"])
+    funding = "".join(f'<li><strong>{e(f["amount"])}</strong><span>{e(f["source"])}. {e(f["for"])}.</span></li>' for f in profile["funding"])
+    stack = "".join(f"<div><dt>{e(s['area'])}</dt><dd>{e(s['items'])}</dd></div>" for s in profile["stack"])
+    edu = "".join(f'<li><strong>{e(x["degree"])}</strong><span>{e(x["place"])}, {e(x["dates"])}</span></li>' for x in profile["education"])
     body = f"""
     <header class="page-head"><div class="wrap">
       <h1>About</h1>
-      <p class="lede">{e(profile["title"])}, University of Florence.</p>
+      <p class="lede">{e(profile["title"])} in Florence, working across engineering simulation and theoretical cosmology.</p>
     </div></header>
     <div class="wrap">
-      <section class="section" aria-label="Biography">
-        <div class="abstract">
+      <section class="section" aria-label="Profile">
+        <div class="about-grid">
           <figure class="portrait"><img src="assets/portrait-about.webp" width="1122" height="1402" alt="Portrait of {e(NAME)}"></figure>
           <div class="text">{bio}
-            <div class="actions"><a class="btn btn-primary" href="mailto:{EMAIL}">Email me</a><a class="btn" href="publications.html">Publications</a><a class="btn" href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></div>
+            <div class="actions"><a class="btn btn-primary" href="contact.html">Start a project</a><a class="btn" href="work.html">See my work</a></div>
           </div>
+          <dl class="now">{now}</dl>
         </div>
-      </section>{sec_html}
-    </div>"""
-    page("cv.html", body, title=f"About | {NAME}", description="Biography, education, research appointments and skills of Swapnil Kumar Singh.", active="about")
+      </section>
+      <section class="section" aria-labelledby="h-numbers">
+        <h2 class="section-title" id="h-numbers">In numbers</h2>
+        {metrics_band()}
+      </section>
+      <section class="section" aria-labelledby="h-where">
+        <h2 class="section-title" id="h-where">Where I have worked</h2>
+        <ul class="where">{where}</ul>
+      </section>
+      <section class="section" aria-labelledby="h-honours">
+        <h2 class="section-title" id="h-honours">Honours</h2>
+        <ul class="honours">{honours}</ul>
+      </section>
+      <section class="section" aria-labelledby="h-funding">
+        <h2 class="section-title" id="h-funding">Research funding</h2>
+        <ul class="honours funding">{funding}</ul>
+      </section>
+      <section class="section" aria-labelledby="h-stack">
+        <h2 class="section-title" id="h-stack">Tools and data</h2>
+        <dl class="skills">{stack}</dl>
+      </section>
+      <section class="section" aria-labelledby="h-edu">
+        <h2 class="section-title" id="h-edu">Education</h2>
+        <ul class="honours">{edu}</ul>
+      </section>
+    </div>
+    {cta_band()}"""
+    page("about.html", body, title=f"About | {NAME}", description=f"{NAME}, computational physicist in Florence: engineering simulation, Bayesian inference and theoretical cosmology.", active="about")
 
+
+def build_contact():
+    links = "".join(f'<li><a href="{e(l["href"])}">{e(l["label"])}</a></li>' for l in profile["links"])
+    services = "".join(f'<li>{e(s["title"])}</li>' for s in consulting["services"])
+    body = f"""
+    <header class="page-head"><div class="wrap">
+      <h1>Start a project</h1>
+      <p class="lede">Send a short description of the problem. I will reply with questions or a first outline of how I would approach it.</p>
+    </div></header>
+    <div class="wrap">
+      <div class="contact-grid section">
+        <div class="contact-card">
+          <h2>Email</h2>
+          <a class="email-big" href="mailto:{EMAIL}?subject=Project%20enquiry">{EMAIL}</a>
+          <div class="actions"><a class="btn btn-primary" href="mailto:{EMAIL}?subject=Project%20enquiry">Write an email</a></div>
+          <dl class="facts">
+            <div><dt>Based in</dt><dd>Florence, Italy (CET)</dd></div>
+            <div><dt>Working</dt><dd>Remotely, with clients anywhere</dd></div>
+          </dl>
+          <h3>Profiles</h3>
+          <ul class="links">{links}</ul>
+        </div>
+        <div>
+          <h2 class="subhead">What to include</h2>
+          <ol class="steps">
+            <li>The question you need answered, and the decision that depends on it.</li>
+            <li>What already exists: drawings, CAD, data, earlier simulations or papers.</li>
+            <li>Your timeline, and any fixed dates.</li>
+            <li>Constraints such as software your team uses or confidentiality requirements.</li>
+          </ol>
+          <h2 class="subhead">Services</h2>
+          <ul class="ticks">{services}</ul>
+          <h2 class="subhead">How a project runs</h2>
+          <ol class="process process-compact">{''.join(f'<li><h3>{e(x["title"])}</h3><p>{e(x["text"])}</p></li>' for x in consulting["process"])}</ol>
+        </div>
+      </div>
+    </div>"""
+    page("contact.html", body, title=f"Start a project | {NAME}", description="Contact Swapnil Kumar Singh about simulation, inference or physics expertise for your team.", active="contact")
 
 def build_lab():
     body = """
@@ -634,7 +747,7 @@ def build_lab():
     </div>"""
     page("lab.html", body, title=f"The Kähler stability wall: interactive model | {NAME}",
          description="Interactive companion to arXiv:2611.08491: explore where the Kähler minimum and its barrier merge in brane–antibrane inflation.",
-         active="lab", og_image="research/kahler-stability-wall/og-cover.png")
+         active="research", og_image="research/kahler-stability-wall/og-cover.png")
 
 
 def build_privacy():
@@ -663,19 +776,18 @@ def build_404():
       <p class="code" aria-hidden="true">404</p>
       <h1>There is nothing at this address.</h1>
       <p>The page may have moved when the site was reorganised. These are the main sections:</p>
-      <div class="actions"><a class="btn btn-primary" href="/">Home</a><a class="btn" href="/research.html">Research</a><a class="btn" href="/publications.html">Publications</a><a class="btn" href="/cv.html">About</a></div>
+      <div class="actions"><a class="btn btn-primary" href="/">Home</a><a class="btn" href="/research.html">Research</a><a class="btn" href="/publications.html">Publications</a><a class="btn" href="/work.html">Work</a><a class="btn" href="/contact.html">Contact</a></div>
     </div>"""
     # 404 is served at arbitrary depths, so it uses root-absolute asset paths.
     out = head(title=f"Page not found | {NAME}", description="This page does not exist.", path="404.html", prefix="/", noindex=True)
     out += header(None, "/") + '\n  <main id="main">' + body + "\n  </main>" + footer("/")
     (ROOT / "404.html").write_text(out, "utf8")
 
-
 REDIRECTS = {
     "world.html": "index.html", "news.html": "index.html", "quiet-hours.html": "index.html",
-    "private.html": "index.html", "ideas.html": "research.html", "projects.html": "research.html",
-    "cosmology.html": "research.html#theory", "computation.html": "research.html",
-    "engineering.html": "research.html#engineering",
+    "private.html": "index.html", "ideas.html": "research.html", "projects.html": "work.html",
+    "cosmology.html": "research.html#theory", "computation.html": "work.html",
+    "engineering.html": "work.html#engineering", "consulting.html": "services.html", "cv.html": "about.html",
 }
 
 
@@ -692,7 +804,7 @@ def build_redirects():
 
 
 def build_sitemap():
-    urls = ["index.html", "research.html", "publications.html", "lab.html", "consulting.html", "cv.html"]
+    urls = ["index.html", "services.html", "work.html", "research.html", "publications.html", "about.html", "contact.html", "lab.html"]
     urls += [f"projects/{p['slug']}.html" for p in PROJECTS if not p.get("href")]
     urls.append("research/kahler-stability-wall/")
     body = "".join(f"  <url><loc>{SITE}{'' if u == 'index.html' else u}</loc></url>\n" for u in urls)
@@ -700,6 +812,7 @@ def build_sitemap():
 
 
 if __name__ == "__main__":
-    build_home(); build_research(); build_projects(); build_publications(); build_cv()
-    build_lab(); build_consulting(); build_privacy(); build_404(); build_redirects(); build_sitemap()
+    build_home(); build_services(); build_work(); build_projects(); build_research()
+    build_publications(); build_about(); build_contact(); build_lab(); build_privacy(); build_404()
+    build_redirects(); build_sitemap()
     print(f"Built {len(BUILT) + 1} pages, {len(REDIRECTS)} redirects and sitemap.xml")

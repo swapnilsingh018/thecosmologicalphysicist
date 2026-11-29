@@ -119,7 +119,9 @@
   {
    "id": "kpcb-microstates",
    "title": "Black hole microstates and entropy",
-   "authors": null,
+   "authors": [
+    "me"
+   ],
    "venue": "Kinematics Phys. Celest. Bodies",
    "volume": "41",
    "pages": "176–185",
@@ -129,7 +131,12 @@
   {
    "id": "lhep-space",
    "title": "Advancing space sustainability: on-orbit repair and recycling through additive manufacturing and automated systems",
-   "authors": null,
+   "authors": [
+    "me",
+    "R. Rohit V.",
+    "H. Astagi",
+    "et al."
+   ],
    "venue": "Lett. High Energy Phys.",
    "year": "2023",
    "url": "https://lettersinhighenergyphysics.com/index.php/LHEP/article/view/716",
@@ -146,7 +153,7 @@
    "year": "2026",
    "arxiv": "2611.08491",
    "category": "hep-th",
-   "status": null,
+   "status": "Submitted to Phys. Rev. D",
    "lab": true
   },
   {
@@ -225,14 +232,24 @@
  ],
  "in_review": [
   {
+   "id": "hubble-shape-wall",
+   "title": "Calibration-null geometry and the nonlinear shape wall of the Hubble tension",
+   "status": "Invited manuscript, Universe (MDPI)"
+  },
+  {
+   "id": "critical-crossover",
+   "title": "Critical-crossover inflation in renormalization-group improved quadratic gravity",
+   "status": "Submitted to Phys. Rev. D"
+  },
+  {
    "id": "tower-quintessence",
    "title": "Quintessence from regulated tower thresholds",
-   "status": "Under review at Eur. Phys. J. C"
+   "status": "Submitted to Eur. Phys. J. C"
   },
   {
    "id": "quadratic-gravity",
-   "title": "A finite-curvature slow-roll branch of quantum quadratic gravity",
-   "status": "Under review at Nucl. Phys. B"
+   "title": "Finite-curvature scalar dynamics of a locally RG-improved branch of quantum quadratic gravity",
+   "status": "Submitted to Nucl. Phys. B"
   }
  ],
  "talks": [
@@ -268,6 +285,13 @@
    "kind": "Poster",
    "year": "2024",
    "project": "ammonia-hydrogen-combustion"
+  },
+  {
+   "title": "The AI revolution in academia: impacts on scientific productivity and research ethics",
+   "event": "5th International Conference on Sustainability, Leadership and Technology",
+   "place": "Mumbai",
+   "kind": "Invited talk",
+   "year": "2024"
   },
   {
    "title": "Evaluating solar energy systems for long-duration deep-space missions",

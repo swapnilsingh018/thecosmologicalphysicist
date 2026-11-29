@@ -1,6 +1,6 @@
 {
- "title": "Simulation and analysis for engineering and research teams",
- "lede": "I build physical models that hold up to scrutiny: high-fidelity simulations, thermal and structural design studies, and statistical analysis of difficult data. The same standards I apply in theoretical physics, applied to your problem.",
+ "title": "Simulation, inference and physics expertise",
+ "lede": "I help engineering teams, research groups and technical companies get answers they can defend: models built from the governing equations, checked against data, and handed over so your team can reuse them.",
  "services": [
   {
    "title": "High-fidelity simulation",
@@ -16,7 +16,18 @@
      "Detailed-kinetics flame modelling"
     ]
    ],
-   "short": "Multiphysics and CFD models with convergence studies and validation against measurements."
+   "short": "Multiphysics and CFD models with convergence studies and validation against measurements.",
+   "id": "simulation",
+   "problems": [
+    "Will this design meet its performance target before we build it?",
+    "Our simulation and our test data disagree. Which one is wrong?",
+    "We need a model we can rerun when the design changes."
+   ],
+   "deliverables": [
+    "Validated simulation model and input files",
+    "Convergence and sensitivity study",
+    "Technical report with assumptions and limits"
+   ]
   },
   {
    "title": "Thermal and flow engineering",
@@ -32,7 +43,18 @@
      "NOₓ pathways in ammonia–hydrogen flames"
     ]
    ],
-   "short": "Heat transfer, cooling design, reacting flows and emissions."
+   "short": "Heat transfer, cooling design, reacting flows and emissions.",
+   "id": "thermal",
+   "problems": [
+    "Our battery pack or electronics run too hot.",
+    "Which cooling concept gives the best margin for the weight?",
+    "How do fuel blends change flame speed and emissions?"
+   ],
+   "deliverables": [
+    "CFD and conjugate heat-transfer models",
+    "Design comparison with clear margins",
+    "Recommendations ready for the next design iteration"
+   ]
   },
   {
    "title": "Structural analysis and design optimisation",
@@ -48,7 +70,18 @@
      "Servicing architectures and transfer budgets for on-orbit repair"
     ]
    ],
-   "short": "Stress and fatigue analysis, and topology optimisation for lighter parts."
+   "short": "Stress and fatigue analysis, and topology optimisation for lighter parts.",
+   "id": "structural",
+   "problems": [
+    "Will this part survive its duty cycle?",
+    "Can we make it lighter without losing stiffness or fatigue life?",
+    "Where are the stress concentrations, and how do we remove them?"
+   ],
+   "deliverables": [
+    "FEA stress and fatigue assessment",
+    "Optimised geometry returned in CAD",
+    "Report with safety factors and test recommendations"
+   ]
   },
   {
    "title": "Data analysis and inference",
@@ -64,7 +97,45 @@
      "Model selection with supernova data"
     ]
    ],
-   "short": "Bayesian estimation, MCMC and uncertainty quantification for difficult data."
+   "short": "Bayesian estimation, MCMC and uncertainty quantification for difficult data.",
+   "id": "inference",
+   "problems": [
+    "What do these measurements actually constrain, with honest error bars?",
+    "Which of our competing models does the data prefer?",
+    "Is this trend real or an artefact of the analysis?"
+   ],
+   "deliverables": [
+    "Reproducible Python analysis pipeline",
+    "Parameter estimates with full uncertainty budget",
+    "Model comparison and diagnostic plots"
+   ]
+  },
+  {
+   "id": "expertise",
+   "title": "Physics expertise for technical teams",
+   "short": "Hard physics problems written, solved and checked, for AI, education and research teams.",
+   "text": "Graduate-level physics on demand: writing and verifying difficult problems, checking derivations and code, and reviewing technical content in cosmology, gravitation, statistical physics, fluids and heat transfer.",
+   "tools": "General relativity, QFT, cosmology, statistical physics, continuum mechanics",
+   "proof": [
+    [
+     "kahler-stability-wall",
+     "Single-author paper on string-inflation stability"
+    ],
+    [
+     "inflation-act-desi",
+     "Inflationary observables against ACT and DESI data"
+    ]
+   ],
+   "problems": [
+    "We need problems that genuinely test graduate-level reasoning.",
+    "Is this derivation, solution or simulation correct?",
+    "Our technical content needs review by a working physicist."
+   ],
+   "deliverables": [
+    "Original problems with worked solutions",
+    "Line-by-line review of derivations and code",
+    "Written assessment with corrections"
+   ]
   }
  ],
  "process": [
@@ -83,6 +154,34 @@
   {
    "title": "Hand over",
    "text": "A technical report, the models or code, and a walkthrough so your team can reuse and extend the work."
+  }
+ ],
+ "engagements": [
+  {
+   "title": "Fixed-scope study",
+   "text": "A defined question, a written scope and a fixed set of deliverables. Suited to design studies, simulations and analyses with a clear end point."
+  },
+  {
+   "title": "Expert review",
+   "text": "A second opinion on an existing simulation, analysis or derivation, with a written assessment of what holds up and what needs fixing."
+  },
+  {
+   "title": "Ongoing support",
+   "text": "A set number of hours each month for teams that need a physicist on call for modelling, analysis or technical review."
+  }
+ ],
+ "audiences": [
+  {
+   "title": "Engineering teams and startups",
+   "text": "Thermal, flow and structural questions that need an answer before hardware is built."
+  },
+  {
+   "title": "Research groups",
+   "text": "Inference pipelines, numerical solvers and modelling support alongside your own work."
+  },
+  {
+   "title": "AI and education companies",
+   "text": "Graduate-level physics content written and checked by someone who publishes in the field."
   }
  ]
 }

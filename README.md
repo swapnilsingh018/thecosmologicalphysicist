@@ -8,9 +8,10 @@ All text lives in three data files. A small Python script (standard library only
 
 | File | What it holds |
 | --- | --- |
-| `content/profile.json` | Bio, links, education, appointments, activities, skills |
+| `content/profile.json` | Bio, numbers band, honours, funding, organisations, appointments, tools |
+| `content/consulting.json` | Services, audiences, ways to work together, project process |
 | `content/publications.json` | Journal articles, preprints, papers under review, talks |
-| `content/projects.json` | Research fields and the project records |
+| `content/projects.json` | Case studies: question, approach, results (numbers), role, tools |
 
 To change anything, edit the JSON and run:
 
@@ -21,6 +22,10 @@ node tools/test-site.mjs    # structure, fonts, publications, redirects
 ```
 
 Then commit and push. The `Check site` workflow fails if the pages are out of date with `content/`.
+
+## Pages
+
+Home, Services, Work (case studies in `projects/`), Research, Publications, About, Contact, Lab, Privacy. `cv.html` and `consulting.html` redirect to About and Services.
 
 ## Design
 

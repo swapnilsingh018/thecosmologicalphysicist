@@ -9,7 +9,7 @@ const read = f => readFileSync(join(root, f), 'utf8');
 const projects = JSON.parse(read('content/projects.json')).projects;
 const pubs = JSON.parse(read('content/publications.json'));
 
-const pages = ['index.html', 'research.html', 'publications.html', 'cv.html', 'lab.html', 'privacy.html',
+const pages = ['index.html', 'services.html', 'work.html', 'research.html', 'publications.html', 'about.html', 'contact.html', 'lab.html', 'privacy.html',
   ...projects.filter(p => !p.href).map(p => `projects/${p.slug}.html`)];
 
 for (const page of pages) {
@@ -29,11 +29,20 @@ for (const page of pages) {
     for (const a of block.match(/<(a|button)\b[^>]*>/g) || []) assert.match(a, /class="btn( btn-primary)?"/, `${page}: uniform button ${a}`);
 }
 
+// Every page offers the project call to action in the header
+for (const page of pages) assert.match(read(page), /class="btn btn-primary nav-cta"/, `${page}: header call to action`);
+
+// Case studies carry results and an approach
+for (const p of projects.filter(p => !p.href && p.results && p.results.length))
+  assert.match(read(`projects/${p.slug}.html`), /class="results results-head"/, `${p.slug}: results strip`);
+
 // Homepage essentials
 const home = read('index.html');
 assert.match(home, /id="blackhole-gateway-canvas"/, 'homepage keeps the black-hole render');
 assert.match(home, /data-fold/, 'homepage has the interactive fold figure');
 assert.match(home, /arXiv:2611\.08491/, 'homepage features the latest paper');
+assert.match(home, /class="metrics "/, 'homepage shows the numbers band');
+assert.match(home, /class="work-grid"/, 'homepage shows selected work');
 
 // Publications: every listed article/preprint appears, with the owner bolded where authors are known
 const pubPage = read('publications.html');
@@ -47,7 +56,7 @@ for (const f of ['lm-roman-10', 'lm-roman-10-italic', 'lm-math', 'crimson-pro', 
   assert.ok(existsSync(join(root, `assets/fonts/${f}.woff`)), `font ${f}`);
 
 // Retired pages redirect
-for (const old of ['world.html', 'news.html', 'ideas.html', 'projects.html', 'private.html', 'quiet-hours.html'])
+for (const old of ['world.html', 'news.html', 'ideas.html', 'projects.html', 'private.html', 'quiet-hours.html', 'cv.html', 'consulting.html'])
   assert.match(read(old), /http-equiv="refresh"/, `${old} redirects`);
 
 // Generated pages are up to date with content/ (build is deterministic)

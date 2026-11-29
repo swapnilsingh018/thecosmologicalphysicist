@@ -35,7 +35,31 @@
    "href": "lab.html",
    "papers": [
     "kahler-wall"
-   ]
+   ],
+   "role": "Single author",
+   "results": [
+    [
+     "Exact",
+     "analytic bound on the anti-D3 uplift"
+    ],
+    [
+     "a³ᐟ²",
+     "critical scaling of the barrier height"
+    ],
+    [
+     "6,400",
+     "flux configurations in the interactive flux lab"
+    ]
+   ],
+   "approach": [
+    "Reduced the brane–antibrane system to a single-modulus potential and solved the fold condition U_σ = U_σσ = 0 in closed form.",
+    "Derived the critical scaling of the modulus mass and barrier height, and a Schur-complement test for when the single-field description fails.",
+    "Turned the result into necessary conditions on throat, tadpole and flux data, and screened integer flux configurations numerically."
+   ],
+   "headline": "An exact stability wall for brane inflation",
+   "tools": "Analytic fold conditions, numerical flux screening",
+   "kind": "theory",
+   "featured": 0
   },
   {
    "slug": "inflation-act-desi",
@@ -53,7 +77,32 @@
    "location": "Warsaw, Poland (remote)",
    "papers": [
     "jheap-act-desi"
-   ]
+   ],
+   "role": "Research Intern",
+   "supervisor": "Prof. Sayantan Choudhury",
+   "approach": [
+    "Implemented a numerical framework for inflationary observables in non-minimally coupled models, including Jordan-to-Einstein frame maps.",
+    "Computed n_s, r, α_s and β_s for Starobinsky, Higgs, α-attractor, hilltop and D-brane inflation.",
+    "Scanned the non-minimal coupling ξ to map the regions still allowed by ACT DR6 and DESI DR2, and forecast future CMB sensitivity."
+   ],
+   "results": [
+    [
+     "5",
+     "model families confronted with data"
+    ],
+    [
+     "4",
+     "observables: n_s, r, α_s, β_s"
+    ],
+    [
+     "JHEAp",
+     "Journal of High Energy Astrophysics 54 (2026)"
+    ]
+   ],
+   "headline": "Which inflation models survive ACT and DESI",
+   "tools": "Numerical slow-roll framework, ACT DR6 and DESI DR2 likelihoods",
+   "kind": "theory",
+   "featured": 6
   },
   {
    "slug": "pbh-sigw-bounce",
@@ -72,7 +121,32 @@
    "location": "Delhi NCR, India",
    "papers": [
     "epjc-pbh"
-   ]
+   ],
+   "role": "Summer Research Fellow",
+   "supervisor": "Prof. Sayantan Choudhury",
+   "approach": [
+    "Computed loop-corrected curvature spectra with dynamical renormalisation-group resummation, finding ultra-slow-roll enhancement near the bounce.",
+    "Calculated black-hole abundance with the compaction-function formalism in the presence of negative local non-Gaussianity.",
+    "Derived higher-loop induced gravitational-wave spectra and tested them against NANOGrav 15-year and EPTA data."
+   ],
+   "results": [
+    [
+     "f_NL ≈ −40",
+     "non-Gaussianity that rescues PBH production"
+    ],
+    [
+     "2",
+     "pulsar-timing datasets"
+    ],
+    [
+     "EPJC",
+     "European Physical Journal C 85, 472 (2025)"
+    ]
+   ],
+   "headline": "Black holes and gravitational waves from a bounce",
+   "tools": "Loop resummation, compaction function, NANOGrav 15-yr and EPTA data",
+   "kind": "theory",
+   "featured": 0
   },
   {
    "slug": "quantum-phase-space",
@@ -94,7 +168,32 @@
     "annphys-496",
     "qdps-emergent",
     "reevaluation-conformal"
-   ]
+   ],
+   "role": "Research Associate",
+   "supervisor": "Prof. Abdel Nasser Tawfik",
+   "approach": [
+    "Formulated gravity on a quantum-deformed phase space over the projectivised cotangent bundle.",
+    "Derived the effective metric and the modified Einstein, Klein–Gordon, geodesic-deviation and Raychaudhuri equations in four dimensions.",
+    "Applied the framework to inflation: background evolution, e-folds, and scalar and tensor perturbations."
+   ],
+   "results": [
+    [
+     "2",
+     "Annals of Physics articles"
+    ],
+    [
+     "2",
+     "further manuscripts under review"
+    ],
+    [
+     "18",
+     "months of collaboration"
+    ]
+   ],
+   "headline": "Inflation from a deformed phase space",
+   "tools": "Hamilton geometry, tensor calculus",
+   "kind": "theory",
+   "featured": 0
   },
   {
    "slug": "emergent-ft-gravity",
@@ -112,14 +211,39 @@
    "location": "Hyderabad, India",
    "papers": [
     "jheap-ft"
-   ]
+   ],
+   "role": "Summer Research Fellow",
+   "supervisor": "Prof. P. K. Sahoo",
+   "approach": [
+    "Derived modified Friedmann dynamics for nonlinear barotropic fluids with causal Israel–Stewart bulk viscosity.",
+    "Recast the system as a two-dimensional autonomous system in (H, Π) and identified the emergent branch as the separatrix of a hyperbolic saddle.",
+    "Fitted the model with MCMC to Pantheon+SH0ES supernovae, cosmic chronometers and DESI BAO."
+   ],
+   "results": [
+    [
+     "3",
+     "datasets fitted jointly"
+    ],
+    [
+     "No Λ",
+     "consistent with data without a cosmological constant"
+    ],
+    [
+     "JHEAp",
+     "Journal of High Energy Astrophysics 54 (2026)"
+    ]
+   ],
+   "headline": "A past-eternal universe that fits current data",
+   "tools": "Dynamical systems, MCMC on Pantheon+SH0ES, cosmic chronometers, DESI BAO",
+   "kind": "theory",
+   "featured": 0
   },
   {
    "slug": "running-hubble",
    "field": "theory",
-   "title": "An effective running Hubble constant from binned Pantheon data",
-   "question": "Can redshift-binned supernova data distinguish a genuinely evolving expansion scale from the imprint of the background model?",
-   "summary": "The redshift dependence of cosmological parameters in Type Ia supernova data, using covariance-aware Bayesian inference, MCMC diagnostics and tests of parameter stability across redshift bins.",
+   "title": "Redshift tomography of the matter density with 3,714 supernovae",
+   "question": "Do cosmological parameters inferred from Type Ia supernovae drift with redshift, and is the drift real or an artefact of the analysis?",
+   "summary": "A full-covariance Bayesian analysis of the 3,714-object Master SNe Ia sample, built to test whether the effective matter density and Hubble constant stay constant across redshift.",
    "methods": [
     "SN Ia covariance matrices",
     "MCMC convergence diagnostics",
@@ -127,7 +251,33 @@
    ],
    "period": "March – September 2026",
    "institution": "National Astronomical Observatory of Japan and ENEA–Sapienza University of Rome",
-   "location": "Tokyo, Japan and Rome, Italy"
+   "location": "Tokyo, Japan and Rome, Italy",
+   "role": "Summer Research Fellow",
+   "supervisor": "Prof. Maria Giovanna Dainotti and Prof. Giovanni Montani",
+   "approach": [
+    "Built a full-covariance Bayesian inference pipeline for the complete Master SNe Ia sample.",
+    "Reconstructed the effective matter density Ω_m,eff(z) across 20 redshift bins, with MCMC convergence checks and robustness tests.",
+    "Ran 2,000 covariance-based simulations to calibrate the significance of any trend."
+   ],
+   "results": [
+    [
+     "3,714",
+     "supernovae in one covariance-aware fit"
+    ],
+    [
+     "69.47 ± 0.17",
+     "H₀ in km s⁻¹ Mpc⁻¹, flat ΛCDM"
+    ],
+    [
+     "1.87σ",
+     "mild decreasing trend in Ω_m,eff(z)"
+    ]
+   ],
+   "headline": "3,714 supernovae, H₀ to ±0.17",
+   "tools": "Python, MCMC, full covariance matrices",
+   "kind": "data",
+   "output": "Manuscript completed; submission in progress",
+   "featured": 2
   },
   {
    "slug": "spacetime-foundations",
@@ -141,7 +291,18 @@
    ],
    "period": null,
    "institution": "Minkowski Institute for Fundamental Studies",
-   "location": "Independent study"
+   "location": "Independent study",
+   "role": "Affiliate member",
+   "supervisor": "Dr. Vesselin Petkov",
+   "approach": [
+    "Studied the conceptual foundations of relativistic spacetime.",
+    "Presented the work at the Spacetime Conference 2024."
+   ],
+   "results": [],
+   "headline": "Foundations of spacetime geometry",
+   "tools": "",
+   "kind": "theory",
+   "featured": 0
   },
   {
    "slug": "frb-lensing",
@@ -156,7 +317,32 @@
    ],
    "period": "July – September 2025",
    "institution": "Institute of Astronomy, National Tsing Hua University",
-   "location": "Hsinchu, Taiwan"
+   "location": "Hsinchu, Taiwan",
+   "role": "TEEP Global Fellow",
+   "supervisor": "Prof. Tomotsugu Goto",
+   "approach": [
+    "Developed a forward–inverse formalism for fast radio bursts lensed by compact binaries, using scintillation interferometry to resolve microarcsecond image separations and microsecond Fermat-potential delays.",
+    "Implemented a numerical binary-lens solver and an algebraic inversion that recovers lens mass and effective lensing distance.",
+    "Applied redshift-weighted overdensity statistics to JWST COSMOS-Web DR1 to search for the earliest galaxy protoclusters."
+   ],
+   "results": [
+    [
+     "Percent-level",
+     "H₀ precision in fiducial simulations"
+    ],
+    [
+     "10",
+     "protocluster core candidates at z ≈ 9 in JWST data"
+    ],
+    [
+     "µas",
+     "image separations resolved through scintillation"
+    ]
+   ],
+   "headline": "Lensed radio bursts as a distance ladder",
+   "tools": "Numerical binary-lens solver, JWST COSMOS-Web DR1",
+   "kind": "data",
+   "featured": 5
   },
   {
    "slug": "superluminous-supernovae",
@@ -171,7 +357,28 @@
    ],
    "period": "June – October 2023",
    "institution": "Miranda House, University of Delhi",
-   "location": "New Delhi, India"
+   "location": "New Delhi, India",
+   "role": "D. S. Kothari Summer Research Fellow",
+   "supervisor": "Dr. Abha Dev Habib and Dr. Nisha Rani",
+   "approach": [
+    "Implemented Bayesian parameter inference with emcee and Gelman–Rubin convergence diagnostics.",
+    "Fitted superluminous Type Ic and Union2.1 Type Ia supernovae.",
+    "Compared ΛCDM, R_h = ct and f(R) gravity (Starobinsky, Hu–Sawicki) with χ², AIC and BIC."
+   ],
+   "results": [
+    [
+     "4",
+     "cosmological models compared"
+    ],
+    [
+     "H₀ ≈ 69.8",
+     "with Ω_m ≈ 0.28"
+    ]
+   ],
+   "headline": "Model selection with superluminous supernovae",
+   "tools": "Python, emcee, AIC/BIC",
+   "kind": "data",
+   "featured": 0
   },
   {
    "slug": "qatar-1b",
@@ -186,7 +393,17 @@
    ],
    "period": null,
    "institution": "MIT Exoplanet Research Project",
-   "location": "Remote observing"
+   "location": "Remote observing",
+   "role": "Participant",
+   "approach": [
+    "Reduced multi-epoch transit photometry from NASA MicroObservatory observations.",
+    "Fitted light curves with the EXOTIC pipeline and refined the orbital ephemeris."
+   ],
+   "results": [],
+   "headline": "Transit timing of a hot Jupiter",
+   "tools": "EXOTIC",
+   "kind": "data",
+   "featured": 0
   },
   {
    "slug": "solar-radio-plasma",
@@ -201,7 +418,24 @@
    ],
    "period": "August – October 2022",
    "institution": "Space Advancement and Research Cell",
-   "location": "Keonjhar, India"
+   "location": "Keonjhar, India",
+   "role": "Research Intern",
+   "supervisor": "Dr. Manoj Kumar Senapati (IIT-ISM Dhanbad)",
+   "approach": [
+    "Modelled the frequency–time drift of Type III and IV solar radio bursts by solving collisional plasma dispersion relations.",
+    "Extracted coronal electron density and temperature gradients from dynamic spectra.",
+    "Studied coronal heating by Alfvénic turbulence through Kolmogorov spectral scaling."
+   ],
+   "results": [
+    [
+     "2",
+     "burst types modelled"
+    ]
+   ],
+   "headline": "Reading the corona from radio bursts",
+   "tools": "Plasma dispersion modelling, dynamic spectra",
+   "kind": "data",
+   "featured": 0
   },
   {
    "slug": "asteroid-search",
@@ -215,7 +449,22 @@
    ],
    "period": null,
    "institution": "International Astronomical Search Collaboration (NASA partner)",
-   "location": "Remote campaign"
+   "location": "Remote campaign",
+   "role": "Participant",
+   "approach": [
+    "Searched Pan-STARRS and Catalina Sky Survey image sequences for moving objects with Astrometrica.",
+    "Measured positions and rejected false candidates."
+   ],
+   "results": [
+    [
+     "P21AvMC",
+     "asteroid candidate identified"
+    ]
+   ],
+   "headline": "Finding a new asteroid candidate",
+   "tools": "Astrometrica",
+   "kind": "data",
+   "featured": 0
   },
   {
    "slug": "ammonia-hydrogen-combustion",
@@ -230,14 +479,35 @@
    ],
    "period": "July 2023 – January 2024",
    "institution": "CFD Laboratory, BMS College of Engineering",
-   "location": "Bengaluru, India"
+   "location": "Bengaluru, India",
+   "role": "Research Assistant",
+   "supervisor": "Dr. Venkatesh T. Lamani",
+   "approach": [
+    "Simulated premixed NH₃/H₂/air flames in Python with detailed chemical kinetics.",
+    "Compared three mechanisms (Konnov, O'Conaire, GRI) for laminar flame speed, ignition delay and temperature profiles.",
+    "Traced the radical chemistry and NOₓ pathways in hydrogen-enriched ammonia flames."
+   ],
+   "results": [
+    [
+     "3",
+     "kinetic mechanisms compared"
+    ],
+    [
+     "ISRO",
+     "poster at IAES-2024, ISRO–LPSC"
+    ]
+   ],
+   "headline": "Cleaner ammonia flames with hydrogen",
+   "tools": "Python, detailed kinetic mechanisms",
+   "kind": "engineering",
+   "featured": 0
   },
   {
    "slug": "battery-thermal-management",
    "field": "engineering",
    "title": "Thermal management for high-power battery cells",
    "question": "Can a compact liquid-and-phase-change architecture keep high-power cells inside a narrow thermal window?",
-   "summary": "Thermal-management concepts for high-power lithium-ion cells combining liquid cooling and phase-change materials, evaluated with conjugate heat-transfer simulation.",
+   "summary": "A compact thermal-management system for high-power lithium-ion cells at 1 kW per cell in 40 °C ambient, combining liquid cooling and phase-change material.",
    "methods": [
     "Conjugate heat transfer",
     "Liquid cooling",
@@ -245,14 +515,38 @@
    ],
    "period": "March – December 2024",
    "institution": "Heat Transfer Laboratory, BMS College of Engineering",
-   "location": "Bengaluru, India"
+   "location": "Bengaluru, India",
+   "role": "Thermal systems design project",
+   "approach": [
+    "Designed a compact honeycomb 3P4S pack combining liquid-cooling channels and phase-change material.",
+    "Ran CFD and conjugate heat-transfer simulations to optimise coolant flow.",
+    "Proposed thermoelectric cooling for local regulation in aerospace-grade packs."
+   ],
+   "results": [
+    [
+     "291.1 K",
+     "steady-state cell temperature"
+    ],
+    [
+     "1 kW",
+     "heat load per cell"
+    ],
+    [
+     "40 °C",
+     "ambient temperature"
+    ]
+   ],
+   "headline": "Holding 1 kW cells at 291 K",
+   "tools": "CFD, conjugate heat transfer",
+   "kind": "engineering",
+   "featured": 4
   },
   {
    "slug": "bio-inspired-aeroacoustics",
    "field": "engineering",
    "title": "Bio-inspired aeroacoustics of tubercles and serrations",
    "question": "Can bio-inspired leading- and trailing-edge geometry reduce airfoil noise without giving up aerodynamic performance?",
-   "summary": "Undergraduate thesis on airfoils with tubercles and serrations, combining RANS simulation, Ffowcs Williams–Hawkings acoustic analogy and wind-tunnel validation.",
+   "summary": "A two-year, ₹2.0M-funded undergraduate thesis on bio-inspired airfoils: tubercles and serrations designed in CAD, simulated with RANS and acoustic analogies, and validated in the wind tunnel.",
    "methods": [
     "RANS SST k–ω",
     "FW–H aeroacoustics",
@@ -260,7 +554,32 @@
    ],
    "period": "July 2023 – July 2025",
    "institution": "Wind Tunnel Laboratory, BMS College of Engineering",
-   "location": "Bengaluru, India"
+   "location": "Bengaluru, India",
+   "role": "Bachelor's thesis",
+   "supervisor": "Dr. Venkatesh T. Lamani",
+   "approach": [
+    "Designed airfoils with leading-edge tubercles and trailing-edge serrations.",
+    "Simulated them with RANS SST k–ω and Ffowcs Williams–Hawkings acoustics.",
+    "Validated against wind-tunnel measurements at Re = 5 × 10⁵."
+   ],
+   "results": [
+    [
+     "−6 dB",
+     "airfoil noise"
+    ],
+    [
+     "< 3%",
+     "lift penalty"
+    ],
+    [
+     "₹2.0M",
+     "VGST research funding (Govt. of Karnataka)"
+    ]
+   ],
+   "headline": "6 dB quieter airfoils, wind-tunnel validated",
+   "tools": "RANS SST k–ω, FW–H acoustics, wind tunnel",
+   "kind": "engineering",
+   "featured": 1
   },
   {
    "slug": "deep-space-power",
@@ -275,7 +594,28 @@
    ],
    "period": "February 2023 – February 2024",
    "institution": "Deep Space Initiative, Andromeda Research Project",
-   "location": "Denver, USA (remote)"
+   "location": "Denver, USA (remote)",
+   "role": "Research Intern",
+   "supervisor": "Loay Elbasyouni and Ivy Mayor",
+   "approach": [
+    "Simulated spacecraft energy systems under variable solar flux, planetary shadowing and magnetospheric disturbances on high-eccentricity trajectories.",
+    "Modelled thermophotovoltaic, betavoltaic and radioisotope thermoelectric conversion, with degradation from solar proton events and cosmic rays.",
+    "Proposed fault-tolerant power subsystems for probes near the heliopause."
+   ],
+   "results": [
+    [
+     "3",
+     "power-conversion pathways modelled"
+    ],
+    [
+     "IAC 2023",
+     "talk at the International Astronautical Congress"
+    ]
+   ],
+   "headline": "Power systems that survive deep space",
+   "tools": "Mission energy simulation, radiation degradation models",
+   "kind": "engineering",
+   "featured": 0
   },
   {
    "slug": "satellite-servicing",
@@ -293,14 +633,35 @@
    "location": "Bengaluru, India",
    "papers": [
     "lhep-space"
-   ]
+   ],
+   "role": "Research Assistant and Team Lead",
+   "supervisor": "Dr. Ram Rohit V and Dr. H. R. Prakash",
+   "approach": [
+    "Built simulation models for nano-satellite servicing swarms and hybrid deep-space propulsion.",
+    "Optimised Hohmann and multi-impulse transfers across LEO–GEO.",
+    "Studied radiation-tolerant materials, electrodynamic tethers and predictive maintenance."
+   ],
+   "results": [
+    [
+     "2",
+     "papers at IAC 2024, Milan"
+    ],
+    [
+     "₹210k",
+     "travel grant (BMSCE R&D Cell)"
+    ]
+   ],
+   "headline": "Servicing and recycling satellites in orbit",
+   "tools": "Trajectory and Δv optimisation",
+   "kind": "engineering",
+   "featured": 0
   },
   {
    "slug": "orthotic-systems",
    "field": "engineering",
    "title": "Fatigue-resistant lower-limb orthotics",
    "question": "How can mass, stiffness, stress concentration and fatigue life be balanced in a lower-limb orthotic structure?",
-   "summary": "A simulation-driven orthotics project: finite-element stress analysis, fatigue-life prediction and topology optimisation for lighter, more durable assistive structures.",
+   "summary": "A three-year project with the Dassault Systèmes Product Innovation Lab, funded by La Fondation Dassault Systèmes, on simulation-driven design of fatigue-resistant lower-limb orthotics.",
    "methods": [
     "Finite-element analysis",
     "Fatigue-life prediction",
@@ -308,7 +669,32 @@
    ],
    "period": "June 2023 – December 2025",
    "institution": "Dassault Systèmes Product Innovation Lab",
-   "location": "Bengaluru, India"
+   "location": "Bengaluru, India",
+   "role": "Engineering Design Intern and Project Lead",
+   "supervisor": "Dr. Raghu Yogaraju",
+   "approach": [
+    "Ran finite-element analysis in SolidWorks and ANSYS for von Mises stress and deformation.",
+    "Predicted fatigue life with ASME S–N methods.",
+    "Applied topology-aware optimisation to remove mass without losing integrity."
+   ],
+   "results": [
+    [
+     "5.5%",
+     "mass reduction"
+    ],
+    [
+     "> 10⁶",
+     "fatigue cycles endurance"
+    ],
+    [
+     "200/200",
+     "final evaluation"
+    ]
+   ],
+   "headline": "5.5% lighter orthotics, > 10⁶ cycles",
+   "tools": "ANSYS, SolidWorks",
+   "kind": "engineering",
+   "featured": 3
   }
  ]
 }
