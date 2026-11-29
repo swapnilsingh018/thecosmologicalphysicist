@@ -1,15 +1,27 @@
 {
  "name": "Swapnil Kumar Singh",
  "email": "swapnilsingh.ph@gmail.com",
- "lede": "I build high-precision numerical solvers, Bayesian inference pipelines, machine-learning models and multiphysics simulations, and test them against data, from early-universe cosmology to engineering design.",
+ "lede": "I work on early-universe inflation and string compactifications, and build the high-precision numerical solvers, Bayesian inference pipelines and multiphysics simulations that test complex physical models against data.",
  "bio": [
-  "I am an engineer and computational physicist based in Florence. Trained first in mechanical engineering and then in physics, I work on both sides of that boundary: computational fluid dynamics, heat transfer and structural analysis for engineering teams, and Bayesian inference, machine learning and theoretical modelling for research groups.",
+  "I am a theoretical cosmologist and computational physicist based in Florence. Trained first in mechanical engineering and then in physics, I work on both sides of that boundary: computational fluid dynamics, heat transfer and structural analysis for engineering teams, and Bayesian inference, machine learning and theoretical modelling for research groups.",
   "My research concerns early-universe cosmology, from inflation in string theory and supergravity to precision tests with supernova, CMB, JWST and pulsar-timing data. I have held research appointments with groups in Tokyo, Rome, Warsaw, Hsinchu, Hyderabad, Cairo and Delhi, and I am completing an MS in Physical and Astrophysical Sciences at the University of Florence."
  ],
  "links": [
   {
    "label": "INSPIRE-HEP",
    "href": "https://inspirehep.net/authors/2052015"
+  },
+  {
+   "label": "arXiv",
+   "href": "https://arxiv.org/search/?searchtype=author&query=Singh%2C+Swapnil+Kumar"
+  },
+  {
+   "label": "ORCID",
+   "href": ""
+  },
+  {
+   "label": "Google Scholar",
+   "href": ""
   },
   {
    "label": "GitHub",
@@ -177,7 +189,7 @@
   "REYES Research Programme, University of California, Berkeley, 2023",
   "Satellite Remote Sensing of the Atmosphere, Indian Institute of Remote Sensing, 2022"
  ],
- "title": "Engineer and Computational Physicist",
+ "title": "Theoretical Cosmologist and Computational Physicist",
  "currently": [
   {
    "label": "Based in",
@@ -306,5 +318,6 @@
    "area": "Physics codes and reproducible workflows",
    "items": "PLUTO, REBOUND, AMUSE, EinsteinPy, BlackHawk, SIGWfast; Git; documented reproduction packages; interactive WebGL demos"
   }
- ]
+ ],
+ "availability": "Based in Florence, Italy (CET) · Available for simulation sprints, Bayesian modelling and scientific AI evaluation"
 }

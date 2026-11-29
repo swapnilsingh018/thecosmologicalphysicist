@@ -24,6 +24,11 @@ ALL_PUBS = {p["id"]: p for p in pubs["articles"] + pubs["preprints"]}
 e = lambda s: html.escape(str(s), quote=True)
 NAME = profile["name"]
 EMAIL = profile["email"]
+# Profile links with an empty href (e.g. ORCID before it is filled in) are not shown anywhere.
+LINKS = [l for l in profile["links"] if l.get("href")]
+OG_DEFAULT = "assets/og-card.png"
+MAIL_LINK = '<a class="email-big" href="mailto:' + EMAIL + '?subject={subject}">' + EMAIL + '</a>'
+BUILD_DATE = __import__("datetime").date.today().isoformat()
 
 
 def project_href(slug, prefix=""):
@@ -37,6 +42,50 @@ NAV = [("work", "Work", "work.html"), ("services", "Services", "services.html"),
        ("about", "About", "about.html")]
 
 
+# ---------- Structured data: one connected @graph ----------
+def _ld_person():
+    return {"@type": "Person", "@id": SITE + "#person", "name": NAME, "alternateName": ["S. K. Singh", "Swapnil Singh"],
+            "url": SITE, "email": "mailto:" + EMAIL, "jobTitle": profile["title"], "image": SITE + "assets/portrait-public-v27.jpg",
+            "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"},
+            "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"},
+            "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}},
+            "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics",
+                           "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo",
+                           "Scientific machine learning", "Multiphysics simulation"],
+            "sameAs": [l["href"] for l in LINKS if l["href"].startswith("http") and "search" not in l["href"]]}
+
+
+def _ld_service():
+    return {"@type": "ProfessionalService", "@id": SITE + "#consulting", "name": f"{NAME}: computational physics, simulation and Bayesian inference",
+            "url": SITE + "services.html", "email": "mailto:" + EMAIL, "areaServed": "Worldwide", "founder": {"@id": SITE + "#person"},
+            "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"},
+            "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Services", "itemListElement": [
+                {"@type": "Offer", "itemOffered": {"@type": "Service", "name": sv["title"], "description": sv["short"]}} for sv in consulting["services"]]}}
+
+
+def _ld_article(a):
+    authors = [{"@id": SITE + "#person"} if x == "me" else {"@type": "Person", "name": x} for x in a.get("authors", []) if x != "et al."]
+    same = [f"https://doi.org/{a['doi']}"] if a.get("doi") else []
+    if a.get("arxiv"): same.append(f"https://arxiv.org/abs/{a['arxiv']}")
+    art = {"@type": "ScholarlyArticle", "headline": a["title"], "name": a["title"], "author": authors, "datePublished": str(a.get("year", ""))}
+    if same: art["url"] = same[0]; art["sameAs"] = same
+    if a.get("doi"): art["identifier"] = {"@type": "PropertyValue", "propertyID": "DOI", "value": a["doi"]}
+    if a.get("venue"):
+        art["isPartOf"] = {"@type": "PublicationVolume", "volumeNumber": str(a.get("volume") or ""), "isPartOf": {"@type": "Periodical", "name": a["venue"]}}
+    elif a.get("arxiv"):
+        art["publisher"] = {"@type": "Organization", "name": "arXiv"}
+    return art
+
+
+def ld_graph(*, person=True, website=False, service=False, articles=()):
+    g = []
+    if person: g.append(_ld_person())
+    if website: g.append({"@type": "WebSite", "@id": SITE + "#website", "url": SITE, "name": NAME, "publisher": {"@id": SITE + "#person"}, "inLanguage": "en"})
+    if service: g.append(_ld_service())
+    g += [_ld_article(a) for a in articles]
+    return '\n  <script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False) + "</script>"
+
+
 import hashlib
 
 
@@ -45,7 +94,7 @@ def v(path):
     return hashlib.md5((ROOT / path).read_bytes()).hexdigest()[:8]
 
 
-def head(*, title, description, path, prefix="", og_image="assets/portrait-public-v27.jpg", noindex=False, extra=""):
+def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=False, extra=""):
     canonical = SITE + ("" if path == "index.html" else path)
     robots = '<meta name="robots" content="noindex, follow">' if noindex else '<meta name="robots" content="index, follow, max-image-preview:large">'
     return f"""<!doctype html>
@@ -101,11 +150,11 @@ def header(active, prefix="", transparent=False):
 
 
 def footer(prefix=""):
-    links = "".join(f'<li><a href="{e(l["href"])}">{e(l["label"])}</a></li>' for l in profile["links"])
+    links = "".join(f'<li><a href="{e(l["href"])}">{e(l["label"])}</a></li>' for l in LINKS)
     services = "".join(f'<li><a href="{prefix}services.html#{s["id"]}">{e(s["title"])}</a></li>' for s in consulting["services"])
     pages = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in
                     [("Work", "work.html"), ("Research", "research.html"), ("Publications", "publications.html"),
-                     ("Interactive lab", "lab.html"), ("About", "about.html")])
+                     ("Interactive lab", "lab.html"), ("About", "about.html"), ("Press", "press.html")])
     return f"""
   <footer class="site-footer" id="contact">
     <div class="wrap top">
@@ -425,7 +474,7 @@ def build_home():
             <a class="btn btn-primary" href="work.html">Selected work</a>
             <a class="btn" href="contact.html#inquire">Describe your project</a>
           </div>
-          <p class="hero-meta">Florence, Italy (CET) · Simulation studies, Bayesian modelling and scientific AI evaluation</p>
+          <p class="hero-meta">{e(profile["availability"])}</p>
         </div>
       </div>
     </section>
@@ -436,6 +485,10 @@ def build_home():
       <div class="wrap">
         <div class="section-head"><h2 class="section-title" id="services-h">Services</h2><a class="text-link" href="services.html">All services</a></div>
         <ul class="service-grid">{services}</ul>
+        <div class="sprints">
+          <h3>Fixed-scope sprints</h3>
+          <ol>{"".join(f'<li><h4>{e(x["title"])}</h4><p>{e(x["text"])}</p></li>' for x in consulting["engagements"])}</ol>
+        </div>
       </div>
     </section>
 
@@ -469,11 +522,7 @@ def build_home():
       </div>
     </section>
     {cta_band()}"""
-    extra = '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>\n  <script defer src="assets/v3/fold.js?v='+v("assets/v3/fold.js")+'"></script>\n  <script defer src="assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>\n  <script type="application/ld+json">' + json.dumps({
-        "@context": "https://schema.org", "@type": "Person", "name": NAME, "url": SITE, "email": "mailto:" + EMAIL,
-        "jobTitle": profile["title"], "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"},
-        "knowsAbout": ["Computational physics", "Machine learning", "CFD", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Cosmology"],
-        "image": SITE + "assets/portrait-about.webp", "sameAs": [l["href"] for l in profile["links"]]}, ensure_ascii=False) + "</script>"
+    extra = '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>\n  <script defer src="assets/v3/fold.js?v='+v("assets/v3/fold.js")+'"></script>\n  <script defer src="assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>' + ld_graph(website=True, service=True, articles=[x for x in pubs["articles"] if x.get("selected")] + [ALL_PUBS["kahler-wall"]])
     page("index.html", body, title=f"{NAME}, {profile['title']}", description=profile["lede"], transparent=True, extra=extra)
 
 
@@ -519,8 +568,9 @@ def build_services():
         <ol class="cases">{cases}</ol>
       </section>
       <section class="section" id="engagements" aria-labelledby="h-ways">
-        <h2 class="section-title" id="h-ways">How engagements work</h2>
+        <h2 class="section-title" id="h-ways">Fixed-scope sprints</h2>
         <ul class="three-col">{eng}</ul>
+        <p class="engagement-note">{e(consulting["engagement_note"])}</p>
       </section>
       <section class="section" aria-labelledby="h-process">
         <h2 class="section-title" id="h-process">How a project runs</h2>
@@ -530,14 +580,7 @@ def build_services():
     {cta_band()}"""
     page("services.html", body, title=f"Services: simulation, inference and physics expertise | {NAME}",
          description="High-fidelity simulation, thermal and flow engineering, FEA and design optimisation, Bayesian data analysis, scientific machine learning and physics expertise.",
-         active="services", extra='\n  <script type="application/ld+json">' + json.dumps({
-             "@context": "https://schema.org", "@type": "ProfessionalService", "name": f"{NAME}: simulation, inference and scientific machine learning",
-             "url": SITE + "services.html", "email": "mailto:" + EMAIL, "areaServed": "Worldwide",
-             "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"},
-             "founder": {"@type": "Person", "name": NAME, "url": SITE},
-             "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Services", "itemListElement": [
-                 {"@type": "Offer", "itemOffered": {"@type": "Service", "name": sv["title"], "description": sv["short"]}} for sv in consulting["services"]]}},
-             ensure_ascii=False) + "</script>")
+         active="services", extra=ld_graph(service=True))
 
 
 def build_work():
@@ -710,7 +753,8 @@ def build_publications():
         <div class="narrow"><ol class="refs">{talk_html}</ol></div>
       </section>
     </div>"""
-    page("publications.html", body, title=f"Publications | {NAME}", description="Journal articles, preprints and talks by Swapnil Kumar Singh in cosmology, gravitation and high-energy theory.", active="publications")
+    page("publications.html", body, title=f"Publications | {NAME}", description="Journal articles, preprints and talks by Swapnil Kumar Singh in cosmology, gravitation and high-energy theory.", active="publications",
+         extra=ld_graph(articles=pubs["articles"] + pubs["preprints"]))
 
 
 def build_about():
@@ -762,11 +806,12 @@ def build_about():
         <ul class="honours">{edu}</ul>
       </section>
     </div>"""
-    page("about.html", body, title=f"About | {NAME}", description=f"{NAME}, computational physicist in Florence: engineering simulation, Bayesian inference and theoretical cosmology.", active="about")
+    page("about.html", body, title=f"About | {NAME}", description=f"{NAME}, theoretical cosmologist and computational physicist in Florence: early-universe cosmology, engineering simulation and Bayesian inference.", active="about",
+         extra=ld_graph())
 
 
 def build_contact():
-    links = "".join(f'<li><a href="{e(l["href"])}">{e(l["label"])}</a></li>' for l in profile["links"])
+    links = "".join(f'<li><a href="{e(l["href"])}">{e(l["label"])}</a></li>' for l in LINKS)
     services = "".join(f'<li>{e(s["title"])}</li>' for s in consulting["services"])
     body = f"""
     <header class="page-head"><div class="wrap">
@@ -791,7 +836,7 @@ def build_contact():
             <h2 class="subhead" id="brief-h">Describe your project</h2>
             <p class="brief-note">Nothing is sent from this page: the brief becomes an email draft, or you can copy it.</p>
             <div class="brief-grid">
-              <label>Project type<select name="type" required>
+              <label>Project track<select name="type" required>
                 <option value="">Select</option>
                 <option>Simulation study (CFD, thermal, structural)</option>
                 <option>Bayesian modelling or data analysis</option>
@@ -809,7 +854,13 @@ def build_contact():
                 <option>Longer or ongoing</option>
                 <option>Not fixed</option>
               </select></label>
-              <label class="wide">Your email<input name="email" type="email" autocomplete="email" required></label>
+              <label>Your email<input name="email" type="email" autocomplete="email" required></label>
+              <label>NDA required?<select name="nda">
+                <option value="">Select</option>
+                <option>Yes</option>
+                <option>No</option>
+                <option>To discuss</option>
+              </select></label>
               <label class="wide">Brief summary<textarea name="summary" rows="6" required placeholder="The question, the data or models you already have, and the decision that depends on the answer."></textarea></label>
             </div>
             <div class="actions">
@@ -987,16 +1038,126 @@ def build_redirects():
 """, "utf8")
 
 
+def build_press():
+    """Media kit: neutral third-person biographies, plain-language highlights, downloads."""
+    arts = pubs["articles"]
+    journals = sorted({a["venue"] for a in arts if a.get("venue")})
+
+    def key(a):
+        first = (a["authors"][0] if a["authors"][0] != "me" else "Singh").split()[-1]
+        return f"{first}{a.get('year', '')}{a['id'].replace('-', '')}"
+
+    def names(a):
+        return " and ".join(f"Singh, {NAME.rsplit(' ', 1)[0]}" if x == "me" else x for x in a["authors"] if x != "et al.")
+
+    bib = ""
+    for a in arts:
+        f = [f"  title = {{{a['title']}}}", f"  author = {{{names(a)}}}", f"  journal = {{{a['venue']}}}", f"  year = {{{a['year']}}}"]
+        if a.get("volume"): f.append(f"  volume = {{{a['volume']}}}")
+        if a.get("pages"): f.append(f"  pages = {{{a['pages']}}}")
+        if a.get("doi"): f.append(f"  doi = {{{a['doi']}}}")
+        if a.get("arxiv"): f.append(f"  eprint = {{{a['arxiv']}}},\n  archivePrefix = {{arXiv}}")
+        bib += f"@article{{{key(a)},\n" + ",\n".join(f) + "\n}\n\n"
+    for a in pubs["preprints"]:
+        f = [f"  title = {{{a['title']}}}", f"  author = {{{names(a)}}}", f"  year = {{{a['year']}}}", f"  eprint = {{{a['arxiv']}}}", "  archivePrefix = {arXiv}"]
+        if a.get("status"): f.append(f"  note = {{{a['status']}}}")
+        bib += f"@misc{{{key(a)},\n" + ",\n".join(f) + "\n}\n\n"
+    (ROOT / "assets/press").mkdir(parents=True, exist_ok=True)
+    (ROOT / "assets/press/publications.bib").write_text(bib, "utf8")
+
+    short = (f"{NAME} is a theoretical cosmologist and computational physicist based in Florence, Italy. "
+             "He received a Bachelor of Engineering in mechanical engineering from BMS College of Engineering, Bengaluru, in 2025, "
+             "and is studying for a master's degree in physical and astrophysical sciences at the University of Florence. "
+             "His research concerns the early universe, including inflation in supergravity and string theory, primordial black holes, "
+             "and tests of cosmological models with cosmic microwave background, supernova and JWST data. "
+             "His work has appeared in journals including the European Physical Journal C, Annals of Physics and the Journal of High Energy Astrophysics.")
+    long = [short.rsplit(" His work has appeared", 1)[0],
+            ("Singh has held research appointments with groups in Japan, Italy, Poland, Taiwan, Egypt and India, including a 2026 summer research fellowship "
+             "with the National Astronomical Observatory of Japan and ENEA–Sapienza University of Rome, a 2025 Global Outstanding Youth Fellowship (TEEP) "
+             "at the Institute of Astronomy, National Tsing Hua University, and a 2025 research internship at the Institute of Theoretical Physics, University of Warsaw. "
+             f"He has authored {len(arts)} journal articles, in venues including the European Physical Journal C, Annals of Physics, Physics of the Dark Universe "
+             "and the Journal of High Energy Astrophysics. In 2026 he released, as sole author, a study of the stability wall in perturbative brane–antibrane inflation "
+             "(arXiv:2611.08491)."),
+            ("Before turning to physics, Singh worked on engineering simulation: an undergraduate thesis on bio-inspired aeroacoustics funded by the "
+             "Vision Group on Science and Technology, Government of Karnataka, and a three-year project with the Dassault Systèmes Product Innovation Lab "
+             "funded by La Fondation Dassault Systèmes. He was elected a Fellow of the Royal Society of Arts in 2023.")]
+    long_text = " ".join(long)
+    highlights = [
+        ("The Kähler stability wall in brane–antibrane inflation", "arXiv:2611.08491 (2026), sole author",
+         "Models of inflation in string theory need the size of the extra dimensions to stay fixed while inflation happens. The paper shows that there is an exact limit on how much energy can be added before that fixed size is lost, and that close to this limit the simplified equations used in most models stop being reliable.",
+         "lab.html#kahler"),
+        ("Inflation under ACT DR6 and DESI DR2", "Journal of High Energy Astrophysics 54 (2026)",
+         "New measurements of the cosmic microwave background by the Atacama Cosmology Telescope, combined with the DESI galaxy survey, narrowed the range of allowed inflation models. The study computes the predictions of several families of models and tests which remain consistent with the data.",
+         "projects/inflation-act-desi.html"),
+        ("Primordial black holes and pulsar timing arrays", "European Physical Journal C 85, 472 (2025)",
+         "Pulsar timing arrays have detected a background of low-frequency gravitational waves. The paper studies whether black holes formed in a universe that bounced, rather than beginning from a singularity, can account for the signal, and finds that a specific negative non-Gaussian signature is needed.",
+         "projects/pbh-sigw-bounce.html")]
+    hl = "".join(f'<li><p class="press-venue">{e(v)}</p><h3>{e(t)}</h3><p>{e(x)}</p><a class="text-link" href="{h}">More detail</a></li>' for t, v, x, h in highlights)
+    facts = [("Name", NAME), ("Also published as", "S. K. Singh"), ("Field", "Theoretical cosmology; computational physics"),
+             ("Based in", "Florence, Italy"),
+             ("Education", "BE Mechanical Engineering, BMS College of Engineering (2025); MS Physical and Astrophysical Sciences, University of Florence (in progress)"),
+             ("Journals", ", ".join(journals))]
+    facts_html = "".join(f"<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>" for k, v in facts)
+    facts_html += '<div><dt>Research record</dt><dd><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></dd></div>'
+    contact = MAIL_LINK.format(subject="Media%20enquiry")
+    body = f"""
+    <header class="page-head"><div class="wrap">
+      <h1>Press and media</h1>
+      <p class="lede">Biographies, research summaries, a photograph and a publication index for journalists, editors and event organisers.</p>
+      <ul class="toc"><li><a href="#bio">Biography</a></li><li><a href="#highlights">Research highlights</a></li><li><a href="#facts">Facts</a></li><li><a href="#downloads">Downloads</a></li><li><a href="#media-contact">Contact</a></li></ul>
+    </div></header>
+    <div class="wrap">
+      <section class="section" id="bio" aria-labelledby="h-bio">
+        <h2 class="section-title" id="h-bio">Biography</h2>
+        <div class="press-bios">
+          <article><div class="press-bio-head"><h3>Short, about 100 words</h3><button class="btn" type="button" data-copy="{e(short)}">Copy</button></div><p>{e(short)}</p></article>
+          <article><div class="press-bio-head"><h3>Long, about 250 words</h3><button class="btn" type="button" data-copy="{e(long_text)}">Copy</button></div>{"".join(f"<p>{e(x)}</p>" for x in long)}</article>
+        </div>
+      </section>
+      <section class="section" id="highlights" aria-labelledby="h-hl">
+        <h2 class="section-title" id="h-hl">Research highlights</h2>
+        <ol class="press-highlights">{hl}</ol>
+      </section>
+      <section class="section" id="facts" aria-labelledby="h-facts">
+        <h2 class="section-title" id="h-facts">Facts</h2>
+        <dl class="press-facts">{facts_html}</dl>
+      </section>
+      <section class="section" id="downloads" aria-labelledby="h-dl">
+        <h2 class="section-title" id="h-dl">Downloads</h2>
+        <ul class="press-downloads">
+          <li><img src="assets/portrait-public-v27.jpg" alt="{e(NAME)}" width="160" height="200" loading="lazy"><div><h3>Photograph</h3><p>JPEG, 1122 × 1402 pixels. Free to use with coverage of this work.</p><a class="btn" href="assets/portrait-public-v27.jpg" download="portrait.jpg">Download photograph</a></div></li>
+          <li><div><h3>Publication index</h3><p>BibTeX for {len(arts)} journal articles and {len(pubs["preprints"])} preprints.</p><a class="btn" href="assets/press/publications.bib" download>Download BibTeX</a></div></li>
+        </ul>
+      </section>
+      <section class="section" id="media-contact" aria-labelledby="h-mc">
+        <h2 class="section-title" id="h-mc">Media contact</h2>
+        <p class="press-contact">{contact}</p>
+        <div class="actions"><button class="btn btn-primary" type="button" data-copy="{e(EMAIL)}">Copy email</button></div>
+      </section>
+    </div>"""
+    page("press.html", body, title=f"Press and media | {NAME}",
+         description=f"Media kit for {NAME}: neutral biographies, research highlights in plain language, photograph and BibTeX publication index.",
+         extra=ld_graph())
+
+
 def build_sitemap():
-    urls = ["index.html", "services.html", "work.html", "research.html", "publications.html", "about.html", "contact.html", "lab.html"]
+    pri = {"index.html": ("weekly", "1.0"), "services.html": ("monthly", "0.9"), "research.html": ("monthly", "0.9"),
+           "publications.html": ("weekly", "0.9"), "work.html": ("monthly", "0.8"), "about.html": ("monthly", "0.8"),
+           "lab.html": ("monthly", "0.8"), "press.html": ("monthly", "0.7"), "contact.html": ("yearly", "0.6")}
+    urls = list(pri)
     urls += [f"projects/{p['slug']}.html" for p in PROJECTS if not p.get("href")]
     urls.append("research/kahler-stability-wall/")
-    body = "".join(f"  <url><loc>{SITE}{'' if u == 'index.html' else u}</loc></url>\n" for u in urls)
+    body = ""
+    for u in urls:
+        cf, pr = pri.get(u, ("monthly", "0.6"))
+        body += f"  <url><loc>{SITE}{'' if u == 'index.html' else u}</loc><lastmod>{BUILD_DATE}</lastmod><changefreq>{cf}</changefreq><priority>{pr}</priority></url>\n"
     (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n', "utf8")
-
+    bots = ["Googlebot", "Bingbot", "OAI-SearchBot", "GPTBot", "ClaudeBot", "PerplexityBot"]
+    robots = "User-agent: *\nAllow: /\n\n" + "".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + f"Sitemap: {SITE}sitemap.xml\n"
+    (ROOT / "robots.txt").write_text(robots, "utf8")
 
 if __name__ == "__main__":
     build_home(); build_services(); build_work(); build_projects(); build_research()
     build_publications(); build_about(); build_contact(); build_lab(); build_private(); build_privacy(); build_404()
-    build_redirects(); build_sitemap()
+    build_press(); build_redirects(); build_sitemap()
     print(f"Built {len(BUILT) + 1} pages, {len(REDIRECTS)} redirects and sitemap.xml")

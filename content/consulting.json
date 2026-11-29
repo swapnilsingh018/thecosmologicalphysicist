@@ -185,16 +185,16 @@
  ],
  "engagements": [
   {
-   "title": "Fixed-scope sprint, 2–4 weeks",
-   "text": "A validated CFD or thermal model, a convergence study or a Bayesian parameter-estimation pipeline, delivered with documented code and a technical report."
+   "title": "CFD and thermal validation sprint, 2–4 weeks",
+   "text": "Geometry preparation, solver set-up in ANSYS Fluent or COMSOL, a mesh-independence study, validation against a benchmark or measurement, and a documented report with scripts."
   },
   {
-   "title": "Scientific ML and AI benchmarks",
-   "text": "Physics-grounded evaluation tasks with verifiable answers, ODE and PDE solver verification, and surrogate-model prototypes for AI labs and deep-tech teams."
+   "title": "Bayesian inference and uncertainty pipeline",
+   "text": "MCMC calibration of models against data, likelihood engineering with full covariances, uncertainty quantification, and production Python code your team can run."
   },
   {
-   "title": "Technical review and advisory",
-   "text": "Hourly or retainer review of numerical methods, solver stability and uncertainty quantification, under NDA where required."
+   "title": "Scientific ML surrogates and AI physics benchmarks",
+   "text": "Surrogate models and custom ODE and PDE solvers with verified accuracy, and graduate- and research-level physics evaluation tasks with verifiable answers for AI labs."
   }
  ],
  "audiences": [
@@ -233,5 +233,6 @@
    "outcome": "H₀ = 69.47 ± 0.17 km s⁻¹ Mpc⁻¹; a mild 1.87σ trend, with its significance calibrated rather than assumed.",
    "slug": "running-hubble"
   }
- ]
+ ],
+ "engagement_note": "Technical review and advisory work is available hourly or on retainer, under NDA where required."
 }

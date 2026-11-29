@@ -12,12 +12,12 @@
     e.preventDefault();
     const f = new FormData(form);
     const type = (f.get('type') || '').trim(), timeline = (f.get('timeline') || '').trim();
-    const email = (f.get('email') || '').trim(), summary = (f.get('summary') || '').trim();
-    const missing = [!type && 'project type', !email && 'your email', !summary && 'a brief summary'].filter(Boolean);
+    const email = (f.get('email') || '').trim(), summary = (f.get('summary') || '').trim(), nda = (f.get('nda') || '').trim();
+    const missing = [!type && 'a project track', !email && 'your email', !summary && 'a brief summary'].filter(Boolean);
     if (missing.length) { status.textContent = `Please add ${missing.join(', ')}.`; return; }
     if (!form.querySelector('[name="email"]').checkValidity()) { status.textContent = 'Please check your email address.'; return; }
     const subject = `Project brief: ${type}`;
-    const body = `Project type: ${type}\nTimeline: ${timeline || 'Not stated'}\nReply to: ${email}\n\n${summary}\n`;
+    const body = `Project track: ${type}\nTimeline: ${timeline || 'Not stated'}\nNDA required: ${nda || 'Not stated'}\nReply to: ${email}\n\n${summary}\n`;
     if (via === 'copy') {
       try { await navigator.clipboard.writeText(`To: ${to}\nSubject: ${subject}\n\n${body}`); status.textContent = `Brief copied. Paste it into an email to ${to}.`; }
       catch { status.textContent = `Copying is blocked in this browser. Please write to ${to}.`; }
