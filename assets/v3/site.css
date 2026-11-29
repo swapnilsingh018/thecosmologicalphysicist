@@ -799,3 +799,28 @@ code { font-family: var(--sans); }
   html.motion-ready .reveal { opacity: 1 !important; transform: none !important; }
   a { text-decoration: none; }
 }
+.funding-total { margin: -1rem 0 1.75rem; font: 400 .9375rem/1.5 var(--sans); color: var(--ink-3); }
+.funding-total strong { font: 400 1.6rem/1 var(--display); color: var(--disk); margin-right: .5rem; font-weight: 400; }
+
+/* Funding and impact */
+.fund { max-width: 54rem; }
+.fund-total { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1rem; margin: 0 0 1.25rem; font: 400 .9375rem/1.5 var(--sans); color: var(--ink-3); }
+.fund-total strong { font: 400 clamp(2.4rem, 4.4vw, 3.4rem)/1 var(--display); color: var(--ink); font-variant-numeric: lining-nums; font-weight: 400; }
+.fund-bar { display: flex; gap: 2px; height: 10px; margin-bottom: 1.25rem; }
+.fund-bar span { flex-basis: 0; min-width: 4px; border-radius: 1px; }
+.f0 { background: var(--disk); }
+.f1 { background: #b9824b; }
+.f2 { background: #8b857a; }
+.fund-list { list-style: none; margin: 0; padding: 0; }
+.fund-list li { display: grid; grid-template-columns: 12px 7.5rem minmax(0, 1fr) 3rem; gap: 1rem; align-items: baseline; padding: .85rem 0; border-top: 1px solid var(--rule); }
+.fund-list i { width: 10px; height: 10px; border-radius: 1px; align-self: center; }
+.fund-list strong { font: 400 1.2rem/1.2 var(--display); color: var(--ink); font-weight: 400; font-variant-numeric: lining-nums; }
+.fund-list span { color: var(--ink-2); font-size: 1.0625rem; line-height: 1.5; }
+.fund-list em { font: 400 .875rem/1.5 var(--sans); font-style: normal; color: var(--ink-3); text-align: right; }
+.impact-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); margin: 3rem 0 0; border-top: 1px solid var(--rule); }
+.impact-grid > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .6rem; padding: 1.6rem 1.25rem 0 0; }
+.impact-grid > div + div { padding-left: 1.25rem; border-left: 1px solid var(--rule); }
+.impact-grid dd { margin: 0; font: 400 clamp(1.9rem, 3vw, 2.5rem)/1 var(--display); color: var(--disk); font-variant-numeric: lining-nums; }
+.impact-grid dt { font: 400 .8125rem/1.45 var(--sans); color: var(--ink-3); }
+@media (max-width: 960px) { .impact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .impact-grid > div + div { border-left: 0; padding-left: 0; } .impact-grid > div:nth-child(2n) { padding-left: 1.25rem; border-left: 1px solid var(--rule); } .impact-grid > div { padding-bottom: 1.25rem; } }
+@media (max-width: 640px) { .fund-list li { grid-template-columns: 12px minmax(0, 1fr) 3rem; } .fund-list span { grid-column: 2 / -1; } }

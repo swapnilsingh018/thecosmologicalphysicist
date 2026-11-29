@@ -111,7 +111,7 @@ def footer(prefix=""):
     <div class="wrap top">
       <div class="footer-lead">
         <h2>{e(NAME)}</h2>
-        <p>{e(profile["title"])}, Florence, Italy. Simulation, inference and theory for engineering and research teams.</p>
+        <p>Florence, Italy</p>
         <a class="email" href="mailto:{EMAIL}">{EMAIL}</a>
       </div>
       <div><h3>Services</h3><ul>{services}</ul></div>
@@ -180,13 +180,13 @@ def work_card(p, prefix=""):
     </a></li>"""
 
 
-def cta_band(title="Collaborations and engineering projects", text="Enquiries about research collaborations, engineering studies and data analysis are welcome by email.", prefix=""):
+def cta_band(title="Contact", text="Research collaborations, engineering studies and data analysis.", prefix=""):
     return f"""
     <section class="cta-band" aria-labelledby="cta-h">
       <div class="wrap">
         <h2 id="cta-h">{e(title)}</h2>
         <p>{e(text)}</p>
-        <div class="actions"><a class="btn btn-primary" href="{prefix}contact.html">Contact</a><a class="btn" href="mailto:{EMAIL}">{EMAIL}</a></div>
+        <div class="actions"><a class="btn btn-primary" href="mailto:{EMAIL}">Write an email</a><a class="btn" href="{prefix}contact.html">Contact details</a></div>
       </div>
     </section>"""
 
@@ -547,7 +547,7 @@ def build_work():
     </div></header>
     <div class="wrap">{groups}
     </div>
-    {cta_band("Need something similar?")}"""
+"""
     page("work.html", body, title=f"Work: case studies | {NAME}", description="Case studies in simulation, engineering analysis, Bayesian inference and theoretical physics.", active="work")
 
 
@@ -594,7 +594,7 @@ def build_projects():
         <aside class="margin"><dl class="facts">{facts}{tools}</dl></aside>
       </div>
     </div>
-    {cta_band("Need something similar?", prefix="../")}"""
+"""
         extra = '\n  <script defer src="../assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>' if p.get("figure") else ""
         page(f"projects/{p['slug']}.html", body, title=f"{p['title']} | {NAME}", description=p["question"], active="work", extra=extra)
 
@@ -732,6 +732,7 @@ def build_about():
       </section>
       <section class="section" aria-labelledby="h-funding">
         <h2 class="section-title" id="h-funding">Research funding</h2>
+        <p class="funding-total"><strong>₹{sum(int(''.join(c for c in f["amount"] if c.isdigit())) for f in profile["funding"]):,}</strong> in total, from {len(profile["funding"])} competitive awards</p>
         <ul class="honours funding">{funding}</ul>
       </section>
       <section class="section" aria-labelledby="h-stack">
@@ -742,8 +743,7 @@ def build_about():
         <h2 class="section-title" id="h-edu">Education</h2>
         <ul class="honours">{edu}</ul>
       </section>
-    </div>
-    {cta_band()}"""
+    </div>"""
     page("about.html", body, title=f"About | {NAME}", description=f"{NAME}, computational physicist in Florence: engineering simulation, Bayesian inference and theoretical cosmology.", active="about")
 
 
@@ -753,14 +753,14 @@ def build_contact():
     body = f"""
     <header class="page-head"><div class="wrap">
       <h1>Contact</h1>
-      <p class="lede">For research collaborations and engineering projects. Access to the research portfolio is available on request.</p>
+      <p class="lede">Research collaborations, engineering studies and data analysis.</p>
     </div></header>
     <div class="wrap">
       <div class="contact-grid section">
         <div class="contact-card">
           <h2>Email</h2>
           <a class="email-big" href="mailto:{EMAIL}?subject=Project%20enquiry">{EMAIL}</a>
-          <div class="actions"><a class="btn btn-primary" href="mailto:{EMAIL}?subject=Enquiry">Write an email</a><a class="btn" href="mailto:{EMAIL}?subject=Portfolio%20access%20request">Request portfolio access</a></div>
+          <div class="actions"><a class="btn btn-primary" href="mailto:{EMAIL}?subject=Enquiry">Write an email</a></div>
           <dl class="facts">
             <div><dt>Based in</dt><dd>Florence, Italy (CET)</dd></div>
             <div><dt>Working</dt><dd>Remotely, with teams anywhere</dd></div>
@@ -825,7 +825,7 @@ def build_private():
         <label for="pw">Access code</label>
         <div class="private-row"><input id="pw" type="password" required minlength="10" autocomplete="current-password"><button class="btn btn-primary" type="submit">Open portfolio</button></div>
         <p class="private-status" data-private-status aria-live="polite"></p>
-        <p class="private-request">No access code? <a href="mailto:{EMAIL}?subject=Portfolio%20access%20request">Request access by email</a>.</p>
+        <p class="private-request">Access codes are issued by email: <a href="mailto:{EMAIL}?subject=Portfolio%20access">{EMAIL}</a></p>
       </form>
       <div class="wb-meta" data-wb-meta hidden><span data-wb-updated></span><button class="btn" type="button" data-wb-print>Print or save as PDF</button><button class="btn" type="button" data-wb-lock>Close portfolio</button></div>
     </div></header>

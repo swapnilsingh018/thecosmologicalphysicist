@@ -211,11 +211,29 @@
       h('p', { class: 'idea-next' }, h('span', null, 'Proposed next step'), i.next))));
   }
 
+  function impact() {
+    const I = W.impact, total = I.funding.reduce((a, f) => a + f.amount, 0);
+    const inr = n => '₹' + n.toLocaleString('en-GB');
+    return [
+      h('div', { class: 'fund' },
+        h('p', { class: 'fund-total' }, h('strong', null, inr(total)), `competitive research funding from ${I.funding.length} awards`),
+        h('div', { class: 'fund-bar', role: 'img', 'aria-label': I.funding.map(f => `${inr(f.amount)} from ${f.source}`).join('; ') },
+          I.funding.map((f, i) => h('span', { class: `f${i}`, style: `flex-grow:${f.amount}` }))),
+        h('ol', { class: 'fund-list' }, I.funding.map((f, i) => h('li', null,
+          h('i', { class: `f${i}`, 'aria-hidden': 'true' }),
+          h('strong', null, inr(f.amount)),
+          h('span', null, `${f.source}. ${f.for}.`),
+          h('em', null, `${Math.round((100 * f.amount) / total)}%`))))),
+      h('dl', { class: 'impact-grid' }, I.figures.map(([v, l]) => h('div', null, h('dt', null, l), h('dd', null, v))))
+    ];
+  }
+
   const SECTIONS = [
     ['methods', 'Methods and results', 'The methods behind the projects below and the results each produced.', capabilities],
     ['projects', 'Projects', 'Seven projects with their workflows. Select a step to see its method, the check applied and the code used.', cases],
     ['code', 'Code and reproduction', 'How the analyses are packaged so that every number can be regenerated.', code],
     ['manuscripts', 'Manuscripts in preparation', null, manuscripts],
+    ['impact', 'Funding and impact', null, impact],
     ['directions', 'Research directions', 'Open problems that follow directly from the work above.', directions]
   ];
 
