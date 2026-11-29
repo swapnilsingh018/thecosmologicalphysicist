@@ -161,7 +161,7 @@ def footer(prefix=""):
     services = "".join(f'<li><a href="{prefix}services.html#{s["id"]}">{e(s["title"])}</a></li>' for s in consulting["services"])
     pages = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in
                     [("Work", "work.html"), ("Research", "research.html"), ("Publications", "publications.html"),
-                     ("Interactive lab", "lab.html"), ("About", "about.html"), ("Press", "press.html")])
+                     ("Interactive lab", "lab.html"), ("About", "about.html")])
     return f"""
   <footer class="site-footer" id="contact">
     <div class="wrap top">
@@ -174,7 +174,7 @@ def footer(prefix=""):
       <div><h3>Profiles</h3><ul>{links}</ul></div>
     </div>
     <div class="wrap bottom">
-      <span>© {YEAR} {e(NAME)} · Florence, Italy (CET)</span>
+      <span>© {YEAR} {e(NAME)} · Florence, Italy</span>
       <span class="footer-small"><a href="{prefix}privacy.html">Privacy</a></span>
     </div>
   </footer>
@@ -206,9 +206,9 @@ def metrics_band(cls=""):
     lakh = M["funding_inr"] / 1e6
     outputs = N_PAPERS + len(pubs["talks"])
     tiles = [
-        (f"{outputs // 10 * 10}+", "publications, manuscripts and talks", ""),
-        (M.get("citations_display", str(M["citations"])), "citations", ""),
-        (f"{len(PROJECTS)}", "research and engineering projects", ""),
+        (f"{len(pubs['articles'])}", "journal articles", ""),
+        (f"{len(pubs['preprints'])}", "preprints on arXiv", ""),
+        (str(M["citations"]), "citations on INSPIRE-HEP", ' data-live="cites"'),
         (f"{M['groups']}", f"research groups in {M['countries']} countries", ""),
         (f"₹{lakh:.2f}M", "competitive research funding", ""),
     ]
@@ -405,7 +405,7 @@ def figure_block(key, prefix=""):
         <div><dt>Recollapse in</dt><dd data-out="crunch"></dd></div>
         <div><dt>Equation of state today</dt><dd data-out="w"></dd></div>
       </dl>
-      <p class="fig-cap">Best-fitting solutions integrated forward with the paper's own code, for DESI DR2 BAO and CMB combined with each supernova sample. The ring marks turnaround, the filled dot the crunch; dashed: ΛCDM.</p>
+      <p class="fig-cap"><b>Fit to data.</b> Best-fitting solutions integrated forward with the paper's own code, for DESI DR2 BAO and CMB combined with each supernova sample. The ring marks turnaround, the filled dot the crunch; dashed: ΛCDM.</p>
     </div>"""
     if key == "lrd":
         return f"""<div class="fig-panel" data-figure="lrd">{data}
@@ -416,7 +416,7 @@ def figure_block(key, prefix=""):
         <h4>Little red dots per JWST field</h4>
         <ol class="bars" data-bars></ol>
       </div>
-      <p class="fig-cap">Number densities corrected for completeness, purity and redshift migration (m<sub>F444W</sub> ≤ 27). The curve is the best-fitting model with a peak at z = 5.24.</p>
+      <p class="fig-cap"><b>Measured.</b> Number densities corrected for completeness, purity and redshift migration (m<sub>F444W</sub> ≤ 27). The curve is the best-fitting model with a peak at z = 5.24.</p>
     </div>"""
     if key == "wavedm":
         return f"""<div class="fig-panel" data-figure="wavedm">{data}
@@ -432,12 +432,13 @@ def figure_block(key, prefix=""):
         <div class="meter" data-meter aria-hidden="true"><i></i></div>
         <p class="fig-note">Depth, not area, breaks the degeneracy with galaxy physics.</p>
       </div>
-      <p class="fig-cap">Left: the suppression used in the paper, n<sub>ψ</sub>/n<sub>CDM</sub> = [1 + (M/M₀)<sup>−2</sup>]<sup>−1</sup> with M₀ = 2.4 × 10¹⁰ m₂₂<sup>−4/3</sup> M☉. Right: forecast 95% limits with all galaxy physics refitted.</p>
+      <p class="fig-cap"><b>Analytical model and forecast.</b> Left: the suppression used in the paper, n<sub>ψ</sub>/n<sub>CDM</sub> = [1 + (M/M₀)<sup>−2</sup>]<sup>−1</sup> with M₀ = 2.4 × 10¹⁰ m₂₂<sup>−4/3</sup> M☉. Right: forecast 95% limits with all galaxy physics refitted.</p>
     </div>"""
     if key == "fold":
         return f"""<div class="fig-panel fig-panel-fold"><div class="fig-plot">{fig_fold_interactive()}</div>
       <div class="fig-read"><p>Drag <span class="math">a</span> toward zero. Near the wall the potential reduces to <span class="math">V = x<sup>3</sup>/3 − a x</span>: the minimum and the barrier close in on each other, the barrier height falls as <span class="math">a<sup>3/2</sup></span> and the curvature as <span class="math">a<sup>1/2</sup></span>.</p>
-      <div class="actions"><a class="btn" href="{prefix}lab.html#kahler">Open the 3D model</a></div></div></div>"""
+      <div class="actions"><a class="btn" href="{prefix}lab.html#kahler">Open the 3D model</a></div></div>
+      <p class="fig-cap"><b>Analytical model.</b> The normal form of the potential near the stability wall, from arXiv:2611.08491; no data are plotted.</p></div>"""
     return ""
 
 
@@ -488,12 +489,19 @@ def build_home():
 
     <section class="band" aria-label="Record in numbers"><div class="wrap">{metrics_band()}</div></section>
 
+    <section class="section section-tight" aria-label="Collaborations and technical skill set">
+      <div class="wrap">
+        {orgs_block()}
+        {toolkit_block()}
+      </div>
+    </section>
+
     <section class="section" aria-labelledby="services-h">
       <div class="wrap">
         <div class="section-head"><h2 class="section-title" id="services-h">Services</h2><a class="text-link" href="services.html">All services</a></div>
         <ul class="service-grid">{services}</ul>
         <div class="sprints">
-          <h3>Fixed-scope sprints</h3>
+          <h3>Engagement models</h3>
           <ol>{"".join(f'<li><h4>{e(x["title"])}</h4><p>{e(x["text"])}</p></li>' for x in consulting["engagements"])}</ol>
         </div>
       </div>
@@ -524,8 +532,6 @@ def build_home():
       <div class="wrap">
         <div class="section-head"><h2 class="section-title" id="rec-h">Recognition</h2><a class="text-link" href="about.html">About</a></div>
         <ul class="honours">{honours}</ul>
-        {orgs_block()}
-        {toolkit_block()}
       </div>
     </section>
     {cta_band()}"""
@@ -574,8 +580,12 @@ def build_services():
         <h2 class="section-title" id="h-cases">Case studies</h2>
         <ol class="cases">{cases}</ol>
       </section>
+      <section class="section" id="skills" aria-labelledby="h-skills">
+        <h2 class="section-title" id="h-skills">Technical skill set</h2>
+        {toolkit_block(heading=False)}
+      </section>
       <section class="section" id="engagements" aria-labelledby="h-ways">
-        <h2 class="section-title" id="h-ways">Fixed-scope sprints</h2>
+        <h2 class="section-title" id="h-ways">Engagement models</h2>
         <ul class="three-col">{eng}</ul>
         <p class="engagement-note">{e(consulting["engagement_note"])}</p>
       </section>
@@ -725,9 +735,10 @@ def project_row(p):
     return f"""<li class="project-row"><a href="{project_href(p['slug'])}"><div><h3>{e(p['title'])}</h3><p>{e(p['question'])}</p></div><div class="meta">{e(meta)}</div></a></li>"""
 
 
-def toolkit_block():
+def toolkit_block(heading=True):
     rows = "".join(f'<div><dt>{e(t["area"])}</dt><dd>{e(t["items"])}</dd></div>' for t in profile["toolkit"])
-    return f'<div class="toolkit"><h2>Technical stack</h2><dl>{rows}</dl></div>'
+    head = "<h2>Technical skill set</h2>" if heading else ""
+    return f'<div class="toolkit{"" if heading else " toolkit-bare"}">{head}<dl>{rows}</dl></div>'
 
 
 def orgs_block(heading="Research and engineering with"):
@@ -778,7 +789,7 @@ def build_about():
     where = "".join(f'<li><a href="{project_href(a["project"])}"><strong>{e(a["org"])}</strong><span>{e(a["role"])}, {e(a["dates"])}</span></a></li>' for a in roles)
     honours = "".join(f'<li><strong>{e(h["title"])}</strong><span>{e(h["org"])}, {e(h["year"])}</span></li>' for h in profile["honours"])
     funding = "".join(f'<li><strong>{e(f["amount"])}</strong><span>{e(f["source"])}. {e(f["for"])}.</span></li>' for f in profile["funding"])
-    stack = "".join(f"<div><dt>{e(s['area'])}</dt><dd>{e(s['items'])}</dd></div>" for s in profile["stack"])
+    stack = "".join(f"<div><dt>{e(s['area'])}</dt><dd>{e(s['items'])}</dd></div>" for s in profile["toolkit"] + [x for x in profile["stack"] if x["area"] in ("Physics codes", "Data")])
     edu = "".join(f'<li><strong>{e(x["degree"])}</strong><span>{e(x["place"])}, {e(x["dates"])}</span></li>' for x in profile["education"])
     body = f"""
     <header class="page-head"><div class="wrap">
@@ -809,7 +820,7 @@ def build_about():
         <ul class="honours funding">{funding}</ul>
       </section>
       <section class="section" aria-labelledby="h-stack">
-        <h2 class="section-title" id="h-stack">Tools and data</h2>
+        <h2 class="section-title" id="h-stack">Technical skill set</h2>
         <dl class="skills">{stack}</dl>
       </section>
       <section class="section" aria-labelledby="h-edu">
@@ -847,7 +858,9 @@ def build_contact():
             <h2 class="subhead" id="brief-h">Describe your project</h2>
             <p class="brief-note">Nothing is sent from this page: the brief becomes an email draft, or you can copy it.</p>
             <div class="brief-grid">
-              <label>Project track<select name="type" required>
+              <label>Name / company<input name="name" type="text" autocomplete="organization" required></label>
+              <label>Work email<input name="email" type="email" autocomplete="email" required></label>
+              <label>Project area<select name="type" required>
                 <option value="">Select</option>
                 <option>Simulation study (CFD, thermal, structural)</option>
                 <option>Bayesian modelling or data analysis</option>
@@ -865,7 +878,6 @@ def build_contact():
                 <option>Longer or ongoing</option>
                 <option>Not fixed</option>
               </select></label>
-              <label>Your email<input name="email" type="email" autocomplete="email" required></label>
               <label>NDA required?<select name="nda">
                 <option value="">Select</option>
                 <option>Yes</option>
@@ -940,7 +952,7 @@ def build_lab():
             </dl>
             <p class="fig-tip" data-out="state" aria-live="polite"></p>
           </div>
-          <p class="fig-cap">Forward-time, centred-space scheme. The same verification, exact or manufactured solutions with measured convergence order, is applied to production CFD and thermal models before their results are used.</p>
+          <p class="fig-cap"><b>Computed live in your browser.</b> Forward-time, centred-space scheme. The same verification, exact or manufactured solutions with measured convergence order, is applied to production CFD and thermal models before their results are used.</p>
         </div>
       </section>
 
@@ -963,7 +975,7 @@ def build_lab():
               <div><dt>Acceptance rate</dt><dd data-out="acc">—</dd></div>
             </dl>
           </div>
-          <p class="fig-cap">Flat priors and known noise. The same checks, a sampler compared with a known answer and injections with known truths, are used in the full-covariance supernova and JWST analyses on the work pages.</p>
+          <p class="fig-cap"><b>Computed live on synthetic data.</b> Flat priors and known noise. The same checks, a sampler compared with a known answer and injections with known truths, are used in the full-covariance supernova and JWST analyses on the work pages.</p>
         </div>
       </section>
     </div>"""
@@ -1049,112 +1061,10 @@ def build_redirects():
 """, "utf8")
 
 
-def build_press():
-    """Media kit: neutral third-person biographies, plain-language highlights, downloads."""
-    arts = pubs["articles"]
-    journals = sorted({a["venue"] for a in arts if a.get("venue")})
-
-    def key(a):
-        first = (a["authors"][0] if a["authors"][0] != "me" else "Singh").split()[-1]
-        return f"{first}{a.get('year', '')}{a['id'].replace('-', '')}"
-
-    def names(a):
-        return " and ".join(f"Singh, {NAME.rsplit(' ', 1)[0]}" if x == "me" else x for x in a["authors"] if x != "et al.")
-
-    bib = ""
-    for a in arts:
-        f = [f"  title = {{{a['title']}}}", f"  author = {{{names(a)}}}", f"  journal = {{{a['venue']}}}", f"  year = {{{a['year']}}}"]
-        if a.get("volume"): f.append(f"  volume = {{{a['volume']}}}")
-        if a.get("pages"): f.append(f"  pages = {{{a['pages']}}}")
-        if a.get("doi"): f.append(f"  doi = {{{a['doi']}}}")
-        if a.get("arxiv"): f.append(f"  eprint = {{{a['arxiv']}}},\n  archivePrefix = {{arXiv}}")
-        bib += f"@article{{{key(a)},\n" + ",\n".join(f) + "\n}\n\n"
-    for a in pubs["preprints"]:
-        f = [f"  title = {{{a['title']}}}", f"  author = {{{names(a)}}}", f"  year = {{{a['year']}}}", f"  eprint = {{{a['arxiv']}}}", "  archivePrefix = {arXiv}"]
-        if a.get("status"): f.append(f"  note = {{{a['status']}}}")
-        bib += f"@misc{{{key(a)},\n" + ",\n".join(f) + "\n}\n\n"
-    (ROOT / "assets/press").mkdir(parents=True, exist_ok=True)
-    (ROOT / "assets/press/publications.bib").write_text(bib, "utf8")
-
-    short = (f"{NAME} is a theoretical cosmologist and computational physicist based in Florence, Italy. "
-             "He received a Bachelor of Engineering in mechanical engineering from BMS College of Engineering, Bengaluru, in 2025, "
-             "and is studying for a master's degree in physical and astrophysical sciences at the University of Florence. "
-             "His research concerns the early universe, including inflation in supergravity and string theory, primordial black holes, "
-             "and tests of cosmological models with cosmic microwave background, supernova and JWST data. "
-             "His work has appeared in journals including the European Physical Journal C, Annals of Physics and the Journal of High Energy Astrophysics.")
-    long = [short.rsplit(" His work has appeared", 1)[0],
-            ("Singh has held research appointments with groups in Japan, Italy, Poland, Taiwan, Egypt and India, including a 2026 summer research fellowship "
-             "with the National Astronomical Observatory of Japan and ENEA–Sapienza University of Rome, a 2025 Global Outstanding Youth Fellowship (TEEP) "
-             "at the Institute of Astronomy, National Tsing Hua University, and a 2025 research internship at the Institute of Theoretical Physics, University of Warsaw. "
-             f"He has authored {len(arts)} journal articles, in venues including the European Physical Journal C, Annals of Physics, Physics of the Dark Universe "
-             "and the Journal of High Energy Astrophysics. In 2026 he released, as sole author, a study of the stability wall in perturbative brane–antibrane inflation "
-             "(arXiv:2611.08491)."),
-            ("Before turning to physics, Singh worked on engineering simulation: an undergraduate thesis on bio-inspired aeroacoustics funded by the "
-             "Vision Group on Science and Technology, Government of Karnataka, and a three-year project with the Dassault Systèmes Product Innovation Lab "
-             "funded by La Fondation Dassault Systèmes. He was elected a Fellow of the Royal Society of Arts in 2023.")]
-    long_text = " ".join(long)
-    highlights = [
-        ("The Kähler stability wall in brane–antibrane inflation", "arXiv:2611.08491 (2026), sole author",
-         "Models of inflation in string theory need the size of the extra dimensions to stay fixed while inflation happens. The paper shows that there is an exact limit on how much energy can be added before that fixed size is lost, and that close to this limit the simplified equations used in most models stop being reliable.",
-         "lab.html#kahler"),
-        ("Inflation under ACT DR6 and DESI DR2", "Journal of High Energy Astrophysics 54 (2026)",
-         "New measurements of the cosmic microwave background by the Atacama Cosmology Telescope, combined with the DESI galaxy survey, narrowed the range of allowed inflation models. The study computes the predictions of several families of models and tests which remain consistent with the data.",
-         "projects/inflation-act-desi.html"),
-        ("Primordial black holes and pulsar timing arrays", "European Physical Journal C 85, 472 (2025)",
-         "Pulsar timing arrays have detected a background of low-frequency gravitational waves. The paper studies whether black holes formed in a universe that bounced, rather than beginning from a singularity, can account for the signal, and finds that a specific negative non-Gaussian signature is needed.",
-         "projects/pbh-sigw-bounce.html")]
-    hl = "".join(f'<li><p class="press-venue">{e(v)}</p><h3>{e(t)}</h3><p>{e(x)}</p><a class="text-link" href="{h}">More detail</a></li>' for t, v, x, h in highlights)
-    facts = [("Name", NAME), ("Also published as", "S. K. Singh"), ("Field", "Theoretical cosmology; computational physics"),
-             ("Based in", "Florence, Italy"),
-             ("Education", "BE Mechanical Engineering, BMS College of Engineering (2025); MS Physical and Astrophysical Sciences, University of Florence (in progress)"),
-             ("Journals", ", ".join(journals))]
-    facts_html = "".join(f"<div><dt>{e(k)}</dt><dd>{e(v)}</dd></div>" for k, v in facts)
-    facts_html += '<div><dt>Research record</dt><dd><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></dd></div>'
-    contact = MAIL_LINK.format(subject="Media%20enquiry")
-    body = f"""
-    <header class="page-head"><div class="wrap">
-      <h1>Press and media</h1>
-      <p class="lede">Biographies, research summaries, a photograph and a publication index for journalists, editors and event organisers.</p>
-      <ul class="toc"><li><a href="#bio">Biography</a></li><li><a href="#highlights">Research highlights</a></li><li><a href="#facts">Facts</a></li><li><a href="#downloads">Downloads</a></li><li><a href="#media-contact">Contact</a></li></ul>
-    </div></header>
-    <div class="wrap">
-      <section class="section" id="bio" aria-labelledby="h-bio">
-        <h2 class="section-title" id="h-bio">Biography</h2>
-        <div class="press-bios">
-          <article><div class="press-bio-head"><h3>Short, about 100 words</h3><button class="btn" type="button" data-copy="{e(short)}">Copy</button></div><p>{e(short)}</p></article>
-          <article><div class="press-bio-head"><h3>Long, about 250 words</h3><button class="btn" type="button" data-copy="{e(long_text)}">Copy</button></div>{"".join(f"<p>{e(x)}</p>" for x in long)}</article>
-        </div>
-      </section>
-      <section class="section" id="highlights" aria-labelledby="h-hl">
-        <h2 class="section-title" id="h-hl">Research highlights</h2>
-        <ol class="press-highlights">{hl}</ol>
-      </section>
-      <section class="section" id="facts" aria-labelledby="h-facts">
-        <h2 class="section-title" id="h-facts">Facts</h2>
-        <dl class="press-facts">{facts_html}</dl>
-      </section>
-      <section class="section" id="downloads" aria-labelledby="h-dl">
-        <h2 class="section-title" id="h-dl">Downloads</h2>
-        <ul class="press-downloads">
-          <li><img src="assets/portrait-public-v27.jpg" alt="{e(NAME)}" width="160" height="200" loading="lazy"><div><h3>Photograph</h3><p>JPEG, 1122 × 1402 pixels. Free to use with coverage of this work.</p><a class="btn" href="assets/portrait-public-v27.jpg" download="portrait.jpg">Download photograph</a></div></li>
-          <li><div><h3>Publication index</h3><p>BibTeX for {len(arts)} journal articles and {len(pubs["preprints"])} preprints.</p><a class="btn" href="assets/press/publications.bib" download>Download BibTeX</a></div></li>
-        </ul>
-      </section>
-      <section class="section" id="media-contact" aria-labelledby="h-mc">
-        <h2 class="section-title" id="h-mc">Media contact</h2>
-        <p class="press-contact">{contact}</p>
-        <div class="actions"><button class="btn btn-primary" type="button" data-copy="{e(EMAIL)}">Copy email</button></div>
-      </section>
-    </div>"""
-    page("press.html", body, title=f"Press and media | {NAME}",
-         description=f"Media kit for {NAME}: neutral biographies, research highlights in plain language, photograph and BibTeX publication index.",
-         extra=ld_graph())
-
-
 def build_sitemap():
     pri = {"index.html": ("weekly", "1.0"), "services.html": ("monthly", "0.9"), "research.html": ("monthly", "0.9"),
            "publications.html": ("weekly", "0.9"), "work.html": ("monthly", "0.8"), "about.html": ("monthly", "0.8"),
-           "lab.html": ("monthly", "0.8"), "press.html": ("monthly", "0.7"), "contact.html": ("yearly", "0.6")}
+           "lab.html": ("monthly", "0.8"), "contact.html": ("yearly", "0.6")}
     urls = list(pri)
     urls += [f"projects/{p['slug']}.html" for p in PROJECTS if not p.get("href")]
     urls.append("research/kahler-stability-wall/")
@@ -1170,5 +1080,5 @@ def build_sitemap():
 if __name__ == "__main__":
     build_home(); build_services(); build_work(); build_projects(); build_research()
     build_publications(); build_about(); build_contact(); build_lab(); build_private(); build_privacy(); build_404()
-    build_press(); build_redirects(); build_sitemap()
+    build_redirects(); build_sitemap()
     print(f"Built {len(BUILT) + 1} pages, {len(REDIRECTS)} redirects and sitemap.xml")

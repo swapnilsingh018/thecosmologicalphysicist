@@ -9,7 +9,7 @@ const read = f => readFileSync(join(root, f), 'utf8');
 const projects = JSON.parse(read('content/projects.json')).projects;
 const pubs = JSON.parse(read('content/publications.json'));
 
-const pages = ['index.html', 'services.html', 'work.html', 'research.html', 'publications.html', 'about.html', 'contact.html', 'lab.html', 'press.html', 'privacy.html',
+const pages = ['index.html', 'services.html', 'work.html', 'research.html', 'publications.html', 'about.html', 'contact.html', 'lab.html', 'privacy.html',
   ...projects.filter(p => !p.href).map(p => `projects/${p.slug}.html`)];
 
 for (const page of pages) {
@@ -20,7 +20,7 @@ for (const page of pages) {
   assert.match(html, /class="site-header"/, `${page}: header`);
   assert.match(html, /<footer class="site-footer" id="contact">/, `${page}: footer with contact`);
   assert.doesNotMatch(html, /data-visitor|unique visitors/i, `${page}: no visitor counter`);
-  assert.match(html, /Florence, Italy \(CET\)/, `${page}: footer location`);
+  assert.match(html, /· Florence, Italy<\/span>/, `${page}: footer location`);
   assert.match(html, /<a class="skip-link" href="#main">/, `${page}: skip link`);
   assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, `${page}: exactly one h1`);
   // No third-party fonts, chat or trackers other than the cookie-free counter.
@@ -81,18 +81,19 @@ console.log(`PASS: ${pages.length} pages share one system; publications complete
   console.log('PASS: brief form, copy button, lab demos, JSON-LD, case studies.');
 }
 
-// Entity SEO: one connected graph, press kit, crawler access, sitemap metadata.
+// Entity SEO: one connected graph, crawler access, sitemap metadata.
 {
-  const home = read('index.html'), press = read('press.html'), robots = read('robots.txt'), sitemap = read('sitemap.xml');
+  const home = read('index.html'), robots = read('robots.txt'), sitemap = read('sitemap.xml');
   assert.match(home, /"@graph"/, 'home: JSON-LD @graph');
   for (const t of ['"Person"', '"ProfessionalService"', '"ScholarlyArticle"', '"WebSite"']) assert.ok(home.includes(t), `home: ${t} in graph`);
   assert.match(home, /og-card\.png/, 'home: OpenGraph card');
-  assert.match(press, /Short, about 100 words/, 'press: short biography');
-  assert.match(press, /publications\.bib/, 'press: BibTeX download');
+  assert.ok(!existsSync(join(root, 'press.html')), 'no press page');
+  assert.match(home, /Engineer and Computational Physicist/, 'home: engineer title');
+  assert.match(home, /Technical skill set/, 'home: technical skill set');
   for (const b of ['GPTBot', 'ClaudeBot', 'PerplexityBot', 'OAI-SearchBot', 'Googlebot', 'Bingbot']) assert.ok(robots.includes(`User-agent: ${b}`), `robots: ${b}`);
   assert.match(sitemap, /<lastmod>\d{4}-\d\d-\d\d<\/lastmod><changefreq>\w+<\/changefreq><priority>[\d.]+<\/priority>/, 'sitemap: lastmod, changefreq, priority');
-  assert.match(sitemap, /press\.html/, 'sitemap: press page');
+  assert.doesNotMatch(sitemap, /press\.html/, 'sitemap: no press page');
   const titles = new Set();
   for (const p of pages) { const t = read(p).match(/<title>([^<]+)<\/title>/)[1]; assert.ok(!titles.has(t), `${p}: unique title`); titles.add(t); }
-  console.log('PASS: @graph, press kit, robots, sitemap metadata, unique titles.');
+  console.log('PASS: @graph, engineer title, skill set, robots, sitemap metadata, unique titles.');
 }

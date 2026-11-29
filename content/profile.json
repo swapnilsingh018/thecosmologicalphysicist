@@ -1,9 +1,9 @@
 {
  "name": "Swapnil Kumar Singh",
  "email": "swapnilsingh.ph@gmail.com",
- "lede": "I work on early-universe inflation and string compactifications, and build the high-precision numerical solvers, Bayesian inference pipelines and multiphysics simulations that test complex physical models against data.",
+ "lede": "I design and validate numerical solvers, multiphysics and CFD simulations, and Bayesian inference pipelines, bridging mechanical engineering and theoretical physics to test complex models against data.",
  "bio": [
-  "I am a theoretical cosmologist and computational physicist based in Florence. Trained first in mechanical engineering and then in physics, I work on both sides of that boundary: computational fluid dynamics, heat transfer and structural analysis for engineering teams, and Bayesian inference, machine learning and theoretical modelling for research groups.",
+  "I am an engineer and computational physicist based in Florence. Trained first in mechanical engineering and then in physics, I work on both sides of that boundary: computational fluid dynamics, heat transfer and structural analysis for engineering teams, and Bayesian inference, machine learning and theoretical modelling for research groups.",
   "My research concerns early-universe cosmology, from inflation in string theory and supergravity to precision tests with supernova, CMB, JWST and pulsar-timing data. I have held research appointments with groups in Tokyo, Rome, Warsaw, Hsinchu, Hyderabad, Cairo and Delhi, and I am completing an MS in Physical and Astrophysical Sciences at the University of Florence."
  ],
  "links": [
@@ -189,7 +189,7 @@
   "REYES Research Programme, University of California, Berkeley, 2023",
   "Satellite Remote Sensing of the Atmosphere, Indian Institute of Remote Sensing, 2022"
  ],
- "title": "Theoretical Cosmologist and Computational Physicist",
+ "title": "Engineer and Computational Physicist",
  "currently": [
   {
    "label": "Based in",
@@ -217,14 +217,13 @@
   "University of Florence"
  ],
  "metrics": {
-  "citations": 96,
+  "citations": 95,
   "h_index": 4,
   "as_of": "November 2026",
   "countries": 7,
   "groups": 12,
   "funding_inr": 2360000,
-  "talks": 9,
-  "citations_display": "100+"
+  "talks": 9
  },
  "honours": [
   {
@@ -303,21 +302,21 @@
  ],
  "toolkit": [
   {
-   "area": "Scientific computing and machine learning",
-   "items": "Python (NumPy, SciPy, JAX, PyTorch, LightGBM), C, C++, Julia, Mathematica, Octave; supervised classification with out-of-field validation; high-precision and symbolic derivation"
+   "area": "Engineering simulation and multiphysics",
+   "items": "CFD and thermal modelling, OpenFOAM, ANSYS Fluent and Mechanical (APDL), COMSOL Multiphysics, SolidWorks, structural and topology optimisation, mesh-independence and convergence studies"
   },
   {
-   "area": "Multiphysics and CFD",
-   "items": "OpenFOAM, ANSYS Fluent and APDL, COMSOL Multiphysics, SolidWorks; finite-volume and finite-element solvers, RANS turbulence, conjugate heat transfer, reacting flows, aeroacoustics, fatigue"
+   "area": "Scientific computing and numerical methods",
+   "items": "Python (NumPy, SciPy, SymPy, JAX, PyTorch), C and C++, Julia, Mathematica, coupled nonlinear ODE and PDE solvers, reduced-order and surrogate modelling"
   },
   {
-   "area": "Statistical and Bayesian inference",
-   "items": "MCMC (emcee, PyMC, adaptive Metropolis), nested sampling, Cobaya-format likelihoods, profile likelihoods, uncertainty quantification, injection–recovery, model comparison"
+   "area": "Bayesian inference and data analysis",
+   "items": "Markov chain Monte Carlo (emcee, PyMC, Cobaya), nested sampling, likelihood pipelines, uncertainty quantification, parameter estimation"
   },
   {
-   "area": "HPC and reproducible workflows",
-   "items": "MPI and GPU acceleration, Linux and Slurm clusters, Git, Docker; PLUTO, REBOUND, AMUSE, EinsteinPy, BlackHawk, SIGWfast; documented reproduction packages and interactive WebGL demos"
+   "area": "Workflow, HPC and reproducibility",
+   "items": "Linux, Git, Docker, parallel and cluster execution, automated verification benchmarks, interactive web visualisations"
   }
  ],
- "availability": "Based in Florence, Italy (CET) · Available for simulation sprints, Bayesian modelling and scientific AI evaluation"
+ "availability": "Florence, Italy (CET) · Available for engineering simulation sprints, Bayesian and scientific computing consulting, and research collaborations"
 }

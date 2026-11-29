@@ -910,3 +910,9 @@ code { font-family: var(--sans); }
 .press-contact { margin-bottom: 1.25rem; }
 @media (max-width: 960px) { .press-bios, .press-highlights, .press-downloads { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { .press-facts > div { grid-template-columns: minmax(0, 1fr); gap: .25rem; } }
+
+/* Home: collaborations and skill set directly under the numbers */
+.section-tight { padding-top: clamp(2.5rem, 5vw, 3.5rem); }
+.section-tight .orgs { margin-top: 0; }
+.toolkit-bare { margin-top: 0; padding-top: 0; border-top: 0; }
+.fig-cap b { font-weight: 500; color: var(--ink-2); }
