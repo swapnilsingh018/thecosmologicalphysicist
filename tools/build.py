@@ -111,7 +111,6 @@ def footer(prefix=""):
     <div class="wrap top">
       <div class="footer-lead">
         <h2>{e(NAME)}</h2>
-        <p>Florence, Italy</p>
         <a class="email" href="mailto:{EMAIL}">{EMAIL}</a>
       </div>
       <div><h3>Services</h3><ul>{services}</ul></div>
@@ -119,8 +118,7 @@ def footer(prefix=""):
       <div><h3>Profiles</h3><ul>{links}</ul></div>
     </div>
     <div class="wrap bottom">
-      <span>© {YEAR} {e(NAME)}</span>
-      <p class="visitor-count" data-visitor-count hidden><span class="live-dot" aria-hidden="true"></span><span><span data-visitor-number></span> unique visitors</span></p>
+      <span>© {YEAR} {e(NAME)} · Florence, Italy (CET)</span>
       <span class="footer-small"><a href="{prefix}privacy.html">Privacy</a></span>
     </div>
   </footer>
@@ -180,13 +178,13 @@ def work_card(p, prefix=""):
     </a></li>"""
 
 
-def cta_band(title="Contact", text="Research collaborations, engineering studies and data analysis.", prefix=""):
+def cta_band(title="Start a project", text="Simulation studies, Bayesian modelling, scientific machine learning and research collaborations.", prefix=""):
     return f"""
     <section class="cta-band" aria-labelledby="cta-h">
       <div class="wrap">
         <h2 id="cta-h">{e(title)}</h2>
         <p>{e(text)}</p>
-        <div class="actions"><a class="btn btn-primary" href="mailto:{EMAIL}">Write an email</a><a class="btn" href="{prefix}contact.html">Contact details</a></div>
+        <div class="actions"><a class="btn btn-primary" href="{prefix}contact.html#inquire">Describe your project</a><button class="btn" type="button" data-copy="{EMAIL}">Copy email</button></div>
       </div>
     </section>"""
 
@@ -233,7 +231,7 @@ def ref(p, prefix=""):
         venue.append(f'<span class="status">{e(p["status"])}</span>')
     venue += ref_links(p)
     if p.get("lab"):
-        venue.append(f'<a href="{prefix}lab.html">Interactive model</a>')
+        venue.append(f'<a href="{prefix}lab.html#kahler">Interactive model</a>')
     keys = " ".join(x for x in [p.get("arxiv", ""), p.get("doi", "").lower()] if x)
     cites = f'<span class="cites" data-cites="{e(keys)}" hidden></span>' if keys else ""
     a_html = f'<span class="a">{a}</span>' if a else ""
@@ -383,7 +381,7 @@ def figure_block(key, prefix=""):
     if key == "fold":
         return f"""<div class="fig-panel fig-panel-fold"><div class="fig-plot">{fig_fold_interactive()}</div>
       <div class="fig-read"><p>Drag <span class="math">a</span> toward zero. Near the wall the potential reduces to <span class="math">V = x<sup>3</sup>/3 − a x</span>: the minimum and the barrier close in on each other, the barrier height falls as <span class="math">a<sup>3/2</sup></span> and the curvature as <span class="math">a<sup>1/2</sup></span>.</p>
-      <div class="actions"><a class="btn" href="{prefix}lab.html">Open the 3D model</a></div></div></div>"""
+      <div class="actions"><a class="btn" href="{prefix}lab.html#kahler">Open the 3D model</a></div></div></div>"""
     return ""
 
 
@@ -425,8 +423,9 @@ def build_home():
           <p class="lede">{e(profile["lede"])}</p>
           <div class="actions">
             <a class="btn btn-primary" href="work.html">Selected work</a>
-            <a class="btn" href="contact.html">Contact</a>
+            <a class="btn" href="contact.html#inquire">Describe your project</a>
           </div>
+          <p class="hero-meta">Florence, Italy (CET) · Simulation studies, Bayesian modelling and scientific AI evaluation</p>
         </div>
       </div>
     </section>
@@ -466,6 +465,7 @@ def build_home():
         <div class="section-head"><h2 class="section-title" id="rec-h">Recognition</h2><a class="text-link" href="about.html">About</a></div>
         <ul class="honours">{honours}</ul>
         {orgs_block()}
+        {toolkit_block()}
       </div>
     </section>
     {cta_band()}"""
@@ -499,6 +499,8 @@ def build_services():
     aud = "".join(f"<li><h3>{e(a['title'])}</h3><p>{e(a['text'])}</p></li>" for a in consulting["audiences"])
     eng = "".join(f"<li><h3>{e(a['title'])}</h3><p>{e(a['text'])}</p></li>" for a in consulting["engagements"])
     steps = "".join(f'<li><h3>{e(x["title"])}</h3><p>{e(x["text"])}</p></li>' for x in consulting["process"])
+    cases = "".join(f"""<li class="case-study"><h3><a href="{project_href(c['slug'])}">{e(c['title'])}</a></h3>
+          <dl><div><dt>Problem</dt><dd>{e(c['problem'])}</dd></div><div><dt>Numerical method</dt><dd>{e(c['method'])}</dd></div><div><dt>Validated outcome</dt><dd>{e(c['outcome'])}</dd></div></dl></li>""" for c in consulting["cases"])
     toc = "".join(f'<li><a href="#{s["id"]}">{e(s["title"])}</a></li>' for s in consulting["services"])
     body = f"""
     <header class="page-head"><div class="wrap">
@@ -512,8 +514,12 @@ def build_services():
         <ul class="three-col">{aud}</ul>
       </section>
       {blocks}
-      <section class="section" aria-labelledby="h-ways">
-        <h2 class="section-title" id="h-ways">Ways to work together</h2>
+      <section class="section" id="cases" aria-labelledby="h-cases">
+        <h2 class="section-title" id="h-cases">Case studies</h2>
+        <ol class="cases">{cases}</ol>
+      </section>
+      <section class="section" id="engagements" aria-labelledby="h-ways">
+        <h2 class="section-title" id="h-ways">How engagements work</h2>
         <ul class="three-col">{eng}</ul>
       </section>
       <section class="section" aria-labelledby="h-process">
@@ -523,8 +529,15 @@ def build_services():
     </div>
     {cta_band()}"""
     page("services.html", body, title=f"Services: simulation, inference and physics expertise | {NAME}",
-         description="High-fidelity simulation, thermal and flow engineering, FEA and design optimisation, Bayesian data analysis and graduate-level physics expertise.",
-         active="services")
+         description="High-fidelity simulation, thermal and flow engineering, FEA and design optimisation, Bayesian data analysis, scientific machine learning and physics expertise.",
+         active="services", extra='\n  <script type="application/ld+json">' + json.dumps({
+             "@context": "https://schema.org", "@type": "ProfessionalService", "name": f"{NAME}: simulation, inference and scientific machine learning",
+             "url": SITE + "services.html", "email": "mailto:" + EMAIL, "areaServed": "Worldwide",
+             "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"},
+             "founder": {"@type": "Person", "name": NAME, "url": SITE},
+             "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Services", "itemListElement": [
+                 {"@type": "Offer", "itemOffered": {"@type": "Service", "name": sv["title"], "description": sv["short"]}} for sv in consulting["services"]]}},
+             ensure_ascii=False) + "</script>")
 
 
 def build_work():
@@ -658,6 +671,11 @@ def project_row(p):
     return f"""<li class="project-row"><a href="{project_href(p['slug'])}"><div><h3>{e(p['title'])}</h3><p>{e(p['question'])}</p></div><div class="meta">{e(meta)}</div></a></li>"""
 
 
+def toolkit_block():
+    rows = "".join(f'<div><dt>{e(t["area"])}</dt><dd>{e(t["items"])}</dd></div>' for t in profile["toolkit"])
+    return f'<div class="toolkit"><h2>Technical stack</h2><dl>{rows}</dl></div>'
+
+
 def orgs_block(heading="Research and engineering with"):
     items = "".join(f"<li>{e(o)}</li>" for o in profile["organisations"])
     return f'<div class="orgs"><h2>{heading}</h2><ul>{items}</ul></div>'
@@ -760,7 +778,7 @@ def build_contact():
         <div class="contact-card">
           <h2>Email</h2>
           <a class="email-big" href="mailto:{EMAIL}?subject=Project%20enquiry">{EMAIL}</a>
-          <div class="actions"><a class="btn btn-primary" href="mailto:{EMAIL}?subject=Enquiry">Write an email</a></div>
+          <div class="actions"><button class="btn btn-primary" type="button" data-copy="{EMAIL}">Copy email</button><a class="btn" href="mailto:{EMAIL}?subject=Enquiry">Write an email</a></div>
           <dl class="facts">
             <div><dt>Based in</dt><dd>Florence, Italy (CET)</dd></div>
             <div><dt>Working</dt><dd>Remotely, with teams anywhere</dd></div>
@@ -769,6 +787,38 @@ def build_contact():
           <ul class="links">{links}</ul>
         </div>
         <div>
+          <form class="brief" id="inquire" data-brief data-to="{EMAIL}" aria-labelledby="brief-h" novalidate>
+            <h2 class="subhead" id="brief-h">Describe your project</h2>
+            <p class="brief-note">Nothing is sent from this page: the brief becomes an email draft, or you can copy it.</p>
+            <div class="brief-grid">
+              <label>Project type<select name="type" required>
+                <option value="">Select</option>
+                <option>Simulation study (CFD, thermal, structural)</option>
+                <option>Bayesian modelling or data analysis</option>
+                <option>Scientific machine learning</option>
+                <option>AI evaluation and benchmark authoring</option>
+                <option>Technical review</option>
+                <option>Research collaboration</option>
+                <option>Other</option>
+              </select></label>
+              <label>Timeline<select name="timeline">
+                <option value="">Select</option>
+                <option>Within 2 weeks</option>
+                <option>2–4 weeks</option>
+                <option>1–3 months</option>
+                <option>Longer or ongoing</option>
+                <option>Not fixed</option>
+              </select></label>
+              <label class="wide">Your email<input name="email" type="email" autocomplete="email" required></label>
+              <label class="wide">Brief summary<textarea name="summary" rows="6" required placeholder="The question, the data or models you already have, and the decision that depends on the answer."></textarea></label>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="submit" data-via="gmail">Open in Gmail</button>
+              <button class="btn" type="submit" data-via="mail">Open in email app</button>
+              <button class="btn" type="submit" data-via="copy">Copy brief</button>
+            </div>
+            <p class="brief-status" data-brief-status aria-live="polite"></p>
+          </form>
           <h2 class="subhead">What to include</h2>
           <ol class="steps">
             <li>The question you need answered, and the decision that depends on it.</li>
@@ -783,37 +833,82 @@ def build_contact():
         </div>
       </div>
     </div>"""
-    page("contact.html", body, title=f"Contact | {NAME}", description="Contact Swapnil Kumar Singh about simulation, inference or physics expertise for your team.", active="contact")
+    page("contact.html", body, title=f"Contact | {NAME}", description="Contact Swapnil Kumar Singh about simulation, inference, scientific machine learning or physics expertise for your team.", active="contact",
+         extra='\n  <script defer src="assets/v3/brief.js?v=' + v("assets/v3/brief.js") + '"></script>')
 
 def build_lab():
-    body = """
+    def slider(name, label, lo, hi, step, val):
+        return f'<label class="fig-slider">{label} <output data-val="{name}"></output><input type="range" name="{name}" min="{lo}" max="{hi}" step="{step}" value="{val}"></label>'
+    body = f"""
     <header class="page-head"><div class="wrap">
-      <p class="crumb"><a href="research.html">Research</a> / <a href="research.html#theory">Cosmology and theory</a></p>
-      <h1>The Kähler stability wall</h1>
-      <p class="lede">An interactive companion to arXiv:2611.08491. Vary the uplift and watch the volume minimum and its barrier converge at the critical point.</p>
-      <div class="actions"><a class="btn btn-primary" href="https://arxiv.org/abs/2611.08491">Read the paper</a><a class="btn" href="https://arxiv.org/pdf/2611.08491">PDF</a><a class="btn" href="research/kahler-stability-wall/">Open full screen</a></div>
+      <h1>Interactive lab</h1>
+      <p class="lede">Numerical models that run in your browser: a string-theory potential from a recent paper, a heat-conduction solver checked against its exact solution, and a Bayesian sampler checked against its analytic posterior.</p>
+      <ul class="toc"><li><a href="#kahler">The Kähler stability wall</a></li><li><a href="#heat">Heat conduction and convergence</a></li><li><a href="#bayes">Bayesian inference with MCMC</a></li></ul>
     </div></header>
     <div class="wrap">
-      <div class="lab-frame">
-        <iframe title="The Kähler stability wall: interactive model" src="research/kahler-stability-wall/" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
-        <div class="lab-frame-bar"><span>The reduced potential of the paper, explored in 3D.</span><a href="research/kahler-stability-wall/">Open in its own tab</a></div>
-      </div>
-      <section class="section" aria-labelledby="h-moves">
-        <h2 class="section-title" id="h-moves">What the paper shows</h2>
+      <section class="section lab-demo" id="kahler" aria-labelledby="h-kahler">
+        <div class="section-head"><h2 class="section-title" id="h-kahler">The Kähler stability wall</h2><a class="text-link" href="https://arxiv.org/abs/2611.08491">arXiv:2611.08491</a></div>
+        <p class="lab-lede">Vary the uplift and watch the volume minimum and its barrier converge at the critical point, where the effective theory stops being valid.</p>
+        <div class="lab-frame">
+          <iframe title="The Kähler stability wall: interactive model" src="research/kahler-stability-wall/" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+          <div class="lab-frame-bar"><span>The reduced potential of the paper, explored in 3D.</span><a href="research/kahler-stability-wall/">Open in its own tab</a></div>
+        </div>
         <div class="movements">
           <article><h3>The boundary</h3><p>The positive-tension stability wall is found analytically, at the saddle-node point where the Kähler minimum merges with its decompactification barrier.</p></article>
           <article><h3>Where the effective theory breaks</h3><p>Near the wall the modulus mass and barrier height scale critically. A Schur-complement test shows when integrating out the volume stops being justified.</p></article>
           <article><h3>Flux filters</h3><p>Throat, tadpole, conifold, normalisation and mass-matrix conditions restrict candidate compact realisations. They are necessary, not sufficient: no compact vacuum is claimed.</p></article>
         </div>
       </section>
-      <section class="section" aria-labelledby="h-cite">
-        <h2 class="section-title" id="h-cite">Cite</h2>
-        <div class="article"><div class="main"><ol class="refs"><li class="ref"><div><span class="t">The Kähler stability wall in perturbative brane–antibrane inflation</span><span class="a"><b>S. K. Singh</b></span><span class="v"><span>arXiv:2611.08491 [hep-th] (2026)</span><span><a href="https://arxiv.org/abs/2611.08491">arXiv</a></span></span></div></li></ol></div><aside class="margin"></aside></div>
+
+      <section class="section lab-demo" id="heat" data-lab="heat" aria-labelledby="h-heat">
+        <div class="section-head"><h2 class="section-title" id="h-heat">Heat conduction and convergence</h2></div>
+        <p class="lab-lede">The heat equation u<sub>t</sub> = u<sub>xx</sub> on a rod with fixed ends, solved with explicit finite differences and compared with the exact solution e<sup>−π²t</sup> sin πx. Refine the grid to see second-order convergence; push the Fourier number past ½ to see the scheme lose stability.</p>
+        <div class="fig-panel">
+          <div class="fig-plot">
+            <svg data-plot="profile" viewBox="0 0 600 340" role="img" aria-label="Numerical and exact temperature profiles at t = 0.1"></svg>
+            <svg data-plot="conv" viewBox="0 0 600 240" role="img" aria-label="Maximum error against grid spacing on logarithmic axes" class="lab-second"></svg>
+          </div>
+          <div class="fig-read">
+            {slider("n", "Grid intervals N", 6, 80, 1, 20)}
+            {slider("r", "Fourier number r = Δt / Δx²", 0.1, 0.6, 0.01, 0.4)}
+            <dl>
+              <div><dt>Maximum error at t = 0.1</dt><dd data-out="err">—</dd></div>
+              <div><dt>Observed order of convergence</dt><dd data-out="order">—</dd></div>
+              <div><dt>Time steps</dt><dd data-out="steps">—</dd></div>
+            </dl>
+            <p class="fig-tip" data-out="state" aria-live="polite"></p>
+          </div>
+          <p class="fig-cap">Forward-time, centred-space scheme. The same verification, exact or manufactured solutions with measured convergence order, is applied to production CFD and thermal models before their results are used.</p>
+        </div>
+      </section>
+
+      <section class="section lab-demo" id="bayes" data-lab="bayes" aria-labelledby="h-bayes">
+        <div class="section-head"><h2 class="section-title" id="h-bayes">Bayesian inference with MCMC</h2></div>
+        <p class="lab-lede">A straight line fitted to noisy data with a Metropolis sampler: 20,000 steps, run in your browser. Because the model is linear, the exact posterior is known, so the sampler can be checked against it.</p>
+        <div class="fig-panel">
+          <div class="fig-plot">
+            <svg data-plot="fit" viewBox="0 0 600 340" role="img" aria-label="Data, true line and lines drawn from the posterior"></svg>
+            <svg data-plot="post" viewBox="0 0 600 210" role="img" aria-label="Posterior of the slope: MCMC histogram and analytic curve" class="lab-second"></svg>
+          </div>
+          <div class="fig-read">
+            {slider("npts", "Data points", 5, 100, 1, 20)}
+            {slider("sigma", "Noise σ", 0.2, 4, 0.1, 1.5)}
+            <div class="actions"><button class="btn" type="button" data-redraw>Draw new data</button></div>
+            <dl>
+              <div><dt>Slope from MCMC</dt><dd data-out="mcmc">—</dd></div>
+              <div><dt>Slope, analytic posterior</dt><dd data-out="exact">—</dd></div>
+              <div><dt>Distance from the true slope 1.2</dt><dd data-out="pull">—</dd></div>
+              <div><dt>Acceptance rate</dt><dd data-out="acc">—</dd></div>
+            </dl>
+          </div>
+          <p class="fig-cap">Flat priors and known noise. The same checks, a sampler compared with a known answer and injections with known truths, are used in the full-covariance supernova and JWST analyses on the work pages.</p>
+        </div>
       </section>
     </div>"""
-    page("lab.html", body, title=f"The Kähler stability wall: interactive model | {NAME}",
-         description="Interactive companion to arXiv:2611.08491: explore where the Kähler minimum and its barrier merge in brane–antibrane inflation.",
-         active="research", og_image="research/kahler-stability-wall/og-cover.png")
+    page("lab.html", body, title=f"Interactive lab | {NAME}",
+         description="Numerical models in the browser: the Kähler stability wall, a heat-conduction solver with measured convergence, and a Bayesian MCMC sampler checked against its exact posterior.",
+         active="research", og_image="research/kahler-stability-wall/og-cover.png",
+         extra='\n  <script defer src="assets/v3/lab.js?v=' + v("assets/v3/lab.js") + '"></script>')
 
 
 def build_private():
@@ -840,19 +935,21 @@ def build_private():
 def build_privacy():
     body = """
     <header class="page-head"><div class="wrap"><h1>Privacy</h1>
-      <p class="lede">No accounts, forms, advertising or cookies.</p></div></header>
+      <p class="lede">No accounts, advertising, analytics or cookies.</p></div></header>
     <div class="wrap"><div class="article" style="padding-top:3.5rem"><div class="main prose">
       <h2>Who is responsible</h2>
       <p>This is the personal research website of Swapnil Kumar Singh, Florence, Italy. Write to <a href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a> with any privacy question.</p>
-      <h2>Visitor statistics</h2>
-      <p>Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, which uses no cookies and does not store IP addresses. It records the page visited, the referring site, browser type, screen size and approximate country, and uses a short-lived hash to count each visitor once. The total number of unique visitors is shown at the foot of each page. The legal basis is a legitimate interest in knowing, in aggregate, how the site is used (Art. 6(1)(f) GDPR).</p>
+      <h2>Analytics</h2>
+      <p>None. The site uses no analytics or tracking scripts.</p>
+      <h2>Project brief form</h2>
+      <p>The project brief on the contact page is never sent to a server. It only assembles your text into an email draft or copies it to your clipboard; nothing is stored.</p>
       <h2>Hosting and other services</h2>
       <p>The site is hosted on GitHub Pages, which processes connection data such as IP addresses to deliver pages (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>). All typefaces are served from this site; nothing is loaded from Google. Pages that list publications ask the public INSPIRE-HEP database for current citation counts; that request contains no personal data beyond what any web request carries. The private area is encrypted: its contents are decrypted in your browser with the password, which is never sent anywhere. Links to arXiv, INSPIRE-HEP, journals, GitHub and LinkedIn lead to sites with their own policies.</p>
       <h2>Email</h2>
       <p>If you write to me, I use your message and address only to reply, and keep them no longer than the conversation needs.</p>
       <h2>Your rights</h2>
       <p>You can ask for access to, correction or deletion of personal data I hold about you, and you can complain to the Garante per la protezione dei dati personali.</p>
-      <p class="margin-note">Last updated 25 November 2026.</p>
+      <p class="margin-note">Last updated 29 November 2026.</p>
     </div><aside class="margin"></aside></div></div>"""
     page("privacy.html", body, title=f"Privacy | {NAME}", description="Privacy information for the personal research website of Swapnil Kumar Singh.", noindex=True)
 

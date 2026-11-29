@@ -824,3 +824,55 @@ code { font-family: var(--sans); }
 .impact-grid dt { font: 400 .8125rem/1.45 var(--sans); color: var(--ink-3); }
 @media (max-width: 960px) { .impact-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .impact-grid > div + div { border-left: 0; padding-left: 0; } .impact-grid > div:nth-child(2n) { padding-left: 1.25rem; border-left: 1px solid var(--rule); } .impact-grid > div { padding-bottom: 1.25rem; } }
 @media (max-width: 640px) { .fund-list li { grid-template-columns: 12px minmax(0, 1fr) 3rem; } .fund-list span { grid-column: 2 / -1; } }
+
+/* Hero meta line */
+.hero-meta { margin-top: 1.5rem; font: 400 .875rem/1.55 var(--sans); color: var(--ink-3); max-width: 34rem; }
+.hero-copy > :nth-child(5) { animation-delay: .4s; }
+
+/* Technical stack */
+.toolkit { margin-top: 2.5rem; padding-top: 1.75rem; border-top: 1px solid var(--rule); }
+.toolkit h2 { font: 400 .875rem/1.4 var(--sans); color: var(--ink-3); margin-bottom: .5rem; }
+.toolkit dl { margin: 0; }
+.toolkit dl > div { display: grid; grid-template-columns: minmax(0, 17rem) minmax(0, 1fr); gap: .35rem 2.5rem; padding: 1rem 0; border-bottom: 1px solid var(--rule); }
+.toolkit dt { font: 400 1.125rem/1.35 var(--display); color: var(--ink); }
+.toolkit dd { margin: 0; font: 400 .9375rem/1.6 var(--sans); color: var(--ink-2); }
+@media (max-width: 760px) { .toolkit dl > div { grid-template-columns: minmax(0, 1fr); } }
+
+/* Case studies */
+.cases { list-style: none; margin: 0; padding: 0; }
+.case-study { padding: 2rem 0; border-top: 1px solid var(--rule); }
+.case-study:last-child { border-bottom: 1px solid var(--rule); }
+.case-study h3 { font-size: clamp(1.4rem, 2.4vw, 1.75rem); margin-bottom: 1.25rem; }
+.case-study h3 a { color: var(--ink); text-decoration: none; }
+.case-study h3 a:hover { color: var(--disk); }
+.case-study dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem 2.5rem; margin: 0; }
+.case-study dt { font: 400 .8125rem/1.4 var(--sans); color: var(--disk); margin-bottom: .4rem; }
+.case-study dd { margin: 0; color: var(--ink-2); font-size: 1.0625rem; line-height: 1.55; }
+.case-study dl > div:last-child dd { color: var(--ink); }
+@media (max-width: 860px) { .case-study dl { grid-template-columns: minmax(0, 1fr); } }
+
+/* Project brief */
+.brief { margin-bottom: 3rem; padding: 1.75rem; border: 1px solid var(--rule); border-radius: 2px; background: #050505; scroll-margin-top: 6rem; }
+.brief .subhead { margin-top: 0; }
+.brief-note { margin: -.25rem 0 1.25rem; font: 400 .875rem/1.5 var(--sans); color: var(--ink-3); }
+.brief-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem 1.25rem; }
+.brief-grid label { display: grid; gap: .45rem; font: 400 .875rem/1.4 var(--sans); color: var(--ink-3); }
+.brief-grid .wide { grid-column: 1 / -1; }
+.brief input, .brief select, .brief textarea { width: 100%; min-height: 2.75rem; padding: .6rem .85rem; background: #000; border: 1px solid var(--rule-2); border-radius: 2px; color: var(--ink); font: 400 1rem/1.5 var(--sans); transition: border-color var(--t) var(--ease); }
+.brief select { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--ink-3) 50%), linear-gradient(135deg, var(--ink-3) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 2.25rem; }
+.brief textarea { resize: vertical; min-height: 8rem; }
+.brief input:hover, .brief select:hover, .brief textarea:hover { border-color: var(--ink-3); }
+.brief input:focus, .brief select:focus, .brief textarea:focus { outline: 2px solid var(--disk); outline-offset: 2px; border-color: transparent; }
+.brief ::placeholder { color: var(--ink-3); opacity: .8; }
+.brief .actions { margin-top: 1.5rem; }
+.brief-status { min-height: 1.5em; margin-top: .9rem; font: 400 .9375rem/1.5 var(--sans); color: var(--disk); }
+@media (max-width: 640px) { .brief { padding: 1.25rem; } .brief-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Lab demos */
+.lab-lede { max-width: 46rem; margin: -1rem 0 2rem; color: var(--ink-2); }
+.lab-demo .movements { margin-top: 2.5rem; }
+.lab-second { margin-top: 1rem; }
+.plot-curve.faint { stroke: var(--disk); stroke-width: 1; opacity: .18; }
+.plot-bar { fill: rgba(227,167,100,.35); }
+.fig-tip.bad { color: var(--disk) !important; border-color: rgba(227,167,100,.5); }
+.fig-read .actions { margin: 0; }

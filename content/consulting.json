@@ -185,16 +185,16 @@
  ],
  "engagements": [
   {
-   "title": "Fixed-scope study",
-   "text": "A defined question, a written scope and a fixed set of deliverables. Suited to design studies, simulations and analyses with a clear end point."
+   "title": "Fixed-scope sprint, 2–4 weeks",
+   "text": "A validated CFD or thermal model, a convergence study or a Bayesian parameter-estimation pipeline, delivered with documented code and a technical report."
   },
   {
-   "title": "Expert review",
-   "text": "A second opinion on an existing simulation, analysis or derivation, with a written assessment of what holds up and what needs fixing."
+   "title": "Scientific ML and AI benchmarks",
+   "text": "Physics-grounded evaluation tasks with verifiable answers, ODE and PDE solver verification, and surrogate-model prototypes for AI labs and deep-tech teams."
   },
   {
-   "title": "Ongoing support",
-   "text": "A set number of hours each month for teams that need regular modelling, analysis or technical review."
+   "title": "Technical review and advisory",
+   "text": "Hourly or retainer review of numerical methods, solver stability and uncertainty quantification, under NDA where required."
   }
  ],
  "audiences": [
@@ -209,6 +209,29 @@
   {
    "title": "AI and education companies",
    "text": "Graduate-level physics content written and verified by a publishing physicist."
+  }
+ ],
+ "cases": [
+  {
+   "title": "Thermal management of 1 kW battery cells",
+   "problem": "Keep high-power cells inside a narrow thermal window at 40 °C ambient.",
+   "method": "Honeycomb 3P4S pack with liquid channels and phase-change material, analysed with CFD and conjugate heat transfer; coolant flow optimised against the temperature field.",
+   "outcome": "Steady-state cell temperature of 291.1 K at 1 kW per cell.",
+   "slug": "battery-thermal-management"
+  },
+  {
+   "title": "Fatigue-resistant structure with Dassault Systèmes",
+   "problem": "Reduce the mass of a load-bearing orthotic structure without shortening its fatigue life.",
+   "method": "Finite-element stress and deformation analysis in SolidWorks and ANSYS, fatigue life from ASME S–N methods, and topology-aware optimisation.",
+   "outcome": "5.5% lighter with fatigue endurance beyond 10⁶ cycles; funded by La Fondation Dassault Systèmes.",
+   "slug": "orthotic-systems"
+  },
+  {
+   "title": "Full-covariance MCMC on 3,714 supernovae",
+   "problem": "Decide whether an apparent redshift drift in cosmological parameters is real or an analysis artefact.",
+   "method": "Bayesian likelihood with the full covariance matrix, MCMC in 20 redshift bins, and 2,000 covariance-based simulations to calibrate significance.",
+   "outcome": "H₀ = 69.47 ± 0.17 km s⁻¹ Mpc⁻¹; a mild 1.87σ trend, with its significance calibrated rather than assumed.",
+   "slug": "running-hubble"
   }
  ]
 }

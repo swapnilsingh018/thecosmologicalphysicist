@@ -1,7 +1,7 @@
 {
  "name": "Swapnil Kumar Singh",
  "email": "swapnilsingh.ph@gmail.com",
- "lede": "High-fidelity simulation, statistical inference, machine learning and theoretical cosmology. I build numerical and statistical models for engineering and research teams and validate them against measurement.",
+ "lede": "I build high-precision numerical solvers, Bayesian inference pipelines, machine-learning models and multiphysics simulations, and test them against data, from early-universe cosmology to engineering design.",
  "bio": [
   "I am an engineer and computational physicist based in Florence. Trained first in mechanical engineering and then in physics, I work on both sides of that boundary: computational fluid dynamics, heat transfer and structural analysis for engineering teams, and Bayesian inference, machine learning and theoretical modelling for research groups.",
   "My research concerns early-universe cosmology, from inflation in string theory and supergravity to precision tests with supernova, CMB, JWST and pulsar-timing data. I have held research appointments with groups in Tokyo, Rome, Warsaw, Hsinchu, Hyderabad, Cairo and Delhi, and I am completing an MS in Physical and Astrophysical Sciences at the University of Florence."
@@ -287,6 +287,24 @@
   {
    "area": "Data",
    "items": "DESI DR2 BAO, Pantheon+SH0ES, Union2.1/3, ACT DR6, GWTC-3, NANOGrav 15-yr, EPTA, JWST COSMOS-Web, CHIME FRBs"
+  }
+ ],
+ "toolkit": [
+  {
+   "area": "Scientific computing and machine learning",
+   "items": "Python (NumPy, SciPy, LightGBM), C, Mathematica, Octave; supervised classification with out-of-field validation; high-precision arithmetic"
+  },
+  {
+   "area": "Multiphysics and CFD",
+   "items": "ANSYS Fluent and APDL, COMSOL Multiphysics, SolidWorks; RANS turbulence, conjugate heat transfer, aeroacoustics, finite elements and fatigue"
+  },
+  {
+   "area": "Statistical and Bayesian inference",
+   "items": "MCMC (emcee, adaptive Metropolis), Cobaya-format likelihoods, profile likelihoods, injection–recovery, model comparison"
+  },
+  {
+   "area": "Physics codes and reproducible workflows",
+   "items": "PLUTO, REBOUND, AMUSE, EinsteinPy, BlackHawk, SIGWfast; Git; documented reproduction packages; interactive WebGL demos"
   }
  ]
 }

@@ -19,7 +19,8 @@ for (const page of pages) {
   assert.ok(html.includes(`src="${pre}assets/v3/site.js?v=`), `${page}: shared script, versioned`);
   assert.match(html, /class="site-header"/, `${page}: header`);
   assert.match(html, /<footer class="site-footer" id="contact">/, `${page}: footer with contact`);
-  assert.match(html, /data-visitor-count hidden/, `${page}: visitor count present and hidden until real data`);
+  assert.doesNotMatch(html, /data-visitor|unique visitors/i, `${page}: no visitor counter`);
+  assert.match(html, /Florence, Italy \(CET\)/, `${page}: footer location`);
   assert.match(html, /<a class="skip-link" href="#main">/, `${page}: skip link`);
   assert.equal((html.match(/<h1[\s>]/g) || []).length, 1, `${page}: exactly one h1`);
   // No third-party fonts, chat or trackers other than the cookie-free counter.
@@ -67,3 +68,15 @@ for (const old of ['world.html', 'news.html', 'ideas.html', 'projects.html', 'qu
 // Generated pages are up to date with content/ (build is deterministic)
 assert.ok(readdirSync(join(root, 'projects')).length >= projects.filter(p => !p.href).length, 'all project pages built');
 console.log(`PASS: ${pages.length} pages share one system; publications complete; fonts self-hosted; redirects in place.`);
+
+// Contact brief, copy button, lab demos and structured data.
+{
+  const contact = read('contact.html'), lab = read('lab.html'), services = read('services.html');
+  assert.match(contact, /id="inquire" data-brief/, 'contact: project brief form');
+  assert.match(contact, /data-copy="swapnilsingh.ph@gmail.com"/, 'contact: copy email button');
+  assert.match(lab, /data-lab="heat"/, 'lab: heat-conduction demo');
+  assert.match(lab, /data-lab="bayes"/, 'lab: MCMC demo');
+  assert.match(services, /"@type": "ProfessionalService"/, 'services: ProfessionalService JSON-LD');
+  assert.match(services, /class="case-study"/, 'services: case studies');
+  console.log('PASS: brief form, copy button, lab demos, JSON-LD, case studies.');
+}
