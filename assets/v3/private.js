@@ -173,9 +173,7 @@
 
   function code() {
     return h('div', { class: 'code-list' }, W.code.map(c => {
-      const proj = W.projects.find(p => p.id === c.project) || {};
-      return h('article', { class: 'wb-code' },
-        h('p', { class: 'case-meta' }, h('span', null, proj.short || '')),
+      return h('article', { class: 'wb-code', id: `code-${c.project}` },
         h('h3', null, c.title),
         h('p', { class: 'wb-lede' }, c.summary),
         results(c.facts),
@@ -202,13 +200,15 @@
         h('ol', { style: `--n:${st.length}` }, st.map((x, i) => h('li', { class: i < m.stage ? 'done' : i === m.stage ? 'current' : '' }, h('span', null, x))))))));
   }
 
+  /* Grouped by project, so each project name appears once. */
   function directions() {
-    const name = id => (W.projects.find(p => p.id === id) || {}).short || '';
-    return h('ol', { class: 'ideas' }, W.ideas.map(i => h('li', null,
-      h('p', { class: 'case-meta' }, h('span', null, name(i.project))),
-      h('h3', null, i.title),
-      h('p', null, i.why),
-      h('p', { class: 'idea-next' }, h('span', null, 'Proposed next step'), i.next))));
+    const groups = W.projects.filter(p => W.ideas.some(i => i.project === p.id));
+    return h('div', { class: 'dir-groups' }, groups.map(p => h('section', { class: 'dir-group' },
+      h('header', { class: 'dir-head' }, h('h3', null, h('a', { href: `#case-${p.id}` }, p.title)), h('p', null, p.domain)),
+      h('ol', { class: 'ideas' }, W.ideas.filter(i => i.project === p.id).map(i => h('li', null,
+        h('h4', null, i.title),
+        h('p', null, i.why),
+        h('p', { class: 'idea-next' }, h('span', null, 'Proposed next step'), i.next)))))));
   }
 
   function impact() {

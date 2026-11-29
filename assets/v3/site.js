@@ -4,7 +4,7 @@
 
   /* Motion: gentle reveal on scroll and count-up numbers. Off for reduced motion. */
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SEL = '.section-head, .page-head .wrap > *, .service-grid > li, .work-card, .refs > .ref, .honours > li, .three-col > li, .theme, .metrics > div, .process > li, .where > li, .service-block, .project-row, .motion, .fig-panel, .results > div, .steps > li, .about-grid > *, .contact-grid > *, .orgs, .cta-band h2, .cta-band p, .cta-band .actions';
+  const SEL = '.section-head, .page-head .wrap > *, .service-grid > li, .work-card, .refs > .ref, .honours > li, .three-col > li, .theme, .metrics > div, .process > li, .where > li, .service-block, .project-row, .motion, .fig-panel, .results > div, .steps > li, .about-grid > *, .contact-grid > *, .orgs, .cta-band h2, .cta-band p, .cta-band .actions, .skill';
   if (!reduce && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('motion-ready');
     const items = [...document.querySelectorAll(SEL)].filter(n => !n.closest('.hero'));
@@ -57,6 +57,14 @@
     document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
     window.matchMedia('(min-width: 761px)').addEventListener('change', e => { if (e.matches) set(false); });
   }
+
+  /* Light and dark theme: the inline script in <head> applies the saved or system choice before paint. */
+  document.querySelectorAll('[data-theme-toggle]').forEach(btn => btn.addEventListener('click', () => {
+    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    const apply = () => { document.documentElement.dataset.theme = next; };
+    if (document.startViewTransition && !reduce) document.startViewTransition(apply); else apply();
+    try { localStorage.setItem('theme', next); } catch (e) {}
+  }));
 
   /* Copy-to-clipboard buttons, e.g. the email address. */
   document.querySelectorAll('[data-copy]').forEach(btn => {

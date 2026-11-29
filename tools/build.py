@@ -109,7 +109,8 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
   <meta name="author" content="{e(NAME)}">
   {robots}
   <meta name="theme-color" content="#000000">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="dark light">
+  <script>try{{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}}catch(e){{}}</script>
   <link rel="canonical" href="{canonical}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{e(NAME)}">
@@ -140,6 +141,9 @@ def header(active, prefix="", transparent=False):
     cta_cur = ' aria-current="page"' if active == "contact" else ""
     pf_cur = ' aria-current="page"' if active == "portfolio" else ""
     items.append(f'<li class="nav-pf-item"><a class="nav-pf" href="{prefix}private.html"{pf_cur}><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Portfolio</a></li>')
+    items.append('<li class="theme-item"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme">'
+                 '<svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg>'
+                 '<svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button></li>')
     items.append(f'<li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="{prefix}contact.html"{cta_cur}>Contact</a></li>')
     t = " data-transparent" if transparent else ""
     return f"""
@@ -199,6 +203,7 @@ BUILT = []
 # ---------------------------------------------------------------- shared blocks
 M = profile["metrics"]
 N_PAPERS = len(pubs["articles"]) + len(pubs["preprints"]) + len(pubs["in_review"])
+OUTPUTS = f'{(N_PAPERS + len(pubs["talks"])) // 10 * 10}+'   # one figure used everywhere: "30+"
 FIELD_LABEL = {"engineering": "Engineering and simulation", "data": "Data, inference and machine learning", "theory": "Theory and modelling"}
 
 
@@ -206,9 +211,9 @@ def metrics_band(cls=""):
     lakh = M["funding_inr"] / 1e6
     outputs = N_PAPERS + len(pubs["talks"])
     tiles = [
-        (f"{len(pubs['articles'])}", "journal articles", ""),
-        (f"{len(pubs['preprints'])}", "preprints on arXiv", ""),
+        (OUTPUTS, "papers, manuscripts and talks", ""),
         (str(M["citations"]), "citations on INSPIRE-HEP", ' data-live="cites"'),
+        (f"{len(PROJECTS)}", "research and engineering projects", ""),
         (f"{M['groups']}", f"research groups in {M['countries']} countries", ""),
         (f"₹{lakh:.2f}M", "competitive research funding", ""),
     ]
@@ -523,7 +528,7 @@ def build_home():
 
     <section class="section" aria-labelledby="papers-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="papers-h">Selected publications</h2><a class="text-link" href="publications.html">All {N_PAPERS} papers and manuscripts</a></div>
+        <div class="section-head"><h2 class="section-title" id="papers-h">Selected publications</h2><a class="text-link" href="publications.html">All {OUTPUTS} papers, manuscripts and talks</a></div>
         <div class="narrow"><ol class="refs">{refs}</ol></div>
       </div>
     </section>
@@ -735,10 +740,32 @@ def project_row(p):
     return f"""<li class="project-row"><a href="{project_href(p['slug'])}"><div><h3>{e(p['title'])}</h3><p>{e(p['question'])}</p></div><div class="meta">{e(meta)}</div></a></li>"""
 
 
+def split_items(text):
+    """Split a comma-separated list, keeping commas inside parentheses."""
+    out, depth, cur = [], 0, ""
+    for ch in text.replace(";", ","):
+        depth += ch == "("
+        depth -= ch == ")"
+        if ch == "," and depth == 0:
+            out.append(cur.strip()); cur = ""
+        else:
+            cur += ch
+    return [x for x in out + [cur.strip()] if x]
+
+
+KEY_TOOLS = ("OpenFOAM", "ANSYS", "COMSOL", "Python", "JAX", "PyTorch", "C and C++", "Julia", "PyMC", "Markov chain", "nested sampling", "Docker")
+
+
 def toolkit_block(heading=True):
-    rows = "".join(f'<div><dt>{e(t["area"])}</dt><dd>{e(t["items"])}</dd></div>' for t in profile["toolkit"])
-    head = "<h2>Technical skill set</h2>" if heading else ""
-    return f'<div class="toolkit{"" if heading else " toolkit-bare"}">{head}<dl>{rows}</dl></div>'
+    cards = ""
+    for t in profile["toolkit"]:
+        items = split_items(t["items"])
+        key = ' class="key"'
+        tags = "".join(f'<li{key if any(k.lower() in x.lower() for k in KEY_TOOLS) else ""}>{e(x[:1].upper() + x[1:])}</li>' for x in items)
+        cards += f'<li class="skill"><div class="skill-top"><h3>{e(t["area"])}</h3></div><ul class="tags">{tags}</ul></li>'
+    head = ('<div class="toolkit-head"><h2 class="section-title">Technical skill set</h2>'
+            '<p>Tools and methods in day-to-day use, from mesh to posterior.</p></div>') if heading else ""
+    return f'<div class="toolkit{"" if heading else " toolkit-bare"}">{head}<ul class="skillset">{cards}</ul></div>'
 
 
 def orgs_block(heading="Research and engineering with"):
@@ -755,7 +782,7 @@ def build_publications():
     body = f"""
     <header class="page-head"><div class="wrap">
       <h1>Publications</h1>
-      <p class="lede">{len(arts)} journal articles, {len(pre)} preprints and {len(rev)} further papers in cosmology, gravitation, astrophysics and high-energy theory.</p>
+      <p class="lede">{OUTPUTS} papers, manuscripts and talks in cosmology, gravitation, astrophysics and high-energy theory: {len(arts)} journal articles, {len(pre)} preprints, {len(rev)} further manuscripts and {len(talks)} conference talks.</p>
     </div></header>
     <div class="wrap">
       <section class="section" id="articles" aria-labelledby="h-articles">
