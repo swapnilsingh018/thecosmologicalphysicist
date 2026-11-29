@@ -27,6 +27,7 @@ EMAIL = profile["email"]
 # Profile links with an empty href (e.g. ORCID before it is filled in) are not shown anywhere.
 LINKS = [l for l in profile["links"] if l.get("href")]
 OG_DEFAULT = "assets/og-card.png"
+ME_LINKS = "".join(f'\n  <link rel="me" href="{e(l["href"])}">' for l in LINKS if "search" not in l["href"])
 MAIL_LINK = '<a class="email-big" href="mailto:' + EMAIL + '?subject={subject}">' + EMAIL + '</a>'
 BUILD_DATE = __import__("datetime").date.today().isoformat()
 
@@ -52,7 +53,8 @@ def _ld_person():
             "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics",
                            "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo",
                            "Scientific machine learning", "Multiphysics simulation"],
-            "sameAs": [l["href"] for l in LINKS if l["href"].startswith("http") and "search" not in l["href"]]}
+            "sameAs": [l["href"] for l in LINKS if l["href"].startswith("http") and "search" not in l["href"]],
+            "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": l["href"].rsplit("/", 1)[-1]} for l in LINKS if "orcid.org" in l["href"]]}
 
 
 def _ld_service():
@@ -115,7 +117,12 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
   <meta property="og:description" content="{e(description)}">
   <meta property="og:url" content="{canonical}">
   <meta property="og:image" content="{SITE}{og_image}">
+  <meta property="og:image:alt" content="{e(NAME)}, {e(profile["title"])}">
+  <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{e(title)}">
+  <meta name="twitter:description" content="{e(description)}">
+  <meta name="twitter:image" content="{SITE}{og_image}">{ME_LINKS}
   <link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="{prefix}assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="{prefix}assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
@@ -652,7 +659,11 @@ def build_projects():
     </div>
 """
         extra = '\n  <script defer src="../assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>' if p.get("figure") else ""
-        page(f"projects/{p['slug']}.html", body, title=f"{p['title']} | {NAME}", description=p["question"], active="work", extra=extra)
+        crumbs = '\n  <script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE},
+            {"@type": "ListItem", "position": 2, "name": "Work", "item": SITE + "work.html"},
+            {"@type": "ListItem", "position": 3, "name": p["title"], "item": SITE + f"projects/{p['slug']}.html"}]}, ensure_ascii=False) + "</script>"
+        page(f"projects/{p['slug']}.html", body, title=f"{p['title']} | {NAME}", description=p["question"], active="work", extra=extra + crumbs)
 
 
 def build_research():

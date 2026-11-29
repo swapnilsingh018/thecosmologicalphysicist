@@ -186,15 +186,15 @@
  "engagements": [
   {
    "title": "CFD and thermal validation sprint, 2–4 weeks",
-   "text": "Geometry preparation, solver set-up in ANSYS Fluent or COMSOL, a mesh-independence study, validation against a benchmark or measurement, and a documented report with scripts."
+   "text": "Geometry preparation, solver set-up in OpenFOAM, ANSYS Fluent or COMSOL, a mesh-independence study, validation against a benchmark or measurement, and a documented report with scripts."
   },
   {
    "title": "Bayesian inference and uncertainty pipeline",
-   "text": "MCMC calibration of models against data, likelihood engineering with full covariances, uncertainty quantification, and production Python code your team can run."
+   "text": "MCMC and nested-sampling calibration of models against data, likelihood engineering with full covariances, uncertainty quantification, and production Python and PyMC code your team can run."
   },
   {
    "title": "Scientific ML surrogates and AI physics benchmarks",
-   "text": "Surrogate models and custom ODE and PDE solvers with verified accuracy, and graduate- and research-level physics evaluation tasks with verifiable answers for AI labs."
+   "text": "Physics-informed surrogate models in JAX or PyTorch, custom ODE and PDE solvers with verified accuracy, and graduate- and research-level physics evaluation tasks with verifiable answers for AI labs."
   }
  ],
  "audiences": [

@@ -17,11 +17,11 @@
   },
   {
    "label": "ORCID",
-   "href": ""
+   "href": "https://orcid.org/0000-0003-1317-4563"
   },
   {
    "label": "Google Scholar",
-   "href": ""
+   "href": "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en"
   },
   {
    "label": "GitHub",
@@ -304,19 +304,19 @@
  "toolkit": [
   {
    "area": "Scientific computing and machine learning",
-   "items": "Python (NumPy, SciPy, LightGBM), C, Mathematica, Octave; supervised classification with out-of-field validation; high-precision arithmetic"
+   "items": "Python (NumPy, SciPy, JAX, PyTorch, LightGBM), C, C++, Julia, Mathematica, Octave; supervised classification with out-of-field validation; high-precision and symbolic derivation"
   },
   {
    "area": "Multiphysics and CFD",
-   "items": "ANSYS Fluent and APDL, COMSOL Multiphysics, SolidWorks; RANS turbulence, conjugate heat transfer, aeroacoustics, finite elements and fatigue"
+   "items": "OpenFOAM, ANSYS Fluent and APDL, COMSOL Multiphysics, SolidWorks; finite-volume and finite-element solvers, RANS turbulence, conjugate heat transfer, reacting flows, aeroacoustics, fatigue"
   },
   {
    "area": "Statistical and Bayesian inference",
-   "items": "MCMC (emcee, adaptive Metropolis), Cobaya-format likelihoods, profile likelihoods, injection–recovery, model comparison"
+   "items": "MCMC (emcee, PyMC, adaptive Metropolis), nested sampling, Cobaya-format likelihoods, profile likelihoods, uncertainty quantification, injection–recovery, model comparison"
   },
   {
-   "area": "Physics codes and reproducible workflows",
-   "items": "PLUTO, REBOUND, AMUSE, EinsteinPy, BlackHawk, SIGWfast; Git; documented reproduction packages; interactive WebGL demos"
+   "area": "HPC and reproducible workflows",
+   "items": "MPI and GPU acceleration, Linux and Slurm clusters, Git, Docker; PLUTO, REBOUND, AMUSE, EinsteinPy, BlackHawk, SIGWfast; documented reproduction packages and interactive WebGL demos"
   }
  ],
  "availability": "Based in Florence, Italy (CET) · Available for simulation sprints, Bayesian modelling and scientific AI evaluation"
