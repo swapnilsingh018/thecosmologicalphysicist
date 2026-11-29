@@ -1,7 +1,7 @@
 {
  "name": "Swapnil Kumar Singh",
  "email": "swapnilsingh.ph@gmail.com",
- "lede": "I build the models behind hard physical questions: simulations validated against experiment, statistical inference on real data, and the theory that tells you which results to trust.",
+ "lede": "Simulation and data analysis you can defend. I build thermal, flow and structural models for engineering teams and statistical pipelines for research groups, and I validate both against real data.",
  "bio": [
   "I am a computational physicist based in Florence. I came to physics from mechanical engineering, so I work on both sides of the line: CFD, heat transfer and structural analysis for engineering teams, and Bayesian inference and theoretical modelling for research groups.",
   "My research is in early-universe cosmology, from inflation in string theory and supergravity to precision tests with supernova, CMB and pulsar-timing data. I have worked with groups in Tokyo, Rome, Warsaw, Hsinchu, Hyderabad, Cairo and Delhi, and I am completing an MSc in Physical and Astrophysical Sciences at the University of Florence."
@@ -199,7 +199,7 @@
    "items": "Git, LaTeX, Linux, scientific visualisation"
   }
  ],
- "title": "Computational physicist",
+ "title": "Engineer and Computational Physicist",
  "currently": [
   {
    "label": "Based in",

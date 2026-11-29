@@ -40,7 +40,9 @@ for (const p of projects.filter(p => !p.href && p.results && p.results.length))
 const home = read('index.html');
 assert.match(home, /id="blackhole-gateway-canvas"/, 'homepage keeps the black-hole render');
 assert.match(home, /data-fold/, 'homepage has the interactive fold figure');
-assert.match(home, /arXiv:2611\.08491/, 'homepage features the latest paper');
+assert.match(home, /data-tabs/, 'homepage has the research-in-motion module');
+for (const f of ['recollapse', 'lrd', 'wavedm']) assert.match(home, new RegExp(`data-figure="${f}"`), `homepage figure ${f}`);
+assert.match(home, /data-fold/, 'homepage keeps the fold figure');
 assert.match(home, /class="metrics "/, 'homepage shows the numbers band');
 assert.match(home, /class="work-grid"/, 'homepage shows selected work');
 
@@ -49,6 +51,9 @@ const pubPage = read('publications.html');
 for (const p of [...pubs.articles, ...pubs.preprints]) {
   assert.ok(pubPage.includes(p.title.replace(/&/g, '&amp;')), `publications lists: ${p.title}`);
 }
+for (const p of pubs.in_review) {
+  assert.ok(pubPage.includes(p.title.replace(/&/g, '&amp;')), `publications lists manuscript: ${p.title}`);
+}
 assert.ok((pubPage.match(/<b>S\. K\. Singh<\/b>/g) || []).length >= 10, 'author lists show the owner in bold');
 
 // Fonts are self-hosted and present
@@ -56,7 +61,7 @@ for (const f of ['lm-roman-10', 'lm-roman-10-italic', 'lm-math', 'crimson-pro', 
   assert.ok(existsSync(join(root, `assets/fonts/${f}.woff`)), `font ${f}`);
 
 // Retired pages redirect
-for (const old of ['world.html', 'news.html', 'ideas.html', 'projects.html', 'private.html', 'quiet-hours.html', 'cv.html', 'consulting.html'])
+for (const old of ['world.html', 'news.html', 'ideas.html', 'projects.html', 'quiet-hours.html', 'cv.html', 'consulting.html'])
   assert.match(read(old), /http-equiv="refresh"/, `${old} redirects`);
 
 // Generated pages are up to date with content/ (build is deterministic)

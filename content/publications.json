@@ -250,6 +250,34 @@
    "id": "quadratic-gravity",
    "title": "Finite-curvature scalar dynamics of a locally RG-improved branch of quantum quadratic gravity",
    "status": "Submitted to Nucl. Phys. B"
+  },
+  {
+   "id": "noscale-recollapse",
+   "title": "Does no-scale supergravity predict a recollapsing universe?",
+   "status": null,
+   "project": "recollapse",
+   "year": "2026"
+  },
+  {
+   "id": "little-red-dots",
+   "title": "The rise and fall of little red dots",
+   "status": null,
+   "project": "little-red-dots",
+   "year": "2026"
+  },
+  {
+   "id": "wave-dm-dawn",
+   "title": "Breaking the dark-matter–astrophysics degeneracy at cosmic dawn: what JWST galaxy counts can reveal about wave dark matter",
+   "status": null,
+   "project": "wave-dark-matter",
+   "year": "2026"
+  },
+  {
+   "id": "sn-tomography",
+   "title": "Redshift tomography of the effective matter density with the Master SNe Ia sample",
+   "status": null,
+   "project": "running-hubble",
+   "year": "2026"
   }
  ],
  "talks": [

@@ -17,3 +17,6 @@ _site/
 # Secrets
 .env
 .env.*
+
+# Private sources (only the encrypted copies in assets/private/ are published)
+content/private/

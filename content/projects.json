@@ -18,6 +18,114 @@
  ],
  "projects": [
   {
+   "slug": "recollapse",
+   "field": "theory",
+   "kind": "theory",
+   "figure": "recollapse",
+   "title": "Will the Universe recollapse? Radiative dark energy from no-scale supergravity",
+   "headline": "A dark-energy model with no free shape parameter",
+   "question": "If dark energy comes from the one-loop potential of no-scale supergravity, what does its shape predict, and what do DESI and supernova data say about it?",
+   "summary": "The one-loop potential of the Kähler moduli in no-scale supergravity turns out to be almost completely fixed by geometry. Identified with dark energy, it fits DESI DR2, the CMB and four supernova samples better than ΛCDM, and on the branch the data select, the expansion of the Universe stops and reverses.",
+   "approach": [
+    "Computed the one-loop potential for vectorlike pairs with arbitrary modular weights, including the first subleading order, and proved a scaling identity that fixes its gradient.",
+    "Showed that single-threshold critical points are de Sitter maxima with a universal profile set by the soft bilinear alone, leaving two allowed curvatures.",
+    "Fitted the resulting thawing potential to DESI DR2 BAO, a compressed CMB likelihood and the Pantheon+, DES Y5, DES Dovekie and Union3 supernova samples, calibrating significance with 2 × 10⁴ mock datasets per combination.",
+    "Integrated the best-fitting solutions forward through turnaround to the crunch."
+   ],
+   "results": [
+    [
+     "2.1–3.7σ",
+     "preference over ΛCDM, calibrated with mock data"
+    ],
+    [
+     "7.4–10.2",
+     "Gyr from today until recollapse"
+    ],
+    [
+     "0",
+     "free shape parameters in the potential"
+    ]
+   ],
+   "tools": "Python (SciPy), 50–60-digit arithmetic checks, DESI DR2, Pantheon+, DES Y5, DES Dovekie, Union3",
+   "period": "2026",
+   "institution": "University of Florence",
+   "location": "Florence, Italy",
+   "role": "Single author",
+   "featured": 0
+  },
+  {
+   "slug": "little-red-dots",
+   "field": "astro",
+   "kind": "data",
+   "figure": "lrd",
+   "title": "The rise and fall of little red dots",
+   "headline": "When the first black holes grew, measured with JWST",
+   "question": "Is the decline of little red dots at the highest redshifts real, or an artefact of incomplete selection?",
+   "summary": "Little red dots trace an early, gas-enshrouded phase of black-hole growth. Their abundance above z = 7 had never been corrected with a validated completeness. This work builds that correction and measures when the phase begins and ends.",
+   "approach": [
+    "Selected 455 little red dots in seven ASTRODEEP-JWST fields with a classifier tested out of field.",
+    "Calibrated completeness by injecting the spectral energy distributions of 109 spectroscopically confirmed objects, and forward-modelled photometric-redshift migration.",
+    "Compared redshift-evolution models with Bayesian model selection and matched the abundance to dark-matter haloes.",
+    "Identified a new X-ray-weak broad-line AGN at z = 6.0."
+   ],
+   "results": [
+    [
+     "455",
+     "little red dots in seven JWST fields"
+    ],
+    [
+     "4.5σ",
+     "rejection of a constant density above z = 5"
+    ],
+    [
+     "≈15×",
+     "decline from the peak at z ≃ 5.2 to z ≃ 9"
+    ]
+   ],
+   "tools": "Machine-learning classification, injection–recovery, Bayesian model comparison, ASTRODEEP-JWST, DAWN JWST Archive",
+   "period": "2026",
+   "institution": "University of Florence",
+   "location": "Florence, Italy",
+   "role": "Single author",
+   "featured": 0
+  },
+  {
+   "slug": "wave-dark-matter",
+   "field": "theory",
+   "kind": "data",
+   "figure": "wavedm",
+   "title": "Wave dark matter at cosmic dawn: what JWST galaxy counts can reveal",
+   "headline": "Testing ultralight dark matter with the first galaxies",
+   "question": "Can counts of the earliest galaxies seen by JWST measure the mass of an ultralight dark-matter boson, when galaxy physics is so uncertain?",
+   "summary": "Wave dark matter suppresses small haloes and should delay the first galaxies. A halo-based model calibrated on JWST luminosity functions at z ≃ 11–15, with all galaxy physics marginalised, shows what current data exclude, where dark matter and astrophysics become degenerate, and which future surveys can break the degeneracy.",
+   "approach": [
+    "Calibrated one halo-based model on the observed UV luminosity functions at z ≃ 11–15, marginalising star-formation efficiency, variability, duty cycle, purity, cosmic variance and lens-model systematics.",
+    "Validated the pipeline by injection–recovery.",
+    "Predicted yields for the 71 JWST cluster fields and confronted published candidates at z ≃ 16–25.",
+    "Forecast the reach of blank and lensed surveys with every galaxy-physics parameter refitted."
+   ],
+   "results": [
+    [
+     "1.7",
+     "× 10⁻²² eV: boson masses below this excluded (95%)"
+    ],
+    [
+     "1.22 : 0.95",
+     "lensed galaxies at z = 15–16, ΛCDM vs wave DM"
+    ],
+    [
+     "8.1",
+     "× 10⁻²² eV reach of ten lensing clusters"
+    ]
+   ],
+   "tools": "Halo mass functions, profile likelihoods, injection–recovery, survey forecasting",
+   "period": "2026",
+   "institution": "University of Florence",
+   "location": "Florence, Italy",
+   "role": "Single author",
+   "featured": 0
+  },
+  {
    "slug": "kahler-stability-wall",
    "field": "theory",
    "title": "The Kähler stability wall in brane–antibrane inflation",
@@ -276,7 +384,6 @@
    "headline": "3,714 supernovae, H₀ to ±0.17",
    "tools": "Python, MCMC, full covariance matrices",
    "kind": "data",
-   "output": "Manuscript completed; submission in progress",
    "featured": 2
   },
   {

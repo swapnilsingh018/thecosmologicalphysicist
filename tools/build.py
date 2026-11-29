@@ -32,7 +32,7 @@ def project_href(slug, prefix=""):
 
 
 # ---------------------------------------------------------------- shell
-NAV = [("services", "Services", "services.html"), ("work", "Work", "work.html"),
+NAV = [("work", "Work", "work.html"), ("services", "Services", "services.html"),
        ("research", "Research", "research.html"), ("publications", "Publications", "publications.html"),
        ("about", "About", "about.html")]
 
@@ -74,7 +74,7 @@ def header(active, prefix="", transparent=False):
         cur = ' aria-current="page"' if key == active else ""
         items.append(f'<li><a href="{prefix}{href}"{cur}>{label}</a></li>')
     cta_cur = ' aria-current="page"' if active == "contact" else ""
-    items.append(f'<li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="{prefix}contact.html"{cta_cur}>Start a project</a></li>')
+    items.append(f'<li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="{prefix}contact.html"{cta_cur}>Get in touch</a></li>')
     t = " data-transparent" if transparent else ""
     return f"""
 <body>
@@ -101,7 +101,7 @@ def footer(prefix=""):
     <div class="wrap top">
       <div class="footer-lead">
         <h2>{e(NAME)}</h2>
-        <p>{e(profile["title"])} in Florence, Italy. Simulation, inference and theory for engineering and research teams.</p>
+        <p>{e(profile["title"])}, Florence, Italy. Simulation, inference and theory for engineering and research teams.</p>
         <a class="email" href="mailto:{EMAIL}">{EMAIL}</a>
       </div>
       <div><h3>Services</h3><ul>{services}</ul></div>
@@ -111,7 +111,7 @@ def footer(prefix=""):
     <div class="wrap bottom">
       <span>© {YEAR} {e(NAME)}</span>
       <p class="visitor-count" data-visitor-count hidden><span class="live-dot" aria-hidden="true"></span><span><span data-visitor-number></span> unique visitors</span></p>
-      <a href="{prefix}privacy.html">Privacy</a>
+      <span class="footer-small"><a href="{prefix}private.html">Private area</a><a href="{prefix}privacy.html">Privacy</a></span>
     </div>
   </footer>
 </body>
@@ -134,17 +134,18 @@ BUILT = []
 
 # ---------------------------------------------------------------- shared blocks
 M = profile["metrics"]
-N_PAPERS = len(pubs["articles"]) + len(pubs["preprints"])
+N_PAPERS = len(pubs["articles"]) + len(pubs["preprints"]) + len(pubs["in_review"])
 FIELD_LABEL = {"engineering": "Engineering and simulation", "data": "Data and inference", "theory": "Theory and modelling"}
 
 
 def metrics_band(cls=""):
     lakh = M["funding_inr"] / 1e6
+    outputs = N_PAPERS + len(pubs["talks"])
     tiles = [
-        (f"{N_PAPERS}", "papers and preprints", ""),
+        (f"{outputs // 10 * 10}+", "publications, manuscripts and talks", ""),
         (f"{M['citations']}", "citations on INSPIRE-HEP", ' data-live="cites"'),
-        (f"{M['h_index']}", "h-index", ' data-live="h"'),
-        (f"{M['countries']}", f"countries, {M['groups']} research groups", ""),
+        (f"{len(PROJECTS)}", "research and engineering projects", ""),
+        (f"{M['groups']}", f"research groups in {M['countries']} countries", ""),
         (f"₹{lakh:.2f}M", "competitive research funding", ""),
     ]
     items = "".join(f'<div><dt>{e(l)}</dt><dd{a}>{e(v)}</dd></div>' for v, l, a in tiles)
@@ -175,7 +176,7 @@ def cta_band(title="Have a problem that needs a model?", text="Tell me what you 
       <div class="wrap">
         <h2 id="cta-h">{e(title)}</h2>
         <p>{e(text)}</p>
-        <div class="actions"><a class="btn btn-primary" href="{prefix}contact.html">Start a project</a><a class="btn" href="mailto:{EMAIL}?subject=Project%20enquiry">{EMAIL}</a></div>
+        <div class="actions"><a class="btn btn-primary" href="{prefix}contact.html">Get in touch</a><a class="btn" href="mailto:{EMAIL}?subject=Project%20enquiry">{EMAIL}</a></div>
       </div>
     </section>"""
 
@@ -324,12 +325,83 @@ def fig_fold_interactive():
 
 
 # ---------------------------------------------------------------- pages
+
+FIGDATA = {k: json.loads((ROOT / f"content/figures/{k}.json").read_text("utf8")) for k in ["recollapse", "lrd", "wavedm"]}
+
+
+def figure_block(key, prefix=""):
+    data = f'<script type="application/json" data-fig-data>{json.dumps(FIGDATA[key], ensure_ascii=False, separators=(",", ":"))}</script>' if key in FIGDATA else ""
+    if key == "recollapse":
+        return f"""<div class="fig-panel" data-figure="recollapse">{data}
+      <div class="fig-plot"><svg viewBox="0 0 600 340" role="img" aria-label="Scale factor of the Universe against time for the best-fitting no-scale dark-energy model, compared with ΛCDM"></svg>
+        <div class="chips" data-controls aria-label="Supernova sample"></div></div>
+      <dl class="fig-read">
+        <div><dt>Δχ² against ΛCDM</dt><dd data-out="dchi2"></dd></div>
+        <div><dt>Expansion stops in</dt><dd data-out="turn"></dd></div>
+        <div><dt>Recollapse in</dt><dd data-out="crunch"></dd></div>
+        <div><dt>Equation of state today</dt><dd data-out="w"></dd></div>
+      </dl>
+      <p class="fig-cap">Best-fitting solutions integrated forward with the paper's own code, for DESI DR2 BAO and CMB combined with each supernova sample. The ring marks turnaround, the filled dot the crunch; dashed: ΛCDM.</p>
+    </div>"""
+    if key == "lrd":
+        return f"""<div class="fig-panel" data-figure="lrd">{data}
+      <div class="fig-plot"><svg viewBox="0 0 600 340" role="img" aria-label="Completeness-corrected number density of little red dots against redshift, with the best-fitting peaked model"></svg>
+        <div class="chips" data-controls aria-label="View"></div></div>
+      <div class="fig-read">
+        <p class="fig-tip" data-tip aria-live="polite">Hover or focus a point for its value.</p>
+        <h4>Little red dots per JWST field</h4>
+        <ol class="bars" data-bars></ol>
+      </div>
+      <p class="fig-cap">Number densities corrected for completeness, purity and redshift migration (m<sub>F444W</sub> ≤ 27). The curve is the best-fitting model with a peak at z = 5.24.</p>
+    </div>"""
+    if key == "wavedm":
+        return f"""<div class="fig-panel" data-figure="wavedm">{data}
+      <div class="fig-plot"><svg viewBox="0 0 600 300" role="img" aria-label="Suppression of the halo mass function by wave dark matter for the chosen boson mass"></svg>
+        <label class="fig-slider"><span>Boson mass m<sub>ψ</sub> = <output data-m22></output> × 10⁻²² eV</span>
+          <input type="range" min="-0.3" max="1.3" step="0.01" value="0.34" aria-label="Boson mass, logarithmic"></label>
+        <p class="fig-note">Half of all haloes are missing below <span data-mhalf></span> M☉.</p></div>
+      <div class="fig-read">
+        <h4>Which survey could tell?</h4>
+        <div class="chips" data-areas aria-label="Survey type and area"></div>
+        <div class="chips" data-depths aria-label="5σ depth"></div>
+        <dl><div><dt>Galaxies at 12 &lt; z &lt; 17</dt><dd data-n></dd></div><div><dt>Boson mass excluded (95%)</dt><dd data-reach></dd></div></dl>
+        <div class="meter" data-meter aria-hidden="true"><i></i></div>
+        <p class="fig-note">Depth, not area, breaks the degeneracy with galaxy physics.</p>
+      </div>
+      <p class="fig-cap">Left: the suppression used in the paper, n<sub>ψ</sub>/n<sub>CDM</sub> = [1 + (M/M₀)<sup>−2</sup>]<sup>−1</sup> with M₀ = 2.4 × 10¹⁰ m₂₂<sup>−4/3</sup> M☉. Right: forecast 95% limits with all galaxy physics refitted.</p>
+    </div>"""
+    if key == "fold":
+        return f"""<div class="fig-panel fig-panel-fold"><div class="fig-plot">{fig_fold_interactive()}</div>
+      <div class="fig-read"><p>Drag <span class="math">a</span> toward zero. Near the wall the potential reduces to <span class="math">V = x<sup>3</sup>/3 − a x</span>: the minimum and the barrier close in on each other, the barrier height falls as <span class="math">a<sup>3/2</sup></span> and the curvature as <span class="math">a<sup>1/2</sup></span>.</p>
+      <div class="actions"><a class="btn" href="{prefix}lab.html">Open the 3D model</a></div></div></div>"""
+    return ""
+
+
+MOTION = [("recollapse", "Will the Universe recollapse?", "recollapse"),
+          ("lrd", "The rise and fall of little red dots", "little-red-dots"),
+          ("wavedm", "Wave dark matter at cosmic dawn", "wave-dark-matter"),
+          ("fold", "The Kähler stability wall", "kahler-stability-wall")]
+
+
+def motion_module(prefix=""):
+    tabs = "".join(f'<button type="button" role="tab" id="tab-{k}" aria-controls="panel-{k}">{e(t)}</button>' for k, t, _ in MOTION)
+    panels = ""
+    for k, t, slug in MOTION:
+        p = BY_SLUG[slug]
+        panels += f"""<div role="tabpanel" id="panel-{k}" aria-labelledby="tab-{k}">
+          <div class="motion-head"><div><h3><a href="{project_href(slug, prefix)}">{e(p.get("headline") or p["title"])}</a></h3><p>{e(p["question"])}</p></div>
+          {results_list(p, "results results-compact")}</div>
+          {figure_block(k, prefix)}
+        </div>"""
+    return f'<div class="motion" data-tabs><div class="tabs" role="tablist" aria-label="Research figures">{tabs}</div>{panels}</div>'
+
+
 # ---------------------------------------------------------------- pages
 def build_home():
     selected = [p for p in pubs["articles"] if p.get("selected")][:4]
     featured = sorted([p for p in PROJECTS if p.get("featured")], key=lambda p: p["featured"])
     services = "".join(f'<li><a href="services.html#{s["id"]}"><h3>{e(s["title"])}</h3><p>{e(s["short"])}</p></a></li>' for s in consulting["services"])
-    services += '<li class="service-more"><a href="contact.html"><div><h3>Not sure which fits?</h3><p>Describe the problem and I will tell you how I would approach it.</p></div><span class="go">Start a project</span></a></li>'
+    services += '<li class="service-more"><a href="contact.html"><div><h3>Something else?</h3><p>Describe the problem and I will tell you how I would approach it.</p></div><span class="go">Get in touch</span></a></li>'
     cards = "".join(work_card(p) for p in featured)
     honours = "".join(f'<li><strong>{e(h["title"])}</strong><span>{e(h["org"])}, {e(h["year"])}</span></li>' for h in profile["honours"][:4])
     kw = ALL_PUBS["kahler-wall"]
@@ -339,12 +411,12 @@ def build_home():
       <div class="bh-stage" id="blackhole-entry" data-gateway-mode="portal"><canvas id="blackhole-gateway-canvas" aria-hidden="true"></canvas></div>
       <div class="wrap">
         <div class="hero-copy">
-          <p class="role">{e(profile["title"])}, Florence</p>
+          <p class="role">{e(profile["title"])} · Florence</p>
           <h1 id="name">{e(NAME)}</h1>
           <p class="lede">{e(profile["lede"])}</p>
           <div class="actions">
-            <a class="btn btn-primary" href="contact.html">Start a project</a>
-            <a class="btn" href="work.html">See my work</a>
+            <a class="btn btn-primary" href="work.html">See the work</a>
+            <a class="btn" href="contact.html">Get in touch</a>
           </div>
         </div>
       </div>
@@ -366,33 +438,16 @@ def build_home():
       </div>
     </section>
 
-    <section class="section" id="latest" aria-labelledby="latest-h">
+    <section class="section" id="motion" aria-labelledby="motion-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="latest-h">Latest research</h2><a class="text-link" href="research.html">Research</a></div>
-        <div class="latest">
-          <div>
-            <h3><a href="https://arxiv.org/abs/{kw["arxiv"]}">The Kähler stability wall in perturbative brane–antibrane inflation</a></h3>
-            <p class="byline">S. K. Singh, arXiv:{kw["arxiv"]} [hep-th], submitted to Phys. Rev. D</p>
-            <div class="summary">
-              <p>Brane–antibrane inflation needs the Kähler volume to stay stabilised while the anti-D3 tension drives inflation. That requirement sets an exact upper bound on the tension. Beyond it, the volume minimum and its barrier merge and disappear.</p>
-              <p>The paper finds the boundary in closed form, derives how the modulus mass and barrier height vanish as it is approached, and turns the result into necessary conditions on the flux data of candidate compactifications.</p>
-            </div>
-            <div class="actions">
-              <a class="btn btn-primary" href="https://arxiv.org/abs/{kw["arxiv"]}">Read on arXiv</a>
-              <a class="btn" href="lab.html">Interactive model</a>
-            </div>
-          </div>
-          <figure class="figure">
-            {fig_fold_interactive()}
-            <figcaption id="fold-help">Drag <span class="math">a</span> toward zero. Near the wall the potential reduces to <span class="math">V = x<sup>3</sup>/3 − a x</span>. The minimum and the barrier close in on each other; the barrier height falls as <span class="math">a<sup>3/2</sup></span> and the curvature as <span class="math">a<sup>1/2</sup></span>.</figcaption>
-          </figure>
-        </div>
+        <div class="section-head"><h2 class="section-title" id="motion-h">Research in motion</h2><a class="text-link" href="research.html">All research</a></div>
+        {motion_module()}
       </div>
     </section>
 
     <section class="section" aria-labelledby="papers-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="papers-h">Selected publications</h2><a class="text-link" href="publications.html">All {N_PAPERS} papers and preprints</a></div>
+        <div class="section-head"><h2 class="section-title" id="papers-h">Selected publications</h2><a class="text-link" href="publications.html">All {N_PAPERS} papers and manuscripts</a></div>
         <div class="narrow"><ol class="refs">{refs}</ol></div>
       </div>
     </section>
@@ -405,12 +460,12 @@ def build_home():
       </div>
     </section>
     {cta_band()}"""
-    extra = '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>\n  <script defer src="assets/v3/fold.js"></script>\n  <script type="application/ld+json">' + json.dumps({
+    extra = '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>\n  <script defer src="assets/v3/fold.js"></script>\n  <script defer src="assets/v3/figures.js"></script>\n  <script type="application/ld+json">' + json.dumps({
         "@context": "https://schema.org", "@type": "Person", "name": NAME, "url": SITE, "email": "mailto:" + EMAIL,
         "jobTitle": profile["title"], "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"},
         "knowsAbout": ["Computational physics", "CFD", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Cosmology"],
         "image": SITE + "assets/portrait-about.webp", "sameAs": [l["href"] for l in profile["links"]]}, ensure_ascii=False) + "</script>"
-    page("index.html", body, title=f"{NAME}, computational physicist", description=profile["lede"], transparent=True, extra=extra)
+    page("index.html", body, title=f"{NAME}, {profile['title']}", description=profile["lede"], transparent=True, extra=extra)
 
 
 def build_services():
@@ -517,6 +572,7 @@ def build_projects():
       <p class="lede"><em>{e(p['question'])}</em></p>
       {results_list(p, "results results-head")}
     </div></header>
+    {f'<div class="wrap case-figure">{figure_block(p["figure"], "../")}</div>' if p.get("figure") else ""}
     <div class="wrap project-body">
       <div class="article">
         <div class="main prose">
@@ -530,7 +586,8 @@ def build_projects():
       </div>
     </div>
     {cta_band("Need something similar?", prefix="../")}"""
-        page(f"projects/{p['slug']}.html", body, title=f"{p['title']} | {NAME}", description=p["question"], active="work")
+        extra = '\n  <script defer src="../assets/v3/figures.js"></script>' if p.get("figure") else ""
+        page(f"projects/{p['slug']}.html", body, title=f"{p['title']} | {NAME}", description=p["question"], active="work", extra=extra)
 
 
 def build_research():
@@ -573,13 +630,18 @@ def build_research():
       <div class="actions"><a class="btn btn-primary" href="publications.html">Publications</a><a class="btn" href="lab.html">Interactive lab</a></div>
     </div></header>
     <div class="wrap">
+      <section class="section" aria-labelledby="h-motion">
+        <h2 class="section-title" id="h-motion">Current work</h2>
+        {motion_module()}
+      </section>
       <section class="section" aria-labelledby="h-themes">
         <h2 class="section-title" id="h-themes">Themes</h2>
         <div class="themes">{theme_html}
         </div>
       </section>{sections}
     </div>"""
-    page("research.html", body, title=f"Research | {NAME}", description="Research in early-universe cosmology, string compactification, late-time cosmology and engineering physics.", active="research")
+    page("research.html", body, title=f"Research | {NAME}", description="Research in early-universe cosmology, string compactification, late-time cosmology and engineering physics.", active="research",
+         extra='\n  <script defer src="assets/v3/fold.js"></script>\n  <script defer src="assets/v3/figures.js"></script>')
 
 
 def project_row(p):
@@ -594,14 +656,14 @@ def orgs_block(heading="Research and engineering with"):
 def build_publications():
     arts, pre, rev, talks = pubs["articles"], pubs["preprints"], pubs["in_review"], pubs["talks"]
     n1 = len(arts)
-    rev_html = "".join(f'<li class="ref"><div><span class="t">{e(p["title"])}</span><span class="a"><b>S. K. Singh</b></span><span class="v"><span class="status">{e(p["status"])}</span></span></div></li>' for p in rev)
+    rev_html = "".join(f'<li class="ref"><div><span class="t">{e(p["title"])}</span><span class="a"><b>S. K. Singh</b></span><span class="v">' + (f'<span class="status">{e(p["status"])}</span>' if p.get("status") else f'<span>{e(p.get("year", ""))}</span>') + '</span></div></li>' for p in rev)
     talk_html = "".join(
         f'<li class="ref"><div><span class="t">{e(t["title"])}</span><span class="v"><span>{e(t["kind"])}, {e(t["event"])}' + (f', {e(t["place"])}' if t.get("place") else "") + f' ({e(t["year"])})</span>' +
         (f'<span><a href="{e(t["url"])}">Record</a></span>' if t.get("url") else "") + "</span></div></li>" for t in talks)
     body = f"""
     <header class="page-head"><div class="wrap">
       <h1>Publications</h1>
-      <p class="lede">{len(arts)} journal articles and {len(pre)} preprints in cosmology, gravitation and high-energy theory, with {len(rev)} further manuscripts under review.</p>
+      <p class="lede">{len(arts)} journal articles, {len(pre)} preprints and {len(rev)} further papers in cosmology, gravitation, astrophysics and high-energy theory.</p>
       {metrics_band("metrics-compact")}
     </div></header>
     <div class="wrap">
@@ -614,7 +676,7 @@ def build_publications():
         <div class="narrow"><ol class="refs" style="--start:{n1}">{''.join(ref(p) for p in pre)}</ol></div>
       </section>
       <section class="section" id="in-review" aria-labelledby="h-review">
-        <h2 class="section-title" id="h-review">Under review</h2>
+        <h2 class="section-title" id="h-review">Recent and submitted work</h2>
         <div class="narrow"><ol class="refs" style="--start:{n1 + len(pre)}">{rev_html}</ol></div>
       </section>
       <section class="section" id="talks" aria-labelledby="h-talks">
@@ -647,7 +709,7 @@ def build_about():
         <div class="about-grid">
           <figure class="portrait"><img src="assets/portrait-about.webp" width="1122" height="1402" alt="Portrait of {e(NAME)}"></figure>
           <div class="text">{bio}
-            <div class="actions"><a class="btn btn-primary" href="contact.html">Start a project</a><a class="btn" href="work.html">See my work</a></div>
+            <div class="actions"><a class="btn btn-primary" href="work.html">See the work</a><a class="btn" href="contact.html">Get in touch</a></div>
           </div>
           <dl class="now">{now}</dl>
         </div>
@@ -686,8 +748,8 @@ def build_contact():
     services = "".join(f'<li>{e(s["title"])}</li>' for s in consulting["services"])
     body = f"""
     <header class="page-head"><div class="wrap">
-      <h1>Start a project</h1>
-      <p class="lede">Send a short description of the problem. I will reply with questions or a first outline of how I would approach it.</p>
+      <h1>Get in touch</h1>
+      <p class="lede">For projects, collaborations and research questions. A short description of the problem is the best place to start.</p>
     </div></header>
     <div class="wrap">
       <div class="contact-grid section">
@@ -717,7 +779,7 @@ def build_contact():
         </div>
       </div>
     </div>"""
-    page("contact.html", body, title=f"Start a project | {NAME}", description="Contact Swapnil Kumar Singh about simulation, inference or physics expertise for your team.", active="contact")
+    page("contact.html", body, title=f"Get in touch | {NAME}", description="Contact Swapnil Kumar Singh about simulation, inference or physics expertise for your team.", active="contact")
 
 def build_lab():
     body = """
@@ -750,6 +812,30 @@ def build_lab():
          active="research", og_image="research/kahler-stability-wall/og-cover.png")
 
 
+def build_private():
+    body = """
+    <header class="page-head"><div class="wrap">
+      <h1>Private area</h1>
+      <p class="lede">For collaborators. Enter the password you were given.</p>
+    </div></header>
+    <div class="wrap">
+      <div class="private section">
+        <form class="private-form" data-private-form autocomplete="off">
+          <label for="pw">Password</label>
+          <div class="private-row"><input id="pw" type="password" required minlength="10" autocomplete="current-password"><button class="btn btn-primary" type="submit">Unlock</button></div>
+          <p class="private-status" data-private-status aria-live="polite"></p>
+        </form>
+        <section class="vault" data-private-vault hidden aria-labelledby="vault-h">
+          <h2 id="vault-h" data-vault-title></h2>
+          <p data-vault-note></p>
+          <ul class="vault-list" data-vault-list></ul>
+        </section>
+      </div>
+    </div>"""
+    page("private.html", body, title=f"Private area | {NAME}", description="Private area for collaborators.", noindex=True,
+         extra='\n  <script defer src="assets/v3/private.js"></script>')
+
+
 def build_privacy():
     body = """
     <header class="page-head"><div class="wrap"><h1>Privacy</h1>
@@ -760,7 +846,7 @@ def build_privacy():
       <h2>Visitor statistics</h2>
       <p>Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, which uses no cookies and does not store IP addresses. It records the page visited, the referring site, browser type, screen size and approximate country, and uses a short-lived hash to count each visitor once. The total number of unique visitors is shown at the foot of each page. The legal basis is a legitimate interest in knowing, in aggregate, how the site is used (Art. 6(1)(f) GDPR).</p>
       <h2>Hosting and other services</h2>
-      <p>The site is hosted on GitHub Pages, which processes connection data such as IP addresses to deliver pages (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>). All typefaces are served from this site; nothing is loaded from Google. Pages that list publications ask the public INSPIRE-HEP database for current citation counts; that request contains no personal data beyond what any web request carries. Links to arXiv, INSPIRE-HEP, journals, GitHub and LinkedIn lead to sites with their own policies.</p>
+      <p>The site is hosted on GitHub Pages, which processes connection data such as IP addresses to deliver pages (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>). All typefaces are served from this site; nothing is loaded from Google. Pages that list publications ask the public INSPIRE-HEP database for current citation counts; that request contains no personal data beyond what any web request carries. The private area is encrypted: its documents are decrypted in your browser with the password, which is never sent anywhere. Links to arXiv, INSPIRE-HEP, journals, GitHub and LinkedIn lead to sites with their own policies.</p>
       <h2>Email</h2>
       <p>If you write to me, I use your message and address only to reply, and keep them no longer than the conversation needs.</p>
       <h2>Your rights</h2>
@@ -785,7 +871,7 @@ def build_404():
 
 REDIRECTS = {
     "world.html": "index.html", "news.html": "index.html", "quiet-hours.html": "index.html",
-    "private.html": "index.html", "ideas.html": "research.html", "projects.html": "work.html",
+"ideas.html": "research.html", "projects.html": "work.html",
     "cosmology.html": "research.html#theory", "computation.html": "work.html",
     "engineering.html": "work.html#engineering", "consulting.html": "services.html", "cv.html": "about.html",
 }
@@ -813,6 +899,6 @@ def build_sitemap():
 
 if __name__ == "__main__":
     build_home(); build_services(); build_work(); build_projects(); build_research()
-    build_publications(); build_about(); build_contact(); build_lab(); build_privacy(); build_404()
+    build_publications(); build_about(); build_contact(); build_lab(); build_private(); build_privacy(); build_404()
     build_redirects(); build_sitemap()
     print(f"Built {len(BUILT) + 1} pages, {len(REDIRECTS)} redirects and sitemap.xml")

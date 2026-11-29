@@ -2,6 +2,40 @@
 (() => {
   'use strict';
 
+  /* Motion: gentle reveal on scroll and count-up numbers. Off for reduced motion. */
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SEL = '.section-head, .page-head .wrap > *, .service-grid > li, .work-card, .refs > .ref, .honours > li, .three-col > li, .theme, .metrics > div, .process > li, .where > li, .service-block, .project-row, .motion, .fig-panel, .results > div, .steps > li, .about-grid > *, .contact-grid > *, .orgs, .cta-band h2, .cta-band p, .cta-band .actions, .vault-list > li';
+  if (!reduce && 'IntersectionObserver' in window) {
+    document.documentElement.classList.add('motion-ready');
+    const items = [...document.querySelectorAll(SEL)].filter(n => !n.closest('.hero'));
+    const io = new IntersectionObserver(entries => entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const n = en.target, sib = [...n.parentElement.children].filter(c => c.matches(SEL));
+      n.style.setProperty('--d', Math.min(sib.indexOf(n), 6) * 70 + 'ms');
+      n.classList.add('in'); io.unobserve(n);
+    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    items.forEach(n => { n.classList.add('reveal'); io.observe(n); });
+
+    const counters = document.querySelectorAll('.metrics dd:not([data-live]), .results dd, .card-metric');
+    const cio = new IntersectionObserver(entries => entries.forEach(en => {
+      if (!en.isIntersecting) return;
+      const node = en.target.firstChild; cio.unobserve(en.target);
+      if (!node || node.nodeType !== 3) return;
+      const m = node.textContent.match(/^(\D*?)(\d[\d,]*\.?\d*)(.*)$/s);
+      if (!m) return;
+      const [, pre, num, post] = m, target = parseFloat(num.replace(/,/g, '')), dec = (num.split('.')[1] || '').length, comma = num.includes(',');
+      const t0 = performance.now(), dur = 900;
+      const tick = now => {
+        const k = Math.min(1, (now - t0) / dur), v = target * (1 - Math.pow(1 - k, 3));
+        let s = v.toFixed(dec); if (comma) s = Number(s).toLocaleString('en-GB', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+        node.textContent = pre + s + post;
+        if (k < 1) requestAnimationFrame(tick); else node.textContent = pre + num + post;
+      };
+      requestAnimationFrame(tick);
+    }), { threshold: 0.6 });
+    counters.forEach(c => cio.observe(c));
+  }
+
   /* GoatCounter site code, the "xxx" in https://xxx.goatcounter.com.
      While empty, nothing is loaded and the visitor line stays hidden. */
   const GOATCOUNTER = '';
