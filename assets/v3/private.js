@@ -120,8 +120,8 @@
 
     const order = [...nodes].sort((a, b) => a.col - b.col || a.row - b.row).map(n => n.id);
     let timer = null;
-    const trace = h('button', { type: 'button', class: 'btn' }, 'Trace the pipeline');
-    function stop() { clearInterval(timer); timer = null; trace.textContent = 'Trace the pipeline'; svg.classList.remove('tracing'); }
+    const trace = h('button', { type: 'button', class: 'btn' }, 'Step through the workflow');
+    function stop() { clearInterval(timer); timer = null; trace.textContent = 'Step through the workflow'; svg.classList.remove('tracing'); }
     trace.addEventListener('click', () => {
       if (timer) return stop();
       let i = 0; select(order[0]); svg.classList.add('tracing'); trace.textContent = 'Stop';
@@ -212,8 +212,8 @@
   }
 
   const SECTIONS = [
-    ['capabilities', 'Capabilities and evidence', 'What each method has been used to deliver, and where to see it.', capabilities],
-    ['cases', 'Case files', 'Seven projects, each with its workflow. Select any step to see the method, the check and the code behind it.', cases],
+    ['methods', 'Methods and results', 'The methods behind the projects below and the results each produced.', capabilities],
+    ['projects', 'Projects', 'Seven projects with their workflows. Select a step to see its method, the check applied and the code used.', cases],
     ['code', 'Code and reproduction', 'How the analyses are packaged so that every number can be regenerated.', code],
     ['manuscripts', 'Manuscripts in preparation', null, manuscripts],
     ['directions', 'Research directions', 'Open problems that follow directly from the work above.', directions]

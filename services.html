@@ -37,14 +37,14 @@
   </header>
   <main id="main">
     <header class="page-head"><div class="wrap">
-      <h1>Simulation, inference and physics expertise</h1>
-      <p class="lede">I help engineering teams, research groups and technical companies get answers they can defend: models built from the governing equations, checked against data, and handed over so your team can reuse them.</p>
-      <ul class="toc"><li><a href="#simulation">High-fidelity simulation</a></li><li><a href="#thermal">Thermal and flow engineering</a></li><li><a href="#structural">Structural analysis and design optimisation</a></li><li><a href="#inference">Data analysis and inference</a></li><li><a href="#expertise">Physics expertise for technical teams</a></li></ul>
+      <h1>Simulation, inference and machine learning</h1>
+      <p class="lede">Simulation, statistical inference and machine learning for engineering teams, research groups and technical companies. Models are built from the governing equations or the data, validated against measurement and delivered with the code, so that they can be rerun and extended.</p>
+      <ul class="toc"><li><a href="#simulation">High-fidelity simulation</a></li><li><a href="#thermal">Thermal and flow engineering</a></li><li><a href="#structural">Structural analysis and design optimisation</a></li><li><a href="#inference">Statistical inference</a></li><li><a href="#ml">Machine learning for scientific and engineering data</a></li><li><a href="#expertise">Physics review and problem design</a></li></ul>
     </div></header>
     <div class="wrap">
       <section class="section" aria-labelledby="h-who">
         <h2 class="section-title" id="h-who">Who I work with</h2>
-        <ul class="three-col"><li><h3>Engineering teams and startups</h3><p>Thermal, flow and structural questions that need an answer before hardware is built.</p></li><li><h3>Research groups</h3><p>Inference pipelines, numerical solvers and modelling support alongside your own work.</p></li><li><h3>AI and education companies</h3><p>Graduate-level physics content written and checked by someone who publishes in the field.</p></li></ul>
+        <ul class="three-col"><li><h3>Engineering teams and startups</h3><p>Thermal, flow and structural questions that need an answer before hardware is built.</p></li><li><h3>Research groups</h3><p>Inference pipelines, numerical solvers and modelling support alongside your own work.</p></li><li><h3>AI and education companies</h3><p>Graduate-level physics content written and verified by a publishing physicist.</p></li></ul>
       </section>
       
       <section class="service-block" id="simulation" aria-labelledby="h-simulation">
@@ -54,7 +54,7 @@
           <dl class="facts"><div><dt>Methods and tools</dt><dd>ANSYS, COMSOL Multiphysics, Python and C solvers</dd></div></dl>
         </div>
         <div class="service-detail">
-          <div><h3>Questions it answers</h3><ul class="ticks"><li>Will this design meet its performance target before we build it?</li><li>Our simulation and our test data disagree. Which one is wrong?</li><li>We need a model we can rerun when the design changes.</li></ul></div>
+          <div><h3>Questions it answers</h3><ul class="ticks"><li>Will this design meet its performance target before we build it?</li><li>Simulation and test data disagree: which one is wrong?</li><li>We need a model we can rerun when the design changes.</li></ul></div>
           <div><h3>What you receive</h3><ul class="ticks"><li>Validated simulation model and input files</li><li>Convergence and sensitivity study</li><li>Technical report with assumptions and limits</li></ul></div>
           <div><h3>Related work</h3><ul class="links"><li><a href="projects/bio-inspired-aeroacoustics.html">Airfoil noise study validated in a wind tunnel</a></li><li><a href="projects/ammonia-hydrogen-combustion.html">Detailed-kinetics flame modelling</a></li></ul></div>
         </div>
@@ -66,7 +66,7 @@
           <dl class="facts"><div><dt>Methods and tools</dt><dd>ANSYS, COMSOL Multiphysics, Python</dd></div></dl>
         </div>
         <div class="service-detail">
-          <div><h3>Questions it answers</h3><ul class="ticks"><li>Our battery pack or electronics run too hot.</li><li>Which cooling concept gives the best margin for the weight?</li><li>How do fuel blends change flame speed and emissions?</li></ul></div>
+          <div><h3>Questions it answers</h3><ul class="ticks"><li>A battery pack or electronics assembly runs too hot.</li><li>Which cooling concept gives the best margin for the weight?</li><li>How do fuel blends change flame speed and emissions?</li></ul></div>
           <div><h3>What you receive</h3><ul class="ticks"><li>CFD and conjugate heat-transfer models</li><li>Design comparison with clear margins</li><li>Recommendations ready for the next design iteration</li></ul></div>
           <div><h3>Related work</h3><ul class="links"><li><a href="projects/battery-thermal-management.html">Liquid and phase-change cooling for high-power cells</a></li><li><a href="projects/ammonia-hydrogen-combustion.html">NOₓ pathways in ammonia–hydrogen flames</a></li></ul></div>
         </div>
@@ -85,19 +85,31 @@
       </section>
       <section class="service-block" id="inference" aria-labelledby="h-inference">
         <div class="service-intro">
-          <h2 id="h-inference">Data analysis and inference</h2>
-          <p>Bayesian parameter estimation, MCMC with proper convergence diagnostics, model comparison and uncertainty quantification for noisy or correlated data. Every result comes with its error budget and the code that produced it.</p>
+          <h2 id="h-inference">Statistical inference</h2>
+          <p>Bayesian parameter estimation, MCMC with convergence diagnostics, model comparison and uncertainty quantification for noisy or correlated data. Every result is delivered with its error budget and the code that produced it.</p>
           <dl class="facts"><div><dt>Methods and tools</dt><dd>Python (NumPy, SciPy), MCMC, Mathematica</dd></div></dl>
         </div>
         <div class="service-detail">
-          <div><h3>Questions it answers</h3><ul class="ticks"><li>What do these measurements actually constrain, with honest error bars?</li><li>Which of our competing models does the data prefer?</li><li>Is this trend real or an artefact of the analysis?</li></ul></div>
+          <div><h3>Questions it answers</h3><ul class="ticks"><li>What do these measurements constrain, and with what uncertainty?</li><li>Which of the competing models do the data prefer?</li><li>Is this trend real or an artefact of the analysis?</li></ul></div>
           <div><h3>What you receive</h3><ul class="ticks"><li>Reproducible Python analysis pipeline</li><li>Parameter estimates with full uncertainty budget</li><li>Model comparison and diagnostic plots</li></ul></div>
           <div><h3>Related work</h3><ul class="links"><li><a href="projects/running-hubble.html">Supernova cosmology with full covariance at NAOJ and ENEA–Sapienza</a></li><li><a href="projects/superluminous-supernovae.html">Model selection with supernova data</a></li></ul></div>
         </div>
       </section>
+      <section class="service-block" id="ml" aria-labelledby="h-ml">
+        <div class="service-intro">
+          <h2 id="h-ml">Machine learning for scientific and engineering data</h2>
+          <p>Supervised learning for large scientific and engineering datasets: feature design from physical models, gradient-boosted trees and other classifiers, and validation that holds out entire fields, instruments or test campaigns rather than random rows. Performance is reported out of sample, with the selection function and its uncertainty.</p>
+          <dl class="facts"><div><dt>Methods and tools</dt><dd>Python, LightGBM, gradient-boosted trees, emcee</dd></div></dl>
+        </div>
+        <div class="service-detail">
+          <div><h3>Questions it answers</h3><ul class="ticks"><li>Can rare objects be found reliably in a catalogue of hundreds of thousands of sources?</li><li>How will this model perform on data from a new instrument or test campaign?</li><li>How complete and how pure is the selected sample?</li></ul></div>
+          <div><h3>What you receive</h3><ul class="ticks"><li>Trained model with out-of-sample validation</li><li>Measured completeness, purity and error budget</li><li>Reproducible training and evaluation pipeline</li></ul></div>
+          <div><h3>Related work</h3><ul class="links"><li><a href="projects/little-red-dots.html">Classifier for JWST sources validated field by field</a></li><li><a href="projects/running-hubble.html">Full-covariance inference on 3,714 supernovae</a></li></ul></div>
+        </div>
+      </section>
       <section class="service-block" id="expertise" aria-labelledby="h-expertise">
         <div class="service-intro">
-          <h2 id="h-expertise">Physics expertise for technical teams</h2>
+          <h2 id="h-expertise">Physics review and problem design</h2>
           <p>Graduate-level physics on demand: writing and verifying difficult problems, checking derivations and code, and reviewing technical content in cosmology, gravitation, statistical physics, fluids and heat transfer.</p>
           <dl class="facts"><div><dt>Methods and tools</dt><dd>General relativity, QFT, cosmology, statistical physics, continuum mechanics</dd></div></dl>
         </div>
@@ -109,7 +121,7 @@
       </section>
       <section class="section" aria-labelledby="h-ways">
         <h2 class="section-title" id="h-ways">Ways to work together</h2>
-        <ul class="three-col"><li><h3>Fixed-scope study</h3><p>A defined question, a written scope and a fixed set of deliverables. Suited to design studies, simulations and analyses with a clear end point.</p></li><li><h3>Expert review</h3><p>A second opinion on an existing simulation, analysis or derivation, with a written assessment of what holds up and what needs fixing.</p></li><li><h3>Ongoing support</h3><p>A set number of hours each month for teams that need a physicist on call for modelling, analysis or technical review.</p></li></ul>
+        <ul class="three-col"><li><h3>Fixed-scope study</h3><p>A defined question, a written scope and a fixed set of deliverables. Suited to design studies, simulations and analyses with a clear end point.</p></li><li><h3>Expert review</h3><p>A second opinion on an existing simulation, analysis or derivation, with a written assessment of what holds up and what needs fixing.</p></li><li><h3>Ongoing support</h3><p>A set number of hours each month for teams that need regular modelling, analysis or technical review.</p></li></ul>
       </section>
       <section class="section" aria-labelledby="h-process">
         <h2 class="section-title" id="h-process">How a project runs</h2>
@@ -119,9 +131,9 @@
     
     <section class="cta-band" aria-labelledby="cta-h">
       <div class="wrap">
-        <h2 id="cta-h">Research collaborations and engineering projects</h2>
-        <p>Enquiries about research collaborations and engineering projects are welcome. The research portfolio, with case files, workflows, code and manuscripts in preparation, is available on request.</p>
-        <div class="actions"><a class="btn btn-primary" href="contact.html">Contact</a><a class="btn" href="mailto:swapnilsingh.ph@gmail.com?subject=Portfolio%20access%20request">Request portfolio access</a></div>
+        <h2 id="cta-h">Collaborations and engineering projects</h2>
+        <p>Enquiries about research collaborations, engineering studies and data analysis are welcome by email.</p>
+        <div class="actions"><a class="btn btn-primary" href="contact.html">Contact</a><a class="btn" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a></div>
       </div>
     </section>
   </main>
@@ -132,14 +144,14 @@
         <p>Engineer and Computational Physicist, Florence, Italy. Simulation, inference and theory for engineering and research teams.</p>
         <a class="email" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
       </div>
-      <div><h3>Services</h3><ul><li><a href="services.html#simulation">High-fidelity simulation</a></li><li><a href="services.html#thermal">Thermal and flow engineering</a></li><li><a href="services.html#structural">Structural analysis and design optimisation</a></li><li><a href="services.html#inference">Data analysis and inference</a></li><li><a href="services.html#expertise">Physics expertise for technical teams</a></li></ul></div>
+      <div><h3>Services</h3><ul><li><a href="services.html#simulation">High-fidelity simulation</a></li><li><a href="services.html#thermal">Thermal and flow engineering</a></li><li><a href="services.html#structural">Structural analysis and design optimisation</a></li><li><a href="services.html#inference">Statistical inference</a></li><li><a href="services.html#ml">Machine learning for scientific and engineering data</a></li><li><a href="services.html#expertise">Physics review and problem design</a></li></ul></div>
       <div><h3>Pages</h3><ul><li><a href="work.html">Work</a></li><li><a href="research.html">Research</a></li><li><a href="publications.html">Publications</a></li><li><a href="lab.html">Interactive lab</a></li><li><a href="about.html">About</a></li></ul></div>
       <div><h3>Profiles</h3><ul><li><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></li><li><a href="https://github.com/swapnilsingh018">GitHub</a></li><li><a href="https://www.linkedin.com/in/swapnilsingh018">LinkedIn</a></li></ul></div>
     </div>
     <div class="wrap bottom">
       <span>© 2026 Swapnil Kumar Singh</span>
       <p class="visitor-count" data-visitor-count hidden><span class="live-dot" aria-hidden="true"></span><span><span data-visitor-number></span> unique visitors</span></p>
-      <span class="footer-small"><a href="private.html">Research portfolio</a><a href="privacy.html">Privacy</a></span>
+      <span class="footer-small"><a href="privacy.html">Privacy</a></span>
     </div>
   </footer>
 </body>

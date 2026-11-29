@@ -13,7 +13,7 @@
   {
    "id": "engineering",
    "title": "Engineering and space systems",
-   "intro": "Earlier work from my mechanical-engineering training: combustion, heat transfer, structures and space infrastructure."
+   "intro": "Engineering simulation and design: combustion, heat transfer, structures and space infrastructure."
   }
  ],
  "projects": [
@@ -59,7 +59,7 @@
    "kind": "data",
    "figure": "lrd",
    "title": "The rise and fall of little red dots",
-   "headline": "When the first black holes grew, measured with JWST",
+   "headline": "Machine learning on 530 000 JWST sources",
    "question": "Is the decline of little red dots at the highest redshifts real, or an artefact of incomplete selection?",
    "summary": "Little red dots trace an early, gas-enshrouded phase of black-hole growth. Their abundance above z = 7 had never been corrected with a validated completeness. This work builds that correction and measures when the phase begins and ends.",
    "approach": [
@@ -71,23 +71,23 @@
    "results": [
     [
      "455",
-     "little red dots in seven JWST fields"
+     "little red dots selected by a gradient-boosted classifier"
+    ],
+    [
+     "0.984",
+     "out-of-field AUC of the classifier"
     ],
     [
      "4.5σ",
      "rejection of a constant density above z = 5"
-    ],
-    [
-     "≈15×",
-     "decline from the peak at z ≃ 5.2 to z ≃ 9"
     ]
    ],
-   "tools": "Machine-learning classification, injection–recovery, Bayesian model comparison, ASTRODEEP-JWST, DAWN JWST Archive",
+   "tools": "Gradient-boosted classification (LightGBM), out-of-field validation, injection–recovery, Bayesian model comparison, ASTRODEEP-JWST, DAWN JWST Archive",
    "period": "2026",
    "institution": "University of Florence",
    "location": "Florence, Italy",
    "role": "Single author",
-   "featured": 0
+   "featured": 5
   },
   {
    "slug": "wave-dark-matter",
@@ -448,8 +448,7 @@
    ],
    "headline": "Lensed radio bursts as a distance ladder",
    "tools": "Numerical binary-lens solver, JWST COSMOS-Web DR1",
-   "kind": "data",
-   "featured": 5
+   "kind": "data"
   },
   {
    "slug": "superluminous-supernovae",

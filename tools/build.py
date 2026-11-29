@@ -121,7 +121,7 @@ def footer(prefix=""):
     <div class="wrap bottom">
       <span>© {YEAR} {e(NAME)}</span>
       <p class="visitor-count" data-visitor-count hidden><span class="live-dot" aria-hidden="true"></span><span><span data-visitor-number></span> unique visitors</span></p>
-      <span class="footer-small"><a href="{prefix}private.html">Research portfolio</a><a href="{prefix}privacy.html">Privacy</a></span>
+      <span class="footer-small"><a href="{prefix}privacy.html">Privacy</a></span>
     </div>
   </footer>
 </body>
@@ -145,7 +145,7 @@ BUILT = []
 # ---------------------------------------------------------------- shared blocks
 M = profile["metrics"]
 N_PAPERS = len(pubs["articles"]) + len(pubs["preprints"]) + len(pubs["in_review"])
-FIELD_LABEL = {"engineering": "Engineering and simulation", "data": "Data and inference", "theory": "Theory and modelling"}
+FIELD_LABEL = {"engineering": "Engineering and simulation", "data": "Data, inference and machine learning", "theory": "Theory and modelling"}
 
 
 def metrics_band(cls=""):
@@ -153,7 +153,7 @@ def metrics_band(cls=""):
     outputs = N_PAPERS + len(pubs["talks"])
     tiles = [
         (f"{outputs // 10 * 10}+", "publications, manuscripts and talks", ""),
-        (f"{M['citations']}", "citations on INSPIRE-HEP", ' data-live="cites"'),
+        (M.get("citations_display", str(M["citations"])), "citations", ""),
         (f"{len(PROJECTS)}", "research and engineering projects", ""),
         (f"{M['groups']}", f"research groups in {M['countries']} countries", ""),
         (f"₹{lakh:.2f}M", "competitive research funding", ""),
@@ -180,13 +180,13 @@ def work_card(p, prefix=""):
     </a></li>"""
 
 
-def cta_band(title="Research collaborations and engineering projects", text="Enquiries about research collaborations and engineering projects are welcome. The research portfolio, with case files, workflows, code and manuscripts in preparation, is available on request.", prefix=""):
+def cta_band(title="Collaborations and engineering projects", text="Enquiries about research collaborations, engineering studies and data analysis are welcome by email.", prefix=""):
     return f"""
     <section class="cta-band" aria-labelledby="cta-h">
       <div class="wrap">
         <h2 id="cta-h">{e(title)}</h2>
         <p>{e(text)}</p>
-        <div class="actions"><a class="btn btn-primary" href="{prefix}contact.html">Contact</a><a class="btn" href="mailto:{EMAIL}?subject=Portfolio%20access%20request">Request portfolio access</a></div>
+        <div class="actions"><a class="btn btn-primary" href="{prefix}contact.html">Contact</a><a class="btn" href="mailto:{EMAIL}">{EMAIL}</a></div>
       </div>
     </section>"""
 
@@ -411,7 +411,6 @@ def build_home():
     selected = [p for p in pubs["articles"] if p.get("selected")][:4]
     featured = sorted([p for p in PROJECTS if p.get("featured")], key=lambda p: p["featured"])
     services = "".join(f'<li><a href="services.html#{s["id"]}"><h3>{e(s["title"])}</h3><p>{e(s["short"])}</p></a></li>' for s in consulting["services"])
-    services += '<li class="service-more"><a href="private.html"><div><h3>Research portfolio</h3><p>Current projects, workflows, code and manuscripts, for prospective supervisors, collaborators and employers.</p></div><span class="go">View portfolio</span></a></li>'
     cards = "".join(work_card(p) for p in featured)
     honours = "".join(f'<li><strong>{e(h["title"])}</strong><span>{e(h["org"])}, {e(h["year"])}</span></li>' for h in profile["honours"][:4])
     kw = ALL_PUBS["kahler-wall"]
@@ -421,12 +420,11 @@ def build_home():
       <div class="bh-stage" id="blackhole-entry" data-gateway-mode="portal"><canvas id="blackhole-gateway-canvas" aria-hidden="true"></canvas></div>
       <div class="wrap">
         <div class="hero-copy">
-          <p class="role">{e(profile["title"])} · MS candidate, University of Florence</p>
+          <p class="role">{e(profile["title"])}</p>
           <h1 id="name">{e(NAME)}</h1>
           <p class="lede">{e(profile["lede"])}</p>
           <div class="actions">
-            <a class="btn btn-primary" href="private.html">View portfolio</a>
-            <a class="btn" href="work.html">Selected work</a>
+            <a class="btn btn-primary" href="work.html">Selected work</a>
             <a class="btn" href="contact.html">Contact</a>
           </div>
         </div>
@@ -474,7 +472,7 @@ def build_home():
     extra = '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>\n  <script defer src="assets/v3/fold.js?v='+v("assets/v3/fold.js")+'"></script>\n  <script defer src="assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>\n  <script type="application/ld+json">' + json.dumps({
         "@context": "https://schema.org", "@type": "Person", "name": NAME, "url": SITE, "email": "mailto:" + EMAIL,
         "jobTitle": profile["title"], "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"},
-        "knowsAbout": ["Computational physics", "CFD", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Cosmology"],
+        "knowsAbout": ["Computational physics", "Machine learning", "CFD", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Cosmology"],
         "image": SITE + "assets/portrait-about.webp", "sameAs": [l["href"] for l in profile["links"]]}, ensure_ascii=False) + "</script>"
     page("index.html", body, title=f"{NAME}, {profile['title']}", description=profile["lede"], transparent=True, extra=extra)
 
@@ -675,7 +673,6 @@ def build_publications():
     <header class="page-head"><div class="wrap">
       <h1>Publications</h1>
       <p class="lede">{len(arts)} journal articles, {len(pre)} preprints and {len(rev)} further papers in cosmology, gravitation, astrophysics and high-energy theory.</p>
-      {metrics_band("metrics-compact")}
     </div></header>
     <div class="wrap">
       <section class="section" id="articles" aria-labelledby="h-articles">
@@ -720,14 +717,10 @@ def build_about():
         <div class="about-grid">
           <figure class="portrait"><img src="assets/portrait-about.webp" width="1122" height="1402" alt="Portrait of {e(NAME)}"></figure>
           <div class="text">{bio}
-            <div class="actions"><a class="btn btn-primary" href="private.html">View portfolio</a><a class="btn" href="contact.html">Contact</a></div>
+            <div class="actions"><a class="btn btn-primary" href="work.html">Selected work</a><a class="btn" href="contact.html">Contact</a></div>
           </div>
           <dl class="now">{now}</dl>
         </div>
-      </section>
-      <section class="section" aria-labelledby="h-numbers">
-        <h2 class="section-title" id="h-numbers">In numbers</h2>
-        {metrics_band()}
       </section>
       <section class="section" aria-labelledby="h-where">
         <h2 class="section-title" id="h-where">Appointments</h2>
@@ -826,9 +819,8 @@ def build_lab():
 def build_private():
     body = f"""
     <header class="page-head private-head"><div class="wrap">
-      <p class="crumb">{e(NAME)} · {e(profile["title"])}</p>
       <h1 data-wb-title>Research portfolio</h1>
-      <p class="lede" data-wb-note>Confidential case files: methods, workflows, code and work in progress. Access is provided to prospective supervisors, collaborators and employers.</p>
+      <p class="lede" data-wb-note>Methods, workflows, code and work in progress. Access is by invitation.</p>
       <form class="private-form" data-private-form autocomplete="off">
         <label for="pw">Access code</label>
         <div class="private-row"><input id="pw" type="password" required minlength="10" autocomplete="current-password"><button class="btn btn-primary" type="submit">Open portfolio</button></div>
@@ -841,7 +833,7 @@ def build_private():
       <nav class="pf-subnav" aria-label="Portfolio sections"><div class="wrap"><ol data-wb-toc></ol></div></nav>
       <div class="wrap pf-body" data-wb-panels></div>
     </div>"""
-    page("private.html", body, title=f"Research portfolio | {NAME}", description="Research portfolio of Swapnil Kumar Singh, available on request.", noindex=True,
+    page("private.html", body, title=f"Research portfolio | {NAME}", description="Research portfolio of Swapnil Kumar Singh. Access is by invitation.", noindex=True,
          active="portfolio", extra='\n  <script defer src="assets/v3/private.js?v=' + v("assets/v3/private.js") + '"></script>')
 
 

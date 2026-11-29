@@ -1,6 +1,6 @@
 {
- "title": "Simulation, inference and physics expertise",
- "lede": "I help engineering teams, research groups and technical companies get answers they can defend: models built from the governing equations, checked against data, and handed over so your team can reuse them.",
+ "title": "Simulation, inference and machine learning",
+ "lede": "Simulation, statistical inference and machine learning for engineering teams, research groups and technical companies. Models are built from the governing equations or the data, validated against measurement and delivered with the code, so that they can be rerun and extended.",
  "services": [
   {
    "title": "High-fidelity simulation",
@@ -20,7 +20,7 @@
    "id": "simulation",
    "problems": [
     "Will this design meet its performance target before we build it?",
-    "Our simulation and our test data disagree. Which one is wrong?",
+    "Simulation and test data disagree: which one is wrong?",
     "We need a model we can rerun when the design changes."
    ],
    "deliverables": [
@@ -46,7 +46,7 @@
    "short": "Heat transfer, cooling design, reacting flows and emissions.",
    "id": "thermal",
    "problems": [
-    "Our battery pack or electronics run too hot.",
+    "A battery pack or electronics assembly runs too hot.",
     "Which cooling concept gives the best margin for the weight?",
     "How do fuel blends change flame speed and emissions?"
    ],
@@ -84,8 +84,8 @@
    ]
   },
   {
-   "title": "Data analysis and inference",
-   "text": "Bayesian parameter estimation, MCMC with proper convergence diagnostics, model comparison and uncertainty quantification for noisy or correlated data. Every result comes with its error budget and the code that produced it.",
+   "title": "Statistical inference",
+   "text": "Bayesian parameter estimation, MCMC with convergence diagnostics, model comparison and uncertainty quantification for noisy or correlated data. Every result is delivered with its error budget and the code that produced it.",
    "tools": "Python (NumPy, SciPy), MCMC, Mathematica",
    "proof": [
     [
@@ -97,11 +97,11 @@
      "Model selection with supernova data"
     ]
    ],
-   "short": "Bayesian estimation, MCMC and uncertainty quantification for difficult data.",
+   "short": "Bayesian estimation, MCMC and uncertainty quantification for correlated data.",
    "id": "inference",
    "problems": [
-    "What do these measurements actually constrain, with honest error bars?",
-    "Which of our competing models does the data prefer?",
+    "What do these measurements constrain, and with what uncertainty?",
+    "Which of the competing models do the data prefer?",
     "Is this trend real or an artefact of the analysis?"
    ],
    "deliverables": [
@@ -111,9 +111,36 @@
    ]
   },
   {
+   "id": "ml",
+   "title": "Machine learning for scientific and engineering data",
+   "short": "Classification and regression validated on data the model has never seen.",
+   "text": "Supervised learning for large scientific and engineering datasets: feature design from physical models, gradient-boosted trees and other classifiers, and validation that holds out entire fields, instruments or test campaigns rather than random rows. Performance is reported out of sample, with the selection function and its uncertainty.",
+   "tools": "Python, LightGBM, gradient-boosted trees, emcee",
+   "problems": [
+    "Can rare objects be found reliably in a catalogue of hundreds of thousands of sources?",
+    "How will this model perform on data from a new instrument or test campaign?",
+    "How complete and how pure is the selected sample?"
+   ],
+   "deliverables": [
+    "Trained model with out-of-sample validation",
+    "Measured completeness, purity and error budget",
+    "Reproducible training and evaluation pipeline"
+   ],
+   "proof": [
+    [
+     "little-red-dots",
+     "Classifier for JWST sources validated field by field"
+    ],
+    [
+     "running-hubble",
+     "Full-covariance inference on 3,714 supernovae"
+    ]
+   ]
+  },
+  {
    "id": "expertise",
-   "title": "Physics expertise for technical teams",
-   "short": "Hard physics problems written, solved and checked, for AI, education and research teams.",
+   "title": "Physics review and problem design",
+   "short": "Graduate-level physics problems written, solved and verified for AI, education and research teams.",
    "text": "Graduate-level physics on demand: writing and verifying difficult problems, checking derivations and code, and reviewing technical content in cosmology, gravitation, statistical physics, fluids and heat transfer.",
    "tools": "General relativity, QFT, cosmology, statistical physics, continuum mechanics",
    "proof": [
@@ -167,7 +194,7 @@
   },
   {
    "title": "Ongoing support",
-   "text": "A set number of hours each month for teams that need a physicist on call for modelling, analysis or technical review."
+   "text": "A set number of hours each month for teams that need regular modelling, analysis or technical review."
   }
  ],
  "audiences": [
@@ -181,7 +208,7 @@
   },
   {
    "title": "AI and education companies",
-   "text": "Graduate-level physics content written and checked by someone who publishes in the field."
+   "text": "Graduate-level physics content written and verified by a publishing physicist."
   }
  ]
 }
