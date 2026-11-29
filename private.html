@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Private area | Swapnil Kumar Singh</title>
-  <meta name="description" content="Private area for collaborators.">
+  <title>Private workbench | Swapnil Kumar Singh</title>
+  <meta name="description" content="Private workbench for collaborators.">
   <meta name="author" content="Swapnil Kumar Singh">
   <meta name="robots" content="noindex, follow">
   <meta name="theme-color" content="#000000">
@@ -12,8 +12,8 @@
   <link rel="canonical" href="https://www.swapnilsingh.co.in/private.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Swapnil Kumar Singh">
-  <meta property="og:title" content="Private area | Swapnil Kumar Singh">
-  <meta property="og:description" content="Private area for collaborators.">
+  <meta property="og:title" content="Private workbench | Swapnil Kumar Singh">
+  <meta property="og:description" content="Private workbench for collaborators.">
   <meta property="og:url" content="https://www.swapnilsingh.co.in/private.html">
   <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg">
   <meta name="twitter:card" content="summary_large_image">
@@ -37,22 +37,20 @@
     </div>
   </header>
   <main id="main">
-    <header class="page-head"><div class="wrap">
-      <h1>Private area</h1>
-      <p class="lede">For collaborators. Enter the password you were given.</p>
+    <header class="page-head private-head"><div class="wrap">
+      <h1 data-wb-title>Private workbench</h1>
+      <p class="lede" data-wb-note>Projects, pipelines, code and open problems in progress. For collaborators: enter the password you were given.</p>
+      <form class="private-form" data-private-form autocomplete="off">
+        <label for="pw">Password</label>
+        <div class="private-row"><input id="pw" type="password" required minlength="10" autocomplete="current-password"><button class="btn btn-primary" type="submit">Unlock</button></div>
+        <p class="private-status" data-private-status aria-live="polite"></p>
+      </form>
+      <div class="wb-meta" data-wb-meta hidden><span data-wb-updated></span><button class="btn" type="button" data-wb-lock>Lock</button></div>
     </div></header>
     <div class="wrap">
-      <div class="private section">
-        <form class="private-form" data-private-form autocomplete="off">
-          <label for="pw">Password</label>
-          <div class="private-row"><input id="pw" type="password" required minlength="10" autocomplete="current-password"><button class="btn btn-primary" type="submit">Unlock</button></div>
-          <p class="private-status" data-private-status aria-live="polite"></p>
-        </form>
-        <section class="vault" data-private-vault hidden aria-labelledby="vault-h">
-          <h2 id="vault-h" data-vault-title></h2>
-          <p data-vault-note></p>
-          <ul class="vault-list" data-vault-list></ul>
-        </section>
+      <div class="workbench" data-workbench hidden>
+        <div class="wb-tabs" role="tablist" aria-label="Workbench sections" data-wb-tabs></div>
+        <div data-wb-panels></div>
       </div>
     </div>
   </main>

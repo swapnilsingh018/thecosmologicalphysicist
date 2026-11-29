@@ -814,25 +814,23 @@ def build_lab():
 
 def build_private():
     body = """
-    <header class="page-head"><div class="wrap">
-      <h1>Private area</h1>
-      <p class="lede">For collaborators. Enter the password you were given.</p>
+    <header class="page-head private-head"><div class="wrap">
+      <h1 data-wb-title>Private workbench</h1>
+      <p class="lede" data-wb-note>Projects, pipelines, code and open problems in progress. For collaborators: enter the password you were given.</p>
+      <form class="private-form" data-private-form autocomplete="off">
+        <label for="pw">Password</label>
+        <div class="private-row"><input id="pw" type="password" required minlength="10" autocomplete="current-password"><button class="btn btn-primary" type="submit">Unlock</button></div>
+        <p class="private-status" data-private-status aria-live="polite"></p>
+      </form>
+      <div class="wb-meta" data-wb-meta hidden><span data-wb-updated></span><button class="btn" type="button" data-wb-lock>Lock</button></div>
     </div></header>
     <div class="wrap">
-      <div class="private section">
-        <form class="private-form" data-private-form autocomplete="off">
-          <label for="pw">Password</label>
-          <div class="private-row"><input id="pw" type="password" required minlength="10" autocomplete="current-password"><button class="btn btn-primary" type="submit">Unlock</button></div>
-          <p class="private-status" data-private-status aria-live="polite"></p>
-        </form>
-        <section class="vault" data-private-vault hidden aria-labelledby="vault-h">
-          <h2 id="vault-h" data-vault-title></h2>
-          <p data-vault-note></p>
-          <ul class="vault-list" data-vault-list></ul>
-        </section>
+      <div class="workbench" data-workbench hidden>
+        <div class="wb-tabs" role="tablist" aria-label="Workbench sections" data-wb-tabs></div>
+        <div data-wb-panels></div>
       </div>
     </div>"""
-    page("private.html", body, title=f"Private area | {NAME}", description="Private area for collaborators.", noindex=True,
+    page("private.html", body, title=f"Private workbench | {NAME}", description="Private workbench for collaborators.", noindex=True,
          extra='\n  <script defer src="assets/v3/private.js"></script>')
 
 
@@ -846,7 +844,7 @@ def build_privacy():
       <h2>Visitor statistics</h2>
       <p>Visits are counted with <a href="https://www.goatcounter.com/help/privacy">GoatCounter</a>, which uses no cookies and does not store IP addresses. It records the page visited, the referring site, browser type, screen size and approximate country, and uses a short-lived hash to count each visitor once. The total number of unique visitors is shown at the foot of each page. The legal basis is a legitimate interest in knowing, in aggregate, how the site is used (Art. 6(1)(f) GDPR).</p>
       <h2>Hosting and other services</h2>
-      <p>The site is hosted on GitHub Pages, which processes connection data such as IP addresses to deliver pages (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>). All typefaces are served from this site; nothing is loaded from Google. Pages that list publications ask the public INSPIRE-HEP database for current citation counts; that request contains no personal data beyond what any web request carries. The private area is encrypted: its documents are decrypted in your browser with the password, which is never sent anywhere. Links to arXiv, INSPIRE-HEP, journals, GitHub and LinkedIn lead to sites with their own policies.</p>
+      <p>The site is hosted on GitHub Pages, which processes connection data such as IP addresses to deliver pages (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>). All typefaces are served from this site; nothing is loaded from Google. Pages that list publications ask the public INSPIRE-HEP database for current citation counts; that request contains no personal data beyond what any web request carries. The private area is encrypted: its contents are decrypted in your browser with the password, which is never sent anywhere. Links to arXiv, INSPIRE-HEP, journals, GitHub and LinkedIn lead to sites with their own policies.</p>
       <h2>Email</h2>
       <p>If you write to me, I use your message and address only to reply, and keep them no longer than the conversation needs.</p>
       <h2>Your rights</h2>
