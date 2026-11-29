@@ -74,7 +74,9 @@ def header(active, prefix="", transparent=False):
         cur = ' aria-current="page"' if key == active else ""
         items.append(f'<li><a href="{prefix}{href}"{cur}>{label}</a></li>')
     cta_cur = ' aria-current="page"' if active == "contact" else ""
-    items.append(f'<li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="{prefix}contact.html"{cta_cur}>Get in touch</a></li>')
+    pf_cur = ' aria-current="page"' if active == "portfolio" else ""
+    items.append(f'<li class="nav-cta-item nav-pf-item"><a class="btn nav-cta nav-pf" href="{prefix}private.html"{pf_cur}><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Portfolio</a></li>')
+    items.append(f'<li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="{prefix}contact.html"{cta_cur}>Contact</a></li>')
     t = " data-transparent" if transparent else ""
     return f"""
 <body>
@@ -111,7 +113,7 @@ def footer(prefix=""):
     <div class="wrap bottom">
       <span>© {YEAR} {e(NAME)}</span>
       <p class="visitor-count" data-visitor-count hidden><span class="live-dot" aria-hidden="true"></span><span><span data-visitor-number></span> unique visitors</span></p>
-      <span class="footer-small"><a href="{prefix}private.html">Private area</a><a href="{prefix}privacy.html">Privacy</a></span>
+      <span class="footer-small"><a href="{prefix}private.html">Research portfolio</a><a href="{prefix}privacy.html">Privacy</a></span>
     </div>
   </footer>
 </body>
@@ -170,13 +172,13 @@ def work_card(p, prefix=""):
     </a></li>"""
 
 
-def cta_band(title="Have a problem that needs a model?", text="Tell me what you need to decide, what data or drawings you already have, and when you need an answer.", prefix=""):
+def cta_band(title="Positions, collaborations and engineering projects", text="I welcome enquiries about PhD positions, research collaborations and engineering projects. The research portfolio, with current projects, workflows, code and manuscripts, is available on request.", prefix=""):
     return f"""
     <section class="cta-band" aria-labelledby="cta-h">
       <div class="wrap">
         <h2 id="cta-h">{e(title)}</h2>
         <p>{e(text)}</p>
-        <div class="actions"><a class="btn btn-primary" href="{prefix}contact.html">Get in touch</a><a class="btn" href="mailto:{EMAIL}?subject=Project%20enquiry">{EMAIL}</a></div>
+        <div class="actions"><a class="btn btn-primary" href="{prefix}contact.html">Contact</a><a class="btn" href="mailto:{EMAIL}?subject=Portfolio%20access%20request">Request portfolio access</a></div>
       </div>
     </section>"""
 
@@ -401,7 +403,7 @@ def build_home():
     selected = [p for p in pubs["articles"] if p.get("selected")][:4]
     featured = sorted([p for p in PROJECTS if p.get("featured")], key=lambda p: p["featured"])
     services = "".join(f'<li><a href="services.html#{s["id"]}"><h3>{e(s["title"])}</h3><p>{e(s["short"])}</p></a></li>' for s in consulting["services"])
-    services += '<li class="service-more"><a href="contact.html"><div><h3>Something else?</h3><p>Describe the problem and I will tell you how I would approach it.</p></div><span class="go">Get in touch</span></a></li>'
+    services += '<li class="service-more"><a href="private.html"><div><h3>Research portfolio</h3><p>Current projects, workflows, code and manuscripts, for prospective supervisors, collaborators and employers.</p></div><span class="go">View portfolio</span></a></li>'
     cards = "".join(work_card(p) for p in featured)
     honours = "".join(f'<li><strong>{e(h["title"])}</strong><span>{e(h["org"])}, {e(h["year"])}</span></li>' for h in profile["honours"][:4])
     kw = ALL_PUBS["kahler-wall"]
@@ -411,12 +413,13 @@ def build_home():
       <div class="bh-stage" id="blackhole-entry" data-gateway-mode="portal"><canvas id="blackhole-gateway-canvas" aria-hidden="true"></canvas></div>
       <div class="wrap">
         <div class="hero-copy">
-          <p class="role">{e(profile["title"])} · Florence</p>
+          <p class="role">{e(profile["title"])} · MS candidate, University of Florence</p>
           <h1 id="name">{e(NAME)}</h1>
           <p class="lede">{e(profile["lede"])}</p>
           <div class="actions">
-            <a class="btn btn-primary" href="work.html">See the work</a>
-            <a class="btn" href="contact.html">Get in touch</a>
+            <a class="btn btn-primary" href="private.html">View portfolio</a>
+            <a class="btn" href="work.html">Selected work</a>
+            <a class="btn" href="contact.html">Contact</a>
           </div>
         </div>
       </div>
@@ -440,7 +443,7 @@ def build_home():
 
     <section class="section" id="motion" aria-labelledby="motion-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="motion-h">Research in motion</h2><a class="text-link" href="research.html">All research</a></div>
+        <div class="section-head"><h2 class="section-title" id="motion-h">Current research</h2><a class="text-link" href="research.html">All research</a></div>
         {motion_module()}
       </div>
     </section>
@@ -454,7 +457,7 @@ def build_home():
 
     <section class="section" aria-labelledby="rec-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="rec-h">Recognition</h2><a class="text-link" href="about.html">About me</a></div>
+        <div class="section-head"><h2 class="section-title" id="rec-h">Recognition</h2><a class="text-link" href="about.html">About</a></div>
         <ul class="honours">{honours}</ul>
         {orgs_block()}
       </div>
@@ -709,7 +712,7 @@ def build_about():
         <div class="about-grid">
           <figure class="portrait"><img src="assets/portrait-about.webp" width="1122" height="1402" alt="Portrait of {e(NAME)}"></figure>
           <div class="text">{bio}
-            <div class="actions"><a class="btn btn-primary" href="work.html">See the work</a><a class="btn" href="contact.html">Get in touch</a></div>
+            <div class="actions"><a class="btn btn-primary" href="private.html">View portfolio</a><a class="btn" href="contact.html">Contact</a></div>
           </div>
           <dl class="now">{now}</dl>
         </div>
@@ -719,7 +722,7 @@ def build_about():
         {metrics_band()}
       </section>
       <section class="section" aria-labelledby="h-where">
-        <h2 class="section-title" id="h-where">Where I have worked</h2>
+        <h2 class="section-title" id="h-where">Appointments</h2>
         <ul class="where">{where}</ul>
       </section>
       <section class="section" aria-labelledby="h-honours">
@@ -748,18 +751,19 @@ def build_contact():
     services = "".join(f'<li>{e(s["title"])}</li>' for s in consulting["services"])
     body = f"""
     <header class="page-head"><div class="wrap">
-      <h1>Get in touch</h1>
-      <p class="lede">For projects, collaborations and research questions. A short description of the problem is the best place to start.</p>
+      <h1>Contact</h1>
+      <p class="lede">For PhD positions, research collaborations and engineering projects. Access to the research portfolio is available on request.</p>
     </div></header>
     <div class="wrap">
       <div class="contact-grid section">
         <div class="contact-card">
           <h2>Email</h2>
           <a class="email-big" href="mailto:{EMAIL}?subject=Project%20enquiry">{EMAIL}</a>
-          <div class="actions"><a class="btn btn-primary" href="mailto:{EMAIL}?subject=Project%20enquiry">Write an email</a></div>
+          <div class="actions"><a class="btn btn-primary" href="mailto:{EMAIL}?subject=Enquiry">Write an email</a><a class="btn" href="mailto:{EMAIL}?subject=Portfolio%20access%20request">Request portfolio access</a></div>
           <dl class="facts">
             <div><dt>Based in</dt><dd>Florence, Italy (CET)</dd></div>
-            <div><dt>Working</dt><dd>Remotely, with clients anywhere</dd></div>
+            <div><dt>Open to</dt><dd>PhD positions, research and engineering roles</dd></div>
+            <div><dt>Consultancy</dt><dd>Remote, for teams anywhere</dd></div>
           </dl>
           <h3>Profiles</h3>
           <ul class="links">{links}</ul>
@@ -779,7 +783,7 @@ def build_contact():
         </div>
       </div>
     </div>"""
-    page("contact.html", body, title=f"Get in touch | {NAME}", description="Contact Swapnil Kumar Singh about simulation, inference or physics expertise for your team.", active="contact")
+    page("contact.html", body, title=f"Contact | {NAME}", description="Contact Swapnil Kumar Singh about simulation, inference or physics expertise for your team.", active="contact")
 
 def build_lab():
     body = """
@@ -813,25 +817,27 @@ def build_lab():
 
 
 def build_private():
-    body = """
+    body = f"""
     <header class="page-head private-head"><div class="wrap">
-      <h1 data-wb-title>Private workbench</h1>
-      <p class="lede" data-wb-note>Projects, pipelines, code and open problems in progress. For collaborators: enter the password you were given.</p>
+      <p class="crumb" data-pf-crumb>{e(NAME)} · {e(profile["title"])}</p>
+      <h1 data-wb-title>Research portfolio</h1>
+      <p class="lede" data-wb-note>Current research, methods, code and manuscripts in preparation. Access is provided to prospective supervisors, collaborators and employers.</p>
       <form class="private-form" data-private-form autocomplete="off">
-        <label for="pw">Password</label>
-        <div class="private-row"><input id="pw" type="password" required minlength="10" autocomplete="current-password"><button class="btn btn-primary" type="submit">Unlock</button></div>
+        <label for="pw">Access code</label>
+        <div class="private-row"><input id="pw" type="password" required minlength="10" autocomplete="current-password"><button class="btn btn-primary" type="submit">Open portfolio</button></div>
         <p class="private-status" data-private-status aria-live="polite"></p>
+        <p class="private-request">No access code? <a href="mailto:{EMAIL}?subject=Portfolio%20access%20request">Request access by email</a>.</p>
       </form>
-      <div class="wb-meta" data-wb-meta hidden><span data-wb-updated></span><button class="btn" type="button" data-wb-lock>Lock</button></div>
+      <div class="wb-meta" data-wb-meta hidden><span data-wb-updated></span><button class="btn" type="button" data-wb-print>Print or save as PDF</button><button class="btn" type="button" data-wb-lock>Close portfolio</button></div>
     </div></header>
     <div class="wrap">
-      <div class="workbench" data-workbench hidden>
-        <div class="wb-tabs" role="tablist" aria-label="Workbench sections" data-wb-tabs></div>
-        <div data-wb-panels></div>
+      <div class="dossier" data-workbench hidden>
+        <nav class="dossier-toc" aria-label="Portfolio contents"><p>Contents</p><ol data-wb-toc></ol></nav>
+        <div class="dossier-body" data-wb-panels></div>
       </div>
     </div>"""
-    page("private.html", body, title=f"Private workbench | {NAME}", description="Private workbench for collaborators.", noindex=True,
-         extra='\n  <script defer src="assets/v3/private.js"></script>')
+    page("private.html", body, title=f"Research portfolio | {NAME}", description="Research portfolio of Swapnil Kumar Singh, available on request.", noindex=True,
+         active="portfolio", extra='\n  <script defer src="assets/v3/private.js"></script>')
 
 
 def build_privacy():

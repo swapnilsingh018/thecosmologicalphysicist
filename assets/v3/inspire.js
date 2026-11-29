@@ -3,8 +3,6 @@
    If the request fails, everything stays hidden: no stale or invented numbers. */
 (() => {
   'use strict';
-  const targets = document.querySelectorAll('[data-cites], [data-inspire-stats], [data-live]');
-  if (!targets.length) return;
 
   const AUTHOR = '2052015';
   const KEY = 'inspire-v2';
@@ -42,7 +40,12 @@
   };
 
   const fmt = n => n.toLocaleString('en-GB');
-  load().then(d => {
+  const apply = (root = document) => {
+    if (!root.querySelector('[data-cites], [data-inspire-stats], [data-live]')) return;
+    load().then(d => fill(root, d)).catch(() => {});
+  };
+  window.InspireLive = apply;
+  const fill = (document, d) => {
     document.querySelectorAll('[data-cites]').forEach(el => {
       const n = el.dataset.cites.split(' ').map(k => d.by[k]).find(v => v !== undefined);
       if (n > 0) { el.textContent = n === 1 ? 'Cited once' : `Cited ${fmt(n)} times`; el.hidden = false; }
@@ -56,5 +59,6 @@
       if (c) c.textContent = fmt(d.sum);
       if (d.total > 0) el.hidden = false;
     });
-  }).catch(() => {});
+  };
+  apply();
 })();

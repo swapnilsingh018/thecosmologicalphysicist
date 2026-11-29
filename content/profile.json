@@ -1,10 +1,10 @@
 {
  "name": "Swapnil Kumar Singh",
  "email": "swapnilsingh.ph@gmail.com",
- "lede": "Simulation and data analysis you can defend. I build thermal, flow and structural models for engineering teams and statistical pipelines for research groups, and I validate both against real data.",
+ "lede": "Engineer and computational physicist working on high-fidelity simulation, statistical inference and theoretical cosmology. I develop numerical models for engineering and research teams and validate them against measurement.",
  "bio": [
-  "I am a computational physicist based in Florence. I came to physics from mechanical engineering, so I work on both sides of the line: CFD, heat transfer and structural analysis for engineering teams, and Bayesian inference and theoretical modelling for research groups.",
-  "My research is in early-universe cosmology, from inflation in string theory and supergravity to precision tests with supernova, CMB and pulsar-timing data. I have worked with groups in Tokyo, Rome, Warsaw, Hsinchu, Hyderabad, Cairo and Delhi, and I am completing an MSc in Physical and Astrophysical Sciences at the University of Florence."
+  "I am an engineer and computational physicist based in Florence. Trained first in mechanical engineering and then in physics, I work on both sides of that boundary: computational fluid dynamics, heat transfer and structural analysis for engineering teams, and Bayesian inference and theoretical modelling for research groups.",
+  "My research concerns early-universe cosmology, from inflation in string theory and supergravity to precision tests with supernova, CMB, JWST and pulsar-timing data. I have held research appointments with groups in Tokyo, Rome, Warsaw, Hsinchu, Hyderabad, Cairo and Delhi, and I am completing an MS in Physical and Astrophysical Sciences at the University of Florence. I am open to PhD positions and to research and engineering roles."
  ],
  "links": [
   {
@@ -22,7 +22,7 @@
  ],
  "education": [
   {
-   "degree": "MSc in Physical and Astrophysical Sciences",
+   "degree": "MS in Physical and Astrophysical Sciences",
    "place": "University of Florence, Italy",
    "dates": "2026 – present",
    "detail": "Curriculum in astrophysics and cosmology: relativistic astrophysics, cosmology, machine learning for physicists."
@@ -207,7 +207,11 @@
   },
   {
    "label": "Studying",
-   "text": "MSc in Physical and Astrophysical Sciences, University of Florence"
+   "text": "MS in Physical and Astrophysical Sciences, University of Florence"
+  },
+  {
+   "label": "Open to",
+   "text": "PhD positions, research and engineering roles"
   },
   {
    "label": "Latest paper",

@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-// Encrypt the private workbench for private.html. Needs only Node.js (no installs).
+// Encrypt the research portfolio for private.html. Needs only Node.js (no installs).
 //
 //   node tools/encrypt-private.mjs              (asks for the password)
 //   PRIVATE_PASSWORD='…' node tools/encrypt-private.mjs
 //
-// Reads content/private/workspace.json (git-ignored) and writes the only
+// Reads content/private/workspace.json (git-ignored), adds the record from
+// content/profile.json and content/publications.json, and writes the only
 // published copy, assets/private/workspace.bin:
 //   workspace.bin = salt(16) | iv(12) | AES-256-GCM(JSON) | tag(16)
 //   key           = PBKDF2-HMAC-SHA256(password, salt, 310000, 32 bytes)
@@ -27,7 +28,19 @@ function ask(question) {
   });
 }
 
-const workspace = JSON.parse(readFileSync(SRC, 'utf8'));   // fails loudly on a JSON typo
+const read = f => JSON.parse(readFileSync(f, 'utf8'));   // fails loudly on a JSON typo
+const workspace = read(SRC);
+const P = read(join(ROOT, 'content', 'profile.json'));
+const B = read(join(ROOT, 'content', 'publications.json'));
+const pick = (o, keys) => Object.fromEntries(keys.filter(k => k in o).map(k => [k, o[k]]));
+workspace.profile = pick(P, ['name', 'title', 'email', 'links', 'bio', 'education', 'appointments', 'engineering', 'honours', 'funding', 'stack', 'metrics', 'training', 'organisations']);
+const me = a => (a === 'me' ? 'S. K. Singh' : a);
+workspace.publications = {
+  articles: B.articles.map(a => ({ title: a.title, authors: (a.authors || []).map(me), venue: a.venue, volume: a.volume, pages: a.pages, year: a.year, doi: a.doi, arxiv: a.arxiv })),
+  preprints: B.preprints.map(a => ({ title: a.title, authors: (a.authors || []).map(me), year: a.year, arxiv: a.arxiv, status: a.status })),
+  in_review: B.in_review.map(a => ({ title: a.title, status: a.status })),
+  talks: B.talks.map(t => ({ title: t.title, event: t.event, place: t.place, kind: t.kind, year: t.year }))
+};
 const password = process.env.PRIVATE_PASSWORD || await ask('Password for the private page: ');
 if (password.length < 10) { console.error('Use a password of at least 10 characters.'); process.exit(1); }
 
@@ -39,4 +52,4 @@ const body = Buffer.concat([c.update(JSON.stringify(workspace), 'utf8'), c.final
 mkdirSync(OUT, { recursive: true });
 for (const f of readdirSync(OUT)) if (f.endsWith('.bin')) unlinkSync(join(OUT, f));
 writeFileSync(join(OUT, 'workspace.bin'), Buffer.concat([salt, iv, body]));
-console.log('Encrypted the workbench into assets/private/workspace.bin');
+console.log('Encrypted the portfolio into assets/private/workspace.bin');

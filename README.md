@@ -41,12 +41,12 @@ The site is typeset like a physics paper: Latin Modern for titles and mathematic
 
 The footer shows a live unique-visitor total from GoatCounter (cookie-free, no ads). Set the site code in `GOATCOUNTER` at the top of `assets/v3/site.js`; until then the line stays hidden.
 
-## Private workbench
+## Research portfolio
 
-`private.html` asks for a password and decrypts the workbench in the browser: projects, workflows, code, open problems and manuscript stages. Its content lives in `content/private/workspace.json` (git-ignored); only the encrypted copy, `assets/private/workspace.bin`, is published. After editing the JSON, or to change the password:
+`private.html` (linked as Portfolio in the header) asks for an access code and decrypts the portfolio in the browser: summary, education, appointments, current research, workflows, code, manuscripts, research directions, publications, honours and skills. Projects, workflows, code, ideas and manuscripts live in `content/private/workspace.json` (git-ignored); the record sections are taken from `content/profile.json` and `content/publications.json` when encrypting. Only the encrypted copy, `assets/private/workspace.bin`, is published. After editing the JSON, or to change the password:
 
 ```sh
-node tools/encrypt-private.mjs   # asks for the password, rewrites assets/private/workspace.bin
+node tools/encrypt-private.mjs   # asks for the password, rewrites assets/private/workspace.bin (rerun after changing profile or publications too)
 ```
 
 ## Retired pages
