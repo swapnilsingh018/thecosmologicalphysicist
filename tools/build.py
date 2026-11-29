@@ -37,6 +37,14 @@ NAV = [("work", "Work", "work.html"), ("services", "Services", "services.html"),
        ("about", "About", "about.html")]
 
 
+import hashlib
+
+
+def v(path):
+    """Version query from the file's content, so browsers never mix old and new assets."""
+    return hashlib.md5((ROOT / path).read_bytes()).hexdigest()[:8]
+
+
 def head(*, title, description, path, prefix="", og_image="assets/portrait-public-v27.jpg", noindex=False, extra=""):
     canonical = SITE + ("" if path == "index.html" else path)
     robots = '<meta name="robots" content="noindex, follow">' if noindex else '<meta name="robots" content="index, follow, max-image-preview:large">'
@@ -62,9 +70,9 @@ def head(*, title, description, path, prefix="", og_image="assets/portrait-publi
   <link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="{prefix}assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="{prefix}assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="{prefix}assets/v3/site.css">
-  <script defer src="{prefix}assets/v3/site.js"></script>
-  <script defer src="{prefix}assets/v3/inspire.js"></script>{extra}
+  <link rel="stylesheet" href="{prefix}assets/v3/site.css?v={v('assets/v3/site.css')}">
+  <script defer src="{prefix}assets/v3/site.js?v={v('assets/v3/site.js')}"></script>
+  <script defer src="{prefix}assets/v3/inspire.js?v={v('assets/v3/inspire.js')}"></script>{extra}
 </head>"""
 
 
@@ -75,7 +83,7 @@ def header(active, prefix="", transparent=False):
         items.append(f'<li><a href="{prefix}{href}"{cur}>{label}</a></li>')
     cta_cur = ' aria-current="page"' if active == "contact" else ""
     pf_cur = ' aria-current="page"' if active == "portfolio" else ""
-    items.append(f'<li class="nav-cta-item nav-pf-item"><a class="btn nav-cta nav-pf" href="{prefix}private.html"{pf_cur}><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Portfolio</a></li>')
+    items.append(f'<li class="nav-pf-item"><a class="nav-pf" href="{prefix}private.html"{pf_cur}><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Portfolio</a></li>')
     items.append(f'<li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="{prefix}contact.html"{cta_cur}>Contact</a></li>')
     t = " data-transparent" if transparent else ""
     return f"""
@@ -172,7 +180,7 @@ def work_card(p, prefix=""):
     </a></li>"""
 
 
-def cta_band(title="Positions, collaborations and engineering projects", text="I welcome enquiries about PhD positions, research collaborations and engineering projects. The research portfolio, with current projects, workflows, code and manuscripts, is available on request.", prefix=""):
+def cta_band(title="Research collaborations and engineering projects", text="Enquiries about research collaborations and engineering projects are welcome. The research portfolio, with case files, workflows, code and manuscripts in preparation, is available on request.", prefix=""):
     return f"""
     <section class="cta-band" aria-labelledby="cta-h">
       <div class="wrap">
@@ -463,7 +471,7 @@ def build_home():
       </div>
     </section>
     {cta_band()}"""
-    extra = '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>\n  <script defer src="assets/v3/fold.js"></script>\n  <script defer src="assets/v3/figures.js"></script>\n  <script type="application/ld+json">' + json.dumps({
+    extra = '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>\n  <script defer src="assets/v3/fold.js?v='+v("assets/v3/fold.js")+'"></script>\n  <script defer src="assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>\n  <script type="application/ld+json">' + json.dumps({
         "@context": "https://schema.org", "@type": "Person", "name": NAME, "url": SITE, "email": "mailto:" + EMAIL,
         "jobTitle": profile["title"], "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"},
         "knowsAbout": ["Computational physics", "CFD", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Cosmology"],
@@ -589,7 +597,7 @@ def build_projects():
       </div>
     </div>
     {cta_band("Need something similar?", prefix="../")}"""
-        extra = '\n  <script defer src="../assets/v3/figures.js"></script>' if p.get("figure") else ""
+        extra = '\n  <script defer src="../assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>' if p.get("figure") else ""
         page(f"projects/{p['slug']}.html", body, title=f"{p['title']} | {NAME}", description=p["question"], active="work", extra=extra)
 
 
@@ -644,7 +652,7 @@ def build_research():
       </section>{sections}
     </div>"""
     page("research.html", body, title=f"Research | {NAME}", description="Research in early-universe cosmology, string compactification, late-time cosmology and engineering physics.", active="research",
-         extra='\n  <script defer src="assets/v3/fold.js"></script>\n  <script defer src="assets/v3/figures.js"></script>')
+         extra='\n  <script defer src="assets/v3/fold.js?v='+v("assets/v3/fold.js")+'"></script>\n  <script defer src="assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>')
 
 
 def project_row(p):
@@ -752,7 +760,7 @@ def build_contact():
     body = f"""
     <header class="page-head"><div class="wrap">
       <h1>Contact</h1>
-      <p class="lede">For PhD positions, research collaborations and engineering projects. Access to the research portfolio is available on request.</p>
+      <p class="lede">For research collaborations and engineering projects. Access to the research portfolio is available on request.</p>
     </div></header>
     <div class="wrap">
       <div class="contact-grid section">
@@ -762,8 +770,7 @@ def build_contact():
           <div class="actions"><a class="btn btn-primary" href="mailto:{EMAIL}?subject=Enquiry">Write an email</a><a class="btn" href="mailto:{EMAIL}?subject=Portfolio%20access%20request">Request portfolio access</a></div>
           <dl class="facts">
             <div><dt>Based in</dt><dd>Florence, Italy (CET)</dd></div>
-            <div><dt>Open to</dt><dd>PhD positions, research and engineering roles</dd></div>
-            <div><dt>Consultancy</dt><dd>Remote, for teams anywhere</dd></div>
+            <div><dt>Working</dt><dd>Remotely, with teams anywhere</dd></div>
           </dl>
           <h3>Profiles</h3>
           <ul class="links">{links}</ul>
@@ -819,9 +826,9 @@ def build_lab():
 def build_private():
     body = f"""
     <header class="page-head private-head"><div class="wrap">
-      <p class="crumb" data-pf-crumb>{e(NAME)} · {e(profile["title"])}</p>
+      <p class="crumb">{e(NAME)} · {e(profile["title"])}</p>
       <h1 data-wb-title>Research portfolio</h1>
-      <p class="lede" data-wb-note>Current research, methods, code and manuscripts in preparation. Access is provided to prospective supervisors, collaborators and employers.</p>
+      <p class="lede" data-wb-note>Confidential case files: methods, workflows, code and work in progress. Access is provided to prospective supervisors, collaborators and employers.</p>
       <form class="private-form" data-private-form autocomplete="off">
         <label for="pw">Access code</label>
         <div class="private-row"><input id="pw" type="password" required minlength="10" autocomplete="current-password"><button class="btn btn-primary" type="submit">Open portfolio</button></div>
@@ -830,14 +837,12 @@ def build_private():
       </form>
       <div class="wb-meta" data-wb-meta hidden><span data-wb-updated></span><button class="btn" type="button" data-wb-print>Print or save as PDF</button><button class="btn" type="button" data-wb-lock>Close portfolio</button></div>
     </div></header>
-    <div class="wrap">
-      <div class="dossier" data-workbench hidden>
-        <nav class="dossier-toc" aria-label="Portfolio contents"><p>Contents</p><ol data-wb-toc></ol></nav>
-        <div class="dossier-body" data-wb-panels></div>
-      </div>
+    <div data-workbench hidden>
+      <nav class="pf-subnav" aria-label="Portfolio sections"><div class="wrap"><ol data-wb-toc></ol></div></nav>
+      <div class="wrap pf-body" data-wb-panels></div>
     </div>"""
     page("private.html", body, title=f"Research portfolio | {NAME}", description="Research portfolio of Swapnil Kumar Singh, available on request.", noindex=True,
-         active="portfolio", extra='\n  <script defer src="assets/v3/private.js"></script>')
+         active="portfolio", extra='\n  <script defer src="assets/v3/private.js?v=' + v("assets/v3/private.js") + '"></script>')
 
 
 def build_privacy():

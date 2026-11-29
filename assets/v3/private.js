@@ -8,13 +8,14 @@
   const input = form.querySelector('input[type="password"]');
   const status = $('[data-private-status]');
   const bench = $('[data-workbench]');
-  const toc = $('[data-wb-toc]');
   const body = $('[data-wb-panels]');
+  const subnav = $('[data-wb-toc]');
   const meta = $('[data-wb-meta]');
   const titleEl = $('[data-wb-title]'), noteEl = $('[data-wb-note]');
   const locked = [titleEl.textContent, noteEl.textContent];
   const SRC = 'assets/private/workspace.bin';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const SVG = 'http://www.w3.org/2000/svg';
 
   /* ---------- crypto ---------- */
   const fetchBytes = url => fetch(url, { cache: 'no-store' }).then(r => (r.ok ? r.arrayBuffer() : Promise.reject(r.status)));
@@ -24,241 +25,236 @@
     return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: buf.slice(16, 28) }, key, buf.slice(28))));
   }
 
-  /* ---------- DOM helper ---------- */
-  function h(tag, attrs, ...kids) {
-    const el = document.createElement(tag);
+  /* ---------- DOM helpers ---------- */
+  function build(ns, tag, attrs, kids) {
+    const el = ns ? document.createElementNS(ns, tag) : document.createElement(tag);
     for (const [k, v] of Object.entries(attrs || {})) {
       if (v == null || v === false) continue;
-      if (k === 'class') el.className = v;
+      if (k === 'class') el.setAttribute('class', v);
       else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
       else el.setAttribute(k, v === true ? '' : v);
     }
     for (const kid of kids.flat(Infinity)) if (kid != null && kid !== false && kid !== '') el.append(kid.nodeType ? kid : String(kid));
     return el;
   }
+  const h = (tag, attrs, ...kids) => build(null, tag, attrs, kids);
+  const s = (tag, attrs, ...kids) => build(SVG, tag, attrs, kids);
   const results = rows => h('dl', { class: 'results' }, rows.map(([v, l]) => h('div', null, h('dt', null, l), h('dd', null, v))));
-  const link = (href, text) => h('a', { href, rel: 'noopener' }, text);
 
   let W = null;
-  const projectOf = id => W.projects.find(p => p.id === id) || {};
-  const shortOf = id => projectOf(id).short || projectOf(id).title || '';
+  const KIND = { input: 'Input', compute: 'Computation', check: 'Check', result: 'Result' };
 
-  function chips(items, selected, onPick) {
-    const box = h('div', { class: 'chips', role: 'group', 'aria-label': 'Project' });
-    const set = id => box.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(c.dataset.id === id)));
-    items.forEach(([id, text]) => box.append(h('button', { type: 'button', class: 'chip', 'data-id': id, 'aria-pressed': String(id === selected), onclick: () => { set(id); onPick(id); } }, text)));
-    box.select = id => { set(id); onPick(id); };
-    return box;
+  /* ---------- workflow diagram ---------- */
+  const NW = 140, NH = 62, CG = 30, RG = 30, PAD = 14, LH = 16;
+
+  function wrap(text, max) {
+    const lines = [''];
+    for (const w of text.split(' ')) {
+      const cur = lines[lines.length - 1];
+      if ((cur + ' ' + w).trim().length > max && cur) lines.push(w); else lines[lines.length - 1] = (cur + ' ' + w).trim();
+    }
+    return lines.slice(0, 3);
   }
-  const projectChips = (list, selected, onPick, all) => chips(
-    [...(all ? [['all', 'All']] : []), ...W.projects.filter(p => list.some(x => x.project === p.id)).map(p => [p.id, p.short || p.title])], selected, onPick);
 
-  /* A dated entry, as in a CV: dates on the left, content on the right. */
-  const entry = (dates, title, sub, text, extra) => h('li', { class: 'cv-entry' },
-    h('p', { class: 'cv-dates' }, dates || ''),
-    h('div', null, h('h4', null, title), sub && h('p', { class: 'cv-sub' }, sub), text && h('p', { class: 'cv-text' }, text), extra));
+  function diagram(project) {
+    const { nodes, edges } = project.flow;
+    const pos = {};
+    const cols = Math.max(...nodes.map(n => n.col)) + 1, rows = Math.max(...nodes.map(n => n.row));
+    nodes.forEach(n => { pos[n.id] = { x: PAD + n.col * (NW + CG), y: PAD + n.row * (NH + RG) }; });
+    const width = PAD * 2 + cols * NW + (cols - 1) * CG;
+    const height = PAD * 2 + NH + rows * (NH + RG) + (edges.some(e => e[2] === 'loop') ? 34 : 0);
+    const uid = `flow-${project.id}`;
+
+    const svg = s('svg', { class: 'flow', viewBox: `0 0 ${width} ${height}`, width, height, style: `max-width:${width}px`, role: 'group', 'aria-label': `Workflow: ${project.title}` },
+      s('defs', null, s('marker', { id: `${uid}-a`, viewBox: '0 0 8 8', refX: 7, refY: 4, markerWidth: 7, markerHeight: 7, orient: 'auto-start-reverse' }, s('path', { d: 'M0 0 L8 4 L0 8 z', class: 'arrow' }))));
+
+    const edgeEls = edges.map(([a, b, kind]) => {
+      const A = pos[a], B = pos[b];
+      let d;
+      if (kind === 'loop') {
+        const ax = A.x + NW / 2, bx = B.x + NW / 2, yb = Math.max(A.y, B.y) + NH, dip = yb + 30;
+        d = `M${ax} ${A.y + NH} C${ax} ${dip} ${bx} ${dip} ${bx} ${B.y + NH + 1}`;
+      } else if (A.x === B.x) {
+        const x = A.x + NW / 2, up = B.y < A.y;
+        const y1 = up ? A.y : A.y + NH, y2 = up ? B.y + NH + 2 : B.y - 2;
+        d = `M${x} ${y1} L${x} ${y2}`;
+      } else {
+        const x1 = A.x + NW, y1 = A.y + NH / 2, x2 = B.x - 2, y2 = B.y + NH / 2, dx = Math.max(18, (x2 - x1) / 2);
+        d = `M${x1} ${y1} C${x1 + dx} ${y1} ${x2 - dx} ${y2} ${x2} ${y2}`;
+      }
+      const g = s('g', { class: `edge${kind === 'loop' ? ' loop' : ''}`, 'data-a': a, 'data-b': b },
+        s('path', { d, class: 'edge-line', 'marker-end': `url(#${uid}-a)` }),
+        s('path', { d, class: 'edge-flow' }));
+      svg.append(g);
+      return g;
+    });
+
+    const nodeEls = nodes.map(n => {
+      const { x, y } = pos[n.id];
+      const lines = wrap(n.label, 19);
+      const ty = y + NH / 2 - ((lines.length - 1) * LH) / 2 + 4;
+      const g = s('g', { class: `fnode k-${n.kind}`, 'data-id': n.id, tabindex: 0, role: 'button', 'aria-label': `${KIND[n.kind]}: ${n.label}` },
+        s('rect', { x, y, width: NW, height: NH, rx: 3 }),
+        n.kind === 'input' ? s('rect', { class: 'tick', x, y, width: 3, height: NH }) : null,
+        s('text', { x: x + NW / 2, y: ty, 'text-anchor': 'middle' }, lines.map((l, i) => s('tspan', { x: x + NW / 2, dy: i ? LH : 0 }, l))));
+      svg.append(g);
+      return g;
+    });
+
+    const detail = h('div', { class: 'flow-detail', 'aria-live': 'polite' });
+    function select(id) {
+      const n = nodes.find(x => x.id === id);
+      nodeEls.forEach(g => g.classList.toggle('on', g.dataset.id === id));
+      edgeEls.forEach(g => g.classList.toggle('hot', g.dataset.a === id || g.dataset.b === id));
+      detail.replaceChildren(...[
+        h('p', { class: `flow-kind k-${n.kind}` }, h('i', { 'aria-hidden': 'true' }), KIND[n.kind]),
+        h('h5', null, n.label),
+        h('p', { class: 'flow-text' }, n.text),
+        n.check ? h('p', { class: 'flow-check' }, h('span', null, 'Check'), n.check) : null,
+        n.scripts ? h('p', { class: 'flow-scripts' }, h('span', null, 'Scripts'), n.scripts.map(x => h('code', null, x))) : null].filter(Boolean));
+    }
+    nodeEls.forEach(g => {
+      g.addEventListener('click', () => { stop(); select(g.dataset.id); });
+      g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); stop(); select(g.dataset.id); } });
+    });
+
+    const order = [...nodes].sort((a, b) => a.col - b.col || a.row - b.row).map(n => n.id);
+    let timer = null;
+    const trace = h('button', { type: 'button', class: 'btn' }, 'Trace the pipeline');
+    function stop() { clearInterval(timer); timer = null; trace.textContent = 'Trace the pipeline'; svg.classList.remove('tracing'); }
+    trace.addEventListener('click', () => {
+      if (timer) return stop();
+      let i = 0; select(order[0]); svg.classList.add('tracing'); trace.textContent = 'Stop';
+      timer = setInterval(() => { i += 1; if (i >= order.length) return stop(); select(order[i]); }, 1400);
+    });
+    select(order[0]);
+
+    const legend = h('ul', { class: 'flow-legend', 'aria-label': 'Legend' },
+      Object.entries(KIND).map(([k, v]) => h('li', { class: `k-${k}` }, h('i', { 'aria-hidden': 'true' }), v)));
+    const frame = h('div', { class: 'flow-frame' }, h('div', { class: 'flow-scroll' }, svg));
+    return h('div', { class: 'flow-block' },
+      h('div', { class: 'flow-bar' }, legend, trace),
+      frame, detail);
+  }
 
   /* ---------- sections ---------- */
-  function summary() {
-    const P = W.profile, M = P.metrics || {}, B = W.publications;
-    const outputs = B.articles.length + B.preprints.length + B.in_review.length + B.talks.length;
-    const roles = P.appointments.length + P.engineering.length;
-    return [
-      h('div', { class: 'dossier-lede' }, P.bio.map(t => h('p', null, t))),
-      h('dl', { class: 'metrics metrics-compact' },
-        [[`${Math.floor(outputs / 10) * 10}+`, 'research outputs: papers, manuscripts and talks'],
-         [String(M.citations), 'citations on INSPIRE-HEP', 'cites'],
-         [String(roles), 'research and engineering appointments'],
-         [String(M.groups), `research groups in ${M.countries} countries`],
-         [`₹${(M.funding_inr / 1e6).toFixed(2)}M`, 'competitive research funding']]
-          .map(([v, l, live]) => h('div', null, h('dt', null, l), h('dd', live ? { 'data-live': live } : null, v)))),
-      h('dl', { class: 'facts dossier-facts' },
-        h('div', null, h('dt', null, 'Email'), h('dd', null, link(`mailto:${P.email}`, P.email))),
-        h('div', null, h('dt', null, 'Based in'), h('dd', null, 'Florence, Italy')),
-        h('div', null, h('dt', null, 'Open to'), h('dd', null, 'PhD positions, research and engineering roles')),
-        h('div', null, h('dt', null, 'Profiles'), h('dd', null, P.links.map((l, i) => [i ? ', ' : '', link(l.href, l.label)]))))
-    ];
+  function proof() {
+    return h('section', { class: 'pf-proof', 'aria-label': 'At a glance' },
+      h('dl', { class: 'proof-grid' }, W.proof.map(([v, l]) => h('div', null, h('dt', null, l), h('dd', null, v)))),
+      W.statement ? h('p', { class: 'proof-note' }, W.statement) : null);
   }
 
-  const education = () => h('ol', { class: 'cv' }, W.profile.education.map(x => entry(x.dates, x.degree, x.place, x.detail)));
-  const appointments = list => h('ol', { class: 'cv' }, list.map(a => entry(a.dates, a.role, `${a.org}, ${a.place}`, a.text)));
+  function capabilities() {
+    const name = id => (W.projects.find(p => p.id === id) || {}).short;
+    return h('ol', { class: 'caps' }, W.capabilities.map(c => h('li', null,
+      h('div', { class: 'cap-head' }, h('h3', null, c.area),
+        h('p', { class: 'cap-links' }, 'See ', c.projects.map((id, i) => [i ? (i === c.projects.length - 1 ? ' and ' : ', ') : '', h('a', { href: `#case-${id}` }, name(id))]))),
+      h('p', { class: 'cap-how' }, c.how),
+      h('dl', { class: 'cap-ev' }, c.evidence.map(([v, l]) => h('div', null, h('dt', null, l), h('dd', null, v)))))));
+  }
 
-  function projects() {
-    return h('div', { class: 'wb-projects' }, W.projects.map(p => h('article', { class: 'wb-project' },
-      h('p', { class: 'wb-status' }, h('i', { 'aria-hidden': 'true' }), p.status),
-      h('h3', null, p.title),
-      h('p', { class: 'wb-break' }, p.breakthrough),
+  function cases() {
+    const index = h('ol', { class: 'case-index' }, W.projects.map(p => h('li', null,
+      h('a', { href: `#case-${p.id}` },
+        h('span', { class: 'ci-domain' }, p.domain),
+        h('strong', null, p.results[0][0]),
+        h('span', { class: 'ci-metric' }, p.results[0][1]),
+        h('span', { class: 'ci-title' }, p.title)))));
+    const files = W.projects.map(p => h('article', { class: 'case', id: `case-${p.id}` },
+      h('header', { class: 'case-head' },
+        h('p', { class: 'case-meta' }, h('span', null, p.domain), h('span', null, p.status)),
+        h('h3', null, p.title),
+        h('p', { class: 'case-problem' }, p.problem)),
       results(p.results),
-      h('div', { class: 'actions' },
-        h('button', { type: 'button', class: 'btn btn-primary', onclick: () => jump('workflows', p.id) }, 'Method and workflow'),
-        h('button', { type: 'button', class: 'btn', onclick: () => jump('code', p.id) }, 'Code'),
-        p.public && h('a', { class: 'btn', href: p.public }, 'Public summary')))));
-  }
-
-  const pickers = {};
-  function workflows() {
-    const view = h('div', { class: 'wb-flow' });
-    const show = id => {
-      const wf = W.workflows.find(w => w.project === id) || W.workflows[0];
-      const n = wf.stages.length;
-      const fill = h('span', { class: 'pipe-fill', 'aria-hidden': 'true' });
-      const detail = h('div', { class: 'stage-detail', 'aria-live': 'polite' });
-      const nodes = wf.stages.map((s, i) => h('li', null, h('button', { type: 'button', class: 'stage', onclick: () => select(i) }, h('span', { class: 'stage-n' }, i + 1), h('span', { class: 'stage-name' }, s.name))));
-      const prev = h('button', { type: 'button', class: 'btn', onclick: () => select(at - 1) }, 'Previous step');
-      const next = h('button', { type: 'button', class: 'btn btn-primary', onclick: () => select(at + 1) }, 'Next step');
-      let at = 0;
-      function select(i) {
-        at = Math.max(0, Math.min(n - 1, i));
-        const s = wf.stages[at];
-        nodes.forEach((li, k) => { li.firstChild.classList.toggle('done', k < at); li.firstChild.setAttribute('aria-current', k === at ? 'step' : 'false'); });
-        fill.style.setProperty('--p', n > 1 ? at / (n - 1) : 0);
-        const rows = [['Method', s.method], ['Validation', s.checks]];
-        if (s.code && s.code.length) rows.push(['Scripts', h('span', { class: 'paths' }, s.code.map(c => h('span', null, c)))]);
-        detail.replaceChildren(
-          h('p', { class: 'stage-count' }, `Step ${at + 1} of ${n}`),
-          h('h4', null, s.name),
-          h('p', { class: 'stage-sum' }, s.summary),
-          h('dl', { class: 'stage-facts' }, rows.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v)))));
-        prev.disabled = at === 0; next.disabled = at === n - 1;
-      }
-      view.replaceChildren(
-        h('h3', { class: 'wb-sub' }, wf.title),
-        h('div', { class: 'pipe', style: `--n:${n}` }, h('span', { class: 'pipe-line', 'aria-hidden': 'true' }, fill), h('ol', { class: 'stages' }, nodes)),
-        detail, h('div', { class: 'actions stage-nav' }, prev, next));
-      select(0);
-    };
-    const bar = projectChips(W.workflows, W.workflows[0].project, show);
-    pickers.workflows = bar.select; show(W.workflows[0].project);
-    return [bar, view];
+      diagram(p),
+      h('p', { class: 'case-foot' }, h('span', null, 'Software'), p.stack, p.public ? h('a', { href: p.public }, 'Public summary') : null)));
+    return [index, files];
   }
 
   function code() {
-    const view = h('div', { class: 'wb-code' });
-    const show = id => {
-      const c = W.code.find(x => x.project === id) || W.code[0];
-      view.replaceChildren(
-        h('h3', { class: 'wb-sub' }, c.title),
+    return h('div', { class: 'code-list' }, W.code.map(c => {
+      const proj = W.projects.find(p => p.id === c.project) || {};
+      return h('article', { class: 'wb-code' },
+        h('p', { class: 'case-meta' }, h('span', null, proj.short || '')),
+        h('h3', null, c.title),
         h('p', { class: 'wb-lede' }, c.summary),
         results(c.facts),
         h('div', { class: 'code-groups' }, c.groups.map(g => h('section', null, h('h4', null, g.name),
           h('dl', null, g.items.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', null, v))))))),
         c.run && c.run.length ? h('section', { class: 'run' }, h('h4', null, 'Reproduction'),
           h('ul', null, c.run.map(cmd => {
-            const btn = h('button', { type: 'button', class: 'btn', onclick: async () => {
+            const btn = h('button', { type: 'button', class: 'btn' }, 'Copy');
+            btn.addEventListener('click', async () => {
               try { await navigator.clipboard.writeText(cmd); btn.textContent = 'Copied'; } catch { btn.textContent = 'Select to copy'; }
               setTimeout(() => { btn.textContent = 'Copy'; }, 1600);
-            } }, 'Copy');
-            return h('li', null, h('span', { class: 'cmd' }, cmd), btn);
+            });
+            return h('li', null, h('code', { class: 'cmd' }, cmd), btn);
           }))) : null,
         h('p', { class: 'stack' }, h('span', null, 'Software'), c.stack));
-    };
-    const bar = projectChips(W.code, W.code[0].project, show);
-    pickers.code = bar.select; show(W.code[0].project);
-    return [bar, view];
+    }));
   }
 
   function manuscripts() {
     const st = W.stages;
     return h('ol', { class: 'manuscripts' }, W.manuscripts.map(m => h('li', null,
-      h('div', { class: 'ms-text' }, h('h4', null, m.title), h('p', null, m.note)),
+      h('div', { class: 'ms-text' }, h('h3', null, m.title), h('p', null, m.note)),
       h('div', { class: 'track', role: 'img', 'aria-label': `Stage: ${st[m.stage]}` },
-        h('ol', { style: `--n:${st.length}` }, st.map((s, i) => h('li', { class: i < m.stage ? 'done' : i === m.stage ? 'current' : '' }, h('span', null, s))))))));
+        h('ol', { style: `--n:${st.length}` }, st.map((x, i) => h('li', { class: i < m.stage ? 'done' : i === m.stage ? 'current' : '' }, h('span', null, x))))))));
   }
 
   function directions() {
-    const list = h('ol', { class: 'ideas' });
-    const show = id => list.replaceChildren(...W.ideas.filter(i => id === 'all' || i.project === id).map(i => h('li', null,
-      h('p', { class: 'wb-status' }, shortOf(i.project)),
-      h('h4', null, i.title),
+    const name = id => (W.projects.find(p => p.id === id) || {}).short || '';
+    return h('ol', { class: 'ideas' }, W.ideas.map(i => h('li', null,
+      h('p', { class: 'case-meta' }, h('span', null, name(i.project))),
+      h('h3', null, i.title),
       h('p', null, i.why),
       h('p', { class: 'idea-next' }, h('span', null, 'Proposed next step'), i.next))));
-    show('all');
-    return [projectChips(W.ideas, 'all', show, true), list];
   }
 
-  function publications() {
-    const B = W.publications;
-    const auth = a => (a || []).map((x, i) => [i ? ', ' : '', x === 'S. K. Singh' ? h('strong', null, x) : x]);
-    const ids = a => [a.doi && link(`https://doi.org/${a.doi}`, 'DOI'), a.arxiv && link(`https://arxiv.org/abs/${a.arxiv}`, `arXiv:${a.arxiv}`)].filter(Boolean);
-    const item = (title, line, extra) => h('li', null, h('h4', null, title), line && h('p', { class: 'cv-sub' }, line), extra && extra.length ? h('p', { class: 'pub-ids' }, extra.map((x, i) => [i ? '  ' : '', x])) : null);
-    return [
-      h('dl', { class: 'results pub-counts' },
-        [[B.articles.length, 'journal articles'], [B.preprints.length, 'preprints'], [B.in_review.length, 'manuscripts under review or in preparation'], [B.talks.length, 'conference talks and posters']]
-          .map(([v, l]) => h('div', null, h('dt', null, l), h('dd', null, v)))),
-      h('h3', { class: 'dossier-h3' }, 'Journal articles'),
-      h('ol', { class: 'pubs' }, B.articles.map(a => item(a.title, [auth(a.authors), '. ', h('em', null, a.venue), a.volume ? ` ${a.volume}` : '', a.pages ? `, ${a.pages}` : '', ` (${a.year})`], ids(a)))),
-      h('h3', { class: 'dossier-h3' }, 'Preprints'),
-      h('ol', { class: 'pubs' }, B.preprints.map(a => item(a.title, [auth(a.authors), a.status ? `. ${a.status}` : '', a.year ? ` (${a.year})` : ''], ids(a)))),
-      h('h3', { class: 'dossier-h3' }, 'Under review and in preparation'),
-      h('ol', { class: 'pubs' }, B.in_review.map(a => item(a.title, a.status || 'In preparation'))),
-      h('h3', { class: 'dossier-h3' }, 'Talks'),
-      h('ol', { class: 'pubs' }, B.talks.map(t => item(t.title, `${t.kind || 'Talk'}, ${t.event}, ${t.place} (${t.year})`)))
-    ];
-  }
-
-  function honours() {
-    const P = W.profile;
-    return [
-      h('ol', { class: 'cv' }, P.honours.map(x => entry(x.year, x.title, x.org))),
-      h('h3', { class: 'dossier-h3' }, 'Research funding'),
-      h('ol', { class: 'cv' }, P.funding.map(f => entry(f.amount, f.source, f.for))),
-      P.training && P.training.length ? [h('h3', { class: 'dossier-h3' }, 'Schools and training'), h('ul', { class: 'plain-list' }, P.training.map(t => h('li', null, t)))] : null
-    ];
-  }
-
-  const skills = () => h('dl', { class: 'skills' }, W.profile.stack.map(s => h('div', null, h('dt', null, s.area), h('dd', null, s.items))));
-
-  /* ---------- assembly ---------- */
   const SECTIONS = [
-    ['summary', 'Summary', summary],
-    ['education', 'Education', education],
-    ['research', 'Research appointments', () => appointments(W.profile.appointments)],
-    ['engineering', 'Engineering appointments', () => appointments(W.profile.engineering)],
-    ['projects', 'Current research', projects],
-    ['workflows', 'Methods and workflows', workflows],
-    ['code', 'Code', code],
-    ['manuscripts', 'Manuscripts in preparation', manuscripts],
-    ['directions', 'Research directions', directions],
-    ['publications', 'Publications and talks', publications],
-    ['honours', 'Honours and funding', honours],
-    ['skills', 'Skills and tools', skills]
+    ['capabilities', 'Capabilities and evidence', 'What each method has been used to deliver, and where to see it.', capabilities],
+    ['cases', 'Case files', 'Seven projects, each with its workflow. Select any step to see the method, the check and the code behind it.', cases],
+    ['code', 'Code and reproduction', 'How the analyses are packaged so that every number can be regenerated.', code],
+    ['manuscripts', 'Manuscripts in preparation', null, manuscripts],
+    ['directions', 'Research directions', 'Open problems that follow directly from the work above.', directions]
   ];
-
-  function jump(id, project) {
-    if (project && pickers[id]) pickers[id](project);
-    document.getElementById(`pf-${id}`).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
-  }
 
   let spy = null;
   function render() {
     titleEl.textContent = W.title;
     noteEl.textContent = W.note;
     $('[data-wb-updated]').textContent = W.updated ? `Updated ${W.updated}` : '';
-    toc.replaceChildren(); body.replaceChildren();
-    SECTIONS.forEach(([id, label, build], i) => {
-      const n = i + 1;
-      toc.append(h('li', null, h('a', { href: `#pf-${id}`, 'data-id': id, onclick: e => { e.preventDefault(); jump(id); history.replaceState(null, '', `#pf-${id}`); } }, h('span', null, n), label)));
-      body.append(h('section', { class: 'dossier-section', id: `pf-${id}`, 'aria-labelledby': `pf-${id}-h` },
-        h('h2', { id: `pf-${id}-h` }, h('span', { class: 'sec-n' }, n), label), build()));
+    subnav.replaceChildren(); body.replaceChildren(proof());
+    SECTIONS.forEach(([id, label, lede, make]) => {
+      subnav.append(h('li', null, h('a', { href: `#pf-${id}`, 'data-id': id }, label)));
+      body.append(h('section', { class: 'pf-section', id: `pf-${id}`, 'aria-labelledby': `pf-${id}-h` },
+        h('div', { class: 'section-head' }, h('h2', { class: 'section-title', id: `pf-${id}-h` }, label)),
+        lede ? h('p', { class: 'pf-lede' }, lede) : null,
+        make()));
     });
-    if (window.InspireLive) window.InspireLive(body);
     spy?.disconnect();
-    const links = [...toc.querySelectorAll('a')];
+    const links = [...subnav.querySelectorAll('a')];
     spy = new IntersectionObserver(entries => entries.forEach(en => {
-      if (!en.isIntersecting) return;
-      links.forEach(a => a.toggleAttribute('aria-current', a.dataset.id === en.target.id.slice(3)));
-    }), { rootMargin: '-20% 0px -70% 0px' });
-    body.querySelectorAll('.dossier-section').forEach(s => spy.observe(s));
+      if (en.isIntersecting) links.forEach(a => a.toggleAttribute('aria-current', a.dataset.id === en.target.id.slice(3)));
+    }), { rootMargin: '-30% 0px -60% 0px' });
+    body.querySelectorAll('.pf-section').forEach(x => spy.observe(x));
+
+    /* One orchestrated moment per diagram: the edges draw in when it enters view. */
+    if (!reduce && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(entries => entries.forEach(en => {
+        if (!en.isIntersecting) return;
+        en.target.classList.add('drawn'); io.unobserve(en.target);
+      }), { threshold: 0.35 });
+      body.querySelectorAll('.flow').forEach(f => { f.classList.add('draw'); io.observe(f); });
+    }
     form.hidden = true; meta.hidden = false; bench.hidden = false;
-    document.documentElement.classList.add('portfolio-open');
   }
 
   function lock() {
     W = null; spy?.disconnect(); input.value = ''; status.textContent = '';
-    toc.replaceChildren(); body.replaceChildren();
+    subnav.replaceChildren(); body.replaceChildren();
     [titleEl.textContent, noteEl.textContent] = locked;
     bench.hidden = true; meta.hidden = true; form.hidden = false;
-    document.documentElement.classList.remove('portfolio-open');
     window.scrollTo(0, 0); input.focus();
   }
   $('[data-wb-lock]').addEventListener('click', lock);

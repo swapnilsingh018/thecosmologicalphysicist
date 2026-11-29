@@ -4,7 +4,7 @@
  "lede": "Engineer and computational physicist working on high-fidelity simulation, statistical inference and theoretical cosmology. I develop numerical models for engineering and research teams and validate them against measurement.",
  "bio": [
   "I am an engineer and computational physicist based in Florence. Trained first in mechanical engineering and then in physics, I work on both sides of that boundary: computational fluid dynamics, heat transfer and structural analysis for engineering teams, and Bayesian inference and theoretical modelling for research groups.",
-  "My research concerns early-universe cosmology, from inflation in string theory and supergravity to precision tests with supernova, CMB, JWST and pulsar-timing data. I have held research appointments with groups in Tokyo, Rome, Warsaw, Hsinchu, Hyderabad, Cairo and Delhi, and I am completing an MS in Physical and Astrophysical Sciences at the University of Florence. I am open to PhD positions and to research and engineering roles."
+  "My research concerns early-universe cosmology, from inflation in string theory and supergravity to precision tests with supernova, CMB, JWST and pulsar-timing data. I have held research appointments with groups in Tokyo, Rome, Warsaw, Hsinchu, Hyderabad, Cairo and Delhi, and I am completing an MS in Physical and Astrophysical Sciences at the University of Florence."
  ],
  "links": [
   {
@@ -208,10 +208,6 @@
   {
    "label": "Studying",
    "text": "MS in Physical and Astrophysical Sciences, University of Florence"
-  },
-  {
-   "label": "Open to",
-   "text": "PhD positions, research and engineering roles"
   },
   {
    "label": "Latest paper",

@@ -15,8 +15,8 @@ const pages = ['index.html', 'services.html', 'work.html', 'research.html', 'pub
 for (const page of pages) {
   const html = read(page);
   const pre = page.includes('/') ? '../' : '';
-  assert.ok(html.includes(`href="${pre}assets/v3/site.css"`), `${page}: shared stylesheet`);
-  assert.ok(html.includes(`src="${pre}assets/v3/site.js"`), `${page}: shared script`);
+  assert.ok(html.includes(`href="${pre}assets/v3/site.css?v=`), `${page}: shared stylesheet, versioned`);
+  assert.ok(html.includes(`src="${pre}assets/v3/site.js?v=`), `${page}: shared script, versioned`);
   assert.match(html, /class="site-header"/, `${page}: header`);
   assert.match(html, /<footer class="site-footer" id="contact">/, `${page}: footer with contact`);
   assert.match(html, /data-visitor-count hidden/, `${page}: visitor count present and hidden until real data`);
@@ -30,7 +30,7 @@ for (const page of pages) {
 }
 
 // Every page offers the project call to action in the header
-for (const page of pages) assert.match(read(page), /class="btn btn-primary nav-cta"/, `${page}: header call to action`);
+for (const page of pages) { assert.match(read(page), /class="btn btn-primary nav-cta"/, `${page}: header call to action`); assert.match(read(page), /class="nav-pf"/, `${page}: portfolio link`); }
 
 // Case studies carry results and an approach
 for (const p of projects.filter(p => !p.href && p.results && p.results.length))
