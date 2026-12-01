@@ -51,6 +51,7 @@
    "institution": "Independent R&D flagship",
    "location": "Florence, Italy",
    "role": "Lead architect and developer",
+   "repo": "https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/thermal-twin",
    "featured": 1
   },
   {
@@ -647,6 +648,7 @@
   {
    "slug": "battery-thermal-management",
    "field": "engineering",
+   "figure": "battery",
    "title": "Thermal management for high-power battery cells",
    "question": "Can a compact liquid-and-phase-change architecture keep high-power cells inside a narrow thermal window?",
    "summary": "A compact thermal-management system for high-power lithium-ion cells at 1 kW per cell in 40 °C ambient, combining liquid cooling and phase-change material.",
@@ -686,6 +688,7 @@
   {
    "slug": "bio-inspired-aeroacoustics",
    "field": "engineering",
+   "figure": "aero",
    "title": "Bio-inspired aeroacoustics of tubercles and serrations",
    "question": "Can bio-inspired leading- and trailing-edge geometry reduce airfoil noise without giving up aerodynamic performance?",
    "summary": "A two-year, ₹2.0M-funded undergraduate thesis on bio-inspired airfoils: tubercles and serrations designed in CAD, simulated with RANS and acoustic analogies, and validated in the wind tunnel.",
@@ -801,6 +804,7 @@
   {
    "slug": "orthotic-systems",
    "field": "engineering",
+   "figure": "orthotic",
    "title": "Fatigue-resistant lower-limb orthotics",
    "question": "How can mass, stiffness, stress concentration and fatigue life be balanced in a lower-limb orthotic structure?",
    "summary": "A three-year project with the Dassault Systèmes Product Innovation Lab, funded by La Fondation Dassault Systèmes, on simulation-driven design of fatigue-resistant lower-limb orthotics.",

@@ -147,9 +147,26 @@
   }
 
   /* Light and dark theme: the inline script in <head> applies the saved or system choice before paint. */
+  const syncIframes = theme => {
+    document.querySelectorAll('.lab-frame iframe, iframe[data-theme-sync]').forEach(frame => {
+      try {
+        const doc = frame.contentDocument;
+        if (doc && doc.documentElement) doc.documentElement.dataset.theme = theme;
+      } catch (e) {}
+    });
+  };
+  document.querySelectorAll('.lab-frame iframe, iframe[data-theme-sync]').forEach(frame => {
+    frame.addEventListener('load', () => {
+      syncIframes(document.documentElement.dataset.theme || 'dark');
+    });
+  });
+  syncIframes(document.documentElement.dataset.theme || 'dark');
   document.querySelectorAll('[data-theme-toggle]').forEach(btn => btn.addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-    const apply = () => { document.documentElement.dataset.theme = next; };
+    const apply = () => {
+      document.documentElement.dataset.theme = next;
+      syncIframes(next);
+    };
     if (document.startViewTransition && !reduce) document.startViewTransition(apply); else apply();
     try { localStorage.setItem('theme', next); } catch (e) {}
   }));

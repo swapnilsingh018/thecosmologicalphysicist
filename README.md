@@ -31,15 +31,15 @@ Home, Services, Work (case studies in `projects/`), Research, Publications, Abou
 
 The site is typeset like a physics paper: Latin Modern for titles and mathematics, Crimson Pro for reading text, Fira Sans for the interface. All fonts are self-hosted in `assets/fonts/` (licences included), so no requests go to Google.
 
-- `assets/v3/site.css`: the only stylesheet
-- `assets/v3/site.js`: header, mobile menu, live visitor count
-- `assets/v3/fold.js`: the interactive figure on the homepage
+- `assets/v3/site.css`: the shared stylesheet (dark/light theme tokens)
+- `assets/v3/site.js`: navigation, mobile drawer, light/dark theme toggle (including embedded lab iframe sync), live filters, and clipboard actions
+- `assets/v3/fold.js`: the interactive Kähler fold figure on the homepage
+- `assets/v3/twin.js`: the live CHT/PINN/EKF/MPC thermal digital twin simulator on `projects/thermal-digital-twin.html`
+- `assets/v3/eng-figures.js`: interactive analytical/schematic engineering figures on the battery, aeroacoustics, and orthotics case studies
+- `assets/v3/brief.js`: client brief composer (Gmail, Outlook, mailto, copy, optional webhook)
 - `assets/blackhole-gateway-v3.js`: the live black-hole render (WebGL2)
 - `research/kahler-stability-wall/`: the interactive companion to arXiv:2611.08491 (`atlas-v3.css` brings it onto the site's type and palette)
-
-## Visitor count
-
-The footer shows a live unique-visitor total from GoatCounter (cookie-free, no ads). Set the site code in `GOATCOUNTER` at the top of `assets/v3/site.js`; until then the line stays hidden.
+- `thermal-twin/`: reproducible C++17 CHT solver, PyTorch PINN/FNO surrogates, EKF/UQ state estimator, MPC controller, and verification tests (`python3 -m pytest thermal-twin/tests/`)
 
 ## Research portfolio
 

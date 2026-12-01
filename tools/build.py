@@ -141,7 +141,7 @@ def header(active, prefix="", transparent=False):
         items.append(f'<li><a href="{prefix}{href}"{cur}>{label}</a></li>')
     cta_cur = ' aria-current="page"' if active == "contact" else ""
     pf_cur = ' aria-current="page"' if active == "portfolio" else ""
-    items.append(f'<li class="nav-pf-item"><a class="nav-pf" href="{prefix}private.html"{pf_cur}><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Portfolio</a></li>')
+    items.append(f'<li class="nav-pf-item"><a class="nav-pf" href="{prefix}private.html"{pf_cur}><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Dossier</a></li>')
     items.append('<li class="theme-item"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme">'
                  '<svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg>'
                  '<svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button></li>')
@@ -216,7 +216,7 @@ def metrics_band(cls=""):
         (M["citations_display"], "citations across Google Scholar and INSPIRE-HEP", ""),
         (M["projects_display"], "research and engineering projects", ""),
         (M["groups_display"], f"research groups in {M['countries']} countries", ""),
-        (f"₹{lakh:.2f}M", "competitive research funding", ""),
+        (f"₹{lakh:.2f}M", "competitive research funding (~€26k)", ""),
     ]
     items = "".join(f'<div><dt>{e(l)}</dt><dd{a}>{e(v)}</dd></div>' for v, l, a in tiles)
     return f'<dl class="metrics {cls}" aria-label="Record in numbers">{items}</dl>'
@@ -508,6 +508,37 @@ def figure_block(key, prefix=""):
         </div>
       </div>
     </div>"""
+    if key == "battery":
+        return """<div class="fig-panel" data-eng-fig="battery">
+      <div class="fig-plot"><svg viewBox="0 0 600 320" role="img" aria-label="Analytical cell temperature versus heat load for the 3P4S liquid and phase-change cooling architecture"></svg>
+        <div class="chips" data-controls aria-label="Cooling configuration"></div></div>
+      <div class="fig-read">
+        <label class="fig-slider"><span>Heat load per cell Q<sub>cell</sub>: <output data-val="qcell"></output></span><input type="range" name="qcell" min="250" max="1250" step="25" value="1000"></label>
+        <label class="fig-slider"><span>Coolant flow factor: <output data-val="flowx"></output></span><input type="range" name="flowx" min="0.5" max="1.5" step="0.05" value="1.0"></label>
+        <dl><div><dt>Steady-state cell temperature</dt><dd data-out="tcell">—</dd></div><div><dt>Margin below 333 K limit</dt><dd data-out="margin">—</dd></div></dl>
+      </div>
+      <p class="fig-cap"><b>Analytical thermal-resistance model.</b> Anchored to the 291.1 K steady-state cell temperature at 1 kW per cell and 40 °C ambient in the 3P4S honeycomb liquid + PCM CHT study.</p>
+    </div>"""
+    if key == "aero":
+        return """<div class="fig-panel" data-eng-fig="aero">
+      <div class="fig-plot"><svg viewBox="0 0 600 320" role="img" aria-label="Schematic acoustic spectrum trade-off comparing baseline airfoil and bio-inspired tubercles with serrated trailing edges"></svg>
+        <div class="chips" data-controls aria-label="Airfoil geometry"></div></div>
+      <div class="fig-read">
+        <dl><div><dt>Overall sound pressure level</dt><dd data-out="spl">—</dd></div><div><dt>Aerodynamic trade-off</dt><dd data-out="lift">—</dd></div></dl>
+        <p class="fig-note">RANS SST k–ω + Ffowcs Williams–Hawkings aeroacoustic analogy validated in the wind tunnel at Re = 5 × 10⁵.</p>
+      </div>
+      <p class="fig-cap"><b>Schematic trade-off envelope.</b> Anchored to the wind-tunnel validated metrics (−6 dB noise reduction, &lt; 3% lift penalty); not raw spectral bins.</p>
+    </div>"""
+    if key == "orthotic":
+        return """<div class="fig-panel" data-eng-fig="orthotic">
+      <div class="fig-plot"><svg viewBox="0 0 600 320" role="img" aria-label="ASME S–N fatigue curve and topology-optimised mass reduction margin"></svg>
+        <div class="chips" data-controls aria-label="Structural geometry"></div></div>
+      <div class="fig-read">
+        <label class="fig-slider"><span>Duty-cycle load factor: <output data-val="load"></output></span><input type="range" name="load" min="0.6" max="1.4" step="0.05" value="1.0"></label>
+        <dl><div><dt>Predicted fatigue endurance</dt><dd data-out="cycles">—</dd></div><div><dt>Structural mass change</dt><dd data-out="mass">—</dd></div></dl>
+      </div>
+      <p class="fig-cap"><b>ASME S–N endurance model.</b> Anchored to the 5.5% topology-optimised mass reduction maintaining &gt; 10⁶ fatigue cycles at nominal gait load.</p>
+    </div>"""
     return ""
 
 
@@ -744,7 +775,7 @@ def thermal_twin_benchmarks():
               <tr><td>Microchannel Fouling β<sub>foul</sub></td><td>{cov['foul_68_pct']}%</td><td>{cov['foul_95_pct']}%</td></tr>
             </tbody>
           </table></div>
-          <p><strong>Reproducible codebase:</strong> Full C++17 solver, 3D OpenFOAM <code>chtMultiRegionSimpleFoam</code> unit-cell case, PyTorch training pipeline, and <code>emcee</code> validation scripts live in <code>thermal-twin/</code> in the site repository.</p>"""
+          <p><strong>Reproducible codebase:</strong> Full C++17 solver, 3D OpenFOAM <code>chtMultiRegionSimpleFoam</code> unit-cell case, PyTorch training pipeline, and <code>emcee</code> validation scripts are published at <a href="https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/thermal-twin">github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/thermal-twin</a>.</p>"""
 
 
 def build_projects():
@@ -772,6 +803,7 @@ def build_projects():
             outputs += thermal_twin_benchmarks()
         nxt = order[(i + 1) % len(order)]
         tools = f'<div><dt>Methods and tools</dt><dd>{e(p["tools"])}</dd></div>' if p.get("tools") else ""
+        repo_link = f'<div><dt>Source code</dt><dd><a href="{e(p["repo"])}">GitHub repository</a></dd></div>' if p.get("repo") else ""
         body = f"""
     <header class="page-head case-head"><div class="wrap">
       <p class="crumb"><a href="../work.html">Work</a> / <a href="../work.html#{kind}">{e(FIELD_LABEL.get(kind, ''))}</a></p>
@@ -789,22 +821,30 @@ def build_projects():
           {outputs}
           <nav class="project-nav" aria-label="Next case study"><span></span><a class="next" href="{nxt['slug']}.html"><span>Next case study</span><strong>{e(nxt['title'])}</strong></a></nav>
         </div>
-        <aside class="margin"><dl class="facts">{facts}{tools}</dl></aside>
+        <aside class="margin"><dl class="facts">{facts}{tools}{repo_link}</dl></aside>
       </div>
     </div>
-    {cta_band("Need a thermal model or digital twin?", "Fixed-scope CFD/CHT sprints, physics-constrained surrogate pipelines and Bayesian calibration.", "../")}
+    {cta_band("Need a similar model or analysis?", "Fixed-scope simulation sprints, physics-constrained surrogates and Bayesian inference pipelines.", "../")}
 """
         if p.get("figure") == "thermal_twin":
             extra = '\n  <script defer src="../assets/v3/twin.js?v=' + v("assets/v3/twin.js") + '"></script>'
+        elif p.get("figure") in ("battery", "aero", "orthotic"):
+            extra = '\n  <script defer src="../assets/v3/eng-figures.js?v=' + v("assets/v3/eng-figures.js") + '"></script>'
         elif p.get("figure"):
             extra = '\n  <script defer src="../assets/v3/figures.js?v=' + v("assets/v3/figures.js") + '"></script>'
         else:
             extra = ""
-        crumbs = '\n  <script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        graph_items = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE},
             {"@type": "ListItem", "position": 2, "name": "Work", "item": SITE + "work.html"},
-            {"@type": "ListItem", "position": 3, "name": p["title"], "item": SITE + f"projects/{p['slug']}.html"}]}, ensure_ascii=False) + "</script>"
-        page(f"projects/{p['slug']}.html", body, title=f"{p['title']} | {NAME}", description=p["question"], active="work", extra=extra + crumbs)
+            {"@type": "ListItem", "position": 3, "name": p["title"], "item": SITE + f"projects/{p['slug']}.html"}]}]
+        if p.get("repo"):
+            graph_items.append({"@type": "SoftwareSourceCode", "name": p["title"], "description": p["question"],
+                                "codeRepository": p["repo"], "programmingLanguage": ["C++", "Python", "JavaScript"],
+                                "author": {"@id": SITE + "#person"}})
+        crumbs = "".join('\n  <script type="application/ld+json">' + json.dumps(g, ensure_ascii=False) + "</script>" for g in graph_items)
+        og_img = "assets/og-thermal-twin.png" if p["slug"] == "thermal-digital-twin" else None
+        page(f"projects/{p['slug']}.html", body, title=f"{p['title']} | {NAME}", description=p["question"], active="work", og_image=og_img, extra=extra + crumbs)
 
 
 def build_research():
@@ -1009,18 +1049,19 @@ def build_contact():
         <div class="contact-card">
           <h2>Email</h2>
           <a class="email-big" href="mailto:{EMAIL}?subject=Project%20enquiry">{EMAIL}</a>
-          <div class="actions"><button class="btn btn-primary" type="button" data-copy="{EMAIL}">Copy email</button><a class="btn" href="mailto:{EMAIL}?subject=Enquiry">Write an email</a></div>
+          <div class="actions"><button class="btn btn-primary" type="button" data-copy="{EMAIL}">Copy email</button><button class="btn" type="button" data-prefill-call>Request 15-min call</button><a class="btn" href="mailto:{EMAIL}?subject=Enquiry">Email app</a></div>
           <dl class="facts">
             <div><dt>Based in</dt><dd>Florence, Italy (CET)</dd></div>
             <div><dt>Working</dt><dd>Remotely, with teams anywhere</dd></div>
+            <div><dt>Response</dt><dd>Within one working day</dd></div>
           </dl>
           <h3>Profiles</h3>
           <ul class="links">{links}</ul>
         </div>
         <div>
-          <form class="brief" id="inquire" data-brief data-to="{EMAIL}" aria-labelledby="brief-h" novalidate>
+          <form class="brief" id="inquire" data-brief data-to="{EMAIL}" data-endpoint="" aria-labelledby="brief-h" novalidate>
             <h2 class="subhead" id="brief-h">Describe your project</h2>
-            <p class="brief-note">Nothing is sent from this page: the brief becomes an email draft, or you can copy it.</p>
+            <p class="brief-note">Assembles a structured draft for Gmail, Outlook, your desktop email client, or clipboard copy.</p>
             <div class="brief-grid">
               <label>Name / company<input name="name" type="text" autocomplete="organization" required></label>
               <label>Work email<input name="email" type="email" autocomplete="email" required></label>
@@ -1052,7 +1093,8 @@ def build_contact():
             </div>
             <div class="actions">
               <button class="btn btn-primary" type="submit" data-via="gmail">Open in Gmail</button>
-              <button class="btn" type="submit" data-via="mail">Open in email app</button>
+              <button class="btn" type="submit" data-via="outlook">Open in Outlook</button>
+              <button class="btn" type="submit" data-via="mail">Email app</button>
               <button class="btn" type="submit" data-via="copy">Copy brief</button>
             </div>
             <p class="brief-status" data-brief-status aria-live="polite"></p>
@@ -1071,8 +1113,9 @@ def build_contact():
         </div>
       </div>
     </div>"""
+    contact_ld = '\n  <script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "ContactPage", "name": f"Contact | {NAME}", "url": SITE + "contact.html", "mainEntity": {"@id": SITE + "#person"}}, ensure_ascii=False) + "</script>"
     page("contact.html", body, title=f"Contact | {NAME}", description="Contact Swapnil Kumar Singh about simulation, inference, scientific machine learning or physics expertise for your team.", active="contact",
-         extra='\n  <script defer src="assets/v3/brief.js?v=' + v("assets/v3/brief.js") + '"></script>')
+         extra='\n  <script defer src="assets/v3/brief.js?v=' + v("assets/v3/brief.js") + '"></script>' + ld_graph() + contact_ld)
 
 def build_lab():
     def slider(name, label, lo, hi, step, val):
@@ -1152,11 +1195,11 @@ def build_lab():
 def build_private():
     body = f"""
     <header class="page-head private-head"><div class="wrap">
-      <h1 data-wb-title>Research portfolio</h1>
-      <p class="lede" data-wb-note>Methods, workflows, code and work in progress. Access is by invitation.</p>
+      <h1 data-wb-title>PI &amp; client dossier</h1>
+      <p class="lede" data-wb-note>Confidential workflows, reproduction scripts and work in progress. Looking for public case studies? See <a href="work.html">Work</a>.</p>
       <form class="private-form" data-private-form autocomplete="off">
         <label for="pw">Access code</label>
-        <div class="private-row"><input id="pw" type="password" required minlength="10" autocomplete="current-password"><button class="btn btn-primary" type="submit">Open portfolio</button></div>
+        <div class="private-row"><input id="pw" type="password" required minlength="10" autocomplete="current-password"><button class="btn btn-primary" type="submit">Open dossier</button></div>
         <p class="private-status" data-private-status aria-live="polite"></p>
         <p class="private-request">Access codes are issued by email: <a href="mailto:{EMAIL}?subject=Portfolio%20access">{EMAIL}</a></p>
       </form>

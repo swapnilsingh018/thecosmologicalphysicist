@@ -41,23 +41,14 @@
 
   const fmt = n => n.toLocaleString('en-GB');
   const apply = (root = document) => {
-    if (!root.querySelector('[data-cites], [data-inspire-stats], [data-live]')) return;
+    if (!root.querySelector('[data-cites]')) return;
     load().then(d => fill(root, d)).catch(() => {});
   };
   window.InspireLive = apply;
-  const fill = (document, d) => {
-    document.querySelectorAll('[data-cites]').forEach(el => {
+  const fill = (root, d) => {
+    root.querySelectorAll('[data-cites]').forEach(el => {
       const n = el.dataset.cites.split(' ').map(k => d.by[k]).find(v => v !== undefined);
       if (n > 0) { el.textContent = n === 1 ? 'Cited once' : `Cited ${fmt(n)} times`; el.hidden = false; }
-    });
-    // Live figures replace the dated snapshot printed in the page; they only ever move up.
-    document.querySelectorAll('[data-live="cites"]').forEach(el => { if (d.sum >= parseInt(el.textContent, 10)) el.textContent = fmt(d.sum); });
-    document.querySelectorAll('[data-live="h"]').forEach(el => { if (d.h >= parseInt(el.textContent, 10)) el.textContent = String(d.h); });
-    document.querySelectorAll('[data-inspire-stats]').forEach(el => {
-      const p = el.querySelector('[data-inspire-papers]'), c = el.querySelector('[data-inspire-cites]');
-      if (p) p.textContent = fmt(d.total);
-      if (c) c.textContent = fmt(d.sum);
-      if (d.total > 0) el.hidden = false;
     });
   };
   apply();

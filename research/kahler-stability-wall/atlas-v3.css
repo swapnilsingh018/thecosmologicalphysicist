@@ -39,3 +39,47 @@ body { background: #000; color: #ece7dd; }
 /* Labels are now sentence case; drop the tracking that was set for capitals. */
 body *:not(.display-title):not(h1):not(h2) { letter-spacing: normal !important; text-transform: none !important; }
 .hero-overline { font: 400 15px/1.4 var(--sans) !important; color: #bdb7ab !important; }
+
+/* Light theme synchronization (when host page or saved preference is light) */
+:root[data-theme="light"] body { background: #f7f3ec; color: #1d1a16; }
+:root[data-theme="light"] .hero,
+:root[data-theme="light"] .chamber-section,
+:root[data-theme="light"] .premise,
+:root[data-theme="light"] .lab-section,
+:root[data-theme="light"] .wall-section,
+:root[data-theme="light"] .breakdown-section,
+:root[data-theme="light"] .flux-section,
+:root[data-theme="light"] .boundary-section,
+:root[data-theme="light"] .paper-section,
+:root[data-theme="light"] .footer { background: #f7f3ec !important; color: #1d1a16 !important; }
+:root[data-theme="light"] .premise,
+:root[data-theme="light"] .lab-section,
+:root[data-theme="light"] .wall-section,
+:root[data-theme="light"] .breakdown-section,
+:root[data-theme="light"] .flux-section,
+:root[data-theme="light"] .boundary-section,
+:root[data-theme="light"] .paper-section { border-top-color: #e2dacd; }
+:root[data-theme="light"] .premise *,
+:root[data-theme="light"] .wall-section *,
+:root[data-theme="light"] .flux-section *,
+:root[data-theme="light"] .paper-section * { border-color: #e2dacd; }
+:root[data-theme="light"] .premise p,
+:root[data-theme="light"] .wall-section p,
+:root[data-theme="light"] .flux-section p,
+:root[data-theme="light"] .paper-section p,
+:root[data-theme="light"] .section-summary,
+:root[data-theme="light"] .hero-overline { color: #463f35 !important; }
+:root[data-theme="light"] .display-title em,
+:root[data-theme="light"] .flux-section .display-title em,
+:root[data-theme="light"] .paper-section .display-title em { color: #a65a1a !important; }
+:root[data-theme="light"] .equation-stage,
+:root[data-theme="light"] .chamber-console,
+:root[data-theme="light"] .chamber-tower,
+:root[data-theme="light"] .simulation-controls,
+:root[data-theme="light"] .flux-controls,
+:root[data-theme="light"] .scaling-controls,
+:root[data-theme="light"] .hero-live-readout {
+  background: #fffaf3 !important; border-color: #e2dacd !important; color: #1d1a16 !important;
+}
+:root[data-theme="light"] .chamber-play { background: #1d1a16 !important; color: #f7f3ec !important; border-color: #1d1a16 !important; }
+:root[data-theme="light"] .site-header { background: rgba(247,243,236,.92) !important; border-bottom-color: #e2dacd !important; color: #1d1a16 !important; }
