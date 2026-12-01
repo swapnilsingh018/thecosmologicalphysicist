@@ -21,6 +21,7 @@
       if (!en.isIntersecting) return;
       const node = en.target.firstChild; cio.unobserve(en.target);
       if (!node || node.nodeType !== 3) return;
+      if (/[–:]|⁶/.test(node.textContent)) return;
       const m = node.textContent.match(/^(\D*?)(\d[\d,]*\.?\d*)(.*)$/s);
       if (!m) return;
       const [, pre, num, post] = m, target = parseFloat(num.replace(/,/g, '')), dec = (num.split('.')[1] || '').length, comma = num.includes(',');
@@ -55,7 +56,94 @@
     toggle.addEventListener('click', () => set(!header.classList.contains('is-open')));
     header.querySelectorAll('.site-nav a').forEach(a => a.addEventListener('click', () => set(false)));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
-    window.matchMedia('(min-width: 761px)').addEventListener('change', e => { if (e.matches) set(false); });
+    window.matchMedia('(min-width: 921px)').addEventListener('change', e => { if (e.matches) set(false); });
+  }
+
+  /* Scroll progress hairline */
+  const updateScroll = () => {
+    const doc = document.documentElement;
+    const max = Math.max(1, doc.scrollHeight - window.innerHeight);
+    doc.style.setProperty('--scroll', Math.min(1, Math.max(0, window.scrollY / max)).toFixed(4));
+  };
+  updateScroll();
+  window.addEventListener('scroll', updateScroll, { passive: true });
+
+  /* Pointer-reactive radial spotlight on interactive cards */
+  if (!reduce && window.matchMedia('(pointer: fine)').matches) {
+    document.querySelectorAll('.work-card a, .service-grid a, .skill').forEach(el => {
+      el.addEventListener('pointermove', e => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+        el.style.setProperty('--my', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+      }, { passive: true });
+    });
+  }
+
+  /* Interactive live filtering on Work and Publications */
+  const workBar = document.querySelector('[data-filter-work]');
+  if (workBar) {
+    const chips = [...workBar.querySelectorAll('[data-filter-kind]')];
+    const qIn = workBar.querySelector('[data-filter-q]');
+    const countEl = workBar.querySelector('[data-filter-count]');
+    const sections = [...document.querySelectorAll('[data-filter-section]')];
+    let activeKind = 'all';
+    const applyWork = () => {
+      const q = (qIn.value || '').trim().toLowerCase();
+      let shown = 0, total = 0;
+      sections.forEach(sec => {
+        const matchKind = activeKind === 'all' || sec.dataset.filterSection === activeKind;
+        let secVisible = 0;
+        sec.querySelectorAll('.work-card').forEach(card => {
+          total++;
+          const ok = matchKind && (!q || card.textContent.toLowerCase().includes(q));
+          card.hidden = !ok;
+          if (ok) { shown++; secVisible++; }
+        });
+        sec.hidden = (secVisible === 0);
+      });
+      countEl.textContent = shown === total ? `${total} case studies` : `${shown} of ${total} matching`;
+    };
+    chips.forEach(c => c.addEventListener('click', () => {
+      activeKind = c.dataset.filterKind;
+      chips.forEach(b => b.setAttribute('aria-pressed', String(b === c)));
+      applyWork();
+    }));
+    qIn.addEventListener('input', applyWork);
+    applyWork();
+  }
+
+  const pubBar = document.querySelector('[data-filter-pubs]');
+  if (pubBar) {
+    const chips = [...pubBar.querySelectorAll('[data-pub-filter]')];
+    const qIn = pubBar.querySelector('[data-filter-q]');
+    const countEl = pubBar.querySelector('[data-filter-count]');
+    const sections = [...document.querySelectorAll('[data-pub-section]')];
+    let activePub = 'all';
+    const applyPubs = () => {
+      const q = (qIn.value || '').trim().toLowerCase();
+      let shown = 0, total = 0;
+      sections.forEach(sec => {
+        const key = sec.dataset.pubSection;
+        const matchSec = activePub === 'all' || activePub === 'solo' || key === activePub;
+        let secVisible = 0;
+        sec.querySelectorAll('.ref').forEach(item => {
+          total++;
+          const matchSolo = activePub !== 'solo' || item.dataset.solo === '1';
+          const ok = matchSec && matchSolo && (!q || item.textContent.toLowerCase().includes(q));
+          item.hidden = !ok;
+          if (ok) { shown++; secVisible++; }
+        });
+        sec.hidden = (secVisible === 0);
+      });
+      countEl.textContent = shown === total ? `${total} entries` : `${shown} of ${total} matching`;
+    };
+    chips.forEach(c => c.addEventListener('click', () => {
+      activePub = c.dataset.pubFilter;
+      chips.forEach(b => b.setAttribute('aria-pressed', String(b === c)));
+      applyPubs();
+    }));
+    qIn.addEventListener('input', applyPubs);
+    applyPubs();
   }
 
   /* Light and dark theme: the inline script in <head> applies the saved or system choice before paint. */

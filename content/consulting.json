@@ -8,6 +8,10 @@
    "tools": "ANSYS, COMSOL Multiphysics, Python and C solvers",
    "proof": [
     [
+     "thermal-digital-twin",
+     "Conservation-exact thermal digital twin with Bayesian diagnostics"
+    ],
+    [
      "bio-inspired-aeroacoustics",
      "Airfoil noise study validated in a wind tunnel"
     ],
@@ -34,6 +38,10 @@
    "text": "Heat transfer, cooling architectures, reacting flows and emissions. I set up conjugate heat-transfer and flow models to compare design options and find the margins that matter before hardware is built.",
    "tools": "ANSYS, COMSOL Multiphysics, Python",
    "proof": [
+    [
+     "thermal-digital-twin",
+     "Split-flow cold-plate surrogate for 1–2.8 kW multi-die packages"
+    ],
     [
      "battery-thermal-management",
      "Liquid and phase-change cooling for high-power cells"
@@ -128,6 +136,10 @@
    ],
    "proof": [
     [
+     "thermal-digital-twin",
+     "OOD Trust Gate and 5-member POD-conserved neural ensemble"
+    ],
+    [
      "little-red-dots",
      "Classifier for JWST sources validated field by field"
     ],
@@ -186,15 +198,15 @@
  "engagements": [
   {
    "title": "Fixed-scope simulation and validation sprints, 2–4 weeks",
-   "text": "Geometry and mesh set-up, OpenFOAM or commercial solver runs, convergence verification, and a documented technical report with reproducible scripts."
+   "text": "Geometry and mesh set-up, OpenFOAM (zero licence lock-in) or your ANSYS/COMSOL seats, convergence verification, and a documented technical report with reproducible scripts."
   },
   {
-   "title": "Bayesian inference and modelling pipelines",
-   "text": "Custom likelihood engineering, MCMC calibration and uncertainty quantification, delivered as clean, tested Python code."
+   "title": "Surrogate digital twins and Bayesian inference pipelines",
+   "text": "Automated DoE generation, physics-constrained PyTorch/JAX surrogates with OOD trust gates, and MCMC calibration with uncertainty quantification delivered as clean Python code."
   },
   {
-   "title": "Scientific computing and physics benchmark consulting",
-   "text": "Numerical solver optimisation, surrogate modelling, and graduate- and research-level physics verification tasks."
+   "title": "Scientific computing and AI benchmark consulting",
+   "text": "Numerical solver optimisation, verification benchmarks, and graduate- and research-level physics evaluation tasks for engineering and AI teams."
   }
  ],
  "audiences": [
@@ -212,6 +224,13 @@
   }
  ],
  "cases": [
+  {
+   "title": "Conservation-exact cold-plate digital twin and fault diagnostics",
+   "problem": "Replace slow 3D conjugate heat-transfer CFD for multi-die liquid cold plates while preserving energy conservation, flagging extrapolation, and diagnosing invisible TIM or fouling faults.",
+   "method": "Coupled FVM CHT solver (96×96, <10⁻⁸ energy error) generating 1,010 DoE + OOD runs; 5-member PyTorch POD-conserved residual ensemble (0.05 ms inference) with Mahalanobis + epistemic Trust Gate and emcee Bayesian sensor inversion.",
+   "outcome": "1.34 °C ID RMSE (2.3× tighter than black-box MLP), 0.057% energy error, 100% OOD escalation recall, and 91.7% empirical 95% credible coverage across 60 synthetic fault injections.",
+   "slug": "thermal-digital-twin"
+  },
   {
    "title": "Thermal management of 1 kW battery cells",
    "problem": "Keep high-power cells inside a narrow thermal window at 40 °C ambient.",
@@ -234,5 +253,5 @@
    "slug": "running-hubble"
   }
  ],
- "engagement_note": "NDA available. Commercial and European R&D engagements; no ITAR-controlled work."
+ "engagement_note": "NDA available · Commercial and European R&D engagements (no ITAR-controlled work) · Delivered in open-source OpenFOAM/Python/Docker or on your ANSYS/COMSOL licences."
 }

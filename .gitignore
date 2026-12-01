@@ -20,3 +20,12 @@ _site/
 
 # Private sources (only the encrypted copies in assets/private/ are published)
 content/private/
+
+# Local virtualenvs, Python caches, compiled binaries, large data/archives
+.venv/
+__pycache__/
+*.pyc
+*.zip
+*.pt
+*.npz
+thermal-twin/solver/cht_solver

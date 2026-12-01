@@ -18,6 +18,42 @@
  ],
  "projects": [
   {
+   "slug": "thermal-digital-twin",
+   "field": "engineering",
+   "kind": "engineering",
+   "figure": "thermal_twin",
+   "title": "Conservation-exact thermal digital twin with Bayesian fault diagnostics",
+   "headline": "Millisecond cold-plate twins with calibrated uncertainty",
+   "question": "Can a physics-constrained surrogate replace hours of conjugate heat-transfer CFD with near-zero energy leakage, diagnose hidden TIM and fouling faults from sparse sensors, and flag when not to trust itself?",
+   "summary": "A coupled 2.5D Finite-Volume Conjugate Heat Transfer solver (plus a 3D OpenFOAM unit-cell reference case) for a split-flow manifold microchannel cold plate cooling a 1–2.8 kW multi-die AI accelerator and HBM package. A 5-member POD-compressed residual neural ensemble enforces exact global enthalpy conservation by construction, predicts full 2D junction temperature fields in ~0.05 ms, pairs with a Mahalanobis + epistemic OOD Trust Gate, and runs Bayesian MCMC inversion on sparse sensor telemetry to detect invisible TIM delamination and channel fouling.",
+   "approach": [
+    "Built a compiled C++17 coupled FVM CHT solver with temperature-dependent water properties, Shah–London developing friction and Nusselt correlations, copper fin efficiency, and pressure-balanced parallel-channel flow redistribution (verified to < 10⁻⁸ global energy residual and 0.49% fine-grid GCI).",
+    "Generated 1,010 Latin Hypercube and out-of-distribution (OOD) CHT cases at 96×96 resolution and compressed the 2D conjugate spreading residual onto 28 POD modes capturing 100.0% of variance.",
+    "Trained a 5-member PyTorch residual ensemble on top of an exact bulk-enthalpy conservation baseline, cutting IN-distribution Tj,max RMSE by 2.3× (1.34 °C vs. 3.08 °C) and global energy leakage by 57× (0.057% vs. 3.27%) compared to a black-box MLP.",
+    "Calibrated an OOD Trust Gate achieving 100.0% OOD escalation recall, and validated emcee Bayesian fault diagnostics across 60 synthetic injections (91.7% empirical 95% credible coverage on unobserved peak junction temperature)."
+   ],
+   "results": [
+    [
+     "0.057%",
+     "energy-balance error vs. 3.27% black-box MLP"
+    ],
+    [
+     "100%",
+     "OOD Trust Gate escalation recall (94.7% ID certified)"
+    ],
+    [
+     "91.7%",
+     "empirical 95% Bayesian coverage on peak Tj,max"
+    ]
+   ],
+   "tools": "C++17 FVM, OpenFOAM (chtMultiRegionSimpleFoam), Python, PyTorch (5-member POD ensemble), emcee MCMC, Docker, browser Web/Canvas",
+   "period": "2026",
+   "institution": "Independent R&D flagship",
+   "location": "Florence, Italy",
+   "role": "Lead architect and developer",
+   "featured": 1
+  },
+  {
    "slug": "recollapse",
    "field": "theory",
    "kind": "theory",
@@ -87,7 +123,7 @@
    "institution": "University of Florence",
    "location": "Florence, Italy",
    "role": "Single author",
-   "featured": 5
+   "featured": 6
   },
   {
    "slug": "wave-dark-matter",
@@ -210,7 +246,7 @@
    "headline": "Which inflation models survive ACT and DESI",
    "tools": "Numerical slow-roll framework, ACT DR6 and DESI DR2 likelihoods",
    "kind": "theory",
-   "featured": 6
+   "featured": 0
   },
   {
    "slug": "pbh-sigw-bounce",
@@ -384,7 +420,7 @@
    "headline": "3,714 supernovae, H₀ to ±0.17",
    "tools": "Python, MCMC, full covariance matrices",
    "kind": "data",
-   "featured": 2
+   "featured": 3
   },
   {
    "slug": "spacetime-foundations",
@@ -645,7 +681,7 @@
    "headline": "Holding 1 kW cells at 291 K",
    "tools": "CFD, conjugate heat transfer",
    "kind": "engineering",
-   "featured": 4
+   "featured": 5
   },
   {
    "slug": "bio-inspired-aeroacoustics",
@@ -685,7 +721,7 @@
    "headline": "6 dB quieter airfoils, wind-tunnel validated",
    "tools": "RANS SST k–ω, FW–H acoustics, wind tunnel",
    "kind": "engineering",
-   "featured": 1
+   "featured": 2
   },
   {
    "slug": "deep-space-power",
@@ -800,7 +836,7 @@
    "headline": "5.5% lighter orthotics, > 10⁶ cycles",
    "tools": "ANSYS, SolidWorks",
    "kind": "engineering",
-   "featured": 3
+   "featured": 4
   }
  ]
 }

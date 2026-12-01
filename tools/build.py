@@ -73,7 +73,8 @@ def _ld_article(a):
     if same: art["url"] = same[0]; art["sameAs"] = same
     if a.get("doi"): art["identifier"] = {"@type": "PropertyValue", "propertyID": "DOI", "value": a["doi"]}
     if a.get("venue"):
-        art["isPartOf"] = {"@type": "PublicationVolume", "volumeNumber": str(a.get("volume") or ""), "isPartOf": {"@type": "Periodical", "name": a["venue"]}}
+        per = {"@type": "Periodical", "name": a["venue"]}
+        art["isPartOf"] = {"@type": "PublicationVolume", "volumeNumber": str(a["volume"]), "isPartOf": per} if a.get("volume") else per
     elif a.get("arxiv"):
         art["publisher"] = {"@type": "Organization", "name": "arXiv"}
     return art
@@ -296,7 +297,8 @@ def ref(p, prefix=""):
     keys = " ".join(x for x in [p.get("arxiv", ""), p.get("doi", "").lower()] if x)
     cites = f'<span class="cites" data-cites="{e(keys)}" hidden></span>' if keys else ""
     a_html = f'<span class="a">{a}</span>' if a else ""
-    return f'<li class="ref"><div><span class="t">{title}</span>{a_html}<span class="v">{"".join(f"<span>{x}</span>" for x in venue)}{cites}</span></div></li>'
+    solo = "1" if p.get("authors") == ["me"] else "0"
+    return f'<li class="ref" data-solo="{solo}"><div><span class="t">{title}</span>{a_html}<span class="v">{"".join(f"<span>{x}</span>" for x in venue)}{cites}</span></div></li>'
 
 def path_from(fn, x0, x1, X, Y, n=160):
     pts = []
@@ -444,10 +446,73 @@ def figure_block(key, prefix=""):
       <div class="fig-read"><p>Drag <span class="math">a</span> toward zero. Near the wall the potential reduces to <span class="math">V = x<sup>3</sup>/3 − a x</span>: the minimum and the barrier close in on each other, the barrier height falls as <span class="math">a<sup>3/2</sup></span> and the curvature as <span class="math">a<sup>1/2</sup></span>.</p>
       <div class="actions"><a class="btn" href="{prefix}lab.html#kahler">Open the 3D model</a></div></div>
       <p class="fig-cap"><b>Analytical model.</b> The normal form of the potential near the stability wall, from arXiv:2611.08491; no data are plotted.</p></div>"""
+    if key == "thermal_twin":
+        def sl(idx, lbl, lo, hi, step, val, unit, dec=1):
+            return f'<label class="fig-slider"><span>{lbl}: <output data-twin-val="{idx}"></output> {unit}</span><input type="range" data-twin-param="{idx}" data-dec="{dec}" min="{lo}" max="{hi}" step="{step}" value="{val}"></label>'
+        return f"""<div class="twin-shell" data-thermal-twin data-bundle="{prefix}assets/v3/thermal-twin-bundle.json?v={v('assets/v3/thermal-twin-bundle.json')}">
+      <div class="twin-bar" role="tablist" aria-label="Digital twin mode">
+        <button type="button" data-twin-mode="forward" aria-pressed="true">1 · Forward design &amp; OOD trust gate</button>
+        <button type="button" data-twin-mode="bayes" aria-pressed="false">2 · Live Bayesian fault diagnostics (MCMC)</button>
+      </div>
+      <div class="twin-body" data-twin-panel="forward">
+        <div class="twin-grid">
+          <div class="twin-visuals">
+            <div class="twin-stage">
+              <canvas data-twin-canvas width="480" height="480" aria-label="2D junction temperature heatmap of the multi-die cold plate"></canvas>
+              <svg data-twin-overlay role="img" aria-label="Cold plate die footprints, split-flow manifold spine and six sensor locations"></svg>
+            </div>
+            <p class="fig-tip" data-twin-tip aria-live="polite">Hover over the cold plate to inspect local junction temperature T<sub>j</sub> and heat flux q″.</p>
+            <svg data-twin-profile viewBox="0 0 600 210" role="img" aria-label="Centerline temperature profile across Die 1 and Die 2"></svg>
+          </div>
+          <div class="twin-controls">
+            <div class="chips" data-twin-presets aria-label="Operating presets"></div>
+            <div class="twin-sliders">
+              {sl(0, "Package power Q", 900, 2950, 20, 1800, "W", 0)}
+              {sl(1, "Coolant flow V̇", 0.9, 4.6, 0.05, 3.2, "L/min", 2)}
+              {sl(2, "Inlet temp T<sub>in</sub>", 22, 46, 0.5, 32, "°C", 1)}
+              {sl(3, "Channel pitch p₀", 0.25, 0.55, 0.01, 0.32, "mm", 2)}
+              {sl(4, "Fin grading g<sub>fin</sub>", 0.0, 0.40, 0.01, 0.25, "", 2)}
+              {sl(5, "Hotspot ratio η", 1.3, 4.3, 0.05, 2.8, "", 2)}
+              {sl(6, "Die skew α", -0.35, 0.35, 0.01, 0.0, "", 2)}
+              {sl(7, "TIM voiding δ<sub>TIM</sub>", 0.0, 2.8, 0.05, 0.0, "", 2)}
+              {sl(8, "Channel fouling β", 0.0, 0.48, 0.01, 0.0, "", 2)}
+              {sl(9, "Split bias γ", -0.25, 0.25, 0.01, 0.0, "", 2)}
+            </div>
+            <dl class="twin-kpis">
+              <div><dt>Peak junction T<sub>j,max</sub> ± σ<sub>ens</sub></dt><dd data-twin-out="tjmax">—</dd></div>
+              <div><dt>Thermal resistance R<sub>th</sub></dt><dd data-twin-out="rth">—</dd></div>
+              <div><dt>Pressure drop Δp</dt><dd data-twin-out="dp">—</dd></div>
+              <div><dt>Bulk outlet T<sub>out</sub></dt><dd data-twin-out="tout">—</dd></div>
+              <div><dt>Global energy-balance leak</dt><dd data-twin-out="energy">—</dd></div>
+              <div><dt>Inference latency</dt><dd data-twin-out="speed">—</dd></div>
+            </dl>
+            <div class="twin-trust ok" data-twin-trust aria-live="polite">Loading POD-conserved neural ensemble…</div>
+          </div>
+        </div>
+        <p class="fig-cap" style="margin-top:1.25rem"><b>Live browser surrogate.</b> Runs the trained 5-member PyTorch POD-conserved residual ensemble directly in your browser on top of exact bulk-enthalpy conservation. Push power &gt; 2400 W or flow &lt; 1.5 L/min to watch the OOD Trust Gate escalate to the FVM solver.</p>
+      </div>
+      <div class="twin-body" data-twin-panel="bayes" hidden>
+        <p class="lab-lede" style="margin-top:0">Inject an invisible hardware fault into the cold plate, corrupt the 6 sparse sensors (4 cold-plate thermistors + 2 offset on-die diodes) and manifold Δp with realistic measurement noise (σ<sub>T</sub> = 0.45 °C, σ<sub>p</sub> = 0.15 kPa), and run a live Metropolis–Hastings Bayesian inversion directly in your browser.</p>
+        <div class="chips" data-fault-presets aria-label="Fault scenarios"></div>
+        <div class="actions" style="margin-top:1rem"><button class="btn btn-primary" type="button" data-run-mcmc>Sample noisy telemetry &amp; run MCMC</button></div>
+        <dl class="twin-bayes-read">
+          <div><dt>Noisy sensor telemetry</dt><dd data-bayes-out="telemetry">—</dd></div>
+          <div><dt>Sampler speed</dt><dd data-bayes-out="runtime">—</dd></div>
+          <div><dt>Recovered TIM voiding δ<sub>TIM</sub> (95% CI)</dt><dd data-bayes-out="tim">—</dd></div>
+          <div><dt>Recovered channel fouling β<sub>foul</sub> (95% CI)</dt><dd data-bayes-out="foul">—</dd></div>
+          <div style="grid-column:1/-1"><dt>Posterior predictive peak T<sub>j,max</sub></dt><dd data-bayes-out="tj">—</dd></div>
+        </dl>
+        <div class="twin-bayes-grid">
+          <svg data-post="tim" viewBox="0 0 400 175" role="img" aria-label="Posterior distribution of hidden TIM voiding fault"></svg>
+          <svg data-post="foul" viewBox="0 0 400 175" role="img" aria-label="Posterior distribution of hidden microchannel fouling"></svg>
+        </div>
+      </div>
+    </div>"""
     return ""
 
 
-MOTION = [("recollapse", "Will the Universe recollapse?", "recollapse"),
+MOTION = [("thermal_twin", "Thermal digital twin", "thermal-digital-twin"),
+          ("recollapse", "Will the Universe recollapse?", "recollapse"),
           ("lrd", "The rise and fall of little red dots", "little-red-dots"),
           ("wavedm", "Wave dark matter at cosmic dawn", "wave-dark-matter"),
           ("fold", "The Kähler stability wall", "kahler-stability-wall")]
@@ -540,7 +605,7 @@ def build_home():
       </div>
     </section>
     {cta_band()}"""
-    extra = '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>\n  <script defer src="assets/v3/fold.js?v='+v("assets/v3/fold.js")+'"></script>\n  <script defer src="assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>' + ld_graph(website=True, service=True, articles=[x for x in pubs["articles"] if x.get("selected")] + [ALL_PUBS["kahler-wall"]])
+    extra = '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>\n  <script defer src="assets/v3/fold.js?v='+v("assets/v3/fold.js")+'"></script>\n  <script defer src="assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>\n  <script defer src="assets/v3/twin.js?v='+v("assets/v3/twin.js")+'"></script>' + ld_graph(website=True, service=True, articles=[x for x in pubs["articles"] if x.get("selected")] + [ALL_PUBS["kahler-wall"]])
     page("index.html", body, title=f"{NAME}, {profile['title']}", description=profile["lede"], transparent=True, extra=extra)
 
 
@@ -612,21 +677,74 @@ def build_work():
         ps.sort(key=lambda p: (0 if p.get("featured") else 1, p.get("featured") or 99))
         cards = "".join(work_card(p) for p in ps)
         groups += f"""
-      <section class="section" id="{kind}" aria-labelledby="h-{kind}">
+      <section class="section" id="{kind}" data-filter-section="{kind}" aria-labelledby="h-{kind}">
         <h2 class="section-title" id="h-{kind}">{FIELD_LABEL[kind]}</h2>
         <ul class="work-grid">{cards}</ul>
       </section>"""
     toc = "".join(f'<li><a href="#{k}">{FIELD_LABEL[k]}</a></li>' for k in ["engineering", "data", "theory"])
+    chips = '<button type="button" class="chip" data-filter-kind="all" aria-pressed="true">All (' + str(len(PROJECTS)) + ')</button>' + "".join(
+        f'<button type="button" class="chip" data-filter-kind="{k}" aria-pressed="false">{FIELD_LABEL[k]}</button>'
+        for k in ["engineering", "data", "theory"]
+    )
     body = f"""
     <header class="page-head"><div class="wrap">
       <h1>Work</h1>
       <p class="lede">Case studies from engineering labs, observatories and theory groups. Each one sets out the problem, the method and what came out of it, in numbers where possible.</p>
       <ul class="toc">{toc}</ul>
+      <div class="filter-bar" data-filter-work>
+        <div class="chips" role="group" aria-label="Filter case studies by field">{chips}</div>
+        <input class="filter-input" type="search" data-filter-q placeholder="Filter by topic, tool, or institution…" aria-label="Search case studies">
+        <p class="filter-count" data-filter-count aria-live="polite"></p>
+      </div>
     </div></header>
     <div class="wrap">{groups}
     </div>
+    {cta_band()}
 """
     page("work.html", body, title=f"Work: case studies | {NAME}", description="Case studies in simulation, engineering analysis, Bayesian inference and theoretical physics.", active="work")
+
+
+def thermal_twin_benchmarks():
+    ver = json.loads((ROOT / "thermal-twin/data/verification.json").read_text("utf8"))
+    bun = json.loads((ROOT / "thermal-twin/data/surrogate_bundle.json").read_text("utf8"))["benchmarks"]
+    cal = json.loads((ROOT / "thermal-twin/data/bayesian_calibration.json").read_text("utf8"))
+    bid, bood, cov = bun["id"], bun["ood"], cal["coverage"]
+    grid_rows = "".join(
+        f"<tr><td>{g['n']} × {g['n']}</td><td>{g['T_j_max']:.3f} °C</td><td>{g['T_s_max']:.3f} °C</td><td>{g['dp_kpa']:.4f} kPa</td><td>{g['energy_err']:.2e}</td><td>{g['solve_ms']:.1f} ms</td></tr>"
+        for g in ver["grids"]
+    )
+    return f"""
+          <h2 class="subhead">Surrogate vs. Black-Box MLP Benchmark</h2>
+          <p>Evaluated across 150 unseen in-distribution cases and 140 out-of-distribution (OOD) extrapolation regimes (extreme power up to 2.95 kW, starved flow &lt; 1.4 L/min, severe asymmetric skew and faults). All models use identical training budgets; the conserved ensemble takes {bun['surrogate_ms']:.3f} ms ({bun['speedup_vs_cht96']}× faster than the 96×96 C++ FVM solver and &gt; 10⁵× faster than 3D OpenFOAM).</p>
+          <div class="bench-wrap"><table class="bench-table">
+            <thead><tr><th>Metric</th><th>Conserved Ensemble (ID)</th><th>Black-Box MLP (ID)</th><th>Conserved Ensemble (OOD)</th><th>Black-Box MLP (OOD)</th></tr></thead>
+            <tbody>
+              <tr><td>Peak T<sub>j,max</sub> RMSE</td><td><strong>{bid['conserved_tj_rmse']:.2f} °C</strong></td><td>{bid['blackbox_tj_rmse']:.2f} °C</td><td><strong>{bood['conserved_tj_rmse']:.2f} °C</strong></td><td>{bood['blackbox_tj_rmse']:.2f} °C</td></tr>
+              <tr><td>Full 24×24 Field RMSE</td><td><strong>{bid['conserved_field_rmse']:.3f} °C</strong></td><td>{bid['blackbox_field_rmse']:.3f} °C</td><td><strong>{bood['conserved_field_rmse']:.3f} °C</strong></td><td>{bood['blackbox_field_rmse']:.3f} °C</td></tr>
+              <tr><td>Pressure Drop Δp RMSE</td><td><strong>{bid['conserved_dp_rmse']:.3f} kPa</strong></td><td>{bid['blackbox_dp_rmse']:.3f} kPa</td><td><strong>{bood['conserved_dp_rmse']:.3f} kPa</strong></td><td>{bood['blackbox_dp_rmse']:.3f} kPa</td></tr>
+              <tr><td>Global Energy-Balance Leak</td><td><strong>{bid['conserved_energy_leak_pct']:.3f}%</strong></td><td>{bid['blackbox_energy_leak_pct']:.2f}%</td><td><strong>{bood['conserved_energy_leak_pct']:.3f}%</strong></td><td>{bood['blackbox_energy_leak_pct']:.2f}%</td></tr>
+            </tbody>
+          </table></div>
+          <p><strong>Certified OOD Trust Gate:</strong> {bun['trust_id_certified_pct']}% of in-distribution designs pass certification, while <strong>{bun['trust_ood_recall_pct']}%</strong> of OOD extrapolation cases are flagged for automatic solver escalation.</p>
+
+          <h2 class="subhead">Solver Grid Convergence &amp; Conservation Verification</h2>
+          <p>Nominal 1.8 kW / 3.2 L min⁻¹ case checked across four successively doubled FVM meshes (fine-grid GCI = {ver['gci_fine_pct']:.2f}%, 72×72 vs. 288×288 discretization delta = {ver['err_72_vs_288_C']:.3f} °C). Discrete enthalpy balance closes to machine/solver tolerance (&lt; 10⁻⁸).</p>
+          <div class="bench-wrap"><table class="bench-table">
+            <thead><tr><th>Grid</th><th>T<sub>j,max</sub></th><th>T<sub>s,max</sub></th><th>Δp</th><th>Energy Residual</th><th>Wall Time</th></tr></thead>
+            <tbody>{grid_rows}</tbody>
+          </table></div>
+
+          <h2 class="subhead">Bayesian Injection–Recovery Calibration</h2>
+          <p>Validated across {cal['n_injections']} synthetic fault injections solved by the C++ CHT ground-truth solver with σ<sub>T</sub> = {cal['sig_T_C']} °C and σ<sub>p</sub> = {cal['sig_dp_kpa']} kPa sensor noise using <code>emcee</code> MCMC:</p>
+          <div class="bench-wrap"><table class="bench-table">
+            <thead><tr><th>Target Quantity</th><th>Empirical 68% Coverage</th><th>Empirical 95% Coverage</th></tr></thead>
+            <tbody>
+              <tr><td>Unobserved Peak T<sub>j,max</sub></td><td><strong>{cov['Tj_max_68_pct']}%</strong></td><td><strong>{cov['Tj_max_95_pct']}%</strong></td></tr>
+              <tr><td>Hidden TIM Voiding δ<sub>TIM</sub></td><td>{cov['tim_68_pct']}%</td><td>{cov['tim_95_pct']}%</td></tr>
+              <tr><td>Microchannel Fouling β<sub>foul</sub></td><td>{cov['foul_68_pct']}%</td><td>{cov['foul_95_pct']}%</td></tr>
+            </tbody>
+          </table></div>
+          <p><strong>Reproducible codebase:</strong> Full C++17 solver, 3D OpenFOAM <code>chtMultiRegionSimpleFoam</code> unit-cell case, PyTorch training pipeline, and <code>emcee</code> validation scripts live in <code>thermal-twin/</code> in the site repository.</p>"""
 
 
 def build_projects():
@@ -650,6 +768,8 @@ def build_projects():
             outputs += f'<h2 class="subhead">Talks and posters</h2><ol class="refs">{items}</ol>'
         if p.get("output"):
             outputs += f'<h2 class="subhead">Output</h2><p>{e(p["output"])}</p>'
+        if p.get("slug") == "thermal-digital-twin":
+            outputs += thermal_twin_benchmarks()
         nxt = order[(i + 1) % len(order)]
         tools = f'<div><dt>Methods and tools</dt><dd>{e(p["tools"])}</dd></div>' if p.get("tools") else ""
         body = f"""
@@ -672,8 +792,14 @@ def build_projects():
         <aside class="margin"><dl class="facts">{facts}{tools}</dl></aside>
       </div>
     </div>
+    {cta_band("Need a thermal model or digital twin?", "Fixed-scope CFD/CHT sprints, physics-constrained surrogate pipelines and Bayesian calibration.", "../")}
 """
-        extra = '\n  <script defer src="../assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>' if p.get("figure") else ""
+        if p.get("figure") == "thermal_twin":
+            extra = '\n  <script defer src="../assets/v3/twin.js?v=' + v("assets/v3/twin.js") + '"></script>'
+        elif p.get("figure"):
+            extra = '\n  <script defer src="../assets/v3/figures.js?v=' + v("assets/v3/figures.js") + '"></script>'
+        else:
+            extra = ""
         crumbs = '\n  <script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE},
             {"@type": "ListItem", "position": 2, "name": "Work", "item": SITE + "work.html"},
@@ -732,7 +858,7 @@ def build_research():
       </section>{sections}
     </div>"""
     page("research.html", body, title=f"Research | {NAME}", description="Research in early-universe cosmology, string compactification, late-time cosmology and engineering physics.", active="research",
-         extra='\n  <script defer src="assets/v3/fold.js?v='+v("assets/v3/fold.js")+'"></script>\n  <script defer src="assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>')
+         extra='\n  <script defer src="assets/v3/fold.js?v='+v("assets/v3/fold.js")+'"></script>\n  <script defer src="assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>\n  <script defer src="assets/v3/twin.js?v='+v("assets/v3/twin.js")+'"></script>')
 
 
 def project_row(p):
@@ -775,29 +901,40 @@ def orgs_block(heading="Research and engineering with"):
 def build_publications():
     arts, pre, rev, talks = pubs["articles"], pubs["preprints"], pubs["in_review"], pubs["talks"]
     n1 = len(arts)
-    rev_html = "".join(f'<li class="ref"><div><span class="t">{e(p["title"])}</span><span class="a"><b>S. K. Singh</b></span><span class="v">' + (f'<span class="status">{e(p["status"])}</span>' if p.get("status") else f'<span>{e(p.get("year", ""))}</span>') + '</span></div></li>' for p in rev)
+    rev_html = "".join(f'<li class="ref" data-solo="1"><div><span class="t">{e(p["title"])}</span><span class="a"><b>S. K. Singh</b></span><span class="v">' + (f'<span class="status">{e(p["status"])}</span>' if p.get("status") else f'<span>{e(p.get("year", ""))}</span>') + '</span></div></li>' for p in rev)
     talk_html = "".join(
-        f'<li class="ref"><div><span class="t">{e(t["title"])}</span><span class="v"><span>{e(t["kind"])}, {e(t["event"])}' + (f', {e(t["place"])}' if t.get("place") else "") + f' ({e(t["year"])})</span>' +
+        f'<li class="ref" data-solo="1"><div><span class="t">{e(t["title"])}</span><span class="v"><span>{e(t["kind"])}, {e(t["event"])}' + (f', {e(t["place"])}' if t.get("place") else "") + f' ({e(t["year"])})</span>' +
         (f'<span><a href="{e(t["url"])}">Record</a></span>' if t.get("url") else "") + "</span></div></li>" for t in talks)
     body = f"""
     <header class="page-head"><div class="wrap">
       <h1>Publications</h1>
       <p class="lede">{OUTPUTS} papers, manuscripts and talks in cosmology, gravitation, astrophysics and high-energy theory: {len(arts)} journal articles, {len(pre)} preprints, {len(rev)} further manuscripts and {len(talks)} conference talks.</p>
+      <div class="filter-bar" data-filter-pubs>
+        <div class="chips" role="group" aria-label="Filter publications">
+          <button type="button" class="chip" data-pub-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-pub-filter="articles" aria-pressed="false">Journal articles ({len(arts)})</button>
+          <button type="button" class="chip" data-pub-filter="preprints" aria-pressed="false">Preprints ({len(pre)})</button>
+          <button type="button" class="chip" data-pub-filter="in-review" aria-pressed="false">Submitted ({len(rev)})</button>
+          <button type="button" class="chip" data-pub-filter="solo" aria-pressed="false">Single-author</button>
+        </div>
+        <input class="filter-input" type="search" data-filter-q placeholder="Filter by title, venue, arXiv ID, or co-author…" aria-label="Search publications">
+        <p class="filter-count" data-filter-count aria-live="polite"></p>
+      </div>
     </div></header>
     <div class="wrap">
-      <section class="section" id="articles" aria-labelledby="h-articles">
+      <section class="section" id="articles" data-pub-section="articles" aria-labelledby="h-articles">
         <h2 class="section-title" id="h-articles">Journal articles</h2>
         <div class="narrow"><ol class="refs">{''.join(ref(p) for p in arts)}</ol></div>
       </section>
-      <section class="section" id="preprints" aria-labelledby="h-preprints">
+      <section class="section" id="preprints" data-pub-section="preprints" aria-labelledby="h-preprints">
         <h2 class="section-title" id="h-preprints">Preprints</h2>
         <div class="narrow"><ol class="refs" style="--start:{n1}">{''.join(ref(p) for p in pre)}</ol></div>
       </section>
-      <section class="section" id="in-review" aria-labelledby="h-review">
+      <section class="section" id="in-review" data-pub-section="in-review" aria-labelledby="h-review">
         <h2 class="section-title" id="h-review">Recent and submitted work</h2>
         <div class="narrow"><ol class="refs" style="--start:{n1 + len(pre)}">{rev_html}</ol></div>
       </section>
-      <section class="section" id="talks" aria-labelledby="h-talks">
+      <section class="section" id="talks" data-pub-section="talks" aria-labelledby="h-talks">
         <h2 class="section-title" id="h-talks">Talks and posters</h2>
         <div class="narrow"><ol class="refs">{talk_html}</ol></div>
       </section>

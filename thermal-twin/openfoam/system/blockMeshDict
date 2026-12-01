@@ -1,0 +1,34 @@
+FoamFile
+{
+    version     2.0;
+    format      ascii;
+    class       dictionary;
+    object      blockMeshDict;
+}
+
+scale   0.001; // dimensions in mm
+
+// Half-channel symmetry unit cell: pitch/2 = 0.16 mm, t_base = 1.2 mm, H_ch = 1.6 mm, L_ch = 35 mm
+vertices
+(
+    ( 0.0   0.0   0.0) (35.0  0.0   0.0) (35.0  0.16  0.0) ( 0.0  0.16  0.0)
+    ( 0.0   0.0   1.2) (35.0  0.0   1.2) (35.0  0.16  1.2) ( 0.0  0.16  1.2)
+    ( 0.0   0.0   2.8) (35.0  0.0   2.8) (35.0  0.16  2.8) ( 0.0  0.16  2.8)
+);
+
+blocks
+(
+    // Copper base block (solid)
+    hex (0 1 2 3 4 5 6 7) solid (140 8 12) simpleGrading (1 1 1)
+    // Channel + fin slice (split by cellZone via topoSet/splitMeshRegions)
+    hex (4 5 6 7 8 9 10 11) fluid (140 8 16) simpleGrading (1 1 1)
+);
+
+boundary
+(
+    inlet   { type patch; faces ((0 4 7 3) (4 8 11 7)); }
+    outlet  { type patch; faces ((1 2 6 5) (5 6 10 9)); }
+    bottomDie { type wall; faces ((0 3 2 1)); }
+    topAdiabatic { type wall; faces ((8 9 10 11)); }
+    symmetrySides { type symmetryPlane; faces ((0 1 5 4) (3 7 6 2) (4 5 9 8) (7 11 10 6)); }
+);

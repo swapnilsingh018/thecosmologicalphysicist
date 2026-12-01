@@ -1,0 +1,8 @@
+#!/bin/sh
+cd "${0%/*}" || exit 1
+. "${WM_PROJECT_DIR:?OpenFOAM environment not sourced}/bin/tools/RunFunctions"
+
+runApplication blockMesh
+runApplication splitMeshRegions -cellZones -overwrite
+runApplication chtMultiRegionSimpleFoam
+runApplication postProcess -func sample -region solid

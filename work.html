@@ -31,8 +31,8 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="assets/v3/site.css?v=bb00b2db">
-  <script defer src="assets/v3/site.js?v=f164bd07"></script>
+  <link rel="stylesheet" href="assets/v3/site.css?v=6bbb6088">
+  <script defer src="assets/v3/site.js?v=26a68fd7"></script>
   <script defer src="assets/v3/inspire.js?v=7fc2d57f"></script>
 </head>
 <body>
@@ -51,11 +51,21 @@
       <h1>Work</h1>
       <p class="lede">Case studies from engineering labs, observatories and theory groups. Each one sets out the problem, the method and what came out of it, in numbers where possible.</p>
       <ul class="toc"><li><a href="#engineering">Engineering and simulation</a></li><li><a href="#data">Data, inference and machine learning</a></li><li><a href="#theory">Theory and modelling</a></li></ul>
+      <div class="filter-bar" data-filter-work>
+        <div class="chips" role="group" aria-label="Filter case studies by field"><button type="button" class="chip" data-filter-kind="all" aria-pressed="true">All (22)</button><button type="button" class="chip" data-filter-kind="engineering" aria-pressed="false">Engineering and simulation</button><button type="button" class="chip" data-filter-kind="data" aria-pressed="false">Data, inference and machine learning</button><button type="button" class="chip" data-filter-kind="theory" aria-pressed="false">Theory and modelling</button></div>
+        <input class="filter-input" type="search" data-filter-q placeholder="Filter by topic, tool, or institution…" aria-label="Search case studies">
+        <p class="filter-count" data-filter-count aria-live="polite"></p>
+      </div>
     </div></header>
     <div class="wrap">
-      <section class="section" id="engineering" aria-labelledby="h-engineering">
+      <section class="section" id="engineering" data-filter-section="engineering" aria-labelledby="h-engineering">
         <h2 class="section-title" id="h-engineering">Engineering and simulation</h2>
-        <ul class="work-grid"><li class="work-card"><a href="projects/bio-inspired-aeroacoustics.html">
+        <ul class="work-grid"><li class="work-card"><a href="projects/thermal-digital-twin.html">
+      <p class="card-kind">Engineering and simulation</p>
+      <p class="card-metric">0.057%<span>energy-balance error vs. 3.27% black-box MLP</span></p>
+      <h3>Conservation-exact thermal digital twin with Bayesian fault diagnostics</h3>
+      <p class="card-org">Independent R&amp;D flagship</p>
+    </a></li><li class="work-card"><a href="projects/bio-inspired-aeroacoustics.html">
       <p class="card-kind">Engineering and simulation</p>
       <p class="card-metric">−6 dB<span>airfoil noise</span></p>
       <h3>Bio-inspired aeroacoustics of tubercles and serrations</h3>
@@ -87,7 +97,7 @@
       <p class="card-org">Propel Lab 3, BMS College of Engineering</p>
     </a></li></ul>
       </section>
-      <section class="section" id="data" aria-labelledby="h-data">
+      <section class="section" id="data" data-filter-section="data" aria-labelledby="h-data">
         <h2 class="section-title" id="h-data">Data, inference and machine learning</h2>
         <ul class="work-grid"><li class="work-card"><a href="projects/running-hubble.html">
       <p class="card-kind">Data, inference and machine learning</p>
@@ -131,14 +141,9 @@
       <p class="card-org">International Astronomical Search Collaboration (NASA partner)</p>
     </a></li></ul>
       </section>
-      <section class="section" id="theory" aria-labelledby="h-theory">
+      <section class="section" id="theory" data-filter-section="theory" aria-labelledby="h-theory">
         <h2 class="section-title" id="h-theory">Theory and modelling</h2>
-        <ul class="work-grid"><li class="work-card"><a href="projects/inflation-act-desi.html">
-      <p class="card-kind">Theory and modelling</p>
-      <p class="card-metric">5<span>model families confronted with data</span></p>
-      <h3>Inflation under ACT DR6 and DESI DR2</h3>
-      <p class="card-org">Institute of Theoretical Physics, University of Warsaw</p>
-    </a></li><li class="work-card"><a href="projects/recollapse.html">
+        <ul class="work-grid"><li class="work-card"><a href="projects/recollapse.html">
       <p class="card-kind">Theory and modelling</p>
       <p class="card-metric">2.1–3.7σ<span>preference over ΛCDM, calibrated with mock data</span></p>
       <h3>Will the Universe recollapse? Radiative dark energy from no-scale supergravity</h3>
@@ -148,6 +153,11 @@
       <p class="card-metric">Exact<span>analytic bound on the anti-D3 uplift</span></p>
       <h3>The Kähler stability wall in brane–antibrane inflation</h3>
       <p class="card-org">Single author</p>
+    </a></li><li class="work-card"><a href="projects/inflation-act-desi.html">
+      <p class="card-kind">Theory and modelling</p>
+      <p class="card-metric">5<span>model families confronted with data</span></p>
+      <h3>Inflation under ACT DR6 and DESI DR2</h3>
+      <p class="card-org">Institute of Theoretical Physics, University of Warsaw</p>
     </a></li><li class="work-card"><a href="projects/pbh-sigw-bounce.html">
       <p class="card-kind">Theory and modelling</p>
       <p class="card-metric">f_NL ≈ −40<span>non-Gaussianity that rescues PBH production</span></p>
@@ -171,6 +181,14 @@
     </a></li></ul>
       </section>
     </div>
+    
+    <section class="cta-band" aria-labelledby="cta-h">
+      <div class="wrap">
+        <h2 id="cta-h">Start a project</h2>
+        <p>Simulation studies, Bayesian modelling, scientific machine learning and research collaborations.</p>
+        <div class="actions"><a class="btn btn-primary" href="contact.html#inquire">Describe your project</a><button class="btn" type="button" data-copy="swapnilsingh.ph@gmail.com">Copy email</button></div>
+      </div>
+    </section>
 
   </main>
   <footer class="site-footer" id="contact">
