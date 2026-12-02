@@ -175,6 +175,7 @@
 /* Regime sections */
 .qw-section {
   padding-top: clamp(4.25rem, 8vw, 6.75rem);
+  scroll-margin-top: 8.25rem;
 }
 
 .qw-header-row {
@@ -302,6 +303,7 @@
   display: grid;
   gap: .5rem;
   align-content: start;
+  min-width: 0;
 }
 
 .qw-eq-label {
@@ -606,12 +608,8 @@
 
 /* Open Questions Atlas */
 .qw-atlas-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: .85rem 1.5rem;
-  margin-bottom: 1.5rem;
+  display: grid;
+  gap: 1.5rem;
 }
 
 .qw-atlas-grid {
@@ -631,6 +629,7 @@
   display: grid;
   gap: .65rem;
   align-content: start;
+  min-width: 0;
   transition: border-color .2s;
 }
 
@@ -919,13 +918,18 @@
   .qw-apps-grid {
     grid-template-columns: minmax(0, 1fr);
   }
+  .qw-scale-pill {
+    display: none;
+  }
 }
 
 /* Light theme adjustments matching site.css */
 :root[data-theme="light"] .qw-sim,
 :root[data-theme="light"] .qw-problem,
 :root[data-theme="light"] .qw-frontier,
-:root[data-theme="light"] .qw-eq-card {
+:root[data-theme="light"] .qw-eq-card,
+:root[data-theme="light"] .qw-wf,
+:root[data-theme="light"] .qw-app-card {
   box-shadow: 0 1px 0 rgba(29, 26, 22, .03), 0 10px 26px -22px rgba(29, 26, 22, .22);
 }
 

@@ -135,10 +135,6 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
 
 
 def header(active, prefix="", transparent=False):
-    items = []
-    for key, label, href in NAV:
-        cur = ' aria-current="page"' if key == active else ""
-        items.append(f'<li><a href="{prefix}{href}"{cur}>{label}</a></li>')
     qw_cur = ' aria-current="page"' if active == "quantum" else ""
     qw_logo = (
         '<svg class="ico-qw" viewBox="0 0 20 20" aria-hidden="true">'
@@ -148,10 +144,15 @@ def header(active, prefix="", transparent=False):
         '<circle cx="10" cy="10" r="1.9" fill="currentColor"/>'
         '</svg>'
     )
-    items.append(f'<li class="nav-qw-item"><a class="nav-qw" href="{prefix}quantum-worlds.html"{qw_cur}>{qw_logo}<span>Quantum Worlds</span></a></li>')
+    items = []
+    for key, label, href in NAV:
+        cur = ' aria-current="page"' if key == active else ""
+        items.append(f'<li><a href="{prefix}{href}"{cur}>{label}</a></li>')
+        if key == "research":
+            items.append(f'<li class="nav-qw-item"><a class="nav-qw" href="{prefix}quantum-worlds.html"{qw_cur}>{qw_logo}<span>Quantum Worlds</span></a></li>')
     cta_cur = ' aria-current="page"' if active == "contact" else ""
     pf_cur = ' aria-current="page"' if active == "portfolio" else ""
-    items.append(f'<li class="nav-pf-item"><a class="nav-pf" href="{prefix}private.html"{pf_cur}><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Dossier</a></li>')
+    items.append(f'<li class="nav-pf-item nav-util-start"><a class="nav-pf" href="{prefix}private.html"{pf_cur}><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Dossier</a></li>')
     items.append('<li class="theme-item"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme">'
                  '<svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg>'
                  '<svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button></li>')
