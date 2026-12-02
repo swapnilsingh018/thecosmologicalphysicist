@@ -31,7 +31,7 @@ for (const page of pages) {
 }
 
 // Every page offers the project call to action in the header
-for (const page of pages) { assert.match(read(page), /class="btn btn-primary nav-cta"/, `${page}: header call to action`); assert.match(read(page), /class="nav-pf"/, `${page}: portfolio link`); }
+for (const page of pages) { assert.match(read(page), /class="btn btn-primary nav-cta"/, `${page}: header call to action`); assert.match(read(page), /class="nav-pf"/, `${page}: portfolio link`); assert.match(read(page), /class="nav-qw"/, `${page}: quantum worlds nav link`); }
 
 // Case studies carry results and an approach
 for (const p of projects.filter(p => !p.href && p.results && p.results.length))

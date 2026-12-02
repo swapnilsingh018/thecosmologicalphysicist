@@ -139,6 +139,16 @@ def header(active, prefix="", transparent=False):
     for key, label, href in NAV:
         cur = ' aria-current="page"' if key == active else ""
         items.append(f'<li><a href="{prefix}{href}"{cur}>{label}</a></li>')
+    qw_cur = ' aria-current="page"' if active == "quantum" else ""
+    qw_logo = (
+        '<svg class="ico-qw" viewBox="0 0 20 20" aria-hidden="true">'
+        '<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.25" opacity="0.55"/>'
+        '<ellipse cx="10" cy="10" rx="8" ry="3.3" transform="rotate(-32 10 10)" fill="none" stroke="currentColor" stroke-width="1.35"/>'
+        '<ellipse cx="10" cy="10" rx="8" ry="3.3" transform="rotate(32 10 10)" fill="none" stroke="currentColor" stroke-width="1.1" opacity="0.72"/>'
+        '<circle cx="10" cy="10" r="1.9" fill="currentColor"/>'
+        '</svg>'
+    )
+    items.append(f'<li class="nav-qw-item"><a class="nav-qw" href="{prefix}quantum-worlds.html"{qw_cur}>{qw_logo}<span>Quantum Worlds</span></a></li>')
     cta_cur = ' aria-current="page"' if active == "contact" else ""
     pf_cur = ' aria-current="page"' if active == "portfolio" else ""
     items.append(f'<li class="nav-pf-item"><a class="nav-pf" href="{prefix}private.html"{pf_cur}><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Dossier</a></li>')
@@ -1246,12 +1256,73 @@ def build_quantum_worlds():
     for reg, reg_lbl, scale_lbl, title, text, eq, links in atlas_items:
         l_html = "".join(f'<a href="{href}">{e(lbl)}</a>' for lbl, href in links)
         atlas_html += f"""
-          <li class="qw-problem" data-regime="{reg}">
+          <li class="qw-problem" data-regime="{reg}" data-filter-item="{reg}">
             <div class="qw-problem-top"><span class="qw-problem-regime">{e(reg_lbl)}</span><span class="qw-problem-scale">{e(scale_lbl)}</span></div>
             <h3>{e(title)}</h3>
             <p>{e(text)}</p>
             <div class="qw-problem-eq">{eq}</div>
             <div class="qw-problem-links">{l_html}</div>
+          </li>"""
+
+    app_items = [
+        ("industry", "Near-Term Industry · 1–5 yrs", "Thermal & Semiconductor Systems",
+         "AI Data-Center Cold Plates & EV Battery Runaway Certification",
+         "Conservation-exact physics surrogates deliver instant junction-temperature and pressure-drop maps (~0.06 ms, >10⁵× faster than 3D CFD) paired with Schur-complement / fold-bifurcation limits adapted from moduli stability walls.",
+         "Transfer: FVM flux projection + critical-fold warning guarantees",
+         [("Thermal Digital Twin", "projects/thermal-digital-twin.html"), ("Battery Thermal", "projects/battery-thermal-management.html")]),
+        ("industry", "Near-Term Industry · 1–5 yrs", "Quantum Photonics & Devices",
+         "Superconducting Tunnel Junctions, Waveguides & Integrated Sensors",
+         "Exact unitary Crank–Nicolson propagation and split-step Schrödinger solvers design Bragg resonators, Josephson barrier profiles, and dispersion-engineered waveguides without cumulative probability drift.",
+         "Transfer: Symplectic Cayley propagators + complex band spectroscopy",
+         [("Interactive QM Solver", "#regime-1"), ("Wave Matter Optics", "projects/wave-dark-matter.html")]),
+        ("industry", "Near-Term Industry · 1–5 yrs", "Propulsion & Aerodynamics",
+         "Zero-Carbon Hydrogen–Ammonia Combustors & Aeroacoustic Blades",
+         "Stiff chemical-kinetics ODE/PDE reduction paired with sound-cone acoustic propagation modelling predicts flame-blowout boundaries and cuts trailing-edge tonal noise across propulsion and turbomachinery.",
+         "Transfer: Multiscale stiff kinetics + Hessian acoustic metric transport",
+         [("H₂/NH₃ Combustion", "projects/ammonia-hydrogen-combustion.html"), ("Bio-Aeroacoustics", "projects/bio-inspired-aeroacoustics.html")]),
+        ("frontier", "Frontier R&D · 5–15 yrs", "Quantum Error Correction",
+         "Holographic Tensor-Network & qLDPC Fault-Tolerant Architecture",
+         "The AdS bulk-boundary Ryu–Takayanagi correspondence maps geometrically onto erasure-resilient quantum codes (HaPPY / MERA lattices), guiding logical qubit encoding, stabilizer placement, and syndrome decoding.",
+         "Transfer: S(A) = Area(γ_A)/(4G_Nħ) entanglement-wedge code capacity",
+         [("Interactive RT Wedge", "#regime-4"), ("Lab Workbench", "lab.html")]),
+        ("frontier", "Frontier R&D · 5–15 yrs", "Precision Quantum Metrology",
+         "Cold-Atom Interferometers & Optomechanical Planck-Scale Bounds",
+         "Covariant Hamiltonian phase-space deformations generate measurable anharmonic phase shifts and minimal-length dispersion tails testable inside cryogenic high-Q cavities and atom-interferometric gravimeters.",
+         "Transfer: {x, p} = 1 + βp² symplectic shifts → phase-noise floor",
+         [("Covariant Phase Space", "projects/quantum-phase-space.html"), ("Ann. Phys. 495", "https://doi.org/10.1016/j.aop.2026.170708")]),
+        ("frontier", "Frontier R&D · 5–15 yrs", "Space Observatories & GW",
+         "Gravitational-Wave Horizon Echoes & Primordial Compact-Object Templates",
+         "Horizonless 5D topological star solitons and bounce-generated primordial black holes shift quasinormal ringdown modes and stochastic nanohertz backgrounds targeted by LISA, pulsar timing arrays, and 3G interferometers.",
+         "Transfer: Compactified cap metrics g_yy(r) = 1 − r_B/r → GW templates",
+         [("Topological Stars", "https://arxiv.org/abs/2405.16190"), ("PBHs & PTA Signals", "projects/pbh-sigw-bounce.html")]),
+        ("future", "Far-Future Horizon · 15+ yrs", "Thermodynamic & Optical Computing",
+         "Analogue-Gravity Photonic Processors & Landauer-Limit Reversible Logic",
+         "Deformed effective sound cones (c_s < 1) in nonlinear metamaterials mimic curved causal horizons for all-optical signal trapping, while fast-scrambling saturation theorems bound dissipation in extreme reversible chips.",
+         "Transfer: Scrambling time t_scr ∝ ln S & Hessian optical horizon",
+         [("Horizon Lab", "#regime-3"), ("3-Loop RG Regularization", "https://arxiv.org/abs/2509.06799")]),
+        ("future", "Far-Future Horizon · 15+ yrs", "Deep-Space Power & Metric Limits",
+         "Autonomous Nuclear/RTG Thermal Craft & Vacuum Engineering Feasibility",
+         "Rigorous Casimir zero-point stress analysis and Kähler moduli no-go walls separate realizable closed-loop space-power radiators and orbital propulsion from unphysical vacuum-extraction claims.",
+         "Transfer: U_σ = U_σσ = 0 stability bounds + Bayesian mission autonomy",
+         [("Deep-Space Power", "projects/deep-space-power.html"), ("Kähler Stability Wall", "https://arxiv.org/abs/2611.08491")]),
+    ]
+    apps_html = ""
+    for hor, hor_lbl, dom, title, text, trf, links in app_items:
+        l_html = "".join(f'<a href="{href}">{e(lbl)}</a>' for lbl, href in links)
+        apps_html += f"""
+          <li class="qw-app-card" data-filter-item="{hor}">
+            <div>
+              <div class="qw-app-top">
+                <span class="qw-horizon-tag" data-h="{hor}">{e(hor_lbl)}</span>
+                <span class="qw-app-domain">{e(dom)}</span>
+              </div>
+              <h3 style="margin-top:.55rem">{e(title)}</h3>
+              <p style="margin-top:.45rem">{e(text)}</p>
+            </div>
+            <div>
+              <div class="qw-transfer-box"><strong>Physics → Tech transfer:</strong> {e(trf.replace('Transfer: ', ''))}</div>
+              <div class="qw-problem-links" style="margin-top:.65rem">{l_html}</div>
+            </div>
           </li>"""
 
     body = f"""
@@ -1288,6 +1359,8 @@ def build_quantum_worlds():
           <li><a href="#regime-3"><span class="num">III</span> Horizons &amp; Page curve</a></li>
           <li><a href="#regime-4"><span class="num">IV</span> Quantum gravity</a></li>
           <li><a href="#atlas"><span class="num">V</span> Open questions</a></li>
+          <li><a href="#workflows"><span class="num">VI</span> Workflows</a></li>
+          <li><a href="#applications"><span class="num">VII</span> Industry &amp; future</a></li>
         </ul>
         <span class="qw-scale-pill">Focus: <strong data-qw-scale>Constants cube (1/c, ħ, G)</strong></span>
       </div>
@@ -1501,15 +1574,18 @@ def build_quantum_worlds():
         <div class="qw-sim" data-qw-horizon>
           <div class="qw-sim-body">
             <div class="qw-stage-stack">
+              <div class="qw-canvas-box">
+                <canvas data-bh-kruskal width="680" height="330" role="img" aria-label="Kruskal-Szekeres spacetime causal diagram with Hawking pair separation"></canvas>
+                <div class="qw-canvas-caption"><span><strong>Kruskal causal plane:</strong> collapsing star crosses <i>T</i> = ±<i>X</i> horizons as entangled Bogoliubov modes split across Region I &amp; II.</span></div>
+              </div>
               <div class="qw-stage-split">
                 <div class="qw-canvas-box">
-                  <canvas data-bh-kruskal width="420" height="350" role="img" aria-label="Kruskal-Szekeres spacetime causal diagram with Hawking pair separation"></canvas>
-                  <div class="qw-canvas-caption"><span><strong>Kruskal causal plane:</strong> horizons at <i>T</i> = ±<i>X</i>, singularities at <i>T</i>² − <i>X</i>² = 1.</span></div>
+                  <canvas data-bh-page width="360" height="225" role="img" aria-label="Page curve comparing semiclassical Hawking growth and unitary island curve"></canvas>
+                  <div class="qw-canvas-caption"><span><strong>Unitary Page curve:</strong> QES island turnover.</span></div>
                 </div>
                 <div class="qw-canvas-box">
-                  <canvas data-bh-page width="420" height="220" role="img" aria-label="Page curve comparing semiclassical Hawking growth and unitary island curve"></canvas>
-                  <canvas data-bh-spec width="420" height="175" role="img" aria-label="Greybody-modulated Hawking emission spectrum"></canvas>
-                  <div class="qw-canvas-caption"><span><strong>Entropy &amp; flux:</strong> Page turnover above; Planckian vs. greybody spectrum <i>Γ<sub>ℓ</sub></i>(<i>ω</i>) below.</span></div>
+                  <canvas data-bh-spec width="360" height="225" role="img" aria-label="Greybody-modulated Hawking emission spectrum"></canvas>
+                  <div class="qw-canvas-caption"><span><strong>Hawking flux:</strong> Planckian vs. greybody <i>Γ<sub>ℓ</sub></i>(<i>ω</i>).</span></div>
                 </div>
               </div>
             </div>
@@ -1610,18 +1686,74 @@ def build_quantum_worlds():
           <h2 id="h-atlas"><span class="n">V.</span> Open Questions Across Regimes</h2>
           <span class="qw-regime-tag">8 unresolved problems from collapse to the Planck wall</span>
         </div>
-        <div class="qw-atlas-controls" data-qw-atlas>
+        <div class="qw-atlas-controls" data-filter-group>
           <div class="chips" role="group" aria-label="Filter open questions by regime">
-            <button type="button" class="chip" data-atlas-filter="all" aria-pressed="true">All (8)</button>
-            <button type="button" class="chip" data-atlas-filter="qm-qft" aria-pressed="false">QM → QFT</button>
-            <button type="button" class="chip" data-atlas-filter="qft-gr" aria-pressed="false">QFT → Gravity</button>
-            <button type="button" class="chip" data-atlas-filter="bh-qg" aria-pressed="false">Horizons → QG</button>
-            <button type="button" class="chip" data-atlas-filter="cosmo" aria-pressed="false">Cosmology</button>
+            <button type="button" class="chip" data-filter-val="all" aria-pressed="true">All (8)</button>
+            <button type="button" class="chip" data-filter-val="qm-qft" aria-pressed="false">QM → QFT</button>
+            <button type="button" class="chip" data-filter-val="qft-gr" aria-pressed="false">QFT → Gravity</button>
+            <button type="button" class="chip" data-filter-val="bh-qg" aria-pressed="false">Horizons → QG</button>
+            <button type="button" class="chip" data-filter-val="cosmo" aria-pressed="false">Cosmology</button>
           </div>
           <ul class="qw-atlas-grid">{atlas_html}</ul>
         </div>
       </section>
-    </div>"""
+
+      <section class="qw-section" id="workflows" aria-labelledby="h-wf">
+        <div class="qw-header-row">
+          <h2 id="h-wf"><span class="n">VI.</span> Physics-to-Engineering Computational Workflows</h2>
+          <span class="qw-regime-tag">End-to-end pipelines from action principles to verified decisions</span>
+        </div>
+        <p class="qw-intro">The numerical discipline developed for quantum cosmology, higher-derivative renormalization, and stability walls transfers directly into industrial simulation and hardware design. Select any track and click a pipeline stage to inspect conserved invariants, numerical verification checks, and deployed artifacts.</p>
+
+        <div class="qw-wf" data-qw-wf>
+          <div class="qw-sim-bar">
+            <div class="qw-tabs" role="group" aria-label="Workflow pipelines">
+              <button type="button" class="qw-tab" data-wf-track="twin" aria-pressed="true">1. PDE → Conserved Digital Twin</button>
+              <button type="button" class="qw-tab" data-wf-track="quantum" aria-pressed="false">2. Symplectic QM → Hardware Metrology</button>
+              <button type="button" class="qw-tab" data-wf-track="cosmo" aria-pressed="false">3. UV Lagrangian → Survey MCMC</button>
+            </div>
+          </div>
+          <div class="qw-wf-stage-row">
+            <button type="button" class="qw-wf-step" data-wf-step="0" aria-pressed="true"><span class="qw-wf-num"></span><h3></h3><p></p></button>
+            <button type="button" class="qw-wf-step" data-wf-step="1" aria-pressed="false"><span class="qw-wf-num"></span><h3></h3><p></p></button>
+            <button type="button" class="qw-wf-step" data-wf-step="2" aria-pressed="false"><span class="qw-wf-num"></span><h3></h3><p></p></button>
+            <button type="button" class="qw-wf-step" data-wf-step="3" aria-pressed="false"><span class="qw-wf-num"></span><h3></h3><p></p></button>
+          </div>
+          <div class="qw-wf-inspector">
+            <div>
+              <p class="qw-eq-label">Selected stage detail</p>
+              <h4 data-wf-title></h4>
+              <p data-wf-body></p>
+            </div>
+            <div class="qw-wf-meta">
+              <dl>
+                <div><dt>Mathematical / accuracy invariant</dt><dd data-wf-inv></dd></div>
+                <div><dt>Primary stack</dt><dd data-wf-tools></dd></div>
+              </dl>
+              <p class="qw-paper-ref">Applied proof: <a data-wf-link href="work.html">View study</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="qw-section" id="applications" aria-labelledby="h-apps">
+        <div class="qw-header-row">
+          <h2 id="h-apps"><span class="n">VII.</span> Industry &amp; Far-Future Technological Applications</h2>
+          <span class="qw-regime-tag">Near-term engineering transfer · Frontier quantum hardware · Deep-space horizons</span>
+        </div>
+        <p class="qw-intro">How first-principles quantum theory, stability-wall geometry, and symplectic PDE solvers translate into immediate industrial advantage today and shape long-horizon quantum, photonic, and aerospace architectures.</p>
+        <div class="qw-atlas-controls" data-filter-group>
+          <div class="chips" role="group" aria-label="Filter technological applications by horizon">
+            <button type="button" class="chip" data-filter-val="all" aria-pressed="true">All horizons (8)</button>
+            <button type="button" class="chip" data-filter-val="industry" aria-pressed="false">Near-Term Industry (1–5 yrs)</button>
+            <button type="button" class="chip" data-filter-val="frontier" aria-pressed="false">Frontier R&amp;D (5–15 yrs)</button>
+            <button type="button" class="chip" data-filter-val="future" aria-pressed="false">Far-Future Horizon (15+ yrs)</button>
+          </div>
+          <ul class="qw-apps-grid">{apps_html}</ul>
+        </div>
+      </section>
+    </div>
+    {cta_band("Put first-principles physics and verified solvers to work", "Available for consulting sprints in multiphysics CFD/thermal simulation, physics-constrained SciML surrogates, quantum/photonic modeling, and Bayesian calibration.")}"""
     extra = (
         '\n  <link rel="stylesheet" href="assets/v3/quantum-worlds.css?v=' + v("assets/v3/quantum-worlds.css") + '">'
         '\n  <script defer src="assets/v3/quantum-worlds.js?v=' + v("assets/v3/quantum-worlds.js") + '"></script>'
@@ -1630,8 +1762,8 @@ def build_quantum_worlds():
         "quantum-worlds.html",
         body,
         title=f"Quantum Worlds: From Quantum Mechanics to Quantum Gravity | {NAME}",
-        description="Interactive mathematical and numerical journey from unitary quantum mechanics and renormalization group flow to black hole horizons, Page curves, deformed phase space, and open questions in quantum gravity.",
-        active="research",
+        description="Interactive mathematical and numerical journey from unitary quantum mechanics and renormalization group flow to black hole horizons, Page curves, deformed phase space, industrial workflows, and future quantum technologies.",
+        active="quantum",
         transparent=True,
         og_image="assets/og-quantum-worlds.png",
         extra=extra,
