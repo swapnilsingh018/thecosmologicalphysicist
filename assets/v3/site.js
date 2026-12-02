@@ -4,17 +4,26 @@
 
   /* Motion: gentle reveal on scroll and count-up numbers. Off for reduced motion. */
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SEL = '.section-head, .page-head .wrap > *, .service-grid > li, .work-card, .refs > .ref, .honours > li, .three-col > li, .theme, .metrics > div, .process > li, .where > li, .service-block, .project-row, .motion, .fig-panel, .results > div, .steps > li, .about-grid > *, .contact-grid > *, .orgs, .cta-band h2, .cta-band p, .cta-band .actions, .skill';
+  const SEL = '.section-head, .page-head .wrap > *, .service-grid > li, .work-card, .refs > .ref, .honours > li, .three-col > li, .theme, .metrics > div, .process > li, .where > li, .service-block, .project-row, .motion, .fig-panel, .results > div, .steps > li, .about-grid > *, .contact-grid > *, .orgs, .cta-band h2, .cta-band p, .cta-band .actions, .skill, .qw-header-row, .qw-cube-grid, .qw-sim, .qw-frontier, .qw-wf, .qw-problem, .qw-app-card';
   if (!reduce && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('motion-ready');
-    const items = [...document.querySelectorAll(SEL)].filter(n => !n.closest('.hero'));
+    const items = [...document.querySelectorAll(SEL)].filter(n => !n.closest('.hero') && !n.closest('.qw-hero'));
     const io = new IntersectionObserver(entries => entries.forEach(en => {
       if (!en.isIntersecting) return;
-      const n = en.target, sib = [...n.parentElement.children].filter(c => c.matches(SEL));
-      n.style.setProperty('--d', Math.min(sib.indexOf(n), 6) * 70 + 'ms');
+      const n = en.target, kids = n.parentElement ? [...n.parentElement.children].filter(c => c.matches(SEL)) : [n];
+      n.style.setProperty('--d', Math.min(Math.max(0, kids.indexOf(n)), 4) * 50 + 'ms');
       n.classList.add('in'); io.unobserve(n);
-    }), { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    }), { rootMargin: '0px 0px -2% 0px', threshold: 0.02 });
     items.forEach(n => { n.classList.add('reveal'); io.observe(n); });
+    window.addEventListener('hashchange', () => {
+      requestAnimationFrame(() => {
+        items.forEach(n => {
+          if (!n.classList.contains('in') && n.getBoundingClientRect().top < window.innerHeight * 1.05) {
+            n.classList.add('in'); io.unobserve(n);
+          }
+        });
+      });
+    }, { passive: true });
 
     const counters = document.querySelectorAll('.metrics dd:not([data-live]), .results dd, .card-metric');
     const cio = new IntersectionObserver(entries => entries.forEach(en => {
@@ -56,17 +65,21 @@
     toggle.addEventListener('click', () => set(!header.classList.contains('is-open')));
     header.querySelectorAll('.site-nav a').forEach(a => a.addEventListener('click', () => set(false)));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') set(false); });
-    window.matchMedia('(min-width: 921px)').addEventListener('change', e => { if (e.matches) set(false); });
+    window.matchMedia('(min-width: 1081px)').addEventListener('change', e => { if (e.matches) set(false); });
   }
 
-  /* Scroll progress hairline */
+  /* Scroll progress hairline (rAF-throttled) */
+  let scrollQueued = false;
   const updateScroll = () => {
+    scrollQueued = false;
     const doc = document.documentElement;
     const max = Math.max(1, doc.scrollHeight - window.innerHeight);
     doc.style.setProperty('--scroll', Math.min(1, Math.max(0, window.scrollY / max)).toFixed(4));
   };
   updateScroll();
-  window.addEventListener('scroll', updateScroll, { passive: true });
+  window.addEventListener('scroll', () => {
+    if (!scrollQueued) { scrollQueued = true; requestAnimationFrame(updateScroll); }
+  }, { passive: true });
 
   /* Pointer-reactive radial spotlight on interactive cards */
   if (!reduce && window.matchMedia('(pointer: fine)').matches) {
@@ -155,17 +168,24 @@
       } catch (e) {}
     });
   };
+  const syncThemeMeta = theme => {
+    const m = document.querySelector('meta[name="theme-color"]');
+    if (m) m.setAttribute('content', theme === 'light' ? '#f7f3ec' : '#000000');
+  };
   document.querySelectorAll('.lab-frame iframe, iframe[data-theme-sync]').forEach(frame => {
     frame.addEventListener('load', () => {
       syncIframes(document.documentElement.dataset.theme || 'dark');
     });
   });
-  syncIframes(document.documentElement.dataset.theme || 'dark');
+  const initTheme = document.documentElement.dataset.theme || 'dark';
+  syncIframes(initTheme);
+  syncThemeMeta(initTheme);
   document.querySelectorAll('[data-theme-toggle]').forEach(btn => btn.addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
     const apply = () => {
       document.documentElement.dataset.theme = next;
       syncIframes(next);
+      syncThemeMeta(next);
     };
     if (document.startViewTransition && !reduce) document.startViewTransition(apply); else apply();
     try { localStorage.setItem('theme', next); } catch (e) {}

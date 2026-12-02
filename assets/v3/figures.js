@@ -54,7 +54,10 @@
     const turn = el('circle', { class: 'plot-ring', r: 5 }, svg), crunch = el('circle', { class: 'plot-dot', r: 5.5 }, svg);
     const dot = el('circle', { class: 'plot-dot glow', r: 4 }, svg);
     const out = k => root.querySelector(`[data-out="${k}"]`);
-    let raf = 0;
+    let raf = 0, vis = true;
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(es => { vis = es[0].isIntersecting; }, { threshold: 0.01 }).observe(root);
+    }
     function show(i) {
       const s = D[keys[i]];
       const pts = s.t.map((t, j) => [X(t), Y(s.a[j])]);
@@ -70,7 +73,13 @@
       const i0 = s.t.findIndex(t => t >= 0);
       if (reduced) { dot.setAttribute('cx', X(0)); dot.setAttribute('cy', Y(1)); return; }
       let j = i0, last = 0;
-      const step = now => { if (now - last > 28) { last = now; j = j + 1 >= s.t.length ? i0 : j + 1; dot.setAttribute('cx', pts[j][0]); dot.setAttribute('cy', pts[j][1]); } raf = requestAnimationFrame(step); };
+      const step = now => {
+        if (!document.hidden && vis && root.offsetParent !== null && now - last > 32) {
+          last = now; j = j + 1 >= s.t.length ? i0 : j + 1;
+          dot.setAttribute('cx', pts[j][0]); dot.setAttribute('cy', pts[j][1]);
+        }
+        raf = requestAnimationFrame(step);
+      };
       raf = requestAnimationFrame(step);
     }
     buttons(root, keys.map(k => D[k].label), show, 1);

@@ -3,7 +3,8 @@
 
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  function palette() {
+  let cachedPal = null;
+  function readPalette() {
     const cs = getComputedStyle(document.documentElement);
     const isLight = document.documentElement.dataset.theme === 'light';
     return {
@@ -27,6 +28,10 @@
       coralSoft: isLight ? 'rgba(180,61,37,0.14)' : 'rgba(224,109,83,0.16)',
       badgeBg: isLight ? 'rgba(255,250,243,0.92)' : 'rgba(8,8,8,0.88)',
     };
+  }
+  function palette() {
+    if (!cachedPal) cachedPal = readPalette();
+    return cachedPal;
   }
 
   function sizeCanvas(canvas, aspectFallback = 0.56) {
@@ -2001,9 +2006,28 @@
   }
 
   /* ------------------------------------------------------------------------
-     Boot loop & Theme Observer
+     Boot loop, Viewport Gating & Theme Observer
      ------------------------------------------------------------------------ */
-  const updaters = [initHero(), initCube(), initQM(), initRG(), initHorizon(), initQG()].filter(Boolean);
+  const engines = [
+    { el: document.querySelector('[data-qw-hero]'), fn: initHero() },
+    { el: document.querySelector('[data-qw-cube]'), fn: initCube() },
+    { el: document.querySelector('[data-qw-qm]'), fn: initQM() },
+    { el: document.querySelector('[data-qw-rg]'), fn: initRG() },
+    { el: document.querySelector('[data-qw-horizon]'), fn: initHorizon() },
+    { el: document.querySelector('[data-qw-qg]'), fn: initQG() },
+  ].filter((e) => e.el && e.fn);
+
+  const visible = new Set(engines.map((e) => e.el));
+  if ('IntersectionObserver' in window) {
+    const visObs = new IntersectionObserver((entries) => {
+      for (const en of entries) {
+        if (en.isIntersecting) visible.add(en.target);
+        else visible.delete(en.target);
+      }
+    }, { rootMargin: '140px 0px', threshold: 0.01 });
+    engines.forEach((e) => visObs.observe(e.el));
+  }
+
   initWorkflows();
   initFiltersAndRail();
 
@@ -2012,13 +2036,25 @@
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     if (!document.hidden && !reducedMotion.matches) {
-      updaters.forEach((fn) => fn(dt));
+      engines.forEach((e) => {
+        if (visible.has(e.el)) e.fn(dt);
+      });
     }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
 
-  window.addEventListener('resize', () => updaters.forEach((fn) => fn(0)));
-  new MutationObserver(() => updaters.forEach((fn) => fn(0)))
-    .observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  let resizeRaf = 0;
+  window.addEventListener('resize', () => {
+    if (!resizeRaf) {
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        engines.forEach((e) => e.fn(0));
+      });
+    }
+  }, { passive: true });
+  new MutationObserver(() => {
+    cachedPal = readPalette();
+    engines.forEach((e) => e.fn(0));
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
 })();
