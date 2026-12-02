@@ -37,8 +37,8 @@
   z-index: -1;
   pointer-events: none;
   background:
-    linear-gradient(90deg, rgba(0, 0, 0, .92) 0%, rgba(0, 0, 0, .74) 45%, rgba(0, 0, 0, .28) 100%),
-    linear-gradient(0deg, #000 0%, rgba(0, 0, 0, .42) 38%, rgba(0, 0, 0, 0) 78%);
+    linear-gradient(90deg, rgba(0, 0, 0, .86) 0%, rgba(0, 0, 0, .52) 38%, rgba(0, 0, 0, 0) 72%),
+    linear-gradient(0deg, #000 0%, rgba(0, 0, 0, .28) 26%, rgba(0, 0, 0, 0) 64%);
 }
 
 .qw-hero-inner {

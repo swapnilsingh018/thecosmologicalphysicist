@@ -142,7 +142,7 @@
     });
 
     function render(dt) {
-      if (!reducedMotion.matches) t += dt * 0.7;
+      t += dt * (reducedMotion.matches ? 0.35 : 0.85);
       const { ctx, w, h } = sizeCanvas(canvas, 0.55);
       ctx.clearRect(0, 0, w, h);
 
@@ -151,15 +151,15 @@
 
       // Deep spacetime potential well glow
       const halo = ctx.createRadialGradient(cx, cy, 8, cx, cy, Math.max(w, h) * 0.65);
-      halo.addColorStop(0, 'rgba(227, 167, 100, 0.22)');
-      halo.addColorStop(0.32, 'rgba(87, 191, 161, 0.08)');
-      halo.addColorStop(0.62, 'rgba(108, 152, 235, 0.06)');
+      halo.addColorStop(0, 'rgba(227, 167, 100, 0.32)');
+      halo.addColorStop(0.32, 'rgba(87, 191, 161, 0.14)');
+      halo.addColorStop(0.62, 'rgba(108, 152, 235, 0.10)');
       halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
       ctx.fillStyle = halo;
       ctx.fillRect(0, 0, w, h);
 
       // Subtle gravitationally warped coordinate grid near focal probe
-      ctx.strokeStyle = 'rgba(236, 231, 221, 0.05)';
+      ctx.strokeStyle = 'rgba(236, 231, 221, 0.08)';
       ctx.lineWidth = 1;
       for (let gx = 0.08; gx < 1; gx += 0.09) {
         ctx.beginPath();
@@ -194,19 +194,19 @@
           const dx = (u - pointer.x) * 3.0;
           const env = Math.exp(-dx * dx * 1.25);
           const wave =
-            18 * Math.sin(u * 10.5 + phaseShift) * (0.3 + 0.85 * weight) +
-            11 * Math.cos(u * 19.0 - t * 1.35 + j * 0.55) * env;
+            20 * Math.sin(u * 10.5 + phaseShift) * (0.32 + 0.88 * weight) +
+            12 * Math.cos(u * 19.0 - t * 1.35 + j * 0.55) * env;
           const y = y0 + wave + (pointer.y - 0.5) * 38 * env * (frac - 0.5);
           if (i === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
-        const alpha = 0.06 + 0.28 * weight;
+        const alpha = 0.14 + 0.42 * weight;
         ctx.strokeStyle = j % 4 === 0
-          ? `rgba(108, 152, 235, ${(alpha * 0.95).toFixed(3)})`
+          ? `rgba(108, 152, 235, ${alpha.toFixed(3)})`
           : j % 5 === 0
-            ? `rgba(87, 191, 161, ${(alpha * 0.85).toFixed(3)})`
+            ? `rgba(87, 191, 161, ${alpha.toFixed(3)})`
             : `rgba(227, 167, 100, ${alpha.toFixed(3)})`;
-        ctx.lineWidth = weight > 0.72 ? 1.55 : 0.95;
+        ctx.lineWidth = weight > 0.72 ? 1.85 : 1.05;
         ctx.stroke();
       }
 
@@ -219,19 +219,23 @@
         if (i === 0) ctx.moveTo(x, y);
         else ctx.lineTo(x, y);
       }
-      ctx.strokeStyle = 'rgba(243, 196, 139, 0.62)';
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([4, 5]);
+      ctx.strokeStyle = 'rgba(243, 196, 139, 0.78)';
+      ctx.lineWidth = 1.65;
+      ctx.setLineDash([5, 5]);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      for (let q = 0; q < 4; q++) {
-        const u = ((t * 0.18 + q * 0.25) % 1);
+      for (let q = 0; q < 5; q++) {
+        const u = ((t * 0.2 + q * 0.2) % 1);
         const qx = u * w;
         const qy = h * (0.5 + (pointer.y - 0.5) * 0.32 * Math.sin(u * Math.PI) - 0.11 * Math.sin(u * Math.PI));
         ctx.beginPath();
-        ctx.arc(qx, qy, 3.2, 0, Math.PI * 2);
-        ctx.fillStyle = q % 2 === 0 ? 'rgba(247, 214, 168, 0.9)' : 'rgba(87, 191, 161, 0.85)';
+        ctx.arc(qx, qy, 8, 0, Math.PI * 2);
+        ctx.fillStyle = q % 2 === 0 ? 'rgba(247, 214, 168, 0.22)' : 'rgba(87, 191, 161, 0.22)';
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(qx, qy, 3.6, 0, Math.PI * 2);
+        ctx.fillStyle = q % 2 === 0 ? 'rgba(247, 214, 168, 0.96)' : 'rgba(87, 191, 161, 0.94)';
         ctx.fill();
       }
     }
@@ -316,7 +320,7 @@
     }
 
     function draw(dt) {
-      if (!drag && !reducedMotion.matches) yaw += dt * 0.18;
+      if (!drag) yaw += dt * 0.22;
       const pal = palette();
       const { ctx, w, h } = sizeCanvas(canvas, 0.68);
       ctx.clearRect(0, 0, w, h);
@@ -452,7 +456,7 @@
     const N = 220;
     const xmin = -12, xmax = 12;
     const dx = (xmax - xmin) / (N + 1);
-    const dt = 0.028;
+    const dt = 0.015;
     const xGrid = new Float64Array(N);
     const V = new Float64Array(N);
     const psiRe = new Float64Array(N);
@@ -466,7 +470,8 @@
     const trail = [];
 
     let preset = 'barrier';
-    let running = !reducedMotion.matches;
+    let running = true;
+    let simTime = 0;
     let launchX = -5.4;
     let hoverWave = null;
 
@@ -518,6 +523,7 @@
       const inv = 1 / Math.sqrt(normSq);
       for (let i = 0; i < N; i++) { psiRe[i] *= inv; psiIm[i] *= inv; }
       trail.length = 0;
+      simTime = 0;
     }
 
     function stepCN() {
@@ -583,9 +589,13 @@
       outs.sig.textContent = p.sig.toFixed(2);
     }
 
-    function draw() {
-      if (running && !reducedMotion.matches) {
+    function draw(dtFrame = 0) {
+      if (running && dtFrame > 0) {
         for (let s = 0; s < 2; s++) stepCN();
+        simTime += dt * 2;
+        if ((preset === 'barrier' || preset === 'doublebar') && simTime > 6.4) {
+          initPacket(launchX);
+        }
       }
       const pal = palette();
       const m = measure();
@@ -943,7 +953,7 @@
     }
 
     function draw(dt = 0) {
-      if (!reducedMotion.matches) pulse = (pulse + dt * 0.25) % 1;
+      pulse = (pulse + dt * 0.28) % 1;
       const pal = palette();
       const { ctx, w, h } = sizeCanvas(canvas, 0.56);
       ctx.clearRect(0, 0, w, h);
@@ -1097,7 +1107,7 @@
         drawBadge(ctx, 'Instability λ < 0', pad.l + 68, zeroY + 14, pal.badgeBg, pal.coral, pal.coral);
 
         ctx.beginPath();
-        let started = false;
+        const qcdPts = [];
         for (let i = 0; i <= 180; i++) {
           const lm = 0.25 + (i / 180) * 18.9;
           const mu = Math.pow(10, lm);
@@ -1106,15 +1116,18 @@
           const aS = 0.118 / (1 + b0 * 0.118 * Math.log(mu / 91.1876) * 4 * Math.PI);
           if (aS <= 0 || aS > 1.2) continue;
           const px = toX(lm), py = toY(Math.min(yMax, aS));
-          if (!started) { ctx.moveTo(px, py); started = true; } else ctx.lineTo(px, py);
+          qcdPts.push([px, py]);
+          if (qcdPts.length === 1) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
         ctx.strokeStyle = pal.disk; ctx.lineWidth = 2.2; ctx.stroke();
 
         ctx.beginPath();
+        const lamPts = [];
         let lam = 0.129;
         for (let i = 0; i <= 170; i++) {
           const lm = 2 + i * 0.1;
           const px = toX(lm), py = toY(Math.max(yMin, Math.min(yMax, lam)));
+          lamPts.push([px, py]);
           if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
           const bLam = (24 * lam * lam + 12 * lam * yTop * yTop - 6 * (yTop ** 4)) / (16 * Math.PI * Math.PI);
           lam += bLam * 0.1 * Math.LN10;
@@ -1122,14 +1135,29 @@
         ctx.strokeStyle = pal.teal; ctx.lineWidth = 2.1; ctx.stroke();
 
         ctx.beginPath();
+        const emPts = [];
         for (let i = 0; i <= 180; i++) {
           const lm = 0.1 + (i / 180) * 19.1;
           const mu = Math.pow(10, lm);
           const aem = (1 / 137.036) / Math.max(0.05, 1 - (2 / (3 * Math.PI)) * (1 / 137.036) * Math.log(Math.max(0.001, mu / 0.000511)));
           const px = toX(lm), py = toY(Math.min(yMax, aem * 10));
+          emPts.push([px, py]);
           if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
         ctx.strokeStyle = pal.blue; ctx.lineWidth = 1.9; ctx.stroke();
+
+        // Streaming RG trajectory tracers from IR to UV
+        [
+          { pts: qcdPts, col: pal.disk },
+          { pts: lamPts, col: pal.teal },
+          { pts: emPts, col: pal.blue },
+        ].forEach((tr) => {
+          if (!tr.pts.length) return;
+          const idx = Math.min(tr.pts.length - 1, Math.floor(pulse * (tr.pts.length - 1)));
+          const [bx, by] = tr.pts[idx];
+          ctx.beginPath(); ctx.arc(bx, by, 7, 0, Math.PI * 2); ctx.fillStyle = tr.col; ctx.globalAlpha = 0.24; ctx.fill();
+          ctx.beginPath(); ctx.arc(bx, by, 3.6, 0, Math.PI * 2); ctx.globalAlpha = 1; ctx.fill();
+        });
 
         const cx = toX(cutLog);
         ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.2;
@@ -1230,7 +1258,7 @@
     }
 
     function draw(dt) {
-      if (!reducedMotion.matches) pairPhase = (pairPhase + dt * 0.38) % 1;
+      pairPhase = (pairPhase + dt * 0.42) % 1;
       const pal = palette();
       const q = bhQuantities();
 
@@ -1312,14 +1340,14 @@
         drawSing(-1);
 
         // Staggered animated Bogoliubov pairs emerging along T = X
-        for (let k = 0; k < 3; k++) {
-          const ph = (pairPhase + k / 3) % 1;
-          const uBase = 0.45 + k * 0.28;
+        for (let k = 0; k < 4; k++) {
+          const ph = (pairPhase + k / 4) % 1;
+          const uBase = 0.36 + k * 0.24;
           const [ox, oy] = toPx(uBase, uBase);
-          const outDist = 0.08 + ph * 0.95;
-          const [hx, hy] = toPx(uBase + outDist, uBase - 0.1 + outDist);
-          const inX = uBase - 0.12 - outDist * 0.34;
-          const inT = Math.min(Math.sqrt(inX * inX + 1) - 0.06, uBase + 0.16 + outDist * 0.42);
+          const outDist = 0.06 + ph * 1.05;
+          const [hx, hy] = toPx(uBase + outDist, uBase - 0.08 + outDist);
+          const inX = uBase - 0.1 - outDist * 0.32;
+          const inT = Math.min(Math.sqrt(inX * inX + 1) - 0.06, uBase + 0.14 + outDist * 0.42);
           const [ix, iy] = toPx(inX, inT);
 
           ctx.strokeStyle = pal.teal; ctx.setLineDash([3, 3]);
@@ -1328,8 +1356,10 @@
           ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ix, iy); ctx.stroke();
           ctx.setLineDash([]);
 
-          ctx.fillStyle = pal.teal; ctx.beginPath(); ctx.arc(hx, hy, 3.8, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = pal.coral; ctx.beginPath(); ctx.arc(ix, iy, 3.4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = pal.tealSoft; ctx.beginPath(); ctx.arc(hx, hy, 8.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = pal.teal; ctx.beginPath(); ctx.arc(hx, hy, 4.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = pal.coralSoft; ctx.beginPath(); ctx.arc(ix, iy, 7.5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = pal.coral; ctx.beginPath(); ctx.arc(ix, iy, 3.6, 0, Math.PI * 2); ctx.fill();
         }
 
         // Well-separated non-overlapping pill badges
@@ -1534,7 +1564,7 @@
     window.addEventListener('pointerup', () => { dragHolo = false; });
 
     function draw(dt) {
-      if (!reducedMotion.matches) animT += dt * 0.95;
+      animT += dt * 1.05;
       const pal = palette();
       const { ctx, w, h } = sizeCanvas(canvas, 0.54);
       ctx.clearRect(0, 0, w, h);
@@ -1721,12 +1751,14 @@
 
         for (let i = 0; i < nodes.length; i++) {
           for (let j = i + 1; j < nodes.length; j++) {
-            if (Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y) < R * 0.34) {
+            const dist = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+            if (dist < R * 0.34) {
               const inside = inWedge(nodes[i].x, nodes[i].y) && inWedge(nodes[j].x, nodes[j].y);
+              const pulseWedge = inside ? 0.36 + 0.45 * (0.5 + 0.5 * Math.sin(animT * 3.0 - (nodes[i].x + nodes[i].y) * 0.03)) : 0.72;
               ctx.beginPath(); ctx.moveTo(nodes[i].x, nodes[i].y); ctx.lineTo(nodes[j].x, nodes[j].y);
               ctx.strokeStyle = inside ? pal.disk : pal.gridAlpha;
-              ctx.globalAlpha = inside ? 0.45 : 0.75;
-              ctx.lineWidth = inside ? 1.1 : 0.8;
+              ctx.globalAlpha = pulseWedge;
+              ctx.lineWidth = inside ? 1.35 : 0.8;
               ctx.stroke();
             }
           }
@@ -1734,7 +1766,8 @@
         ctx.globalAlpha = 1;
         nodes.forEach((nd) => {
           const inside = inWedge(nd.x, nd.y);
-          ctx.beginPath(); ctx.arc(nd.x, nd.y, inside ? 2.9 : 2.0, 0, Math.PI * 2);
+          const radGlow = inside ? 3.2 + 0.9 * Math.sin(animT * 3.2 - Math.hypot(nd.x - cx, nd.y - cy) * 0.06) : 2.0;
+          ctx.beginPath(); ctx.arc(nd.x, nd.y, radGlow, 0, Math.PI * 2);
           ctx.fillStyle = inside ? pal.disk : pal.ink3; ctx.fill();
         });
 
@@ -1743,7 +1776,8 @@
         ctx.beginPath();
         if (geoCenter) ctx.arc(geoCenter.x, geoCenter.y, geoRadius, 0, Math.PI * 2);
         else { ctx.moveTo(p1.x, p1.y); ctx.lineTo(p2.x, p2.y); }
-        ctx.strokeStyle = pal.teal; ctx.lineWidth = 2.6; ctx.stroke();
+        ctx.strokeStyle = pal.teal; ctx.globalAlpha = 0.28; ctx.lineWidth = 7; ctx.stroke();
+        ctx.globalAlpha = 1; ctx.lineWidth = 2.6; ctx.stroke();
         ctx.restore();
 
         ctx.beginPath(); ctx.arc(cx, cy, R, a1, a2);
@@ -2018,13 +2052,19 @@
   ].filter((e) => e.el && e.fn);
 
   const visible = new Set(engines.map((e) => e.el));
+  const engineByEl = new Map(engines.map((e) => [e.el, e.fn]));
   if ('IntersectionObserver' in window) {
     const visObs = new IntersectionObserver((entries) => {
       for (const en of entries) {
-        if (en.isIntersecting) visible.add(en.target);
-        else visible.delete(en.target);
+        if (en.isIntersecting) {
+          visible.add(en.target);
+          const fn = engineByEl.get(en.target);
+          if (fn) fn(0);
+        } else {
+          visible.delete(en.target);
+        }
       }
-    }, { rootMargin: '140px 0px', threshold: 0.01 });
+    }, { rootMargin: '260px 0px', threshold: 0 });
     engines.forEach((e) => visObs.observe(e.el));
   }
 
@@ -2033,9 +2073,9 @@
 
   let last = performance.now();
   function frame(now) {
-    const dt = Math.min(0.05, (now - last) / 1000);
+    const dt = Math.min(0.05, Math.max(0.004, (now - last) / 1000));
     last = now;
-    if (!document.hidden && !reducedMotion.matches) {
+    if (!document.hidden) {
       engines.forEach((e) => {
         if (visible.has(e.el)) e.fn(dt);
       });
