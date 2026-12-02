@@ -165,8 +165,8 @@ def footer(prefix=""):
     links = "".join(f'<li><a href="{e(l["href"])}">{e(l["label"])}</a></li>' for l in LINKS)
     services = "".join(f'<li><a href="{prefix}services.html#{s["id"]}">{e(s["title"])}</a></li>' for s in consulting["services"])
     pages = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in
-                    [("Work", "work.html"), ("Research", "research.html"), ("Publications", "publications.html"),
-                     ("Interactive lab", "lab.html"), ("About", "about.html")])
+                    [("Work", "work.html"), ("Research", "research.html"), ("Quantum worlds", "quantum-worlds.html"),
+                     ("Publications", "publications.html"), ("Interactive lab", "lab.html"), ("About", "about.html")])
     return f"""
   <footer class="site-footer" id="contact">
     <div class="wrap top">
@@ -884,7 +884,7 @@ def build_research():
     <header class="page-head"><div class="wrap">
       <h1>Research</h1>
       <p class="lede">{e(profile["bio"][1].split(". ")[0])}.</p>
-      <div class="actions"><a class="btn btn-primary" href="publications.html">Publications</a><a class="btn" href="lab.html">Interactive lab</a></div>
+      <div class="actions"><a class="btn btn-primary" href="quantum-worlds.html">Quantum worlds</a><a class="btn" href="publications.html">Publications</a><a class="btn" href="lab.html">Interactive lab</a></div>
     </div></header>
     <div class="wrap">
       <section class="section" aria-labelledby="h-motion">
@@ -1124,7 +1124,7 @@ def build_lab():
     <header class="page-head"><div class="wrap">
       <h1>Interactive lab</h1>
       <p class="lede">Numerical models that run in your browser: a string-theory potential from a recent paper, a heat-conduction solver checked against its exact solution, and a Bayesian sampler checked against its analytic posterior.</p>
-      <ul class="toc"><li><a href="#kahler">The Kähler stability wall</a></li><li><a href="#heat">Heat conduction and convergence</a></li><li><a href="#bayes">Bayesian inference with MCMC</a></li></ul>
+      <ul class="toc"><li><a href="#kahler">The Kähler stability wall</a></li><li><a href="#heat">Heat conduction and convergence</a></li><li><a href="#bayes">Bayesian inference with MCMC</a></li><li><a href="quantum-worlds.html">Quantum worlds: QM to QG</a></li></ul>
     </div></header>
     <div class="wrap">
       <section class="section lab-demo" id="kahler" aria-labelledby="h-kahler">
@@ -1190,6 +1190,453 @@ def build_lab():
          description="Numerical models in the browser: the Kähler stability wall, a heat-conduction solver with measured convergence, and a Bayesian MCMC sampler checked against its exact posterior.",
          active="research", og_image="research/kahler-stability-wall/og-cover.png",
          extra='\n  <script defer src="assets/v3/lab.js?v=' + v("assets/v3/lab.js") + '"></script>')
+
+
+def build_quantum_worlds():
+    def qw_slider(name, label, lo, hi, step, val, default_txt):
+        return (
+            f'<label class="qw-slider"><span class="qw-slider-top"><span>{label}</span>'
+            f'<output data-out="{name}">{default_txt}</output></span>'
+            f'<input type="range" name="{name}" min="{lo}" max="{hi}" step="{step}" value="{val}"></label>'
+        )
+
+    atlas_items = [
+        ("qm-qft", "QM -> QFT", "τ_DP ~ ħ / E_G",
+         "Measurement, objective collapse and relativistic causality",
+         "Schrödinger evolution preserves norm and superposition globally, yet detectors record single classical branches. Whether decoherence suffices or gravity seeds nonlinear stochastic state reduction at the Diósi–Penrose self-energy threshold without violating microcausality remains unsettled.",
+         "iħ ∂ₜ|ψ⟩ = Ĥ|ψ⟩  vs.  ΔE_G ~ G_N m² / R",
+         [("Interactive QM solver", "#regime-1"), ("Covariant phase space", "projects/quantum-phase-space.html")]),
+        ("qft-gr", "QFT -> Gravity", "ρ_vac vs. ρ_Λ",
+         "Vacuum energy and the 120-order cosmological constant gap",
+         "Summing zero-point fluctuations of quantum fields up to Planckian or electroweak cutoffs produces an effective stress tensor ~Λ_UV⁴ that gravitates by 60 to 120 orders of magnitude more strongly than the observed late-time acceleration.",
+         "⟨T̂_μν⟩_vac ~ −ρ_vac g_μν,   ρ_vac / ρ_obs ~ 10¹²⁰",
+         [("RG flow & cutoff lab", "#regime-2"), ("Running Hubble analysis", "projects/running-hubble.html")]),
+        ("qft-gr", "QFT -> Gravity", "μ > M_P",
+         "Perturbative non-renormalizability of Einstein–Hilbert gravity",
+         "Because Newton's constant carries negative mass dimension [G_N] = M⁻², radiative graviton loops generate curvature counterterms R², R_μν R^μν and higher powers at every loop order, asking whether asymptotic safety, higher derivatives or extended objects tame the UV.",
+         "S_eff = ∫ d⁴x √−g [ M_P² R/2 + c₁ R² + c₂ R_μν² + O(R³/M_P²) ]",
+         [("RG beta flows", "#regime-2"), ("3-loop SUSY HCD", "https://arxiv.org/abs/2509.06799")]),
+        ("bh-qg", "Horizons -> QG", "t = t_Page",
+         "Microstate unitarity, firewalls and the interior behind the horizon",
+         "Quantum extremal surfaces and replica wormholes reproduce the unitary Page curve envelope from semiclassical path integrals, but they leave open how the exp(S_BH) microstates dynamically encode radiation correlations and whether infalling observers cross a smooth horizon or a Planckian structure.",
+         "S(ℛ) = min_I ext_I [ Area(∂I)/(4G_N ħ) + S_bulk(ℛ ∪ I) ]",
+         [("Kruskal & Page lab", "#regime-3"), ("BH microstates paper", "https://doi.org/10.3103/S088459132504004X")]),
+        ("bh-qg", "Horizons -> QG", "ℓ → ℓ_P",
+         "Resolution of classical curvature singularities and horizonless solitons",
+         "Penrose–Hawking theorems guarantee geodesic incompleteness inside trapped surfaces under classical energy conditions. Compactified solitons (topological stars), minimal-length GUP phase deformations and quantum bounces aim to replace singularities with finite-curvature cores.",
+         "g_yy(r) = 1 − r_B / r  (r_B > r_S)   or   Δx ≥ ħ√β",
+         [("Solitons & GUP lab", "#regime-4"), ("Topological stars", "https://arxiv.org/abs/2405.16190")]),
+        ("cosmo", "Cosmology", "H ~ 10¹³ GeV",
+         "Moduli stabilization, the de Sitter swampland and cosmic inflation",
+         "Positive vacuum energy in flux compactifications demands balancing non-perturbative superpotentials, warping and uplift against runaway decompactification. Near the Kähler stability wall, single-field slow-roll breaks down before reaching asymptotic flatness.",
+         "U_σ(σ_c) = U_σσ(σ_c) = 0,   V_eff ~ D / σ^p + …",
+         [("Kähler stability wall", "lab.html#kahler"), ("Paper arXiv:2611.08491", "https://arxiv.org/abs/2611.08491")]),
+        ("bh-qg", "Horizons -> QG", "g_μν ← |Ψ⟩",
+         "Background independence, the problem of time and holographic emergence",
+         "Quantizing the metric directly turns the Hamiltonian constraint into the timeless Wheeler–DeWitt equation ĤΨ[h_ij] = 0 with no external clock. In AdS holography, bulk connectivity and Ryu–Takayanagi area appear instead to crystallize out of boundary entanglement.",
+         "Ĥ_⊥ Ψ[h_ij, φ] = 0   ↔   S(A) = Area(γ_A) / (4G_N ħ)",
+         [("RT wedge explorer", "#regime-4"), ("Emergent f(T) gravity", "projects/emergent-ft-gravity.html")]),
+        ("cosmo", "Cosmology", "δφ / φ ~ 10⁻⁵",
+         "Quantum-to-classical transition of primordial fluctuations and non-Gaussianity",
+         "The temperature anisotropies imaged by ACT DR6 and galaxy clustering in DESI DR2 trace vacuum fluctuations stretched across the inflationary horizon. Explaining exact pointer-basis decoherence and ultraviolet sound-cone signatures tests deformed phase-space physics directly against cosmological data.",
+         "Δ_ζ²(k) = H² / (8π² M_P² ε c_s),   n_s, r, f_NL",
+         [("Deformed phase space", "projects/quantum-phase-space.html"), ("ACT DR6 & DESI DR2", "projects/inflation-act-desi.html")]),
+    ]
+    atlas_html = ""
+    for reg, reg_lbl, scale_lbl, title, text, eq, links in atlas_items:
+        l_html = "".join(f'<a href="{href}">{e(lbl)}</a>' for lbl, href in links)
+        atlas_html += f"""
+          <li class="qw-problem" data-regime="{reg}">
+            <div class="qw-problem-top"><span class="qw-problem-regime">{e(reg_lbl)}</span><span class="qw-problem-scale">{e(scale_lbl)}</span></div>
+            <h3>{e(title)}</h3>
+            <p>{e(text)}</p>
+            <div class="qw-problem-eq">{eq}</div>
+            <div class="qw-problem-links">{l_html}</div>
+          </li>"""
+
+    body = f"""
+    <header class="qw-hero">
+      <canvas class="qw-hero-canvas" data-qw-hero aria-hidden="true"></canvas>
+      <div class="wrap qw-hero-inner">
+        <div>
+          <p class="qw-kicker">Interactive monograph · Theoretical &amp; computational physics</p>
+          <h1>Quantum Worlds</h1>
+          <p class="lede">From linear wave mechanics over a fixed clock to covariant phase-space deformations, event-horizon thermodynamics, and the breakdown of smooth spacetime at the Planck length—solved live in the browser alongside the open questions between each regime.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#regime-1">Enter solver I</a>
+            <a class="btn" href="#atlas">Open questions</a>
+            <a class="btn" href="publications.html">Publications</a>
+          </div>
+        </div>
+        <aside class="qw-hero-meta" aria-label="Fundamental constants and Planck scales">
+          <dl>
+            <div><dt>Planck length ℓ_P</dt><dd>1.616 × 10⁻³⁵ m</dd></div>
+            <div><dt>Planck mass M_P</dt><dd>1.221 × 10¹⁹ GeV</dd></div>
+            <div><dt>Vacuum discrepancy</dt><dd>ρ_QFT / ρ_Λ ~ 10¹²⁰</dd></div>
+            <div><dt>Numerical engines</dt><dd>CN PDE · RK4 · QES · RT</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </header>
+
+    <nav class="qw-rail" aria-label="Physical regimes">
+      <div class="wrap qw-rail-inner">
+        <ul class="qw-rail-links">
+          <li><a href="#cube"><span class="num">0</span> Constants cube</a></li>
+          <li><a href="#regime-1"><span class="num">I</span> Quantum mechanics</a></li>
+          <li><a href="#regime-2"><span class="num">II</span> Quantum fields &amp; RG</a></li>
+          <li><a href="#regime-3"><span class="num">III</span> Horizons &amp; Page curve</a></li>
+          <li><a href="#regime-4"><span class="num">IV</span> Quantum gravity</a></li>
+          <li><a href="#atlas"><span class="num">V</span> Open questions</a></li>
+        </ul>
+        <span class="qw-scale-pill">Focus: <strong data-qw-scale>Constants cube (1/c, ħ, G)</strong></span>
+      </div>
+    </nav>
+
+    <div class="wrap">
+      <section class="qw-section" id="cube" aria-labelledby="h-cube">
+        <div class="qw-header-row">
+          <h2 id="h-cube"><span class="n">0.</span> The Bronstein Cube of Physical Theories</h2>
+          <span class="qw-regime-tag">Axis toggles: 1/c, ħ, G_N</span>
+        </div>
+        <p class="qw-intro">Fundamental physics inhabits a three-parameter cube spanned by relativistic causality (<i>c</i>⁻¹), quantum discreteness (<i>ħ</i>), and dynamical spacetime curvature (<i>G</i><sub>N</sub>). Toggle any constant below to move between effective theories and see where each description loses consistency.</p>
+        <div class="qw-cube-grid" data-qw-cube>
+          <div class="qw-cube-canvas-wrap">
+            <canvas width="640" height="440" role="img" aria-label="Interactive three-dimensional Bronstein cube of physical theories"></canvas>
+          </div>
+          <div>
+            <p class="qw-eq-label">Active vertex</p>
+            <h3 data-cube-title style="font-size:1.7rem;margin-top:.2rem">Relativistic Quantum Field Theory</h3>
+            <div class="qw-const-switches" role="group" aria-label="Toggle physical constants">
+              <button class="qw-switch" type="button" data-const="c" aria-pressed="true"><strong>1 / c</strong><span>Finite causal cone</span></button>
+              <button class="qw-switch" type="button" data-const="h" aria-pressed="true"><strong>ħ</strong><span>Quantum commutator</span></button>
+              <button class="qw-switch" type="button" data-const="g" aria-pressed="false"><strong>G_N</strong><span>Metric backreaction</span></button>
+            </div>
+            <div class="qw-problem-eq" data-cube-eq></div>
+            <dl class="qw-kpis" style="margin-top:.95rem">
+              <div><dt>Characteristic regime</dt><dd data-cube-scale></dd></div>
+              <div><dt>Boundary problem</dt><dd>Divergence as ℓ → ℓ_P</dd></div>
+            </dl>
+            <p class="qw-note" data-cube-desc style="margin-top:.85rem"></p>
+          </div>
+        </div>
+      </section>
+
+      <section class="qw-section" id="regime-1" aria-labelledby="h-r1">
+        <div class="qw-header-row">
+          <h2 id="h-r1"><span class="n">I.</span> Quantum Mechanics &amp; Path Integrals</h2>
+          <span class="qw-regime-tag">Scale ~ 10⁻¹⁰ m · Fixed spacetime, unitary Hilbert space</span>
+        </div>
+        <p class="qw-intro">Before geometry fluctuates or particles are created, nature obeys a linear unitary flow over flat time. Below runs an exact Crank–Nicolson finite-difference solver for the time-dependent Schrödinger equation, preserving total probability norm ‖<i>ψ</i>‖₂ = 1 to machine precision while mapping local phase arg(<i>ψ</i>) across barriers, wells, and interference cavities.</p>
+
+        <div class="qw-eq-grid">
+          <div class="qw-eq-card">
+            <span class="qw-eq-label">Unitary dynamics</span>
+            <div class="qw-eq-formula"><i>iħ ∂<sub>t</sub>ψ</i>(<i>x,t</i>) = [ −(<i>ħ</i>²/2<i>m</i>)<i>∂<sub>x</sub></i>² + <i>V</i>(<i>x</i>) ] <i>ψ</i>(<i>x,t</i>)</div>
+            <p class="qw-eq-note">Advanced numerically via the symplectic Cayley operator <i>U</i> = (<i>I</i> + <i>iΔtĤ</i>/2<i>ħ</i>)⁻¹(<i>I</i> − <i>iΔtĤ</i>/2<i>ħ</i>).</p>
+          </div>
+          <div class="qw-eq-card">
+            <span class="qw-eq-label">Feynman sum over histories</span>
+            <div class="qw-eq-formula">⟨<i>x<sub>f</sub></i> | <i>e</i><sup>−<i>iĤT/ħ</i></sup> | <i>x<sub>i</sub></i>⟩ = ∫ <i>Dx</i> exp(<i>i S</i>[<i>x</i>] / <i>ħ</i>)</div>
+            <p class="qw-eq-note">Dial <i>ħ</i> down in the solver to watch rapid phase cancellations concentrate probability around stationary action paths.</p>
+          </div>
+          <div class="qw-eq-card">
+            <span class="qw-eq-label">Ehrenfest &amp; Heisenberg</span>
+            <div class="qw-eq-formula"><i>d</i>⟨<i>x̂</i>⟩/<i>dt</i> = ⟨<i>p̂</i>⟩/<i>m</i>, &nbsp; Δ<i>x</i> Δ<i>p</i> ≥ ½<i>ħ</i></div>
+            <p class="qw-eq-note">Wavepacket reflection and transmission split the wave globally while preserving the canonical commutator [<i>x̂, p̂</i>] = <i>iħ</i>.</p>
+          </div>
+        </div>
+
+        <div class="qw-sim" data-qw-qm>
+          <div class="qw-sim-bar">
+            <div class="qw-tabs" role="group" aria-label="Potential presets">
+              <button type="button" class="qw-tab" data-qm-preset="barrier" aria-pressed="true">Tunneling barrier</button>
+              <button type="button" class="qw-tab" data-qm-preset="doublewell" aria-pressed="false">Double well</button>
+              <button type="button" class="qw-tab" data-qm-preset="doublebar" aria-pressed="false">Resonant cavity</button>
+              <button type="button" class="qw-tab" data-qm-preset="harmonic" aria-pressed="false">Harmonic trap</button>
+            </div>
+            <div class="qw-sim-actions">
+              <button type="button" class="qw-btn-sm" data-qm-play>Pause</button>
+              <button type="button" class="qw-btn-sm" data-qm-reset>Re-launch</button>
+            </div>
+          </div>
+          <div class="qw-sim-body">
+            <div class="qw-stage-stack">
+              <div class="qw-canvas-box interactive">
+                <canvas data-qm-wave width="680" height="350" role="img" aria-label="Unitary time evolution of quantum wavefunction and potential"></canvas>
+                <div class="qw-canvas-caption"><span><strong>Spatial wavefunction:</strong> hue encodes phase arg(<i>ψ</i>); dashed line marks ⟨<i>x̂</i>⟩.</span><span>Click canvas to launch packet</span></div>
+              </div>
+              <div class="qw-canvas-box">
+                <canvas data-qm-spec width="680" height="220" role="img" aria-label="Conjugate momentum spectrum"></canvas>
+                <div class="qw-canvas-caption"><span><strong>Momentum representation |<i>φ</i>(<i>p, t</i>)|²:</strong> Fourier transform showing reflected and transmitted bands.</span></div>
+              </div>
+            </div>
+            <div class="qw-controls">
+              <div class="qw-slider-grid">
+                {qw_slider("v0", "Barrier scale V₀", 0, 24, 0.5, 11.0, "11.0")}
+                {qw_slider("k0", "Initial momentum p₀", -7.5, 7.5, 0.2, 4.4, "4.4")}
+                {qw_slider("hbar", "Effective ħ", 0.35, 1.8, 0.05, 1.0, "1.00")}
+                {qw_slider("sig", "Packet width σ₀", 0.45, 1.6, 0.05, 0.85, "0.85")}
+              </div>
+              <dl class="qw-kpis">
+                <div><dt>Probability norm ∫|ψ|² dx</dt><dd data-kpi="norm">1.000000000000</dd></div>
+                <div><dt>Right transmission T</dt><dd data-kpi="trans">0.0%</dd></div>
+                <div><dt>Uncertainty Δx·Δp</dt><dd data-kpi="uncert">1.000 · (ħ/2)</dd></div>
+                <div><dt>Centroid ⟨x̂⟩</dt><dd data-kpi="ehren">-5.40 a₀</dd></div>
+              </dl>
+              <p class="qw-note"><b>Numerical note:</b> Solved over <i>N</i> = 220 spatial intervals via complex tridiagonal Thomas factorization. Watch how sub-barrier tunneling creates phase-twisted reflected and transmitted tails simultaneously, yet the probability norm holds identically unity.</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="qw-frontier">
+          <div>
+            <p class="qw-frontier-head">Open boundary I → II</p>
+            <h3>From Hilbert-space amplitudes to relativistic fields &amp; measurement</h3>
+            <p>Single-particle wave mechanics treats space as coordinates and time as an unquantized external parameter. Promoting both space and time symmetrically forces second quantization into local operators <i>φ̂</i>(<i>x</i><sup>μ</sup>) with particle creation and annihilation, yet leaves unresolved how a unitary quantum state selects definite macroscopic records.</p>
+          </div>
+          <ul class="qw-frontier-questions">
+            <li><strong>Measurement &amp; Diósi–Penrose scale</strong>Does unitary decoherence explain observed outcomes cleanly, or does gravitational self-energy <i>E</i><sub>G</sub> break linearity for macroscopic superpositions?</li>
+            <li><strong>Locality vs. collapse</strong>If reduction were physical rather than effective, how could nonlocal entanglement collapse without breaking Lorentz microcausality [<i>φ̂</i>(<i>x</i>), <i>φ̂</i>(<i>y</i>)] = 0?</li>
+          </ul>
+        </aside>
+      </section>
+
+      <section class="qw-section" id="regime-2" aria-labelledby="h-r2">
+        <div class="qw-header-row">
+          <h2 id="h-r2"><span class="n">II.</span> Relativistic Quantum Fields, RG Flow &amp; Vacuum Energy</h2>
+          <span class="qw-regime-tag">Scale 10⁻¹⁸ – 10⁻³¹ m · Callan–Symanzik scaling &amp; UV divergences</span>
+        </div>
+        <p class="qw-intro">In quantum field theory, couplings are never constant: virtual loops screen or anti-screen interaction vertices across energy scale <i>μ</i>. Integrating the coupled 1-, 2-, and 3-loop supersymmetric renormalization-group equations reveals how gauge forces approach unification—and why perturbative vacuum energy collides catastrophically with gravity.</p>
+
+        <div class="qw-eq-grid">
+          <div class="qw-eq-card">
+            <span class="qw-eq-label">Coupled RG flow</span>
+            <div class="qw-eq-formula"><i>dα<sub>i</sub></i>⁻¹ / <i>d</i>ln<i>μ</i> = −<i>b<sub>i</sub></i>/(2π) − ∑<sub><i>j</i></sub> <i>B<sub>ij</sub></i>/(8π² <i>α<sub>j</sub></i>⁻¹) − <i>δ</i><sub>HCD</sub><sup>(3L)</sup></div>
+            <p class="qw-eq-note">Exact two-loop Standard Model vs. MSSM trajectory plus a 3-loop higher-covariant-derivative scheme shift.</p>
+          </div>
+          <div class="qw-eq-card">
+            <span class="qw-eq-label">3-loop SUSY β-functions</span>
+            <div class="qw-eq-formula"><i>β</i>(<i>α</i>)/<i>α</i>² = −[ <i>b</i><sub>0</sub> + ∑ <i>c<sub>n</sub></i>(<i>α</i>/4π)<sup><i>n</i></sup> ] / (2π)</div>
+            <p class="qw-eq-note">Higher covariant derivative regularization preserves gauge invariance &amp; Ward identities across three-loop threshold graphs.</p>
+          </div>
+          <div class="qw-eq-card">
+            <span class="qw-eq-label">Zero-point stress tensor</span>
+            <div class="qw-eq-formula"><i>ρ</i><sub>vac</sub> = ½ ∑<sub>dof</sub> (−1)<sup>2<i>s</i></sup> ∫<sup><i>Λ</i><sub>UV</sub></sup> <i>d</i>³<i>k</i>/(2π)³ √(<i>k</i>²+<i>m</i>²)</div>
+            <p class="qw-eq-note">Uncompensated bosonic/fermionic vacuum modes scale quartically as <i>Λ</i><sub>UV</sub>⁴, driving a ~10¹²⁰ mismatch at Planck scale.</p>
+          </div>
+        </div>
+
+        <div class="qw-sim" data-qw-rg>
+          <div class="qw-sim-bar">
+            <div class="qw-tabs" role="group" aria-label="RG visualizer modes">
+              <button type="button" class="qw-tab" data-rg-mode="unification" aria-pressed="true">Gauge unification (SM vs. SUSY 3-loop)</button>
+              <button type="button" class="qw-tab" data-rg-mode="phases" aria-pressed="false">Flow regimes: QCD, QED &amp; stability</button>
+            </div>
+          </div>
+          <div class="qw-sim-body">
+            <div class="qw-stage-stack">
+              <div class="qw-canvas-box">
+                <canvas data-rg-canvas width="680" height="390" role="img" aria-label="Renormalization group flow trajectories across energy scales"></canvas>
+                <div class="qw-canvas-caption"><span><strong>RK4 RG integrator:</strong> faint dashed lines trace Standard Model running; solid lines include SUSY + 3-loop HCD shifts.</span></div>
+              </div>
+            </div>
+            <div class="qw-controls">
+              <div class="qw-slider-grid">
+                {qw_slider("msusy", "SUSY threshold M_SUSY", 2.4, 5.5, 0.1, 3.3, "2.0 TeV")}
+                {qw_slider("hcd", "3-loop HCD shift δ", -2.5, 2.5, 0.05, 0.4, "0.40")}
+                {qw_slider("cutoff", "UV cutoff log₁₀(Λ_UV)", 3.0, 19.0, 0.2, 16.0, "10^16.0 GeV")}
+                {qw_slider("ytop", "Top Yukawa y_t (Mode 2)", 0.7, 1.35, 0.01, 0.99, "0.99")}
+              </div>
+              <dl class="qw-kpis">
+                <div><dt>Nearest convergence scale</dt><dd data-kpi="mgut">10^16.3 GeV</dd></div>
+                <div><dt>Coupling triangle miss</dt><dd data-kpi="miss">Δα⁻¹ = 0.00</dd></div>
+                <div><dt>Unified coupling inverse</dt><dd data-kpi="a3gut">α_GUT⁻¹ = 24.5</dd></div>
+                <div><dt>Vacuum ratio ρ_vac / ρ_Λ</dt><dd data-kpi="vac">10^110 × ρ_Λ</dd></div>
+              </dl>
+              <p class="qw-note"><b>Research connection:</b> Three-loop supersymmetric gauge <i>β</i>-functions computed with exponential higher covariant derivative regularization separate genuine anomalous dimensions from scheme-dependent finite shifts.</p>
+              <p class="qw-paper-ref">Related paper: <a href="https://arxiv.org/abs/2509.06799">S. K. Singh, Theor. Math. Phys. 229 (2026) · arXiv:2509.06799</a></p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="qw-frontier">
+          <div>
+            <p class="qw-frontier-head">Open boundary II → III</p>
+            <h3>Non-renormalizability of gravity &amp; the vacuum catastrophe</h3>
+            <p>In flat Minkowski QFT an additive shift to vacuum energy is invisible. Once coupled to general relativity, every zero-point fluctuation curves spacetime, exposing a 120-order fine-tuning crisis alongside the breakdown of perturbative renormalizability above <i>M</i><sub>P</sub>.</p>
+          </div>
+          <ul class="qw-frontier-questions">
+            <li><strong>Perturbative UV explosion</strong>Because [<i>G</i><sub>N</sub>] = <i>M</i>⁻², every graviton loop demands higher-order curvature invariants, asking whether UV fixed points or string thresholds tame amplitudes.</li>
+            <li><strong>Vacuum energy cancellation</strong>Why do radiative contributions scaling as <i>m</i><sub>EW</sub>⁴ or <i>M</i><sub>P</sub>⁴ yield an observed dark energy scale of ~2.3 meV without destabilizing electroweak symmetry?</li>
+          </ul>
+        </aside>
+      </section>
+
+      <section class="qw-section" id="regime-3" aria-labelledby="h-r3">
+        <div class="qw-header-row">
+          <h2 id="h-r3"><span class="n">III.</span> Curved Spacetime, Event Horizons &amp; the Page Curve</h2>
+          <span class="qw-regime-tag">Scale r_s = 2GM/c² · Bogoliubov modes &amp; horizon thermodynamics</span>
+        </div>
+        <p class="qw-intro">Below the Planck density, fields can be quantized consistently on a curved classical background metric. Across a black hole horizon, Kruskal analytic continuation mixes positive- and negative-frequency vacuum modes, converting pure collapse into thermal Hawking radiation—and forcing unitarity to confront geometric information loss along the Page curve.</p>
+
+        <div class="qw-eq-grid">
+          <div class="qw-eq-card">
+            <span class="qw-eq-label">Kruskal &amp; tortoise geometry</span>
+            <div class="qw-eq-formula"><i>r</i><sub>*</sub> = <i>r</i> + <i>r<sub>s</sub></i> ln|<i>r/r<sub>s</sub></i> − 1|, &nbsp; <i>UV</i> = (1 − <i>r/r<sub>s</sub></i>) <i>e</i><sup><i>r/r<sub>s</sub></i></sup></div>
+            <p class="qw-eq-note">Null rays sit at 45°; incoming vacuum fluctuations split across <i>r</i> = <i>r<sub>s</sub></i> into interior partners and escaping quanta.</p>
+          </div>
+          <div class="qw-eq-card">
+            <span class="qw-eq-label">Hawking flux &amp; entropy</span>
+            <div class="qw-eq-formula"><i>T<sub>H</sub></i> = <i>ħc</i>³ / (8π<i>G<sub>N</sub>Mk<sub>B</sub></i>), &nbsp; <i>S</i><sub>BH</sub> = <i>k<sub>B</sub>c</i>³<i>A</i> / (4<i>G<sub>N</sub>ħ</i>)</div>
+            <p class="qw-eq-note">Black hole entropy scales with horizon area, not volume, while angular barriers <i>Γ<sub>ℓ</sub></i>(<i>ω</i>) suppress low-frequency radiation.</p>
+          </div>
+          <div class="qw-eq-card">
+            <span class="qw-eq-label">Quantum extremal island</span>
+            <div class="qw-eq-formula"><i>S</i>(<i>ℛ</i>) = min<sub><i>I</i></sub> ext<sub><i>I</i></sub> [ Area(∂<i>I</i>)/(4<i>G<sub>N</sub>ħ</i>) + <i>S</i><sub>bulk</sub>(<i>ℛ</i> ∪ <i>I</i>) ]</div>
+            <p class="qw-eq-note">After the Page time <i>t</i><sub>Page</sub>, a nontrivial interior island dominates the saddle point, bending <i>S</i>(<i>ℛ</i>) downward to zero.</p>
+          </div>
+        </div>
+
+        <div class="qw-sim" data-qw-horizon>
+          <div class="qw-sim-body">
+            <div class="qw-stage-stack">
+              <div class="qw-stage-split">
+                <div class="qw-canvas-box">
+                  <canvas data-bh-kruskal width="420" height="350" role="img" aria-label="Kruskal-Szekeres spacetime causal diagram with Hawking pair separation"></canvas>
+                  <div class="qw-canvas-caption"><span><strong>Kruskal causal plane:</strong> horizons at <i>T</i> = ±<i>X</i>, singularities at <i>T</i>² − <i>X</i>² = 1.</span></div>
+                </div>
+                <div class="qw-canvas-box">
+                  <canvas data-bh-page width="420" height="220" role="img" aria-label="Page curve comparing semiclassical Hawking growth and unitary island curve"></canvas>
+                  <canvas data-bh-spec width="420" height="175" role="img" aria-label="Greybody-modulated Hawking emission spectrum"></canvas>
+                  <div class="qw-canvas-caption"><span><strong>Entropy &amp; flux:</strong> Page turnover above; Planckian vs. greybody spectrum <i>Γ<sub>ℓ</sub></i>(<i>ω</i>) below.</span></div>
+                </div>
+              </div>
+            </div>
+            <div class="qw-controls">
+              <div class="qw-slider-grid">
+                {qw_slider("logm", "Mass log₁₀(M / M☉)", -19.0, 2.0, 0.5, 0.5, "3.2 M☉")}
+                {qw_slider("evap", "Evaporation t / t_evap", 0.0, 0.98, 0.02, 0.52, "52%")}
+                {qw_slider("ell", "Centrifugal barrier ℓ", 0, 2, 1, 1, "ℓ = 1")}
+                {qw_slider("scram", "Island rounding δ_scr", 0.02, 1.2, 0.02, 0.2, "0.20")}
+              </div>
+              <dl class="qw-kpis">
+                <div><dt>Schwarzschild radius r_s</dt><dd data-kpi="rs">9.3 km</dd></div>
+                <div><dt>Hawking temperature T_H</dt><dd data-kpi="th">1.95×10⁻⁸ K</dd></div>
+                <div><dt>Bekenstein–Hawking S_BH</dt><dd data-kpi="sbh">1.0×10⁷⁸ k_B</dd></div>
+                <div><dt>Scrambling time t_scr</dt><dd data-kpi="tscr">0.00 s</dd></div>
+              </dl>
+              <p class="qw-note"><b>Sweep from stellar black holes to primordial PBHs:</b> Drag mass toward 10⁻¹⁹ <i>M</i><sub>☉</sub> (~2×10¹¹ kg) to see <i>T</i><sub>H</sub> cross MeV nuclear scales where evaporation becomes explosive, while S<sub>BH</sub> drops by 38 orders of magnitude.</p>
+              <p class="qw-paper-ref">Related paper: <a href="https://doi.org/10.3103/S088459132504004X">S. K. Singh, Kinematics Phys. Celest. Bodies 41 (2025)</a></p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="qw-frontier">
+          <div>
+            <p class="qw-frontier-head">Open boundary III → IV</p>
+            <h3>Microstate unitarity, firewalls &amp; what replaces r = 0</h3>
+            <p>While Euclidean replica wormholes compute the entropy envelope cleanly, they remain a semiclassical trace rather than a microscopic Lorentzian Hamiltonian evolution. What carries the exp(<i>S</i><sub>BH</sub>) microstates and whether horizons remain smooth upon infall lies squarely in ultraviolet quantum gravity.</p>
+          </div>
+          <ul class="qw-frontier-questions">
+            <li><strong>Microscopic S-matrix recovery</strong>Do gravitational hair, string microstates or topological horizonless stars reconstruct every phase relation dynamically without remnant paradoxes?</li>
+            <li><strong>Inside the curvature wall</strong>Seminal theorems break down as Kretschmann scalars reach ℓ<sub>P</sub>⁻⁴: how does quantized geometry bounce or cap off the central singularity?</li>
+          </ul>
+        </aside>
+      </section>
+
+      <section class="qw-section" id="regime-4" aria-labelledby="h-r4">
+        <div class="qw-header-row">
+          <h2 id="h-r4"><span class="n">IV.</span> Ultraviolet Completion: Deformed Phase Space, Holography &amp; Moduli</h2>
+          <span class="qw-regime-tag">Scale ℓ_P ~ 1.6×10⁻³⁵ m · Beyond smooth Lorentzian manifolds</span>
+        </div>
+        <p class="qw-intro">At Planckian momenta, several distinct candidate windows open beyond canonical quantum field theory: covariant deformations of symplectic phase space that enforce a minimum length, holographic bulk reconstruction from boundary entanglement wedges, and smooth higher-dimensional solitons paired with flux-compactification stability walls.</p>
+
+        <div class="qw-eq-grid">
+          <div class="qw-eq-card">
+            <span class="qw-eq-label">Covariant GUP &amp; sound cone</span>
+            <div class="qw-eq-formula">Δ<i>x</i> Δ<i>p</i> ≥ ½<i>ħ</i>(1 + <i>β</i> Δ<i>p</i>²), &nbsp; <i>c<sub>s</sub></i>²(<i>βp</i>²) &lt; 1</div>
+            <p class="qw-eq-note">Deformed Hamiltonian geometry bounds localization at Δ<i>x</i><sub>min</sub> = <i>ħ</i>√<i>β</i> and bends effective cosmological acoustic cones.</p>
+          </div>
+          <div class="qw-eq-card">
+            <span class="qw-eq-label">Ryu–Takayanagi area law</span>
+            <div class="qw-eq-formula"><i>S</i>(<i>A</i>) = Area(<i>γ<sub>A</sub></i>)/(4<i>G<sub>N</sub>ħ</i>) = (<i>c</i>/3) ln[(<i>L</i>/π<i>ϵ</i>) sin(<i>θ<sub>A</sub></i>/2)]</div>
+            <p class="qw-eq-note">Bulk hyperbolic geometry encodes boundary entanglement gradients geometrically across minimal extremal geodesics <i>γ<sub>A</sub></i>.</p>
+          </div>
+          <div class="qw-eq-card">
+            <span class="qw-eq-label">Compact solitons &amp; folds</span>
+            <div class="qw-eq-formula"><i>g<sub>yy</sub></i> = 1 − <i>r<sub>B</sub>/r</i>, &nbsp; <i>U<sub>σ</sub></i>(<i>σ<sub>c</sub></i>) = <i>U<sub>σσ</sub></i>(<i>σ<sub>c</sub></i>) = 0</div>
+            <p class="qw-eq-note">Extra-dimensional bubbles pinch off smoothly outside <i>r<sub>S</sub></i>, while Kähler uplift destabilizes volume moduli past a critical fold.</p>
+          </div>
+        </div>
+
+        <div class="qw-sim" data-qw-qg>
+          <div class="qw-sim-bar">
+            <div class="qw-tabs" role="group" aria-label="Quantum gravity models">
+              <button type="button" class="qw-tab" data-qg-mode="gup" aria-pressed="true">1. Covariant GUP phase space</button>
+              <button type="button" class="qw-tab" data-qg-mode="holography" aria-pressed="false">2. Holographic RT wedge</button>
+              <button type="button" class="qw-tab" data-qg-mode="moduli" aria-pressed="false">3. Topological stars &amp; Kähler wall</button>
+            </div>
+          </div>
+          <div class="qw-sim-body">
+            <div class="qw-stage-stack">
+              <div class="qw-canvas-box">
+                <canvas data-qg-canvas width="680" height="390" role="img" aria-label="Interactive visualization of quantum gravity frameworks"></canvas>
+                <div class="qw-canvas-caption"><span data-qg-caption><strong>Covariant GUP Phase Space &amp; Sound Cone</strong></span></div>
+              </div>
+            </div>
+            <div class="qw-controls">
+              <div class="qw-slider-grid">
+                {qw_slider("beta", "GUP deformation β (Mode 1)", 0.0, 0.85, 0.02, 0.36, "0.36")}
+                {qw_slider("theta", "Boundary arc θ_A (Mode 2)", 20, 320, 4, 116, "116°")}
+                {qw_slider("rblob", "Cap radius r_B/r_S (Mode 3)", 0.75, 1.8, 0.05, 1.3, "1.30")}
+                {qw_slider("uplift", "Moduli uplift D/D_crit (Mode 3)", 0.3, 1.5, 0.02, 0.88, "0.88")}
+              </div>
+              <dl class="qw-kpis">
+                <div><dt data-qg-k1-l>Minimal length Δx_min</dt><dd data-qg-k1-v>0.60 ħ/p₀</dd></div>
+                <div><dt data-qg-k2-l>Deformation β</dt><dd data-qg-k2-v>0.36 p₀⁻²</dd></div>
+                <div><dt data-qg-k3-l>Peak acoustic speed c_s</dt><dd data-qg-k3-v>0.607 c</dd></div>
+                <div><dt data-qg-k4-l>Symplectic bracket</dt><dd data-qg-k4-v>1 + 0.36 p²</dd></div>
+              </dl>
+              <p class="qw-note"><b>Linked research corpus:</b> Each tab parameterizes an active direction investigated across recent single-author and collaborative publications on effective quantum-gravity phase deformations, soliton caps, and moduli folds.</p>
+              <p class="qw-paper-ref">Papers: <a href="https://arxiv.org/abs/2604.18647">arXiv:2604.18647</a> · <a href="https://arxiv.org/abs/2405.16190">arXiv:2405.16190</a> · <a href="https://arxiv.org/abs/2611.08491">arXiv:2611.08491</a></p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="qw-section" id="atlas" aria-labelledby="h-atlas">
+        <div class="qw-header-row">
+          <h2 id="h-atlas"><span class="n">V.</span> Open Questions Across Regimes</h2>
+          <span class="qw-regime-tag">8 unresolved problems from collapse to the Planck wall</span>
+        </div>
+        <div class="qw-atlas-controls" data-qw-atlas>
+          <div class="chips" role="group" aria-label="Filter open questions by regime">
+            <button type="button" class="chip" data-atlas-filter="all" aria-pressed="true">All (8)</button>
+            <button type="button" class="chip" data-atlas-filter="qm-qft" aria-pressed="false">QM → QFT</button>
+            <button type="button" class="chip" data-atlas-filter="qft-gr" aria-pressed="false">QFT → Gravity</button>
+            <button type="button" class="chip" data-atlas-filter="bh-qg" aria-pressed="false">Horizons → QG</button>
+            <button type="button" class="chip" data-atlas-filter="cosmo" aria-pressed="false">Cosmology</button>
+          </div>
+          <ul class="qw-atlas-grid">{atlas_html}</ul>
+        </div>
+      </section>
+    </div>"""
+    extra = (
+        '\n  <link rel="stylesheet" href="assets/v3/quantum-worlds.css?v=' + v("assets/v3/quantum-worlds.css") + '">'
+        '\n  <script defer src="assets/v3/quantum-worlds.js?v=' + v("assets/v3/quantum-worlds.js") + '"></script>'
+    )
+    page(
+        "quantum-worlds.html",
+        body,
+        title=f"Quantum Worlds: From Quantum Mechanics to Quantum Gravity | {NAME}",
+        description="Interactive mathematical and numerical journey from unitary quantum mechanics and renormalization group flow to black hole horizons, Page curves, deformed phase space, and open questions in quantum gravity.",
+        active="research",
+        transparent=True,
+        og_image="assets/og-quantum-worlds.png",
+        extra=extra,
+    )
+
 
 
 def build_private():
@@ -1270,8 +1717,8 @@ def build_redirects():
 
 def build_sitemap():
     pri = {"index.html": ("weekly", "1.0"), "services.html": ("monthly", "0.9"), "research.html": ("monthly", "0.9"),
-           "publications.html": ("weekly", "0.9"), "work.html": ("monthly", "0.8"), "about.html": ("monthly", "0.8"),
-           "lab.html": ("monthly", "0.8"), "contact.html": ("yearly", "0.6")}
+           "quantum-worlds.html": ("monthly", "0.9"), "publications.html": ("weekly", "0.9"), "work.html": ("monthly", "0.8"),
+           "about.html": ("monthly", "0.8"), "lab.html": ("monthly", "0.8"), "contact.html": ("yearly", "0.6")}
     urls = list(pri)
     urls += [f"projects/{p['slug']}.html" for p in PROJECTS if not p.get("href")]
     urls.append("research/kahler-stability-wall/")
@@ -1286,6 +1733,6 @@ def build_sitemap():
 
 if __name__ == "__main__":
     build_home(); build_services(); build_work(); build_projects(); build_research()
-    build_publications(); build_about(); build_contact(); build_lab(); build_private(); build_privacy(); build_404()
+    build_publications(); build_about(); build_contact(); build_lab(); build_quantum_worlds(); build_private(); build_privacy(); build_404()
     build_redirects(); build_sitemap()
     print(f"Built {len(BUILT) + 1} pages, {len(REDIRECTS)} redirects and sitemap.xml")
