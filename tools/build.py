@@ -2134,7 +2134,7 @@ def build_solutions():
             </div>
           </div>
           <div class="sol-flow-canvas-wrap">
-            <canvas width="960" height="278" role="img" aria-label="Interactive 5-stage engineering simulation and conservation feedback pipeline"></canvas>
+            <canvas width="960" height="440" role="img" aria-label="Interactive 5-stage engineering simulation and conservation feedback pipeline"></canvas>
           </div>
           <div class="sol-flow-detail">
             <div>

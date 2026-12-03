@@ -1242,7 +1242,7 @@
     return { el: root, fn: draw };
   }
 
-  /* 3D. Interactive 5-Stage Physics-to-Profit Signal Flow Topology */
+  /* 3D. Interactive 5-Stage Physics-to-Profit Closed-Loop Verification Architecture */
   function initValueFlow() {
     const root = document.querySelector('[data-sol-flow]');
     if (!root) return null;
@@ -1255,31 +1255,36 @@
 
     const STAGES = [
       {
-        id: '0', short: '01 · CAD & Field Spec', title: '01 · Geometry, Boundary & Telemetry Ingestion',
+        id: '0', short: '01 · INGEST', sub: 'CAD · Boundary · CSV', title: '01 · Geometry, Boundary & Telemetry Ingestion',
+        color: '#6aa9ff', soft: 'rgba(106, 169, 255, 0.16)',
         desc: 'Ingests step CAD manifolds, heatsink fin specs, or noisy test-rig CSV logs with zero vendor lock-in.',
         gate: 'Strict unit consistency & boundary condition sanity audit before meshing.',
         pnl: 'Eliminates rework cycles caused by flawed vendor assumptions upfront.',
       },
       {
-        id: '1', short: '02 · FVM / OpenFOAM', title: '02 · Conservation-Exact OpenFOAM & C++17 Solvers',
+        id: '1', short: '02 · FVM / C++17', sub: 'GCI 0.49% · <10⁻⁸ Res', title: '02 · Conservation-Exact OpenFOAM & C++17 Solvers',
+        color: '#ffb454', soft: 'rgba(255, 180, 84, 0.16)',
         desc: 'Executes 3-grid Richardson GCI studies and DoE simulation matrices on open-source compute.',
         gate: 'Fine-grid GCI <= 0.49% · Discrete enthalpy/mass residual < 10⁻⁸.',
         pnl: 'Displaces €25k–€85k/yr commercial CAE licenses while proving physical truth.',
       },
       {
-        id: '2', short: '03 · POD Twin (0.05 ms)', title: '03 · Flux-Locked POD Residual Digital Twin',
+        id: '2', short: '03 · POD TWIN', sub: '0.05 ms · 0.057% Err', title: '03 · Flux-Locked POD Residual Digital Twin',
+        color: '#38e8b0', soft: 'rgba(56, 232, 176, 0.16)',
         desc: 'Trains 5-member ensemble projecting directly onto energy-conserving spatial modes.',
         gate: '0.057% global energy conservation error (57× tighter than black-box MLP).',
         pnl: 'Compresses 2–6 hr 3D CFD queues to 0.05 ms sweeps (>10⁵× speedup).',
       },
       {
-        id: '3', short: '04 · OOD + MCMC Gate', title: '04 · Epistemic OOD Trust Gate & Bayesian Inversion',
+        id: '3', short: '04 · TRUST + UQ', sub: '100% OOD · R-hat 1.001', title: '04 · Epistemic OOD Trust Gate & Bayesian Inversion',
+        color: '#b88aff', soft: 'rgba(184, 138, 255, 0.18)',
         desc: 'Every inference checks manifold distance; out-of-distribution surges cleanly escalate to FVM.',
         gate: '100% OOD Trust Gate recall + R-hat <= 1.002 MCMC fault coverage (91.7%).',
         pnl: 'Stops €50k–€250k+ prototype respins and catches field fouling early.',
       },
       {
-        id: '4', short: '05 · Margin Retained', title: '05 · Audited Production Handoff & Margin Lift',
+        id: '4', short: '05 · MARGIN P&L', sub: '+€25k–€85k/yr Saved', title: '05 · Audited Production Handoff & Margin Lift',
+        color: '#ffd166', soft: 'rgba(255, 209, 102, 0.18)',
         desc: 'Delivers runnable PyTorch/Docker/OpenFOAM repo directly to client internal engineering CI.',
         gate: 'Zero recurring license seats + reproducible pytest/CTest CI verification.',
         pnl: 'Permanent internal IP asset returning senior R&D hours & rack yield.',
@@ -1288,6 +1293,7 @@
 
     let active = 2;
     let t = 0;
+    let hitBoxes = [];
 
     function select(idx) {
       active = Math.max(0, Math.min(STAGES.length - 1, Number(idx) || 0));
@@ -1299,80 +1305,256 @@
       if (pnlEl) pnlEl.textContent = d.pnl;
     }
 
+    function glowDot(ctx, x, y, r, color) {
+      const g = ctx.createRadialGradient(x, y, 0.5, x, y, r * 3.4);
+      g.addColorStop(0, color);
+      g.addColorStop(1, 'rgba(6, 9, 17, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(x, y, r * 3.4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(x, y, r * 0.72, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    function bezierPt(p0x, p0y, c1x, c1y, c2x, c2y, p1x, p1y, u) {
+      const inv = 1 - u;
+      return {
+        x: inv * inv * inv * p0x + 3 * inv * inv * u * c1x + 3 * inv * u * u * c2x + u * u * u * p1x,
+        y: inv * inv * inv * p0y + 3 * inv * inv * u * c1y + 3 * inv * u * u * c2y + u * u * u * p1y,
+      };
+    }
+
     function draw(dt) {
-      t += (dt || 0) * (reduced ? 0.25 : 0.85);
-      const p = pal();
-      const { ctx, w, h } = sizeCanvas(canvas, 0.29);
-      ctx.clearRect(0, 0, w, h);
+      t += (dt || 0) * (reduced ? 0.25 : 0.9);
+      const { ctx, w, h } = sizeCanvas(canvas, 0.458);
 
-      const marginX = 76;
-      const stepX = (w - marginX * 2) / (STAGES.length - 1);
-      const cy = h * 0.56;
-      const boxW = Math.min(138, stepX * 0.78);
-      const boxH = 54;
+      // Deep vibrant obsidian telemetry instrument backdrop (consistent in both dark and light site themes)
+      const bgGrad = ctx.createLinearGradient(0, 0, w, h);
+      bgGrad.addColorStop(0, '#050811');
+      bgGrad.addColorStop(0.5, '#090e1c');
+      bgGrad.addColorStop(1, '#060913');
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
 
-      // Forward Bezier conduits between nodes
-      for (let i = 0; i < STAGES.length - 1; i++) {
-        const x1 = marginX + i * stepX + boxW * 0.5;
-        const x2 = marginX + (i + 1) * stepX - boxW * 0.5;
-        ctx.strokeStyle = p.rule2;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(x1, cy);
-        ctx.lineTo(x2, cy);
-        ctx.stroke();
-
-        // Moving forward pulse packet
-        const u = (t * 0.8 + i * 0.23) % 1;
-        const px = x1 + (x2 - x1) * u;
-        ctx.fillStyle = i >= 2 ? p.teal : p.disk;
-        ctx.beginPath();
-        ctx.arc(px, cy, 4.0, 0, Math.PI * 2);
-        ctx.fill();
+      // Subtle blueprint coordinate grid
+      ctx.strokeStyle = 'rgba(130, 165, 220, 0.065)';
+      ctx.lineWidth = 1;
+      for (let gx = 32; gx < w; gx += 32) {
+        ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, h); ctx.stroke();
+      }
+      for (let gy = 32; gy < h; gy += 32) {
+        ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
       }
 
-      // OOD Escalation Feedback Loop (Node 4 Gate -> Node 2 OpenFOAM)
-      const n3x = marginX + 3 * stepX;
-      const n1x = marginX + 1 * stepX;
-      const arcTop = h * 0.16;
-      ctx.strokeStyle = p.coral;
-      ctx.lineWidth = 1.6;
-      ctx.setLineDash([5, 4]);
+      const compact = w < 620;
+      const padX = Math.max(22, w * 0.035);
+      const boxW = Math.min(162, (w - padX * 2) * 0.168);
+      const boxH = compact ? 74 : 98;
+      const spanW = w - padX * 2 - boxW;
+      const startX = padX + boxW * 0.5;
+      const stepX = spanW / (STAGES.length - 1);
+      const cy = h * 0.50;
+
+      // Spotlight behind selected active node
+      const selX = startX + active * stepX;
+      const spot = ctx.createRadialGradient(selX, cy, 8, selX, cy, Math.max(150, boxW * 1.45));
+      spot.addColorStop(0, STAGES[active].soft);
+      spot.addColorStop(1, 'rgba(6, 9, 17, 0)');
+      ctx.fillStyle = spot;
+      ctx.fillRect(0, 0, w, h);
+
+      // Header legend strip inside oscilloscope stage
+      ctx.fillStyle = 'rgba(236, 231, 221, 0.72)';
+      ctx.font = compact ? '500 10px "Fira Sans", system-ui, sans-serif' : '500 11px "Fira Sans", system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('CLOSED-LOOP VERIFICATION TELEMETRY  ·  CLICK ANY NODE TO INSPECT GATE', 18, 22);
+
+      // 1. Main High-Speed Forward Conduits (Nodes 0 -> 1 -> 2 -> 3 -> 4)
+      for (let i = 0; i < STAGES.length - 1; i++) {
+        const x1 = startX + i * stepX + boxW * 0.5;
+        const x2 = startX + (i + 1) * stepX - boxW * 0.5;
+        const cGrad = ctx.createLinearGradient(x1, cy, x2, cy);
+        cGrad.addColorStop(0, STAGES[i].color);
+        cGrad.addColorStop(1, STAGES[i + 1].color);
+
+        // Glow under-stroke
+        ctx.strokeStyle = 'rgba(56, 232, 176, 0.22)';
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(x1, cy); ctx.lineTo(x2, cy); ctx.stroke();
+
+        // Sharp main track
+        ctx.strokeStyle = cGrad;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.moveTo(x1, cy); ctx.lineTo(x2, cy); ctx.stroke();
+
+        // Arrowhead
+        ctx.fillStyle = STAGES[i + 1].color;
+        ctx.beginPath();
+        ctx.moveTo(x2 - 1, cy);
+        ctx.lineTo(x2 - 8, cy - 4.5);
+        ctx.lineTo(x2 - 8, cy + 4.5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Dual animated high-speed signal packets per segment
+        for (let k = 0; k < 2; k++) {
+          const u = (t * 0.65 + i * 0.19 + k * 0.5) % 1;
+          glowDot(ctx, x1 + (x2 - x1) * u, cy, 3.6, STAGES[i + 1].color);
+        }
+      }
+
+      // 2. Upper Escalation Loop: Trust Gate (Node 3) -> Verified OpenFOAM (Node 1)
+      const n3x = startX + 3 * stepX;
+      const n1x = startX + 1 * stepX;
+      const topY = cy - boxH * 0.5;
+      const arcTop = h * 0.14;
+
+      ctx.strokeStyle = 'rgba(255, 107, 87, 0.22)';
+      ctx.lineWidth = 7;
       ctx.beginPath();
-      ctx.moveTo(n3x, cy - boxH * 0.5);
-      ctx.bezierCurveTo(n3x, arcTop, n1x, arcTop, n1x, cy - boxH * 0.5);
+      ctx.moveTo(n3x, topY);
+      ctx.bezierCurveTo(n3x, arcTop, n1x, arcTop, n1x, topY);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#ff6b57';
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(n3x, topY);
+      ctx.bezierCurveTo(n3x, arcTop, n1x, arcTop, n1x, topY);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Moving escalation packet along quadratic curve
-      const fu = (t * 0.42) % 1;
-      const inv = 1 - fu;
-      const fx = inv * inv * inv * n3x + 3 * inv * inv * fu * n3x + 3 * inv * fu * fu * n1x + fu * fu * fu * n1x;
-      const fy = inv * inv * inv * (cy - boxH * 0.5) + 3 * inv * inv * fu * arcTop + 3 * inv * fu * fu * arcTop + fu * fu * fu * (cy - boxH * 0.5);
-      ctx.fillStyle = p.coral;
-      ctx.beginPath(); ctx.arc(fx, fy, 4.2, 0, Math.PI * 2); ctx.fill();
-      badge(ctx, 'OOD > 1.25× Auto-Escalates to Verified OpenFOAM', (n1x + n3x) * 0.5, arcTop + 6, p.badgeBg, p.coral, p.ink2);
+      for (let k = 0; k < 2; k++) {
+        const fu = (t * 0.45 + k * 0.5) % 1;
+        const pt = bezierPt(n3x, topY, n3x, arcTop, n1x, arcTop, n1x, topY, fu);
+        glowDot(ctx, pt.x, pt.y, 4.2, '#ff6b57');
+      }
+      badge(ctx, 'OOD EXCURSION (> 1.25× ID) → AUTO-ESCALATES TO OPENFOAM', (n1x + n3x) * 0.5, arcTop + 14, 'rgba(12, 16, 28, 0.94)', '#ff6b57', '#ff9d8f');
 
-      // Node Cards
+      // 3. Lower Online Calibration Loop: MCMC Posteriori (Node 3) -> POD Surrogate (Node 2) & Node 4 -> Node 2
+      const n4x = startX + 4 * stepX;
+      const n2x = startX + 2 * stepX;
+      const botY = cy + boxH * 0.5;
+      const arcBot = h * 0.87;
+
+      ctx.strokeStyle = 'rgba(79, 209, 255, 0.18)';
+      ctx.lineWidth = 6;
+      ctx.beginPath();
+      ctx.moveTo(n3x, botY);
+      ctx.bezierCurveTo(n3x, arcBot, n2x, arcBot, n2x, botY);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#4fd1ff';
+      ctx.lineWidth = 2.0;
+      ctx.beginPath();
+      ctx.moveTo(n3x, botY);
+      ctx.bezierCurveTo(n3x, arcBot, n2x, arcBot, n2x, botY);
+      ctx.stroke();
+
+      const cu = (t * 0.58) % 1;
+      const cpt = bezierPt(n3x, botY, n3x, arcBot, n2x, arcBot, n2x, botY, cu);
+      glowDot(ctx, cpt.x, cpt.y, 3.8, '#4fd1ff');
+      badge(ctx, 'BAYESIAN CALIBRATION RETURN  ·  LOCKS ENERGY ERROR ≤ 0.057%', (n2x + n3x) * 0.5, arcBot - 14, 'rgba(12, 16, 28, 0.94)', '#4fd1ff', '#9ee6ff');
+
+      // Secondary long telemetry archive path from Node 4 -> Node 3 (bottom right subtle)
+      ctx.strokeStyle = 'rgba(184, 138, 255, 0.35)';
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([3, 4]);
+      ctx.beginPath();
+      ctx.moveTo(n4x, botY);
+      ctx.bezierCurveTo(n4x, arcBot - 6, n3x + 28, arcBot - 6, n3x + 28, botY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // 4. Detailed Hardware/Verification Module Cards
+      hitBoxes = [];
       STAGES.forEach((st, i) => {
-        const nx = marginX + i * stepX;
+        const nx = startX + i * stepX;
+        const bx = nx - boxW * 0.5;
+        const by = cy - boxH * 0.5;
         const isSel = i === active;
-        ctx.fillStyle = isSel ? p.amberSoft : p.surface;
-        ctx.strokeStyle = isSel ? p.disk : p.rule2;
-        ctx.lineWidth = isSel ? 2.2 : 1.1;
+        hitBoxes.push({ idx: i, x: bx, y: by, w: boxW, h: boxH });
+
+        // Outer active aura
+        if (isSel) {
+          ctx.strokeStyle = st.color;
+          ctx.lineWidth = 1.4;
+          ctx.globalAlpha = 0.4 + 0.25 * Math.sin(t * 3.5);
+          ctx.beginPath();
+          if (typeof ctx.roundRect === 'function') ctx.roundRect(bx - 5, by - 5, boxW + 10, boxH + 10, 6);
+          else ctx.rect(bx - 5, by - 5, boxW + 10, boxH + 10);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        // Card chassis
+        ctx.fillStyle = isSel ? 'rgba(17, 25, 44, 0.96)' : 'rgba(11, 16, 28, 0.92)';
+        ctx.strokeStyle = isSel ? st.color : 'rgba(130, 160, 210, 0.32)';
+        ctx.lineWidth = isSel ? 2.2 : 1.2;
         ctx.beginPath();
-        if (typeof ctx.roundRect === 'function') ctx.roundRect(nx - boxW * 0.5, cy - boxH * 0.5, boxW, boxH, 3);
-        else ctx.rect(nx - boxW * 0.5, cy - boxH * 0.5, boxW, boxH);
+        if (typeof ctx.roundRect === 'function') ctx.roundRect(bx, by, boxW, boxH, 4);
+        else ctx.rect(bx, by, boxW, boxH);
         ctx.fill();
         ctx.stroke();
 
-        ctx.fillStyle = isSel ? p.disk : p.ink;
-        ctx.font = '500 11px "Fira Sans", system-ui, sans-serif';
+        // Top vibrant accent bar
+        ctx.fillStyle = st.color;
+        ctx.fillRect(bx + 1, by + 1, boxW - 2, 4);
+
+        // Title & verified quantitative metric line
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(st.short, nx, cy);
+        ctx.fillStyle = '#f3efe6';
+        ctx.font = compact ? '600 9.5px "Fira Sans", system-ui, sans-serif' : '600 11.5px "Fira Sans", system-ui, sans-serif';
+        ctx.fillText(st.short, nx, by + (compact ? 22 : 25));
+
+        ctx.fillStyle = st.color;
+        ctx.font = compact ? '500 8.5px "Fira Sans", system-ui, sans-serif' : '500 10px "Fira Sans", system-ui, sans-serif';
+        ctx.fillText(st.sub, nx, by + (compact ? 40 : 45));
+
+        // Mini live oscilloscope instrument graphic at bottom of each module
+        const gx0 = bx + 14;
+        const gx1 = bx + boxW - 14;
+        const gy0 = by + boxH - (compact ? 14 : 22);
+        ctx.strokeStyle = st.color;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let k = 0; k <= 18; k++) {
+          const u = k / 18;
+          const x = gx0 + u * (gx1 - gx0);
+          let dy = 0;
+          if (i === 0) dy = Math.sin(u * 12 - t * 3) * 4.5;
+          else if (i === 1) dy = (1 - u) * 8 - 4 + Math.cos(u * 9 + t * 2) * 1.4;
+          else if (i === 2) dy = Math.sin(u * 6.28 * 2 - t * 5) * 4.8;
+          else if (i === 3) dy = Math.exp(-(((u - 0.5) * 3.5) ** 2)) * (-7 + Math.sin(t * 4) * 1.5) + 3;
+          else dy = -u * 8 + 4 + Math.sin(t * 3 + u * 6) * 1.2;
+          if (k === 0) ctx.moveTo(x, gy0 + dy);
+          else ctx.lineTo(x, gy0 + dy);
+        }
+        ctx.stroke();
       });
+
+      // Live Footer Telemetry Bar
+      ctx.fillStyle = 'rgba(236, 231, 221, 0.56)';
+      ctx.font = compact ? '400 9.5px "Fira Sans", system-ui, sans-serif' : '400 10.5px "Fira Sans", system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('FAST PATH: 20,000 eval/s (0.05 ms POD)   |   ENERGY BALANCE: 0.057%   |   TRUST GATE: 100% OOD RECALL   |   CI HANDOFF: ZERO SEAT LOCK-IN', 18, h - 14);
     }
+
+    canvas.addEventListener('click', (ev) => {
+      const r = canvas.getBoundingClientRect();
+      const x = ev.clientX - r.left;
+      const y = ev.clientY - r.top;
+      const hit = hitBoxes.find((b) => x >= b.x - 10 && x <= b.x + b.w + 10 && y >= b.y - 10 && y <= b.y + b.h + 10);
+      if (hit) {
+        select(hit.idx);
+        draw(0);
+      }
+    });
 
     stageBtns.forEach((b) => b.addEventListener('click', () => { select(b.dataset.flowStage); draw(0); }));
     select(2);

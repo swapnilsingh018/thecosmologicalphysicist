@@ -926,13 +926,21 @@
 
 /* Full-width Pipeline Flow Topology */
 .sol-flow-canvas-wrap {
-  padding: 1.15rem 1.35rem 0;
+  background: #060911;
+  border-bottom: 1px solid var(--rule);
+  position: relative;
+  overflow: hidden;
+}
+
+.sol-flow-canvas-wrap canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  cursor: pointer;
 }
 
 .sol-flow-detail {
-  padding: 1.15rem 1.35rem 1.35rem;
-  border-top: 1px solid var(--rule);
-  margin-top: .85rem;
+  padding: 1.25rem 1.45rem 1.4rem;
   display: grid;
   grid-template-columns: minmax(0, 1.2fr) repeat(2, minmax(0, .9fr));
   gap: 1rem 1.5rem;
