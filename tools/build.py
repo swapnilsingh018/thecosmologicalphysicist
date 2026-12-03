@@ -176,7 +176,7 @@ def footer(prefix=""):
     links = "".join(f'<li><a href="{e(l["href"])}">{e(l["label"])}</a></li>' for l in LINKS)
     services = "".join(f'<li><a href="{prefix}services.html#{s["id"]}">{e(s["title"])}</a></li>' for s in consulting["services"])
     pages = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in
-                    [("Work", "work.html"), ("Sprints &amp; ROI", "sprints.html"), ("AI cooling CFD", "ai-cooling-cfd.html"),
+                    [("Work", "work.html"), ("Commercial impact", "impact.html"), ("AI cooling CFD", "ai-cooling-cfd.html"),
                      ("Scientific AI", "scientific-ai.html"), ("Research", "research.html"),
                      ("Quantum worlds", "quantum-worlds.html"), ("Publications", "publications.html"),
                      ("Interactive lab", "lab.html"), ("About", "about.html")])
@@ -593,7 +593,7 @@ def build_home():
           <h1 id="name">{e(NAME)}</h1>
           <p class="lede">{e(profile["lede"])}</p>
           <div class="actions">
-            <a class="btn btn-primary" href="sprints.html">Sprints &amp; pricing</a>
+            <a class="btn btn-primary" href="impact.html">Commercial impact</a>
             <a class="btn" href="work.html">Selected work</a>
             <a class="btn" href="contact.html#inquire">Describe your project</a>
           </div>
@@ -613,7 +613,7 @@ def build_home():
 
     <section class="section" aria-labelledby="services-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="services-h">Services</h2><a class="text-link" href="sprints.html">Fixed-scope sprints &amp; ROI</a></div>
+        <div class="section-head"><h2 class="section-title" id="services-h">Services</h2><a class="text-link" href="impact.html">Research to profit impact</a></div>
         <ul class="service-grid">{services}</ul>
         <div class="sprints">
           <h3>Engagement models</h3>
@@ -684,7 +684,7 @@ def build_services():
       <h1>{e(consulting["title"])}</h1>
       <p class="lede">{e(consulting["lede"])}</p>
       <div class="actions">
-        <a class="btn btn-primary" href="sprints.html">Fixed-scope sprints &amp; ROI</a>
+        <a class="btn btn-primary" href="impact.html">Research to profit impact</a>
         <a class="btn" href="ai-cooling-cfd.html">AI cooling CFD</a>
         <a class="btn" href="scientific-ai.html">Scientific AI &amp; OpenFOAM</a>
       </div>
@@ -1792,59 +1792,90 @@ def build_solutions():
         '\n  <script defer src="assets/v3/solutions.js?v=' + v("assets/v3/solutions.js") + '"></script>'
     )
 
-    # ---- 1. SPRINTS, PRICING & ROI ----
-    packages = [
-        ("Most Popular", "5 working days", "OpenFOAM / FEA Verification & Convergence Audit", "€1,400", "approx. $1,500 fixed scope", False,
-         "For teams stuck with diverging meshes, slow steady/transient runs, unphysical heat leakage, or suspect boundary conditions.",
-         ["Full mesh-independence & Grid Convergence Index (GCI) check", "Discrete energy & mass residual proof (< 10⁻⁶ / < 10⁻⁸)", "y+ turbulence / wall-function audit (RANS SST k-ω & CHT)", "Clean reproducible solver patch + technical memo"],
-         "ROI impact: Saves 2–6 weeks of stalled engineering debug time & catches faulty designs pre-prototype.",
-         "contact.html?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=Interested%20in%20the%205-Day%20OpenFOAM%20%2F%20FEA%20Verification%20Audit%20(%E2%82%AC1%2C400).#inquire"),
-        ("Highest Impact", "14 working days", "Cold Plate / Battery Thermal Digital Twin + POD Surrogate", "€4,200", "approx. $4,500 fixed milestone", True,
-         "Replace multi-hour 3D CFD loops with a physics-conserved PyTorch/JAX surrogate that runs in sub-millisecond inference with zero energy violation.",
-         ["Coupled CHT simulation matrix (OpenFOAM + C++17 FVM reference)", "5-member POD-conserved neural residual ensemble (< 0.1% energy error)", "Mahalanobis + epistemic OOD Trust Gate (100% OOD detection recall)", "Interactive Web/CLI parameter explorer + full training repository"],
-         "Profit gain: >10⁵× speedup (0.05 ms eval) + 57× lower energy drift than unconstrained MLPs.",
-         "contact.html?area=Scientific%20machine%20learning&timeline=2%E2%80%934%20weeks&summary=Interested%20in%20the%2014-Day%20Cold%20Plate%20%2F%20Battery%20Thermal%20Digital%20Twin%20(%E2%82%AC4%2C200).#inquire"),
-        ("Diagnostics & UQ", "10 working days", "Bayesian Calibration & Sensor Fault Inversion", "€3,200", "approx. $3,500 fixed scope", False,
-         "Turn noisy test-rig or field sensor CSV telemetry into calibrated physical parameters, error bars, and hidden defect probabilities.",
-         ["Hierarchical PyMC / emcee / Cobaya MCMC posterior pipeline", "Convergence verified across chains (R-hat <= 1.01) + posterior checks", "Injection-recovery validation (95% credible coverage tested cleanly)", "Automated diagnostic notebook flagging fouling & TIM delamination"],
-         "Risk reduction: Recovers hidden hardware degradation within 95% bounds across >90% of blind fault cases.",
-         "contact.html?area=Bayesian%20modelling%20or%20data%20analysis&timeline=Within%202%20weeks&summary=Interested%20in%20the%2010-Day%20Bayesian%20Calibration%20%26%20Fault%20Inversion%20Sprint%20(%E2%82%AC3%2C200).#inquire"),
-        ("AI Labs & R&D", "Flexible / Weekly", "Custom Physics SciML & Frontier Physics Benchmarks", "$110–$145 / hr", "or $1,800+ per benchmark pack", False,
-         "Built for frontier AI labs, post-training teams, and deep-tech R&D needing verifiable physics/math code, derivations, and adversarial eval suites.",
-         ["Multi-step graduate PDE, QFT, GR, and cosmology verification tasks", "50-digit arbitrary-precision cross-checks & unit-tested Python/C++", "Acoustic / optical / compactified soliton modeling workflows", "Rapid CET turnaround for strict technical review sprints"],
-         "Audit certainty: Zero black-box heuristics—every analytic step and numerical residual independently verified.",
-         "contact.html?area=AI%20evaluation%20and%20benchmark%20authoring&timeline=Within%202%20weeks&summary=Interested%20in%20Custom%20Physics%20SciML%20%2F%20Frontier%20Physics%20Benchmark%20work.#inquire"),
+    # ---- 1. RESEARCH-TO-PROFIT IMPACT & WORKFLOW ARCHITECTURE ----
+    tracks = [
+        ("Simulation Assurance", "Full verification report", "OpenFOAM &amp; FEA Convergence Assurance",
+         "For thermal, structural, and hardware teams losing weeks to diverging meshes, suspect turbulence wall functions, or unphysical heat leakage.",
+         ["Full mesh-independence & Grid Convergence Index (GCI) proof", "Discrete energy & mass residual certification (< 10⁻⁶ / < 10⁻⁸)", "y+ boundary-layer & coupled CHT solver audit (RANS SST k-ω)", "Reproducible solver patches + automated regression suite"],
+         "Profit lever: Prevents €50k–€250k+ faulty hardware respins and eliminates weeks of stalled pre-prototype debug.",
+         "contact.html?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=Interested%20in%20OpenFOAM%20%2F%20FEA%20Verification%20and%20Convergence%20Assurance.#inquire"),
+        ("Flagship Capability", "Full codebase ownership", "Cold Plate &amp; Battery Thermal Digital Twin + POD Surrogate",
+         "Eliminate multi-hour 3D CFD queues with a conservation-exact PyTorch/JAX surrogate running in sub-millisecond inference across unseen power maps.",
+         ["Coupled CHT simulation matrix (OpenFOAM + C++17 FVM reference)", "5-member POD-conserved neural residual ensemble (< 0.1% energy error)", "Mahalanobis + epistemic OOD Trust Gate (100% OOD detection recall)", "Zero-seat open-source deployment + interactive parameter explorer"],
+         "Margin impact: >10⁵× design throughput (0.05 ms eval) + 57× lower energy leakage than unconstrained neural nets.",
+         "contact.html?area=Scientific%20machine%20learning&timeline=2%E2%80%934%20weeks&summary=Interested%20in%20a%20Cold%20Plate%20or%20Battery%20Thermal%20Digital%20Twin%20%2B%20POD%20Surrogate.#inquire"),
+        ("Diagnostics &amp; UQ", "Calibrated risk bounds", "Bayesian Sensor Inversion &amp; Preventive Fault Detection",
+         "Turn noisy test-rig or field sensor CSV telemetry into calibrated physical parameters, error bars, and early degradation alerts.",
+         ["Hierarchical PyMC / emcee / Cobaya MCMC posterior pipeline", "Cross-chain convergence proof (R-hat <= 1.01) + posterior predictive checks", "Blind injection-recovery calibration (95% credible coverage tested)", "Automated diagnostic pipeline flagging TIM delamination & fouling"],
+         "Uptime protection: Recovers hidden degradation within 95% credible bounds across >90% of blind fault scenarios.",
+         "contact.html?area=Bayesian%20modelling%20or%20data%20analysis&timeline=Within%202%20weeks&summary=Interested%20in%20Bayesian%20Calibration%20and%20Sensor%20Fault%20Inversion.#inquire"),
+        ("AI Labs &amp; Frontier R&amp;D", "Deterministic graders", "Custom Scientific AI &amp; Frontier Physics Benchmark Suites",
+         "Designed for reasoning-model post-training teams and deep-tech R&amp;D requiring auditable derivations, symbolic verification, and executable C++/Python graders.",
+         ["Graduate PDE, QFT, GR, and cosmology verification tasks", "50-digit arbitrary-precision cross-checks & CI-ready unit tests", "Nonlinear dispersive, acoustic, and coupled soliton benchmarks", "Adversarial rubric design catching silent gauge & sign drift"],
+         "Audit certainty: Zero black-box guesswork—every analytical step and numerical residual verified to machine precision.",
+         "contact.html?area=AI%20evaluation%20and%20benchmark%20authoring&timeline=Within%202%20weeks&summary=Interested%20in%20Custom%20Physics%20SciML%20or%20Frontier%20Physics%20Benchmark%20work.#inquire"),
     ]
     pkg_html = ""
-    for tag, dur, title, price, subp, feat, desc, items, roi, href in packages:
+    for i, (tag, scope, title, desc, items, roi, href) in enumerate(tracks):
         lis = "".join(f"<li>{e(x)}</li>" for x in items)
-        cls = "sol-pkg featured" if feat else "sol-pkg"
+        cls = "sol-pkg featured" if i == 1 else "sol-pkg"
         pkg_html += f"""
           <li class="{cls}">
             <div>
-              <div class="sol-pkg-top"><span class="sol-badge">{e(tag)}</span><span class="sol-turnaround">{e(dur)}</span></div>
-              <h3>{e(title)}</h3>
-              <div class="sol-price"><strong>{e(price)}</strong><span>{e(subp)}</span></div>
-              <p class="sol-pkg-desc">{e(desc)}</p>
+              <div class="sol-pkg-top"><span class="sol-badge">{tag}</span><span class="sol-turnaround">{scope}</span></div>
+              <h3>{title}</h3>
+              <p class="sol-pkg-desc">{desc}</p>
               <ul class="sol-pkg-list" style="margin-top:.95rem">{lis}</ul>
             </div>
             <div>
-              <div class="sol-roi-pill">{e(roi)}</div>
-              <div class="actions" style="margin-top:1rem"><a class="btn btn-primary" href="{e(href)}">Select sprint &amp; prefill brief</a></div>
+              <div class="sol-roi-pill">{roi}</div>
+              <div class="actions" style="margin-top:1rem"><a class="btn btn-primary" href="{e(href)}">Scope technical brief</a></div>
             </div>
           </li>"""
 
-    sprints_body = f"""
+    bridges = [
+        ("arXiv:2509.06799 · arXiv:2611.08491", "Stability Walls &amp; High-Precision RG Flows → Pre-Prototype Respin Prevention",
+         "Three-loop renormalization group beta functions, Padé resummation, and multi-parameter stability boundaries verified to 50+ decimal digits.",
+         "Catches physical, structural, and numerical regime collapse before tooling or silicon tape-out—preventing €50k–€250k+ prototype respins."),
+        ("C++17 FVM · POD-Conserved Ensembles", "Exact Flux Conservation → >10⁵× Faster Design Loops Without License Bloat",
+         "Coupled conjugate heat transfer finite-volume solvers paired with global energy-conserving POD residual neural surrogates (0.057% balance error).",
+         "Compresses 2–6 hr 3D CFD queues to 0.05 ms while displacing €25k–€85k/yr in recurring commercial CAE seats across product variants."),
+        ("JWST Out-of-Field ML · Multi-Chain MCMC", "Blind Distribution-Shift Generalization → Field Uptime &amp; Sensor Margin",
+         "Tested non-Gaussian anomaly classification (0.984 AUC across held-out fields) and hierarchical MCMC inversion verified to R-hat &le; 1.002.",
+         "Detects early TIM delamination, microchannel fouling, and manufacturing drift within 95% credible intervals (91.7% recovery) before throttling."),
+        ("Annals of Physics 495 &amp; 496", "Covariant Phase-Space &amp; Symbolic PDE Pipelines → Verifiable Frontier AI",
+         "Closed-form relativistic dispersion relations, gauge-invariant perturbation operators, and automated SymPy-to-numerical cross-verification.",
+         "Equips reasoning-model post-training and defense/deep-tech teams with deterministic physics evaluation suites free of subtle hallucinated signs."),
+    ]
+    bridge_html = ""
+    for meta, title, r_core, p_mech in bridges:
+        bridge_html += f"""
+          <article class="sol-bridge-card">
+            <span class="sol-sec-tag">{meta}</span>
+            <h3>{title}</h3>
+            <div class="sol-bridge-split">
+              <div class="sol-bridge-col">
+                <span class="sol-bridge-label">Published Research Core</span>
+                <p>{r_core}</p>
+              </div>
+              <div class="sol-bridge-col">
+                <span class="sol-bridge-label">Commercial Profit Lever</span>
+                <p>{p_mech}</p>
+              </div>
+            </div>
+          </article>"""
+
+    impact_body = f"""
     <header class="sol-hero">
       <canvas class="sol-hero-canvas" data-sol-hero aria-hidden="true"></canvas>
       <div class="wrap sol-hero-grid">
         <div>
-          <p class="sol-kicker">Commercial sprints · Fixed-scope engineering deliverables</p>
-          <h1>Verified Physics Solvers, Priced for Immediate ROI</h1>
-          <p class="lede">Replace multi-hour commercial CFD bottlenecks and uncalibrated ML heuristics with open-source OpenFOAM/C++ verification, conservation-exact neural twins, and Bayesian fault diagnostics in 5 to 14 days.</p>
+          <p class="sol-kicker">Research to profit · Physics-grounded engineering impact</p>
+          <h1>How Fundamental Physics Solvers Drive Measurable Profit</h1>
+          <p class="lede">Slow commercial CFD queues, unconstrained black-box neural surrogates, and uncalibrated sensor drift impose a silent margin tax on R&amp;D teams. My published work in conservation-exact numerical solvers, stability analysis, and Bayesian inversion converts directly into faster product cycles, zero seat lock-in, and protected hardware yield.</p>
           <div class="actions">
-            <a class="btn btn-primary" href="#packages">View sprint packages</a>
-            <a class="btn" href="#roi">Calculate 12-month ROI</a>
+            <a class="btn btn-primary" href="#bridges">Research-to-profit matrix</a>
+            <a class="btn" href="#roi">Model 12-month margin impact</a>
             <a class="btn" href="ai-cooling-cfd.html">AI cooling CFD</a>
           </div>
         </div>
@@ -1852,7 +1883,7 @@ def build_solutions():
           <dl>
             <div><dt>Surrogate speedup</dt><dd>&gt;10⁵× vs. CFD</dd></div>
             <div><dt>Energy leakage gap</dt><dd>57× tighter vs. MLP</dd></div>
-            <div><dt>Turnaround window</dt><dd>5–14 days</dd></div>
+            <div><dt>JWST out-of-field ML</dt><dd>0.984 AUC</dd></div>
             <div><dt>Blind fault coverage</dt><dd>91.7% (95% CI)</dd></div>
           </dl>
         </aside>
@@ -1862,7 +1893,7 @@ def build_solutions():
     <section class="sol-kpi-band" aria-label="Measurable client gains">
       <div class="wrap">
         <dl class="sol-kpi-row">
-          <div><dt>Annual CAE seat licenses displaced</dt><dd>€28k–€84k</dd></div>
+          <div><dt>Annual CAE seat licenses displaced</dt><dd>€25k–€85k</dd></div>
           <div><dt>Verified POD inference latency</dt><dd>0.05 ms</dd></div>
           <div><dt>In-distribution error reduction</dt><dd>2.3× tighter</dd></div>
           <div><dt>OOD extrapolation trust recall</dt><dd>100.0%</dd></div>
@@ -1871,30 +1902,30 @@ def build_solutions():
     </section>
 
     <div class="wrap">
-      <section class="sol-section" id="packages" aria-labelledby="h-pkg">
+      <section class="sol-section" id="bridges" aria-labelledby="h-bridges">
         <div class="sol-sec-head">
-          <h2 id="h-pkg">Fixed-Scope Sprint Packages</h2>
-          <span class="sol-sec-tag">Direct B2B, Upwork, Kolabtree &amp; CET consulting scopes</span>
+          <h2 id="h-bridges">Translating Published Physics Into Corporate P&amp;L Value</h2>
+          <span class="sol-sec-tag">Direct mapping from peer-reviewed methods to business outcomes</span>
         </div>
-        <p class="sol-intro">Every sprint includes signed verification tests (grid independence, conservation residuals, or posterior coverage checks), documented reproduction code, and direct engineering handoff—zero license lock-in.</p>
-        <ul class="sol-packages">{pkg_html}</ul>
+        <p class="sol-intro">Companies rarely fail from a lack of software dashboards; they lose margin when approximations break outside training envelopes or meshes silently drift from physical conservation laws. Each pillar below turns exact theoretical tools into operational savings.</p>
+        <div class="sol-bridge-grid">{bridge_html}</div>
       </section>
 
       <section class="sol-section" id="roi" aria-labelledby="h-roi">
         <div class="sol-sec-head">
-          <h2 id="h-roi">12-Month Profit &amp; Payback Calculator</h2>
-          <span class="sol-sec-tag">Conservative margin impact vs. legacy commercial workflows</span>
+          <h2 id="h-roi">12-Month Profit &amp; Engineering Capacity Simulator</h2>
+          <span class="sol-sec-tag">Operational drag reduction vs. legacy commercial workflows</span>
         </div>
-        <p class="sol-intro">Estimate your 12-month savings from displacing commercial CAE seats, accelerating parametric design sweeps via conserved surrogates, and cutting hardware thermal/failure respin risk.</p>
+        <p class="sol-intro">Estimate annual operating margin retained and senior engineering hours reclaimed when OpenFOAM automation, conserved POD surrogates, and calibrated uncertainty quantification replace manual commercial solver queues.</p>
         <div class="sol-workbench" data-sol-roi>
           <div class="sol-wb-bar">
-            <span class="sol-wb-title">Economic &amp; Cycle-Time Comparison (Month 0 – Month 12)</span>
+            <span class="sol-wb-title">Cumulative Workflow Drag &amp; Retained Operating Margin (Month 0 – Month 12)</span>
             <a class="text-link" href="projects/thermal-digital-twin.html">Inspect underlying benchmark</a>
           </div>
           <div class="sol-wb-grid">
             <div class="sol-canvas-card">
-              <canvas width="640" height="360" role="img" aria-label="12-month cumulative cost and net margin retained chart"></canvas>
-              <div class="sol-canvas-cap"><span><strong>Conservative model:</strong> compares annual seat spend + 14% manual run touch time + 16% risk cost against a €4.2k OpenFOAM twin sprint.</span></div>
+              <canvas width="640" height="360" role="img" aria-label="12-month cumulative workflow cost and retained operating margin chart"></canvas>
+              <div class="sol-canvas-cap"><span><strong>Conservative model:</strong> compares legacy license spend + manual queuing drag + respin exposure against automated OpenFOAM and conserved-surrogate pipelines.</span></div>
             </div>
             <div class="sol-controls">
               <div class="sol-sliders">
@@ -1904,13 +1935,13 @@ def build_solutions():
                 {sol_slider("risk", "Respin / thermal risk / qtr", 5, 200, 5, 45, "€45k/qtr")}
               </div>
               <dl class="sol-out-grid">
-                <div><dt>Est. Year-1 net savings</dt><dd class="hot" data-kpi="gain">€54,000</dd></div>
-                <div><dt>First-year ROI multiple</dt><dd class="hot" data-kpi="mult">12.9× ROI</dd></div>
-                <div><dt>Payback break-even</dt><dd data-kpi="payback">1.1 months</dd></div>
-                <div><dt>Engineering hours saved</dt><dd data-kpi="hours">500 hrs/yr</dd></div>
+                <div><dt>Est. Year-1 margin retained</dt><dd class="hot" data-kpi="gain">€54,000</dd></div>
+                <div><dt>Throughput acceleration</dt><dd class="hot" data-kpi="mult">18× faster</dd></div>
+                <div><dt>Legacy workflow cost cut</dt><dd data-kpi="payback">78% reduction</dd></div>
+                <div><dt>Engineering hours reclaimed</dt><dd data-kpi="hours">500 hrs/yr</dd></div>
               </dl>
               <div class="actions" style="margin-top:.25rem">
-                <a class="btn btn-primary" data-sol-brief-link href="contact.html#inquire">Send this ROI profile as brief</a>
+                <a class="btn btn-primary" data-sol-brief-link href="contact.html#inquire">Send this impact profile as brief</a>
                 <a class="btn" href="ai-cooling-cfd.html">Try Cold-Plate Simulator</a>
               </div>
             </div>
@@ -1918,9 +1949,18 @@ def build_solutions():
         </div>
       </section>
 
+      <section class="sol-section" id="tracks" aria-labelledby="h-pkg">
+        <div class="sol-sec-head">
+          <h2 id="h-pkg">High-Relevance Engineering Engagement Tracks</h2>
+          <span class="sol-sec-tag">Custom scoped to technical bottleneck &amp; risk profile</span>
+        </div>
+        <p class="sol-intro">Every engagement ships with signed verification evidence (grid independence, discrete conservation residuals, or posterior coverage checks) and documented open-source code—giving internal R&amp;D teams full long-term ownership.</p>
+        <ul class="sol-packages">{pkg_html}</ul>
+      </section>
+
       <section class="sol-section" aria-labelledby="h-pil">
         <div class="sol-sec-head">
-          <h2 id="h-pil">Why Teams Switch From Generic Contractors</h2>
+          <h2 id="h-pil">Why Technical Leaders Prefer Verified Physics Over Generic Black Boxes</h2>
           <span class="sol-sec-tag">Quantitative proof over unverified colorful plots</span>
         </div>
         <ul class="sol-pillars">
@@ -1930,11 +1970,11 @@ def build_solutions():
         </ul>
       </section>
     </div>
-    {cta_band("Need a fast 5-day audit or 14-day digital twin?", "Send your geometry, solver bottleneck, or CSV telemetry and receive a concrete scope within one working day.")}"""
+    {cta_band("Want to measure where verified physics saves margin in your stack?", "Share your solver bottleneck, geometry, or noisy field dataset for a tailored technical assessment within one working day.")}"""
 
-    page("sprints.html", sprints_body,
-         title=f"Sprints, Pricing & ROI: Simulation & Physics Engineering | {NAME}",
-         description="Fixed-scope OpenFOAM, thermal digital twin, Bayesian UQ, and Scientific AI sprints priced for rapid ROI, license replacement, and measurable engineering gains.",
+    page("impact.html", impact_body,
+         title=f"Commercial Impact &amp; Research Translation | {NAME}",
+         description="How published research in exact conservation laws, perturbation stability walls, and Bayesian inversion translates into faster R&D throughput, seat independence, and hardware margin.",
          active="services", transparent=True, og_image="assets/og-thermal-twin.png", extra=sol_assets)
 
     # ---- 2. AI DATA CENTER COLD PLATE & LIQUID COOLING CFD ----
@@ -1948,7 +1988,7 @@ def build_solutions():
           <p class="lede">Air cooling breaks above ~1 kW per chip. Simulate coupled 2.5D/3D conjugate heat transfer, parallel-channel maldistribution, and real-time CDU fault diagnostics at 0.05 ms latency—stopping thermal throttling before silicon fails.</p>
           <div class="actions">
             <a class="btn btn-primary" href="#simulator">Run cold-plate simulator</a>
-            <a class="btn" href="sprints.html#packages">Book a 14-day twin sprint</a>
+            <a class="btn" href="impact.html#roi">Model cluster margin impact</a>
             <a class="btn" href="projects/thermal-digital-twin.html">View full FVM study</a>
           </div>
         </div>
@@ -1978,9 +2018,9 @@ def build_solutions():
       <section class="sol-section" id="simulator" aria-labelledby="h-cp">
         <div class="sol-sec-head">
           <h2 id="h-cp">Live Cold Plate Thermal &amp; Cluster OpEx Simulator</h2>
-          <span class="sol-sec-tag">Real-time junction hotspot, pressure drop ΔP &amp; rack-scale ROI</span>
+          <span class="sol-sec-tag">Real-time junction hotspot, pressure drop ΔP &amp; rack-scale margin</span>
         </div>
-        <p class="sol-intro">Sweep accelerator TDP up to 2,800 W, coolant flow rate, core-to-edge hotspot skew, and TIM fouling to watch junction temperature limits, pumping pressure drops, and cluster yield savings respond live.</p>
+        <p class="sol-intro">Sweep accelerator TDP up to 2,800 W, coolant flow rate, core-to-edge hotspot skew, and TIM fouling to watch junction temperature limits, pumping pressure drops, and cluster yield gains respond live.</p>
 
         <div class="sol-workbench" data-sol-coldplate>
           <div class="sol-wb-bar">
@@ -2008,8 +2048,8 @@ def build_solutions():
               </dl>
               <div class="sol-alert" data-cp-alert>Nominal Margin: POD surrogate tracks peak die temperature accurately.</div>
               <div class="actions" style="margin-top:.25rem">
-                <a class="btn btn-primary" href="contact.html?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=Looking%20for%20Cold-Plate%20CHT%20or%20Liquid%20Cooling%20Digital%20Twin%20support.#inquire">Book Cold-Plate CHT Sprint</a>
-                <a class="btn" href="sprints.html">See Sprint Pricing</a>
+                <a class="btn btn-primary" href="contact.html?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=Looking%20for%20Cold-Plate%20CHT%20or%20Liquid%20Cooling%20Digital%20Twin%20support.#inquire">Scope Cold-Plate Architecture</a>
+                <a class="btn" href="impact.html#roi">Full Profit Calculator</a>
               </div>
             </div>
           </div>
@@ -2024,22 +2064,22 @@ def build_solutions():
         <div class="sol-table-wrap">
           <table class="sol-table">
             <thead>
-              <tr><th>Approach</th><th>Eval Latency</th><th>Energy Balance Error</th><th>Out-of-Distribution Behavior</th><th>Commercial Cost</th></tr>
+              <tr><th>Approach</th><th>Eval Latency</th><th>Energy Balance Error</th><th>Out-of-Distribution Behavior</th><th>License &amp; Margin Impact</th></tr>
             </thead>
             <tbody>
-              <tr><td>Manual 3D Commercial CFD</td><td>2–6 hours / run</td><td>&lt; 0.1% (solver converged)</td><td>Accurate if re-meshed &amp; run manually</td><td>€25k–€85k/yr seats</td></tr>
-              <tr><td>Unconstrained Black-Box MLP</td><td>0.03 ms</td><td>3.27% ID → &gt;8% OOD</td><td>Silent unphysical drift on extreme power/flow skew</td><td>Hidden respin risk</td></tr>
-              <tr><td><strong>Conserved FVM + POD Digital Twin</strong></td><td><strong>0.05 ms (&gt;10⁵×)</strong></td><td><strong>0.057% (57× tighter)</strong></td><td><strong>100% OOD Trust Gate escalation + Bayesian UQ</strong></td><td><strong>Fixed €4.2k sprint · Zero seats</strong></td></tr>
+              <tr><td>Manual 3D Commercial CFD</td><td>2–6 hours / run</td><td>&lt; 0.1% (solver converged)</td><td>Accurate if re-meshed &amp; run manually</td><td>€25k–€85k/yr recurring seat bloat</td></tr>
+              <tr><td>Unconstrained Black-Box MLP</td><td>0.03 ms</td><td>3.27% ID → &gt;8% OOD</td><td>Silent unphysical drift on extreme power/flow skew</td><td>Hidden respin &amp; throttling risk</td></tr>
+              <tr><td><strong>Conserved FVM + POD Digital Twin</strong></td><td><strong>0.05 ms (&gt;10⁵×)</strong></td><td><strong>0.057% (57× tighter)</strong></td><td><strong>100% OOD Trust Gate escalation + Bayesian UQ</strong></td><td><strong>Full code ownership · Zero seat fees</strong></td></tr>
             </tbody>
           </table>
         </div>
       </section>
     </div>
-    {cta_band("Scaling liquid cooling plates or CDU telemetry?", "Bring your CAD footprint or OpenFOAM case for a verified 5-day convergence audit or 14-day neural twin.")}"""
+    {cta_band("Scaling liquid cooling plates or CDU telemetry?", "Bring your CAD footprint or OpenFOAM case for an open-source convergence audit and sub-millisecond thermal twin.")}"""
 
     page("ai-cooling-cfd.html", cp_body,
-         title=f"AI Cold Plate & Liquid Cooling CFD | {NAME}",
-         description="Direct-to-chip AI accelerator cold plate CFD, microchannel conjugate heat transfer, and sub-millisecond physics-conserved digital twins with real-time ROI metrics.",
+         title=f"AI Cold Plate &amp; Liquid Cooling CFD | {NAME}",
+         description="Direct-to-chip AI accelerator cold plate CFD, microchannel conjugate heat transfer, and sub-millisecond physics-conserved digital twins protecting rack yield.",
          active="services", transparent=True, og_image="assets/og-thermal-twin.png", extra=sol_assets)
 
     # ---- 3. SCIENTIFIC AI, OPENFOAM MIGRATION & FRONTIER BENCHMARKS ----
@@ -2050,11 +2090,11 @@ def build_solutions():
         <div>
           <p class="sol-kicker">Dual specialization · Industrial SciML &amp; Frontier Physics AI Evaluations</p>
           <h1>Physics-Constrained AI, OpenFOAM Migration &amp; Benchmark Suites</h1>
-          <p class="lede">For engineering R&amp;D teams cutting commercial license bloat without sacrificing conservation laws—and frontier AI labs hiring published computational physicists to write and audit rigorous mathematical benchmarks.</p>
+          <p class="lede">Built for engineering R&amp;D teams cutting commercial license bloat without sacrificing conservation laws—and frontier AI labs hiring published computational physicists to design, verify, and audit rigorous mathematical benchmarks.</p>
           <div class="actions">
             <a class="btn btn-primary" href="#sciml-bench">Inspect OOD benchmark</a>
             <a class="btn" href="#frontier-evals">AI lab benchmark rubric</a>
-            <a class="btn" href="sprints.html">Sprint rates &amp; pricing</a>
+            <a class="btn" href="impact.html#roi">Research-to-profit model</a>
           </div>
         </div>
         <aside class="sol-hero-proof" aria-label="Verification benchmarks">
@@ -2098,8 +2138,8 @@ def build_solutions():
                 <div><dt>Trust Gate status</dt><dd data-kpi="trust">OOD Flagged (100%)</dd></div>
               </dl>
               <div class="actions" style="margin-top:.25rem">
-                <a class="btn btn-primary" href="contact.html?area=Scientific%20machine%20learning&timeline=1%E2%80%933%20months&summary=Interested%20in%20Physics-Constrained%20Surrogate%20or%20OpenFOAM%20Migration.#inquire">Scope SciML / Migration Sprint</a>
-                <a class="btn" href="sprints.html">View all sprints</a>
+                <a class="btn btn-primary" href="contact.html?area=Scientific%20machine%20learning&timeline=1%E2%80%933%20months&summary=Interested%20in%20Physics-Constrained%20Surrogate%20or%20OpenFOAM%20Migration.#inquire">Scope SciML / Migration Work</a>
+                <a class="btn" href="impact.html">Explore full impact</a>
               </div>
             </div>
           </div>
@@ -2115,14 +2155,14 @@ def build_solutions():
         <ul class="sol-pillars">
           <li><div class="big-num">SymPy → C++</div><h3>Adversarial Derivation Traps</h3><p>Tasks across QFT beta functions, covariant GUP phase space, and GR perturbations designed specifically to catch subtle gauge, factor-of-two, and boundary-condition hallucinations.</p></li>
           <li><div class="big-num">50-Digit</div><h3>Exact Precision Validation</h3><p>Analytical closed forms cross-checked numerically to 50–60 decimal digits alongside finite-difference / RK4 / FVM unit tests so graders run deterministically in CI.</p></li>
-          <li><div class="big-num">$110–$145</div><h3>Rapid CET Authoring &amp; Audit</h3><p>Available for specialist physics evaluation cohorts, code-execution benchmarks, and live technical model grading directly from Florence (CET).</p></li>
+          <li><div class="big-num">R-hat &le; 1.01</div><h3>Published Audit Discipline</h3><p>Full-stack execution across theoretical derivations, automated benchmark harnesses, and statistical convergence diagnostics aligned with peer-review standards.</p></li>
         </ul>
       </section>
     </div>
-    {cta_band("Hiring for physics AI benchmarks or building a surrogate pipeline?", "Let's scope a fixed-cost surrogate proof of concept or specialist benchmark pack.")}"""
+    {cta_band("Hiring for physics AI benchmarks or building a surrogate pipeline?", "Share your validation goal or simulation pipeline and receive a concrete technical plan.")}"""
 
     page("scientific-ai.html", sciml_body,
-         title=f"Physics-Constrained AI, OpenFOAM & Benchmarks | {NAME}",
+         title=f"Physics-Constrained AI, OpenFOAM &amp; Benchmarks | {NAME}",
          description="Conservation-exact physics-informed neural surrogates, commercial CFD to OpenFOAM automation savings, and 50-digit verifiable frontier physics AI benchmarks.",
          active="services", transparent=True, og_image="assets/og-thermal-twin.png", extra=sol_assets)
 
@@ -2189,7 +2229,8 @@ REDIRECTS = {
     "world.html": "index.html", "news.html": "index.html", "quiet-hours.html": "index.html",
 "ideas.html": "research.html", "projects.html": "work.html",
     "cosmology.html": "research.html#theory", "computation.html": "work.html",
-    "engineering.html": "work.html#engineering", "consulting.html": "services.html", "cv.html": "about.html",
+    "engineering.html": "work.html#engineering", "consulting.html": "services.html",
+    "sprints.html": "impact.html", "cv.html": "about.html",
 }
 
 
@@ -2206,7 +2247,7 @@ def build_redirects():
 
 
 def build_sitemap():
-    pri = {"index.html": ("weekly", "1.0"), "services.html": ("monthly", "0.9"), "sprints.html": ("monthly", "0.9"),
+    pri = {"index.html": ("weekly", "1.0"), "services.html": ("monthly", "0.9"), "impact.html": ("monthly", "0.9"),
            "ai-cooling-cfd.html": ("monthly", "0.9"), "scientific-ai.html": ("monthly", "0.9"),
            "research.html": ("monthly", "0.9"), "quantum-worlds.html": ("monthly", "0.9"),
            "publications.html": ("weekly", "0.9"), "work.html": ("monthly", "0.8"),

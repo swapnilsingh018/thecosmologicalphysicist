@@ -161,7 +161,7 @@
     return { el: canvas, fn: draw };
   }
 
-  /* 1. Sprints Page: 12-Month Cumulative Profit / ROI Visualizer */
+  /* 1. Commercial Impact Page: 12-Month Margin & Capacity Gain Simulator (Rate-free) */
   function initRoi() {
     const root = document.querySelector('[data-sol-roi]');
     if (!root) return null;
@@ -192,23 +192,20 @@
       const hrs = Number(sliders.hrs.value);
       const riskQ = Number(sliders.risk.value) * 1000;
 
-      // Conservative 12-month cost + failure exposure comparison
+      // Conservative 12-month operational drag vs. conserved OpenFOAM + surrogate workflow (zero pricing baked in)
       const engHourly = 85;
-      const annualManualHrs = 4 * itersQ * hrs * 0.14; // engineering touch + bottleneck cost
-      const legacyAnnual = lic + annualManualHrs * engHourly + 4 * riskQ * 0.16;
+      const annualLegacyHrs = 4 * itersQ * hrs * 0.14;
+      const legacyAnnual = lic + annualLegacyHrs * engHourly + 4 * riskQ * 0.16;
 
-      // Sprint engagement investment (€4,200 core digital twin + migration setup)
-      const sprintFee = 4200;
-      const newAnnualHrs = 4 * itersQ * 0.08;
-      const sprintAnnual = sprintFee + newAnnualHrs * engHourly + 4 * riskQ * 0.035;
+      const annualTwinHrs = 4 * itersQ * 0.08;
+      const automatedAnnual = annualTwinHrs * engHourly + 4 * riskQ * 0.035;
 
-      const netSavings = Math.max(0, legacyAnnual - sprintAnnual);
-      const roiMult = netSavings / sprintFee;
-      const monthlyRate = (legacyAnnual - newAnnualHrs * engHourly - 4 * riskQ * 0.035) / 12;
-      const paybackWeeks = Math.max(0.8, (sprintFee / Math.max(100, monthlyRate)) * 4.33);
-      const hrsSaved = Math.max(0, annualManualHrs - newAnnualHrs);
+      const netSavings = Math.max(0, legacyAnnual - automatedAnnual);
+      const marginShare = Math.min(96, (netSavings / Math.max(1, legacyAnnual)) * 100);
+      const speedMult = Math.max(2, (annualLegacyHrs / Math.max(1, annualTwinHrs)));
+      const hrsSaved = Math.max(0, annualLegacyHrs - annualTwinHrs);
 
-      return { lic, itersQ, hrs, riskQ, legacyAnnual, sprintAnnual, netSavings, roiMult, paybackWeeks, hrsSaved, sprintFee };
+      return { lic, itersQ, hrs, riskQ, legacyAnnual, automatedAnnual, netSavings, marginShare, speedMult, hrsSaved };
     }
 
     function sync() {
@@ -218,13 +215,13 @@
       outs.hrs.textContent = `${d.hrs.toFixed(0)} hrs`;
       outs.risk.textContent = `€${(d.riskQ / 1000).toFixed(0)}k/qtr`;
 
-      kpis.gain.textContent = `€${Math.round(d.netSavings).toLocaleString('en-GB')}`;
-      kpis.mult.textContent = `${d.roiMult.toFixed(1)}× ROI`;
-      kpis.payback.textContent = `${d.paybackWeeks.toFixed(1)} weeks`;
+      kpis.gain.textContent = `€${Math.round(d.netSavings).toLocaleString('en-GB')}/yr`;
+      kpis.mult.textContent = `${d.speedMult.toFixed(0)}× throughput`;
+      kpis.payback.textContent = `${d.marginShare.toFixed(0)}% cost cut`;
       kpis.hours.textContent = `${Math.round(d.hrsSaved).toLocaleString('en-GB')} hrs/yr`;
 
       if (briefBtn) {
-        const msg = `Interested in a fixed-scope OpenFOAM + Conserved Surrogate Sprint.\nCurrent profile: €${(d.lic / 1000).toFixed(0)}k CAE licenses, ${d.itersQ} iterations/quarter (${d.hrs}h/run), ~€${(d.riskQ / 1000).toFixed(0)}k quarterly thermal/respin risk.\nEstimated 12-month savings: €${Math.round(d.netSavings).toLocaleString('en-GB')} (${d.roiMult.toFixed(1)}x ROI).`;
+        const msg = `Exploring simulation & physics-surrogate workflow acceleration.\nCurrent team profile: €${(d.lic / 1000).toFixed(0)}k annual CAE licensing, ${d.itersQ} iterations/quarter (${d.hrs}h/run), ~€${(d.riskQ / 1000).toFixed(0)}k quarterly thermal/respin exposure.\nEstimated Year-1 operational margin uplift: €${Math.round(d.netSavings).toLocaleString('en-GB')} (${Math.round(d.hrsSaved)} hrs/yr reclaimed).`;
         briefBtn.href = `contact.html?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=${encodeURIComponent(msg)}#inquire`;
       }
     }
@@ -240,9 +237,9 @@
       const ph = h - pad.t - pad.b;
 
       legendStrip(ctx, [
-        { color: p.coral, dashed: true, label: 'Legacy CAE + Respin Cost' },
-        { color: p.disk, label: 'OpenFOAM + Conserved Twin' },
-        { color: p.teal, label: 'Net Margin Retained' },
+        { color: p.coral, dashed: true, label: 'Status Quo Operational Drag' },
+        { color: p.disk, label: 'OpenFOAM + Conserved Surrogate Drag' },
+        { color: p.teal, label: 'Margin & Capacity Retained' },
       ], pad.l, 16, p);
 
       const yMax = Math.max(20000, d.legacyAnnual * 1.12);
@@ -264,16 +261,11 @@
         ctx.textAlign = 'right'; ctx.fillText(`€${Math.round(val / 1000)}k`, pad.l - 8, py + 4);
       }
 
-      const legAt = (m) => (d.legacyAnnual / 12) * m;
-      const newAt = (m) => d.sprintFee + ((d.sprintAnnual - d.sprintFee) / 12) * m;
-
-      // Shade positive net profit wedge after break-even
-      const mBE = Math.min(12, Math.max(0.2, (d.paybackWeeks / 52) * 12));
+      // Shade retained profit margin wedge across M0..M12
       ctx.beginPath();
-      ctx.moveTo(toX(mBE), toY(legAt(mBE)));
-      ctx.lineTo(toX(12), toY(legAt(12)));
-      ctx.lineTo(toX(12), toY(newAt(12)));
-      ctx.lineTo(toX(mBE), toY(newAt(mBE)));
+      ctx.moveTo(toX(0), toY(0));
+      ctx.lineTo(toX(12), toY(d.legacyAnnual));
+      ctx.lineTo(toX(12), toY(d.automatedAnnual));
       ctx.closePath();
       ctx.fillStyle = p.tealSoft;
       ctx.fill();
@@ -288,25 +280,16 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // New curve
+      // Automated workflow curve
       ctx.beginPath();
-      ctx.moveTo(toX(0), toY(d.sprintFee));
-      ctx.lineTo(toX(12), toY(d.sprintAnnual));
+      ctx.moveTo(toX(0), toY(0));
+      ctx.lineTo(toX(12), toY(d.automatedAnnual));
       ctx.strokeStyle = p.disk;
       ctx.lineWidth = 2.4;
       ctx.stroke();
 
-      // Break-even circle
-      if (mBE < 11.5) {
-        const bx = toX(mBE);
-        const by = toY(legAt(mBE));
-        ctx.beginPath(); ctx.arc(bx, by, 5, 0, Math.PI * 2);
-        ctx.fillStyle = p.ink; ctx.fill();
-        badge(ctx, `Break-even Wk ${d.paybackWeeks.toFixed(1)}`, Math.max(pad.l + 70, bx + 48), Math.max(pad.t + 16, by - 16), p.badgeBg, p.disk, p.ink);
-      }
-
-      badge(ctx, `+€${Math.round(d.netSavings / 1000)}k saved`, toX(10.6), toY(0.5 * (d.legacyAnnual + d.sprintAnnual)), p.badgeBg, p.teal, p.teal);
-      drawAxes(ctx, pad, w, h, 'months from sprint kickoff', p);
+      badge(ctx, `+€${Math.round(d.netSavings / 1000)}k margin retained`, toX(10.0), toY(0.54 * (d.legacyAnnual + d.automatedAnnual)), p.badgeBg, p.teal, p.teal);
+      drawAxes(ctx, pad, w, h, 'months in production deployment', p);
     }
 
     Object.values(sliders).forEach((s) => s.addEventListener('input', () => { sync(); draw(); }));

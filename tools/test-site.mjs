@@ -9,7 +9,7 @@ const read = f => readFileSync(join(root, f), 'utf8');
 const projects = JSON.parse(read('content/projects.json')).projects;
 const pubs = JSON.parse(read('content/publications.json'));
 
-const pages = ['index.html', 'services.html', 'sprints.html', 'ai-cooling-cfd.html', 'scientific-ai.html', 'work.html', 'research.html', 'quantum-worlds.html', 'publications.html', 'about.html', 'contact.html', 'lab.html', 'privacy.html',
+const pages = ['index.html', 'services.html', 'impact.html', 'ai-cooling-cfd.html', 'scientific-ai.html', 'work.html', 'research.html', 'quantum-worlds.html', 'publications.html', 'about.html', 'contact.html', 'lab.html', 'privacy.html',
   ...projects.filter(p => !p.href).map(p => `projects/${p.slug}.html`)];
 
 for (const page of pages) {
@@ -62,7 +62,7 @@ for (const f of ['lm-roman-10', 'lm-roman-10-italic', 'lm-math', 'crimson-pro', 
   assert.ok(existsSync(join(root, `assets/fonts/${f}.woff`)), `font ${f}`);
 
 // Retired pages redirect
-for (const old of ['world.html', 'news.html', 'ideas.html', 'projects.html', 'quiet-hours.html', 'cv.html', 'consulting.html'])
+for (const old of ['world.html', 'news.html', 'ideas.html', 'projects.html', 'quiet-hours.html', 'sprints.html', 'cv.html', 'consulting.html'])
   assert.match(read(old), /http-equiv="refresh"/, `${old} redirects`);
 
 // Generated pages are up to date with content/ (build is deterministic)

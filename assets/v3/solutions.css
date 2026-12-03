@@ -504,9 +504,71 @@
   margin: 0;
 }
 
+/* Research-to-Profit Translation Matrix */
+.sol-bridge-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sol-bridge-card {
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--surface);
+  padding: 1.45rem 1.55rem;
+  display: grid;
+  gap: .85rem;
+  align-content: space-between;
+  min-width: 0;
+  transition: border-color .2s ease;
+}
+
+.sol-bridge-card:hover {
+  border-color: var(--disk);
+}
+
+.sol-bridge-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1rem 1.35rem;
+  padding-top: .75rem;
+  border-top: 1px solid var(--rule);
+}
+
+.sol-bridge-col h4 {
+  font: 500 .74rem/1.3 var(--sans);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--disk);
+  margin: 0 0 .35rem;
+}
+
+.sol-bridge-col p {
+  margin: 0;
+  font-size: .96rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+@media (max-width: 980px) {
+  .sol-bridge-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .sol-bridge-split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 :root[data-theme="light"] .sol-pkg,
 :root[data-theme="light"] .sol-workbench,
-:root[data-theme="light"] .sol-pillars li {
+:root[data-theme="light"] .sol-pillars li,
+:root[data-theme="light"] .sol-bridge-card {
   box-shadow: 0 1px 0 rgba(29, 26, 22, .03), 0 10px 26px -22px rgba(29, 26, 22, .22);
 }
 
