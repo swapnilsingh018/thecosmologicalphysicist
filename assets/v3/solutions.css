@@ -1,0 +1,544 @@
+/* Commercial solutions, ROI calculators, and sprint architecture stylesheet */
+
+.sol-hero {
+  position: relative;
+  min-height: min(76svh, 40rem);
+  display: flex;
+  align-items: flex-end;
+  padding: calc(4.5rem + clamp(3rem, 7vw, 5.5rem)) 0 clamp(2.5rem, 5vw, 3.75rem);
+  border-bottom: 1px solid var(--rule);
+  background: #000;
+  color: #ece7dd;
+  overflow: hidden;
+  isolation: isolate;
+  --ink: #ece7dd;
+  --ink-2: #bdb7ab;
+  --ink-3: #8b857a;
+  --rule: #2b2924;
+  --rule-2: #46423a;
+  --disk: #e3a764;
+  --on-ink: #000;
+  --tint: rgba(236, 231, 221, .07);
+}
+
+.sol-hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: -2;
+}
+
+.sol-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .9) 0%, rgba(0, 0, 0, .62) 45%, rgba(0, 0, 0, .12) 100%),
+    linear-gradient(0deg, #000 0%, rgba(0, 0, 0, .32) 32%, rgba(0, 0, 0, 0) 70%);
+}
+
+.sol-hero-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr);
+  gap: 2rem 3rem;
+  align-items: end;
+}
+
+.sol-kicker {
+  font: 500 .8125rem/1.4 var(--sans);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--disk);
+  margin: 0 0 .9rem;
+}
+
+.sol-hero h1 {
+  font-size: clamp(2.55rem, 5.2vw, 4.4rem);
+  line-height: 1.03;
+  letter-spacing: -.012em;
+}
+
+.sol-hero .lede {
+  font-size: clamp(1.18rem, 1.75vw, 1.42rem);
+  line-height: 1.48;
+  color: var(--ink-2);
+  max-width: 40rem;
+  margin-top: 1.2rem;
+}
+
+.sol-hero-proof {
+  border: 1px solid var(--rule-2);
+  background: rgba(8, 8, 8, .82);
+  border-radius: 2px;
+  padding: 1.15rem 1.3rem;
+}
+
+.sol-hero-proof dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .9rem 1.2rem;
+}
+
+.sol-hero-proof dt {
+  font: 400 .75rem/1.3 var(--sans);
+  color: var(--ink-3);
+}
+
+.sol-hero-proof dd {
+  margin: .15rem 0 0;
+  font: 400 1.35rem/1.15 var(--display);
+  color: var(--disk);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* KPI strip */
+.sol-kpi-band {
+  border-bottom: 1px solid var(--rule);
+  background: var(--band-bg);
+}
+
+.sol-kpi-row {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin: 0;
+}
+
+.sol-kpi-row > div {
+  display: flex;
+  flex-direction: column-reverse;
+  justify-content: flex-end;
+  gap: .35rem;
+  padding: 1.65rem 1.25rem 1.65rem 0;
+}
+
+.sol-kpi-row > div + div {
+  padding-left: 1.25rem;
+  border-left: 1px solid var(--rule);
+}
+
+.sol-kpi-row dt {
+  font: 400 .8125rem/1.4 var(--sans);
+  color: var(--ink-3);
+}
+
+.sol-kpi-row dd {
+  margin: 0;
+  font: 400 clamp(1.75rem, 2.8vw, 2.35rem)/1.05 var(--display);
+  color: var(--disk);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+/* Sections */
+.sol-section {
+  padding-top: clamp(4rem, 7.5vw, 6.25rem);
+  scroll-margin-top: 6rem;
+}
+
+.sol-sec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .75rem 2rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--rule);
+  margin-bottom: 1.25rem;
+}
+
+.sol-sec-head h2 {
+  font-size: clamp(1.85rem, 3.1vw, 2.45rem);
+}
+
+.sol-sec-tag {
+  font: 400 .8125rem/1.3 var(--sans);
+  color: var(--disk);
+}
+
+.sol-intro {
+  max-width: 48rem;
+  color: var(--ink-2);
+  font-size: 1.18rem;
+  line-height: 1.56;
+  margin-bottom: 2rem;
+}
+
+/* Sprint Pricing Grid */
+.sol-packages {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sol-pkg {
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--surface);
+  padding: 1.6rem 1.65rem;
+  display: grid;
+  gap: 1rem;
+  align-content: space-between;
+  min-width: 0;
+  transition: border-color .2s ease;
+}
+
+.sol-pkg.featured {
+  border-color: var(--disk);
+  background: var(--surface-2);
+}
+
+.sol-pkg:hover {
+  border-color: var(--disk);
+}
+
+.sol-pkg-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: .5rem 1rem;
+}
+
+.sol-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: .22rem .58rem;
+  border: 1px solid var(--rule-2);
+  border-radius: 2px;
+  font: 500 .74rem/1.2 var(--sans);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--disk);
+  background: var(--tint);
+}
+
+.sol-turnaround {
+  font: 400 .8125rem/1.3 var(--sans);
+  color: var(--ink-3);
+}
+
+.sol-pkg h3 {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  margin: .35rem 0 0;
+}
+
+.sol-price {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .35rem .85rem;
+  margin: .35rem 0;
+}
+
+.sol-price strong {
+  font: 400 2rem/1.1 var(--display);
+  color: var(--ink);
+  font-variant-numeric: lining-nums;
+}
+
+.sol-price span {
+  font: 400 .875rem/1.4 var(--sans);
+  color: var(--ink-3);
+}
+
+.sol-pkg-desc {
+  color: var(--ink-2);
+  font-size: 1.05rem;
+  line-height: 1.52;
+  margin: 0;
+}
+
+.sol-pkg-list {
+  list-style: none;
+  margin: 0;
+  padding: .85rem 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+  display: grid;
+  gap: .45rem;
+}
+
+.sol-pkg-list li {
+  position: relative;
+  padding-left: 1.15rem;
+  font: 400 .9rem/1.45 var(--sans);
+  color: var(--ink-2);
+}
+
+.sol-pkg-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .68em;
+  width: .5rem;
+  height: 1px;
+  background: var(--disk);
+}
+
+.sol-roi-pill {
+  font: 500 .8125rem/1.4 var(--sans);
+  color: var(--ink);
+  padding: .55rem .8rem;
+  border-left: 2px solid var(--disk);
+  background: var(--bg);
+}
+
+/* Interactive Commercial Calculator & Workbench */
+.sol-workbench {
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--band-bg);
+  overflow: hidden;
+}
+
+.sol-wb-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.25rem;
+  padding: .9rem 1.35rem;
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface);
+}
+
+.sol-wb-title {
+  font: 500 .875rem/1.3 var(--sans);
+  color: var(--ink);
+}
+
+.sol-wb-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: 1.65rem 2.25rem;
+  padding: clamp(1.15rem, 2.8vw, 1.85rem);
+  align-items: start;
+}
+
+.sol-canvas-card {
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.sol-canvas-card canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.sol-canvas-cap {
+  padding: .55rem .85rem;
+  border-top: 1px solid var(--rule);
+  font: 400 .8rem/1.4 var(--sans);
+  color: var(--ink-3);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .35rem 1rem;
+}
+
+.sol-canvas-cap strong {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.sol-controls {
+  display: grid;
+  gap: 1.05rem;
+  align-content: start;
+}
+
+.sol-sliders {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem 1rem;
+}
+
+.sol-slider {
+  display: grid;
+  gap: .35rem;
+  font: 400 .8125rem/1.35 var(--sans);
+  color: var(--ink-2);
+}
+
+.sol-slider-top {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  align-items: baseline;
+}
+
+.sol-slider output {
+  color: var(--disk);
+  font-variant-numeric: lining-nums tabular-nums;
+  font-weight: 500;
+}
+
+.sol-slider input[type="range"] {
+  width: 100%;
+  accent-color: var(--disk);
+  cursor: pointer;
+}
+
+.sol-out-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem 1rem;
+  margin: 0;
+  padding: 1rem 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.sol-out-grid > div {
+  display: grid;
+  gap: .15rem;
+}
+
+.sol-out-grid dt {
+  font: 400 .75rem/1.3 var(--sans);
+  color: var(--ink-3);
+}
+
+.sol-out-grid dd {
+  margin: 0;
+  font: 400 1.42rem/1.15 var(--display);
+  color: var(--ink);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.sol-out-grid dd.hot {
+  color: var(--disk);
+}
+
+.sol-alert {
+  padding: .7rem .9rem;
+  border: 1px solid var(--rule-2);
+  border-radius: 2px;
+  font: 500 .8125rem/1.45 var(--sans);
+  color: var(--ink);
+  background: var(--tint);
+}
+
+.sol-alert.warn {
+  border-color: #d96b43;
+  background: rgba(217, 107, 67, .14);
+}
+
+/* Comparison table */
+.sol-table-wrap {
+  overflow-x: auto;
+  margin-top: 1.5rem;
+}
+
+.sol-table {
+  width: 100%;
+  border-collapse: collapse;
+  font: 400 .9375rem/1.5 var(--sans);
+}
+
+.sol-table th,
+.sol-table td {
+  text-align: left;
+  padding: .85rem 1rem .85rem 0;
+  border-bottom: 1px solid var(--rule);
+  vertical-align: top;
+}
+
+.sol-table th {
+  font-weight: 500;
+  font-size: .8125rem;
+  color: var(--ink-3);
+  border-top: 1px solid var(--rule);
+}
+
+.sol-table td strong {
+  color: var(--disk);
+  font-weight: 500;
+}
+
+/* 3-col value pillars */
+.sol-pillars {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sol-pillars li {
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--surface);
+  padding: 1.35rem 1.4rem;
+}
+
+.sol-pillars .big-num {
+  font: 400 clamp(1.85rem, 3vw, 2.4rem)/1.05 var(--display);
+  color: var(--disk);
+  margin-bottom: .55rem;
+  font-variant-numeric: lining-nums;
+}
+
+.sol-pillars h3 {
+  font-size: 1.22rem;
+  margin-bottom: .5rem;
+}
+
+.sol-pillars p {
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+  margin: 0;
+}
+
+:root[data-theme="light"] .sol-pkg,
+:root[data-theme="light"] .sol-workbench,
+:root[data-theme="light"] .sol-pillars li {
+  box-shadow: 0 1px 0 rgba(29, 26, 22, .03), 0 10px 26px -22px rgba(29, 26, 22, .22);
+}
+
+@media (max-width: 980px) {
+  .sol-hero-grid,
+  .sol-wb-grid,
+  .sol-packages {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sol-kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sol-kpi-row > div:nth-child(odd) {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .sol-kpi-row > div {
+    border-bottom: 1px solid var(--rule);
+  }
+  .sol-pillars {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 600px) {
+  .sol-kpi-row,
+  .sol-sliders,
+  .sol-out-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sol-kpi-row > div {
+    border-left: 0 !important;
+    padding-left: 0 !important;
+  }
+}

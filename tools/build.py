@@ -176,8 +176,10 @@ def footer(prefix=""):
     links = "".join(f'<li><a href="{e(l["href"])}">{e(l["label"])}</a></li>' for l in LINKS)
     services = "".join(f'<li><a href="{prefix}services.html#{s["id"]}">{e(s["title"])}</a></li>' for s in consulting["services"])
     pages = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in
-                    [("Work", "work.html"), ("Research", "research.html"), ("Quantum worlds", "quantum-worlds.html"),
-                     ("Publications", "publications.html"), ("Interactive lab", "lab.html"), ("About", "about.html")])
+                    [("Work", "work.html"), ("Sprints &amp; ROI", "sprints.html"), ("AI cooling CFD", "ai-cooling-cfd.html"),
+                     ("Scientific AI", "scientific-ai.html"), ("Research", "research.html"),
+                     ("Quantum worlds", "quantum-worlds.html"), ("Publications", "publications.html"),
+                     ("Interactive lab", "lab.html"), ("About", "about.html")])
     return f"""
   <footer class="site-footer" id="contact">
     <div class="wrap top">
@@ -591,7 +593,8 @@ def build_home():
           <h1 id="name">{e(NAME)}</h1>
           <p class="lede">{e(profile["lede"])}</p>
           <div class="actions">
-            <a class="btn btn-primary" href="work.html">Selected work</a>
+            <a class="btn btn-primary" href="sprints.html">Sprints &amp; pricing</a>
+            <a class="btn" href="work.html">Selected work</a>
             <a class="btn" href="contact.html#inquire">Describe your project</a>
           </div>
           <p class="hero-meta">{e(profile["availability"])}</p>
@@ -610,7 +613,7 @@ def build_home():
 
     <section class="section" aria-labelledby="services-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="services-h">Services</h2><a class="text-link" href="services.html">All services</a></div>
+        <div class="section-head"><h2 class="section-title" id="services-h">Services</h2><a class="text-link" href="sprints.html">Fixed-scope sprints &amp; ROI</a></div>
         <ul class="service-grid">{services}</ul>
         <div class="sprints">
           <h3>Engagement models</h3>
@@ -680,6 +683,11 @@ def build_services():
     <header class="page-head"><div class="wrap">
       <h1>{e(consulting["title"])}</h1>
       <p class="lede">{e(consulting["lede"])}</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="sprints.html">Fixed-scope sprints &amp; ROI</a>
+        <a class="btn" href="ai-cooling-cfd.html">AI cooling CFD</a>
+        <a class="btn" href="scientific-ai.html">Scientific AI &amp; OpenFOAM</a>
+      </div>
       <ul class="toc">{toc}</ul>
     </div></header>
     <div class="wrap">
@@ -1771,6 +1779,355 @@ def build_quantum_worlds():
     )
 
 
+def build_solutions():
+    def sol_slider(name, label, lo, hi, step, val, default_txt):
+        return (
+            f'<label class="sol-slider"><span class="sol-slider-top"><span>{label}</span>'
+            f'<output data-out="{name}">{default_txt}</output></span>'
+            f'<input type="range" name="{name}" min="{lo}" max="{hi}" step="{step}" value="{val}"></label>'
+        )
+
+    sol_assets = (
+        '\n  <link rel="stylesheet" href="assets/v3/solutions.css?v=' + v("assets/v3/solutions.css") + '">'
+        '\n  <script defer src="assets/v3/solutions.js?v=' + v("assets/v3/solutions.js") + '"></script>'
+    )
+
+    # ---- 1. SPRINTS, PRICING & ROI ----
+    packages = [
+        ("Most Popular", "5 working days", "OpenFOAM / FEA Verification & Convergence Audit", "€1,400", "approx. $1,500 fixed scope", False,
+         "For teams stuck with diverging meshes, slow steady/transient runs, unphysical heat leakage, or suspect boundary conditions.",
+         ["Full mesh-independence & Grid Convergence Index (GCI) check", "Discrete energy & mass residual proof (< 10⁻⁶ / < 10⁻⁸)", "y+ turbulence / wall-function audit (RANS SST k-ω & CHT)", "Clean reproducible solver patch + technical memo"],
+         "ROI impact: Saves 2–6 weeks of stalled engineering debug time & catches faulty designs pre-prototype.",
+         "contact.html?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=Interested%20in%20the%205-Day%20OpenFOAM%20%2F%20FEA%20Verification%20Audit%20(%E2%82%AC1%2C400).#inquire"),
+        ("Highest Impact", "14 working days", "Cold Plate / Battery Thermal Digital Twin + POD Surrogate", "€4,200", "approx. $4,500 fixed milestone", True,
+         "Replace multi-hour 3D CFD loops with a physics-conserved PyTorch/JAX surrogate that runs in sub-millisecond inference with zero energy violation.",
+         ["Coupled CHT simulation matrix (OpenFOAM + C++17 FVM reference)", "5-member POD-conserved neural residual ensemble (< 0.1% energy error)", "Mahalanobis + epistemic OOD Trust Gate (100% OOD detection recall)", "Interactive Web/CLI parameter explorer + full training repository"],
+         "Profit gain: >10⁵× speedup (0.05 ms eval) + 57× lower energy drift than unconstrained MLPs.",
+         "contact.html?area=Scientific%20machine%20learning&timeline=2%E2%80%934%20weeks&summary=Interested%20in%20the%2014-Day%20Cold%20Plate%20%2F%20Battery%20Thermal%20Digital%20Twin%20(%E2%82%AC4%2C200).#inquire"),
+        ("Diagnostics & UQ", "10 working days", "Bayesian Calibration & Sensor Fault Inversion", "€3,200", "approx. $3,500 fixed scope", False,
+         "Turn noisy test-rig or field sensor CSV telemetry into calibrated physical parameters, error bars, and hidden defect probabilities.",
+         ["Hierarchical PyMC / emcee / Cobaya MCMC posterior pipeline", "Convergence verified across chains (R-hat <= 1.01) + posterior checks", "Injection-recovery validation (95% credible coverage tested cleanly)", "Automated diagnostic notebook flagging fouling & TIM delamination"],
+         "Risk reduction: Recovers hidden hardware degradation within 95% bounds across >90% of blind fault cases.",
+         "contact.html?area=Bayesian%20modelling%20or%20data%20analysis&timeline=Within%202%20weeks&summary=Interested%20in%20the%2010-Day%20Bayesian%20Calibration%20%26%20Fault%20Inversion%20Sprint%20(%E2%82%AC3%2C200).#inquire"),
+        ("AI Labs & R&D", "Flexible / Weekly", "Custom Physics SciML & Frontier Physics Benchmarks", "$110–$145 / hr", "or $1,800+ per benchmark pack", False,
+         "Built for frontier AI labs, post-training teams, and deep-tech R&D needing verifiable physics/math code, derivations, and adversarial eval suites.",
+         ["Multi-step graduate PDE, QFT, GR, and cosmology verification tasks", "50-digit arbitrary-precision cross-checks & unit-tested Python/C++", "Acoustic / optical / compactified soliton modeling workflows", "Rapid CET turnaround for strict technical review sprints"],
+         "Audit certainty: Zero black-box heuristics—every analytic step and numerical residual independently verified.",
+         "contact.html?area=AI%20evaluation%20and%20benchmark%20authoring&timeline=Within%202%20weeks&summary=Interested%20in%20Custom%20Physics%20SciML%20%2F%20Frontier%20Physics%20Benchmark%20work.#inquire"),
+    ]
+    pkg_html = ""
+    for tag, dur, title, price, subp, feat, desc, items, roi, href in packages:
+        lis = "".join(f"<li>{e(x)}</li>" for x in items)
+        cls = "sol-pkg featured" if feat else "sol-pkg"
+        pkg_html += f"""
+          <li class="{cls}">
+            <div>
+              <div class="sol-pkg-top"><span class="sol-badge">{e(tag)}</span><span class="sol-turnaround">{e(dur)}</span></div>
+              <h3>{e(title)}</h3>
+              <div class="sol-price"><strong>{e(price)}</strong><span>{e(subp)}</span></div>
+              <p class="sol-pkg-desc">{e(desc)}</p>
+              <ul class="sol-pkg-list" style="margin-top:.95rem">{lis}</ul>
+            </div>
+            <div>
+              <div class="sol-roi-pill">{e(roi)}</div>
+              <div class="actions" style="margin-top:1rem"><a class="btn btn-primary" href="{e(href)}">Select sprint &amp; prefill brief</a></div>
+            </div>
+          </li>"""
+
+    sprints_body = f"""
+    <header class="sol-hero">
+      <canvas class="sol-hero-canvas" data-sol-hero aria-hidden="true"></canvas>
+      <div class="wrap sol-hero-grid">
+        <div>
+          <p class="sol-kicker">Commercial sprints · Fixed-scope engineering deliverables</p>
+          <h1>Verified Physics Solvers, Priced for Immediate ROI</h1>
+          <p class="lede">Replace multi-hour commercial CFD bottlenecks and uncalibrated ML heuristics with open-source OpenFOAM/C++ verification, conservation-exact neural twins, and Bayesian fault diagnostics in 5 to 14 days.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#packages">View sprint packages</a>
+            <a class="btn" href="#roi">Calculate 12-month ROI</a>
+            <a class="btn" href="ai-cooling-cfd.html">AI cooling CFD</a>
+          </div>
+        </div>
+        <aside class="sol-hero-proof" aria-label="Verified performance gains">
+          <dl>
+            <div><dt>Surrogate speedup</dt><dd>&gt;10⁵× vs. CFD</dd></div>
+            <div><dt>Energy leakage gap</dt><dd>57× tighter vs. MLP</dd></div>
+            <div><dt>Turnaround window</dt><dd>5–14 days</dd></div>
+            <div><dt>Blind fault coverage</dt><dd>91.7% (95% CI)</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </header>
+
+    <section class="sol-kpi-band" aria-label="Measurable client gains">
+      <div class="wrap">
+        <dl class="sol-kpi-row">
+          <div><dt>Annual CAE seat licenses displaced</dt><dd>€28k–€84k</dd></div>
+          <div><dt>Verified POD inference latency</dt><dd>0.05 ms</dd></div>
+          <div><dt>In-distribution error reduction</dt><dd>2.3× tighter</dd></div>
+          <div><dt>OOD extrapolation trust recall</dt><dd>100.0%</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section class="sol-section" id="packages" aria-labelledby="h-pkg">
+        <div class="sol-sec-head">
+          <h2 id="h-pkg">Fixed-Scope Sprint Packages</h2>
+          <span class="sol-sec-tag">Direct B2B, Upwork, Kolabtree &amp; CET consulting scopes</span>
+        </div>
+        <p class="sol-intro">Every sprint includes signed verification tests (grid independence, conservation residuals, or posterior coverage checks), documented reproduction code, and direct engineering handoff—zero license lock-in.</p>
+        <ul class="sol-packages">{pkg_html}</ul>
+      </section>
+
+      <section class="sol-section" id="roi" aria-labelledby="h-roi">
+        <div class="sol-sec-head">
+          <h2 id="h-roi">12-Month Profit &amp; Payback Calculator</h2>
+          <span class="sol-sec-tag">Conservative margin impact vs. legacy commercial workflows</span>
+        </div>
+        <p class="sol-intro">Estimate your 12-month savings from displacing commercial CAE seats, accelerating parametric design sweeps via conserved surrogates, and cutting hardware thermal/failure respin risk.</p>
+        <div class="sol-workbench" data-sol-roi>
+          <div class="sol-wb-bar">
+            <span class="sol-wb-title">Economic &amp; Cycle-Time Comparison (Month 0 – Month 12)</span>
+            <a class="text-link" href="projects/thermal-digital-twin.html">Inspect underlying benchmark</a>
+          </div>
+          <div class="sol-wb-grid">
+            <div class="sol-canvas-card">
+              <canvas width="640" height="360" role="img" aria-label="12-month cumulative cost and net margin retained chart"></canvas>
+              <div class="sol-canvas-cap"><span><strong>Conservative model:</strong> compares annual seat spend + 14% manual run touch time + 16% risk cost against a €4.2k OpenFOAM twin sprint.</span></div>
+            </div>
+            <div class="sol-controls">
+              <div class="sol-sliders">
+                {sol_slider("lic", "Commercial CAE spend", 0, 90, 2, 32, "€32k/yr")}
+                {sol_slider("iters", "Design sweeps / qtr", 20, 400, 10, 120, "120/qtr")}
+                {sol_slider("hrs", "Legacy hours / run", 1, 36, 1, 8, "8 hrs")}
+                {sol_slider("risk", "Respin / thermal risk / qtr", 5, 200, 5, 45, "€45k/qtr")}
+              </div>
+              <dl class="sol-out-grid">
+                <div><dt>Est. Year-1 net savings</dt><dd class="hot" data-kpi="gain">€54,000</dd></div>
+                <div><dt>First-year ROI multiple</dt><dd class="hot" data-kpi="mult">12.9× ROI</dd></div>
+                <div><dt>Payback break-even</dt><dd data-kpi="payback">1.1 months</dd></div>
+                <div><dt>Engineering hours saved</dt><dd data-kpi="hours">500 hrs/yr</dd></div>
+              </dl>
+              <div class="actions" style="margin-top:.25rem">
+                <a class="btn btn-primary" data-sol-brief-link href="contact.html#inquire">Send this ROI profile as brief</a>
+                <a class="btn" href="ai-cooling-cfd.html">Try Cold-Plate Simulator</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sol-section" aria-labelledby="h-pil">
+        <div class="sol-sec-head">
+          <h2 id="h-pil">Why Teams Switch From Generic Contractors</h2>
+          <span class="sol-sec-tag">Quantitative proof over unverified colorful plots</span>
+        </div>
+        <ul class="sol-pillars">
+          <li><div class="big-num">0.057%</div><h3>Energy-Conserved AI</h3><p>Global flux projection eliminates the 3.27%+ energy violation seen in standard black-box PyTorch/PINN surrogates on unseen extreme loads.</p></li>
+          <li><div class="big-num">0.49%</div><h3>Verified Grid Convergence</h3><p>Every CFD &amp; FEA deliverable ships with multi-grid Richardson GCI bounds and strict residual budgets before any design decision relies on it.</p></li>
+          <li><div class="big-num">91.7%</div><h3>Calibrated Uncertainty</h3><p>Bayesian MCMC inversion quantifies TIM delamination and microchannel fouling within honest 95% credible intervals instead of deterministic guesses.</p></li>
+        </ul>
+      </section>
+    </div>
+    {cta_band("Need a fast 5-day audit or 14-day digital twin?", "Send your geometry, solver bottleneck, or CSV telemetry and receive a concrete scope within one working day.")}"""
+
+    page("sprints.html", sprints_body,
+         title=f"Sprints, Pricing & ROI: Simulation & Physics Engineering | {NAME}",
+         description="Fixed-scope OpenFOAM, thermal digital twin, Bayesian UQ, and Scientific AI sprints priced for rapid ROI, license replacement, and measurable engineering gains.",
+         active="services", transparent=True, og_image="assets/og-thermal-twin.png", extra=sol_assets)
+
+    # ---- 2. AI DATA CENTER COLD PLATE & LIQUID COOLING CFD ----
+    cp_body = f"""
+    <header class="sol-hero">
+      <canvas class="sol-hero-canvas" data-sol-hero aria-hidden="true"></canvas>
+      <div class="wrap sol-hero-grid">
+        <div>
+          <p class="sol-kicker">Market focus · 1,000W–2,800W+ AI Accelerator Thermal Engineering</p>
+          <h1>Direct-to-Chip Cold Plate &amp; Liquid Cooling Digital Twins</h1>
+          <p class="lede">Air cooling breaks above ~1 kW per chip. Simulate coupled 2.5D/3D conjugate heat transfer, parallel-channel maldistribution, and real-time CDU fault diagnostics at 0.05 ms latency—stopping thermal throttling before silicon fails.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#simulator">Run cold-plate simulator</a>
+            <a class="btn" href="sprints.html#packages">Book a 14-day twin sprint</a>
+            <a class="btn" href="projects/thermal-digital-twin.html">View full FVM study</a>
+          </div>
+        </div>
+        <aside class="sol-hero-proof" aria-label="Cold plate verification record">
+          <dl>
+            <div><dt>Tested accelerator load</dt><dd>1.0–2.95 kW</dd></div>
+            <div><dt>Discrete energy error</dt><dd>&lt;10⁻⁸ FVM</dd></div>
+            <div><dt>Fine-grid CHT GCI</dt><dd>0.49%</dd></div>
+            <div><dt>Surrogate speedup</dt><dd>&gt;10⁵× vs. 3D</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </header>
+
+    <section class="sol-kpi-band" aria-label="Commercial cooling advantages">
+      <div class="wrap">
+        <dl class="sol-kpi-row">
+          <div><dt>ID temperature RMSE</dt><dd>1.34 °C</dd></div>
+          <div><dt>Energy conservation error</dt><dd>0.057%</dd></div>
+          <div><dt>Speed vs. 96×96 FVM</dt><dd>10,300×</dd></div>
+          <div><dt>Out-of-distribution recall</dt><dd>100.0%</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <section class="sol-section" id="simulator" aria-labelledby="h-cp">
+        <div class="sol-sec-head">
+          <h2 id="h-cp">Live Cold Plate Thermal &amp; Cluster OpEx Simulator</h2>
+          <span class="sol-sec-tag">Real-time junction hotspot, pressure drop ΔP &amp; rack-scale ROI</span>
+        </div>
+        <p class="sol-intro">Sweep accelerator TDP up to 2,800 W, coolant flow rate, core-to-edge hotspot skew, and TIM fouling to watch junction temperature limits, pumping pressure drops, and cluster yield savings respond live.</p>
+
+        <div class="sol-workbench" data-sol-coldplate>
+          <div class="sol-wb-bar">
+            <span class="sol-wb-title">Multi-Die Microchannel Thermal Field &amp; Axial Profile</span>
+            <a class="text-link" href="scientific-ai.html">Compare POD vs. Black-Box MLP</a>
+          </div>
+          <div class="sol-wb-grid">
+            <div class="sol-canvas-card">
+              <canvas width="680" height="365" role="img" aria-label="2D silicon die temperature heatmap and axial microchannel cooling profile"></canvas>
+              <div class="sol-canvas-cap"><span><strong>Live coupled model:</strong> left shows 2D die thermal field across parallel channels; right plots peak silicon vs. 85 °C throttle limit.</span></div>
+            </div>
+            <div class="sol-controls">
+              <div class="sol-sliders">
+                {sol_slider("tdp", "Accelerator TDP", 600, 2800, 50, 1600, "1600 W")}
+                {sol_slider("flow", "Coolant flow rate", 0.8, 4.0, 0.1, 2.0, "2.0 L/min")}
+                {sol_slider("skew", "Hotspot skew", 1.0, 2.2, 0.05, 1.45, "1.45×")}
+                {sol_slider("foul", "TIM / channel fouling", 0, 35, 1, 8, "8%")}
+                {sol_slider("racks", "Cluster deployment", 10, 500, 10, 80, "80 racks")}
+              </div>
+              <dl class="sol-out-grid">
+                <div><dt>Peak silicon junction T_j</dt><dd class="hot" data-kpi="tj">71.4 °C</dd></div>
+                <div><dt>Coolant drop ΔP</dt><dd data-kpi="dp">42.8 kPa</dd></div>
+                <div><dt>Total thermal resistance</dt><dd data-kpi="rth">21.3 mK/W</dd></div>
+                <div><dt>Cluster yield &amp; pump gain</dt><dd class="hot" data-kpi="saved">$91,200/yr</dd></div>
+              </dl>
+              <div class="sol-alert" data-cp-alert>Nominal Margin: POD surrogate tracks peak die temperature accurately.</div>
+              <div class="actions" style="margin-top:.25rem">
+                <a class="btn btn-primary" href="contact.html?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=Looking%20for%20Cold-Plate%20CHT%20or%20Liquid%20Cooling%20Digital%20Twin%20support.#inquire">Book Cold-Plate CHT Sprint</a>
+                <a class="btn" href="sprints.html">See Sprint Pricing</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sol-section" aria-labelledby="h-comp">
+        <div class="sol-sec-head">
+          <h2 id="h-comp">Why Conserved FVM + POD Outperforms Standard Approaches</h2>
+          <span class="sol-sec-tag">Tested across 150 ID + 140 severe OOD cases</span>
+        </div>
+        <div class="sol-table-wrap">
+          <table class="sol-table">
+            <thead>
+              <tr><th>Approach</th><th>Eval Latency</th><th>Energy Balance Error</th><th>Out-of-Distribution Behavior</th><th>Commercial Cost</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Manual 3D Commercial CFD</td><td>2–6 hours / run</td><td>&lt; 0.1% (solver converged)</td><td>Accurate if re-meshed &amp; run manually</td><td>€25k–€85k/yr seats</td></tr>
+              <tr><td>Unconstrained Black-Box MLP</td><td>0.03 ms</td><td>3.27% ID → &gt;8% OOD</td><td>Silent unphysical drift on extreme power/flow skew</td><td>Hidden respin risk</td></tr>
+              <tr><td><strong>Conserved FVM + POD Digital Twin</strong></td><td><strong>0.05 ms (&gt;10⁵×)</strong></td><td><strong>0.057% (57× tighter)</strong></td><td><strong>100% OOD Trust Gate escalation + Bayesian UQ</strong></td><td><strong>Fixed €4.2k sprint · Zero seats</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+    {cta_band("Scaling liquid cooling plates or CDU telemetry?", "Bring your CAD footprint or OpenFOAM case for a verified 5-day convergence audit or 14-day neural twin.")}"""
+
+    page("ai-cooling-cfd.html", cp_body,
+         title=f"AI Cold Plate & Liquid Cooling CFD | {NAME}",
+         description="Direct-to-chip AI accelerator cold plate CFD, microchannel conjugate heat transfer, and sub-millisecond physics-conserved digital twins with real-time ROI metrics.",
+         active="services", transparent=True, og_image="assets/og-thermal-twin.png", extra=sol_assets)
+
+    # ---- 3. SCIENTIFIC AI, OPENFOAM MIGRATION & FRONTIER BENCHMARKS ----
+    sciml_body = f"""
+    <header class="sol-hero">
+      <canvas class="sol-hero-canvas" data-sol-hero aria-hidden="true"></canvas>
+      <div class="wrap sol-hero-grid">
+        <div>
+          <p class="sol-kicker">Dual specialization · Industrial SciML &amp; Frontier Physics AI Evaluations</p>
+          <h1>Physics-Constrained AI, OpenFOAM Migration &amp; Benchmark Suites</h1>
+          <p class="lede">For engineering R&amp;D teams cutting commercial license bloat without sacrificing conservation laws—and frontier AI labs hiring published computational physicists to write and audit rigorous mathematical benchmarks.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#sciml-bench">Inspect OOD benchmark</a>
+            <a class="btn" href="#frontier-evals">AI lab benchmark rubric</a>
+            <a class="btn" href="sprints.html">Sprint rates &amp; pricing</a>
+          </div>
+        </div>
+        <aside class="sol-hero-proof" aria-label="Verification benchmarks">
+          <dl>
+            <div><dt>Arithmetic verification</dt><dd>50–60 digits</dd></div>
+            <div><dt>Energy-drift advantage</dt><dd>57× vs. MLP</dd></div>
+            <div><dt>JWST out-of-field ML</dt><dd>0.984 AUC</dd></div>
+            <div><dt>Published corpus</dt><dd>30+ manuscripts</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </header>
+
+    <div class="wrap">
+      <section class="sol-section" id="sciml-bench" aria-labelledby="h-sciml">
+        <div class="sol-sec-head">
+          <h2 id="h-sciml">Out-of-Distribution Conservation &amp; License Migration Simulator</h2>
+          <span class="sol-sec-tag">Interactive robustness &amp; OpenFOAM seat savings</span>
+        </div>
+        <p class="sol-intro">Standard MLPs fit training curves closely inside known operating bounds, then violate global mass/energy conservation out-of-distribution. Stretch the extrapolation factor below to compare POD projection with an unconstrained network alongside commercial seat savings.</p>
+
+        <div class="sol-workbench" data-sol-sciml>
+          <div class="sol-wb-bar">
+            <span class="sol-wb-title">Conservation Leakage vs. Operating Envelope Stretch</span>
+            <a class="text-link" href="quantum-worlds.html#workflows">Inspect physics workflows</a>
+          </div>
+          <div class="sol-wb-grid">
+            <div class="sol-canvas-card">
+              <canvas width="640" height="350" role="img" aria-label="Energy conservation leakage across in-distribution and out-of-distribution regimes"></canvas>
+              <div class="sol-canvas-cap"><span><strong>Empirical safety:</strong> once extrapolation passes 1.25×, the Trust Gate triggers fallback cleanly while global energy balance stays below 0.06%.</span></div>
+            </div>
+            <div class="sol-controls">
+              <div class="sol-sliders">
+                {sol_slider("extrap", "OOD stretch vs. training", 0.9, 2.3, 0.05, 1.45, "1.45× ID")}
+                {sol_slider("seats", "Commercial CAE seats replaced", 0, 8, 1, 2, "2 seats")}
+              </div>
+              <dl class="sol-out-grid">
+                <div><dt>POD-Conserved energy error</dt><dd class="hot" data-kpi="poderr">0.049%</dd></div>
+                <div><dt>Black-box MLP leakage</dt><dd data-kpi="mlperr">1.55%</dd></div>
+                <div><dt>OpenFOAM seat savings</dt><dd class="hot" data-kpi="licsave">€56,000/yr</dd></div>
+                <div><dt>Trust Gate status</dt><dd data-kpi="trust">OOD Flagged (100%)</dd></div>
+              </dl>
+              <div class="actions" style="margin-top:.25rem">
+                <a class="btn btn-primary" href="contact.html?area=Scientific%20machine%20learning&timeline=1%E2%80%933%20months&summary=Interested%20in%20Physics-Constrained%20Surrogate%20or%20OpenFOAM%20Migration.#inquire">Scope SciML / Migration Sprint</a>
+                <a class="btn" href="sprints.html">View all sprints</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sol-section" id="frontier-evals" aria-labelledby="h-evals">
+        <div class="sol-sec-head">
+          <h2 id="h-evals">Frontier AI Labs: Verifiable Physics Benchmark Standard</h2>
+          <span class="sol-sec-tag">For reasoning-model post-training, evals &amp; scientific coding tracks</span>
+        </div>
+        <p class="sol-intro">Modern reasoning models stall on problems that demand simultaneous symbolic field-theory manipulation, gauge/regularization discipline, and executable numerical convergence tests. Every benchmark task I author ships with deterministic ground-truth checks.</p>
+        <ul class="sol-pillars">
+          <li><div class="big-num">SymPy → C++</div><h3>Adversarial Derivation Traps</h3><p>Tasks across QFT beta functions, covariant GUP phase space, and GR perturbations designed specifically to catch subtle gauge, factor-of-two, and boundary-condition hallucinations.</p></li>
+          <li><div class="big-num">50-Digit</div><h3>Exact Precision Validation</h3><p>Analytical closed forms cross-checked numerically to 50–60 decimal digits alongside finite-difference / RK4 / FVM unit tests so graders run deterministically in CI.</p></li>
+          <li><div class="big-num">$110–$145</div><h3>Rapid CET Authoring &amp; Audit</h3><p>Available for specialist physics evaluation cohorts, code-execution benchmarks, and live technical model grading directly from Florence (CET).</p></li>
+        </ul>
+      </section>
+    </div>
+    {cta_band("Hiring for physics AI benchmarks or building a surrogate pipeline?", "Let's scope a fixed-cost surrogate proof of concept or specialist benchmark pack.")}"""
+
+    page("scientific-ai.html", sciml_body,
+         title=f"Physics-Constrained AI, OpenFOAM & Benchmarks | {NAME}",
+         description="Conservation-exact physics-informed neural surrogates, commercial CFD to OpenFOAM automation savings, and 50-digit verifiable frontier physics AI benchmarks.",
+         active="services", transparent=True, og_image="assets/og-thermal-twin.png", extra=sol_assets)
+
+
+
 
 def build_private():
     body = f"""
@@ -1849,8 +2206,10 @@ def build_redirects():
 
 
 def build_sitemap():
-    pri = {"index.html": ("weekly", "1.0"), "services.html": ("monthly", "0.9"), "research.html": ("monthly", "0.9"),
-           "quantum-worlds.html": ("monthly", "0.9"), "publications.html": ("weekly", "0.9"), "work.html": ("monthly", "0.8"),
+    pri = {"index.html": ("weekly", "1.0"), "services.html": ("monthly", "0.9"), "sprints.html": ("monthly", "0.9"),
+           "ai-cooling-cfd.html": ("monthly", "0.9"), "scientific-ai.html": ("monthly", "0.9"),
+           "research.html": ("monthly", "0.9"), "quantum-worlds.html": ("monthly", "0.9"),
+           "publications.html": ("weekly", "0.9"), "work.html": ("monthly", "0.8"),
            "about.html": ("monthly", "0.8"), "lab.html": ("monthly", "0.8"), "contact.html": ("yearly", "0.6")}
     urls = list(pri)
     urls += [f"projects/{p['slug']}.html" for p in PROJECTS if not p.get("href")]
@@ -1866,6 +2225,7 @@ def build_sitemap():
 
 if __name__ == "__main__":
     build_home(); build_services(); build_work(); build_projects(); build_research()
-    build_publications(); build_about(); build_contact(); build_lab(); build_quantum_worlds(); build_private(); build_privacy(); build_404()
+    build_publications(); build_about(); build_contact(); build_lab(); build_quantum_worlds(); build_solutions()
+    build_private(); build_privacy(); build_404()
     build_redirects(); build_sitemap()
     print(f"Built {len(BUILT) + 1} pages, {len(REDIRECTS)} redirects and sitemap.xml")

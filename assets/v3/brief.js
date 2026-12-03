@@ -10,6 +10,24 @@
   let via = 'gmail';
   form.querySelectorAll('button[type="submit"]').forEach(b => b.addEventListener('click', () => { via = b.dataset.via; }));
 
+  /* Optional URL query prefill (e.g. from sprints.html / ai-cooling-cfd.html) */
+  try {
+    const qp = new URLSearchParams(location.search);
+    if (qp.get('area')) {
+      const sel = form.querySelector('[name="type"]');
+      if (sel) [...sel.options].forEach(o => { if (o.text === qp.get('area')) sel.value = o.text; });
+    }
+    if (qp.get('timeline')) {
+      const tl = form.querySelector('[name="timeline"]');
+      if (tl) [...tl.options].forEach(o => { if (o.text === qp.get('timeline')) tl.value = o.text; });
+    }
+    if (qp.get('summary')) {
+      const sum = form.querySelector('[name="summary"]');
+      if (sum && !sum.value.trim()) sum.value = qp.get('summary');
+      status.textContent = 'Sprint profile prefilled below. Add your name, email, and send.';
+    }
+  } catch (e) {}
+
   document.querySelectorAll('[data-prefill-call]').forEach(btn => {
     btn.addEventListener('click', () => {
       const sum = form.querySelector('[name="summary"]');
