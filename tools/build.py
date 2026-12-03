@@ -1036,54 +1036,130 @@ def build_publications():
 
 def build_about():
     bio = "".join(f"<p>{e(p)}</p>" for p in profile["bio"])
+    now_items = profile["currently"] + [
+        {"label": "Certified Skills", "text": "8 domains verified (micro1 AI Interview)", "href": "#certifications"},
+        {"label": "Phone / Direct", "text": "+39 379 366 2325", "href": "tel:+393793662325"},
+        {"label": "Email", "text": EMAIL, "href": f"mailto:{EMAIL}"},
+    ]
     now = ""
-    for c in profile["currently"]:
+    for c in now_items:
         t = f'<a href="{e(c["href"])}">{e(c["text"])}</a>' if c.get("href") else e(c["text"])
         now += f"<div><dt>{e(c['label'])}</dt><dd>{t}</dd></div>"
-    roles = profile["appointments"] + profile["engineering"]
-    where = "".join(f'<li><a href="{project_href(a["project"])}"><strong>{e(a["org"])}</strong><span>{e(a["role"])}, {e(a["dates"])}</span></a></li>' for a in roles)
+
+    research_roles = "".join(
+        f'<li><a href="{project_href(a["project"])}"><strong>{e(a["org"])}</strong><span>{e(a["role"])} · {e(a["place"])}, {e(a["dates"])}</span></a></li>'
+        for a in profile["appointments"]
+    )
+    eng_roles = "".join(
+        f'<li><a href="{project_href(a["project"])}"><strong>{e(a["org"])}</strong><span>{e(a["role"])} · {e(a["place"])}, {e(a["dates"])}</span></a></li>'
+        for a in profile["engineering"]
+    )
     honours = "".join(f'<li><strong>{e(h["title"])}</strong><span>{e(h["org"])}, {e(h["year"])}</span></li>' for h in profile["honours"])
     funding = "".join(f'<li><strong>{e(f["amount"])}</strong><span>{e(f["source"])}. {e(f["for"])}.</span></li>' for f in profile["funding"])
     stack = "".join(f"<div><dt>{e(s['area'])}</dt><dd>{e(s['items'])}</dd></div>" for s in profile["toolkit"] + [x for x in profile["stack"] if x["area"] in ("Physics codes", "Data")])
-    edu = "".join(f'<li><strong>{e(x["degree"])}</strong><span>{e(x["place"])}, {e(x["dates"])}</span></li>' for x in profile["education"])
+    edu = "".join(f'<li><strong>{e(x["degree"])}</strong><span>{e(x["place"])}, {e(x["dates"])} · {e(x["detail"])}</span></li>' for x in profile["education"])
+    training = "".join(f'<li>{e(t)}</li>' for t in profile["training"])
+    activities = "".join(f'<li><strong>{e(a["title"])}</strong><span>{e(a["text"])}</span></li>' for a in profile["activities"])
+
+    certified_skills = [
+        "Applied Aerodynamics Experience",
+        "CLI-Based Aerodynamics Tool Expertise",
+        "Coding Experience",
+        "General Relativity & Gravitational Theory (incl. torsion)",
+        "Cosmology & Inflationary Theory",
+        "Holography (boundaries/branes) & related String/QFT foundations",
+        "Holographic Codes / Quantum information-inspired holography",
+        "Technical scientific writing & LaTeX (derivations, explanations, review)",
+    ]
+    cert_list = "".join(f"<li>{e(s)}</li>" for s in certified_skills)
+
     body = f"""
     <header class="page-head"><div class="wrap">
       <h1>About</h1>
-      <p class="lede">{e(profile["title"])} in Florence, working across engineering simulation and theoretical cosmology.</p>
+      <p class="lede">Computational Physicist &amp; Multiphysics Simulation Architect in Florence — uniting continuum engineering CFD/FEA, Bayesian uncertainty quantification, and perturbative field theory into verifiable commercial solvers and peer-reviewed research.</p>
     </div></header>
+
+    <section class="band" aria-label="Research and engineering record in numbers"><div class="wrap">{metrics_band()}</div></section>
+
     <div class="wrap">
       <section class="section" aria-label="Profile">
         <div class="about-grid">
           <figure class="portrait"><img src="assets/portrait-about.webp" width="1122" height="1402" alt="Portrait of {e(NAME)}"></figure>
           <div class="text">{bio}
-            <div class="actions"><a class="btn btn-primary" href="work.html">Selected work</a><a class="btn" href="contact.html">Contact</a></div>
+            <p>Rather than treating industrial simulation and theoretical physics as separate careers, I bring formal derivation rigor straight into production numerical software: coupled C++17 &amp; OpenFOAM solvers verified to &lt;10⁻⁸ discrete residuals, 0.05 ms POD-conserved surrogates that hold physical balance out-of-distribution, and multi-chain MCMC pipelines with calibrated 95% credible intervals.</p>
+            <div class="actions">
+              <a class="btn btn-primary" href="impact.html">Explore commercial impact</a>
+              <a class="btn" href="work.html">Selected work</a>
+              <a class="btn" href="contact.html#inquire">Describe your project</a>
+            </div>
           </div>
           <dl class="now">{now}</dl>
         </div>
       </section>
-      <section class="section" aria-labelledby="h-where">
-        <h2 class="section-title" id="h-where">Appointments</h2>
-        <ul class="where">{where}</ul>
+
+      <section class="section" aria-labelledby="h-edge">
+        <h2 class="section-title" id="h-edge">The Dual-Discipline Advantage</h2>
+        <ul class="three-col">
+          <li><h3>Exact Conservation Laws</h3><p>Theoretical field-theory precision prevents the silent unphysical drift common in unconstrained black-box neural networks—cutting surrogate energy leakage 57× vs. standard MLPs.</p></li>
+          <li><h3>Production Engineering CFD &amp; FEA</h3><p>Hands-on mastery of OpenFOAM, ANSYS, COMSOL, aeroacoustics wind-tunnel testing, and Dassault Systèmes fatigue optimisation grounded in real hardware constraints.</p></li>
+          <li><h3>Auditable Statistical Rigor</h3><p>Every inference study ships with cross-chain convergence checks (R-hat &le; 1.002), 50-digit arithmetic spot tests, or blind injection-recovery calibration.</p></li>
+        </ul>
       </section>
+
+      <section class="section" id="certifications" aria-labelledby="h-cert">
+        <h2 class="section-title" id="h-cert">AI-Assessed Certifications &amp; Verified Skills</h2>
+        <p class="funding-total"><strong>8 Verified Domains</strong> Awarded December 2026 via micro1 live technical &amp; coding evaluations</p>
+        <div class="cert-gallery">
+          <figure class="cert-card">
+            <img src="assets/micro1-certificate.jpg" width="1024" height="663" alt="Official micro1 certification issued December 1, 2026 to Swapnil Kumar Singh, signed by CEO Ali Ansari">
+            <figcaption><strong>Official AI Interview Certificate (December 1, 2026):</strong> Recognising outstanding technical performance across theoretical physics, coding, and aerodynamics assessments.</figcaption>
+          </figure>
+          <figure class="cert-card">
+            <img src="assets/micro1-certified-skills.png" width="1024" height="518" alt="micro1 Talent Portal showing Swapnil Kumar Singh profile (+393793662325) and 8 Certified Skills">
+            <figcaption><strong>Verified Talent Portal Record (+39 379 366 2325 · Florence, Italy):</strong> Live portal status displaying all 8 skills meeting minimum certification thresholds.</figcaption>
+          </figure>
+        </div>
+        <ul class="cert-badges">{cert_list}</ul>
+      </section>
+
+      <section class="section" aria-labelledby="h-where">
+        <h2 class="section-title" id="h-where">Appointments &amp; Engineering Leadership</h2>
+        <p class="about-sub">International Research Appointments</p>
+        <ul class="where">{research_roles}</ul>
+        <p class="about-sub">Applied Engineering, CFD &amp; Hardware Development</p>
+        <ul class="where">{eng_roles}</ul>
+      </section>
+
       <section class="section" aria-labelledby="h-honours">
-        <h2 class="section-title" id="h-honours">Honours</h2>
+        <h2 class="section-title" id="h-honours">Honours, Fellowships &amp; Design Patent</h2>
         <ul class="honours">{honours}</ul>
       </section>
+
       <section class="section" aria-labelledby="h-funding">
-        <h2 class="section-title" id="h-funding">Research funding</h2>
-        <p class="funding-total"><strong>₹{sum(int(''.join(c for c in f["amount"] if c.isdigit())) for f in profile["funding"]):,}</strong> in total, from {len(profile["funding"])} competitive awards</p>
+        <h2 class="section-title" id="h-funding">Competitive Research Funding</h2>
+        <p class="funding-total"><strong>₹{sum(int(''.join(c for c in f["amount"] if c.isdigit())) for f in profile["funding"]):,}</strong> (~€26k) across {len(profile["funding"])} competitive grants</p>
         <ul class="honours funding">{funding}</ul>
       </section>
+
       <section class="section" aria-labelledby="h-stack">
-        <h2 class="section-title" id="h-stack">Technical skill set</h2>
+        <h2 class="section-title" id="h-stack">Technical Stack &amp; Datasets</h2>
         <dl class="skills">{stack}</dl>
       </section>
+
+      <section class="section" aria-labelledby="h-train">
+        <h2 class="section-title" id="h-train">Specialized Schools &amp; Research Networks</h2>
+        <ul class="training-grid">{training}</ul>
+        <p class="about-sub">Scientific Community &amp; Citizen Science</p>
+        <ul class="honours">{activities}</ul>
+      </section>
+
       <section class="section" aria-labelledby="h-edu">
         <h2 class="section-title" id="h-edu">Education</h2>
         <ul class="honours">{edu}</ul>
       </section>
-    </div>"""
-    page("about.html", body, title=f"About | {NAME}", description=f"{NAME}, theoretical cosmologist and computational physicist in Florence: early-universe cosmology, engineering simulation and Bayesian inference.", active="about",
+    </div>
+    {cta_band("Working on complex thermal hardware, CFD verification, or frontier physics AI?", "Reach out from Florence (CET) with your simulation challenge, noisy dataset, or collaboration brief.")}"""
+    page("about.html", body, title=f"About | {NAME}", description=f"{NAME}, Engineer and Computational Physicist in Florence: certified in Aerodynamics, Coding, General Relativity, Cosmology, Holography and LaTeX.", active="about",
          extra=ld_graph())
 
 
