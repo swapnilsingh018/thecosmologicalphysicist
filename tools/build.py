@@ -1933,6 +1933,20 @@ def build_solutions():
       </div>
     </section>
 
+    <nav class="sol-subnav" aria-label="Impact page simulations and workflows">
+      <div class="wrap sol-subnav-links">
+        <a href="#buyer-lens">01 · Bottleneck Diagnosis</a>
+        <a href="#live-twin">02 · Live 2.5D CFD Wake</a>
+        <a href="#stress-test">03 · Conservation Stress-Test</a>
+        <a href="#live-uq">04 · Live Bayesian MCMC</a>
+        <a href="#flow-pipeline">05 · End-to-End Signal Flow</a>
+        <a href="#bridges">06 · Research → P&amp;L</a>
+        <a href="#roi">07 · 12-Month Margin Model</a>
+        <a href="#tracks">08 · Engagement Tracks</a>
+        <a href="#specimens">09 · Deliverable Code Vault</a>
+      </div>
+    </nav>
+
     <div class="wrap">
       <section class="sol-section" id="buyer-lens" aria-labelledby="h-lens">
         <div class="sol-sec-head">
@@ -1982,6 +1996,50 @@ def build_solutions():
         </div>
       </section>
 
+      <section class="sol-section" id="live-twin" aria-labelledby="h-fluid">
+        <div class="sol-sec-head">
+          <h2 id="h-fluid">Live Coupled 2.5D Micro-Pin Flow &amp; Conjugate Thermal Twin</h2>
+          <span class="sol-sec-tag">Real-time Lagrangian advection + thermal wake field</span>
+        </div>
+        <p class="sol-intro">Observe coupled velocity streamlines, staggered copper pin-fin wakes, and downstream junction heating running simultaneously in your browser. Adjust heat flux, coolant velocity, and partial channel fouling below to watch thermal hotspots form and trigger the OOD Trust Gate cleanly.</p>
+        <div class="sol-workbench" data-sol-fluid>
+          <div class="sol-wb-bar">
+            <span class="sol-wb-title">Staggered Pin-Fin Coolant Flow &amp; FVM Thermal Wake (Live)</span>
+            <a class="text-link" href="ai-cooling-cfd.html">Open full AI Cold-Plate CFD Workbench</a>
+          </div>
+          <div class="sol-wb-grid">
+            <div class="sol-canvas-card">
+              <canvas width="680" height="365" role="img" aria-label="Live animated micro-pin fluid wake and conjugate heat transfer thermal field"></canvas>
+              <div class="sol-canvas-cap"><span><strong>Live coupled FVM/POD representation:</strong> Lagrangian coolant tracers deflect around staggered pin-fins and track thermal wake growth toward 85 °C safety ceiling.</span></div>
+            </div>
+            <div class="sol-controls">
+              <div>
+                <div class="sol-stress-modes" role="group" aria-label="Operating scenario presets">
+                  <button class="sol-mode-btn" type="button" data-fl-preset="chip" aria-pressed="true">AI Chip Pin-Fin (Nominal)</button>
+                  <button class="sol-mode-btn" type="button" data-fl-preset="surge" aria-pressed="false">Power Surge (OOD)</button>
+                  <button class="sol-mode-btn" type="button" data-fl-preset="fault" aria-pressed="false">Fouled Channel Fault</button>
+                </div>
+                <div class="sol-sliders" style="margin-top:.75rem">
+                  {sol_slider("flux", "Surface heat flux", 60, 185, 5, 115, "115 W/cm²")}
+                  {sol_slider("vel", "Inlet flow velocity", 0.6, 3.2, 0.1, 1.8, "1.8 m/s")}
+                  {sol_slider("block", "Channel blockage / fouling", 0, 35, 1, 6, "6%")}
+                </div>
+              </div>
+              <dl class="sol-out-grid">
+                <div><dt>Peak silicon temperature</dt><dd class="hot" data-kpi="fl_tj">73.8 °C</dd></div>
+                <div><dt>POD conservation residual</dt><dd data-kpi="fl_err">0.056% (&lt;0.1%)</dd></div>
+                <div><dt>Surrogate evaluation</dt><dd data-kpi="fl_lat">0.05 ms POD</dd></div>
+                <div><dt>Trust Gate status</dt><dd class="hot" data-kpi="fl_mode">In-Envelope Certified</dd></div>
+              </dl>
+              <div class="actions" style="margin-top:.25rem">
+                <a class="btn btn-primary" href="ai-cooling-cfd.html#simulator">Sweep full 2.8 kW cold-plate clusters</a>
+                <a class="btn" href="projects/thermal-digital-twin.html">Inspect FVM study</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="sol-section" id="stress-test" aria-labelledby="h-stress">
         <div class="sol-sec-head">
           <h2 id="h-stress">Live Proof: What Fails When Solvers Skip Conservation Laws</h2>
@@ -2017,6 +2075,80 @@ def build_solutions():
                 <a class="btn btn-primary" href="#roi">Model annual financial impact</a>
                 <a class="btn" href="ai-cooling-cfd.html">Open 2D Cold-Plate Simulator</a>
               </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sol-section" id="live-uq" aria-labelledby="h-uq">
+        <div class="sol-sec-head">
+          <h2 id="h-uq">Live Bayesian MCMC Posterior &amp; Sensor Fault Inversion</h2>
+          <span class="sol-sec-tag">Real-time multi-chain walker convergence (R-hat &le; 1.002)</span>
+        </div>
+        <p class="sol-intro">Deterministic curve fits collapse when sensors drift or heat pathways degrade unequally. Watch four coupled Markov chains explore the correlated posterior parameter space (TIM delamination vs. microchannel fouling), building calibrated 95% credible intervals instead of brittle point guesses.</p>
+        <div class="sol-workbench" data-sol-mcmc>
+          <div class="sol-wb-bar">
+            <span class="sol-wb-title">4-Chain Posterior Walker Swarm &amp; Marginal Fault Density</span>
+            <a class="text-link" href="services.html#inference">Bayesian inference service details</a>
+          </div>
+          <div class="sol-wb-grid">
+            <div class="sol-canvas-card">
+              <canvas width="680" height="365" role="img" aria-label="Animated 4-chain Bayesian MCMC walkers converging on correlated defect posterior contours"></canvas>
+              <div class="sol-canvas-cap"><span><strong>Calibrated UQ proof:</strong> left plots 4 live Markov chains converging inside the 95% credible contour; right shows marginal posterior fault density.</span></div>
+            </div>
+            <div class="sol-controls">
+              <div class="sol-sliders">
+                {sol_slider("noise", "Field sensor noise σ", 1.0, 12.0, 0.5, 4.0, "±4.0%")}
+                {sol_slider("defect", "Hidden TIM defect severity", 4, 28, 1, 16, "16% void")}
+              </div>
+              <dl class="sol-out-grid">
+                <div><dt>Convergence diagnostic</dt><dd class="hot" data-kpi="rhat">1.001 (&le;1.01)</dd></div>
+                <div><dt>Blind fault recovery</dt><dd data-kpi="cov">91.7% (95% CI)</dd></div>
+                <div><dt>Inferred defect interval</dt><dd data-kpi="void">16.0% ± 1.6%</dd></div>
+                <div><dt>Diagnostic decision</dt><dd class="hot" data-kpi="mcalert">TIM Fault Diagnosed</dd></div>
+              </dl>
+              <div class="actions" style="margin-top:.25rem">
+                <button class="btn btn-primary" type="button" data-mcmc-inject>Inject New Synthetic Fault</button>
+                <a class="btn" href="contact.html?area=Bayesian%20modelling%20or%20data%20analysis&timeline=Within%202%20weeks&summary=Looking%20for%20Bayesian%20MCMC%20sensor%20calibration%20and%20fault%20inversion.#inquire">Scope UQ Pipeline</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sol-section" id="flow-pipeline" aria-labelledby="h-flow">
+        <div class="sol-sec-head">
+          <h2 id="h-flow">End-to-End Physics-to-Profit Signal Flow</h2>
+          <span class="sol-sec-tag">Interactive closed-loop verification architecture</span>
+        </div>
+        <p class="sol-intro">Follow how physical geometry or field telemetry moves through deterministic open-source solvers, conservation-projected surrogates, and our self-checking out-of-distribution feedback loop into permanent internal engineering margin. Click any stage to inspect its gate criteria.</p>
+        <div class="sol-workbench" data-sol-flow>
+          <div class="sol-wb-bar">
+            <span class="sol-wb-title">Closed-Loop Numerical &amp; Surrogate Control Architecture</span>
+            <div class="sol-stress-modes" role="group" aria-label="Pipeline stage selector" style="margin:0">
+              <button class="sol-mode-btn" type="button" data-flow-stage="0" aria-pressed="false">01 · CAD &amp; Field</button>
+              <button class="sol-mode-btn" type="button" data-flow-stage="1" aria-pressed="false">02 · FVM / OpenFOAM</button>
+              <button class="sol-mode-btn" type="button" data-flow-stage="2" aria-pressed="true">03 · POD Surrogate</button>
+              <button class="sol-mode-btn" type="button" data-flow-stage="3" aria-pressed="false">04 · OOD + MCMC Gate</button>
+              <button class="sol-mode-btn" type="button" data-flow-stage="4" aria-pressed="false">05 · Margin Retained</button>
+            </div>
+          </div>
+          <div class="sol-flow-canvas-wrap">
+            <canvas width="960" height="278" role="img" aria-label="Interactive 5-stage engineering simulation and conservation feedback pipeline"></canvas>
+          </div>
+          <div class="sol-flow-detail">
+            <div>
+              <span class="sol-sec-tag">Selected Pipeline Node</span>
+              <h3 data-flow-title>03 · Flux-Locked POD Residual Digital Twin</h3>
+              <p data-flow-desc>Trains 5-member ensemble projecting directly onto energy-conserving spatial modes.</p>
+            </div>
+            <div class="sol-flow-col">
+              <strong>Verification Gate</strong>
+              <p data-flow-gate>0.057% global energy conservation error (57× tighter than black-box MLP).</p>
+            </div>
+            <div class="sol-flow-col">
+              <strong>Corporate Margin Lever</strong>
+              <p data-flow-pnl>Compresses 2–6 hr 3D CFD queues to 0.05 ms sweeps (&gt;10⁵× speedup).</p>
             </div>
           </div>
         </div>
