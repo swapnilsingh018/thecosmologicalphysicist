@@ -1068,9 +1068,9 @@ html.motion-ready .skill.reveal:not(.in) { opacity: 0; transform: translateY(14p
 
 /* About: verified certifications & structured credential sections */
 .cert-gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem; margin: 1.5rem 0 2rem; }
-.cert-card { margin: 0; border: 1px solid var(--rule); border-radius: 2px; background: var(--surface); overflow: hidden; display: grid; grid-template-rows: 1fr auto; }
-.cert-card img { width: 100%; height: auto; display: block; object-fit: cover; background: #0b0b0b; border-bottom: 1px solid var(--rule); }
-.cert-card figcaption { padding: .85rem 1.05rem; font: 400 .875rem/1.48 var(--sans); color: var(--ink-2); }
+.cert-card { margin: 0; border: 1px solid var(--rule); border-radius: 2px; background: var(--surface); overflow: hidden; display: grid; grid-template-rows: auto 1fr; }
+.cert-card img { width: 100%; aspect-ratio: 16 / 10; height: auto; display: block; object-fit: contain; background: #0b0d12; border-bottom: 1px solid var(--rule); }
+.cert-card figcaption { padding: .9rem 1.1rem; font: 400 .875rem/1.48 var(--sans); color: var(--ink-2); }
 .cert-card figcaption strong { color: var(--disk); font-weight: 500; }
 .cert-badges { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1.25rem; }
 .cert-badges li { padding: .8rem 1rem; border: 1px solid var(--rule); border-left: 2px solid var(--disk); border-radius: 2px; background: var(--surface); font: 400 .9375rem/1.4 var(--sans); color: var(--ink); }

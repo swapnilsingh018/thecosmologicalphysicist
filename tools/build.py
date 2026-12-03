@@ -677,8 +677,8 @@ def build_home():
 
     <section class="section" aria-labelledby="rec-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="rec-h">Recognition</h2><a class="text-link" href="about.html">About</a></div>
-        <ul class="honours">{honours}</ul>
+        <div class="section-head"><h2 class="section-title" id="rec-h">Recognition &amp; Certifications</h2><a class="text-link" href="about.html#certifications">View certificates &amp; About</a></div>
+        <ul class="honours"><li><a href="about.html#certifications" style="text-decoration:none;color:inherit;display:grid;gap:.25rem"><strong>AI-Assessed Certification Across 8 Technical &amp; Physics Domains</strong><span>micro1 Talent Portal · Aerodynamics, Coding, GR, Cosmology, Holography &amp; LaTeX, Dec 2026 →</span></a></li>{honours}</ul>
       </div>
     </section>
     {cta_band()}"""
