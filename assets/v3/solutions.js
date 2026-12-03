@@ -647,6 +647,12 @@
       alertEl.textContent = warn
         ? `Throttling & Fault Alert: Peak junction ${c.tPeak.toFixed(1)} °C exceeds safe silicon budget — Bayesian sensor inversion flags TIM/fouling drift cleanly.`
         : `Nominal Margin: 0.05 ms POD surrogate tracks peak die temperature at ${c.tPeak.toFixed(1)} °C within 0.057% energy balance.`;
+
+      const cpBrief = root.querySelector('[data-cp-brief-link]');
+      if (cpBrief) {
+        const msg = `Cold-plate CHT / Liquid Cooling Twin target profile:\nAccelerator TDP: ${c.tdp} W | Flow: ${c.flow.toFixed(1)} L/min | Skew: ${c.skew.toFixed(2)}x | Fouling: ${(c.foul * 100).toFixed(0)}%\nPredicted Peak T_j: ${c.tPeak.toFixed(1)} C | dP: ${c.dpKpa.toFixed(1)} kPa across ${c.racks} racks ($${c.annualDollar.toLocaleString('en-GB')}/yr yield/pump margin impact).`;
+        cpBrief.setAttribute('href', `contact.html?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=${encodeURIComponent(msg)}#inquire`);
+      }
     }
 
     function draw(dt) {
@@ -790,6 +796,12 @@
       kpis.mlpErr.textContent = `${mlpLeak.toFixed(2)}%`;
       kpis.licSave.textContent = `€${save.toLocaleString('en-GB')}/yr`;
       kpis.trust.textContent = ext > 1.25 ? 'OOD Flagged (100%)' : 'Within Trust Hull';
+
+      const sciBrief = root.querySelector('[data-sciml-brief-link]');
+      if (sciBrief) {
+        const msg = `Physics-Constrained Surrogate / OpenFOAM Migration profile:\nOperating stretch: ${ext.toFixed(2)}x ID | Commercial CAE seats targeted: ${seats} (€${save.toLocaleString('en-GB')}/yr overhead)\nRequirement: POD conservation < 0.06% (${podLeak.toFixed(3)}%) with 100% OOD Trust Gate escalation.`;
+        sciBrief.setAttribute('href', `contact.html?area=Scientific%20machine%20learning&timeline=1%E2%80%933%20months&summary=${encodeURIComponent(msg)}#inquire`);
+      }
     }
 
     function draw() {
@@ -861,7 +873,115 @@
     return { el: root, fn: draw };
   }
 
-  const engines = [initHero(), initBuyerLens(), initStressTest(), initRoi(), initColdPlate(), initSciMl()].filter(Boolean);
+  /* 4. Deliverable & Adversarial Verification Specimen Inspector */
+  function initSpecimens() {
+    const roots = Array.from(document.querySelectorAll('[data-sol-specimens]'));
+    if (!roots.length) return null;
+
+    const SPEC = {
+      gci: {
+        title: 'Signed OpenFOAM / FVM Mesh Independence & Energy Audit',
+        desc: 'Every CFD/CHT delivery includes multi-grid Richardson GCI bounds and discrete conservation certification so teams never rely on under-resolved meshes.',
+        checks: [
+          'Three-grid refinement (48x48 -> 96x96 -> 192x192) with GCI < 0.5%',
+          'Discrete steady-state mass & enthalpy residual < 1e-8 across die & channel',
+          'Reproducible Allrun + pyFoam/fvSolution diff packaged in client Git repo',
+        ],
+        code: `# OpenFOAM / C++17 CHT Verification Spec\n[GCI_fine]  Richardson 3-grid convergence <= 0.49%   [GATE]\n[RESIDUAL]  |Q_in - Q_out| / Q_in < 1e-08            [GATE]\n[WALL_Y+]   Boundary-layer wall functions y+ <= 1.5  [GATE]\n[HANDOFF]   Reproducible Allrun + fvSolution Git patch`,
+      },
+      pod: {
+        title: 'Flux-Conserving POD Projection Residual Layer (PyTorch)',
+        desc: 'Rather than hoping an unconstrained MLP discovers thermodynamics, global energy balance is enforced directly on the modal projection subspace.',
+        checks: [
+          'Evaluates in 0.05 ms on CPU (>10^5x faster than full 3D CHT CFD)',
+          'Cuts out-of-sample global energy leakage from 3.27% down to 0.057%',
+          'Exportable cleanly to ONNX / TorchScript / C++ inference microservices',
+        ],
+        code: `class ConservedPODSurrogate(nn.Module):\n    def forward(self, x):\n        coeffs = self.pod_basis_proj(x) + self.residual_mlp(x)\n        field  = coeffs @ self.V_modes        # Spatial POD reconstruction\n        # Exact discrete flux projection enforces global balance <= 0.057%\n        return project_energy_balance(field, q_in=x[:, TDP_IDX])`,
+      },
+      mcmc: {
+        title: 'Hierarchical Bayesian Sensor Fault & Degradation Inversion',
+        desc: 'Transforms noisy field CDU or battery pack thermistor logs into calibrated posterior health parameters with honest 95% credible bounds.',
+        checks: [
+          'Multi-chain ensemble convergence audited strictly (R-hat <= 1.002)',
+          'Blind synthetic injection-recovery validated (91.7% within 95% CI)',
+          'Distinguishes TIM delamination from coolant microchannel fouling cleanly',
+        ],
+        code: `# Hierarchical MCMC Posterior Diagnostic Pipeline (emcee / PyMC)\nfor chain_set in posterior_chains:\n    assert r_hat(chain_set) <= 1.002          # Multi-chain convergence\n    assert coverage_95ci(blind_injections) >= 0.90  # Verified 91.7%\nreport_fault_intervals(["tim_delamination", "channel_fouling"])`,
+      },
+      grader: {
+        title: '50-Digit Symbolic-to-C++ Verification Grader',
+        desc: 'Built for frontier reasoning-model post-training teams requiring deterministic physics/math grading across derivations and numerical solvers.',
+        checks: [
+          'Exact mpmath 50-digit reference comparison catches subtle branch/sign bugs',
+          'Enforces gauge covariance, boundary conditions, and dimensionless invariants',
+          'Self-contained pytest / CTest harness executes hermetically inside CI',
+        ],
+        code: `def grade_rg_stability_wall(candidate_module, reference_expr):\n    mp.mp.dps = 60  # Verify stability contour to 50-60 decimal digits\n    cand_val  = mp.mpf(str(candidate_module.solve_boundary()))\n    ref_val   = mp.nstr(reference_expr.evalf(60), 60)\n    assert abs(cand_val - mp.mpf(ref_val)) < mp.mpf("1e-50")\n    return {"verdict": "PASS", "precision_digits": 50}`,
+      },
+      trap_rg: {
+        title: 'Trap 01 · 3-Loop RG Beta & Stability Wall Branch-Cut Drift',
+        desc: 'Frontier models often produce plausible beta-function expansions that drop a two-loop cross-term or mishandle Padé pole boundaries near critical stability walls.',
+        checks: [
+          'Root cause: Wrong UV matching coefficient flips sign of quartic running',
+          'Model failure mode: Plausible LaTeX derivation failing high-precision root tests',
+          'Suite catch: 50-digit mpmath evaluator + positivity invariant rejects deterministically',
+        ],
+        code: `[CHECK] Verify 3-loop beta running & Padé stability scale at dps = 60\n[TRAP]  Dropped cross-term shifts stability contour beyond tol = 1e-48\n[AUDIT] Symbolic factor check isolates mismatched MS-bar coefficient\n[CI]    Deterministic exit: FAIL until exact closed-form & numerics match`,
+      },
+      trap_gup: {
+        title: 'Trap 02 · Covariant Phase-Space Jacobian Omission in PDE Dispersion',
+        desc: 'When deriving modified acoustic or optical wave operators in deformed phase space, models routinely differentiate coordinates while freezing the invariant integration measure.',
+        checks: [
+          'Root cause: Non-Hermitian Hamiltonian operator under naive L2 inner product',
+          'Model failure mode: Subtle drift breaks Liouville invariance at O(beta p^2)',
+          'Suite catch: SymPy commutator + RK4 norm-conservation unit test fails cleanly',
+        ],
+        code: `[CHECK] Verify time-step norm conservation d/dt ||psi||_{g,beta}^2 == 0\n[TRAP]  Flat integration measure drifts under covariant evolution\n[REF]   Deformed measure Jacobian preserves unitary norm to 1e-12\n[CI]    SymPy Hermiticity residual != 0 -> Auto-flagged trace bug`,
+      },
+      trap_sciml: {
+        title: 'Trap 03 · Low-MSE Neural Surrogate Creating Phantom Thermal Energy',
+        desc: 'Standard ML/PINN solutions often pass uniform MSE thresholds while violating global first-law heat flux continuity across solid-fluid interfaces.',
+        checks: [
+          'Root cause: Unconstrained output head under-predicts outlet coolant enthalpy',
+          'Model failure mode: Appears accurate inside training box, +3.27% error ID -> >8% OOD',
+          'Suite catch: Surface integral flux test checks Q_gen - Q_coolant < 0.1%',
+        ],
+        code: `[OOD TEST] Extrapolate load/flow outside calibrated training manifold\n[MLP]      Global energy balance error = 3.27% ID -> >8% OOD   [FAIL]\n[POD_GATE] Conservation = 0.057% (<0.1%) | Trust Gate = 100%  [PASS]\n[VERDICT]  Only flux-projected architecture passes physical conservation`,
+      },
+    };
+
+    roots.forEach((root) => {
+      const btns = Array.from(root.querySelectorAll('[data-spec-tab]'));
+      const titleEl = root.querySelector('[data-spec-title]');
+      const descEl = root.querySelector('[data-spec-desc]');
+      const listEl = root.querySelector('[data-spec-checks]');
+      const codeEl = root.querySelector('[data-spec-code]');
+
+      function show(key) {
+        const d = SPEC[key];
+        if (!d) return;
+        btns.forEach((b) => b.setAttribute('aria-selected', b.dataset.specTab === key ? 'true' : 'false'));
+        if (titleEl) titleEl.textContent = d.title;
+        if (descEl) descEl.textContent = d.desc;
+        if (codeEl) codeEl.textContent = d.code;
+        if (listEl) {
+          while (listEl.firstChild) listEl.removeChild(listEl.firstChild);
+          d.checks.forEach((txt) => {
+            const li = document.createElement('li');
+            li.textContent = txt;
+            listEl.appendChild(li);
+          });
+        }
+      }
+
+      btns.forEach((b) => b.addEventListener('click', () => show(b.dataset.specTab)));
+      if (btns[0]) show(btns[0].dataset.specTab);
+    });
+    return null;
+  }
+
+  const engines = [initHero(), initBuyerLens(), initStressTest(), initRoi(), initColdPlate(), initSciMl(), initSpecimens()].filter(Boolean);
   const vis = new Set(engines.map((e) => e.el));
   if ('IntersectionObserver' in window) {
     const obs = new IntersectionObserver((es) => {

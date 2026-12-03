@@ -34,8 +34,8 @@
   <link rel="stylesheet" href="assets/v3/site.css?v=f9245865">
   <script defer src="assets/v3/site.js?v=ea7bfab7"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
-  <link rel="stylesheet" href="assets/v3/solutions.css?v=d1e97ed5">
-  <script defer src="assets/v3/solutions.js?v=31d7befa"></script>
+  <link rel="stylesheet" href="assets/v3/solutions.css?v=6bf7d5d6">
+  <script defer src="assets/v3/solutions.js?v=9a15cf63"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -103,7 +103,7 @@
                 <div><dt>Trust Gate status</dt><dd data-kpi="trust">OOD Flagged (100%)</dd></div>
               </dl>
               <div class="actions" style="margin-top:.25rem">
-                <a class="btn btn-primary" href="contact.html?area=Scientific%20machine%20learning&timeline=1%E2%80%933%20months&summary=Interested%20in%20Physics-Constrained%20Surrogate%20or%20OpenFOAM%20Migration.#inquire">Scope SciML / Migration Work</a>
+                <a class="btn btn-primary" data-sciml-brief-link href="contact.html?area=Scientific%20machine%20learning&timeline=1%E2%80%933%20months&summary=Interested%20in%20Physics-Constrained%20Surrogate%20or%20OpenFOAM%20Migration.#inquire">Scope SciML / Migration Work</a>
                 <a class="btn" href="impact.html">Explore full impact</a>
               </div>
             </div>
@@ -122,6 +122,29 @@
           <li><div class="big-num">50-Digit</div><h3>Exact Precision Validation</h3><p>Analytical closed forms cross-checked numerically to 50–60 decimal digits alongside finite-difference / RK4 / FVM unit tests so graders run deterministically in CI.</p></li>
           <li><div class="big-num">R-hat &le; 1.01</div><h3>Published Audit Discipline</h3><p>Full-stack execution across theoretical derivations, automated benchmark harnesses, and statistical convergence diagnostics aligned with peer-review standards.</p></li>
         </ul>
+
+        <div class="sol-spec-box" data-sol-specimens style="margin-top:1.75rem" id="eval-traps">
+          <div class="sol-spec-head" role="tablist" aria-label="Adversarial physics model failure traps">
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="true" data-spec-tab="trap_rg">Trap 01 · RG Stability Drift</button>
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="trap_gup">Trap 02 · Covariant Measure Bug</button>
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="trap_sciml">Trap 03 · Phantom Energy ML</button>
+          </div>
+          <div class="sol-spec-body" role="tabpanel">
+            <div class="sol-spec-meta">
+              <h3 data-spec-title>Trap 01 · 3-Loop RG Beta &amp; Stability Wall Branch-Cut Drift</h3>
+              <p data-spec-desc>Frontier models often produce plausible beta-function expansions that drop a two-loop cross-term or mishandle Padé pole boundaries near critical stability walls.</p>
+              <ul class="sol-spec-checks" data-spec-checks>
+                <li>Root cause: Wrong UV matching coefficient flips sign of quartic running</li>
+                <li>Model failure mode: Plausible LaTeX derivation failing high-precision root tests</li>
+                <li>Suite catch: 50-digit mpmath evaluator + positivity invariant rejects deterministically</li>
+              </ul>
+            </div>
+            <pre class="sol-spec-code" data-spec-code>[CHECK] Verify 3-loop beta running &amp; Padé stability scale at dps = 60
+[TRAP]  Dropped cross-term shifts stability contour beyond tol = 1e-48
+[AUDIT] Symbolic factor check isolates mismatched MS-bar coefficient
+[CI]    Deterministic exit: FAIL until exact closed-form &amp; numerics match</pre>
+          </div>
+        </div>
       </section>
     </div>
     

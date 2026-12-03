@@ -34,8 +34,8 @@
   <link rel="stylesheet" href="assets/v3/site.css?v=f9245865">
   <script defer src="assets/v3/site.js?v=ea7bfab7"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
-  <link rel="stylesheet" href="assets/v3/solutions.css?v=d1e97ed5">
-  <script defer src="assets/v3/solutions.js?v=31d7befa"></script>
+  <link rel="stylesheet" href="assets/v3/solutions.css?v=6bf7d5d6">
+  <script defer src="assets/v3/solutions.js?v=9a15cf63"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -333,7 +333,7 @@
           </li></ul>
       </section>
 
-      <section class="sol-section" aria-labelledby="h-pil">
+      <section class="section" aria-labelledby="h-pil">
         <div class="sol-sec-head">
           <h2 id="h-pil">Why Technical Leaders Prefer Verified Physics Over Generic Black Boxes</h2>
           <span class="sol-sec-tag">Quantitative proof over unverified colorful plots</span>
@@ -343,6 +343,44 @@
           <li><div class="big-num">0.49%</div><h3>Verified Grid Convergence</h3><p>Every CFD &amp; FEA deliverable ships with multi-grid Richardson GCI bounds and strict residual budgets before any design decision relies on it.</p></li>
           <li><div class="big-num">91.7%</div><h3>Calibrated Uncertainty</h3><p>Bayesian MCMC inversion quantifies TIM delamination and microchannel fouling within honest 95% credible intervals instead of deterministic guesses.</p></li>
         </ul>
+      </section>
+
+      <section class="sol-section" id="specimens" aria-labelledby="h-spec">
+        <div class="sol-sec-head">
+          <h2 id="h-spec">Engineering Deliverable &amp; Verification Specimen Vault</h2>
+          <span class="sol-sec-tag">What actually lands in your repository &amp; CI pipeline</span>
+        </div>
+        <p class="sol-intro">Technical teams do not hire for slide decks alone—every workflow ships with runnable code, mathematical conservation gates, and signed verification harnesses your engineers can audit directly.</p>
+        <div class="sol-spec-box" data-sol-specimens>
+          <div class="sol-spec-head" role="tablist" aria-label="Deliverable verification specimens">
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="true" data-spec-tab="gci">01 · OpenFOAM GCI Gate</button>
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="pod">02 · Conserved POD Layer</button>
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="mcmc">03 · Bayesian Fault Audit</button>
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="grader">04 · 50-Digit AI Grader</button>
+          </div>
+          <div class="sol-spec-body" role="tabpanel">
+            <div class="sol-spec-meta">
+              <h3 data-spec-title>Signed OpenFOAM / FVM Mesh Independence &amp; Energy Audit</h3>
+              <p data-spec-desc>Every CFD/CHT delivery includes multi-grid Richardson GCI bounds and discrete conservation certification so teams never rely on under-resolved meshes.</p>
+              <ul class="sol-spec-checks" data-spec-checks>
+                <li>Three-grid refinement (48x48 -&gt; 96x96 -&gt; 192x192) with GCI &lt; 0.5%</li>
+                <li>Discrete steady-state mass &amp; enthalpy residual &lt; 1e-8 across die &amp; channel</li>
+                <li>Reproducible Allrun + pyFoam/fvSolution diff packaged in client Git repo</li>
+              </ul>
+            </div>
+            <pre class="sol-spec-code" data-spec-code># OpenFOAM / C++17 CHT Verification Spec
+[GCI_fine]  Richardson 3-grid convergence &lt;= 0.49%   [GATE]
+[RESIDUAL]  |Q_in - Q_out| / Q_in &lt; 1e-08            [GATE]
+[WALL_Y+]   Boundary-layer wall functions y+ &lt;= 1.5  [GATE]
+[HANDOFF]   Reproducible Allrun + fvSolution Git patch</pre>
+          </div>
+        </div>
+        <div class="sol-assurance" aria-label="Engagement assurance">
+          <div><strong>Full Code Ownership</strong><span>Open-source Git, Docker &amp; PyTorch/OpenFOAM handoff with zero recurring runtime fees.</span></div>
+          <div><strong>NDA &amp; IP Ready</strong><span>Standard confidentiality workflows suited for pre-tape-out hardware and frontier R&amp;D.</span></div>
+          <div><strong>Mathematical Proof First</strong><span>Every claim backed by discrete residual bounds, credible intervals, or 50-digit checks.</span></div>
+          <div><strong>Direct CET Execution</strong><span>Direct collaboration from Florence across EU &amp; US engineering overlap hours.</span></div>
+        </div>
       </section>
     </div>
     

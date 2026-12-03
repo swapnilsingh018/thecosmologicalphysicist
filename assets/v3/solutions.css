@@ -569,8 +569,157 @@
 :root[data-theme="light"] .sol-workbench,
 :root[data-theme="light"] .sol-pillars li,
 :root[data-theme="light"] .sol-bridge-card,
-:root[data-theme="light"] .sol-lens-card {
+:root[data-theme="light"] .sol-lens-card,
+:root[data-theme="light"] .sol-spec-box {
   box-shadow: 0 1px 0 rgba(29, 26, 22, .03), 0 10px 26px -22px rgba(29, 26, 22, .22);
+}
+
+/* Verification Specimen & Adversarial Audit Inspector */
+.sol-spec-box {
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--band-bg);
+  overflow: hidden;
+}
+
+.sol-spec-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  padding: .85rem 1.25rem;
+  border-bottom: 1px solid var(--rule);
+  background: var(--surface);
+}
+
+.sol-spec-tab {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  color: var(--ink-2);
+  font: 500 .8rem/1.3 var(--sans);
+  padding: .48rem .85rem;
+  cursor: pointer;
+  transition: border-color .16s ease, background-color .16s ease, color .16s ease;
+}
+
+.sol-spec-tab:hover {
+  border-color: var(--disk);
+  color: var(--ink);
+}
+
+.sol-spec-tab[aria-selected="true"] {
+  border-color: var(--disk);
+  background: var(--tint);
+  color: var(--disk);
+}
+
+.sol-spec-body {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.25fr);
+  align-items: stretch;
+}
+
+.sol-spec-meta {
+  padding: 1.45rem 1.55rem;
+  display: grid;
+  gap: .75rem;
+  align-content: start;
+  border-right: 1px solid var(--rule);
+}
+
+.sol-spec-meta h3 {
+  font-size: 1.32rem;
+  line-height: 1.22;
+  margin: 0;
+}
+
+.sol-spec-meta p {
+  margin: 0;
+  color: var(--ink-2);
+  font-size: .98rem;
+  line-height: 1.54;
+}
+
+.sol-spec-checks {
+  list-style: none;
+  margin: .35rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: .4rem;
+}
+
+.sol-spec-checks li {
+  position: relative;
+  padding-left: 1.05rem;
+  font: 400 .875rem/1.45 var(--sans);
+  color: var(--ink-2);
+}
+
+.sol-spec-checks li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .65em;
+  width: .45rem;
+  height: 1px;
+  background: var(--disk);
+}
+
+.sol-spec-code {
+  margin: 0;
+  padding: 1.35rem 1.5rem;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 .8125rem/1.62 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* Executive Procurement & NDA Assurance Strip */
+.sol-assurance {
+  margin-top: 2rem;
+  padding: 1.15rem 1.4rem;
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: var(--surface);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem 1.5rem;
+}
+
+.sol-assurance > div {
+  display: grid;
+  gap: .2rem;
+}
+
+.sol-assurance strong {
+  font: 500 .84rem/1.3 var(--sans);
+  color: var(--disk);
+}
+
+.sol-assurance span {
+  font: 400 .82rem/1.42 var(--sans);
+  color: var(--ink-2);
+}
+
+@media (max-width: 900px) {
+  .sol-spec-body {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .sol-spec-meta {
+    border-right: 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .sol-assurance {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 560px) {
+  .sol-assurance {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Interactive Buyer Bottleneck Lens */

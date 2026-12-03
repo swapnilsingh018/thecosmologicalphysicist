@@ -2078,7 +2078,7 @@ def build_solutions():
         <ul class="sol-packages">{pkg_html}</ul>
       </section>
 
-      <section class="sol-section" aria-labelledby="h-pil">
+      <section class="section" aria-labelledby="h-pil">
         <div class="sol-sec-head">
           <h2 id="h-pil">Why Technical Leaders Prefer Verified Physics Over Generic Black Boxes</h2>
           <span class="sol-sec-tag">Quantitative proof over unverified colorful plots</span>
@@ -2088,6 +2088,44 @@ def build_solutions():
           <li><div class="big-num">0.49%</div><h3>Verified Grid Convergence</h3><p>Every CFD &amp; FEA deliverable ships with multi-grid Richardson GCI bounds and strict residual budgets before any design decision relies on it.</p></li>
           <li><div class="big-num">91.7%</div><h3>Calibrated Uncertainty</h3><p>Bayesian MCMC inversion quantifies TIM delamination and microchannel fouling within honest 95% credible intervals instead of deterministic guesses.</p></li>
         </ul>
+      </section>
+
+      <section class="sol-section" id="specimens" aria-labelledby="h-spec">
+        <div class="sol-sec-head">
+          <h2 id="h-spec">Engineering Deliverable &amp; Verification Specimen Vault</h2>
+          <span class="sol-sec-tag">What actually lands in your repository &amp; CI pipeline</span>
+        </div>
+        <p class="sol-intro">Technical teams do not hire for slide decks alone—every workflow ships with runnable code, mathematical conservation gates, and signed verification harnesses your engineers can audit directly.</p>
+        <div class="sol-spec-box" data-sol-specimens>
+          <div class="sol-spec-head" role="tablist" aria-label="Deliverable verification specimens">
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="true" data-spec-tab="gci">01 · OpenFOAM GCI Gate</button>
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="pod">02 · Conserved POD Layer</button>
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="mcmc">03 · Bayesian Fault Audit</button>
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="grader">04 · 50-Digit AI Grader</button>
+          </div>
+          <div class="sol-spec-body" role="tabpanel">
+            <div class="sol-spec-meta">
+              <h3 data-spec-title>Signed OpenFOAM / FVM Mesh Independence &amp; Energy Audit</h3>
+              <p data-spec-desc>Every CFD/CHT delivery includes multi-grid Richardson GCI bounds and discrete conservation certification so teams never rely on under-resolved meshes.</p>
+              <ul class="sol-spec-checks" data-spec-checks>
+                <li>Three-grid refinement (48x48 -&gt; 96x96 -&gt; 192x192) with GCI &lt; 0.5%</li>
+                <li>Discrete steady-state mass &amp; enthalpy residual &lt; 1e-8 across die &amp; channel</li>
+                <li>Reproducible Allrun + pyFoam/fvSolution diff packaged in client Git repo</li>
+              </ul>
+            </div>
+            <pre class="sol-spec-code" data-spec-code># OpenFOAM / C++17 CHT Verification Spec
+[GCI_fine]  Richardson 3-grid convergence &lt;= 0.49%   [GATE]
+[RESIDUAL]  |Q_in - Q_out| / Q_in &lt; 1e-08            [GATE]
+[WALL_Y+]   Boundary-layer wall functions y+ &lt;= 1.5  [GATE]
+[HANDOFF]   Reproducible Allrun + fvSolution Git patch</pre>
+          </div>
+        </div>
+        <div class="sol-assurance" aria-label="Engagement assurance">
+          <div><strong>Full Code Ownership</strong><span>Open-source Git, Docker &amp; PyTorch/OpenFOAM handoff with zero recurring runtime fees.</span></div>
+          <div><strong>NDA &amp; IP Ready</strong><span>Standard confidentiality workflows suited for pre-tape-out hardware and frontier R&amp;D.</span></div>
+          <div><strong>Mathematical Proof First</strong><span>Every claim backed by discrete residual bounds, credible intervals, or 50-digit checks.</span></div>
+          <div><strong>Direct CET Execution</strong><span>Direct collaboration from Florence across EU &amp; US engineering overlap hours.</span></div>
+        </div>
       </section>
     </div>
     {cta_band("Want to measure where verified physics saves margin in your stack?", "Share your solver bottleneck, geometry, or noisy field dataset for a tailored technical assessment within one working day.")}"""
@@ -2168,7 +2206,7 @@ def build_solutions():
               </dl>
               <div class="sol-alert" data-cp-alert>Nominal Margin: POD surrogate tracks peak die temperature accurately.</div>
               <div class="actions" style="margin-top:.25rem">
-                <a class="btn btn-primary" href="contact.html?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=Looking%20for%20Cold-Plate%20CHT%20or%20Liquid%20Cooling%20Digital%20Twin%20support.#inquire">Scope Cold-Plate Architecture</a>
+                <a class="btn btn-primary" data-cp-brief-link href="contact.html?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=Looking%20for%20Cold-Plate%20CHT%20or%20Liquid%20Cooling%20Digital%20Twin%20support.#inquire">Scope Cold-Plate Architecture</a>
                 <a class="btn" href="impact.html#roi">Full Profit Calculator</a>
               </div>
             </div>
@@ -2258,7 +2296,7 @@ def build_solutions():
                 <div><dt>Trust Gate status</dt><dd data-kpi="trust">OOD Flagged (100%)</dd></div>
               </dl>
               <div class="actions" style="margin-top:.25rem">
-                <a class="btn btn-primary" href="contact.html?area=Scientific%20machine%20learning&timeline=1%E2%80%933%20months&summary=Interested%20in%20Physics-Constrained%20Surrogate%20or%20OpenFOAM%20Migration.#inquire">Scope SciML / Migration Work</a>
+                <a class="btn btn-primary" data-sciml-brief-link href="contact.html?area=Scientific%20machine%20learning&timeline=1%E2%80%933%20months&summary=Interested%20in%20Physics-Constrained%20Surrogate%20or%20OpenFOAM%20Migration.#inquire">Scope SciML / Migration Work</a>
                 <a class="btn" href="impact.html">Explore full impact</a>
               </div>
             </div>
@@ -2277,6 +2315,29 @@ def build_solutions():
           <li><div class="big-num">50-Digit</div><h3>Exact Precision Validation</h3><p>Analytical closed forms cross-checked numerically to 50–60 decimal digits alongside finite-difference / RK4 / FVM unit tests so graders run deterministically in CI.</p></li>
           <li><div class="big-num">R-hat &le; 1.01</div><h3>Published Audit Discipline</h3><p>Full-stack execution across theoretical derivations, automated benchmark harnesses, and statistical convergence diagnostics aligned with peer-review standards.</p></li>
         </ul>
+
+        <div class="sol-spec-box" data-sol-specimens style="margin-top:1.75rem" id="eval-traps">
+          <div class="sol-spec-head" role="tablist" aria-label="Adversarial physics model failure traps">
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="true" data-spec-tab="trap_rg">Trap 01 · RG Stability Drift</button>
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="trap_gup">Trap 02 · Covariant Measure Bug</button>
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="trap_sciml">Trap 03 · Phantom Energy ML</button>
+          </div>
+          <div class="sol-spec-body" role="tabpanel">
+            <div class="sol-spec-meta">
+              <h3 data-spec-title>Trap 01 · 3-Loop RG Beta &amp; Stability Wall Branch-Cut Drift</h3>
+              <p data-spec-desc>Frontier models often produce plausible beta-function expansions that drop a two-loop cross-term or mishandle Padé pole boundaries near critical stability walls.</p>
+              <ul class="sol-spec-checks" data-spec-checks>
+                <li>Root cause: Wrong UV matching coefficient flips sign of quartic running</li>
+                <li>Model failure mode: Plausible LaTeX derivation failing high-precision root tests</li>
+                <li>Suite catch: 50-digit mpmath evaluator + positivity invariant rejects deterministically</li>
+              </ul>
+            </div>
+            <pre class="sol-spec-code" data-spec-code>[CHECK] Verify 3-loop beta running &amp; Padé stability scale at dps = 60
+[TRAP]  Dropped cross-term shifts stability contour beyond tol = 1e-48
+[AUDIT] Symbolic factor check isolates mismatched MS-bar coefficient
+[CI]    Deterministic exit: FAIL until exact closed-form &amp; numerics match</pre>
+          </div>
+        </div>
       </section>
     </div>
     {cta_band("Hiring for physics AI benchmarks or building a surrogate pipeline?", "Share your validation goal or simulation pipeline and receive a concrete technical plan.")}"""
