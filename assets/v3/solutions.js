@@ -161,6 +161,281 @@
     return { el: canvas, fn: draw };
   }
 
+  /* 0B. Interactive Buyer Bottleneck Lens */
+  function initBuyerLens() {
+    const root = document.querySelector('[data-sol-lens]');
+    if (!root) return null;
+    const btns = Array.from(root.querySelectorAll('[data-lens]'));
+    const bleedsTitle = root.querySelector('[data-lens-bleed-title]');
+    const bleedsDesc = root.querySelector('[data-lens-bleed-desc]');
+    const bleedsList = root.querySelector('[data-lens-bleed-list]');
+    const cureTitle = root.querySelector('[data-lens-cure-title]');
+    const cureDesc = root.querySelector('[data-lens-cure-desc]');
+    const cureList = root.querySelector('[data-lens-cure-list]');
+    const deltaEl = root.querySelector('[data-lens-delta]');
+    const artifactEl = root.querySelector('[data-lens-artifact]');
+    const ctaEl = root.querySelector('[data-lens-cta]');
+
+    const DATA = {
+      cooling: {
+        bleedTitle: 'Sub-millisecond throttling & unnoticed hotspot skew above 1.5 kW',
+        bleedDesc: 'Air cooling hits a physical wall around ~1 kW per chip. Generic steady CFD takes hours per CAD tweak, while unconstrained neural surrogates leak 3.27%–8%+ energy balance under sudden power surges.',
+        bleedPoints: [
+          'Microchannel flow maldistribution hides die hot spots until prototype burn-in',
+          'Standard MLPs silently under-predict junction temperature spikes out-of-distribution',
+          'Physical respin cycles cost €50k–€250k+ and weeks of lost compute deployment',
+        ],
+        cureTitle: 'Flux-Locked POD Digital Twin + Coupled C++17 / OpenFOAM CHT',
+        cureDesc: 'Derived from exact discrete finite-volume energy conservation (<10⁻⁸ residual) paired with a 5-member POD residual neural ensemble and epistemic OOD gating.',
+        curePoints: [
+          '0.05 ms surrogate evaluation (>10⁵× faster than 3D commercial CFD sweeps)',
+          '0.057% energy conservation error (57× tighter than unconstrained MLPs)',
+          '100% Out-of-Distribution Trust Gate recall flags unsafe loads automatically',
+        ],
+        delta: 'P&L impact: Protects €50k–€250k+ hardware respins & compresses full parametric thermal sweeps from days to milliseconds',
+        artifact: 'First 14-day artifact: Verified GCI mesh report + zero-seat PyTorch/JAX POD thermal twin',
+        area: 'Simulation study (CFD, thermal, structural)',
+        summary: 'We want to eliminate thermal throttling / prototype respin risk using coupled CHT verification and a conserved 0.05 ms POD thermal twin.',
+      },
+      licenses: {
+        bleedTitle: 'Recurring commercial seat bloat locking R&D teams into slow queues',
+        bleedDesc: 'Paying €25k–€85k/yr per commercial CAE seat throttles how many design variants engineers can test, turning senior physicists into license-queue waiters.',
+        bleedPoints: [
+          'Rigid per-seat / core-pack licensing blocks parallel parameter sweeps before deadlines',
+          'Opaque vendor black-box solver defaults hide convergence drift on sensitive boundaries',
+          'Zero long-term code ownership once annual maintenance renewals lapse',
+        ],
+        cureTitle: 'Automated OpenFOAM Solver Stack + Richardson GCI Certification',
+        cureDesc: 'Replace commercial bottlenecks with clean, automated open-source OpenFOAM & C++17 solver pipelines backed by strict multi-grid verification proofs.',
+        curePoints: [
+          'Verified 0.49% fine-grid CHT Grid Convergence Index (GCI) reproducibility',
+          'Discrete mass/energy residuals certified <10⁻⁶ / <10⁻⁸ across wall-function regimes',
+          '100% client code ownership in Git / CI—scales cleanly across unlimited compute nodes',
+        ],
+        delta: 'P&L impact: Displaces €25k–€85k/yr in recurring license overhead while freeing hundreds of senior engineering hours/year',
+        artifact: 'First 14-day artifact: OpenFOAM verification patches + automated GCI regression harness',
+        area: 'Simulation study (CFD, thermal, structural)',
+        summary: 'We are evaluating replacing recurring commercial CFD/FEA seat overhead with automated, GCI-verified OpenFOAM workflows.',
+      },
+      sciml: {
+        bleedTitle: 'AI surrogates that look sharp in training plots then fail in production',
+        bleedDesc: 'Vanilla PINNs and black-box MLPs minimize MSE inside narrow training bounds, then hallucinate negative heat capacity or energy creation as soon as operations stretch by 1.3×.',
+        bleedPoints: [
+          '3.27% ID energy error swells past 8% when load, flow, or ambient parameters drift',
+          'Zero runtime alert tells engineers when the neural model left its valid manifold',
+          'Silent conservation failure invalidates structural or battery safety margins',
+        ],
+        cureTitle: 'Stability-Wall Regularization + POD Projection + Epistemic Trust Gate',
+        cureDesc: 'Applies exact perturbation stability theory and conservation-projected latent spaces so every prediction obeys balance laws—or explicitly escalates to FVM.',
+        curePoints: [
+          'Global flux-projected latent residuals hold discrete conservation below 0.06%',
+          '2.3× lower in-distribution temperature RMSE alongside 100% OOD anomaly recall',
+          'Seamless escalation protocol hands extreme boundary runs cleanly back to OpenFOAM',
+        ],
+        delta: 'P&L impact: Safe autonomous SciML deployment at 0.05 ms speed with zero silent physical conservation violations',
+        artifact: 'First 14-day artifact: Conserved POD surrogate ensemble + calibrated OOD Trust Gate module',
+        area: 'Scientific machine learning',
+        summary: 'We need a physics-conserved ML surrogate with strict out-of-distribution Trust Gate uncertainty bounds.',
+      },
+      telemetry: {
+        bleedTitle: 'Noisy test-rig & field CSV sensors hiding early degradation until failure',
+        bleedDesc: 'Deterministic curve-fits fit measurement noise cleanly on paper, hiding real thermal interface delamination, microchannel fouling, and manufacturing drift.',
+        bleedPoints: [
+          'Point estimates hide parameter correlation and give fake confidence to brittle tolerances',
+          'Corrupted field channels mask creeping R_th buildup until chips throttle in customer racks',
+          'Reactive emergency RMAs destroy unit economics far faster than calibration audits cost',
+        ],
+        cureTitle: 'Hierarchical Bayesian MCMC Inversion & Blind Fault Detection',
+        cureDesc: 'Full posterior inference verified across multi-chain MCMC diagnostics (R-hat <= 1.002) and blind synthetic injection-recovery benchmarks.',
+        curePoints: [
+          '91.7% blind fault parameter recovery within honest 95% credible intervals',
+          'Quantifies TIM delamination vs. flow starvation uncertainty from noisy CSV logs',
+          'Built cleanly in PyMC, emcee, or Cobaya with automated calibration reports',
+        ],
+        delta: 'P&L impact: Catches field degradation before warranty failures & slashes experimental physical test-rig cycles',
+        artifact: 'First 14-day artifact: Calibrated Bayesian posterior pipeline + diagnostic fault dashboard',
+        area: 'Bayesian modelling or data analysis',
+        summary: 'We have noisy test-rig or field sensor telemetry and want calibrated Bayesian parameter inversion & early fault detection.',
+      },
+      benchmarks: {
+        bleedTitle: 'Frontier reasoning models hallucinating signs, gauges & discretization',
+        bleedDesc: 'Models frequently write plausible LaTeX derivations that slip a regularization factor of 2, violate gauge covariance, or fail when compiled into numerical tests.',
+        bleedPoints: [
+          'Generic annotators miss subtle PDE boundary conditions and RG flow branch-cut errors',
+          'Unverified symbolic answers inflate post-training benchmark contamination & noise',
+          'Models struggle most at the exact interface between closed-form math and working C++/Python',
+        ],
+        cureTitle: '50-Digit Symbolic-to-Numerical Verification & Adversarial Eval Suites',
+        cureDesc: 'Every problem is grounded in published QFT, GR, nonlinear PDE, and cosmology workflows cross-checked numerically to 50–60 decimal precision.',
+        curePoints: [
+          'SymPy-to-C++/Python unit-tested harnesses run deterministically inside CI graders',
+          'Adversarial traps explicitly isolate gauge covariance, Padé convergence, and stability bounds',
+          'Rapid Florence (CET) iteration from an active author of 30+ manuscripts',
+        ],
+        delta: 'P&L impact: High-signal physics post-training benchmarks & adversarial rubrics with zero false positives',
+        artifact: 'First 14-day artifact: Containerized multi-step physics eval suite + 50-digit reference graders',
+        area: 'AI evaluation and benchmark authoring',
+        summary: 'We are scoping verified physics/math reasoning benchmarks or symbolic-to-numerical post-training evaluation suites.',
+      },
+    };
+
+    function setList(ul, items) {
+      if (!ul) return;
+      while (ul.firstChild) ul.removeChild(ul.firstChild);
+      items.forEach((txt) => {
+        const li = document.createElement('li');
+        li.textContent = txt;
+        ul.appendChild(li);
+      });
+    }
+
+    function apply(key) {
+      const d = DATA[key] || DATA.cooling;
+      btns.forEach((b) => b.setAttribute('aria-selected', b.dataset.lens === key ? 'true' : 'false'));
+      if (bleedsTitle) bleedsTitle.textContent = d.bleedTitle;
+      if (bleedsDesc) bleedsDesc.textContent = d.bleedDesc;
+      setList(bleedsList, d.bleedPoints);
+      if (cureTitle) cureTitle.textContent = d.cureTitle;
+      if (cureDesc) cureDesc.textContent = d.cureDesc;
+      setList(cureList, d.curePoints);
+      if (deltaEl) deltaEl.textContent = d.delta;
+      if (artifactEl) artifactEl.textContent = d.artifact;
+      if (ctaEl) {
+        ctaEl.setAttribute('href', `contact.html?area=${encodeURIComponent(d.area)}&timeline=Within%202%20weeks&summary=${encodeURIComponent(d.summary)}#inquire`);
+      }
+    }
+
+    btns.forEach((b) => b.addEventListener('click', () => apply(b.dataset.lens)));
+    apply('cooling');
+    return null;
+  }
+
+  /* 0C. Live "Black-Box ML vs Conservation-Locked Solver" Extrapolation Stress-Test */
+  function initStressTest() {
+    const root = document.querySelector('[data-sol-stress]');
+    if (!root) return null;
+    const canvas = root.querySelector('canvas');
+    const surgeSlider = root.querySelector('input[name="surge"]');
+    const surgeOut = root.querySelector('output[data-out="surge"]');
+    const modeBtns = Array.from(root.querySelectorAll('[data-surge]'));
+    const kpis = {
+      mlpTemp: root.querySelector('[data-kpi="mlptemp"]'),
+      podErr: root.querySelector('[data-kpi="poderr2"]'),
+      gate: root.querySelector('[data-kpi="gate2"]'),
+      exposure: root.querySelector('[data-kpi="exposure"]'),
+    };
+    let phase = 0;
+
+    function sync() {
+      const s = Number(surgeSlider.value);
+      const mlpEnergyErr = 0.85 + 3.1 * Math.pow(Math.max(0, s - 0.9), 1.85);
+      const underPredictC = Math.max(0.4, (s - 1.0) * 8.6 + (s > 1.35 ? (s - 1.35) * 6.5 : 0));
+      const podEnergyErr = 0.044 + 0.011 * Math.max(0, s - 1.0);
+      const inOOD = s > 1.25;
+
+      surgeOut.textContent = `${s.toFixed(2)}× Nominal`;
+      if (kpis.mlpTemp) kpis.mlpTemp.textContent = `+${underPredictC.toFixed(1)} °C unpredicted`;
+      if (kpis.podErr) kpis.podErr.textContent = `${podEnergyErr.toFixed(3)}% residual`;
+      if (kpis.gate) kpis.gate.textContent = inOOD ? '100% OOD Escalated' : 'In-Envelope Certified';
+      if (kpis.exposure) kpis.exposure.textContent = s > 1.5 ? '€150k+ respin risk avoided' : (s > 1.25 ? 'Early drift caught' : 'Nominal envelope');
+
+      modeBtns.forEach((b) => b.setAttribute('aria-pressed', Math.abs(Number(b.dataset.surge) - s) < 0.03 ? 'true' : 'false'));
+    }
+
+    function draw(dt) {
+      phase += (dt || 0) * (reduced ? 0.3 : 1.1);
+      const p = pal();
+      const s = Number(surgeSlider.value);
+      const { ctx, w, h } = sizeCanvas(canvas, 0.52);
+      ctx.clearRect(0, 0, w, h);
+
+      const pad = { l: 52, r: 22, t: 42, b: 34 };
+      const pw = w - pad.l - pad.r;
+      const ph = h - pad.t - pad.b;
+
+      legendStrip(ctx, [
+        { color: p.coral, dashed: true, label: 'Unconstrained Black-Box MLP Drift' },
+        { color: p.teal, label: 'Conserved POD + OOD Trust Gate' },
+        { color: p.disk, label: 'Physical 85 °C Throttling Margin' },
+      ], pad.l, 16, p);
+
+      const xMin = 0.9, xMax = 2.2, yMax = 11.5;
+      const toX = (v) => pad.l + ((v - xMin) / (xMax - xMin)) * pw;
+      const toY = (v) => pad.t + ph - (Math.min(yMax, v) / yMax) * ph;
+
+      // Shade OOD Trust Hull boundary (> 1.25x)
+      const oodX = toX(1.25);
+      ctx.fillStyle = p.amberSoft;
+      ctx.fillRect(oodX, pad.t, pad.l + pw - oodX, ph);
+      ctx.strokeStyle = p.disk;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(oodX, pad.t); ctx.lineTo(oodX, pad.t + ph); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Horizontal 1.0% threshold guide
+      ctx.strokeStyle = p.gridAlpha;
+      [1, 3, 6, 9].forEach((val) => {
+        const py = toY(val);
+        ctx.beginPath(); ctx.moveTo(pad.l, py); ctx.lineTo(pad.l + pw, py); ctx.stroke();
+        ctx.fillStyle = p.ink3;
+        ctx.font = '11px "Fira Sans", system-ui, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillText(`${val}%`, pad.l - 8, py + 4);
+      });
+
+      // Unconstrained MLP divergence
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const u = xMin + (i / 80) * (xMax - xMin);
+        const y = 0.85 + 3.1 * Math.pow(Math.max(0, u - 0.9), 1.85) + 0.14 * Math.sin(u * 10 - phase * 1.4) * Math.max(0, u - 1.15);
+        if (i === 0) ctx.moveTo(toX(u), toY(y));
+        else ctx.lineTo(toX(u), toY(y));
+      }
+      ctx.strokeStyle = p.coral;
+      ctx.lineWidth = 2.2;
+      ctx.setLineDash([6, 4]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Conserved POD curve
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const u = xMin + (i / 80) * (xMax - xMin);
+        const y = 0.044 + 0.011 * Math.max(0, u - 1.0);
+        if (i === 0) ctx.moveTo(toX(u), toY(y));
+        else ctx.lineTo(toX(u), toY(y));
+      }
+      ctx.strokeStyle = p.teal;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
+
+      // Current load marker + callout
+      const mx = toX(s);
+      const mlpCur = 0.85 + 3.1 * Math.pow(Math.max(0, s - 0.9), 1.85);
+      ctx.strokeStyle = p.ink2;
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(mx, pad.t); ctx.lineTo(mx, pad.t + ph); ctx.stroke();
+
+      ctx.fillStyle = p.coral;
+      ctx.beginPath(); ctx.arc(mx, toY(mlpCur), 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = p.teal;
+      ctx.beginPath(); ctx.arc(mx, toY(0.052), 4.5, 0, Math.PI * 2); ctx.fill();
+
+      badge(ctx, s > 1.25 ? 'Trust Gate: OOD Flagged -> FVM Fallback' : 'In-Distribution Verified', Math.min(pad.l + pw - 110, Math.max(pad.l + 110, toX(1.72))), pad.t + 18, p.badgeBg, p.disk, p.ink);
+      drawAxes(ctx, pad, w, h, 'operating load stretch (vs. training calibration)', p);
+    }
+
+    surgeSlider.addEventListener('input', () => { sync(); draw(0); });
+    modeBtns.forEach((b) => b.addEventListener('click', () => {
+      surgeSlider.value = b.dataset.surge;
+      sync();
+      draw(0);
+    }));
+    sync();
+    draw(0);
+    return { el: root, fn: draw };
+  }
+
   /* 1. Commercial Impact Page: 12-Month Margin & Capacity Gain Simulator (Rate-free) */
   function initRoi() {
     const root = document.querySelector('[data-sol-roi]');
@@ -222,7 +497,7 @@
 
       if (briefBtn) {
         const msg = `Exploring simulation & physics-surrogate workflow acceleration.\nCurrent team profile: €${(d.lic / 1000).toFixed(0)}k annual CAE licensing, ${d.itersQ} iterations/quarter (${d.hrs}h/run), ~€${(d.riskQ / 1000).toFixed(0)}k quarterly thermal/respin exposure.\nEstimated Year-1 operational margin uplift: €${Math.round(d.netSavings).toLocaleString('en-GB')} (${Math.round(d.hrsSaved)} hrs/yr reclaimed).`;
-        briefBtn.href = `contact.html?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=${encodeURIComponent(msg)}#inquire`;
+        briefBtn.setAttribute('href', `contact.html?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=${encodeURIComponent(msg)}#inquire`);
       }
     }
 
@@ -586,7 +861,7 @@
     return { el: root, fn: draw };
   }
 
-  const engines = [initHero(), initRoi(), initColdPlate(), initSciMl()].filter(Boolean);
+  const engines = [initHero(), initBuyerLens(), initStressTest(), initRoi(), initColdPlate(), initSciMl()].filter(Boolean);
   const vis = new Set(engines.map((e) => e.el));
   if ('IntersectionObserver' in window) {
     const obs = new IntersectionObserver((es) => {

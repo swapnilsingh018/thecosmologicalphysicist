@@ -1049,5 +1049,19 @@ html.motion-ready .skill.reveal:not(.in) { opacity: 0; transform: translateY(14p
 .filter-bar .chips { margin-top: 0; }
 .filter-input { flex: 1 1 16rem; max-width: 24rem; min-height: 2.25rem; padding: .4rem .85rem; background: var(--surface); border: 1px solid var(--rule-2); border-radius: 2px; color: var(--ink); font: 400 .875rem/1.4 var(--sans); }
 .filter-input:focus { outline: 2px solid var(--disk); outline-offset: 2px; border-color: transparent; }
-.filter-input::placeholder { color: var(--ink-3); }
+.filter-input::placeholder { color: color-mix(in srgb, var(--ink-3) 85%, transparent); }
 .filter-count { margin: 0; font: 400 .8125rem/1.4 var(--sans); color: var(--ink-3); font-variant-numeric: tabular-nums; }
+
+/* Home: commercial research-to-margin proof band */
+.home-margin-band { margin-top: 2.25rem; padding-top: 1.75rem; border-top: 1px solid var(--rule); }
+.home-margin-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 1.5rem; margin-bottom: 1.15rem; }
+.home-margin-head h3 { font: 400 .875rem/1.4 var(--sans); color: var(--ink-3); margin: 0; }
+.home-margin-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; list-style: none; margin: 0; padding: 0; }
+.home-margin-grid li { background: var(--surface); border: 1px solid var(--rule); border-radius: 2px; transition: border-color .2s ease, background-color .2s ease; }
+.home-margin-grid li:hover { border-color: var(--disk); background: var(--surface-2); }
+.home-margin-grid a { display: grid; gap: .45rem; height: 100%; padding: 1.25rem 1.35rem; text-decoration: none; align-content: space-between; }
+.home-margin-num { font: 400 1.45rem/1.15 var(--display); color: var(--disk); font-variant-numeric: lining-nums tabular-nums; }
+.home-margin-grid h4 { font: 400 1.18rem/1.25 var(--display); color: var(--ink); margin: 0; }
+.home-margin-grid p { margin: 0; font: 400 .9rem/1.48 var(--sans); color: var(--ink-2); }
+.home-margin-go { font: 500 .8125rem/1 var(--sans); color: var(--disk); margin-top: .4rem; }
+@media (max-width: 860px) { .home-margin-grid { grid-template-columns: minmax(0, 1fr); } }

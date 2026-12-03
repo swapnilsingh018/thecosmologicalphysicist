@@ -197,16 +197,16 @@
  ],
  "engagements": [
   {
-   "title": "1-week diagnostic review & V&V audit (from €1,200)",
-   "text": "Mesh, boundary-condition and turbulence-model audit, derivation or solver verification, and a written risk assessment with actionable fixes."
+   "title": "Rapid diagnostic review & verification audit",
+   "text": "Mesh, boundary-condition and turbulence-model audit, derivation or solver verification, and a written risk assessment preventing downstream prototype respins."
   },
   {
-   "title": "2–4 week fixed-scope simulation sprint (from €3,200)",
-   "text": "Geometry and mesh set-up in OpenFOAM (zero licence lock-in) or your ANSYS/COMSOL seats, convergence study, validation checks and reproducible code."
+   "title": "OpenFOAM & coupled physics simulation delivery",
+   "text": "Geometry and mesh set-up in open-source OpenFOAM (displacing €25k–€85k/yr seat bloat) or your ANSYS/COMSOL stack, convergence proof, validation checks and reproducible code."
   },
   {
-   "title": "Surrogate digital twin & Bayesian UQ pipeline (scoped)",
-   "text": "Automated DoE generation, physics-constrained PyTorch/JAX surrogates with OOD trust gates, and MCMC sensor calibration delivered as tested Python/Docker packages."
+   "title": "Conserved digital twin & Bayesian fault pipeline",
+   "text": "Automated DoE generation, physics-constrained PyTorch/JAX surrogates (<0.06% energy error, 0.05 ms eval) with OOD trust gates, and MCMC sensor calibration delivered as tested Python/Docker packages."
   }
  ],
  "audiences": [

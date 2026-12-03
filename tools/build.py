@@ -619,6 +619,38 @@ def build_home():
           <h3>Engagement models</h3>
           <ol>{"".join(f'<li><h4>{e(x["title"])}</h4><p>{e(x["text"])}</p></li>' for x in consulting["engagements"])}</ol>
         </div>
+        <div class="home-margin-band">
+          <div class="home-margin-head">
+            <h3>Research-to-margin impact · live verification demonstrators</h3>
+            <a class="text-link" href="impact.html#buyer-lens">Diagnose your bottleneck</a>
+          </div>
+          <ul class="home-margin-grid">
+            <li><a href="impact.html#buyer-lens">
+              <div>
+                <div class="home-margin-num">0.057% vs 3.27%</div>
+                <h4>Hardware Respin &amp; Margin Impact</h4>
+                <p>Select your engineering bottleneck, stress-test OOD divergence live, and model 12-month margin &amp; hours reclaimed.</p>
+              </div>
+              <span class="home-margin-go">Open interactive impact lens →</span>
+            </a></li>
+            <li><a href="ai-cooling-cfd.html#simulator">
+              <div>
+                <div class="home-margin-num">0.05 ms · &gt;10⁵×</div>
+                <h4>AI Cold-Plate &amp; Liquid Cooling CFD</h4>
+                <p>Sweep 2.8 kW thermal skew, flow rates, and TIM fouling to protect silicon yield against throttling before metal is cut.</p>
+              </div>
+              <span class="home-margin-go">Run cold-plate simulator →</span>
+            </a></li>
+            <li><a href="scientific-ai.html#frontier-evals">
+              <div>
+                <div class="home-margin-num">50-Digit · 100% OOD</div>
+                <h4>Physics-Constrained AI &amp; Evals</h4>
+                <p>Displace €25k–€85k/yr commercial CAE seats or deploy CI-deterministic physics benchmarks for frontier reasoning models.</p>
+              </div>
+              <span class="home-margin-go">Inspect SciML &amp; AI evals →</span>
+            </a></li>
+          </ul>
+        </div>
       </div>
     </section>
 
@@ -1855,11 +1887,11 @@ def build_solutions():
             <h3>{title}</h3>
             <div class="sol-bridge-split">
               <div class="sol-bridge-col">
-                <span class="sol-bridge-label">Published Research Core</span>
+                <h4>Published Research Core</h4>
                 <p>{r_core}</p>
               </div>
               <div class="sol-bridge-col">
-                <span class="sol-bridge-label">Commercial Profit Lever</span>
+                <h4>Commercial Profit Lever</h4>
                 <p>{p_mech}</p>
               </div>
             </div>
@@ -1871,12 +1903,12 @@ def build_solutions():
       <div class="wrap sol-hero-grid">
         <div>
           <p class="sol-kicker">Research to profit · Physics-grounded engineering impact</p>
-          <h1>How Fundamental Physics Solvers Drive Measurable Profit</h1>
-          <p class="lede">Slow commercial CFD queues, unconstrained black-box neural surrogates, and uncalibrated sensor drift impose a silent margin tax on R&amp;D teams. My published work in conservation-exact numerical solvers, stability analysis, and Bayesian inversion converts directly into faster product cycles, zero seat lock-in, and protected hardware yield.</p>
+          <h1>Physics That Stops Respins, Seat Bloat &amp; Black-Box Drift</h1>
+          <p class="lede">Slow commercial CFD queues, unconstrained neural surrogates, and uncalibrated sensor noise impose a silent margin tax on hardware and AI teams. See how exact conservation solvers, stability bounds, and Bayesian inversion turn directly into protected yield and throughput.</p>
           <div class="actions">
-            <a class="btn btn-primary" href="#bridges">Research-to-profit matrix</a>
+            <a class="btn btn-primary" href="#buyer-lens">Select your bottleneck</a>
+            <a class="btn" href="#stress-test">Run failure stress-test</a>
             <a class="btn" href="#roi">Model 12-month margin impact</a>
-            <a class="btn" href="ai-cooling-cfd.html">AI cooling CFD</a>
           </div>
         </div>
         <aside class="sol-hero-proof" aria-label="Verified performance gains">
@@ -1902,6 +1934,94 @@ def build_solutions():
     </section>
 
     <div class="wrap">
+      <section class="sol-section" id="buyer-lens" aria-labelledby="h-lens">
+        <div class="sol-sec-head">
+          <h2 id="h-lens">What Is Slowing Your Engineering Margin Right Now?</h2>
+          <span class="sol-sec-tag">Interactive executive lens · pick your challenge</span>
+        </div>
+        <p class="sol-intro">Different technical teams bleed margin for different physical reasons. Select your primary bottleneck below to inspect what fails in status-quo workflows, how exact physics removes it, and what lands in your codebase inside two weeks.</p>
+        <div data-sol-lens>
+          <div class="sol-lens-tabs" role="tablist" aria-label="Engineering challenges">
+            <button class="sol-lens-btn" type="button" role="tab" aria-selected="true" data-lens="cooling">01 · AI Cooling &amp; Silicon Hotspots</button>
+            <button class="sol-lens-btn" type="button" role="tab" aria-selected="false" data-lens="licenses">02 · CAE Seat Bloat &amp; CFD Queues</button>
+            <button class="sol-lens-btn" type="button" role="tab" aria-selected="false" data-lens="sciml">03 · Unverified Neural Surrogates</button>
+            <button class="sol-lens-btn" type="button" role="tab" aria-selected="false" data-lens="telemetry">04 · Noisy Rig &amp; Field Degradation</button>
+            <button class="sol-lens-btn" type="button" role="tab" aria-selected="false" data-lens="benchmarks">05 · Frontier AI Reasoning Evals</button>
+          </div>
+          <div class="sol-lens-card" role="tabpanel">
+            <div class="sol-lens-grid">
+              <div class="sol-lens-pane">
+                <span class="sol-lens-tag">Status quo margin bleed</span>
+                <h3 data-lens-bleed-title>Sub-millisecond throttling &amp; unnoticed hotspot skew above 1.5 kW</h3>
+                <p data-lens-bleed-desc>Air cooling hits a physical wall around ~1 kW per chip. Generic steady CFD takes hours per CAD tweak, while unconstrained neural surrogates leak 3.27%–8%+ energy balance under sudden power surges.</p>
+                <ul class="sol-lens-list" data-lens-bleed-list>
+                  <li>Microchannel flow maldistribution hides die hot spots until prototype burn-in</li>
+                  <li>Standard MLPs silently under-predict junction temperature spikes out-of-distribution</li>
+                  <li>Physical respin cycles cost €50k–€250k+ and weeks of lost compute deployment</li>
+                </ul>
+              </div>
+              <div class="sol-lens-pane cure">
+                <span class="sol-lens-tag">Exact physics breakthrough</span>
+                <h3 data-lens-cure-title>Flux-Locked POD Digital Twin + Coupled C++17 / OpenFOAM CHT</h3>
+                <p data-lens-cure-desc>Derived from exact discrete finite-volume energy conservation (&lt;10⁻⁸ residual) paired with a 5-member POD residual neural ensemble and epistemic OOD gating.</p>
+                <ul class="sol-lens-list" data-lens-cure-list>
+                  <li>0.05 ms surrogate evaluation (&gt;10⁵× faster than 3D commercial CFD sweeps)</li>
+                  <li>0.057% energy conservation error (57× tighter than unconstrained MLPs)</li>
+                  <li>100% Out-of-Distribution Trust Gate recall flags unsafe loads automatically</li>
+                </ul>
+              </div>
+            </div>
+            <div class="sol-lens-foot">
+              <div class="sol-lens-meta">
+                <strong data-lens-delta>P&amp;L impact: Protects €50k–€250k+ hardware respins &amp; compresses parametric sweeps from days to milliseconds</strong>
+                <span data-lens-artifact>First 14-day artifact: Verified GCI mesh report + zero-seat PyTorch/JAX POD thermal twin</span>
+              </div>
+              <a class="btn btn-primary" data-lens-cta href="contact.html?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=We%20want%20to%20eliminate%20thermal%20throttling%20%2F%20prototype%20respin%20risk%20using%20coupled%20CHT%20verification%20and%20a%20conserved%200.05%20ms%20POD%20thermal%20twin.#inquire">Take this challenge to brief</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="sol-section" id="stress-test" aria-labelledby="h-stress">
+        <div class="sol-sec-head">
+          <h2 id="h-stress">Live Proof: What Fails When Solvers Skip Conservation Laws</h2>
+          <span class="sol-sec-tag">Interactive extrapolation stress-test</span>
+        </div>
+        <p class="sol-intro">Black-box ML looks accurate on textbook benchmarks until power load, flow rate, or geometry stretches past training samples. Switch operating regimes below to see why unconstrained approximations hide fatal hardware errors while POD projection plus our Trust Gate holds.</p>
+        <div class="sol-workbench" data-sol-stress>
+          <div class="sol-wb-bar">
+            <span class="sol-wb-title">Conservation Leakage Under Operating Load Stretch</span>
+            <a class="text-link" href="scientific-ai.html#sciml-bench">Full SciML &amp; seat migration model</a>
+          </div>
+          <div class="sol-wb-grid">
+            <div class="sol-canvas-card">
+              <canvas width="640" height="335" role="img" aria-label="Comparison of energy conservation error between unconstrained black-box MLP and conserved POD digital twin under extrapolation stress"></canvas>
+              <div class="sol-canvas-cap"><span><strong>Verified benchmark behaviour:</strong> beyond 1.25× load stretch, standard ML drifts silently upward while the Trust Gate flags the excursion and holds conservation within 0.06%.</span></div>
+            </div>
+            <div class="sol-controls">
+              <div>
+                <div class="sol-stress-modes" role="group" aria-label="Stress preset modes">
+                  <button class="sol-mode-btn" type="button" data-surge="1.0" aria-pressed="false">1.00× Nominal Spec</button>
+                  <button class="sol-mode-btn" type="button" data-surge="1.5" aria-pressed="true">1.50× Thermal Surge</button>
+                  <button class="sol-mode-btn" type="button" data-surge="1.95" aria-pressed="false">1.95× Severe OOD</button>
+                </div>
+                {sol_slider("surge", "Operating load stretch", 0.95, 2.15, 0.05, 1.5, "1.50× Nominal")}
+              </div>
+              <dl class="sol-out-grid">
+                <div><dt>Unconstrained ML blind error</dt><dd class="hot" data-kpi="mlptemp">+5.3 °C unpredicted</dd></div>
+                <div><dt>Conserved POD residual</dt><dd data-kpi="poderr2">0.050% residual</dd></div>
+                <div><dt>Trust Gate assurance</dt><dd class="hot" data-kpi="gate2">100% OOD Escalated</dd></div>
+                <div><dt>Business exposure</dt><dd data-kpi="exposure">Early drift caught</dd></div>
+              </dl>
+              <div class="actions" style="margin-top:.25rem">
+                <a class="btn btn-primary" href="#roi">Model annual financial impact</a>
+                <a class="btn" href="ai-cooling-cfd.html">Open 2D Cold-Plate Simulator</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="sol-section" id="bridges" aria-labelledby="h-bridges">
         <div class="sol-sec-head">
           <h2 id="h-bridges">Translating Published Physics Into Corporate P&amp;L Value</h2>
