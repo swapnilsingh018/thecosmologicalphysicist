@@ -2150,6 +2150,7 @@ def build_quantum_cfd_ml():
         '<li><a href="#methodology">Methodology</a></li>'
         '<li><a href="#theory">Theory</a></li>'
         '<li><a href="#defense">Q&amp;A</a></li>'
+        '<li><a href="#vault">Vault</a></li>'
     )
 
     body = f"""
@@ -2823,6 +2824,62 @@ def build_quantum_cfd_ml():
           <a class="btn btn-primary" href="quantum-lab.html">Back to Quantum Hub</a>
           <a class="btn" href="quantum-worlds.html">Explore Track I · Quantum Worlds</a>
           <a class="btn" href="ai-cooling-cfd.html">2.8 kW Cold-Plate Digital Twin</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="qc-sec" id="vault" aria-labelledby="h-vault" data-repro-vault>
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-vault"><span class="num">X.</span> Locked Reproducibles &amp; Source Code Vault</h2>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl amber">PBKDF2 310k + AES-256-GCM</span>
+            <span class="qc-badge qc-badge-amber">Zero-Knowledge Browser Decryption · Password Never Sent Over Network</span>
+          </div>
+        </div>
+        <p class="lede" style="max-width:56rem">Full C++17 CAD/CFD solver kernels, Python validation &amp; PyTorch training scripts, raw 160,804-triangle <code>.stl</code> CAD geometry, model weights, and the 24-slide conference deck are encrypted inside an offline AES-256-GCM binary payload. Enter your private access password to decrypt locally in browser memory.</p>
+
+        <div class="qc-vault-card">
+          <div class="qc-vault-head">
+            <h3>
+              <svg class="qc-vault-lock-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+              Encrypted Research Reproducibles Archive
+            </h3>
+            <span class="qc-badge">8 Artifacts Sealed Inside <code>assets/private/reproducibles.bin</code></span>
+          </div>
+          <div class="qc-vault-manifest" aria-label="Contents sealed in encrypted archive">
+            <span class="qc-vault-tag">C++17 CAD Kernel (.cpp)</span>
+            <span class="qc-vault-tag">C++17 Multigrid NS + Kapitza Solver (.cpp)</span>
+            <span class="qc-vault-tag">Python V&amp;V + 156-Case DoE (.py)</span>
+            <span class="qc-vault-tag">PyTorch PC-UFNO Trainer (.py)</span>
+            <span class="qc-vault-tag">160,804-Tri Watertight CAD (.stl)</span>
+            <span class="qc-vault-tag">PC-UFNO &amp; UNet Checkpoints (.pt)</span>
+            <span class="qc-vault-tag">24-Slide Conference Deck (.pdf)</span>
+          </div>
+
+          <form class="private-form" data-vault-form autocomplete="off" style="margin-top:1.35rem">
+            <label for="repro-pw">Private access password (minimum 10 characters)</label>
+            <div class="private-row">
+              <input id="repro-pw" type="password" required minlength="10" autocomplete="current-password" placeholder="Enter your vault password">
+              <button class="btn btn-primary" type="submit">Unlock Vault</button>
+            </div>
+            <p class="private-status" data-vault-status aria-live="polite"></p>
+            <p class="private-request">Encrypted solely with a user-held secret via WebCrypto. Request invitation access: <a href="mailto:{EMAIL}?subject=Cryo-TPMS%20Reproducibles%20Vault%20Access">{EMAIL}</a></p>
+          </form>
+
+          <div class="qc-vault-unlocked" data-vault-unlocked hidden>
+            <div class="qc-vault-topbar">
+              <span class="qc-vault-meta" data-vault-meta></span>
+              <button class="btn" type="button" data-vault-lock>Lock Vault &amp; Clear Memory</button>
+            </div>
+            <div class="qc-vault-grid" data-vault-grid></div>
+            <div class="qc-vault-codebox" data-vault-codebox hidden>
+              <div class="qc-vault-codehead">
+                <span data-vault-code-name>Source Viewer</span>
+              </div>
+              <pre><code data-vault-code-pre></code></pre>
+            </div>
+          </div>
         </div>
       </div>
     </section>
