@@ -1,0 +1,12 @@
+{
+  "stl_file": "/Users/swapnil/Documents/thecosmologicalphysicist/quantum-cfd/data/gyroid_tesla_coldplate.stl",
+  "grid": [128, 44, 18],
+  "triangle_count": 160804,
+  "porosity_3d": 0.5818,
+  "porosity_2d_midplane": 0.6522,
+  "wetted_surface_area_mm2": 1305.2673,
+  "surface_area_to_volume_m_inv": 755.3630,
+  "hydraulic_diameter_mm": 3.0807,
+  "mean_triangle_quality": 0.6779,
+  "min_triangle_quality": 0.0306
+}

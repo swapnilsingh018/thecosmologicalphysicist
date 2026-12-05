@@ -39,8 +39,7 @@ def project_href(slug, prefix=""):
 
 # ---------------------------------------------------------------- shell
 NAV = [("work", "Work", "work.html"), ("services", "Services", "services.html"),
-       ("research", "Research", "research.html"), ("publications", "Publications", "publications.html"),
-       ("about", "About", "about.html")]
+       ("research", "Research", "research.html"), ("about", "About", "about.html")]
 
 
 # ---------- Structured data: one connected @graph ----------
@@ -135,7 +134,7 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
 
 
 def header(active, prefix="", transparent=False):
-    qw_cur = ' aria-current="page"' if active == "quantum" else ""
+    qw_cur = ' aria-current="page"' if active in ("quantum", "quantum-lab", "quantum-cfd-ml") else ""
     qw_logo = (
         '<svg class="ico-qw" viewBox="0 0 20 20" aria-hidden="true">'
         '<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.25" opacity="0.55"/>'
@@ -149,7 +148,7 @@ def header(active, prefix="", transparent=False):
         cur = ' aria-current="page"' if key == active else ""
         items.append(f'<li><a href="{prefix}{href}"{cur}>{label}</a></li>')
         if key == "research":
-            items.append(f'<li class="nav-qw-item"><a class="nav-qw" href="{prefix}quantum-worlds.html"{qw_cur}>{qw_logo}<span>Quantum Worlds</span></a></li>')
+            items.append(f'<li class="nav-qw-item"><a class="nav-qw" href="{prefix}quantum-lab.html"{qw_cur}>{qw_logo}<span>Quantum</span></a></li>')
     cta_cur = ' aria-current="page"' if active == "contact" else ""
     pf_cur = ' aria-current="page"' if active == "portfolio" else ""
     items.append(f'<li class="nav-pf-item nav-util-start"><a class="nav-pf" href="{prefix}private.html"{pf_cur}><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Dossier</a></li>')
@@ -177,8 +176,9 @@ def footer(prefix=""):
     services = "".join(f'<li><a href="{prefix}services.html#{s["id"]}">{e(s["title"])}</a></li>' for s in consulting["services"])
     pages = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in
                     [("Work", "work.html"), ("Commercial impact", "impact.html"), ("AI cooling CFD", "ai-cooling-cfd.html"),
-                     ("Scientific AI", "scientific-ai.html"), ("Research", "research.html"),
-                     ("Quantum worlds", "quantum-worlds.html"), ("Publications", "publications.html"),
+                     ("Scientific AI", "scientific-ai.html"), ("Quantum Hub", "quantum-lab.html"),
+                     ("Quantum Cryo-CFD × ML", "quantum-cfd-ml.html"), ("Quantum worlds", "quantum-worlds.html"),
+                     ("Research", "research.html"), ("Publications", "publications.html"),
                      ("Interactive lab", "lab.html"), ("About", "about.html")])
     return f"""
   <footer class="site-footer" id="contact">
@@ -648,6 +648,14 @@ def build_home():
                 <p>Displace €25k–€85k/yr commercial CAE seats or deploy CI-deterministic physics benchmarks for frontier reasoning models.</p>
               </div>
               <span class="home-margin-go">Inspect SciML &amp; AI evals →</span>
+            </a></li>
+            <li><a href="quantum-cfd-ml.html#sciml">
+              <div>
+                <div class="home-margin-num">160k STL · 509× PC-UFNO</div>
+                <h4>Quantum Cryo-CFD &amp; Neural Operators</h4>
+                <p>Automated TPMS-Tesla CAD to Multigrid Navier–Stokes with Kapitza boundary jumps &amp; 3.4% enthalpy-conserving U-FNO.</p>
+              </div>
+              <span class="home-margin-go">Launch 3D CAD &amp; ML workbench →</span>
             </a></li>
           </ul>
         </div>
@@ -1447,13 +1455,13 @@ def build_quantum_worlds():
       <canvas class="qw-hero-canvas" data-qw-hero aria-hidden="true"></canvas>
       <div class="wrap qw-hero-inner">
         <div>
-          <p class="qw-kicker">Interactive monograph · Theoretical &amp; computational physics</p>
+          <p class="qw-kicker">Track I · Theoretical &amp; computational physics</p>
           <h1>Quantum Worlds</h1>
           <p class="lede">From linear wave mechanics over a fixed clock to covariant phase-space deformations, event-horizon thermodynamics, and the breakdown of smooth spacetime at the Planck length—solved live in the browser alongside the open questions between each regime.</p>
           <div class="actions">
             <a class="btn btn-primary" href="#regime-1">Enter solver I</a>
-            <a class="btn" href="#atlas">Open questions</a>
-            <a class="btn" href="publications.html">Publications</a>
+            <a class="btn" href="quantum-cfd-ml.html">Open Cryo-CFD × ML</a>
+            <a class="btn" href="quantum-lab.html">Quantum Hub</a>
           </div>
         </div>
         <aside class="qw-hero-meta" aria-label="Fundamental constants and Planck scales">
@@ -1467,7 +1475,18 @@ def build_quantum_worlds():
       </div>
     </header>
 
-    <nav class="qw-rail" aria-label="Physical regimes">
+    <nav class="qc-portal-bar" aria-label="Quantum &amp; Multiphysics Portal">
+      <div class="wrap qc-portal-inner">
+        <div class="qc-track-switch">
+          <a class="qc-track-pill" href="quantum-lab.html"><span class="qc-track-dot"></span><span>Quantum Hub</span></a>
+          <a class="qc-track-pill" href="quantum-worlds.html" aria-current="page"><span class="qc-track-dot"></span><span>Track I · Quantum Worlds</span></a>
+          <a class="qc-track-pill" href="quantum-cfd-ml.html"><span class="qc-track-dot cyan"></span><span>Track II · Cryo-TPMS CFD × ML</span></a>
+        </div>
+        <span class="qw-scale-pill">Focus: <strong data-qw-scale>Constants cube (1/c, ħ, G)</strong></span>
+      </div>
+    </nav>
+
+    <nav class="qw-rail" aria-label="Physical regimes" style="position:static">
       <div class="wrap qw-rail-inner">
         <ul class="qw-rail-links">
           <li><a href="#cube"><span class="num">0</span> Constants cube</a></li>
@@ -1868,10 +1887,15 @@ def build_quantum_worlds():
           </div>
           <ul class="qw-apps-grid">{apps_html}</ul>
         </div>
+        <div class="actions" style="margin-top:2rem">
+          <a class="btn btn-primary" href="quantum-lab.html">Back to Quantum Hub</a>
+          <a class="btn" href="quantum-cfd-ml.html">Explore Track II · Cryo-TPMS CFD × ML</a>
+        </div>
       </section>
     </div>
     {cta_band("Put first-principles physics and verified solvers to work", "Available for consulting sprints in multiphysics CFD/thermal simulation, physics-constrained SciML surrogates, quantum/photonic modeling, and Bayesian calibration.")}"""
     extra = (
+        '\n  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=' + v("assets/v3/quantum-cfd.css") + '">'
         '\n  <link rel="stylesheet" href="assets/v3/quantum-worlds.css?v=' + v("assets/v3/quantum-worlds.css") + '">'
         '\n  <script defer src="assets/v3/quantum-worlds.js?v=' + v("assets/v3/quantum-worlds.js") + '"></script>'
     )
@@ -1883,6 +1907,437 @@ def build_quantum_worlds():
         active="quantum",
         transparent=True,
         og_image="assets/og-quantum-worlds.png",
+        extra=extra,
+    )
+
+
+def _quantum_portal_bar(active_track, anchor_html=""):
+    p_hub = ' aria-current="page"' if active_track == "hub" else ""
+    p_qw = ' aria-current="page"' if active_track == "qw" else ""
+    p_cfd = ' aria-current="page"' if active_track == "cfd" else ""
+    return f"""
+    <nav class="qc-portal-bar" aria-label="Quantum &amp; Multiphysics Switcher">
+      <div class="wrap qc-portal-inner">
+        <div class="qc-track-switch">
+          <a class="qc-track-pill" href="quantum-lab.html"{p_hub}><span class="qc-track-dot"></span><span>Quantum Hub</span></a>
+          <a class="qc-track-pill" href="quantum-worlds.html"{p_qw}><span class="qc-track-dot"></span><span>Track I · Quantum Worlds</span></a>
+          <a class="qc-track-pill" href="quantum-cfd-ml.html"{p_cfd}><span class="qc-track-dot cyan"></span><span>Track II · Cryo-TPMS CFD × ML</span></a>
+        </div>
+        <ul class="qc-anchor-links">{anchor_html}</ul>
+      </div>
+    </nav>"""
+
+
+def build_quantum_lab():
+    cad = json.loads((ROOT / "quantum-cfd/data/cad_metrics.json").read_text("utf8"))
+    ab = json.loads((ROOT / "quantum-cfd/data/ablations.json").read_text("utf8"))
+    ml = json.loads((ROOT / "quantum-cfd/data/ml_benchmark.json").read_text("utf8"))
+    q18 = ab["cryo_quantum_vs_classical_sweep"][0]["quantum_on"]
+    c18 = ab["cryo_quantum_vs_classical_sweep"][0]["quantum_off"]
+    tau_speedup = c18["tau90_classical_s"] / q18["tau90_debye_s"]
+    fno_id = ml["models"]["pc_ufno"]["id_test"]
+    unet_id = ml["models"]["baseline_unet"]["id_test"]
+
+    anchors = '<li><a href="#tracks">Dual Tracks</a></li><li><a href="#bridge">Quantum-to-CFD Bridge</a></li><li><a href="#contact">Consult</a></li>'
+    body = f"""
+    <header class="qc-hero">
+      <canvas class="qc-hero-canvas" data-q-portal-hero aria-hidden="true"></canvas>
+      <div class="wrap qc-hero-grid">
+        <div>
+          <p class="qc-kicker">Unified Research &amp; Multiphysics Architecture</p>
+          <h1>Quantum &amp; Multiphysics Lab</h1>
+          <p class="lede">One continuous physical thread connecting unitary wave mechanics and covariant spacetime horizons with sub-continuum cryogenic phonon transport, Navier–Stokes turbulence, and conservation-enforced neural operators.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="quantum-cfd-ml.html">Open Cryo-CFD × Neural Operators</a>
+            <a class="btn" href="quantum-worlds.html">Open Quantum Worlds (QM → QG)</a>
+          </div>
+        </div>
+        <aside class="qc-hero-card" aria-label="Unified physical regimes and solver benchmarks">
+          <dl>
+            <div><dt>Automated 3D CAD</dt><dd>{cad['triangle_count']:,} STL Tris</dd></div>
+            <div><dt>Cryo Debye Speedup</dt><dd>{tau_speedup:.2f}× @ 18 K</dd></div>
+            <div><dt>PC-UFNO Speedup</dt><dd>{round(ml['speedup_vs_fvm'])}× vs FVM</dd></div>
+            <div><dt>Enthalpy Error</dt><dd>{fno_id['enth_err_pct']:.2f}% vs {unet_id['enth_err_pct']:.1f}%</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </header>
+    {_quantum_portal_bar("hub", anchors)}
+
+    <section class="qc-sec" id="tracks" aria-labelledby="h-tracks">
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-tracks"><span class="num">I.</span> Two Connected Computational Tracks</h2>
+          <span class="qc-badge">Open any deep interactive module directly</span>
+        </div>
+        <div class="qc-hub-cards">
+          <article class="qc-portal-card">
+            <div class="qc-portal-vis">
+              <canvas data-hub-qw width="520" height="220" role="img" aria-label="Animated quantum wavepacket and spacetime curvature lattice"></canvas>
+              <span class="qc-portal-tag">Track I · Theoretical Monograph</span>
+            </div>
+            <div class="qc-portal-body">
+              <h3>Quantum Worlds: QM to Quantum Gravity</h3>
+              <p>Live Crank–Nicolson Schrödinger solver, 1-loop RG flow toward asymptotic safety, Kruskal &amp; Page-curve unitarity, Ryu–Takayanagi entanglement wedges, and string compactification stability walls.</p>
+              <div class="qc-mini-metrics">
+                <div><span>Solvers</span><strong>CN · RG · QES</strong></div>
+                <div><span>Scale Span</span><strong>10⁻³⁵ m → ∞</strong></div>
+                <div><span>Open Frontiers</span><strong>8 Regimes</strong></div>
+              </div>
+              <div class="actions">
+                <a class="btn btn-primary" href="quantum-worlds.html">Enter Quantum Worlds →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="qc-portal-card">
+            <div class="qc-portal-vis">
+              <canvas data-hub-cfd width="520" height="220" role="img" aria-label="Live Navier-Stokes advection over graded Gyroid-Tesla cryo cold plate"></canvas>
+              <span class="qc-portal-tag cyan">Track II · CAD-CFD-ML Pipeline</span>
+            </div>
+            <div class="qc-portal-body">
+              <h3>Cryo-TPMS Multiphysics CFD × Neural Operators</h3>
+              <p>Parametric 3D Helical Gyroid–Tesla CAD (.stl), 5-level Multigrid Navier–Stokes + Debye/Casimir/Kapitza cryogenic coupling, Roache GCI, and PyTorch PC-UFNO vs Baseline-UNet OOD benchmarking.</p>
+              <div class="qc-mini-metrics">
+                <div><span>3-Grid DP GCI</span><strong>7.05% (p=2.08)</strong></div>
+                <div><span>DoE Sweep</span><strong>156 FVM Runs</strong></div>
+                <div><span>OOD Gate</span><strong>{ml['ood_trust_gate']['auroc']:.3f} AUROC</strong></div>
+              </div>
+              <div class="actions">
+                <a class="btn btn-primary" href="quantum-cfd-ml.html">Open Cryo-CFD × ML →</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="qc-sec" id="bridge" aria-labelledby="h-bridge" data-q-bridge>
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-bridge"><span class="num">II.</span> Live Quantum-to-Continuum Coupling Sandbox</h2>
+          <span class="qc-badge">18 K Cryogenic Phonon Regime ↔ 100 K Classical Fourier Limit</span>
+        </div>
+        <p class="lede" style="max-width:52rem">Sweep pressurized Helium inlet temperature from 18 K to 100 K across our verified C++17 Multigrid solver. Below 35 K, non-Fourier Kapitza boundary scattering and T³ Debye heat capacity dominate macroscopic cooling dynamics.</p>
+        <div class="qc-workbench">
+          <div class="qc-toolbar">
+            <div class="qc-slider-box" style="min-width:290px;max-width:440px;flex:1">
+              <label class="qc-slider">
+                <span class="qc-slider-top"><span>Helium Inlet Temperature T<sub>in</sub></span><output data-out="t_in">22.0 K</output></span>
+                <input type="range" name="t_in" min="18" max="100" step="1" value="22">
+              </label>
+            </div>
+            <div class="qc-btn-group">
+              <a class="qc-track-pill" href="quantum-cfd-ml.html#quantum-bridge">Inspect Full Sweeps →</a>
+              <a class="qc-track-pill" href="quantum-worlds.html#regime-1">Quantum Tunneling Solver →</a>
+            </div>
+          </div>
+          <div class="qc-dual-canvas">
+            <div class="qc-chart-box">
+              <h4>Kapitza Boundary Jump ΔT<sub>K</sub> &amp; Phonon Transmission</h4>
+              <canvas data-bridge-jump width="540" height="260"></canvas>
+            </div>
+            <div class="qc-chart-box">
+              <h4>Debye Quantum vs Classical Dulong–Petit Transient τ₉₀</h4>
+              <canvas data-bridge-debye width="540" height="260"></canvas>
+            </div>
+          </div>
+          <div class="qc-panel">
+            <dl class="qc-kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(160px,1fr))">
+              <div><dt>Max Kapitza Jump ΔT<sub>K</sub></dt><dd data-kpi="kap">2.04 K</dd></div>
+              <div><dt>Kapitza Resistance R<sub>K</sub></dt><dd data-kpi="rk">4.27 × 10⁻⁴</dd></div>
+              <div><dt>Debye C<sub>v</sub> / C<sub>DP</sub></dt><dd data-kpi="cv">2.06%</dd></div>
+              <div><dt>Transient Acceleration</dt><dd data-kpi="tau">5.91× faster</dd></div>
+              <div><dt>Casimir vs Bulk k<sub>s</sub></dt><dd data-kpi="ks">138.5 vs 148.1</dd></div>
+              <div><dt>Bulk Nusselt Nu</dt><dd data-kpi="nu">97.7</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+    {cta_band("Put quantum physics, verified CFD, and SciML to work", "Available for principal R&D, CFD-to-ML data pipelines, neural-operator architecture, and cryo/thermal multiphysics engineering.")}
+    """
+    extra = (
+        '\n  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=' + v("assets/v3/quantum-cfd.css") + '">'
+        '\n  <script defer src="assets/v3/quantum-cfd.js?v=' + v("assets/v3/quantum-cfd.js") + '"></script>'
+    )
+    page(
+        "quantum-lab.html",
+        body,
+        title=f"Quantum & Multiphysics Lab | {NAME}",
+        description="Unified portal connecting foundational Quantum Worlds (QM to Quantum Gravity) with Cryo-TPMS Multiphysics Navier-Stokes CFD, Kapitza interface physics, and Physics-Constrained Neural Operators.",
+        active="quantum-lab",
+        transparent=True,
+        extra=extra,
+    )
+
+
+def build_quantum_cfd_ml():
+    cad = json.loads((ROOT / "quantum-cfd/data/cad_metrics.json").read_text("utf8"))
+    gci = json.loads((ROOT / "quantum-cfd/data/verification_gci.json").read_text("utf8"))
+    ab = json.loads((ROOT / "quantum-cfd/data/ablations.json").read_text("utf8"))
+    ml = json.loads((ROOT / "quantum-cfd/data/ml_benchmark.json").read_text("utf8"))
+
+    tp = ab["topology_pareto"]
+    gr = gci["roache_gci"]
+    po = gci["poiseuille_check"]
+    fine = gci["grids"]["fine_384x128"]
+    fno_id = ml["models"]["pc_ufno"]["id_test"]
+    unet_id = ml["models"]["baseline_unet"]["id_test"]
+    fno_ood = ml["models"]["pc_ufno"]["ood_test"]
+    unet_ood = ml["models"]["baseline_unet"]["ood_test"]
+    og = ml["ood_trust_gate"]
+
+    anchors = (
+        '<li><a href="#cad">3D STL CAD</a></li>'
+        '<li><a href="#cfd">NS + Kapitza CFD</a></li>'
+        '<li><a href="#quantum-bridge">18K Cryo Regimes</a></li>'
+        '<li><a href="#validation">Roache GCI</a></li>'
+        '<li><a href="#sciml">PC-UFNO vs UNet</a></li>'
+    )
+
+    body = f"""
+    <header class="qc-hero">
+      <canvas class="qc-hero-canvas" data-qcfd-hero aria-hidden="true"></canvas>
+      <div class="wrap qc-hero-grid">
+        <div>
+          <p class="qc-kicker">Track II · Automated CAD → CFD → Quantum Physics → Foundational ML</p>
+          <h1>Cryo-TPMS CFD × Neural Operators</h1>
+          <p class="lede">End-to-end C++17 automated geometry pipeline synthesizing a 160,804-triangle Helical Gyroid–Tesla cold plate, solving Multigrid Navier–Stokes + Debye–Casimir–Kapitza conjugate transport across 156 verified simulations, and training a conservation-enforced PyTorch PC-UFNO 509× faster than FVM.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#cad">Inspect 3D CAD &amp; Flow</a>
+            <a class="btn" href="#sciml">PC-UFNO vs UNet</a>
+            <a class="btn" href="quantum-worlds.html">Open Quantum Worlds</a>
+          </div>
+        </div>
+        <aside class="qc-hero-card" aria-label="Verified computational benchmarks">
+          <dl>
+            <div><dt>Fine-Grid div RMS (384×128)</dt><dd>{fine['div_rms']:.2e} s⁻¹</dd></div>
+            <div><dt>Roache ΔP GCI (p={gr['dp_pa']['p_obs']:.2f})</dt><dd>{gr['dp_pa']['gci_fine_pct']:.2f}%</dd></div>
+            <div><dt>PC-UFNO Enth Error (ID)</dt><dd>{fno_id['enth_err_pct']:.2f}% vs {unet_id['enth_err_pct']:.1f}%</dd></div>
+            <div><dt>PC-UFNO Inference &amp; Gate</dt><dd>{fno_id['infer_ms_per_case']:.1f} ms · {og['auroc']:.3f} AUROC</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </header>
+    {_quantum_portal_bar("cfd", anchors)}
+
+    <section class="qc-sec" id="cad" aria-labelledby="h-cad" data-cad-viewer>
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-cad"><span class="num">I.</span> Parametric 3D Helical Gyroid–Tesla CAD Pipeline</h2>
+          <span class="qc-badge">Marching Tetrahedra · {cad['triangle_count']:,} Watertight STL Triangles</span>
+        </div>
+        <p class="lede" style="max-width:56rem">Zero manual CAD cleanup. Our C++17 generator evaluates an axially-graded Gyroid–Schwarz-D–Tesla implicit manifold directly into binary STL meshes and CFD distance fields. Compared against uniform Gyroid at Re = 600, axial chiral grading cuts ΔP by 8.27× while lifting Nusselt +42.3% over straight pins.</p>
+        <div class="qc-workbench">
+          <div class="qc-toolbar">
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-cad-topo="graded_gyroid_tesla" aria-pressed="true">Graded Gyroid–Tesla (Ours)</button>
+              <button type="button" class="qc-chip" data-cad-topo="uniform_gyroid" aria-pressed="false">Uniform Gyroid</button>
+              <button type="button" class="qc-chip" data-cad-topo="straight_pins" aria-pressed="false">Straight Pins Baseline</button>
+            </div>
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-cad-toggle="spin" aria-pressed="true">Auto-Orbit</button>
+              <button type="button" class="qc-chip" data-cad-toggle="slice" aria-pressed="true">Z-Slice Plane</button>
+              <button type="button" class="qc-chip" data-cad-toggle="color" aria-pressed="true">Hotspot Grade Tint</button>
+            </div>
+          </div>
+          <div class="qc-split">
+            <div class="qc-stage grab">
+              <canvas data-cad-canvas width="680" height="380" role="img" aria-label="Interactive 3D STL CAD geometry orbit viewer"></canvas>
+              <div class="qc-hud-bar"><span><strong>Drag canvas</strong> to orbit real sampled STL facets</span><span>3D Manifold: 36 × 12 × 4 mm</span></div>
+            </div>
+            <div class="qc-panel">
+              <dl class="qc-kpi-grid">
+                <div><dt>STL Triangles</dt><dd data-kpi="tris">{cad['triangle_count']:,}</dd></div>
+                <div><dt>2D / 3D Porosity</dt><dd data-kpi="poro">{tp['graded_gyroid_tesla']['porosity']:.4f}</dd></div>
+                <div><dt>Surface-to-Volume S/V</dt><dd data-kpi="sv">{cad['surface_area_to_volume_m_inv']:.1f} m⁻¹</dd></div>
+                <div><dt>Hydraulic Diameter D<sub>h</sub></dt><dd data-kpi="dh">{cad['hydraulic_diameter_mm']:.3f} mm</dd></div>
+                <div><dt>Pressure Drop ΔP</dt><dd data-kpi="dp">{tp['graded_gyroid_tesla']['dp_pa']:.3f} Pa</dd></div>
+                <div><dt>Nusselt &amp; PEC</dt><dd data-kpi="nu">{tp['graded_gyroid_tesla']['nu_bulk']:.2f} (PEC {tp['graded_gyroid_tesla']['pec']:.1f})</dd></div>
+              </dl>
+              <p class="qc-note"><b>Topological Audit:</b> Marching Tetrahedra yields mean triangle aspect quality {cad['mean_triangle_quality']:.4f} (min {cad['min_triangle_quality']:.4f}) with wetted surface {cad['wetted_surface_area_mm2']:.1f} mm² and automatic inlet-to-outlet BFS percolation healing.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="qc-sec" id="cfd" aria-labelledby="h-cfd" data-cfd-explorer>
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-cfd"><span class="num">II.</span> Coupled Multigrid Navier–Stokes &amp; Quantum Kapitza Field Explorer</h2>
+          <span class="qc-badge">Pressurized Helium 1 MPa · 5-Level Multigrid + ILU(0)-BiCGSTAB</span>
+        </div>
+        <p class="lede" style="max-width:56rem">Hover any coordinate to probe exact FVM fields solved with TVD Van-Leer advection, variable helium properties μ(T), k<sub>f</sub>(T), Casimir phonon conductivity suppression, and discontinuous DMM Kapitza interfacial boundary resistance.</p>
+        <div class="qc-workbench">
+          <div class="qc-toolbar">
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-cfd-case="graded_tesla" aria-pressed="true">Graded Gyroid–Tesla (Quantum ON)</button>
+              <button type="button" class="qc-chip" data-cfd-case="classical_off" aria-pressed="false">Quantum OFF (Classical Fourier)</button>
+              <button type="button" class="qc-chip" data-cfd-case="uniform_gyroid" aria-pressed="false">Uniform Gyroid</button>
+              <button type="button" class="qc-chip" data-cfd-case="straight_pins" aria-pressed="false">Straight Pins</button>
+            </div>
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-cfd-layer="T" aria-pressed="true">Temperature T (K)</button>
+              <button type="button" class="qc-chip" data-cfd-layer="speed" aria-pressed="false">Speed |u|</button>
+              <button type="button" class="qc-chip" data-cfd-layer="vort" aria-pressed="false">Vorticity ω<sub>z</sub></button>
+              <button type="button" class="qc-chip" data-cfd-layer="p" aria-pressed="false">Pressure p</button>
+              <button type="button" class="qc-chip" data-cfd-stream aria-pressed="true">Live Tracers</button>
+            </div>
+          </div>
+          <div class="qc-split">
+            <div class="qc-stage">
+              <canvas data-cfd-canvas width="760" height="290" role="img" aria-label="Interactive Navier-Stokes flow and temperature field visualizer"></canvas>
+              <div class="qc-hud-bar" data-cfd-hud><span>Move pointer across flow field to sample exact physics values</span></div>
+            </div>
+            <div class="qc-panel">
+              <dl class="qc-kpi-grid">
+                <div><dt>Peak Solid T<sub>max</sub></dt><dd data-kpi="tmax">{tp['graded_gyroid_tesla']['t_max_solid_k']:.2f} K</dd></div>
+                <div><dt>Max Kapitza Jump ΔT<sub>K</sub></dt><dd data-kpi="dtk">{tp['graded_gyroid_tesla']['dt_kapitza_max_k']:.2f} K</dd></div>
+                <div><dt>Pressure Drop ΔP</dt><dd data-kpi="dp">{tp['graded_gyroid_tesla']['dp_pa']:.4f} Pa</dd></div>
+                <div><dt>Nusselt &amp; PEC</dt><dd data-kpi="nu">{tp['graded_gyroid_tesla']['nu_bulk']:.2f}</dd></div>
+                <div><dt>Discrete div RMS</dt><dd data-kpi="div">{tp['graded_gyroid_tesla']['div_rms']:.2e}</dd></div>
+                <div><dt>First-Law Error</dt><dd data-kpi="ebal">{tp['graded_gyroid_tesla']['energy_bal_err']:.2e}</dd></div>
+              </dl>
+              <p class="qc-note"><b>Pareto Finding:</b> Classical Fourier CFD (R<sub>K</sub> = 0, no Casimir scattering) under-predicts solid T<sub>max</sub> at 22 K ({tp['graded_gyroid_tesla_classical']['t_max_solid_k']:.2f} K vs {tp['graded_gyroid_tesla']['t_max_solid_k']:.2f} K) and misses the +{tp['graded_gyroid_tesla']['dt_kapitza_max_k']:.2f} K solid–fluid Kapitza boundary jump.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="qc-sec" id="quantum-bridge" aria-labelledby="h-qre" data-qre-charts>
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-qre"><span class="num">III.</span> Cryogenic Non-Fourier Transition &amp; Unsteady Strouhal Wakes</h2>
+          <span class="qc-badge">Debye T³ Regime (18–100 K) · Karman Vortex Shedding (Re 150–1250)</span>
+        </div>
+        <div class="qc-workbench">
+          <div class="qc-dual-canvas">
+            <div class="qc-chart-box">
+              <h4>Quantum Debye τ₉₀ Speedup (6.28×) &amp; Kapitza Jump (18–100 K)</h4>
+              <canvas data-q-sweep-chart width="560" height="260"></canvas>
+            </div>
+            <div class="qc-chart-box">
+              <h4>Reynolds–Nusselt Performance &amp; Wake Oscillation (St ≈ 0.85–0.92)</h4>
+              <canvas data-re-sweep-chart width="560" height="260"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="qc-sec" id="validation" aria-labelledby="h-val" data-gci-doe>
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-val"><span class="num">IV.</span> 3-Grid Roache GCI &amp; 156-Case Conservation Ledger</h2>
+          <span class="qc-badge">Analytical Poiseuille div = {po['div_rms']:.2e} · Max DoE Enthalpy Err = 6.88e-7</span>
+        </div>
+        <div class="qc-workbench">
+          <div class="qc-toolbar">
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-gci-key="dp_pa" aria-pressed="true">Pressure Drop ΔP (GCI 7.05%)</button>
+              <button type="button" class="qc-chip" data-gci-key="nu_bulk" aria-pressed="false">Nusselt Nu (GCI 17.47%)</button>
+              <button type="button" class="qc-chip" data-gci-key="t_max_solid_k" aria-pressed="false">Peak Solid T (GCI 19.43%)</button>
+              <button type="button" class="qc-chip" data-gci-key="dt_kapitza_max_k" aria-pressed="false">Kapitza Jump ΔT_K (GCI 21.76%)</button>
+            </div>
+          </div>
+          <div class="qc-dual-canvas">
+            <div class="qc-chart-box">
+              <h4>Monotonic 3-Grid Convergence (96×32 → 192×64 → 384×128)</h4>
+              <canvas data-gci-chart width="560" height="260"></canvas>
+            </div>
+            <div class="qc-chart-box">
+              <h4>156 Parallel C++17 CFD Runs (Train / ID / Severe OOD)</h4>
+              <canvas data-doe-chart width="560" height="260"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="qc-table-wrap">
+          <table class="qc-table">
+            <thead><tr><th>Grid Level</th><th class="num">Cells</th><th class="num">ΔP (Pa)</th><th class="num">Nu<sub>bulk</sub></th><th class="num">T<sub>max</sub> (K)</th><th class="num">ΔT<sub>K,max</sub> (K)</th><th class="num">div RMS</th><th class="num">Energy Err</th></tr></thead>
+            <tbody>
+              <tr><td>Coarse (96×32)</td><td class="num">3,072</td><td class="num">{gci['grids']['coarse_96x32']['dp_pa']:.4f}</td><td class="num">{gci['grids']['coarse_96x32']['nu_bulk']:.2f}</td><td class="num">{gci['grids']['coarse_96x32']['t_max_solid_k']:.2f}</td><td class="num">{gci['grids']['coarse_96x32']['dt_kapitza_max_k']:.2f}</td><td class="num">{gci['grids']['coarse_96x32']['div_rms']:.2e}</td><td class="num">{gci['grids']['coarse_96x32']['energy_bal_err']:.2e}</td></tr>
+              <tr class="hi"><td>Medium Prod (192×64)</td><td class="num">12,288</td><td class="num">{gci['grids']['medium_192x64']['dp_pa']:.4f}</td><td class="num">{gci['grids']['medium_192x64']['nu_bulk']:.2f}</td><td class="num">{gci['grids']['medium_192x64']['t_max_solid_k']:.2f}</td><td class="num">{gci['grids']['medium_192x64']['dt_kapitza_max_k']:.2f}</td><td class="num">{gci['grids']['medium_192x64']['div_rms']:.2e}</td><td class="num">{gci['grids']['medium_192x64']['energy_bal_err']:.2e}</td></tr>
+              <tr><td>Fine Ref (384×128)</td><td class="num">49,152</td><td class="num">{fine['dp_pa']:.4f}</td><td class="num">{fine['nu_bulk']:.2f}</td><td class="num">{fine['t_max_solid_k']:.2f}</td><td class="num">{fine['dt_kapitza_max_k']:.2f}</td><td class="num">{fine['div_rms']:.2e}</td><td class="num">{fine['energy_bal_err']:.2e}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="qc-sec" id="sciml" aria-labelledby="h-sciml" data-sciml-comp>
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-sciml"><span class="num">V.</span> PyTorch PC-UFNO vs Baseline-UNet &amp; OOD Trust Gate</h2>
+          <span class="qc-badge">13.3 ms Inference ({round(ml['speedup_vs_fvm'])}× vs FVM) · {og['auroc']:.4f} OOD AUROC</span>
+        </div>
+        <p class="lede" style="max-width:56rem">Trained apples-to-apples on 110 C++17 fields with identical Darcy–Forchheimer scaling. Data-only UNet violates First-Law enthalpy by 42.8%; adding hard CAD no-slip masking, spectral transport, divergence, and Kapitza interface constraints drops enthalpy error 12.5× to 3.41%—while an honest 0.947 AUROC gate escalates unseen topologies (87.5% recall @ 5% FPR) where point-wise velocity/pressure errors remain elevated.</p>
+        <div class="qc-workbench">
+          <div class="qc-toolbar">
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-ml-case="id0" aria-pressed="true">In-Distribution Test (#0)</button>
+              <button type="button" class="qc-chip" data-ml-case="ood1" aria-pressed="false">Severe Unseen Cryo OOD (#1)</button>
+            </div>
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-ml-model="ufno" aria-pressed="true">PC-UFNO (3.41% EnthErr)</button>
+              <button type="button" class="qc-chip" data-ml-model="unet" aria-pressed="false">Baseline-UNet (42.81% EnthErr)</button>
+              <button type="button" class="qc-chip" data-ml-model="true" aria-pressed="false">Ground-Truth FVM</button>
+            </div>
+          </div>
+          <div class="qc-dual-canvas">
+            <div class="qc-chart-box">
+              <h4>Predicted vs Reference Thermal Field T(x, y)</h4>
+              <canvas data-sciml-field width="560" height="215"></canvas>
+            </div>
+            <div class="qc-chart-box">
+              <h4>Spatial Absolute Error |T<sub>pred</sub> − T<sub>FVM</sub>|</h4>
+              <canvas data-sciml-err width="560" height="215"></canvas>
+            </div>
+          </div>
+          <div class="qc-panel">
+            <dl class="qc-kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(175px,1fr))">
+              <div><dt>First-Law Enthalpy Err</dt><dd data-kpi="ml_enth">PC-UFNO {fno_id['enth_err_pct']:.2f}% vs {unet_id['enth_err_pct']:.2f}%</dd></div>
+              <div><dt>Discrete div<sub>nd</sub></dt><dd data-kpi="ml_div">PC-UFNO {fno_id['div_nd_cell']:.3f} vs {unet_id['div_nd_cell']:.3f}</dd></div>
+              <div><dt>Kapitza Jump MAE</dt><dd data-kpi="ml_jump">{fno_id['iface_jump_mae_k']:.2f} K</dd></div>
+              <div><dt>Runtime &amp; Speedup</dt><dd data-kpi="ml_speed">{fno_id['infer_ms_per_case']:.1f} ms ({round(ml['speedup_vs_fvm'])}×)</dd></div>
+              <div><dt>OOD Gate AUROC</dt><dd data-kpi="ml_auroc">{og['auroc']:.4f}</dd></div>
+              <div><dt>OOD Recall @ 5% FPR</dt><dd data-kpi="ml_rec">{og['ood_recall_at_5pct_fpr']*100:.1f}%</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="qc-table-wrap">
+          <table class="qc-table">
+            <thead><tr><th>Model &amp; Split</th><th class="num">Enthalpy Err</th><th class="num">div<sub>nd</sub></th><th class="num">Kapitza Jump MAE</th><th class="num">T rel-L2</th><th class="num">u rel-L2</th><th class="num">T<sub>max</sub> MAE</th></tr></thead>
+            <tbody>
+              <tr><td>Baseline-UNet · ID Test (22)</td><td class="num">{unet_id['enth_err_pct']:.2f}%</td><td class="num">{unet_id['div_nd_cell']:.3f}</td><td class="num">{unet_id['iface_jump_mae_k']:.2f} K</td><td class="num">{unet_id['rel_l2']['T']:.3f}</td><td class="num">{unet_id['rel_l2']['u']:.3f}</td><td class="num">{unet_id['tmax_mae_k']:.2f} K</td></tr>
+              <tr class="hi"><td>PC-UFNO (Physics) · ID Test (22)</td><td class="num">{fno_id['enth_err_pct']:.2f}%</td><td class="num">{fno_id['div_nd_cell']:.3f}</td><td class="num">{fno_id['iface_jump_mae_k']:.2f} K</td><td class="num">{fno_id['rel_l2']['T']:.3f}</td><td class="num">{fno_id['rel_l2']['u']:.3f}</td><td class="num">{fno_id['tmax_mae_k']:.2f} K</td></tr>
+              <tr><td>Baseline-UNet · OOD Test (24)</td><td class="num">{unet_ood['enth_err_pct']:.2f}%</td><td class="num">{unet_ood['div_nd_cell']:.3f}</td><td class="num">{unet_ood['iface_jump_mae_k']:.2f} K</td><td class="num">{unet_ood['rel_l2']['T']:.3f}</td><td class="num">{unet_ood['rel_l2']['u']:.3f}</td><td class="num">{unet_ood['tmax_mae_k']:.2f} K</td></tr>
+              <tr class="hi"><td>PC-UFNO (Physics) · OOD Test (24)</td><td class="num">{fno_ood['enth_err_pct']:.2f}%</td><td class="num">{fno_ood['div_nd_cell']:.3f}</td><td class="num">{fno_ood['iface_jump_mae_k']:.2f} K</td><td class="num">{fno_ood['rel_l2']['T']:.3f}</td><td class="num">{fno_ood['rel_l2']['u']:.3f}</td><td class="num">{fno_ood['tmax_mae_k']:.2f} K</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="actions" style="margin-top:2rem">
+          <a class="btn btn-primary" href="quantum-lab.html">Back to Quantum Hub</a>
+          <a class="btn" href="quantum-worlds.html">Explore Track I · Quantum Worlds</a>
+          <a class="btn" href="ai-cooling-cfd.html">2.8 kW Cold-Plate Digital Twin</a>
+        </div>
+      </div>
+    </section>
+    {cta_band("Need CFD-to-ML pipelines or physics-constrained neural operators?", "Available for foundational physics data engines, automated CAD-to-mesh workflows, and scientific machine learning architectures.")}
+    """
+    extra = (
+        '\n  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=' + v("assets/v3/quantum-cfd.css") + '">'
+        '\n  <script defer src="assets/v3/quantum-cfd.js?v=' + v("assets/v3/quantum-cfd.js") + '"></script>'
+    )
+    page(
+        "quantum-cfd-ml.html",
+        body,
+        title=f"Cryo-TPMS Multiphysics CFD & Neural Operators | {NAME}",
+        description="Automated 3D Helical Gyroid-Tesla CAD (.stl) to C++17 Multigrid Navier-Stokes CFD with Quantum Debye-Casimir-Kapitza boundary physics and Physics-Constrained Spectral U-FNO benchmarks.",
+        active="quantum-cfd-ml",
+        transparent=True,
         extra=extra,
     )
 
@@ -2637,6 +3092,7 @@ def build_redirects():
 
 def build_sitemap():
     pri = {"index.html": ("weekly", "1.0"), "services.html": ("monthly", "0.9"), "impact.html": ("monthly", "0.9"),
+           "quantum-lab.html": ("weekly", "0.95"), "quantum-cfd-ml.html": ("weekly", "0.95"),
            "ai-cooling-cfd.html": ("monthly", "0.9"), "scientific-ai.html": ("monthly", "0.9"),
            "research.html": ("monthly", "0.9"), "quantum-worlds.html": ("monthly", "0.9"),
            "publications.html": ("weekly", "0.9"), "work.html": ("monthly", "0.8"),
@@ -2655,7 +3111,7 @@ def build_sitemap():
 
 if __name__ == "__main__":
     build_home(); build_services(); build_work(); build_projects(); build_research()
-    build_publications(); build_about(); build_contact(); build_lab(); build_quantum_worlds(); build_solutions()
+    build_publications(); build_about(); build_contact(); build_lab(); build_quantum_worlds(); build_quantum_lab(); build_quantum_cfd_ml(); build_solutions()
     build_private(); build_privacy(); build_404()
     build_redirects(); build_sitemap()
     print(f"Built {len(BUILT) + 1} pages, {len(REDIRECTS)} redirects and sitemap.xml")

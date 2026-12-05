@@ -9,7 +9,7 @@ const read = f => readFileSync(join(root, f), 'utf8');
 const projects = JSON.parse(read('content/projects.json')).projects;
 const pubs = JSON.parse(read('content/publications.json'));
 
-const pages = ['index.html', 'services.html', 'impact.html', 'ai-cooling-cfd.html', 'scientific-ai.html', 'work.html', 'research.html', 'quantum-worlds.html', 'publications.html', 'about.html', 'contact.html', 'lab.html', 'privacy.html',
+const pages = ['index.html', 'services.html', 'impact.html', 'quantum-lab.html', 'quantum-cfd-ml.html', 'ai-cooling-cfd.html', 'scientific-ai.html', 'work.html', 'research.html', 'quantum-worlds.html', 'publications.html', 'about.html', 'contact.html', 'lab.html', 'privacy.html',
   ...projects.filter(p => !p.href).map(p => `projects/${p.slug}.html`)];
 
 for (const page of pages) {

@@ -29,3 +29,8 @@ __pycache__/
 *.pt
 *.npz
 thermal-twin/solver/cht_solver
+quantum-cfd/cad/tpms_cad_gen
+quantum-cfd/solver/quantum_ns_solver
+quantum-cfd/data/*.stl
+quantum-cfd/data/*.csv
+quantum-cfd/data/ml_showcase_fields.json
