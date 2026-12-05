@@ -581,11 +581,212 @@
   background: rgba(0, 0, 0, 0.025);
 }
 
+/* Interactive Pipeline Flow, Cross-Section Strip & Deep Methodology / Theory */
+.qc-pipe-stage {
+  background: #060709;
+  padding: 0.9rem 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.qc-pipe-stage canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.qc-pipe-detail {
+  padding: 1.2rem 1.35rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+  gap: 1.25rem 2rem;
+  align-items: start;
+}
+
+.qc-pipe-detail h3 {
+  font: 400 1.42rem/1.2 var(--display);
+  margin: 0 0 0.5rem;
+  color: var(--ink);
+}
+
+.qc-pipe-detail p {
+  margin: 0 0 0.7rem;
+  font-size: 0.96rem;
+  line-height: 1.54;
+  color: var(--ink-2);
+}
+
+.qc-spec-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.qc-spec-list li {
+  border-left: 2px solid var(--disk);
+  padding: 0.4rem 0.75rem;
+  background: rgba(0, 0, 0, 0.14);
+  font: 400 0.84rem/1.38 var(--sans);
+  color: var(--ink-2);
+}
+
+.qc-spec-list li strong {
+  display: block;
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.qc-profile-strip {
+  border-top: 1px solid var(--rule);
+  background: #060709;
+  padding: 0.75rem 0.9rem;
+}
+
+.qc-profile-strip canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.qc-method-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.4rem;
+}
+
+.qc-method-card {
+  border: 1px solid var(--rule-2);
+  border-radius: 3px;
+  background: var(--tint);
+  padding: 1.35rem 1.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.qc-method-step {
+  font: 500 0.74rem/1.2 var(--sans);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--disk);
+}
+
+.qc-method-card h3 {
+  font: 400 1.32rem/1.2 var(--display);
+  margin: 0;
+  color: var(--ink);
+}
+
+.qc-method-card p {
+  font-size: 0.94rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+  margin: 0;
+}
+
+.qc-method-card ul {
+  margin: 0.2rem 0 0;
+  padding-left: 1.15rem;
+  font-size: 0.89rem;
+  line-height: 1.52;
+  color: var(--ink-2);
+}
+
+.qc-method-card li + li {
+  margin-top: 0.3rem;
+}
+
+.qc-theory-stack {
+  display: grid;
+  gap: 1.35rem;
+  margin-top: 1.4rem;
+}
+
+.qc-eq-card {
+  border: 1px solid var(--rule-2);
+  border-radius: 3px;
+  background: var(--tint);
+  padding: 1.4rem 1.5rem;
+}
+
+.qc-eq-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.8rem;
+}
+
+.qc-eq-head h3 {
+  font: 400 1.38rem/1.22 var(--display);
+  margin: 0;
+  color: var(--ink);
+}
+
+.qc-eq-tag {
+  font: 500 0.73rem/1.2 var(--sans);
+  color: var(--disk);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.qc-eq-formula {
+  font: 400 1.05rem/1.55 var(--display);
+  color: #ece7dd;
+  background: #07080c;
+  border: 1px solid #2b2924;
+  border-left: 3px solid var(--disk);
+  border-radius: 2px;
+  padding: 0.85rem 1.1rem;
+  margin: 0.75rem 0 0.95rem;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+
+.qc-eq-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem 1.75rem;
+}
+
+.qc-eq-card p {
+  font-size: 0.94rem;
+  line-height: 1.58;
+  color: var(--ink-2);
+  margin: 0 0 0.65rem;
+}
+
+.qc-eq-card p:last-child {
+  margin-bottom: 0;
+}
+
+.qc-glossary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0.8rem 1.2rem;
+  margin: 1rem 0 0;
+  padding: 0.9rem 1rem;
+  border-top: 1px solid var(--rule);
+  font-size: 0.84rem;
+  line-height: 1.45;
+  color: var(--ink-2);
+}
+
+.qc-glossary strong {
+  color: var(--ink);
+}
+
 @media (max-width: 900px) {
   .qc-hero-grid,
   .qc-hub-cards,
   .qc-split,
-  .qc-dual-canvas {
+  .qc-dual-canvas,
+  .qc-pipe-detail,
+  .qc-method-grid,
+  .qc-eq-cols {
     grid-template-columns: 1fr;
   }
   .qc-stage {
