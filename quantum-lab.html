@@ -34,8 +34,8 @@
   <link rel="stylesheet" href="assets/v3/site.css?v=165c7098">
   <script defer src="assets/v3/site.js?v=ea7bfab7"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
-  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=1b557f79">
-  <script defer src="assets/v3/quantum-cfd.js?v=c23b26e5"></script>
+  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=aa830405">
+  <script defer src="assets/v3/quantum-cfd.js?v=9176aae6"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -55,7 +55,7 @@
         <div>
           <p class="qc-kicker">Unified Research &amp; Multiphysics Architecture</p>
           <h1>Quantum &amp; Multiphysics Lab</h1>
-          <p class="lede">One continuous physical thread connecting unitary wave mechanics and covariant spacetime horizons with sub-continuum cryogenic phonon transport, Navier–Stokes turbulence, and conservation-enforced neural operators.</p>
+          <p class="lede">One continuous computational thread linking unitary wave mechanics and covariant spacetime horizons with sub-continuum cryogenic phonon transport, Navier–Stokes turbulence, and conservation-enforced neural operators.</p>
           <div class="actions">
             <a class="btn btn-primary" href="quantum-cfd-ml.html">Open Cryo-CFD × Neural Operators</a>
             <a class="btn" href="quantum-worlds.html">Open Quantum Worlds (QM → QG)</a>
@@ -65,8 +65,8 @@
           <dl>
             <div><dt>Automated 3D CAD</dt><dd>160,804 STL Tris</dd></div>
             <div><dt>Cryo Debye Speedup</dt><dd>6.28× @ 18 K</dd></div>
-            <div><dt>PC-UFNO Speedup</dt><dd>509× vs FVM</dd></div>
-            <div><dt>Enthalpy Error</dt><dd>3.41% vs 42.8%</dd></div>
+            <div><dt>PC-UFNO Inference</dt><dd>13.3 ms (509×)</dd></div>
+            <div><dt>First-Law Enthalpy Err</dt><dd>3.41% vs 42.8%</dd></div>
           </dl>
         </aside>
       </div>
@@ -79,7 +79,7 @@
           <a class="qc-track-pill" href="quantum-worlds.html"><span class="qc-track-dot"></span><span>Track I · Quantum Worlds</span></a>
           <a class="qc-track-pill" href="quantum-cfd-ml.html"><span class="qc-track-dot cyan"></span><span>Track II · Cryo-TPMS CFD × ML</span></a>
         </div>
-        <ul class="qc-anchor-links"><li><a href="#tracks">Dual Tracks</a></li><li><a href="#bridge">Quantum-to-CFD Bridge</a></li><li><a href="#contact">Consult</a></li></ul>
+        <ul class="qc-anchor-links"><li><a href="#tracks">Tracks</a></li><li><a href="#bridge">18K Bridge</a></li><li><a href="#scale">Scale Map</a></li><li><a href="#architecture">Pillars</a></li><li><a href="#ledger">Verification</a></li></ul>
       </div>
     </nav>
 
@@ -87,43 +87,49 @@
       <div class="wrap">
         <div class="qc-sec-head">
           <h2 id="h-tracks"><span class="num">I.</span> Two Connected Computational Tracks</h2>
-          <span class="qc-badge">Open any deep interactive module directly</span>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l1">Dual-Track Hub</span>
+            <span class="qc-badge">Foundational Theory · Verified Engineering CFD · Physics-Constrained ML</span>
+          </div>
         </div>
+        <p class="lede" style="max-width:56rem">Choose a primary computational track below. Track I resolves non-classical spacetime and unitary dynamics interactively in browser kernels; Track II compiles parametric CAD into verified C++17 Multigrid Navier–Stokes and cryogenic SciML surrogates.</p>
         <div class="qc-hub-cards">
           <article class="qc-portal-card">
             <div class="qc-portal-vis">
               <canvas data-hub-qw width="520" height="220" role="img" aria-label="Animated quantum wavepacket and spacetime curvature lattice"></canvas>
-              <span class="qc-portal-tag">Track I · Theoretical Monograph</span>
+              <span class="qc-portal-tag">Track I · Quantum Mechanics to Quantum Gravity</span>
             </div>
             <div class="qc-portal-body">
               <h3>Quantum Worlds: QM to Quantum Gravity</h3>
-              <p>Live Crank–Nicolson Schrödinger solver, 1-loop RG flow toward asymptotic safety, Kruskal &amp; Page-curve unitarity, Ryu–Takayanagi entanglement wedges, and string compactification stability walls.</p>
+              <p>Interactive Crank–Nicolson Schrödinger propagator, 1-loop asymptotically safe RG flow, Kruskal &amp; Page-curve unitarity, Ryu–Takayanagi entanglement wedges, and string moduli stability walls rendered in real time.</p>
               <div class="qc-mini-metrics">
-                <div><span>Solvers</span><strong>CN · RG · QES</strong></div>
-                <div><span>Scale Span</span><strong>10⁻³⁵ m → ∞</strong></div>
-                <div><span>Open Frontiers</span><strong>8 Regimes</strong></div>
+                <div><span>Numerical Solvers</span><strong>CN · RG · QES</strong></div>
+                <div><span>Spatial Horizon</span><strong>10⁻³⁵ m → ∞</strong></div>
+                <div><span>Live Modules</span><strong>8 Regimes</strong></div>
               </div>
               <div class="actions">
                 <a class="btn btn-primary" href="quantum-worlds.html">Enter Quantum Worlds →</a>
+                <a class="btn" href="quantum-worlds.html#cube">Explore 8 Regimes</a>
               </div>
             </div>
           </article>
 
-          <article class="qc-portal-card">
+          <article class="qc-portal-card cyan-accent">
             <div class="qc-portal-vis">
               <canvas data-hub-cfd width="520" height="220" role="img" aria-label="Live Navier-Stokes advection over graded Gyroid-Tesla cryo cold plate"></canvas>
-              <span class="qc-portal-tag cyan">Track II · CAD-CFD-ML Pipeline</span>
+              <span class="qc-portal-tag cyan">Track II · Automated CAD → Cryo CFD × ML</span>
             </div>
             <div class="qc-portal-body">
-              <h3>Cryo-TPMS Multiphysics CFD × Neural Operators</h3>
-              <p>Parametric 3D Helical Gyroid–Tesla CAD (.stl), 5-level Multigrid Navier–Stokes + Debye/Casimir/Kapitza cryogenic coupling, Roache GCI, and PyTorch PC-UFNO vs Baseline-UNet OOD benchmarking.</p>
+              <h3>Cryo-TPMS CFD × Neural Operators</h3>
+              <p>Parametric Helical Gyroid–Tesla CAD (.stl), 5-level cut-wall Multigrid Navier–Stokes with Debye–Casimir–Kapitza cryogenic jumps, Roache GCI, and conservation-constrained PC-UFNO with an OOD Trust Gate.</p>
               <div class="qc-mini-metrics">
-                <div><span>3-Grid DP GCI</span><strong>7.05% (p=2.08)</strong></div>
-                <div><span>DoE Sweep</span><strong>156 FVM Runs</strong></div>
-                <div><span>OOD Gate</span><strong>0.947 AUROC</strong></div>
+                <div><span>3-Grid ΔP GCI</span><strong>7.05% (p=2.08)</strong></div>
+                <div><span>Verification Sweep</span><strong>156 FVM Runs</strong></div>
+                <div><span>OOD Escalation</span><strong>0.947 AUROC</strong></div>
               </div>
               <div class="actions">
                 <a class="btn btn-primary" href="quantum-cfd-ml.html">Open Cryo-CFD × ML →</a>
+                <a class="btn" href="quantum-cfd-ml.html#vault">Locked Vault</a>
               </div>
             </div>
           </article>
@@ -135,20 +141,26 @@
       <div class="wrap">
         <div class="qc-sec-head">
           <h2 id="h-bridge"><span class="num">II.</span> Live Quantum-to-Continuum Coupling Sandbox</h2>
-          <span class="qc-badge">18 K Cryogenic Phonon Regime ↔ 100 K Classical Fourier Limit</span>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l2">Interactive Parameter Sweep</span>
+            <span class="qc-badge">18 K Phonon Freeze-Out ↔ 100 K Classical Fourier Limit</span>
+          </div>
         </div>
-        <p class="lede" style="max-width:52rem">Sweep pressurized Helium inlet temperature from 18 K to 100 K across our verified C++17 Multigrid solver. Below 35 K, non-Fourier Kapitza boundary scattering and T³ Debye heat capacity dominate macroscopic cooling dynamics.</p>
+        <p class="lede" style="max-width:56rem">Sweep pressurized Helium inlet temperature from 18 K to 100 K across our compiled C++17 Multigrid solver. Below 35 K, quantum phonon freeze-out (<code>C_v ∝ T³</code>) and acoustic Kapitza mismatch (<code>R_K ∝ T⁻³</code>) overtake classical macroscopic cooling behavior.</p>
         <div class="qc-workbench">
           <div class="qc-toolbar">
-            <div class="qc-slider-box" style="min-width:290px;max-width:440px;flex:1">
+            <div class="qc-slider-box" style="min-width:280px;max-width:420px;flex:1">
               <label class="qc-slider">
                 <span class="qc-slider-top"><span>Helium Inlet Temperature T<sub>in</sub></span><output data-out="t_in">22.0 K</output></span>
                 <input type="range" name="t_in" min="18" max="100" step="1" value="22">
               </label>
             </div>
             <div class="qc-btn-group">
-              <a class="qc-track-pill" href="quantum-cfd-ml.html#quantum-bridge">Inspect Full Sweeps →</a>
-              <a class="qc-track-pill" href="quantum-worlds.html#regime-1">Quantum Tunneling Solver →</a>
+              <button type="button" class="qc-chip" data-bridge-tin="18" aria-pressed="false">18 K · Deep Cryo</button>
+              <button type="button" class="qc-chip" data-bridge-tin="22" aria-pressed="true">22 K · Design Pt</button>
+              <button type="button" class="qc-chip" data-bridge-tin="35" aria-pressed="false">35 K · Crossover</button>
+              <button type="button" class="qc-chip" data-bridge-tin="77" aria-pressed="false">77 K · LN₂</button>
+              <button type="button" class="qc-chip" data-bridge-tin="100" aria-pressed="false">100 K · Fourier</button>
             </div>
           </div>
           <div class="qc-dual-canvas">
@@ -166,42 +178,144 @@
               <div><dt>Max Kapitza Jump ΔT<sub>K</sub></dt><dd data-kpi="kap">2.04 K</dd></div>
               <div><dt>Kapitza Resistance R<sub>K</sub></dt><dd data-kpi="rk">4.27 × 10⁻⁴</dd></div>
               <div><dt>Debye C<sub>v</sub> / C<sub>DP</sub></dt><dd data-kpi="cv">2.06%</dd></div>
-              <div><dt>Transient Acceleration</dt><dd data-kpi="tau">5.91× faster</dd></div>
+              <div><dt>Transient τ₉₀ Ratio</dt><dd data-kpi="tau">5.91× faster</dd></div>
               <div><dt>Casimir vs Bulk k<sub>s</sub></dt><dd data-kpi="ks">138.5 vs 148.1</dd></div>
               <div><dt>Bulk Nusselt Nu</dt><dd data-kpi="nu">97.7</dd></div>
             </dl>
           </div>
         </div>
+        <div class="qc-intuition">
+          <span class="qc-intuition-k">Physical Intuition</span>
+          <p>Why does classical CFD mispredict cryogenic cold plates? Standard solvers assume smooth boundary temperature (<code>R_K = 0</code>) and constant room-temperature heat capacity. At 18 K, phonon freeze-out cuts solid heat capacity to <strong>1.13%</strong> of Dulong–Petit (driving a <strong>6.28×</strong> faster lumped cooldown <code>τ₉₀</code>) while Kapitza acoustic resistance inserts up to a <strong>+2.72 K</strong> jump directly across solid–helium walls.</p>
+        </div>
       </div>
     </section>
 
-    <section class="qc-sec" id="methodology" aria-labelledby="h-hub-meth">
+    <section class="qc-sec" id="scale" aria-labelledby="h-scale">
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-hub-meth"><span class="num">III.</span> Unifying First-Principles Methodology</h2>
-          <span class="qc-badge">Exact Conservation · Spectral Regularization · Honest Epistemic Bounds</span>
-        </div>
-        <div class="qc-workbench" data-scale-ladder-wrap style="margin-bottom:1.5rem">
-          <div class="qc-wide-stage">
-            <canvas data-scale-ladder width="1120" height="150" role="img" aria-label="Dynamic logarithmic scale map spanning Planck length to cosmic horizon"></canvas>
+          <h2 id="h-scale"><span class="num">III.</span> 61-Order-of-Magnitude Unified Scale Map</h2>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l2">Interactive Regime Inspector</span>
+            <span class="qc-badge qc-badge-emerald">Planck Length (10⁻³⁵ m) → Cosmic Horizon (10²⁶ m)</span>
           </div>
-          <div class="qc-hud-bar" style="padding:0.55rem 1rem"><span><strong>61 Orders of Magnitude:</strong> Quantum Gravity (10⁻³⁵ m) · Phonon Kapitza Barrier (10⁻⁹ m) · TPMS Fluid Continuum (36 mm) · Cosmology (10²⁶ m)</span></div>
         </div>
+        <p class="lede" style="max-width:56rem">Click any scale regime on the toolbar or interactive orbital axis below to inspect its breakdown equation, invariant discretization strategy, and corresponding lab module.</p>
+        <div class="qc-workbench" data-scale-ladder-wrap>
+          <div class="qc-toolbar">
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-scale-btn="0" aria-pressed="false">10⁻³⁵ m · Planck QG</button>
+              <button type="button" class="qc-chip" data-scale-btn="1" aria-pressed="false">10⁻¹⁵ m · QFT / RG</button>
+              <button type="button" class="qc-chip" data-scale-btn="2" aria-pressed="true">10⁻⁹ m · Kapitza Seam</button>
+              <button type="button" class="qc-chip" data-scale-btn="3" aria-pressed="false">240 μm · Casimir MFP</button>
+              <button type="button" class="qc-chip" data-scale-btn="4" aria-pressed="false">36 mm · TPMS Lattice</button>
+              <button type="button" class="qc-chip" data-scale-btn="5" aria-pressed="false">10²⁶ m · Hubble Horizon</button>
+            </div>
+          </div>
+          <div class="qc-wide-stage" style="cursor:pointer">
+            <canvas data-scale-ladder width="1120" height="155" role="img" aria-label="Interactive logarithmic scale map spanning Planck length to cosmic horizon"></canvas>
+          </div>
+          <div class="qc-scale-detail">
+            <div>
+              <h4 data-scale-title>Solid–Helium Acoustic Mismatch Kapitza Barrier (10⁻⁹ m)</h4>
+              <p data-scale-desc>Below 35 K, mismatched phonon density of states across SiC/Cu and GHe creates a sharp +2.72 K temperature jump missed by Fourier CFD.</p>
+            </div>
+            <div class="qc-scale-cell">
+              <span>Governing Equation</span>
+              <strong data-scale-eq>q = (T_s − T_f) / R_K, R_K = R_K0 / T_Γ³</strong>
+            </div>
+            <div class="qc-scale-cell">
+              <span>Numerical Invariant</span>
+              <strong data-scale-inv>Harmonic Interfacial Flux Continuity (&lt; 10⁻⁸)</strong>
+            </div>
+            <div class="qc-scale-cell">
+              <span>Implemented Track</span>
+              <strong data-scale-track>Track II · Cryo-TPMS CFD × ML</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="qc-sec" id="architecture" aria-labelledby="h-arch">
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-arch"><span class="num">IV.</span> Shared Computational Pillars Across Both Tracks</h2>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l3">Unified Engineering Architecture</span>
+            <span class="qc-badge">Structure-Preserving Solvers · Honest Uncertainty Bounds</span>
+          </div>
+        </div>
+        <p class="lede" style="max-width:56rem">Four architectural invariants govern every kernel across both Quantum Worlds and Cryo-TPMS Multiphysics CFD × Neural Operators.</p>
         <div class="qc-method-grid">
           <article class="qc-method-card">
-            <span class="qc-method-step">Bridge I · Symplectic &amp; Unitary Structure</span>
-            <h3>Invariants Built Into Discretization, Not Just Post-Processed</h3>
-            <p>Whether integrating <code>iħ ∂ₜ|ψ⟩ = Ĥ|ψ⟩</code> via unitary Crank–Nicolson Thomas solvers in <i>Quantum Worlds</i> or solving irregular TPMS Navier–Stokes via zero-mobility cut-wall Multigrid in <i>Cryo-TPMS CFD</i>, exact conservation laws (norm unity to 10⁻¹² and discrete div RMS to 10⁻¹²–10⁻⁷) are structural consequences of the operator splitting.</p>
+            <span class="qc-method-step">Pillar 01 · Exact Operator Conservation</span>
+            <h3>Invariants Built Into Discretization</h3>
+            <p>Conservation laws are enforced algebraically at the stencil level rather than loosely penalized after simulation.</p>
+            <ul>
+              <li>Track I preserves Schrödinger state-norm unity to <code>10⁻¹²</code> via tridiagonal Crank–Nicolson splitting.</li>
+              <li>Track II guarantees discrete mass divergence <code>5.59×10⁻¹² s⁻¹</code> (Poiseuille) via <code>β_f = 0</code> cut-wall Multigrid.</li>
+            </ul>
           </article>
+
           <article class="qc-method-card">
-            <span class="qc-method-step">Bridge II · Non-Classical Interface Regimes</span>
-            <h3>Continuum Breakdowns Expose Hidden Risks</h3>
-            <p>At the Planck scale, smooth differential geometry yields to Page-curve islands and deformed phase space. Below 35 K inside quantum-CMOS cold plates, classical Fourier continuity fails via <code>T³</code> Debye capacity freeze-out and Kapitza boundary jumps—turning continuum blind spots into quantifiable engineering design drivers.</p>
+            <span class="qc-method-step">Pillar 02 · Non-Classical Interfaces</span>
+            <h3>Sub-Continuum Breakdown Physics</h3>
+            <p>Both tracks explicitly model where textbook classical smoothness breaks down under extreme scales or cold temperatures.</p>
+            <ul>
+              <li>Planck-scale horizons replace classical geometry with Page-curve quantum extremal islands.</li>
+              <li>Sub-35 K cold plates inject 16-pt Gauss–Legendre Debye capacity freeze-out and discontinuous Kapitza jumps.</li>
+            </ul>
+          </article>
+
+          <article class="qc-method-card">
+            <span class="qc-method-step">Pillar 03 · Geometry &amp; Mesh Verification</span>
+            <h3>Automated Manifolds &amp; Roache GCI</h3>
+            <p>Every geometric topology flows autonomously from implicit equations into watertight discretization and formal grid studies.</p>
+            <ul>
+              <li>6-tetrahedra Marching Tetrahedra extracts <code>160,804</code> watertight STL facets with BFS percolation healing.</li>
+              <li>Three-grid Richardson extrapolation certifies ΔP spatial order <code>p_obs = 2.08</code> (<code>GCI = 7.05%</code>).</li>
+            </ul>
+          </article>
+
+          <article class="qc-method-card">
+            <span class="qc-method-step">Pillar 04 · Epistemic Uncertainty &amp; Trust</span>
+            <h3>Disjoint Splits &amp; Escalation Gates</h3>
+            <p>Machine-learning surrogates and phenomenological fits are calibrated strictly against honest out-of-distribution failure modes.</p>
+            <ul>
+              <li>Physics-Constrained U-FNO cuts global First-Law enthalpy error <code>12.5×</code> (<code>42.81% → 3.41%</code>) at <code>13.3 ms</code> inference.</li>
+              <li>A calibrated 10D Mahalanobis + Conservation Trust Gate escalates severe OOD cases back to FVM (<code>0.9470 AUROC</code>).</li>
+            </ul>
           </article>
         </div>
+      </div>
+    </section>
+
+    <section class="qc-sec" id="ledger" aria-labelledby="h-ledger">
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-ledger"><span class="num">V.</span> Unified Verification Ledger &amp; Reproducibles Access</h2>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l3">Audit Summary</span>
+            <span class="qc-badge qc-badge-violet">Public Research Showcase · Zero-Knowledge Private Vault</span>
+          </div>
+        </div>
+        <div class="qc-table-wrap">
+          <table class="qc-table">
+            <thead><tr><th>Track / Component</th><th>Core Numerical Method</th><th class="num">Primary Verified Benchmark</th><th>Publication Tier</th><th>Direct Entry</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Track I · Quantum Worlds</strong></td><td>Crank–Nicolson · 1-Loop RG · QES Islands</td><td class="num">Norm Error &lt; 10⁻¹² · 8 Regimes</td><td>Open Interactive</td><td><a href="quantum-worlds.html">Open Monograph →</a></td></tr>
+              <tr><td><strong>Track II · CAD &amp; NS/Kapitza</strong></td><td>6-Tet STL · 0.25·Σr Multigrid · ILU(0)-BiCGSTAB</td><td class="num">Poiseuille div 5.59e-12 · GCI 7.05%</td><td>Open Explorer</td><td><a href="quantum-cfd-ml.html#cfd">Inspect Fields →</a></td></tr>
+              <tr><td><strong>Track II · SciML Surrogate</strong></td><td>Darcy-Scaled PC-UFNO + 10D Mahalanobis Gate</td><td class="num">509× Speedup · 0.947 OOD AUROC</td><td>Open Benchmark</td><td><a href="quantum-cfd-ml.html#sciml">Compare Models →</a></td></tr>
+              <tr class="qc-row-analytical"><td><strong>Reproducibles Vault</strong></td><td>PBKDF2 310k + AES-256-GCM Encrypted Bundle</td><td class="num">C++17 · .stl · .pt · 24-Slide Deck</td><td>Password Gated</td><td><a href="quantum-cfd-ml.html#vault">Unlock Vault →</a></td></tr>
+              <tr><td><strong>PI &amp; Client Dossier</strong></td><td>Browser-Decrypted AES-256-GCM Portfolio</td><td class="num">Confidential Briefs &amp; Working Notes</td><td>Password Gated</td><td><a href="private.html">Open Dossier →</a></td></tr>
+            </tbody>
+          </table>
+        </div>
         <div class="actions" style="margin-top:1.75rem">
-          <a class="btn btn-primary" href="quantum-cfd-ml.html#methodology">Read Full CFD-to-ML Methodology &amp; Equations →</a>
-          <a class="btn" href="quantum-worlds.html#cube">Open Quantum Worlds Lab →</a>
+          <a class="btn btn-primary" href="quantum-cfd-ml.html">Explore Track II · Cryo-CFD × ML →</a>
+          <a class="btn" href="quantum-worlds.html">Explore Track I · Quantum Worlds →</a>
+          <a class="btn" href="quantum-cfd-ml.html#vault">Access Locked Reproducibles →</a>
         </div>
       </div>
     </section>
