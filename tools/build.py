@@ -2062,6 +2062,12 @@ def build_quantum_lab():
           <h2 id="h-hub-meth"><span class="num">III.</span> Unifying First-Principles Methodology</h2>
           <span class="qc-badge">Exact Conservation · Spectral Regularization · Honest Epistemic Bounds</span>
         </div>
+        <div class="qc-workbench" data-scale-ladder-wrap style="margin-bottom:1.5rem">
+          <div class="qc-wide-stage">
+            <canvas data-scale-ladder width="1120" height="150" role="img" aria-label="Dynamic logarithmic scale map spanning Planck length to cosmic horizon"></canvas>
+          </div>
+          <div class="qc-hud-bar" style="padding:0.55rem 1rem"><span><strong>61 Orders of Magnitude:</strong> Quantum Gravity (10⁻³⁵ m) · Phonon Kapitza Barrier (10⁻⁹ m) · TPMS Fluid Continuum (36 mm) · Cosmology (10²⁶ m)</span></div>
+        </div>
         <div class="qc-method-grid">
           <article class="qc-method-card">
             <span class="qc-method-step">Bridge I · Symplectic &amp; Unitary Structure</span>
@@ -2112,6 +2118,27 @@ def build_quantum_cfd_ml():
     fno_ood = ml["models"]["pc_ufno"]["ood_test"]
     unet_ood = ml["models"]["baseline_unet"]["ood_test"]
     og = ml["ood_trust_gate"]
+
+    tsweep_rows = "".join(
+        f"<tr><td>{r['t_in_k']:.0f} K</td>"
+        f"<td class='num'>{r['quantum_on']['t_max_solid_k']:.2f} K</td>"
+        f"<td class='num'>{r['quantum_off']['t_max_solid_k']:.2f} K</td>"
+        f"<td class='num'><strong>{r['quantum_on']['dt_kapitza_max_k']:.2f} K</strong></td>"
+        f"<td class='num'>{r['quantum_on']['mean_ks_eff']:.1f} / {r['quantum_off']['mean_ks_eff']:.1f}</td>"
+        f"<td class='num'>{r['quantum_on']['debye_cv_ratio_in']*100:.2f}%</td>"
+        f"<td class='num'><strong>{r['quantum_off']['tau90_classical_s']/max(r['quantum_on']['tau90_debye_s'],1e-4):.2f}×</strong></td></tr>"
+        for r in ab["cryo_quantum_vs_classical_sweep"]
+    )
+    rsweep_rows = "".join(
+        f"<tr><td>Re {r['re_target']:.0f}</td>"
+        f"<td class='num'>{r['u_in_mean_ms']*1e3:.2f} mm/s</td>"
+        f"<td class='num'>{r['dp_pa']:.4f} Pa</td>"
+        f"<td class='num'>{r['nu_bulk']:.1f}</td>"
+        f"<td class='num'>{r['pec']:.2f}</td>"
+        f"<td class='num'><strong>{r['strouhal_peak']:.4f}</strong></td>"
+        f"<td class='num'>{r['vel_osc_amp']*100:.2f}%</td></tr>"
+        for r in ab["reynolds_sweep"]
+    )
 
     anchors = (
         '<li><a href="#pipeline">Pipeline</a></li>'
@@ -2222,6 +2249,9 @@ def build_quantum_cfd_ml():
               <p class="qc-note"><b>Topological Audit:</b> Marching Tetrahedra yields mean triangle aspect quality {cad['mean_triangle_quality']:.4f} (min {cad['min_triangle_quality']:.4f}) with wetted surface {cad['wetted_surface_area_mm2']:.1f} mm² and automatic inlet-to-outlet BFS percolation healing.</p>
             </div>
           </div>
+          <div class="qc-profile-strip">
+            <canvas data-cad-poro-chart width="680" height="118" role="img" aria-label="Streamwise open porosity profile across Straight Pins, Uniform Gyroid, and Graded Gyroid-Tesla"></canvas>
+          </div>
         </div>
       </div>
     </section>
@@ -2291,6 +2321,72 @@ def build_quantum_cfd_ml():
             </div>
           </div>
         </div>
+
+        <div class="qc-workbench" data-wake-lab style="margin-top:1.35rem">
+          <div class="qc-toolbar">
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-wake-re="150" aria-pressed="false">Re 150</button>
+              <button type="button" class="qc-chip" data-wake-re="300" aria-pressed="false">Re 300</button>
+              <button type="button" class="qc-chip" data-wake-re="500" aria-pressed="false">Re 500</button>
+              <button type="button" class="qc-chip" data-wake-re="750" aria-pressed="true">Re 750 (Shedding)</button>
+              <button type="button" class="qc-chip" data-wake-re="1000" aria-pressed="false">Re 1000</button>
+              <button type="button" class="qc-chip" data-wake-re="1250" aria-pressed="false">Re 1250</button>
+            </div>
+          </div>
+          <div class="qc-dual-canvas">
+            <div class="qc-chart-box">
+              <h4>Live Chiral Trailing Vortex Street Simulation</h4>
+              <canvas data-wake-street width="640" height="235"></canvas>
+            </div>
+            <div class="qc-chart-box">
+              <h4>Downstream Probe Waveform &amp; Strouhal DFT Spectrum</h4>
+              <canvas data-wake-fft width="560" height="235"></canvas>
+            </div>
+          </div>
+          <div class="qc-hud-bar" style="padding:0.55rem 1rem" data-wake-hud><span>Select Reynolds number to animate transient vortex shedding and Strouhal spectral power</span></div>
+        </div>
+
+        <div class="qc-workbench" data-q-bridge style="margin-top:1.35rem">
+          <div class="qc-toolbar">
+            <div class="qc-slider-box" style="min-width:290px;max-width:480px;flex:1">
+              <label class="qc-slider">
+                <span class="qc-slider-top"><span>Interactive Cryo Inlet Temperature T<sub>in</sub></span><output data-out="t_in">22.0 K</output></span>
+                <input type="range" name="t_in" min="18" max="100" step="1" value="22">
+              </label>
+            </div>
+            <dl class="qc-kpi-grid" style="grid-template-columns:repeat(4,minmax(120px,1fr));gap:0.5rem">
+              <div><dt>Kapitza ΔT<sub>K</sub></dt><dd data-kpi="kap">2.04 K</dd></div>
+              <div><dt>Debye C<sub>v</sub>/C<sub>DP</sub></dt><dd data-kpi="cv">2.06%</dd></div>
+              <div><dt>τ₉₀ Speedup</dt><dd data-kpi="tau">5.91× faster</dd></div>
+              <div><dt>Casimir k<sub>s</sub></dt><dd data-kpi="ks">138.5 vs 148.1</dd></div>
+            </dl>
+          </div>
+          <div class="qc-dual-canvas">
+            <div class="qc-chart-box">
+              <h4>Live Phonon Reflection &amp; Discontinuous Kapitza Barrier</h4>
+              <canvas data-bridge-jump width="540" height="240"></canvas>
+            </div>
+            <div class="qc-chart-box">
+              <h4>Live Debye Quantum vs Classical Step Transient</h4>
+              <canvas data-bridge-debye width="540" height="240"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="qc-dual-tables">
+          <div class="qc-table-wrap">
+            <table class="qc-table">
+              <thead><tr><th>T<sub>in</sub></th><th class="num">T<sub>max</sub> Q-ON</th><th class="num">Class-OFF</th><th class="num">ΔT<sub>K,max</sub></th><th class="num">k<sub>s</sub> (Q/Cl)</th><th class="num">C<sub>v</sub>/C<sub>DP</sub></th><th class="num">τ₉₀ Ratio</th></tr></thead>
+              <tbody>{tsweep_rows}</tbody>
+            </table>
+          </div>
+          <div class="qc-table-wrap">
+            <table class="qc-table">
+              <thead><tr><th>Flow Re</th><th class="num">U<sub>in</sub></th><th class="num">ΔP</th><th class="num">Nu<sub>bulk</sub></th><th class="num">PEC</th><th class="num">Strouhal</th><th class="num">Wake Osc</th></tr></thead>
+              <tbody>{rsweep_rows}</tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -2303,10 +2399,16 @@ def build_quantum_cfd_ml():
         <div class="qc-workbench">
           <div class="qc-toolbar">
             <div class="qc-btn-group">
-              <button type="button" class="qc-chip" data-gci-key="dp_pa" aria-pressed="true">Pressure Drop ΔP (GCI 7.05%)</button>
-              <button type="button" class="qc-chip" data-gci-key="nu_bulk" aria-pressed="false">Nusselt Nu (GCI 17.47%)</button>
-              <button type="button" class="qc-chip" data-gci-key="t_max_solid_k" aria-pressed="false">Peak Solid T (GCI 19.43%)</button>
-              <button type="button" class="qc-chip" data-gci-key="dt_kapitza_max_k" aria-pressed="false">Kapitza Jump ΔT_K (GCI 21.76%)</button>
+              <button type="button" class="qc-chip" data-gci-key="dp_pa" aria-pressed="true">ΔP (GCI 7.05%)</button>
+              <button type="button" class="qc-chip" data-gci-key="nu_bulk" aria-pressed="false">Nu (GCI 17.47%)</button>
+              <button type="button" class="qc-chip" data-gci-key="t_max_solid_k" aria-pressed="false">T_max (GCI 19.43%)</button>
+              <button type="button" class="qc-chip" data-gci-key="dt_kapitza_max_k" aria-pressed="false">ΔT_K (GCI 21.76%)</button>
+            </div>
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-doe-axis="re_nu" aria-pressed="true">Re vs Nu</button>
+              <button type="button" class="qc-chip" data-doe-axis="poro_dp" aria-pressed="false">Porosity vs log₁₀ ΔP</button>
+              <button type="button" class="qc-chip" data-doe-axis="tin_dtk" aria-pressed="false">T_in vs Kapitza ΔT_K</button>
+              <button type="button" class="qc-chip" data-doe-axis="re_ebal" aria-pressed="false">First-Law Conservation</button>
             </div>
           </div>
           <div class="qc-dual-canvas">
@@ -2315,10 +2417,11 @@ def build_quantum_cfd_ml():
               <canvas data-gci-chart width="560" height="260"></canvas>
             </div>
             <div class="qc-chart-box">
-              <h4>156 Parallel C++17 CFD Runs (Train / ID / Severe OOD)</h4>
+              <h4>Interactive 156-Run DoE Explorer (Hover Any Run)</h4>
               <canvas data-doe-chart width="560" height="260"></canvas>
             </div>
           </div>
+          <div class="qc-hud-bar" style="padding:0.55rem 1rem" data-doe-hud><span>Hover any of the 156 C++17 simulation runs to inspect geometry, thermal, and conservation residuals</span></div>
         </div>
         <div class="qc-table-wrap">
           <table class="qc-table">
@@ -2347,8 +2450,8 @@ def build_quantum_cfd_ml():
               <button type="button" class="qc-chip" data-ml-case="ood1" aria-pressed="false">Severe Unseen Cryo OOD (#1)</button>
             </div>
             <div class="qc-btn-group">
-              <button type="button" class="qc-chip" data-ml-model="ufno" aria-pressed="true">PC-UFNO (3.41% EnthErr)</button>
-              <button type="button" class="qc-chip" data-ml-model="unet" aria-pressed="false">Baseline-UNet (42.81% EnthErr)</button>
+              <button type="button" class="qc-chip" data-ml-model="ufno" aria-pressed="true">PC-UFNO (Physics)</button>
+              <button type="button" class="qc-chip" data-ml-model="unet" aria-pressed="false">Baseline-UNet (MSE)</button>
               <button type="button" class="qc-chip" data-ml-model="true" aria-pressed="false">Ground-Truth FVM</button>
             </div>
           </div>
@@ -2385,6 +2488,30 @@ def build_quantum_cfd_ml():
           </table>
         </div>
         <div class="qc-workbench" style="margin-top:1.35rem">
+          <div class="qc-quad-grid">
+            <div class="qc-quad-cell">
+              <h4>Panel 1 · Ground-Truth C++17 Multigrid FVM</h4>
+              <canvas data-quad-true width="520" height="185"></canvas>
+            </div>
+            <div class="qc-quad-cell">
+              <h4 class="cyan">Panel 2 · Physics-Constrained PC-UFNO</h4>
+              <canvas data-quad-ufno width="520" height="185"></canvas>
+            </div>
+            <div class="qc-quad-cell">
+              <h4 class="warn">Panel 3 · Data-Only Baseline-UNet</h4>
+              <canvas data-quad-unet width="520" height="185"></canvas>
+            </div>
+            <div class="qc-quad-cell">
+              <h4>Panel 4 · Error Advantage (|e_UNet| − |e_PC-UFNO|)</h4>
+              <canvas data-quad-diff width="520" height="185"></canvas>
+            </div>
+          </div>
+          <div class="qc-profile-strip">
+            <canvas data-sciml-profile width="1100" height="155" role="img" aria-label="Dynamic axial temperature slice comparing FVM, PC-UFNO, and UNet across solid walls"></canvas>
+          </div>
+        </div>
+
+        <div class="qc-workbench" style="margin-top:1.35rem">
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
               <h4>Epoch Training Trajectory: First-Law Enthalpy Conservation</h4>
@@ -2394,6 +2521,9 @@ def build_quantum_cfd_ml():
               <h4>Mahalanobis + Conservation OOD Escalation Gate (τ₉₅ = {og['tau_95']:.2f})</h4>
               <canvas data-ml-gate-chart width="560" height="235"></canvas>
             </div>
+          </div>
+          <div class="qc-wide-stage">
+            <canvas data-fno-modes width="560" height="175" role="img" aria-label="Animated Fourier bottleneck SpectralConv2d frequency mode lattice"></canvas>
           </div>
         </div>
       </div>
@@ -2542,6 +2672,30 @@ def build_quantum_cfd_ml():
               <div><strong>p_scale</strong> Darcy–Forchheimer normalization collapsing 50× viscosity/Re spread cleanly into O(1).</div>
               <div><strong>PEC = Nu / f^(1/3)</strong> thermal-hydraulic Performance Evaluation Criterion balancing heat transfer against pumping power.</div>
             </dl>
+          </article>
+
+          <article class="qc-eq-card">
+            <div class="qc-eq-head">
+              <h3>6. Conservative Multigrid Restriction &amp; ILU(0)-BiCGSTAB Stiffness Preconditioning</h3>
+              <span class="qc-eq-tag">Numerical Analysis · Irregular Cut-Wall Matrices</span>
+            </div>
+            <div class="qc-eq-formula">r<sub>c</sub> = ¼ ∑<sub>di,dj∈{0,1}</sub> χ<sub>f</sub> r<sub>2i+di, 2j+dj</sub>, &nbsp;&nbsp; d<sub>k</sub> = a<sub>P,k</sub> − (a<sub>W,k</sub> a<sub>E,k−1</sub>)/d<sub>k−1</sub> − (a<sub>S,k</sub> a<sub>N,k−nx</sub>)/d<sub>k−nx</sub></div>
+            <div class="qc-eq-cols">
+              <p>On cut-cell Multigrid Poisson, normalizing coarse residuals by active fine-cell count (<code>w_cnt ∈ {1,2,3}</code>) instead of full coarse-cell volume <code>4 Δx²</code> injects artificial source amplification across solid walls—triggering exponential V-cycle blow-up on <code>384×128</code>. Switching to conservative <code>0.25 · Σ r_f</code> guarantees monotone contraction to <code>1.61×10⁻⁷ s⁻¹</code>.</p>
+              <p>Because cryo-helium (<code>0.025 W/mK</code>) beside solid Cu/SiC (<code>~250 W/mK</code>) yields condition numbers above <code>10⁷</code> under advection, lexicographic 5-point <code>ILU(0)</code> aligns its triangular forward sweep downstream with bulk flow <code>u &gt; 0</code>—solving 49k-cell conjugate energy to <code>~10⁻¹²</code> with median First-Law balance error <code>8.47×10⁻¹⁰</code>.</p>
+            </div>
+          </article>
+
+          <article class="qc-eq-card">
+            <div class="qc-eq-head">
+              <h3>7. 10D Parameter Manifold, Limitations &amp; Epistemic OOD Governance</h3>
+              <span class="qc-eq-tag">Verification Ethics · Honest Surrogate Bounds</span>
+            </div>
+            <div class="qc-eq-formula">D<sub>Maha</sub>(z) = √[(z − μ)<sup>T</sup> Σ⁻¹ (z − μ)], &nbsp;&nbsp; S<sub>trust</sub>(z, û) = D<sub>Maha</sub>(z)/D̄<sub>train</sub> + 0.5 |θ̄<sub>out</sub>(û) − 1| / ē<sub>ID</sub> &gt; τ<sub>95</sub></div>
+            <div class="qc-eq-cols">
+              <p>Across <code>110</code> random phase-shifting lattice geometries, <code>PC-UFNO</code> drops global First-Law enthalpy error <strong>12.5×</strong> (<code>42.81% → 3.41%</code>) and fluid mass divergence <strong>2.8×</strong>, yet raw point-wise throat velocity (<code>u rel-L2 ~ 0.78</code>) and extreme OOD peak solid error (<code>17.9 K</code>) remain constrained by 2D phase shift complexity.</p>
+              <p>Rather than deploying an overconfident surrogate blindly, pairing parameter-space Mahalanobis distance with real-time conservation residuals (<code>S_trust &gt; τ₉₅ = 1.92</code>) escalates <code>87.5%</code> of unseen chiral topologies and sub-23 K cryo-Kapitza cases back to compiled C++17 FVM at <code>0.9470 AUROC</code>.</p>
+            </div>
           </article>
         </div>
 

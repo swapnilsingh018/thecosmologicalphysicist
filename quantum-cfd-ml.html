@@ -34,8 +34,8 @@
   <link rel="stylesheet" href="assets/v3/site.css?v=165c7098">
   <script defer src="assets/v3/site.js?v=ea7bfab7"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
-  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=5c277157">
-  <script defer src="assets/v3/quantum-cfd.js?v=be2f58c3"></script>
+  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=cbe6e8ea">
+  <script defer src="assets/v3/quantum-cfd.js?v=e7752c31"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -156,6 +156,9 @@
               <p class="qc-note"><b>Topological Audit:</b> Marching Tetrahedra yields mean triangle aspect quality 0.6779 (min 0.0306) with wetted surface 1305.3 mm² and automatic inlet-to-outlet BFS percolation healing.</p>
             </div>
           </div>
+          <div class="qc-profile-strip">
+            <canvas data-cad-poro-chart width="680" height="118" role="img" aria-label="Streamwise open porosity profile across Straight Pins, Uniform Gyroid, and Graded Gyroid-Tesla"></canvas>
+          </div>
         </div>
       </div>
     </section>
@@ -225,6 +228,72 @@
             </div>
           </div>
         </div>
+
+        <div class="qc-workbench" data-wake-lab style="margin-top:1.35rem">
+          <div class="qc-toolbar">
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-wake-re="150" aria-pressed="false">Re 150</button>
+              <button type="button" class="qc-chip" data-wake-re="300" aria-pressed="false">Re 300</button>
+              <button type="button" class="qc-chip" data-wake-re="500" aria-pressed="false">Re 500</button>
+              <button type="button" class="qc-chip" data-wake-re="750" aria-pressed="true">Re 750 (Shedding)</button>
+              <button type="button" class="qc-chip" data-wake-re="1000" aria-pressed="false">Re 1000</button>
+              <button type="button" class="qc-chip" data-wake-re="1250" aria-pressed="false">Re 1250</button>
+            </div>
+          </div>
+          <div class="qc-dual-canvas">
+            <div class="qc-chart-box">
+              <h4>Live Chiral Trailing Vortex Street Simulation</h4>
+              <canvas data-wake-street width="640" height="235"></canvas>
+            </div>
+            <div class="qc-chart-box">
+              <h4>Downstream Probe Waveform &amp; Strouhal DFT Spectrum</h4>
+              <canvas data-wake-fft width="560" height="235"></canvas>
+            </div>
+          </div>
+          <div class="qc-hud-bar" style="padding:0.55rem 1rem" data-wake-hud><span>Select Reynolds number to animate transient vortex shedding and Strouhal spectral power</span></div>
+        </div>
+
+        <div class="qc-workbench" data-q-bridge style="margin-top:1.35rem">
+          <div class="qc-toolbar">
+            <div class="qc-slider-box" style="min-width:290px;max-width:480px;flex:1">
+              <label class="qc-slider">
+                <span class="qc-slider-top"><span>Interactive Cryo Inlet Temperature T<sub>in</sub></span><output data-out="t_in">22.0 K</output></span>
+                <input type="range" name="t_in" min="18" max="100" step="1" value="22">
+              </label>
+            </div>
+            <dl class="qc-kpi-grid" style="grid-template-columns:repeat(4,minmax(120px,1fr));gap:0.5rem">
+              <div><dt>Kapitza ΔT<sub>K</sub></dt><dd data-kpi="kap">2.04 K</dd></div>
+              <div><dt>Debye C<sub>v</sub>/C<sub>DP</sub></dt><dd data-kpi="cv">2.06%</dd></div>
+              <div><dt>τ₉₀ Speedup</dt><dd data-kpi="tau">5.91× faster</dd></div>
+              <div><dt>Casimir k<sub>s</sub></dt><dd data-kpi="ks">138.5 vs 148.1</dd></div>
+            </dl>
+          </div>
+          <div class="qc-dual-canvas">
+            <div class="qc-chart-box">
+              <h4>Live Phonon Reflection &amp; Discontinuous Kapitza Barrier</h4>
+              <canvas data-bridge-jump width="540" height="240"></canvas>
+            </div>
+            <div class="qc-chart-box">
+              <h4>Live Debye Quantum vs Classical Step Transient</h4>
+              <canvas data-bridge-debye width="540" height="240"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="qc-dual-tables">
+          <div class="qc-table-wrap">
+            <table class="qc-table">
+              <thead><tr><th>T<sub>in</sub></th><th class="num">T<sub>max</sub> Q-ON</th><th class="num">Class-OFF</th><th class="num">ΔT<sub>K,max</sub></th><th class="num">k<sub>s</sub> (Q/Cl)</th><th class="num">C<sub>v</sub>/C<sub>DP</sub></th><th class="num">τ₉₀ Ratio</th></tr></thead>
+              <tbody><tr><td>18 K</td><td class='num'>56.40 K</td><td class='num'>55.75 K</td><td class='num'><strong>2.72 K</strong></td><td class='num'>134.8 / 144.7</td><td class='num'>1.13%</td><td class='num'><strong>6.28×</strong></td></tr><tr><td>22 K</td><td class='num'>56.93 K</td><td class='num'>56.33 K</td><td class='num'><strong>2.04 K</strong></td><td class='num'>138.5 / 148.1</td><td class='num'>2.05%</td><td class='num'><strong>5.91×</strong></td></tr><tr><td>28 K</td><td class='num'>58.91 K</td><td class='num'>58.40 K</td><td class='num'><strong>1.34 K</strong></td><td class='num'>147.2 / 156.6</td><td class='num'>4.21%</td><td class='num'><strong>5.17×</strong></td></tr><tr><td>40 K</td><td class='num'>65.36 K</td><td class='num'>65.02 K</td><td class='num'><strong>0.79 K</strong></td><td class='num'>172.4 / 181.9</td><td class='num'>11.55%</td><td class='num'><strong>3.79×</strong></td></tr><tr><td>65 K</td><td class='num'>83.86 K</td><td class='num'>83.72 K</td><td class='num'><strong>0.32 K</strong></td><td class='num'>229.9 / 238.8</td><td class='num'>33.70%</td><td class='num'><strong>2.26×</strong></td></tr><tr><td>100 K</td><td class='num'>114.29 K</td><td class='num'>114.23 K</td><td class='num'><strong>0.12 K</strong></td><td class='num'>290.8 / 298.0</td><td class='num'>59.20%</td><td class='num'><strong>1.56×</strong></td></tr></tbody>
+            </table>
+          </div>
+          <div class="qc-table-wrap">
+            <table class="qc-table">
+              <thead><tr><th>Flow Re</th><th class="num">U<sub>in</sub></th><th class="num">ΔP</th><th class="num">Nu<sub>bulk</sub></th><th class="num">PEC</th><th class="num">Strouhal</th><th class="num">Wake Osc</th></tr></thead>
+              <tbody><tr><td>Re 150</td><td class='num'>2.70 mm/s</td><td class='num'>0.0214 Pa</td><td class='num'>34.6</td><td class='num'>8.18</td><td class='num'><strong>0.8450</strong></td><td class='num'>1.39%</td></tr><tr><td>Re 300</td><td class='num'>5.40 mm/s</td><td class='num'>0.0694 Pa</td><td class='num'>62.7</td><td class='num'>15.89</td><td class='num'><strong>0.8964</strong></td><td class='num'>1.13%</td></tr><tr><td>Re 500</td><td class='num'>8.90 mm/s</td><td class='num'>0.1816 Pa</td><td class='num'>87.2</td><td class='num'>22.54</td><td class='num'><strong>0.9151</strong></td><td class='num'>4.77%</td></tr><tr><td>Re 750</td><td class='num'>13.40 mm/s</td><td class='num'>0.3917 Pa</td><td class='num'>105.9</td><td class='num'>27.78</td><td class='num'><strong>0.9198</strong></td><td class='num'>14.43%</td></tr><tr><td>Re 1000</td><td class='num'>17.90 mm/s</td><td class='num'>1.2841 Pa</td><td class='num'>152.9</td><td class='num'>32.69</td><td class='num'><strong>0.0000</strong></td><td class='num'>423.96%</td></tr><tr><td>Re 1250</td><td class='num'>22.30 mm/s</td><td class='num'>1.2213 Pa</td><td class='num'>154.9</td><td class='num'>39.10</td><td class='num'><strong>0.9058</strong></td><td class='num'>21.13%</td></tr></tbody>
+            </table>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -237,10 +306,16 @@
         <div class="qc-workbench">
           <div class="qc-toolbar">
             <div class="qc-btn-group">
-              <button type="button" class="qc-chip" data-gci-key="dp_pa" aria-pressed="true">Pressure Drop ΔP (GCI 7.05%)</button>
-              <button type="button" class="qc-chip" data-gci-key="nu_bulk" aria-pressed="false">Nusselt Nu (GCI 17.47%)</button>
-              <button type="button" class="qc-chip" data-gci-key="t_max_solid_k" aria-pressed="false">Peak Solid T (GCI 19.43%)</button>
-              <button type="button" class="qc-chip" data-gci-key="dt_kapitza_max_k" aria-pressed="false">Kapitza Jump ΔT_K (GCI 21.76%)</button>
+              <button type="button" class="qc-chip" data-gci-key="dp_pa" aria-pressed="true">ΔP (GCI 7.05%)</button>
+              <button type="button" class="qc-chip" data-gci-key="nu_bulk" aria-pressed="false">Nu (GCI 17.47%)</button>
+              <button type="button" class="qc-chip" data-gci-key="t_max_solid_k" aria-pressed="false">T_max (GCI 19.43%)</button>
+              <button type="button" class="qc-chip" data-gci-key="dt_kapitza_max_k" aria-pressed="false">ΔT_K (GCI 21.76%)</button>
+            </div>
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-doe-axis="re_nu" aria-pressed="true">Re vs Nu</button>
+              <button type="button" class="qc-chip" data-doe-axis="poro_dp" aria-pressed="false">Porosity vs log₁₀ ΔP</button>
+              <button type="button" class="qc-chip" data-doe-axis="tin_dtk" aria-pressed="false">T_in vs Kapitza ΔT_K</button>
+              <button type="button" class="qc-chip" data-doe-axis="re_ebal" aria-pressed="false">First-Law Conservation</button>
             </div>
           </div>
           <div class="qc-dual-canvas">
@@ -249,10 +324,11 @@
               <canvas data-gci-chart width="560" height="260"></canvas>
             </div>
             <div class="qc-chart-box">
-              <h4>156 Parallel C++17 CFD Runs (Train / ID / Severe OOD)</h4>
+              <h4>Interactive 156-Run DoE Explorer (Hover Any Run)</h4>
               <canvas data-doe-chart width="560" height="260"></canvas>
             </div>
           </div>
+          <div class="qc-hud-bar" style="padding:0.55rem 1rem" data-doe-hud><span>Hover any of the 156 C++17 simulation runs to inspect geometry, thermal, and conservation residuals</span></div>
         </div>
         <div class="qc-table-wrap">
           <table class="qc-table">
@@ -281,8 +357,8 @@
               <button type="button" class="qc-chip" data-ml-case="ood1" aria-pressed="false">Severe Unseen Cryo OOD (#1)</button>
             </div>
             <div class="qc-btn-group">
-              <button type="button" class="qc-chip" data-ml-model="ufno" aria-pressed="true">PC-UFNO (3.41% EnthErr)</button>
-              <button type="button" class="qc-chip" data-ml-model="unet" aria-pressed="false">Baseline-UNet (42.81% EnthErr)</button>
+              <button type="button" class="qc-chip" data-ml-model="ufno" aria-pressed="true">PC-UFNO (Physics)</button>
+              <button type="button" class="qc-chip" data-ml-model="unet" aria-pressed="false">Baseline-UNet (MSE)</button>
               <button type="button" class="qc-chip" data-ml-model="true" aria-pressed="false">Ground-Truth FVM</button>
             </div>
           </div>
@@ -319,6 +395,30 @@
           </table>
         </div>
         <div class="qc-workbench" style="margin-top:1.35rem">
+          <div class="qc-quad-grid">
+            <div class="qc-quad-cell">
+              <h4>Panel 1 · Ground-Truth C++17 Multigrid FVM</h4>
+              <canvas data-quad-true width="520" height="185"></canvas>
+            </div>
+            <div class="qc-quad-cell">
+              <h4 class="cyan">Panel 2 · Physics-Constrained PC-UFNO</h4>
+              <canvas data-quad-ufno width="520" height="185"></canvas>
+            </div>
+            <div class="qc-quad-cell">
+              <h4 class="warn">Panel 3 · Data-Only Baseline-UNet</h4>
+              <canvas data-quad-unet width="520" height="185"></canvas>
+            </div>
+            <div class="qc-quad-cell">
+              <h4>Panel 4 · Error Advantage (|e_UNet| − |e_PC-UFNO|)</h4>
+              <canvas data-quad-diff width="520" height="185"></canvas>
+            </div>
+          </div>
+          <div class="qc-profile-strip">
+            <canvas data-sciml-profile width="1100" height="155" role="img" aria-label="Dynamic axial temperature slice comparing FVM, PC-UFNO, and UNet across solid walls"></canvas>
+          </div>
+        </div>
+
+        <div class="qc-workbench" style="margin-top:1.35rem">
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
               <h4>Epoch Training Trajectory: First-Law Enthalpy Conservation</h4>
@@ -328,6 +428,9 @@
               <h4>Mahalanobis + Conservation OOD Escalation Gate (τ₉₅ = 1.92)</h4>
               <canvas data-ml-gate-chart width="560" height="235"></canvas>
             </div>
+          </div>
+          <div class="qc-wide-stage">
+            <canvas data-fno-modes width="560" height="175" role="img" aria-label="Animated Fourier bottleneck SpectralConv2d frequency mode lattice"></canvas>
           </div>
         </div>
       </div>
@@ -476,6 +579,30 @@
               <div><strong>p_scale</strong> Darcy–Forchheimer normalization collapsing 50× viscosity/Re spread cleanly into O(1).</div>
               <div><strong>PEC = Nu / f^(1/3)</strong> thermal-hydraulic Performance Evaluation Criterion balancing heat transfer against pumping power.</div>
             </dl>
+          </article>
+
+          <article class="qc-eq-card">
+            <div class="qc-eq-head">
+              <h3>6. Conservative Multigrid Restriction &amp; ILU(0)-BiCGSTAB Stiffness Preconditioning</h3>
+              <span class="qc-eq-tag">Numerical Analysis · Irregular Cut-Wall Matrices</span>
+            </div>
+            <div class="qc-eq-formula">r<sub>c</sub> = ¼ ∑<sub>di,dj∈(0, 1)</sub> χ<sub>f</sub> r<sub>2i+di, 2j+dj</sub>, &nbsp;&nbsp; d<sub>k</sub> = a<sub>P,k</sub> − (a<sub>W,k</sub> a<sub>E,k−1</sub>)/d<sub>k−1</sub> − (a<sub>S,k</sub> a<sub>N,k−nx</sub>)/d<sub>k−nx</sub></div>
+            <div class="qc-eq-cols">
+              <p>On cut-cell Multigrid Poisson, normalizing coarse residuals by active fine-cell count (<code>w_cnt ∈ (1, 2, 3)</code>) instead of full coarse-cell volume <code>4 Δx²</code> injects artificial source amplification across solid walls—triggering exponential V-cycle blow-up on <code>384×128</code>. Switching to conservative <code>0.25 · Σ r_f</code> guarantees monotone contraction to <code>1.61×10⁻⁷ s⁻¹</code>.</p>
+              <p>Because cryo-helium (<code>0.025 W/mK</code>) beside solid Cu/SiC (<code>~250 W/mK</code>) yields condition numbers above <code>10⁷</code> under advection, lexicographic 5-point <code>ILU(0)</code> aligns its triangular forward sweep downstream with bulk flow <code>u &gt; 0</code>—solving 49k-cell conjugate energy to <code>~10⁻¹²</code> with median First-Law balance error <code>8.47×10⁻¹⁰</code>.</p>
+            </div>
+          </article>
+
+          <article class="qc-eq-card">
+            <div class="qc-eq-head">
+              <h3>7. 10D Parameter Manifold, Limitations &amp; Epistemic OOD Governance</h3>
+              <span class="qc-eq-tag">Verification Ethics · Honest Surrogate Bounds</span>
+            </div>
+            <div class="qc-eq-formula">D<sub>Maha</sub>(z) = √[(z − μ)<sup>T</sup> Σ⁻¹ (z − μ)], &nbsp;&nbsp; S<sub>trust</sub>(z, û) = D<sub>Maha</sub>(z)/D̄<sub>train</sub> + 0.5 |θ̄<sub>out</sub>(û) − 1| / ē<sub>ID</sub> &gt; τ<sub>95</sub></div>
+            <div class="qc-eq-cols">
+              <p>Across <code>110</code> random phase-shifting lattice geometries, <code>PC-UFNO</code> drops global First-Law enthalpy error <strong>12.5×</strong> (<code>42.81% → 3.41%</code>) and fluid mass divergence <strong>2.8×</strong>, yet raw point-wise throat velocity (<code>u rel-L2 ~ 0.78</code>) and extreme OOD peak solid error (<code>17.9 K</code>) remain constrained by 2D phase shift complexity.</p>
+              <p>Rather than deploying an overconfident surrogate blindly, pairing parameter-space Mahalanobis distance with real-time conservation residuals (<code>S_trust &gt; τ₉₅ = 1.92</code>) escalates <code>87.5%</code> of unseen chiral topologies and sub-23 K cryo-Kapitza cases back to compiled C++17 FVM at <code>0.9470 AUROC</code>.</p>
+            </div>
           </article>
         </div>
 

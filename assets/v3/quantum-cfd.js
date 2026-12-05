@@ -468,7 +468,7 @@
         const { ctx, w, h } = sizeCanvas(cDebye, 540, 260);
         ctx.fillStyle = '#060709';
         ctx.fillRect(0, 0, w, h);
-        const padL = 42, padR = w - 18, padT = 26, padB = h - 30;
+        const padL = 42, padR = w - 18, padT = 46, padB = h - 26;
         ctx.strokeStyle = 'rgba(255,255,255,0.12)';
         ctx.lineWidth = 1;
         ctx.beginPath();
@@ -514,10 +514,10 @@
         ctx.fillStyle = '#ece7dd'; ctx.beginPath(); ctx.arc(xCur, yCls, 3.5, 0, Math.PI * 2); ctx.fill();
 
         ctx.fillStyle = '#e3a764';
-        ctx.font = '500 12px "Fira Sans", sans-serif';
-        ctx.fillText(`Quantum Debye τ₉₀ = ${q.tau90_debye_s.toFixed(1)} s (${ratio.toFixed(2)}× faster)`, padL + 10, padT + 14);
+        ctx.font = '500 11.5px "Fira Sans", sans-serif';
+        ctx.fillText(`Quantum Debye τ₉₀ = ${q.tau90_debye_s.toFixed(1)} s (${ratio.toFixed(2)}× faster)`, padL + 4, 17);
         ctx.fillStyle = '#a8a296';
-        ctx.fillText(`Classical Dulong-Petit τ₉₀ = ${q.tau90_classical_s.toFixed(1)} s`, padL + 10, padB - 10);
+        ctx.fillText(`Classical Dulong-Petit τ₉₀ = ${q.tau90_classical_s.toFixed(1)} s`, padL + 4, 33);
       }
 
       requestAnimationFrame(frame);
@@ -645,7 +645,48 @@
       dp: root.querySelector('[data-kpi="dp"]'),
       nu: root.querySelector('[data-kpi="nu"]'),
     };
+    const poroChart = root.querySelector('[data-cad-poro-chart]');
+    let activeTopoKey = 'graded_gyroid_tesla';
+
+    const drawPoroStrip = () => {
+      if (!poroChart) return;
+      const { ctx, w, h } = sizeCanvas(poroChart, 680, 118);
+      ctx.fillStyle = '#060709';
+      ctx.fillRect(0, 0, w, h);
+      const pL = 44, pR = w - 16, pT = 22, pB = h - 18;
+      // Hotspot footprint band [0.16, 0.78]
+      ctx.fillStyle = 'rgba(227,167,100,0.08)';
+      ctx.fillRect(pL + 0.16 * (pR - pL), pT, 0.62 * (pR - pL), pB - pT);
+
+      const curves = [
+        { k: 'straight_pins', col: 'rgba(139,133,122,0.55)', lbl: 'Pins' },
+        { k: 'uniform_gyroid', col: 'rgba(100,216,247,0.7)', lbl: 'Uniform Gyroid' },
+        { k: 'graded_tesla', col: '#e3a764', lbl: 'Graded Gyroid–Tesla' },
+      ];
+      curves.forEach(c => {
+        const f = data.fields[c.k];
+        if (!f) return;
+        const { nx, ny, solid } = f;
+        const isSel = (c.k === 'graded_tesla' && activeTopoKey === 'graded_gyroid_tesla') || c.k === activeTopoKey;
+        ctx.strokeStyle = c.col;
+        ctx.lineWidth = isSel ? 2.4 : 1.25;
+        ctx.beginPath();
+        for (let i = 0; i < nx; i++) {
+          let fluidCnt = 0;
+          for (let j = 4; j < ny - 4; j++) if (!solid[j * nx + i]) fluidCnt++;
+          const eps = fluidCnt / Math.max(ny - 8, 1);
+          const px = pL + (i / (nx - 1)) * (pR - pL);
+          const py = pB - eps * (pB - pT);
+          if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      });
+      ctx.fillStyle = '#ece7dd'; ctx.font = '500 11px "Fira Sans", sans-serif';
+      ctx.fillText('Axial Open Porosity ε(x) · Hotspot Zone [0.16L–0.78L] · Gold: Graded Tesla | Cyan: Uniform Gyroid | Gray: Pins', pL, 14);
+    };
+
     const setTopo = key => {
+      activeTopoKey = key;
       const m = pareto[key] || pareto.graded_gyroid_tesla;
       if (kpis.tris) kpis.tris.textContent = `${cad.triangle_count.toLocaleString()} (.stl)`;
       if (kpis.poro) kpis.poro.textContent = `${m.porosity.toFixed(4)} (${cad.porosity_3d.toFixed(2)} 3D)`;
@@ -653,6 +694,7 @@
       if (kpis.dh) kpis.dh.textContent = `${cad.hydraulic_diameter_mm.toFixed(3)} mm`;
       if (kpis.dp) kpis.dp.textContent = `${m.dp_pa.toFixed(3)} Pa`;
       if (kpis.nu) kpis.nu.textContent = `${m.nu_bulk.toFixed(2)} (PEC ${m.pec.toFixed(1)})`;
+      drawPoroStrip();
     };
     root.querySelectorAll('[data-cad-topo]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -661,6 +703,7 @@
       });
     });
     setTopo('graded_gyroid_tesla');
+    window.addEventListener('resize', drawPoroStrip);
 
     let t = 0;
     function frame() {
@@ -1102,13 +1145,17 @@
   }
 
   // =========================================================================
-  // 8. GCI + 156-CASE CONSERVATION SCATTER (quantum-cfd-ml.html)
+  // 8. GCI + 156-CASE INTERACTIVE MULTI-AXIS DOE EXPLORER (quantum-cfd-ml.html)
   // =========================================================================
   function initGciDoeVisual(root, data) {
     if (!root || !data) return;
     const cGci = root.querySelector('[data-gci-chart]');
     const cDoe = root.querySelector('[data-doe-chart]');
+    const doeHud = root.querySelector('[data-doe-hud]');
     let metricKey = 'dp_pa';
+    let doeAxis = 're_nu'; // 're_nu' | 'poro_dp' | 'tin_dtk' | 're_ebal'
+    let hoverIdx = -1;
+    let projectedPts = [];
 
     root.querySelectorAll('[data-gci-key]').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -1117,6 +1164,38 @@
         draw();
       });
     });
+    root.querySelectorAll('[data-doe-axis]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        root.querySelectorAll('[data-doe-axis]').forEach(b => b.setAttribute('aria-pressed', b === btn ? 'true' : 'false'));
+        doeAxis = btn.dataset.doeAxis;
+        hoverIdx = -1;
+        draw();
+      });
+    });
+
+    if (cDoe) {
+      cDoe.addEventListener('pointermove', e => {
+        const r = cDoe.getBoundingClientRect();
+        const mx = e.clientX - r.left, my = e.clientY - r.top;
+        let best = -1, bestD2 = 225;
+        projectedPts.forEach((pt, idx) => {
+          const d2 = (pt.sx - mx) * (pt.sx - mx) + (pt.sy - my) * (pt.sy - my);
+          if (d2 < bestD2) { bestD2 = d2; best = idx; }
+        });
+        if (best !== hoverIdx) {
+          hoverIdx = best;
+          draw();
+          if (best >= 0 && doeHud) {
+            const p = data.doe_points[best];
+            doeHud.innerHTML = `Run #${best + 1} (<strong>${p.split.toUpperCase()}</strong>) · Re=<strong>${p.re.toFixed(0)}</strong> · T_in=<strong>${p.t_in.toFixed(1)} K</strong> · ε=<strong>${p.porosity.toFixed(3)}</strong> · Nu=<strong>${p.nu.toFixed(1)}</strong> · ΔP=<strong>${p.dp.toFixed(3)} Pa</strong> · ΔT_K=<strong>${p.dt_k.toFixed(2)} K</strong> · EnergyErr=<strong>${p.ebal.toExponential(2)}</strong>`;
+          }
+        }
+      });
+      cDoe.addEventListener('pointerleave', () => {
+        hoverIdx = -1; draw();
+        if (doeHud) doeHud.textContent = 'Hover any of the 156 C++17 simulation runs to inspect geometry, thermal, and conservation residuals';
+      });
+    }
 
     function draw() {
       if (cGci) {
@@ -1148,14 +1227,14 @@
         });
         ctx.stroke();
 
-        const labels = ['96×32', '192×64', '384×128', 'Richardson'];
+        const labels = w < 420 ? ['96×32', '192×64', '384×128', 'Rich.'] : ['96×32', '192×64', '384×128', 'Richardson'];
         ctx.textAlign = 'center';
         [g.f_coarse, g.f_medium, g.f_fine, g.f_extrap].forEach((val, idx) => {
           const x = xs[idx], y = mapY(val);
           ctx.fillStyle = idx === 3 ? '#64d8f7' : '#e3a764';
           ctx.beginPath(); ctx.arc(x, y, idx === 3 ? 5 : 4.2, 0, Math.PI * 2); ctx.fill();
           ctx.fillStyle = '#ece7dd';
-          ctx.font = '500 11px "Fira Sans", sans-serif';
+          ctx.font = w < 420 ? '500 10px "Fira Sans", sans-serif' : '500 11px "Fira Sans", sans-serif';
           ctx.fillText(val.toFixed(metricKey === 'dp_pa' ? 4 : 2), x, y - 10);
           ctx.fillStyle = '#8c867b';
           ctx.fillText(labels[idx], x, pB + 17);
@@ -1175,23 +1254,37 @@
         ctx.strokeStyle = 'rgba(255,255,255,0.14)';
         ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, pB); ctx.lineTo(pR, pB); ctx.stroke();
 
+        const specs = {
+          re_nu: { title: '156 Runs · Re vs Nusselt Nu', xL: 'Re 150', xR: 'Re 1280', xf: p => (p.re - 150) / 1180, yf: p => Math.min(p.nu, 210) / 215 },
+          poro_dp: { title: '156 Runs · Porosity ε vs log₁₀(ΔP)', xL: 'ε = 0.65', xR: 'ε = 0.92', xf: p => (p.porosity - 0.65) / 0.27, yf: p => (Math.log10(Math.max(p.dp, 0.01)) + 2.0) / 3.2 },
+          tin_dtk: { title: '156 Runs · T_in (K) vs Kapitza Jump ΔT_K (K)', xL: 'T_in = 15 K', xR: '108 K', xf: p => (p.t_in - 15) / 93, yf: p => Math.min(p.dt_k, 8.0) / 8.2 },
+          re_ebal: { title: '156 Runs · Re vs -log₁₀(Energy Err) [higher = better]', xL: 'Re 150', xR: 'Re 1280', xf: p => (p.re - 150) / 1180, yf: p => (Math.min(11.5, Math.max(5.5, -Math.log10(Math.max(p.ebal, 1e-12)))) - 5.5) / 6.2 },
+        };
+        const sp = specs[doeAxis] || specs.re_nu;
         const colors = { train: 'rgba(139,133,122,0.72)', id_test: '#64d8f7', ood_test: '#e3a764' };
-        for (const p of pts) {
-          const x = pL + ((p.re - 150) / 1180) * (pR - pL);
-          const y = pB - (Math.min(p.nu, 210) / 215) * (pB - pT);
+        projectedPts = [];
+        pts.forEach((p, idx) => {
+          const xu = Math.max(0.01, Math.min(0.99, sp.xf(p)));
+          const yu = Math.max(0.02, Math.min(0.98, sp.yf(p)));
+          const x = pL + xu * (pR - pL);
+          const y = pB - yu * (pB - pT);
+          projectedPts.push({ sx: x, sy: y });
           ctx.fillStyle = colors[p.split] || '#fff';
           ctx.beginPath();
-          ctx.arc(x, y, p.split === 'train' ? 2.6 : 4.1, 0, Math.PI * 2);
+          ctx.arc(x, y, idx === hoverIdx ? 6.5 : (p.split === 'train' ? 2.7 : 4.2), 0, Math.PI * 2);
           ctx.fill();
-        }
+          if (idx === hoverIdx) {
+            ctx.strokeStyle = '#ece7dd'; ctx.lineWidth = 1.6; ctx.stroke();
+          }
+        });
         ctx.fillStyle = '#ece7dd'; ctx.font = '500 11px "Fira Sans", sans-serif';
-        ctx.fillText('156 CFD Runs (Re vs Nu) · Max ebal = 6.88e-7', pL, 18);
+        ctx.fillText(sp.title, pL, 18);
         ctx.fillStyle = '#8c867b'; ctx.fillText('● Train (110)', pL, 32);
         ctx.fillStyle = '#64d8f7'; ctx.fillText('● ID (22)', pL + 92, 32);
         ctx.fillStyle = '#e3a764'; ctx.fillText('● OOD (24)', pL + 158, 32);
         ctx.fillStyle = '#8c867b';
-        ctx.fillText('Re 150', pL - 8, pB + 16);
-        ctx.fillText('Re 1280', pR - 40, pB + 16);
+        ctx.fillText(sp.xL, pL - 6, pB + 16);
+        ctx.fillText(sp.xR, pR - 48, pB + 16);
       }
     }
     draw();
@@ -1502,6 +1595,309 @@
     requestAnimationFrame(frame);
   }
 
+  // =========================================================================
+  // 12. INTERACTIVE KARMAN VORTEX STREET & STROUHAL FFT LAB (quantum-cfd-ml.html)
+  // =========================================================================
+  function initWakeSimulator(root, data) {
+    if (!root || !data) return;
+    const cStreet = root.querySelector('[data-wake-street]');
+    const cFft = root.querySelector('[data-wake-fft]');
+    if (!cStreet && !cFft) return;
+    const reSweep = data.ablations.reynolds_sweep;
+    let activeIdx = 3; // default Re=750 (sharp clean vortex shedding St=0.9198, osc=14.43%)
+    const hud = root.querySelector('[data-wake-hud]');
+
+    const updateHud = () => {
+      const r = reSweep[activeIdx];
+      if (!r || !hud) return;
+      hud.innerHTML = `Active Regime: Re=<strong>${r.re_target.toFixed(0)}</strong> · U_in=<strong>${(r.u_in_mean_ms*1e3).toFixed(2)} mm/s</strong> · ΔP=<strong>${r.dp_pa.toFixed(4)} Pa</strong> · Nu=<strong>${r.nu_bulk.toFixed(1)}</strong> · PEC=<strong>${r.pec.toFixed(2)}</strong> · Strouhal St=<strong>${r.strouhal_peak.toFixed(4)}</strong> · Wake Osc=<strong>${(r.vel_osc_amp*100).toFixed(2)}%</strong>`;
+    };
+    root.querySelectorAll('[data-wake-re]').forEach((btn, idx) => {
+      btn.addEventListener('click', () => {
+        activeIdx = idx;
+        root.querySelectorAll('[data-wake-re]').forEach((b, k) => b.setAttribute('aria-pressed', k === idx ? 'true' : 'false'));
+        updateHud();
+      });
+    });
+    updateHud();
+
+    // Wake tracers advected behind chiral Gyroid-Tesla trailing ligament
+    const wPts = Array.from({ length: 280 }, () => ({ x: Math.random(), y: 0.12 + Math.random() * 0.76, life: Math.random() }));
+    let t = 0;
+    function frame() {
+      const r = reSweep[activeIdx] || reSweep[2];
+      const st = r.strouhal_peak > 0.05 ? r.strouhal_peak : 0.90;
+      const amp = Math.min(0.45, Math.max(0.03, r.vel_osc_amp));
+      const speedScale = 0.6 + (r.re_target / 1250) * 1.6;
+      t += 0.03 * speedScale;
+
+      if (cStreet) {
+        const { ctx, w, h } = sizeCanvas(cStreet, 640, 235);
+        ctx.fillStyle = '#060709';
+        ctx.fillRect(0, 0, w, h);
+
+        // Chiral trailing Gyroid-Tesla louver blades at x ~ 0.16 w
+        const bx = w * 0.17, cy = h * 0.5;
+        ctx.fillStyle = '#2d2820';
+        ctx.strokeStyle = '#e3a764';
+        ctx.lineWidth = 1.5;
+        [-0.22, 0.22].forEach(off => {
+          ctx.save();
+          ctx.translate(bx, cy + off * h);
+          ctx.rotate(off > 0 ? -0.35 : 0.35);
+          ctx.beginPath(); ctx.ellipse(0, 0, 26, 11, 0, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        });
+
+        // Alternating Karman vortex street dipoles drifting downstream
+        for (let k = 0; k < 6; k++) {
+          const phase = ((t * 0.18 + k / 6) % 1);
+          const vx = bx + 28 + phase * (w - bx - 48);
+          const sign = k % 2 === 0 ? 1 : -1;
+          const vy = cy + sign * (12 + 34 * amp * Math.sin(phase * Math.PI)) * (0.4 + 0.6 * phase);
+          const vr = (10 + 18 * amp) * (0.5 + 0.6 * phase);
+          const grad = ctx.createRadialGradient(vx, vy, 2, vx, vy, vr);
+          grad.addColorStop(0, sign > 0 ? 'rgba(100,216,247,0.38)' : 'rgba(227,167,100,0.38)');
+          grad.addColorStop(1, 'rgba(6,7,9,0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath(); ctx.arc(vx, vy, vr, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Dye filament streamers
+        for (const p of wPts) {
+          const px = p.x, py = p.y;
+          const dx = Math.max(0, p.x - 0.17);
+          const wave = amp * 0.35 * Math.sin(dx * 14 * st - t * 2.2) * Math.exp(-Math.pow((p.y - 0.5) / 0.28, 2));
+          p.x += 0.0055 * speedScale;
+          p.y += wave * 0.04;
+          p.life += 0.012;
+          if (p.x > 1 || p.y < 0.08 || p.y > 0.92 || p.life > 1) {
+            p.x = 0.02 + Math.random() * 0.12; p.y = 0.15 + Math.random() * 0.7; p.life = 0; continue;
+          }
+          const col = p.y < 0.5 ? '100,216,247' : '227,167,100';
+          ctx.strokeStyle = `rgba(${col},${0.65 * Math.sin(p.life * Math.PI)})`;
+          ctx.lineWidth = 1.25;
+          ctx.beginPath(); ctx.moveTo(px * w, py * h); ctx.lineTo(p.x * w, p.y * h); ctx.stroke();
+        }
+
+        ctx.fillStyle = '#ece7dd'; ctx.font = '500 11px "Fira Sans", sans-serif';
+        ctx.fillText(`Simulated Wake Street @ Re = ${r.re_target.toFixed(0)} · St = ${r.strouhal_peak.toFixed(4)} · Osc = ${(r.vel_osc_amp*100).toFixed(2)}%`, 14, 18);
+      }
+
+      if (cFft) {
+        const { ctx, w, h } = sizeCanvas(cFft, 560, 235);
+        ctx.fillStyle = '#060709';
+        ctx.fillRect(0, 0, w, h);
+        const pL = 44, pR = w - 18, pT = 30, pB = h - 32;
+        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, pB); ctx.lineTo(pR, pB); ctx.stroke();
+
+        // Top half: live v_probe(t)/U0 oscillation; Bottom/Right: Strouhal Power Spectrum S(St)
+        const midY = (pT + pB) * 0.36;
+        ctx.strokeStyle = '#64d8f7';
+        ctx.lineWidth = 1.9;
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const u = i / 120;
+          const x = pL + u * (pR - pL);
+          const s1 = Math.sin(u * 22 * st - t * 2.8) + 0.25 * Math.sin(u * 44 * st - t * 5.2);
+          const y = midY - Math.min(34, 6 + 65 * amp) * s1 * 0.45;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Strouhal DFT Spectrum bars St in [0 .. 1.8]
+        const nBars = 36;
+        const barW = (pR - pL) / nBars * 0.72;
+        for (let b = 0; b < nBars; b++) {
+          const fSt = (b + 0.5) / nBars * 1.8;
+          const dist = Math.abs(fSt - st);
+          const harmonic = Math.abs(fSt - st * 2);
+          const pwr = Math.min(1.0, (0.12 + amp * 2.2) * Math.exp(-dist * dist / 0.008) + 0.22 * amp * Math.exp(-harmonic * harmonic / 0.012) + 0.03);
+          const bh = pwr * (pB - midY - 26);
+          const bx = pL + (b / nBars) * (pR - pL) + 2;
+          ctx.fillStyle = dist < 0.08 ? '#e3a764' : 'rgba(100,216,247,0.45)';
+          ctx.fillRect(bx, pB - bh, barW, bh);
+        }
+
+        ctx.fillStyle = '#64d8f7'; ctx.font = '500 11px "Fira Sans", sans-serif';
+        ctx.fillText(`Probe Velocity Waveform v_wake(t)/U₀ (±${(r.vel_osc_amp*100).toFixed(1)}%)`, pL + 6, 18);
+        ctx.fillStyle = '#e3a764';
+        ctx.fillText(`DFT Power Peak @ St = ${r.strouhal_peak.toFixed(4)}`, pL + 6, pB - (pB - midY) + 18);
+        ctx.fillStyle = '#8c867b';
+        ctx.fillText('St = 0', pL - 6, pB + 16);
+        ctx.fillText('St = 0.90', pL + 0.5 * (pR - pL) - 18, pB + 16);
+        ctx.fillText('St = 1.80', pR - 42, pB + 16);
+      }
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // =========================================================================
+  // 13. 4-PANEL SYNCHRONIZED SCIML GRID + FNO SPECTRAL MODES (quantum-cfd-ml.html)
+  // =========================================================================
+  function initSciMlQuad(root, data) {
+    if (!root || !data) return;
+    const qTrue = root.querySelector('[data-quad-true]');
+    const qUfno = root.querySelector('[data-quad-ufno]');
+    const qUnet = root.querySelector('[data-quad-unet]');
+    const qDiff = root.querySelector('[data-quad-diff]');
+    const cProf = root.querySelector('[data-sciml-profile]');
+    const cModes = root.querySelector('[data-fno-modes]');
+    if (!qTrue && !cModes) return;
+
+    let caseKey = 'id0';
+    let scanT = 0;
+
+    root.querySelectorAll('[data-ml-case]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        caseKey = btn.dataset.mlCase;
+        drawQuad();
+      });
+    });
+
+    function drawQuad() {
+      const f = data.ml_fields[caseKey];
+      if (!f) return;
+      const { nx, ny, solid, T_true, T_ufno, T_unet } = f;
+      const Tmin = Math.min(...T_true), Tmax = Math.max(...T_true);
+
+      const paintPanel = (canvas, arr, palette, solidTint, title, mn, mx) => {
+        if (!canvas) return;
+        const off = buildOffscreenHeatmap(arr, solid, nx, ny, mn, mx, palette, solidTint);
+        const { ctx, w, h } = sizeCanvas(canvas, 520, 185);
+        ctx.fillStyle = '#060709'; ctx.fillRect(0, 0, w, h);
+        ctx.imageSmoothingEnabled = true;
+        ctx.drawImage(off, 6, 22, w - 12, h - 28);
+        ctx.fillStyle = '#ece7dd'; ctx.font = '500 10.5px "Fira Sans", sans-serif';
+        ctx.fillText(title, 8, 15);
+      };
+
+      const splitKey = caseKey === 'id0' ? 'id_test' : 'ood_test';
+      const ufnoStats = data.ml.models.pc_ufno[splitKey];
+      const unetStats = data.ml.models.baseline_unet[splitKey];
+      paintPanel(qTrue, T_true, magmaColor, 'T', `Ground-Truth FVM (${Tmin.toFixed(1)}–${Tmax.toFixed(1)} K)`, Tmin, Tmax);
+      paintPanel(qUfno, T_ufno, magmaColor, 'T', `PC-UFNO (${ufnoStats.enth_err_pct.toFixed(2)}% EnthErr · 13.3 ms)`, Tmin, Tmax);
+      paintPanel(qUnet, T_unet, magmaColor, 'T', `Baseline-UNet (${unetStats.enth_err_pct.toFixed(2)}% EnthErr)`, Tmin, Tmax);
+
+      // Difference map: |e_UNet| - |e_UFNO| (cyan = PC-UFNO much cleaner; orange = UNet slightly lower)
+      const adv = T_true.map((t0, i) => Math.abs(T_unet[i] - t0) - Math.abs(T_ufno[i] - t0));
+      const maxAdv = Math.max(...adv.map(Math.abs), 1);
+      paintPanel(qDiff, adv, t => divergeColor(1 - 2 * t), [26, 26, 30], `Advantage (|e_UNet| − |e_FNO| · Cyan = FNO wins)`, -maxAdv * 0.65, maxAdv * 0.65);
+    }
+
+    let t = 0;
+    function frame() {
+      t += 0.025;
+      scanT += 0.015;
+      const f = data.ml_fields[caseKey];
+      if (cProf && f) {
+        const { ctx, w, h } = sizeCanvas(cProf, 1100, 155);
+        ctx.fillStyle = '#060709'; ctx.fillRect(0, 0, w, h);
+        const { nx, ny, T_true, T_ufno, T_unet, solid } = f;
+        const jRow = Math.min(ny - 6, Math.max(5, Math.round(ny * (0.5 + 0.25 * Math.sin(scanT)))));
+        const pL = 48, pR = w - 20, pT = 26, pB = h - 22;
+        const Tmn = Math.min(...T_true, ...T_ufno, ...T_unet) - 1.5;
+        const Tmx = Math.max(...T_true, ...T_ufno, ...T_unet) + 1.5;
+
+        for (let i = 0; i < nx; i++) {
+          if (solid[jRow * nx + i]) {
+            ctx.fillStyle = 'rgba(227,167,100,0.12)';
+            ctx.fillRect(pL + (i / nx) * (pR - pL), pT, (pR - pL) / nx + 1, pB - pT);
+          }
+        }
+        const plotLine = (arr, col, dash = []) => {
+          ctx.strokeStyle = col; ctx.lineWidth = 2.0; ctx.setLineDash(dash); ctx.beginPath();
+          for (let i = 0; i < nx; i++) {
+            const x = pL + (i / (nx - 1)) * (pR - pL);
+            const y = pB - ((arr[jRow * nx + i] - Tmn) / Math.max(Tmx - Tmn, 1)) * (pB - pT);
+            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke(); ctx.setLineDash([]);
+        };
+        plotLine(T_true, '#ece7dd', []);
+        plotLine(T_ufno, '#64d8f7', []);
+        plotLine(T_unet, '#f58c6c', [4, 4]);
+
+        ctx.fillStyle = '#ece7dd'; ctx.font = '500 11px "Fira Sans", sans-serif';
+        ctx.fillText(`Axial Profile T(x) @ y = ${((jRow + 0.5) / ny * 12).toFixed(1)} mm · White: True FVM | Cyan: PC-UFNO | Dashed Coral: Baseline-UNet`, pL, 15);
+      }
+
+      if (cModes) {
+        const { ctx, w, h } = sizeCanvas(cModes, 560, 235);
+        ctx.fillStyle = '#060709'; ctx.fillRect(0, 0, w, h);
+        const cols = 16, rows = 8;
+        const pL = 40, pT = 36, cw = (w - 60) / cols, ch = (h - 60) / rows;
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const mag = Math.exp(-0.18 * (r * 0.8 + c * 0.4)) * (0.65 + 0.35 * Math.sin(t * 2.2 - c * 0.45 - r * 0.6));
+            const [rr, gg, bb] = cryoSpeedColor(mag);
+            ctx.fillStyle = `rgb(${rr},${gg},${bb})`;
+            ctx.fillRect(pL + c * cw + 1, pT + r * ch + 1, cw - 2, ch - 2);
+          }
+        }
+        ctx.fillStyle = '#64d8f7'; ctx.font = '500 11px "Fira Sans", sans-serif';
+        ctx.fillText('PC-UFNO SpectralConv2d Active Fourier Mode Lattice (k_y ≤ 8, k_x ≤ 16)', 16, 18);
+        ctx.fillStyle = '#8c867b';
+        ctx.fillText('Global streamwise wavevectors bridge inlet → outlet convection in O(N log N)', 16, h - 10);
+      }
+      requestAnimationFrame(frame);
+    }
+    drawQuad();
+    requestAnimationFrame(frame);
+    window.addEventListener('resize', drawQuad);
+  }
+
+  // =========================================================================
+  // 14. CROSS-SCALE PHYSICAL REGIME LADDER (quantum-lab.html)
+  // =========================================================================
+  function initScaleLadder(root, data) {
+    if (!root) return;
+    const canvas = root.querySelector('[data-scale-ladder]');
+    if (!canvas) return;
+    const scales = [
+      { exp: -35, label: 'Planck ℓ_P', sub: '10⁻³⁵ m · QG', col: '#e3a764' },
+      { exp: -15, label: 'Nuclear / QFT', sub: '10⁻¹⁵ m · RG', col: '#ece7dd' },
+      { exp: -9, label: 'Kapitza Seam', sub: '10⁻⁹ m · R_K∝T⁻³', col: '#64d8f7' },
+      { exp: -4, label: 'Phonon MFP', sub: '240 μm · Casimir', col: '#64d8f7' },
+      { exp: -2, label: 'TPMS Lattice', sub: '36 mm · Multigrid NS', col: '#e3a764' },
+      { exp: 26, label: 'Hubble Horizon', sub: '10²⁶ m · DESI/ACT', col: '#ece7dd' },
+    ];
+    let t = 0;
+    function frame() {
+      t += 0.025;
+      const { ctx, w, h } = sizeCanvas(canvas, 1120, 150);
+      ctx.fillStyle = '#060709'; ctx.fillRect(0, 0, w, h);
+      const pL = 58, pR = w - 58, cy = h * 0.48;
+      ctx.strokeStyle = 'rgba(236,231,221,0.22)'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(pL, cy); ctx.lineTo(pR, cy); ctx.stroke();
+
+      // Glowing harmonic pulse sweeping across 61 orders of magnitude!
+      const waveX = pL + ((t * 0.14) % 1) * (pR - pL);
+      const g = ctx.createRadialGradient(waveX, cy, 2, waveX, cy, 70);
+      g.addColorStop(0, 'rgba(100,216,247,0.45)'); g.addColorStop(1, 'rgba(6,7,9,0)');
+      ctx.fillStyle = g; ctx.fillRect(pL - 30, 0, pR - pL + 60, h);
+
+      scales.forEach((sc, i) => {
+        const u = i / (scales.length - 1);
+        const x = pL + u * (pR - pL);
+        const near = Math.exp(-Math.pow((x - waveX) / 85, 2));
+        ctx.fillStyle = sc.col;
+        ctx.beginPath(); ctx.arc(x, cy, 5 + 3.5 * near, 0, Math.PI * 2); ctx.fill();
+        ctx.textAlign = 'center';
+        ctx.font = '500 11.5px "Fira Sans", sans-serif';
+        ctx.fillText(sc.label, x, cy - 16);
+        ctx.fillStyle = '#9b9589';
+        ctx.font = '400 10.5px "Fira Sans", sans-serif';
+        ctx.fillText(sc.sub, x, cy + 24);
+      });
+      ctx.textAlign = 'left';
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
   async function boot() {
     try {
       const resp = await fetch('assets/v3/quantum-cfd-data.json');
@@ -1509,14 +1905,19 @@
       const data = await resp.json();
       initPortalHero(document.querySelector('[data-q-portal-hero]'), data);
       initHubCardPreviews(data);
-      initQuantumBridgeSandbox(document.querySelector('[data-q-bridge]'), data);
+      document.querySelectorAll('[data-q-bridge]').forEach(el => {
+        if (!el.dataset.boundBridge) { el.dataset.boundBridge = '1'; initQuantumBridgeSandbox(el, data); }
+      });
+      initScaleLadder(document.querySelector('[data-scale-ladder-wrap]'), data);
       initQcfdHero(document.querySelector('[data-qcfd-hero]'), data);
       initPipelineAnimator(document.querySelector('[data-pipe-explorer]'), data);
       initCad3dViewer(document.querySelector('[data-cad-viewer]'), data);
       initCfdFieldExplorer(document.querySelector('[data-cfd-explorer]'), data);
       initQuantumReynoldsCharts(document.querySelector('[data-qre-charts]'), data);
+      initWakeSimulator(document.querySelector('[data-wake-lab]'), data);
       initGciDoeVisual(document.querySelector('[data-gci-doe]'), data);
       initSciMlComparator(document.querySelector('[data-sciml-comp]'), data);
+      initSciMlQuad(document.querySelector('[data-sciml-comp]'), data);
       initMlDynamicsCharts(document.querySelector('[data-sciml-comp]'), data);
     } catch (err) {
       console.error('Quantum CFD init error:', err);

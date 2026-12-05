@@ -779,6 +779,63 @@
   color: var(--ink);
 }
 
+/* Extended Multi-Panel Dynamic Visualizers */
+.qc-quad-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+  padding: 0.95rem 1rem 0.5rem;
+}
+
+.qc-quad-cell {
+  border: 1px solid var(--rule);
+  border-radius: 2px;
+  background: #060709;
+  padding: 0.6rem 0.7rem;
+}
+
+.qc-quad-cell h4 {
+  font: 500 0.76rem/1.2 var(--sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--disk);
+  margin: 0 0 0.4rem;
+}
+
+.qc-quad-cell h4.cyan {
+  color: #64d8f7;
+}
+
+.qc-quad-cell h4.warn {
+  color: #f58c6c;
+}
+
+.qc-quad-cell canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.qc-wide-stage {
+  background: #060709;
+  padding: 0.85rem 1rem;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.qc-wide-stage canvas {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.qc-dual-tables {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.25rem;
+}
+
 @media (max-width: 900px) {
   .qc-hero-grid,
   .qc-hub-cards,
@@ -786,7 +843,9 @@
   .qc-dual-canvas,
   .qc-pipe-detail,
   .qc-method-grid,
-  .qc-eq-cols {
+  .qc-eq-cols,
+  .qc-quad-grid,
+  .qc-dual-tables {
     grid-template-columns: 1fr;
   }
   .qc-stage {
