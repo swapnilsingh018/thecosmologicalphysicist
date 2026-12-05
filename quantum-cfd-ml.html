@@ -34,8 +34,8 @@
   <link rel="stylesheet" href="assets/v3/site.css?v=165c7098">
   <script defer src="assets/v3/site.js?v=ea7bfab7"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
-  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=cbe6e8ea">
-  <script defer src="assets/v3/quantum-cfd.js?v=e7752c31"></script>
+  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=6bca63ad">
+  <script defer src="assets/v3/quantum-cfd.js?v=c497261e"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -55,7 +55,7 @@
         <div>
           <p class="qc-kicker">Track II · Automated CAD → CFD → Quantum Physics → Foundational ML</p>
           <h1>Cryo-TPMS CFD × Neural Operators</h1>
-          <p class="lede">End-to-end C++17 automated geometry pipeline synthesizing a 160,804-triangle Helical Gyroid–Tesla cold plate, solving Multigrid Navier–Stokes + Debye–Casimir–Kapitza conjugate transport across 156 verified simulations, and training a conservation-enforced PyTorch PC-UFNO 509× faster than FVM.</p>
+          <p class="lede">End-to-end C++17 automated geometry pipeline synthesizing a 160,804-triangle Helical Gyroid–Tesla cold plate, solving conservative 5-level Multigrid Navier–Stokes + Debye–Casimir–Kapitza conjugate transport across 156 verified simulations, and training a conservation-enforced PyTorch PC-UFNO 509× faster than FVM.</p>
           <div class="actions">
             <a class="btn btn-primary" href="#cfd">Inspect Flow &amp; Kapitza</a>
             <a class="btn" href="#theory">Read Theory</a>
@@ -80,7 +80,7 @@
           <a class="qc-track-pill" href="quantum-worlds.html"><span class="qc-track-dot"></span><span>Track I · Quantum Worlds</span></a>
           <a class="qc-track-pill" href="quantum-cfd-ml.html" aria-current="page"><span class="qc-track-dot cyan"></span><span>Track II · Cryo-TPMS CFD × ML</span></a>
         </div>
-        <ul class="qc-anchor-links"><li><a href="#pipeline">Pipeline</a></li><li><a href="#cad">3D CAD</a></li><li><a href="#cfd">NS + Kapitza</a></li><li><a href="#quantum-bridge">18K &amp; Wakes</a></li><li><a href="#validation">GCI</a></li><li><a href="#sciml">PC-UFNO</a></li><li><a href="#methodology">Methodology</a></li><li><a href="#theory">Theory</a></li></ul>
+        <ul class="qc-anchor-links"><li><a href="#pipeline">Pipeline</a></li><li><a href="#cad">3D CAD</a></li><li><a href="#cfd">NS + Kapitza</a></li><li><a href="#quantum-bridge">18K &amp; Wakes</a></li><li><a href="#validation">GCI</a></li><li><a href="#sciml">PC-UFNO</a></li><li><a href="#methodology">Methodology</a></li><li><a href="#theory">Theory</a></li><li><a href="#defense">Q&amp;A</a></li></ul>
       </div>
     </nav>
 
@@ -88,7 +88,10 @@
       <div class="wrap">
         <div class="qc-sec-head">
           <h2 id="h-pipe"><span class="num">I.</span> Automated CAD-to-ML Execution Pipeline</h2>
-          <span class="qc-badge">Zero Manual Cleanups · 100% C++17 &amp; PyTorch Reproducible</span>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l1">Level 1 · Physical Intuition</span>
+            <span class="qc-badge qc-badge-emerald">Zero Manual Cleanups · 100% C++17 &amp; PyTorch Reproducible</span>
+          </div>
         </div>
         <p class="lede" style="max-width:56rem">Conventional industrial CFD stalls between CAD boolean repairs, brittle hexahedral meshing, and classical continuity assumptions that break below 40 K. Click any stage below to trace how geometry flows autonomously into verified Navier–Stokes + Quantum Kapitza tensors and conservation-constrained neural operators.</p>
         <div class="qc-workbench">
@@ -116,6 +119,10 @@
             </ul>
           </div>
         </div>
+        <div class="qc-intuition">
+          <span class="qc-intuition-k">How to Explain Live</span>
+          <p>Think of this as an <strong>autonomous physics factory</strong>: instead of hand-cleaning CAD meshes or trusting blind equilibrium equations below 35 K, mathematical level-sets compile directly into guaranteed watertight triangles, exact-conservation finite volumes, and physics-gated neural operators.</p>
+        </div>
       </div>
     </section>
 
@@ -123,9 +130,12 @@
       <div class="wrap">
         <div class="qc-sec-head">
           <h2 id="h-cad"><span class="num">II.</span> Parametric 3D Helical Gyroid–Tesla CAD Pipeline</h2>
-          <span class="qc-badge">Marching Tetrahedra · 160,804 Watertight STL Triangles</span>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l1">Level 1 · Geometry &amp; Pareto</span>
+            <span class="qc-badge">Marching Tetrahedra · 160,804 Watertight STL Triangles</span>
+          </div>
         </div>
-        <p class="lede" style="max-width:56rem">Zero manual CAD cleanup. Our C++17 generator evaluates an axially-graded Gyroid–Schwarz-D–Tesla implicit manifold directly into binary STL meshes and CFD distance fields. Compared against uniform Gyroid at Re = 600, axial chiral grading cuts ΔP by 8.27× while lifting Nusselt +42.3% over straight pins.</p>
+        <p class="lede" style="max-width:56rem">Zero manual CAD cleanup. Our C++17 generator evaluates an axially-graded Gyroid–Schwarz-D–Tesla implicit manifold directly into binary STL meshes and CFD distance fields. Compared against Uniform Gyroid at Re = 600, axial chiral grading cuts ΔP by 8.27× (1.778 → 0.215 Pa) while lifting Nusselt +42.3% over Straight Pins and Pareto PEC +25.6% over Uniform Gyroid.</p>
         <div class="qc-workbench">
           <div class="qc-toolbar">
             <div class="qc-btn-group">
@@ -160,6 +170,20 @@
             <canvas data-cad-poro-chart width="680" height="118" role="img" aria-label="Streamwise open porosity profile across Straight Pins, Uniform Gyroid, and Graded Gyroid-Tesla"></canvas>
           </div>
         </div>
+        <div class="qc-intuition">
+          <span class="qc-intuition-k">Geometric Intuition</span>
+          <p><strong>Why grade and add chiral Tesla louvers?</strong> Uniform Gyroids extract tremendous heat (Nu = 149.6) but choke pumping power at 1.778 Pa; Straight Pins glide easily (0.017 Pa) but leave hot thermal boundary layers intact (Nu = 68.7). Keeping high upstream porosity and progressively twisting struts into chiral shear ribs over the die hotspot breaks boundary layers where cooling matters most.</p>
+        </div>
+        <div class="qc-table-wrap">
+          <table class="qc-table">
+            <thead><tr><th>Topology Variant (Re = 600, T<sub>in</sub> = 22 K)</th><th class="num">2D Porosity φ</th><th class="num">ΔP (Pa)</th><th class="num">Nu<sub>bulk</sub></th><th class="num">PEC = Nu/f<sup>1/3</sup></th><th class="num">T<sub>max,solid</sub></th><th class="num">ΔT<sub>K,max</sub></th><th class="num">div RMS</th></tr></thead>
+            <tbody>
+              <tr><td>Straight Pins Baseline</td><td class="num">0.8026</td><td class="num">0.0168</td><td class="num">68.66</td><td class="num">39.13</td><td class="num">60.87 K</td><td class="num">1.94 K</td><td class="num">6.76e-07</td></tr>
+              <tr><td>Uniform Gyroid</td><td class="num">0.6974</td><td class="num">1.7780</td><td class="num">149.57</td><td class="num">20.07</td><td class="num">43.46 K</td><td class="num">2.72 K</td><td class="num">6.92e-05</td></tr>
+              <tr class="qc-row-winner"><td><strong>Graded Gyroid–Tesla</strong> <span class="qc-pill-win">Pareto Winner</span></td><td class="num"><strong>0.7469</strong></td><td class="num"><strong>0.2150</strong> (8.27× ↓)</td><td class="num"><strong>97.67</strong> (+42.3% ↑)</td><td class="num"><strong>25.21</strong> (+25.6% ↑)</td><td class="num"><strong>57.31 K</strong></td><td class="num"><strong>2.04 K</strong></td><td class="num">1.46e-06</td></tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
 
@@ -167,7 +191,10 @@
       <div class="wrap">
         <div class="qc-sec-head">
           <h2 id="h-cfd"><span class="num">III.</span> Coupled Multigrid Navier–Stokes &amp; Quantum Kapitza Field Explorer</h2>
-          <span class="qc-badge">Pressurized Helium 1 MPa · 5-Level Multigrid + ILU(0)-BiCGSTAB</span>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l2">Level 2 · Conjugate Physics</span>
+            <span class="qc-badge">Pressurized Helium 1 MPa · 5-Level Multigrid + ILU(0)-BiCGSTAB</span>
+          </div>
         </div>
         <p class="lede" style="max-width:56rem">Hover any coordinate to probe exact FVM fields solved with TVD Van-Leer advection, variable helium properties μ(T), k<sub>f</sub>(T), Casimir phonon conductivity suppression, and discontinuous DMM Kapitza interfacial boundary resistance.</p>
         <div class="qc-workbench">
@@ -214,7 +241,10 @@
       <div class="wrap">
         <div class="qc-sec-head">
           <h2 id="h-qre"><span class="num">IV.</span> Cryogenic Non-Fourier Transition &amp; Unsteady Strouhal Wakes</h2>
-          <span class="qc-badge">Debye T³ Regime (18–100 K) · Karman Vortex Shedding (Re 150–1250)</span>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l2">Level 2 · Phonon Transport &amp; Wakes</span>
+            <span class="qc-badge qc-badge-amber">Debye T³ Regime (18–100 K) · Karman Vortex Shedding (Re 150–1250)</span>
+          </div>
         </div>
         <div class="qc-workbench">
           <div class="qc-dual-canvas">
@@ -301,7 +331,10 @@
       <div class="wrap">
         <div class="qc-sec-head">
           <h2 id="h-val"><span class="num">V.</span> 3-Grid Roache GCI &amp; 156-Case Conservation Ledger</h2>
-          <span class="qc-badge">Analytical Poiseuille div = 5.59e-12 · Max DoE Enthalpy Err = 6.88e-7</span>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l3">Level 3 · Rigorous V&amp;V</span>
+            <span class="qc-badge">Analytical Poiseuille div = 5.59e-12 · Max DoE Enthalpy Err = 6.88e-7</span>
+          </div>
         </div>
         <div class="qc-workbench">
           <div class="qc-toolbar">
@@ -332,11 +365,13 @@
         </div>
         <div class="qc-table-wrap">
           <table class="qc-table">
-            <thead><tr><th>Grid Level</th><th class="num">Cells</th><th class="num">ΔP (Pa)</th><th class="num">Nu<sub>bulk</sub></th><th class="num">T<sub>max</sub> (K)</th><th class="num">ΔT<sub>K,max</sub> (K)</th><th class="num">div RMS</th><th class="num">Energy Err</th></tr></thead>
+            <thead><tr><th>Grid / Verification Benchmark</th><th class="num">Cells</th><th class="num">ΔP (Pa)</th><th class="num">Nu<sub>bulk</sub></th><th class="num">T<sub>max</sub> (K)</th><th class="num">ΔT<sub>K,max</sub> (K)</th><th class="num">div RMS</th><th class="num">Energy Err</th></tr></thead>
             <tbody>
+              <tr class="qc-row-analytical"><td>Analytical Poiseuille (Re=200, T<sub>in</sub>=30 K)</td><td class="num">12,288</td><td class="num">0.0001</td><td class="num">30.61</td><td class="num">125.98</td><td class="num">0.53</td><td class="num"><strong>5.59e-12</strong></td><td class="num"><strong>5.74e-07</strong></td></tr>
               <tr><td>Coarse (96×32)</td><td class="num">3,072</td><td class="num">0.3053</td><td class="num">112.43</td><td class="num">54.08</td><td class="num">1.47</td><td class="num">3.72e-06</td><td class="num">1.04e-09</td></tr>
               <tr class="hi"><td>Medium Prod (192×64)</td><td class="num">12,288</td><td class="num">0.1845</td><td class="num">88.77</td><td class="num">61.38</td><td class="num">1.76</td><td class="num">8.07e-07</td><td class="num">3.36e-09</td></tr>
               <tr><td>Fine Ref (384×128)</td><td class="num">49,152</td><td class="num">0.1560</td><td class="num">77.29</td><td class="num">66.31</td><td class="num">2.57</td><td class="num">1.61e-07</td><td class="num">1.63e-06</td></tr>
+              <tr class="qc-row-winner"><td><strong>Richardson Continuum (h → 0)</strong></td><td class="num">∞ (p<sub>obs</sub>=2.08)</td><td class="num"><strong>0.1472</strong> (±7.05%)</td><td class="num">66.49</td><td class="num">76.62</td><td class="num">3.02</td><td class="num">—</td><td class="num">—</td></tr>
             </tbody>
           </table>
         </div>
@@ -347,7 +382,10 @@
       <div class="wrap">
         <div class="qc-sec-head">
           <h2 id="h-sciml"><span class="num">VI.</span> PyTorch PC-UFNO vs Baseline-UNet &amp; OOD Trust Gate</h2>
-          <span class="qc-badge">13.3 ms Inference (509× vs FVM) · 0.9470 OOD AUROC</span>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l3">Level 3 · Physics-Constrained SciML</span>
+            <span class="qc-badge qc-badge-violet">13.3 ms Inference (509× vs FVM) · 0.9470 OOD AUROC</span>
+          </div>
         </div>
         <p class="lede" style="max-width:56rem">Trained apples-to-apples on 110 C++17 fields with identical Darcy–Forchheimer scaling. Data-only UNet violates First-Law enthalpy by 42.8%; adding hard CAD no-slip masking, spectral transport, divergence, and Kapitza interface constraints drops enthalpy error 12.5× to 3.41%—while an honest 0.947 AUROC gate escalates unseen topologies (87.5% recall @ 5% FPR) where point-wise velocity/pressure errors remain elevated.</p>
         <div class="qc-workbench">
@@ -440,16 +478,19 @@
       <div class="wrap">
         <div class="qc-sec-head">
           <h2 id="h-method"><span class="num">VII.</span> Computational Methodology &amp; Engineering Architecture</h2>
-          <span class="qc-badge">CAD → Mesh → Multigrid FVM → Quantum Conjugate → Spectral Operator</span>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l2">Level 2 · Solver Architecture</span>
+            <span class="qc-badge">CAD → Mesh → Multigrid FVM → Quantum Conjugate → Spectral Operator</span>
+          </div>
         </div>
-        <p class="lede" style="max-width:56rem">Every component is implemented in self-contained compiled C++17 (no third-party commercial meshing black boxes) and PyTorch 2.15, audited strictly against conservation theorems and out-of-distribution generalization failures before deployment.</p>
+        <p class="lede" style="max-width:56rem">Every component is implemented in self-contained compiled C++17 (zero third-party commercial meshing black boxes) and PyTorch 2.15, audited strictly against conservation theorems and out-of-distribution generalization failures before deployment.</p>
         <div class="qc-method-grid">
           <article class="qc-method-card">
             <span class="qc-method-step">Step 01 · Generative CAD</span>
             <h3>Implicit TPMS–Tesla Blending &amp; Marching Tetrahedra</h3>
             <p>Rather than exporting static STEP files by hand, cold plates are parameterized analytically as zero-isosurfaces Φ(x, y, z; θ) = 0 combining a helical Gyroid TPMS skeleton with a rotated Schwarz-D chiral shear louver and smooth diffuser/recovery plenums.</p>
             <ul>
-              <li>6-tetrahedra per voxel decomposition (<code>tpms_cad_gen.cpp</code>) eliminates ambiguous Marching Cubes face cases, guaranteeing watertight manifold <code>.stl</code> extraction.</li>
+              <li>6-tetrahedra per voxel decomposition (<code>cad/tpms_cad_gen.cpp</code>) eliminates ambiguous Marching Cubes face cases, guaranteeing watertight manifold <code>.stl</code> extraction.</li>
               <li>Axial grading densifies downstream ligaments over the thermal die footprint (<code>x ∈ [0.16L, 0.78L]</code>) to balance local heat transfer against core pressure loss.</li>
             </ul>
           </article>
@@ -467,19 +508,19 @@
           <article class="qc-method-card">
             <span class="qc-method-step">Step 03 · Cut-Wall Multigrid CFD</span>
             <h3>Chorin Fractional-Step Projection on Staggered MAC Grids</h3>
-            <p>Variable-viscosity Navier–Stokes momentum is integrated with 2nd-order TVD Van-Leer flux limiting on staggered control volumes, coupled to an irregular-domain variable-mobility Pressure Poisson solver (<code>quantum_ns_solver.cpp</code>).</p>
+            <p>Variable-viscosity Navier–Stokes momentum is integrated with 2nd-order TVD Van-Leer flux limiting on staggered control volumes, coupled to an irregular-domain variable-mobility Pressure Poisson solver (<code>solver/quantum_ns_solver.cpp</code>).</p>
             <ul>
               <li>Solid-touching face mobilities <code>β_f = 0</code> enforce exact zero normal velocity at irregular CAD boundaries without pressure leakage across thin walls.</li>
-              <li>5-level Geometric Multigrid V-cycles use conservative finite-volume restriction (<code>0.25 · Σ res</code> rather than active-count averaging) to eliminate boundary amplification across coarse levels.</li>
+              <li>5-level Geometric Multigrid V-cycles use conservative finite-volume restriction (<code>0.25 · Σ res</code> rather than <code>1/w_cnt</code> active-count averaging) to eliminate boundary amplification across coarse levels.</li>
             </ul>
           </article>
 
           <article class="qc-method-card">
             <span class="qc-method-step">Step 04 · Stiff Conjugate Quantum Solver</span>
             <h3>Lexicographic ILU(0)-BiCGSTAB with Non-Fourier Jump</h3>
-            <p>Across cryo-helium (<code>k_f ≈ 0.025 W/mK</code>) and copper/SiC ligaments (<code>k_s ≈ 150–340 W/mK</code>), thermal conductivity jumps by ~6,000×—causing point RB-SOR to stall on advective-diffusive modes.</p>
+            <p>Across cryo-helium (<code>k_f ≈ 0.023–0.075 W/mK</code>) and copper/SiC ligaments (<code>k_s ≈ 134–148 W/mK</code>), thermal conductivity jumps by ~6,000×—causing point RB-SOR to stall on advective-diffusive modes.</p>
             <ul>
-              <li>Exact 5-point incomplete LU factorization (<code>ILU(0)</code>) preconditions restarted BiCGSTAB over 4 nonlinear Picard updates of <code>k_s(T)</code>, <code>k_f(T)</code>, and <code>R_K(T)</code>, driving linear residuals to <code>~10⁻¹²</code> and discrete First-Law enthalpy balance median error to <code>8.47×10⁻¹⁰</code>.</li>
+              <li>Exact 5-point incomplete LU factorization (<code>ILU(0)</code>) preconditions restarted BiCGSTAB over 4 nonlinear Picard updates of <code>k_s(T)</code>, <code>k_f(T)</code>, and <code>R_K(T)</code>, driving linear residuals to <code>~10⁻¹¹</code> and discrete First-Law enthalpy balance median error to <code>8.47×10⁻¹⁰</code>.</li>
               <li>Outflow boundary condition cleanly guards wake recirculation faces so global M-matrix positivity (<code>T ≥ T_in</code>) holds strictly everywhere.</li>
             </ul>
           </article>
@@ -487,7 +528,7 @@
           <article class="qc-method-card">
             <span class="qc-method-step">Step 05 · Parallel DoE &amp; Honest OOD Protocol</span>
             <h3>10D Latin Hypercube Split Across 9 CPU Workers</h3>
-            <p>To prevent data leakage and overly optimistic validation, the 156 verified simulations partition strictly into disjoint parameter/topology distributions (110 Train / 22 In-Distribution Test / 24 Severe OOD Test) generated concurrently in 117.2 s.</p>
+            <p>To prevent data leakage and overly optimistic validation, the 156 verified simulations partition strictly into disjoint parameter/topology distributions (110 Train / 22 In-Distribution Test / 24 Severe OOD Test) generated concurrently via <code>scripts/run_validation_and_doe.py</code> in 117.2 s.</p>
             <ul>
               <li>Train &amp; ID span <code>cells_x ∈ [4.0, 6.5]</code>, <code>Re ∈ [180, 880]</code>, <code>T_in ∈ [25, 105] K</code>, <code>tesla_blend ∈ [0, 0.55]</code>.</li>
               <li>OOD isolates unseen regimes: extreme chiral topologies (<code>33°–46°</code>), deep cryogenic jumps (<code>16–22.5 K</code>, elevated <code>R_K0</code>), and high-Re shedding (<code>Re ∈ [920, 1280]</code>).</li>
@@ -497,12 +538,44 @@
           <article class="qc-method-card">
             <span class="qc-method-step">Step 06 · Physics-Constrained SciML</span>
             <h3>Darcy–Forchheimer Normalized Hybrid U-FNO &amp; Escalation Gate</h3>
-            <p>Scaling raw Euler pressure fails across a 50× viscosity/Re spread, while unconstrained global Fourier layers (<code>3.22M</code> params) memorize static phase coordinates. Our <code>392,704</code>-param <code>PC-UFNO</code> solves both cleanly:</p>
+            <p>Scaling raw Euler pressure fails across a 50× viscosity/Re spread, while unconstrained global Fourier layers (<code>3.22M</code> params) memorize static phase coordinates. Our <code>392,704</code>-param <code>PC-UFNO</code> (<code>scripts/train_neural_operator.py</code>) solves both cleanly:</p>
             <ul>
-              <li>Input features inject signed-distance CAD geometry, exact passage-aperture Euclidean Distance Transform (EDT), analytical Darcy–Forchheimer pressure reference, and dimensionless Kapitza strength <code>R_K / (T³)</code>.</li>
-              <li>Bottleneck spectral blocks capture long-range thermal convection while U-Net skips anchor sharp Kapitza wall jumps; a calibrated Mahalanobis + Conservation Trust Gate escalates OOD inputs (<code>0.9470 AUROC</code>) back to compiled FVM.</li>
+              <li>All 9 input channels inject explicit geometry &amp; scaling physics: <code>[tanh(2Φ), χ_s, EDT/10, x̃, ỹ, log₁₀Re−2.6, T̃_in, q̃_hot, R_K0/T_in³·10³]</code> under open span <code>W_open = 10.5 mm</code> and exact analytical Darcy–Forchheimer <code>p_scale</code>.</li>
+              <li>Bottleneck spectral blocks capture long-range thermal convection while U-Net skips anchor sharp Kapitza wall jumps; a 10D Mahalanobis + Conservation Trust Gate escalates OOD inputs (<code>0.9470 AUROC</code>) back to compiled FVM.</li>
             </ul>
           </article>
+        </div>
+
+        <div class="qc-workbench" data-mg-ilu-lab style="margin-top:1.75rem">
+          <div class="qc-toolbar">
+            <div class="qc-slider-box" style="min-width:260px;max-width:420px;flex:1">
+              <label class="qc-slider">
+                <span class="qc-slider-top"><span>Inlet Cryo Temperature T<sub>in</sub> (Drives k<sub>s</sub> / k<sub>f</sub> Contrast)</span><output data-out="stiff_t">22 K</output></span>
+                <input type="range" name="stiff_t" min="18" max="100" step="1" value="22">
+              </label>
+            </div>
+            <div class="qc-btn-group">
+              <span class="qc-lvl l3">Interactive Numerical Stiffness Lab</span>
+            </div>
+          </div>
+          <div class="qc-dual-canvas">
+            <div class="qc-chart-box">
+              <h4>Cut-Wall Multigrid Poisson: 0.25·Σr Contraction vs Naive 1/w<sub>cnt</sub></h4>
+              <canvas data-mg-canvas width="540" height="250"></canvas>
+            </div>
+            <div class="qc-chart-box">
+              <h4>Conjugate Stiffness: Streamwise ILU(0)-BiCGSTAB vs Point RB-SOR</h4>
+              <canvas data-ilu-canvas width="540" height="250"></canvas>
+            </div>
+          </div>
+          <div class="qc-panel">
+            <dl class="qc-kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(175px,1fr))">
+              <div><dt>Conductivity Jump k<sub>s</sub> / k<sub>f</sub></dt><dd data-kpi="stiff_ratio">5,021 : 1</dd></div>
+              <div><dt>Point RB-SOR Residual</dt><dd data-kpi="stiff_sor">76.2% stalled</dd></div>
+              <div><dt>ILU(0)-BiCGSTAB Final</dt><dd data-kpi="stiff_ilu">10^(-11.4)</dd></div>
+              <div><dt>Poiseuille Baseline div</dt><dd>5.59 × 10⁻¹² s⁻¹</dd></div>
+            </dl>
+          </div>
         </div>
       </div>
     </section>
@@ -511,7 +584,10 @@
       <div class="wrap">
         <div class="qc-sec-head">
           <h2 id="h-theory"><span class="num">VIII.</span> First-Principles Physical &amp; Mathematical Formulation</h2>
-          <span class="qc-badge">Continuum Navier–Stokes · Quantum Phonon Transport · Spectral Operator Theory</span>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l3">Level 3 · Governing Equations</span>
+            <span class="qc-badge">Continuum Navier–Stokes · Quantum Phonon Transport · Spectral Operator Theory</span>
+          </div>
         </div>
         <p class="lede" style="max-width:56rem">Explicit governing equations implemented verbatim inside our C++17 CAD/CFD kernels and PyTorch residual loss functions.</p>
 
@@ -523,8 +599,8 @@
             </div>
             <div class="qc-eq-formula">Φ(u,v,w) = [ (1 − β<sub>T</sub>) Φ<sub>Gyr</sub>(u,v,w) + β<sub>T</sub> Φ<sub>Diam</sub>(R<sub>γ</sub>(u,v), w) − (b<sub>0</sub> − α<sub>g</sub> S(u<sub>c</sub>)) ] · M<sub>core</sub>(u) &nbsp;&nbsp;(Φ ≥ 0 ⇒ Solid)</div>
             <div class="qc-eq-cols">
-              <p>Here <code>Φ_Gyr = sin(k_x u)cos(k_y v) + 0.38 sin(k_y v)cos(k_z w) + 0.38 sin(k_z w)cos(k_x u)</code> produces interconnected helical struts bridging floor to roof in 3D while preserving continuous sinuous fluid corridors in 2D cross-sections.</p>
-              <p>Applying chirality rotation <code>R_γ</code> mixes asymmetric Schwarz-D shear ribs at angle <code>γ = 22°</code>, while downstream smoothstep grading <code>α_g S(u_c)</code> focuses wetted area over the downstream die hotspot without starving upstream intake—cutting pumping ΔP by <strong>8.27×</strong> vs uniform Gyroid.</p>
+              <p>Here <code>Φ_Gyr = sin(k_x u)cos(k_y v) + 0.38 sin(k_y v)cos(k_z w) + 0.38 sin(k_z w)cos(k_x u)</code> produces interconnected helical struts bridging floor to roof in 3D, while 2D solver cross-sections slice at midplane <code>w = H/2</code> (<code>cos(k_z H/2)=0</code>, <code>sin(k_z H/2)=1</code>) giving <code>Φ_Gyr,2D = sin(k_x u)cos(k_y v) + 0.38 sin(k_y v)</code>.</p>
+              <p>Chiral Schwarz-D shear ribs mix via <code>Φ_Diam = sin(q_x)cos(q_y) + 0.32 cos(q_x − k_z w)sin(q_y + k_z w)</code> rotated by <code>γ = 22°</code>, while downstream smoothstep grading <code>α_g S(u_c)</code> focuses wetted area over the hotspot—cutting pumping ΔP by <strong>8.27×</strong> vs Uniform Gyroid and lifting Nusselt <strong>+42.3%</strong> over Straight Pins.</p>
             </div>
           </article>
 
@@ -535,8 +611,8 @@
             </div>
             <div class="qc-eq-formula">∂<sub>t</sub>u + ∇·(uu) = −(1/ρ<sub>0</sub>)∇p + (1/ρ<sub>0</sub>)∇·[μ<sub>f</sub>(T)(∇u + ∇u<sup>T</sup>)], &nbsp;&nbsp; −∇·(β<sub>f</sub> ∇p) = −(ρ<sub>0</sub>/Δt) ∇·u*</div>
             <div class="qc-eq-cols">
-              <p>Pressurized helium at <code>P₀ = 1.0 MPa</code> uses virial compressibility <code>ρ₀ = P₀ / (R_He T_in (1 + 0.028·(25/T_in)))</code> with <code>R_He = 2077.1 J/(kg·K)</code> and variable transport laws <code>μ_f(T) ∝ T^0.67</code>, <code>k_f(T) ∝ T^0.71</code>.</p>
-              <p>Every solid-adjacent control-volume face carries zero Poisson mobility (<code>β_f = 0</code>), acting as an exact Neumann impermeability wall. Across the <code>384×128</code> reference mesh, discrete mass divergence converges to <code>1.61×10⁻⁷ s⁻¹</code> while unsteady wakes shed around Strouhal number <code>St = f D_h / U_0 ≈ 0.85–0.92</code>.</p>
+              <p>Pressurized helium at <code>P₀ = 1.0 MPa</code> uses fixed per-run virial compressibility <code>ρ₀ = P₀ / [R_He T_in (1 + 0.028·(25/T_in)(P₀/1 MPa))]</code> with <code>Z ∈ [1.006, 1.044]</code>, <code>R_He = 2077.1 J/(kg·K)</code>, TVD <code>van_leer(r) = max(0, 2r/(1+r))</code> advection, and spatially varying <code>μ_f(T) ∝ T^0.67</code>, <code>k_f(T) ∝ T^0.71</code>.</p>
+              <p>Every solid-adjacent control-volume face carries zero Poisson mobility (<code>β_f = 0</code>), acting as an exact Neumann impermeability wall. Across the <code>384×128</code> reference mesh, discrete mass divergence converges to <code>1.61×10⁻⁷ s⁻¹</code> (<code>5.59×10⁻¹² s⁻¹</code> on analytical Poiseuille) while unsteady wakes shed around <code>St = f D_h / U_0 ≈ 0.85–0.92</code>.</p>
             </div>
           </article>
 
@@ -547,8 +623,8 @@
             </div>
             <div class="qc-eq-formula">C<sub>v,s</sub>(T)/C<sub>DP</sub> = (3/z<sub>D</sub>³) ∫<sub>0</sub><sup>z<sub>D</sub></sup> [ x⁴ e<sup>x</sup> / (e<sup>x</sup> − 1)² ] dx, &nbsp;&nbsp; k<sub>s</sub>(T, L<sub>wall</sub>) = k<sub>bulk</sub>(T) / [ 1 + ((1−p)/(1+p)) (Λ<sub>ph</sub>(T)/L<sub>wall</sub>) ]</div>
             <div class="qc-eq-cols">
-              <p>Below the Debye temperature (<code>Θ_D = 343 K</code>), classical equipartition fails severely: integrated via 16-point Gauss–Legendre quadrature, heat capacity freezes out as <code>C_v ∝ T³</code>, reaching <strong>1.13% of classical Dulong–Petit</strong> at <code>18 K</code> and making transient solid thermal wave propagation <strong>6.28× faster</strong>.</p>
-              <p>Simultaneously, cryogenic mean free paths <code>Λ_ph(T) ∝ T⁻¹·³⁵</code> reach hundreds of microns—comparable to slender TPMS ligament thickness <code>L_wall</code>. Matthiessen–Casimir boundary scattering (<code>p_spec = 0.25</code>) reduces effective solid conductivity from <code>144.7</code> to <code>134.8 W/(m·K)</code> at <code>18 K</code>.</p>
+              <p>Below the Debye temperature (<code>Θ_D = 343 K</code>), classical equipartition fails severely: integrated via 16-point Gauss–Legendre quadrature, phonon heat capacity freezes out as <code>C_v ∝ T³</code>, reaching <strong>1.13% of Dulong–Petit</strong> at <code>18 K</code> and making lumped transient thermal equilibration <code>τ₉₀ = ln(10)·C_eff·R_th</code> fall from <code>236.5 s → 37.7 s</code> (<strong>6.28× faster</strong>).</p>
+              <p>Operating in the phonon-dominated boundary-scattering limit (electronic channel omitted below <code>Θ_D</code>), mean free paths <code>Λ_ph(T) ∝ T⁻¹·³⁵</code> rival slender TPMS ligament thickness <code>L_wall</code>. Matthiessen–Casimir scattering (<code>p_spec = 0.25</code>) reduces effective solid conductivity from <code>144.7</code> to <code>134.8 W/(m·K)</code> at <code>18 K</code>.</p>
             </div>
           </article>
 
@@ -571,8 +647,8 @@
             </div>
             <div class="qc-eq-formula">ℒ = ℒ<sub>data</sub> + 2.5‖(∇<sub>h</sub>·u)M<sub>f</sub>‖² + 0.45(θ̄<sub>out</sub> − 1)² + 0.30‖θ<sub>in</sub>‖² + 2.2‖∇<sub>Γ</sub>(T − T<sub>FVM</sub>)‖², &nbsp;&nbsp; GCI<sub>12</sub> = 1.25|ε<sub>21</sub>| / (r<sup>p</sup> − 1)</div>
             <div class="qc-eq-cols">
-              <p>Inside each spectral bottleneck layer, <code>(𝒦v)(x) = ℱ⁻¹(R_θ · ℱv)(x)</code> mixes global convective modes across all 192 streamwise stations simultaneously, while hard fluid masking enforces zero slip identically inside arbitrary STL obstacle topologies and cuts enthalpy conservation error <strong>12.5×</strong> (<code>3.41%</code> vs <code>42.81%</code>).</p>
-              <p>Finally, monotonic three-grid Richardson extrapolation (<code>r = 2.0</code> across <code>96×32 → 192×64 → 384×128</code>) anchors ΔP spatial accuracy at <code>p_obs = 2.08</code> (<code>GCI = 7.05%</code>), while the hybrid Mahalanobis + Enthalpy residual gate catches <code>87.5%</code> of unseen geometries/cryo-regimes for automatic FVM fallback.</p>
+              <p>Built on the exact square FVM lattice (<code>Δx = Δy = 0.1875 mm</code>) justifying centered isotropic divergence <code>∇_h·u</code>, each spectral bottleneck layer <code>(𝒦v)(x) = ℱ⁻¹(R_θ · ℱv)(x)</code> mixes convective modes across all 192 streamwise stations while hard fluid masking enforces zero slip and cuts enthalpy error <strong>12.5×</strong> (<code>3.41%</code> vs <code>42.81%</code>).</p>
+              <p>Monotonic three-grid Richardson extrapolation (<code>r = 2.0</code> across <code>96×32 → 192×64 → 384×128</code>) anchors ΔP spatial accuracy at <code>p_obs = 2.08</code> (<code>GCI = 7.05%</code>), while the hybrid Mahalanobis + Enthalpy residual gate catches <code>87.5%</code> of unseen geometries/cryo-regimes for automatic FVM fallback.</p>
             </div>
             <dl class="qc-glossary">
               <div><strong>θ = (T − T_in) / ΔT_enth</strong> dimensionless excess temperature normalized so First-Law exit energy equals unity.</div>
@@ -589,7 +665,7 @@
             <div class="qc-eq-formula">r<sub>c</sub> = ¼ ∑<sub>di,dj∈(0, 1)</sub> χ<sub>f</sub> r<sub>2i+di, 2j+dj</sub>, &nbsp;&nbsp; d<sub>k</sub> = a<sub>P,k</sub> − (a<sub>W,k</sub> a<sub>E,k−1</sub>)/d<sub>k−1</sub> − (a<sub>S,k</sub> a<sub>N,k−nx</sub>)/d<sub>k−nx</sub></div>
             <div class="qc-eq-cols">
               <p>On cut-cell Multigrid Poisson, normalizing coarse residuals by active fine-cell count (<code>w_cnt ∈ (1, 2, 3)</code>) instead of full coarse-cell volume <code>4 Δx²</code> injects artificial source amplification across solid walls—triggering exponential V-cycle blow-up on <code>384×128</code>. Switching to conservative <code>0.25 · Σ r_f</code> guarantees monotone contraction to <code>1.61×10⁻⁷ s⁻¹</code>.</p>
-              <p>Because cryo-helium (<code>0.025 W/mK</code>) beside solid Cu/SiC (<code>~250 W/mK</code>) yields condition numbers above <code>10⁷</code> under advection, lexicographic 5-point <code>ILU(0)</code> aligns its triangular forward sweep downstream with bulk flow <code>u &gt; 0</code>—solving 49k-cell conjugate energy to <code>~10⁻¹²</code> with median First-Law balance error <code>8.47×10⁻¹⁰</code>.</p>
+              <p>Because cryo-helium (<code>0.023–0.075 W/mK</code>) beside solid Cu/SiC (<code>134–148 W/mK</code>) yields condition numbers above <code>10⁷</code> under advection, lexicographic 5-point <code>ILU(0)</code> aligns its triangular forward sweep downstream with bulk flow <code>u &gt; 0</code>—solving 49k-cell conjugate energy across 4 Picard loops to <code>~10⁻¹¹</code> with median First-Law balance error <code>8.47×10⁻¹⁰</code>.</p>
             </div>
           </article>
 
@@ -600,10 +676,53 @@
             </div>
             <div class="qc-eq-formula">D<sub>Maha</sub>(z) = √[(z − μ)<sup>T</sup> Σ⁻¹ (z − μ)], &nbsp;&nbsp; S<sub>trust</sub>(z, û) = D<sub>Maha</sub>(z)/D̄<sub>train</sub> + 0.5 |θ̄<sub>out</sub>(û) − 1| / ē<sub>ID</sub> &gt; τ<sub>95</sub></div>
             <div class="qc-eq-cols">
-              <p>Across <code>110</code> random phase-shifting lattice geometries, <code>PC-UFNO</code> drops global First-Law enthalpy error <strong>12.5×</strong> (<code>42.81% → 3.41%</code>) and fluid mass divergence <strong>2.8×</strong>, yet raw point-wise throat velocity (<code>u rel-L2 ~ 0.78</code>) and extreme OOD peak solid error (<code>17.9 K</code>) remain constrained by 2D phase shift complexity.</p>
-              <p>Rather than deploying an overconfident surrogate blindly, pairing parameter-space Mahalanobis distance with real-time conservation residuals (<code>S_trust &gt; τ₉₅ = 1.92</code>) escalates <code>87.5%</code> of unseen chiral topologies and sub-23 K cryo-Kapitza cases back to compiled C++17 FVM at <code>0.9470 AUROC</code>.</p>
+              <p>Across <code>110</code> phase-shifted training geometries in the 10D design vector <code>z = [cells_x, grad, tesla, θ_chiral, φ, Re, T_in, q_hot, R_K0, seed]</code>, <code>PC-UFNO</code> drops global First-Law enthalpy error <strong>12.5×</strong> (<code>42.81% → 3.41%</code>) and fluid mass divergence <strong>2.8×</strong>, yet point-wise throat velocity (<code>u rel-L2 ~ 0.78</code>) and extreme OOD peak solid error (<code>17.9 K</code>) remain transparent limits.</p>
+              <p>Rather than deploying an overconfident surrogate blindly, pairing 10D Mahalanobis distance with real-time conservation residuals (<code>S_trust &gt; τ₉₅ = 1.92</code>) escalates <code>87.5%</code> of unseen chiral topologies and sub-23 K cryo-Kapitza cases back to compiled C++17 FVM at <code>0.9470 AUROC</code>.</p>
             </div>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="qc-sec" id="defense" aria-labelledby="h-def">
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-def"><span class="num">IX.</span> Technical Defense &amp; Architecture FAQ</h2>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l1">Click Any Question</span>
+            <span class="qc-badge">Executive Intuition ↔ Principal Engineering Proof</span>
+          </div>
+        </div>
+        <p class="lede" style="max-width:56rem">Four direct engineering questions separating verified cryo-multiphysics and conservation-constrained SciML from off-the-shelf equilibrium CFD and naive image-to-image neural surrogates.</p>
+        <div class="qc-qa-list">
+          <details class="qc-qa" open>
+            <summary><span><span class="qc-qa-qtag">Q1 · Design</span>Why grade the Gyroid and add chiral Schwarz-D Tesla shear louvers?</span><span class="qc-qa-chevron">▾</span></summary>
+            <div class="qc-qa-body">
+              <p><strong>Intuition:</strong> Think of uniform TPMS lattices like a dense sponge—tremendous cooling area (Nu = 149.6), but extreme choking back-pressure (ΔP = 1.778 Pa). Straight pins have minimal resistance (0.017 Pa) but allow undisturbed thermal boundary layers to insulate the die (Nu = 68.7).</p>
+              <p><strong>Verified Result:</strong> By keeping the intake porous and smoothly grading porosity plus 22° Schwarz-D chiral ribs directly over the downstream heat source (<code>x ∈ [0.16L, 0.78L]</code>), pumping ΔP drops <strong>8.27×</strong> to <code>0.2150 Pa</code> while Nusselt climbs <strong>+42.3%</strong> over straight pins (<code>97.67</code>) and Pareto PEC beats Uniform Gyroid by <strong>+25.6%</strong> (<code>25.21 vs 20.07</code>).</p>
+            </div>
+          </details>
+          <details class="qc-qa">
+            <summary><span><span class="qc-qa-qtag">Q2 · Cryo Physics</span>Why do standard ANSYS / OpenFOAM equilibrium runs mispredict below 35 K?</span><span class="qc-qa-chevron">▾</span></summary>
+            <div class="qc-qa-body">
+              <p><strong>Intuition:</strong> At room temperature, atoms vibrate in full classical equipartition and solid/fluid temperatures match smoothly at walls. Below 35 K, quantum statistics freeze phonon modes out (<code>C_v ∝ T³</code>, down to 1.13% of classical at 18 K), and vibrating solid atoms cannot match helium's acoustic frequency spectrum.</p>
+              <p><strong>Verified Result:</strong> Two measurable consequences appear in our C++17 solver: a true <code>+2.72 K</code> discontinuous Kapitza temperature jump (<code>R_K = R_K0 / T³</code>) invisible to classical Dirichlet interfaces, and a <strong>6.28× faster</strong> lumped thermal response (<code>τ₉₀: 236.5 s → 37.7 s</code> @ 18 K).</p>
+            </div>
+          </details>
+          <details class="qc-qa">
+            <summary><span><span class="qc-qa-qtag">Q3 · Numerics</span>How did you stop Multigrid Poisson blow-up and 6,000 : 1 conjugate thermal stalls?</span><span class="qc-qa-chevron">▾</span></summary>
+            <div class="qc-qa-body">
+              <p><strong>Proof:</strong> On cut-cell STL grids, averaging coarse Multigrid residuals by active fluid count (<code>1/w_cnt</code>) multiplies source terms at walls by up to 4× every coarse level, destabilizing V-cycles. Switching to conservative flux restriction (<code>0.25·Σr</code>) plus strict face blocking (<code>β_f = 0</code>) recovers clean monotonic contraction down to <code>5.59×10⁻¹² s⁻¹</code> (Poiseuille) and <code>1.61×10⁻⁷ s⁻¹</code> (384×128 fine TPMS).</p>
+              <p>For energy across <code>k_s/k_f ≈ 6,000</code>, lexicographic streamwise <code>ILU(0)-BiCGSTAB</code> replaces stalled Red-Black SOR, solving 4 nonlinear Picard updates per case down to median First-Law enthalpy balance error <code>8.47×10⁻¹⁰</code> across all 156 runs.</p>
+            </div>
+          </details>
+          <details class="qc-qa">
+            <summary><span><span class="qc-qa-qtag">Q4 · Honest SciML</span>Why is PC-UFNO 12.5× better on global conservation, yet gated instead of unconditionally deployed?</span><span class="qc-qa-chevron">▾</span></summary>
+            <div class="qc-qa-body">
+              <p><strong>Engineering Honesty:</strong> Trained apples-to-apples with exact Darcy–Forchheimer pressure scaling on 110 FVM fields, pure MSE Baseline-UNet drops 42.81% global enthalpy balance error and leaks inside walls. Injecting spectral transport + hard no-slip masks + enthalpy/Kapitza constraints cuts enthalpy error <strong>12.5×</strong> to <code>3.41%</code> in <code>13.3 ms</code> (509× speedup).</p>
+              <p>However, phase-shifting 2D TPMS throat wakes still challenge point-wise OOD velocity accuracy (<code>17.9 K</code> worst-case OOD peak solid error). Our hybrid 10D Mahalanobis + First-Law residual Trust Gate automatically flags <code>87.5%</code> of unseen topologies (<code>0.9470 AUROC</code>) back to compiled FVM so an engineer never sees an unverified prediction.</p>
+            </div>
+          </details>
         </div>
 
         <div class="actions" style="margin-top:2rem">

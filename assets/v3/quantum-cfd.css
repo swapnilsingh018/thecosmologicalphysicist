@@ -836,6 +836,246 @@
   margin-top: 1.25rem;
 }
 
+/* Vibrant Cryo-Quantum Spectral Upgrades & Level Progression */
+.qc-hero-card {
+  box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(100, 216, 247, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+.qc-hero-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #10b981, #38bdf8, #e3a764, #a855f7);
+  border-radius: 3px 3px 0 0;
+}
+
+.qc-hero-card {
+  position: relative;
+}
+
+.qc-sec-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.48rem;
+}
+
+.qc-lvl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.36rem;
+  padding: 0.24rem 0.62rem;
+  border-radius: 999px;
+  font: 600 0.69rem/1.15 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  border: 1px solid transparent;
+}
+
+.qc-lvl.l1 {
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.34);
+}
+
+.qc-lvl.l2 {
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border-color: rgba(56, 189, 248, 0.34);
+}
+
+.qc-lvl.l3 {
+  color: #c084fc;
+  background: rgba(168, 85, 247, 0.14);
+  border-color: rgba(168, 85, 247, 0.35);
+}
+
+.qc-lvl.amber {
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.12);
+  border-color: rgba(245, 158, 11, 0.35);
+}
+
+.qc-intuition {
+  margin-top: 1.15rem;
+  padding: 0.95rem 1.2rem;
+  border: 1px solid var(--rule-2);
+  border-left: 3px solid #10b981;
+  border-radius: 3px;
+  background: linear-gradient(90deg, rgba(16, 185, 129, 0.08), rgba(56, 189, 248, 0.04) 55%, var(--tint));
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.45rem 1rem;
+  align-items: baseline;
+}
+
+.qc-intuition-k {
+  font: 600 0.72rem/1.3 var(--sans);
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: #10b981;
+  white-space: nowrap;
+}
+
+.qc-intuition p {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.54;
+  color: var(--ink-2);
+}
+
+.qc-intuition strong {
+  color: var(--ink);
+}
+
+.qc-workbench {
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.16);
+}
+
+.qc-method-card {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.22s ease, border-color 0.22s ease;
+}
+
+.qc-method-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(56, 189, 248, 0.45);
+}
+
+.qc-eq-card {
+  border-top: 2px solid rgba(56, 189, 248, 0.38);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+}
+
+.qc-eq-formula {
+  border-left: 3px solid #38bdf8;
+  box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.06);
+}
+
+.qc-badge-emerald {
+  color: #10b981;
+  border-color: rgba(16, 185, 129, 0.36);
+}
+
+.qc-badge-amber {
+  color: #f59e0b;
+  border-color: rgba(245, 158, 11, 0.36);
+}
+
+.qc-badge-violet {
+  color: #c084fc;
+  border-color: rgba(168, 85, 247, 0.38);
+}
+
+/* Pareto & Verification Table Highlights */
+.qc-row-winner td {
+  background: rgba(16, 185, 129, 0.08);
+  border-bottom-color: rgba(16, 185, 129, 0.3);
+}
+
+.qc-row-analytical td {
+  background: rgba(56, 189, 248, 0.08);
+  border-bottom-color: rgba(56, 189, 248, 0.3);
+}
+
+.qc-pill-win {
+  display: inline-block;
+  padding: 0.14rem 0.48rem;
+  border-radius: 999px;
+  font: 600 0.7rem/1.2 var(--sans);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #10b981;
+  border: 1px solid rgba(16, 185, 129, 0.38);
+  background: rgba(16, 185, 129, 0.12);
+}
+
+/* Technical Q&A Interactive Accordions */
+.qc-qa-list {
+  display: grid;
+  gap: 0.9rem;
+  margin-top: 1.35rem;
+}
+
+.qc-qa {
+  border: 1px solid var(--rule-2);
+  border-radius: 3px;
+  background: var(--tint);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.qc-qa[open] {
+  border-color: #38bdf8;
+  box-shadow: 0 10px 28px rgba(56, 189, 248, 0.1);
+}
+
+.qc-qa summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 1.05rem 1.25rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  font: 500 1.02rem/1.35 var(--display);
+  color: var(--ink);
+}
+
+.qc-qa summary::-webkit-details-marker {
+  display: none;
+}
+
+.qc-qa-qtag {
+  display: inline-block;
+  margin-right: 0.65rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 2px;
+  font: 600 0.68rem/1.2 var(--sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #38bdf8;
+  background: rgba(56, 189, 248, 0.12);
+  border: 1px solid rgba(56, 189, 248, 0.3);
+}
+
+.qc-qa-chevron {
+  font: 600 0.85rem/1 var(--sans);
+  color: var(--ink-3);
+  transition: transform 0.22s ease, color 0.2s ease;
+  flex-shrink: 0;
+}
+
+.qc-qa[open] .qc-qa-chevron {
+  transform: rotate(180deg);
+  color: #38bdf8;
+}
+
+.qc-qa-body {
+  padding: 0 1.25rem 1.15rem;
+  border-top: 1px solid var(--rule);
+  margin-top: 0;
+  padding-top: 0.9rem;
+  font-size: 0.94rem;
+  line-height: 1.58;
+  color: var(--ink-2);
+}
+
+.qc-qa-body p {
+  margin: 0 0 0.55rem;
+}
+
+.qc-qa-body p:last-child {
+  margin-bottom: 0;
+}
+
+.qc-qa-body strong {
+  color: var(--ink);
+}
+
 @media (max-width: 900px) {
   .qc-hero-grid,
   .qc-hub-cards,
@@ -845,7 +1085,8 @@
   .qc-method-grid,
   .qc-eq-cols,
   .qc-quad-grid,
-  .qc-dual-tables {
+  .qc-dual-tables,
+  .qc-intuition {
     grid-template-columns: 1fr;
   }
   .qc-stage {
