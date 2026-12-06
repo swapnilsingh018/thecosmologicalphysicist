@@ -1,14 +1,14 @@
 {
   "cad_name": "HELIX-FCI-3D (Braided Auxetic-Chevron Helical Insulator)",
   "domain_mm": [120.0000, 36.0000, 24.0000],
-  "fci_triangle_count": 248236,
+  "fci_triangle_count": 225212,
   "wall_triangle_count": 349152,
-  "total_triangle_count": 597388,
-  "fci_wetted_area_mm2": 18107.4886,
-  "mean_triangle_quality": 0.6742,
+  "total_triangle_count": 574364,
+  "fci_wetted_area_mm2": 16074.8467,
+  "mean_triangle_quality": 0.6830,
   "min_triangle_quality": 0.0000,
-  "midplane_fluid_fraction": 0.6752,
-  "midplane_fci_fraction": 0.1217,
-  "shercliff_gap_mm": 3.0000,
-  "chevron_angle_deg": 28.0000
+  "midplane_fluid_fraction": 0.7223,
+  "midplane_fci_fraction": 0.0745,
+  "shercliff_gap_mm": 1.9500,
+  "chevron_angle_deg": 16.5000
 }

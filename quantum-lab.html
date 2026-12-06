@@ -34,9 +34,9 @@
   <link rel="stylesheet" href="assets/v3/site.css?v=165c7098">
   <script defer src="assets/v3/site.js?v=ea7bfab7"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
-  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=e3b1b268">
+  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=cbd84269">
   <script defer src="assets/v3/quantum-cfd.js?v=9176aae6"></script>
-  <script defer src="assets/v3/fusion-mhd.js?v=f79c8f76"></script>
+  <script defer src="assets/v3/fusion-mhd.js?v=988d6319"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -65,10 +65,10 @@
         </div>
         <aside class="qc-hero-card" aria-label="Unified physical regimes and solver benchmarks">
           <dl>
-            <div><dt>Cryo + Fusion CAD</dt><dd>160k + 597k STL Tris</dd></div>
-            <div><dt>18 K Debye · 10 T MHD</dt><dd>6.28× · 5.80× Drop</dd></div>
-            <div><dt>Reactor Savings (10 yr)</dt><dd>$227.4M USD</dd></div>
-            <div><dt>GaugeCurl-FNO div u,J</dt><dd>0.0 · 2,391× Speedup</dd></div>
+            <div><dt>Cryo + Fusion CAD</dt><dd>161k + 574k STL Tris</dd></div>
+            <div><dt>18 K Debye · 8 T MHD</dt><dd>6.28× · 5.79× Drop</dd></div>
+            <div><dt>Annual Reactor Profit</dt><dd>$49.2M / yr</dd></div>
+            <div><dt>GaugeCurl-FNO div u,J</dt><dd>0.0 · 2,486× Speedup</dd></div>
           </dl>
         </aside>
       </div>
@@ -95,7 +95,7 @@
             <span class="qc-badge">Quantum Theory · 18 K Cryo Cold Plates · 800 K / 10 T Fusion MHD</span>
           </div>
         </div>
-        <p class="lede" style="max-width:56rem">Select any interactive track below: Track I resolves unitary wave mechanics and horizons; Track II couples 18 K cryogenic phonon transport with PC-UFNO surrogates; Track III optimizes braided liquid-metal fusion blankets saving $227.4M per plant.</p>
+        <p class="lede" style="max-width:56rem">Select any interactive track below: Track I resolves unitary wave mechanics and horizons; Track II couples 18 K cryogenic phonon transport with PC-UFNO surrogates; Track III optimizes braided liquid-metal fusion blankets delivering $49.2M/yr net reactor profit ($492M over 10 yr).</p>
         <div class="qc-hub-cards-3">
           <article class="qc-portal-card">
             <div class="qc-portal-vis">
@@ -138,15 +138,15 @@
           <article class="qc-portal-card emerald-accent">
             <div class="qc-portal-vis">
               <canvas data-hub-fusion width="420" height="220" role="img" aria-label="Live liquid-metal MHD Shercliff jetting inside braided HELIX-FCI fusion blanket"></canvas>
-              <span class="qc-portal-tag emerald">Track III · 10 T Fusion MHD</span>
+              <span class="qc-portal-tag emerald">Track III · Fusion MHD</span>
             </div>
             <div class="qc-portal-body">
               <h3>Fusion MHD × Adjoint × Stress</h3>
-              <p>Braided HELIX-FCI-3D (597,388 tris), coupled MHD + Neutron DPA + Plane-Strain Von Mises elasticity, Adjoint optimization, and curl-exact GaugeCurl-FNO.</p>
+              <p>Braided HELIX-FCI-3D (574,364 tris), coupled MHD + Neutron DPA + Plane-Strain Von Mises elasticity, Adjoint optimization, and curl-exact GaugeCurl-FNO.</p>
               <div class="qc-mini-metrics">
-                <div><span>Plant Saved</span><strong>$227M USD</strong></div>
-                <div><span>MHD Drag Drop</span><strong>5.80× Lower</strong></div>
-                <div><span>Curl div u,J</span><strong>0.00 Exact</strong></div>
+                <div><span>Annual Profit</span><strong>$49.2M / yr</strong></div>
+                <div><span>MHD Drag Drop</span><strong>5.79× Lower</strong></div>
+                <div><span>Curl div(u,J)</span><strong>0.00 Exact</strong></div>
               </div>
               <div class="actions">
                 <a class="btn btn-primary" href="fusion-mhd-ml.html">Enter Track III →</a>
@@ -329,7 +329,7 @@
               <tr><td><strong>Track II · SciML Surrogate</strong></td><td>Darcy-Scaled PC-UFNO + 10D Mahalanobis Gate</td><td class="num">509× Speedup · 0.947 OOD AUROC</td><td>Open Benchmark</td><td><a href="quantum-cfd-ml.html#sciml">Compare Models →</a></td></tr>
               <tr class="qc-row-analytical"><td><strong>Cryo Reproducibles Vault</strong></td><td>PBKDF2 310k + AES-256-GCM Encrypted Bundle</td><td class="num">C++17 · .stl · .pt · 24-Slide Deck</td><td>Password Gated</td><td><a href="quantum-cfd-ml.html#vault">Unlock Cryo Vault →</a></td></tr>
               <tr><td><strong>Track III · HELIX-FCI-3D MHD</strong></td><td>5-Level MG NS + φ-Poisson + DPA + Stress + Adjoint</td><td class="num">Hartmann L₂ 0.37% · 5.80× ΔP Drop</td><td>Open Explorer</td><td><a href="fusion-mhd-ml.html#mhd">Inspect 4 Physics →</a></td></tr>
-              <tr><td><strong>Track III · GaugeCurl-FNO</strong></td><td>Helmholtz Streamfunction Curl (∇·u = 0, ∇·J = 0)</td><td class="num">2,391× Speedup · $227.4M Plant Saved</td><td>Open Benchmark</td><td><a href="fusion-mhd-ml.html#ml">Compare Operators →</a></td></tr>
+              <tr><td><strong>Track III · GaugeCurl-FNO</strong></td><td>Helmholtz Streamfunction Curl (∇·u = 0, ∇·J = 0)</td><td class="num">2,486× Speedup · $227.4M Plant Saved</td><td>Open Benchmark</td><td><a href="fusion-mhd-ml.html#ml">Compare Operators →</a></td></tr>
               <tr class="qc-row-analytical"><td><strong>Fusion Reproducibles Vault</strong></td><td>PBKDF2 310k + AES-256-GCM Encrypted Bundle</td><td class="num">HELIX CAD · C++17 Adjoint · Weights</td><td>Password Gated</td><td><a href="fusion-mhd-ml.html#vault">Unlock Fusion Vault →</a></td></tr>
               <tr><td><strong>PI &amp; Client Dossier</strong></td><td>Browser-Decrypted AES-256-GCM Portfolio</td><td class="num">Confidential Briefs &amp; Working Notes</td><td>Password Gated</td><td><a href="private.html">Open Dossier →</a></td></tr>
             </tbody>
