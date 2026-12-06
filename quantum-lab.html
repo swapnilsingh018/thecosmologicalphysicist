@@ -34,8 +34,9 @@
   <link rel="stylesheet" href="assets/v3/site.css?v=165c7098">
   <script defer src="assets/v3/site.js?v=ea7bfab7"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
-  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=aa830405">
+  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=b88537aa">
   <script defer src="assets/v3/quantum-cfd.js?v=9176aae6"></script>
+  <script defer src="assets/v3/fusion-mhd.js?v=638f59dc"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -55,18 +56,19 @@
         <div>
           <p class="qc-kicker">Unified Research &amp; Multiphysics Architecture</p>
           <h1>Quantum &amp; Multiphysics Lab</h1>
-          <p class="lede">One continuous computational thread linking unitary wave mechanics and covariant spacetime horizons with sub-continuum cryogenic phonon transport, Navier–Stokes turbulence, and conservation-enforced neural operators.</p>
+          <p class="lede">One continuous computational thread linking unitary wave mechanics and spacetime horizons with 18 K cryogenic phonon transport and 800 K / 10 T liquid-metal fusion magnetohydrodynamics, adjoint shape discovery, and gauge-exact neural operators.</p>
           <div class="actions">
-            <a class="btn btn-primary" href="quantum-cfd-ml.html">Open Cryo-CFD × Neural Operators</a>
-            <a class="btn" href="quantum-worlds.html">Open Quantum Worlds (QM → QG)</a>
+            <a class="btn btn-primary" href="fusion-mhd-ml.html">Open Fusion MHD × Adjoint</a>
+            <a class="btn" href="quantum-cfd-ml.html">Open Cryo-CFD × ML</a>
+            <a class="btn" href="quantum-worlds.html">Open Quantum Worlds</a>
           </div>
         </div>
         <aside class="qc-hero-card" aria-label="Unified physical regimes and solver benchmarks">
           <dl>
-            <div><dt>Automated 3D CAD</dt><dd>160,804 STL Tris</dd></div>
-            <div><dt>Cryo Debye Speedup</dt><dd>6.28× @ 18 K</dd></div>
-            <div><dt>PC-UFNO Inference</dt><dd>13.3 ms (509×)</dd></div>
-            <div><dt>First-Law Enthalpy Err</dt><dd>3.41% vs 42.8%</dd></div>
+            <div><dt>Cryo + Fusion CAD</dt><dd>160k + 597k STL Tris</dd></div>
+            <div><dt>18 K Debye · 10 T MHD</dt><dd>6.28× · 5.80× Drop</dd></div>
+            <div><dt>Reactor Savings (10 yr)</dt><dd>$227.4M USD</dd></div>
+            <div><dt>GaugeCurl-FNO div u,J</dt><dd>0.0 · 2,391× Speedup</dd></div>
           </dl>
         </aside>
       </div>
@@ -78,6 +80,7 @@
           <a class="qc-track-pill" href="quantum-lab.html" aria-current="page"><span class="qc-track-dot"></span><span>Quantum Hub</span></a>
           <a class="qc-track-pill" href="quantum-worlds.html"><span class="qc-track-dot"></span><span>Track I · Quantum Worlds</span></a>
           <a class="qc-track-pill" href="quantum-cfd-ml.html"><span class="qc-track-dot cyan"></span><span>Track II · Cryo-TPMS CFD × ML</span></a>
+          <a class="qc-track-pill" href="fusion-mhd-ml.html"><span class="qc-track-dot emerald"></span><span>Track III · Fusion MHD × Adjoint</span></a>
         </div>
         <ul class="qc-anchor-links"><li><a href="#tracks">Tracks</a></li><li><a href="#bridge">18K Bridge</a></li><li><a href="#scale">Scale Map</a></li><li><a href="#architecture">Pillars</a></li><li><a href="#ledger">Verification</a></li></ul>
       </div>
@@ -86,50 +89,67 @@
     <section class="qc-sec" id="tracks" aria-labelledby="h-tracks">
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-tracks"><span class="num">I.</span> Two Connected Computational Tracks</h2>
+          <h2 id="h-tracks"><span class="num">I.</span> Three Connected Computational Tracks</h2>
           <div class="qc-sec-meta">
-            <span class="qc-lvl l1">Dual-Track Hub</span>
-            <span class="qc-badge">Foundational Theory · Verified Engineering CFD · Physics-Constrained ML</span>
+            <span class="qc-lvl l1">Tri-Track Architecture</span>
+            <span class="qc-badge">Quantum Theory · 18 K Cryo Cold Plates · 800 K / 10 T Fusion MHD</span>
           </div>
         </div>
-        <p class="lede" style="max-width:56rem">Choose a primary computational track below. Track I resolves non-classical spacetime and unitary dynamics interactively in browser kernels; Track II compiles parametric CAD into verified C++17 Multigrid Navier–Stokes and cryogenic SciML surrogates.</p>
-        <div class="qc-hub-cards">
+        <p class="lede" style="max-width:56rem">Select any interactive track below: Track I resolves unitary wave mechanics and horizons; Track II couples 18 K cryogenic phonon transport with PC-UFNO surrogates; Track III optimizes braided liquid-metal fusion blankets saving $227.4M per plant.</p>
+        <div class="qc-hub-cards-3">
           <article class="qc-portal-card">
             <div class="qc-portal-vis">
-              <canvas data-hub-qw width="520" height="220" role="img" aria-label="Animated quantum wavepacket and spacetime curvature lattice"></canvas>
-              <span class="qc-portal-tag">Track I · Quantum Mechanics to Quantum Gravity</span>
+              <canvas data-hub-qw width="420" height="220" role="img" aria-label="Animated quantum wavepacket and spacetime curvature lattice"></canvas>
+              <span class="qc-portal-tag">Track I · QM → QG Monograph</span>
             </div>
             <div class="qc-portal-body">
-              <h3>Quantum Worlds: QM to Quantum Gravity</h3>
-              <p>Interactive Crank–Nicolson Schrödinger propagator, 1-loop asymptotically safe RG flow, Kruskal &amp; Page-curve unitarity, Ryu–Takayanagi entanglement wedges, and string moduli stability walls rendered in real time.</p>
+              <h3>Quantum Worlds: QM to QG</h3>
+              <p>Crank–Nicolson Schrödinger solver, 1-loop RG flows, Kruskal &amp; Page-curve unitarity, entanglement wedges, and string moduli stability walls rendered in real time.</p>
               <div class="qc-mini-metrics">
-                <div><span>Numerical Solvers</span><strong>CN · RG · QES</strong></div>
-                <div><span>Spatial Horizon</span><strong>10⁻³⁵ m → ∞</strong></div>
-                <div><span>Live Modules</span><strong>8 Regimes</strong></div>
+                <div><span>Solvers</span><strong>CN · RG · QES</strong></div>
+                <div><span>Scale Span</span><strong>10⁻³⁵ m → ∞</strong></div>
+                <div><span>Modules</span><strong>8 Regimes</strong></div>
               </div>
               <div class="actions">
-                <a class="btn btn-primary" href="quantum-worlds.html">Enter Quantum Worlds →</a>
-                <a class="btn" href="quantum-worlds.html#cube">Explore 8 Regimes</a>
+                <a class="btn btn-primary" href="quantum-worlds.html">Enter Track I →</a>
               </div>
             </div>
           </article>
 
           <article class="qc-portal-card cyan-accent">
             <div class="qc-portal-vis">
-              <canvas data-hub-cfd width="520" height="220" role="img" aria-label="Live Navier-Stokes advection over graded Gyroid-Tesla cryo cold plate"></canvas>
-              <span class="qc-portal-tag cyan">Track II · Automated CAD → Cryo CFD × ML</span>
+              <canvas data-hub-cfd width="420" height="220" role="img" aria-label="Live Navier-Stokes advection over graded Gyroid-Tesla cryo cold plate"></canvas>
+              <span class="qc-portal-tag cyan">Track II · 18 K Cryo CFD × ML</span>
             </div>
             <div class="qc-portal-body">
-              <h3>Cryo-TPMS CFD × Neural Operators</h3>
-              <p>Parametric Helical Gyroid–Tesla CAD (.stl), 5-level cut-wall Multigrid Navier–Stokes with Debye–Casimir–Kapitza cryogenic jumps, Roache GCI, and conservation-constrained PC-UFNO with an OOD Trust Gate.</p>
+              <h3>Cryo-TPMS CFD × PC-UFNO</h3>
+              <p>Helical Gyroid–Tesla CAD (160,804 tris), 5-level Multigrid NS + Debye–Casimir–Kapitza jumps, Roache GCI (7.05%), and conservation-enforced PC-UFNO.</p>
               <div class="qc-mini-metrics">
-                <div><span>3-Grid ΔP GCI</span><strong>7.05% (p=2.08)</strong></div>
-                <div><span>Verification Sweep</span><strong>156 FVM Runs</strong></div>
-                <div><span>OOD Escalation</span><strong>0.947 AUROC</strong></div>
+                <div><span>3-Grid GCI</span><strong>7.05%</strong></div>
+                <div><span>DoE Sweep</span><strong>156 FVM Runs</strong></div>
+                <div><span>OOD Gate</span><strong>0.947 AUROC</strong></div>
               </div>
               <div class="actions">
-                <a class="btn btn-primary" href="quantum-cfd-ml.html">Open Cryo-CFD × ML →</a>
-                <a class="btn" href="quantum-cfd-ml.html#vault">Locked Vault</a>
+                <a class="btn btn-primary" href="quantum-cfd-ml.html">Enter Track II →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="qc-portal-card emerald-accent">
+            <div class="qc-portal-vis">
+              <canvas data-hub-fusion width="420" height="220" role="img" aria-label="Live liquid-metal MHD Shercliff jetting inside braided HELIX-FCI fusion blanket"></canvas>
+              <span class="qc-portal-tag emerald">Track III · 10 T Fusion MHD</span>
+            </div>
+            <div class="qc-portal-body">
+              <h3>Fusion MHD × Adjoint × Stress</h3>
+              <p>Braided HELIX-FCI-3D (597,388 tris), coupled MHD + Neutron DPA + Plane-Strain Von Mises elasticity, Adjoint optimization, and curl-exact GaugeCurl-FNO.</p>
+              <div class="qc-mini-metrics">
+                <div><span>Plant Saved</span><strong>$227M USD</strong></div>
+                <div><span>MHD Drag Drop</span><strong>5.80× Lower</strong></div>
+                <div><span>Curl div u,J</span><strong>0.00 Exact</strong></div>
+              </div>
+              <div class="actions">
+                <a class="btn btn-primary" href="fusion-mhd-ml.html">Enter Track III →</a>
               </div>
             </div>
           </article>
@@ -307,15 +327,18 @@
               <tr><td><strong>Track I · Quantum Worlds</strong></td><td>Crank–Nicolson · 1-Loop RG · QES Islands</td><td class="num">Norm Error &lt; 10⁻¹² · 8 Regimes</td><td>Open Interactive</td><td><a href="quantum-worlds.html">Open Monograph →</a></td></tr>
               <tr><td><strong>Track II · CAD &amp; NS/Kapitza</strong></td><td>6-Tet STL · 0.25·Σr Multigrid · ILU(0)-BiCGSTAB</td><td class="num">Poiseuille div 5.59e-12 · GCI 7.05%</td><td>Open Explorer</td><td><a href="quantum-cfd-ml.html#cfd">Inspect Fields →</a></td></tr>
               <tr><td><strong>Track II · SciML Surrogate</strong></td><td>Darcy-Scaled PC-UFNO + 10D Mahalanobis Gate</td><td class="num">509× Speedup · 0.947 OOD AUROC</td><td>Open Benchmark</td><td><a href="quantum-cfd-ml.html#sciml">Compare Models →</a></td></tr>
-              <tr class="qc-row-analytical"><td><strong>Reproducibles Vault</strong></td><td>PBKDF2 310k + AES-256-GCM Encrypted Bundle</td><td class="num">C++17 · .stl · .pt · 24-Slide Deck</td><td>Password Gated</td><td><a href="quantum-cfd-ml.html#vault">Unlock Vault →</a></td></tr>
+              <tr class="qc-row-analytical"><td><strong>Cryo Reproducibles Vault</strong></td><td>PBKDF2 310k + AES-256-GCM Encrypted Bundle</td><td class="num">C++17 · .stl · .pt · 24-Slide Deck</td><td>Password Gated</td><td><a href="quantum-cfd-ml.html#vault">Unlock Cryo Vault →</a></td></tr>
+              <tr><td><strong>Track III · HELIX-FCI-3D MHD</strong></td><td>5-Level MG NS + φ-Poisson + DPA + Stress + Adjoint</td><td class="num">Hartmann L₂ 0.37% · 5.80× ΔP Drop</td><td>Open Explorer</td><td><a href="fusion-mhd-ml.html#mhd">Inspect 4 Physics →</a></td></tr>
+              <tr><td><strong>Track III · GaugeCurl-FNO</strong></td><td>Helmholtz Streamfunction Curl (∇·u = 0, ∇·J = 0)</td><td class="num">2,391× Speedup · $227.4M Plant Saved</td><td>Open Benchmark</td><td><a href="fusion-mhd-ml.html#ml">Compare Operators →</a></td></tr>
+              <tr class="qc-row-analytical"><td><strong>Fusion Reproducibles Vault</strong></td><td>PBKDF2 310k + AES-256-GCM Encrypted Bundle</td><td class="num">HELIX CAD · C++17 Adjoint · Weights</td><td>Password Gated</td><td><a href="fusion-mhd-ml.html#vault">Unlock Fusion Vault →</a></td></tr>
               <tr><td><strong>PI &amp; Client Dossier</strong></td><td>Browser-Decrypted AES-256-GCM Portfolio</td><td class="num">Confidential Briefs &amp; Working Notes</td><td>Password Gated</td><td><a href="private.html">Open Dossier →</a></td></tr>
             </tbody>
           </table>
         </div>
         <div class="actions" style="margin-top:1.75rem">
-          <a class="btn btn-primary" href="quantum-cfd-ml.html">Explore Track II · Cryo-CFD × ML →</a>
+          <a class="btn btn-primary" href="fusion-mhd-ml.html">Explore Track III · Fusion MHD × Adjoint →</a>
+          <a class="btn" href="quantum-cfd-ml.html">Explore Track II · Cryo-CFD × ML →</a>
           <a class="btn" href="quantum-worlds.html">Explore Track I · Quantum Worlds →</a>
-          <a class="btn" href="quantum-cfd-ml.html#vault">Access Locked Reproducibles →</a>
         </div>
       </div>
     </section>
@@ -336,7 +359,7 @@
         <a class="email" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
       </div>
       <div><h3>Services</h3><ul><li><a href="services.html#simulation">High-fidelity simulation</a></li><li><a href="services.html#thermal">Thermal and flow engineering</a></li><li><a href="services.html#structural">Structural analysis and design optimisation</a></li><li><a href="services.html#inference">Statistical inference</a></li><li><a href="services.html#ml">Machine learning for scientific and engineering data</a></li><li><a href="services.html#expertise">Physics review and problem design</a></li></ul></div>
-      <div><h3>Pages</h3><ul><li><a href="work.html">Work</a></li><li><a href="impact.html">Commercial impact</a></li><li><a href="ai-cooling-cfd.html">AI cooling CFD</a></li><li><a href="scientific-ai.html">Scientific AI</a></li><li><a href="quantum-lab.html">Quantum Hub</a></li><li><a href="quantum-cfd-ml.html">Quantum Cryo-CFD × ML</a></li><li><a href="quantum-worlds.html">Quantum worlds</a></li><li><a href="research.html">Research</a></li><li><a href="publications.html">Publications</a></li><li><a href="lab.html">Interactive lab</a></li><li><a href="about.html">About</a></li></ul></div>
+      <div><h3>Pages</h3><ul><li><a href="work.html">Work</a></li><li><a href="impact.html">Commercial impact</a></li><li><a href="ai-cooling-cfd.html">AI cooling CFD</a></li><li><a href="scientific-ai.html">Scientific AI</a></li><li><a href="quantum-lab.html">Quantum Hub</a></li><li><a href="quantum-cfd-ml.html">Quantum Cryo-CFD × ML</a></li><li><a href="fusion-mhd-ml.html">Fusion MHD × Adjoint ML</a></li><li><a href="quantum-worlds.html">Quantum worlds</a></li><li><a href="research.html">Research</a></li><li><a href="publications.html">Publications</a></li><li><a href="lab.html">Interactive lab</a></li><li><a href="about.html">About</a></li></ul></div>
       <div><h3>Profiles</h3><ul><li><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></li><li><a href="https://arxiv.org/search/?searchtype=author&amp;query=Singh%2C+Swapnil+Kumar">arXiv</a></li><li><a href="https://orcid.org/0000-0003-1317-4563">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">Google Scholar</a></li><li><a href="https://github.com/swapnilsingh018">GitHub</a></li><li><a href="https://www.linkedin.com/in/swapnilsingh018">LinkedIn</a></li></ul></div>
     </div>
     <div class="wrap bottom">

@@ -71,6 +71,11 @@
   box-shadow: 0 0 8px #64d8f7;
 }
 
+.qc-track-dot.emerald {
+  background: #10b981;
+  box-shadow: 0 0 8px #10b981;
+}
+
 .qc-anchor-links {
   display: flex;
   align-items: center;
@@ -207,6 +212,19 @@
   margin-top: 1.5rem;
 }
 
+.qc-hub-cards-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+}
+
+@media (max-width: 1080px) {
+  .qc-hub-cards-3 {
+    grid-template-columns: 1fr;
+  }
+}
+
 .qc-portal-card {
   position: relative;
   display: flex;
@@ -235,6 +253,10 @@
   background: linear-gradient(90deg, #10b981, #38bdf8);
 }
 
+.qc-portal-card.emerald-accent::before {
+  background: linear-gradient(90deg, #10b981, #f59e0b);
+}
+
 .qc-portal-card:hover {
   border-color: var(--disk);
   transform: translateY(-2px);
@@ -243,6 +265,15 @@
 
 .qc-portal-card.cyan-accent:hover {
   border-color: #38bdf8;
+}
+
+.qc-portal-card.emerald-accent:hover {
+  border-color: #10b981;
+}
+
+.qc-portal-tag.emerald {
+  border-color: rgba(16, 185, 129, 0.5);
+  color: #10b981;
 }
 
 .qc-portal-vis {

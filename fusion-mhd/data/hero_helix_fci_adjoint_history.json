@@ -1,0 +1,14 @@
+[
+  {"iter":0,"J":1,"dp_mhd_pa":97189.2,"t_max_wall_k":804.895,"sigma_vm_max_mpa":522.934,"shercliff_jet_ratio":0.944366,"slot_duty":0.08,"gap_mm":1.6,"chevron_deg":10},
+  {"iter":1,"J":0.989779,"dp_mhd_pa":95724.8,"t_max_wall_k":803.807,"sigma_vm_max_mpa":519.43,"shercliff_jet_ratio":1.00915,"slot_duty":0.06,"gap_mm":1.67921,"chevron_deg":9.80911},
+  {"iter":2,"J":0.988477,"dp_mhd_pa":95762.5,"t_max_wall_k":803.342,"sigma_vm_max_mpa":517.922,"shercliff_jet_ratio":1.02946,"slot_duty":0.06,"gap_mm":1.75664,"chevron_deg":9.58829},
+  {"iter":3,"J":0.891144,"dp_mhd_pa":84165.7,"t_max_wall_k":789.631,"sigma_vm_max_mpa":473.176,"shercliff_jet_ratio":1.07629,"slot_duty":0.06,"gap_mm":2.2928,"chevron_deg":9.45957},
+  {"iter":4,"J":0.890683,"dp_mhd_pa":84175.7,"t_max_wall_k":789.472,"sigma_vm_max_mpa":472.654,"shercliff_jet_ratio":1.09196,"slot_duty":0.06,"gap_mm":2.24083,"chevron_deg":9.45716},
+  {"iter":5,"J":0.890683,"dp_mhd_pa":84175.7,"t_max_wall_k":789.472,"sigma_vm_max_mpa":472.654,"shercliff_jet_ratio":1.09196,"slot_duty":0.06,"gap_mm":2.24083,"chevron_deg":9.45716},
+  {"iter":6,"J":0.890683,"dp_mhd_pa":84175.7,"t_max_wall_k":789.472,"sigma_vm_max_mpa":472.654,"shercliff_jet_ratio":1.09196,"slot_duty":0.06,"gap_mm":2.24083,"chevron_deg":9.45716},
+  {"iter":7,"J":0.890683,"dp_mhd_pa":84175.7,"t_max_wall_k":789.472,"sigma_vm_max_mpa":472.654,"shercliff_jet_ratio":1.09196,"slot_duty":0.06,"gap_mm":2.24083,"chevron_deg":9.45716},
+  {"iter":8,"J":0.890683,"dp_mhd_pa":84175.7,"t_max_wall_k":789.472,"sigma_vm_max_mpa":472.654,"shercliff_jet_ratio":1.09196,"slot_duty":0.06,"gap_mm":2.24083,"chevron_deg":9.45716},
+  {"iter":9,"J":0.890683,"dp_mhd_pa":84175.7,"t_max_wall_k":789.472,"sigma_vm_max_mpa":472.654,"shercliff_jet_ratio":1.09196,"slot_duty":0.06,"gap_mm":2.24083,"chevron_deg":9.45716},
+  {"iter":10,"J":0.890683,"dp_mhd_pa":84175.7,"t_max_wall_k":789.472,"sigma_vm_max_mpa":472.654,"shercliff_jet_ratio":1.09196,"slot_duty":0.06,"gap_mm":2.24083,"chevron_deg":9.45716},
+  {"iter":11,"J":0.890683,"dp_mhd_pa":84175.7,"t_max_wall_k":789.472,"sigma_vm_max_mpa":472.654,"shercliff_jet_ratio":1.09196,"slot_duty":0.06,"gap_mm":2.24083,"chevron_deg":9.45716}
+]

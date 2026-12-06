@@ -38,3 +38,11 @@ quantum-cfd/beamer/
 quantum-cfd/data/*.stl
 quantum-cfd/data/*.csv
 quantum-cfd/data/ml_showcase_fields.json
+fusion-mhd/cad/helix_fci_cad
+fusion-mhd/cad/*.cpp
+fusion-mhd/solver/mhd_thermo_elastic_solver
+fusion-mhd/solver/*.cpp
+fusion-mhd/scripts/*.py
+fusion-mhd/data/*.stl
+fusion-mhd/data/*.csv
+fusion-mhd/data/ml_showcase_fields.json

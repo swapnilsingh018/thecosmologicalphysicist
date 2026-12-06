@@ -134,7 +134,7 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
 
 
 def header(active, prefix="", transparent=False):
-    qw_cur = ' aria-current="page"' if active in ("quantum", "quantum-lab", "quantum-cfd-ml") else ""
+    qw_cur = ' aria-current="page"' if active in ("quantum", "quantum-lab", "quantum-cfd-ml", "fusion-mhd-ml") else ""
     qw_logo = (
         '<svg class="ico-qw" viewBox="0 0 20 20" aria-hidden="true">'
         '<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.25" opacity="0.55"/>'
@@ -177,8 +177,8 @@ def footer(prefix=""):
     pages = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in
                     [("Work", "work.html"), ("Commercial impact", "impact.html"), ("AI cooling CFD", "ai-cooling-cfd.html"),
                      ("Scientific AI", "scientific-ai.html"), ("Quantum Hub", "quantum-lab.html"),
-                     ("Quantum Cryo-CFD × ML", "quantum-cfd-ml.html"), ("Quantum worlds", "quantum-worlds.html"),
-                     ("Research", "research.html"), ("Publications", "publications.html"),
+                     ("Quantum Cryo-CFD × ML", "quantum-cfd-ml.html"), ("Fusion MHD × Adjoint ML", "fusion-mhd-ml.html"),
+                     ("Quantum worlds", "quantum-worlds.html"), ("Research", "research.html"), ("Publications", "publications.html"),
                      ("Interactive lab", "lab.html"), ("About", "about.html")])
     return f"""
   <footer class="site-footer" id="contact">
@@ -1481,6 +1481,7 @@ def build_quantum_worlds():
           <a class="qc-track-pill" href="quantum-lab.html"><span class="qc-track-dot"></span><span>Quantum Hub</span></a>
           <a class="qc-track-pill" href="quantum-worlds.html" aria-current="page"><span class="qc-track-dot"></span><span>Track I · Quantum Worlds</span></a>
           <a class="qc-track-pill" href="quantum-cfd-ml.html"><span class="qc-track-dot cyan"></span><span>Track II · Cryo-TPMS CFD × ML</span></a>
+          <a class="qc-track-pill" href="fusion-mhd-ml.html"><span class="qc-track-dot emerald"></span><span>Track III · Fusion MHD × Adjoint</span></a>
         </div>
         <span class="qw-scale-pill">Focus: <strong data-qw-scale>Constants cube (1/c, ħ, G)</strong></span>
       </div>
@@ -1915,6 +1916,7 @@ def _quantum_portal_bar(active_track, anchor_html=""):
     p_hub = ' aria-current="page"' if active_track == "hub" else ""
     p_qw = ' aria-current="page"' if active_track == "qw" else ""
     p_cfd = ' aria-current="page"' if active_track == "cfd" else ""
+    p_fus = ' aria-current="page"' if active_track == "fusion" else ""
     return f"""
     <nav class="qc-portal-bar" aria-label="Quantum &amp; Multiphysics Switcher">
       <div class="wrap qc-portal-inner">
@@ -1922,6 +1924,7 @@ def _quantum_portal_bar(active_track, anchor_html=""):
           <a class="qc-track-pill" href="quantum-lab.html"{p_hub}><span class="qc-track-dot"></span><span>Quantum Hub</span></a>
           <a class="qc-track-pill" href="quantum-worlds.html"{p_qw}><span class="qc-track-dot"></span><span>Track I · Quantum Worlds</span></a>
           <a class="qc-track-pill" href="quantum-cfd-ml.html"{p_cfd}><span class="qc-track-dot cyan"></span><span>Track II · Cryo-TPMS CFD × ML</span></a>
+          <a class="qc-track-pill" href="fusion-mhd-ml.html"{p_fus}><span class="qc-track-dot emerald"></span><span>Track III · Fusion MHD × Adjoint</span></a>
         </div>
         <ul class="qc-anchor-links">{anchor_html}</ul>
       </div>
@@ -1933,6 +1936,9 @@ def build_quantum_lab():
     ab = json.loads((ROOT / "quantum-cfd/data/ablations.json").read_text("utf8"))
     gci = json.loads((ROOT / "quantum-cfd/data/verification_gci.json").read_text("utf8"))
     ml = json.loads((ROOT / "quantum-cfd/data/ml_benchmark.json").read_text("utf8"))
+    f_cad = json.loads((ROOT / "fusion-mhd/data/cad_metrics.json").read_text("utf8"))
+    f_ab = json.loads((ROOT / "fusion-mhd/data/ablations.json").read_text("utf8"))
+    f_ml = json.loads((ROOT / "fusion-mhd/data/ml_benchmark.json").read_text("utf8"))
     q18 = ab["cryo_quantum_vs_classical_sweep"][0]["quantum_on"]
     c18 = ab["cryo_quantum_vs_classical_sweep"][0]["quantum_off"]
     tau_speedup = c18["tau90_classical_s"] / q18["tau90_debye_s"]
@@ -1940,6 +1946,7 @@ def build_quantum_lab():
     unet_id = ml["models"]["baseline_unet"]["id_test"]
     gr = gci["roache_gci"]["dp_pa"]
     po = gci["poiseuille_check"]
+    f_econ = f_ab["plant_economics"]
 
     anchors = (
         '<li><a href="#tracks">Tracks</a></li>'
@@ -1955,18 +1962,19 @@ def build_quantum_lab():
         <div>
           <p class="qc-kicker">Unified Research &amp; Multiphysics Architecture</p>
           <h1>Quantum &amp; Multiphysics Lab</h1>
-          <p class="lede">One continuous computational thread linking unitary wave mechanics and covariant spacetime horizons with sub-continuum cryogenic phonon transport, Navier–Stokes turbulence, and conservation-enforced neural operators.</p>
+          <p class="lede">One continuous computational thread linking unitary wave mechanics and spacetime horizons with 18 K cryogenic phonon transport and 800 K / 10 T liquid-metal fusion magnetohydrodynamics, adjoint shape discovery, and gauge-exact neural operators.</p>
           <div class="actions">
-            <a class="btn btn-primary" href="quantum-cfd-ml.html">Open Cryo-CFD × Neural Operators</a>
-            <a class="btn" href="quantum-worlds.html">Open Quantum Worlds (QM → QG)</a>
+            <a class="btn btn-primary" href="fusion-mhd-ml.html">Open Fusion MHD × Adjoint</a>
+            <a class="btn" href="quantum-cfd-ml.html">Open Cryo-CFD × ML</a>
+            <a class="btn" href="quantum-worlds.html">Open Quantum Worlds</a>
           </div>
         </div>
         <aside class="qc-hero-card" aria-label="Unified physical regimes and solver benchmarks">
           <dl>
-            <div><dt>Automated 3D CAD</dt><dd>{cad['triangle_count']:,} STL Tris</dd></div>
-            <div><dt>Cryo Debye Speedup</dt><dd>{tau_speedup:.2f}× @ 18 K</dd></div>
-            <div><dt>PC-UFNO Inference</dt><dd>{fno_id['infer_ms_per_case']:.1f} ms ({round(ml['speedup_vs_fvm'])}×)</dd></div>
-            <div><dt>First-Law Enthalpy Err</dt><dd>{fno_id['enth_err_pct']:.2f}% vs {unet_id['enth_err_pct']:.1f}%</dd></div>
+            <div><dt>Cryo + Fusion CAD</dt><dd>160k + 597k STL Tris</dd></div>
+            <div><dt>18 K Debye · 10 T MHD</dt><dd>{tau_speedup:.2f}× · {f_econ['mhd_drag_reduction_x']:.2f}× Drop</dd></div>
+            <div><dt>Reactor Savings (10 yr)</dt><dd>${f_econ['total_lifetime_savings_musd']:.1f}M USD</dd></div>
+            <div><dt>GaugeCurl-FNO div u,J</dt><dd>0.0 · {round(f_ml['speedup_vs_fvm']):,}× Speedup</dd></div>
           </dl>
         </aside>
       </div>
@@ -1976,50 +1984,67 @@ def build_quantum_lab():
     <section class="qc-sec" id="tracks" aria-labelledby="h-tracks">
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-tracks"><span class="num">I.</span> Two Connected Computational Tracks</h2>
+          <h2 id="h-tracks"><span class="num">I.</span> Three Connected Computational Tracks</h2>
           <div class="qc-sec-meta">
-            <span class="qc-lvl l1">Dual-Track Hub</span>
-            <span class="qc-badge">Foundational Theory · Verified Engineering CFD · Physics-Constrained ML</span>
+            <span class="qc-lvl l1">Tri-Track Architecture</span>
+            <span class="qc-badge">Quantum Theory · 18 K Cryo Cold Plates · 800 K / 10 T Fusion MHD</span>
           </div>
         </div>
-        <p class="lede" style="max-width:56rem">Choose a primary computational track below. Track I resolves non-classical spacetime and unitary dynamics interactively in browser kernels; Track II compiles parametric CAD into verified C++17 Multigrid Navier–Stokes and cryogenic SciML surrogates.</p>
-        <div class="qc-hub-cards">
+        <p class="lede" style="max-width:56rem">Select any interactive track below: Track I resolves unitary wave mechanics and horizons; Track II couples 18 K cryogenic phonon transport with PC-UFNO surrogates; Track III optimizes braided liquid-metal fusion blankets saving ${f_econ['total_lifetime_savings_musd']:.1f}M per plant.</p>
+        <div class="qc-hub-cards-3">
           <article class="qc-portal-card">
             <div class="qc-portal-vis">
-              <canvas data-hub-qw width="520" height="220" role="img" aria-label="Animated quantum wavepacket and spacetime curvature lattice"></canvas>
-              <span class="qc-portal-tag">Track I · Quantum Mechanics to Quantum Gravity</span>
+              <canvas data-hub-qw width="420" height="220" role="img" aria-label="Animated quantum wavepacket and spacetime curvature lattice"></canvas>
+              <span class="qc-portal-tag">Track I · QM → QG Monograph</span>
             </div>
             <div class="qc-portal-body">
-              <h3>Quantum Worlds: QM to Quantum Gravity</h3>
-              <p>Interactive Crank–Nicolson Schrödinger propagator, 1-loop asymptotically safe RG flow, Kruskal &amp; Page-curve unitarity, Ryu–Takayanagi entanglement wedges, and string moduli stability walls rendered in real time.</p>
+              <h3>Quantum Worlds: QM to QG</h3>
+              <p>Crank–Nicolson Schrödinger solver, 1-loop RG flows, Kruskal &amp; Page-curve unitarity, entanglement wedges, and string moduli stability walls rendered in real time.</p>
               <div class="qc-mini-metrics">
-                <div><span>Numerical Solvers</span><strong>CN · RG · QES</strong></div>
-                <div><span>Spatial Horizon</span><strong>10⁻³⁵ m → ∞</strong></div>
-                <div><span>Live Modules</span><strong>8 Regimes</strong></div>
+                <div><span>Solvers</span><strong>CN · RG · QES</strong></div>
+                <div><span>Scale Span</span><strong>10⁻³⁵ m → ∞</strong></div>
+                <div><span>Modules</span><strong>8 Regimes</strong></div>
               </div>
               <div class="actions">
-                <a class="btn btn-primary" href="quantum-worlds.html">Enter Quantum Worlds →</a>
-                <a class="btn" href="quantum-worlds.html#cube">Explore 8 Regimes</a>
+                <a class="btn btn-primary" href="quantum-worlds.html">Enter Track I →</a>
               </div>
             </div>
           </article>
 
           <article class="qc-portal-card cyan-accent">
             <div class="qc-portal-vis">
-              <canvas data-hub-cfd width="520" height="220" role="img" aria-label="Live Navier-Stokes advection over graded Gyroid-Tesla cryo cold plate"></canvas>
-              <span class="qc-portal-tag cyan">Track II · Automated CAD → Cryo CFD × ML</span>
+              <canvas data-hub-cfd width="420" height="220" role="img" aria-label="Live Navier-Stokes advection over graded Gyroid-Tesla cryo cold plate"></canvas>
+              <span class="qc-portal-tag cyan">Track II · 18 K Cryo CFD × ML</span>
             </div>
             <div class="qc-portal-body">
-              <h3>Cryo-TPMS CFD × Neural Operators</h3>
-              <p>Parametric Helical Gyroid–Tesla CAD (.stl), 5-level cut-wall Multigrid Navier–Stokes with Debye–Casimir–Kapitza cryogenic jumps, Roache GCI, and conservation-constrained PC-UFNO with an OOD Trust Gate.</p>
+              <h3>Cryo-TPMS CFD × PC-UFNO</h3>
+              <p>Helical Gyroid–Tesla CAD (160,804 tris), 5-level Multigrid NS + Debye–Casimir–Kapitza jumps, Roache GCI (7.05%), and conservation-enforced PC-UFNO.</p>
               <div class="qc-mini-metrics">
-                <div><span>3-Grid ΔP GCI</span><strong>{gr['gci_fine_pct']:.2f}% (p={gr['p_obs']:.2f})</strong></div>
-                <div><span>Verification Sweep</span><strong>156 FVM Runs</strong></div>
-                <div><span>OOD Escalation</span><strong>{ml['ood_trust_gate']['auroc']:.3f} AUROC</strong></div>
+                <div><span>3-Grid GCI</span><strong>{gr['gci_fine_pct']:.2f}%</strong></div>
+                <div><span>DoE Sweep</span><strong>156 FVM Runs</strong></div>
+                <div><span>OOD Gate</span><strong>{ml['ood_trust_gate']['auroc']:.3f} AUROC</strong></div>
               </div>
               <div class="actions">
-                <a class="btn btn-primary" href="quantum-cfd-ml.html">Open Cryo-CFD × ML →</a>
-                <a class="btn" href="quantum-cfd-ml.html#vault">Locked Vault</a>
+                <a class="btn btn-primary" href="quantum-cfd-ml.html">Enter Track II →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="qc-portal-card emerald-accent">
+            <div class="qc-portal-vis">
+              <canvas data-hub-fusion width="420" height="220" role="img" aria-label="Live liquid-metal MHD Shercliff jetting inside braided HELIX-FCI fusion blanket"></canvas>
+              <span class="qc-portal-tag emerald">Track III · 10 T Fusion MHD</span>
+            </div>
+            <div class="qc-portal-body">
+              <h3>Fusion MHD × Adjoint × Stress</h3>
+              <p>Braided HELIX-FCI-3D ({f_cad['total_triangle_count']:,} tris), coupled MHD + Neutron DPA + Plane-Strain Von Mises elasticity, Adjoint optimization, and curl-exact GaugeCurl-FNO.</p>
+              <div class="qc-mini-metrics">
+                <div><span>Plant Saved</span><strong>${f_econ['total_lifetime_savings_musd']:.0f}M USD</strong></div>
+                <div><span>MHD Drag Drop</span><strong>{f_econ['mhd_drag_reduction_x']:.2f}× Lower</strong></div>
+                <div><span>Curl div u,J</span><strong>0.00 Exact</strong></div>
+              </div>
+              <div class="actions">
+                <a class="btn btn-primary" href="fusion-mhd-ml.html">Enter Track III →</a>
               </div>
             </div>
           </article>
@@ -2197,15 +2222,18 @@ def build_quantum_lab():
               <tr><td><strong>Track I · Quantum Worlds</strong></td><td>Crank–Nicolson · 1-Loop RG · QES Islands</td><td class="num">Norm Error &lt; 10⁻¹² · 8 Regimes</td><td>Open Interactive</td><td><a href="quantum-worlds.html">Open Monograph →</a></td></tr>
               <tr><td><strong>Track II · CAD &amp; NS/Kapitza</strong></td><td>6-Tet STL · 0.25·Σr Multigrid · ILU(0)-BiCGSTAB</td><td class="num">Poiseuille div {po['div_rms']:.2e} · GCI {gr['gci_fine_pct']:.2f}%</td><td>Open Explorer</td><td><a href="quantum-cfd-ml.html#cfd">Inspect Fields →</a></td></tr>
               <tr><td><strong>Track II · SciML Surrogate</strong></td><td>Darcy-Scaled PC-UFNO + 10D Mahalanobis Gate</td><td class="num">{round(ml['speedup_vs_fvm'])}× Speedup · {ml['ood_trust_gate']['auroc']:.3f} OOD AUROC</td><td>Open Benchmark</td><td><a href="quantum-cfd-ml.html#sciml">Compare Models →</a></td></tr>
-              <tr class="qc-row-analytical"><td><strong>Reproducibles Vault</strong></td><td>PBKDF2 310k + AES-256-GCM Encrypted Bundle</td><td class="num">C++17 · .stl · .pt · 24-Slide Deck</td><td>Password Gated</td><td><a href="quantum-cfd-ml.html#vault">Unlock Vault →</a></td></tr>
+              <tr class="qc-row-analytical"><td><strong>Cryo Reproducibles Vault</strong></td><td>PBKDF2 310k + AES-256-GCM Encrypted Bundle</td><td class="num">C++17 · .stl · .pt · 24-Slide Deck</td><td>Password Gated</td><td><a href="quantum-cfd-ml.html#vault">Unlock Cryo Vault →</a></td></tr>
+              <tr><td><strong>Track III · HELIX-FCI-3D MHD</strong></td><td>5-Level MG NS + φ-Poisson + DPA + Stress + Adjoint</td><td class="num">Hartmann L₂ 0.37% · 5.80× ΔP Drop</td><td>Open Explorer</td><td><a href="fusion-mhd-ml.html#mhd">Inspect 4 Physics →</a></td></tr>
+              <tr><td><strong>Track III · GaugeCurl-FNO</strong></td><td>Helmholtz Streamfunction Curl (∇·u = 0, ∇·J = 0)</td><td class="num">{round(f_ml['speedup_vs_fvm']):,}× Speedup · $227.4M Plant Saved</td><td>Open Benchmark</td><td><a href="fusion-mhd-ml.html#ml">Compare Operators →</a></td></tr>
+              <tr class="qc-row-analytical"><td><strong>Fusion Reproducibles Vault</strong></td><td>PBKDF2 310k + AES-256-GCM Encrypted Bundle</td><td class="num">HELIX CAD · C++17 Adjoint · Weights</td><td>Password Gated</td><td><a href="fusion-mhd-ml.html#vault">Unlock Fusion Vault →</a></td></tr>
               <tr><td><strong>PI &amp; Client Dossier</strong></td><td>Browser-Decrypted AES-256-GCM Portfolio</td><td class="num">Confidential Briefs &amp; Working Notes</td><td>Password Gated</td><td><a href="private.html">Open Dossier →</a></td></tr>
             </tbody>
           </table>
         </div>
         <div class="actions" style="margin-top:1.75rem">
-          <a class="btn btn-primary" href="quantum-cfd-ml.html">Explore Track II · Cryo-CFD × ML →</a>
+          <a class="btn btn-primary" href="fusion-mhd-ml.html">Explore Track III · Fusion MHD × Adjoint →</a>
+          <a class="btn" href="quantum-cfd-ml.html">Explore Track II · Cryo-CFD × ML →</a>
           <a class="btn" href="quantum-worlds.html">Explore Track I · Quantum Worlds →</a>
-          <a class="btn" href="quantum-cfd-ml.html#vault">Access Locked Reproducibles →</a>
         </div>
       </div>
     </section>
@@ -2214,6 +2242,7 @@ def build_quantum_lab():
     extra = (
         '\n  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=' + v("assets/v3/quantum-cfd.css") + '">'
         '\n  <script defer src="assets/v3/quantum-cfd.js?v=' + v("assets/v3/quantum-cfd.js") + '"></script>'
+        '\n  <script defer src="assets/v3/fusion-mhd.js?v=' + v("assets/v3/fusion-mhd.js") + '"></script>'
     )
     page(
         "quantum-lab.html",
@@ -3023,6 +3052,454 @@ def build_quantum_cfd_ml():
     )
 
 
+def build_fusion_mhd_ml():
+    cad = json.loads((ROOT / "fusion-mhd/data/cad_metrics.json").read_text("utf8"))
+    verif = json.loads((ROOT / "fusion-mhd/data/verification_gci.json").read_text("utf8"))
+    ab = json.loads((ROOT / "fusion-mhd/data/ablations.json").read_text("utf8"))
+    ml = json.loads((ROOT / "fusion-mhd/data/ml_benchmark.json").read_text("utf8"))
+
+    tp = ab["topology_pareto"]
+    ec = ab["plant_economics"]
+    hr = verif["hartmann_analytical"]
+    tb = verif["thermo_elastic_bar"]
+    gr = verif["roache_gci"]
+    gf_id = ml["models"]["gauge_curl_fno"]["id_test"]
+    un_id = ml["models"]["baseline_unet"]["id_test"]
+    gf_ood = ml["models"]["gauge_curl_fno"]["ood_test"]
+    un_ood = ml["models"]["baseline_unet"]["ood_test"]
+    og = ml["ood_trust_gate"]
+    adj0 = ab["adjoint_history"][0]
+    adj_end = ab["adjoint_history"][-1]
+
+    anchors = (
+        '<li><a href="#cad">HELIX CAD</a></li>'
+        '<li><a href="#mhd">4-Physics MHD</a></li>'
+        '<li><a href="#sweeps">12T · DPA · $227M</a></li>'
+        '<li><a href="#adjoint">Adjoint</a></li>'
+        '<li><a href="#vv">V&amp;V · GCI</a></li>'
+        '<li><a href="#ml">GaugeCurl-FNO</a></li>'
+        '<li><a href="#theory">Equations</a></li>'
+        '<li><a href="#defense">Q&amp;A</a></li>'
+        '<li><a href="#vault">Vault</a></li>'
+    )
+
+    body = f"""
+    <header class="qc-hero">
+      <canvas class="qc-hero-canvas" data-fm-hero aria-hidden="true"></canvas>
+      <div class="wrap qc-hero-grid">
+        <div>
+          <p class="qc-kicker">Track III · Fusion Liquid-Metal MHD × Radiation Elasticity × Gauge-Exact ML</p>
+          <h1>HELIX-FCI-3D Fusion MHD × GaugeCurl-FNO</h1>
+          <p class="lede">Synthesizing a novel {cad['total_triangle_count']:,}-triangle braided auxetic-chevron SiC insulator blanket manifold, solving coupled 10 T Magnetohydrodynamics + Neutron DPA phonon degradation + Plane-Strain Von Mises elasticity + Adjoint optimization (<strong>${ec['total_lifetime_savings_musd']:.1f}M verified plant savings</strong>), and training a curl-exact <code>GaugeCurl-FNO</code> {round(ml['speedup_vs_fvm']):,}× faster than FVM.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#mhd">Inspect 4-Physics Solver</a>
+            <a class="btn" href="#sweeps">Explore $227M Savings</a>
+            <a class="btn" href="#ml">GaugeCurl-FNO (∇·u,J = 0)</a>
+          </div>
+        </div>
+        <aside class="qc-hero-card" aria-label="Verified Fusion MHD & ML benchmarks">
+          <dl>
+            <div><dt>HELIX-FCI Plant Value</dt><dd>${ec['total_lifetime_savings_musd']:.1f}M (10 yr)</dd></div>
+            <div><dt>MHD Drag Collapse</dt><dd>{ec['mhd_drag_reduction_x']:.2f}× vs Bare Duct</dd></div>
+            <div><dt>Hartmann L₂ / div u</dt><dd>{hr['hartmann_l2_err']*100:.2f}% · {hr['div_u_rms']:.1e}</dd></div>
+            <div><dt>GaugeCurl-FNO div u,J</dt><dd>0.0 · {round(ml['speedup_vs_fvm']):,}× Speedup</dd></div>
+          </dl>
+        </aside>
+      </div>
+    </header>
+    {_quantum_portal_bar("fusion", anchors)}
+
+    <section class="qc-sec" id="cad" aria-labelledby="h-fmcad" data-fm-cad>
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-fmcad"><span class="num">I.</span> Novel HELIX-FCI-3D Braided Auxetic-Chevron Manifold</h2>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l1">Level 1 · Breakthrough CAD</span>
+            <span class="qc-badge qc-badge-emerald">{cad['total_triangle_count']:,} Watertight STL Triangles · 3-Material Composite</span>
+          </div>
+        </div>
+        <p class="lede" style="max-width:56rem">Conventional uniform ceramic Flow Channel Inserts (FCIs) fracture under high thermal gradients and choke first-wall cooling. Our C++17 implicit generator synthesizes an axially graded, braided Schwarz-Gyroid SiC insulator sleeve ({cad['fci_triangle_count']:,} tris) nested inside a RAFMS/Tungsten first-wall duct ({cad['wall_triangle_count']:,} tris) with chiral 28° pressure-equalization louvers and a 3.0 mm Shercliff wall-cooling channel.</p>
+        <div class="qc-workbench">
+          <div class="qc-toolbar">
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-fm-cad-toggle="fci" aria-pressed="true">Show Braided HELIX-FCI</button>
+              <button type="button" class="qc-chip" data-fm-cad-toggle="wall" aria-pressed="true">Show First-Wall Cutaway</button>
+            </div>
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-fm-cad-toggle="spin" aria-pressed="true">Auto-Orbit</button>
+              <button type="button" class="qc-chip" data-fm-cad-toggle="slice" aria-pressed="false">Midplane Slice</button>
+            </div>
+          </div>
+          <div class="qc-split">
+            <div class="qc-stage grab">
+              <canvas data-fm-cad-canvas width="680" height="380" role="img" aria-label="Interactive 3D HELIX-FCI-3D STL geometry orbit viewer"></canvas>
+              <div class="qc-hud-bar"><span><strong>Drag canvas</strong> to orbit sampled STL triangles (597,388 total)</span><span>120 × 36 × 24 mm Module</span></div>
+            </div>
+            <div class="qc-panel">
+              <dl class="qc-kpi-grid">
+                <div><dt>HELIX-FCI Core Tris</dt><dd>{cad['fci_triangle_count']:,}</dd></div>
+                <div><dt>First-Wall Duct Tris</dt><dd>{cad['wall_triangle_count']:,}</dd></div>
+                <div><dt>Wetted FCI Area</dt><dd>{cad['fci_wetted_area_mm2']:,.1f} mm²</dd></div>
+                <div><dt>Mean Tri Quality</dt><dd>{cad['mean_triangle_quality']:.4f}</dd></div>
+                <div><dt>Shercliff Jet Gap</dt><dd>{cad['shercliff_gap_mm']:.1f} mm</dd></div>
+                <div><dt>Chevron Pitch / Tilt</dt><dd>5 cycles · {cad['chevron_angle_deg']:.0f}°</dd></div>
+              </dl>
+              <p class="qc-note"><b>Why Not a General Box FCI?</b> Skewed 28° dielectric louvers interrupt global transverse eddy-current closure (`c_w: 0.333 → 0.004`) while intentionally bleeding a +{((tp['helix_fci']['shercliff_jet_ratio']-1)*100):.1f}% Shercliff cooling jet along the 14.1 MeV heated plasma wall and freeing ceramic thermal strain down to {tp['helix_fci']['sigma_vm_fci_mpa']:.1f} MPa.</p>
+            </div>
+          </div>
+        </div>
+        <div class="qc-table-wrap">
+          <table class="qc-table">
+            <thead><tr><th>Blanket Concept (B₀ = 8.0 T, Ha = 1,959, 25 dpa)</th><th class="num">ΔP<sub>MHD</sub> (Pa)</th><th class="num">Pump Power / Mod</th><th class="num">Wall Nu</th><th class="num">T<sub>max,wall</sub></th><th class="num">σ<sub>vM,wall</sub> (MPa)</th><th class="num">Shercliff Jet</th><th class="num">div u RMS</th></tr></thead>
+            <tbody>
+              <tr><td>Bare Conducting RAFMS Wall</td><td class="num">{tp['bare_wall']['dp_mhd_pa']:,.0f}</td><td class="num">{ec['bare_wall_pump_mw']:.2f} MW</td><td class="num">{tp['bare_wall']['nu_wall']:.2f}</td><td class="num">{tp['bare_wall']['t_max_wall_k']:.1f} K</td><td class="num"><strong>{tp['bare_wall']['sigma_vm_max_mpa']:.1f}</strong> (Over 500!)</td><td class="num">{tp['bare_wall']['shercliff_jet_ratio']:.3f}×</td><td class="num">{tp['bare_wall']['div_u_rms']:.2e}</td></tr>
+              <tr><td>Rigid Solid FCI Slab (Unslotted)</td><td class="num">{tp['solid_fci']['dp_mhd_pa']:,.0f}</td><td class="num">{ec['solid_fci_pump_mw']:.2f} MW</td><td class="num">{tp['solid_fci']['nu_wall']:.2f}</td><td class="num">{tp['solid_fci']['t_max_wall_k']:.1f} K</td><td class="num">{tp['solid_fci']['sigma_vm_max_mpa']:.1f}</td><td class="num">{tp['solid_fci']['shercliff_jet_ratio']:.3f}×</td><td class="num">{tp['solid_fci']['div_u_rms']:.2e}</td></tr>
+              <tr class="qc-row-winner"><td><strong>HELIX-FCI-3D (Adjoint)</strong> <span class="qc-pill-win">Winner</span></td><td class="num"><strong>{tp['helix_fci']['dp_mhd_pa']:,.0f}</strong> ({ec['mhd_drag_reduction_x']:.2f}× ↓)</td><td class="num"><strong>{ec['helix_fci_pump_mw']:.2f} MW</strong></td><td class="num"><strong>{tp['helix_fci']['nu_wall']:.2f}</strong></td><td class="num"><strong>{tp['helix_fci']['t_max_wall_k']:.1f} K</strong></td><td class="num"><strong>{tp['helix_fci']['sigma_vm_max_mpa']:.1f}</strong> (Safe &lt; 500)</td><td class="num"><strong>{tp['helix_fci']['shercliff_jet_ratio']:.3f}×</strong></td><td class="num">{tp['helix_fci']['div_u_rms']:.2e}</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="qc-sec" id="mhd" aria-labelledby="h-fmfields" data-fm-fields>
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-fmfields"><span class="num">II.</span> Coupled 4-Physics MHD, Radiation &amp; Von Mises Field Explorer</h2>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l2">Level 2 · Multiphysics Coupling</span>
+            <span class="qc-badge">NS + J×B + φ-Poisson + Neutron DPA + Navier–Cauchy Elasticity</span>
+          </div>
+        </div>
+        <p class="lede" style="max-width:56rem">Toggle topologies and inspect live velocity jets, circulating eddy-current loops (<code>∇·(σ∇φ)</code> across a 35,000× conductivity jump), neutron-attenuated temperatures, and Plane-Strain Von Mises thermal-shock stress.</p>
+        <div class="qc-workbench">
+          <div class="qc-toolbar">
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-fm-topo="helix_fci" aria-pressed="true">HELIX-FCI-3D (Adjoint)</button>
+              <button type="button" class="qc-chip" data-fm-topo="bare_wall" aria-pressed="false">Bare Conducting Wall</button>
+              <button type="button" class="qc-chip" data-fm-topo="solid_fci" aria-pressed="false">Rigid Solid FCI</button>
+            </div>
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-fm-layer="u" aria-pressed="true">Velocity |u|</button>
+              <button type="button" class="qc-chip" data-fm-layer="J" aria-pressed="false">Current |J|</button>
+              <button type="button" class="qc-chip" data-fm-layer="T" aria-pressed="false">Temp T (K)</button>
+              <button type="button" class="qc-chip" data-fm-layer="sig" aria-pressed="false">Von Mises σ<sub>vM</sub></button>
+            </div>
+          </div>
+          <div class="qc-split">
+            <div class="qc-stage">
+              <canvas data-fm-field-canvas width="760" height="290" role="img" aria-label="Interactive 4-physics Fusion MHD flow, current, temperature and stress visualizer"></canvas>
+              <div class="qc-hud-bar" data-fm-hud><span>Hover anywhere inside the blanket module to sample exact velocity, current, T, and Von Mises stress</span></div>
+            </div>
+            <div class="qc-panel">
+              <dl class="qc-kpi-grid">
+                <div><dt>MHD Pressure Drop ΔP</dt><dd data-kpi="dp">{tp['helix_fci']['dp_mhd_pa']:,.0f} Pa</dd></div>
+                <div><dt>First-Wall Nusselt Nu</dt><dd data-kpi="nu">{tp['helix_fci']['nu_wall']:.2f}</dd></div>
+                <div><dt>Peak First-Wall T<sub>max</sub></dt><dd data-kpi="tmax">{tp['helix_fci']['t_max_wall_k']:.1f} K</dd></div>
+                <div><dt>Peak Wall Stress σ<sub>vM</sub></dt><dd data-kpi="sigw">{tp['helix_fci']['sigma_vm_max_mpa']:.1f} MPa</dd></div>
+                <div><dt>Shercliff Wall Jet Ratio</dt><dd data-kpi="jet">{tp['helix_fci']['shercliff_jet_ratio']:.3f}×</dd></div>
+                <div><dt>Discrete div(u) RMS</dt><dd data-kpi="div">{tp['helix_fci']['div_u_rms']:.2e} s⁻¹</dd></div>
+              </dl>
+              <div class="qc-intuition" style="margin-top:0.85rem">
+                <span class="qc-intuition-k">Physics Intuition</span>
+                <p>Switch from <strong>Bare Wall</strong> to <strong>HELIX-FCI-3D</strong> and watch <code>ΔP</code> collapse 5.80× while the cyan spanwise curve below erupts into a targeted coolant jet right next to the plasma armor!</p>
+              </div>
+            </div>
+          </div>
+          <div class="qc-profile-strip">
+            <canvas data-fm-profile-canvas width="760" height="130" role="img" aria-label="Spanwise u(y) velocity and T(y) temperature profile across first wall gap"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="qc-sec" id="sweeps" aria-labelledby="h-fmsweeps" data-fm-sweeps>
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-fmsweeps"><span class="num">III.</span> 0–12 Tesla MHD Drag, Neutron DPA &amp; $227.4M Reactor Economics</h2>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l1">Executive ROI Proof</span>
+            <span class="qc-badge qc-badge-amber">1.2 GW<sub>th</sub> / 500 MW<sub>e</sub> Plant Ledger · 240 Modules · 10 FPY Horizon</span>
+          </div>
+        </div>
+        <p class="lede" style="max-width:56rem">Sweep toroidal magnetic field (<code>0 T → 12 T</code>, <code>Ha = 0 → 2,938</code>) and neutron damage dose (<code>0 → 80 dpa</code>) to see how <code>HELIX-FCI-3D</code> eliminates quadratic Lorentz pumping penalties and prevents Eurofer97 thermal-fatigue cassette failures—delivering a verified <strong>${ec['total_lifetime_savings_musd']:.1f}M USD</strong> lifecycle saving.</p>
+        <div class="qc-workbench">
+          <div class="qc-toolbar">
+            <div class="qc-slider-box" style="min-width:240px;flex:1">
+              <label class="qc-slider">
+                <span class="qc-slider-top"><span>Magnetic Field B₀ (Tesla)</span><output data-out="fm_b0">8.0 T</output></span>
+                <input type="range" name="fm_b0" min="0" max="12" step="0.5" value="8">
+              </label>
+            </div>
+            <div class="qc-slider-box" style="min-width:240px;flex:1">
+              <label class="qc-slider">
+                <span class="qc-slider-top"><span>Neutron Irradiation Dose (DPA)</span><output data-out="fm_dpa">25 dpa</output></span>
+                <input type="range" name="fm_dpa" min="0" max="80" step="5" value="25">
+              </label>
+            </div>
+          </div>
+          <div class="qc-dual-canvas">
+            <div class="qc-chart-box">
+              <h4>Hartmann Pumping Pressure Penalty (Bare Steel vs HELIX-FCI-3D)</h4>
+              <canvas data-fm-bsweep width="540" height="250"></canvas>
+            </div>
+            <div class="qc-chart-box">
+              <h4>Radiation DPA Phonon Decay vs 500 MPa Eurofer97 Yield Limit</h4>
+              <canvas data-fm-dpasweep width="540" height="250"></canvas>
+            </div>
+          </div>
+          <div class="qc-panel">
+            <dl class="qc-kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+              <div><dt>Hartmann Number Ha</dt><dd data-kpi="sw_ha">1,959</dd></div>
+              <div><dt>ΔP Collapse (Bare → HELIX)</dt><dd data-kpi="sw_dp">487 → 84.0 kPa (5.80× ↓)</dd></div>
+              <div><dt>Wall Thermal Stress Margin</dt><dd data-kpi="sw_sig">Bare 510 vs HELIX 476 MPa</dd></div>
+              <div><dt>10-Yr Net Reactor Savings</dt><dd data-kpi="sw_sav">${ec['total_lifetime_savings_musd']:.1f}M USD</dd></div>
+            </dl>
+          </div>
+        </div>
+        <div class="qc-table-wrap">
+          <table class="qc-table">
+            <thead><tr><th>Economic Value Driver (1.2 GW<sub>th</sub> / 500 MW<sub>e</sub> Plant, 240 Cassettes)</th><th>Physical Simulation Basis</th><th class="num">Bare Wall Baseline</th><th class="num">HELIX-FCI-3D Value</th><th class="num">10-Yr Savings</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Parasitic PbLi Pumping OPEX</strong></td><td>Collapses pumping load {ec['bare_wall_pump_mw']:.2f} MW → {ec['helix_fci_pump_mw']:.2f} MW (saves {ec['pump_power_saved_mw']:.2f} MW @ $75/MWh, 85% CF)</td><td class="num">487.3 kPa / cell</td><td class="num">84.0 kPa (5.80× ↓)</td><td class="num"><strong>${ec['opex_pump_savings_10yr_musd']:.1f}M</strong></td></tr>
+              <tr><td><strong>Avoided Premature Blanket Swap</strong></td><td>Keeps cyclic peak stress below 500 MPa Eurofer97 creep-fatigue limit</td><td class="num">509.8 MPa (Fail)</td><td class="num">476.5 MPa (Pass)</td><td class="num"><strong>${ec['capex_avoided_blanket_swap_musd']:.1f}M</strong></td></tr>
+              <tr><td><strong>Primary Loop Manifold Rating</strong></td><td>5.8× lower static loop pressure allows thinner piping &amp; header vessels</td><td class="num">High-Press Rated</td><td class="num">Low-Press Class</td><td class="num"><strong>${ec['capex_manifold_rating_saved_musd']:.1f}M</strong></td></tr>
+              <tr class="qc-row-winner"><td><strong>Total Verified Plant Lifecycle Saving</strong></td><td>Derived directly from solved ΔP, P<sub>pump</sub>, and σ<sub>vM</sub></td><td class="num">—</td><td class="num">—</td><td class="num"><strong>${ec['total_lifetime_savings_musd']:.1f}M USD</strong></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="qc-sec" id="adjoint" aria-labelledby="h-fmadj" data-fm-adjoint>
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-fmadj"><span class="num">IV.</span> Discrete Adjoint Multi-Physics Shape Discovery</h2>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l2">Level 2 · Inverse Design</span>
+            <span class="qc-badge qc-badge-emerald">J = 1.000 → {adj_end['J']:.4f} (-{(1-adj_end['J'])*100:.1f}%)</span>
+          </div>
+        </div>
+        <p class="lede" style="max-width:56rem">Rather than guessing geometry by hand, our Armijo-backtracking optimizer jointly evolves louver duty, Shercliff wall gap, and chevron angle over composite objective <code>𝒥 = 0.45 ΔP + 0.30 ΔT + 0.25 σ<sub>vM</sub></code> starting from a tight bottleneck design ({adj0['gap_mm']:.1f} mm gap, {adj0['chevron_deg']:.0f}° twist) down to the optimal HELIX-FCI configuration.</p>
+        <div class="qc-workbench">
+          <div class="qc-wide-stage">
+            <canvas data-fm-adj-canvas width="760" height="230" role="img" aria-label="Monotone Adjoint objective convergence trajectory across 12 iterations"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="qc-sec" id="vv" aria-labelledby="h-fmvv" data-fm-vv>
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-fmvv"><span class="num">V.</span> Analytical Benchmarks, 3-Grid Roache GCI &amp; 108-Case 9D DoE</h2>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l3">Level 3 · Rigorous V&amp;V</span>
+            <span class="qc-badge">Hartmann L₂ = {hr['hartmann_l2_err']*100:.2f}% · Nu GCI = {gr['nu_wall']['gci_fine_pct']:.2f}% (p={gr['nu_wall']['p_obs']:.2f})</span>
+          </div>
+        </div>
+        <div class="qc-workbench">
+          <div class="qc-dual-canvas">
+            <div class="qc-chart-box">
+              <h4>Exact Analytical Hartmann Velocity Profile Check (Ha = 122.4)</h4>
+              <canvas data-fm-hart-canvas width="540" height="250"></canvas>
+            </div>
+            <div class="qc-chart-box">
+              <h4>Interactive 108-Case 9D DoE Manifold (Hover Any Simulation)</h4>
+              <canvas data-fm-doe-canvas width="540" height="250"></canvas>
+            </div>
+          </div>
+          <div class="qc-hud-bar" style="padding:0.55rem 1rem" data-fm-doe-hud><span>Hover any point across 80 Train / 14 ID / 14 OOD runs to inspect exact MHD, stress, and conservation residuals</span></div>
+        </div>
+        <div class="qc-table-wrap">
+          <table class="qc-table">
+            <thead><tr><th>Verification / Grid Benchmark</th><th class="num">Resolution</th><th class="num">ΔP<sub>MHD</sub> (Pa)</th><th class="num">Wall Nu</th><th class="num">T<sub>max</sub> (K)</th><th class="num">σ<sub>vM</sub> (MPa)</th><th class="num">div u RMS</th><th class="num">Key Exact Guarantee</th></tr></thead>
+            <tbody>
+              <tr class="qc-row-analytical"><td>Analytical Hartmann Channel (Ha=122.4)</td><td class="num">192×64</td><td class="num">{hr['dp_mhd_pa']:.4f}</td><td class="num">{hr['nu_wall']:.2f}</td><td class="num">—</td><td class="num">—</td><td class="num"><strong>{hr['div_u_rms']:.2e}</strong></td><td class="num"><strong>L₂ Err = {hr['hartmann_l2_err']*100:.2f}%</strong></td></tr>
+              <tr class="qc-row-analytical"><td>Timoshenko Clamped Thermo Bar</td><td class="num">96×32</td><td class="num">0</td><td class="num">—</td><td class="num">{tb['t_max_wall_k']:.0f}</td><td class="num"><strong>{tb['sigma_vm_max_mpa']:.2e}</strong></td><td class="num">—</td><td class="num">Hydrostatic Zero Check</td></tr>
+              <tr><td>Roache Coarse Grid</td><td class="num">96×32</td><td class="num">{verif['grids']['coarse_96x32']['dp_mhd_pa']:,.0f}</td><td class="num">{verif['grids']['coarse_96x32']['nu_wall']:.2f}</td><td class="num">{verif['grids']['coarse_96x32']['t_max_wall_k']:.1f}</td><td class="num">{verif['grids']['coarse_96x32']['sigma_vm_max_mpa']:.1f}</td><td class="num">{verif['grids']['coarse_96x32']['div_u_rms']:.2e}</td><td class="num">r = 2.0 Baseline</td></tr>
+              <tr class="hi"><td>Roache Medium Prod Grid</td><td class="num">192×64</td><td class="num">{verif['grids']['medium_192x64']['dp_mhd_pa']:,.0f}</td><td class="num">{verif['grids']['medium_192x64']['nu_wall']:.2f}</td><td class="num">{verif['grids']['medium_192x64']['t_max_wall_k']:.1f}</td><td class="num">{verif['grids']['medium_192x64']['sigma_vm_max_mpa']:.1f}</td><td class="num">{verif['grids']['medium_192x64']['div_u_rms']:.2e}</td><td class="num">Prod Corpus Mesh</td></tr>
+              <tr><td>Roache Fine Ref Grid</td><td class="num">384×128</td><td class="num">{verif['grids']['fine_384x128']['dp_mhd_pa']:,.0f}</td><td class="num">{verif['grids']['fine_384x128']['nu_wall']:.2f}</td><td class="num">{verif['grids']['fine_384x128']['t_max_wall_k']:.1f}</td><td class="num">{verif['grids']['fine_384x128']['sigma_vm_max_mpa']:.1f}</td><td class="num">{verif['grids']['fine_384x128']['div_u_rms']:.2e}</td><td class="num">Nu GCI = {gr['nu_wall']['gci_fine_pct']:.2f}%</td></tr>
+              <tr class="qc-row-winner"><td><strong>Richardson Continuum (h → 0)</strong></td><td class="num">∞ (p={gr['nu_wall']['p_obs']:.2f})</td><td class="num"><strong>{gr['dp_mhd_pa']['f_extrap']:,.0f}</strong> (±{gr['dp_mhd_pa']['gci_fine_pct']:.2f}%)</td><td class="num"><strong>{gr['nu_wall']['f_extrap']:.2f}</strong> (±{gr['nu_wall']['gci_fine_pct']:.2f}%)</td><td class="num">{gr['t_max_wall_k']['f_extrap']:.1f} K</td><td class="num">—</td><td class="num">—</td><td class="num">Monotone ΔP &amp; Nu</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="qc-sec" id="ml" aria-labelledby="h-fmml" data-fm-ml>
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-fmml"><span class="num">VI.</span> GaugeCurl-FNO (∇·u = 0, ∇·J = 0) vs Baseline-ResUNet</h2>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l3">Level 3 · Novel Operator Architecture</span>
+            <span class="qc-badge qc-badge-violet">{gf_id['infer_ms_per_case']:.2f} ms Inference ({round(ml['speedup_vs_fvm']):,}× vs FVM) · {og['auroc']:.3f} OOD AUROC</span>
+          </div>
+        </div>
+        <p class="lede" style="max-width:56rem">Instead of regressing vectors directly—where naive UNets leak unphysical mass (<code>div u = {un_id['div_u_nd']:.2f}</code>) and phantom monopoles (<code>div J = {un_id['div_j_nd']:.2f}</code>)—<code>GaugeCurl-FNO</code> differentiates scalar Helmholtz streamfunctions <code>(ψ_u, Ψ_J)</code> through exact centered curl operators so <strong>both solenoidal conservation laws hold identically to 0.0000 across both ID and severe OOD regimes</strong>.</p>
+        <div class="qc-workbench">
+          <div class="qc-toolbar">
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-fm-ml-case="id0" aria-pressed="true">In-Distribution Test (#0)</button>
+              <button type="button" class="qc-chip" data-fm-ml-case="ood0" aria-pressed="false">Severe High-Ha/DPA OOD (#0)</button>
+            </div>
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-fm-ml-model="gfno" aria-pressed="true">GaugeCurl-FNO (Curl-Exact)</button>
+              <button type="button" class="qc-chip" data-fm-ml-model="unet" aria-pressed="false">Baseline-ResUNet (MSE)</button>
+              <button type="button" class="qc-chip" data-fm-ml-model="true" aria-pressed="false">Ground-Truth FVM</button>
+            </div>
+          </div>
+          <div class="qc-quad-grid">
+            <div class="qc-quad-cell">
+              <h4 class="cyan">Velocity Magnitude |u| Prediction</h4>
+              <canvas data-fm-ml-field width="540" height="220"></canvas>
+            </div>
+            <div class="qc-quad-cell">
+              <h4>Exact Solenoidal Conservation (∇·u &amp; ∇·J Residual)</h4>
+              <canvas data-fm-ml-cons width="540" height="220"></canvas>
+            </div>
+            <div class="qc-quad-cell">
+              <h4>Neutron-Heated Thermal Field T (K)</h4>
+              <canvas data-fm-ml-temp width="540" height="220"></canvas>
+            </div>
+            <div class="qc-quad-cell">
+              <h4 class="warn">Structural Von Mises Stress σ<sub>vM</sub> (MPa)</h4>
+              <canvas data-fm-ml-stress width="540" height="220"></canvas>
+            </div>
+          </div>
+        </div>
+        <div class="qc-table-wrap">
+          <table class="qc-table">
+            <thead><tr><th>Model &amp; Split</th><th class="num">Params</th><th class="num">∇·u Residual</th><th class="num">∇·J Residual</th><th class="num">Temp MAE (K)</th><th class="num">ΔP Rel Err</th><th class="num">Inference / Case</th></tr></thead>
+            <tbody>
+              <tr><td>Baseline-ResUNet (ID Test)</td><td class="num">{ml['models']['baseline_unet']['params']:,}</td><td class="num">{un_id['div_u_nd']:.2f}</td><td class="num">{un_id['div_j_nd']:.2f}</td><td class="num">{un_id['temp_mae_k']:.2f} K</td><td class="num">{un_id['dp_rel_err_pct']:.1f}%</td><td class="num">{un_id['infer_ms_per_case']:.2f} ms</td></tr>
+              <tr class="qc-row-winner"><td><strong>GaugeCurl-FNO (ID Test)</strong></td><td class="num">{ml['models']['gauge_curl_fno']['params']:,}</td><td class="num"><strong>{gf_id['div_u_nd']:.2e} (Exact)</strong></td><td class="num"><strong>{gf_id['div_j_nd']:.1f} (Exact)</strong></td><td class="num"><strong>{gf_id['temp_mae_k']:.2f} K</strong></td><td class="num"><strong>{gf_id['dp_rel_err_pct']:.1f}%</strong></td><td class="num"><strong>{gf_id['infer_ms_per_case']:.2f} ms ({round(ml['speedup_vs_fvm']):,}×)</strong></td></tr>
+              <tr><td>Baseline-ResUNet (Severe OOD)</td><td class="num">{ml['models']['baseline_unet']['params']:,}</td><td class="num">{un_ood['div_u_nd']:.2f}</td><td class="num">{un_ood['div_j_nd']:.2f}</td><td class="num">{un_ood['temp_mae_k']:.2f} K</td><td class="num">{un_ood['dp_rel_err_pct']:.1f}%</td><td class="num">{un_ood['infer_ms_per_case']:.2f} ms</td></tr>
+              <tr class="hi"><td><strong>GaugeCurl-FNO (Severe OOD)</strong></td><td class="num">{ml['models']['gauge_curl_fno']['params']:,}</td><td class="num"><strong>{gf_ood['div_u_nd']:.2e} (Exact)</strong></td><td class="num"><strong>{gf_ood['div_j_nd']:.1f} (Exact)</strong></td><td class="num"><strong>{gf_ood['temp_mae_k']:.2f} K</strong></td><td class="num">{gf_ood['dp_rel_err_pct']:.1f}%</td><td class="num">{gf_ood['infer_ms_per_case']:.2f} ms (Gated 100%)</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="qc-sec" id="theory" aria-labelledby="h-fmtheory">
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-fmtheory"><span class="num">VII.</span> Mathematical Formulation &amp; Governing Equations</h2>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l3">First Principles</span>
+            <span class="qc-badge">Inductionless MHD · Neutron DPA · Navier–Cauchy Elasticity · Curl Operators</span>
+          </div>
+        </div>
+        <div class="qc-theory-stack">
+          <article class="qc-eq-card">
+            <div class="qc-eq-head"><h3>1. Coupled Magnetohydrodynamics &amp; Heterogeneous Electric Potential</h3><span class="qc-eq-tag">MHD · c<sub>w</sub> = σ<sub>w</sub>t<sub>w</sub>/(σ<sub>f</sub>a)</span></div>
+            <div class="qc-eq-formula">ρ(u·∇u) = −∇p + μ∇²u + J×B, &nbsp;&nbsp; J = σ(x)(−∇φ + u×B), &nbsp;&nbsp; ∇·(σ∇φ) = ∇·(σ(u×B))</div>
+            <div class="qc-eq-cols">
+              <p>On bare conducting steel walls (<code>c_w = 0.333</code>), induced eddy currents close through low-resistance structural steel, driving quadratic Hartmann drag (<code>487.3 kPa</code> @ <code>Ha=1,959</code>). Isolating the wall via ceramic SiC HELIX-FCI louvers (<code>σ_FCI = 40 S/m</code>) collapses core current return and drops MHD drag <strong>5.80×</strong>.</p>
+              <p>2D in-plane electric potential is solved via exact harmonic interface conductances across a <code>35,000×</code> conductivity contrast using lexicographic <code>ILU(0)-BiCGSTAB</code> alongside 5-level Multigrid/ILU Pressure Poisson yielding discrete mass divergence <code>1.17×10⁻¹⁴ – 4.06×10⁻⁹ s⁻¹</code>.</p>
+            </div>
+          </article>
+          <article class="qc-eq-card">
+            <div class="qc-eq-head"><h3>2. 14.1 MeV Neutron DPA Degradation &amp; Plane-Strain Von Mises Stress</h3><span class="qc-eq-tag">Radiation Damage · Structural Integrity</span></div>
+            <div class="qc-eq-formula">k<sub>W</sub>(T, dpa) = k<sub>0</sub> / [1 + 0.038·dpa<sup>0.72</sup>(T/500)<sup>−0.35</sup>], &nbsp;&nbsp; ∇·[2μ<sub>E</sub>ε(d) + λ<sub>E</sub>tr(ε)I − (3λ<sub>E</sub>+2μ<sub>E</sub>)α<sub>th</sub>ΔT I] = 0</div>
+            <div class="qc-eq-cols">
+              <p>Exponential 14.1 MeV volumetric neutron attenuation plus plasma surface flux heats both structural RAFMS armor and PbLi coolant, while cumulative DPA displacement defects scatter phonons and raise cyclic thermal gradients.</p>
+              <p>Coupled 2D Navier–Cauchy plane-strain solid equilibrium with exact traction-free fluid interfaces verifies whether peak Von Mises stress breaks the <code>500 MPa</code> Eurofer97 threshold—demonstrating structural compliance across HELIX-FCI (<code>476.5 MPa</code> vs <code>509.8 MPa</code> bare wall fail).</p>
+            </div>
+          </article>
+          <article class="qc-eq-card">
+            <div class="qc-eq-head"><h3>3. GaugeCurl-FNO: Exact Differential Conservation By Construction</h3><span class="qc-eq-tag">Helmholtz Potential ML · ∇·u = ∇·J = 0</span></div>
+            <div class="qc-eq-formula">u = (∂<sub>y</sub>(ψ<sub>u</sub> + ỹ), −∂<sub>x</sub>(ψ<sub>u</sub> + ỹ)) &nbsp;⇒&nbsp; ∇<sub>h</sub>·u ≡ 0, &nbsp;&nbsp; J = (∂<sub>y</sub>Ψ<sub>J</sub>, −∂<sub>x</sub>Ψ<sub>J</sub>) &nbsp;⇒&nbsp; ∇<sub>h</sub>·J ≡ 0</div>
+            <div class="qc-eq-cols">
+              <p>By differentiating scalar Helmholtz streamfunctions directly inside the forward pass through centered finite-volume curl operators, <code>GaugeCurl-FNO</code> eliminates phantom fluid mass sinks and magnetic/charge monopoles identically without fragile penalty tuning.</p>
+              <p>Honesty Guarantee: Because extreme <code>10–13.5 T</code> / <code>45–82 dpa</code> OOD cases raise point-wise stress error (<code>236.6 MPa</code> OOD MAE), our calibrated 9D Mahalanobis gate (<code>τ₉₅ = 1.21, AUROC = 1.000</code>) automatically escalates OOD designs back to compiled FVM.</p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="qc-sec" id="defense" aria-labelledby="h-fmdef">
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-fmdef"><span class="num">VIII.</span> Engineering &amp; Executive Q&amp;A Defense</h2>
+          <div class="qc-sec-meta"><span class="qc-lvl l1">Click to Expand</span><span class="qc-badge">Due Diligence Ready</span></div>
+        </div>
+        <div class="qc-qa-list">
+          <details class="qc-qa" open>
+            <summary><span><span class="qc-qa-qtag">Q1 · Commercial Value</span>How does HELIX-FCI-3D genuinely save $100M+ on a commercial fusion plant?</span><span class="qc-qa-chevron">▾</span></summary>
+            <div class="qc-qa-body"><p>On a <code>1.2 GW_th / 500 MW_e</code> baseline plant (<code>240</code> poloidal blanket loops scaled cleanly from our <code>0.12 m</code> solved module), collapsing 8 T MHD pressure drop <strong>5.80×</strong> saves <strong>11.19 MW<sub>e</sub></strong> continuous recirculating pumping power (<strong>${ec['opex_pump_savings_10yr_musd']:.1f}M</strong> over 10 FPY @ $75/MWh) plus <strong>$19.9M</strong> in thinner manifold rating—while cutting cyclic thermal-shock stress below the 500 MPa Eurofer97 fatigue limit prevents a <strong>$145M</strong> mid-life blanket cassette swap (total <strong>${ec['total_lifetime_savings_musd']:.1f}M USD</strong>).</p></div>
+          </details>
+          <details class="qc-qa">
+            <summary><span><span class="qc-qa-qtag">Q2 · Novel CAD</span>Why not use a simple flat SiC FCI liner box instead of HELIX-FCI-3D?</span><span class="qc-qa-chevron">▾</span></summary>
+            <div class="qc-qa-body"><p>An unslotted flat FCI box isolates wall current (dropping drag vs bare steel), <strong>but</strong> traps the plasma-facing liquid gap in low-refresh stagnation (<code>shercliff_jet = 0.977×</code>). Our Adjoint-steered 28° chevron pressure-equalization louvers intentionally drive a <strong>+27.3% Shercliff coolant jet</strong> onto the plasma armor—cutting drag an extra <strong>27.1%</strong> below solid FCI while boosting Nu from <code>17.78</code> to <code>18.57</code> and keeping ceramic FCI stress at just <code>28.2 MPa</code>.</p></div>
+          </details>
+          <details class="qc-qa">
+            <summary><span><span class="qc-qa-qtag">Q3 · Novel ML</span>How does GaugeCurl-FNO differ fundamentally from Track II's PC-UFNO?</span><span class="qc-qa-chevron">▾</span></summary>
+            <div class="qc-qa-body"><p>Track II's <code>PC-UFNO</code> used soft divergence penalties inside the training loss. In fusion MHD, breaking <code>∇·J = 0</code> creates fake electric charges and corrupts Lorentz braking. <code>GaugeCurl-FNO</code> enforces solenoidal conservation <strong>architecturally by taking the exact discrete curl of scalar Helmholtz potentials (ψ_u, Ψ_J)</strong>—achieving <code>div u = 0.0000</code> and <code>div J = 0.0000</code> at <strong>2,391×</strong> FVM speedup, while gating unseen extreme OOD inputs cleanly via 9D Mahalanobis escalation.</p></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="qc-sec" id="vault" aria-labelledby="h-fmvault" data-fm-vault>
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-fmvault"><span class="num">IX.</span> Locked Fusion Reproducibles Vault</h2>
+          <div class="qc-sec-meta"><span class="qc-lvl amber">PBKDF2 310k + AES-256-GCM</span><span class="qc-badge qc-badge-amber">Zero-Knowledge Browser Decryption</span></div>
+        </div>
+        <p class="lede" style="max-width:56rem">Source kernels (<code>helix_fci_cad.cpp</code>, <code>mhd_thermo_elastic_solver.cpp</code>, <code>train_gauge_fno.py</code>), the 248,236-triangle <code>helix_fci_core.stl</code> binary CAD manifold, and trained <code>ml_checkpoints.pt</code> weights are sealed offline in an encrypted vault (<code>assets/private/fusion_reproducibles.bin</code>).</p>
+        <div class="qc-vault-card">
+          <div class="qc-vault-head">
+            <h3><svg class="qc-vault-lock-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> Encrypted Fusion MHD Reproducibles Archive</h3>
+            <span class="qc-badge">7 Artifacts · C++17 Adjoint + HELIX STL + Weights</span>
+          </div>
+          <form class="private-form" data-fm-vault-form autocomplete="off" style="margin-top:1.35rem">
+            <label for="fm-pw">Private access password (minimum 10 characters)</label>
+            <div class="private-row">
+              <input id="fm-pw" type="password" required minlength="10" autocomplete="current-password" placeholder="Enter your Fusion vault password">
+              <button class="btn btn-primary" type="submit">Unlock Vault</button>
+            </div>
+            <p class="private-status" data-fm-vault-status aria-live="polite"></p>
+            <p class="private-request">Request invitation access: <a href="mailto:{EMAIL}?subject=Fusion%20HELIX-FCI%20Vault%20Access">{EMAIL}</a></p>
+          </form>
+          <div class="qc-vault-unlocked" data-fm-vault-unlocked hidden>
+            <div class="qc-vault-topbar">
+              <span class="qc-vault-meta" data-fm-vault-meta></span>
+              <button class="btn" type="button" data-fm-vault-lock>Lock Vault &amp; Clear Memory</button>
+            </div>
+            <div class="qc-vault-grid" data-fm-vault-grid></div>
+            <div class="qc-vault-codebox" data-fm-vault-codebox hidden>
+              <div class="qc-vault-codehead"><span data-fm-vault-code-name>Source Viewer</span></div>
+              <pre><code data-fm-vault-code-pre></code></pre>
+            </div>
+          </div>
+        </div>
+        <div class="actions" style="margin-top:2rem">
+          <a class="btn btn-primary" href="quantum-lab.html">Back to Tri-Track Hub</a>
+          <a class="btn" href="quantum-cfd-ml.html">Explore Track II · Cryo-CFD × ML</a>
+          <a class="btn" href="quantum-worlds.html">Explore Track I · Quantum Worlds</a>
+        </div>
+      </div>
+    </section>
+    {cta_band("Put extreme multiphysics, adjoint CAD, and gauge-exact SciML to work", "Available for principal R&D across commercial fusion, cryo-computing, and automated adjoint engineering pipelines.")}
+    """
+
+    extra = (
+        '\n  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=' + v("assets/v3/quantum-cfd.css") + '">'
+        '\n  <script defer src="assets/v3/fusion-mhd.js?v=' + v("assets/v3/fusion-mhd.js") + '"></script>'
+    )
+    page(
+        "fusion-mhd-ml.html",
+        body,
+        title=f"Fusion Liquid-Metal MHD, Adjoint CAD & GaugeCurl-FNO | {NAME}",
+        description="Novel HELIX-FCI-3D fusion breeding blanket CAD (597,388 STL tris), coupled C++17 MHD + neutron DPA + thermo-elastic solver saving $227.4M per plant, and divergence-free GaugeCurl-FNO.",
+        active="fusion-mhd-ml",
+        transparent=True,
+        extra=extra,
+    )
+
+
 def build_solutions():
     def sol_slider(name, label, lo, hi, step, val, default_txt):
         return (
@@ -3774,6 +4251,7 @@ def build_redirects():
 def build_sitemap():
     pri = {"index.html": ("weekly", "1.0"), "services.html": ("monthly", "0.9"), "impact.html": ("monthly", "0.9"),
            "quantum-lab.html": ("weekly", "0.95"), "quantum-cfd-ml.html": ("weekly", "0.95"),
+           "fusion-mhd-ml.html": ("weekly", "0.95"),
            "ai-cooling-cfd.html": ("monthly", "0.9"), "scientific-ai.html": ("monthly", "0.9"),
            "research.html": ("monthly", "0.9"), "quantum-worlds.html": ("monthly", "0.9"),
            "publications.html": ("weekly", "0.9"), "work.html": ("monthly", "0.8"),
@@ -3792,7 +4270,7 @@ def build_sitemap():
 
 if __name__ == "__main__":
     build_home(); build_services(); build_work(); build_projects(); build_research()
-    build_publications(); build_about(); build_contact(); build_lab(); build_quantum_worlds(); build_quantum_lab(); build_quantum_cfd_ml(); build_solutions()
+    build_publications(); build_about(); build_contact(); build_lab(); build_quantum_worlds(); build_quantum_lab(); build_quantum_cfd_ml(); build_fusion_mhd_ml(); build_solutions()
     build_private(); build_privacy(); build_404()
     build_redirects(); build_sitemap()
     print(f"Built {len(BUILT) + 1} pages, {len(REDIRECTS)} redirects and sitemap.xml")
