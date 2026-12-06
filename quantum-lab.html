@@ -31,12 +31,12 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="assets/v3/site.css?v=165c7098">
-  <script defer src="assets/v3/site.js?v=ea7bfab7"></script>
+  <link rel="stylesheet" href="assets/v3/site.css?v=bf375cb2">
+  <script defer src="assets/v3/site.js?v=26a30547"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
-  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=cbd84269">
-  <script defer src="assets/v3/quantum-cfd.js?v=9176aae6"></script>
-  <script defer src="assets/v3/fusion-mhd.js?v=988d6319"></script>
+  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=140d1660">
+  <script defer src="assets/v3/quantum-cfd.js?v=fb446f8b"></script>
+  <script defer src="assets/v3/fusion-mhd.js?v=93883b43"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -206,7 +206,7 @@
         </div>
         <div class="qc-intuition">
           <span class="qc-intuition-k">Physical Intuition</span>
-          <p>Why does classical CFD mispredict cryogenic cold plates? Standard solvers assume smooth boundary temperature (<code>R_K = 0</code>) and constant room-temperature heat capacity. At 18 K, phonon freeze-out cuts solid heat capacity to <strong>1.13%</strong> of Dulong–Petit (driving a <strong>6.28×</strong> faster lumped cooldown <code>τ₉₀</code>) while Kapitza acoustic resistance inserts up to a <strong>+2.72 K</strong> jump directly across solid–helium walls.</p>
+          <p>Why does classical CFD mispredict cryogenic cold plates? Standard solvers assume smooth boundary temperature (<code>R<sub>K</sub> = 0</code>) and constant room-temperature heat capacity. At 18 K, phonon freeze-out cuts solid heat capacity to <strong>1.13%</strong> of Dulong–Petit (driving a <strong>6.28×</strong> faster lumped cooldown <code>τ₉₀</code>) while Kapitza acoustic resistance inserts up to a <strong>+2.72 K</strong> jump directly across solid–helium walls.</p>
         </div>
       </div>
     </section>
@@ -242,7 +242,7 @@
             </div>
             <div class="qc-scale-cell">
               <span>Governing Equation</span>
-              <strong data-scale-eq>q = (T_s − T_f) / R_K, R_K = R_K0 / T_Γ³</strong>
+              <strong data-scale-eq>q = (T<sub>s</sub> − T<sub>f</sub>) / R<sub>K</sub>, R<sub>K</sub> = R<sub>K0</sub> / T<sub>Γ</sub>³</strong>
             </div>
             <div class="qc-scale-cell">
               <span>Numerical Invariant</span>
@@ -294,7 +294,7 @@
             <p>Every geometric topology flows autonomously from implicit equations into watertight discretization and formal grid studies.</p>
             <ul>
               <li>6-tetrahedra Marching Tetrahedra extracts <code>160,804</code> watertight STL facets with BFS percolation healing.</li>
-              <li>Three-grid Richardson extrapolation certifies ΔP spatial order <code>p_obs = 2.08</code> (<code>GCI = 7.05%</code>).</li>
+              <li>Three-grid Richardson extrapolation certifies ΔP spatial order <code>p<sub>obs</sub> = 2.08</code> (<code>GCI = 7.05%</code>).</li>
             </ul>
           </article>
 
@@ -329,7 +329,7 @@
               <tr><td><strong>Track II · SciML Surrogate</strong></td><td>Darcy-Scaled PC-UFNO + 10D Mahalanobis Gate</td><td class="num">509× Speedup · 0.947 OOD AUROC</td><td>Open Benchmark</td><td><a href="quantum-cfd-ml.html#sciml">Compare Models →</a></td></tr>
               <tr class="qc-row-analytical"><td><strong>Cryo Reproducibles Vault</strong></td><td>PBKDF2 310k + AES-256-GCM Encrypted Bundle</td><td class="num">C++17 · .stl · .pt · 24-Slide Deck</td><td>Password Gated</td><td><a href="quantum-cfd-ml.html#vault">Unlock Cryo Vault →</a></td></tr>
               <tr><td><strong>Track III · HELIX-FCI-3D MHD</strong></td><td>5-Level MG NS + φ-Poisson + DPA + Stress + Adjoint</td><td class="num">Hartmann L₂ 0.37% · 5.80× ΔP Drop</td><td>Open Explorer</td><td><a href="fusion-mhd-ml.html#mhd">Inspect 4 Physics →</a></td></tr>
-              <tr><td><strong>Track III · GaugeCurl-FNO</strong></td><td>Helmholtz Streamfunction Curl (∇·u = 0, ∇·J = 0)</td><td class="num">2,486× Speedup · $227.4M Plant Saved</td><td>Open Benchmark</td><td><a href="fusion-mhd-ml.html#ml">Compare Operators →</a></td></tr>
+              <tr><td><strong>Track III · GaugeCurl-FNO</strong></td><td>Helmholtz Streamfunction Curl (∇·u = 0, ∇·J = 0)</td><td class="num">2,486× Speedup · $49.20M/yr Plant Gain</td><td>Open Benchmark</td><td><a href="fusion-mhd-ml.html#ml">Compare Operators →</a></td></tr>
               <tr class="qc-row-analytical"><td><strong>Fusion Reproducibles Vault</strong></td><td>PBKDF2 310k + AES-256-GCM Encrypted Bundle</td><td class="num">HELIX CAD · C++17 Adjoint · Weights</td><td>Password Gated</td><td><a href="fusion-mhd-ml.html#vault">Unlock Fusion Vault →</a></td></tr>
               <tr><td><strong>PI &amp; Client Dossier</strong></td><td>Browser-Decrypted AES-256-GCM Portfolio</td><td class="num">Confidential Briefs &amp; Working Notes</td><td>Password Gated</td><td><a href="private.html">Open Dossier →</a></td></tr>
             </tbody>

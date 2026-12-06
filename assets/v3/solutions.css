@@ -895,23 +895,17 @@
 
 .sol-subnav-links {
   display: flex;
-  flex-wrap: nowrap;
-  gap: .35rem;
-  overflow-x: auto;
-  padding: .62rem 0;
-  scrollbar-width: none;
-}
-
-.sol-subnav-links::-webkit-scrollbar {
-  display: none;
+  flex-wrap: wrap;
+  gap: .28rem .4rem;
+  padding: .58rem 0;
 }
 
 .sol-subnav-links a {
   flex: 0 0 auto;
-  padding: .34rem .72rem;
+  padding: .3rem .6rem;
   border: 1px solid transparent;
   border-radius: 2px;
-  font: 500 .78rem/1.25 var(--sans);
+  font: 500 .75rem/1.25 var(--sans);
   color: var(--ink-2);
   text-decoration: none;
   white-space: nowrap;

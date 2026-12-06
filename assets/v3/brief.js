@@ -7,8 +7,8 @@
   const status = form.querySelector('[data-brief-status]');
   const to = form.dataset.to;
   const endpoint = (form.dataset.endpoint || '').trim();
-  let via = 'gmail';
-  form.querySelectorAll('button[type="submit"]').forEach(b => b.addEventListener('click', () => { via = b.dataset.via; }));
+  let via = 'gmail', clickedBtn = null;
+  form.querySelectorAll('button[type="submit"]').forEach(b => b.addEventListener('click', () => { via = b.dataset.via; clickedBtn = b; }));
 
   /* Optional URL query prefill (e.g. from sprints.html / ai-cooling-cfd.html) */
   try {
@@ -73,8 +73,16 @@
     }
 
     if (via === 'copy') {
-      try { await navigator.clipboard.writeText(`To: ${to}\nSubject: ${subject}\n\n${body}`); status.textContent = `Brief copied. Paste it into an email to ${to}.`; }
-      catch { status.textContent = `Copying is blocked in this browser. Please write to ${to}.`; }
+      try {
+        await navigator.clipboard.writeText(`To: ${to}\nSubject: ${subject}\n\n${body}`);
+        status.textContent = `Brief copied. Paste it into an email to ${to}.`;
+        if (clickedBtn) {
+          const orig = clickedBtn.dataset.origLabel || clickedBtn.textContent;
+          clickedBtn.dataset.origLabel = orig;
+          clickedBtn.textContent = 'Copied';
+          setTimeout(() => { clickedBtn.textContent = orig; }, 2000);
+        }
+      } catch { status.textContent = `Copying is blocked in this browser. Please write to ${to}.`; }
       return;
     }
 

@@ -1336,45 +1336,45 @@ def build_quantum_worlds():
         )
 
     atlas_items = [
-        ("qm-qft", "QM -> QFT", "τ_DP ~ ħ / E_G",
+        ("qm-qft", "QM -> QFT", "τ<sub>DP</sub> ~ ħ / E<sub>G</sub>",
          "Measurement, objective collapse and relativistic causality",
          "Schrödinger evolution preserves norm and superposition globally, yet detectors record single classical branches. Whether decoherence suffices or gravity seeds nonlinear stochastic state reduction at the Diósi–Penrose self-energy threshold without violating microcausality remains unsettled.",
-         "iħ ∂ₜ|ψ⟩ = Ĥ|ψ⟩  vs.  ΔE_G ~ G_N m² / R",
+         "iħ ∂<sub>t</sub>|ψ⟩ = Ĥ|ψ⟩  vs.  ΔE<sub>G</sub> ~ G<sub>N</sub> m² / R",
          [("Interactive QM solver", "#regime-1"), ("Covariant phase space", "projects/quantum-phase-space.html")]),
-        ("qft-gr", "QFT -> Gravity", "ρ_vac vs. ρ_Λ",
+        ("qft-gr", "QFT -> Gravity", "ρ<sub>vac</sub> vs. ρ<sub>Λ</sub>",
          "Vacuum energy and the 120-order cosmological constant gap",
-         "Summing zero-point fluctuations of quantum fields up to Planckian or electroweak cutoffs produces an effective stress tensor ~Λ_UV⁴ that gravitates by 60 to 120 orders of magnitude more strongly than the observed late-time acceleration.",
-         "⟨T̂_μν⟩_vac ~ −ρ_vac g_μν,   ρ_vac / ρ_obs ~ 10¹²⁰",
+         "Summing zero-point fluctuations of quantum fields up to Planckian or electroweak cutoffs produces an effective stress tensor ~Λ<sub>UV</sub>⁴ that gravitates by 60 to 120 orders of magnitude more strongly than the observed late-time acceleration.",
+         "⟨T̂<sub>μν</sub>⟩<sub>vac</sub> ~ −ρ<sub>vac</sub> g<sub>μν</sub>,   ρ<sub>vac</sub> / ρ<sub>obs</sub> ~ 10¹²⁰",
          [("RG flow & cutoff lab", "#regime-2"), ("Running Hubble analysis", "projects/running-hubble.html")]),
-        ("qft-gr", "QFT -> Gravity", "μ > M_P",
+        ("qft-gr", "QFT -> Gravity", "μ > M<sub>P</sub>",
          "Perturbative non-renormalizability of Einstein–Hilbert gravity",
-         "Because Newton's constant carries negative mass dimension [G_N] = M⁻², radiative graviton loops generate curvature counterterms R², R_μν R^μν and higher powers at every loop order, asking whether asymptotic safety, higher derivatives or extended objects tame the UV.",
-         "S_eff = ∫ d⁴x √−g [ M_P² R/2 + c₁ R² + c₂ R_μν² + O(R³/M_P²) ]",
+         "Because Newton's constant carries negative mass dimension [G<sub>N</sub>] = M⁻², radiative graviton loops generate curvature counterterms R², R<sub>μν</sub> R<sup>μν</sup> and higher powers at every loop order, asking whether asymptotic safety, higher derivatives or extended objects tame the UV.",
+         "S<sub>eff</sub> = ∫ d⁴x √−g [ M<sub>P</sub>² R/2 + c₁ R² + c₂ R<sub>μν</sub>² + O(R³/M<sub>P</sub>²) ]",
          [("RG beta flows", "#regime-2"), ("3-loop SUSY HCD", "https://arxiv.org/abs/2509.06799")]),
-        ("bh-qg", "Horizons -> QG", "t = t_Page",
+        ("bh-qg", "Horizons -> QG", "t = t<sub>Page</sub>",
          "Microstate unitarity, firewalls and the interior behind the horizon",
-         "Quantum extremal surfaces and replica wormholes reproduce the unitary Page curve envelope from semiclassical path integrals, but they leave open how the exp(S_BH) microstates dynamically encode radiation correlations and whether infalling observers cross a smooth horizon or a Planckian structure.",
-         "S(ℛ) = min_I ext_I [ Area(∂I)/(4G_N ħ) + S_bulk(ℛ ∪ I) ]",
+         "Quantum extremal surfaces and replica wormholes reproduce the unitary Page curve envelope from semiclassical path integrals, but they leave open how the exp(S<sub>BH</sub>) microstates dynamically encode radiation correlations and whether infalling observers cross a smooth horizon or a Planckian structure.",
+         "S(ℛ) = min<sub>I</sub> ext<sub>I</sub> [ Area(∂I)/(4G<sub>N</sub> ħ) + S<sub>bulk</sub>(ℛ ∪ I) ]",
          [("Kruskal & Page lab", "#regime-3"), ("BH microstates paper", "https://doi.org/10.3103/S088459132504004X")]),
-        ("bh-qg", "Horizons -> QG", "ℓ → ℓ_P",
+        ("bh-qg", "Horizons -> QG", "ℓ → ℓ<sub>P</sub>",
          "Resolution of classical curvature singularities and horizonless solitons",
          "Penrose–Hawking theorems guarantee geodesic incompleteness inside trapped surfaces under classical energy conditions. Compactified solitons (topological stars), minimal-length GUP phase deformations and quantum bounces aim to replace singularities with finite-curvature cores.",
-         "g_yy(r) = 1 − r_B / r  (r_B > r_S)   or   Δx ≥ ħ√β",
+         "g<sub>yy</sub>(r) = 1 − r<sub>B</sub> / r  (r<sub>B</sub> > r<sub>S</sub>)   or   Δx ≥ ħ√β",
          [("Solitons & GUP lab", "#regime-4"), ("Topological stars", "https://arxiv.org/abs/2405.16190")]),
         ("cosmo", "Cosmology", "H ~ 10¹³ GeV",
          "Moduli stabilization, the de Sitter swampland and cosmic inflation",
          "Positive vacuum energy in flux compactifications demands balancing non-perturbative superpotentials, warping and uplift against runaway decompactification. Near the Kähler stability wall, single-field slow-roll breaks down before reaching asymptotic flatness.",
-         "U_σ(σ_c) = U_σσ(σ_c) = 0,   V_eff ~ D / σ^p + …",
+         "U<sub>σ</sub>(σ<sub>c</sub>) = U<sub>σσ</sub>(σ<sub>c</sub>) = 0,   V<sub>eff</sub> ~ D / σ<sup>p</sup> + …",
          [("Kähler stability wall", "lab.html#kahler"), ("Paper arXiv:2611.08491", "https://arxiv.org/abs/2611.08491")]),
-        ("bh-qg", "Horizons -> QG", "g_μν ← |Ψ⟩",
+        ("bh-qg", "Horizons -> QG", "g<sub>μν</sub> ← |Ψ⟩",
          "Background independence, the problem of time and holographic emergence",
-         "Quantizing the metric directly turns the Hamiltonian constraint into the timeless Wheeler–DeWitt equation ĤΨ[h_ij] = 0 with no external clock. In AdS holography, bulk connectivity and Ryu–Takayanagi area appear instead to crystallize out of boundary entanglement.",
-         "Ĥ_⊥ Ψ[h_ij, φ] = 0   ↔   S(A) = Area(γ_A) / (4G_N ħ)",
+         "Quantizing the metric directly turns the Hamiltonian constraint into the timeless Wheeler–DeWitt equation ĤΨ[h<sub>ij</sub>] = 0 with no external clock. In AdS holography, bulk connectivity and Ryu–Takayanagi area appear instead to crystallize out of boundary entanglement.",
+         "Ĥ<sub>⊥</sub> Ψ[h<sub>ij</sub>, φ] = 0   ↔   S(A) = Area(γ<sub>A</sub>) / (4G<sub>N</sub> ħ)",
          [("RT wedge explorer", "#regime-4"), ("Emergent f(T) gravity", "projects/emergent-ft-gravity.html")]),
         ("cosmo", "Cosmology", "δφ / φ ~ 10⁻⁵",
          "Quantum-to-classical transition of primordial fluctuations and non-Gaussianity",
          "The temperature anisotropies imaged by ACT DR6 and galaxy clustering in DESI DR2 trace vacuum fluctuations stretched across the inflationary horizon. Explaining exact pointer-basis decoherence and ultraviolet sound-cone signatures tests deformed phase-space physics directly against cosmological data.",
-         "Δ_ζ²(k) = H² / (8π² M_P² ε c_s),   n_s, r, f_NL",
+         "Δ<sub>ζ</sub>²(k) = H² / (8π² M<sub>P</sub>² ε c<sub>s</sub>),   n<sub>s</sub>, r, f<sub>NL</sub>",
          [("Deformed phase space", "projects/quantum-phase-space.html"), ("ACT DR6 & DESI DR2", "projects/inflation-act-desi.html")]),
     ]
     atlas_html = ""
@@ -1382,9 +1382,9 @@ def build_quantum_worlds():
         l_html = "".join(f'<a href="{href}">{e(lbl)}</a>' for lbl, href in links)
         atlas_html += f"""
           <li class="qw-problem" data-regime="{reg}" data-filter-item="{reg}">
-            <div class="qw-problem-top"><span class="qw-problem-regime">{e(reg_lbl)}</span><span class="qw-problem-scale">{e(scale_lbl)}</span></div>
+            <div class="qw-problem-top"><span class="qw-problem-regime">{e(reg_lbl)}</span><span class="qw-problem-scale">{scale_lbl}</span></div>
             <h3>{e(title)}</h3>
-            <p>{e(text)}</p>
+            <p>{text}</p>
             <div class="qw-problem-eq">{eq}</div>
             <div class="qw-problem-links">{l_html}</div>
           </li>"""
@@ -1408,7 +1408,7 @@ def build_quantum_worlds():
         ("frontier", "Frontier R&D · 5–15 yrs", "Quantum Error Correction",
          "Holographic Tensor-Network & qLDPC Fault-Tolerant Architecture",
          "The AdS bulk-boundary Ryu–Takayanagi correspondence maps geometrically onto erasure-resilient quantum codes (HaPPY / MERA lattices), guiding logical qubit encoding, stabilizer placement, and syndrome decoding.",
-         "Transfer: S(A) = Area(γ_A)/(4G_Nħ) entanglement-wedge code capacity",
+         "Transfer: S(A) = Area(γ<sub>A</sub>)/(4G<sub>N</sub>ħ) entanglement-wedge code capacity",
          [("Interactive RT Wedge", "#regime-4"), ("Lab Workbench", "lab.html")]),
         ("frontier", "Frontier R&D · 5–15 yrs", "Precision Quantum Metrology",
          "Cold-Atom Interferometers & Optomechanical Planck-Scale Bounds",
@@ -1418,17 +1418,17 @@ def build_quantum_worlds():
         ("frontier", "Frontier R&D · 5–15 yrs", "Space Observatories & GW",
          "Gravitational-Wave Horizon Echoes & Primordial Compact-Object Templates",
          "Horizonless 5D topological star solitons and bounce-generated primordial black holes shift quasinormal ringdown modes and stochastic nanohertz backgrounds targeted by LISA, pulsar timing arrays, and 3G interferometers.",
-         "Transfer: Compactified cap metrics g_yy(r) = 1 − r_B/r → GW templates",
+         "Transfer: Compactified cap metrics g<sub>yy</sub>(r) = 1 − r<sub>B</sub>/r → GW templates",
          [("Topological Stars", "https://arxiv.org/abs/2405.16190"), ("PBHs & PTA Signals", "projects/pbh-sigw-bounce.html")]),
         ("future", "Far-Future Horizon · 15+ yrs", "Thermodynamic & Optical Computing",
          "Analogue-Gravity Photonic Processors & Landauer-Limit Reversible Logic",
-         "Deformed effective sound cones (c_s < 1) in nonlinear metamaterials mimic curved causal horizons for all-optical signal trapping, while fast-scrambling saturation theorems bound dissipation in extreme reversible chips.",
-         "Transfer: Scrambling time t_scr ∝ ln S & Hessian optical horizon",
+         "Deformed effective sound cones (c<sub>s</sub> < 1) in nonlinear metamaterials mimic curved causal horizons for all-optical signal trapping, while fast-scrambling saturation theorems bound dissipation in extreme reversible chips.",
+         "Transfer: Scrambling time t<sub>scr</sub> ∝ ln S & Hessian optical horizon",
          [("Horizon Lab", "#regime-3"), ("3-Loop RG Regularization", "https://arxiv.org/abs/2509.06799")]),
         ("future", "Far-Future Horizon · 15+ yrs", "Deep-Space Power & Metric Limits",
          "Autonomous Nuclear/RTG Thermal Craft & Vacuum Engineering Feasibility",
          "Rigorous Casimir zero-point stress analysis and Kähler moduli no-go walls separate realizable closed-loop space-power radiators and orbital propulsion from unphysical vacuum-extraction claims.",
-         "Transfer: U_σ = U_σσ = 0 stability bounds + Bayesian mission autonomy",
+         "Transfer: U<sub>σ</sub> = U<sub>σσ</sub> = 0 stability bounds + Bayesian mission autonomy",
          [("Deep-Space Power", "projects/deep-space-power.html"), ("Kähler Stability Wall", "https://arxiv.org/abs/2611.08491")]),
     ]
     apps_html = ""
@@ -1466,9 +1466,9 @@ def build_quantum_worlds():
         </div>
         <aside class="qw-hero-meta" aria-label="Fundamental constants and Planck scales">
           <dl>
-            <div><dt>Planck length ℓ_P</dt><dd>1.616 × 10⁻³⁵ m</dd></div>
-            <div><dt>Planck mass M_P</dt><dd>1.221 × 10¹⁹ GeV</dd></div>
-            <div><dt>Vacuum discrepancy</dt><dd>ρ_QFT / ρ_Λ ~ 10¹²⁰</dd></div>
+            <div><dt>Planck length ℓ<sub>P</sub></dt><dd>1.616 × 10⁻³⁵ m</dd></div>
+            <div><dt>Planck mass M<sub>P</sub></dt><dd>1.221 × 10¹⁹ GeV</dd></div>
+            <div><dt>Vacuum discrepancy</dt><dd>ρ<sub>QFT</sub> / ρ<sub>Λ</sub> ~ 10¹²⁰</dd></div>
             <div><dt>Numerical engines</dt><dd>CN PDE · RK4 · QES · RT</dd></div>
           </dl>
         </aside>
@@ -1507,7 +1507,7 @@ def build_quantum_worlds():
       <section class="qw-section" id="cube" aria-labelledby="h-cube">
         <div class="qw-header-row">
           <h2 id="h-cube"><span class="n">0.</span> The Bronstein Cube of Physical Theories</h2>
-          <span class="qw-regime-tag">Axis toggles: 1/c, ħ, G_N</span>
+          <span class="qw-regime-tag">Axis toggles: 1/c, ħ, G<sub>N</sub></span>
         </div>
         <p class="qw-intro">Fundamental physics inhabits a three-parameter cube spanned by relativistic causality (<i>c</i>⁻¹), quantum discreteness (<i>ħ</i>), and dynamical spacetime curvature (<i>G</i><sub>N</sub>). Toggle any constant below to move between effective theories and see where each description loses consistency.</p>
         <div class="qw-cube-grid" data-qw-cube>
@@ -1520,12 +1520,12 @@ def build_quantum_worlds():
             <div class="qw-const-switches" role="group" aria-label="Toggle physical constants">
               <button class="qw-switch" type="button" data-const="c" aria-pressed="true"><strong>1 / c</strong><span>Finite causal cone</span></button>
               <button class="qw-switch" type="button" data-const="h" aria-pressed="true"><strong>ħ</strong><span>Quantum commutator</span></button>
-              <button class="qw-switch" type="button" data-const="g" aria-pressed="false"><strong>G_N</strong><span>Metric backreaction</span></button>
+              <button class="qw-switch" type="button" data-const="g" aria-pressed="false"><strong>G<sub>N</sub></strong><span>Metric backreaction</span></button>
             </div>
             <div class="qw-problem-eq" data-cube-eq></div>
             <dl class="qw-kpis" style="margin-top:.95rem">
               <div><dt>Characteristic regime</dt><dd data-cube-scale></dd></div>
-              <div><dt>Boundary problem</dt><dd>Divergence as ℓ → ℓ_P</dd></div>
+              <div><dt>Boundary problem</dt><dd>Divergence as ℓ → ℓ<sub>P</sub></dd></div>
             </dl>
             <p class="qw-note" data-cube-desc style="margin-top:.85rem"></p>
           </div>
@@ -1653,16 +1653,16 @@ def build_quantum_worlds():
             </div>
             <div class="qw-controls">
               <div class="qw-slider-grid">
-                {qw_slider("msusy", "SUSY threshold M_SUSY", 2.4, 5.5, 0.1, 3.3, "2.0 TeV")}
+                {qw_slider("msusy", "SUSY threshold M<sub>SUSY</sub>", 2.4, 5.5, 0.1, 3.3, "2.0 TeV")}
                 {qw_slider("hcd", "3-loop HCD shift δ", -2.5, 2.5, 0.05, 0.4, "0.40")}
-                {qw_slider("cutoff", "UV cutoff log₁₀(Λ_UV)", 3.0, 19.0, 0.2, 16.0, "10^16.0 GeV")}
-                {qw_slider("ytop", "Top Yukawa y_t (Mode 2)", 0.7, 1.35, 0.01, 0.99, "0.99")}
+                {qw_slider("cutoff", "UV cutoff log₁₀(Λ<sub>UV</sub>)", 3.0, 19.0, 0.2, 16.0, "10¹⁶·⁰ GeV")}
+                {qw_slider("ytop", "Top Yukawa y<sub>t</sub> (Mode 2)", 0.7, 1.35, 0.01, 0.99, "0.99")}
               </div>
               <dl class="qw-kpis">
-                <div><dt>Nearest convergence scale</dt><dd data-kpi="mgut">10^16.3 GeV</dd></div>
+                <div><dt>Nearest convergence scale</dt><dd data-kpi="mgut">10¹⁶·³ GeV</dd></div>
                 <div><dt>Coupling triangle miss</dt><dd data-kpi="miss">Δα⁻¹ = 0.00</dd></div>
-                <div><dt>Unified coupling inverse</dt><dd data-kpi="a3gut">α_GUT⁻¹ = 24.5</dd></div>
-                <div><dt>Vacuum ratio ρ_vac / ρ_Λ</dt><dd data-kpi="vac">10^110 × ρ_Λ</dd></div>
+                <div><dt>Unified coupling inverse</dt><dd data-kpi="a3gut">α<sub>GUT</sub>⁻¹ = 24.5</dd></div>
+                <div><dt>Vacuum ratio ρ<sub>vac</sub> / ρ<sub>Λ</sub></dt><dd data-kpi="vac">10¹¹⁰ × ρ<sub>Λ</sub></dd></div>
               </dl>
               <p class="qw-note"><b>Research connection:</b> Three-loop supersymmetric gauge <i>β</i>-functions computed with exponential higher covariant derivative regularization separate genuine anomalous dimensions from scheme-dependent finite shifts.</p>
               <p class="qw-paper-ref">Related paper: <a href="https://arxiv.org/abs/2509.06799">S. K. Singh, Theor. Math. Phys. 229 (2026) · arXiv:2509.06799</a></p>
@@ -1686,7 +1686,7 @@ def build_quantum_worlds():
       <section class="qw-section" id="regime-3" aria-labelledby="h-r3">
         <div class="qw-header-row">
           <h2 id="h-r3"><span class="n">III.</span> Curved Spacetime, Event Horizons &amp; the Page Curve</h2>
-          <span class="qw-regime-tag">Scale r_s = 2GM/c² · Bogoliubov modes &amp; horizon thermodynamics</span>
+          <span class="qw-regime-tag">Scale r<sub>s</sub> = 2GM/c² · Bogoliubov modes &amp; horizon thermodynamics</span>
         </div>
         <p class="qw-intro">Below the Planck density, fields can be quantized consistently on a curved classical background metric. Across a black hole horizon, Kruskal analytic continuation mixes positive- and negative-frequency vacuum modes, converting pure collapse into thermal Hawking radiation—and forcing unitarity to confront geometric information loss along the Page curve.</p>
 
@@ -1734,9 +1734,9 @@ def build_quantum_worlds():
                 {qw_slider("scram", "Island rounding δ_scr", 0.02, 1.2, 0.02, 0.2, "0.20")}
               </div>
               <dl class="qw-kpis">
-                <div><dt>Schwarzschild radius r_s</dt><dd data-kpi="rs">9.3 km</dd></div>
-                <div><dt>Hawking temperature T_H</dt><dd data-kpi="th">1.95×10⁻⁸ K</dd></div>
-                <div><dt>Bekenstein–Hawking S_BH</dt><dd data-kpi="sbh">1.0×10⁷⁸ k_B</dd></div>
+                <div><dt>Schwarzschild radius r<sub>s</sub></dt><dd data-kpi="rs">9.3 km</dd></div>
+                <div><dt>Hawking temperature T<sub>H</sub></dt><dd data-kpi="th">1.95×10⁻⁸ K</dd></div>
+                <div><dt>Bekenstein–Hawking S<sub>BH</sub></dt><dd data-kpi="sbh">1.0×10⁷⁸ k<sub>B</sub></dd></div>
                 <div><dt>Scrambling time t_scr</dt><dd data-kpi="tscr">0.00 s</dd></div>
               </dl>
               <p class="qw-note"><b>Sweep from stellar black holes to primordial PBHs:</b> Drag mass toward 10⁻¹⁹ <i>M</i><sub>☉</sub> (~2×10¹¹ kg) to see <i>T</i><sub>H</sub> cross MeV nuclear scales where evaporation becomes explosive, while S<sub>BH</sub> drops by 38 orders of magnitude.</p>
@@ -1761,7 +1761,7 @@ def build_quantum_worlds():
       <section class="qw-section" id="regime-4" aria-labelledby="h-r4">
         <div class="qw-header-row">
           <h2 id="h-r4"><span class="n">IV.</span> Ultraviolet Completion: Deformed Phase Space, Holography &amp; Moduli</h2>
-          <span class="qw-regime-tag">Scale ℓ_P ~ 1.6×10⁻³⁵ m · Beyond smooth Lorentzian manifolds</span>
+          <span class="qw-regime-tag">Scale ℓ<sub>P</sub> ~ 1.6×10⁻³⁵ m · Beyond smooth Lorentzian manifolds</span>
         </div>
         <p class="qw-intro">At Planckian momenta, several distinct candidate windows open beyond canonical quantum field theory: covariant deformations of symplectic phase space that enforce a minimum length, holographic bulk reconstruction from boundary entanglement wedges, and smooth higher-dimensional solitons paired with flux-compactification stability walls.</p>
 
@@ -1801,14 +1801,14 @@ def build_quantum_worlds():
             <div class="qw-controls">
               <div class="qw-slider-grid">
                 {qw_slider("beta", "GUP deformation β (Mode 1)", 0.0, 0.85, 0.02, 0.36, "0.36")}
-                {qw_slider("theta", "Boundary arc θ_A (Mode 2)", 20, 320, 4, 116, "116°")}
-                {qw_slider("rblob", "Cap radius r_B/r_S (Mode 3)", 0.75, 1.8, 0.05, 1.3, "1.30")}
-                {qw_slider("uplift", "Moduli uplift D/D_crit (Mode 3)", 0.3, 1.5, 0.02, 0.88, "0.88")}
+                {qw_slider("theta", "Boundary arc θ<sub>A</sub> (Mode 2)", 20, 320, 4, 116, "116°")}
+                {qw_slider("rblob", "Cap radius r<sub>B</sub>/r<sub>S</sub> (Mode 3)", 0.75, 1.8, 0.05, 1.3, "1.30")}
+                {qw_slider("uplift", "Moduli uplift D/D<sub>crit</sub> (Mode 3)", 0.3, 1.5, 0.02, 0.88, "0.88")}
               </div>
               <dl class="qw-kpis">
-                <div><dt data-qg-k1-l>Minimal length Δx_min</dt><dd data-qg-k1-v>0.60 ħ/p₀</dd></div>
+                <div><dt data-qg-k1-l>Minimal length Δx<sub>min</sub></dt><dd data-qg-k1-v>0.60 ħ/p₀</dd></div>
                 <div><dt data-qg-k2-l>Deformation β</dt><dd data-qg-k2-v>0.36 p₀⁻²</dd></div>
-                <div><dt data-qg-k3-l>Peak acoustic speed c_s</dt><dd data-qg-k3-v>0.607 c</dd></div>
+                <div><dt data-qg-k3-l>Peak acoustic speed c<sub>s</sub></dt><dd data-qg-k3-v>0.607 c</dd></div>
                 <div><dt data-qg-k4-l>Symplectic bracket</dt><dd data-qg-k4-v>1 + 0.36 p²</dd></div>
               </dl>
               <p class="qw-note"><b>Linked research corpus:</b> Each tab parameterizes an active direction investigated across recent single-author and collaborative publications on effective quantum-gravity phase deformations, soliton caps, and moduli folds.</p>
@@ -2101,7 +2101,7 @@ def build_quantum_lab():
         </div>
         <div class="qc-intuition">
           <span class="qc-intuition-k">Physical Intuition</span>
-          <p>Why does classical CFD mispredict cryogenic cold plates? Standard solvers assume smooth boundary temperature (<code>R_K = 0</code>) and constant room-temperature heat capacity. At 18 K, phonon freeze-out cuts solid heat capacity to <strong>1.13%</strong> of Dulong–Petit (driving a <strong>6.28×</strong> faster lumped cooldown <code>τ₉₀</code>) while Kapitza acoustic resistance inserts up to a <strong>+2.72 K</strong> jump directly across solid–helium walls.</p>
+          <p>Why does classical CFD mispredict cryogenic cold plates? Standard solvers assume smooth boundary temperature (<code>R<sub>K</sub> = 0</code>) and constant room-temperature heat capacity. At 18 K, phonon freeze-out cuts solid heat capacity to <strong>1.13%</strong> of Dulong–Petit (driving a <strong>6.28×</strong> faster lumped cooldown <code>τ₉₀</code>) while Kapitza acoustic resistance inserts up to a <strong>+2.72 K</strong> jump directly across solid–helium walls.</p>
         </div>
       </div>
     </section>
@@ -2137,7 +2137,7 @@ def build_quantum_lab():
             </div>
             <div class="qc-scale-cell">
               <span>Governing Equation</span>
-              <strong data-scale-eq>q = (T_s − T_f) / R_K, R_K = R_K0 / T_Γ³</strong>
+              <strong data-scale-eq>q = (T<sub>s</sub> − T<sub>f</sub>) / R<sub>K</sub>, R<sub>K</sub> = R<sub>K0</sub> / T<sub>Γ</sub>³</strong>
             </div>
             <div class="qc-scale-cell">
               <span>Numerical Invariant</span>
@@ -2189,7 +2189,7 @@ def build_quantum_lab():
             <p>Every geometric topology flows autonomously from implicit equations into watertight discretization and formal grid studies.</p>
             <ul>
               <li>6-tetrahedra Marching Tetrahedra extracts <code>160,804</code> watertight STL facets with BFS percolation healing.</li>
-              <li>Three-grid Richardson extrapolation certifies ΔP spatial order <code>p_obs = 2.08</code> (<code>GCI = 7.05%</code>).</li>
+              <li>Three-grid Richardson extrapolation certifies ΔP spatial order <code>p<sub>obs</sub> = 2.08</code> (<code>GCI = 7.05%</code>).</li>
             </ul>
           </article>
 
@@ -2224,7 +2224,7 @@ def build_quantum_lab():
               <tr><td><strong>Track II · SciML Surrogate</strong></td><td>Darcy-Scaled PC-UFNO + 10D Mahalanobis Gate</td><td class="num">{round(ml['speedup_vs_fvm'])}× Speedup · {ml['ood_trust_gate']['auroc']:.3f} OOD AUROC</td><td>Open Benchmark</td><td><a href="quantum-cfd-ml.html#sciml">Compare Models →</a></td></tr>
               <tr class="qc-row-analytical"><td><strong>Cryo Reproducibles Vault</strong></td><td>PBKDF2 310k + AES-256-GCM Encrypted Bundle</td><td class="num">C++17 · .stl · .pt · 24-Slide Deck</td><td>Password Gated</td><td><a href="quantum-cfd-ml.html#vault">Unlock Cryo Vault →</a></td></tr>
               <tr><td><strong>Track III · HELIX-FCI-3D MHD</strong></td><td>5-Level MG NS + φ-Poisson + DPA + Stress + Adjoint</td><td class="num">Hartmann L₂ 0.37% · 5.80× ΔP Drop</td><td>Open Explorer</td><td><a href="fusion-mhd-ml.html#mhd">Inspect 4 Physics →</a></td></tr>
-              <tr><td><strong>Track III · GaugeCurl-FNO</strong></td><td>Helmholtz Streamfunction Curl (∇·u = 0, ∇·J = 0)</td><td class="num">{round(f_ml['speedup_vs_fvm']):,}× Speedup · $227.4M Plant Saved</td><td>Open Benchmark</td><td><a href="fusion-mhd-ml.html#ml">Compare Operators →</a></td></tr>
+              <tr><td><strong>Track III · GaugeCurl-FNO</strong></td><td>Helmholtz Streamfunction Curl (∇·u = 0, ∇·J = 0)</td><td class="num">{round(f_ml['speedup_vs_fvm']):,}× Speedup · ${f_econ['annual_total_profit_musd']:.2f}M/yr Plant Gain</td><td>Open Benchmark</td><td><a href="fusion-mhd-ml.html#ml">Compare Operators →</a></td></tr>
               <tr class="qc-row-analytical"><td><strong>Fusion Reproducibles Vault</strong></td><td>PBKDF2 310k + AES-256-GCM Encrypted Bundle</td><td class="num">HELIX CAD · C++17 Adjoint · Weights</td><td>Password Gated</td><td><a href="fusion-mhd-ml.html#vault">Unlock Fusion Vault →</a></td></tr>
               <tr><td><strong>PI &amp; Client Dossier</strong></td><td>Browser-Decrypted AES-256-GCM Portfolio</td><td class="num">Confidential Briefs &amp; Working Notes</td><td>Password Gated</td><td><a href="private.html">Open Dossier →</a></td></tr>
             </tbody>
@@ -2588,13 +2588,13 @@ def build_quantum_cfd_ml():
             <div class="qc-btn-group">
               <button type="button" class="qc-chip" data-gci-key="dp_pa" aria-pressed="true">ΔP (GCI 7.05%)</button>
               <button type="button" class="qc-chip" data-gci-key="nu_bulk" aria-pressed="false">Nu (GCI 17.47%)</button>
-              <button type="button" class="qc-chip" data-gci-key="t_max_solid_k" aria-pressed="false">T_max (GCI 19.43%)</button>
-              <button type="button" class="qc-chip" data-gci-key="dt_kapitza_max_k" aria-pressed="false">ΔT_K (GCI 21.76%)</button>
+              <button type="button" class="qc-chip" data-gci-key="t_max_solid_k" aria-pressed="false">T<sub>max</sub> (GCI 19.43%)</button>
+              <button type="button" class="qc-chip" data-gci-key="dt_kapitza_max_k" aria-pressed="false">ΔT<sub>K</sub> (GCI 21.76%)</button>
             </div>
             <div class="qc-btn-group">
               <button type="button" class="qc-chip" data-doe-axis="re_nu" aria-pressed="true">Re vs Nu</button>
               <button type="button" class="qc-chip" data-doe-axis="poro_dp" aria-pressed="false">Porosity vs log₁₀ ΔP</button>
-              <button type="button" class="qc-chip" data-doe-axis="tin_dtk" aria-pressed="false">T_in vs Kapitza ΔT_K</button>
+              <button type="button" class="qc-chip" data-doe-axis="tin_dtk" aria-pressed="false">T<sub>in</sub> vs Kapitza ΔT<sub>K</sub></button>
               <button type="button" class="qc-chip" data-doe-axis="re_ebal" aria-pressed="false">First-Law Conservation</button>
             </div>
           </div>
@@ -2765,10 +2765,10 @@ def build_quantum_cfd_ml():
           <article class="qc-method-card">
             <span class="qc-method-step">Step 04 · Stiff Conjugate Quantum Solver</span>
             <h3>Lexicographic ILU(0)-BiCGSTAB with Non-Fourier Jump</h3>
-            <p>Across cryo-helium (<code>k_f ≈ 0.023–0.075 W/mK</code>) and copper/SiC ligaments (<code>k_s ≈ 134–148 W/mK</code>), thermal conductivity jumps by ~6,000×—causing point RB-SOR to stall on advective-diffusive modes.</p>
+            <p>Across cryo-helium (<code>k<sub>f</sub> ≈ 0.023–0.075 W/mK</code>) and copper/SiC ligaments (<code>k<sub>s</sub> ≈ 134–148 W/mK</code>), thermal conductivity jumps by ~6,000×—causing point RB-SOR to stall on advective-diffusive modes.</p>
             <ul>
-              <li>Exact 5-point incomplete LU factorization (<code>ILU(0)</code>) preconditions restarted BiCGSTAB over 4 nonlinear Picard updates of <code>k_s(T)</code>, <code>k_f(T)</code>, and <code>R_K(T)</code>, driving linear residuals to <code>~10⁻¹¹</code> and discrete First-Law enthalpy balance median error to <code>8.47×10⁻¹⁰</code>.</li>
-              <li>Outflow boundary condition cleanly guards wake recirculation faces so global M-matrix positivity (<code>T ≥ T_in</code>) holds strictly everywhere.</li>
+              <li>Exact 5-point incomplete LU factorization (<code>ILU(0)</code>) preconditions restarted BiCGSTAB over 4 nonlinear Picard updates of <code>k<sub>s</sub>(T)</code>, <code>k<sub>f</sub>(T)</code>, and <code>R<sub>K</sub>(T)</code>, driving linear residuals to <code>~10⁻¹¹</code> and discrete First-Law enthalpy balance median error to <code>8.47×10⁻¹⁰</code>.</li>
+              <li>Outflow boundary condition cleanly guards wake recirculation faces so global M-matrix positivity (<code>T ≥ T<sub>in</sub></code>) holds strictly everywhere.</li>
             </ul>
           </article>
 
@@ -2777,8 +2777,8 @@ def build_quantum_cfd_ml():
             <h3>10D Latin Hypercube Split Across 9 CPU Workers</h3>
             <p>To prevent data leakage and overly optimistic validation, the 156 verified simulations partition strictly into disjoint parameter/topology distributions (110 Train / 22 In-Distribution Test / 24 Severe OOD Test) generated concurrently via <code>scripts/run_validation_and_doe.py</code> in 117.2 s.</p>
             <ul>
-              <li>Train &amp; ID span <code>cells_x ∈ [4.0, 6.5]</code>, <code>Re ∈ [180, 880]</code>, <code>T_in ∈ [25, 105] K</code>, <code>tesla_blend ∈ [0, 0.55]</code>.</li>
-              <li>OOD isolates unseen regimes: extreme chiral topologies (<code>33°–46°</code>), deep cryogenic jumps (<code>16–22.5 K</code>, elevated <code>R_K0</code>), and high-Re shedding (<code>Re ∈ [920, 1280]</code>).</li>
+              <li>Train &amp; ID span <code>N<sub>x</sub> ∈ [4.0, 6.5]</code>, <code>Re ∈ [180, 880]</code>, <code>T<sub>in</sub> ∈ [25, 105] K</code>, <code>w<sub>Tesla</sub> ∈ [0, 0.55]</code>.</li>
+              <li>OOD isolates unseen regimes: extreme chiral topologies (<code>33°–46°</code>), deep cryogenic jumps (<code>16–22.5 K</code>, elevated <code>R<sub>K0</sub></code>), and high-Re shedding (<code>Re ∈ [920, 1280]</code>).</li>
             </ul>
           </article>
 
@@ -2787,7 +2787,7 @@ def build_quantum_cfd_ml():
             <h3>Darcy–Forchheimer Normalized Hybrid U-FNO &amp; Escalation Gate</h3>
             <p>Scaling raw Euler pressure fails across a 50× viscosity/Re spread, while unconstrained global Fourier layers (<code>3.22M</code> params) memorize static phase coordinates. Our <code>392,704</code>-param <code>PC-UFNO</code> (<code>scripts/train_neural_operator.py</code>) solves both cleanly:</p>
             <ul>
-              <li>All 9 input channels inject explicit geometry &amp; scaling physics: <code>[tanh(2Φ), χ_s, EDT/10, x̃, ỹ, log₁₀Re−2.6, T̃_in, q̃_hot, R_K0/T_in³·10³]</code> under open span <code>W_open = 10.5 mm</code> and exact analytical Darcy–Forchheimer <code>p_scale</code>.</li>
+              <li>All 9 input channels inject explicit geometry &amp; scaling physics: <code>[tanh(2Φ), χ<sub>s</sub>, EDT/10, x̃, ỹ, log₁₀Re−2.6, T̃<sub>in</sub>, q̃<sub>hot</sub>, R<sub>K0</sub>/T<sub>in</sub>³·10³]</code> under open span <code>W<sub>open</sub> = 10.5 mm</code> and exact analytical Darcy–Forchheimer <code>p<sub>scale</sub></code>.</li>
               <li>Bottleneck spectral blocks capture long-range thermal convection while U-Net skips anchor sharp Kapitza wall jumps; a 10D Mahalanobis + Conservation Trust Gate escalates OOD inputs (<code>0.9470 AUROC</code>) back to compiled FVM.</li>
             </ul>
           </article>
@@ -2858,8 +2858,8 @@ def build_quantum_cfd_ml():
             </div>
             <div class="qc-eq-formula">∂<sub>t</sub>u + ∇·(uu) = −(1/ρ<sub>0</sub>)∇p + (1/ρ<sub>0</sub>)∇·[μ<sub>f</sub>(T)(∇u + ∇u<sup>T</sup>)], &nbsp;&nbsp; −∇·(β<sub>f</sub> ∇p) = −(ρ<sub>0</sub>/Δt) ∇·u*</div>
             <div class="qc-eq-cols">
-              <p>Pressurized helium at <code>P₀ = 1.0 MPa</code> uses fixed per-run virial compressibility <code>ρ₀ = P₀ / [R_He T_in (1 + 0.028·(25/T_in)(P₀/1 MPa))]</code> with <code>Z ∈ [1.006, 1.044]</code>, <code>R_He = 2077.1 J/(kg·K)</code>, TVD <code>van_leer(r) = max(0, 2r/(1+r))</code> advection, and spatially varying <code>μ_f(T) ∝ T^0.67</code>, <code>k_f(T) ∝ T^0.71</code>.</p>
-              <p>Every solid-adjacent control-volume face carries zero Poisson mobility (<code>β_f = 0</code>), acting as an exact Neumann impermeability wall. Across the <code>384×128</code> reference mesh, discrete mass divergence converges to <code>1.61×10⁻⁷ s⁻¹</code> (<code>5.59×10⁻¹² s⁻¹</code> on analytical Poiseuille) while unsteady wakes shed around <code>St = f D_h / U_0 ≈ 0.85–0.92</code>.</p>
+              <p>Pressurized helium at <code>P₀ = 1.0 MPa</code> uses fixed per-run virial compressibility <code>ρ₀ = P₀ / [R<sub>He</sub> T<sub>in</sub> (1 + 0.028·(25/T<sub>in</sub>)(P₀/1 MPa))]</code> with <code>Z ∈ [1.006, 1.044]</code>, <code>R<sub>He</sub> = 2077.1 J/(kg·K)</code>, TVD <code>vanLeer(r) = max(0, 2r/(1+r))</code> advection, and spatially varying <code>μ<sub>f</sub>(T) ∝ T<sup>0.67</sup></code>, <code>k<sub>f</sub>(T) ∝ T<sup>0.71</sup></code>.</p>
+              <p>Every solid-adjacent control-volume face carries zero Poisson mobility (<code>β<sub>f</sub> = 0</code>), acting as an exact Neumann impermeability wall. Across the <code>384×128</code> reference mesh, discrete mass divergence converges to <code>1.61×10⁻⁷ s⁻¹</code> (<code>5.59×10⁻¹² s⁻¹</code> on analytical Poiseuille) while unsteady wakes shed around <code>St = f D<sub>h</sub> / U₀ ≈ 0.85–0.92</code>.</p>
             </div>
           </article>
 
@@ -2870,8 +2870,8 @@ def build_quantum_cfd_ml():
             </div>
             <div class="qc-eq-formula">C<sub>v,s</sub>(T)/C<sub>DP</sub> = (3/z<sub>D</sub>³) ∫<sub>0</sub><sup>z<sub>D</sub></sup> [ x⁴ e<sup>x</sup> / (e<sup>x</sup> − 1)² ] dx, &nbsp;&nbsp; k<sub>s</sub>(T, L<sub>wall</sub>) = k<sub>bulk</sub>(T) / [ 1 + ((1−p)/(1+p)) (Λ<sub>ph</sub>(T)/L<sub>wall</sub>) ]</div>
             <div class="qc-eq-cols">
-              <p>Below the Debye temperature (<code>Θ_D = 343 K</code>), classical equipartition fails severely: integrated via 16-point Gauss–Legendre quadrature, phonon heat capacity freezes out as <code>C_v ∝ T³</code>, reaching <strong>1.13% of Dulong–Petit</strong> at <code>18 K</code> and making lumped transient thermal equilibration <code>τ₉₀ = ln(10)·C_eff·R_th</code> fall from <code>236.5 s → 37.7 s</code> (<strong>6.28× faster</strong>).</p>
-              <p>Operating in the phonon-dominated boundary-scattering limit (electronic channel omitted below <code>Θ_D</code>), mean free paths <code>Λ_ph(T) ∝ T⁻¹·³⁵</code> rival slender TPMS ligament thickness <code>L_wall</code>. Matthiessen–Casimir scattering (<code>p_spec = 0.25</code>) reduces effective solid conductivity from <code>144.7</code> to <code>134.8 W/(m·K)</code> at <code>18 K</code>.</p>
+              <p>Below the Debye temperature (<code>Θ<sub>D</sub> = 343 K</code>), classical equipartition fails severely: integrated via 16-point Gauss–Legendre quadrature, phonon heat capacity freezes out as <code>C<sub>v</sub> ∝ T³</code>, reaching <strong>1.13% of Dulong–Petit</strong> at <code>18 K</code> and making lumped transient thermal equilibration <code>τ₉₀ = ln(10)·C<sub>eff</sub>·R<sub>th</sub></code> fall from <code>236.5 s → 37.7 s</code> (<strong>6.28× faster</strong>).</p>
+              <p>Operating in the phonon-dominated boundary-scattering limit (electronic channel omitted below <code>Θ<sub>D</sub></code>), mean free paths <code>Λ<sub>ph</sub>(T) ∝ T⁻¹·³⁵</code> rival slender TPMS ligament thickness <code>L<sub>wall</sub></code>. Matthiessen–Casimir scattering (<code>p<sub>spec</sub> = 0.25</code>) reduces effective solid conductivity from <code>144.7</code> to <code>134.8 W/(m·K)</code> at <code>18 K</code>.</p>
             </div>
           </article>
 
@@ -2882,8 +2882,8 @@ def build_quantum_cfd_ml():
             </div>
             <div class="qc-eq-formula">−k<sub>s</sub> ∂<sub>n</sub>T<sub>s</sub>|<sub>Γ</sub> = −k<sub>f</sub> ∂<sub>n</sub>T<sub>f</sub>|<sub>Γ</sub> = (T<sub>s</sub> − T<sub>f</sub>) / R<sub>K</sub>(T<sub>Γ</sub>), &nbsp;&nbsp; R<sub>K</sub>(T<sub>Γ</sub>) = R<sub>K0</sub> / T<sub>Γ</sub>³, &nbsp;&nbsp; q<sub>A→B</sub> = (T<sub>A</sub> − T<sub>B</sub>) / [ Δ/(2k<sub>A</sub>) + R<sub>K</sub> + Δ/(2k<sub>B</sub>) ]</div>
             <div class="qc-eq-cols">
-              <p>Acoustic phonon frequency mismatch across solid SiC/Cu and cryogenic helium creates a true boundary temperature discontinuity <code>ΔT_K = q·R_K</code> absent from standard continuum OpenFOAM/ANSYS solvers. Coupling <code>R_K</code> directly inside each interface FVM harmonic conductance preserves global enthalpy balance to <code>&lt; 10⁻⁸</code>.</p>
-              <p>Because <code>R_K ∝ T⁻³</code>, local Kapitza jumps surge to <strong>2.72 K</strong> across cold upstream <code>18 K</code> ligaments and fall <strong>23× to 0.12 K</strong> by <code>100 K</code>—exposing self-limiting nonlinear interfacial resistance invisible to classical Fourier CFD.</p>
+              <p>Acoustic phonon frequency mismatch across solid SiC/Cu and cryogenic helium creates a true boundary temperature discontinuity <code>ΔT<sub>K</sub> = q·R<sub>K</sub></code> absent from standard continuum OpenFOAM/ANSYS solvers. Coupling <code>R<sub>K</sub></code> directly inside each interface FVM harmonic conductance preserves global enthalpy balance to <code>&lt; 10⁻⁸</code>.</p>
+              <p>Because <code>R<sub>K</sub> ∝ T⁻³</code>, local Kapitza jumps surge to <strong>2.72 K</strong> across cold upstream <code>18 K</code> ligaments and fall <strong>23× to 0.12 K</strong> by <code>100 K</code>—exposing self-limiting nonlinear interfacial resistance invisible to classical Fourier CFD.</p>
             </div>
           </article>
 
@@ -2894,13 +2894,13 @@ def build_quantum_cfd_ml():
             </div>
             <div class="qc-eq-formula">ℒ = ℒ<sub>data</sub> + 2.5‖(∇<sub>h</sub>·u)M<sub>f</sub>‖² + 0.45(θ̄<sub>out</sub> − 1)² + 0.30‖θ<sub>in</sub>‖² + 2.2‖∇<sub>Γ</sub>(T − T<sub>FVM</sub>)‖², &nbsp;&nbsp; GCI<sub>12</sub> = 1.25|ε<sub>21</sub>| / (r<sup>p</sup> − 1)</div>
             <div class="qc-eq-cols">
-              <p>Built on the exact square FVM lattice (<code>Δx = Δy = 0.1875 mm</code>) justifying centered isotropic divergence <code>∇_h·u</code>, each spectral bottleneck layer <code>(𝒦v)(x) = ℱ⁻¹(R_θ · ℱv)(x)</code> mixes convective modes across all 192 streamwise stations while hard fluid masking enforces zero slip and cuts enthalpy error <strong>12.5×</strong> (<code>3.41%</code> vs <code>42.81%</code>).</p>
-              <p>Monotonic three-grid Richardson extrapolation (<code>r = 2.0</code> across <code>96×32 → 192×64 → 384×128</code>) anchors ΔP spatial accuracy at <code>p_obs = 2.08</code> (<code>GCI = 7.05%</code>), while the hybrid Mahalanobis + Enthalpy residual gate catches <code>87.5%</code> of unseen geometries/cryo-regimes for automatic FVM fallback.</p>
+              <p>Built on the exact square FVM lattice (<code>Δx = Δy = 0.1875 mm</code>) justifying centered isotropic divergence <code>∇<sub>h</sub>·u</code>, each spectral bottleneck layer <code>(𝒦v)(x) = ℱ⁻¹(R<sub>θ</sub> · ℱv)(x)</code> mixes convective modes across all 192 streamwise stations while hard fluid masking enforces zero slip and cuts enthalpy error <strong>12.5×</strong> (<code>3.41%</code> vs <code>42.81%</code>).</p>
+              <p>Monotonic three-grid Richardson extrapolation (<code>r = 2.0</code> across <code>96×32 → 192×64 → 384×128</code>) anchors ΔP spatial accuracy at <code>p<sub>obs</sub> = 2.08</code> (<code>GCI = 7.05%</code>), while the hybrid Mahalanobis + Enthalpy residual gate catches <code>87.5%</code> of unseen geometries/cryo-regimes for automatic FVM fallback.</p>
             </div>
             <dl class="qc-glossary">
-              <div><strong>θ = (T − T_in) / ΔT_enth</strong> dimensionless excess temperature normalized so First-Law exit energy equals unity.</div>
-              <div><strong>p_scale</strong> Darcy–Forchheimer normalization collapsing 50× viscosity/Re spread cleanly into O(1).</div>
-              <div><strong>PEC = Nu / f^(1/3)</strong> thermal-hydraulic Performance Evaluation Criterion balancing heat transfer against pumping power.</div>
+              <div><strong>θ = (T − T<sub>in</sub>) / ΔT<sub>enth</sub></strong> dimensionless excess temperature normalized so First-Law exit energy equals unity.</div>
+              <div><strong>p<sub>scale</sub></strong> Darcy–Forchheimer normalization collapsing 50× viscosity/Re spread cleanly into O(1).</div>
+              <div><strong>PEC = Nu / f<sup>1/3</sup></strong> thermal-hydraulic Performance Evaluation Criterion balancing heat transfer against pumping power.</div>
             </dl>
           </article>
 
@@ -2911,7 +2911,7 @@ def build_quantum_cfd_ml():
             </div>
             <div class="qc-eq-formula">r<sub>c</sub> = ¼ ∑<sub>di,dj∈{0,1}</sub> χ<sub>f</sub> r<sub>2i+di, 2j+dj</sub>, &nbsp;&nbsp; d<sub>k</sub> = a<sub>P,k</sub> − (a<sub>W,k</sub> a<sub>E,k−1</sub>)/d<sub>k−1</sub> − (a<sub>S,k</sub> a<sub>N,k−nx</sub>)/d<sub>k−nx</sub></div>
             <div class="qc-eq-cols">
-              <p>On cut-cell Multigrid Poisson, normalizing coarse residuals by active fine-cell count (<code>w_cnt ∈ {1,2,3}</code>) instead of full coarse-cell volume <code>4 Δx²</code> injects artificial source amplification across solid walls—triggering exponential V-cycle blow-up on <code>384×128</code>. Switching to conservative <code>0.25 · Σ r_f</code> guarantees monotone contraction to <code>1.61×10⁻⁷ s⁻¹</code>.</p>
+              <p>On cut-cell Multigrid Poisson, normalizing coarse residuals by active fine-cell count (<code>w<sub>cnt</sub> ∈ {1,2,3}</code>) instead of full coarse-cell volume <code>4 Δx²</code> injects artificial source amplification across solid walls—triggering exponential V-cycle blow-up on <code>384×128</code>. Switching to conservative <code>0.25 · Σ r<sub>f</sub></code> guarantees monotone contraction to <code>1.61×10⁻⁷ s⁻¹</code>.</p>
               <p>Because cryo-helium (<code>0.023–0.075 W/mK</code>) beside solid Cu/SiC (<code>134–148 W/mK</code>) yields condition numbers above <code>10⁷</code> under advection, lexicographic 5-point <code>ILU(0)</code> aligns its triangular forward sweep downstream with bulk flow <code>u &gt; 0</code>—solving 49k-cell conjugate energy across 4 Picard loops to <code>~10⁻¹¹</code> with median First-Law balance error <code>8.47×10⁻¹⁰</code>.</p>
             </div>
           </article>
@@ -2923,8 +2923,8 @@ def build_quantum_cfd_ml():
             </div>
             <div class="qc-eq-formula">D<sub>Maha</sub>(z) = √[(z − μ)<sup>T</sup> Σ⁻¹ (z − μ)], &nbsp;&nbsp; S<sub>trust</sub>(z, û) = D<sub>Maha</sub>(z)/D̄<sub>train</sub> + 0.5 |θ̄<sub>out</sub>(û) − 1| / ē<sub>ID</sub> &gt; τ<sub>95</sub></div>
             <div class="qc-eq-cols">
-              <p>Across <code>110</code> phase-shifted training geometries in the 10D design vector <code>z = [cells_x, grad, tesla, θ_chiral, φ, Re, T_in, q_hot, R_K0, seed]</code>, <code>PC-UFNO</code> drops global First-Law enthalpy error <strong>12.5×</strong> (<code>42.81% → 3.41%</code>) and fluid mass divergence <strong>2.8×</strong>, yet point-wise throat velocity (<code>u rel-L2 ~ 0.78</code>) and extreme OOD peak solid error (<code>17.9 K</code>) remain transparent limits.</p>
-              <p>Rather than deploying an overconfident surrogate blindly, pairing 10D Mahalanobis distance with real-time conservation residuals (<code>S_trust &gt; τ₉₅ = 1.92</code>) escalates <code>87.5%</code> of unseen chiral topologies and sub-23 K cryo-Kapitza cases back to compiled C++17 FVM at <code>0.9470 AUROC</code>.</p>
+              <p>Across <code>110</code> phase-shifted training geometries in the 10D design vector <code>z = [N<sub>x</sub>, grad, tesla, θ<sub>chiral</sub>, φ, Re, T<sub>in</sub>, q<sub>hot</sub>, R<sub>K0</sub>, seed]</code>, <code>PC-UFNO</code> drops global First-Law enthalpy error <strong>12.5×</strong> (<code>42.81% → 3.41%</code>) and fluid mass divergence <strong>2.8×</strong>, yet point-wise throat velocity (<code>u rel-L2 ~ 0.78</code>) and extreme OOD peak solid error (<code>17.9 K</code>) remain transparent limits.</p>
+              <p>Rather than deploying an overconfident surrogate blindly, pairing 10D Mahalanobis distance with real-time conservation residuals (<code>S<sub>trust</sub> &gt; τ₉₅ = 1.92</code>) escalates <code>87.5%</code> of unseen chiral topologies and sub-23 K cryo-Kapitza cases back to compiled C++17 FVM at <code>0.9470 AUROC</code>.</p>
             </div>
           </article>
         </div>
@@ -2952,15 +2952,15 @@ def build_quantum_cfd_ml():
           <details class="qc-qa">
             <summary><span><span class="qc-qa-qtag">Q2 · Cryo Physics</span>Why do standard ANSYS / OpenFOAM equilibrium runs mispredict below 35 K?</span><span class="qc-qa-chevron">▾</span></summary>
             <div class="qc-qa-body">
-              <p><strong>Intuition:</strong> At room temperature, atoms vibrate in full classical equipartition and solid/fluid temperatures match smoothly at walls. Below 35 K, quantum statistics freeze phonon modes out (<code>C_v ∝ T³</code>, down to 1.13% of classical at 18 K), and vibrating solid atoms cannot match helium's acoustic frequency spectrum.</p>
-              <p><strong>Verified Result:</strong> Two measurable consequences appear in our C++17 solver: a true <code>+2.72 K</code> discontinuous Kapitza temperature jump (<code>R_K = R_K0 / T³</code>) invisible to classical Dirichlet interfaces, and a <strong>6.28× faster</strong> lumped thermal response (<code>τ₉₀: 236.5 s → 37.7 s</code> @ 18 K).</p>
+              <p><strong>Intuition:</strong> At room temperature, atoms vibrate in full classical equipartition and solid/fluid temperatures match smoothly at walls. Below 35 K, quantum statistics freeze phonon modes out (<code>C<sub>v</sub> ∝ T³</code>, down to 1.13% of classical at 18 K), and vibrating solid atoms cannot match helium's acoustic frequency spectrum.</p>
+              <p><strong>Verified Result:</strong> Two measurable consequences appear in our C++17 solver: a true <code>+2.72 K</code> discontinuous Kapitza temperature jump (<code>R<sub>K</sub> = R<sub>K0</sub> / T³</code>) invisible to classical Dirichlet interfaces, and a <strong>6.28× faster</strong> lumped thermal response (<code>τ₉₀: 236.5 s → 37.7 s</code> @ 18 K).</p>
             </div>
           </details>
           <details class="qc-qa">
             <summary><span><span class="qc-qa-qtag">Q3 · Numerics</span>How did you stop Multigrid Poisson blow-up and 6,000 : 1 conjugate thermal stalls?</span><span class="qc-qa-chevron">▾</span></summary>
             <div class="qc-qa-body">
-              <p><strong>Proof:</strong> On cut-cell STL grids, averaging coarse Multigrid residuals by active fluid count (<code>1/w_cnt</code>) multiplies source terms at walls by up to 4× every coarse level, destabilizing V-cycles. Switching to conservative flux restriction (<code>0.25·Σr</code>) plus strict face blocking (<code>β_f = 0</code>) recovers clean monotonic contraction down to <code>5.59×10⁻¹² s⁻¹</code> (Poiseuille) and <code>1.61×10⁻⁷ s⁻¹</code> (384×128 fine TPMS).</p>
-              <p>For energy across <code>k_s/k_f ≈ 6,000</code>, lexicographic streamwise <code>ILU(0)-BiCGSTAB</code> replaces stalled Red-Black SOR, solving 4 nonlinear Picard updates per case down to median First-Law enthalpy balance error <code>8.47×10⁻¹⁰</code> across all 156 runs.</p>
+              <p><strong>Proof:</strong> On cut-cell STL grids, averaging coarse Multigrid residuals by active fluid count (<code>1/w<sub>cnt</sub></code>) multiplies source terms at walls by up to 4× every coarse level, destabilizing V-cycles. Switching to conservative flux restriction (<code>0.25·Σr</code>) plus strict face blocking (<code>β<sub>f</sub> = 0</code>) recovers clean monotonic contraction down to <code>5.59×10⁻¹² s⁻¹</code> (Poiseuille) and <code>1.61×10⁻⁷ s⁻¹</code> (384×128 fine TPMS).</p>
+              <p>For energy across <code>k<sub>s</sub>/k<sub>f</sub> ≈ 6,000</code>, lexicographic streamwise <code>ILU(0)-BiCGSTAB</code> replaces stalled Red-Black SOR, solving 4 nonlinear Picard updates per case down to median First-Law enthalpy balance error <code>8.47×10⁻¹⁰</code> across all 156 runs.</p>
             </div>
           </details>
           <details class="qc-qa">
@@ -4248,7 +4248,7 @@ def build_solutions():
                 {sol_slider("racks", "Cluster deployment", 10, 500, 10, 80, "80 racks")}
               </div>
               <dl class="sol-out-grid">
-                <div><dt>Peak silicon junction T_j</dt><dd class="hot" data-kpi="tj">71.4 °C</dd></div>
+                <div><dt>Peak silicon junction T<sub>j</sub></dt><dd class="hot" data-kpi="tj">71.4 °C</dd></div>
                 <div><dt>Coolant drop ΔP</dt><dd data-kpi="dp">42.8 kPa</dd></div>
                 <div><dt>Total thermal resistance</dt><dd data-kpi="rth">21.3 mK/W</dd></div>
                 <div><dt>Cluster yield &amp; pump gain</dt><dd class="hot" data-kpi="saved">$91,200/yr</dd></div>

@@ -6,6 +6,26 @@
   'use strict';
 
   const dpr = () => Math.min(window.devicePixelRatio || 1, 2);
+  const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','+':'⁺','.':'·' };
+  const toSup = (s) => String(s).replace(/./g, (c) => SUP[c] || c);
+  const isLightTheme = () => document.documentElement.dataset.theme === 'light';
+  const qcPlotPal = () => isLightTheme()
+    ? {
+        bg: '#faf7f0', panel: '#ffffff', grid: 'rgba(29,26,22,0.09)', axis: 'rgba(29,26,22,0.28)',
+        ink: '#1d1a16', muted: '#5a5347', amber: '#a65a1a', cyan: '#0369a1',
+        emerald: '#047857', coral: '#dc2626', warn: '#b45309',
+        nodeFill: 'rgba(255,255,255,0.96)', nodeStroke: 'rgba(29,26,22,0.22)',
+        cyanSoft: 'rgba(3,105,161,0.12)', amberSoft: 'rgba(166,90,26,0.14)',
+        wireframe: 'rgba(29,26,22,0.20)',
+      }
+    : {
+        bg: '#060709', panel: '#06070b', grid: 'rgba(255,255,255,0.07)', axis: 'rgba(255,255,255,0.14)',
+        ink: '#ece7dd', muted: '#8c867b', amber: '#e3a764', cyan: '#64d8f7',
+        emerald: '#10b981', coral: '#fb7185', warn: '#f59e0b',
+        nodeFill: 'rgba(14,16,22,0.94)', nodeStroke: 'rgba(236,231,221,0.26)',
+        cyanSoft: 'rgba(100,216,247,0.16)', amberSoft: 'rgba(227,167,100,0.18)',
+        wireframe: 'rgba(236,231,221,0.18)',
+      };
 
   function sizeCanvas(canvas, wFallback = 720, hFallback = 400) {
     const rect = canvas.getBoundingClientRect();
@@ -401,15 +421,18 @@
       const q = d.quantum_on;
       const ratio = d.quantum_off.tau90_classical_s / Math.max(q.tau90_debye_s, 1e-3);
 
+      const pal = qcPlotPal();
+
       // Canvas 1: Kapitza Discontinuous Boundary Temperature Profile + Incident/Transmitted Phonons
       if (cJump) {
         const { ctx, w, h } = sizeCanvas(cJump, 540, 260);
-        ctx.fillStyle = '#060709';
+        const narrow = w < 380;
+        ctx.fillStyle = pal.bg;
         ctx.fillRect(0, 0, w, h);
         const midX = w * 0.48;
-        ctx.fillStyle = 'rgba(227,167,100,0.08)';
+        ctx.fillStyle = pal.amberSoft;
         ctx.fillRect(0, 0, midX, h);
-        ctx.fillStyle = 'rgba(100,216,247,0.06)';
+        ctx.fillStyle = pal.cyanSoft;
         ctx.fillRect(midX, 0, w - midX, h);
 
         // Phonon wavelets reflecting & transmitting across interface at midX
@@ -418,13 +441,13 @@
           const yw = h * (0.2 + 0.15 * k);
           const ph = (t * 0.55 + k * 0.21) % 1.0;
           const xw = ph * midX;
-          ctx.fillStyle = `rgba(227, 167, 100, ${0.8 * Math.sin(ph * Math.PI)})`;
+          ctx.fillStyle = isLightTheme() ? `rgba(166, 90, 26, ${0.8 * Math.sin(ph * Math.PI)})` : `rgba(227, 167, 100, ${0.8 * Math.sin(ph * Math.PI)})`;
           ctx.beginPath();
           ctx.arc(xw, yw + 4 * Math.sin(xw * 0.08 - t * 4), 2.5, 0, Math.PI * 2);
           ctx.fill();
           if (ph > 0.25) {
             const xtr = midX + ((ph - 0.25) / 0.75) * (w - midX);
-            ctx.fillStyle = `rgba(100, 216, 247, ${0.75 * transProb})`;
+            ctx.fillStyle = isLightTheme() ? `rgba(3, 105, 161, ${0.75 * transProb})` : `rgba(100, 216, 247, ${0.75 * transProb})`;
             ctx.beginPath();
             ctx.arc(xtr, yw, 2.0 * transProb + 1.0, 0, Math.PI * 2);
             ctx.fill();
@@ -438,7 +461,7 @@
         const yF0 = yS1 + jumpFrac * (padB - padT);
         const yF1 = padB - 14;
 
-        ctx.strokeStyle = 'rgba(236,231,221,0.35)';
+        ctx.strokeStyle = pal.axis;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
         ctx.moveTo(midX, 16); ctx.lineTo(midX, h - 14);
@@ -446,7 +469,7 @@
         ctx.setLineDash([]);
 
         // T_solid curve
-        ctx.strokeStyle = '#e3a764';
+        ctx.strokeStyle = pal.amber;
         ctx.lineWidth = 2.6;
         ctx.beginPath();
         ctx.moveTo(20, yS0);
@@ -454,7 +477,7 @@
         ctx.stroke();
 
         // Sharp vertical Kapitza discontinuity arrow
-        ctx.strokeStyle = '#64d8f7';
+        ctx.strokeStyle = pal.cyan;
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         ctx.moveTo(midX, yS1);
@@ -462,28 +485,30 @@
         ctx.stroke();
 
         // T_fluid boundary layer curve
-        ctx.strokeStyle = '#64d8f7';
+        ctx.strokeStyle = pal.cyan;
         ctx.lineWidth = 2.6;
         ctx.beginPath();
         ctx.moveTo(midX + 2, yF0);
         ctx.quadraticCurveTo(midX + (w - midX) * 0.35, yF1 - 10, w - 20, yF1);
         ctx.stroke();
 
-        ctx.fillStyle = '#e3a764';
-        ctx.font = '500 12px "Fira Sans", sans-serif';
-        ctx.fillText(`Solid SiC/Cu (k_s=${q.mean_ks_eff.toFixed(0)} W/mK)`, 16, 22);
-        ctx.fillStyle = '#64d8f7';
-        ctx.fillText(`ΔT_K = ${q.dt_kapitza_max_k.toFixed(2)} K`, midX + 10, 0.5 * (yS1 + yF0) + 4);
-        ctx.fillText(`GHe @ ${curTin.toFixed(0)} K`, midX + 14, 22);
+        ctx.fillStyle = pal.amber;
+        ctx.font = narrow ? '500 10.5px "Fira Sans", sans-serif' : '500 12px "Fira Sans", sans-serif';
+        ctx.fillText(narrow ? `SiC/Cu (kₛ=${q.mean_ks_eff.toFixed(0)})` : `Solid SiC/Cu (kₛ=${q.mean_ks_eff.toFixed(0)} W/mK)`, 12, 22);
+        ctx.fillStyle = pal.cyan;
+        ctx.fillText(`ΔTₖ = ${q.dt_kapitza_max_k.toFixed(2)} K`, midX + 8, 0.5 * (yS1 + yF0) + 4);
+        ctx.textAlign = 'right';
+        ctx.fillText(`GHe @ ${curTin.toFixed(0)} K`, w - 12, 22);
+        ctx.textAlign = 'left';
       }
 
       // Canvas 2: Debye Quantum Transient Step vs Classical Dulong-Petit Curve
       if (cDebye) {
         const { ctx, w, h } = sizeCanvas(cDebye, 540, 260);
-        ctx.fillStyle = '#060709';
+        ctx.fillStyle = pal.bg;
         ctx.fillRect(0, 0, w, h);
         const padL = 42, padR = w - 18, padT = 46, padB = h - 26;
-        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.strokeStyle = pal.axis;
         ctx.lineWidth = 1;
         ctx.beginPath();
         ctx.moveTo(padL, padT); ctx.lineTo(padL, padB); ctx.lineTo(padR, padB);
@@ -491,7 +516,7 @@
 
         // Classical dashed step curve: 1 - exp(-t/tau_class)
         const maxTau = 260.0;
-        ctx.strokeStyle = 'rgba(236,231,221,0.45)';
+        ctx.strokeStyle = pal.muted;
         ctx.setLineDash([5, 5]);
         ctx.lineWidth = 1.8;
         ctx.beginPath();
@@ -506,7 +531,7 @@
         ctx.setLineDash([]);
 
         // Quantum Debye solid curve: 1 - exp(-t/tau_debye)
-        ctx.strokeStyle = '#e3a764';
+        ctx.strokeStyle = pal.amber;
         ctx.lineWidth = 2.6;
         ctx.beginPath();
         for (let i = 0; i <= 100; i++) {
@@ -524,13 +549,13 @@
         const xCur = padL + scanU * (padR - padL);
         const yDeb = padB - (1.0 - Math.exp(-2.3026 * tsCur / Math.max(q.tau90_debye_s, 1))) * (padB - padT);
         const yCls = padB - (1.0 - Math.exp(-2.3026 * tsCur / Math.max(q.tau90_classical_s, 1))) * (padB - padT);
-        ctx.fillStyle = '#e3a764'; ctx.beginPath(); ctx.arc(xCur, yDeb, 4, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ece7dd'; ctx.beginPath(); ctx.arc(xCur, yCls, 3.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.amber; ctx.beginPath(); ctx.arc(xCur, yDeb, 4, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.ink; ctx.beginPath(); ctx.arc(xCur, yCls, 3.5, 0, Math.PI * 2); ctx.fill();
 
-        ctx.fillStyle = '#e3a764';
+        ctx.fillStyle = pal.amber;
         ctx.font = '500 11.5px "Fira Sans", sans-serif';
         ctx.fillText(`Quantum Debye τ₉₀ = ${q.tau90_debye_s.toFixed(1)} s (${ratio.toFixed(2)}× faster)`, padL + 4, 17);
-        ctx.fillStyle = '#a8a296';
+        ctx.fillStyle = pal.muted;
         ctx.fillText(`Classical Dulong-Petit τ₉₀ = ${q.tau90_classical_s.toFixed(1)} s`, padL + 4, 33);
       }
 
@@ -745,7 +770,7 @@
 
       const cy = Math.cos(yaw), sy = Math.sin(yaw);
       const cp = Math.cos(pitch), sp = Math.sin(pitch);
-      const scale = Math.min(w, h) * 0.0255;
+      const scale = Math.min(w * 0.024, h * 0.048);
       const proj = (x, y, z) => {
         // Rotate around Y-vertical? Let X=length, Y=width, Z=height -> rotate Z up
         const x1 = x * cy - y * sy;
@@ -1053,16 +1078,18 @@
     let t = 0;
     function frame() {
       t += 0.025;
+      const pal = qcPlotPal();
       if (cQ) {
         const { ctx, w, h } = sizeCanvas(cQ, 560, 260);
-        ctx.fillStyle = '#060709';
+        ctx.fillStyle = pal.bg;
         ctx.fillRect(0, 0, w, h);
-        const pL = 48, pR = w - 44, pT = 30, pB = h - 34;
-        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        const narrow = w < 430;
+        const pL = narrow ? 38 : 48, pR = w - (narrow ? 18 : 44), pT = 44, pB = h - 32;
+        ctx.strokeStyle = pal.axis;
         ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, pB); ctx.lineTo(pR, pB); ctx.stroke();
 
         // Curve A: dt_kapitza_max_k (2.72 -> 0.12 K)
-        ctx.strokeStyle = '#64d8f7';
+        ctx.strokeStyle = pal.cyan;
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         qSweep.forEach((r, idx) => {
@@ -1073,7 +1100,7 @@
         ctx.stroke();
 
         // Curve B: Debye tau speedup ratio (6.28x -> 1.56x)
-        ctx.strokeStyle = '#e3a764';
+        ctx.strokeStyle = pal.amber;
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         qSweep.forEach((r, idx) => {
@@ -1090,30 +1117,31 @@
           const yK = pB - (r.quantum_on.dt_kapitza_max_k / 3.0) * (pB - pT);
           const ratio = r.quantum_off.tau90_classical_s / r.quantum_on.tau90_debye_s;
           const yD = pB - (ratio / 7.0) * (pB - pT);
-          ctx.fillStyle = '#64d8f7'; ctx.beginPath(); ctx.arc(x, yK, 3.8, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#e3a764'; ctx.beginPath(); ctx.arc(x, yD, 3.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = pal.cyan; ctx.beginPath(); ctx.arc(x, yK, 3.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = pal.amber; ctx.beginPath(); ctx.arc(x, yD, 3.8, 0, Math.PI * 2); ctx.fill();
         });
 
-        ctx.fillStyle = '#e3a764'; ctx.font = '500 11px "Fira Sans", sans-serif';
-        ctx.fillText('Debye τ₉₀ Speedup (6.28× @ 18 K → 1.56× @ 100 K)', pL + 8, pT + 12);
-        ctx.fillStyle = '#64d8f7';
-        ctx.fillText('Kapitza Boundary Jump ΔT_K (2.72 K → 0.12 K)', pL + 8, pT + 27);
-        ctx.fillStyle = '#8c867b';
-        ctx.fillText('18 K', pL - 6, pB + 16);
+        ctx.fillStyle = pal.amber; ctx.font = narrow ? '500 10px "Fira Sans", sans-serif' : '500 11px "Fira Sans", sans-serif';
+        ctx.fillText(narrow ? 'Debye τ₉₀ Speedup (6.28× → 1.56×)' : 'Debye τ₉₀ Speedup (6.28× @ 18 K → 1.56× @ 100 K)', pL, 16);
+        ctx.fillStyle = pal.cyan;
+        ctx.fillText(narrow ? 'Kapitza Jump ΔTₖ (2.72 → 0.12 K)' : 'Kapitza Boundary Jump ΔTₖ (2.72 K → 0.12 K)', pL, 31);
+        ctx.fillStyle = pal.muted;
+        ctx.fillText('18 K', pL - 4, pB + 16);
         ctx.fillText('40 K', pL + (22 / 82) * (pR - pL) - 10, pB + 16);
-        ctx.fillText('100 K', pR - 18, pB + 16);
+        ctx.fillText('100 K', pR - 22, pB + 16);
       }
 
       if (cRe) {
         const { ctx, w, h } = sizeCanvas(cRe, 560, 260);
-        ctx.fillStyle = '#060709';
+        ctx.fillStyle = pal.bg;
         ctx.fillRect(0, 0, w, h);
-        const pL = 48, pR = w - 20, pT = 30, pB = h - 34;
-        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        const narrow = w < 430;
+        const pL = narrow ? 38 : 48, pR = w - 20, pT = 44, pB = h - 32;
+        ctx.strokeStyle = pal.axis;
         ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, pB); ctx.lineTo(pR, pB); ctx.stroke();
 
         // Nu_bulk curve across Re 150 -> 1250
-        ctx.strokeStyle = '#64d8f7';
+        ctx.strokeStyle = pal.cyan;
         ctx.lineWidth = 2.4;
         ctx.beginPath();
         reSweep.forEach((r, idx) => {
@@ -1124,7 +1152,7 @@
         ctx.stroke();
 
         // PEC curve scaled cleanly
-        ctx.strokeStyle = '#e3a764';
+        ctx.strokeStyle = pal.amber;
         ctx.lineWidth = 2.2;
         ctx.beginPath();
         reSweep.forEach((r, idx) => {
@@ -1137,27 +1165,30 @@
         reSweep.forEach(r => {
           const x = pL + ((r.re_target - 150) / 1100) * (pR - pL);
           const yN = pB - (r.nu_bulk / 170) * (pB - pT);
-          ctx.fillStyle = '#64d8f7'; ctx.beginPath(); ctx.arc(x, yN, 3.6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = pal.cyan; ctx.beginPath(); ctx.arc(x, yN, 3.6, 0, Math.PI * 2); ctx.fill();
         });
 
-        // Subtle live Karman vortex-shedding waveform inset bottom-right (St = 0.9058, amp 21% @ Re 1250)
-        const wX0 = pR - 180, wY0 = pB - 32;
-        ctx.strokeStyle = 'rgba(100,216,247,0.55)';
+        // Subtle live Karman vortex-shedding waveform inset bottom-right
+        const wW = Math.min(160, (pR - pL) * 0.44);
+        const wX0 = pR - wW - 8, wY0 = pB - 30;
+        ctx.strokeStyle = pal.cyan;
+        ctx.globalAlpha = 0.55;
         ctx.lineWidth = 1.6;
         ctx.beginPath();
         for (let k = 0; k <= 80; k++) {
           const u = k / 80;
-          const x = wX0 + u * 165;
-          const amp = (4 + 14 * u) * Math.min(1, 0.35 + u);
+          const x = wX0 + u * wW;
+          const amp = (4 + 13 * u) * Math.min(1, 0.35 + u);
           const y = wY0 + amp * Math.sin(u * 16 - t * 3.8);
           if (k === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
+        ctx.globalAlpha = 1;
 
-        ctx.fillStyle = '#64d8f7'; ctx.font = '500 11px "Fira Sans", sans-serif';
-        ctx.fillText('Nu_bulk (34.6 → 154.9) across Re 150..1250', pL + 8, pT + 12);
-        ctx.fillStyle = '#e3a764';
-        ctx.fillText('PEC = Nu / f^(1/3) (8.18 → 39.10) · Wake St ≈ 0.85–0.92', pL + 8, pT + 27);
+        ctx.fillStyle = pal.cyan; ctx.font = narrow ? '500 10px "Fira Sans", sans-serif' : '500 11px "Fira Sans", sans-serif';
+        ctx.fillText(narrow ? 'Nu(bulk) (34.6 → 154.9) · Re 150..1250' : 'Nu(bulk) (34.6 → 154.9) across Re 150..1250', pL, 16);
+        ctx.fillStyle = pal.amber;
+        ctx.fillText(narrow ? 'PEC = Nu / f¹ᐟ³ (8.18 → 39.10)' : 'PEC = Nu / f¹ᐟ³ (8.18 → 39.10) · Wake St ≈ 0.85–0.92', pL, 31);
         ctx.fillStyle = '#8c867b';
         ctx.fillText('Re 150', pL - 8, pB + 16);
         ctx.fillText('Re 750', pL + (600 / 1100) * (pR - pL) - 12, pB + 16);
@@ -1212,7 +1243,7 @@
           draw();
           if (best >= 0 && doeHud) {
             const p = data.doe_points[best];
-            doeHud.innerHTML = `Run #${best + 1} (<strong>${p.split.toUpperCase()}</strong>) · Re=<strong>${p.re.toFixed(0)}</strong> · T_in=<strong>${p.t_in.toFixed(1)} K</strong> · ε=<strong>${p.porosity.toFixed(3)}</strong> · Nu=<strong>${p.nu.toFixed(1)}</strong> · ΔP=<strong>${p.dp.toFixed(3)} Pa</strong> · ΔT_K=<strong>${p.dt_k.toFixed(2)} K</strong> · EnergyErr=<strong>${p.ebal.toExponential(2)}</strong>`;
+            doeHud.innerHTML = `Run #${best + 1} (<strong>${p.split.toUpperCase()}</strong>) · Re=<strong>${p.re.toFixed(0)}</strong> · Tᵢₙ=<strong>${p.t_in.toFixed(1)} K</strong> · ε=<strong>${p.porosity.toFixed(3)}</strong> · Nu=<strong>${p.nu.toFixed(1)}</strong> · ΔP=<strong>${p.dp.toFixed(3)} Pa</strong> · ΔTₖ=<strong>${p.dt_k.toFixed(2)} K</strong> · EnergyErr=<strong>${p.ebal.toExponential(2)}</strong>`;
           }
         }
       });
@@ -1223,13 +1254,14 @@
     }
 
     function draw() {
+      const pal = qcPlotPal();
       if (cGci) {
         const g = data.gci.roache_gci[metricKey];
         const { ctx, w, h } = sizeCanvas(cGci, 560, 260);
-        ctx.fillStyle = '#060709';
+        ctx.fillStyle = pal.bg;
         ctx.fillRect(0, 0, w, h);
         const pL = 54, pR = w - 34, pT = 38, pB = h - 38;
-        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        ctx.strokeStyle = pal.axis;
         ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, pB); ctx.lineTo(pR, pB); ctx.stroke();
 
         const vals = [g.f_coarse, g.f_medium, g.f_fine, g.f_extrap];
@@ -1238,12 +1270,14 @@
         const xs = [pL + 0.12 * (pR - pL), pL + 0.40 * (pR - pL), pL + 0.68 * (pR - pL), pL + 0.91 * (pR - pL)];
 
         const yEx = mapY(g.f_extrap);
-        ctx.strokeStyle = 'rgba(100,216,247,0.45)';
+        ctx.strokeStyle = pal.cyan;
+        ctx.globalAlpha = 0.55;
         ctx.setLineDash([4, 5]);
         ctx.beginPath(); ctx.moveTo(pL, yEx); ctx.lineTo(pR, yEx); ctx.stroke();
         ctx.setLineDash([]);
+        ctx.globalAlpha = 1;
 
-        ctx.strokeStyle = '#e3a764';
+        ctx.strokeStyle = pal.amber;
         ctx.lineWidth = 2.4;
         ctx.beginPath();
         [g.f_coarse, g.f_medium, g.f_fine].forEach((val, idx) => {
@@ -1256,37 +1290,37 @@
         ctx.textAlign = 'center';
         [g.f_coarse, g.f_medium, g.f_fine, g.f_extrap].forEach((val, idx) => {
           const x = xs[idx], y = mapY(val);
-          ctx.fillStyle = idx === 3 ? '#64d8f7' : '#e3a764';
+          ctx.fillStyle = idx === 3 ? pal.cyan : pal.amber;
           ctx.beginPath(); ctx.arc(x, y, idx === 3 ? 5 : 4.2, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#ece7dd';
+          ctx.fillStyle = pal.ink;
           ctx.font = w < 420 ? '500 10px "Fira Sans", sans-serif' : '500 11px "Fira Sans", sans-serif';
           ctx.fillText(val.toFixed(metricKey === 'dp_pa' ? 4 : 2), x, y - 10);
-          ctx.fillStyle = '#8c867b';
+          ctx.fillStyle = pal.muted;
           ctx.fillText(labels[idx], x, pB + 17);
         });
         ctx.textAlign = 'left';
 
-        ctx.fillStyle = '#e3a764'; ctx.font = '500 11px "Fira Sans", sans-serif';
-        ctx.fillText(`${metricKey} · p_obs = ${g.p_obs.toFixed(2)} · GCI_fine = ${g.gci_fine_pct.toFixed(2)}%`, pL, pT - 14);
+        ctx.fillStyle = pal.amber; ctx.font = '500 11px "Fira Sans", sans-serif';
+        ctx.fillText(`${metricKey} · pₒᵦₛ = ${g.p_obs.toFixed(2)} · GCI(fine) = ${g.gci_fine_pct.toFixed(2)}%`, pL, pT - 14);
       }
 
       if (cDoe) {
         const pts = data.doe_points;
         const { ctx, w, h } = sizeCanvas(cDoe, 560, 260);
-        ctx.fillStyle = '#060709';
+        ctx.fillStyle = pal.bg;
         ctx.fillRect(0, 0, w, h);
         const pL = 50, pR = w - 18, pT = 42, pB = h - 34;
-        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        ctx.strokeStyle = pal.axis;
         ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, pB); ctx.lineTo(pR, pB); ctx.stroke();
 
         const specs = {
           re_nu: { title: '156 Runs · Re vs Nusselt Nu', xL: 'Re 150', xR: 'Re 1280', xf: p => (p.re - 150) / 1180, yf: p => Math.min(p.nu, 210) / 215 },
           poro_dp: { title: '156 Runs · Porosity ε vs log₁₀(ΔP)', xL: 'ε = 0.65', xR: 'ε = 0.92', xf: p => (p.porosity - 0.65) / 0.27, yf: p => (Math.log10(Math.max(p.dp, 0.01)) + 2.0) / 3.2 },
-          tin_dtk: { title: '156 Runs · T_in (K) vs Kapitza Jump ΔT_K (K)', xL: 'T_in = 15 K', xR: '108 K', xf: p => (p.t_in - 15) / 93, yf: p => Math.min(p.dt_k, 8.0) / 8.2 },
+          tin_dtk: { title: '156 Runs · Tᵢₙ (K) vs Kapitza Jump ΔTₖ (K)', xL: 'Tᵢₙ = 15 K', xR: '108 K', xf: p => (p.t_in - 15) / 93, yf: p => Math.min(p.dt_k, 8.0) / 8.2 },
           re_ebal: { title: '156 Runs · Re vs -log₁₀(Energy Err) [higher = better]', xL: 'Re 150', xR: 'Re 1280', xf: p => (p.re - 150) / 1180, yf: p => (Math.min(11.5, Math.max(5.5, -Math.log10(Math.max(p.ebal, 1e-12)))) - 5.5) / 6.2 },
         };
         const sp = specs[doeAxis] || specs.re_nu;
-        const colors = { train: 'rgba(139,133,122,0.72)', id_test: '#64d8f7', ood_test: '#e3a764' };
+        const colors = { train: pal.muted, id_test: pal.cyan, ood_test: pal.amber };
         projectedPts = [];
         pts.forEach((p, idx) => {
           const xu = Math.max(0.01, Math.min(0.99, sp.xf(p)));
@@ -1294,26 +1328,27 @@
           const x = pL + xu * (pR - pL);
           const y = pB - yu * (pB - pT);
           projectedPts.push({ sx: x, sy: y });
-          ctx.fillStyle = colors[p.split] || '#fff';
+          ctx.fillStyle = colors[p.split] || pal.ink;
           ctx.beginPath();
           ctx.arc(x, y, idx === hoverIdx ? 6.5 : (p.split === 'train' ? 2.7 : 4.2), 0, Math.PI * 2);
           ctx.fill();
           if (idx === hoverIdx) {
-            ctx.strokeStyle = '#ece7dd'; ctx.lineWidth = 1.6; ctx.stroke();
+            ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.6; ctx.stroke();
           }
         });
-        ctx.fillStyle = '#ece7dd'; ctx.font = '500 11px "Fira Sans", sans-serif';
+        ctx.fillStyle = pal.ink; ctx.font = '500 11px "Fira Sans", sans-serif';
         ctx.fillText(sp.title, pL, 18);
-        ctx.fillStyle = '#8c867b'; ctx.fillText('● Train (110)', pL, 32);
-        ctx.fillStyle = '#64d8f7'; ctx.fillText('● ID (22)', pL + 92, 32);
-        ctx.fillStyle = '#e3a764'; ctx.fillText('● OOD (24)', pL + 158, 32);
-        ctx.fillStyle = '#8c867b';
+        ctx.fillStyle = pal.muted; ctx.fillText('● Train (110)', pL, 32);
+        ctx.fillStyle = pal.cyan; ctx.fillText('● ID (22)', pL + 92, 32);
+        ctx.fillStyle = pal.amber; ctx.fillText('● OOD (24)', pL + 158, 32);
+        ctx.fillStyle = pal.muted;
         ctx.fillText(sp.xL, pL - 6, pB + 16);
         ctx.fillText(sp.xR, pR - 48, pB + 16);
       }
     }
     draw();
     window.addEventListener('resize', draw);
+    window.addEventListener('themechange', draw);
   }
 
   // =========================================================================
@@ -1368,7 +1403,7 @@
         const mae = absErr.reduce((a, b) => a + b, 0) / absErr.length;
         ctx.fillStyle = modelView === 'unet' ? '#f58c6c' : '#64d8f7';
         ctx.font = '500 11px "Fira Sans", sans-serif';
-        ctx.fillText(`Absolute Temperature Error |T_pred − T_CFD| (Field Mean MAE = ${mae.toFixed(2)} K)`, 10, 16);
+        ctx.fillText(`Absolute Temperature Error |T(pred) − T(CFD)| (Field Mean MAE = ${mae.toFixed(2)} K)`, 10, 16);
       }
 
       const splitKey = caseKey === 'id0' ? 'id_test' : 'ood_test';
@@ -1412,7 +1447,7 @@
     const stages = [
       {
         title: 'Stage 1 · Implicit CAD & Watertight STL Triangulation',
-        desc: 'Evaluates an axially-graded Gyroid + Chiral Schwarz-D/Tesla level-set Φ(x, y, z) over a 128×44×18 voxel manifold and runs Marching Tetrahedra (6 oriented tets/voxel) to extract 160,804 manifold facets with S/V = 755.4 m⁻¹ and D_h = 3.081 mm.',
+        desc: 'Evaluates an axially-graded Gyroid + Chiral Schwarz-D/Tesla level-set Φ(x, y, z) over a 128×44×18 voxel manifold and runs Marching Tetrahedra (6 oriented tets/voxel) to extract 160,804 manifold facets with S/V = 755.4 m⁻¹ and Dₕ = 3.081 mm.',
         s1: 'cad/tpms_cad_gen.cpp', s2: '0.6779 mean triangle aspect quality', s3: 'Zero manual CAD GUI cleanup'
       },
       {
@@ -1460,12 +1495,13 @@
     let t = 0;
     function frame() {
       t += 0.022;
+      const pal = qcPlotPal();
       const { ctx, w, h } = sizeCanvas(canvas, 1120, 148);
-      ctx.fillStyle = '#060709';
+      ctx.fillStyle = pal.bg;
       ctx.fillRect(0, 0, w, h);
 
       const nodeNames = ['1 · TPMS STL CAD', '2 · SDF & Percolation', '3 · Multigrid NS', '4 · Quantum Kapitza', '5 · PC-UFNO + Gate'];
-      const subNames = ['160,804 tris', 'L_wall + β_f mask', 'div 1.6e-7 s⁻¹', 'ebal 8.5e-10', '13.3 ms (509×)'];
+      const subNames = ['160,804 tris', 'wall + β mask', 'div 1.6e-7 s⁻¹', 'ebal 8.5e-10', '13.3 ms (509×)'];
       const padX = Math.max(70, w * 0.09);
       const stepX = (w - 2 * padX) / 4;
       const cy = h * 0.48;
@@ -1473,15 +1509,17 @@
       // Connecting glowing cables & propagating data pulses
       for (let i = 0; i < 4; i++) {
         const x1 = padX + i * stepX, x2 = padX + (i + 1) * stepX;
-        ctx.strokeStyle = i < activeIdx ? 'rgba(227,167,100,0.65)' : 'rgba(100,216,247,0.28)';
+        ctx.strokeStyle = i < activeIdx ? pal.amber : pal.cyan;
+        ctx.globalAlpha = i < activeIdx ? 0.65 : 0.35;
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.moveTo(x1, cy); ctx.lineTo(x2, cy); ctx.stroke();
+        ctx.globalAlpha = 1;
 
         // Moving packet pulse
         for (let k = 0; k < 2; k++) {
           const u = ((t * 0.48 - i * 0.22 + k * 0.5) % 1 + 1) % 1;
           const px = x1 + u * (x2 - x1);
-          ctx.fillStyle = i >= 3 ? '#64d8f7' : '#e3a764';
+          ctx.fillStyle = i >= 3 ? pal.cyan : pal.amber;
           ctx.beginPath(); ctx.arc(px, cy, 3.2, 0, Math.PI * 2); ctx.fill();
         }
       }
@@ -1491,8 +1529,8 @@
         const x = padX + i * stepX;
         const isSel = i === activeIdx;
         const bw = Math.min(168, stepX * 0.84), bh = 66;
-        ctx.fillStyle = isSel ? 'rgba(227,167,100,0.16)' : 'rgba(14,16,22,0.94)';
-        ctx.strokeStyle = isSel ? '#e3a764' : (i === 4 ? 'rgba(100,216,247,0.55)' : 'rgba(236,231,221,0.26)');
+        ctx.fillStyle = isSel ? pal.amberSoft : pal.nodeFill;
+        ctx.strokeStyle = isSel ? pal.amber : (i === 4 ? pal.cyan : pal.nodeStroke);
         ctx.lineWidth = isSel ? 2.0 : 1.1;
         ctx.beginPath();
         ctx.roundRect(x - bw * 0.5, cy - bh * 0.5, bw, bh, 4);
@@ -1500,10 +1538,10 @@
         ctx.stroke();
 
         ctx.textAlign = 'center';
-        ctx.fillStyle = isSel ? '#e3a764' : '#ece7dd';
+        ctx.fillStyle = isSel ? pal.amber : pal.ink;
         ctx.font = '500 11.5px "Fira Sans", sans-serif';
         ctx.fillText(nodeNames[i], x, cy - 6);
-        ctx.fillStyle = i === 4 ? '#64d8f7' : '#a8a296';
+        ctx.fillStyle = i === 4 ? pal.cyan : pal.muted;
         ctx.font = '400 10.5px "Fira Sans", sans-serif';
         ctx.fillText(subNames[i], x, cy + 14);
       }
@@ -1527,12 +1565,13 @@
     let t = 0;
     function frame() {
       t += 0.025;
+      const pal = qcPlotPal();
       if (cHist) {
         const { ctx, w, h } = sizeCanvas(cHist, 560, 235);
-        ctx.fillStyle = '#060709';
+        ctx.fillStyle = pal.bg;
         ctx.fillRect(0, 0, w, h);
         const pL = 48, pR = w - 20, pT = 34, pB = h - 30;
-        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        ctx.strokeStyle = pal.axis;
         ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, pB); ctx.lineTo(pR, pB); ctx.stroke();
 
         // Enthalpy Error % trajectory across ep 17 -> 85
@@ -1552,14 +1591,14 @@
             ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, 3.6, 0, Math.PI * 2); ctx.fill();
           });
         };
-        drawHist(hU, '#f58c6c');
-        drawHist(hF, '#64d8f7');
+        drawHist(hU, pal.coral);
+        drawHist(hF, pal.cyan);
 
-        ctx.fillStyle = '#f58c6c'; ctx.font = '500 11px "Fira Sans", sans-serif';
+        ctx.fillStyle = pal.coral; ctx.font = '500 11px "Fira Sans", sans-serif';
         ctx.fillText('Baseline-UNet Enthalpy Error (48.8% → 42.8% / 46.4%)', pL + 6, pT - 15);
-        ctx.fillStyle = '#64d8f7';
+        ctx.fillStyle = pal.cyan;
         ctx.fillText('PC-UFNO Enthalpy Error (0.51% → 3.41%)', pL + 6, pT - 1);
-        ctx.fillStyle = '#8c867b';
+        ctx.fillStyle = pal.muted;
         ctx.fillText('Epoch 17', pL - 10, pB + 16);
         ctx.fillText('Epoch 51', pL + 0.5 * (pR - pL) - 18, pB + 16);
         ctx.fillText('Epoch 85', pR - 42, pB + 16);
@@ -1567,10 +1606,10 @@
 
       if (cGate) {
         const { ctx, w, h } = sizeCanvas(cGate, 560, 235);
-        ctx.fillStyle = '#060709';
+        ctx.fillStyle = pal.bg;
         ctx.fillRect(0, 0, w, h);
         const pL = 48, pR = w - 20, pT = 34, pB = h - 30;
-        ctx.strokeStyle = 'rgba(255,255,255,0.14)';
+        ctx.strokeStyle = pal.axis;
         ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, pB); ctx.lineTo(pR, pB); ctx.stroke();
 
         // Visualize verified ID (mean Maha 3.22) vs OOD (mean Maha 5.82) distribution envelopes & threshold tau95 = 1.92
@@ -1593,11 +1632,11 @@
           ctx.fill();
           ctx.stroke();
         };
-        drawBell(1.05, 0.36, '#64d8f7', 'rgba(100,216,247,0.16)');
-        drawBell(2.55, 0.58, '#e3a764', 'rgba(227,167,100,0.18)');
+        drawBell(1.05, 0.36, pal.cyan, pal.cyanSoft);
+        drawBell(2.55, 0.58, pal.amber, pal.amberSoft);
 
         const xTau = pL + (ml.ood_trust_gate.tau_95 / 4.2) * (pR - pL);
-        ctx.strokeStyle = '#ece7dd';
+        ctx.strokeStyle = pal.ink;
         ctx.setLineDash([4, 4]);
         ctx.lineWidth = 1.6;
         ctx.beginPath(); ctx.moveTo(xTau, pT); ctx.lineTo(xTau, pB); ctx.stroke();
@@ -1605,14 +1644,14 @@
 
         // Animated beacon scanning threshold gate
         const pulseR = 3.5 + 1.5 * Math.sin(t * 2.5);
-        ctx.fillStyle = '#ece7dd';
+        ctx.fillStyle = pal.ink;
         ctx.beginPath(); ctx.arc(xTau, pT + 14, pulseR, 0, Math.PI * 2); ctx.fill();
 
-        ctx.fillStyle = '#64d8f7'; ctx.font = '500 11px "Fira Sans", sans-serif';
+        ctx.fillStyle = pal.cyan; ctx.font = '500 11px "Fira Sans", sans-serif';
         ctx.fillText(`ID Test (mean Maha = ${ml.ood_trust_gate.maha_id_mean.toFixed(2)})`, pL + 6, pT - 15);
-        ctx.fillStyle = '#e3a764';
+        ctx.fillStyle = pal.amber;
         ctx.fillText(`OOD Escalated (mean Maha = ${ml.ood_trust_gate.maha_ood_mean.toFixed(2)}) · AUROC = ${ml.ood_trust_gate.auroc.toFixed(4)}`, pL + 6, pT - 1);
-        ctx.fillStyle = '#ece7dd';
+        ctx.fillStyle = pal.ink;
         ctx.fillText(`τ₉₅ = ${ml.ood_trust_gate.tau_95.toFixed(2)} (87.5% Recall)`, Math.min(pR - 125, xTau + 6), pT + 18);
       }
       requestAnimationFrame(frame);
@@ -1656,15 +1695,16 @@
       const speedScale = 0.6 + (r.re_target / 1250) * 1.6;
       t += 0.03 * speedScale;
 
+      const pal = qcPlotPal();
       if (cStreet) {
         const { ctx, w, h } = sizeCanvas(cStreet, 640, 235);
-        ctx.fillStyle = '#060709';
+        ctx.fillStyle = pal.bg;
         ctx.fillRect(0, 0, w, h);
 
         // Chiral trailing Gyroid-Tesla louver blades at x ~ 0.16 w
         const bx = w * 0.17, cy = h * 0.5;
-        ctx.fillStyle = '#2d2820';
-        ctx.strokeStyle = '#e3a764';
+        ctx.fillStyle = isLightTheme() ? '#e7ded0' : '#2d2820';
+        ctx.strokeStyle = pal.amber;
         ctx.lineWidth = 1.5;
         [-0.22, 0.22].forEach(off => {
           ctx.save();
@@ -1682,8 +1722,8 @@
           const vy = cy + sign * (12 + 34 * amp * Math.sin(phase * Math.PI)) * (0.4 + 0.6 * phase);
           const vr = (10 + 18 * amp) * (0.5 + 0.6 * phase);
           const grad = ctx.createRadialGradient(vx, vy, 2, vx, vy, vr);
-          grad.addColorStop(0, sign > 0 ? 'rgba(100,216,247,0.38)' : 'rgba(227,167,100,0.38)');
-          grad.addColorStop(1, 'rgba(6,7,9,0)');
+          grad.addColorStop(0, sign > 0 ? pal.cyanSoft : pal.amberSoft);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
           ctx.fillStyle = grad;
           ctx.beginPath(); ctx.arc(vx, vy, vr, 0, Math.PI * 2); ctx.fill();
         }
@@ -1699,13 +1739,13 @@
           if (p.x > 1 || p.y < 0.08 || p.y > 0.92 || p.life > 1) {
             p.x = 0.02 + Math.random() * 0.12; p.y = 0.15 + Math.random() * 0.7; p.life = 0; continue;
           }
-          const col = p.y < 0.5 ? '100,216,247' : '227,167,100';
-          ctx.strokeStyle = `rgba(${col},${0.65 * Math.sin(p.life * Math.PI)})`;
+          const col = p.y < 0.5 ? (isLightTheme() ? '3,105,161' : '100,216,247') : (isLightTheme() ? '166,90,26' : '227,167,100');
+          ctx.strokeStyle = `rgba(${col},${0.70 * Math.sin(p.life * Math.PI)})`;
           ctx.lineWidth = 1.25;
           ctx.beginPath(); ctx.moveTo(px * w, py * h); ctx.lineTo(p.x * w, p.y * h); ctx.stroke();
         }
 
-        ctx.fillStyle = '#ece7dd'; ctx.font = '500 11px "Fira Sans", sans-serif';
+        ctx.fillStyle = pal.ink; ctx.font = '500 11px "Fira Sans", sans-serif';
         ctx.fillText(`Simulated Wake Street @ Re = ${r.re_target.toFixed(0)} · St = ${r.strouhal_peak.toFixed(4)} · Osc = ${(r.vel_osc_amp*100).toFixed(2)}%`, 14, 18);
       }
 
@@ -1809,17 +1849,18 @@
       // Difference map: |e_UNet| - |e_UFNO| (cyan = PC-UFNO much cleaner; orange = UNet slightly lower)
       const adv = T_true.map((t0, i) => Math.abs(T_unet[i] - t0) - Math.abs(T_ufno[i] - t0));
       const maxAdv = Math.max(...adv.map(Math.abs), 1);
-      paintPanel(qDiff, adv, t => divergeColor(1 - 2 * t), [26, 26, 30], `Advantage (|e_UNet| − |e_FNO| · Cyan = FNO wins)`, -maxAdv * 0.65, maxAdv * 0.65);
+      paintPanel(qDiff, adv, t => divergeColor(1 - 2 * t), [26, 26, 30], `Advantage (|e(UNet)| − |e(FNO)| · Cyan = FNO wins)`, -maxAdv * 0.65, maxAdv * 0.65);
     }
 
     let t = 0;
     function frame() {
       t += 0.025;
       scanT += 0.015;
+      const pal = qcPlotPal();
       const f = data.ml_fields[caseKey];
       if (cProf && f) {
         const { ctx, w, h } = sizeCanvas(cProf, 1100, 155);
-        ctx.fillStyle = '#060709'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, w, h);
         const { nx, ny, T_true, T_ufno, T_unet, solid } = f;
         const jRow = Math.min(ny - 6, Math.max(5, Math.round(ny * (0.5 + 0.25 * Math.sin(scanT)))));
         const pL = 48, pR = w - 20, pT = 26, pB = h - 22;
@@ -1828,7 +1869,7 @@
 
         for (let i = 0; i < nx; i++) {
           if (solid[jRow * nx + i]) {
-            ctx.fillStyle = 'rgba(227,167,100,0.12)';
+            ctx.fillStyle = pal.amberSoft;
             ctx.fillRect(pL + (i / nx) * (pR - pL), pT, (pR - pL) / nx + 1, pB - pT);
           }
         }
@@ -1841,17 +1882,17 @@
           }
           ctx.stroke(); ctx.setLineDash([]);
         };
-        plotLine(T_true, '#ece7dd', []);
-        plotLine(T_ufno, '#64d8f7', []);
-        plotLine(T_unet, '#f58c6c', [4, 4]);
+        plotLine(T_true, pal.ink, []);
+        plotLine(T_ufno, pal.cyan, []);
+        plotLine(T_unet, pal.coral, [4, 4]);
 
-        ctx.fillStyle = '#ece7dd'; ctx.font = '500 11px "Fira Sans", sans-serif';
-        ctx.fillText(`Axial Profile T(x) @ y = ${((jRow + 0.5) / ny * 12).toFixed(1)} mm · White: True FVM | Cyan: PC-UFNO | Dashed Coral: Baseline-UNet`, pL, 15);
+        ctx.fillStyle = pal.ink; ctx.font = '500 11px "Fira Sans", sans-serif';
+        ctx.fillText(`Axial Profile T(x) @ y = ${((jRow + 0.5) / ny * 12).toFixed(1)} mm · Solid: True FVM | Cyan: PC-UFNO | Dashed Coral: Baseline-UNet`, pL, 15);
       }
 
       if (cModes) {
         const { ctx, w, h } = sizeCanvas(cModes, 560, 235);
-        ctx.fillStyle = '#060709'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = pal.bg; ctx.fillRect(0, 0, w, h);
         const cols = 16, rows = 8;
         const pL = 40, pT = 36, cw = (w - 60) / cols, ch = (h - 60) / rows;
         for (let r = 0; r < rows; r++) {
@@ -1862,9 +1903,9 @@
             ctx.fillRect(pL + c * cw + 1, pT + r * ch + 1, cw - 2, ch - 2);
           }
         }
-        ctx.fillStyle = '#64d8f7'; ctx.font = '500 11px "Fira Sans", sans-serif';
-        ctx.fillText('PC-UFNO SpectralConv2d Active Fourier Mode Lattice (k_y ≤ 8, k_x ≤ 16)', 16, 18);
-        ctx.fillStyle = '#8c867b';
+        ctx.fillStyle = pal.cyan; ctx.font = '500 11px "Fira Sans", sans-serif';
+        ctx.fillText('PC-UFNO SpectralConv2d Active Fourier Mode Lattice (kᵧ ≤ 8, kₓ ≤ 16)', 16, 18);
+        ctx.fillStyle = pal.muted;
         ctx.fillText('Global streamwise wavevectors bridge inlet → outlet convection in O(N log N)', 16, h - 10);
       }
       requestAnimationFrame(frame);
@@ -1968,21 +2009,22 @@
     let t = 0;
     function frame() {
       t += 0.025;
+      const pal = qcPlotPal();
       const { ctx, w, h } = sizeCanvas(canvas, 1120, 155);
-      ctx.fillStyle = '#06070b'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = pal.panel; ctx.fillRect(0, 0, w, h);
       const pL = 58, pR = w - 58, cy = h * 0.50;
 
       const lineGrad = ctx.createLinearGradient(pL, cy, pR, cy);
-      lineGrad.addColorStop(0, 'rgba(227,167,100,0.45)');
-      lineGrad.addColorStop(0.5, 'rgba(56,189,248,0.6)');
-      lineGrad.addColorStop(1, 'rgba(236,231,221,0.3)');
+      lineGrad.addColorStop(0, pal.amber);
+      lineGrad.addColorStop(0.5, pal.cyan);
+      lineGrad.addColorStop(1, pal.axis);
       ctx.strokeStyle = lineGrad; ctx.lineWidth = 2.2;
       ctx.beginPath(); ctx.moveTo(pL, cy); ctx.lineTo(pR, cy); ctx.stroke();
 
       // Glowing harmonic pulse sweeping across 61 orders of magnitude
       const waveX = pL + ((t * 0.14) % 1) * (pR - pL);
       const g = ctx.createRadialGradient(waveX, cy, 2, waveX, cy, 78);
-      g.addColorStop(0, 'rgba(56,189,248,0.42)'); g.addColorStop(1, 'rgba(6,7,11,0)');
+      g.addColorStop(0, pal.cyanSoft); g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = g; ctx.fillRect(pL - 30, 0, pR - pL + 60, h);
 
       scales.forEach((sc, i) => {
@@ -2000,7 +2042,7 @@
         ctx.textAlign = 'center';
         ctx.font = `${isSel ? '600' : '500'} 11.5px "Fira Sans", sans-serif`;
         ctx.fillText(sc.label, x, cy - 19);
-        ctx.fillStyle = isSel ? '#ece7dd' : '#9b9589';
+        ctx.fillStyle = isSel ? pal.ink : pal.muted;
         ctx.font = '400 10.5px "Fira Sans", sans-serif';
         ctx.fillText(sc.sub, x, cy + 27);
       });
@@ -2046,17 +2088,18 @@
       const sorStall = Math.min(0.84, 0.42 + 0.36 * (1 - (tempK - 18) / 82));
       const iluLogFinal = -11.4 + 0.4 * ((tempK - 18) / 82);
       if (sorOut) sorOut.textContent = `${(sorStall * 100).toFixed(1)}% stalled`;
-      if (iluOut) iluOut.textContent = `10^(${iluLogFinal.toFixed(1)})`;
+      if (iluOut) iluOut.textContent = `10${toSup(iluLogFinal.toFixed(1))}`;
+      const pal = qcPlotPal();
 
       // Canvas 1: Cut-Wall Multigrid Poisson Contraction
       if (cMg) {
         const { ctx, w, h } = sizeCanvas(cMg, 540, 250);
-        ctx.fillStyle = '#06070b';
+        ctx.fillStyle = pal.panel;
         ctx.fillRect(0, 0, w, h);
         const pL = 52, pR = w - 20, pT = 40, pB = h - 30;
         const xS = pR - pL, yS = pB - pT;
 
-        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.strokeStyle = pal.axis;
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, pB); ctx.lineTo(pR, pB); ctx.stroke();
 
@@ -2064,14 +2107,14 @@
         for (let dec = 0; dec >= -12; dec -= 4) {
           const frac = (-dec) / 12;
           const y = pT + frac * yS;
-          ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+          ctx.strokeStyle = pal.grid;
           ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(pR, y); ctx.stroke();
-          ctx.fillStyle = '#8c867b'; ctx.font = '400 10px "Fira Sans", sans-serif';
-          ctx.fillText(`10^${dec}`, 10, y + 3);
+          ctx.fillStyle = pal.muted; ctx.font = '400 10px "Fira Sans", sans-serif';
+          ctx.fillText(`10${toSup(dec)}`, 10, y + 3);
         }
 
         // Naive 1/w_cnt stalling / diverging above cut faces
-        ctx.strokeStyle = '#fb7185';
+        ctx.strokeStyle = pal.coral;
         ctx.lineWidth = 2.0;
         ctx.setLineDash([5, 4]);
         ctx.beginPath();
@@ -2086,7 +2129,7 @@
         ctx.setLineDash([]);
 
         // Conservative 0.25 * Sum residual restriction with zero-mobility wall blocking
-        ctx.strokeStyle = '#10b981';
+        ctx.strokeStyle = pal.emerald;
         ctx.lineWidth = 2.8;
         ctx.beginPath();
         for (let k = 0; k <= 30; k++) {
@@ -2101,38 +2144,38 @@
         const bx = pL + sweep * xS;
         const bLog = -11.6 * (1 - Math.exp(-sweep * 30 * 0.14)) - 0.18 * sweep;
         const by = pT + Math.max(0, Math.min(1, (-bLog) / 12)) * yS;
-        ctx.fillStyle = '#10b981'; ctx.beginPath(); ctx.arc(bx, by, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.emerald; ctx.beginPath(); ctx.arc(bx, by, 4.5, 0, Math.PI * 2); ctx.fill();
 
-        ctx.fillStyle = '#10b981'; ctx.font = '500 11.5px "Fira Sans", sans-serif';
-        ctx.fillText('Conservative 0.25·Σr & β_f=0 (Ours) → div = 5.59×10⁻¹²', pL, 17);
-        ctx.fillStyle = '#fb7185';
-        ctx.fillText('Naive 1/w_cnt Coarse Averaging (Cut-Wall Divergence)', pL, 32);
-        ctx.fillStyle = '#8c867b'; ctx.font = '400 10.5px "Fira Sans", sans-serif';
+        ctx.fillStyle = pal.emerald; ctx.font = '500 11px "Fira Sans", sans-serif';
+        ctx.fillText('Conservative 0.25·Σr & β=0 (Ours) → div = 5.59×10⁻¹²', pL, 17);
+        ctx.fillStyle = pal.coral;
+        ctx.fillText('Naive 1/w Coarse Averaging (Cut-Wall Divergence)', pL, 32);
+        ctx.fillStyle = pal.muted; ctx.font = '400 10.5px "Fira Sans", sans-serif';
         ctx.fillText('5-Level V-Cycle Iterations', pL + xS * 0.36, h - 8);
       }
 
       // Canvas 2: Conjugate Energy Preconditioning across k_s/k_f Stiffness
       if (cIlu) {
         const { ctx, w, h } = sizeCanvas(cIlu, 540, 250);
-        ctx.fillStyle = '#06070b';
+        ctx.fillStyle = pal.panel;
         ctx.fillRect(0, 0, w, h);
         const pL = 52, pR = w - 20, pT = 40, pB = h - 30;
         const xS = pR - pL, yS = pB - pT;
 
-        ctx.strokeStyle = 'rgba(255,255,255,0.12)';
+        ctx.strokeStyle = pal.axis;
         ctx.lineWidth = 1;
         ctx.beginPath(); ctx.moveTo(pL, pT); ctx.lineTo(pL, pB); ctx.lineTo(pR, pB); ctx.stroke();
 
         for (let dec = 0; dec >= -12; dec -= 4) {
           const y = pT + ((-dec) / 12) * yS;
-          ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+          ctx.strokeStyle = pal.grid;
           ctx.beginPath(); ctx.moveTo(pL, y); ctx.lineTo(pR, y); ctx.stroke();
-          ctx.fillStyle = '#8c867b'; ctx.font = '400 10px "Fira Sans", sans-serif';
-          ctx.fillText(`10^${dec}`, 10, y + 3);
+          ctx.fillStyle = pal.muted; ctx.font = '400 10px "Fira Sans", sans-serif';
+          ctx.fillText(`10${toSup(dec)}`, 10, y + 3);
         }
 
         // Classical RB-SOR plateau across stiff SiC/GHe wall jump
-        ctx.strokeStyle = '#f59e0b';
+        ctx.strokeStyle = pal.warn;
         ctx.lineWidth = 2.0;
         ctx.setLineDash([4, 4]);
         ctx.beginPath();
@@ -2148,7 +2191,7 @@
         ctx.setLineDash([]);
 
         // Streamwise ILU(0)-BiCGSTAB sharp convergence
-        ctx.strokeStyle = '#38bdf8';
+        ctx.strokeStyle = pal.cyan;
         ctx.lineWidth = 2.8;
         ctx.beginPath();
         for (let k = 0; k <= 30; k++) {
@@ -2163,13 +2206,13 @@
         const bx = pL + sweep * xS;
         const bLog = iluLogFinal * Math.pow(sweep, 1.15);
         const by = pT + Math.max(0, Math.min(1, (-bLog) / 12)) * yS;
-        ctx.fillStyle = '#38bdf8'; ctx.beginPath(); ctx.arc(bx, by, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = pal.cyan; ctx.beginPath(); ctx.arc(bx, by, 4.5, 0, Math.PI * 2); ctx.fill();
 
-        ctx.fillStyle = '#38bdf8'; ctx.font = '500 11.5px "Fira Sans", sans-serif';
-        ctx.fillText(`Streamwise ILU(0)-BiCGSTAB @ k_s/k_f=${Math.round(contrast).toLocaleString()} → E_bal=8.47×10⁻¹⁰`, pL, 17);
-        ctx.fillStyle = '#f59e0b';
+        ctx.fillStyle = pal.cyan; ctx.font = '500 11px "Fira Sans", sans-serif';
+        ctx.fillText(`Streamwise ILU(0)-BiCGSTAB @ kₛ/k(f)=${Math.round(contrast).toLocaleString()} → E(bal)=8.47×10⁻¹⁰`, pL, 17);
+        ctx.fillStyle = pal.warn;
         ctx.fillText(`Point RB-SOR Smoother (Stalls @ ${(sorStall * 100).toFixed(0)}% Residual)`, pL, 32);
-        ctx.fillStyle = '#8c867b'; ctx.font = '400 10.5px "Fira Sans", sans-serif';
+        ctx.fillStyle = pal.muted; ctx.font = '400 10.5px "Fira Sans", sans-serif';
         ctx.fillText('Conjugate Picard Inner Krylov Steps', pL + xS * 0.30, h - 8);
       }
 

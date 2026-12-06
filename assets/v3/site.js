@@ -182,12 +182,10 @@
   syncThemeMeta(initTheme);
   document.querySelectorAll('[data-theme-toggle]').forEach(btn => btn.addEventListener('click', () => {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-    const apply = () => {
-      document.documentElement.dataset.theme = next;
-      syncIframes(next);
-      syncThemeMeta(next);
-    };
-    if (document.startViewTransition && !reduce) document.startViewTransition(apply); else apply();
+    document.documentElement.dataset.theme = next;
+    syncIframes(next);
+    syncThemeMeta(next);
+    window.dispatchEvent(new CustomEvent('themechange', { detail: next }));
     try { localStorage.setItem('theme', next); } catch (e) {}
   }));
 

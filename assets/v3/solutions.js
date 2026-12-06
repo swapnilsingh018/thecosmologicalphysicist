@@ -690,7 +690,7 @@
 
       const cpBrief = root.querySelector('[data-cp-brief-link]');
       if (cpBrief) {
-        const msg = `Cold-plate CHT / Liquid Cooling Twin target profile:\nAccelerator TDP: ${c.tdp} W | Flow: ${c.flow.toFixed(1)} L/min | Skew: ${c.skew.toFixed(2)}x | Fouling: ${(c.foul * 100).toFixed(0)}%\nPredicted Peak T_j: ${c.tPeak.toFixed(1)} C | dP: ${c.dpKpa.toFixed(1)} kPa across ${c.racks} racks ($${c.annualDollar.toLocaleString('en-GB')}/yr yield/pump margin impact).`;
+        const msg = `Cold-plate CHT / Liquid Cooling Twin target profile:\nAccelerator TDP: ${c.tdp} W | Flow: ${c.flow.toFixed(1)} L/min | Skew: ${c.skew.toFixed(2)}x | Fouling: ${(c.foul * 100).toFixed(0)}%\nPredicted Peak Tⱼ: ${c.tPeak.toFixed(1)} C | dP: ${c.dpKpa.toFixed(1)} kPa across ${c.racks} racks ($${c.annualDollar.toLocaleString('en-GB')}/yr yield/pump margin impact).`;
         cpBrief.setAttribute('href', `contact.html?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=${encodeURIComponent(msg)}#inquire`);
       }
     }
@@ -762,7 +762,7 @@
       // Right: Axial Profile (Coolant vs Silicon along microchannel)
       const padR = { l: splitX + 26, r: w - 20, t: 40, b: 30 };
       const pwR = padR.r - padR.l, phR = h - padR.t - padR.b;
-      const tMin = 28, tMax = Math.max(96, c.tPeak + 8);
+      const tMin = 28, tMax = Math.max(102, c.tPeak + 14);
       const toX = (u) => padR.l + u * pwR;
       const toY = (tv) => padR.t + phR - ((tv - tMin) / (tMax - tMin)) * phR;
 
@@ -772,7 +772,7 @@
       ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(padR.l, limitY); ctx.lineTo(padR.r, limitY); ctx.stroke();
       ctx.setLineDash([]);
-      badge(ctx, '85 °C throttle limit', padR.r - 58, limitY - 12, p.badgeBg, p.coral, p.coral);
+      badge(ctx, '85 °C limit', padR.l + 42, limitY - 15, p.badgeBg, p.coral, p.coral);
 
       // Die silicon centerline curve
       ctx.beginPath();
@@ -794,7 +794,7 @@
       ctx.lineWidth = 1.9;
       ctx.stroke();
 
-      drawAxes(ctx, padR, w, h, 'flow coordinate x / L', p);
+      drawAxes(ctx, { l: padR.l, r: w - padR.r, t: padR.t, b: padR.b }, w, h, 'flow coordinate x / L', p);
     }
 
     Object.values(sliders).forEach((s) => s.addEventListener('input', () => { sync(); draw(0); }));
@@ -1235,7 +1235,21 @@
 
     noiseSlider.addEventListener('input', () => { sync(); draw(0); });
     defectSlider.addEventListener('input', () => { sync(); draw(0); });
-    if (injectBtn) injectBtn.addEventListener('click', () => { scatter(); sync(); draw(0); });
+    let injectSeq = 0;
+    const FAULT_PRESETS = [16, 22, 11, 26, 14, 19];
+    if (injectBtn) injectBtn.addEventListener('click', () => {
+      let nextVal = FAULT_PRESETS[injectSeq % FAULT_PRESETS.length];
+      injectSeq += 1;
+      if (Math.round(Number(defectSlider.value)) === nextVal) {
+        nextVal = FAULT_PRESETS[injectSeq % FAULT_PRESETS.length];
+        injectSeq += 1;
+      }
+      defectSlider.value = String(nextVal);
+      scatter();
+      sync();
+      if (kpis.alert) kpis.alert.textContent = nextVal >= 14 ? `TIM Fault Injected (${nextVal}% void)` : `Low-Void Perturbation (${nextVal}% void)`;
+      draw(0);
+    });
 
     sync();
     draw(0);

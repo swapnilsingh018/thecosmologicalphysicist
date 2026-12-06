@@ -227,7 +227,7 @@
    "supervisor": "Prof. Sayantan Choudhury",
    "approach": [
     "Implemented a numerical framework for inflationary observables in non-minimally coupled models, including Jordan-to-Einstein frame maps.",
-    "Computed n_s, r, α_s and β_s for Starobinsky, Higgs, α-attractor, hilltop and D-brane inflation.",
+    "Computed nₛ, r, αₛ and βₛ for Starobinsky, Higgs, α-attractor, hilltop and D-brane inflation.",
     "Scanned the non-minimal coupling ξ to map the regions still allowed by ACT DR6 and DESI DR2, and forecast future CMB sensitivity."
    ],
    "results": [
@@ -237,7 +237,7 @@
     ],
     [
      "4",
-     "observables: n_s, r, α_s, β_s"
+     "observables: nₛ, r, αₛ, βₛ"
     ],
     [
      "JHEAp",
@@ -276,7 +276,7 @@
    ],
    "results": [
     [
-     "f_NL ≈ −40",
+     "fₙₗ ≈ −40",
      "non-Gaussianity that rescues PBH production"
     ],
     [
@@ -506,7 +506,7 @@
    "approach": [
     "Implemented Bayesian parameter inference with emcee and Gelman–Rubin convergence diagnostics.",
     "Fitted superluminous Type Ic and Union2.1 Type Ia supernovae.",
-    "Compared ΛCDM, R_h = ct and f(R) gravity (Starobinsky, Hu–Sawicki) with χ², AIC and BIC."
+    "Compared ΛCDM, Rₕ = ct and f(R) gravity (Starobinsky, Hu–Sawicki) with χ², AIC and BIC."
    ],
    "results": [
     [
@@ -515,7 +515,7 @@
     ],
     [
      "H₀ ≈ 69.8",
-     "with Ω_m ≈ 0.28"
+     "with Ωₘ ≈ 0.28"
     ]
    ],
    "headline": "Model selection with superluminous supernovae",

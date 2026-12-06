@@ -1,6 +1,9 @@
 (() => {
   'use strict';
 
+  const SUP = { '0':'⁰','1':'¹','2':'²','3':'³','4':'⁴','5':'⁵','6':'⁶','7':'⁷','8':'⁸','9':'⁹','-':'⁻','+':'⁺','.':'·' };
+  const toSup = (s) => String(s).replace(/./g, (c) => SUP[c] || c);
+
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   let cachedPal = null;
@@ -265,12 +268,12 @@
     const VERTICES = {
       '000': { title: 'Classical Mechanics', eq: 'F = m d²x/dt²,   {x, p} = 1', scale: 'v ≪ c,  S ≫ ħ,  Φ ≪ c²', desc: 'Deterministic trajectories over absolute time; relativistic cone, quantum discreteness, and spacetime curvature vanish.' },
       '100': { title: 'Special Relativity', eq: 'ds² = −c²dt² + dx²,   E² = p²c² + m²c⁴', scale: 'v → c', desc: 'Invariant light cones couple space and time via c over a flat, non-dynamical Minkowski metric.' },
-      '010': { title: 'Quantum Mechanics', eq: '[x̂, p̂] = iħ,   iħ ∂_t ψ = Ĥ ψ', scale: 'Δx Δp ≥ ħ/2', desc: 'Linear unitary Hilbert-space amplitudes and tunneling over fixed Newtonian time.' },
-      '001': { title: 'Newtonian Gravitation', eq: '∇²Φ = 4π G_N ρ', scale: 'r_s ≪ r,  S ≫ ħ', desc: 'Instantaneous inverse-square gravitational field without horizons or zero-point noise.' },
-      '110': { title: 'Relativistic Quantum Field Theory', eq: 'Z = ∫ Dφ exp(i S[φ]/ħ),   μ dg/dμ = β(g)', scale: 'λ_C = ħ / (mc)', desc: 'Excitations of operator fields over Minkowski spacetime; couplings run logarithmically with energy.' },
-      '101': { title: 'General Relativity', eq: 'G_μν + Λ g_μν = (8π G_N / c⁴) T_μν', scale: 'r_s = 2 G_N M / c²', desc: 'Dynamic spacetime curvature produces horizons and singularities without quantum coherence.' },
-      '011': { title: 'Low-Energy Quantum Gravity', eq: 'iħ ∂_t ψ = −(ħ²/2m)∇²ψ + m Φ̂_N ψ', scale: 'E_G ~ G_N m² / R', desc: 'Weak-field interface tested by matter-wave interferometry and gravitationally induced entanglement probes.' },
-      '111': { title: 'Quantum Gravity (Planck Regime)', eq: 'ℓ_P = √(ħ G_N / c³) ≈ 1.616 × 10⁻³⁵ m', scale: 'M_P = √(ħ c / G_N) ≈ 1.22 × 10¹⁹ GeV', desc: 'Compton wavelength intersects Schwarzschild radius; probing smaller distances traps energy inside black holes.' },
+      '010': { title: 'Quantum Mechanics', eq: '[x̂, p̂] = iħ,   iħ ∂ₜ ψ = Ĥ ψ', scale: 'Δx Δp ≥ ħ/2', desc: 'Linear unitary Hilbert-space amplitudes and tunneling over fixed Newtonian time.' },
+      '001': { title: 'Newtonian Gravitation', eq: '∇²Φ = 4π Gₙ ρ', scale: 'rₛ ≪ r,  S ≫ ħ', desc: 'Instantaneous inverse-square gravitational field without horizons or zero-point noise.' },
+      '110': { title: 'Relativistic Quantum Field Theory', eq: 'Z = ∫ Dφ exp(i S[φ]/ħ),   μ dg/dμ = β(g)', scale: 'λᴄ = ħ / (mc)', desc: 'Excitations of operator fields over Minkowski spacetime; couplings run logarithmically with energy.' },
+      '101': { title: 'General Relativity', eq: 'G_μν + Λ g_μν = (8π Gₙ / c⁴) T_μν', scale: 'rₛ = 2 Gₙ M / c²', desc: 'Dynamic spacetime curvature produces horizons and singularities without quantum coherence.' },
+      '011': { title: 'Low-Energy Quantum Gravity', eq: 'iħ ∂ₜ ψ = −(ħ²/2m)∇²ψ + m Φ̂ₙ ψ', scale: 'E_G ~ Gₙ m² / R', desc: 'Weak-field interface tested by matter-wave interferometry and gravitationally induced entanglement probes.' },
+      '111': { title: 'Quantum Gravity (Planck Regime)', eq: 'ℓₚ = √(ħ Gₙ / c³) ≈ 1.616 × 10⁻³⁵ m', scale: 'Mₚ = √(ħ c / Gₙ) ≈ 1.22 × 10¹⁹ GeV', desc: 'Compton wavelength intersects Schwarzschild radius; probing smaller distances traps energy inside black holes.' },
     };
 
     const currentKey = () => `${state.c ? 1 : 0}${state.h ? 1 : 0}${state.g ? 1 : 0}`;
@@ -328,7 +331,7 @@
       drawLegendStrip(ctx, [
         { color: pal.blue, label: '1/c' },
         { color: pal.teal, label: 'ħ' },
-        { color: pal.coral, label: 'G_N' },
+        { color: pal.coral, label: 'Gₙ' },
       ], 14, 16, pal);
 
       const pts = {};
@@ -948,7 +951,7 @@
       const mSusy = Math.pow(10, Number(sliders.msusy.value));
       outs.msusy.textContent = mSusy >= 1000 ? `${(mSusy / 1000).toFixed(1)} TeV` : `${mSusy.toFixed(0)} GeV`;
       outs.hcd.textContent = Number(sliders.hcd.value).toFixed(2);
-      outs.cutoff.textContent = `10^${Number(sliders.cutoff.value).toFixed(1)} GeV`;
+      outs.cutoff.textContent = `10${toSup(Number(sliders.cutoff.value).toFixed(1))} GeV`;
       outs.ytop.textContent = Number(sliders.ytop.value).toFixed(2);
     }
 
@@ -973,10 +976,10 @@
         if (spread < minSpread) { minSpread = spread; best = pt; }
       }
       const logVacRatio = 4 * (cutLog + 11.64);
-      kpis.mgut.textContent = `10^${best.logMu.toFixed(2)} GeV`;
+      kpis.mgut.textContent = `10${toSup(best.logMu.toFixed(2))} GeV`;
       kpis.miss.textContent = `Δα⁻¹ = ${minSpread.toFixed(2)}`;
-      kpis.a3gut.textContent = `α_GUT⁻¹ = ${((best.y[0] + best.y[1] + best.y[2]) / 3).toFixed(2)}`;
-      kpis.vac.textContent = `10^${logVacRatio.toFixed(1)} × ρ_Λ`;
+      kpis.a3gut.textContent = `α(GUT)⁻¹ = ${((best.y[0] + best.y[1] + best.y[2]) / 3).toFixed(2)}`;
+      kpis.vac.textContent = `10${toSup(logVacRatio.toFixed(1))} × ρ(Λ)`;
 
       const pad = { l: 54, r: 24, t: 44, b: 36 };
       const pw = w - pad.l - pad.r;
@@ -988,9 +991,9 @@
         const toY = (val) => pad.t + ph - ((val - yMin) / (yMax - yMin)) * ph;
 
         drawLegendStrip(ctx, [
-          { color: pal.blue, label: 'α₁⁻¹ U(1)_Y' },
-          { color: pal.teal, label: 'α₂⁻¹ SU(2)_L' },
-          { color: pal.disk, label: 'α₃⁻¹ SU(3)_c' },
+          { color: pal.blue, label: 'α₁⁻¹ U(1)ᵧ' },
+          { color: pal.teal, label: 'α₂⁻¹ SU(2)ₗ' },
+          { color: pal.disk, label: 'α₃⁻¹ SU(3)c' },
           { color: pal.ink3, dashed: true, label: 'Non-SUSY SM' },
         ], pad.l, 16, pal);
 
@@ -1000,7 +1003,7 @@
         [3, 6, 9, 12, 15, 18].forEach((lm) => {
           const px = toX(lm);
           ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph); ctx.stroke();
-          ctx.textAlign = 'center'; ctx.fillText(`10^${lm}`, px, pad.t + ph + 15);
+          ctx.textAlign = 'center'; ctx.fillText(`10${toSup(lm)}`, px, pad.t + ph + 15);
         });
         [10, 20, 30, 40, 50, 60].forEach((yv) => {
           const py = toY(yv);
@@ -1013,7 +1016,7 @@
         ctx.setLineDash([4, 4]);
         ctx.beginPath(); ctx.moveTo(xSusy, pad.t); ctx.lineTo(xSusy, pad.t + ph); ctx.stroke();
         ctx.setLineDash([]);
-        drawBadge(ctx, 'M_SUSY', xSusy, pad.t + ph - 16, pal.badgeBg, pal.rule2, pal.ink2);
+        drawBadge(ctx, 'M(SUSY)', xSusy, pad.t + ph - 16, pal.badgeBg, pal.rule2, pal.ink2);
 
         const colors = [pal.blue, pal.teal, pal.disk];
         for (let k = 0; k < 3; k++) {
@@ -1060,7 +1063,7 @@
         ctx.strokeStyle = pal.ink;
         ctx.lineWidth = 1.6;
         ctx.stroke();
-        drawBadge(ctx, `M_GUT ≈ 10^${best.logMu.toFixed(1)}`, Math.min(w - 75, ux), Math.max(pad.t + 16, uy - 22), pal.badgeBg, pal.disk, pal.ink);
+        drawBadge(ctx, `M(GUT) ≈ 10${toSup(best.logMu.toFixed(1))}`, Math.min(w - 75, ux), Math.max(pad.t + 16, uy - 22), pal.badgeBg, pal.disk, pal.ink);
 
         if (hoverMu !== null && hoverMu >= xMin && hoverMu <= xMax) {
           const hx = toX(hoverMu);
@@ -1078,9 +1081,9 @@
         const toY = (a) => pad.t + ph - ((a - yMin) / (yMax - yMin)) * ph;
 
         drawLegendStrip(ctx, [
-          { color: pal.disk, label: 'α_s(μ) Asymptotic freedom' },
+          { color: pal.disk, label: 'αₛ(μ) Asymptotic freedom' },
           { color: pal.teal, label: 'λ(μ) Quartic Higgs flow' },
-          { color: pal.blue, label: '10·α_EM(μ) QED rising flow' },
+          { color: pal.blue, label: '10·α(EM)(μ) QED rising flow' },
         ], pad.l, 16, pal);
 
         ctx.strokeStyle = pal.gridAlpha;
@@ -1089,7 +1092,7 @@
         [0, 3, 6, 9, 12, 15, 18].forEach((lm) => {
           const px = toX(lm);
           ctx.beginPath(); ctx.moveTo(px, pad.t); ctx.lineTo(px, pad.t + ph); ctx.stroke();
-          ctx.textAlign = 'center'; ctx.fillText(`10^${lm}`, px, pad.t + ph + 15);
+          ctx.textAlign = 'center'; ctx.fillText(`10${toSup(lm)}`, px, pad.t + ph + 15);
         });
         [0, 0.2, 0.4].forEach((yv) => {
           const py = toY(yv);
@@ -1162,7 +1165,7 @@
         const cx = toX(cutLog);
         ctx.strokeStyle = pal.ink; ctx.lineWidth = 1.2;
         ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, pad.t + ph); ctx.stroke();
-        drawBadge(ctx, `Λ_UV = 10^${cutLog.toFixed(1)}`, Math.min(w - 65, Math.max(pad.l + 65, cx)), pad.t + 16, pal.badgeBg, pal.disk, pal.ink);
+        drawBadge(ctx, `Λ(UV) = 10${toSup(cutLog.toFixed(1))}`, Math.min(w - 65, Math.max(pad.l + 65, cx)), pad.t + 16, pal.badgeBg, pal.disk, pal.ink);
 
         drawAxes(ctx, pad, w, h, 'energy scale  log₁₀(μ / GeV)', '', pal);
       }
@@ -1227,7 +1230,7 @@
       const exp = Math.floor(Math.log10(Math.abs(val)));
       const mant = val / Math.pow(10, exp);
       if (exp >= -2 && exp <= 3) return `${val.toPrecision(3)} ${unit}`.trim();
-      return `${mant.toFixed(2)}×10^${exp} ${unit}`.trim();
+      return `${mant.toFixed(2)}×10${toSup(exp)} ${unit}`.trim();
     }
 
     function bhQuantities() {
@@ -1247,13 +1250,13 @@
 
     function syncOutputs() {
       const q = bhQuantities();
-      outs.logm.textContent = q.logMSun < -5 ? `10^${q.logMSun.toFixed(1)} M☉ (PBH)` : `${Math.pow(10, q.logMSun).toPrecision(2)} M☉`;
+      outs.logm.textContent = q.logMSun < -5 ? `10${toSup(q.logMSun.toFixed(1))} M☉ (PBH)` : `${Math.pow(10, q.logMSun).toPrecision(2)} M☉`;
       outs.evap.textContent = `${(q.fracEvap * 100).toFixed(0)}%`;
       outs.ell.textContent = `ℓ = ${q.ell}`;
       outs.scram.textContent = q.scram.toFixed(2);
       kpis.rs.textContent = formatSci(q.rs, 'm');
       kpis.th.textContent = formatSci(q.th, 'K');
-      kpis.sbh.textContent = `${formatSci(q.sBH)} k_B`;
+      kpis.sbh.textContent = `${formatSci(q.sBH)} kᵦ`;
       kpis.tscr.textContent = formatSci(q.tScr, 's');
     }
 
@@ -1268,7 +1271,7 @@
         ctx.clearRect(0, 0, w, h);
 
         drawLegendStrip(ctx, [
-          { color: pal.disk, label: 'Event horizon r = r_s' },
+          { color: pal.disk, label: 'Event horizon r = rₛ' },
           { color: pal.coral, label: 'Singularity r = 0' },
           { color: pal.teal, label: 'Hawking mode (ω > 0)' },
         ], 18, 16, pal);
@@ -1380,7 +1383,7 @@
         drawLegendStrip(ctx, [
           { color: pal.disk, label: 'Unitary Page' },
           { color: pal.coral, dashed: true, label: 'Naive Hawking' },
-          { color: pal.blue, label: 'S_BH(t)' },
+          { color: pal.blue, label: 'S(BH)(t)' },
         ], pad.l, 16, pal);
 
         const toX = (u) => pad.l + u * pw;
@@ -1433,7 +1436,7 @@
         ctx.fillStyle = pal.ink;
         ctx.beginPath(); ctx.arc(toX(curU), toY(curY), 4.8, 0, Math.PI * 2); ctx.fill();
 
-        drawAxes(ctx, pad, w, h, 't / t_evap', '', pal);
+        drawAxes(ctx, pad, w, h, 't / t(evap)', '', pal);
       }
 
       // 3. Greybody Hawking Flux
@@ -1446,7 +1449,7 @@
 
         drawLegendStrip(ctx, [
           { color: pal.ink3, dashed: true, label: 'Planckian' },
-          { color: pal.teal, label: `Greybody Γ_${q.ell}(ω)` },
+          { color: pal.teal, label: `Greybody Γ${toSup(q.ell)}(ω)` },
         ], pad.l, 16, pal);
 
         const xMax = 10;
@@ -1486,7 +1489,7 @@
           ctx.fillText(String(xg), toX(xg), pad.t + ph + 14);
         });
 
-        drawAxes(ctx, pad, w, h, 'ħω / (k_B T_H)', '', pal);
+        drawAxes(ctx, pad, w, h, 'ħω / (kᵦ Tₕ)', '', pal);
       }
     }
 
@@ -1577,15 +1580,15 @@
       if (mode === 'gup') {
         const xmin = Math.sqrt(Math.max(1e-6, beta));
         const csMin = 1 / (1 + beta * 1.8);
-        kpis.k1L.textContent = 'Minimal length Δx_min';
+        kpis.k1L.textContent = 'Minimal length Δx(min)';
         kpis.k1V.textContent = beta > 0 ? `${xmin.toFixed(2)} ħ/p₀` : '0 (canonical)';
         kpis.k2L.textContent = 'Deformation parameter β';
         kpis.k2V.textContent = `${beta.toFixed(2)} p₀⁻²`;
-        kpis.k3L.textContent = 'Peak acoustic speed c_s';
+        kpis.k3L.textContent = 'Peak acoustic speed cₛ';
         kpis.k3V.textContent = `${csMin.toFixed(3)} c`;
         kpis.k4L.textContent = 'Symplectic bracket {x,p}';
         kpis.k4V.textContent = `1 + ${beta.toFixed(2)} p²`;
-        captionEl.innerHTML = '<strong>Covariant GUP Phase Space &amp; Sound Cone:</strong> Nonzero β bounds spatial localization below Δx_min = ħ√β and bends relativistic phase trajectories.';
+        captionEl.innerHTML = '<strong>Covariant GUP Phase Space &amp; Sound Cone:</strong> Nonzero β bounds spatial localization below Δx<sub>min</sub> = ħ√β and bends relativistic phase trajectories.';
 
         drawLegendStrip(ctx, [
           { color: pal.disk, label: 'GUP: (ħ/2Δp)(1+βΔp²)' },
@@ -1682,15 +1685,15 @@
         const epsUV = 0.04, cCent = 12;
         const entVal = (cCent / 3) * Math.log(Math.max(1.05, Math.sin(thetaRad * 0.5) / epsUV));
 
-        kpis.k1L.textContent = 'Boundary subsystem θ_A';
+        kpis.k1L.textContent = 'Boundary subsystem θₐ';
         kpis.k1V.textContent = `${thetaDeg}°`;
         kpis.k2L.textContent = 'RT entropy S(A)';
         kpis.k2V.textContent = `${entVal.toFixed(2)} (c/3)·log`;
-        kpis.k3L.textContent = 'Geodesic turning point r_*';
-        kpis.k3V.textContent = `${Math.cos(thetaRad * 0.5).toFixed(3)} R_AdS`;
+        kpis.k3L.textContent = 'Geodesic turning point r*';
+        kpis.k3V.textContent = `${Math.cos(thetaRad * 0.5).toFixed(3)} R(AdS)`;
         kpis.k4L.textContent = 'Bulk tensor cuts';
         kpis.k4V.textContent = thetaDeg > 180 ? 'Complementary phase' : 'Connected wedge';
-        captionEl.innerHTML = '<strong>Holographic Entanglement Wedge (Ryu–Takayanagi):</strong> Click or drag around the Poincaré AdS₂ boundary to resize A; minimal surface γ_A encloses the bulk wedge.';
+        captionEl.innerHTML = '<strong>Holographic Entanglement Wedge (Ryu–Takayanagi):</strong> Click or drag around the Poincaré AdS₂ boundary to resize A; minimal surface γ<sub>A</sub> encloses the bulk wedge.';
 
         drawLegendStrip(ctx, [
           { color: pal.disk, label: 'Boundary subregion A' },
@@ -1807,8 +1810,8 @@
         ctx.strokeStyle = pal.rule2;
         ctx.beginPath(); ctx.moveTo(padR.l, padR.t); ctx.lineTo(padR.l, padR.t + phR); ctx.lineTo(padR.r, padR.t + phR); ctx.stroke();
         ctx.fillStyle = pal.ink3; ctx.font = '11px "Fira Sans", system-ui, sans-serif';
-        ctx.textAlign = 'right'; ctx.fillText('subsystem angle  θ_A', padR.r, h - 10);
-        ctx.textAlign = 'left'; ctx.fillText('S(A) = Area(γ_A)/4G_N', padR.l + 6, padR.t + 12);
+        ctx.textAlign = 'right'; ctx.fillText('subsystem angle  θₐ', padR.r, h - 10);
+        ctx.textAlign = 'left'; ctx.fillText('S(A) = Area(γₐ)/4Gₙ', padR.l + 6, padR.t + 12);
       } else {
         const isSmooth = rB >= 1.0;
         const uAt = (sig, d) => -4.2 * Math.exp(-0.55 * sig) / sig + 0.14 * d / (sig * sig) + 0.28 / (sig * sig * sig);
@@ -1823,13 +1826,13 @@
 
         kpis.k1L.textContent = 'Soliton topology';
         kpis.k1V.textContent = isSmooth ? 'Smooth cigar cap' : 'Horizon-cloaked';
-        kpis.k2L.textContent = 'Compact radius r_B / r_S';
+        kpis.k2L.textContent = 'Compact radius rᵦ / rₛ';
         kpis.k2V.textContent = rB.toFixed(2);
-        kpis.k3L.textContent = 'Uplift ratio D / D_crit';
+        kpis.k3L.textContent = 'Uplift ratio D / D(crit)';
         kpis.k3V.textContent = uplift.toFixed(2);
         kpis.k4L.textContent = 'Kähler barrier ΔU';
         kpis.k4V.textContent = uplift > 1.24 ? '0 (decompactified)' : barrierHeight.toFixed(3);
-        captionEl.innerHTML = '<strong>Extra-Dimensional Caps &amp; Moduli Wall:</strong> Left: KK circle S¹_y pinches off smoothly outside r_S when r_B &gt; r_S. Right: Kähler modulus fold loses its metastable minimum above D_crit.';
+        captionEl.innerHTML = '<strong>Extra-Dimensional Caps &amp; Moduli Wall:</strong> Left: KK circle S¹<sub>y</sub> pinches off smoothly outside r<sub>S</sub> when r<sub>B</sub> &gt; r<sub>S</sub>. Right: Kähler modulus fold loses its metastable minimum above D<sub>crit</sub>.';
 
         drawLegendStrip(ctx, [
           { color: isSmooth ? pal.disk : pal.coral, label: isSmooth ? '5D smooth topological star' : 'Trapped Schwarzschild horizon' },

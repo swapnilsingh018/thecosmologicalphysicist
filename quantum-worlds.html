@@ -31,12 +31,12 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="assets/v3/site.css?v=165c7098">
-  <script defer src="assets/v3/site.js?v=ea7bfab7"></script>
+  <link rel="stylesheet" href="assets/v3/site.css?v=bf375cb2">
+  <script defer src="assets/v3/site.js?v=26a30547"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
-  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=cbd84269">
-  <link rel="stylesheet" href="assets/v3/quantum-worlds.css?v=b9a3985b">
-  <script defer src="assets/v3/quantum-worlds.js?v=8a4831f0"></script>
+  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=140d1660">
+  <link rel="stylesheet" href="assets/v3/quantum-worlds.css?v=956a6d66">
+  <script defer src="assets/v3/quantum-worlds.js?v=b044479a"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -65,9 +65,9 @@
         </div>
         <aside class="qw-hero-meta" aria-label="Fundamental constants and Planck scales">
           <dl>
-            <div><dt>Planck length ℓ_P</dt><dd>1.616 × 10⁻³⁵ m</dd></div>
-            <div><dt>Planck mass M_P</dt><dd>1.221 × 10¹⁹ GeV</dd></div>
-            <div><dt>Vacuum discrepancy</dt><dd>ρ_QFT / ρ_Λ ~ 10¹²⁰</dd></div>
+            <div><dt>Planck length ℓ<sub>P</sub></dt><dd>1.616 × 10⁻³⁵ m</dd></div>
+            <div><dt>Planck mass M<sub>P</sub></dt><dd>1.221 × 10¹⁹ GeV</dd></div>
+            <div><dt>Vacuum discrepancy</dt><dd>ρ<sub>QFT</sub> / ρ<sub>Λ</sub> ~ 10¹²⁰</dd></div>
             <div><dt>Numerical engines</dt><dd>CN PDE · RK4 · QES · RT</dd></div>
           </dl>
         </aside>
@@ -106,7 +106,7 @@
       <section class="qw-section" id="cube" aria-labelledby="h-cube">
         <div class="qw-header-row">
           <h2 id="h-cube"><span class="n">0.</span> The Bronstein Cube of Physical Theories</h2>
-          <span class="qw-regime-tag">Axis toggles: 1/c, ħ, G_N</span>
+          <span class="qw-regime-tag">Axis toggles: 1/c, ħ, G<sub>N</sub></span>
         </div>
         <p class="qw-intro">Fundamental physics inhabits a three-parameter cube spanned by relativistic causality (<i>c</i>⁻¹), quantum discreteness (<i>ħ</i>), and dynamical spacetime curvature (<i>G</i><sub>N</sub>). Toggle any constant below to move between effective theories and see where each description loses consistency.</p>
         <div class="qw-cube-grid" data-qw-cube>
@@ -119,12 +119,12 @@
             <div class="qw-const-switches" role="group" aria-label="Toggle physical constants">
               <button class="qw-switch" type="button" data-const="c" aria-pressed="true"><strong>1 / c</strong><span>Finite causal cone</span></button>
               <button class="qw-switch" type="button" data-const="h" aria-pressed="true"><strong>ħ</strong><span>Quantum commutator</span></button>
-              <button class="qw-switch" type="button" data-const="g" aria-pressed="false"><strong>G_N</strong><span>Metric backreaction</span></button>
+              <button class="qw-switch" type="button" data-const="g" aria-pressed="false"><strong>G<sub>N</sub></strong><span>Metric backreaction</span></button>
             </div>
             <div class="qw-problem-eq" data-cube-eq></div>
             <dl class="qw-kpis" style="margin-top:.95rem">
               <div><dt>Characteristic regime</dt><dd data-cube-scale></dd></div>
-              <div><dt>Boundary problem</dt><dd>Divergence as ℓ → ℓ_P</dd></div>
+              <div><dt>Boundary problem</dt><dd>Divergence as ℓ → ℓ<sub>P</sub></dd></div>
             </dl>
             <p class="qw-note" data-cube-desc style="margin-top:.85rem"></p>
           </div>
@@ -252,16 +252,16 @@
             </div>
             <div class="qw-controls">
               <div class="qw-slider-grid">
-                <label class="qw-slider"><span class="qw-slider-top"><span>SUSY threshold M_SUSY</span><output data-out="msusy">2.0 TeV</output></span><input type="range" name="msusy" min="2.4" max="5.5" step="0.1" value="3.3"></label>
+                <label class="qw-slider"><span class="qw-slider-top"><span>SUSY threshold M<sub>SUSY</sub></span><output data-out="msusy">2.0 TeV</output></span><input type="range" name="msusy" min="2.4" max="5.5" step="0.1" value="3.3"></label>
                 <label class="qw-slider"><span class="qw-slider-top"><span>3-loop HCD shift δ</span><output data-out="hcd">0.40</output></span><input type="range" name="hcd" min="-2.5" max="2.5" step="0.05" value="0.4"></label>
-                <label class="qw-slider"><span class="qw-slider-top"><span>UV cutoff log₁₀(Λ_UV)</span><output data-out="cutoff">10^16.0 GeV</output></span><input type="range" name="cutoff" min="3.0" max="19.0" step="0.2" value="16.0"></label>
-                <label class="qw-slider"><span class="qw-slider-top"><span>Top Yukawa y_t (Mode 2)</span><output data-out="ytop">0.99</output></span><input type="range" name="ytop" min="0.7" max="1.35" step="0.01" value="0.99"></label>
+                <label class="qw-slider"><span class="qw-slider-top"><span>UV cutoff log₁₀(Λ<sub>UV</sub>)</span><output data-out="cutoff">10¹⁶·⁰ GeV</output></span><input type="range" name="cutoff" min="3.0" max="19.0" step="0.2" value="16.0"></label>
+                <label class="qw-slider"><span class="qw-slider-top"><span>Top Yukawa y<sub>t</sub> (Mode 2)</span><output data-out="ytop">0.99</output></span><input type="range" name="ytop" min="0.7" max="1.35" step="0.01" value="0.99"></label>
               </div>
               <dl class="qw-kpis">
-                <div><dt>Nearest convergence scale</dt><dd data-kpi="mgut">10^16.3 GeV</dd></div>
+                <div><dt>Nearest convergence scale</dt><dd data-kpi="mgut">10¹⁶·³ GeV</dd></div>
                 <div><dt>Coupling triangle miss</dt><dd data-kpi="miss">Δα⁻¹ = 0.00</dd></div>
-                <div><dt>Unified coupling inverse</dt><dd data-kpi="a3gut">α_GUT⁻¹ = 24.5</dd></div>
-                <div><dt>Vacuum ratio ρ_vac / ρ_Λ</dt><dd data-kpi="vac">10^110 × ρ_Λ</dd></div>
+                <div><dt>Unified coupling inverse</dt><dd data-kpi="a3gut">α<sub>GUT</sub>⁻¹ = 24.5</dd></div>
+                <div><dt>Vacuum ratio ρ<sub>vac</sub> / ρ<sub>Λ</sub></dt><dd data-kpi="vac">10¹¹⁰ × ρ<sub>Λ</sub></dd></div>
               </dl>
               <p class="qw-note"><b>Research connection:</b> Three-loop supersymmetric gauge <i>β</i>-functions computed with exponential higher covariant derivative regularization separate genuine anomalous dimensions from scheme-dependent finite shifts.</p>
               <p class="qw-paper-ref">Related paper: <a href="https://arxiv.org/abs/2509.06799">S. K. Singh, Theor. Math. Phys. 229 (2026) · arXiv:2509.06799</a></p>
@@ -285,7 +285,7 @@
       <section class="qw-section" id="regime-3" aria-labelledby="h-r3">
         <div class="qw-header-row">
           <h2 id="h-r3"><span class="n">III.</span> Curved Spacetime, Event Horizons &amp; the Page Curve</h2>
-          <span class="qw-regime-tag">Scale r_s = 2GM/c² · Bogoliubov modes &amp; horizon thermodynamics</span>
+          <span class="qw-regime-tag">Scale r<sub>s</sub> = 2GM/c² · Bogoliubov modes &amp; horizon thermodynamics</span>
         </div>
         <p class="qw-intro">Below the Planck density, fields can be quantized consistently on a curved classical background metric. Across a black hole horizon, Kruskal analytic continuation mixes positive- and negative-frequency vacuum modes, converting pure collapse into thermal Hawking radiation—and forcing unitarity to confront geometric information loss along the Page curve.</p>
 
@@ -333,9 +333,9 @@
                 <label class="qw-slider"><span class="qw-slider-top"><span>Island rounding δ_scr</span><output data-out="scram">0.20</output></span><input type="range" name="scram" min="0.02" max="1.2" step="0.02" value="0.2"></label>
               </div>
               <dl class="qw-kpis">
-                <div><dt>Schwarzschild radius r_s</dt><dd data-kpi="rs">9.3 km</dd></div>
-                <div><dt>Hawking temperature T_H</dt><dd data-kpi="th">1.95×10⁻⁸ K</dd></div>
-                <div><dt>Bekenstein–Hawking S_BH</dt><dd data-kpi="sbh">1.0×10⁷⁸ k_B</dd></div>
+                <div><dt>Schwarzschild radius r<sub>s</sub></dt><dd data-kpi="rs">9.3 km</dd></div>
+                <div><dt>Hawking temperature T<sub>H</sub></dt><dd data-kpi="th">1.95×10⁻⁸ K</dd></div>
+                <div><dt>Bekenstein–Hawking S<sub>BH</sub></dt><dd data-kpi="sbh">1.0×10⁷⁸ k<sub>B</sub></dd></div>
                 <div><dt>Scrambling time t_scr</dt><dd data-kpi="tscr">0.00 s</dd></div>
               </dl>
               <p class="qw-note"><b>Sweep from stellar black holes to primordial PBHs:</b> Drag mass toward 10⁻¹⁹ <i>M</i><sub>☉</sub> (~2×10¹¹ kg) to see <i>T</i><sub>H</sub> cross MeV nuclear scales where evaporation becomes explosive, while S<sub>BH</sub> drops by 38 orders of magnitude.</p>
@@ -360,7 +360,7 @@
       <section class="qw-section" id="regime-4" aria-labelledby="h-r4">
         <div class="qw-header-row">
           <h2 id="h-r4"><span class="n">IV.</span> Ultraviolet Completion: Deformed Phase Space, Holography &amp; Moduli</h2>
-          <span class="qw-regime-tag">Scale ℓ_P ~ 1.6×10⁻³⁵ m · Beyond smooth Lorentzian manifolds</span>
+          <span class="qw-regime-tag">Scale ℓ<sub>P</sub> ~ 1.6×10⁻³⁵ m · Beyond smooth Lorentzian manifolds</span>
         </div>
         <p class="qw-intro">At Planckian momenta, several distinct candidate windows open beyond canonical quantum field theory: covariant deformations of symplectic phase space that enforce a minimum length, holographic bulk reconstruction from boundary entanglement wedges, and smooth higher-dimensional solitons paired with flux-compactification stability walls.</p>
 
@@ -400,14 +400,14 @@
             <div class="qw-controls">
               <div class="qw-slider-grid">
                 <label class="qw-slider"><span class="qw-slider-top"><span>GUP deformation β (Mode 1)</span><output data-out="beta">0.36</output></span><input type="range" name="beta" min="0.0" max="0.85" step="0.02" value="0.36"></label>
-                <label class="qw-slider"><span class="qw-slider-top"><span>Boundary arc θ_A (Mode 2)</span><output data-out="theta">116°</output></span><input type="range" name="theta" min="20" max="320" step="4" value="116"></label>
-                <label class="qw-slider"><span class="qw-slider-top"><span>Cap radius r_B/r_S (Mode 3)</span><output data-out="rblob">1.30</output></span><input type="range" name="rblob" min="0.75" max="1.8" step="0.05" value="1.3"></label>
-                <label class="qw-slider"><span class="qw-slider-top"><span>Moduli uplift D/D_crit (Mode 3)</span><output data-out="uplift">0.88</output></span><input type="range" name="uplift" min="0.3" max="1.5" step="0.02" value="0.88"></label>
+                <label class="qw-slider"><span class="qw-slider-top"><span>Boundary arc θ<sub>A</sub> (Mode 2)</span><output data-out="theta">116°</output></span><input type="range" name="theta" min="20" max="320" step="4" value="116"></label>
+                <label class="qw-slider"><span class="qw-slider-top"><span>Cap radius r<sub>B</sub>/r<sub>S</sub> (Mode 3)</span><output data-out="rblob">1.30</output></span><input type="range" name="rblob" min="0.75" max="1.8" step="0.05" value="1.3"></label>
+                <label class="qw-slider"><span class="qw-slider-top"><span>Moduli uplift D/D<sub>crit</sub> (Mode 3)</span><output data-out="uplift">0.88</output></span><input type="range" name="uplift" min="0.3" max="1.5" step="0.02" value="0.88"></label>
               </div>
               <dl class="qw-kpis">
-                <div><dt data-qg-k1-l>Minimal length Δx_min</dt><dd data-qg-k1-v>0.60 ħ/p₀</dd></div>
+                <div><dt data-qg-k1-l>Minimal length Δx<sub>min</sub></dt><dd data-qg-k1-v>0.60 ħ/p₀</dd></div>
                 <div><dt data-qg-k2-l>Deformation β</dt><dd data-qg-k2-v>0.36 p₀⁻²</dd></div>
-                <div><dt data-qg-k3-l>Peak acoustic speed c_s</dt><dd data-qg-k3-v>0.607 c</dd></div>
+                <div><dt data-qg-k3-l>Peak acoustic speed c<sub>s</sub></dt><dd data-qg-k3-v>0.607 c</dd></div>
                 <div><dt data-qg-k4-l>Symplectic bracket</dt><dd data-qg-k4-v>1 + 0.36 p²</dd></div>
               </dl>
               <p class="qw-note"><b>Linked research corpus:</b> Each tab parameterizes an active direction investigated across recent single-author and collaborative publications on effective quantum-gravity phase deformations, soliton caps, and moduli folds.</p>
@@ -432,59 +432,59 @@
           </div>
           <ul class="qw-atlas-grid">
           <li class="qw-problem" data-regime="qm-qft" data-filter-item="qm-qft">
-            <div class="qw-problem-top"><span class="qw-problem-regime">QM -&gt; QFT</span><span class="qw-problem-scale">τ_DP ~ ħ / E_G</span></div>
+            <div class="qw-problem-top"><span class="qw-problem-regime">QM -&gt; QFT</span><span class="qw-problem-scale">τ<sub>DP</sub> ~ ħ / E<sub>G</sub></span></div>
             <h3>Measurement, objective collapse and relativistic causality</h3>
             <p>Schrödinger evolution preserves norm and superposition globally, yet detectors record single classical branches. Whether decoherence suffices or gravity seeds nonlinear stochastic state reduction at the Diósi–Penrose self-energy threshold without violating microcausality remains unsettled.</p>
-            <div class="qw-problem-eq">iħ ∂ₜ|ψ⟩ = Ĥ|ψ⟩  vs.  ΔE_G ~ G_N m² / R</div>
+            <div class="qw-problem-eq">iħ ∂<sub>t</sub>|ψ⟩ = Ĥ|ψ⟩  vs.  ΔE<sub>G</sub> ~ G<sub>N</sub> m² / R</div>
             <div class="qw-problem-links"><a href="#regime-1">Interactive QM solver</a><a href="projects/quantum-phase-space.html">Covariant phase space</a></div>
           </li>
           <li class="qw-problem" data-regime="qft-gr" data-filter-item="qft-gr">
-            <div class="qw-problem-top"><span class="qw-problem-regime">QFT -&gt; Gravity</span><span class="qw-problem-scale">ρ_vac vs. ρ_Λ</span></div>
+            <div class="qw-problem-top"><span class="qw-problem-regime">QFT -&gt; Gravity</span><span class="qw-problem-scale">ρ<sub>vac</sub> vs. ρ<sub>Λ</sub></span></div>
             <h3>Vacuum energy and the 120-order cosmological constant gap</h3>
-            <p>Summing zero-point fluctuations of quantum fields up to Planckian or electroweak cutoffs produces an effective stress tensor ~Λ_UV⁴ that gravitates by 60 to 120 orders of magnitude more strongly than the observed late-time acceleration.</p>
-            <div class="qw-problem-eq">⟨T̂_μν⟩_vac ~ −ρ_vac g_μν,   ρ_vac / ρ_obs ~ 10¹²⁰</div>
+            <p>Summing zero-point fluctuations of quantum fields up to Planckian or electroweak cutoffs produces an effective stress tensor ~Λ<sub>UV</sub>⁴ that gravitates by 60 to 120 orders of magnitude more strongly than the observed late-time acceleration.</p>
+            <div class="qw-problem-eq">⟨T̂<sub>μν</sub>⟩<sub>vac</sub> ~ −ρ<sub>vac</sub> g<sub>μν</sub>,   ρ<sub>vac</sub> / ρ<sub>obs</sub> ~ 10¹²⁰</div>
             <div class="qw-problem-links"><a href="#regime-2">RG flow &amp; cutoff lab</a><a href="projects/running-hubble.html">Running Hubble analysis</a></div>
           </li>
           <li class="qw-problem" data-regime="qft-gr" data-filter-item="qft-gr">
-            <div class="qw-problem-top"><span class="qw-problem-regime">QFT -&gt; Gravity</span><span class="qw-problem-scale">μ &gt; M_P</span></div>
+            <div class="qw-problem-top"><span class="qw-problem-regime">QFT -&gt; Gravity</span><span class="qw-problem-scale">μ > M<sub>P</sub></span></div>
             <h3>Perturbative non-renormalizability of Einstein–Hilbert gravity</h3>
-            <p>Because Newton&#x27;s constant carries negative mass dimension [G_N] = M⁻², radiative graviton loops generate curvature counterterms R², R_μν R^μν and higher powers at every loop order, asking whether asymptotic safety, higher derivatives or extended objects tame the UV.</p>
-            <div class="qw-problem-eq">S_eff = ∫ d⁴x √−g [ M_P² R/2 + c₁ R² + c₂ R_μν² + O(R³/M_P²) ]</div>
+            <p>Because Newton's constant carries negative mass dimension [G<sub>N</sub>] = M⁻², radiative graviton loops generate curvature counterterms R², R<sub>μν</sub> R<sup>μν</sup> and higher powers at every loop order, asking whether asymptotic safety, higher derivatives or extended objects tame the UV.</p>
+            <div class="qw-problem-eq">S<sub>eff</sub> = ∫ d⁴x √−g [ M<sub>P</sub>² R/2 + c₁ R² + c₂ R<sub>μν</sub>² + O(R³/M<sub>P</sub>²) ]</div>
             <div class="qw-problem-links"><a href="#regime-2">RG beta flows</a><a href="https://arxiv.org/abs/2509.06799">3-loop SUSY HCD</a></div>
           </li>
           <li class="qw-problem" data-regime="bh-qg" data-filter-item="bh-qg">
-            <div class="qw-problem-top"><span class="qw-problem-regime">Horizons -&gt; QG</span><span class="qw-problem-scale">t = t_Page</span></div>
+            <div class="qw-problem-top"><span class="qw-problem-regime">Horizons -&gt; QG</span><span class="qw-problem-scale">t = t<sub>Page</sub></span></div>
             <h3>Microstate unitarity, firewalls and the interior behind the horizon</h3>
-            <p>Quantum extremal surfaces and replica wormholes reproduce the unitary Page curve envelope from semiclassical path integrals, but they leave open how the exp(S_BH) microstates dynamically encode radiation correlations and whether infalling observers cross a smooth horizon or a Planckian structure.</p>
-            <div class="qw-problem-eq">S(ℛ) = min_I ext_I [ Area(∂I)/(4G_N ħ) + S_bulk(ℛ ∪ I) ]</div>
+            <p>Quantum extremal surfaces and replica wormholes reproduce the unitary Page curve envelope from semiclassical path integrals, but they leave open how the exp(S<sub>BH</sub>) microstates dynamically encode radiation correlations and whether infalling observers cross a smooth horizon or a Planckian structure.</p>
+            <div class="qw-problem-eq">S(ℛ) = min<sub>I</sub> ext<sub>I</sub> [ Area(∂I)/(4G<sub>N</sub> ħ) + S<sub>bulk</sub>(ℛ ∪ I) ]</div>
             <div class="qw-problem-links"><a href="#regime-3">Kruskal &amp; Page lab</a><a href="https://doi.org/10.3103/S088459132504004X">BH microstates paper</a></div>
           </li>
           <li class="qw-problem" data-regime="bh-qg" data-filter-item="bh-qg">
-            <div class="qw-problem-top"><span class="qw-problem-regime">Horizons -&gt; QG</span><span class="qw-problem-scale">ℓ → ℓ_P</span></div>
+            <div class="qw-problem-top"><span class="qw-problem-regime">Horizons -&gt; QG</span><span class="qw-problem-scale">ℓ → ℓ<sub>P</sub></span></div>
             <h3>Resolution of classical curvature singularities and horizonless solitons</h3>
             <p>Penrose–Hawking theorems guarantee geodesic incompleteness inside trapped surfaces under classical energy conditions. Compactified solitons (topological stars), minimal-length GUP phase deformations and quantum bounces aim to replace singularities with finite-curvature cores.</p>
-            <div class="qw-problem-eq">g_yy(r) = 1 − r_B / r  (r_B > r_S)   or   Δx ≥ ħ√β</div>
+            <div class="qw-problem-eq">g<sub>yy</sub>(r) = 1 − r<sub>B</sub> / r  (r<sub>B</sub> > r<sub>S</sub>)   or   Δx ≥ ħ√β</div>
             <div class="qw-problem-links"><a href="#regime-4">Solitons &amp; GUP lab</a><a href="https://arxiv.org/abs/2405.16190">Topological stars</a></div>
           </li>
           <li class="qw-problem" data-regime="cosmo" data-filter-item="cosmo">
             <div class="qw-problem-top"><span class="qw-problem-regime">Cosmology</span><span class="qw-problem-scale">H ~ 10¹³ GeV</span></div>
             <h3>Moduli stabilization, the de Sitter swampland and cosmic inflation</h3>
             <p>Positive vacuum energy in flux compactifications demands balancing non-perturbative superpotentials, warping and uplift against runaway decompactification. Near the Kähler stability wall, single-field slow-roll breaks down before reaching asymptotic flatness.</p>
-            <div class="qw-problem-eq">U_σ(σ_c) = U_σσ(σ_c) = 0,   V_eff ~ D / σ^p + …</div>
+            <div class="qw-problem-eq">U<sub>σ</sub>(σ<sub>c</sub>) = U<sub>σσ</sub>(σ<sub>c</sub>) = 0,   V<sub>eff</sub> ~ D / σ<sup>p</sup> + …</div>
             <div class="qw-problem-links"><a href="lab.html#kahler">Kähler stability wall</a><a href="https://arxiv.org/abs/2611.08491">Paper arXiv:2611.08491</a></div>
           </li>
           <li class="qw-problem" data-regime="bh-qg" data-filter-item="bh-qg">
-            <div class="qw-problem-top"><span class="qw-problem-regime">Horizons -&gt; QG</span><span class="qw-problem-scale">g_μν ← |Ψ⟩</span></div>
+            <div class="qw-problem-top"><span class="qw-problem-regime">Horizons -&gt; QG</span><span class="qw-problem-scale">g<sub>μν</sub> ← |Ψ⟩</span></div>
             <h3>Background independence, the problem of time and holographic emergence</h3>
-            <p>Quantizing the metric directly turns the Hamiltonian constraint into the timeless Wheeler–DeWitt equation ĤΨ[h_ij] = 0 with no external clock. In AdS holography, bulk connectivity and Ryu–Takayanagi area appear instead to crystallize out of boundary entanglement.</p>
-            <div class="qw-problem-eq">Ĥ_⊥ Ψ[h_ij, φ] = 0   ↔   S(A) = Area(γ_A) / (4G_N ħ)</div>
+            <p>Quantizing the metric directly turns the Hamiltonian constraint into the timeless Wheeler–DeWitt equation ĤΨ[h<sub>ij</sub>] = 0 with no external clock. In AdS holography, bulk connectivity and Ryu–Takayanagi area appear instead to crystallize out of boundary entanglement.</p>
+            <div class="qw-problem-eq">Ĥ<sub>⊥</sub> Ψ[h<sub>ij</sub>, φ] = 0   ↔   S(A) = Area(γ<sub>A</sub>) / (4G<sub>N</sub> ħ)</div>
             <div class="qw-problem-links"><a href="#regime-4">RT wedge explorer</a><a href="projects/emergent-ft-gravity.html">Emergent f(T) gravity</a></div>
           </li>
           <li class="qw-problem" data-regime="cosmo" data-filter-item="cosmo">
             <div class="qw-problem-top"><span class="qw-problem-regime">Cosmology</span><span class="qw-problem-scale">δφ / φ ~ 10⁻⁵</span></div>
             <h3>Quantum-to-classical transition of primordial fluctuations and non-Gaussianity</h3>
             <p>The temperature anisotropies imaged by ACT DR6 and galaxy clustering in DESI DR2 trace vacuum fluctuations stretched across the inflationary horizon. Explaining exact pointer-basis decoherence and ultraviolet sound-cone signatures tests deformed phase-space physics directly against cosmological data.</p>
-            <div class="qw-problem-eq">Δ_ζ²(k) = H² / (8π² M_P² ε c_s),   n_s, r, f_NL</div>
+            <div class="qw-problem-eq">Δ<sub>ζ</sub>²(k) = H² / (8π² M<sub>P</sub>² ε c<sub>s</sub>),   n<sub>s</sub>, r, f<sub>NL</sub></div>
             <div class="qw-problem-links"><a href="projects/quantum-phase-space.html">Deformed phase space</a><a href="projects/inflation-act-desi.html">ACT DR6 &amp; DESI DR2</a></div>
           </li></ul>
         </div>
@@ -594,7 +594,7 @@
               <p style="margin-top:.45rem">The AdS bulk-boundary Ryu–Takayanagi correspondence maps geometrically onto erasure-resilient quantum codes (HaPPY / MERA lattices), guiding logical qubit encoding, stabilizer placement, and syndrome decoding.</p>
             </div>
             <div>
-              <div class="qw-transfer-box"><strong>Physics → Tech transfer:</strong> S(A) = Area(γ_A)/(4G_Nħ) entanglement-wedge code capacity</div>
+              <div class="qw-transfer-box"><strong>Physics → Tech transfer:</strong> S(A) = Area(γ&lt;sub&gt;A&lt;/sub&gt;)/(4G&lt;sub&gt;N&lt;/sub&gt;ħ) entanglement-wedge code capacity</div>
               <div class="qw-problem-links" style="margin-top:.65rem"><a href="#regime-4">Interactive RT Wedge</a><a href="lab.html">Lab Workbench</a></div>
             </div>
           </li>
@@ -622,7 +622,7 @@
               <p style="margin-top:.45rem">Horizonless 5D topological star solitons and bounce-generated primordial black holes shift quasinormal ringdown modes and stochastic nanohertz backgrounds targeted by LISA, pulsar timing arrays, and 3G interferometers.</p>
             </div>
             <div>
-              <div class="qw-transfer-box"><strong>Physics → Tech transfer:</strong> Compactified cap metrics g_yy(r) = 1 − r_B/r → GW templates</div>
+              <div class="qw-transfer-box"><strong>Physics → Tech transfer:</strong> Compactified cap metrics g&lt;sub&gt;yy&lt;/sub&gt;(r) = 1 − r&lt;sub&gt;B&lt;/sub&gt;/r → GW templates</div>
               <div class="qw-problem-links" style="margin-top:.65rem"><a href="https://arxiv.org/abs/2405.16190">Topological Stars</a><a href="projects/pbh-sigw-bounce.html">PBHs &amp; PTA Signals</a></div>
             </div>
           </li>
@@ -633,10 +633,10 @@
                 <span class="qw-app-domain">Thermodynamic &amp; Optical Computing</span>
               </div>
               <h3 style="margin-top:.55rem">Analogue-Gravity Photonic Processors &amp; Landauer-Limit Reversible Logic</h3>
-              <p style="margin-top:.45rem">Deformed effective sound cones (c_s &lt; 1) in nonlinear metamaterials mimic curved causal horizons for all-optical signal trapping, while fast-scrambling saturation theorems bound dissipation in extreme reversible chips.</p>
+              <p style="margin-top:.45rem">Deformed effective sound cones (c&lt;sub&gt;s&lt;/sub&gt; &lt; 1) in nonlinear metamaterials mimic curved causal horizons for all-optical signal trapping, while fast-scrambling saturation theorems bound dissipation in extreme reversible chips.</p>
             </div>
             <div>
-              <div class="qw-transfer-box"><strong>Physics → Tech transfer:</strong> Scrambling time t_scr ∝ ln S &amp; Hessian optical horizon</div>
+              <div class="qw-transfer-box"><strong>Physics → Tech transfer:</strong> Scrambling time t&lt;sub&gt;scr&lt;/sub&gt; ∝ ln S &amp; Hessian optical horizon</div>
               <div class="qw-problem-links" style="margin-top:.65rem"><a href="#regime-3">Horizon Lab</a><a href="https://arxiv.org/abs/2509.06799">3-Loop RG Regularization</a></div>
             </div>
           </li>
@@ -650,7 +650,7 @@
               <p style="margin-top:.45rem">Rigorous Casimir zero-point stress analysis and Kähler moduli no-go walls separate realizable closed-loop space-power radiators and orbital propulsion from unphysical vacuum-extraction claims.</p>
             </div>
             <div>
-              <div class="qw-transfer-box"><strong>Physics → Tech transfer:</strong> U_σ = U_σσ = 0 stability bounds + Bayesian mission autonomy</div>
+              <div class="qw-transfer-box"><strong>Physics → Tech transfer:</strong> U&lt;sub&gt;σ&lt;/sub&gt; = U&lt;sub&gt;σσ&lt;/sub&gt; = 0 stability bounds + Bayesian mission autonomy</div>
               <div class="qw-problem-links" style="margin-top:.65rem"><a href="projects/deep-space-power.html">Deep-Space Power</a><a href="https://arxiv.org/abs/2611.08491">Kähler Stability Wall</a></div>
             </div>
           </li></ul>

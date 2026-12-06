@@ -635,7 +635,7 @@
       // Subtle architectural 3D floor grid
       const cy = Math.cos(yaw), sy = Math.sin(yaw);
       const cp = Math.cos(pitch), sp = Math.sin(pitch);
-      const scale = Math.min(w, h) * 0.0074 * zoom;
+      const scale = Math.min(w, h) * 0.0112 * zoom;
       const ox = w * 0.50, oy = h * 0.52;
 
       const proj = (x, y, z) => {
@@ -874,13 +874,15 @@
         }
       }
 
-      // Draw colorbar scale on right margin + x-coordinate footer
+      // Draw colorbar scale on right margin + high-contrast x-coordinate footer
       const darkPal = { ink: '#ece7dd', muted: '#9d9689' };
       const fmtVal = v => layerKey === 'u' ? v.toFixed(2) : v.toFixed(0);
       drawColorbar(ctx, pR + 10, pT + 14, 12, plotH - 22, fmtVal(hm.minV), fmtVal((hm.minV + hm.maxV) * 0.5), fmtVal(hm.maxV), hm.pal, hm.unit, darkPal);
-      ctx.fillStyle = '#9d9689'; ctx.font = '500 10px "Fira Sans", sans-serif';
+      ctx.fillStyle = 'rgba(5, 8, 15, 0.94)';
+      ctx.fillRect(0, pB, pR, h - pB);
+      ctx.fillStyle = '#c8c1b4'; ctx.font = '500 10px "Fira Sans", sans-serif';
       ctx.fillText('x = 0 mm (Inlet) · Plasma-Heated First Wall (Bottom 4 mm)', pL, h - 4);
-      ctx.fillText('x = 120 mm', pR - 56, h - 4);
+      ctx.fillText('x = 120 mm', pR - 58, h - 4);
 
       const nFx = Math.max(0, Math.min(1, (hoverPt.fx * w - pL) / plotW));
       const gi = Math.min(nx - 1, Math.max(0, Math.round(nFx * (nx - 1))));
@@ -1112,8 +1114,12 @@
         const yLim = pB - ((500 - mnS) / (mxS - mnS)) * (pB - pT);
         ctx.strokeStyle = pal.coral; ctx.lineWidth = 1.4; ctx.setLineDash([6, 4]);
         ctx.beginPath(); ctx.moveTo(pL, yLim); ctx.lineTo(pR, yLim); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = pal.plotBg;
+        ctx.fillRect(pR - 182, yLim + 2, 178, 14);
         ctx.fillStyle = pal.coral; ctx.font = '600 10px "Fira Sans", sans-serif';
-        ctx.fillText('500 MPa Eurofer97 Fatigue Yield Limit', pL + 6, yLim - 6);
+        ctx.textAlign = 'right';
+        ctx.fillText('500 MPa Eurofer97 Yield Limit', pR - 8, yLim + 12);
+        ctx.textAlign = 'left';
 
         const plotS = (fn, col, dash = []) => {
           ctx.strokeStyle = col; ctx.lineWidth = 2.4; ctx.setLineDash(dash); ctx.beginPath();
@@ -1580,8 +1586,8 @@
         cc.fillStyle = ood ? pal.coral : pal.emerald;
         cc.font = '600 10.5px "Fira Sans", sans-serif';
         cc.fillText(ood
-          ? '9D Mahalanobis Gate: d_M > τ₉₅ (1.207) → SEVERE OOD FLAGGED'
-          : '9D Mahalanobis Gate: d_M < τ₉₅ (1.207) → IN-DISTRIBUTION CERTIFIED', 22, hc - 28);
+          ? '9D Mahalanobis Gate: dₘ > τ₉₅ (1.207) → SEVERE OOD FLAGGED'
+          : '9D Mahalanobis Gate: dₘ < τ₉₅ (1.207) → IN-DISTRIBUTION CERTIFIED', 22, hc - 28);
         cc.fillStyle = pal.ink; cc.font = '400 10px "Fira Sans", sans-serif';
         cc.fillText(ood
           ? 'Action: Escalating automatically to compiled C++17 FVM (AUROC 1.000)'
