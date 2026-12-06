@@ -34,8 +34,8 @@
   <link rel="stylesheet" href="assets/v3/site.css?v=165c7098">
   <script defer src="assets/v3/site.js?v=ea7bfab7"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
-  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=b88537aa">
-  <script defer src="assets/v3/fusion-mhd.js?v=638f59dc"></script>
+  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=e3b1b268">
+  <script defer src="assets/v3/fusion-mhd.js?v=f79c8f76"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -81,14 +81,52 @@
           <a class="qc-track-pill" href="quantum-cfd-ml.html"><span class="qc-track-dot cyan"></span><span>Track II · Cryo-TPMS CFD × ML</span></a>
           <a class="qc-track-pill" href="fusion-mhd-ml.html" aria-current="page"><span class="qc-track-dot emerald"></span><span>Track III · Fusion MHD × Adjoint</span></a>
         </div>
-        <ul class="qc-anchor-links"><li><a href="#cad">HELIX CAD</a></li><li><a href="#mhd">4-Physics MHD</a></li><li><a href="#sweeps">12T · DPA · $227M</a></li><li><a href="#adjoint">Adjoint</a></li><li><a href="#vv">V&amp;V · GCI</a></li><li><a href="#ml">GaugeCurl-FNO</a></li><li><a href="#theory">Equations</a></li><li><a href="#defense">Q&amp;A</a></li><li><a href="#vault">Vault</a></li></ul>
+        <ul class="qc-anchor-links"><li><a href="#pipeline">Pipeline</a></li><li><a href="#cad">HELIX CAD</a></li><li><a href="#mhd">4-Physics MHD</a></li><li><a href="#sweeps">12T · DPA · $227M</a></li><li><a href="#adjoint">Adjoint Replay</a></li><li><a href="#vv">V&amp;V · GCI</a></li><li><a href="#ml">GaugeCurl-FNO</a></li><li><a href="#theory">Equations</a></li><li><a href="#defense">Q&amp;A</a></li><li><a href="#vault">Vault</a></li></ul>
       </div>
     </nav>
+
+    <section class="qc-sec" id="pipeline" aria-labelledby="h-fmpipe" data-fm-pipe>
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-fmpipe"><span class="num">I.</span> Autonomous HELIX-FCI to GaugeCurl-FNO Execution Pipeline</h2>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l1">Live Execution Flow</span>
+            <span class="qc-badge qc-badge-emerald">C++17 Implicit CAD · 4-Physics FVM · Armijo Adjoint · PyTorch</span>
+          </div>
+        </div>
+        <p class="lede" style="max-width:56rem">Click any live node below to trace how signed-distance SiC CAD geometry executes autonomously into 35,000× conductivity-jump <code>φ</code>-Poisson MHD, 14.1 MeV radiation thermo-elasticity, discrete adjoint shape discovery, and curl-exact operator learning.</p>
+        <div class="qc-workbench">
+          <div class="qc-toolbar">
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-fm-pipe-btn="0" aria-pressed="true">1 · HELIX-FCI STL</button>
+              <button type="button" class="qc-chip" data-fm-pipe-btn="1" aria-pressed="false">2 · 35k× σ ILU(0)</button>
+              <button type="button" class="qc-chip" data-fm-pipe-btn="2" aria-pressed="false">3 · DPA + Stress</button>
+              <button type="button" class="qc-chip" data-fm-pipe-btn="3" aria-pressed="false">4 · Armijo Adjoint</button>
+              <button type="button" class="qc-chip" data-fm-pipe-btn="4" aria-pressed="false">5 · GaugeCurl-FNO</button>
+            </div>
+          </div>
+          <div class="qc-pipe-stage">
+            <canvas data-fm-pipe-canvas width="1120" height="148" role="img" aria-label="Animated 5-stage Fusion MHD to Adjoint to GaugeCurl-FNO pipeline"></canvas>
+          </div>
+          <div class="qc-pipe-detail">
+            <div>
+              <h3 data-fm-pipe-title>Stage 1 · Implicit Chiral Braided HELIX-FCI-3D Manifold</h3>
+              <p data-fm-pipe-desc></p>
+            </div>
+            <ul class="qc-spec-list">
+              <li data-fm-pipe-s1><strong>Implementation</strong></li>
+              <li data-fm-pipe-s2><strong>Verified Metric</strong></li>
+              <li data-fm-pipe-s3><strong>Physics-ML Advantage</strong></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <section class="qc-sec" id="cad" aria-labelledby="h-fmcad" data-fm-cad>
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-fmcad"><span class="num">I.</span> Novel HELIX-FCI-3D Braided Auxetic-Chevron Manifold</h2>
+          <h2 id="h-fmcad"><span class="num">II.</span> Novel HELIX-FCI-3D Braided Auxetic-Chevron Manifold</h2>
           <div class="qc-sec-meta">
             <span class="qc-lvl l1">Level 1 · Breakthrough CAD</span>
             <span class="qc-badge qc-badge-emerald">597,388 Watertight STL Triangles · 3-Material Composite</span>
@@ -98,18 +136,23 @@
         <div class="qc-workbench">
           <div class="qc-toolbar">
             <div class="qc-btn-group">
-              <button type="button" class="qc-chip" data-fm-cad-toggle="fci" aria-pressed="true">Show Braided HELIX-FCI</button>
-              <button type="button" class="qc-chip" data-fm-cad-toggle="wall" aria-pressed="true">Show First-Wall Cutaway</button>
+              <button type="button" class="qc-chip" data-fm-cad-toggle="fci" aria-pressed="true">HELIX-FCI</button>
+              <button type="button" class="qc-chip" data-fm-cad-toggle="wall" aria-pressed="true">First Wall</button>
+              <button type="button" class="qc-chip" data-fm-cad-toggle="flow" aria-pressed="true">3D Shercliff Flow</button>
+              <button type="button" class="qc-chip" data-fm-cad-toggle="wire" aria-pressed="false">Wireframe</button>
             </div>
             <div class="qc-btn-group">
               <button type="button" class="qc-chip" data-fm-cad-toggle="spin" aria-pressed="true">Auto-Orbit</button>
               <button type="button" class="qc-chip" data-fm-cad-toggle="slice" aria-pressed="false">Midplane Slice</button>
+              <button type="button" class="qc-chip" data-fm-cad-toggle="zin">Zoom +</button>
+              <button type="button" class="qc-chip" data-fm-cad-toggle="zout">Zoom −</button>
+              <button type="button" class="qc-chip" data-fm-cad-toggle="reset">Reset</button>
             </div>
           </div>
           <div class="qc-split">
             <div class="qc-stage grab">
               <canvas data-fm-cad-canvas width="680" height="380" role="img" aria-label="Interactive 3D HELIX-FCI-3D STL geometry orbit viewer"></canvas>
-              <div class="qc-hud-bar"><span><strong>Drag canvas</strong> to orbit sampled STL triangles (597,388 total)</span><span>120 × 36 × 24 mm Module</span></div>
+              <div class="qc-hud-bar" data-fm-cad-hud><span><strong>Drag canvas</strong> to flick/orbit · <strong>Scroll</strong> to zoom · 597,388 STL tris</span><span>120 × 36 × 24 mm Module</span></div>
             </div>
             <div class="qc-panel">
               <dl class="qc-kpi-grid">
@@ -140,25 +183,30 @@
     <section class="qc-sec" id="mhd" aria-labelledby="h-fmfields" data-fm-fields>
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-fmfields"><span class="num">II.</span> Coupled 4-Physics MHD, Radiation &amp; Von Mises Field Explorer</h2>
+          <h2 id="h-fmfields"><span class="num">III.</span> Coupled 4-Physics MHD, Radiation &amp; Von Mises Field Explorer</h2>
           <div class="qc-sec-meta">
             <span class="qc-lvl l2">Level 2 · Multiphysics Coupling</span>
             <span class="qc-badge">NS + J×B + φ-Poisson + Neutron DPA + Navier–Cauchy Elasticity</span>
           </div>
         </div>
-        <p class="lede" style="max-width:56rem">Toggle topologies and inspect live velocity jets, circulating eddy-current loops (<code>∇·(σ∇φ)</code> across a 35,000× conductivity jump), neutron-attenuated temperatures, and Plane-Strain Von Mises thermal-shock stress.</p>
+        <p class="lede" style="max-width:56rem">Toggle topologies, turn on <strong>A/B Split Wipe</strong> to drag a live comparison curtain against Bare Conducting Steel, and inspect real-time vector glyphs, eddy currents (<code>∇·(σ∇φ)</code>), neutron-attenuated temperatures, and Von Mises thermal-shock stress.</p>
         <div class="qc-workbench">
           <div class="qc-toolbar">
             <div class="qc-btn-group">
               <button type="button" class="qc-chip" data-fm-topo="helix_fci" aria-pressed="true">HELIX-FCI-3D (Adjoint)</button>
-              <button type="button" class="qc-chip" data-fm-topo="bare_wall" aria-pressed="false">Bare Conducting Wall</button>
+              <button type="button" class="qc-chip" data-fm-topo="bare_wall" aria-pressed="false">Bare Wall</button>
               <button type="button" class="qc-chip" data-fm-topo="solid_fci" aria-pressed="false">Rigid Solid FCI</button>
             </div>
             <div class="qc-btn-group">
               <button type="button" class="qc-chip" data-fm-layer="u" aria-pressed="true">Velocity |u|</button>
               <button type="button" class="qc-chip" data-fm-layer="J" aria-pressed="false">Current |J|</button>
               <button type="button" class="qc-chip" data-fm-layer="T" aria-pressed="false">Temp T (K)</button>
-              <button type="button" class="qc-chip" data-fm-layer="sig" aria-pressed="false">Von Mises σ<sub>vM</sub></button>
+              <button type="button" class="qc-chip" data-fm-layer="sig" aria-pressed="false">Stress σ<sub>vM</sub></button>
+            </div>
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-fm-fx="wipe" aria-pressed="false">A/B Split Wipe</button>
+              <button type="button" class="qc-chip" data-fm-fx="vec" aria-pressed="true">Vectors ↗</button>
+              <button type="button" class="qc-chip" data-fm-fx="pause" aria-pressed="false">Pause</button>
             </div>
           </div>
           <div class="qc-split">
@@ -176,13 +224,13 @@
                 <div><dt>Discrete div(u) RMS</dt><dd data-kpi="div">4.06e-09 s⁻¹</dd></div>
               </dl>
               <div class="qc-intuition" style="margin-top:0.85rem">
-                <span class="qc-intuition-k">Physics Intuition</span>
-                <p>Switch from <strong>Bare Wall</strong> to <strong>HELIX-FCI-3D</strong> and watch <code>ΔP</code> collapse 5.80× while the cyan spanwise curve below erupts into a targeted coolant jet right next to the plasma armor!</p>
+                <span class="qc-intuition-k">Interactive Tip</span>
+                <p>Enable <strong>A/B Split Wipe</strong> and scrub horizontally across the duct to see <code>HELIX-FCI-3D</code> (left) vs <strong>Bare Wall</strong> (right) simultaneously—notice the live synchronized cross-section curve below!</p>
               </div>
             </div>
           </div>
           <div class="qc-profile-strip">
-            <canvas data-fm-profile-canvas width="760" height="130" role="img" aria-label="Spanwise u(y) velocity and T(y) temperature profile across first wall gap"></canvas>
+            <canvas data-fm-profile-canvas width="760" height="140" role="img" aria-label="Spanwise u(y), sigma_vM(y), and T(y) profile across cursor slice"></canvas>
           </div>
         </div>
       </div>
@@ -191,15 +239,23 @@
     <section class="qc-sec" id="sweeps" aria-labelledby="h-fmsweeps" data-fm-sweeps>
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-fmsweeps"><span class="num">III.</span> 0–12 Tesla MHD Drag, Neutron DPA &amp; $227.4M Reactor Economics</h2>
+          <h2 id="h-fmsweeps"><span class="num">IV.</span> 0–12 Tesla MHD Drag, Neutron DPA &amp; $227.4M Reactor Economics</h2>
           <div class="qc-sec-meta">
             <span class="qc-lvl l1">Executive ROI Proof</span>
             <span class="qc-badge qc-badge-amber">1.2 GW<sub>th</sub> / 500 MW<sub>e</sub> Plant Ledger · 240 Modules · 10 FPY Horizon</span>
           </div>
         </div>
-        <p class="lede" style="max-width:56rem">Sweep toroidal magnetic field (<code>0 T → 12 T</code>, <code>Ha = 0 → 2,938</code>) and neutron damage dose (<code>0 → 80 dpa</code>) to see how <code>HELIX-FCI-3D</code> eliminates quadratic Lorentz pumping penalties and prevents Eurofer97 thermal-fatigue cassette failures—delivering a verified <strong>$227.4M USD</strong> lifecycle saving.</p>
+        <p class="lede" style="max-width:56rem">Press <strong>▶ Auto-Sweep</strong>, pick a commercial tokamak regime, or scrub magnetic field (<code>0 → 12 T</code>) and radiation dose (<code>0 → 80 dpa</code>) to watch the real-time economics waterfall stack update to <strong>$227.4M USD</strong>.</p>
         <div class="qc-workbench">
           <div class="qc-toolbar">
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-fm-sweep-play aria-pressed="false">▶ Auto-Sweep B₀ × DPA</button>
+              <button type="button" class="qc-chip" data-fm-preset="5.3,15">ITER/DEMO (5.3 T)</button>
+              <button type="button" class="qc-chip" data-fm-preset="8.0,25">STEP/SPARC Baseline ($227M)</button>
+              <button type="button" class="qc-chip" data-fm-preset="12.0,75">Extreme (12 T · 75 dpa)</button>
+            </div>
+          </div>
+          <div class="qc-toolbar" style="border-top:0">
             <div class="qc-slider-box" style="min-width:240px;flex:1">
               <label class="qc-slider">
                 <span class="qc-slider-top"><span>Magnetic Field B₀ (Tesla)</span><output data-out="fm_b0">8.0 T</output></span>
@@ -222,6 +278,9 @@
               <h4>Radiation DPA Phonon Decay vs 500 MPa Eurofer97 Yield Limit</h4>
               <canvas data-fm-dpasweep width="540" height="250"></canvas>
             </div>
+          </div>
+          <div class="qc-wide-stage" style="padding:0 1rem 0.65rem">
+            <canvas data-fm-econbar width="1080" height="92" role="img" aria-label="Dynamic 10-year reactor economics stacked savings waterfall"></canvas>
           </div>
           <div class="qc-panel">
             <dl class="qc-kpi-grid" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
@@ -249,17 +308,36 @@
     <section class="qc-sec" id="adjoint" aria-labelledby="h-fmadj" data-fm-adjoint>
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-fmadj"><span class="num">IV.</span> Discrete Adjoint Multi-Physics Shape Discovery</h2>
+          <h2 id="h-fmadj"><span class="num">V.</span> Live Discrete Adjoint Shape-Discovery Replay</h2>
           <div class="qc-sec-meta">
-            <span class="qc-lvl l2">Level 2 · Inverse Design</span>
+            <span class="qc-lvl l2">Level 2 · Inverse Design Movie</span>
             <span class="qc-badge qc-badge-emerald">J = 1.000 → 0.8907 (-10.9%)</span>
           </div>
         </div>
-        <p class="lede" style="max-width:56rem">Rather than guessing geometry by hand, our Armijo-backtracking optimizer jointly evolves louver duty, Shercliff wall gap, and chevron angle over composite objective <code>𝒥 = 0.45 ΔP + 0.30 ΔT + 0.25 σ<sub>vM</sub></code> starting from a tight bottleneck design (1.6 mm gap, 10° twist) down to the optimal HELIX-FCI configuration.</p>
+        <p class="lede" style="max-width:56rem">Watch the Armijo-backtracking optimizer morph the Shercliff gap (<code>1.6 mm → 2.24 mm</code>) and louver geometry live over <code>𝒥 = 0.45 ΔP + 0.30 ΔT + 0.25 σ<sub>vM</sub></code>—driving wall stress from <strong>522.9 MPa (Fail)</strong> cleanly below <strong>500 MPa (Pass)</strong>.</p>
         <div class="qc-workbench">
-          <div class="qc-wide-stage">
-            <canvas data-fm-adj-canvas width="760" height="230" role="img" aria-label="Monotone Adjoint objective convergence trajectory across 12 iterations"></canvas>
+          <div class="qc-toolbar">
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-fm-adj-play aria-pressed="true">❚❚ Pause Replay</button>
+            </div>
+            <div class="qc-slider-box" style="min-width:260px;flex:1">
+              <label class="qc-slider">
+                <span class="qc-slider-top"><span>Scrub Adjoint Optimization Iteration</span><span>0 → 11</span></span>
+                <input type="range" name="fm_adj_iter" min="0" max="11" step="1" value="11">
+              </label>
+            </div>
           </div>
+          <div class="qc-dual-canvas">
+            <div class="qc-chart-box">
+              <h4>Live Morphing Blanket Channel &amp; Shercliff Coolant Stream</h4>
+              <canvas data-fm-adj-morph width="520" height="230" role="img" aria-label="Animated channel cross-section morphing across adjoint optimization"></canvas>
+            </div>
+            <div class="qc-chart-box">
+              <h4>Monotone Objective Trajectory (J = 1.000 → 0.8907)</h4>
+              <canvas data-fm-adj-canvas width="560" height="230" role="img" aria-label="Monotone Adjoint objective convergence trajectory across 12 iterations"></canvas>
+            </div>
+          </div>
+          <div class="qc-hud-bar" style="padding:0.55rem 1rem" data-fm-adj-hud><span>Streaming adjoint steps…</span></div>
         </div>
       </div>
     </section>
@@ -267,16 +345,41 @@
     <section class="qc-sec" id="vv" aria-labelledby="h-fmvv" data-fm-vv>
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-fmvv"><span class="num">V.</span> Analytical Benchmarks, 3-Grid Roache GCI &amp; 108-Case 9D DoE</h2>
+          <h2 id="h-fmvv"><span class="num">VI.</span> Analytical Benchmarks, 3-Grid Roache GCI &amp; 108-Case 9D DoE</h2>
           <div class="qc-sec-meta">
             <span class="qc-lvl l3">Level 3 · Rigorous V&amp;V</span>
             <span class="qc-badge">Hartmann L₂ = 0.37% · Nu GCI = 0.61% (p=1.78)</span>
           </div>
         </div>
         <div class="qc-workbench">
+          <div class="qc-toolbar">
+            <div class="qc-slider-box" style="min-width:220px;flex:1">
+              <label class="qc-slider">
+                <span class="qc-slider-top"><span>Interactive Hartmann Benchmark Ha</span><output data-out="fm_ha_demo">Ha = 122.4</output></span>
+                <input type="range" name="fm_ha_demo" min="0" max="250" step="2" value="122.4">
+              </label>
+            </div>
+            <div class="qc-btn-group">
+              <select class="qc-select" name="fm_doe_x" aria-label="DoE scatter X axis">
+                <option value="B0" selected>X: B₀ (Tesla)</option>
+                <option value="dpa">X: Dose (DPA)</option>
+                <option value="re">X: Reynolds Re</option>
+              </select>
+              <select class="qc-select" name="fm_doe_y" aria-label="DoE scatter Y axis">
+                <option value="sig" selected>Y: Stress σ_vM (MPa)</option>
+                <option value="dp">Y: ΔP_MHD (Pa)</option>
+                <option value="nu">Y: Wall Nusselt Nu</option>
+                <option value="tmax">Y: Wall T_max (K)</option>
+              </select>
+              <button type="button" class="qc-chip" data-fm-doe-split="all" aria-pressed="true">All 108</button>
+              <button type="button" class="qc-chip" data-fm-doe-split="train" aria-pressed="false">Train 80</button>
+              <button type="button" class="qc-chip" data-fm-doe-split="id_test" aria-pressed="false">ID 14</button>
+              <button type="button" class="qc-chip" data-fm-doe-split="ood_test" aria-pressed="false">OOD 14</button>
+            </div>
+          </div>
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
-              <h4>Exact Analytical Hartmann Velocity Profile Check (Ha = 122.4)</h4>
+              <h4>Interactive Analytical Hartmann Velocity Profile Sweep</h4>
               <canvas data-fm-hart-canvas width="540" height="250"></canvas>
             </div>
             <div class="qc-chart-box">
@@ -305,7 +408,7 @@
     <section class="qc-sec" id="ml" aria-labelledby="h-fmml" data-fm-ml>
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-fmml"><span class="num">VI.</span> GaugeCurl-FNO (∇·u = 0, ∇·J = 0) vs Baseline-ResUNet</h2>
+          <h2 id="h-fmml"><span class="num">VII.</span> GaugeCurl-FNO (∇·u = 0, ∇·J = 0) vs Baseline-ResUNet</h2>
           <div class="qc-sec-meta">
             <span class="qc-lvl l3">Level 3 · Novel Operator Architecture</span>
             <span class="qc-badge qc-badge-violet">3.53 ms Inference (2,391× vs FVM) · 1.000 OOD AUROC</span>
@@ -315,22 +418,30 @@
         <div class="qc-workbench">
           <div class="qc-toolbar">
             <div class="qc-btn-group">
-              <button type="button" class="qc-chip" data-fm-ml-case="id0" aria-pressed="true">In-Distribution Test (#0)</button>
-              <button type="button" class="qc-chip" data-fm-ml-case="ood0" aria-pressed="false">Severe High-Ha/DPA OOD (#0)</button>
+              <button type="button" class="qc-chip" data-fm-ml-case="id0" aria-pressed="true">ID Test (#0 · 7.7 T)</button>
+              <button type="button" class="qc-chip" data-fm-ml-case="ood0" aria-pressed="false">Severe OOD (#0 · 11.1 T)</button>
             </div>
             <div class="qc-btn-group">
-              <button type="button" class="qc-chip" data-fm-ml-model="gfno" aria-pressed="true">GaugeCurl-FNO (Curl-Exact)</button>
-              <button type="button" class="qc-chip" data-fm-ml-model="unet" aria-pressed="false">Baseline-ResUNet (MSE)</button>
+              <button type="button" class="qc-chip" data-fm-ml-model="gfno" aria-pressed="true">GaugeCurl-FNO</button>
+              <button type="button" class="qc-chip" data-fm-ml-model="unet" aria-pressed="false">Baseline-ResUNet</button>
               <button type="button" class="qc-chip" data-fm-ml-model="true" aria-pressed="false">Ground-Truth FVM</button>
+              <button type="button" class="qc-chip" data-fm-ml-model="err_gfno" aria-pressed="false">|FNO Error|</button>
+              <button type="button" class="qc-chip" data-fm-ml-model="err_unet" aria-pressed="false">|UNet Error|</button>
             </div>
+            <div class="qc-btn-group">
+              <button type="button" class="qc-chip" data-fm-race-btn>▶ Race FVM vs FNO (2,391×)</button>
+            </div>
+          </div>
+          <div class="qc-wide-stage" style="padding:0.45rem 1rem">
+            <canvas data-fm-ml-race width="1080" height="74" role="img" aria-label="Wall-clock runtime race comparing 3.53 ms GaugeCurl-FNO against 8453 ms C++ FVM"></canvas>
           </div>
           <div class="qc-quad-grid">
             <div class="qc-quad-cell">
-              <h4 class="cyan">Velocity Magnitude |u| Prediction</h4>
+              <h4 class="cyan">Velocity Magnitude |u| + Live Advected Tracers</h4>
               <canvas data-fm-ml-field width="540" height="220"></canvas>
             </div>
             <div class="qc-quad-cell">
-              <h4>Exact Solenoidal Conservation (∇·u &amp; ∇·J Residual)</h4>
+              <h4>Solenoidal Conservation &amp; 9D Mahalanobis Gate</h4>
               <canvas data-fm-ml-cons width="540" height="220"></canvas>
             </div>
             <div class="qc-quad-cell">
@@ -360,7 +471,7 @@
     <section class="qc-sec" id="theory" aria-labelledby="h-fmtheory">
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-fmtheory"><span class="num">VII.</span> Mathematical Formulation &amp; Governing Equations</h2>
+          <h2 id="h-fmtheory"><span class="num">VIII.</span> Mathematical Formulation &amp; Governing Equations</h2>
           <div class="qc-sec-meta">
             <span class="qc-lvl l3">First Principles</span>
             <span class="qc-badge">Inductionless MHD · Neutron DPA · Navier–Cauchy Elasticity · Curl Operators</span>
@@ -398,7 +509,7 @@
     <section class="qc-sec" id="defense" aria-labelledby="h-fmdef">
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-fmdef"><span class="num">VIII.</span> Engineering &amp; Executive Q&amp;A Defense</h2>
+          <h2 id="h-fmdef"><span class="num">IX.</span> Engineering &amp; Executive Q&amp;A Defense</h2>
           <div class="qc-sec-meta"><span class="qc-lvl l1">Click to Expand</span><span class="qc-badge">Due Diligence Ready</span></div>
         </div>
         <div class="qc-qa-list">
@@ -421,7 +532,7 @@
     <section class="qc-sec" id="vault" aria-labelledby="h-fmvault" data-fm-vault>
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-fmvault"><span class="num">IX.</span> Locked Fusion Reproducibles Vault</h2>
+          <h2 id="h-fmvault"><span class="num">X.</span> Locked Fusion Reproducibles Vault</h2>
           <div class="qc-sec-meta"><span class="qc-lvl amber">PBKDF2 310k + AES-256-GCM</span><span class="qc-badge qc-badge-amber">Zero-Knowledge Browser Decryption</span></div>
         </div>
         <p class="lede" style="max-width:56rem">Source kernels (<code>helix_fci_cad.cpp</code>, <code>mhd_thermo_elastic_solver.cpp</code>, <code>train_gauge_fno.py</code>), the 248,236-triangle <code>helix_fci_core.stl</code> binary CAD manifold, and trained <code>ml_checkpoints.pt</code> weights are sealed offline in an encrypted vault (<code>assets/private/fusion_reproducibles.bin</code>).</p>
