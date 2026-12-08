@@ -11,17 +11,87 @@ def build_home():
     body = f"""
     <section class="hero" aria-labelledby="name">
       <div class="bh-stage" id="blackhole-entry" data-gateway-mode="portal"><canvas id="blackhole-gateway-canvas" aria-hidden="true"></canvas></div>
+      <canvas class="hero-stream-canvas" data-hero-stream aria-hidden="true"></canvas>
       <div class="wrap">
-        <div class="hero-copy">
-          <p class="role">{e(profile["title"])}</p>
-          <h1 id="name">{e(NAME)}</h1>
-          <p class="lede">{e(profile["lede"])}</p>
-          <div class="actions">
-            <a class="btn btn-primary" href="impact.html">Commercial impact</a>
-            <a class="btn" href="work.html">Selected work</a>
-            <a class="btn" href="contact.html#inquire">Describe your project</a>
+        <div class="hero-grid">
+          <div class="hero-copy">
+            <p class="hero-pill"><span class="pulse-dot" aria-hidden="true"></span>Open-source verification · {OUTPUTS} papers &amp; systems</p>
+            <p class="role">{e(profile["title"])}</p>
+            <h1 id="name">Swapnil <em>Kumar Singh</em></h1>
+            <p class="lede">{e(profile["lede"])}</p>
+            <div class="actions">
+              <a class="btn btn-primary" href="impact.html">Commercial impact</a>
+              <a class="btn" href="work.html">Selected work</a>
+              <a class="btn" href="contact.html#inquire">Describe your project</a>
+            </div>
+            <p class="hero-meta">{e(profile["availability"])}</p>
           </div>
-          <p class="hero-meta">{e(profile["availability"])}</p>
+          <aside class="hero-glass" data-hero-glass aria-label="Live solver verification pipeline">
+            <div class="hg-head">
+              <span class="hg-title"><span class="hg-dots" aria-hidden="true"><i></i><i></i><i></i></span>solver-pipeline — verifier</span>
+              <div class="hg-tabs" role="group" aria-label="Select verified pipeline">
+                <button type="button" class="hg-tab" data-hg-track="twin" aria-pressed="true">Thermal Twin</button>
+                <button type="button" class="hg-tab" data-hg-track="cryo" aria-pressed="false">Cryo-TPMS</button>
+                <button type="button" class="hg-tab" data-hg-track="fusion" aria-pressed="false">HELIX Fusion</button>
+              </div>
+            </div>
+            <div class="hg-stage">
+              <div class="hg-status-bar">
+                <span data-hg-badge>thermal-twin · 3 stages / 1 gate</span>
+                <span class="hg-live-pill"><i aria-hidden="true"></i>runs live · 4/4 invariants passing</span>
+              </div>
+              <div class="hg-dag-wrap">
+                <svg class="hg-wires" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="hg-wire-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#ffb347" stop-opacity="0.3"/>
+                      <stop offset="55%" stop-color="#fff0c8" stop-opacity="0.95"/>
+                      <stop offset="100%" stop-color="#34d399" stop-opacity="0.75"/>
+                    </linearGradient>
+                  </defs>
+                  <path class="hg-wire-base" data-hg-wire="top"/>
+                  <path class="hg-wire-base" data-hg-wire="bot"/>
+                  <path class="hg-wire-base" data-hg-wire="outTop"/>
+                  <path class="hg-wire-base" data-hg-wire="outBot"/>
+                  <path class="hg-wire-glow" data-hg-glow="top"/>
+                  <path class="hg-wire-glow" data-hg-glow="bot"/>
+                  <path class="hg-wire-glow" data-hg-glow="outTop"/>
+                  <path class="hg-wire-glow" data-hg-glow="outBot"/>
+                  <circle class="hg-bead" r="3" opacity="0" data-hg-bead="0"/>
+                  <circle class="hg-bead" r="3" opacity="0" data-hg-bead="1"/>
+                  <circle class="hg-bead" r="2.7" opacity="0" data-hg-bead="2"/>
+                  <circle class="hg-bead" r="2.7" opacity="0" data-hg-bead="3"/>
+                </svg>
+                <div class="hg-node hg-node-root">
+                  <span class="hg-node-k">01 · PDE Ground Truth</span>
+                  <strong class="hg-node-t" data-hg-root-t>96² C++17 CHT Mesh</strong>
+                  <span class="hg-node-v" data-hg-root-v>26.0 ms · &lt; 10⁻⁸ Err</span>
+                </div>
+                <div class="hg-node hg-node-top">
+                  <span class="hg-node-k">02a · Certified Fast Path</span>
+                  <strong class="hg-node-t" data-hg-top-t>28-Mode POD Ensemble</strong>
+                  <span class="hg-node-v" data-hg-top-v>0.052 ms · 495× FVM</span>
+                </div>
+                <div class="hg-node hg-node-bot">
+                  <span class="hg-node-k">02b · OOD Fail-Closed</span>
+                  <strong class="hg-node-t" data-hg-bot-t>Mahalanobis + σ_ens</strong>
+                  <span class="hg-node-v" data-hg-bot-v>MD ≤ 3.94 · 100% OOD</span>
+                </div>
+                <div class="hg-node hg-node-out">
+                  <span class="hg-node-k">03 · Audited Output</span>
+                  <strong class="hg-node-t" data-hg-out-t>Verified Tj,max Field</strong>
+                  <span class="hg-node-v" data-hg-out-v>1.33 °C ID · 0.057% ΔE</span>
+                </div>
+              </div>
+            </div>
+            <div class="hg-log">
+              <div class="hg-log-head">
+                <span>last verified runs</span>
+                <a href="projects/thermal-digital-twin.html" data-hg-link>Inspect Thermal Twin →</a>
+              </div>
+              <div data-hg-runs></div>
+            </div>
+          </aside>
         </div>
       </div>
     </section>
@@ -95,7 +165,7 @@ def build_home():
       </div>
     </section>
     {cta_band()}"""
-    extra = '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>\n  <script defer src="assets/v3/fold.js?v='+v("assets/v3/fold.js")+'"></script>\n  <script defer src="assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>\n  <script defer src="assets/v3/twin.js?v='+v("assets/v3/twin.js")+'"></script>' + ld_graph(website=True, service=True, articles=[x for x in pubs["articles"] if x.get("selected")] + [ALL_PUBS["kahler-wall"]])
+    extra = '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>\n  <script defer src="assets/v3/hero-stream.js?v='+v("assets/v3/hero-stream.js")+'"></script>\n  <script defer src="assets/v3/fold.js?v='+v("assets/v3/fold.js")+'"></script>\n  <script defer src="assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>\n  <script defer src="assets/v3/twin.js?v='+v("assets/v3/twin.js")+'"></script>' + ld_graph(website=True, service=True, articles=[x for x in pubs["articles"] if x.get("selected")] + [ALL_PUBS["kahler-wall"]])
     page("index.html", body, title=f"{NAME}, {profile['title']}", description=profile["lede"], transparent=True, extra=extra)
 
 
