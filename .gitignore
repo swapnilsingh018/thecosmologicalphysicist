@@ -46,3 +46,5 @@ fusion-mhd/scripts/*.py
 fusion-mhd/data/*.stl
 fusion-mhd/data/*.csv
 fusion-mhd/data/ml_showcase_fields.json
+gpu-datacenter/*.py
+gpu-datacenter/README.md

@@ -57,10 +57,8 @@ def build_gpu_datacenter_physics():
         '<li><a href="#storage">32-Hi Scaling</a></li>'
         '<li><a href="#verification">Adjoint &amp; GCI</a></li>'
         '<li><a href="#sciml">DC-NO Surrogate</a></li>'
-        '<li><a href="#code">Public Code</a></li>'
+        '<li><a href="#archive">Archive</a></li>'
     )
-
-    gh_base = "https://github.com/swapnilsingh018/thecosmologicalphysicist/blob/main/gpu-datacenter"
 
     body = f"""
     <header class="qc-hero">
@@ -72,7 +70,7 @@ def build_gpu_datacenter_physics():
           <div class="actions">
             <a class="btn btn-primary" href="#explorer">Launch 3D CFD Stack</a>
             <a class="btn" href="#codesign">Inspect Co-Design Fields</a>
-            <a class="btn" href="{gh_base}/diff_dc_solver.py">Source Code</a>
+            <a class="btn" href="#archive">Source Archive</a>
           </div>
         </div>
         <aside class="qc-hero-card" aria-label="Verified computational results">
@@ -303,7 +301,7 @@ def build_gpu_datacenter_physics():
             <p>While DC-NO enforces exact exit enthalpy globally ({dcno['ood']['enthalpy_rel_err_pct']:.2e}% leak) and cuts point error 2.2× vs CNN under severe 2.75 kW / 10.5 kPa starvation, local nonlinear runaway spikes require FVM fallback.</p>
           </article>
           <article class="audit-card">
-            <span class="audit-k">OOD Trust Gate &amp; Open Code</span>
+            <span class="audit-k">OOD Trust Gate &amp; Escalation</span>
             <h3>{og['auroc']:.3f} AUROC · 100.0% OOD Recall</h3>
             <p>Above calibrated distance τ₉₅ = {og['tau_95']:.2f} ({og['id_certified_pct']:.1f}% ID certified), queries fail closed cleanly back to the exact differentiable FVM solver.</p>
           </article>
@@ -311,20 +309,47 @@ def build_gpu_datacenter_physics():
       </div>
     </section>
 
-    <section class="qc-sec" id="code" aria-labelledby="h-dccode">
+    <section class="qc-sec" id="archive" aria-labelledby="h-dcvault" data-dc-vault>
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-dccode"><span class="num">VII.</span> Full Open-Source PyTorch Benchmarks &amp; Unit Tests</h2>
-          <div class="qc-sec-meta"><span class="qc-lvl l1">MIT Open Codebase</span><span class="qc-badge">Zero Hidden Archives</span></div>
+          <h2 id="h-dcvault"><span class="num">VII.</span> DiffCool-3D Source Archive</h2>
+          <div class="qc-sec-meta"><span class="qc-lvl amber">PBKDF2 · AES-256-GCM</span><span class="qc-badge qc-badge-amber">Client-Side Decryption</span></div>
         </div>
-        <p class="lede" style="max-width:56rem">Inspect or reproduce every equation, implicit conjugate-gradient/BiCGSTAB adjoint test, co-design sweep, and neural operator evaluation locally with <code>python3 -m unittest discover -s gpu-datacenter -v</code> and <code>python3 gpu-datacenter/run_benchmarks.py</code>.</p>
-        <div class="source-strip" aria-label="Public gpu-datacenter repository source files">
-          <a href="{gh_base}/diff_dc_solver.py">gpu-datacenter/diff_dc_solver.py</a>
-          <a href="{gh_base}/run_benchmarks.py">gpu-datacenter/run_benchmarks.py</a>
-          <a href="{gh_base}/test_invariants.py">gpu-datacenter/test_invariants.py</a>
-          <a href="{gh_base}/README.md">gpu-datacenter/README.md</a>
+        <p class="lede" style="max-width:56rem">The PyTorch vectorized 3-tier Finite-Volume and O(1)-memory Implicit Adjoint kernels (<code>diff_dc_solver.py</code>), full V&amp;V and <code>8-Hi → 32-Hi</code> scaling suite (<code>run_benchmarks.py</code>), adjoint unit-test checks (<code>test_invariants.py</code>), and solved field bundles are packaged inside <code>assets/private/datacenter_reproducibles.bin</code> for local browser decryption.</p>
+        <div class="qc-vault-card">
+          <div class="qc-vault-head">
+            <h3><svg class="qc-vault-lock-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg> DiffCool-3D Encrypted Source Archive</h3>
+            <span class="qc-badge">8 Artifacts · PyTorch IFT Adjoint + DC-NO + Tensors</span>
+          </div>
+          <div class="qc-vault-manifest" aria-label="Contents packaged in archive">
+            <span class="qc-vault-tag">PyTorch 3-Tier FVM + IFT Adjoint (.py)</span>
+            <span class="qc-vault-tag">Co-Design Pareto &amp; 32-Hi Harness (.py)</span>
+            <span class="qc-vault-tag">Adjoint vs FD &amp; Conservation Suite (.py)</span>
+            <span class="qc-vault-tag">Architecture &amp; Reproduction Guide (.md)</span>
+            <span class="qc-vault-tag">Solved FVM Tensors &amp; Audits (4 × .json)</span>
+          </div>
+          <form class="private-form" data-dc-vault-form autocomplete="off" style="margin-top:1.35rem">
+            <label for="dc-pw">Access passphrase</label>
+            <div class="private-row">
+              <input id="dc-pw" type="password" required minlength="10" autocomplete="current-password" placeholder="Passphrase">
+              <button class="btn btn-primary" type="submit">Decrypt archive</button>
+            </div>
+            <p class="private-status" data-dc-vault-status aria-live="polite"></p>
+            <p class="private-request">Decrypted locally via WebCrypto. Access requests: <a href="mailto:{EMAIL}?subject=DiffCool-3D%20Source%20Archive">{EMAIL}</a></p>
+          </form>
+          <div class="qc-vault-unlocked" data-dc-vault-unlocked hidden>
+            <div class="qc-vault-topbar">
+              <span class="qc-vault-meta" data-dc-vault-meta></span>
+              <button class="btn" type="button" data-dc-vault-lock>Lock archive</button>
+            </div>
+            <div class="qc-vault-grid" data-dc-vault-grid></div>
+            <div class="qc-vault-codebox" data-dc-vault-codebox hidden>
+              <div class="qc-vault-codehead"><span data-dc-vault-code-name>Source Viewer</span></div>
+              <pre><code data-dc-vault-code-pre></code></pre>
+            </div>
+          </div>
         </div>
-        <div class="actions">
+        <div class="actions" style="margin-top:2rem">
           <a class="btn btn-primary" href="quantum-lab.html">Back to Multiphysics Gateway</a>
           <a class="btn" href="quantum-cfd-ml.html">Explore Track II · Cryo-TPMS CFD × ML</a>
           <a class="btn" href="fusion-mhd-ml.html">Explore Track III · Fusion MHD</a>

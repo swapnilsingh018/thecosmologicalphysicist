@@ -1047,9 +1047,150 @@
     observer.observe(root);
   }
 
+  // =========================================================================
+  // 3. ZERO-KNOWLEDGE ENCRYPTED DATACENTER REPRODUCIBLES VAULT
+  // =========================================================================
+  function initDatacenterVault(root) {
+    if (!root) return;
+    const form = root.querySelector('[data-dc-vault-form]');
+    const pwInput = root.querySelector('input[type="password"]');
+    const statusEl = root.querySelector('[data-dc-vault-status]');
+    const unlockedWrap = root.querySelector('[data-dc-vault-unlocked]');
+    const metaEl = root.querySelector('[data-dc-vault-meta]');
+    const gridEl = root.querySelector('[data-dc-vault-grid]');
+    const codeWrap = root.querySelector('[data-dc-vault-codebox]');
+    const codeTitle = root.querySelector('[data-dc-vault-code-name]');
+    const codePre = root.querySelector('[data-dc-vault-code-pre]');
+    const lockBtn = root.querySelector('[data-dc-vault-lock]');
+    if (!form || !pwInput) return;
+
+    let urls = [];
+    const wipe = () => {
+      urls.forEach((u) => URL.revokeObjectURL(u));
+      urls = [];
+    };
+
+    lockBtn?.addEventListener('click', () => {
+      wipe();
+      gridEl?.replaceChildren();
+      if (codePre) codePre.textContent = '';
+      if (codeWrap) codeWrap.hidden = true;
+      if (unlockedWrap) unlockedWrap.hidden = true;
+      form.hidden = false;
+      pwInput.value = '';
+      if (statusEl) statusEl.textContent = 'Source archive locked and decrypted buffers cleared.';
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pw = pwInput.value;
+      if (!pw || pw.length < 10) {
+        if (statusEl) statusEl.textContent = 'Use a password >= 10 chars.';
+        return;
+      }
+      if (statusEl) statusEl.textContent = 'Decrypting AES-256-GCM source archive in local browser memory…';
+      try {
+        const resp = await fetch('assets/private/datacenter_reproducibles.bin', { cache: 'no-store' });
+        if (!resp.ok) {
+          if (statusEl) {
+            statusEl.textContent =
+              resp.status === 404
+                ? 'Encrypted DiffCool-3D bundle is not published on this host yet.'
+                : `Fetch error (HTTP ${resp.status}).`;
+          }
+          return;
+        }
+        const buf = await resp.arrayBuffer();
+        const matKey = await crypto.subtle.importKey(
+          'raw',
+          new TextEncoder().encode(pw),
+          'PBKDF2',
+          false,
+          ['deriveKey']
+        );
+        const key = await crypto.subtle.deriveKey(
+          { name: 'PBKDF2', salt: buf.slice(0, 16), iterations: 310000, hash: 'SHA-256' },
+          matKey,
+          { name: 'AES-GCM', length: 256 },
+          false,
+          ['decrypt']
+        );
+        const plain = await crypto.subtle.decrypt(
+          { name: 'AES-GCM', iv: buf.slice(16, 28) },
+          key,
+          buf.slice(28)
+        );
+        const payload = await new Response(
+          new Blob([plain]).stream().pipeThrough(new DecompressionStream('gzip'))
+        ).json();
+
+        wipe();
+        pwInput.value = '';
+        gridEl?.replaceChildren();
+        for (const f of payload.files || []) {
+          let blob;
+          if (f.isText) {
+            blob = new Blob([f.content], { type: f.mime });
+          } else {
+            const bin = atob(f.content);
+            const bytes = new Uint8Array(bin.length);
+            for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+            blob = new Blob([bytes], { type: f.mime });
+          }
+          const url = URL.createObjectURL(blob);
+          urls.push(url);
+          const card = document.createElement('article');
+          card.className = 'qc-vault-item';
+          const top = document.createElement('div');
+          const kEl = document.createElement('span');
+          kEl.className = 'qc-vault-item-k';
+          kEl.textContent = `${f.kind} · ${(f.sizeBytes / 1024).toFixed(1)} KB`;
+          const h4 = document.createElement('h4');
+          h4.textContent = f.name;
+          const p = document.createElement('p');
+          p.textContent = f.desc || '';
+          const hsh = document.createElement('div');
+          hsh.className = 'qc-vault-hash';
+          hsh.textContent = `sha256: ${(f.sha256 || '').slice(0, 16)}…`;
+          top.append(kEl, h4, p, hsh);
+
+          const btns = document.createElement('div');
+          btns.className = 'qc-vault-btns';
+          const dl = document.createElement('a');
+          dl.className = 'qc-chip';
+          dl.href = url;
+          dl.download = f.name;
+          dl.textContent = 'Download';
+          btns.appendChild(dl);
+          if (f.isText) {
+            const vb = document.createElement('button');
+            vb.type = 'button';
+            vb.className = 'qc-chip';
+            vb.textContent = 'Inspect Source';
+            vb.addEventListener('click', () => {
+              if (codeTitle) codeTitle.textContent = f.name;
+              if (codePre) codePre.textContent = f.content;
+              if (codeWrap) codeWrap.hidden = false;
+            });
+            btns.appendChild(vb);
+          }
+          card.append(top, btns);
+          gridEl?.appendChild(card);
+        }
+        if (metaEl) metaEl.textContent = `Unlocked ${(payload.files || []).length} DiffCool-3D artifacts locally`;
+        if (statusEl) statusEl.textContent = '';
+        form.hidden = true;
+        if (unlockedWrap) unlockedWrap.hidden = false;
+      } catch {
+        if (statusEl) statusEl.textContent = 'Incorrect password — AES-GCM decryption rejected.';
+      }
+    });
+  }
+
   function initAll() {
     document.querySelectorAll('[data-hub-dc]').forEach(mountHubCard);
     document.querySelectorAll('[data-dc-explorer]').forEach(mountExplorer);
+    document.querySelectorAll('[data-dc-vault]').forEach(initDatacenterVault);
   }
 
   if (document.readyState === 'loading') {
