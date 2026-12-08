@@ -52,7 +52,8 @@ def build_gpu_datacenter_physics():
 
     anchors = (
         '<li><a href="#thesis">Physics</a></li>'
-        '<li><a href="#codesign">Co-Design</a></li>'
+        '<li><a href="#explorer">3D CFD Stack</a></li>'
+        '<li><a href="#codesign">Co-Design &amp; Fields</a></li>'
         '<li><a href="#storage">32-Hi Scaling</a></li>'
         '<li><a href="#verification">Adjoint &amp; GCI</a></li>'
         '<li><a href="#sciml">DC-NO Surrogate</a></li>'
@@ -69,8 +70,8 @@ def build_gpu_datacenter_physics():
           <h1>DiffCool-3D: Differentiable Datacenter Cooling &amp; High-Density Storage</h1>
           <p class="lede">GPU-portable vectorized PyTorch Finite-Volume solver coupling variable-permeability porous cold plates, exponential CMOS static leakage, JEDEC DRAM thermal refresh overhead, and Arrhenius charge-trap retention across stacked logic + 3D HBM/NAND tiers—solving O(1)-memory Implicit Adjoints to <code>{adj['max_rel_err_eps']:.2e}</code> finite-difference agreement and unlocking <strong>{sto['max_uniform_tiers']}-Hi → {sto['max_coupled_tiers']}-Hi (+{sto['capacity_gain_pct']:.0f}% capacity)</strong> below the 85 °C ceiling.</p>
           <div class="actions">
-            <a class="btn btn-primary" href="#codesign">Inspect Co-Design Proof</a>
-            <a class="btn" href="#storage">32-Hi Storage Scaling</a>
+            <a class="btn btn-primary" href="#explorer">Launch 3D CFD Stack</a>
+            <a class="btn" href="#codesign">Inspect Co-Design Fields</a>
             <a class="btn" href="{gh_base}/diff_dc_solver.py">Source Code</a>
           </div>
         </div>
@@ -116,10 +117,75 @@ def build_gpu_datacenter_physics():
       </div>
     </section>
 
+    <section class="qc-sec" id="explorer" aria-labelledby="h-dcexplorer">
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-dcexplorer"><span class="num">II.</span> Interactive 3D Electro-Thermal-Fluidic &amp; Storage Stack Explorer</h2>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l2">Real-Time 3D FVM Explorer</span>
+            <span class="qc-badge">Drag to Orbit · Click Stack Heights 8-Hi → 32-Hi</span>
+          </div>
+        </div>
+        <p class="lede" style="max-width:58rem">Inspect the actual solved 3-tier Finite-Volume fields and live micro-channel coolant streamlines directly in 3D space. Toggle between the <strong>DiffCool-3D Co-Design</strong>, <strong>Uniform Thermal Runaway</strong>, carved cold-plate porosity <code>ε(x, y)</code>, and copper TSV thermal highway density <code>φ_TSV(x, y)</code>—and step package storage vertically from <strong>8-Hi (256 GB)</strong> to <strong>32-Hi (1,024 GB)</strong> against the 85 °C JEDEC ceiling.</p>
+        <div class="qc-workbench" data-dc-explorer>
+          <div class="qc-toolbar">
+            <div class="qc-btn-group" role="group" aria-label="Physical field layer mode">
+              <button type="button" class="qc-chip" data-dc-mode="coupled" aria-pressed="true">DiffCool-3D Coupled</button>
+              <button type="button" class="qc-chip" data-dc-mode="uniform" aria-pressed="false">Uniform Runaway</button>
+              <button type="button" class="qc-chip" data-dc-mode="porosity" aria-pressed="false">Porosity ε(x,y)</button>
+              <button type="button" class="qc-chip" data-dc-mode="tsv" aria-pressed="false">Copper TSV φ_TSV(x,y)</button>
+            </div>
+            <div class="qc-btn-group" role="group" aria-label="3D view preset and auto-orbit">
+              <button type="button" class="qc-chip" data-dc-view="exploded" aria-pressed="true">Exploded 3D</button>
+              <button type="button" class="qc-chip" data-dc-view="compact" aria-pressed="false">Assembled</button>
+              <button type="button" class="qc-chip" data-dc-view="top" aria-pressed="false">Top Section</button>
+              <button type="button" class="qc-chip" data-dc-orbit aria-pressed="true">Auto-Orbit: On</button>
+            </div>
+          </div>
+          <div class="qc-toolbar" style="border-top:0">
+            <div class="qc-btn-group" role="group" aria-label="Stacked 3D memory tiers">
+              <button type="button" class="qc-chip" data-dc-tiers="8" aria-pressed="false">8-Hi (256 GB)</button>
+              <button type="button" class="qc-chip" data-dc-tiers="12" aria-pressed="false">12-Hi (384 GB)</button>
+              <button type="button" class="qc-chip" data-dc-tiers="16" aria-pressed="false">16-Hi (512 GB)</button>
+              <button type="button" class="qc-chip" data-dc-tiers="20" aria-pressed="true">20-Hi (640 GB)</button>
+              <button type="button" class="qc-chip" data-dc-tiers="24" aria-pressed="false">24-Hi (768 GB)</button>
+              <button type="button" class="qc-chip" data-dc-tiers="28" aria-pressed="false">28-Hi (896 GB)</button>
+              <button type="button" class="qc-chip" data-dc-tiers="32" aria-pressed="false">32-Hi (1,024 GB)</button>
+            </div>
+          </div>
+          <div class="qc-split">
+            <div class="qc-stage grab">
+              <canvas data-dc-stage width="720" height="440" role="img" aria-label="Interactive 3D exploded perspective visualization of porous cold plate, CMOS logic compute die, copper TSV thermal highways, and stacked 3D memory tiers"></canvas>
+              <div class="qc-hud-bar" data-dc-hud>Loading verified 3D FVM tensors…</div>
+            </div>
+            <div class="qc-panel">
+              <dl class="qc-kpi-grid">
+                <div><dt>Active Storage Stack</dt><dd data-dc-kpi="tier">20-Hi · 640 GB</dd></div>
+                <div><dt>Peak Memory T<sub>mem</sub></dt><dd data-dc-kpi="tmem">{co['t_max_mem_c']:.1f} °C</dd></div>
+                <div><dt>Uniform Baseline</dt><dd data-dc-kpi="baseline">{u0['t_max_mem_c']:.1f} °C</dd></div>
+                <div><dt>Leak + Refresh Power</dt><dd data-dc-kpi="leak">{co['p_leak_refresh_w']:.1f} W</dd></div>
+                <div><dt>Min Retention Margin</dt><dd data-dc-kpi="ret">{co['retention_min_x']:.2f}×</dd></div>
+                <div><dt>JEDEC ≤ 85 °C Status</dt><dd data-dc-kpi="status">PASS ≤ 85 °C JEDEC</dd></div>
+              </dl>
+              <p class="qc-note">Cold-plate Darcy streamlines advect at 18.5 kPa head beneath the CMOS base die, while adjoint-placed copper TSV pillars extract concentrated memory-stack heat vertically through dielectric bottlenecks—eliminating the +10 °C refresh doubling cascade.</p>
+            </div>
+          </div>
+          <div class="qc-dual-canvas">
+            <div class="qc-chart-box">
+              <canvas data-dc-traj width="480" height="210" role="img" aria-label="Adjoint optimization descent trajectory for memory die temperature and parasitic power"></canvas>
+            </div>
+            <div class="qc-chart-box">
+              <canvas data-dc-scale-chart width="480" height="210" role="img" aria-label="8-Hi to 32-Hi vertical stacking thermal wall comparison against 85 C JEDEC limit"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="qc-sec" id="codesign" aria-labelledby="h-dccodesign">
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-dccodesign"><span class="num">II.</span> 3-Way Coupled Differentiable Topology &amp; TSV Co-Design (20-Hi · 2.15 kW)</h2>
+          <h2 id="h-dccodesign"><span class="num">III.</span> 3-Way Coupled Differentiable Topology &amp; TSV Co-Design (20-Hi · 2.15 kW)</h2>
           <div class="qc-sec-meta">
             <span class="qc-lvl l2">Implicit Adjoint Optimization</span>
             <span class="qc-badge">T_mem {u0['t_max_mem_c']:.1f} °C → {co['t_max_mem_c']:.1f} °C · -{u0['p_leak_refresh_w'] - co['p_leak_refresh_w']:.0f} W</span>
@@ -129,6 +195,10 @@ def build_gpu_datacenter_physics():
         <figure class="bench-fig" style="margin-top:1.75rem">
           <img src="assets/figures/dc-codesign-pareto.png?v={v('assets/figures/dc-codesign-pareto.png')}" width="2288" height="902" loading="lazy" alt="Implicit adjoint optimization trajectory lowering peak 3D memory temperature from 156.2 C to 71.8 C alongside 2D spatial temperature and graded porosity contours">
           <figcaption>Measured trajectory from <code>gpu-datacenter/data/codesign_pareto.json</code>: exact IFT adjoints cut memory tier temperature by {u0['t_max_mem_c'] - co['t_max_mem_c']:.1f} K and slash leakage + refresh power from {u0['p_leak_refresh_w']:.1f} W to {co['p_leak_refresh_w']:.1f} W (-83.9%).</figcaption>
+        </figure>
+        <figure class="bench-fig" style="margin-top:1.5rem">
+          <img src="assets/figures/dc-field-physics.png?v={v('assets/figures/dc-field-physics.png')}" width="2288" height="1672" loading="lazy" alt="Four-panel spatial comparison showing uniform memory thermal runaway at 156.2 C versus DiffCool-3D co-designed temperature field with coolant streamlines, carved porosity, and optimal copper TSV distribution">
+          <figcaption>Spatial physics audit (<code>40 × 40 mm</code> channel plane): adjoint optimization lowers downstream hot-spot impedance by channeling high-permeability flow lanes (Panel 3) into a convective impingement plume while raising copper TSV fill fraction up to ~34% directly under downstream memory hotspots (Panel 4).</figcaption>
         </figure>
         <div class="qc-table-wrap">
           <table class="qc-table">
@@ -146,16 +216,16 @@ def build_gpu_datacenter_physics():
     <section class="qc-sec" id="storage" aria-labelledby="h-dcstorage">
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-dcstorage"><span class="num">III.</span> Breaking the Vertical Storage Ceiling: 8-Hi → 32-Hi Stacking Scaling</h2>
+          <h2 id="h-dcstorage"><span class="num">IV.</span> Breaking the Vertical Storage Ceiling: 8-Hi → 32-Hi Stacking Scaling</h2>
           <div class="qc-sec-meta">
             <span class="qc-lvl l3">Storage Density × Physics</span>
             <span class="qc-badge">+{sto['capacity_gain_pct']:.0f}% Capacity Under 85 °C JEDEC Limit</span>
           </div>
         </div>
-        <p class="lede" style="max-width:58rem">At a fixed 18.5 kPa warm-water facility loop (requiring no chillers), stacking additional vertical DRAM/3D-NAND layers causes uniform cooling to blow past the 85 °C reliability wall across every tested configuration ≥ 12-Hi. The differentiable co-designed topology holds peak die temperature between 71.8 °C and 77.9 °C all the way to <strong>32-Hi (1,024 GB per module)</strong>—expanding usable vertical storage density 4× while maintaining ≥ 1.98× nominal 85 °C charge-trap retention.</p>
+        <p class="lede" style="max-width:58rem">At a fixed 18.5 kPa warm-water facility loop (requiring no chillers), stacking additional vertical DRAM/3D-NAND layers causes uniform cooling to blow past the 85 °C reliability wall across every tested configuration ≥ 12-Hi. The differentiable co-designed topology holds peak die temperature between {co['t_max_mem_c']:.1f} °C and {sto['sweep'][-1]['coupled_t_mem_c']:.1f} °C all the way to <strong>32-Hi (1,024 GB per module)</strong>—expanding usable vertical storage density 4× while maintaining ≥ {sto['sweep'][-1]['coupled_retention_min_x']:.2f}× nominal 85 °C charge-trap retention.</p>
         <figure class="bench-fig" style="margin-top:1.75rem">
           <img src="assets/figures/dc-storage-scaling.png?v={v('assets/figures/dc-storage-scaling.png')}" width="2288" height="902" loading="lazy" alt="Peak memory tier temperature and Arrhenius retention multiplier across 8-Hi to 32-Hi vertical stacking">
-          <figcaption>Measured scaling sweep from <code>gpu-datacenter/data/storage_scaling.json</code>: DiffCool-3D clears 32-Hi at 77.9 °C (1.98× retention margin) while uniform baselines reach 222.4 °C thermal runaway at identical manifold ΔP.</figcaption>
+          <figcaption>Measured scaling sweep from <code>gpu-datacenter/data/storage_scaling.json</code>: DiffCool-3D clears 32-Hi at {sto['sweep'][-1]['coupled_t_mem_c']:.1f} °C ({sto['sweep'][-1]['coupled_retention_min_x']:.2f}× retention margin) while uniform baselines reach {sto['sweep'][-1]['uniform_t_mem_c']:.1f} °C thermal runaway at identical manifold ΔP.</figcaption>
         </figure>
         <div class="qc-table-wrap">
           <table class="qc-table">
@@ -169,7 +239,7 @@ def build_gpu_datacenter_physics():
     <section class="qc-sec" id="verification" aria-labelledby="h-dcverif">
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-dcverif"><span class="num">IV.</span> Rigorous Verification: Analytical Darcy Check, Exact Adjoints &amp; 3-Grid Roache GCI</h2>
+          <h2 id="h-dcverif"><span class="num">V.</span> Rigorous Verification: Analytical Darcy Check, Exact Adjoints &amp; 3-Grid Roache GCI</h2>
           <div class="qc-sec-meta">
             <span class="qc-lvl l3">V&amp;V · Sub-0.5% GCI</span>
             <span class="qc-badge">T_mem GCI = {gci_m['gci_fine_pct']:.2f}% · Pump GCI = {gci_p['gci_fine_pct']:.2f}%</span>
@@ -199,10 +269,10 @@ def build_gpu_datacenter_physics():
     <section class="qc-sec" id="sciml" aria-labelledby="h-dcsciml">
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-dcsciml"><span class="num">V.</span> Real-Time Physics-Constrained Spectral Operator (DC-NO) &amp; Mahalanobis Gate</h2>
+          <h2 id="h-dcsciml"><span class="num">VI.</span> Real-Time Physics-Constrained Spectral Operator (DC-NO) &amp; Mahalanobis Gate</h2>
           <div class="qc-sec-meta">
             <span class="qc-lvl l3">SciML Surrogate</span>
-            <span class="qc-badge">1.50 K ID T_mem MAE · {og['auroc']:.3f} AUROC Gate</span>
+            <span class="qc-badge">{dcno['id']['t_mem_mae_k']:.2f} K ID T_mem MAE · {og['auroc']:.3f} AUROC Gate</span>
           </div>
         </div>
         <p class="lede" style="max-width:58rem">Trained on 60 coupled 32×32 FVM fields (tested across 16 unseen ID and 16 high-power starved-pump OOD regimes), our <code>PhysicsConstrainedDCNO</code> enforces global First-Law exit enthalpy balance to <strong>{dcno['id']['enthalpy_rel_err_pct']:.2e}%</strong> (over 10⁶× tighter than an unconstrained baseline CNN violating energy balance by {cnn['id']['enthalpy_rel_err_pct']:.1f}%) while accelerating inference {sci['speedup_vs_fvm']:.0f}× on single-node CPU tensors—with a fail-closed 5D Mahalanobis Trust Gate flagging 100.0% of severe thermal-runaway OOD inputs.</p>
@@ -244,7 +314,7 @@ def build_gpu_datacenter_physics():
     <section class="qc-sec" id="code" aria-labelledby="h-dccode">
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-dccode"><span class="num">VI.</span> Full Open-Source PyTorch Benchmarks &amp; Unit Tests</h2>
+          <h2 id="h-dccode"><span class="num">VII.</span> Full Open-Source PyTorch Benchmarks &amp; Unit Tests</h2>
           <div class="qc-sec-meta"><span class="qc-lvl l1">MIT Open Codebase</span><span class="qc-badge">Zero Hidden Archives</span></div>
         </div>
         <p class="lede" style="max-width:56rem">Inspect or reproduce every equation, implicit conjugate-gradient/BiCGSTAB adjoint test, co-design sweep, and neural operator evaluation locally with <code>python3 -m unittest discover -s gpu-datacenter -v</code> and <code>python3 gpu-datacenter/run_benchmarks.py</code>.</p>
@@ -255,7 +325,7 @@ def build_gpu_datacenter_physics():
           <a href="{gh_base}/README.md">gpu-datacenter/README.md</a>
         </div>
         <div class="actions">
-          <a class="btn btn-primary" href="projects/thermal-digital-twin.html">Inspect Cold-Plate Digital Twin</a>
+          <a class="btn btn-primary" href="quantum-lab.html">Back to Multiphysics Gateway</a>
           <a class="btn" href="quantum-cfd-ml.html">Explore Track II · Cryo-TPMS CFD × ML</a>
           <a class="btn" href="fusion-mhd-ml.html">Explore Track III · Fusion MHD</a>
         </div>
@@ -263,7 +333,8 @@ def build_gpu_datacenter_physics():
     </section>"""
 
     extra_head = f"""
-  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v={v('assets/v3/quantum-cfd.css')}">"""
+  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v={v('assets/v3/quantum-cfd.css')}">
+  <script defer src="assets/v3/gpu-datacenter.js?v={v('assets/v3/gpu-datacenter.js')}"></script>"""
     page(
         "gpu-datacenter-physics.html",
         body,

@@ -469,6 +469,49 @@ def make_gpu_datacenter():
     fig.savefig(OUT / "dc-sciml-verification.png", dpi=220, facecolor=BG)
     plt.close(fig)
 
+    # 4. 4-Panel 2D Spatial Multiphysics Comparison (Uniform vs DiffCool-3D Runaway Arrest + eps + phi_tsv)
+    f20 = par["fields_20x20"]
+    tu_m = np.array(f20["t_mem_uniform_c"])
+    tc_m = np.array(f20["t_mem_coupled_c"])
+    eps_m = np.array(f20["eps_coupled"])
+    phi_m = np.array(f20["phi_coupled"])
+    u_m = np.array(f20["u_coupled_ms"])
+    v_m = np.array(f20["v_coupled_ms"])
+
+    fig, axes = plt.subplots(2, 2, figsize=(10.4, 7.6), facecolor=BG)
+    fig.subplots_adjust(left=0.07, right=0.95, top=0.90, bottom=0.08, wspace=0.28, hspace=0.34)
+    xg = np.linspace(0, 40, 20)
+
+    im0 = axes[0, 0].imshow(tu_m, origin="lower", cmap="inferno", aspect="auto", extent=[0, 40, 0, 40])
+    _style(axes[0, 0], f"1. Uniform Baseline T_mem (Max {u0['t_max_mem_c']:.1f} °C Runaway)", "Channel X (mm)", "Span Y (mm)")
+    axes[0, 0].grid(False)
+    cb0 = fig.colorbar(im0, ax=axes[0, 0], fraction=0.046, pad=0.04)
+    cb0.ax.tick_params(colors=MUTED, labelsize=7.5)
+
+    im1 = axes[0, 1].imshow(tc_m, origin="lower", cmap="inferno", aspect="auto", extent=[0, 40, 0, 40])
+    axes[0, 1].streamplot(xg, xg, u_m, v_m, color=CYAN, density=1.1, linewidth=0.8, arrowsize=0.8)
+    _style(axes[0, 1], f"2. DiffCool-3D Co-Designed T_mem ({c0['t_max_mem_c']:.1f} °C) + Flow", "Channel X (mm)", "Span Y (mm)")
+    axes[0, 1].grid(False)
+    cb1 = fig.colorbar(im1, ax=axes[0, 1], fraction=0.046, pad=0.04)
+    cb1.ax.tick_params(colors=MUTED, labelsize=7.5)
+
+    im2 = axes[1, 0].imshow(eps_m, origin="lower", cmap="cividis", aspect="auto", extent=[0, 40, 0, 40])
+    _style(axes[1, 0], "3. Carved Cold-Plate Porosity Field ε(x, y)", "Channel X (mm)", "Span Y (mm)")
+    axes[1, 0].grid(False)
+    cb2 = fig.colorbar(im2, ax=axes[1, 0], fraction=0.046, pad=0.04)
+    cb2.ax.tick_params(colors=MUTED, labelsize=7.5)
+
+    im3 = axes[1, 1].imshow(phi_m * 100.0, origin="lower", cmap="viridis", aspect="auto", extent=[0, 40, 0, 40])
+    _style(axes[1, 1], "4. Optimal 3D Copper TSV Fill Fraction φ_TSV (%)", "Channel X (mm)", "Span Y (mm)")
+    axes[1, 1].grid(False)
+    cb3 = fig.colorbar(im3, ax=axes[1, 1], fraction=0.046, pad=0.04)
+    cb3.ax.tick_params(colors=MUTED, labelsize=7.5)
+
+    fig.suptitle("Spatial Field Comparison — Uniform Thermal Runaway vs. Co-Designed Porosity + TSV Thermal Highways",
+                 color=INK, fontsize=10.4, x=0.07, ha="left", y=0.96)
+    fig.savefig(OUT / "dc-field-physics.png", dpi=220, facecolor=BG)
+    plt.close(fig)
+
 
 if __name__ == "__main__":
     make_gci()
@@ -477,4 +520,4 @@ if __name__ == "__main__":
     make_cryo_cfd()
     make_fusion_mhd()
     make_gpu_datacenter()
-    print("Generated 10 verified static figures in", OUT)
+    print("Generated 11 verified static figures in", OUT)

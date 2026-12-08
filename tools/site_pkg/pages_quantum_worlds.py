@@ -595,6 +595,14 @@ def build_quantum_lab():
     f_cad = json.loads((ROOT / "fusion-mhd/data/cad_metrics.json").read_text("utf8"))
     f_ab = json.loads((ROOT / "fusion-mhd/data/ablations.json").read_text("utf8"))
     f_ml = json.loads((ROOT / "fusion-mhd/data/ml_benchmark.json").read_text("utf8"))
+    dc_ver = json.loads((ROOT / "gpu-datacenter/data/verification.json").read_text("utf8"))
+    dc_par = json.loads((ROOT / "gpu-datacenter/data/codesign_pareto.json").read_text("utf8"))
+    dc_sto = json.loads((ROOT / "gpu-datacenter/data/storage_scaling.json").read_text("utf8"))
+    dc_sci = json.loads((ROOT / "gpu-datacenter/data/sciml_benchmark.json").read_text("utf8"))
+    dc_u0 = dc_par["uniform"]
+    dc_co = dc_par["coupled_codesign"]
+    dc_adj = dc_ver["adjoint_check"]
+    dc_dcno = dc_sci["dc_no"]
     q18 = ab["cryo_quantum_vs_classical_sweep"][0]["quantum_on"]
     c18 = ab["cryo_quantum_vs_classical_sweep"][0]["quantum_off"]
     tau_speedup = c18["tau90_classical_s"] / q18["tau90_debye_s"]
@@ -616,22 +624,21 @@ def build_quantum_lab():
       <canvas class="qc-hero-canvas" data-q-portal-hero aria-hidden="true"></canvas>
       <div class="wrap qc-hero-grid">
         <div>
-          <p class="qc-kicker">Unified Research &amp; Multiphysics Architecture</p>
+          <p class="qc-kicker">4-Track Computational Physics &amp; AI Infrastructure Gateway</p>
           <h1>Quantum &amp; Multiphysics Lab</h1>
-          <p class="lede">One continuous computational thread linking unitary wave mechanics and spacetime horizons with 18 K cryogenic phonon transport and 800 K / 10 T liquid-metal fusion magnetohydrodynamics, adjoint shape discovery, and gauge-exact neural operators.</p>
+          <p class="lede">One continuous computational architecture uniting quantum mechanics and black-hole horizons (Track I), 18 K cryogenic phonon transport (Track II), 800 K / 10 T fusion magnetohydrodynamics (Track III), and GPU-portable differentiable datacenter cooling × 32-Hi storage co-design (Track IV).</p>
           <div class="actions">
-            <a class="btn btn-primary" href="gpu-datacenter-physics.html">Diff Datacenter Co-Design</a>
-            <a class="btn" href="fusion-mhd-ml.html">Fusion MHD × Adjoint</a>
-            <a class="btn" href="quantum-cfd-ml.html">Cryo-CFD × ML</a>
-            <a class="btn" href="quantum-worlds.html">Quantum Worlds</a>
+            <a class="btn btn-primary" href="#tracks">Explore All 4 Research Tracks</a>
+            <a class="btn" href="gpu-datacenter-physics.html">Track IV · DiffCool-3D</a>
+            <a class="btn" href="#ledger">Verification Ledger</a>
           </div>
         </div>
         <aside class="qc-hero-card" aria-label="Unified physical regimes and solver benchmarks">
           <dl>
-            <div><dt>Cryo + Fusion CAD</dt><dd>161k + 574k STL Tris</dd></div>
+            <div><dt>Active Research Tracks</dt><dd>4 Coupled Regimes</dd></div>
+            <div><dt>DiffCool-3D Stacking</dt><dd>{dc_u0['t_max_mem_c']:.1f} °C → {dc_co['t_max_mem_c']:.1f} °C ({dc_sto['max_coupled_tiers']}-Hi)</dd></div>
             <div><dt>18 K Debye · 8 T MHD</dt><dd>{tau_speedup:.2f}× · {f_econ['mhd_drag_reduction_x']:.2f}× Drop</dd></div>
-            <div><dt>Annual Reactor Profit</dt><dd>${f_econ['annual_total_profit_musd']:.1f}M / yr</dd></div>
-            <div><dt>GaugeCurl-FNO div u,J</dt><dd>0.0 · {round(f_ml['speedup_vs_fvm']):,}× Speedup</dd></div>
+            <div><dt>Exact Operators &amp; SciML</dt><dd>IFT {dc_adj['max_rel_err_eps']:.1e} · GaugeCurl 0.0</dd></div>
           </dl>
         </aside>
       </div>
@@ -641,14 +648,14 @@ def build_quantum_lab():
     <section class="qc-sec" id="tracks" aria-labelledby="h-tracks">
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-tracks"><span class="num">I.</span> Computational Research Tracks</h2>
+          <h2 id="h-tracks"><span class="num">I.</span> Computational Research Tracks (2 × 2 Unified Architecture)</h2>
           <div class="qc-sec-meta">
-            <span class="qc-lvl l1">Continuum to Quantum</span>
-            <span class="qc-badge">Quantum Theory · 18 K Cryogenic Cooling · Fusion MHD</span>
+            <span class="qc-lvl l1">10⁻³⁵ m Quantum → 10²⁶ m Horizon</span>
+            <span class="qc-badge">Quantum · Cryo-CFD · Fusion MHD · AI Datacenters</span>
           </div>
         </div>
-        <p class="lede" style="max-width:56rem">Select any interactive track below: Track I resolves unitary wave mechanics and horizons; Track II couples 18 K cryogenic phonon transport with PC-UFNO surrogates; Track III optimizes braided liquid-metal fusion blankets delivering ${f_econ['annual_total_profit_musd']:.1f}M/yr net reactor profit (${f_econ['total_lifetime_savings_musd']:.0f}M over 10 yr).</p>
-        <div class="qc-hub-cards-3">
+        <p class="lede" style="max-width:58rem">Four self-contained interactive monographs and solver suites organized from foundational physics to mission-critical AI hardware and clean fusion engineering: Track I resolves unitary wave mechanics and QES horizons; Track II couples 18 K cryogenic phonon transport with PC-UFNO; Track III optimizes braided liquid-metal fusion blankets delivering ${f_econ['annual_total_profit_musd']:.1f}M/yr net reactor profit; and Track IV breaks the 85 °C 3D-memory stacking wall with differentiable FVM co-design.</p>
+        <div class="qc-hub-cards">
           <article class="qc-portal-card">
             <div class="qc-portal-vis">
               <canvas data-hub-qw width="420" height="220" role="img" aria-label="Animated quantum wavepacket and spacetime curvature lattice"></canvas>
@@ -675,7 +682,7 @@ def build_quantum_lab():
             </div>
             <div class="qc-portal-body">
               <h3>Cryo-TPMS CFD × PC-UFNO</h3>
-              <p>Helical Gyroid–Tesla CAD (160,804 tris), 5-level Multigrid NS + Debye–Casimir–Kapitza jumps, Roache GCI (7.05%), and conservation-enforced PC-UFNO.</p>
+              <p>Helical Gyroid–Tesla CAD (160,804 tris), 5-level Multigrid NS + Debye–Casimir–Kapitza jumps, Roache GCI ({gr['gci_fine_pct']:.2f}%), and conservation-enforced PC-UFNO.</p>
               <div class="qc-mini-metrics">
                 <div><span>3-Grid GCI</span><strong>{gr['gci_fine_pct']:.2f}%</strong></div>
                 <div><span>DoE Sweep</span><strong>156 FVM Runs</strong></div>
@@ -702,6 +709,25 @@ def build_quantum_lab():
               </div>
               <div class="actions">
                 <a class="btn btn-primary" href="fusion-mhd-ml.html">Enter Track III →</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="qc-portal-card">
+            <div class="qc-portal-vis">
+              <canvas data-hub-dc width="420" height="220" role="img" aria-label="Live 3D perspective datacenter porous cold plate, CMOS die, copper TSV array, and stacked HBM/NAND memory tiers"></canvas>
+              <span class="qc-portal-tag">Track IV · Differentiable AI Cooling × Storage</span>
+            </div>
+            <div class="qc-portal-body">
+              <h3>DiffCool-3D: Datacenter &amp; 32-Hi Stacking</h3>
+              <p>Vectorized PyTorch 3-tier FVM with O(1)-memory IFT adjoints co-designing cold-plate porosity and copper TSV bridges—cutting 20-Hi peak memory temp {dc_u0['t_max_mem_c']:.1f} → {dc_co['t_max_mem_c']:.1f} °C and scaling capacity 4×.</p>
+              <div class="qc-mini-metrics">
+                <div><span>Stack Limit</span><strong>{dc_sto['max_uniform_tiers']}-Hi → {dc_sto['max_coupled_tiers']}-Hi</strong></div>
+                <div><span>Power Saved</span><strong>-{(1 - dc_co['p_leak_refresh_w']/dc_u0['p_leak_refresh_w'])*100:.0f}% Leak+Ref</strong></div>
+                <div><span>OOD Gate</span><strong>{dc_sci['ood_trust_gate']['auroc']:.3f} AUROC</strong></div>
+              </div>
+              <div class="actions">
+                <a class="btn btn-primary" href="gpu-datacenter-physics.html">Enter Track IV →</a>
               </div>
             </div>
           </article>
@@ -781,7 +807,9 @@ def build_quantum_lab():
               <button type="button" class="qc-chip" data-scale-btn="2" aria-pressed="true">10⁻⁹ m · Kapitza Seam</button>
               <button type="button" class="qc-chip" data-scale-btn="3" aria-pressed="false">240 μm · Casimir MFP</button>
               <button type="button" class="qc-chip" data-scale-btn="4" aria-pressed="false">36 mm · TPMS Lattice</button>
-              <button type="button" class="qc-chip" data-scale-btn="5" aria-pressed="false">10²⁶ m · Hubble Horizon</button>
+              <button type="button" class="qc-chip" data-scale-btn="5" aria-pressed="false">40 mm · DiffCool-3D</button>
+              <button type="button" class="qc-chip" data-scale-btn="6" aria-pressed="false">1.2 m · Fusion MHD</button>
+              <button type="button" class="qc-chip" data-scale-btn="7" aria-pressed="false">10²⁶ m · Hubble Horizon</button>
             </div>
           </div>
           <div class="qc-wide-stage" style="cursor:pointer">
@@ -812,13 +840,13 @@ def build_quantum_lab():
     <section class="qc-sec" id="architecture" aria-labelledby="h-arch">
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-arch"><span class="num">IV.</span> Shared Computational Pillars Across Both Tracks</h2>
+          <h2 id="h-arch"><span class="num">IV.</span> Shared Computational Pillars Across All 4 Tracks</h2>
           <div class="qc-sec-meta">
             <span class="qc-lvl l3">Numerical Guarantees</span>
-            <span class="qc-badge">Structure-Preserving Solvers · Honest Uncertainty Bounds</span>
+            <span class="qc-badge">Structure-Preserving Solvers · IFT Adjoints · Honest OOD Gates</span>
           </div>
         </div>
-        <p class="lede" style="max-width:56rem">Four architectural invariants govern every kernel across both Quantum Worlds and Cryo-TPMS Multiphysics CFD × Neural Operators.</p>
+        <p class="lede" style="max-width:56rem">Four architectural invariants govern every kernel across Quantum Worlds (Track I), Cryo-TPMS CFD (Track II), Fusion MHD (Track III), and DiffCool-3D AI Datacenter Stacks (Track IV).</p>
         <div class="qc-method-grid">
           <article class="qc-method-card">
             <span class="qc-method-step">Pillar 01 · Exact Operator Conservation</span>
@@ -826,7 +854,7 @@ def build_quantum_lab():
             <p>Conservation laws are enforced algebraically at the stencil level rather than loosely penalized after simulation.</p>
             <ul>
               <li>Track I preserves Schrödinger state-norm unity to <code>10⁻¹²</code> via tridiagonal Crank–Nicolson splitting.</li>
-              <li>Track II guarantees discrete mass divergence <code>5.59×10⁻¹² s⁻¹</code> (Poiseuille) via <code>β_f = 0</code> cut-wall Multigrid.</li>
+              <li>Tracks II–IV guarantee exact mass divergence (<code>5.59×10⁻¹² s⁻¹</code> Poiseuille) and zero curl divergence via cut-wall Multigrid and Helmholtz streamfunctions.</li>
             </ul>
           </article>
 
@@ -846,7 +874,7 @@ def build_quantum_lab():
             <p>Every geometric topology flows autonomously from implicit equations into watertight discretization and formal grid studies.</p>
             <ul>
               <li>6-tetrahedra Marching Tetrahedra extracts <code>160,804</code> watertight STL facets with BFS percolation healing.</li>
-              <li>Three-grid Richardson extrapolation certifies ΔP spatial order <code>p<sub>obs</sub> = 2.08</code> (<code>GCI = 7.05%</code>).</li>
+              <li>Three-grid Richardson extrapolation certifies continuum ΔP order <code>p<sub>obs</sub> = 2.08</code> (Track II) and <code>0.41%</code> fine GCI (Track IV) with IFT adjoints matching FD to <code>{dc_adj['max_rel_err_eps']:.2e}</code>.</li>
             </ul>
           </article>
 
@@ -883,12 +911,15 @@ def build_quantum_lab():
               <tr><td><strong>Track III · HELIX-FCI-3D MHD</strong></td><td>5-Level MG NS + φ-Poisson + DPA + Stress + Adjoint</td><td class="num">Hartmann L₂ 0.37% · 5.80× ΔP Drop</td><td>Open Explorer</td><td><a href="fusion-mhd-ml.html#mhd">Inspect 4 Physics →</a></td></tr>
               <tr><td><strong>Track III · GaugeCurl-FNO</strong></td><td>Helmholtz Streamfunction Curl (∇·u = 0, ∇·J = 0)</td><td class="num">{round(f_ml['speedup_vs_fvm']):,}× Speedup · ${f_econ['annual_total_profit_musd']:.2f}M/yr Plant Gain</td><td>Open Benchmark</td><td><a href="fusion-mhd-ml.html#ml">Compare Operators →</a></td></tr>
               <tr class="qc-row-analytical"><td><strong>Fusion MHD Source Bundle</strong></td><td>PBKDF2 310k + AES-256-GCM Encrypted Bundle</td><td class="num">HELIX CAD · C++17 Adjoint · Weights</td><td>Passphrase Protected</td><td><a href="fusion-mhd-ml.html#archive">Open Archive →</a></td></tr>
+              <tr class="qc-row-winner"><td><strong>Track IV · DiffCool-3D Co-Design</strong></td><td>Vectorized 3-Tier FVM + O(1) IFT Adjoints</td><td class="num">T<sub>mem</sub> {dc_u0['t_max_mem_c']:.1f} → {dc_co['t_max_mem_c']:.1f} °C · {dc_sto['max_coupled_tiers']}-Hi (+300%)</td><td>Open Code + Solver</td><td><a href="gpu-datacenter-physics.html#explorer">Launch 3D Stack →</a></td></tr>
+              <tr><td><strong>Track IV · Physics-Constrained DC-NO</strong></td><td>Spectral Neural Operator + 5D Mahalanobis Gate</td><td class="num">ID {dc_dcno['id']['t_mem_mae_k']:.2f} K · Leak {dc_dcno['id']['enthalpy_rel_err_pct']:.1e}% · {dc_sci['ood_trust_gate']['auroc']:.3f} AUROC</td><td>Open Source (MIT)</td><td><a href="gpu-datacenter-physics.html#sciml">Compare Surrogates →</a></td></tr>
               <tr><td><strong>PI &amp; Client Dossier</strong></td><td>Browser-Decrypted AES-256-GCM Portfolio</td><td class="num">Confidential Briefs &amp; Working Notes</td><td>Passphrase Protected</td><td><a href="private.html">Open Dossier →</a></td></tr>
             </tbody>
           </table>
         </div>
         <div class="actions" style="margin-top:1.75rem">
-          <a class="btn btn-primary" href="fusion-mhd-ml.html">Explore Track III · Fusion MHD × Adjoint →</a>
+          <a class="btn btn-primary" href="gpu-datacenter-physics.html">Explore Track IV · DiffCool-3D →</a>
+          <a class="btn" href="fusion-mhd-ml.html">Explore Track III · Fusion MHD × Adjoint →</a>
           <a class="btn" href="quantum-cfd-ml.html">Explore Track II · Cryo-CFD × ML →</a>
           <a class="btn" href="quantum-worlds.html">Explore Track I · Quantum Worlds →</a>
         </div>
@@ -900,6 +931,7 @@ def build_quantum_lab():
         '\n  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=' + v("assets/v3/quantum-cfd.css") + '">'
         '\n  <script defer src="assets/v3/quantum-cfd.js?v=' + v("assets/v3/quantum-cfd.js") + '"></script>'
         '\n  <script defer src="assets/v3/fusion-mhd.js?v=' + v("assets/v3/fusion-mhd.js") + '"></script>'
+        '\n  <script defer src="assets/v3/gpu-datacenter.js?v=' + v("assets/v3/gpu-datacenter.js") + '"></script>'
     )
     page(
         "quantum-lab.html",

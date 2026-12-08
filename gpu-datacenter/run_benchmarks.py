@@ -257,6 +257,10 @@ def run_codesign_and_storage() -> tuple[dict, dict]:
     def down(t):
         return F.interpolate(t.float(), size=(20, 20), mode="bilinear", align_corners=False)[0, 0].tolist()
 
+    u_cell_c = 0.5 * (fin_c["u_faces"][:, :, :, :-1] + fin_c["u_faces"][:, :, :, 1:])
+    v_cell_c = 0.5 * (fin_c["v_faces"][:, :, :-1, :] + fin_c["v_faces"][:, :, 1:, :])
+    u_cell_u = 0.5 * (fin_u["u_faces"][:, :, :, :-1] + fin_u["u_faces"][:, :, :, 1:])
+
     pareto_out = {
         "config": {"nx": cfg.nx, "q_total_w": cfg.q_total_w, "t_in_c": cfg.t_in_k - 273.15, "dp_kpa": cfg.dp_drive_pa / 1e3, "n_tiers": cfg.n_tiers},
         "uniform": summarize(fin_u),
@@ -264,10 +268,16 @@ def run_codesign_and_storage() -> tuple[dict, dict]:
         "coupled_codesign": summarize(fin_c),
         "adjoint_trajectory": hist_c,
         "fields_20x20": {
+            "t_f_coupled_c": [[round(v - 273.15, 2) for v in row] for row in down(fin_c["T_f"])],
+            "t_logic_uniform_c": [[round(v - 273.15, 2) for v in row] for row in down(fin_u["T_logic"])],
+            "t_logic_coupled_c": [[round(v - 273.15, 2) for v in row] for row in down(fin_c["T_logic"])],
             "t_mem_uniform_c": [[round(v - 273.15, 2) for v in row] for row in down(fin_u["T_mem"])],
             "t_mem_coupled_c": [[round(v - 273.15, 2) for v in row] for row in down(fin_c["T_mem"])],
             "eps_coupled": [[round(v, 3) for v in row] for row in down(fin_c["eps"])],
             "phi_coupled": [[round(v, 3) for v in row] for row in down(fin_c["phi_tsv"])],
+            "u_coupled_ms": [[round(v, 4) for v in row] for row in down(u_cell_c)],
+            "v_coupled_ms": [[round(v, 4) for v in row] for row in down(v_cell_c)],
+            "u_uniform_ms": [[round(v, 4) for v in row] for row in down(u_cell_u)],
         },
     }
     (DATA_DIR / "codesign_pareto.json").write_text(json.dumps(pareto_out, indent=2), "utf8")
@@ -495,6 +505,17 @@ def main():
     v = run_verification()
     p, s = run_codesign_and_storage()
     m = run_sciml()
+
+    # Export lightweight unified interactive bundle for 3D WebGL/Canvas explorer
+    web_bundle = {
+        "pareto": p,
+        "storage": s,
+        "verification": v,
+        "sciml": m,
+    }
+    web_path = ROOT.parent / "assets/v3/gpu-datacenter-data.json"
+    web_path.write_text(json.dumps(web_bundle, separators=(",", ":")), "utf8")
+
     total_s = time.perf_counter() - t_start
     print(f"\nDONE in {total_s:.1f}s:")
     print(f"  Adjoint vs FD rel err: eps={v['adjoint_check']['max_rel_err_eps']:.2e}, phi={v['adjoint_check']['max_rel_err_phi']:.2e} | 1 backward={v['adjoint_check']['single_backward_ms']:.1f}ms vs est FD={v['adjoint_check']['full_fd_estimated_s']:.1f}s")

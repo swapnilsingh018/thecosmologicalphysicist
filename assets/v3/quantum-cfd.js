@@ -1964,6 +1964,22 @@
         track: 'Track II · Cryo-TPMS CFD × ML'
       },
       {
+        exp: -1.4, label: 'DiffCool-3D', sub: '40 mm · 32-Hi TSV', col: '#d49b54',
+        title: '3D Datacenter Cold Plate × 32-Hi Memory/NAND Stack (40 mm)',
+        desc: 'Implicit Function Theorem (IFT) adjoints jointly carve porous flow arteries ε(x,y) and copper TSV highways φ_TSV(x,y) to break the 85 °C 3D stacking wall.',
+        eq: '−∇·(K(ε)/μ ∇p)=0  +  Q_leak(T) ∝ exp(αΔT) + DRAM tREFI(T)',
+        inv: 'AD vs FD 4.35×10⁻⁶ · GCI 0.41% · 8-Hi→32-Hi (+300%)',
+        track: 'Track IV · DiffCool-3D Datacenter'
+      },
+      {
+        exp: 0.1, label: 'Fusion MHD', sub: '1.2 m · 800 K / 10 T', col: '#34d399',
+        title: 'HELIX-FCI Braided Liquid-Metal Fusion Blanket (1.2 m)',
+        desc: 'Coupled Navier–Stokes + φ-Poisson Hartmann MHD + Neutron DPA + Plane-Strain Von Mises elasticity cuts MHD pressure drop 5.80× with $14.5M/yr net reactor profit.',
+        eq: 'J = σ(−∇φ + u × B),   ∇·J = 0,   ∇×u,J ≡ 0 (GaugeCurl-FNO)',
+        inv: 'Hartmann L₂ 0.37% · Exact Zero Divergence · 5.80× ΔP Drop',
+        track: 'Track III · Fusion MHD × Adjoint'
+      },
+      {
         exp: 26, label: 'Hubble Horizon', sub: '10²⁶ m · DESI/ACT', col: '#ece7dd',
         title: 'Infrared Horizon & Observational Cosmology (10²⁶ m)',
         desc: 'Macroscopic dark-energy evolution and primordial spectra anchored strictly against joint DESI BAO, ACT CMB, and SNe posteriors.',
