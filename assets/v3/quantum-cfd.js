@@ -19,12 +19,12 @@
         wireframe: 'rgba(29,26,22,0.20)',
       }
     : {
-        bg: '#060709', panel: '#06070b', grid: 'rgba(255,255,255,0.07)', axis: 'rgba(255,255,255,0.14)',
-        ink: '#ece7dd', muted: '#8c867b', amber: '#e3a764', cyan: '#64d8f7',
-        emerald: '#10b981', coral: '#fb7185', warn: '#f59e0b',
-        nodeFill: 'rgba(14,16,22,0.94)', nodeStroke: 'rgba(236,231,221,0.26)',
-        cyanSoft: 'rgba(100,216,247,0.16)', amberSoft: 'rgba(227,167,100,0.18)',
-        wireframe: 'rgba(236,231,221,0.18)',
+        bg: '#0c1426', panel: '#121d36', grid: 'rgba(165,195,255,0.10)', axis: 'rgba(165,195,255,0.20)',
+        ink: '#f0ece3', muted: '#8c96b0', amber: '#f0b265', cyan: '#5ed4fa',
+        emerald: '#34e0a1', coral: '#ff7b61', warn: '#f7b84b',
+        nodeFill: 'rgba(20,30,54,0.94)', nodeStroke: 'rgba(165,195,255,0.28)',
+        cyanSoft: 'rgba(94,212,250,0.18)', amberSoft: 'rgba(240,178,101,0.20)',
+        wireframe: 'rgba(190,215,255,0.20)',
       };
 
   function sizeCanvas(canvas, wFallback = 720, hFallback = 400) {
@@ -701,7 +701,7 @@
     const drawPoroStrip = () => {
       if (!poroChart) return;
       const { ctx, w, h } = sizeCanvas(poroChart, 680, 118);
-      ctx.fillStyle = '#060709';
+      ctx.fillStyle = '#0c1426';
       ctx.fillRect(0, 0, w, h);
       const pL = 44, pR = w - 16, pT = 22, pB = h - 18;
       // Hotspot footprint band [0.16, 0.78]
@@ -765,7 +765,7 @@
       }
 
       const { ctx, w, h } = sizeCanvas(canvas, 680, 380);
-      ctx.fillStyle = '#060709';
+      ctx.fillStyle = '#0c1426';
       ctx.fillRect(0, 0, w, h);
 
       const cy = Math.cos(yaw), sy = Math.sin(yaw);
@@ -946,7 +946,7 @@
 
     function frame() {
       const { ctx, w, h } = sizeCanvas(canvas, 760, 290);
-      ctx.fillStyle = '#060709';
+      ctx.fillStyle = '#0c1426';
       ctx.fillRect(0, 0, w, h);
       const padL = 8, padT = 8, plotW = w - 16, plotH = h - 16;
 
@@ -1015,7 +1015,7 @@
       // Live Spanwise Cross-Section T(y) & Velocity u(y) at activeFx
       if (cProfile) {
         const { ctx: pctx, w: pw, h: ph } = sizeCanvas(cProfile, 760, 128);
-        pctx.fillStyle = '#060709';
+        pctx.fillStyle = '#0c1426';
         pctx.fillRect(0, 0, pw, ph);
         const colI = Math.min(nx - 1, Math.max(0, Math.round(activeFx * (nx - 1))));
         const pL = 44, pR = pw - 16, pT = 22, pB = ph - 18;
@@ -1381,7 +1381,7 @@
       if (cField) {
         const off = buildOffscreenHeatmap(predT, solid, nx, ny, Tmin, Tmax, magmaColor, 'T');
         const { ctx, w, h } = sizeCanvas(cField, 560, 215);
-        ctx.fillStyle = '#060709';
+        ctx.fillStyle = '#0c1426';
         ctx.fillRect(0, 0, w, h);
         ctx.imageSmoothingEnabled = true;
         ctx.drawImage(off, 8, 24, w - 16, h - 32);
@@ -1396,7 +1396,7 @@
         const errMax = caseKey === 'id0' ? 12.0 : 24.0;
         const offE = buildOffscreenHeatmap(absErr, solid, nx, ny, 0, errMax, errorColor, [24, 24, 28]);
         const { ctx, w, h } = sizeCanvas(cErr, 560, 215);
-        ctx.fillStyle = '#060709';
+        ctx.fillStyle = '#0c1426';
         ctx.fillRect(0, 0, w, h);
         ctx.imageSmoothingEnabled = true;
         ctx.drawImage(offE, 8, 24, w - 16, h - 32);
@@ -1751,7 +1751,7 @@
 
       if (cFft) {
         const { ctx, w, h } = sizeCanvas(cFft, 560, 235);
-        ctx.fillStyle = '#060709';
+        ctx.fillStyle = '#0c1426';
         ctx.fillRect(0, 0, w, h);
         const pL = 44, pR = w - 18, pT = 30, pB = h - 32;
         ctx.strokeStyle = 'rgba(255,255,255,0.14)';
@@ -1832,7 +1832,7 @@
         if (!canvas) return;
         const off = buildOffscreenHeatmap(arr, solid, nx, ny, mn, mx, palette, solidTint);
         const { ctx, w, h } = sizeCanvas(canvas, 520, 185);
-        ctx.fillStyle = '#060709'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#0c1426'; ctx.fillRect(0, 0, w, h);
         ctx.imageSmoothingEnabled = true;
         ctx.drawImage(off, 6, 22, w - 12, h - 28);
         ctx.fillStyle = '#ece7dd'; ctx.font = '500 10.5px "Fira Sans", sans-serif';
@@ -2244,7 +2244,7 @@
       activeUrls = [];
     };
 
-    const lockVault = (msg = 'Vault locked and decrypted buffers cleared.') => {
+    const lockVault = (msg = 'Source archive locked and decrypted buffers cleared.') => {
       clearBlobUrls();
       if (gridEl) gridEl.replaceChildren();
       if (codePre) codePre.textContent = '';
@@ -2265,14 +2265,14 @@
         if (statusEl) statusEl.textContent = 'Use an access password of at least 10 characters.';
         return;
       }
-      if (statusEl) statusEl.textContent = 'Fetching & decrypting AES-256-GCM vault locally…';
+      if (statusEl) statusEl.textContent = 'Decrypting AES-256-GCM archive in local browser memory…';
       try {
         const resp = await fetch('assets/private/reproducibles.bin', { cache: 'no-store' });
         if (!resp.ok) {
           if (statusEl) {
             statusEl.textContent = resp.status === 404
-              ? 'Sealed archive not yet uploaded (run node tools/encrypt-reproducibles.mjs locally with your private password).'
-              : `Unable to fetch vault binary (HTTP ${resp.status}).`;
+              ? 'Encrypted source bundle is not published on this host.'
+              : `Unable to fetch source archive (HTTP ${resp.status}).`;
           }
           return;
         }

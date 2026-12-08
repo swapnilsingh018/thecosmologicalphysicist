@@ -83,7 +83,7 @@
 
   /* Pointer-reactive radial spotlight on interactive cards */
   if (!reduce && window.matchMedia('(pointer: fine)').matches) {
-    document.querySelectorAll('.work-card a, .service-grid a, .skill').forEach(el => {
+    document.querySelectorAll('.work-card a, .service-grid a, .skill, .qc-portal-card, .qc-method-card, .qc-vault-card, .sol-pkg, .sol-bridge-card, .home-margin-grid li').forEach(el => {
       el.addEventListener('pointermove', e => {
         const r = el.getBoundingClientRect();
         el.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
@@ -170,7 +170,7 @@
   };
   const syncThemeMeta = theme => {
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', theme === 'light' ? '#f7f3ec' : '#000000');
+    if (m) m.setAttribute('content', theme === 'light' ? '#f6f0e6' : '#0b1120');
   };
   document.querySelectorAll('.lab-frame iframe, iframe[data-theme-sync]').forEach(frame => {
     frame.addEventListener('load', () => {

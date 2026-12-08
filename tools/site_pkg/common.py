@@ -1,0 +1,677 @@
+#!/usr/bin/env python3
+"""Build the website from content/*.json.
+
+Usage:  python3 tools/build.py
+Writes every page into the repository root (and projects/), plus sitemap.xml.
+Edit the JSON in content/, then run this again. Standard library only.
+"""
+import json, math, html, os
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent.parent
+SITE = "https://www.swapnilsingh.co.in/"
+YEAR = "2026"
+
+profile = json.loads((ROOT / "content/profile.json").read_text("utf8"))
+pubs = json.loads((ROOT / "content/publications.json").read_text("utf8"))
+proj = json.loads((ROOT / "content/projects.json").read_text("utf8"))
+consulting = json.loads((ROOT / "content/consulting.json").read_text("utf8"))
+FIELDS = {f["id"]: f for f in proj["fields"]}
+PROJECTS = proj["projects"]
+BY_SLUG = {p["slug"]: p for p in PROJECTS}
+ALL_PUBS = {p["id"]: p for p in pubs["articles"] + pubs["preprints"]}
+
+e = lambda s: html.escape(str(s), quote=True)
+NAME = profile["name"]
+EMAIL = profile["email"]
+# Profile links with an empty href (e.g. ORCID before it is filled in) are not shown anywhere.
+LINKS = [l for l in profile["links"] if l.get("href")]
+OG_DEFAULT = "assets/og-card.png"
+ME_LINKS = "".join(f'\n  <link rel="me" href="{e(l["href"])}">' for l in LINKS if "search" not in l["href"])
+MAIL_LINK = '<a class="email-big" href="mailto:' + EMAIL + '?subject={subject}">' + EMAIL + '</a>'
+BUILD_DATE = __import__("datetime").date.today().isoformat()
+
+
+def project_href(slug, prefix=""):
+    p = BY_SLUG[slug]
+    return prefix + (p["href"] if p.get("href") else f"projects/{slug}.html")
+
+
+# ---------------------------------------------------------------- shell
+NAV = [("work", "Work", "work.html"), ("services", "Services", "services.html"),
+       ("research", "Research", "research.html"), ("about", "About", "about.html")]
+
+
+# ---------- Structured data: one connected @graph ----------
+def _ld_person():
+    return {"@type": "Person", "@id": SITE + "#person", "name": NAME, "alternateName": ["S. K. Singh", "Swapnil Singh"],
+            "url": SITE, "email": "mailto:" + EMAIL, "jobTitle": profile["title"], "image": SITE + "assets/portrait-public-v27.jpg",
+            "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"},
+            "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"},
+            "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}},
+            "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics",
+                           "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo",
+                           "Scientific machine learning", "Multiphysics simulation"],
+            "sameAs": [l["href"] for l in LINKS if l["href"].startswith("http") and "search" not in l["href"]],
+            "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": l["href"].rsplit("/", 1)[-1]} for l in LINKS if "orcid.org" in l["href"]]}
+
+
+def _ld_service():
+    return {"@type": "ProfessionalService", "@id": SITE + "#consulting", "name": f"{NAME}: computational physics, simulation and Bayesian inference",
+            "url": SITE + "services.html", "email": "mailto:" + EMAIL, "areaServed": "Worldwide", "founder": {"@id": SITE + "#person"},
+            "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"},
+            "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Services", "itemListElement": [
+                {"@type": "Offer", "itemOffered": {"@type": "Service", "name": sv["title"], "description": sv["short"]}} for sv in consulting["services"]]}}
+
+
+def _ld_article(a):
+    authors = [{"@id": SITE + "#person"} if x == "me" else {"@type": "Person", "name": x} for x in a.get("authors", []) if x != "et al."]
+    same = [f"https://doi.org/{a['doi']}"] if a.get("doi") else []
+    if a.get("arxiv"): same.append(f"https://arxiv.org/abs/{a['arxiv']}")
+    art = {"@type": "ScholarlyArticle", "headline": a["title"], "name": a["title"], "author": authors, "datePublished": str(a.get("year", ""))}
+    if same: art["url"] = same[0]; art["sameAs"] = same
+    if a.get("doi"): art["identifier"] = {"@type": "PropertyValue", "propertyID": "DOI", "value": a["doi"]}
+    if a.get("venue"):
+        per = {"@type": "Periodical", "name": a["venue"]}
+        art["isPartOf"] = {"@type": "PublicationVolume", "volumeNumber": str(a["volume"]), "isPartOf": per} if a.get("volume") else per
+    elif a.get("arxiv"):
+        art["publisher"] = {"@type": "Organization", "name": "arXiv"}
+    return art
+
+
+def ld_graph(*, person=True, website=False, service=False, articles=()):
+    g = []
+    if person: g.append(_ld_person())
+    if website: g.append({"@type": "WebSite", "@id": SITE + "#website", "url": SITE, "name": NAME, "publisher": {"@id": SITE + "#person"}, "inLanguage": "en"})
+    if service: g.append(_ld_service())
+    g += [_ld_article(a) for a in articles]
+    return '\n  <script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False) + "</script>"
+
+
+import hashlib
+
+
+def v(path):
+    """Version query from the file's content, so browsers never mix old and new assets."""
+    return hashlib.md5((ROOT / path).read_bytes()).hexdigest()[:8]
+
+
+def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=False, extra=""):
+    canonical = SITE + ("" if path == "index.html" else path)
+    robots = '<meta name="robots" content="noindex, follow">' if noindex else '<meta name="robots" content="index, follow, max-image-preview:large">'
+    return f"""<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{e(title)}</title>
+  <meta name="description" content="{e(description)}">
+  <meta name="author" content="{e(NAME)}">
+  {robots}
+  <meta name="theme-color" content="#0b1120">
+  <meta name="color-scheme" content="dark light">
+  <script>try{{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}}catch(e){{}}</script>
+  <link rel="canonical" href="{canonical}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="{e(NAME)}">
+  <meta property="og:title" content="{e(title)}">
+  <meta property="og:description" content="{e(description)}">
+  <meta property="og:url" content="{canonical}">
+  <meta property="og:image" content="{SITE}{og_image}">
+  <meta property="og:image:alt" content="{e(NAME)}, {e(profile["title"])}">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{e(title)}">
+  <meta name="twitter:description" content="{e(description)}">
+  <meta name="twitter:image" content="{SITE}{og_image}">{ME_LINKS}
+  <link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="{prefix}assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="{prefix}assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="{prefix}assets/v3/site.css?v={v('assets/v3/site.css')}">
+  <script defer src="{prefix}assets/v3/site.js?v={v('assets/v3/site.js')}"></script>
+  <script defer src="{prefix}assets/v3/inspire.js?v={v('assets/v3/inspire.js')}"></script>{extra}
+</head>"""
+
+
+def header(active, prefix="", transparent=False):
+    qw_cur = ' aria-current="page"' if active in ("quantum", "quantum-lab", "quantum-cfd-ml", "fusion-mhd-ml") else ""
+    qw_logo = (
+        '<svg class="ico-qw" viewBox="0 0 20 20" aria-hidden="true">'
+        '<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.25" opacity="0.55"/>'
+        '<ellipse cx="10" cy="10" rx="8" ry="3.3" transform="rotate(-32 10 10)" fill="none" stroke="currentColor" stroke-width="1.35"/>'
+        '<ellipse cx="10" cy="10" rx="8" ry="3.3" transform="rotate(32 10 10)" fill="none" stroke="currentColor" stroke-width="1.1" opacity="0.72"/>'
+        '<circle cx="10" cy="10" r="1.9" fill="currentColor"/>'
+        '</svg>'
+    )
+    items = []
+    for key, label, href in NAV:
+        cur = ' aria-current="page"' if key == active else ""
+        items.append(f'<li><a href="{prefix}{href}"{cur}>{label}</a></li>')
+        if key == "research":
+            items.append(f'<li class="nav-qw-item"><a class="nav-qw" href="{prefix}quantum-lab.html"{qw_cur}>{qw_logo}<span>Multiphysics</span></a></li>')
+    cta_cur = ' aria-current="page"' if active == "contact" else ""
+    pf_cur = ' aria-current="page"' if active == "portfolio" else ""
+    items.append(f'<li class="nav-pf-item nav-util-start"><a class="nav-pf" href="{prefix}private.html"{pf_cur}><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Dossier</a></li>')
+    items.append('<li class="theme-item"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme">'
+                 '<svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg>'
+                 '<svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button></li>')
+    items.append(f'<li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="{prefix}contact.html"{cta_cur}>Contact</a></li>')
+    t = " data-transparent" if transparent else ""
+    return f"""
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header"{t}>
+    <div class="wrap">
+      <a class="site-name" href="{prefix}index.html">{e(NAME)}</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i><span>Menu</span></button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul>{''.join(items)}</ul>
+      </nav>
+    </div>
+  </header>"""
+
+
+def footer(prefix=""):
+    links = "".join(f'<li><a href="{e(l["href"])}">{e(l["label"])}</a></li>' for l in LINKS)
+    services = "".join(f'<li><a href="{prefix}services.html#{s["id"]}">{e(s["title"])}</a></li>' for s in consulting["services"])
+    pages = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in
+                    [("Work", "work.html"), ("Commercial impact", "impact.html"),
+                     ("Multiphysics Hub", "quantum-lab.html"),
+                     ("Quantum Cryo-CFD × ML", "quantum-cfd-ml.html"), ("Fusion MHD × Adjoint ML", "fusion-mhd-ml.html"),
+                     ("Quantum worlds", "quantum-worlds.html"), ("Research", "research.html"), ("Publications", "publications.html"),
+                     ("Interactive lab", "lab.html"), ("About", "about.html")])
+    return f"""
+  <footer class="site-footer" id="contact">
+    <div class="wrap top">
+      <div class="footer-lead">
+        <h2>{e(NAME)}</h2>
+        <a class="email" href="mailto:{EMAIL}">{EMAIL}</a>
+      </div>
+      <div><h3>Services</h3><ul>{services}</ul></div>
+      <div><h3>Pages</h3><ul>{pages}</ul></div>
+      <div><h3>Profiles</h3><ul>{links}</ul></div>
+    </div>
+    <div class="wrap bottom">
+      <span>© {YEAR} {e(NAME)} · Florence, Italy</span>
+      <span class="footer-small"><a href="{prefix}privacy.html">Privacy</a></span>
+    </div>
+  </footer>
+</body>
+</html>
+"""
+
+
+def page(path, body, *, title, description, active=None, transparent=False, noindex=False, og_image=None, extra=""):
+    prefix = "../" if "/" in path else ""
+    kw = {"og_image": og_image} if og_image else {}
+    out = head(title=title, description=description, path=path, prefix=prefix, noindex=noindex, extra=extra, **kw)
+    out += header(active, prefix, transparent) + "\n  <main id=\"main\">" + body + "\n  </main>" + footer(prefix)
+    (ROOT / path).parent.mkdir(parents=True, exist_ok=True)
+    (ROOT / path).write_text(out, "utf8")
+    BUILT.append((path, noindex))
+
+
+BUILT = []
+
+
+# ---------------------------------------------------------------- shared blocks
+M = profile["metrics"]
+N_PAPERS = len(pubs["articles"]) + len(pubs["preprints"]) + len(pubs["in_review"])
+OUTPUTS = f'{(N_PAPERS + len(pubs["talks"])) // 10 * 10}+'   # one figure used everywhere: "30+"
+FIELD_LABEL = {"engineering": "Engineering and simulation", "data": "Data, inference and machine learning", "theory": "Theory and modelling"}
+
+
+def metrics_band(cls=""):
+    lakh = M["funding_inr"] / 1e6
+    outputs = N_PAPERS + len(pubs["talks"])
+    tiles = [
+        (OUTPUTS, "papers, manuscripts and talks", ""),
+        (M["citations_display"], "citations across Google Scholar and INSPIRE-HEP", ""),
+        (M["projects_display"], "research and engineering projects", ""),
+        (M["groups_display"], f"research groups in {M['countries']} countries", ""),
+        (f"₹{lakh:.2f}M", "competitive research funding (~€26k)", ""),
+    ]
+    items = "".join(f'<div><dt>{e(l)}</dt><dd{a}>{e(v)}</dd></div>' for v, l, a in tiles)
+    return f'<dl class="metrics {cls}" aria-label="Record in numbers">{items}</dl>'
+
+
+def results_list(p, cls="results"):
+    if not p.get("results"):
+        return ""
+    items = "".join(f"<div><dt>{e(lbl)}</dt><dd>{e(val)}</dd></div>" for val, lbl in p["results"])
+    return f'<dl class="{cls}">{items}</dl>'
+
+
+def work_card(p, prefix=""):
+    top = p["results"][0] if p.get("results") else None
+    metric = f'<p class="card-metric">{e(top[0])}<span>{e(top[1])}</span></p>' if top else ""
+    return f"""<li class="work-card"><a href="{project_href(p['slug'], prefix)}">
+      <p class="card-kind">{e(FIELD_LABEL.get(p.get('kind'), ''))}</p>
+      {metric}
+      <h3>{e(p['title'])}</h3>
+      <p class="card-org">{e(p.get('institution') or p.get('role') or '')}</p>
+    </a></li>"""
+
+
+def cta_band(title="Start a project", text="Simulation studies, Bayesian modelling, scientific machine learning and research collaborations.", prefix=""):
+    return f"""
+    <section class="cta-band" aria-labelledby="cta-h">
+      <div class="wrap">
+        <h2 id="cta-h">{e(title)}</h2>
+        <p>{e(text)}</p>
+        <div class="actions"><a class="btn btn-primary" href="{prefix}contact.html#inquire">Describe your project</a><button class="btn" type="button" data-copy="{EMAIL}">Copy email</button></div>
+      </div>
+    </section>"""
+
+
+
+# ---------------------------------------------------------------- references
+def authors(lst):
+    if not lst:
+        return ""
+    return ", ".join("<b>S. K. Singh</b>" if a == "me" else e(a) for a in lst)
+
+
+def ref_links(p):
+    out = []
+    if p.get("arxiv"):
+        out.append(f'<a href="https://arxiv.org/abs/{p["arxiv"]}">arXiv:{p["arxiv"]}</a>')
+    if p.get("doi"):
+        out.append(f'<a href="https://doi.org/{p["doi"]}">DOI</a>')
+    if p.get("url"):
+        out.append(f'<a href="{e(p["url"])}">Journal page</a>')
+    if p.get("inspire") and not (p.get("doi") or p.get("arxiv")):
+        out.append('<a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a>')
+    return out
+
+
+def ref(p, prefix=""):
+    a = authors(p.get("authors"))
+    title = e(p["title"])
+    href = (f"https://arxiv.org/abs/{p['arxiv']}" if p.get("arxiv") else f"https://doi.org/{p['doi']}" if p.get("doi") else p.get("url"))
+    if href:
+        title = f'<a href="{e(href)}">{title}</a>'
+    venue = []
+    if p.get("venue"):
+        v = f'<i>{e(p["venue"])}</i>'
+        if p.get("volume"):
+            v += f' {e(p["volume"])}'
+        if p.get("pages"):
+            v += f', {e(p["pages"])}'
+        v += f' ({e(p["year"])})'
+        venue.append(v)
+    elif p.get("year"):
+        venue.append(f'arXiv preprint ({e(p["year"])})')
+    if p.get("status"):
+        venue.append(f'<span class="status">{e(p["status"])}</span>')
+    venue += ref_links(p)
+    if p.get("lab"):
+        venue.append(f'<a href="{prefix}lab.html#kahler">Interactive model</a>')
+    keys = " ".join(x for x in [p.get("arxiv", ""), p.get("doi", "").lower()] if x)
+    cites = f'<span class="cites" data-cites="{e(keys)}" hidden></span>' if keys else ""
+    a_html = f'<span class="a">{a}</span>' if a else ""
+    solo = "1" if p.get("authors") == ["me"] else "0"
+    return f'<li class="ref" data-solo="{solo}"><div><span class="t">{title}</span>{a_html}<span class="v">{"".join(f"<span>{x}</span>" for x in venue)}{cites}</span></div></li>'
+
+def path_from(fn, x0, x1, X, Y, n=160):
+    pts = []
+    for i in range(n + 1):
+        x = x0 + (x1 - x0) * i / n
+        pts.append(f"{'M' if i == 0 else 'L'}{X(x):.1f} {Y(fn(x)):.1f}")
+    return "".join(pts)
+
+
+def fig_inflation():
+    W, H, L, R, T, B = 360, 230, 34, 344, 16, 196
+    X = lambda x: L + (x - 0) / 8 * (R - L)
+    Y = lambda y: B - y / 1.25 * (B - T)
+    V = lambda f: math.tanh(f / math.sqrt(6)) ** 2
+    d = path_from(V, 0, 8, X, Y)
+    bx = 6.2
+    return f"""<svg viewBox="0 0 {W} {H}" role="img" aria-labelledby="f2a">
+  <title id="f2a">Plateau-shaped inflaton potential with the field rolling slowly toward the minimum</title>
+  <path class="plot-axis" d="M{L} {T} V{B} H{R}"/>
+  <path class="plot-curve" d="{d}"/>
+  <path class="plot-curve hot" d="M{X(bx)-6:.1f} {Y(V(bx))-14:.1f} H{X(4.6):.1f} m7 -4 l-7 4 l7 4"/>
+  <circle class="plot-dot" cx="{X(bx):.1f}" cy="{Y(V(bx))-5:.1f}" r="5"/>
+  <text class="plot-label" x="{L+8}" y="{T+12}">V(φ)</text>
+  <text class="plot-label" x="{R-14}" y="{B+20}">φ</text>
+  <text class="plot-note" x="{X(4.3):.1f}" y="{Y(V(bx))-26:.1f}">slow roll</text>
+</svg>"""
+
+
+def fig_fold():
+    W, H, L, R, T, B = 360, 230, 34, 344, 16, 196
+    X = lambda x: L + (x + 2) / 4.2 * (R - L)
+    Y = lambda y: B - (y + 1.6) / 3.2 * (B - T)
+    curves = []
+    for a, cls in [(1.0, "plot-curve soft"), (0.42, "plot-curve"), (0.0, "plot-curve hot dash")]:
+        d = path_from(lambda x, a=a: max(-1.6, min(1.6, x ** 3 / 3 - a * x)), -2, 2.2, X, Y)
+        curves.append(f'<path class="{cls}" d="{d}"/>')
+    r = math.sqrt(0.42)
+    return f"""<svg viewBox="0 0 {W} {H}" role="img" aria-labelledby="f2b">
+  <title id="f2b">A potential with a minimum and a barrier that merge as the uplift increases</title>
+  <path class="plot-axis" d="M{L} {T} V{B} H{R}"/>
+  {''.join(curves)}
+  <circle class="plot-ring" cx="{X(-r):.1f}" cy="{Y(-r**3/3 + .42*r):.1f}" r="4"/>
+  <circle class="plot-dot" cx="{X(r):.1f}" cy="{Y(r**3/3 - .42*r):.1f}" r="4.5"/>
+  <text class="plot-label" x="{L+8}" y="{T+12}">V(σ)</text>
+  <text class="plot-label" x="{R-14}" y="{B+20}">σ</text>
+  <text class="plot-note" x="{X(.35):.1f}" y="{Y(.62):.1f}">wall</text>
+</svg>"""
+
+
+def fig_hubble():
+    W, H, L, R, T, B = 360, 230, 34, 344, 16, 196
+    X = lambda z: L + z / 2.0 * (R - L)
+    Y = lambda h: B - (h - 64) / 12 * (B - T)
+    pts = [(.06, 73.2, .9), (.22, 72.4, 1.0), (.42, 71.5, 1.2), (.7, 70.8, 1.5), (1.05, 70.1, 1.9), (1.5, 69.4, 2.4)]
+    marks = []
+    for z, h, s in pts:
+        marks.append(f'<path class="plot-curve soft" d="M{X(z):.1f} {Y(h-s):.1f} V{Y(h+s):.1f}"/><circle class="plot-dot" cx="{X(z):.1f}" cy="{Y(h):.1f}" r="3.6"/>')
+    trend = path_from(lambda z: 73.6 - 2.9 * math.log(1 + z) * 1.45, 0, 1.9, X, Y, 60)
+    return f"""<svg viewBox="0 0 {W} {H}" role="img" aria-labelledby="f2c">
+  <title id="f2c">Schematic: the Hubble constant fitted in redshift bins, drifting downward with redshift</title>
+  <path class="plot-axis" d="M{L} {T} V{B} H{R}"/>
+  <path class="plot-curve soft dash" d="M{L} {Y(70.6):.1f} H{R}"/>
+  <path class="plot-curve" d="{trend}"/>
+  {''.join(marks)}
+  <text class="plot-label" x="{L+8}" y="{T+12}">H₀(z)</text>
+  <text class="plot-label" x="{R-14}" y="{B+20}">z</text>
+  <text class="plot-note" x="{R-60}" y="{Y(70.6)-8:.1f}">constant</text>
+</svg>"""
+
+
+def fig_fold_interactive():
+    return """<div class="fold" data-fold>
+  <svg viewBox="0 0 560 320" role="img" aria-labelledby="f3t">
+    <title id="f3t">Interactive plot of V(x; a) = x³/3 − a x. Moving the slider changes a.</title>
+    <path class="plot-grid" d="M48 154 H540"/>
+    <path class="plot-axis" d="M48 18 V290 H540"/>
+    <line class="plot-curve soft dash" data-gap x1="0" y1="0" x2="0" y2="0"/>
+    <path class="plot-curve hot" data-curve d=""/>
+    <circle class="plot-ring" data-max r="5.5" cx="0" cy="0"/>
+    <circle class="plot-dot" data-min r="6" cx="0" cy="0"/>
+    <text class="plot-label" x="58" y="36">V(x; a)</text>
+    <text class="plot-label" x="524" y="312">x</text>
+  </svg>
+  <div class="fold-controls">
+    <label for="fold-a">a</label>
+    <input id="fold-a" type="range" min="-0.3" max="1" step="0.01" value="0.6" aria-describedby="fold-help">
+    <output for="fold-a">0.60</output>
+  </div>
+  <dl class="fold-read">
+    <div><dt>Barrier height ΔV = (4/3) a<sup>3/2</sup></dt><dd data-dv></dd></div>
+    <div><dt>Curvature at minimum V″ = 2a<sup>1/2</sup></dt><dd data-m2></dd></div>
+    <p class="fold-state" data-state aria-live="polite"></p>
+  </dl>
+</div>"""
+
+
+# ---------------------------------------------------------------- pages
+
+FIGDATA = {k: json.loads((ROOT / f"content/figures/{k}.json").read_text("utf8")) for k in ["recollapse", "lrd", "wavedm"]}
+
+
+def figure_block(key, prefix=""):
+    data = f'<script type="application/json" data-fig-data>{json.dumps(FIGDATA[key], ensure_ascii=False, separators=(",", ":"))}</script>' if key in FIGDATA else ""
+    if key == "recollapse":
+        return f"""<div class="fig-panel" data-figure="recollapse">{data}
+      <div class="fig-plot"><svg viewBox="0 0 600 340" role="img" aria-label="Scale factor of the Universe against time for the best-fitting no-scale dark-energy model, compared with ΛCDM"></svg>
+        <div class="chips" data-controls aria-label="Supernova sample"></div></div>
+      <dl class="fig-read">
+        <div><dt>Δχ² against ΛCDM</dt><dd data-out="dchi2"></dd></div>
+        <div><dt>Expansion stops in</dt><dd data-out="turn"></dd></div>
+        <div><dt>Recollapse in</dt><dd data-out="crunch"></dd></div>
+        <div><dt>Equation of state today</dt><dd data-out="w"></dd></div>
+      </dl>
+      <p class="fig-cap"><b>Fit to data.</b> Best-fitting solutions integrated forward with the paper's own code, for DESI DR2 BAO and CMB combined with each supernova sample. The ring marks turnaround, the filled dot the crunch; dashed: ΛCDM.</p>
+    </div>"""
+    if key == "lrd":
+        return f"""<div class="fig-panel" data-figure="lrd">{data}
+      <div class="fig-plot"><svg viewBox="0 0 600 340" role="img" aria-label="Completeness-corrected number density of little red dots against redshift, with the best-fitting peaked model"></svg>
+        <div class="chips" data-controls aria-label="View"></div></div>
+      <div class="fig-read">
+        <p class="fig-tip" data-tip aria-live="polite">Hover or focus a point for its value.</p>
+        <h4>Little red dots per JWST field</h4>
+        <ol class="bars" data-bars></ol>
+      </div>
+      <p class="fig-cap"><b>Measured.</b> Number densities corrected for completeness, purity and redshift migration (m<sub>F444W</sub> ≤ 27). The curve is the best-fitting model with a peak at z = 5.24.</p>
+    </div>"""
+    if key == "wavedm":
+        return f"""<div class="fig-panel" data-figure="wavedm">{data}
+      <div class="fig-plot"><svg viewBox="0 0 600 300" role="img" aria-label="Suppression of the halo mass function by wave dark matter for the chosen boson mass"></svg>
+        <label class="fig-slider"><span>Boson mass m<sub>ψ</sub> = <output data-m22></output> × 10⁻²² eV</span>
+          <input type="range" min="-0.3" max="1.3" step="0.01" value="0.34" aria-label="Boson mass, logarithmic"></label>
+        <p class="fig-note">Half of all haloes are missing below <span data-mhalf></span> M☉.</p></div>
+      <div class="fig-read">
+        <h4>Which survey could tell?</h4>
+        <div class="chips" data-areas aria-label="Survey type and area"></div>
+        <div class="chips" data-depths aria-label="5σ depth"></div>
+        <dl><div><dt>Galaxies at 12 &lt; z &lt; 17</dt><dd data-n></dd></div><div><dt>Boson mass excluded (95%)</dt><dd data-reach></dd></div></dl>
+        <div class="meter" data-meter aria-hidden="true"><i></i></div>
+        <p class="fig-note">Depth, not area, breaks the degeneracy with galaxy physics.</p>
+      </div>
+      <p class="fig-cap"><b>Analytical model and forecast.</b> Left: the suppression used in the paper, n<sub>ψ</sub>/n<sub>CDM</sub> = [1 + (M/M₀)<sup>−2</sup>]<sup>−1</sup> with M₀ = 2.4 × 10¹⁰ m₂₂<sup>−4/3</sup> M☉. Right: forecast 95% limits with all galaxy physics refitted.</p>
+    </div>"""
+    if key == "fold":
+        return f"""<div class="fig-panel fig-panel-fold"><div class="fig-plot">{fig_fold_interactive()}</div>
+      <div class="fig-read"><p>Drag <span class="math">a</span> toward zero. Near the wall the potential reduces to <span class="math">V = x<sup>3</sup>/3 − a x</span>: the minimum and the barrier close in on each other, the barrier height falls as <span class="math">a<sup>3/2</sup></span> and the curvature as <span class="math">a<sup>1/2</sup></span>.</p>
+      <div class="actions"><a class="btn" href="{prefix}lab.html#kahler">Open the 3D model</a></div></div>
+      <p class="fig-cap"><b>Analytical model.</b> The normal form of the potential near the stability wall, from arXiv:2611.08491; no data are plotted.</p></div>"""
+    if key == "thermal_twin":
+        def sl(idx, lbl, lo, hi, step, val, unit, dec=1):
+            return f'<label class="fig-slider"><span>{lbl}: <output data-twin-val="{idx}"></output> {unit}</span><input type="range" data-twin-param="{idx}" data-dec="{dec}" min="{lo}" max="{hi}" step="{step}" value="{val}"></label>'
+        return f"""<div class="twin-shell" data-thermal-twin data-bundle="{prefix}assets/v3/thermal-twin-bundle.json?v={v('assets/v3/thermal-twin-bundle.json')}">
+      <div class="twin-bar" role="tablist" aria-label="Digital twin mode">
+        <button type="button" data-twin-mode="forward" aria-pressed="true">1 · Forward design &amp; OOD trust gate</button>
+        <button type="button" data-twin-mode="bayes" aria-pressed="false">2 · Live Bayesian fault diagnostics (MCMC)</button>
+      </div>
+      <div class="twin-body" data-twin-panel="forward">
+        <div class="twin-grid">
+          <div class="twin-visuals">
+            <div class="twin-stage">
+              <canvas data-twin-canvas width="480" height="480" aria-label="2D junction temperature heatmap of the multi-die cold plate"></canvas>
+              <svg data-twin-overlay role="img" aria-label="Cold plate die footprints, split-flow manifold spine and six sensor locations"></svg>
+            </div>
+            <p class="fig-tip" data-twin-tip aria-live="polite">Hover over the cold plate to inspect local junction temperature T<sub>j</sub> and heat flux q″.</p>
+            <svg data-twin-profile viewBox="0 0 600 210" role="img" aria-label="Centerline temperature profile across Die 1 and Die 2"></svg>
+          </div>
+          <div class="twin-controls">
+            <div class="chips" data-twin-presets aria-label="Operating presets"></div>
+            <div class="twin-sliders">
+              {sl(0, "Package power Q", 900, 2950, 20, 1800, "W", 0)}
+              {sl(1, "Coolant flow V̇", 0.9, 4.6, 0.05, 3.2, "L/min", 2)}
+              {sl(2, "Inlet temp T<sub>in</sub>", 22, 46, 0.5, 32, "°C", 1)}
+              {sl(3, "Channel pitch p₀", 0.25, 0.55, 0.01, 0.32, "mm", 2)}
+              {sl(4, "Fin grading g<sub>fin</sub>", 0.0, 0.40, 0.01, 0.25, "", 2)}
+              {sl(5, "Hotspot ratio η", 1.3, 4.3, 0.05, 2.8, "", 2)}
+              {sl(6, "Die skew α", -0.35, 0.35, 0.01, 0.0, "", 2)}
+              {sl(7, "TIM voiding δ<sub>TIM</sub>", 0.0, 2.8, 0.05, 0.0, "", 2)}
+              {sl(8, "Channel fouling β", 0.0, 0.48, 0.01, 0.0, "", 2)}
+              {sl(9, "Split bias γ", -0.25, 0.25, 0.01, 0.0, "", 2)}
+            </div>
+            <dl class="twin-kpis">
+              <div><dt>Peak junction T<sub>j,max</sub> ± σ<sub>ens</sub></dt><dd data-twin-out="tjmax">—</dd></div>
+              <div><dt>Thermal resistance R<sub>th</sub></dt><dd data-twin-out="rth">—</dd></div>
+              <div><dt>Pressure drop Δp</dt><dd data-twin-out="dp">—</dd></div>
+              <div><dt>Bulk outlet T<sub>out</sub></dt><dd data-twin-out="tout">—</dd></div>
+              <div><dt>Global energy-balance leak</dt><dd data-twin-out="energy">—</dd></div>
+              <div><dt>Inference latency</dt><dd data-twin-out="speed">—</dd></div>
+            </dl>
+            <div class="twin-trust ok" data-twin-trust aria-live="polite">Loading POD-conserved neural ensemble…</div>
+          </div>
+        </div>
+        <p class="fig-cap" style="margin-top:1.25rem"><b>Live browser surrogate.</b> Runs the trained 5-member PyTorch POD-conserved residual ensemble directly in your browser on top of exact bulk-enthalpy conservation. Push power &gt; 2400 W or flow &lt; 1.5 L/min to watch the OOD Trust Gate escalate to the FVM solver.</p>
+      </div>
+      <div class="twin-body" data-twin-panel="bayes" hidden>
+        <p class="lab-lede" style="margin-top:0">Inject an invisible hardware fault into the cold plate, corrupt the 6 sparse sensors (4 cold-plate thermistors + 2 offset on-die diodes) and manifold Δp with realistic measurement noise (σ<sub>T</sub> = 0.45 °C, σ<sub>p</sub> = 0.15 kPa), and run a live Metropolis–Hastings Bayesian inversion directly in your browser.</p>
+        <div class="chips" data-fault-presets aria-label="Fault scenarios"></div>
+        <div class="actions" style="margin-top:1rem"><button class="btn btn-primary" type="button" data-run-mcmc>Sample noisy telemetry &amp; run MCMC</button></div>
+        <dl class="twin-bayes-read">
+          <div><dt>Noisy sensor telemetry</dt><dd data-bayes-out="telemetry">—</dd></div>
+          <div><dt>Sampler speed</dt><dd data-bayes-out="runtime">—</dd></div>
+          <div><dt>Recovered TIM voiding δ<sub>TIM</sub> (95% CI)</dt><dd data-bayes-out="tim">—</dd></div>
+          <div><dt>Recovered channel fouling β<sub>foul</sub> (95% CI)</dt><dd data-bayes-out="foul">—</dd></div>
+          <div style="grid-column:1/-1"><dt>Posterior predictive peak T<sub>j,max</sub></dt><dd data-bayes-out="tj">—</dd></div>
+        </dl>
+        <div class="twin-bayes-grid">
+          <svg data-post="tim" viewBox="0 0 400 175" role="img" aria-label="Posterior distribution of hidden TIM voiding fault"></svg>
+          <svg data-post="foul" viewBox="0 0 400 175" role="img" aria-label="Posterior distribution of hidden microchannel fouling"></svg>
+        </div>
+      </div>
+    </div>"""
+    if key == "battery":
+        return """<div class="fig-panel" data-eng-fig="battery">
+      <div class="fig-plot"><svg viewBox="0 0 600 320" role="img" aria-label="Analytical cell temperature versus heat load for the 3P4S liquid and phase-change cooling architecture"></svg>
+        <div class="chips" data-controls aria-label="Cooling configuration"></div></div>
+      <div class="fig-read">
+        <label class="fig-slider"><span>Heat load per cell Q<sub>cell</sub>: <output data-val="qcell"></output></span><input type="range" name="qcell" min="250" max="1250" step="25" value="1000"></label>
+        <label class="fig-slider"><span>Coolant flow factor: <output data-val="flowx"></output></span><input type="range" name="flowx" min="0.5" max="1.5" step="0.05" value="1.0"></label>
+        <dl><div><dt>Steady-state cell temperature</dt><dd data-out="tcell">—</dd></div><div><dt>Margin below 333 K limit</dt><dd data-out="margin">—</dd></div></dl>
+      </div>
+      <p class="fig-cap"><b>Analytical thermal-resistance model.</b> Anchored to the 291.1 K steady-state cell temperature at 1 kW per cell and 40 °C ambient in the 3P4S honeycomb liquid + PCM CHT study.</p>
+    </div>"""
+    if key == "aero":
+        return """<div class="fig-panel" data-eng-fig="aero">
+      <div class="fig-plot"><svg viewBox="0 0 600 320" role="img" aria-label="Schematic acoustic spectrum trade-off comparing baseline airfoil and bio-inspired tubercles with serrated trailing edges"></svg>
+        <div class="chips" data-controls aria-label="Airfoil geometry"></div></div>
+      <div class="fig-read">
+        <dl><div><dt>Overall sound pressure level</dt><dd data-out="spl">—</dd></div><div><dt>Aerodynamic trade-off</dt><dd data-out="lift">—</dd></div></dl>
+        <p class="fig-note">RANS SST k–ω + Ffowcs Williams–Hawkings aeroacoustic analogy validated in the wind tunnel at Re = 5 × 10⁵.</p>
+      </div>
+      <p class="fig-cap"><b>Schematic trade-off envelope.</b> Anchored to the wind-tunnel validated metrics (−6 dB noise reduction, &lt; 3% lift penalty); not raw spectral bins.</p>
+    </div>"""
+    if key == "orthotic":
+        return """<div class="fig-panel" data-eng-fig="orthotic">
+      <div class="fig-plot"><svg viewBox="0 0 600 320" role="img" aria-label="ASME S–N fatigue curve and topology-optimised mass reduction margin"></svg>
+        <div class="chips" data-controls aria-label="Structural geometry"></div></div>
+      <div class="fig-read">
+        <label class="fig-slider"><span>Duty-cycle load factor: <output data-val="load"></output></span><input type="range" name="load" min="0.6" max="1.4" step="0.05" value="1.0"></label>
+        <dl><div><dt>Predicted fatigue endurance</dt><dd data-out="cycles">—</dd></div><div><dt>Structural mass change</dt><dd data-out="mass">—</dd></div></dl>
+      </div>
+      <p class="fig-cap"><b>ASME S–N endurance model.</b> Anchored to the 5.5% topology-optimised mass reduction maintaining &gt; 10⁶ fatigue cycles at nominal gait load.</p>
+    </div>"""
+    return ""
+
+
+MOTION = [("thermal_twin", "Thermal digital twin", "thermal-digital-twin"),
+          ("recollapse", "Will the Universe recollapse?", "recollapse"),
+          ("lrd", "The rise and fall of little red dots", "little-red-dots"),
+          ("wavedm", "Wave dark matter at cosmic dawn", "wave-dark-matter"),
+          ("fold", "The Kähler stability wall", "kahler-stability-wall")]
+
+
+def motion_module(prefix=""):
+    tabs = "".join(f'<button type="button" role="tab" id="tab-{k}" aria-controls="panel-{k}">{e(t)}</button>' for k, t, _ in MOTION)
+    panels = ""
+    for k, t, slug in MOTION:
+        p = BY_SLUG[slug]
+        panels += f"""<div role="tabpanel" id="panel-{k}" aria-labelledby="tab-{k}">
+          <div class="motion-head"><div><h3><a href="{project_href(slug, prefix)}">{e(p.get("headline") or p["title"])}</a></h3><p>{e(p["question"])}</p></div>
+          {results_list(p, "results results-compact")}</div>
+          {figure_block(k, prefix)}
+        </div>"""
+    return f'<div class="motion" data-tabs><div class="tabs" role="tablist" aria-label="Research figures">{tabs}</div>{panels}</div>'
+
+
+# ---------------------------------------------------------------- pages
+def project_row(p):
+    meta = ", ".join(x for x in [p.get("period"), p.get("institution")] if x)
+    return f"""<li class="project-row"><a href="{project_href(p['slug'])}"><div><h3>{e(p['title'])}</h3><p>{e(p['question'])}</p></div><div class="meta">{e(meta)}</div></a></li>"""
+
+
+def split_items(text):
+    """Split a comma-separated list, keeping commas inside parentheses."""
+    out, depth, cur = [], 0, ""
+    for ch in text.replace(";", ","):
+        depth += ch == "("
+        depth -= ch == ")"
+        if ch == "," and depth == 0:
+            out.append(cur.strip()); cur = ""
+        else:
+            cur += ch
+    return [x for x in out + [cur.strip()] if x]
+
+
+KEY_TOOLS = ("OpenFOAM", "ANSYS", "COMSOL", "Python", "JAX", "PyTorch", "C and C++", "Julia", "PyMC", "Markov chain", "nested sampling", "Docker")
+
+
+def toolkit_block(heading=True):
+    cards = ""
+    for t in profile["toolkit"]:
+        items = split_items(t["items"])
+        key = ' class="key"'
+        tags = "".join(f'<li{key if any(k.lower() in x.lower() for k in KEY_TOOLS) else ""}>{e(x[:1].upper() + x[1:])}</li>' for x in items)
+        cards += f'<li class="skill"><div class="skill-top"><h3>{e(t["area"])}</h3></div><ul class="tags">{tags}</ul></li>'
+    head = ('<div class="toolkit-head"><h2 class="section-title">Technical skill set</h2>'
+            '<p>Tools and methods in day-to-day use, from mesh to posterior.</p></div>') if heading else ""
+    return f'<div class="toolkit{"" if heading else " toolkit-bare"}">{head}<ul class="skillset">{cards}</ul></div>'
+
+
+def orgs_block(heading="Research and engineering with"):
+    items = "".join(f"<li>{e(o)}</li>" for o in profile["organisations"])
+    return f'<div class="orgs"><h2>{heading}</h2><ul>{items}</ul></div>'
+
+
+def _quantum_portal_bar(active_track, anchor_html=""):
+    p_hub = ' aria-current="page"' if active_track == "hub" else ""
+    p_qw = ' aria-current="page"' if active_track == "qw" else ""
+    p_cfd = ' aria-current="page"' if active_track == "cfd" else ""
+    p_fus = ' aria-current="page"' if active_track == "fusion" else ""
+    return f"""
+    <nav class="qc-portal-bar" aria-label="Quantum &amp; Multiphysics Switcher">
+      <div class="wrap qc-portal-inner">
+        <div class="qc-track-switch">
+          <a class="qc-track-pill" href="quantum-lab.html"{p_hub}><span class="qc-track-dot"></span><span>Multiphysics Hub</span></a>
+          <a class="qc-track-pill" href="quantum-worlds.html"{p_qw}><span class="qc-track-dot"></span><span>Track I · Quantum Worlds</span></a>
+          <a class="qc-track-pill" href="quantum-cfd-ml.html"{p_cfd}><span class="qc-track-dot cyan"></span><span>Track II · Cryo-TPMS CFD × ML</span></a>
+          <a class="qc-track-pill" href="fusion-mhd-ml.html"{p_fus}><span class="qc-track-dot emerald"></span><span>Track III · Fusion MHD × Adjoint</span></a>
+        </div>
+        <ul class="qc-anchor-links">{anchor_html}</ul>
+      </div>
+    </nav>"""
+
+
+
+REDIRECTS = {
+    "world.html": "index.html", "news.html": "index.html", "quiet-hours.html": "index.html",
+"ideas.html": "research.html", "projects.html": "work.html",
+    "cosmology.html": "research.html#theory", "computation.html": "work.html",
+    "engineering.html": "work.html#engineering", "consulting.html": "services.html",
+    "sprints.html": "impact.html", "cv.html": "about.html",
+    "ai-cooling-cfd.html": "impact.html#live-twin", "scientific-ai.html": "impact.html#frontier-evals",
+}
+
+
+def build_redirects():
+    for src, dst in REDIRECTS.items():
+        (ROOT / src).write_text(f"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Moved | {e(NAME)}</title>
+<meta name="robots" content="noindex, follow"><meta name="description" content="This page has moved.">
+<meta http-equiv="refresh" content="0; url={dst}"><link rel="canonical" href="{SITE}{'' if dst == 'index.html' else dst}">
+<script>location.replace({json.dumps(dst)} + location.hash);</script>
+<style>body{{background:#000;color:#ece7dd;font:18px Georgia,serif;padding:3rem}}a{{color:#e3a764}}</style></head>
+<body><p>This page has moved to <a href="{dst}">{dst.split('#')[0]}</a>.</p></body></html>
+""", "utf8")
+
+
+def build_sitemap():
+    pri = {"index.html": ("weekly", "1.0"), "services.html": ("monthly", "0.9"), "impact.html": ("monthly", "0.9"),
+           "quantum-lab.html": ("weekly", "0.95"), "quantum-cfd-ml.html": ("weekly", "0.95"),
+           "fusion-mhd-ml.html": ("weekly", "0.95"),
+           "research.html": ("monthly", "0.9"), "quantum-worlds.html": ("monthly", "0.9"),
+           "publications.html": ("weekly", "0.9"), "work.html": ("monthly", "0.8"),
+           "about.html": ("monthly", "0.8"), "lab.html": ("monthly", "0.8"), "contact.html": ("yearly", "0.6")}
+    urls = list(pri)
+    urls += [f"projects/{p['slug']}.html" for p in PROJECTS if not p.get("href")]
+    urls.append("research/kahler-stability-wall/")
+    body = ""
+    for u in urls:
+        cf, pr = pri.get(u, ("monthly", "0.6"))
+        body += f"  <url><loc>{SITE}{'' if u == 'index.html' else u}</loc><lastmod>{BUILD_DATE}</lastmod><changefreq>{cf}</changefreq><priority>{pr}</priority></url>\n"
+    (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n', "utf8")
+    bots = ["Googlebot", "Bingbot", "OAI-SearchBot", "GPTBot", "ClaudeBot", "PerplexityBot"]
+    robots = "User-agent: *\nAllow: /\n\n" + "".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + f"Sitemap: {SITE}sitemap.xml\n"
+    (ROOT / "robots.txt").write_text(robots, "utf8")
+

@@ -140,15 +140,15 @@ float flareB(float t){ return pulse(t,37.0,26.8,.88); }
 // Stars and nebulosity are sampled along outgoing null rays, so their apparent
 // positions follow the same lensing geometry as the disk.
 vec3 distantSky(vec3 v) {
-  vec3 sky=vec3(.0012,.0021,.0040);
+  vec3 sky=vec3(.018,.032,.072);
   float latitude=abs(v.y*.84-v.x*.37+v.z*.12);
   float band=exp(-latitude*7.5);
   float cloud=fbm(v.xy*10.5+v.z*vec2(3.1,-5.7));
   float dust=fbm(v.xy*23.0+v.z*vec2(-8.1,6.4));
   float veil=smoothstep(.31,.75,cloud)*(1.0-.66*smoothstep(.43,.77,dust));
-  sky += band*(.25+1.10*veil)*vec3(.012,.025,.047);
-  sky += band*smoothstep(.48,.76,cloud)*vec3(.007,.006,.018);
-  sky += vec3(.0015,.0030,.0065)*fbm(v.xy*5.7);
+  sky += band*(.25+1.10*veil)*vec3(.022,.048,.095);
+  sky += band*smoothstep(.48,.76,cloud)*vec3(.018,.015,.040);
+  sky += vec3(.004,.008,.018)*fbm(v.xy*5.7);
 
   // Two angular scales: pin-sharp stars, plus very rare soft stellar halos.
   vec2 uv=vec2(atan(v.z,v.x)/TAU,asin(clamp(v.y,-1.0,1.0))/PI);

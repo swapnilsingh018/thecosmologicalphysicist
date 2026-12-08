@@ -1,0 +1,754 @@
+from .common import *
+from .common import _ld_person, _ld_service, _ld_article, _quantum_portal_bar
+
+def build_home():
+    selected = [p for p in pubs["articles"] if p.get("selected")][:4]
+    featured = sorted([p for p in PROJECTS if p.get("featured")], key=lambda p: p["featured"])
+    cards = "".join(work_card(p) for p in featured)
+    honours = "".join(f'<li><strong>{e(h["title"])}</strong><span>{e(h["org"])}, {e(h["year"])}</span></li>' for h in profile["honours"][:4])
+    kw = ALL_PUBS["kahler-wall"]
+    refs = "".join(ref(p) for p in selected)
+    body = f"""
+    <section class="hero" aria-labelledby="name">
+      <div class="bh-stage" id="blackhole-entry" data-gateway-mode="portal"><canvas id="blackhole-gateway-canvas" aria-hidden="true"></canvas></div>
+      <div class="wrap">
+        <div class="hero-copy">
+          <p class="role">{e(profile["title"])}</p>
+          <h1 id="name">{e(NAME)}</h1>
+          <p class="lede">{e(profile["lede"])}</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="impact.html">Commercial impact</a>
+            <a class="btn" href="work.html">Selected work</a>
+            <a class="btn" href="contact.html#inquire">Describe your project</a>
+          </div>
+          <p class="hero-meta">{e(profile["availability"])}</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="band" aria-label="Record in numbers"><div class="wrap">{metrics_band()}</div></section>
+
+    <section class="section" aria-labelledby="work-h">
+      <div class="wrap">
+        <div class="section-head"><h2 class="section-title" id="work-h">Selected work</h2><a class="text-link" href="work.html">All work</a></div>
+        <ul class="work-grid">{cards}</ul>
+      </div>
+    </section>
+
+    <section class="section section-tight" aria-label="Collaborations, capabilities and technical skill set">
+      <div class="wrap">
+        {orgs_block()}
+        {toolkit_block()}
+        <div class="sprints" style="margin-top:2rem">
+          <h3>Consulting, SciML &amp; Interactive Workbenches</h3>
+          <p class="hero-meta" style="margin-top:.35rem">High-fidelity OpenFOAM/C++ simulation, conservation-locked neural operators, and Bayesian calibration delivered with full source ownership.</p>
+          <div class="actions" style="margin-top:1rem">
+            <a class="btn btn-primary" href="services.html">Capabilities &amp; case studies</a>
+            <a class="btn" href="impact.html#live-twin">Live Cold-Plate Twin &amp; ROI</a>
+            <a class="btn" href="quantum-lab.html">Multiphysics CFD &amp; Fusion Hub</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="motion" aria-labelledby="motion-h">
+      <div class="wrap">
+        <div class="section-head"><h2 class="section-title" id="motion-h">Current research</h2><a class="text-link" href="research.html">All research</a></div>
+        {motion_module()}
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="papers-h">
+      <div class="wrap">
+        <div class="section-head"><h2 class="section-title" id="papers-h">Selected publications</h2><a class="text-link" href="publications.html">All {OUTPUTS} papers, manuscripts and talks</a></div>
+        <div class="narrow"><ol class="refs">{refs}</ol></div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="rec-h">
+      <div class="wrap">
+        <div class="section-head"><h2 class="section-title" id="rec-h">Recognition &amp; Certifications</h2><a class="text-link" href="about.html#certifications">View certificates &amp; About</a></div>
+        <ul class="honours"><li><a href="about.html#certifications" style="text-decoration:none;color:inherit;display:grid;gap:.25rem"><strong>AI-Assessed Certification Across 8 Technical &amp; Physics Domains</strong><span>micro1 Talent Portal · Aerodynamics, Coding, GR, Cosmology, Holography &amp; LaTeX, Dec 2026 →</span></a></li>{honours}</ul>
+      </div>
+    </section>
+    {cta_band()}"""
+    extra = '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>\n  <script defer src="assets/v3/fold.js?v='+v("assets/v3/fold.js")+'"></script>\n  <script defer src="assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>\n  <script defer src="assets/v3/twin.js?v='+v("assets/v3/twin.js")+'"></script>' + ld_graph(website=True, service=True, articles=[x for x in pubs["articles"] if x.get("selected")] + [ALL_PUBS["kahler-wall"]])
+    page("index.html", body, title=f"{NAME}, {profile['title']}", description=profile["lede"], transparent=True, extra=extra)
+
+
+def build_services():
+    blocks = ""
+    for s in consulting["services"]:
+        probs = "".join(f"<li>{e(x)}</li>" for x in s["problems"])
+        dels = "".join(f"<li>{e(x)}</li>" for x in s["deliverables"])
+        proof = "".join(f'<li><a href="{project_href(slug)}">{e(t)}</a></li>' for slug, t in s["proof"])
+        blocks += f"""
+      <section class="service-block" id="{s['id']}" aria-labelledby="h-{s['id']}">
+        <div class="service-intro">
+          <h2 id="h-{s['id']}">{e(s['title'])}</h2>
+          <p>{e(s['text'])}</p>
+          <dl class="facts"><div><dt>Methods and tools</dt><dd>{e(s['tools'])}</dd></div></dl>
+        </div>
+        <div class="service-detail">
+          <div><h3>Questions it answers</h3><ul class="ticks">{probs}</ul></div>
+          <div><h3>What you receive</h3><ul class="ticks">{dels}</ul></div>
+          <div><h3>Related work</h3><ul class="links">{proof}</ul></div>
+        </div>
+      </section>"""
+    aud = "".join(f"<li><h3>{e(a['title'])}</h3><p>{e(a['text'])}</p></li>" for a in consulting["audiences"])
+    eng = "".join(f"<li><h3>{e(a['title'])}</h3><p>{e(a['text'])}</p></li>" for a in consulting["engagements"])
+    steps = "".join(f'<li><h3>{e(x["title"])}</h3><p>{e(x["text"])}</p></li>' for x in consulting["process"])
+    cases = "".join(f"""<li class="case-study"><h3><a href="{project_href(c['slug'])}">{e(c['title'])}</a></h3>
+          <dl><div><dt>Problem</dt><dd>{e(c['problem'])}</dd></div><div><dt>Numerical method</dt><dd>{e(c['method'])}</dd></div><div><dt>Validated outcome</dt><dd>{e(c['outcome'])}</dd></div></dl></li>""" for c in consulting["cases"])
+    toc = "".join(f'<li><a href="#{s["id"]}">{e(s["title"])}</a></li>' for s in consulting["services"])
+    body = f"""
+    <header class="page-head"><div class="wrap">
+      <h1>{e(consulting["title"])}</h1>
+      <p class="lede">{e(consulting["lede"])}</p>
+      <div class="actions">
+        <a class="btn btn-primary" href="impact.html">Research to profit impact</a>
+        <a class="btn" href="impact.html#live-twin">Live thermal twin</a>
+        <a class="btn" href="impact.html#frontier-evals">Frontier physics evals</a>
+      </div>
+      <ul class="toc">{toc}</ul>
+    </div></header>
+    <div class="wrap">
+      <section class="section" aria-labelledby="h-who">
+        <h2 class="section-title" id="h-who">Who I work with</h2>
+        <ul class="three-col">{aud}</ul>
+      </section>
+      {blocks}
+      <section class="section" id="cases" aria-labelledby="h-cases">
+        <h2 class="section-title" id="h-cases">Case studies</h2>
+        <ol class="cases">{cases}</ol>
+      </section>
+      <section class="section" id="skills" aria-labelledby="h-skills">
+        <h2 class="section-title" id="h-skills">Technical skill set</h2>
+        {toolkit_block(heading=False)}
+      </section>
+      <section class="section" id="engagements" aria-labelledby="h-ways">
+        <h2 class="section-title" id="h-ways">Engagement models</h2>
+        <ul class="three-col">{eng}</ul>
+        <p class="engagement-note">{e(consulting["engagement_note"])}</p>
+      </section>
+      <section class="section" aria-labelledby="h-process">
+        <h2 class="section-title" id="h-process">How a project runs</h2>
+        <ol class="process">{steps}</ol>
+      </section>
+    </div>
+    {cta_band()}"""
+    page("services.html", body, title=f"Services: simulation, inference and physics expertise | {NAME}",
+         description="High-fidelity simulation, thermal and flow engineering, FEA and design optimisation, Bayesian data analysis, scientific machine learning and physics expertise.",
+         active="services", extra=ld_graph(service=True))
+
+
+def build_work():
+    groups = ""
+    for kind in ["engineering", "data", "theory"]:
+        ps = [p for p in PROJECTS if p.get("kind") == kind]
+        ps.sort(key=lambda p: (0 if p.get("featured") else 1, p.get("featured") or 99))
+        cards = "".join(work_card(p) for p in ps)
+        groups += f"""
+      <section class="section" id="{kind}" data-filter-section="{kind}" aria-labelledby="h-{kind}">
+        <h2 class="section-title" id="h-{kind}">{FIELD_LABEL[kind]}</h2>
+        <ul class="work-grid">{cards}</ul>
+      </section>"""
+    toc = "".join(f'<li><a href="#{k}">{FIELD_LABEL[k]}</a></li>' for k in ["engineering", "data", "theory"])
+    chips = '<button type="button" class="chip" data-filter-kind="all" aria-pressed="true">All (' + str(len(PROJECTS)) + ')</button>' + "".join(
+        f'<button type="button" class="chip" data-filter-kind="{k}" aria-pressed="false">{FIELD_LABEL[k]}</button>'
+        for k in ["engineering", "data", "theory"]
+    )
+    body = f"""
+    <header class="page-head"><div class="wrap">
+      <h1>Work</h1>
+      <p class="lede">Case studies from engineering labs, observatories and theory groups. Each one sets out the problem, the method and what came out of it, in numbers where possible.</p>
+      <ul class="toc">{toc}</ul>
+      <div class="filter-bar" data-filter-work>
+        <div class="chips" role="group" aria-label="Filter case studies by field">{chips}</div>
+        <input class="filter-input" type="search" data-filter-q placeholder="Filter by topic, tool, or institution…" aria-label="Search case studies">
+        <p class="filter-count" data-filter-count aria-live="polite"></p>
+      </div>
+    </div></header>
+    <div class="wrap">{groups}
+    </div>
+    {cta_band()}
+"""
+    page("work.html", body, title=f"Work: case studies | {NAME}", description="Case studies in simulation, engineering analysis, Bayesian inference and theoretical physics.", active="work")
+
+
+def thermal_twin_benchmarks():
+    ver = json.loads((ROOT / "thermal-twin/data/verification.json").read_text("utf8"))
+    bun = json.loads((ROOT / "thermal-twin/data/surrogate_bundle.json").read_text("utf8"))["benchmarks"]
+    cal = json.loads((ROOT / "thermal-twin/data/bayesian_calibration.json").read_text("utf8"))
+    bid, bood, cov = bun["id"], bun["ood"], cal["coverage"]
+    grid_rows = "".join(
+        f"<tr><td>{g['n']} × {g['n']}</td><td>{g['T_j_max']:.3f} °C</td><td>{g['T_s_max']:.3f} °C</td><td>{g['dp_kpa']:.4f} kPa</td><td>{g['energy_err']:.2e}</td><td>{g['solve_ms']:.1f} ms</td></tr>"
+        for g in ver["grids"]
+    )
+    gh_base = "https://github.com/swapnilsingh018/thecosmologicalphysicist/blob/main/thermal-twin"
+    return f"""
+          <h2 class="subhead">Public Solver &amp; Verification Codebase</h2>
+          <p>Inspect or run the complete C++17 coupled FVM CHT solver, 3D OpenFOAM <code>chtMultiRegionSimpleFoam</code> unit-cell case, 5-member PyTorch POD surrogate, and <code>emcee</code> Bayesian inverse scripts directly from the repository:</p>
+          <div class="source-strip" aria-label="Direct source code files">
+            <a href="{gh_base}/solver/cht_solver.cpp">solver/cht_solver.cpp</a>
+            <a href="{gh_base}/scripts/train_surrogate.py">scripts/train_surrogate.py</a>
+            <a href="{gh_base}/scripts/bayesian_inverse.py">scripts/bayesian_inverse.py</a>
+            <a href="{gh_base}/openfoam/Allrun">openfoam/Allrun</a>
+          </div>
+
+          <h2 class="subhead">Surrogate vs. Black-Box MLP Benchmark</h2>
+          <p>Evaluated across 150 unseen in-distribution cases and 140 out-of-distribution (OOD) extrapolation regimes (extreme power up to 2.95 kW, starved flow &lt; 1.4 L/min, severe asymmetric skew and faults). All models use identical training budgets; the conserved ensemble takes {bun['surrogate_ms']:.3f} ms ({bun['speedup_vs_cht96']}× faster than the 96×96 C++ FVM solver and &gt; 10⁵× faster than 3D OpenFOAM).</p>
+          <figure class="bench-fig">
+            <img src="../assets/figures/thermal-twin-conservation.png?v={v('assets/figures/thermal-twin-conservation.png')}" width="2244" height="880" loading="lazy" alt="Comparison of Peak Tj,max RMSE and global first-law energy balance violation between POD-conserved ensemble and unconstrained black-box MLP across 150 ID and 140 OOD test cases">
+            <figcaption>Measured test performance from <code>surrogate_bundle.json</code>: global enthalpy projection cuts ID energy leak by 57× and holds OOD error at 0.062% with 100.0% OOD Trust Gate recall.</figcaption>
+          </figure>
+          <div class="bench-wrap"><table class="bench-table">
+            <thead><tr><th>Metric</th><th>Conserved Ensemble (ID)</th><th>Black-Box MLP (ID)</th><th>Conserved Ensemble (OOD)</th><th>Black-Box MLP (OOD)</th></tr></thead>
+            <tbody>
+              <tr><td>Peak T<sub>j,max</sub> RMSE</td><td><strong>{bid['conserved_tj_rmse']:.2f} °C</strong></td><td>{bid['blackbox_tj_rmse']:.2f} °C</td><td><strong>{bood['conserved_tj_rmse']:.2f} °C</strong></td><td>{bood['blackbox_tj_rmse']:.2f} °C</td></tr>
+              <tr><td>Full 24×24 Field RMSE</td><td><strong>{bid['conserved_field_rmse']:.3f} °C</strong></td><td>{bid['blackbox_field_rmse']:.3f} °C</td><td><strong>{bood['conserved_field_rmse']:.3f} °C</strong></td><td>{bood['blackbox_field_rmse']:.3f} °C</td></tr>
+              <tr><td>Pressure Drop Δp RMSE</td><td><strong>{bid['conserved_dp_rmse']:.3f} kPa</strong></td><td>{bid['blackbox_dp_rmse']:.3f} kPa</td><td><strong>{bood['conserved_dp_rmse']:.3f} kPa</strong></td><td>{bood['blackbox_dp_rmse']:.3f} kPa</td></tr>
+              <tr><td>Global Energy-Balance Leak</td><td><strong>{bid['conserved_energy_leak_pct']:.3f}%</strong></td><td>{bid['blackbox_energy_leak_pct']:.2f}%</td><td><strong>{bood['conserved_energy_leak_pct']:.3f}%</strong></td><td>{bood['blackbox_energy_leak_pct']:.2f}%</td></tr>
+            </tbody>
+          </table></div>
+          <p><strong>Certified OOD Trust Gate:</strong> {bun['trust_id_certified_pct']}% of in-distribution designs pass certification, while <strong>{bun['trust_ood_recall_pct']}%</strong> of OOD extrapolation cases are flagged for automatic solver escalation.</p>
+
+          <h2 class="subhead">Solver Grid Convergence &amp; Conservation Verification</h2>
+          <p>Nominal 1.8 kW / 3.2 L min⁻¹ case checked across four successively doubled FVM meshes (fine-grid GCI = {ver['gci_fine_pct']:.2f}%, 72×72 vs. 288×288 discretization delta = {ver['err_72_vs_288_C']:.3f} °C). Discrete enthalpy balance closes to machine/solver tolerance (&lt; 10⁻⁸).</p>
+          <figure class="bench-fig">
+            <img src="../assets/figures/thermal-twin-gci.png?v={v('assets/figures/thermal-twin-gci.png')}" width="2244" height="880" loading="lazy" alt="Four-grid FVM mesh convergence from 36x36 to 288x288 showing monotone approach to Richardson limit and sub-1e-8 discrete energy conservation">
+            <figcaption>Generated directly from <code>thermal-twin/data/verification.json</code>: monotone Richardson convergence down to 0.49% fine-grid GCI alongside 4.4–8.0 × 10⁻⁹ discrete conservation residual across all grids.</figcaption>
+          </figure>
+          <div class="bench-wrap"><table class="bench-table">
+            <thead><tr><th>Grid</th><th>T<sub>j,max</sub></th><th>T<sub>s,max</sub></th><th>Δp</th><th>Energy Residual</th><th>Wall Time</th></tr></thead>
+            <tbody>{grid_rows}</tbody>
+          </table></div>
+
+          <h2 class="subhead">Bayesian Injection–Recovery Calibration</h2>
+          <p>Validated across {cal['n_injections']} synthetic fault injections solved by the C++ CHT ground-truth solver with σ<sub>T</sub> = {cal['sig_T_C']} °C and σ<sub>p</sub> = {cal['sig_dp_kpa']} kPa sensor noise using <code>emcee</code> MCMC:</p>
+          <figure class="bench-fig">
+            <img src="../assets/figures/thermal-twin-bayesian.png?v={v('assets/figures/thermal-twin-bayesian.png')}" width="2244" height="902" loading="lazy" alt="Bayesian MCMC posterior parity plot and 95 percent credible intervals for blind Tj,max and hidden TIM voiding faults">
+            <figcaption>Blind recovery trajectories logged in <code>bayesian_calibration.json</code> across sparse noisy thermistors and manifold pressure drop (91.7% overall 95% CI coverage on peak T<sub>j,max</sub> across 60 injections).</figcaption>
+          </figure>
+          <div class="bench-wrap"><table class="bench-table">
+            <thead><tr><th>Target Quantity</th><th>Empirical 68% Coverage</th><th>Empirical 95% Coverage</th></tr></thead>
+            <tbody>
+              <tr><td>Unobserved Peak T<sub>j,max</sub></td><td><strong>{cov['Tj_max_68_pct']}%</strong></td><td><strong>{cov['Tj_max_95_pct']}%</strong></td></tr>
+              <tr><td>Hidden TIM Voiding δ<sub>TIM</sub></td><td>{cov['tim_68_pct']}%</td><td>{cov['tim_95_pct']}%</td></tr>
+              <tr><td>Microchannel Fouling β<sub>foul</sub></td><td>{cov['foul_68_pct']}%</td><td>{cov['foul_95_pct']}%</td></tr>
+            </tbody>
+          </table></div>
+          <p><strong>Full archive:</strong> Browse the entire open-source workspace at <a href="https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/thermal-twin">github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/thermal-twin</a>.</p>"""
+
+
+def build_projects():
+    order = [p for p in PROJECTS if not p.get("href")]
+    for i, p in enumerate(order):
+        kind = p.get("kind")
+        facts = ""
+        for label, key in [("Role", "role"), ("Period", "period"), ("Institution", "institution"), ("Location", "location"), ("Supervised by", "supervisor")]:
+            if p.get(key):
+                facts += f"<div><dt>{label}</dt><dd>{e(p[key])}</dd></div>"
+        steps = "".join(f"<li>{e(s)}</li>" for s in p.get("approach", []))
+        papers = [ALL_PUBS[x] for x in p.get("papers", []) if x in ALL_PUBS]
+        talks = [t for t in pubs["talks"] if t.get("project") == p["slug"]]
+        outputs = ""
+        if papers:
+            outputs += f'<h2 class="subhead">Publications</h2><ol class="refs">{"".join(ref(x, "../") for x in papers)}</ol>'
+        if talks:
+            items = "".join(
+                f'<li class="ref"><div><span class="t">{e(t["title"])}</span><span class="v"><span>{e(t["kind"])}, {e(t["event"])}, {e(t["year"])}</span>' +
+                (f'<span><a href="{e(t["url"])}">Record</a></span>' if t.get("url") else "") + "</span></div></li>" for t in talks)
+            outputs += f'<h2 class="subhead">Talks and posters</h2><ol class="refs">{items}</ol>'
+        if p.get("output"):
+            outputs += f'<h2 class="subhead">Output</h2><p>{e(p["output"])}</p>'
+        if p.get("slug") == "thermal-digital-twin":
+            outputs += thermal_twin_benchmarks()
+        nxt = order[(i + 1) % len(order)]
+        tools = f'<div><dt>Methods and tools</dt><dd>{e(p["tools"])}</dd></div>' if p.get("tools") else ""
+        repo_link = f'<div><dt>Source code</dt><dd><a href="{e(p["repo"])}">GitHub repository</a></dd></div>' if p.get("repo") else ""
+        body = f"""
+    <header class="page-head case-head"><div class="wrap">
+      <p class="crumb"><a href="../work.html">Work</a> / <a href="../work.html#{kind}">{e(FIELD_LABEL.get(kind, ''))}</a></p>
+      <h1>{e(p['title'])}</h1>
+      <p class="lede"><em>{e(p['question'])}</em></p>
+      {results_list(p, "results results-head")}
+    </div></header>
+    {f'<div class="wrap case-figure">{figure_block(p["figure"], "../")}</div>' if p.get("figure") else ""}
+    <div class="wrap project-body">
+      <div class="article">
+        <div class="main prose">
+          <h2 class="subhead">Overview</h2>
+          <p class="big">{e(p['summary'])}</p>
+          {f'<h2 class="subhead">Approach</h2><ol class="steps">{steps}</ol>' if steps else ''}
+          {outputs}
+          <nav class="project-nav" aria-label="Next case study"><span></span><a class="next" href="{nxt['slug']}.html"><span>Next case study</span><strong>{e(nxt['title'])}</strong></a></nav>
+        </div>
+        <aside class="margin"><dl class="facts">{facts}{tools}{repo_link}</dl></aside>
+      </div>
+    </div>
+    {cta_band("Need a similar model or analysis?", "Fixed-scope simulation sprints, physics-constrained surrogates and Bayesian inference pipelines.", "../")}
+"""
+        if p.get("figure") == "thermal_twin":
+            extra = '\n  <script defer src="../assets/v3/twin.js?v=' + v("assets/v3/twin.js") + '"></script>'
+        elif p.get("figure") in ("battery", "aero", "orthotic"):
+            extra = '\n  <script defer src="../assets/v3/eng-figures.js?v=' + v("assets/v3/eng-figures.js") + '"></script>'
+        elif p.get("figure"):
+            extra = '\n  <script defer src="../assets/v3/figures.js?v=' + v("assets/v3/figures.js") + '"></script>'
+        else:
+            extra = ""
+        graph_items = [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE},
+            {"@type": "ListItem", "position": 2, "name": "Work", "item": SITE + "work.html"},
+            {"@type": "ListItem", "position": 3, "name": p["title"], "item": SITE + f"projects/{p['slug']}.html"}]}]
+        if p.get("repo"):
+            graph_items.append({"@type": "SoftwareSourceCode", "name": p["title"], "description": p["question"],
+                                "codeRepository": p["repo"], "programmingLanguage": ["C++", "Python", "JavaScript"],
+                                "author": {"@id": SITE + "#person"}})
+        crumbs = "".join('\n  <script type="application/ld+json">' + json.dumps(g, ensure_ascii=False) + "</script>" for g in graph_items)
+        og_img = "assets/og-thermal-twin.png" if p["slug"] == "thermal-digital-twin" else None
+        page(f"projects/{p['slug']}.html", body, title=f"{p['title']} | {NAME}", description=p["question"], active="work", og_image=og_img, extra=extra + crumbs)
+
+
+def build_research():
+    themes = [
+        ("Inflation and the early universe", fig_inflation(),
+         "Which inflationary models survive ACT DR6 and DESI DR2, how α-attractors arise in supergravity, and how primordial black holes and induced gravitational waves form in a bouncing universe.",
+         [("inflation-act-desi", "Inflation under ACT and DESI"), ("pbh-sigw-bounce", "Black holes in a bounce")], ""),
+        ("String compactification and quantum gravity", fig_fold(),
+         "When a string vacuum can support inflation at all: moduli stabilisation and its limits in brane–antibrane inflation, deformed phase-space geometry, and higher-loop structure in supersymmetric gauge theory.",
+         [("kahler-stability-wall", "The Kähler stability wall"), ("quantum-phase-space", "Deformed phase space")], ""),
+        ("Late-time cosmology and data", fig_hubble(),
+         "Whether cosmological parameters drift with redshift in supernova data, emergent cosmologies in dissipative f(T) gravity, and lensed fast radio bursts as distance probes.",
+         [("running-hubble", "Redshift tomography with 3,714 supernovae"), ("emergent-ft-gravity", "Emergent f(T) cosmology"), ("frb-lensing", "FRB lensing")],
+         "Schematic, not data."),
+    ]
+    theme_html = ""
+    for title, svg, text, rel, note in themes:
+        links = "".join(f'<li><a href="{project_href(s)}">{e(t)}</a></li>' for s, t in rel)
+        cap = f"<figcaption>{e(note)}</figcaption>" if note else ""
+        theme_html += f"""
+          <article class="theme">
+            <figure class="figure">{svg}{cap}</figure>
+            <h3>{e(title)}</h3>
+            <p>{e(text)}</p>
+            <ul class="related">{links}</ul>
+          </article>"""
+    sections = ""
+    for f in proj["fields"]:
+        rows = "".join(project_row(p) for p in PROJECTS if p["field"] == f["id"])
+        sections += f"""
+      <section class="section" id="{f['id']}" aria-labelledby="h-{f['id']}">
+        <h2 class="section-title" id="h-{f['id']}">{e(f['title'])}</h2>
+        <p class="section-intro">{e(f['intro'])}</p>
+        <ul class="project-list">{rows}</ul>
+      </section>"""
+    body = f"""
+    <header class="page-head"><div class="wrap">
+      <h1>Research</h1>
+      <p class="lede">{e(profile["bio"][1].split(". ")[0])}.</p>
+      <div class="actions"><a class="btn btn-primary" href="quantum-worlds.html">Quantum worlds</a><a class="btn" href="publications.html">Publications</a><a class="btn" href="lab.html">Interactive lab</a></div>
+    </div></header>
+    <div class="wrap">
+      <section class="section" aria-labelledby="h-motion">
+        <h2 class="section-title" id="h-motion">Current work</h2>
+        {motion_module()}
+      </section>
+      <section class="section" aria-labelledby="h-themes">
+        <h2 class="section-title" id="h-themes">Themes</h2>
+        <div class="themes">{theme_html}
+        </div>
+      </section>{sections}
+    </div>"""
+    page("research.html", body, title=f"Research | {NAME}", description="Research in early-universe cosmology, string compactification, late-time cosmology and engineering physics.", active="research",
+         extra='\n  <script defer src="assets/v3/fold.js?v='+v("assets/v3/fold.js")+'"></script>\n  <script defer src="assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>\n  <script defer src="assets/v3/twin.js?v='+v("assets/v3/twin.js")+'"></script>')
+
+
+
+def build_publications():
+    arts, pre, rev, talks = pubs["articles"], pubs["preprints"], pubs["in_review"], pubs["talks"]
+    n1 = len(arts)
+    rev_html = "".join(f'<li class="ref" data-solo="1"><div><span class="t">{e(p["title"])}</span><span class="a"><b>S. K. Singh</b></span><span class="v">' + (f'<span class="status">{e(p["status"])}</span>' if p.get("status") else f'<span>{e(p.get("year", ""))}</span>') + '</span></div></li>' for p in rev)
+    talk_html = "".join(
+        f'<li class="ref" data-solo="1"><div><span class="t">{e(t["title"])}</span><span class="v"><span>{e(t["kind"])}, {e(t["event"])}' + (f', {e(t["place"])}' if t.get("place") else "") + f' ({e(t["year"])})</span>' +
+        (f'<span><a href="{e(t["url"])}">Record</a></span>' if t.get("url") else "") + "</span></div></li>" for t in talks)
+    body = f"""
+    <header class="page-head"><div class="wrap">
+      <h1>Publications</h1>
+      <p class="lede">{OUTPUTS} papers, manuscripts and talks in cosmology, gravitation, astrophysics and high-energy theory: {len(arts)} journal articles, {len(pre)} preprints, {len(rev)} further manuscripts and {len(talks)} conference talks.</p>
+      <div class="filter-bar" data-filter-pubs>
+        <div class="chips" role="group" aria-label="Filter publications">
+          <button type="button" class="chip" data-pub-filter="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-pub-filter="articles" aria-pressed="false">Journal articles ({len(arts)})</button>
+          <button type="button" class="chip" data-pub-filter="preprints" aria-pressed="false">Preprints ({len(pre)})</button>
+          <button type="button" class="chip" data-pub-filter="in-review" aria-pressed="false">Submitted ({len(rev)})</button>
+          <button type="button" class="chip" data-pub-filter="solo" aria-pressed="false">Single-author</button>
+        </div>
+        <input class="filter-input" type="search" data-filter-q placeholder="Filter by title, venue, arXiv ID, or co-author…" aria-label="Search publications">
+        <p class="filter-count" data-filter-count aria-live="polite"></p>
+      </div>
+    </div></header>
+    <div class="wrap">
+      <section class="section" id="articles" data-pub-section="articles" aria-labelledby="h-articles">
+        <h2 class="section-title" id="h-articles">Journal articles</h2>
+        <div class="narrow"><ol class="refs">{''.join(ref(p) for p in arts)}</ol></div>
+      </section>
+      <section class="section" id="preprints" data-pub-section="preprints" aria-labelledby="h-preprints">
+        <h2 class="section-title" id="h-preprints">Preprints</h2>
+        <div class="narrow"><ol class="refs" style="--start:{n1}">{''.join(ref(p) for p in pre)}</ol></div>
+      </section>
+      <section class="section" id="in-review" data-pub-section="in-review" aria-labelledby="h-review">
+        <h2 class="section-title" id="h-review">Recent and submitted work</h2>
+        <div class="narrow"><ol class="refs" style="--start:{n1 + len(pre)}">{rev_html}</ol></div>
+      </section>
+      <section class="section" id="talks" data-pub-section="talks" aria-labelledby="h-talks">
+        <h2 class="section-title" id="h-talks">Talks and posters</h2>
+        <div class="narrow"><ol class="refs">{talk_html}</ol></div>
+      </section>
+    </div>"""
+    page("publications.html", body, title=f"Publications | {NAME}", description="Journal articles, preprints and talks by Swapnil Kumar Singh in cosmology, gravitation and high-energy theory.", active="publications",
+         extra=ld_graph(articles=pubs["articles"] + pubs["preprints"]))
+
+
+def build_about():
+    bio = "".join(f"<p>{e(p)}</p>" for p in profile["bio"])
+    now_items = profile["currently"] + [
+        {"label": "Certified Skills", "text": "8 domains verified (micro1 AI Interview)", "href": "#certifications"},
+        {"label": "Phone / Direct", "text": "+39 379 366 2325", "href": "tel:+393793662325"},
+        {"label": "Email", "text": EMAIL, "href": f"mailto:{EMAIL}"},
+    ]
+    now = ""
+    for c in now_items:
+        t = f'<a href="{e(c["href"])}">{e(c["text"])}</a>' if c.get("href") else e(c["text"])
+        now += f"<div><dt>{e(c['label'])}</dt><dd>{t}</dd></div>"
+
+    research_roles = "".join(
+        f'<li><a href="{project_href(a["project"])}"><strong>{e(a["org"])}</strong><span>{e(a["role"])} · {e(a["place"])}, {e(a["dates"])}</span></a></li>'
+        for a in profile["appointments"]
+    )
+    eng_roles = "".join(
+        f'<li><a href="{project_href(a["project"])}"><strong>{e(a["org"])}</strong><span>{e(a["role"])} · {e(a["place"])}, {e(a["dates"])}</span></a></li>'
+        for a in profile["engineering"]
+    )
+    honours = "".join(f'<li><strong>{e(h["title"])}</strong><span>{e(h["org"])}, {e(h["year"])}</span></li>' for h in profile["honours"])
+    funding = "".join(f'<li><strong>{e(f["amount"])}</strong><span>{e(f["source"])}. {e(f["for"])}.</span></li>' for f in profile["funding"])
+    stack = "".join(f"<div><dt>{e(s['area'])}</dt><dd>{e(s['items'])}</dd></div>" for s in profile["toolkit"] + [x for x in profile["stack"] if x["area"] in ("Physics codes", "Data")])
+    edu = "".join(f'<li><strong>{e(x["degree"])}</strong><span>{e(x["place"])}, {e(x["dates"])} · {e(x["detail"])}</span></li>' for x in profile["education"])
+    training = "".join(f'<li>{e(t)}</li>' for t in profile["training"])
+    activities = "".join(f'<li><strong>{e(a["title"])}</strong><span>{e(a["text"])}</span></li>' for a in profile["activities"])
+
+    certified_skills = [
+        "Applied Aerodynamics Experience",
+        "CLI-Based Aerodynamics Tool Expertise",
+        "Coding Experience",
+        "General Relativity & Gravitational Theory (incl. torsion)",
+        "Cosmology & Inflationary Theory",
+        "Holography (boundaries/branes) & related String/QFT foundations",
+        "Holographic Codes / Quantum information-inspired holography",
+        "Technical scientific writing & LaTeX (derivations, explanations, review)",
+    ]
+    cert_list = "".join(f"<li>{e(s)}</li>" for s in certified_skills)
+
+    body = f"""
+    <header class="page-head"><div class="wrap">
+      <h1>About</h1>
+      <p class="lede">Computational Physicist &amp; Multiphysics Simulation Architect in Florence — uniting continuum engineering CFD/FEA, Bayesian uncertainty quantification, and perturbative field theory into verifiable commercial solvers and peer-reviewed research.</p>
+    </div></header>
+
+    <section class="band" aria-label="Research and engineering record in numbers"><div class="wrap">{metrics_band()}</div></section>
+
+    <div class="wrap">
+      <section class="section" aria-label="Profile">
+        <div class="about-grid">
+          <figure class="portrait"><img src="assets/portrait-about.webp" width="1122" height="1402" alt="Portrait of {e(NAME)}"></figure>
+          <div class="text">{bio}
+            <p>Rather than treating industrial simulation and theoretical physics as separate careers, I bring formal derivation rigor straight into production numerical software: coupled C++17 &amp; OpenFOAM solvers verified to &lt;10⁻⁸ discrete residuals, 0.05 ms POD-conserved surrogates that hold physical balance out-of-distribution, and multi-chain MCMC pipelines with calibrated 95% credible intervals.</p>
+            <div class="actions">
+              <a class="btn btn-primary" href="impact.html">Explore commercial impact</a>
+              <a class="btn" href="work.html">Selected work</a>
+              <a class="btn" href="contact.html#inquire">Describe your project</a>
+            </div>
+          </div>
+          <dl class="now">{now}</dl>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="h-edge">
+        <h2 class="section-title" id="h-edge">The Dual-Discipline Advantage</h2>
+        <ul class="three-col">
+          <li><h3>Exact Conservation Laws</h3><p>Theoretical field-theory precision prevents the silent unphysical drift common in unconstrained black-box neural networks—cutting surrogate energy leakage 57× vs. standard MLPs.</p></li>
+          <li><h3>Production Engineering CFD &amp; FEA</h3><p>Hands-on mastery of OpenFOAM, ANSYS, COMSOL, aeroacoustics wind-tunnel testing, and Dassault Systèmes fatigue optimisation grounded in real hardware constraints.</p></li>
+          <li><h3>Auditable Statistical Rigor</h3><p>Every inference study ships with cross-chain convergence checks (R-hat &le; 1.002), 50-digit arithmetic spot tests, or blind injection-recovery calibration.</p></li>
+        </ul>
+      </section>
+
+      <section class="section" id="certifications" aria-labelledby="h-cert">
+        <h2 class="section-title" id="h-cert">AI-Assessed Certifications &amp; Verified Skills</h2>
+        <p class="funding-total"><strong>8 Verified Domains</strong> Awarded December 2026 via micro1 live technical &amp; coding evaluations</p>
+        <div class="cert-gallery">
+          <figure class="cert-card">
+            <img src="assets/micro1-certificate.jpg" width="1024" height="663" alt="Official micro1 certification issued December 1, 2026 to Swapnil Kumar Singh, signed by CEO Ali Ansari">
+            <figcaption><strong>Official AI Interview Certificate (December 1, 2026):</strong> Recognising outstanding technical performance across theoretical physics, coding, and aerodynamics assessments.</figcaption>
+          </figure>
+          <figure class="cert-card">
+            <img src="assets/micro1-certified-skills.png" width="1024" height="518" alt="micro1 Talent Portal showing Swapnil Kumar Singh profile (+393793662325) and 8 Certified Skills">
+            <figcaption><strong>Verified Talent Portal Record (+39 379 366 2325 · Florence, Italy):</strong> Live portal status displaying all 8 skills meeting minimum certification thresholds.</figcaption>
+          </figure>
+        </div>
+        <ul class="cert-badges">{cert_list}</ul>
+      </section>
+
+      <section class="section" aria-labelledby="h-where">
+        <h2 class="section-title" id="h-where">Appointments &amp; Engineering Leadership</h2>
+        <p class="about-sub">International Research Appointments</p>
+        <ul class="where">{research_roles}</ul>
+        <p class="about-sub">Applied Engineering, CFD &amp; Hardware Development</p>
+        <ul class="where">{eng_roles}</ul>
+      </section>
+
+      <section class="section" aria-labelledby="h-honours">
+        <h2 class="section-title" id="h-honours">Honours, Fellowships &amp; Design Patent</h2>
+        <ul class="honours">{honours}</ul>
+      </section>
+
+      <section class="section" aria-labelledby="h-funding">
+        <h2 class="section-title" id="h-funding">Competitive Research Funding</h2>
+        <p class="funding-total"><strong>₹{sum(int(''.join(c for c in f["amount"] if c.isdigit())) for f in profile["funding"]):,}</strong> (~€26k) across {len(profile["funding"])} competitive grants</p>
+        <ul class="honours funding">{funding}</ul>
+      </section>
+
+      <section class="section" aria-labelledby="h-stack">
+        <h2 class="section-title" id="h-stack">Technical Stack &amp; Datasets</h2>
+        <dl class="skills">{stack}</dl>
+      </section>
+
+      <section class="section" aria-labelledby="h-train">
+        <h2 class="section-title" id="h-train">Specialized Schools &amp; Research Networks</h2>
+        <ul class="training-grid">{training}</ul>
+        <p class="about-sub">Scientific Community &amp; Citizen Science</p>
+        <ul class="honours">{activities}</ul>
+      </section>
+
+      <section class="section" aria-labelledby="h-edu">
+        <h2 class="section-title" id="h-edu">Education</h2>
+        <ul class="honours">{edu}</ul>
+      </section>
+    </div>
+    {cta_band("Working on complex thermal hardware, CFD verification, or frontier physics AI?", "Reach out from Florence (CET) with your simulation challenge, noisy dataset, or collaboration brief.")}"""
+    page("about.html", body, title=f"About | {NAME}", description=f"{NAME}, Engineer and Computational Physicist in Florence: certified in Aerodynamics, Coding, General Relativity, Cosmology, Holography and LaTeX.", active="about",
+         extra=ld_graph())
+
+
+def build_contact():
+    links = "".join(f'<li><a href="{e(l["href"])}">{e(l["label"])}</a></li>' for l in LINKS)
+    services = "".join(f'<li>{e(s["title"])}</li>' for s in consulting["services"])
+    body = f"""
+    <header class="page-head"><div class="wrap">
+      <h1>Contact</h1>
+      <p class="lede">Research collaborations, engineering studies and data analysis.</p>
+    </div></header>
+    <div class="wrap">
+      <div class="contact-grid section">
+        <div class="contact-card">
+          <h2>Email</h2>
+          <a class="email-big" href="mailto:{EMAIL}?subject=Project%20enquiry">{EMAIL}</a>
+          <div class="actions"><button class="btn btn-primary" type="button" data-copy="{EMAIL}">Copy email</button><button class="btn" type="button" data-prefill-call>Request 15-min call</button><a class="btn" href="mailto:{EMAIL}?subject=Enquiry">Email app</a></div>
+          <dl class="facts">
+            <div><dt>Based in</dt><dd>Florence, Italy (CET)</dd></div>
+            <div><dt>Working</dt><dd>Remotely, with teams anywhere</dd></div>
+            <div><dt>Response</dt><dd>Within one working day</dd></div>
+          </dl>
+          <h3>Profiles</h3>
+          <ul class="links">{links}</ul>
+        </div>
+        <div>
+          <form class="brief" id="inquire" data-brief data-to="{EMAIL}" data-endpoint="" aria-labelledby="brief-h" novalidate>
+            <h2 class="subhead" id="brief-h">Describe your project</h2>
+            <p class="brief-note">Assembles a structured draft for Gmail, Outlook, your desktop email client, or clipboard copy.</p>
+            <div class="brief-grid">
+              <label>Name / company<input name="name" type="text" autocomplete="organization" required></label>
+              <label>Work email<input name="email" type="email" autocomplete="email" required></label>
+              <label>Project area<select name="type" required>
+                <option value="">Select</option>
+                <option>Simulation study (CFD, thermal, structural)</option>
+                <option>Bayesian modelling or data analysis</option>
+                <option>Scientific machine learning</option>
+                <option>AI evaluation and benchmark authoring</option>
+                <option>Technical review</option>
+                <option>Research collaboration</option>
+                <option>Other</option>
+              </select></label>
+              <label>Timeline<select name="timeline">
+                <option value="">Select</option>
+                <option>Within 2 weeks</option>
+                <option>2–4 weeks</option>
+                <option>1–3 months</option>
+                <option>Longer or ongoing</option>
+                <option>Not fixed</option>
+              </select></label>
+              <label>NDA required?<select name="nda">
+                <option value="">Select</option>
+                <option>Yes</option>
+                <option>No</option>
+                <option>To discuss</option>
+              </select></label>
+              <label class="wide">Brief summary<textarea name="summary" rows="6" required placeholder="The question, the data or models you already have, and the decision that depends on the answer."></textarea></label>
+            </div>
+            <div class="actions">
+              <button class="btn btn-primary" type="submit" data-via="gmail">Open in Gmail</button>
+              <button class="btn" type="submit" data-via="outlook">Open in Outlook</button>
+              <button class="btn" type="submit" data-via="mail">Email app</button>
+              <button class="btn" type="submit" data-via="copy">Copy brief</button>
+            </div>
+            <p class="brief-status" data-brief-status aria-live="polite"></p>
+          </form>
+          <h2 class="subhead">What to include</h2>
+          <ol class="steps">
+            <li>The question you need answered, and the decision that depends on it.</li>
+            <li>What already exists: drawings, CAD, data, earlier simulations or papers.</li>
+            <li>Your timeline, and any fixed dates.</li>
+            <li>Constraints such as software your team uses or confidentiality requirements.</li>
+          </ol>
+          <h2 class="subhead">Services</h2>
+          <ul class="ticks">{services}</ul>
+          <h2 class="subhead">How a project runs</h2>
+          <ol class="process process-compact">{''.join(f'<li><h3>{e(x["title"])}</h3><p>{e(x["text"])}</p></li>' for x in consulting["process"])}</ol>
+        </div>
+      </div>
+    </div>"""
+    contact_ld = '\n  <script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "ContactPage", "name": f"Contact | {NAME}", "url": SITE + "contact.html", "mainEntity": {"@id": SITE + "#person"}}, ensure_ascii=False) + "</script>"
+    page("contact.html", body, title=f"Contact | {NAME}", description="Contact Swapnil Kumar Singh about simulation, inference, scientific machine learning or physics expertise for your team.", active="contact",
+         extra='\n  <script defer src="assets/v3/brief.js?v=' + v("assets/v3/brief.js") + '"></script>' + ld_graph() + contact_ld)
+
+def build_lab():
+    def slider(name, label, lo, hi, step, val):
+        return f'<label class="fig-slider">{label} <output data-val="{name}"></output><input type="range" name="{name}" min="{lo}" max="{hi}" step="{step}" value="{val}"></label>'
+    body = f"""
+    <header class="page-head"><div class="wrap">
+      <h1>Interactive lab</h1>
+      <p class="lede">Numerical models that run in your browser: a string-theory potential from a recent paper, a heat-conduction solver checked against its exact solution, and a Bayesian sampler checked against its analytic posterior.</p>
+      <ul class="toc"><li><a href="#kahler">The Kähler stability wall</a></li><li><a href="#heat">Heat conduction and convergence</a></li><li><a href="#bayes">Bayesian inference with MCMC</a></li><li><a href="quantum-worlds.html">Quantum worlds: QM to QG</a></li></ul>
+    </div></header>
+    <div class="wrap">
+      <section class="section lab-demo" id="kahler" aria-labelledby="h-kahler">
+        <div class="section-head"><h2 class="section-title" id="h-kahler">The Kähler stability wall</h2><a class="text-link" href="https://arxiv.org/abs/2611.08491">arXiv:2611.08491</a></div>
+        <p class="lab-lede">Vary the uplift and watch the volume minimum and its barrier converge at the critical point, where the effective theory stops being valid.</p>
+        <div class="lab-frame">
+          <iframe title="The Kähler stability wall: interactive model" src="research/kahler-stability-wall/" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+          <div class="lab-frame-bar"><span>The reduced potential of the paper, explored in 3D.</span><a href="research/kahler-stability-wall/">Open in its own tab</a></div>
+        </div>
+        <div class="movements">
+          <article><h3>The boundary</h3><p>The positive-tension stability wall is found analytically, at the saddle-node point where the Kähler minimum merges with its decompactification barrier.</p></article>
+          <article><h3>Where the effective theory breaks</h3><p>Near the wall the modulus mass and barrier height scale critically. A Schur-complement test shows when integrating out the volume stops being justified.</p></article>
+          <article><h3>Flux filters</h3><p>Throat, tadpole, conifold, normalisation and mass-matrix conditions restrict candidate compact realisations. They are necessary, not sufficient: no compact vacuum is claimed.</p></article>
+        </div>
+      </section>
+
+      <section class="section lab-demo" id="heat" data-lab="heat" aria-labelledby="h-heat">
+        <div class="section-head"><h2 class="section-title" id="h-heat">Heat conduction and convergence</h2></div>
+        <p class="lab-lede">The heat equation u<sub>t</sub> = u<sub>xx</sub> on a rod with fixed ends, solved with explicit finite differences and compared with the exact solution e<sup>−π²t</sup> sin πx. Refine the grid to see second-order convergence; push the Fourier number past ½ to see the scheme lose stability.</p>
+        <div class="fig-panel">
+          <div class="fig-plot">
+            <svg data-plot="profile" viewBox="0 0 600 340" role="img" aria-label="Numerical and exact temperature profiles at t = 0.1"></svg>
+            <svg data-plot="conv" viewBox="0 0 600 240" role="img" aria-label="Maximum error against grid spacing on logarithmic axes" class="lab-second"></svg>
+          </div>
+          <div class="fig-read">
+            {slider("n", "Grid intervals N", 6, 80, 1, 20)}
+            {slider("r", "Fourier number r = Δt / Δx²", 0.1, 0.6, 0.01, 0.4)}
+            <dl>
+              <div><dt>Maximum error at t = 0.1</dt><dd data-out="err">—</dd></div>
+              <div><dt>Observed order of convergence</dt><dd data-out="order">—</dd></div>
+              <div><dt>Time steps</dt><dd data-out="steps">—</dd></div>
+            </dl>
+            <p class="fig-tip" data-out="state" aria-live="polite"></p>
+          </div>
+          <p class="fig-cap"><b>Computed live in your browser.</b> Forward-time, centred-space scheme. The same verification, exact or manufactured solutions with measured convergence order, is applied to production CFD and thermal models before their results are used.</p>
+        </div>
+      </section>
+
+      <section class="section lab-demo" id="bayes" data-lab="bayes" aria-labelledby="h-bayes">
+        <div class="section-head"><h2 class="section-title" id="h-bayes">Bayesian inference with MCMC</h2></div>
+        <p class="lab-lede">A straight line fitted to noisy data with a Metropolis sampler: 20,000 steps, run in your browser. Because the model is linear, the exact posterior is known, so the sampler can be checked against it.</p>
+        <div class="fig-panel">
+          <div class="fig-plot">
+            <svg data-plot="fit" viewBox="0 0 600 340" role="img" aria-label="Data, true line and lines drawn from the posterior"></svg>
+            <svg data-plot="post" viewBox="0 0 600 210" role="img" aria-label="Posterior of the slope: MCMC histogram and analytic curve" class="lab-second"></svg>
+          </div>
+          <div class="fig-read">
+            {slider("npts", "Data points", 5, 100, 1, 20)}
+            {slider("sigma", "Noise σ", 0.2, 4, 0.1, 1.5)}
+            <div class="actions"><button class="btn" type="button" data-redraw>Draw new data</button></div>
+            <dl>
+              <div><dt>Slope from MCMC</dt><dd data-out="mcmc">—</dd></div>
+              <div><dt>Slope, analytic posterior</dt><dd data-out="exact">—</dd></div>
+              <div><dt>Distance from the true slope 1.2</dt><dd data-out="pull">—</dd></div>
+              <div><dt>Acceptance rate</dt><dd data-out="acc">—</dd></div>
+            </dl>
+          </div>
+          <p class="fig-cap"><b>Computed live on synthetic data.</b> Flat priors and known noise. The same checks, a sampler compared with a known answer and injections with known truths, are used in the full-covariance supernova and JWST analyses on the work pages.</p>
+        </div>
+      </section>
+    </div>"""
+    page("lab.html", body, title=f"Interactive lab | {NAME}",
+         description="Numerical models in the browser: the Kähler stability wall, a heat-conduction solver with measured convergence, and a Bayesian MCMC sampler checked against its exact posterior.",
+         active="research", og_image="research/kahler-stability-wall/og-cover.png",
+         extra='\n  <script defer src="assets/v3/lab.js?v=' + v("assets/v3/lab.js") + '"></script>')
+
+
+
+def build_private():
+    body = f"""
+    <header class="page-head private-head"><div class="wrap">
+      <h1 data-wb-title>PI &amp; client dossier</h1>
+      <p class="lede" data-wb-note>Confidential workflows, reproduction scripts and work in progress. Looking for public case studies? See <a href="work.html">Work</a>.</p>
+      <form class="private-form" data-private-form autocomplete="off">
+        <label for="pw">Access code</label>
+        <div class="private-row"><input id="pw" type="password" required minlength="10" autocomplete="current-password"><button class="btn btn-primary" type="submit">Open dossier</button></div>
+        <p class="private-status" data-private-status aria-live="polite"></p>
+        <p class="private-request">Access codes are issued by email: <a href="mailto:{EMAIL}?subject=Portfolio%20access">{EMAIL}</a></p>
+      </form>
+      <div class="wb-meta" data-wb-meta hidden><span data-wb-updated></span><button class="btn" type="button" data-wb-print>Print or save as PDF</button><button class="btn" type="button" data-wb-lock>Close portfolio</button></div>
+    </div></header>
+    <div data-workbench hidden>
+      <nav class="pf-subnav" aria-label="Portfolio sections"><div class="wrap"><ol data-wb-toc></ol></div></nav>
+      <div class="wrap pf-body" data-wb-panels></div>
+    </div>"""
+    page("private.html", body, title=f"Research portfolio | {NAME}", description="Research portfolio of Swapnil Kumar Singh. Access is by invitation.", noindex=True,
+         active="portfolio", extra='\n  <script defer src="assets/v3/private.js?v=' + v("assets/v3/private.js") + '"></script>')
+
+
+def build_privacy():
+    body = """
+    <header class="page-head"><div class="wrap"><h1>Privacy</h1>
+      <p class="lede">No accounts, advertising, analytics or cookies.</p></div></header>
+    <div class="wrap"><div class="article" style="padding-top:3.5rem"><div class="main prose">
+      <h2>Who is responsible</h2>
+      <p>This is the personal research website of Swapnil Kumar Singh, Florence, Italy. Write to <a href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a> with any privacy question.</p>
+      <h2>Analytics</h2>
+      <p>None. The site uses no analytics or tracking scripts.</p>
+      <h2>Project brief form</h2>
+      <p>The project brief on the contact page is never sent to a server. It only assembles your text into an email draft or copies it to your clipboard; nothing is stored.</p>
+      <h2>Hosting and other services</h2>
+      <p>The site is hosted on GitHub Pages, which processes connection data such as IP addresses to deliver pages (<a href="https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement">GitHub privacy statement</a>). All typefaces are served from this site; nothing is loaded from Google. Pages that list publications ask the public INSPIRE-HEP database for current citation counts; that request contains no personal data beyond what any web request carries. The private area is encrypted: its contents are decrypted in your browser with the password, which is never sent anywhere. Links to arXiv, INSPIRE-HEP, journals, GitHub and LinkedIn lead to sites with their own policies.</p>
+      <h2>Email</h2>
+      <p>If you write to me, I use your message and address only to reply, and keep them no longer than the conversation needs.</p>
+      <h2>Your rights</h2>
+      <p>You can ask for access to, correction or deletion of personal data I hold about you, and you can complain to the Garante per la protezione dei dati personali.</p>
+      <p class="margin-note">Last updated 29 November 2026.</p>
+    </div><aside class="margin"></aside></div></div>"""
+    page("privacy.html", body, title=f"Privacy | {NAME}", description="Privacy information for the personal research website of Swapnil Kumar Singh.", noindex=True)
+
+
+def build_404():
+    body = """
+    <div class="wrap lost">
+      <p class="code" aria-hidden="true">404</p>
+      <h1>There is nothing at this address.</h1>
+      <p>The page may have moved when the site was reorganised. These are the main sections:</p>
+      <div class="actions"><a class="btn btn-primary" href="/">Home</a><a class="btn" href="/research.html">Research</a><a class="btn" href="/publications.html">Publications</a><a class="btn" href="/work.html">Work</a><a class="btn" href="/contact.html">Contact</a></div>
+    </div>"""
+    # 404 is served at arbitrary depths, so it uses root-absolute asset paths.
+    out = head(title=f"Page not found | {NAME}", description="This page does not exist.", path="404.html", prefix="/", noindex=True)
+    out += header(None, "/") + '\n  <main id="main">' + body + "\n  </main>" + footer("/")
+    (ROOT / "404.html").write_text(out, "utf8")
+

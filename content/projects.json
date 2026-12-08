@@ -48,11 +48,71 @@
    ],
    "tools": "C++17 FVM, OpenFOAM (chtMultiRegionSimpleFoam), Python, PyTorch (5-member POD ensemble), emcee MCMC, Docker, browser Web/Canvas",
    "period": "2026",
-   "institution": "Independent R&D flagship",
+   "institution": "Independent R&D",
    "location": "Florence, Italy",
    "role": "Lead architect and developer",
    "repo": "https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/thermal-twin",
    "featured": 1
+  },
+  {
+   "slug": "quantum-cfd-ml",
+   "href": "quantum-cfd-ml.html",
+   "field": "engineering",
+   "kind": "engineering",
+   "title": "Cryogenic TPMS Superconducting Cavity CFD × Neural Operator",
+   "headline": "509× faster Cryo-TPMS CHT with 12.5× tighter enthalpy conservation and 0.947 OOD AUROC",
+   "question": "Can a physics-conserved neural operator generalize across 3D cryogenic TPMS cooling topologies while preserving coupled enthalpy balance and Kapitza interface jumps?",
+   "summary": "A physics-conserved U-Net Fourier Neural Operator (PC-UFNO) trained on coupled cryogenic helium conjugate heat transfer across graded Gyroid-Tesla TPMS structures, validated on 192×64 and 384×128 FVM grids.",
+   "results": [
+    [
+     "509×",
+     "speedup over coupled C++17 Cryo-CHT FVM (13.3 ms vs ~6.8 s)"
+    ],
+    [
+     "3.41%",
+     "PC-UFNO enthalpy residual vs 42.8% baseline U-Net (12.5× tighter)"
+    ],
+    [
+     "0.947",
+     "OOD Trust Gate AUROC flagging unseen cryogenic regimes"
+    ]
+   ],
+   "tools": "C++17 Cryo-CHT FVM, PC-UFNO, PyTorch, TPMS CAD, Kapitza-Debye physics",
+   "period": "2026",
+   "institution": "Independent computational multiphysics lab",
+   "location": "Florence, Italy",
+   "role": "Lead CFD & ML Researcher",
+   "featured": 2
+  },
+  {
+   "slug": "fusion-mhd-ml",
+   "href": "fusion-mhd-ml.html",
+   "field": "engineering",
+   "kind": "engineering",
+   "title": "Fusion HELIX-FCI Liquid-Metal Blanket MHD × GaugeCurl-FNO",
+   "headline": "2,486× faster 4-physics MHD surrogate with exact discrete ∇·u = 0 and ∇·J = 0",
+   "question": "How can an operator surrogate preserve exact divergence-free velocity and induced current while resolving coupled thermo-elastic blanket stress?",
+   "summary": "A gauge-curl streamfunction Neural Operator (GaugeCurl-FNO) coupled to a staggered C++17 4-physics MHD, neutron DPA, and thermo-elastic FVM solver for HELIX-FCI-3D liquid-metal fusion blankets.",
+   "results": [
+    [
+     "2,486×",
+     "speedup over 4-physics FVM (5.7 ms vs 14.1 s)"
+    ],
+    [
+     "0.000",
+     "discrete ∇·u and ∇·J violation (vs 16.33 baseline U-Net)"
+    ],
+    [
+     "0.87%",
+     "Roache fine-grid MHD Δp GCI (p = 2.5 observed)"
+    ]
+   ],
+   "tools": "C++17 4-Physics MHD + Elastic FVM, GaugeCurl-FNO, Adjoint CAD",
+   "period": "2026",
+   "institution": "Independent computational multiphysics lab",
+   "location": "Florence, Italy",
+   "role": "Lead MHD & Operator Learning Researcher",
+   "featured": 3
   },
   {
    "slug": "recollapse",
@@ -421,7 +481,7 @@
    "headline": "3,714 supernovae, H₀ to ±0.17",
    "tools": "Python, MCMC, full covariance matrices",
    "kind": "data",
-   "featured": 3
+   "featured": 5
   },
   {
    "slug": "spacetime-foundations",
@@ -683,7 +743,7 @@
    "headline": "Holding 1 kW cells at 291 K",
    "tools": "CFD, conjugate heat transfer",
    "kind": "engineering",
-   "featured": 5
+   "featured": 0
   },
   {
    "slug": "bio-inspired-aeroacoustics",
@@ -724,7 +784,7 @@
    "headline": "6 dB quieter airfoils, wind-tunnel validated",
    "tools": "RANS SST k–ω, FW–H acoustics, wind tunnel",
    "kind": "engineering",
-   "featured": 2
+   "featured": 4
   },
   {
    "slug": "deep-space-power",
@@ -840,7 +900,7 @@
    "headline": "5.5% lighter orthotics, > 10⁶ cycles",
    "tools": "ANSYS, SolidWorks",
    "kind": "engineering",
-   "featured": 4
+   "featured": 0
   }
  ]
 }

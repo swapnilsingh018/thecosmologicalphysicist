@@ -30,19 +30,19 @@
       };
     }
     return {
-      bg: '#06080d',
-      plotBg: '#070a11',
-      grid: 'rgba(255, 255, 255, 0.08)',
-      axis: 'rgba(255, 255, 255, 0.25)',
-      ink: '#ece7dd',
-      muted: '#9d9689',
-      cyan: '#38bdf8',
-      emerald: '#10b981',
-      coral: '#fb7185',
-      amber: '#f59e0b',
-      violet: '#c084fc',
-      card: 'rgba(13, 17, 25, 0.96)',
-      cardBorder: 'rgba(255, 255, 255, 0.16)',
+      bg: '#0c1426',
+      plotBg: '#0f182e',
+      grid: 'rgba(165, 195, 255, 0.11)',
+      axis: 'rgba(165, 195, 255, 0.28)',
+      ink: '#f0ece3',
+      muted: '#9ca8c4',
+      cyan: '#5ed4fa',
+      emerald: '#34e0a1',
+      coral: '#ff7b61',
+      amber: '#f7b84b',
+      violet: '#b994ff',
+      card: 'rgba(20, 30, 54, 0.96)',
+      cardBorder: 'rgba(165, 195, 255, 0.22)',
     };
   }
 
@@ -254,7 +254,7 @@
       t += 0.028;
       advect(1);
       const { ctx, w, h } = sizeCanvas(canvas, 520, 220);
-      ctx.fillStyle = '#05070c'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, w, h);
       ctx.globalAlpha = 0.78; ctx.drawImage(heat, 0, 0, w, h); ctx.globalAlpha = 1;
 
       // Subtle pulsing toroidal magnetic flux lines
@@ -630,7 +630,7 @@
       }
 
       const { ctx, w, h } = sizeCanvas(canvas, 680, 380);
-      ctx.fillStyle = '#05080f'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#0c1426'; ctx.fillRect(0, 0, w, h);
 
       // Subtle architectural 3D floor grid
       const cy = Math.cos(yaw), sy = Math.sin(yaw);
@@ -812,7 +812,7 @@
       const pL = 10, pR = w - 66, pT = 8, pB = h - 18;
       const plotW = pR - pL, plotH = pB - pT;
 
-      ctx.fillStyle = '#05080f'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#0c1426'; ctx.fillRect(0, 0, w, h);
 
       if (splitWipe && topoKey !== 'bare_wall') {
         const splitPx = pL + Math.round(wipeX * plotW);
@@ -1243,7 +1243,7 @@
 
       if (cMorph) {
         const { ctx, w, h } = sizeCanvas(cMorph, 520, 240);
-        ctx.fillStyle = '#06080e'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#0c1426'; ctx.fillRect(0, 0, w, h);
         const topHead = 30;
         const innerH = h - topHead - 8;
         const wallH = innerH * 0.14;
@@ -1516,7 +1516,7 @@
       {
         const { ctx, w, h } = sizeCanvas(cFld, 540, 220);
         const uMx = isErr ? 0.16 : Math.max(...sc.u_true, 0.4);
-        ctx.fillStyle = '#05080f'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#0c1426'; ctx.fillRect(0, 0, w, h);
         const pW = w - 60, pH = h - 18;
         ctx.drawImage(buildHeatmap(uArr, mat, nx, ny, 0, uMx, isErr ? errorColor : lorentzCyanColor, isErr ? 'all' : 'fluid'), 6, 6, pW, pH);
         if (!isErr) {
@@ -1536,7 +1536,7 @@
         const { ctx: ct, w: wt, h: ht } = sizeCanvas(cShowT, 540, 220);
         const tMn = isErr ? 0 : Math.min(...sc.T_true);
         const tMx = isErr ? 25 : Math.max(...sc.T_true);
-        ct.fillStyle = '#05080f'; ct.fillRect(0, 0, wt, ht);
+        ct.fillStyle = '#0c1426'; ct.fillRect(0, 0, wt, ht);
         const pW = wt - 60, pH = ht - 18;
         ct.drawImage(buildHeatmap(tArr, mat, nx, ny, tMn, tMx, isErr ? errorColor : plasmaColor, 'all'), 6, 6, pW, pH);
         drawColorbar(ct, pW + 12, 16, 10, pH - 16, tMn.toFixed(0), ((tMn + tMx) * 0.5).toFixed(0), tMx.toFixed(0), isErr ? errorColor : plasmaColor, 'K', darkLbl);
@@ -1546,7 +1546,7 @@
       if (cShowS) {
         const { ctx: cs, w: ws, h: hs } = sizeCanvas(cShowS, 540, 220);
         const sMx = isErr ? 140 : Math.max(...sc.sig_true, 500);
-        cs.fillStyle = '#05080f'; cs.fillRect(0, 0, ws, hs);
+        cs.fillStyle = '#0c1426'; cs.fillRect(0, 0, ws, hs);
         const pW = ws - 60, pH = hs - 18;
         cs.drawImage(buildHeatmap(sArr, mat, nx, ny, 0, sMx, isErr ? errorColor : stressColor, 'solid_only'), 6, 6, pW, pH);
         drawColorbar(cs, pW + 12, 16, 10, pH - 16, '0', (sMx * 0.5).toFixed(0), sMx.toFixed(0), isErr ? errorColor : stressColor, 'MPa', darkLbl);
@@ -1668,19 +1668,19 @@
       if (codeWrap) codeWrap.hidden = true;
       if (unlockedWrap) unlockedWrap.hidden = true;
       form.hidden = false; pwInput.value = '';
-      if (statusEl) statusEl.textContent = 'Fusion vault locked and buffers wiped.';
+      if (statusEl) statusEl.textContent = 'Source archive locked and decrypted buffers cleared.';
     });
 
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const pw = pwInput.value;
       if (!pw || pw.length < 10) { if (statusEl) statusEl.textContent = 'Use a password >= 10 chars.'; return; }
-      if (statusEl) statusEl.textContent = 'Decrypting AES-256-GCM Fusion Reproducibles locally…';
+      if (statusEl) statusEl.textContent = 'Decrypting AES-256-GCM source archive in local browser memory…';
       try {
         const resp = await fetch('assets/private/fusion_reproducibles.bin', { cache: 'no-store' });
         if (!resp.ok) {
           if (statusEl) statusEl.textContent = resp.status === 404
-            ? 'Encrypted bundle not yet published (run node tools/encrypt-fusion-reproducibles.mjs locally).'
+            ? 'Encrypted fusion bundle is not published on this host.'
             : `Fetch error (HTTP ${resp.status}).`;
           return;
         }

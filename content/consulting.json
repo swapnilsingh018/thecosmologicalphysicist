@@ -202,7 +202,7 @@
   },
   {
    "title": "OpenFOAM & coupled physics simulation delivery",
-   "text": "Geometry and mesh set-up in open-source OpenFOAM (displacing €25k–€85k/yr seat bloat) or your ANSYS/COMSOL stack, convergence proof, validation checks and reproducible code."
+   "text": "Geometry and mesh set-up in open-source OpenFOAM (replacing €25k–€85k/yr in commercial license overhead) or your ANSYS/COMSOL stack, convergence proof, validation checks and reproducible code."
   },
   {
    "title": "Conserved digital twin & Bayesian fault pipeline",

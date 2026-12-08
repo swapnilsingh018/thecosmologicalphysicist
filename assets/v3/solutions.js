@@ -9,14 +9,14 @@
     const light = document.documentElement.dataset.theme === 'light';
     return {
       light,
-      bg: cs.getPropertyValue('--bg').trim() || (light ? '#f7f3ec' : '#000000'),
-      surface: cs.getPropertyValue('--surface').trim() || (light ? '#fffaf3' : '#050505'),
-      ink: cs.getPropertyValue('--ink').trim() || (light ? '#1d1a16' : '#ece7dd'),
-      ink2: cs.getPropertyValue('--ink-2').trim() || (light ? '#463f35' : '#bdb7ab'),
-      ink3: cs.getPropertyValue('--ink-3').trim() || (light ? '#6b6458' : '#8b857a'),
-      rule: cs.getPropertyValue('--rule').trim() || (light ? '#e2dacd' : '#2b2924'),
-      rule2: cs.getPropertyValue('--rule-2').trim() || (light ? '#c6bba9' : '#46423a'),
-      disk: cs.getPropertyValue('--disk').trim() || (light ? '#a65a1a' : '#e3a764'),
+      bg: cs.getPropertyValue('--bg').trim() || (light ? '#f6f0e6' : '#0e1628'),
+      surface: cs.getPropertyValue('--surface-solid').trim() || (light ? '#fffcf7' : '#151f36'),
+      ink: cs.getPropertyValue('--ink').trim() || (light ? '#191714' : '#f0ece3'),
+      ink2: cs.getPropertyValue('--ink-2').trim() || (light ? '#423b31' : '#c6cde0'),
+      ink3: cs.getPropertyValue('--ink-3').trim() || (light ? '#686054' : '#8c96b0'),
+      rule: cs.getPropertyValue('--rule').trim() || (light ? 'rgba(29,26,22,0.12)' : 'rgba(165,195,255,0.14)'),
+      rule2: cs.getPropertyValue('--rule-2').trim() || (light ? 'rgba(29,26,22,0.22)' : 'rgba(165,195,255,0.27)'),
+      disk: cs.getPropertyValue('--disk').trim() || (light ? '#a35314' : '#f0b265'),
       blue: light ? '#2355a8' : '#6c98eb',
       teal: light ? '#14775d' : '#57bfa1',
       coral: light ? '#b43d25' : '#e06d53',
@@ -222,7 +222,7 @@
         summary: 'We want to eliminate thermal throttling / prototype respin risk using coupled CHT verification and a conserved 0.05 ms POD thermal twin.',
       },
       licenses: {
-        bleedTitle: 'Recurring commercial seat bloat locking R&D teams into slow queues',
+        bleedTitle: 'Recurring commercial license overhead and slow CFD queues',
         bleedDesc: 'Paying €25k–€85k/yr per commercial CAE seat throttles how many design variants engineers can test, turning senior physicists into license-queue waiters.',
         bleedPoints: [
           'Rigid per-seat / core-pack licensing blocks parallel parameter sweeps before deadlines',
