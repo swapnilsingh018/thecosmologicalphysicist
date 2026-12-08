@@ -9,12 +9,33 @@ def build_home():
     kw = ALL_PUBS["kahler-wall"]
     refs = "".join(ref(p) for p in selected)
     body = f"""
-    <section class="hero" aria-labelledby="name">
+    <section class="hero" aria-labelledby="name" data-k-hero-wipe>
       <div class="bh-stage" id="blackhole-entry" data-gateway-mode="portal"><canvas id="blackhole-gateway-canvas" aria-hidden="true"></canvas></div>
+      <div class="kh-after" aria-hidden="true">
+        <canvas class="kh-after-canvas"></canvas>
+        <div class="kh-after-hud">
+          <p class="kh-after-kicker">Coupled Production Solvers · C++17 &amp; PyTorch</p>
+          <h2>Conservation-Exact Digital Twins</h2>
+          <p>Discrete finite-volume mass, momentum, and enthalpy laws fused with sub-millisecond neural operators and Bayesian calibration.</p>
+          <dl class="kh-after-grid">
+            <div><dt>Cold-Plate Twin</dt><dd>0.052 ms</dd></div>
+            <div><dt>Cryo-TPMS CHT</dt><dd>509× FVM</dd></div>
+            <div><dt>Fusion HELIX MHD</dt><dd>2,486× FVM</dd></div>
+            <div><dt>Energy Residual</dt><dd>&lt; 0.06%</dd></div>
+          </dl>
+        </div>
+      </div>
+      <div class="kh-divider" role="slider" tabindex="0" aria-label="Compare Gravitational Physics Horizon vs. Engineering Multiphysics Solver view" aria-valuemin="8" aria-valuemax="92" aria-valuenow="76">
+        <span class="kh-handle"><span>⇄</span><span>Theory ↔ CFD</span></span>
+      </div>
       <div class="wrap">
         <div class="hero-copy">
           <p class="role">{e(profile["title"])}</p>
-          <h1 id="name">{e(NAME)}</h1>
+          <h1 id="name" data-k-magnetic>{e(NAME)}</h1>
+          <div class="k-flap-row" aria-label="Active technical domains">
+            <span class="k-flap-tag">Live focus</span>
+            <div class="k-flap" data-k-flap='["CFD & CHT SOLVERS","NEURAL OPERATORS","QUANTUM GRAVITY","FUSION BLANKET MHD","BAYESIAN INFERENCE"]' title="Click to cycle discipline"></div>
+          </div>
           <p class="lede">{e(profile["lede"])}</p>
           <div class="actions">
             <a class="btn btn-primary" href="impact.html">Commercial impact</a>
@@ -30,7 +51,7 @@ def build_home():
 
     <section class="section" aria-labelledby="work-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="work-h">Selected work</h2><a class="text-link" href="work.html">All work</a></div>
+        <div class="section-head" data-k-liquid><h2 class="section-title" id="work-h" data-k-magnetic>Selected work</h2><a class="text-link" href="work.html">All work</a></div>
         <ul class="work-grid">{cards}</ul>
       </div>
     </section>
@@ -39,13 +60,29 @@ def build_home():
       <div class="wrap">
         {orgs_block()}
         {toolkit_block()}
-        <div class="sprints" style="margin-top:2rem">
-          <h3>Consulting, SciML &amp; Interactive Workbenches</h3>
-          <p class="hero-meta" style="margin-top:.35rem">High-fidelity OpenFOAM/C++ simulation, conservation-locked neural operators, and Bayesian calibration delivered with full source ownership.</p>
-          <div class="actions" style="margin-top:1rem">
-            <a class="btn btn-primary" href="services.html">Capabilities &amp; case studies</a>
-            <a class="btn" href="impact.html#live-twin">Live Cold-Plate Twin &amp; ROI</a>
-            <a class="btn" href="quantum-lab.html">Multiphysics CFD &amp; Fusion Hub</a>
+        <div class="k-spot-box" data-k-spotlight style="margin-top:2.25rem">
+          <div class="k-spot-under" aria-hidden="true">
+            <pre>∂_t (ρ h) + ∇·(ρ u h) = ∇·(κ_eff ∇ T) + q'''(x,y)   |   |Q_in - Q_out|/Q_in = 4.4×10⁻⁹
+∇·J = 0,  J = σ(-∇φ + u × B₀)   [GaugeCurl-FNO exact discrete divergence invariance]
+p(θ | y) ∝ exp(-½ Σ (y_obs - y_POD(θ))² / σ²) π(θ)     [R-hat ≤ 1.002 · 95% credible UQ]</pre>
+            <div class="k-spot-eq">
+              <span>POD Energy Residual: 0.057%</span>
+              <span>Speedup vs 3D FVM: &gt;10⁵×</span>
+              <span>OOD Trust Recall: 100.0%</span>
+            </div>
+          </div>
+          <div class="k-spot-front">
+            <div class="k-dither-box" data-k-dither style="margin-bottom:1.25rem">
+              <canvas width="720" height="390" role="img" aria-label="Halftone interference field bursting into radial photon streaks on scroll"></canvas>
+              <span class="k-pill k-dither-badge"><span class="k-dot"></span><span>Scroll Dither · Flashlight Reveal</span></span>
+            </div>
+            <h3>Consulting, SciML &amp; Interactive Workbenches</h3>
+            <p class="hero-meta" style="margin-top:.35rem">Move your cursor across this panel to inspect the underlying conservation PDEs. High-fidelity OpenFOAM/C++ simulation, conservation-locked neural operators, and interactive kinetic physics demos.</p>
+            <div class="actions" style="margin-top:1rem">
+              <a class="btn btn-primary" href="services.html">Capabilities &amp; case studies</a>
+              <a class="btn" href="impact.html#live-twin">Live Cold-Plate Twin &amp; ROI</a>
+              <a class="btn" href="lab.html#kinetics">Interactive Physics &amp; Gravity Lab</a>
+            </div>
           </div>
         </div>
       </div>
@@ -53,21 +90,21 @@ def build_home():
 
     <section class="section" id="motion" aria-labelledby="motion-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="motion-h">Current research</h2><a class="text-link" href="research.html">All research</a></div>
+        <div class="section-head" data-k-liquid><h2 class="section-title" id="motion-h" data-k-magnetic>Current research</h2><a class="text-link" href="research.html">All research</a></div>
         {motion_module()}
       </div>
     </section>
 
     <section class="section" aria-labelledby="papers-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="papers-h">Selected publications</h2><a class="text-link" href="publications.html">All {OUTPUTS} papers, manuscripts and talks</a></div>
+        <div class="section-head" data-k-liquid><h2 class="section-title" id="papers-h" data-k-magnetic>Selected publications</h2><a class="text-link" href="publications.html">All {OUTPUTS} papers, manuscripts and talks</a></div>
         <div class="narrow"><ol class="refs">{refs}</ol></div>
       </div>
     </section>
 
     <section class="section" aria-labelledby="rec-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="rec-h">Recognition &amp; Certifications</h2><a class="text-link" href="about.html#certifications">View certificates &amp; About</a></div>
+        <div class="section-head" data-k-liquid><h2 class="section-title" id="rec-h" data-k-magnetic>Recognition &amp; Certifications</h2><a class="text-link" href="about.html#certifications">View certificates &amp; About</a></div>
         <ul class="honours"><li><a href="about.html#certifications" style="text-decoration:none;color:inherit;display:grid;gap:.25rem"><strong>AI-Assessed Certification Across 8 Technical &amp; Physics Domains</strong><span>micro1 Talent Portal · Aerodynamics, Coding, GR, Cosmology, Holography &amp; LaTeX, Dec 2026 →</span></a></li>{honours}</ul>
       </div>
     </section>
@@ -160,7 +197,7 @@ def build_work():
     )
     body = f"""
     <header class="page-head"><div class="wrap">
-      <h1>Work</h1>
+      <h1 data-k-magnetic>Work</h1>
       <p class="lede">Case studies from engineering labs, observatories and theory groups. Each one sets out the problem, the method and what came out of it, in numbers where possible.</p>
       <ul class="toc">{toc}</ul>
       <div class="filter-bar" data-filter-work>
@@ -187,6 +224,34 @@ def thermal_twin_benchmarks():
     )
     gh_base = "https://github.com/swapnilsingh018/thecosmologicalphysicist/blob/main/thermal-twin"
     return f"""
+          <div class="k-explode-wrap" data-k-explode style="--exp:0.75">
+            <div class="k-explode-head">
+              <h3>Exploded Stack · 5-Layer Cold-Plate &amp; Digital Twin Architecture</h3>
+              <div class="k-explode-ctrl">
+                <input type="range" min="0" max="100" value="75" aria-label="Explode thermal stack layers" data-k-explode-range>
+                <button type="button" class="k-pill" data-k-explode-btn aria-pressed="true"><span class="k-dot"></span><span>Explode / Assemble</span></button>
+              </div>
+            </div>
+            <div class="k-explode-stage">
+              <div class="k-explode-iso">
+                <div class="k-explode-stack">
+                  <div class="k-ex-layer" style="--idx:4;--layer-col:#f59e0b;--layer-bg:rgba(245,158,11,0.18)" data-tag="L5 · Multi-Die + HBM"></div>
+                  <div class="k-ex-layer" style="--idx:3;--layer-col:#fb7185;--layer-bg:rgba(251,113,133,0.16)" data-tag="L4 · TIM Interface"></div>
+                  <div class="k-ex-layer" style="--idx:2;--layer-col:#38bdf8;--layer-bg:rgba(56,189,248,0.16)" data-tag="L3 · Cu Microchannels"></div>
+                  <div class="k-ex-layer" style="--idx:1;--layer-col:#34d399;--layer-bg:rgba(52,211,153,0.16)" data-tag="L2 · Split Manifold"></div>
+                  <div class="k-ex-layer" style="--idx:0;--layer-col:#a78bfa;--layer-bg:rgba(167,139,250,0.16)" data-tag="L1 · POD + MCMC Core"></div>
+                </div>
+              </div>
+              <ol class="k-explode-labels">
+                <li><strong>L5 · Multi-Die Accelerator + HBM</strong><span>Up to 2.95 kW · Peak 185 W/cm² hotspot skew</span></li>
+                <li><strong>L4 · Thermal Interface Material</strong><span>δ_TIM voiding tracked blindly via MCMC</span></li>
+                <li><strong>L3 · Graded Copper Microchannels</strong><span>Pitch p₀ = 0.32 mm · GCI = 0.49% on 288² grid</span></li>
+                <li><strong>L2 · Split-Flow Coolant Manifold</strong><span>Pressure-balanced flow · Δp = 6.10 kPa</span></li>
+                <li><strong>L1 · Conserved POD + OOD Trust Gate</strong><span>0.052 ms eval · 0.057% first-law energy leak</span></li>
+              </ol>
+            </div>
+          </div>
+
           <h2 class="subhead">Public Solver &amp; Verification Codebase</h2>
           <p>Inspect or run the complete C++17 coupled FVM CHT solver, 3D OpenFOAM <code>chtMultiRegionSimpleFoam</code> unit-cell case, 5-member PyTorch POD surrogate, and <code>emcee</code> Bayesian inverse scripts directly from the repository:</p>
           <div class="source-strip" aria-label="Direct source code files">
@@ -345,7 +410,7 @@ def build_research():
       </section>"""
     body = f"""
     <header class="page-head"><div class="wrap">
-      <h1>Research</h1>
+      <h1 data-k-magnetic>Research</h1>
       <p class="lede">{e(profile["bio"][1].split(". ")[0])}.</p>
       <div class="actions"><a class="btn btn-primary" href="quantum-worlds.html">Quantum worlds</a><a class="btn" href="publications.html">Publications</a><a class="btn" href="lab.html">Interactive lab</a></div>
     </div></header>
@@ -460,7 +525,13 @@ def build_about():
     <div class="wrap">
       <section class="section" aria-label="Profile">
         <div class="about-grid">
-          <figure class="portrait"><img src="assets/portrait-about.webp" width="1122" height="1402" alt="Portrait of {e(NAME)}"></figure>
+          <figure class="portrait k-portrait-wrap" data-k-portrait>
+            <img src="assets/portrait-about.webp" width="1122" height="1402" alt="Portrait of {e(NAME)}">
+            <canvas class="k-portrait-canvas" aria-hidden="true"></canvas>
+            <div class="k-portrait-ui">
+              <button type="button" class="k-pill" data-k-portrait-toggle aria-pressed="true"><span class="k-dot"></span><span>Studio Photo</span></button>
+            </div>
+          </figure>
           <div class="text">{bio}
             <p>Rather than treating industrial simulation and theoretical physics as separate careers, I bring formal derivation rigor straight into production numerical software: coupled C++17 &amp; OpenFOAM solvers verified to &lt;10⁻⁸ discrete residuals, 0.05 ms POD-conserved surrogates that hold physical balance out-of-distribution, and multi-chain MCMC pipelines with calibrated 95% credible intervals.</p>
             <div class="actions">
@@ -625,11 +696,29 @@ def build_lab():
         return f'<label class="fig-slider">{label} <output data-val="{name}"></output><input type="range" name="{name}" min="{lo}" max="{hi}" step="{step}" value="{val}"></label>'
     body = f"""
     <header class="page-head"><div class="wrap">
-      <h1>Interactive lab</h1>
-      <p class="lede">Numerical models that run in your browser: a string-theory potential from a recent paper, a heat-conduction solver checked against its exact solution, and a Bayesian sampler checked against its analytic posterior.</p>
-      <ul class="toc"><li><a href="#kahler">The Kähler stability wall</a></li><li><a href="#heat">Heat conduction and convergence</a></li><li><a href="#bayes">Bayesian inference with MCMC</a></li><li><a href="quantum-worlds.html">Quantum worlds: QM to QG</a></li></ul>
+      <h1 data-k-magnetic>Interactive lab</h1>
+      <p class="lede">Numerical models that run in your browser: a string-theory potential from a recent paper, a heat-conduction solver checked against its exact solution, a Bayesian sampler checked against its analytic posterior, and live rigid-body kinetic experiments.</p>
+      <ul class="toc"><li><a href="#kinetics">Gravity &amp; kinetic physics</a></li><li><a href="#kahler">The Kähler stability wall</a></li><li><a href="#heat">Heat conduction and convergence</a></li><li><a href="#bayes">Bayesian inference with MCMC</a></li><li><a href="quantum-worlds.html">Quantum worlds: QM to QG</a></li></ul>
     </div></header>
     <div class="wrap">
+      <section class="section lab-demo" id="kinetics" aria-labelledby="h-kinetics">
+        <div class="section-head" data-k-liquid><h2 class="section-title" id="h-kinetics" data-k-magnetic>Gravity Headline &amp; Kinetic Typography</h2></div>
+        <p class="lab-lede">Click <strong>Drop Gravity</strong> or grab and flick any individual character below to test real-time 2D rigid-body gravity, wall restitution, and angular spin impulses.</p>
+        <div class="k-grav-arena" data-k-gravity>
+          <p class="k-grav-title" data-text="MULTIPHYSICS × CONSERVATION">MULTIPHYSICS × CONSERVATION</p>
+          <div class="k-grav-bar">
+            <div class="k-flap-row" style="margin-top:0">
+              <span class="k-flap-tag">Departure board</span>
+              <div class="k-flap" data-k-flap='["GRAVITY DROP","ELASTIC BOUNCE","ANGULAR IMPULSE","FLICK ANY GLYPH"]'></div>
+            </div>
+            <div style="display:flex;gap:.5rem;flex-wrap:wrap">
+              <button type="button" class="k-pill" data-k-grav-drop><span class="k-dot"></span><span>Drop Gravity</span></button>
+              <button type="button" class="k-pill" data-k-grav-reset><span>Snap Equilibrium</span></button>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="section lab-demo" id="kahler" aria-labelledby="h-kahler">
         <div class="section-head"><h2 class="section-title" id="h-kahler">The Kähler stability wall</h2><a class="text-link" href="https://arxiv.org/abs/2611.08491">arXiv:2611.08491</a></div>
         <p class="lab-lede">Vary the uplift and watch the volume minimum and its barrier converge at the critical point, where the effective theory stops being valid.</p>

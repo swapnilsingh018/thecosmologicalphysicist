@@ -178,6 +178,35 @@ def build_quantum_worlds():
     </nav>
 
     <div class="wrap">
+      <section class="qw-section" id="zoom" aria-labelledby="h-zoom">
+        <div class="qw-header-row" data-k-liquid>
+          <h2 id="h-zoom" data-k-magnetic><span class="n">∞.</span> Infinite Scale Zoom: Cosmos to Planck Length</h2>
+          <span class="qw-regime-tag">Scroll-driven nested regimes (10²⁶ m → 10⁻³⁵ m)</span>
+        </div>
+        <p class="qw-intro">Scroll down to fly continuously inside each physical boundary: every regime conceals the deeper continuum, lattice, or quantum theory nested at its core.</p>
+        <div class="k-zoom-shell" data-k-zoom>
+          <div class="k-zoom-sticky">
+            <div class="k-zoom-viewport">
+              <div class="k-zoom-ring" style="--z-col:#a78bfa"><p class="k-z-scale">10²⁶ m · Cosmic Horizon</p><h3>Relativistic Cosmology &amp; Dark Energy</h3><p>FLRW expansion, DESI BAO acoustic scale, and no-scale supergravity recollapse trajectories.</p></div>
+              <div class="k-zoom-ring" style="--z-col:#34d399"><p class="k-z-scale">1.0 m · 500 MWe Fusion Blanket</p><h3>HELIX-FCI Liquid-Metal MHD</h3><p>Staggered PbLi duct at Ha = 1,959 with exact ∇·J = 0 magnetic induction and structural Von Mises coupling.</p></div>
+              <div class="k-zoom-ring" style="--z-col:#f59e0b"><p class="k-z-scale">3.2 × 10⁻⁴ m · AI Cold Plate</p><h3>Conjugate Microchannel Cooling</h3><p>2.8 kW multi-die FVM heat transfer compressed into a 0.052 ms energy-conserved POD twin.</p></div>
+              <div class="k-zoom-ring" style="--z-col:#38bdf8"><p class="k-z-scale">10⁻⁷ m · 18 K Cryo-TPMS</p><h3>Debye Phonon &amp; Kapitza Jumps</h3><p>Gyroid-Tesla helical cooling with quantum boundary thermal resistance and PC-UFNO operators.</p></div>
+              <div class="k-zoom-ring" style="--z-col:#fb7185"><p class="k-z-scale">1.616 × 10⁻³⁵ m · Planck Scale</p><h3>GUP Phase Space &amp; Stability Walls</h3><p>Breakdown of local effective field theory at the decompactification saddle-node boundary.</p></div>
+            </div>
+            <div class="k-zoom-bar">
+              <div class="k-zoom-steps">
+                <button type="button" class="k-pill" data-k-zoom-step="0" aria-pressed="true">10²⁶ m</button>
+                <button type="button" class="k-pill" data-k-zoom-step="1" aria-pressed="false">1 m MHD</button>
+                <button type="button" class="k-pill" data-k-zoom-step="2" aria-pressed="false">320 µm</button>
+                <button type="button" class="k-pill" data-k-zoom-step="3" aria-pressed="false">18 K TPMS</button>
+                <button type="button" class="k-pill" data-k-zoom-step="4" aria-pressed="false">ℓ_P Wall</button>
+              </div>
+              <span class="k-flap-tag">Scroll or click scale stop</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="qw-section" id="cube" aria-labelledby="h-cube">
         <div class="qw-header-row">
           <h2 id="h-cube"><span class="n">0.</span> The Bronstein Cube of Physical Theories</h2>
@@ -704,6 +733,36 @@ def build_quantum_lab():
               </div>
             </div>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="qc-sec" id="scale-zoom" aria-labelledby="h-hub-zoom">
+      <div class="wrap">
+        <div class="qc-sec-head" data-k-liquid>
+          <h2 id="h-hub-zoom" data-k-magnetic><span class="num">∞.</span> Multiscale Infinite Zoom: Horizon to Planck Wall</h2>
+          <div class="qc-sec-meta"><span class="qc-badge">Nested Continuum → Quantum Scale Portal</span></div>
+        </div>
+        <div class="k-zoom-shell" data-k-zoom>
+          <div class="k-zoom-sticky">
+            <div class="k-zoom-viewport">
+              <div class="k-zoom-ring" style="--z-col:#a78bfa"><p class="k-z-scale">10²⁶ m · Cosmic Horizon</p><h3>Relativistic Cosmology &amp; Dark Energy</h3><p>FLRW expansion, DESI BAO acoustic scale, and no-scale supergravity recollapse trajectories.</p></div>
+              <div class="k-zoom-ring" style="--z-col:#34d399"><p class="k-z-scale">1.0 m · 500 MWe Fusion Blanket</p><h3>HELIX-FCI Liquid-Metal MHD</h3><p>Staggered PbLi duct at Ha = 1,959 with exact ∇·J = 0 magnetic induction and structural Von Mises coupling.</p></div>
+              <div class="k-zoom-ring" style="--z-col:#f59e0b"><p class="k-z-scale">3.2 × 10⁻⁴ m · AI Cold Plate</p><h3>Conjugate Microchannel Cooling</h3><p>2.8 kW multi-die FVM heat transfer compressed into a 0.052 ms energy-conserved POD twin.</p></div>
+              <div class="k-zoom-ring" style="--z-col:#38bdf8"><p class="k-z-scale">10⁻⁷ m · 18 K Cryo-TPMS</p><h3>Debye Phonon &amp; Kapitza Jumps</h3><p>Gyroid-Tesla helical cooling with quantum boundary thermal resistance and PC-UFNO operators.</p></div>
+              <div class="k-zoom-ring" style="--z-col:#fb7185"><p class="k-z-scale">1.616 × 10⁻³⁵ m · Planck Scale</p><h3>GUP Phase Space &amp; Stability Walls</h3><p>Breakdown of local effective field theory at the decompactification saddle-node boundary.</p></div>
+            </div>
+            <div class="k-zoom-bar">
+              <div class="k-zoom-steps">
+                <button type="button" class="k-pill" data-k-zoom-step="0" aria-pressed="true">10²⁶ m</button>
+                <button type="button" class="k-pill" data-k-zoom-step="1" aria-pressed="false">1 m MHD</button>
+                <button type="button" class="k-pill" data-k-zoom-step="2" aria-pressed="false">320 µm</button>
+                <button type="button" class="k-pill" data-k-zoom-step="3" aria-pressed="false">18 K TPMS</button>
+                <button type="button" class="k-pill" data-k-zoom-step="4" aria-pressed="false">ℓ_P Wall</button>
+              </div>
+              <span class="k-flap-tag">Scroll or click scale stop</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>

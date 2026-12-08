@@ -128,7 +128,9 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
   <link rel="preload" href="{prefix}assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="{prefix}assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="{prefix}assets/v3/site.css?v={v('assets/v3/site.css')}">
+  <link rel="stylesheet" href="{prefix}assets/v3/kinetics.css?v={v('assets/v3/kinetics.css')}">
   <script defer src="{prefix}assets/v3/site.js?v={v('assets/v3/site.js')}"></script>
+  <script defer src="{prefix}assets/v3/kinetics.js?v={v('assets/v3/kinetics.js')}"></script>
   <script defer src="{prefix}assets/v3/inspire.js?v={v('assets/v3/inspire.js')}"></script>{extra}
 </head>"""
 
