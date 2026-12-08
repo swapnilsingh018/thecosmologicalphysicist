@@ -105,22 +105,22 @@
   display: flex;
   align-items: flex-end;
   padding: calc(4.5rem + clamp(3rem, 7vw, 5.5rem)) 0 clamp(2.5rem, 5vw, 3.8rem);
-  background: #0b1120;
-  color: #f0ece3;
+  background: #040406;
+  color: #ece7dd;
   border-bottom: 1px solid var(--rule);
   overflow: hidden;
   isolation: isolate;
-  --ink: #f0ece3;
-  --ink-2: #c6cde0;
-  --ink-3: #8c96b0;
-  --rule: rgba(165, 195, 255, 0.16);
-  --rule-2: rgba(165, 195, 255, 0.28);
-  --disk: #f0b265;
-  --cyan: #5ed4fa;
-  --on-ink: #0b1120;
-  --surface: linear-gradient(155deg, rgba(28, 41, 70, 0.84) 0%, rgba(16, 24, 44, 0.94) 100%);
-  --surface-2: linear-gradient(155deg, rgba(38, 56, 94, 0.90) 0%, rgba(22, 32, 58, 0.97) 100%);
-  --tint: rgba(165, 195, 255, 0.09);
+  --ink: #ece7dd;
+  --ink-2: #c2bcb0;
+  --ink-3: #888277;
+  --rule: rgba(236, 231, 221, 0.14);
+  --rule-2: rgba(236, 231, 221, 0.26);
+  --disk: #e3a764;
+  --cyan: #86b6d9;
+  --on-ink: #050507;
+  --surface: linear-gradient(158deg, rgba(25, 25, 31, 0.90) 0%, rgba(12, 13, 17, 0.97) 100%);
+  --surface-2: linear-gradient(158deg, rgba(34, 32, 30, 0.95) 0%, rgba(17, 17, 21, 0.98) 100%);
+  --tint: rgba(236, 231, 221, 0.08);
 }
 
 .qc-hero-canvas {
@@ -139,9 +139,9 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(680px 420px at 14% 38%, rgba(94, 212, 250, 0.14), transparent 64%),
-    linear-gradient(90deg, rgba(11, 17, 32, 0.90) 0%, rgba(11, 17, 32, 0.56) 44%, rgba(11, 17, 32, 0.16) 82%),
-    linear-gradient(0deg, #0e1628 0%, rgba(14, 22, 40, 0.36) 28%, rgba(14, 22, 40, 0) 64%);
+    radial-gradient(680px 420px at 14% 38%, rgba(227, 167, 100, 0.10), transparent 64%),
+    linear-gradient(90deg, rgba(4, 4, 6, 0.90) 0%, rgba(4, 4, 6, 0.56) 44%, rgba(4, 4, 6, 0.16) 82%),
+    linear-gradient(0deg, #070709 0%, rgba(7, 7, 9, 0.36) 28%, rgba(7, 7, 9, 0) 64%);
 }
 
 .qc-hero-grid {
@@ -163,7 +163,7 @@
   padding: 0.34rem 0.82rem;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--disk) 38%, transparent);
-  background: linear-gradient(90deg, color-mix(in srgb, var(--disk) 14%, transparent), color-mix(in srgb, var(--accent-cyan) 10%, transparent));
+  background: linear-gradient(90deg, color-mix(in srgb, var(--disk) 14%, transparent), color-mix(in srgb, var(--disk) 4%, transparent));
   backdrop-filter: blur(8px);
 }
 
@@ -286,7 +286,7 @@
 .qc-portal-vis {
   position: relative;
   height: 220px;
-  background: #0c1426;
+  background: #0a0b0e;
   border-bottom: 1px solid var(--rule);
   overflow: hidden;
 }
@@ -530,7 +530,7 @@
 
 .qc-stage {
   position: relative;
-  background: #0c1426;
+  background: #0a0b0e;
   border-right: 1px solid var(--rule);
   padding: 0.85rem;
   min-height: 360px;
@@ -748,7 +748,7 @@
 
 /* Interactive Pipeline Flow, Cross-Section Strip & Deep Methodology / Theory */
 .qc-pipe-stage {
-  background: #0c1426;
+  background: #0a0b0e;
   padding: 0.9rem 1rem;
   border-bottom: 1px solid var(--rule);
 }
@@ -804,7 +804,7 @@
 
 .qc-profile-strip {
   border-top: 1px solid var(--rule);
-  background: #0c1426;
+  background: #0a0b0e;
   padding: 0.75rem 0.9rem;
 }
 
@@ -1388,7 +1388,7 @@
   margin-top: 1.15rem;
   border: 1px solid var(--rule-2);
   border-radius: var(--r-md);
-  background: #0c1426;
+  background: #0a0b0e;
   overflow: hidden;
 }
 

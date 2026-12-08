@@ -30,19 +30,19 @@
       };
     }
     return {
-      bg: '#0c1426',
-      plotBg: '#0f182e',
-      grid: 'rgba(165, 195, 255, 0.11)',
-      axis: 'rgba(165, 195, 255, 0.28)',
-      ink: '#f0ece3',
-      muted: '#9ca8c4',
-      cyan: '#5ed4fa',
-      emerald: '#34e0a1',
-      coral: '#ff7b61',
-      amber: '#f7b84b',
-      violet: '#b994ff',
-      card: 'rgba(20, 30, 54, 0.96)',
-      cardBorder: 'rgba(165, 195, 255, 0.22)',
+      bg: '#0a0b0e',
+      plotBg: '#0f1014',
+      grid: 'rgba(236, 231, 221, 0.09)',
+      axis: 'rgba(236, 231, 221, 0.24)',
+      ink: '#ece7dd',
+      muted: '#888277',
+      cyan: '#86b6d9',
+      emerald: '#64bf97',
+      coral: '#d87c65',
+      amber: '#e3a764',
+      violet: '#b09fd6',
+      card: 'rgba(18, 19, 24, 0.96)',
+      cardBorder: 'rgba(236, 231, 221, 0.20)',
     };
   }
 
@@ -254,7 +254,7 @@
       t += 0.028;
       advect(1);
       const { ctx, w, h } = sizeCanvas(canvas, 520, 220);
-      ctx.fillStyle = '#0b1120'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#070709'; ctx.fillRect(0, 0, w, h);
       ctx.globalAlpha = 0.78; ctx.drawImage(heat, 0, 0, w, h); ctx.globalAlpha = 1;
 
       // Subtle pulsing toroidal magnetic flux lines
@@ -438,7 +438,7 @@
       {
         short: '35k× σ ILU(0)',
         sub: 'φ + MG Pressure',
-        col: '#38bdf8',
+        col: '#86b6d9',
         title: 'Stage 2 · Heterogeneous Electric Potential & Conservative FVM',
         desc: 'Solves ∇·(σ∇φ) = ∇·(σ(u×B)) across a 35,000× PbLi/SiC/RAFMS conductivity jump via harmonic interface averaging and lexicographic ILU(0)-BiCGSTAB + 5-level Multigrid.',
         s1: ['Conservation', '5-level Cut-Wall Multigrid + ILU(0) Pressure Poisson'],
@@ -822,7 +822,7 @@
         ctx.save(); ctx.beginPath(); ctx.rect(splitPx, pT, pR - splitPx, plotH); ctx.clip();
         ctx.drawImage(hmCmp.img, pL, pT, plotW, plotH); ctx.restore();
 
-        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.2;
+        ctx.strokeStyle = '#86b6d9'; ctx.lineWidth = 2.2;
         ctx.beginPath(); ctx.moveTo(splitPx, pT); ctx.lineTo(splitPx, pB); ctx.stroke();
         ctx.fillStyle = 'rgba(5, 8, 15, 0.86)';
         ctx.fillRect(splitPx - 104, pT + 6, 98, 20);
@@ -897,7 +897,7 @@
         ctx.beginPath(); ctx.moveTo(hx, pT); ctx.lineTo(hx, pB); ctx.stroke();
         ctx.beginPath(); ctx.moveTo(pL, hy); ctx.lineTo(pR, hy); ctx.stroke();
         ctx.setLineDash([]);
-        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
+        ctx.strokeStyle = '#86b6d9'; ctx.lineWidth = 2;
         ctx.beginPath(); ctx.arc(hx, hy, 5.5, 0, Math.PI * 2); ctx.stroke();
       }
       if (hud) {
@@ -1243,7 +1243,7 @@
 
       if (cMorph) {
         const { ctx, w, h } = sizeCanvas(cMorph, 520, 240);
-        ctx.fillStyle = '#0c1426'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#0a0b0e'; ctx.fillRect(0, 0, w, h);
         const topHead = 30;
         const innerH = h - topHead - 8;
         const wallH = innerH * 0.14;
@@ -1272,7 +1272,7 @@
           const inGap = pyPx > (yFciBot + fciThick) && pyPx < (topHead + innerH - wallH);
           const sp = inGap ? 0.009 * r.shercliff_jet_ratio : 0.0046;
           p.x = (p.x + sp) % 1;
-          ctx.fillStyle = inGap ? '#10b981' : '#38bdf8';
+          ctx.fillStyle = inGap ? '#10b981' : '#86b6d9';
           ctx.fillRect(10 + p.x * (w - 20), pyPx, inGap ? 7 : 4.5, 2);
         }
 
@@ -1516,7 +1516,7 @@
       {
         const { ctx, w, h } = sizeCanvas(cFld, 540, 220);
         const uMx = isErr ? 0.16 : Math.max(...sc.u_true, 0.4);
-        ctx.fillStyle = '#0c1426'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#0a0b0e'; ctx.fillRect(0, 0, w, h);
         const pW = w - 60, pH = h - 18;
         ctx.drawImage(buildHeatmap(uArr, mat, nx, ny, 0, uMx, isErr ? errorColor : lorentzCyanColor, isErr ? 'all' : 'fluid'), 6, 6, pW, pH);
         if (!isErr) {

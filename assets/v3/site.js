@@ -170,7 +170,7 @@
   };
   const syncThemeMeta = theme => {
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', theme === 'light' ? '#f6f0e6' : '#0b1120');
+    if (m) m.setAttribute('content', theme === 'light' ? '#f6f0e6' : '#070709');
   };
   document.querySelectorAll('.lab-frame iframe, iframe[data-theme-sync]').forEach(frame => {
     frame.addEventListener('load', () => {

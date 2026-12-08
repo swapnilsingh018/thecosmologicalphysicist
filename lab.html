@@ -7,7 +7,7 @@
   <meta name="description" content="Numerical models in the browser: the Kähler stability wall, a heat-conduction solver with measured convergence, and a Bayesian MCMC sampler checked against its exact posterior.">
   <meta name="author" content="Swapnil Kumar Singh">
   <meta name="robots" content="index, follow, max-image-preview:large">
-  <meta name="theme-color" content="#0b1120">
+  <meta name="theme-color" content="#070709">
   <meta name="color-scheme" content="dark light">
   <script>try{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="canonical" href="https://www.swapnilsingh.co.in/lab.html">
@@ -31,10 +31,10 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="assets/v3/site.css?v=a8b0db87">
-  <link rel="stylesheet" href="assets/v3/kinetics.css?v=5c285bb6">
-  <script defer src="assets/v3/site.js?v=5751eccb"></script>
-  <script defer src="assets/v3/kinetics.js?v=e8a26b80"></script>
+  <link rel="stylesheet" href="assets/v3/site.css?v=371827b2">
+  <link rel="stylesheet" href="assets/v3/kinetics.css?v=55bc9787">
+  <script defer src="assets/v3/site.js?v=a6f8bdff"></script>
+  <script defer src="assets/v3/kinetics.js?v=d8930c7e"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
   <script defer src="assets/v3/lab.js?v=4cbbcb0f"></script>
 </head>
@@ -51,29 +51,11 @@
   </header>
   <main id="main">
     <header class="page-head"><div class="wrap">
-      <h1 data-k-magnetic>Interactive lab</h1>
-      <p class="lede">Numerical models that run in your browser: a string-theory potential from a recent paper, a heat-conduction solver checked against its exact solution, a Bayesian sampler checked against its analytic posterior, and live rigid-body kinetic experiments.</p>
-      <ul class="toc"><li><a href="#kinetics">Gravity &amp; kinetic physics</a></li><li><a href="#kahler">The Kähler stability wall</a></li><li><a href="#heat">Heat conduction and convergence</a></li><li><a href="#bayes">Bayesian inference with MCMC</a></li><li><a href="quantum-worlds.html">Quantum worlds: QM to QG</a></li></ul>
+      <h1>Interactive lab</h1>
+      <p class="lede">Numerical models that run in your browser: a string-theory potential from a recent paper, a heat-conduction solver checked against its exact solution, and a Bayesian sampler checked against its analytic posterior.</p>
+      <ul class="toc"><li><a href="#kahler">The Kähler stability wall</a></li><li><a href="#heat">Heat conduction and convergence</a></li><li><a href="#bayes">Bayesian inference with MCMC</a></li><li><a href="quantum-worlds.html">Quantum worlds: QM to QG</a></li></ul>
     </div></header>
     <div class="wrap">
-      <section class="section lab-demo" id="kinetics" aria-labelledby="h-kinetics">
-        <div class="section-head" data-k-liquid><h2 class="section-title" id="h-kinetics" data-k-magnetic>Gravity Headline &amp; Kinetic Typography</h2></div>
-        <p class="lab-lede">Click <strong>Drop Gravity</strong> or grab and flick any individual character below to test real-time 2D rigid-body gravity, wall restitution, and angular spin impulses.</p>
-        <div class="k-grav-arena" data-k-gravity>
-          <p class="k-grav-title" data-text="MULTIPHYSICS × CONSERVATION">MULTIPHYSICS × CONSERVATION</p>
-          <div class="k-grav-bar">
-            <div class="k-flap-row" style="margin-top:0">
-              <span class="k-flap-tag">Departure board</span>
-              <div class="k-flap" data-k-flap='["GRAVITY DROP","ELASTIC BOUNCE","ANGULAR IMPULSE","FLICK ANY GLYPH"]'></div>
-            </div>
-            <div style="display:flex;gap:.5rem;flex-wrap:wrap">
-              <button type="button" class="k-pill" data-k-grav-drop><span class="k-dot"></span><span>Drop Gravity</span></button>
-              <button type="button" class="k-pill" data-k-grav-reset><span>Snap Equilibrium</span></button>
-            </div>
-          </div>
-        </div>
-      </section>
-
       <section class="section lab-demo" id="kahler" aria-labelledby="h-kahler">
         <div class="section-head"><h2 class="section-title" id="h-kahler">The Kähler stability wall</h2><a class="text-link" href="https://arxiv.org/abs/2611.08491">arXiv:2611.08491</a></div>
         <p class="lab-lede">Vary the uplift and watch the volume minimum and its barrier converge at the critical point, where the effective theory stops being valid.</p>
