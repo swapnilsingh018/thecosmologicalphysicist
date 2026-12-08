@@ -19,12 +19,12 @@
         wireframe: 'rgba(29,26,22,0.20)',
       }
     : {
-        bg: '#050505', panel: '#080706', grid: 'rgba(236,231,221,0.07)', axis: 'rgba(236,231,221,0.18)',
-        ink: '#ece7dd', muted: '#8b857a', amber: '#e3a764', cyan: '#7db4d8',
-        emerald: '#57bfa1', coral: '#d4795d', warn: '#e3a764',
-        nodeFill: 'rgba(11,10,8,0.96)', nodeStroke: 'rgba(236,231,221,0.22)',
-        cyanSoft: 'rgba(125,180,216,0.15)', amberSoft: 'rgba(227,167,100,0.18)',
-        wireframe: 'rgba(236,231,221,0.16)',
+        bg: '#040302', panel: '#090806', grid: 'rgba(255,224,178,0.08)', axis: 'rgba(255,224,178,0.20)',
+        ink: '#f5efe4', muted: '#999082', amber: '#ffb347', cyan: '#56ccf2',
+        emerald: '#34d399', coral: '#ff6b4a', warn: '#ffb347',
+        nodeFill: 'rgba(16,13,9,0.96)', nodeStroke: 'rgba(255,214,145,0.26)',
+        cyanSoft: 'rgba(86,204,242,0.18)', amberSoft: 'rgba(255,179,71,0.22)',
+        wireframe: 'rgba(255,224,178,0.18)',
       };
 
   function sizeCanvas(canvas, wFallback = 720, hFallback = 400) {

@@ -35,7 +35,7 @@
   padding: clamp(1.5rem, 3vw, 2rem);
   border: 1px solid var(--rule);
   border-radius: var(--r-md);
-  background: radial-gradient(120% 80% at 88% 0%, rgba(227, 167, 100, 0.065), transparent 58%), var(--surface);
+  background: radial-gradient(120% 80% at 88% 0%, rgba(255, 179, 71, 0.14), transparent 58%), radial-gradient(90% 80% at 0% 100%, rgba(255, 107, 74, 0.06), transparent 60%), var(--surface);
   box-shadow: var(--shadow-card);
   overflow: hidden;
   transition: border-color .28s var(--ease), background .28s var(--ease), box-shadow .35s var(--ease), transform .35s var(--ease);
@@ -45,12 +45,13 @@
 .metrics > div::before {
   content: "";
   position: absolute;
-  left: 12%;
-  right: 12%;
+  left: 8%;
+  right: 8%;
   top: 0;
-  height: 1px;
-  background: linear-gradient(90deg, transparent, rgba(243, 196, 139, 0.62) 40%, rgba(227, 167, 100, 0.25) 75%, transparent);
-  opacity: .75;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, #ffe29f 32%, #ffb347 55%, #ff6b4a 78%, transparent);
+  opacity: .92;
+  box-shadow: 0 0 12px rgba(255, 179, 71, 0.45);
   pointer-events: none;
   transition: left .35s var(--ease), right .35s var(--ease), opacity .35s var(--ease);
 }
@@ -78,7 +79,7 @@
 }
 .dual-card > * { position: relative; z-index: 1; }
 .dual-card:hover {
-  border-color: rgba(227, 167, 100, 0.45);
+  border-color: rgba(255, 179, 71, 0.62);
   background: var(--surface-2);
   box-shadow: var(--shadow-hover);
   transform: translateY(-2px);
@@ -145,7 +146,7 @@
   background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 65%);
 }
 .metrics > div:hover {
-  border-color: rgba(227, 167, 100, 0.36);
+  border-color: rgba(255, 179, 71, 0.56);
   background: var(--surface-2);
   transform: translateY(-2px);
   box-shadow: var(--shadow-hover);
@@ -158,8 +159,8 @@
   align-self: flex-start;
   padding: .26rem .62rem;
   border-radius: 999px;
-  border: 1px solid rgba(227, 167, 100, 0.24);
-  background: rgba(227, 167, 100, 0.07);
+  border: 1px solid rgba(255, 179, 71, 0.42);
+  background: rgba(255, 179, 71, 0.12);
   color: var(--disk);
   font: 500 .74rem/1.2 var(--sans);
   letter-spacing: .04em;

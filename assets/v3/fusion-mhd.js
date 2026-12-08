@@ -30,19 +30,19 @@
       };
     }
     return {
-      bg: '#050505',
-      plotBg: '#080706',
-      grid: 'rgba(236, 231, 221, 0.08)',
-      axis: 'rgba(236, 231, 221, 0.22)',
-      ink: '#ece7dd',
-      muted: '#8b857a',
-      cyan: '#7db4d8',
-      emerald: '#57bfa1',
-      coral: '#d4795d',
-      amber: '#e3a764',
-      violet: '#b69fd8',
-      card: 'rgba(11, 10, 8, 0.96)',
-      cardBorder: 'rgba(236, 231, 221, 0.16)',
+      bg: '#040302',
+      plotBg: '#090806',
+      grid: 'rgba(255, 224, 178, 0.09)',
+      axis: 'rgba(255, 224, 178, 0.24)',
+      ink: '#f5efe4',
+      muted: '#999082',
+      cyan: '#56ccf2',
+      emerald: '#34d399',
+      coral: '#ff6b4a',
+      amber: '#ffb347',
+      violet: '#a78bfa',
+      card: 'rgba(16, 13, 9, 0.96)',
+      cardBorder: 'rgba(255, 214, 145, 0.22)',
     };
   }
 

@@ -12,16 +12,16 @@
   color: #ece7dd;
   overflow: hidden;
   isolation: isolate;
-  --ink: #ece7dd;
-  --ink-2: #bdb7ab;
-  --ink-3: #8b857a;
-  --rule: #2b2924;
-  --rule-2: #46423a;
-  --disk: #e3a764;
+  --ink: #f5efe4;
+  --ink-2: #cdc5b7;
+  --ink-3: #999082;
+  --rule: #353027;
+  --rule-2: #574e3f;
+  --disk: #ffb347;
   --on-ink: #000;
-  --surface: linear-gradient(168deg, #0d0b09 0%, #050505 64%, #020202 100%);
-  --surface-2: linear-gradient(168deg, #15110d 0%, #0b0a08 100%);
-  --tint: rgba(236, 231, 221, .07);
+  --surface: linear-gradient(166deg, #16110b 0%, #090806 60%, #030303 100%);
+  --surface-2: linear-gradient(166deg, #21180e 0%, #100c08 100%);
+  --tint: rgba(255, 224, 178, .085);
 }
 
 .qw-hero-canvas {
