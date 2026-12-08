@@ -31,12 +31,12 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="assets/v3/site.css?v=49d079fb">
+  <link rel="stylesheet" href="assets/v3/site.css?v=aa1dff4e">
   <link rel="stylesheet" href="assets/v3/kinetics.css?v=2ea53aaf">
   <script defer src="assets/v3/site.js?v=cd1c41c1"></script>
   <script defer src="assets/v3/kinetics.js?v=d8930c7e"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
-  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=a8cda7d6">
+  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=51dd4047">
   <script defer src="assets/v3/fusion-mhd.js?v=b313ccdf"></script>
 </head>
 <body>
@@ -449,6 +449,10 @@
             </tbody>
           </table>
         </div>
+        <figure class="bench-fig" style="margin-top:2rem">
+          <img src="assets/figures/fusion-mhd-adjoint-pareto.png?v=d5394964" width="2244" height="880" loading="lazy" alt="HELIX-FCI-3D liquid-metal blanket Pareto curve alongside 12-iteration discrete adjoint convergence reducing pressure drop and peak thermal stress">
+          <figcaption>Static audit plot generated directly from <code>fusion-mhd/data/ablations.json</code>: HELIX-FCI decouples 487 kPa bare-wall MHD drag down to 84.2 kPa while cutting Eurofer97 peak stress below 455 MPa across 12 adjoint iterations.</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -511,6 +515,32 @@
               <tr class="hi"><td><strong>GaugeCurl-FNO (Severe OOD)</strong></td><td class="num">517,546</td><td class="num"><strong>0.00e+00 (Exact)</strong></td><td class="num"><strong>0.0 (Exact)</strong></td><td class="num"><strong>7.90 K</strong></td><td class="num">87.1 MPa</td><td class="num">19.9%</td><td class="num">6.29 ms (100% Gated)</td></tr>
             </tbody>
           </table>
+        </div>
+        <figure class="bench-fig" style="margin-top:2rem">
+          <img src="assets/figures/fusion-mhd-gaugecurl.png?v=a7bbd8bd" width="2244" height="880" loading="lazy" alt="GaugeCurl-FNO exact zero fluid and current divergence compared against Baseline ResUNet violation and wall thermal field MAE">
+          <figcaption>Static test evaluation from <code>fusion-mhd/data/ml_benchmark.json</code>: GaugeCurl-FNO guarantees exact div(u) = 0 and div(J) = 0 across all ID and 11.1 T OOD runs while cutting OOD thermal MAE from 17.39 K to 7.90 K.</figcaption>
+        </figure>
+        <div class="audit-grid">
+          <article class="audit-card">
+            <span class="audit-k">Compute &amp; Scaling Specs</span>
+            <h3>517,546 Params · 5.66 ms vs 14.1 s FVM</h3>
+            <p>Delivering 2,486× acceleration over the 4-physics C++17 MHD/elasticity FVM solver across 80 training, 14 ID, and 14 severe 11.1 T OOD configurations.</p>
+          </article>
+          <article class="audit-card audit-limit">
+            <span class="audit-k">Honest Trade-Off &amp; Limit</span>
+            <h3>87.1 MPa OOD Peak Stress MAE</h3>
+            <p>Hard streamfunction-curl constraints lock div(u)=div(J)=0 and halve thermal error, but unfiltered von Mises stress peaks show 87.1 MPa OOD MAE vs 50.8 MPa on ResUNet.</p>
+          </article>
+          <article class="audit-card">
+            <span class="audit-k">9D Gate &amp; Reproducible Tests</span>
+            <h3>1.000 AUROC · 100% OOD Escalation</h3>
+            <p>A 9-parameter Mahalanobis gate flags extreme field/dose extrapolations cleanly so structural peak stress never goes unverified by C++17 elasticity. Public PyTorch primitives run open-source.</p>
+          </article>
+        </div>
+        <div class="source-strip" aria-label="Public GaugeCurl-FNO invariant operators and unit tests">
+          <a href="https://github.com/swapnilsingh018/thecosmologicalphysicist/blob/main/open-benchmarks/physics_operators.py">open-benchmarks/physics_operators.py (GaugeCurl2D)</a>
+          <a href="https://github.com/swapnilsingh018/thecosmologicalphysicist/blob/main/open-benchmarks/test_invariants.py">open-benchmarks/test_invariants.py (4/4 Pass)</a>
+          <a href="https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/open-benchmarks">Run: python3 -m unittest discover -s open-benchmarks -v</a>
         </div>
       </div>
     </section>

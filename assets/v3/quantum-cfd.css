@@ -675,7 +675,9 @@
 
 /* Verification Ledger Table */
 .qc-table-wrap {
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   border: 1px solid var(--rule-2);
   border-radius: var(--r-md);
   background: var(--surface);
@@ -876,6 +878,8 @@
   border-radius: var(--r-md);
   background: var(--surface);
   padding: 1.4rem 1.5rem;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .qc-eq-head {
@@ -1421,10 +1425,43 @@
   .qc-quad-grid,
   .qc-dual-tables,
   .qc-intuition {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .qc-stage {
     border-right: 0;
     border-bottom: 1px solid var(--rule);
+  }
+}
+
+html, body {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+.qc-sec .wrap > *,
+.qc-hero-grid > *,
+.qc-workbench,
+.qc-dual-canvas > *,
+.qc-quad-grid > *,
+.qc-dual-tables > *,
+.qc-method-grid > *,
+.qc-theory-stack > *,
+.qc-eq-cols > *,
+.qc-chart-box {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.qc-eq-card code,
+.qc-sec p code,
+.qc-method-card code {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+@media (max-width: 560px) {
+  .qc-slider-box {
+    min-width: 0 !important;
+    width: 100%;
   }
 }

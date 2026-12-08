@@ -209,14 +209,36 @@ def thermal_twin_benchmarks():
         for g in ver["grids"]
     )
     gh_base = "https://github.com/swapnilsingh018/thecosmologicalphysicist/blob/main/thermal-twin"
+    ob_base = "https://github.com/swapnilsingh018/thecosmologicalphysicist/blob/main/open-benchmarks"
     return f"""
-          <h2 class="subhead">Public Solver &amp; Verification Codebase</h2>
-          <p>Inspect or run the complete C++17 coupled FVM CHT solver, 3D OpenFOAM <code>chtMultiRegionSimpleFoam</code> unit-cell case, 5-member PyTorch POD surrogate, and <code>emcee</code> Bayesian inverse scripts directly from the repository:</p>
-          <div class="source-strip" aria-label="Direct source code files">
+          <h2 class="subhead">Public Solver, Invariant Tests &amp; Verification Codebase</h2>
+          <p>Inspect or execute the complete C++17 coupled FVM CHT solver, 3D OpenFOAM <code>chtMultiRegionSimpleFoam</code> unit-cell case, 5-member PyTorch POD surrogate, Bayesian inverse scripts, and deterministic unit tests directly from the repository (<code>python3 -m unittest discover -s open-benchmarks -v</code>):</p>
+          <div class="source-strip" aria-label="Direct source code and invariant test files">
             <a href="{gh_base}/solver/cht_solver.cpp">solver/cht_solver.cpp</a>
             <a href="{gh_base}/scripts/train_surrogate.py">scripts/train_surrogate.py</a>
             <a href="{gh_base}/scripts/bayesian_inverse.py">scripts/bayesian_inverse.py</a>
             <a href="{gh_base}/openfoam/Allrun">openfoam/Allrun</a>
+            <a href="{ob_base}/physics_operators.py">open-benchmarks/physics_operators.py</a>
+            <a href="{ob_base}/test_invariants.py">open-benchmarks/test_invariants.py</a>
+          </div>
+
+          <h2 class="subhead">Compute Specs, Known Limits &amp; OOD Escalation</h2>
+          <div class="audit-grid">
+            <article class="audit-card">
+              <span class="audit-k">Compute &amp; Latency Profile</span>
+              <h3>{bun['surrogate_ms']:.3f} ms vs 26.0 ms (96²) / 121.4 ms (288²)</h3>
+              <p>5-member PyTorch POD ensemble (28 spatial modes, 100.0% variance) runs in {bun['surrogate_ms']:.3f} ms per forward query—{bun['speedup_vs_cht96']}× faster than the C++17 96×96 FVM baseline.</p>
+            </article>
+            <article class="audit-card audit-limit">
+              <span class="audit-k">Documented Surrogate Limit</span>
+              <h3>{bood['conserved_tj_rmse']:.2f} °C OOD RMSE Without Escalation</h3>
+              <p>Outside the verified design envelope (e.g., starved flow &lt; 1.4 L/min or severe asymmetric hotspots), point accuracy degrades toward {bood['conserved_tj_rmse']:.2f} °C RMSE even though enthalpy conservation holds to {bood['conserved_energy_leak_pct']:.3f}%.</p>
+            </article>
+            <article class="audit-card">
+              <span class="audit-k">Escalation Boundary</span>
+              <h3>100.0% OOD Recall · {bun['trust_id_certified_pct']}% ID Pass</h3>
+              <p>Any query exceeding regularized Mahalanobis distance <code>MD &gt; 3.94</code> or ensemble spread <code>σ_ens &gt; 1.38 °C</code> automatically fails closed and routes back to the ground-truth FVM solver.</p>
+            </article>
           </div>
 
           <h2 class="subhead">Surrogate vs. Black-Box MLP Benchmark</h2>

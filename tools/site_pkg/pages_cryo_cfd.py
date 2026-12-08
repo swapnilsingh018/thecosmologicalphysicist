@@ -368,6 +368,10 @@ def build_quantum_cfd_ml():
             </tbody>
           </table>
         </div>
+        <figure class="bench-fig" style="margin-top:2rem">
+          <img src="assets/figures/cryo-cfd-pareto-gci.png?v={v('assets/figures/cryo-cfd-pareto-gci.png')}" width="2244" height="880" loading="lazy" alt="Cryo-TPMS topology Pareto trade-off between pressure drop and peak solid temperature alongside 18K to 100K Debye-Kapitza cooldown speedup">
+          <figcaption>Static audit plot generated directly from <code>quantum-cfd/data/ablations.json</code> &amp; <code>verification_gci.json</code>: Graded Gyroid–Tesla Pareto dominance (Nu=98 vs 69) and 6.28× faster 18 K phonon-Kapitza relaxation.</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -463,6 +467,32 @@ def build_quantum_cfd_ml():
           <div class="qc-wide-stage">
             <canvas data-fno-modes width="560" height="175" role="img" aria-label="Animated Fourier bottleneck SpectralConv2d frequency mode lattice"></canvas>
           </div>
+        </div>
+        <figure class="bench-fig" style="margin-top:2rem">
+          <img src="assets/figures/cryo-cfd-pcufno.png?v={v('assets/figures/cryo-cfd-pcufno.png')}" width="2244" height="880" loading="lazy" alt="PC-UFNO vs Baseline U-Net comparison of global first-law enthalpy error and normalized cell divergence across 22 ID and 24 OOD runs">
+          <figcaption>Static test evaluation from <code>quantum-cfd/data/ml_benchmark.json</code>: PC-UFNO reduces global enthalpy balance error 12.5× (42.81% → 3.41% ID; 41.78% → 3.46% OOD) at 509× FVM speedup.</figcaption>
+        </figure>
+        <div class="audit-grid">
+          <article class="audit-card">
+            <span class="audit-k">Compute &amp; Scaling Specs</span>
+            <h3>{ml['models']['pc_ufno']['params']:,} Params · {fno_id['infer_ms_per_case']:.1f} ms vs 6,778 ms FVM</h3>
+            <p>Trained in {ml['models']['pc_ufno']['train_s']:.1f} s on 110 C++17 192×64 fields; achieves {round(ml['speedup_vs_fvm'])}× median wall-clock inference speedup over the conservative FVM solver.</p>
+          </article>
+          <article class="audit-card audit-limit">
+            <span class="audit-k">Where PC-UFNO Degrades</span>
+            <h3>{fno_ood['tmax_mae_k']:.2f} K Worst-Case OOD Wake Error</h3>
+            <p>Global enthalpy closes to {fno_ood['enth_err_pct']:.2f}% OOD, but unseen Re/porosity wake hotspots show {fno_ood['tmax_mae_k']:.2f} K peak T<sub>max</sub> MAE—making hard OOD detection mandatory before deployment.</p>
+          </article>
+          <article class="audit-card">
+            <span class="audit-k">Escalation Boundary &amp; Open Tests</span>
+            <h3>{og['auroc']:.4f} AUROC · {og['ood_recall_at_5pct_fpr']*100:.1f}% OOD Recall</h3>
+            <p>Above calibrated threshold τ₉₅ = {og['tau_95']:.3f} (5% ID FPR), queries escalate to full C++17 Multigrid NS + Kapitza. Public operator tests pass via <code>unittest</code>.</p>
+          </article>
+        </div>
+        <div class="source-strip" aria-label="Public PyTorch invariant operators and unit tests">
+          <a href="https://github.com/swapnilsingh018/thecosmologicalphysicist/blob/main/open-benchmarks/physics_operators.py">open-benchmarks/physics_operators.py (MIT)</a>
+          <a href="https://github.com/swapnilsingh018/thecosmologicalphysicist/blob/main/open-benchmarks/test_invariants.py">open-benchmarks/test_invariants.py (4/4 Pass)</a>
+          <a href="https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/open-benchmarks">Run: python3 -m unittest discover -s open-benchmarks -v</a>
         </div>
       </div>
     </section>

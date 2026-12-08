@@ -31,12 +31,12 @@
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
-  <link rel="stylesheet" href="assets/v3/site.css?v=49d079fb">
+  <link rel="stylesheet" href="assets/v3/site.css?v=aa1dff4e">
   <link rel="stylesheet" href="assets/v3/kinetics.css?v=2ea53aaf">
   <script defer src="assets/v3/site.js?v=cd1c41c1"></script>
   <script defer src="assets/v3/kinetics.js?v=d8930c7e"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
-  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=a8cda7d6">
+  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=51dd4047">
   <script defer src="assets/v3/quantum-cfd.js?v=1d984925"></script>
 </head>
 <body>
@@ -378,6 +378,10 @@
             </tbody>
           </table>
         </div>
+        <figure class="bench-fig" style="margin-top:2rem">
+          <img src="assets/figures/cryo-cfd-pareto-gci.png?v=4c5025ba" width="2244" height="880" loading="lazy" alt="Cryo-TPMS topology Pareto trade-off between pressure drop and peak solid temperature alongside 18K to 100K Debye-Kapitza cooldown speedup">
+          <figcaption>Static audit plot generated directly from <code>quantum-cfd/data/ablations.json</code> &amp; <code>verification_gci.json</code>: Graded Gyroid–Tesla Pareto dominance (Nu=98 vs 69) and 6.28× faster 18 K phonon-Kapitza relaxation.</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -473,6 +477,32 @@
           <div class="qc-wide-stage">
             <canvas data-fno-modes width="560" height="175" role="img" aria-label="Animated Fourier bottleneck SpectralConv2d frequency mode lattice"></canvas>
           </div>
+        </div>
+        <figure class="bench-fig" style="margin-top:2rem">
+          <img src="assets/figures/cryo-cfd-pcufno.png?v=7c3d80f6" width="2244" height="880" loading="lazy" alt="PC-UFNO vs Baseline U-Net comparison of global first-law enthalpy error and normalized cell divergence across 22 ID and 24 OOD runs">
+          <figcaption>Static test evaluation from <code>quantum-cfd/data/ml_benchmark.json</code>: PC-UFNO reduces global enthalpy balance error 12.5× (42.81% → 3.41% ID; 41.78% → 3.46% OOD) at 509× FVM speedup.</figcaption>
+        </figure>
+        <div class="audit-grid">
+          <article class="audit-card">
+            <span class="audit-k">Compute &amp; Scaling Specs</span>
+            <h3>392,704 Params · 13.3 ms vs 6,778 ms FVM</h3>
+            <p>Trained in 283.3 s on 110 C++17 192×64 fields; achieves 509× median wall-clock inference speedup over the conservative FVM solver.</p>
+          </article>
+          <article class="audit-card audit-limit">
+            <span class="audit-k">Where PC-UFNO Degrades</span>
+            <h3>17.93 K Worst-Case OOD Wake Error</h3>
+            <p>Global enthalpy closes to 3.46% OOD, but unseen Re/porosity wake hotspots show 17.93 K peak T<sub>max</sub> MAE—making hard OOD detection mandatory before deployment.</p>
+          </article>
+          <article class="audit-card">
+            <span class="audit-k">Escalation Boundary &amp; Open Tests</span>
+            <h3>0.9470 AUROC · 87.5% OOD Recall</h3>
+            <p>Above calibrated threshold τ₉₅ = 1.917 (5% ID FPR), queries escalate to full C++17 Multigrid NS + Kapitza. Public operator tests pass via <code>unittest</code>.</p>
+          </article>
+        </div>
+        <div class="source-strip" aria-label="Public PyTorch invariant operators and unit tests">
+          <a href="https://github.com/swapnilsingh018/thecosmologicalphysicist/blob/main/open-benchmarks/physics_operators.py">open-benchmarks/physics_operators.py (MIT)</a>
+          <a href="https://github.com/swapnilsingh018/thecosmologicalphysicist/blob/main/open-benchmarks/test_invariants.py">open-benchmarks/test_invariants.py (4/4 Pass)</a>
+          <a href="https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/open-benchmarks">Run: python3 -m unittest discover -s open-benchmarks -v</a>
         </div>
       </div>
     </section>

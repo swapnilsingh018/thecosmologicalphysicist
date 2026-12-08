@@ -424,6 +424,10 @@ def build_fusion_mhd_ml():
             </tbody>
           </table>
         </div>
+        <figure class="bench-fig" style="margin-top:2rem">
+          <img src="assets/figures/fusion-mhd-adjoint-pareto.png?v={v('assets/figures/fusion-mhd-adjoint-pareto.png')}" width="2244" height="880" loading="lazy" alt="HELIX-FCI-3D liquid-metal blanket Pareto curve alongside 12-iteration discrete adjoint convergence reducing pressure drop and peak thermal stress">
+          <figcaption>Static audit plot generated directly from <code>fusion-mhd/data/ablations.json</code>: HELIX-FCI decouples 487 kPa bare-wall MHD drag down to 84.2 kPa while cutting Eurofer97 peak stress below 455 MPa across 12 adjoint iterations.</figcaption>
+        </figure>
       </div>
     </section>
 
@@ -486,6 +490,32 @@ def build_fusion_mhd_ml():
               <tr class="hi"><td><strong>GaugeCurl-FNO (Severe OOD)</strong></td><td class="num">{ml['models']['gauge_curl_fno']['params']:,}</td><td class="num"><strong>{gf_ood['div_u_nd']:.2e} (Exact)</strong></td><td class="num"><strong>{gf_ood['div_j_nd']:.1f} (Exact)</strong></td><td class="num"><strong>{gf_ood['temp_mae_k']:.2f} K</strong></td><td class="num">{gf_ood['stress_peak_mae_mpa']:.1f} MPa</td><td class="num">{gf_ood['dp_rel_err_pct']:.1f}%</td><td class="num">{gf_ood['infer_ms_per_case']:.2f} ms (100% Gated)</td></tr>
             </tbody>
           </table>
+        </div>
+        <figure class="bench-fig" style="margin-top:2rem">
+          <img src="assets/figures/fusion-mhd-gaugecurl.png?v={v('assets/figures/fusion-mhd-gaugecurl.png')}" width="2244" height="880" loading="lazy" alt="GaugeCurl-FNO exact zero fluid and current divergence compared against Baseline ResUNet violation and wall thermal field MAE">
+          <figcaption>Static test evaluation from <code>fusion-mhd/data/ml_benchmark.json</code>: GaugeCurl-FNO guarantees exact div(u) = 0 and div(J) = 0 across all ID and 11.1 T OOD runs while cutting OOD thermal MAE from 17.39 K to 7.90 K.</figcaption>
+        </figure>
+        <div class="audit-grid">
+          <article class="audit-card">
+            <span class="audit-k">Compute &amp; Scaling Specs</span>
+            <h3>{ml['models']['gauge_curl_fno']['params']:,} Params · {gf_id['infer_ms_per_case']:.2f} ms vs 14.1 s FVM</h3>
+            <p>Delivering {round(ml['speedup_vs_fvm']):,}× acceleration over the 4-physics C++17 MHD/elasticity FVM solver across 80 training, 14 ID, and 14 severe 11.1 T OOD configurations.</p>
+          </article>
+          <article class="audit-card audit-limit">
+            <span class="audit-k">Honest Trade-Off &amp; Limit</span>
+            <h3>{gf_ood['stress_peak_mae_mpa']:.1f} MPa OOD Peak Stress MAE</h3>
+            <p>Hard streamfunction-curl constraints lock div(u)=div(J)=0 and halve thermal error, but unfiltered von Mises stress peaks show {gf_ood['stress_peak_mae_mpa']:.1f} MPa OOD MAE vs {un_ood['stress_peak_mae_mpa']:.1f} MPa on ResUNet.</p>
+          </article>
+          <article class="audit-card">
+            <span class="audit-k">9D Gate &amp; Reproducible Tests</span>
+            <h3>{og['auroc']:.3f} AUROC · 100% OOD Escalation</h3>
+            <p>A 9-parameter Mahalanobis gate flags extreme field/dose extrapolations cleanly so structural peak stress never goes unverified by C++17 elasticity. Public PyTorch primitives run open-source.</p>
+          </article>
+        </div>
+        <div class="source-strip" aria-label="Public GaugeCurl-FNO invariant operators and unit tests">
+          <a href="https://github.com/swapnilsingh018/thecosmologicalphysicist/blob/main/open-benchmarks/physics_operators.py">open-benchmarks/physics_operators.py (GaugeCurl2D)</a>
+          <a href="https://github.com/swapnilsingh018/thecosmologicalphysicist/blob/main/open-benchmarks/test_invariants.py">open-benchmarks/test_invariants.py (4/4 Pass)</a>
+          <a href="https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/open-benchmarks">Run: python3 -m unittest discover -s open-benchmarks -v</a>
         </div>
       </div>
     </section>
