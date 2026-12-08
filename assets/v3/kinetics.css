@@ -10,11 +10,11 @@
   position: absolute;
   left: 0;
   bottom: -1px;
-  height: 1.5px;
+  height: 1px;
   width: calc(var(--scroll, 0) * 100%);
-  background: var(--grad);
+  background: var(--disk);
   pointer-events: none;
-  opacity: .92;
+  opacity: .55;
   transition: width .08s linear;
 }
 .site-header[data-transparent]:not(.is-solid):not(.is-open)::after { opacity: 0; }
@@ -35,36 +35,13 @@
   padding: clamp(1.5rem, 3vw, 2rem);
   border: 1px solid var(--rule);
   border-radius: var(--r-md);
-  background: radial-gradient(120% 80% at 88% 0%, rgba(255, 179, 71, 0.14), transparent 58%), radial-gradient(90% 80% at 0% 100%, rgba(255, 107, 74, 0.06), transparent 60%), var(--surface);
-  box-shadow: var(--shadow-card);
+  background: var(--surface);
   overflow: hidden;
-  transition: border-color .28s var(--ease), background .28s var(--ease), box-shadow .35s var(--ease), transform .35s var(--ease);
-}
-.dual-card::before,
-.work-card a::before,
-.metrics > div::before {
-  content: "";
-  position: absolute;
-  left: 8%;
-  right: 8%;
-  top: 0;
-  height: 1.5px;
-  background: linear-gradient(90deg, transparent, #ffe29f 32%, #ffb347 55%, #ff6b4a 78%, transparent);
-  opacity: .92;
-  box-shadow: 0 0 12px rgba(255, 179, 71, 0.45);
-  pointer-events: none;
-  transition: left .35s var(--ease), right .35s var(--ease), opacity .35s var(--ease);
+  transition: border-color .22s ease, background .22s ease;
 }
 .work-card a,
 .metrics > div {
   position: relative;
-}
-.dual-card:hover::before,
-.work-card a:hover::before,
-.metrics > div:hover::before {
-  left: 2%;
-  right: 2%;
-  opacity: 1;
 }
 .dual-card::after,
 .honours li::after {
@@ -74,15 +51,13 @@
   pointer-events: none;
   opacity: 0;
   transition: opacity .32s var(--ease);
-  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 64%);
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 65%);
   z-index: 0;
 }
 .dual-card > * { position: relative; z-index: 1; }
 .dual-card:hover {
-  border-color: rgba(255, 179, 71, 0.62);
+  border-color: var(--rule-2);
   background: var(--surface-2);
-  box-shadow: var(--shadow-hover);
-  transform: translateY(-2px);
 }
 .dual-card:hover::after,
 .honours li:hover::after { opacity: 1; }
@@ -134,42 +109,29 @@
 .metrics > div {
   position: relative;
   overflow: hidden;
-  transition: border-color .28s var(--ease), background .28s var(--ease), transform .3s var(--ease), box-shadow .35s var(--ease);
-}
-.metrics > div::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity .3s var(--ease);
-  background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), var(--glow), transparent 65%);
+  transition: border-color .22s ease, background .22s ease;
 }
 .metrics > div:hover {
-  border-color: rgba(255, 179, 71, 0.56);
+  border-color: var(--rule-2);
   background: var(--surface-2);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-hover);
 }
-.metrics > div:hover::after { opacity: 1; }
 
-/* Selected Work & Portrait museum framing */
+/* Selected Work & Portrait minimalist framing */
 .work-card .card-kind {
   display: inline-block;
   align-self: flex-start;
-  padding: .26rem .62rem;
-  border-radius: 999px;
-  border: 1px solid rgba(255, 179, 71, 0.42);
-  background: rgba(255, 179, 71, 0.12);
-  color: var(--disk);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink-3);
   font: 500 .74rem/1.2 var(--sans);
-  letter-spacing: .04em;
+  letter-spacing: .06em;
   text-transform: uppercase;
-  margin-bottom: 1.1rem;
+  margin-bottom: .9rem;
 }
 :root[data-theme="light"] .work-card .card-kind {
-  border-color: rgba(163, 83, 20, 0.28);
-  background: rgba(163, 83, 20, 0.07);
+  border: 0;
+  background: none;
 }
 .work-card .card-org {
   border-top: 1px solid var(--rule);

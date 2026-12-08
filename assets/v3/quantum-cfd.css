@@ -110,17 +110,17 @@
   border-bottom: 1px solid var(--rule);
   overflow: hidden;
   isolation: isolate;
-  --ink: #f5efe4;
-  --ink-2: #cdc5b7;
-  --ink-3: #999082;
-  --rule: #353027;
-  --rule-2: #574e3f;
-  --disk: #ffb347;
-  --cyan: #56ccf2;
+  --ink: #eae6de;
+  --ink-2: #a8a298;
+  --ink-3: #6e6960;
+  --rule: #1a1917;
+  --rule-2: #2b2925;
+  --disk: #d49b54;
+  --cyan: #6cb8d6;
   --on-ink: #000;
-  --surface: linear-gradient(166deg, #16110b 0%, #090806 60%, #030303 100%);
-  --surface-2: linear-gradient(166deg, #21180e 0%, #100c08 100%);
-  --tint: rgba(255, 224, 178, 0.085);
+  --surface: #050505;
+  --surface-2: #0a0a0a;
+  --tint: rgba(255, 255, 255, 0.03);
 }
 
 .qc-hero-canvas {
