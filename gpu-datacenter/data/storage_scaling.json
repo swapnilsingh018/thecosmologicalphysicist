@@ -1,0 +1,93 @@
+{
+  "jedec_limit_c": 85.0,
+  "gb_per_tier": 32.0,
+  "max_uniform_tiers": 8,
+  "max_coupled_tiers": 32,
+  "capacity_gain_pct": 300.0,
+  "sweep": [
+    {
+      "n_tiers": 8,
+      "raw_capacity_gb": 256.0,
+      "uniform_t_mem_c": 121.56171866367436,
+      "coupled_t_mem_c": 75.31121595128462,
+      "uniform_leak_ref_w": 453.4781576045043,
+      "coupled_leak_ref_w": 152.9543509480185,
+      "uniform_retention_min_x": 0.04279388185041549,
+      "coupled_retention_min_x": 2.575248063297409,
+      "uniform_jedec_ok": false,
+      "coupled_jedec_ok": true
+    },
+    {
+      "n_tiers": 12,
+      "raw_capacity_gb": 384.0,
+      "uniform_t_mem_c": 128.47382233605953,
+      "coupled_t_mem_c": 73.61780354418329,
+      "uniform_leak_ref_w": 679.355053533509,
+      "coupled_leak_ref_w": 152.01851954200615,
+      "uniform_retention_min_x": 0.025156356741658642,
+      "coupled_retention_min_x": 3.0547745126085917,
+      "uniform_jedec_ok": false,
+      "coupled_jedec_ok": true
+    },
+    {
+      "n_tiers": 16,
+      "raw_capacity_gb": 512.0,
+      "uniform_t_mem_c": 140.73583159264928,
+      "coupled_t_mem_c": 72.52969473380034,
+      "uniform_leak_ref_w": 850.4397113546073,
+      "coupled_leak_ref_w": 155.8628688663443,
+      "uniform_retention_min_x": 0.010239775072728616,
+      "coupled_retention_min_x": 3.412042623319164,
+      "uniform_jedec_ok": false,
+      "coupled_jedec_ok": true
+    },
+    {
+      "n_tiers": 20,
+      "raw_capacity_gb": 640.0,
+      "uniform_t_mem_c": 156.2168318659373,
+      "coupled_t_mem_c": 71.82249136169952,
+      "uniform_leak_ref_w": 1015.9475958418203,
+      "coupled_leak_ref_w": 163.48621214324166,
+      "uniform_retention_min_x": 0.003542430058248612,
+      "coupled_retention_min_x": 3.6677260334565376,
+      "uniform_jedec_ok": false,
+      "coupled_jedec_ok": true
+    },
+    {
+      "n_tiers": 24,
+      "raw_capacity_gb": 768.0,
+      "uniform_t_mem_c": 172.9098840801562,
+      "coupled_t_mem_c": 72.42758297952787,
+      "uniform_leak_ref_w": 1182.841585783087,
+      "coupled_leak_ref_w": 174.59648688351817,
+      "uniform_retention_min_x": 0.0012248254110890388,
+      "coupled_retention_min_x": 3.447765858621475,
+      "uniform_jedec_ok": false,
+      "coupled_jedec_ok": true
+    },
+    {
+      "n_tiers": 28,
+      "raw_capacity_gb": 896.0,
+      "uniform_t_mem_c": 190.56823580486866,
+      "coupled_t_mem_c": 75.11914109385373,
+      "uniform_leak_ref_w": 1381.2813224979316,
+      "coupled_leak_ref_w": 189.37082786143299,
+      "uniform_retention_min_x": 0.0004328312317759918,
+      "coupled_retention_min_x": 2.625393445970797,
+      "uniform_jedec_ok": false,
+      "coupled_jedec_ok": true
+    },
+    {
+      "n_tiers": 32,
+      "raw_capacity_gb": 1024.0,
+      "uniform_t_mem_c": 222.6881137819645,
+      "coupled_t_mem_c": 78.07911746302267,
+      "uniform_leak_ref_w": 1802.560675810031,
+      "coupled_leak_ref_w": 208.4481641164339,
+      "uniform_retention_min_x": 7.890181354248881e-05,
+      "coupled_retention_min_x": 1.9549842104177095,
+      "uniform_jedec_ok": false,
+      "coupled_jedec_ok": true
+    }
+  ]
+}

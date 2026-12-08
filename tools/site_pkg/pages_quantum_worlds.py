@@ -620,9 +620,10 @@ def build_quantum_lab():
           <h1>Quantum &amp; Multiphysics Lab</h1>
           <p class="lede">One continuous computational thread linking unitary wave mechanics and spacetime horizons with 18 K cryogenic phonon transport and 800 K / 10 T liquid-metal fusion magnetohydrodynamics, adjoint shape discovery, and gauge-exact neural operators.</p>
           <div class="actions">
-            <a class="btn btn-primary" href="fusion-mhd-ml.html">Open Fusion MHD × Adjoint</a>
-            <a class="btn" href="quantum-cfd-ml.html">Open Cryo-CFD × ML</a>
-            <a class="btn" href="quantum-worlds.html">Open Quantum Worlds</a>
+            <a class="btn btn-primary" href="gpu-datacenter-physics.html">Diff Datacenter Co-Design</a>
+            <a class="btn" href="fusion-mhd-ml.html">Fusion MHD × Adjoint</a>
+            <a class="btn" href="quantum-cfd-ml.html">Cryo-CFD × ML</a>
+            <a class="btn" href="quantum-worlds.html">Quantum Worlds</a>
           </div>
         </div>
         <aside class="qc-hero-card" aria-label="Unified physical regimes and solver benchmarks">

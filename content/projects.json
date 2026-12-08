@@ -18,6 +18,36 @@
  ],
  "projects": [
   {
+   "slug": "gpu-datacenter-physics",
+   "href": "gpu-datacenter-physics.html",
+   "field": "engineering",
+   "kind": "engineering",
+   "title": "DiffCool-3D: Differentiable Datacenter Cooling × 32-Hi Storage Co-Design",
+   "headline": "+300% stackable 3D memory density below 85 °C & 852 W/socket saved via IFT adjoints",
+   "question": "Can GPU-portable differentiable FVM co-design break the electro-thermal-retention runaway ceiling locking future 3D HBM and near-storage modules at 8-Hi?",
+   "summary": "A PyTorch vectorized differentiable 3D electro-thermal-fluidic solver coupling Carman–Kozeny porous cold plates, CMOS static leakage, JEDEC DRAM refresh doubling, and Arrhenius charge retention (Ea = 1.05 eV) with O(1)-memory Implicit Adjoints (4.35e-6 vs FD) and Physics-Constrained Spectral Neural Operators.",
+   "results": [
+    [
+     "+300%",
+     "stackable 3D memory tiers ≤ 85 °C (8-Hi → 32-Hi · 1,024 GB/brick)"
+    ],
+    [
+     "-84.4 K",
+     "runaway arrest at 2.15 kW (156.2 °C → 71.8 °C, saving 852.4 W)"
+    ],
+    [
+     "4.35e-6",
+     "IFT adjoint vs central finite difference & 5.4e-6% DC-NO enthalpy error"
+    ]
+   ],
+   "tools": "PyTorch Differentiable FVM, IFT-CG/BiCGSTAB Adjoints, Spectral FNO, Arrhenius Retention",
+   "period": "2026",
+   "institution": "Independent computational physics lab",
+   "location": "Florence, Italy",
+   "role": "Lead Simulation & AI Systems Architect",
+   "featured": 1
+  },
+  {
    "slug": "thermal-digital-twin",
    "field": "engineering",
    "kind": "engineering",
@@ -52,7 +82,7 @@
    "location": "Florence, Italy",
    "role": "Lead architect and developer",
    "repo": "https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/thermal-twin",
-   "featured": 1
+   "featured": 2
   },
   {
    "slug": "quantum-cfd-ml",
@@ -82,7 +112,7 @@
    "institution": "Independent computational multiphysics lab",
    "location": "Florence, Italy",
    "role": "Lead CFD & ML Researcher",
-   "featured": 2
+   "featured": 3
   },
   {
    "slug": "fusion-mhd-ml",
@@ -112,7 +142,7 @@
    "institution": "Independent computational multiphysics lab",
    "location": "Florence, Italy",
    "role": "Lead MHD & Operator Learning Researcher",
-   "featured": 3
+   "featured": 4
   },
   {
    "slug": "recollapse",
@@ -784,7 +814,7 @@
    "headline": "6 dB quieter airfoils, wind-tunnel validated",
    "tools": "RANS SST k–ω, FW–H acoustics, wind tunnel",
    "kind": "engineering",
-   "featured": 4
+   "featured": 0
   },
   {
    "slug": "deep-space-power",

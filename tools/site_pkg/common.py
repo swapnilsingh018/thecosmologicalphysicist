@@ -136,7 +136,7 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
 
 
 def header(active, prefix="", transparent=False):
-    qw_cur = ' aria-current="page"' if active in ("quantum", "quantum-lab", "quantum-cfd-ml", "fusion-mhd-ml") else ""
+    qw_cur = ' aria-current="page"' if active in ("quantum", "quantum-lab", "quantum-cfd-ml", "fusion-mhd-ml", "gpu-datacenter-physics") else ""
     qw_logo = (
         '<svg class="ico-qw" viewBox="0 0 20 20" aria-hidden="true">'
         '<circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.25" opacity="0.55"/>'
@@ -179,6 +179,7 @@ def footer(prefix=""):
     pages = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in
                     [("Work", "work.html"), ("Commercial impact", "impact.html"),
                      ("Multiphysics Hub", "quantum-lab.html"),
+                     ("Diff Datacenter Physics", "gpu-datacenter-physics.html"),
                      ("Quantum Cryo-CFD × ML", "quantum-cfd-ml.html"), ("Fusion MHD × Adjoint ML", "fusion-mhd-ml.html"),
                      ("Quantum worlds", "quantum-worlds.html"), ("Research", "research.html"), ("Publications", "publications.html"),
                      ("Interactive lab", "lab.html"), ("About", "about.html")])
@@ -621,6 +622,7 @@ def _quantum_portal_bar(active_track, anchor_html=""):
     p_qw = ' aria-current="page"' if active_track == "qw" else ""
     p_cfd = ' aria-current="page"' if active_track == "cfd" else ""
     p_fus = ' aria-current="page"' if active_track == "fusion" else ""
+    p_dc = ' aria-current="page"' if active_track == "datacenter" else ""
     return f"""
     <nav class="qc-portal-bar" aria-label="Quantum &amp; Multiphysics Switcher">
       <div class="wrap qc-portal-inner">
@@ -629,6 +631,7 @@ def _quantum_portal_bar(active_track, anchor_html=""):
           <a class="qc-track-pill" href="quantum-worlds.html"{p_qw}><span class="qc-track-dot"></span><span>Track I · Quantum Worlds</span></a>
           <a class="qc-track-pill" href="quantum-cfd-ml.html"{p_cfd}><span class="qc-track-dot cyan"></span><span>Track II · Cryo-TPMS CFD × ML</span></a>
           <a class="qc-track-pill" href="fusion-mhd-ml.html"{p_fus}><span class="qc-track-dot emerald"></span><span>Track III · Fusion MHD × Adjoint</span></a>
+          <a class="qc-track-pill" href="gpu-datacenter-physics.html"{p_dc}><span class="qc-track-dot cyan"></span><span>Track IV · Diff Datacenter</span></a>
         </div>
         <ul class="qc-anchor-links">{anchor_html}</ul>
       </div>
@@ -660,8 +663,8 @@ def build_redirects():
 
 def build_sitemap():
     pri = {"index.html": ("weekly", "1.0"), "services.html": ("monthly", "0.9"), "impact.html": ("monthly", "0.9"),
-           "quantum-lab.html": ("weekly", "0.95"), "quantum-cfd-ml.html": ("weekly", "0.95"),
-           "fusion-mhd-ml.html": ("weekly", "0.95"),
+           "quantum-lab.html": ("weekly", "0.95"), "gpu-datacenter-physics.html": ("weekly", "0.95"),
+           "quantum-cfd-ml.html": ("weekly", "0.95"), "fusion-mhd-ml.html": ("weekly", "0.95"),
            "research.html": ("monthly", "0.9"), "quantum-worlds.html": ("monthly", "0.9"),
            "publications.html": ("weekly", "0.9"), "work.html": ("monthly", "0.8"),
            "about.html": ("monthly", "0.8"), "lab.html": ("monthly", "0.8"), "contact.html": ("yearly", "0.6")}

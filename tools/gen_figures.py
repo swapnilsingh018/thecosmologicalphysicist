@@ -343,10 +343,138 @@ def make_fusion_mhd():
     plt.close(fig)
 
 
+def make_gpu_datacenter():
+    dc_data = ROOT / "gpu-datacenter/data"
+    ver = json.loads((dc_data / "verification.json").read_text("utf8"))
+    par = json.loads((dc_data / "codesign_pareto.json").read_text("utf8"))
+    sto = json.loads((dc_data / "storage_scaling.json").read_text("utf8"))
+    sci = json.loads((dc_data / "sciml_benchmark.json").read_text("utf8"))
+
+    # 1. Coupled 3D Adjoint Trajectory + Uniform vs Coupled 2D Hotspot Comparison
+    traj = par["adjoint_trajectory"]
+    iters = [r["iter"] for r in traj]
+    tmem_h = [r["t_max_mem_c"] for r in traj]
+    leak_h = [r["p_leak_refresh_w"] for r in traj]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.4, 4.1), facecolor=BG)
+    fig.subplots_adjust(left=0.08, right=0.91, top=0.84, bottom=0.17, wspace=0.30)
+    ax1.plot(iters, tmem_h, "-o", color=AMBER, lw=2.2, ms=4.8, label="Peak 3D-Memory Tmax (°C)")
+    ax1.axhline(85.0, color=EMERALD, ls="--", lw=1.2, label="JEDEC 85 °C Limit")
+    _style(ax1, "1. Implicit Adjoint Trajectory (20-Hi · 2.15 kW)", "Adjoint Iteration", "Peak Memory Temperature (°C)")
+    ax1.set_ylim(55, 175)
+    ax1_r = ax1.twinx()
+    ax1_r.plot(iters, leak_h, "--s", color=ROSE, lw=1.6, ms=4.2, label="Leakage + Refresh (W)")
+    ax1_r.tick_params(colors=ROSE, labelsize=8.0)
+    ax1_r.set_ylabel("Leakage + Refresh Power (W)", color=ROSE, fontsize=8.4)
+    ax1_r.spines["right"].set_color(GRID)
+    h1, l1 = ax1.get_legend_handles_labels()
+    h2, l2 = ax1_r.get_legend_handles_labels()
+    ax1.legend(h1 + h2, l1 + l2, loc="upper right", frameon=True, facecolor=BG, edgecolor=GRID, labelcolor=INK, fontsize=7.3)
+
+    # Right: Side-by-side 2D Coupled field & porosity overlay contours
+    t_coup = np.array(par["fields_20x20"]["t_mem_coupled_c"])
+    eps_c = np.array(par["fields_20x20"]["eps_coupled"])
+    im = ax2.imshow(t_coup, origin="lower", cmap="inferno", aspect="auto", extent=[0, 40, 0, 40])
+    cs = ax2.contour(np.linspace(0, 40, 20), np.linspace(0, 40, 20), eps_c, levels=5, colors="#082f49", linewidths=1.25, alpha=0.9)
+    lbls = ax2.clabel(cs, inline=True, fontsize=7.0, fmt="ε=%.2f")
+    for txt in lbls:
+        txt.set_color("#f8fafc")
+        txt.set_bbox(dict(boxstyle="round,pad=0.14", fc="#080808", ec="none", alpha=0.72))
+    _style(ax2, f"2. Co-Designed T_mem (°C) & Graded Porosity ε(x,y)", "Chip Channel X (mm)", "Chip Span Y (mm)")
+    ax2.grid(False)
+    cbar = fig.colorbar(im, ax=ax2, fraction=0.046, pad=0.04)
+    cbar.ax.tick_params(colors=MUTED, labelsize=7.8)
+    cbar.set_label("3D Tier Temp (°C)", color=MUTED, fontsize=8.0)
+
+    u0, c0 = par["uniform"], par["coupled_codesign"]
+    fig.suptitle(f"Differentiable 3D Fluid–TSV Co-Design — Runaway Arrested ({u0['t_max_mem_c']:.1f}°C → {c0['t_max_mem_c']:.1f}°C) & {u0['p_leak_refresh_w'] - c0['p_leak_refresh_w']:.0f} W Saved",
+                 color=INK, fontsize=10.3, x=0.08, ha="left", y=0.96)
+    fig.savefig(OUT / "dc-codesign-pareto.png", dpi=220, facecolor=BG)
+    plt.close(fig)
+
+    # 2. Memory/Storage Tier Scaling (8-Hi -> 32-Hi) & Arrhenius Retention Gain
+    sw = sto["sweep"]
+    tiers = [r["n_tiers"] for r in sw]
+    cap_gb = [r["raw_capacity_gb"] for r in sw]
+    tu = [r["uniform_t_mem_c"] for r in sw]
+    tc = [r["coupled_t_mem_c"] for r in sw]
+    ru = [r["uniform_retention_min_x"] for r in sw]
+    rc = [r["coupled_retention_min_x"] for r in sw]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.4, 4.1), facecolor=BG)
+    fig.subplots_adjust(left=0.08, right=0.97, top=0.84, bottom=0.17, wspace=0.28)
+    ax1.plot(tiers, tu, "--o", color=ROSE, lw=2.0, ms=5.2, label="Uniform Cold Plate + TSVs")
+    ax1.plot(tiers, tc, "-s", color=EMERALD, lw=2.3, ms=5.4, label="DiffCool-3D Coupled Co-Design")
+    ax1.axhline(85.0, color=AMBER, ls=":", lw=1.4, label="85 °C JEDEC Reliability Wall")
+    _style(ax1, "1. Vertical Memory Stacking vs 85 °C Ceiling", "Stacked Memory / 3D-NAND Tiers (Hi)", "Peak Memory Tier Temp (°C)")
+    ax1.set_xticks(tiers)
+    ax1.set_xticklabels([f"{t}-Hi\n({g:.0f}GB)" for t, g in zip(tiers, cap_gb)], fontsize=7.2)
+    ax1.set_ylim(50, 230)
+    ax1.legend(loc="upper left", frameon=True, facecolor=BG, edgecolor=GRID, labelcolor=INK, fontsize=7.5)
+
+    ax2.semilogy(tiers, [max(v, 1e-5) for v in ru], "--o", color=ROSE, lw=2.0, ms=5.2, label="Uniform Retention Multiplier")
+    ax2.semilogy(tiers, [max(v, 1e-5) for v in rc], "-s", color=CYAN, lw=2.3, ms=5.4, label="DiffCool-3D Retention Multiplier")
+    ax2.axhline(1.0, color=AMBER, ls=":", lw=1.3, label="Nominal 85 °C Target (1.0×)")
+    _style(ax2, "2. Arrhenius Charge-Retention Lifetime (Ea = 1.05 eV)", "Stacked Memory / 3D-NAND Tiers (Hi)", "Min Retention Multiplier τ / τ₈₅°C (Log)")
+    ax2.set_xticks(tiers)
+    ax2.set_xticklabels([f"{t}-Hi" for t in tiers], fontsize=8.0)
+    ax2.set_ylim(5e-5, 25)
+    ax2.legend(loc="lower left", frameon=True, facecolor=BG, edgecolor=GRID, labelcolor=INK, fontsize=7.5)
+
+    fig.suptitle(f"3D Storage Capacity Scaling at Fixed 18.5 kPa Loop — {sto['max_uniform_tiers']}-Hi → {sto['max_coupled_tiers']}-Hi (+{sto['capacity_gain_pct']:.0f}% Density Below 85 °C)",
+                 color=INK, fontsize=10.3, x=0.08, ha="left", y=0.96)
+    fig.savefig(OUT / "dc-storage-scaling.png", dpi=220, facecolor=BG)
+    plt.close(fig)
+
+    # 3. Verification (3-Grid GCI + First-Law Surrogate Enthalpy & MAE)
+    g = ver["roache_grids"]
+    cnn, dcno = sci["baseline_cnn"], sci["dc_no"]
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.4, 4.1), facecolor=BG)
+    fig.subplots_adjust(left=0.08, right=0.97, top=0.84, bottom=0.17, wspace=0.28)
+    ns = [r["n"] for r in g]
+    tmm = [r["t_max_mem_c"] for r in g]
+    t_ext = ver["roache_gci"]["t_max_mem_c"]["f_extrap"]
+    ax1.plot(ns, tmm, "-o", color=CYAN, lw=2.2, ms=6, label="Coupled 3-Tier FVM Peak")
+    ax1.axhline(t_ext, color=AMBER, ls="--", lw=1.3, label=f"Richardson Limit ({t_ext:.2f} °C)")
+    for ni, ti in zip(ns, tmm):
+        ax1.annotate(f"{ti:.2f} °C", (ni, ti), textcoords="offset points", xytext=(0, 8), ha="center", color=INK, fontsize=8.0)
+    _style(ax1, f"1. 3-Grid Roache GCI ({ver['roache_gci']['t_max_mem_c']['gci_fine_pct']:.2f}% Fine · p={ver['roache_gci']['t_max_mem_c']['p_obs']:.2f})",
+           "Resolution N × N (32² → 128²)", "Peak 3D Memory Temperature (°C)")
+    ax1.set_xticks(ns)
+    ax1.set_xticklabels(["32×32", "64×64", "128×128"])
+    ax1.set_ylim(72.0, 74.8)
+    ax1.legend(loc="upper right", frameon=True, facecolor=BG, edgecolor=GRID, labelcolor=INK, fontsize=7.6)
+
+    x = np.arange(2)
+    w = 0.34
+    e_cnn = [max(cnn["id"]["enthalpy_rel_err_pct"], 1e-6), max(cnn["ood"]["enthalpy_rel_err_pct"], 1e-6)]
+    e_dc = [max(dcno["id"]["enthalpy_rel_err_pct"], 1e-6), max(dcno["ood"]["enthalpy_rel_err_pct"], 1e-6)]
+    b1 = ax2.bar(x - w/2, e_cnn, w, color=ROSE, label="Black-Box CNN")
+    b2 = ax2.bar(x + w/2, e_dc, w, color=EMERALD, label="Physics-Constrained DC-NO")
+    ax2.set_yscale("log")
+    for bars, col in [(b1, ROSE), (b2, EMERALD)]:
+        for rect in bars:
+            h = rect.get_height()
+            lbl = f"{h:.1f}%" if h > 0.1 else f"{h:.1e}%"
+            ax2.text(rect.get_x() + rect.get_width()/2, h * 1.45, lbl, ha="center", va="bottom", color=col, fontsize=7.8)
+    _style(ax2, f"2. First-Law Closure & Gate ({sci['ood_trust_gate']['auroc']:.3f} AUROC)", "Evaluation Regime", "Exit Enthalpy Violation (% — Log)")
+    ax2.set_xticks(x)
+    ax2.set_xticklabels([f"In-Dist (16 · {dcno['id']['t_mem_mae_k']:.2f}K MAE)", "Severe OOD (16 · 100% Gated)"], fontsize=8.0)
+    ax2.set_ylim(1e-6, 12000)
+    ax2.legend(loc="upper right", frameon=True, facecolor=BG, edgecolor=GRID, labelcolor=INK, fontsize=7.5)
+
+    fig.suptitle(f"Verification & Surrogate Audit — AD vs FD ({ver['adjoint_check']['max_rel_err_eps']:.2e}) · Sub-0.5% GCI · 10⁶× Tighter Conservation",
+                 color=INK, fontsize=10.2, x=0.08, ha="left", y=0.96)
+    fig.savefig(OUT / "dc-sciml-verification.png", dpi=220, facecolor=BG)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     make_gci()
     make_conservation()
     make_bayesian()
     make_cryo_cfd()
     make_fusion_mhd()
-    print("Generated 7 verified static figures in", OUT)
+    make_gpu_datacenter()
+    print("Generated 10 verified static figures in", OUT)
