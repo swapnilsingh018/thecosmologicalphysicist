@@ -30,19 +30,19 @@
       };
     }
     return {
-      bg: '#0a0b0e',
-      plotBg: '#0f1014',
-      grid: 'rgba(236, 231, 221, 0.09)',
-      axis: 'rgba(236, 231, 221, 0.24)',
+      bg: '#050505',
+      plotBg: '#080706',
+      grid: 'rgba(236, 231, 221, 0.08)',
+      axis: 'rgba(236, 231, 221, 0.22)',
       ink: '#ece7dd',
-      muted: '#888277',
-      cyan: '#86b6d9',
-      emerald: '#64bf97',
-      coral: '#d87c65',
+      muted: '#8b857a',
+      cyan: '#7db4d8',
+      emerald: '#57bfa1',
+      coral: '#d4795d',
       amber: '#e3a764',
-      violet: '#b09fd6',
-      card: 'rgba(18, 19, 24, 0.96)',
-      cardBorder: 'rgba(236, 231, 221, 0.20)',
+      violet: '#b69fd8',
+      card: 'rgba(11, 10, 8, 0.96)',
+      cardBorder: 'rgba(236, 231, 221, 0.16)',
     };
   }
 
@@ -254,7 +254,7 @@
       t += 0.028;
       advect(1);
       const { ctx, w, h } = sizeCanvas(canvas, 520, 220);
-      ctx.fillStyle = '#070709'; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, w, h);
       ctx.globalAlpha = 0.78; ctx.drawImage(heat, 0, 0, w, h); ctx.globalAlpha = 1;
 
       // Subtle pulsing toroidal magnetic flux lines
@@ -1243,7 +1243,7 @@
 
       if (cMorph) {
         const { ctx, w, h } = sizeCanvas(cMorph, 520, 240);
-        ctx.fillStyle = '#0a0b0e'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#050505'; ctx.fillRect(0, 0, w, h);
         const topHead = 30;
         const innerH = h - topHead - 8;
         const wallH = innerH * 0.14;
@@ -1516,7 +1516,7 @@
       {
         const { ctx, w, h } = sizeCanvas(cFld, 540, 220);
         const uMx = isErr ? 0.16 : Math.max(...sc.u_true, 0.4);
-        ctx.fillStyle = '#0a0b0e'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#050505'; ctx.fillRect(0, 0, w, h);
         const pW = w - 60, pH = h - 18;
         ctx.drawImage(buildHeatmap(uArr, mat, nx, ny, 0, uMx, isErr ? errorColor : lorentzCyanColor, isErr ? 'all' : 'fluid'), 6, 6, pW, pH);
         if (!isErr) {

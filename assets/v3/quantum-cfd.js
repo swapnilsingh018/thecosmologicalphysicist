@@ -19,11 +19,11 @@
         wireframe: 'rgba(29,26,22,0.20)',
       }
     : {
-        bg: '#0a0b0e', panel: '#121318', grid: 'rgba(236,231,221,0.08)', axis: 'rgba(236,231,221,0.20)',
-        ink: '#ece7dd', muted: '#888277', amber: '#e3a764', cyan: '#86b6d9',
-        emerald: '#64bf97', coral: '#d87c65', warn: '#e3a764',
-        nodeFill: 'rgba(18,19,24,0.95)', nodeStroke: 'rgba(236,231,221,0.22)',
-        cyanSoft: 'rgba(134,182,217,0.16)', amberSoft: 'rgba(227,167,100,0.18)',
+        bg: '#050505', panel: '#080706', grid: 'rgba(236,231,221,0.07)', axis: 'rgba(236,231,221,0.18)',
+        ink: '#ece7dd', muted: '#8b857a', amber: '#e3a764', cyan: '#7db4d8',
+        emerald: '#57bfa1', coral: '#d4795d', warn: '#e3a764',
+        nodeFill: 'rgba(11,10,8,0.96)', nodeStroke: 'rgba(236,231,221,0.22)',
+        cyanSoft: 'rgba(125,180,216,0.15)', amberSoft: 'rgba(227,167,100,0.18)',
         wireframe: 'rgba(236,231,221,0.16)',
       };
 
@@ -701,7 +701,7 @@
     const drawPoroStrip = () => {
       if (!poroChart) return;
       const { ctx, w, h } = sizeCanvas(poroChart, 680, 118);
-      ctx.fillStyle = '#0a0b0e';
+      ctx.fillStyle = '#050505';
       ctx.fillRect(0, 0, w, h);
       const pL = 44, pR = w - 16, pT = 22, pB = h - 18;
       // Hotspot footprint band [0.16, 0.78]
@@ -765,7 +765,7 @@
       }
 
       const { ctx, w, h } = sizeCanvas(canvas, 680, 380);
-      ctx.fillStyle = '#0a0b0e';
+      ctx.fillStyle = '#050505';
       ctx.fillRect(0, 0, w, h);
 
       const cy = Math.cos(yaw), sy = Math.sin(yaw);
@@ -946,7 +946,7 @@
 
     function frame() {
       const { ctx, w, h } = sizeCanvas(canvas, 760, 290);
-      ctx.fillStyle = '#0a0b0e';
+      ctx.fillStyle = '#050505';
       ctx.fillRect(0, 0, w, h);
       const padL = 8, padT = 8, plotW = w - 16, plotH = h - 16;
 
@@ -1015,7 +1015,7 @@
       // Live Spanwise Cross-Section T(y) & Velocity u(y) at activeFx
       if (cProfile) {
         const { ctx: pctx, w: pw, h: ph } = sizeCanvas(cProfile, 760, 128);
-        pctx.fillStyle = '#0a0b0e';
+        pctx.fillStyle = '#050505';
         pctx.fillRect(0, 0, pw, ph);
         const colI = Math.min(nx - 1, Math.max(0, Math.round(activeFx * (nx - 1))));
         const pL = 44, pR = pw - 16, pT = 22, pB = ph - 18;
@@ -1381,7 +1381,7 @@
       if (cField) {
         const off = buildOffscreenHeatmap(predT, solid, nx, ny, Tmin, Tmax, magmaColor, 'T');
         const { ctx, w, h } = sizeCanvas(cField, 560, 215);
-        ctx.fillStyle = '#0a0b0e';
+        ctx.fillStyle = '#050505';
         ctx.fillRect(0, 0, w, h);
         ctx.imageSmoothingEnabled = true;
         ctx.drawImage(off, 8, 24, w - 16, h - 32);
@@ -1396,7 +1396,7 @@
         const errMax = caseKey === 'id0' ? 12.0 : 24.0;
         const offE = buildOffscreenHeatmap(absErr, solid, nx, ny, 0, errMax, errorColor, [24, 24, 28]);
         const { ctx, w, h } = sizeCanvas(cErr, 560, 215);
-        ctx.fillStyle = '#0a0b0e';
+        ctx.fillStyle = '#050505';
         ctx.fillRect(0, 0, w, h);
         ctx.imageSmoothingEnabled = true;
         ctx.drawImage(offE, 8, 24, w - 16, h - 32);
@@ -1751,7 +1751,7 @@
 
       if (cFft) {
         const { ctx, w, h } = sizeCanvas(cFft, 560, 235);
-        ctx.fillStyle = '#0a0b0e';
+        ctx.fillStyle = '#050505';
         ctx.fillRect(0, 0, w, h);
         const pL = 44, pR = w - 18, pT = 30, pB = h - 32;
         ctx.strokeStyle = 'rgba(255,255,255,0.14)';
@@ -1832,7 +1832,7 @@
         if (!canvas) return;
         const off = buildOffscreenHeatmap(arr, solid, nx, ny, mn, mx, palette, solidTint);
         const { ctx, w, h } = sizeCanvas(canvas, 520, 185);
-        ctx.fillStyle = '#0a0b0e'; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#050505'; ctx.fillRect(0, 0, w, h);
         ctx.imageSmoothingEnabled = true;
         ctx.drawImage(off, 6, 22, w - 12, h - 28);
         ctx.fillStyle = '#ece7dd'; ctx.font = '500 10.5px "Fira Sans", sans-serif';

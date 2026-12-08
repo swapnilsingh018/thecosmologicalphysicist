@@ -108,7 +108,7 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
   <meta name="description" content="{e(description)}">
   <meta name="author" content="{e(NAME)}">
   {robots}
-  <meta name="theme-color" content="#070709">
+  <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark light">
   <script>try{{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}}catch(e){{}}</script>
   <link rel="canonical" href="{canonical}">

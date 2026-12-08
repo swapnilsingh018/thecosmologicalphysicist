@@ -34,12 +34,36 @@
   gap: 1.25rem;
   padding: clamp(1.5rem, 3vw, 2rem);
   border: 1px solid var(--rule);
-  border-top: 2px solid color-mix(in srgb, var(--disk) 55%, var(--rule));
   border-radius: var(--r-md);
-  background: var(--surface);
+  background: radial-gradient(120% 80% at 88% 0%, rgba(227, 167, 100, 0.065), transparent 58%), var(--surface);
   box-shadow: var(--shadow-card);
   overflow: hidden;
   transition: border-color .28s var(--ease), background .28s var(--ease), box-shadow .35s var(--ease), transform .35s var(--ease);
+}
+.dual-card::before,
+.work-card a::before,
+.metrics > div::before {
+  content: "";
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  top: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(243, 196, 139, 0.62) 40%, rgba(227, 167, 100, 0.25) 75%, transparent);
+  opacity: .75;
+  pointer-events: none;
+  transition: left .35s var(--ease), right .35s var(--ease), opacity .35s var(--ease);
+}
+.work-card a,
+.metrics > div {
+  position: relative;
+}
+.dual-card:hover::before,
+.work-card a:hover::before,
+.metrics > div:hover::before {
+  left: 2%;
+  right: 2%;
+  opacity: 1;
 }
 .dual-card::after,
 .honours li::after {

@@ -12,16 +12,16 @@ DATA = ROOT / "thermal-twin/data"
 OUT = ROOT / "assets/figures"
 OUT.mkdir(parents=True, exist_ok=True)
 
-BG = "#08090c"
-SURFACE = "#111216"
-GRID = "#262830"
+BG = "#030303"
+SURFACE = "#0a0907"
+GRID = "#2b2924"
 INK = "#ece7dd"
-MUTED = "#9c968b"
-CYAN = "#86b6d9"
+MUTED = "#8b857a"
+CYAN = "#7db4d8"
 AMBER = "#e3a764"
-INDIGO = "#b09fd6"
-ROSE = "#d87c65"
-EMERALD = "#64bf97"
+INDIGO = "#b69fd8"
+ROSE = "#d4795d"
+EMERALD = "#57bfa1"
 
 
 def _style(ax, title, xlabel, ylabel):

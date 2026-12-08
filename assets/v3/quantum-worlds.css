@@ -8,20 +8,20 @@
   align-items: flex-end;
   padding: calc(4.5rem + clamp(3.5rem, 8vw, 6.5rem)) 0 clamp(2.75rem, 5vw, 4rem);
   border-bottom: 1px solid var(--rule);
-  background: #040406;
+  background: #000;
   color: #ece7dd;
   overflow: hidden;
   isolation: isolate;
   --ink: #ece7dd;
-  --ink-2: #c2bcb0;
-  --ink-3: #888277;
-  --rule: rgba(236, 231, 221, 0.14);
-  --rule-2: rgba(236, 231, 221, 0.26);
+  --ink-2: #bdb7ab;
+  --ink-3: #8b857a;
+  --rule: #2b2924;
+  --rule-2: #46423a;
   --disk: #e3a764;
-  --on-ink: #050507;
-  --surface: linear-gradient(158deg, rgba(25, 25, 31, 0.90) 0%, rgba(12, 13, 17, 0.97) 100%);
-  --surface-2: linear-gradient(158deg, rgba(34, 32, 30, 0.95) 0%, rgba(17, 17, 21, 0.98) 100%);
-  --tint: rgba(236, 231, 221, 0.08);
+  --on-ink: #000;
+  --surface: linear-gradient(168deg, #0d0b09 0%, #050505 64%, #020202 100%);
+  --surface-2: linear-gradient(168deg, #15110d 0%, #0b0a08 100%);
+  --tint: rgba(236, 231, 221, .07);
 }
 
 .qw-hero-canvas {
@@ -40,9 +40,8 @@
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(680px 420px at 14% 38%, rgba(227, 167, 100, 0.10), transparent 64%),
-    linear-gradient(90deg, rgba(4, 4, 6, .88) 0%, rgba(4, 4, 6, .52) 40%, rgba(4, 4, 6, 0) 72%),
-    linear-gradient(0deg, #070709 0%, rgba(7, 7, 9, .32) 28%, rgba(7, 7, 9, 0) 64%);
+    linear-gradient(90deg, rgba(0, 0, 0, .86) 0%, rgba(0, 0, 0, .52) 38%, rgba(0, 0, 0, 0) 72%),
+    linear-gradient(0deg, #000 0%, rgba(0, 0, 0, .28) 26%, rgba(0, 0, 0, 0) 64%);
 }
 
 .qw-hero-inner {
