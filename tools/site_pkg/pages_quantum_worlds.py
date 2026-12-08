@@ -129,7 +129,7 @@ def build_quantum_worlds():
       <canvas class="qw-hero-canvas" data-qw-hero aria-hidden="true"></canvas>
       <div class="wrap qw-hero-inner">
         <div>
-          <p class="qw-kicker">Track I · Theoretical &amp; computational physics</p>
+          <p class="qw-kicker">Theoretical &amp; Computational Quantum Foundations</p>
           <h1>Quantum Worlds</h1>
           <p class="lede">From linear wave mechanics over a fixed clock to covariant phase-space deformations, event-horizon thermodynamics, and the breakdown of smooth spacetime at the Planck length—solved live in the browser alongside the open questions between each regime.</p>
           <div class="actions">
@@ -153,9 +153,10 @@ def build_quantum_worlds():
       <div class="wrap qc-portal-inner">
         <div class="qc-track-switch">
           <a class="qc-track-pill" href="quantum-lab.html"><span class="qc-track-dot"></span><span>Multiphysics Hub</span></a>
-          <a class="qc-track-pill" href="quantum-worlds.html" aria-current="page"><span class="qc-track-dot"></span><span>Track I · Quantum Worlds</span></a>
-          <a class="qc-track-pill" href="quantum-cfd-ml.html"><span class="qc-track-dot cyan"></span><span>Track II · Cryo-TPMS CFD × ML</span></a>
-          <a class="qc-track-pill" href="fusion-mhd-ml.html"><span class="qc-track-dot emerald"></span><span>Track III · Fusion MHD × Adjoint</span></a>
+          <a class="qc-track-pill" href="quantum-worlds.html" aria-current="page"><span class="qc-track-dot"></span><span>Quantum Worlds</span></a>
+          <a class="qc-track-pill" href="quantum-cfd-ml.html"><span class="qc-track-dot cyan"></span><span>Cryo-TPMS CFD × ML</span></a>
+          <a class="qc-track-pill" href="fusion-mhd-ml.html"><span class="qc-track-dot emerald"></span><span>Fusion MHD × Adjoint</span></a>
+          <a class="qc-track-pill" href="gpu-datacenter-physics.html"><span class="qc-track-dot cyan"></span><span>DiffCool-3D · Datacenter</span></a>
         </div>
         <span class="qw-scale-pill">Focus: <strong data-qw-scale>Constants cube (1/c, ħ, G)</strong></span>
       </div>
@@ -563,8 +564,9 @@ def build_quantum_worlds():
           <ul class="qw-apps-grid">{apps_html}</ul>
         </div>
         <div class="actions" style="margin-top:2rem">
-          <a class="btn btn-primary" href="quantum-lab.html">Back to Multiphysics Hub</a>
-          <a class="btn" href="quantum-cfd-ml.html">Explore Track II · Cryo-TPMS CFD × ML</a>
+          <a class="btn btn-primary" href="quantum-lab.html">Back to Multiphysics Gateway</a>
+          <a class="btn" href="quantum-cfd-ml.html">Explore Cryo-TPMS CFD × ML</a>
+          <a class="btn" href="gpu-datacenter-physics.html">Explore DiffCool-3D</a>
         </div>
       </section>
     </div>
@@ -613,121 +615,130 @@ def build_quantum_lab():
     f_econ = f_ab["plant_economics"]
 
     anchors = (
-        '<li><a href="#tracks">Tracks</a></li>'
+        '<li><a href="#tracks">Programs</a></li>'
         '<li><a href="#bridge">18K Bridge</a></li>'
-        '<li><a href="#scale">Scale Map</a></li>'
+        '<li><a href="#scale">Scale Atlas</a></li>'
         '<li><a href="#architecture">Pillars</a></li>'
-        '<li><a href="#ledger">Summary</a></li>'
+        '<li><a href="#ledger">Ledger</a></li>'
     )
     body = f"""
     <header class="qc-hero">
       <canvas class="qc-hero-canvas" data-q-portal-hero aria-hidden="true"></canvas>
       <div class="wrap qc-hero-grid">
         <div>
-          <p class="qc-kicker">4-Track Computational Physics &amp; AI Infrastructure Gateway</p>
+          <p class="qc-kicker">Computational Physics · Differentiable Simulation · Scientific AI</p>
           <h1>Quantum &amp; Multiphysics Lab</h1>
-          <p class="lede">One continuous computational architecture uniting quantum mechanics and black-hole horizons (Track I), 18 K cryogenic phonon transport (Track II), 800 K / 10 T fusion magnetohydrodynamics (Track III), and GPU-portable differentiable datacenter cooling × 32-Hi storage co-design (Track IV).</p>
+          <p class="lede">An open-ended computational research laboratory uniting non-perturbative quantum mechanics and black-hole horizon dynamics with cryogenic phonon transport, liquid-metal fusion magnetohydrodynamics, and GPU-portable differentiable thermal co-design—built strictly on exact conservation laws, implicit adjoints, and fail-closed neural operators.</p>
           <div class="actions">
-            <a class="btn btn-primary" href="#tracks">Explore All 4 Research Tracks</a>
-            <a class="btn" href="gpu-datacenter-physics.html">Track IV · DiffCool-3D</a>
+            <a class="btn btn-primary" href="#tracks">Explore Simulation Programs</a>
+            <a class="btn" href="#bridge">Live 18 K Phonon Bridge</a>
             <a class="btn" href="#ledger">Verification Ledger</a>
           </div>
         </div>
-        <aside class="qc-hero-card" aria-label="Unified physical regimes and solver benchmarks">
+        <aside class="qc-hero-card" aria-label="Unified physical regimes and verified solver benchmarks">
           <dl>
-            <div><dt>Active Research Tracks</dt><dd>4 Coupled Regimes</dd></div>
-            <div><dt>DiffCool-3D Stacking</dt><dd>{dc_u0['t_max_mem_c']:.1f} °C → {dc_co['t_max_mem_c']:.1f} °C ({dc_sto['max_coupled_tiers']}-Hi)</dd></div>
-            <div><dt>18 K Debye · 8 T MHD</dt><dd>{tau_speedup:.2f}× · {f_econ['mhd_drag_reduction_x']:.2f}× Drop</dd></div>
-            <div><dt>Exact Operators &amp; SciML</dt><dd>IFT {dc_adj['max_rel_err_eps']:.1e} · GaugeCurl 0.0</dd></div>
+            <div><dt>Cross-Scale Continuum</dt><dd>10⁻³⁵ m → 10²⁶ m</dd></div>
+            <div><dt>AI Stack Thermal Ceiling</dt><dd>{dc_u0['t_max_mem_c']:.1f} °C → {dc_co['t_max_mem_c']:.1f} °C ({dc_sto['max_coupled_tiers']}-Hi)</dd></div>
+            <div><dt>18 K Debye · 8 T Fusion</dt><dd>{tau_speedup:.2f}× · {f_econ['mhd_drag_reduction_x']:.2f}× ΔP Drop</dd></div>
+            <div><dt>Operator Exactness</dt><dd>IFT {dc_adj['max_rel_err_eps']:.1e} · ∇·(u,J) = 0</dd></div>
           </dl>
         </aside>
       </div>
     </header>
     {_quantum_portal_bar("hub", anchors)}
 
-    <section class="qc-sec" id="tracks" aria-labelledby="h-tracks">
+    <section class="qc-sec" id="tracks" aria-labelledby="h-tracks" data-lab-programs>
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-tracks"><span class="num">I.</span> Computational Research Tracks (2 × 2 Unified Architecture)</h2>
+          <h2 id="h-tracks"><span class="num">I.</span> Research Monographs &amp; Simulation Programs</h2>
           <div class="qc-sec-meta">
-            <span class="qc-lvl l1">10⁻³⁵ m Quantum → 10²⁶ m Horizon</span>
-            <span class="qc-badge">Quantum · Cryo-CFD · Fusion MHD · AI Datacenters</span>
+            <span class="qc-lvl l1">Living Lab Index</span>
+            <span class="qc-badge">Quantum · Cryo-CFD · Fusion MHD · AI Hardware</span>
           </div>
         </div>
-        <p class="lede" style="max-width:58rem">Four self-contained interactive monographs and solver suites organized from foundational physics to mission-critical AI hardware and clean fusion engineering: Track I resolves unitary wave mechanics and QES horizons; Track II couples 18 K cryogenic phonon transport with PC-UFNO; Track III optimizes braided liquid-metal fusion blankets delivering ${f_econ['annual_total_profit_musd']:.1f}M/yr net reactor profit; and Track IV breaks the 85 °C 3D-memory stacking wall with differentiable FVM co-design.</p>
+        <p class="lede" style="max-width:58rem">Every program in this laboratory targets a critical breakdown of classical engineering approximations—where discrete symplectic evolution, phonon freeze-out, Hartmann current closure, or electro-thermal fixed-point adjoints govern performance. Filter by physics domain below; new solvers and hardware fronts expand this catalog continuously.</p>
+        <div class="qc-toolbar" style="margin:1.25rem 0 1.4rem;border:1px solid var(--rule);border-radius:var(--r-sm)" role="toolbar" aria-label="Filter research programs by physics domain">
+          <div class="qc-btn-group">
+            <button type="button" class="qc-chip" data-lab-filter="all" aria-pressed="true">All Domains</button>
+            <button type="button" class="qc-chip" data-lab-filter="quantum" aria-pressed="false">Quantum &amp; Spacetime</button>
+            <button type="button" class="qc-chip" data-lab-filter="thermal" aria-pressed="false">Cryogenic &amp; AI Thermal CFD</button>
+            <button type="button" class="qc-chip" data-lab-filter="fusion" aria-pressed="false">Fusion Plasma &amp; MHD</button>
+          </div>
+          <span class="qc-badge" data-lab-count>Showing 4 Active Modules · Continuously Expanded</span>
+        </div>
         <div class="qc-hub-cards">
-          <article class="qc-portal-card">
+          <article class="qc-portal-card" data-lab-domain="quantum">
             <div class="qc-portal-vis">
               <canvas data-hub-qw width="420" height="220" role="img" aria-label="Animated quantum wavepacket and spacetime curvature lattice"></canvas>
-              <span class="qc-portal-tag">Track I · QM → QG Monograph</span>
+              <span class="qc-portal-tag">Quantum Theory · QM → QG</span>
             </div>
             <div class="qc-portal-body">
-              <h3>Quantum Worlds: QM to QG</h3>
-              <p>Crank–Nicolson Schrödinger solver, 1-loop RG flows, Kruskal &amp; Page-curve unitarity, entanglement wedges, and string moduli stability walls rendered in real time.</p>
+              <h3>Quantum Worlds: Wave Mechanics to Spacetime</h3>
+              <p>Real-time Crank–Nicolson Schrödinger propagation, 1-loop RG fixed points, Kruskal black-hole horizons, Page-curve quantum extremal islands, and string moduli stability across eight fundamental regimes.</p>
               <div class="qc-mini-metrics">
                 <div><span>Solvers</span><strong>CN · RG · QES</strong></div>
                 <div><span>Scale Span</span><strong>10⁻³⁵ m → ∞</strong></div>
-                <div><span>Modules</span><strong>8 Regimes</strong></div>
+                <div><span>State Norm</span><strong>10⁻¹² Exact</strong></div>
               </div>
               <div class="actions">
-                <a class="btn btn-primary" href="quantum-worlds.html">Enter Track I →</a>
+                <a class="btn btn-primary" href="quantum-worlds.html">Open Monograph →</a>
               </div>
             </div>
           </article>
 
-          <article class="qc-portal-card cyan-accent">
+          <article class="qc-portal-card cyan-accent" data-lab-domain="thermal">
             <div class="qc-portal-vis">
               <canvas data-hub-cfd width="420" height="220" role="img" aria-label="Live Navier-Stokes advection over graded Gyroid-Tesla cryo cold plate"></canvas>
-              <span class="qc-portal-tag cyan">Track II · 18 K Cryo CFD × ML</span>
+              <span class="qc-portal-tag cyan">18 K Cryogenic CFD × SciML</span>
             </div>
             <div class="qc-portal-body">
               <h3>Cryo-TPMS CFD × PC-UFNO</h3>
-              <p>Helical Gyroid–Tesla CAD (160,804 tris), 5-level Multigrid NS + Debye–Casimir–Kapitza jumps, Roache GCI ({gr['gci_fine_pct']:.2f}%), and conservation-enforced PC-UFNO.</p>
+              <p>Automated 160,804-triangle Helical Gyroid–Tesla manifold, 5-level cut-wall Multigrid Navier–Stokes with Debye–Casimir–Kapitza interface jumps across 156 verified FVM runs, and first-law PC-UFNO surrogates.</p>
               <div class="qc-mini-metrics">
                 <div><span>3-Grid GCI</span><strong>{gr['gci_fine_pct']:.2f}%</strong></div>
-                <div><span>DoE Sweep</span><strong>156 FVM Runs</strong></div>
+                <div><span>DoE Corpus</span><strong>156 FVM Runs</strong></div>
                 <div><span>OOD Gate</span><strong>{ml['ood_trust_gate']['auroc']:.3f} AUROC</strong></div>
               </div>
               <div class="actions">
-                <a class="btn btn-primary" href="quantum-cfd-ml.html">Enter Track II →</a>
+                <a class="btn btn-primary" href="quantum-cfd-ml.html">Inspect Cryo-CFD →</a>
               </div>
             </div>
           </article>
 
-          <article class="qc-portal-card emerald-accent">
+          <article class="qc-portal-card emerald-accent" data-lab-domain="fusion">
             <div class="qc-portal-vis">
               <canvas data-hub-fusion width="420" height="220" role="img" aria-label="Live liquid-metal MHD Shercliff jetting inside braided HELIX-FCI fusion blanket"></canvas>
-              <span class="qc-portal-tag emerald">Track III · Fusion MHD</span>
+              <span class="qc-portal-tag emerald">Fusion Energy · 800 K / 10 T MHD</span>
             </div>
             <div class="qc-portal-body">
-              <h3>Fusion MHD × Adjoint × Stress</h3>
-              <p>Braided HELIX-FCI-3D ({f_cad['total_triangle_count']:,} tris), coupled MHD + Neutron DPA + Plane-Strain Von Mises elasticity, Adjoint optimization, and curl-exact GaugeCurl-FNO.</p>
+              <h3>HELIX-FCI Fusion MHD × Adjoint × Stress</h3>
+              <p>Braided {f_cad['total_triangle_count']:,}-triangle SiC blanket insert unifying incompressible MHD, φ-Poisson current closure, neutron DPA swelling, and plane-strain thermo-elasticity with curl-exact GaugeCurl-FNO.</p>
               <div class="qc-mini-metrics">
-                <div><span>Annual Profit</span><strong>${f_econ['annual_total_profit_musd']:.1f}M / yr</strong></div>
+                <div><span>Plant Value</span><strong>${f_econ['annual_total_profit_musd']:.1f}M / yr</strong></div>
                 <div><span>MHD Drag Drop</span><strong>{f_econ['mhd_drag_reduction_x']:.2f}× Lower</strong></div>
                 <div><span>Curl div(u,J)</span><strong>0.00 Exact</strong></div>
               </div>
               <div class="actions">
-                <a class="btn btn-primary" href="fusion-mhd-ml.html">Enter Track III →</a>
+                <a class="btn btn-primary" href="fusion-mhd-ml.html">Inspect Fusion MHD →</a>
               </div>
             </div>
           </article>
 
-          <article class="qc-portal-card">
+          <article class="qc-portal-card" data-lab-domain="thermal">
             <div class="qc-portal-vis">
               <canvas data-hub-dc width="420" height="220" role="img" aria-label="Live 3D perspective datacenter porous cold plate, CMOS die, copper TSV array, and stacked HBM/NAND memory tiers"></canvas>
-              <span class="qc-portal-tag">Track IV · Differentiable AI Cooling × Storage</span>
+              <span class="qc-portal-tag">AI Hardware · Differentiable FVM</span>
             </div>
             <div class="qc-portal-body">
-              <h3>DiffCool-3D: Datacenter &amp; 32-Hi Stacking</h3>
-              <p>Vectorized PyTorch 3-tier FVM with O(1)-memory IFT adjoints co-designing cold-plate porosity and copper TSV bridges—cutting 20-Hi peak memory temp {dc_u0['t_max_mem_c']:.1f} → {dc_co['t_max_mem_c']:.1f} °C and scaling capacity 4×.</p>
+              <h3>DiffCool-3D: AI Datacenter &amp; 32-Hi Stacking</h3>
+              <p>Vectorized PyTorch 3-tier Finite-Volume solver with O(1)-memory IFT adjoints co-designing graded cold-plate porosity and copper TSV bridges—arresting 20-Hi thermal runaway ({dc_u0['t_max_mem_c']:.1f} → {dc_co['t_max_mem_c']:.1f} °C) and quadrupling stack density.</p>
               <div class="qc-mini-metrics">
                 <div><span>Stack Limit</span><strong>{dc_sto['max_uniform_tiers']}-Hi → {dc_sto['max_coupled_tiers']}-Hi</strong></div>
                 <div><span>Power Saved</span><strong>-{(1 - dc_co['p_leak_refresh_w']/dc_u0['p_leak_refresh_w'])*100:.0f}% Leak+Ref</strong></div>
                 <div><span>OOD Gate</span><strong>{dc_sci['ood_trust_gate']['auroc']:.3f} AUROC</strong></div>
               </div>
               <div class="actions">
-                <a class="btn btn-primary" href="gpu-datacenter-physics.html">Enter Track IV →</a>
+                <a class="btn btn-primary" href="gpu-datacenter-physics.html">Launch 3D Explorer →</a>
               </div>
             </div>
           </article>
@@ -829,8 +840,8 @@ def build_quantum_lab():
               <strong data-scale-inv>Harmonic Interfacial Flux Continuity (&lt; 10⁻⁸)</strong>
             </div>
             <div class="qc-scale-cell">
-              <span>Implemented Track</span>
-              <strong data-scale-track>Track II · Cryo-TPMS CFD × ML</strong>
+              <span>Implemented Program</span>
+              <strong data-scale-track>Cryo-TPMS CFD × PC-UFNO</strong>
             </div>
           </div>
         </div>
@@ -840,51 +851,51 @@ def build_quantum_lab():
     <section class="qc-sec" id="architecture" aria-labelledby="h-arch">
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-arch"><span class="num">IV.</span> Shared Computational Pillars Across All 4 Tracks</h2>
+          <h2 id="h-arch"><span class="num">IV.</span> Architectural Principles &amp; Numerical Guarantees</h2>
           <div class="qc-sec-meta">
-            <span class="qc-lvl l3">Numerical Guarantees</span>
-            <span class="qc-badge">Structure-Preserving Solvers · IFT Adjoints · Honest OOD Gates</span>
+            <span class="qc-lvl l3">Shared Solver Standard</span>
+            <span class="qc-badge">Structure-Preserving Stencils · IFT Adjoints · Honest OOD Gates</span>
           </div>
         </div>
-        <p class="lede" style="max-width:56rem">Four architectural invariants govern every kernel across Quantum Worlds (Track I), Cryo-TPMS CFD (Track II), Fusion MHD (Track III), and DiffCool-3D AI Datacenter Stacks (Track IV).</p>
+        <p class="lede" style="max-width:56rem">Every solver family and neural operator added to the Quantum &amp; Multiphysics Lab adheres to four non-negotiable engineering invariants.</p>
         <div class="qc-method-grid">
           <article class="qc-method-card">
             <span class="qc-method-step">Pillar 01 · Exact Operator Conservation</span>
             <h3>Invariants Built Into Discretization</h3>
             <p>Conservation laws are enforced algebraically at the stencil level rather than loosely penalized after simulation.</p>
             <ul>
-              <li>Track I preserves Schrödinger state-norm unity to <code>10⁻¹²</code> via tridiagonal Crank–Nicolson splitting.</li>
-              <li>Tracks II–IV guarantee exact mass divergence (<code>5.59×10⁻¹² s⁻¹</code> Poiseuille) and zero curl divergence via cut-wall Multigrid and Helmholtz streamfunctions.</li>
+              <li>Quantum Worlds preserves Schrödinger state-norm unity to <code>10⁻¹²</code> via tridiagonal Crank–Nicolson splitting.</li>
+              <li>Cut-wall Multigrid and Helmholtz streamfunction operators enforce discrete mass divergence (<code>5.59×10⁻¹² s⁻¹</code> Poiseuille) and exact zero <code>∇·(u,J)</code>.</li>
             </ul>
           </article>
 
           <article class="qc-method-card">
             <span class="qc-method-step">Pillar 02 · Non-Classical Interfaces</span>
             <h3>Sub-Continuum Breakdown Physics</h3>
-            <p>Both tracks explicitly model where textbook classical smoothness breaks down under extreme scales or cold temperatures.</p>
+            <p>Solvers explicitly model where textbook smooth approximations collapse under extreme scales, cryogenic temperatures, or thermal coupling.</p>
             <ul>
               <li>Planck-scale horizons replace classical geometry with Page-curve quantum extremal islands.</li>
-              <li>Sub-35 K cold plates inject 16-pt Gauss–Legendre Debye capacity freeze-out and discontinuous Kapitza jumps.</li>
+              <li>Sub-35 K cryogenic plates inject 16-pt Gauss–Legendre Debye freeze-out, Kapitza jumps, and Arrhenius storage degradation.</li>
             </ul>
           </article>
 
           <article class="qc-method-card">
             <span class="qc-method-step">Pillar 03 · Geometry &amp; Mesh Verification</span>
-            <h3>Automated Manifolds &amp; Roache GCI</h3>
-            <p>Every geometric topology flows autonomously from implicit equations into watertight discretization and formal grid studies.</p>
+            <h3>Watertight Manifolds, GCI &amp; IFT Adjoints</h3>
+            <p>Every geometric topology flows autonomously from implicit equations into verified discretization and analytical sensitivity gradients.</p>
             <ul>
-              <li>6-tetrahedra Marching Tetrahedra extracts <code>160,804</code> watertight STL facets with BFS percolation healing.</li>
-              <li>Three-grid Richardson extrapolation certifies continuum ΔP order <code>p<sub>obs</sub> = 2.08</code> (Track II) and <code>0.41%</code> fine GCI (Track IV) with IFT adjoints matching FD to <code>{dc_adj['max_rel_err_eps']:.2e}</code>.</li>
+              <li>6-tetrahedra Marching Tetrahedra extracts watertight STL manifolds (<code>160,804</code> Cryo-TPMS / <code>574k</code> HELIX-FCI tris).</li>
+              <li>Three-grid Richardson extrapolation certifies ΔP spatial order <code>p<sub>obs</sub> = 2.08</code> and <code>0.41%</code> fine GCI with IFT adjoints matching FD to <code>{dc_adj['max_rel_err_eps']:.2e}</code>.</li>
             </ul>
           </article>
 
           <article class="qc-method-card">
             <span class="qc-method-step">Pillar 04 · Epistemic Uncertainty &amp; Trust</span>
-            <h3>Disjoint Splits &amp; Escalation Gates</h3>
-            <p>Machine-learning surrogates and phenomenological fits are calibrated strictly against honest out-of-distribution failure modes.</p>
+            <h3>Disjoint Splits &amp; Fail-Closed Gates</h3>
+            <p>Neural surrogates and constitutive fits are benchmarked strictly on unseen parameter excursions and escalated when uncertain.</p>
             <ul>
-              <li>Physics-Constrained U-FNO cuts global First-Law enthalpy error <code>12.5×</code> (<code>42.81% → 3.41%</code>) at <code>13.3 ms</code> inference.</li>
-              <li>A calibrated 10D Mahalanobis + Conservation Trust Gate escalates severe OOD cases back to FVM (<code>0.9470 AUROC</code>).</li>
+              <li>Conservation-enforced operators (<code>PC-UFNO</code>, <code>GaugeCurl-FNO</code>, <code>DC-NO</code>) close First-Law enthalpy balance at millisecond latency.</li>
+              <li>Calibrated Mahalanobis Trust Gates detect out-of-distribution topologies and thermal runaways (up to <code>1.000 AUROC</code>) and fall back to exact FVM.</li>
             </ul>
           </article>
         </div>
@@ -894,35 +905,35 @@ def build_quantum_lab():
     <section class="qc-sec" id="ledger" aria-labelledby="h-ledger">
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-ledger"><span class="num">V.</span> Verification Summary &amp; Source Archives</h2>
+          <h2 id="h-ledger"><span class="num">V.</span> Program Verification Ledger &amp; Encrypted Vaults</h2>
           <div class="qc-sec-meta">
-            <span class="qc-lvl l3">Verification Ledger</span>
-            <span class="qc-badge qc-badge-violet">Public Benchmarks · AES-256-GCM Source Bundles</span>
+            <span class="qc-lvl l3">Living Benchmark Index</span>
+            <span class="qc-badge qc-badge-violet">Public Benchmarks · AES-256-GCM Source Archives</span>
           </div>
         </div>
         <div class="qc-table-wrap">
           <table class="qc-table">
-            <thead><tr><th>Track / Component</th><th>Core Numerical Method</th><th class="num">Primary Verified Benchmark</th><th>Publication Tier</th><th>Direct Entry</th></tr></thead>
+            <thead><tr><th>Program / Module</th><th>Core Numerical Method</th><th class="num">Primary Verified Benchmark</th><th>Publication Tier</th><th>Direct Entry</th></tr></thead>
             <tbody>
-              <tr><td><strong>Track I · Quantum Worlds</strong></td><td>Crank–Nicolson · 1-Loop RG · QES Islands</td><td class="num">Norm Error &lt; 10⁻¹² · 8 Regimes</td><td>Open Interactive</td><td><a href="quantum-worlds.html">Open Monograph →</a></td></tr>
-              <tr><td><strong>Track II · CAD &amp; NS/Kapitza</strong></td><td>6-Tet STL · 0.25·Σr Multigrid · ILU(0)-BiCGSTAB</td><td class="num">Poiseuille div {po['div_rms']:.2e} · GCI {gr['gci_fine_pct']:.2f}%</td><td>Open Explorer</td><td><a href="quantum-cfd-ml.html#cfd">Inspect Fields →</a></td></tr>
-              <tr><td><strong>Track II · SciML Surrogate</strong></td><td>Darcy-Scaled PC-UFNO + 10D Mahalanobis Gate</td><td class="num">{round(ml['speedup_vs_fvm'])}× Speedup · {ml['ood_trust_gate']['auroc']:.3f} OOD AUROC</td><td>Open Benchmark</td><td><a href="quantum-cfd-ml.html#sciml">Compare Models →</a></td></tr>
+              <tr><td><strong>Quantum Worlds · QM to QG</strong></td><td>Crank–Nicolson · 1-Loop RG · QES Islands</td><td class="num">Norm Error &lt; 10⁻¹² · 8 Regimes</td><td>Open Interactive</td><td><a href="quantum-worlds.html">Open Monograph →</a></td></tr>
+              <tr><td><strong>Cryo-TPMS · CAD &amp; NS/Kapitza</strong></td><td>6-Tet STL · 0.25·Σr Multigrid · ILU(0)-BiCGSTAB</td><td class="num">Poiseuille div {po['div_rms']:.2e} · GCI {gr['gci_fine_pct']:.2f}%</td><td>Open Explorer</td><td><a href="quantum-cfd-ml.html#cfd">Inspect Fields →</a></td></tr>
+              <tr><td><strong>Cryo-TPMS · PC-UFNO Surrogate</strong></td><td>Darcy-Scaled PC-UFNO + 10D Mahalanobis Gate</td><td class="num">{round(ml['speedup_vs_fvm'])}× Speedup · {ml['ood_trust_gate']['auroc']:.3f} OOD AUROC</td><td>Open Benchmark</td><td><a href="quantum-cfd-ml.html#sciml">Compare Models →</a></td></tr>
               <tr class="qc-row-analytical"><td><strong>Cryo-TPMS Source Bundle</strong></td><td>PBKDF2 310k + AES-256-GCM Encrypted Bundle</td><td class="num">C++17 · .stl · .pt · 24-Slide Deck</td><td>Passphrase Protected</td><td><a href="quantum-cfd-ml.html#archive">Open Archive →</a></td></tr>
-              <tr><td><strong>Track III · HELIX-FCI-3D MHD</strong></td><td>5-Level MG NS + φ-Poisson + DPA + Stress + Adjoint</td><td class="num">Hartmann L₂ 0.37% · 5.80× ΔP Drop</td><td>Open Explorer</td><td><a href="fusion-mhd-ml.html#mhd">Inspect 4 Physics →</a></td></tr>
-              <tr><td><strong>Track III · GaugeCurl-FNO</strong></td><td>Helmholtz Streamfunction Curl (∇·u = 0, ∇·J = 0)</td><td class="num">{round(f_ml['speedup_vs_fvm']):,}× Speedup · ${f_econ['annual_total_profit_musd']:.2f}M/yr Plant Gain</td><td>Open Benchmark</td><td><a href="fusion-mhd-ml.html#ml">Compare Operators →</a></td></tr>
+              <tr><td><strong>HELIX-FCI · Fusion MHD Solver</strong></td><td>5-Level MG NS + φ-Poisson + DPA + Stress + Adjoint</td><td class="num">Hartmann L₂ 0.37% · 5.80× ΔP Drop</td><td>Open Explorer</td><td><a href="fusion-mhd-ml.html#mhd">Inspect 4 Physics →</a></td></tr>
+              <tr><td><strong>Fusion MHD · GaugeCurl-FNO</strong></td><td>Helmholtz Streamfunction Curl (∇·u = 0, ∇·J = 0)</td><td class="num">{round(f_ml['speedup_vs_fvm']):,}× Speedup · ${f_econ['annual_total_profit_musd']:.2f}M/yr Plant Gain</td><td>Open Benchmark</td><td><a href="fusion-mhd-ml.html#ml">Compare Operators →</a></td></tr>
               <tr class="qc-row-analytical"><td><strong>Fusion MHD Source Bundle</strong></td><td>PBKDF2 310k + AES-256-GCM Encrypted Bundle</td><td class="num">HELIX CAD · C++17 Adjoint · Weights</td><td>Passphrase Protected</td><td><a href="fusion-mhd-ml.html#archive">Open Archive →</a></td></tr>
-              <tr class="qc-row-winner"><td><strong>Track IV · DiffCool-3D Co-Design</strong></td><td>Vectorized 3-Tier FVM + O(1) IFT Adjoints</td><td class="num">T<sub>mem</sub> {dc_u0['t_max_mem_c']:.1f} → {dc_co['t_max_mem_c']:.1f} °C · {dc_sto['max_coupled_tiers']}-Hi (+300%)</td><td>Open Explorer</td><td><a href="gpu-datacenter-physics.html#explorer">Launch 3D Stack →</a></td></tr>
-              <tr><td><strong>Track IV · Physics-Constrained DC-NO</strong></td><td>Spectral Neural Operator + 5D Mahalanobis Gate</td><td class="num">ID {dc_dcno['id']['t_mem_mae_k']:.2f} K · Leak {dc_dcno['id']['enthalpy_rel_err_pct']:.1e}% · {dc_sci['ood_trust_gate']['auroc']:.3f} AUROC</td><td>Open Benchmark</td><td><a href="gpu-datacenter-physics.html#sciml">Compare Surrogates →</a></td></tr>
+              <tr class="qc-row-winner"><td><strong>DiffCool-3D · AI Datacenter Stack</strong></td><td>Vectorized 3-Tier FVM + O(1) IFT Adjoints</td><td class="num">T<sub>mem</sub> {dc_u0['t_max_mem_c']:.1f} → {dc_co['t_max_mem_c']:.1f} °C · {dc_sto['max_coupled_tiers']}-Hi (+300%)</td><td>Open Explorer</td><td><a href="gpu-datacenter-physics.html#explorer">Launch 3D Stack →</a></td></tr>
+              <tr><td><strong>DiffCool-3D · Spectral DC-NO</strong></td><td>Physics-Constrained DC-NO + 5D Gate</td><td class="num">ID {dc_dcno['id']['t_mem_mae_k']:.2f} K · Leak {dc_dcno['id']['enthalpy_rel_err_pct']:.1e}% · {dc_sci['ood_trust_gate']['auroc']:.3f} AUROC</td><td>Open Benchmark</td><td><a href="gpu-datacenter-physics.html#sciml">Compare Surrogates →</a></td></tr>
               <tr class="qc-row-analytical"><td><strong>DiffCool-3D Source Bundle</strong></td><td>PBKDF2 310k + AES-256-GCM Encrypted Bundle</td><td class="num">PyTorch IFT Adjoint · DC-NO · Tensors</td><td>Passphrase Protected</td><td><a href="gpu-datacenter-physics.html#archive">Open Archive →</a></td></tr>
               <tr><td><strong>PI &amp; Client Dossier</strong></td><td>Browser-Decrypted AES-256-GCM Portfolio</td><td class="num">Confidential Briefs &amp; Working Notes</td><td>Passphrase Protected</td><td><a href="private.html">Open Dossier →</a></td></tr>
             </tbody>
           </table>
         </div>
         <div class="actions" style="margin-top:1.75rem">
-          <a class="btn btn-primary" href="gpu-datacenter-physics.html">Explore Track IV · DiffCool-3D →</a>
-          <a class="btn" href="fusion-mhd-ml.html">Explore Track III · Fusion MHD × Adjoint →</a>
-          <a class="btn" href="quantum-cfd-ml.html">Explore Track II · Cryo-CFD × ML →</a>
-          <a class="btn" href="quantum-worlds.html">Explore Track I · Quantum Worlds →</a>
+          <a class="btn btn-primary" href="gpu-datacenter-physics.html">Launch DiffCool-3D · AI Datacenters →</a>
+          <a class="btn" href="fusion-mhd-ml.html">Explore Fusion MHD × Adjoint →</a>
+          <a class="btn" href="quantum-cfd-ml.html">Explore Cryo-TPMS CFD × ML →</a>
+          <a class="btn" href="quantum-worlds.html">Open Quantum Worlds →</a>
         </div>
       </div>
     </section>

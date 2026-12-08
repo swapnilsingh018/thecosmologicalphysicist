@@ -628,10 +628,10 @@ def _quantum_portal_bar(active_track, anchor_html=""):
       <div class="wrap qc-portal-inner">
         <div class="qc-track-switch">
           <a class="qc-track-pill" href="quantum-lab.html"{p_hub}><span class="qc-track-dot"></span><span>Multiphysics Hub</span></a>
-          <a class="qc-track-pill" href="quantum-worlds.html"{p_qw}><span class="qc-track-dot"></span><span>Track I · Quantum Worlds</span></a>
-          <a class="qc-track-pill" href="quantum-cfd-ml.html"{p_cfd}><span class="qc-track-dot cyan"></span><span>Track II · Cryo-TPMS CFD × ML</span></a>
-          <a class="qc-track-pill" href="fusion-mhd-ml.html"{p_fus}><span class="qc-track-dot emerald"></span><span>Track III · Fusion MHD × Adjoint</span></a>
-          <a class="qc-track-pill" href="gpu-datacenter-physics.html"{p_dc}><span class="qc-track-dot cyan"></span><span>Track IV · Diff Datacenter</span></a>
+          <a class="qc-track-pill" href="quantum-worlds.html"{p_qw}><span class="qc-track-dot"></span><span>Quantum Worlds</span></a>
+          <a class="qc-track-pill" href="quantum-cfd-ml.html"{p_cfd}><span class="qc-track-dot cyan"></span><span>Cryo-TPMS CFD × ML</span></a>
+          <a class="qc-track-pill" href="fusion-mhd-ml.html"{p_fus}><span class="qc-track-dot emerald"></span><span>Fusion MHD × Adjoint</span></a>
+          <a class="qc-track-pill" href="gpu-datacenter-physics.html"{p_dc}><span class="qc-track-dot cyan"></span><span>DiffCool-3D · Datacenter</span></a>
         </div>
         <ul class="qc-anchor-links">{anchor_html}</ul>
       </div>

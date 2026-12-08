@@ -1187,7 +1187,39 @@
     });
   }
 
+  function initLabFilter(root) {
+    if (!root) return;
+    const btns = root.querySelectorAll('[data-lab-filter]');
+    const cards = root.querySelectorAll('[data-lab-domain]');
+    const countEl = root.querySelector('[data-lab-count]');
+    if (!btns.length || !cards.length) return;
+
+    const applyFilter = (domain) => {
+      let visible = 0;
+      cards.forEach((card) => {
+        const show = domain === 'all' || card.dataset.labDomain === domain;
+        card.hidden = !show;
+        card.style.display = show ? '' : 'none';
+        if (show) visible += 1;
+      });
+      btns.forEach((b) =>
+        b.setAttribute('aria-pressed', String(b.dataset.labFilter === domain))
+      );
+      if (countEl) {
+        countEl.textContent =
+          domain === 'all'
+            ? `Showing ${visible} Active Modules · Continuously Expanded`
+            : `Showing ${visible} Module${visible === 1 ? '' : 's'} in Selected Domain`;
+      }
+    };
+
+    btns.forEach((b) => {
+      b.addEventListener('click', () => applyFilter(b.dataset.labFilter));
+    });
+  }
+
   function initAll() {
+    document.querySelectorAll('[data-lab-programs]').forEach(initLabFilter);
     document.querySelectorAll('[data-hub-dc]').forEach(mountHubCard);
     document.querySelectorAll('[data-dc-explorer]').forEach(mountExplorer);
     document.querySelectorAll('[data-dc-vault]').forEach(initDatacenterVault);

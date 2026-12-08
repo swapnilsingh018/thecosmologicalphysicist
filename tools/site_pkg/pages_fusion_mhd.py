@@ -41,7 +41,7 @@ def build_fusion_mhd_ml():
       <canvas class="qc-hero-canvas" data-fm-hero aria-hidden="true"></canvas>
       <div class="wrap qc-hero-grid">
         <div>
-          <p class="qc-kicker">Track III · Fusion Liquid-Metal MHD × Radiation Elasticity × Gauge-Exact ML</p>
+          <p class="qc-kicker">Fusion Liquid-Metal MHD × Radiation Elasticity × Gauge-Exact ML</p>
           <h1>HELIX-FCI-3D Fusion MHD × GaugeCurl-FNO</h1>
           <p class="lede">An end-to-end physics and deep-learning engineering monograph: synthesizing a synchronized {cad['total_triangle_count']:,}-triangle braided SiC Flow Channel Insert (FCI), solving coupled 8–12 T Magnetohydrodynamics + 14.1 MeV neutron DPA degradation + exact plane-strain thermo-elasticity + adjoint shape discovery yielding <strong>${ec['annual_total_profit_musd']:.1f}M/yr annual net reactor profit</strong> (<strong>${ec['total_lifetime_savings_musd']:.1f}M over 10 yr</strong> on a real 500 MW<sub>e</sub> tokamak), and training a curl-exact <code>GaugeCurl-FNO</code> {round(ml['speedup_vs_fvm']):,}× faster than C++17 FVM.</p>
           <div class="actions">
@@ -683,9 +683,10 @@ def build_fusion_mhd_ml():
           </div>
         </div>
         <div class="actions" style="margin-top:2rem">
-          <a class="btn btn-primary" href="quantum-lab.html">Back to Multiphysics Hub</a>
-          <a class="btn" href="quantum-cfd-ml.html">Explore Track II · Cryo-CFD × ML</a>
-          <a class="btn" href="quantum-worlds.html">Explore Track I · Quantum Worlds</a>
+          <a class="btn btn-primary" href="quantum-lab.html">Back to Multiphysics Gateway</a>
+          <a class="btn" href="gpu-datacenter-physics.html">Explore DiffCool-3D</a>
+          <a class="btn" href="quantum-cfd-ml.html">Explore Cryo-CFD × ML</a>
+          <a class="btn" href="quantum-worlds.html">Explore Quantum Worlds</a>
         </div>
       </div>
     </section>

@@ -64,7 +64,7 @@ def build_gpu_datacenter_physics():
     <header class="qc-hero">
       <div class="wrap qc-hero-grid">
         <div>
-          <p class="qc-kicker">Track IV · Differentiable 3D Electro-Thermal-Fluidic &amp; Storage Co-Design</p>
+          <p class="qc-kicker">Differentiable 3D Electro-Thermal-Fluidic &amp; Storage Co-Design</p>
           <h1>DiffCool-3D: Differentiable Datacenter Cooling &amp; High-Density Storage</h1>
           <p class="lede">GPU-portable vectorized PyTorch Finite-Volume solver coupling variable-permeability porous cold plates, exponential CMOS static leakage, JEDEC DRAM thermal refresh overhead, and Arrhenius charge-trap retention across stacked logic + 3D HBM/NAND tiers—solving O(1)-memory Implicit Adjoints to <code>{adj['max_rel_err_eps']:.2e}</code> finite-difference agreement and unlocking <strong>{sto['max_uniform_tiers']}-Hi → {sto['max_coupled_tiers']}-Hi (+{sto['capacity_gain_pct']:.0f}% capacity)</strong> below the 85 °C ceiling.</p>
           <div class="actions">
@@ -351,8 +351,8 @@ def build_gpu_datacenter_physics():
         </div>
         <div class="actions" style="margin-top:2rem">
           <a class="btn btn-primary" href="quantum-lab.html">Back to Multiphysics Gateway</a>
-          <a class="btn" href="quantum-cfd-ml.html">Explore Track II · Cryo-TPMS CFD × ML</a>
-          <a class="btn" href="fusion-mhd-ml.html">Explore Track III · Fusion MHD</a>
+          <a class="btn" href="quantum-cfd-ml.html">Explore Cryo-TPMS CFD × ML</a>
+          <a class="btn" href="fusion-mhd-ml.html">Explore Fusion MHD × Adjoint</a>
         </div>
       </div>
     </section>"""

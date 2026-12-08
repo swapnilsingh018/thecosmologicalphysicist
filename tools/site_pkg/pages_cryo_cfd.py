@@ -56,7 +56,7 @@ def build_quantum_cfd_ml():
       <canvas class="qc-hero-canvas" data-qcfd-hero aria-hidden="true"></canvas>
       <div class="wrap qc-hero-grid">
         <div>
-          <p class="qc-kicker">Track II · Automated CAD → CFD → Quantum Physics → Foundational ML</p>
+          <p class="qc-kicker">18 K Cryogenic Phonon Transport · Automated CAD · PC-UFNO</p>
           <h1>Cryo-TPMS CFD × Neural Operators</h1>
           <p class="lede">End-to-end C++17 automated geometry pipeline synthesizing a 160,804-triangle Helical Gyroid–Tesla cold plate, solving conservative 5-level Multigrid Navier–Stokes + Debye–Casimir–Kapitza conjugate transport across 156 verified simulations, and training a conservation-enforced PyTorch PC-UFNO 509× faster than FVM.</p>
           <div class="actions">
@@ -749,8 +749,9 @@ def build_quantum_cfd_ml():
         </div>
 
         <div class="actions" style="margin-top:2rem">
-          <a class="btn btn-primary" href="quantum-lab.html">Back to Multiphysics Hub</a>
-          <a class="btn" href="quantum-worlds.html">Explore Track I · Quantum Worlds</a>
+          <a class="btn btn-primary" href="quantum-lab.html">Back to Multiphysics Gateway</a>
+          <a class="btn" href="quantum-worlds.html">Explore Quantum Worlds</a>
+          <a class="btn" href="gpu-datacenter-physics.html">Explore DiffCool-3D</a>
           <a class="btn" href="impact.html#live-twin">2.8 kW Cold-Plate Digital Twin</a>
         </div>
       </div>

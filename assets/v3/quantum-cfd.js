@@ -1929,7 +1929,7 @@
         desc: 'Smooth Lorentzian geometry breaks down into generalized entropy islands and unitarity-preserving Page-curve radiation.',
         eq: 'S_gen(R) = Area(∂I)/4G_N + S_bulk(R ∪ I)',
         inv: 'Page Unitarity + Deformed Phase Volume',
-        track: 'Track I · Quantum Worlds'
+        track: 'Quantum Worlds · QM → QG'
       },
       {
         exp: -15, label: 'QFT / RG Flow', sub: '10⁻¹⁵ m · RG', col: '#c084fc',
@@ -1937,7 +1937,7 @@
         desc: 'Coupling constants flow continuously across UV fixed points via beta functions while preserving structural gauge symmetries.',
         eq: 'k ∂_k Γ_k = ½ Tr[(Γ_k^(2) + R_k)⁻¹ ∂_k R_k]',
         inv: 'Exact Ward Identities & Fixed Point Flow',
-        track: 'Track I · Quantum Worlds'
+        track: 'Quantum Worlds · QM → QG'
       },
       {
         exp: -9, label: 'Kapitza Seam', sub: '10⁻⁹ m · R_K∝T⁻³', col: '#38bdf8',
@@ -1945,7 +1945,7 @@
         desc: 'Below 35 K, mismatched phonon density of states across SiC/Cu and GHe creates a sharp +2.72 K temperature jump missed by Fourier CFD.',
         eq: 'q = (T_s − T_f) / R_K,   R_K = R_K0 / T_Γ³',
         inv: 'Harmonic Interfacial Flux Continuity (< 10⁻⁸)',
-        track: 'Track II · Cryo-TPMS CFD × ML'
+        track: 'Cryo-TPMS CFD × PC-UFNO'
       },
       {
         exp: -4, label: 'Casimir MFP', sub: '240 μm · Ballistic', col: '#10b981',
@@ -1953,7 +1953,7 @@
         desc: 'Phonon mean free paths rival slender TPMS struts (L_wall), suppressing k_s while T³ heat capacity speeds equilibration 6.28×.',
         eq: 'k_s(T,L) = k_bulk / [1 + ((1−p)/(1+p))(Λ_ph/L_wall)]',
         inv: '16-Pt Gauss–Legendre Debye Quadrature',
-        track: 'Track II · Cryo-TPMS CFD × ML'
+        track: 'Cryo-TPMS CFD × PC-UFNO'
       },
       {
         exp: -2, label: 'TPMS Lattice', sub: '36 mm · Multigrid NS', col: '#f59e0b',
@@ -1961,7 +1961,7 @@
         desc: '160,804-triangle implicit manifold solved via conservative 0.25·Σr cut-wall Multigrid and streamwise ILU(0)-BiCGSTAB.',
         eq: '−∇·(β_f ∇p) = −(ρ₀/Δt)∇·u*,   PEC = Nu / f^(1/3)',
         inv: 'div RMS 5.59×10⁻¹² (Poiseuille) · GCI 7.05%',
-        track: 'Track II · Cryo-TPMS CFD × ML'
+        track: 'Cryo-TPMS CFD × PC-UFNO'
       },
       {
         exp: -1.4, label: 'DiffCool-3D', sub: '40 mm · 32-Hi TSV', col: '#d49b54',
@@ -1969,7 +1969,7 @@
         desc: 'Implicit Function Theorem (IFT) adjoints jointly carve porous flow arteries ε(x,y) and copper TSV highways φ_TSV(x,y) to break the 85 °C 3D stacking wall.',
         eq: '−∇·(K(ε)/μ ∇p)=0  +  Q_leak(T) ∝ exp(αΔT) + DRAM tREFI(T)',
         inv: 'AD vs FD 4.35×10⁻⁶ · GCI 0.41% · 8-Hi→32-Hi (+300%)',
-        track: 'Track IV · DiffCool-3D Datacenter'
+        track: 'DiffCool-3D · Datacenter & Storage'
       },
       {
         exp: 0.1, label: 'Fusion MHD', sub: '1.2 m · 800 K / 10 T', col: '#34d399',
@@ -1977,7 +1977,7 @@
         desc: 'Coupled Navier–Stokes + φ-Poisson Hartmann MHD + Neutron DPA + Plane-Strain Von Mises elasticity cuts MHD pressure drop 5.80× with $14.5M/yr net reactor profit.',
         eq: 'J = σ(−∇φ + u × B),   ∇·J = 0,   ∇×u,J ≡ 0 (GaugeCurl-FNO)',
         inv: 'Hartmann L₂ 0.37% · Exact Zero Divergence · 5.80× ΔP Drop',
-        track: 'Track III · Fusion MHD × Adjoint'
+        track: 'Fusion MHD × GaugeCurl-FNO'
       },
       {
         exp: 26, label: 'Hubble Horizon', sub: '10²⁶ m · DESI/ACT', col: '#ece7dd',
