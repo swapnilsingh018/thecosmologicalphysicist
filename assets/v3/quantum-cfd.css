@@ -257,50 +257,27 @@
   display: flex;
   flex-direction: column;
   height: 100%;
-  border: 1px solid var(--rule-2);
+  border: 1px solid var(--rule);
   border-radius: var(--r-md);
   background: var(--surface);
   overflow: hidden;
-  box-shadow: var(--shadow-card);
-  transition: border-color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+  transition: border-color 0.2s ease, background 0.2s ease;
 }
 
 .qc-portal-card::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, var(--disk), var(--accent-amber));
-  z-index: 2;
+  display: none;
 }
 
-.qc-portal-card.cyan-accent::before {
-  background: linear-gradient(90deg, var(--accent-emerald), var(--accent-cyan));
-}
-
-.qc-portal-card.emerald-accent::before {
-  background: linear-gradient(90deg, var(--accent-emerald), var(--accent-amber));
-}
-
-.qc-portal-card:hover {
-  border-color: var(--disk);
-  transform: translateY(-2px);
-  box-shadow: var(--shadow-hover);
-}
-
-.qc-portal-card.cyan-accent:hover {
-  border-color: var(--accent-cyan);
-}
-
+.qc-portal-card:hover,
+.qc-portal-card.cyan-accent:hover,
 .qc-portal-card.emerald-accent:hover {
-  border-color: var(--accent-emerald);
+  border-color: var(--rule-2);
+  background: var(--surface-2);
 }
 
 .qc-portal-tag.emerald {
-  border-color: color-mix(in srgb, var(--accent-emerald) 55%, transparent);
-  color: var(--accent-emerald);
+  border-color: var(--rule-2);
+  color: var(--disk);
 }
 
 .qc-portal-vis {

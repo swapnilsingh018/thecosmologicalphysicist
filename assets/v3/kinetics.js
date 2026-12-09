@@ -25,32 +25,7 @@
         }, { passive: true });
       });
 
-      /* 2. Feather-light tactile pull (±3.5 px) on primary action buttons */
-      document.querySelectorAll('.btn-primary, .nav-cta').forEach((btn) => {
-        btn.addEventListener('pointermove', (ev) => {
-          const r = btn.getBoundingClientRect();
-          const dx = ((ev.clientX - r.left) / r.width - 0.5) * 7;
-          const dy = ((ev.clientY - r.top) / r.height - 0.5) * 5;
-          btn.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
-        });
-        btn.addEventListener('pointerleave', () => {
-          btn.style.transform = '';
-        });
-      });
-
-      /* 2b. Subtle 3D observatory tilt on flagship showcase cards */
-      document.querySelectorAll('.qc-portal-card, .lens-card, .essay-card').forEach((card) => {
-        card.addEventListener('pointermove', (ev) => {
-          const r = card.getBoundingClientRect();
-          if (r.width <= 0 || r.height <= 0) return;
-          const rx = ((ev.clientY - r.top) / r.height - 0.5) * -3.2;
-          const ry = ((ev.clientX - r.left) / r.width - 0.5) * 3.8;
-          card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
-        }, { passive: true });
-        card.addEventListener('pointerleave', () => {
-          card.style.transform = '';
-        }, { passive: true });
-      });
+      /* 2. Quiet hairline hover feedback — no 3D card tilt gimmicks */
     }
 
     /* 3. Gentle observatory scroll-depth & pointer-lensing parallax on hero stage */

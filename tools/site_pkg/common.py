@@ -111,7 +111,7 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
   {robots}
   <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark light">
-  <script>try{{var t=localStorage.getItem("theme")||(matchMedia("(prefers-color-scheme: light)").matches?"light":"dark");document.documentElement.dataset.theme=t}}catch(e){{}}</script>
+  <script>try{{var t=localStorage.getItem("theme")||"dark";document.documentElement.dataset.theme=t}}catch(e){{}}</script>
   <link rel="canonical" href="{canonical}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{e(NAME)}">
@@ -155,9 +155,7 @@ def header(active, prefix="", transparent=False):
         if key == "research":
             items.append(f'<li class="nav-qw-item"><a class="nav-qw" href="{prefix}quantum-lab.html"{qw_cur}>{qw_logo}<span>Multiphysics</span></a></li>')
     cta_cur = ' aria-current="page"' if active == "contact" else ""
-    pf_cur = ' aria-current="page"' if active == "portfolio" else ""
-    items.append(f'<li class="nav-pf-item nav-util-start"><a class="nav-pf" href="{prefix}private.html"{pf_cur}><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Dossier</a></li>')
-    items.append('<li class="cmd-trigger-item"><button class="cmd-trigger" type="button" data-open-cmdk aria-label="Open quick search command palette"><span>Search</span><kbd>⌘K</kbd></button></li>')
+    items.append('<li class="cmd-trigger-item nav-util-start"><button class="cmd-trigger" type="button" data-open-cmdk aria-label="Search site, papers, and solvers (Command K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><kbd>⌘K</kbd></button></li>')
     items.append('<li class="theme-item"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme">'
                  '<svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg>'
                  '<svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button></li>')
@@ -186,7 +184,7 @@ def footer(prefix=""):
                      ("Diff Datacenter Physics", "gpu-datacenter-physics.html"),
                      ("Quantum Cryo-CFD × ML", "quantum-cfd-ml.html"), ("Fusion MHD × Adjoint ML", "fusion-mhd-ml.html"),
                      ("Quantum worlds", "quantum-worlds.html"), ("Research", "research.html"), ("Technical essays", "essays.html"), ("Publications", "publications.html"),
-                     ("Interactive lab", "lab.html"), ("About", "about.html")])
+                     ("Interactive lab", "lab.html"), ("PI & Client Dossier", "private.html"), ("About", "about.html")])
     return f"""
   <footer class="site-footer" id="contact">
     <div class="wrap top">
@@ -386,8 +384,8 @@ def constellation_block():
 
 def build_search_index():
     idx = [
-        {"group": "Breakthrough Experiences", "title": "61-Order-of-Magnitude Powers-of-Ten Explorer", "sub": "Interactive zoom from 10²⁶ m cosmological horizon down to 10⁻³⁵ m Planck wall", "tag": "Interactive", "href": "index.html#powers-of-ten", "keywords": "powers of ten scale zoom cosmic planck"},
-        {"group": "Breakthrough Experiences", "title": "Black-Box AI vs. Physics-Constrained OOD Torture Test", "sub": "Watch unconstrained neural nets violate energy conservation vs fail-closed POD", "tag": "Interactive", "href": "index.html#ood-torture", "keywords": "ood torture test black box mlp neural pde conservation"},
+        {"group": "Breakthrough Experiences", "title": "61-Order-of-Magnitude Powers-of-Ten Explorer", "sub": "Interactive zoom from 10²⁶ m cosmological horizon down to 10⁻³⁵ m Planck wall", "tag": "Interactive", "href": "index.html#tab-powers", "keywords": "powers of ten scale zoom cosmic planck"},
+        {"group": "Breakthrough Experiences", "title": "Black-Box AI vs. Physics-Constrained OOD Torture Test", "sub": "Watch unconstrained neural nets violate energy conservation vs fail-closed POD", "tag": "Interactive", "href": "index.html#tab-ood", "keywords": "ood torture test black box mlp neural pde conservation"},
         {"group": "Breakthrough Experiences", "title": "Simulation-Bottleneck & ROI Calculator", "sub": "Estimate compute & license savings from physics-constrained surrogates", "tag": "Calculator", "href": "services.html#roi-calc", "keywords": "roi calculator consulting cost savings speedup"},
         {"group": "Pages & Labs", "title": "Commercial Impact & Research Translation", "sub": "Live 2.5D CFD wake, conservation stress-test, MCMC fault diagnostics & 12-month margin model", "tag": "Impact", "href": "impact.html", "keywords": "commercial impact thermal twin margin profit"},
         {"group": "Pages & Labs", "title": "Quantum & Multiphysics Lab Hub", "sub": "Unified portal across Quantum Worlds, Cryo-TPMS CFD, Fusion MHD, and DiffCool-3D", "tag": "Lab", "href": "quantum-lab.html", "keywords": "quantum multiphysics hub 18k phonon bridge"},

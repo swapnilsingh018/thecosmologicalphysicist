@@ -158,14 +158,29 @@
   const R = { recollapse, lrd, wavedm };
   document.querySelectorAll('[data-figure]').forEach(root => { try { R[root.dataset.figure](root); } catch (e) { root.classList.add('fig-error'); } });
 
-  /* Tabs for the "research in motion" module */
+  /* Tabs for the unified observatory / research in motion module */
   document.querySelectorAll('[data-tabs]').forEach(box => {
     const tabs = [...box.querySelectorAll('[role="tab"]')], panels = [...box.querySelectorAll('[role="tabpanel"]')];
-    const sel = i => { tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; }); panels.forEach((p, j) => p.hidden = i !== j); };
+    const sel = i => {
+      tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(i === j)); t.tabIndex = i === j ? 0 : -1; });
+      panels.forEach((p, j) => p.hidden = i !== j);
+    };
     tabs.forEach((t, i) => {
       t.addEventListener('click', () => sel(i));
       t.addEventListener('keydown', e => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { const n = (i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length; sel(n); tabs[n].focus(); } });
     });
-    sel(0);
+    const activateFromHash = () => {
+      const id = location.hash ? location.hash.slice(1) : '';
+      if (!id) return false;
+      const idx = tabs.findIndex(t => t.id === id || t.getAttribute('aria-controls') === id);
+      if (idx >= 0) {
+        sel(idx);
+        box.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+        return true;
+      }
+      return false;
+    };
+    window.addEventListener('hashchange', activateFromHash);
+    if (!activateFromHash()) sel(0);
   });
 })();

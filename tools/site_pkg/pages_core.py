@@ -6,9 +6,36 @@ def build_home():
     selected = [p for p in pubs["articles"] if p.get("selected")][:4]
     featured = sorted([p for p in PROJECTS if p.get("featured")], key=lambda p: p["featured"])
     cards = "".join(work_card(p) for p in featured)
-    honours = "".join(f'<li><strong>{e(h["title"])}</strong><span>{e(h["org"])}, {e(h["year"])}</span></li>' for h in profile["honours"][:4])
-    kw = ALL_PUBS["kahler-wall"]
     refs = "".join(ref(p) for p in selected)
+    essay_rows = "".join(
+        f'<li><a href="essays/{es["slug"]}.html"><span class="essay-tag">{e(es["tag"])}</span><h3>{e(es["title"])}</h3><p>{e(es["dek"])}</p></a></li>'
+        for es in ESSAYS
+    )
+    # Build unified observatory panels: Powers-of-Ten + OOD Torture Test + Thermal Twin + Cosmology/Fold
+    obs_tabs = [
+        ("tab-powers", "panel-powers", "01 · 61-Decade Scale"),
+        ("tab-ood", "panel-ood", "02 · Black-Box vs. Conserved AI"),
+        ("tab-thermal_twin", "panel-thermal_twin", "03 · Thermal Twin"),
+        ("tab-recollapse", "panel-recollapse", "04 · Recollapse"),
+        ("tab-lrd", "panel-lrd", "05 · Little Red Dots"),
+        ("tab-fold", "panel-fold", "06 · Kähler Wall"),
+    ]
+    obs_tab_html = "".join(f'<button type="button" role="tab" id="{tid}" aria-controls="{pid}">{lbl}</button>' for tid, pid, lbl in obs_tabs)
+
+    extra_panels = ""
+    for k, _, slug in [
+        ("thermal_twin", "Thermal digital twin", "thermal-digital-twin"),
+        ("recollapse", "Will the Universe recollapse?", "recollapse"),
+        ("lrd", "The rise and fall of little red dots", "little-red-dots"),
+        ("fold", "The Kähler stability wall", "kahler-stability-wall"),
+    ]:
+        p = BY_SLUG[slug]
+        extra_panels += f"""<div role="tabpanel" id="panel-{k}" aria-labelledby="tab-{k}" hidden>
+          <div class="motion-head"><div><h3><a href="{project_href(slug)}">{e(p.get("headline") or p["title"])}</a></h3><p>{e(p["question"])}</p></div>
+          {results_list(p, "results results-compact")}</div>
+          {figure_block(k)}
+        </div>"""
+
     body = f"""
     <section class="hero" aria-labelledby="name">
       <div class="bh-stage" id="blackhole-entry" data-gateway-mode="portal"><canvas id="blackhole-gateway-canvas" aria-hidden="true"></canvas></div>
@@ -18,9 +45,8 @@ def build_home():
           <h1 id="name">{e(NAME)}</h1>
           <p class="lede">{e(profile["lede"])}</p>
           <div class="actions">
-            <a class="btn btn-primary" href="impact.html">Commercial impact</a>
-            <a class="btn" href="work.html">Selected work</a>
-            <a class="btn" href="contact.html#inquire">Describe your project</a>
+            <a class="btn btn-primary" href="work.html">Selected work</a>
+            <a class="btn" href="impact.html">Commercial impact</a>
           </div>
           <p class="hero-meta">{e(profile["availability"])}</p>
         </div>
@@ -31,40 +57,40 @@ def build_home():
 
     <section class="section section-tight" aria-labelledby="tracks-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="tracks-h">Three paths</h2><a class="text-link" href="services.html">Capabilities</a></div>
+        <h2 class="sr-only" id="tracks-h">Navigation paths</h2>
         <div class="lens-grid">
-          <article class="lens-card shade-amber">
+          <article class="lens-card">
             <div>
               <p class="lens-kicker">01 · Engineering &amp; Hardware</p>
               <h3>Conserved CFD &amp; Surrogates</h3>
-              <p>&lt;10⁻⁸ FVM solvers, 0.05 ms POD/FNO models, and fail-closed OOD gates.</p>
+              <p>&lt;10⁻⁸ FVM solvers, 0.05 ms POD/FNO surrogates, and fail-closed OOD gates.</p>
             </div>
             <div class="lens-links">
-              <a href="#ood-torture">OOD Test</a>
+              <a href="#tab-ood">OOD Test</a>
               <a href="services.html#roi-calc">ROI Model</a>
               <a href="impact.html">Impact</a>
             </div>
           </article>
-          <article class="lens-card shade-cyan">
+          <article class="lens-card">
             <div>
               <p class="lens-kicker">02 · Physics &amp; Research</p>
               <h3>Cosmology &amp; Stability Walls</h3>
               <p>String compactifications, supergravity inflation, quantum phase space, and JWST statistics.</p>
             </div>
             <div class="lens-links">
-              <a href="#powers-of-ten">61-Decade Zoom</a>
+              <a href="#tab-powers">61-Decade Zoom</a>
               <a href="publications.html">{OUTPUTS} Papers</a>
               <a href="quantum-lab.html">Multiphysics Lab</a>
             </div>
           </article>
-          <article class="lens-card shade-emerald">
+          <article class="lens-card">
             <div>
               <p class="lens-kicker">03 · Advisory &amp; Vetted Briefs</p>
               <h3>Credentials &amp; Dossier</h3>
-              <p>8 verified domains, international appointments, and a client-side encrypted NDA dossier.</p>
+              <p>8 verified domains, international appointments, and a browser-decrypted NDA dossier.</p>
             </div>
             <div class="lens-links">
-              <a href="about.html#certifications">Credentials</a>
+              <a href="about.html">About &amp; CV</a>
               <a href="private.html">Dossier</a>
               <a href="contact.html#inquire">Contact</a>
             </div>
@@ -73,100 +99,86 @@ def build_home():
       </div>
     </section>
 
-    <section class="section" id="powers-of-ten" aria-labelledby="pot-h">
+    <section class="section" id="motion" aria-labelledby="obs-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="pot-h">61 Orders of Magnitude</h2><a class="text-link" href="quantum-lab.html">Multiphysics Hub</a></div>
-        <div class="pot-shell" data-powers-of-ten>
-          <div class="pot-top">
-            <div class="pot-readout-scale" data-pot-scale>L ≈ 10²⁶ m<span data-pot-scale-sub>Observable Hubble horizon</span></div>
-            <button type="button" class="btn btn-primary" data-pot-play>▶ Guided 61-decade zoom</button>
-          </div>
-          <div class="pot-grid">
-            <div class="pot-stage">
-              <canvas data-pot-canvas width="640" height="340" role="img" aria-label="Interactive procedural visualization morphing across 61 orders of magnitude from cosmological horizon to Planck scale"></canvas>
-              <div class="pot-hud"><span data-pot-hud-l>log₁₀(L / m) = 26.0</span><span data-pot-hud-r>61 decades</span></div>
-            </div>
-            <div class="pot-info">
-              <div>
-                <p class="pot-regime-kicker" data-pot-kicker>Cosmology · 10²⁶ m</p>
-                <h3 data-pot-title>Cosmological Horizon &amp; Recollapse</h3>
-                <p style="margin-top:.5rem" data-pot-desc>Joint DESI DR2, ACT DR6, and 3,714-supernova MCMC bounds on dark-energy decay.</p>
-              </div>
-              <div class="pot-eq" data-pot-eq>H²(z) / H₀² = Ω_m(1+z)³ + Ω_DE exp[3 ∫ (1 + w(z′)) d ln(1+z′)]</div>
-              <dl class="pot-meta">
-                <div><dt>Invariant</dt><dd data-pot-inv>∇_μ G^μν = 0 · R-hat ≤ 1.002</dd></div>
-                <div><dt>Benchmark</dt><dd data-pot-metric>3,714 SNe · 0.984 AUC</dd></div>
-              </dl>
-              <div><a class="btn btn-primary" data-pot-link href="projects/recollapse.html">Open Study →</a></div>
-            </div>
-          </div>
-          <div class="pot-scrub">
-            <div class="pot-scrub-row">
-              <span>10²⁶ m</span>
-              <input type="range" data-pot-slider aria-label="Scrub physical length scale across 61 orders of magnitude" min="0" max="61" step="0.2" value="0">
-              <span>10⁻³⁵ m</span>
-            </div>
-            <div class="pot-stops" data-pot-stops role="group" aria-label="Jump to physical scale regime"></div>
-          </div>
-        </div>
-      </div>
-    </section>
+        <div class="section-head"><h2 class="section-title" id="obs-h">Interactive Observatory</h2><a class="text-link" href="quantum-lab.html">Full Multiphysics Lab</a></div>
+        <div class="motion" data-tabs>
+          <div class="tabs" role="tablist" aria-label="Interactive physics models">{obs_tab_html}</div>
 
-    <section class="section" id="ood-torture" aria-labelledby="ood-h">
-      <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="ood-h">Black-Box AI vs. Conserved AI</h2><a class="text-link" href="essays/why-neural-pdes-fail-ood.html">Read essay</a></div>
-        {ood_torture_block()}
-        <details class="verify-drawer">
-          <summary>Benchmark Spec <span>150 ID · 140 OOD · C++17 FVM</span></summary>
-          <div class="verify-drawer-body">
-            <div><strong>Ground Truth</strong>C++17 FVM CHT (96²/288², 0.49% GCI, &lt;10⁻⁸ residual) + OpenFOAM check.</div>
-            <div><strong>Split</strong>150 ID + 140 OOD (up to 2.95 kW, &lt;1.4 L/min), matched parameter budget.</div>
-            <div><strong>Energy Balance</strong>Conserved POD 0.057% ID / 0.062% OOD vs. MLP 3.27% / 7.58% (57× tighter).</div>
-            <div><strong>OOD Gate</strong>Mahalanobis MD &gt; 3.94 + ensemble σ &gt; 1.38 °C → 100.0% OOD recall.</div>
+          <div role="tabpanel" id="panel-powers" aria-labelledby="tab-powers">
+            <div class="pot-shell" style="border:0;background:transparent" data-powers-of-ten>
+              <div class="pot-top" style="background:transparent;padding-left:0;padding-right:0;padding-top:0">
+                <div class="pot-readout-scale" data-pot-scale>L ≈ 10²⁶ m<span data-pot-scale-sub>Observable Hubble horizon</span></div>
+                <button type="button" class="btn btn-primary" data-pot-play>▶ Guided 61-decade zoom</button>
+              </div>
+              <div class="pot-grid" style="border:1px solid var(--rule);border-radius:var(--r-sm);overflow:hidden">
+                <div class="pot-stage">
+                  <canvas data-pot-canvas width="640" height="340" role="img" aria-label="Interactive visualization morphing across 61 orders of magnitude from cosmological horizon to Planck scale"></canvas>
+                  <div class="pot-hud"><span data-pot-hud-l>log₁₀(L / m) = 26.0</span><span data-pot-hud-r>61 decades</span></div>
+                </div>
+                <div class="pot-info">
+                  <div>
+                    <p class="pot-regime-kicker" data-pot-kicker>Cosmology · 10²⁶ m</p>
+                    <h3 data-pot-title>Cosmological Horizon &amp; Recollapse</h3>
+                    <p style="margin-top:.5rem" data-pot-desc>Joint DESI DR2, ACT DR6, and 3,714-supernova MCMC bounds on dark-energy decay.</p>
+                  </div>
+                  <div class="pot-eq" data-pot-eq>H²(z) / H₀² = Ω_m(1+z)³ + Ω_DE exp[3 ∫ (1 + w(z′)) d ln(1+z′)]</div>
+                  <dl class="pot-meta">
+                    <div><dt>Invariant</dt><dd data-pot-inv>∇_μ G^μν = 0 · R-hat ≤ 1.002</dd></div>
+                    <div><dt>Benchmark</dt><dd data-pot-metric>3,714 SNe · 0.984 AUC</dd></div>
+                  </dl>
+                  <div><a class="btn btn-primary" data-pot-link href="projects/recollapse.html">Open Study →</a></div>
+                </div>
+              </div>
+              <div class="pot-scrub" style="background:transparent;border-top:0;padding-left:0;padding-right:0;padding-bottom:0">
+                <div class="pot-scrub-row">
+                  <span>10²⁶ m</span>
+                  <input type="range" data-pot-slider aria-label="Scrub physical length scale across 61 orders of magnitude" min="0" max="61" step="0.2" value="0">
+                  <span>10⁻³⁵ m</span>
+                </div>
+                <div class="pot-stops" data-pot-stops role="group" aria-label="Jump to physical scale regime"></div>
+              </div>
+            </div>
           </div>
-        </details>
+
+          <div role="tabpanel" id="panel-ood" aria-labelledby="tab-ood" hidden>
+            {ood_torture_block()}
+            <details class="verify-drawer">
+              <summary>Benchmark Spec <span>150 ID · 140 OOD · C++17 FVM</span></summary>
+              <div class="verify-drawer-body">
+                <div><strong>Ground Truth</strong>C++17 FVM CHT (96²/288², 0.49% GCI, &lt;10⁻⁸ residual) + OpenFOAM check.</div>
+                <div><strong>Split</strong>150 ID + 140 OOD (up to 2.95 kW, &lt;1.4 L/min), matched parameter budget.</div>
+                <div><strong>Energy Balance</strong>Conserved POD 0.057% ID / 0.062% OOD vs. MLP 3.27% / 7.58% (57× tighter).</div>
+                <div><strong>OOD Gate</strong>Mahalanobis MD &gt; 3.94 + ensemble σ &gt; 1.38 °C → 100.0% OOD recall.</div>
+              </div>
+            </details>
+          </div>
+
+          {extra_panels}
+        </div>
       </div>
     </section>
 
     <section class="section" aria-labelledby="work-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="work-h">Selected work</h2><a class="text-link" href="work.html">All work</a></div>
+        <div class="section-head"><h2 class="section-title" id="work-h">Selected work</h2><a class="text-link" href="work.html">All 25 studies</a></div>
         <ul class="work-grid">{cards}</ul>
-      </div>
-    </section>
-
-    <section class="section section-tight" aria-label="Collaborations and technical skill set">
-      <div class="wrap">
-        {orgs_block()}
-        {toolkit_block()}
-      </div>
-    </section>
-
-    <section class="section" id="motion" aria-labelledby="motion-h">
-      <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="motion-h">Current research</h2><a class="text-link" href="research.html">All research</a></div>
-        {motion_module()}
       </div>
     </section>
 
     <section class="section" aria-labelledby="papers-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="papers-h">Selected publications</h2><a class="text-link" href="publications.html">All {OUTPUTS} papers, manuscripts and talks</a></div>
-        <div class="narrow"><ol class="refs">{refs}</ol></div>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="essays-h">
-      <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="essays-h">Technical Essays</h2><a class="text-link" href="essays.html">All essays</a></div>
-        <ul class="essay-grid">{"".join(f'<li class="essay-card"><a href="essays/{es["slug"]}.html"><span class="essay-tag">{e(es["tag"])}</span><h3>{e(es["title"])}</h3><p>{e(es["dek"])}</p><span class="essay-meta">{e(es["read_time"])}</span></a></li>' for es in ESSAYS)}</ul>
-      </div>
-    </section>
-
-    <section class="section" aria-labelledby="rec-h">
-      <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="rec-h">Recognition &amp; Certifications</h2><a class="text-link" href="about.html#certifications">View certificates &amp; About</a></div>
-        <ul class="honours"><li><a href="about.html#certifications" style="text-decoration:none;color:inherit;display:grid;gap:.25rem"><strong>AI-Assessed Certification Across 8 Technical &amp; Physics Domains</strong><span>micro1 Talent Portal · Aerodynamics, Coding, GR, Cosmology, Holography &amp; LaTeX, Dec 2026 →</span></a></li>{honours}</ul>
+        <div class="editorial-split">
+          <div>
+            <div class="section-head"><h2 class="section-title" id="papers-h">Selected publications</h2><a class="text-link" href="publications.html">All {OUTPUTS} outputs</a></div>
+            <ol class="refs">{refs}</ol>
+          </div>
+          <div>
+            <div class="section-head"><h2 class="section-title" id="essays-h">Technical essays</h2><a class="text-link" href="essays.html">All essays</a></div>
+            <ul class="essay-index">{essay_rows}</ul>
+          </div>
+        </div>
+        {orgs_block()}
       </div>
     </section>
     {cta_band()}"""
@@ -804,7 +816,7 @@ def build_lab():
     <section class="page-head"><div class="wrap">
       <h1>Interactive lab</h1>
       <p class="lede">Numerical models that run in your browser: a string-theory potential from a recent paper, a heat-conduction solver checked against its exact solution, and a Bayesian sampler checked against its analytic posterior.</p>
-      <ul class="toc"><li><a href="#kahler">The Kähler stability wall</a></li><li><a href="#heat">Heat conduction and convergence</a></li><li><a href="#bayes">Bayesian inference with MCMC</a></li><li><a href="index.html#powers-of-ten">Powers-of-Ten zoom</a></li><li><a href="index.html#ood-torture">OOD Torture Test</a></li><li><a href="quantum-worlds.html">Quantum worlds: QM to QG</a></li></ul>
+      <ul class="toc"><li><a href="#kahler">The Kähler stability wall</a></li><li><a href="#heat">Heat conduction and convergence</a></li><li><a href="#bayes">Bayesian inference with MCMC</a></li><li><a href="index.html#tab-powers">Powers-of-Ten zoom</a></li><li><a href="index.html#tab-ood">OOD Torture Test</a></li><li><a href="quantum-worlds.html">Quantum worlds: QM to QG</a></li></ul>
     </div></section>
     <div class="wrap">
       <section class="section lab-demo" id="kahler" aria-labelledby="h-kahler">
