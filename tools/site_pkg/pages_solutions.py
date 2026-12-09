@@ -33,7 +33,7 @@ def build_solutions():
          "contact.html?area=Bayesian%20modelling%20or%20data%20analysis&timeline=Within%202%20weeks&summary=Interested%20in%20Bayesian%20Calibration%20and%20Sensor%20Fault%20Inversion.#inquire"),
         ("AI Labs &amp; Frontier R&amp;D", "Deterministic graders", "Custom Scientific AI &amp; Frontier Physics Benchmark Suites",
          "Designed for reasoning-model post-training teams and deep-tech R&amp;D requiring auditable derivations, symbolic verification, and executable C++/Python graders.",
-         ["Graduate PDE, QFT, GR, and cosmology verification tasks", "50-digit arbitrary-precision cross-checks & CI-ready unit tests", "Nonlinear dispersive, acoustic, and coupled soliton benchmarks", "Adversarial rubric design catching silent gauge & sign drift"],
+         ["Graduate PDE, QFT, GR, and cosmology verification tasks", "High-precision symbolic/numerical cross-checks & CI-ready unit tests", "Nonlinear dispersive, acoustic, and coupled soliton benchmarks", "Adversarial rubric design catching silent gauge & sign drift"],
          "Audit certainty: Zero black-box guesswork—every analytical step and numerical residual verified to machine precision.",
          "contact.html?area=AI%20evaluation%20and%20benchmark%20authoring&timeline=Within%202%20weeks&summary=Interested%20in%20Custom%20Physics%20SciML%20or%20Frontier%20Physics%20Benchmark%20work.#inquire"),
     ]
@@ -426,7 +426,7 @@ def build_solutions():
             <tbody>
               <tr><td>Manual 3D Commercial CFD</td><td>2–6 hours / run</td><td>&lt; 0.1% (solver converged)</td><td>Accurate if re-meshed &amp; run manually</td><td>€25k–€85k/yr recurring license overhead</td></tr>
               <tr><td>Unconstrained Black-Box MLP</td><td>0.03 ms</td><td>3.27% ID → 7.58% OOD</td><td>Silent unphysical drift on extreme power/flow skew</td><td>Hidden respin &amp; throttling risk</td></tr>
-              <tr><td><strong>Conserved FVM + POD Digital Twin</strong></td><td><strong>0.05 ms (&gt;10⁵×)</strong></td><td><strong>0.057% ID / 0.062% OOD</strong></td><td><strong>100% OOD Trust Gate escalation + Bayesian UQ</strong></td><td><strong>Full code ownership · Zero seat fees</strong></td></tr>
+              <tr><td><strong>Conserved FVM + POD Digital Twin</strong></td><td><strong>0.05 ms (&gt;10⁵×)</strong></td><td><strong>0.057% ID / 0.062% OOD</strong></td><td><strong>94.7% ID certified · flags OOD before inference</strong></td><td><strong>Full code ownership · Zero seat fees</strong></td></tr>
             </tbody>
           </table>
         </div>
@@ -449,7 +449,7 @@ def build_solutions():
         <p class="sol-intro">Modern reasoning models stall on problems that demand simultaneous symbolic field-theory manipulation, gauge/regularization discipline, and executable numerical convergence tests. Every benchmark task I author ships with deterministic ground-truth checks.</p>
         <ul class="sol-pillars">
           <li><div class="big-num">SymPy → C++</div><h3>Adversarial Derivation Traps</h3><p>Tasks across QFT beta functions, covariant GUP phase space, and GR perturbations designed specifically to catch subtle gauge, factor-of-two, and boundary-condition hallucinations.</p></li>
-          <li><div class="big-num">50-Digit</div><h3>Exact Precision Validation</h3><p>Analytical closed forms cross-checked numerically to 50–60 decimal digits alongside finite-difference / RK4 / FVM unit tests so graders run deterministically in CI.</p></li>
+          <li><div class="big-num">Exact</div><h3>Symbolic &amp; Numerical Verification</h3><p>Analytical closed forms cross-checked numerically alongside finite-difference, RK4, and FVM unit tests so automated harnesses run deterministically in CI.</p></li>
           <li><div class="big-num">R-hat &le; 1.01</div><h3>Published Audit Discipline</h3><p>Full-stack execution across theoretical derivations, automated benchmark harnesses, and statistical convergence diagnostics aligned with peer-review standards.</p></li>
         </ul>
       </section>
@@ -465,7 +465,7 @@ def build_solutions():
             <button class="sol-spec-tab" type="button" role="tab" aria-selected="true" data-spec-tab="gci">01 · OpenFOAM GCI Gate</button>
             <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="pod">02 · Conserved POD Layer</button>
             <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="mcmc">03 · Bayesian Fault Audit</button>
-            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="grader">04 · 50-Digit AI Grader</button>
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="grader">04 · Physics Eval Harness</button>
           </div>
           <div class="sol-spec-body" role="tabpanel">
             <div class="sol-spec-meta">
@@ -487,7 +487,7 @@ def build_solutions():
         <div class="sol-assurance" aria-label="Engagement assurance">
           <div><strong>Full Code Ownership</strong><span>Open-source Git, Docker &amp; PyTorch/OpenFOAM handoff with zero recurring runtime fees.</span></div>
           <div><strong>NDA &amp; IP Ready</strong><span>Standard confidentiality workflows suited for pre-tape-out hardware and frontier R&amp;D.</span></div>
-          <div><strong>Mathematical Proof First</strong><span>Every claim backed by discrete residual bounds, credible intervals, or 50-digit checks.</span></div>
+          <div><strong>Mathematical Proof First</strong><span>Every claim backed by discrete residual bounds, credible intervals, or analytical verification harnesses.</span></div>
           <div><strong>Direct CET Execution</strong><span>Direct collaboration from Florence across EU &amp; US engineering overlap hours.</span></div>
         </div>
       </section>

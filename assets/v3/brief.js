@@ -46,13 +46,22 @@
     e.preventDefault();
     const f = new FormData(form);
     const name = (f.get('name') || '').trim(), type = (f.get('type') || '').trim(), timeline = (f.get('timeline') || '').trim();
+    const stack = (f.get('stack') || '').trim(), budget = (f.get('budget') || '').trim();
     const email = (f.get('email') || '').trim(), summary = (f.get('summary') || '').trim(), nda = (f.get('nda') || '').trim();
-    const missing = [!name && 'your name or company', !type && 'a project area', !email && 'your email', !summary && 'a brief summary'].filter(Boolean);
-    if (missing.length) { status.textContent = `Please add ${missing.join(', ')}.`; return; }
-    if (!form.querySelector('[name="email"]').checkValidity()) { status.textContent = 'Please check your email address.'; return; }
+    const missing = [!name && 'your name or company', !type && 'a project domain', !email && 'your work email', !summary && 'a technical summary'].filter(Boolean);
+    if (missing.length) { status.textContent = `Please complete: ${missing.join(', ')}.`; return; }
+    if (!form.querySelector('[name="email"]').checkValidity()) { status.textContent = 'Please enter a valid work email address.'; return; }
 
-    const subject = `Project brief: ${type} (${name})`;
-    const body = `From: ${name}\nProject area: ${type}\nTimeline: ${timeline || 'Not stated'}\nNDA required: ${nda || 'Not stated'}\nReply to: ${email}\n\n${summary}\n`;
+    const subject = `Technical Scoping Brief: ${type} (${name})`;
+    const body = `From: ${name}\nWork email: ${email}\nDomain / Track: ${type}\nSolver / Tool Stack: ${stack || 'Not specified'}\nTimeline: ${timeline || 'Not specified'}\nBudget / Engagement Tier: ${budget || 'To discuss'}\nNDA required: ${nda || 'Standard mutual NDA available'}\n\nTechnical Summary & Deliverables:\n${summary}\n`;
+
+    const confirmBox = form.querySelector('[data-intake-confirm]');
+    if (confirmBox) {
+      confirmBox.hidden = false;
+      confirmBox.innerHTML = `<strong>Scoping Brief Validated &amp; Assembled</strong>` +
+        `<div><span>Track:</span> ${type} · <span>Timeline:</span> ${timeline || 'Flexible'} · <span>Tier:</span> ${budget || 'To discuss'} · <span>NDA:</span> ${nda || 'Available'}</div>` +
+        `<div style="margin-top:.35rem">Prepared for <strong>${to}</strong> — dispatch via your preferred mail client or copy the structured brief below.</div>`;
+    }
 
     if (via === 'direct' && endpoint) {
       status.textContent = 'Sending…';

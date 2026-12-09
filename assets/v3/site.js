@@ -209,23 +209,23 @@
   };
   const syncThemeMeta = theme => {
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', theme === 'light' ? '#f9f5ec' : '#000000');
+    if (m) m.setAttribute('content', theme === 'dark' ? '#0B1120' : '#FAF9F6');
   };
   document.querySelectorAll('.lab-frame iframe, iframe[data-theme-sync]').forEach(frame => {
     frame.addEventListener('load', () => {
-      syncIframes(document.documentElement.dataset.theme || 'dark');
+      syncIframes(document.documentElement.dataset.theme || 'light');
     });
   });
-  const initTheme = document.documentElement.dataset.theme || 'dark';
+  const initTheme = document.documentElement.dataset.theme || 'light';
   syncIframes(initTheme);
   syncThemeMeta(initTheme);
   document.querySelectorAll('[data-theme-toggle]').forEach(btn => btn.addEventListener('click', () => {
-    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+    const next = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
     document.documentElement.dataset.theme = next;
     syncIframes(next);
     syncThemeMeta(next);
     window.dispatchEvent(new CustomEvent('themechange', { detail: next }));
-    try { localStorage.setItem('theme', next); } catch (e) {}
+    try { localStorage.setItem('monograph-theme', next); } catch (e) {}
   }));
 
   /* Copy-to-clipboard buttons, e.g. the email address. */

@@ -1,7 +1,8 @@
 {
  "name": "Swapnil Kumar Singh",
+ "title": "Computational Physicist & Multiphysics Engineer",
  "email": "swapnilsingh.ph@gmail.com",
- "lede": "I design and validate numerical solvers, multiphysics and CFD simulations, and Bayesian inference pipelines, bridging mechanical engineering and theoretical physics to test complex models against data.",
+ "lede": "I help hardware teams, scientific organizations, and AI labs build verified CFD/thermal models, millisecond neural surrogates with strict conservation laws, and uncertainty-quantified diagnostic pipelines.",
  "bio": [
   "I am an engineer and computational physicist based in Florence. Trained first in mechanical engineering and then in physics, I work on both sides of that boundary: computational fluid dynamics, heat transfer and structural analysis for engineering teams, and Bayesian inference, machine learning and theoretical modelling for research groups.",
   "My research concerns early-universe cosmology, from inflation in string theory and supergravity to precision tests with supernova, CMB, JWST and pulsar-timing data. I have held research appointments with groups in Tokyo, Rome, Warsaw, Hsinchu, Hyderabad, Cairo and Delhi, and I am completing an MS in Physical and Astrophysical Sciences at the University of Florence."
@@ -217,12 +218,13 @@
   "University of Florence"
  ],
  "metrics": {
-  "citations": 95,
+  "citations": 110,
   "h_index": 4,
   "as_of": "November 2026",
   "countries": 7,
   "groups": 12,
   "funding_inr": 2360000,
+  "funding_eur": "~€26k",
   "talks": 9,
   "citations_display": "110+",
   "projects_display": "25+",
@@ -321,5 +323,5 @@
    "items": "Linux, Git, Docker, parallel and cluster execution, automated verification benchmarks, interactive web visualisations"
   }
  ],
- "availability": "Florence, Italy (CET) · Available for engineering simulation sprints, Bayesian and scientific computing consulting, and research collaborations"
+ "availability": "Florence, Italy (CET) · Available for Q1/Q2 Engineering Sprints"
 }

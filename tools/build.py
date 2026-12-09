@@ -3,7 +3,7 @@
 from site_pkg.common import BUILT, REDIRECTS, build_redirects, build_search_index, build_sitemap
 from site_pkg.pages_core import (
     build_404, build_about, build_contact, build_home, build_lab,
-    build_privacy, build_private, build_projects, build_publications,
+    build_privacy, build_private, build_projects,
     build_research, build_services, build_work,
 )
 from site_pkg.pages_cryo_cfd import build_quantum_cfd_ml
@@ -21,7 +21,6 @@ def main():
     build_work()
     build_projects()
     build_research()
-    build_publications()
     build_about()
     build_contact()
     build_lab()

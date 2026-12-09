@@ -112,7 +112,7 @@
     // field bars
     const bars = root.querySelector('[data-bars]');
     const max = Math.max(...D.fields.map(f => f.n));
-    bars.innerHTML = D.fields.map(f => `<li><span>${f.name}</span><i style="--w:${(f.n / max * 100).toFixed(1)}%"></i><b>${f.n}</b></li>`).join('');
+    bars.innerHTML = D.fields.map(f => `<li><span>${f.name}</span> <i style="--w:${(f.n / max * 100).toFixed(1)}%"></i> <b>${f.n}</b></li>`).join('');
   }
 
   /* 3. Wave dark matter: halo suppression and survey reach */
