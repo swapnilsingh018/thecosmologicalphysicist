@@ -450,6 +450,7 @@
           sl.value = state[idxP];
           const out = root.querySelector(`[data-twin-val="${idxP}"]`);
           if (out) out.textContent = (+sl.value).toFixed(+sl.dataset.dec || 1);
+          sl.dispatchEvent(new Event('change', { bubbles: true }));
         });
         renderForward();
       });

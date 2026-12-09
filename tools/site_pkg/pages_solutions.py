@@ -28,7 +28,7 @@ def build_solutions():
          "contact.html?area=Scientific%20machine%20learning&timeline=2%E2%80%934%20weeks&summary=Interested%20in%20a%20Cold%20Plate%20or%20Battery%20Thermal%20Digital%20Twin%20%2B%20POD%20Surrogate.#inquire"),
         ("Diagnostics &amp; UQ", "Calibrated risk bounds", "Bayesian Sensor Inversion &amp; Preventive Fault Detection",
          "Turn noisy test-rig or field sensor CSV telemetry into calibrated physical parameters, error bars, and early degradation alerts.",
-         ["Hierarchical PyMC / emcee / Cobaya MCMC posterior pipeline", "Cross-chain convergence proof (R-hat <= 1.01) + posterior predictive checks", "Blind injection-recovery calibration (95% credible coverage tested)", "Automated diagnostic pipeline flagging TIM delamination & fouling"],
+         ["Hierarchical PyMC / emcee / Cobaya MCMC posterior pipeline", "Cross-chain convergence proof (R-hat ≤ 1.01) + posterior predictive checks", "Blind injection-recovery calibration (95% credible coverage tested)", "Automated diagnostic pipeline flagging TIM delamination & fouling"],
          "Uptime protection: Recovers hidden degradation within 95% credible bounds across >90% of blind fault scenarios.",
          "contact.html?area=Bayesian%20modelling%20or%20data%20analysis&timeline=Within%202%20weeks&summary=Interested%20in%20Bayesian%20Calibration%20and%20Sensor%20Fault%20Inversion.#inquire"),
         ("AI Labs &amp; Frontier R&amp;D", "Deterministic graders", "Custom Scientific AI &amp; Frontier Physics Benchmark Suites",
@@ -88,7 +88,7 @@ def build_solutions():
           </article>"""
 
     impact_body = f"""
-    <header class="sol-hero">
+    <section class="sol-hero">
       <canvas class="sol-hero-canvas" data-sol-hero aria-hidden="true"></canvas>
       <div class="wrap sol-hero-grid">
         <div>
@@ -110,7 +110,7 @@ def build_solutions():
           </dl>
         </aside>
       </div>
-    </header>
+    </section>
 
     <section class="sol-kpi-band" aria-label="Measurable client gains">
       <div class="wrap">
@@ -430,6 +430,15 @@ def build_solutions():
             </tbody>
           </table>
         </div>
+        <details class="verify-drawer">
+          <summary>Benchmark Methodology &amp; Verification Spec <span>C++17 FVM · 150 ID + 140 OOD · 60 Blind MCMC Injections</span></summary>
+          <div class="verify-drawer-body">
+            <div><strong>Discretization &amp; GCI</strong>Four-grid Richardson convergence (36² → 72² → 144² → 288²) certifying 0.49% fine GCI and &lt; 10⁻⁸ discrete enthalpy closure.</div>
+            <div><strong>OOD Evaluation Split</strong>140 severe extrapolation tests spanning 2.95 kW power, starved &lt; 1.4 L/min coolant, die skew, and composite TIM + fouling faults.</div>
+            <div><strong>Bayesian Calibration</strong>60 blind synthetic fault injections with realistic σ_T = 0.45 °C and σ_p = 0.15 kPa noise achieving 91.7% empirical 95% CI coverage.</div>
+            <div><strong>Reproducibility</strong>All public C++17, OpenFOAM, PyTorch, and invariant unit tests are open for inspection in the GitHub repository.</div>
+          </div>
+        </details>
       </section>
 
       <section class="sol-section" id="frontier-evals" aria-labelledby="h-evals">
@@ -488,7 +497,7 @@ def build_solutions():
     page("impact.html", impact_body,
          title=f"Commercial Impact & Research Translation | {NAME}",
          description="How published research in exact conservation laws, perturbation stability walls, and Bayesian inversion translates into faster R&D throughput, seat independence, and hardware margin.",
-         active="services", transparent=True, og_image="assets/og-thermal-twin.png", extra=sol_assets)
+         active=None, transparent=True, og_image="assets/og-thermal-twin.png", extra=sol_assets)
 
 
 

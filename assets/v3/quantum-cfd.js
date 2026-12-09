@@ -193,35 +193,42 @@
       ctx.fillRect(0, 0, w, h);
 
       // Right region: glowing softly-blended CFD temperature geometry field
-      const seamX = w * 0.46;
+      const seamX = w * (pointer.active ? 0.44 + (pointer.x - 0.5) * 0.05 : 0.46);
       ctx.save();
       ctx.beginPath();
       ctx.rect(seamX, 0, w - seamX, h);
       ctx.clip();
-      ctx.globalAlpha = 0.24;
+      ctx.globalAlpha = 0.28;
       ctx.imageSmoothingEnabled = true;
       ctx.drawImage(heatOff, seamX - w * 0.04, h * 0.06, w - seamX + w * 0.06, h * 0.88);
       ctx.restore();
 
-      // Left region: Coherent Quantum Interference & Phonon Dispersion Rings
-      const qCx = w * 0.26, qCy = h * 0.48;
-      for (let r = 0; r < 8; r++) {
-        const rad = 28 + r * 32 + Math.sin(t * 1.4 + r * 0.7) * 6;
-        const grad = ctx.createRadialGradient(qCx, qCy, rad * 0.7, qCx, qCy, rad + 12);
-        grad.addColorStop(0, 'rgba(227, 167, 100, 0)');
-        grad.addColorStop(0.5, `rgba(227, 167, 100, ${0.14 - r * 0.013})`);
-        grad.addColorStop(1, 'rgba(100, 216, 247, 0)');
-        ctx.strokeStyle = r % 2 === 0 ? `rgba(227,167,100,${0.28 - r * 0.025})` : `rgba(100,216,247,${0.22 - r * 0.02})`;
-        ctx.lineWidth = 1.25;
+      // Left region: Coherent Quantum Interference & Phonon Dispersion Rings (pointer-coupled)
+      const qCx = w * 0.26 + (pointer.active ? (pointer.x - 0.3) * 28 : 0);
+      const qCy = h * 0.48 + (pointer.active ? (pointer.y - 0.5) * 24 : 0);
+      for (let r = 0; r < 9; r++) {
+        const rad = 26 + r * 30 + Math.sin(t * 1.6 + r * 0.7) * 7;
+        ctx.strokeStyle = r % 2 === 0 ? `rgba(227,167,100,${0.34 - r * 0.028})` : `rgba(100,216,247,${0.28 - r * 0.022})`;
+        ctx.lineWidth = r === 2 ? 1.8 : 1.25;
         ctx.beginPath();
         for (let a = 0; a <= 96; a++) {
           const th = (a / 96) * Math.PI * 2;
-          const mod = 8 * Math.sin(th * (3 + (r % 3)) - t * (1.8 + r * 0.15)) + (pointer.active ? 10 * Math.cos(th - pointer.y * 6) : 0);
+          const mod = 9 * Math.sin(th * (3 + (r % 3)) - t * (2.0 + r * 0.16)) + (pointer.active ? 14 * Math.cos(th * 2 - pointer.y * 6 + pointer.x * 4) : 0);
           const px = qCx + (rad + mod) * Math.cos(th);
           const py = qCy + (rad * 0.82 + mod) * Math.sin(th);
           if (a === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
         }
         ctx.stroke();
+      }
+      // Subtle cursor field probe halo inside hero
+      if (pointer.active) {
+        const mx = pointer.x * w, my = pointer.y * h;
+        const pg = ctx.createRadialGradient(mx, my, 2, mx, my, 95);
+        pg.addColorStop(0, 'rgba(100, 216, 247, 0.20)');
+        pg.addColorStop(0.55, 'rgba(227, 167, 100, 0.08)');
+        pg.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = pg;
+        ctx.beginPath(); ctx.arc(mx, my, 95, 0, Math.PI * 2); ctx.fill();
       }
 
       // Vertical glowing Quantum Kapitza Thermal Interface Seam
@@ -261,9 +268,20 @@
         const ux = sampleField(u, nx, ny, fx, fy) / uMax;
         const vy = sampleField(v, nx, ny, fx, fy) / uMax;
         const speed = Math.hypot(ux, vy);
-        const step = 0.0028;
-        p.x += Math.max(0.06, ux) * step;
-        p.y -= vy * step * 1.4;
+        const step = 0.0033;
+        let dxP = Math.max(0.06, ux) * step;
+        let dyP = -vy * step * 1.4;
+        if (pointer.active) {
+          const dpx = p.x - pointer.x, dpy = p.y - pointer.y;
+          const dist2 = dpx * dpx + dpy * dpy;
+          if (dist2 > 1e-4 && dist2 < 0.022) {
+            const f = 0.00018 / dist2;
+            dxP += (-dpy * f + dpx * f * 0.35);
+            dyP += (dpx * f + dpy * f * 0.35);
+          }
+        }
+        p.x += dxP;
+        p.y += dyP;
         p.life += 0.008;
 
         if (p.x > 1.01 || p.y < 0.06 || p.y > 0.94 || p.life > 1.0 || speed < 0.005) {
@@ -386,6 +404,9 @@
 
     let curTin = parseFloat(slider?.value || 22);
     const presetBtns = root.querySelectorAll('[data-bridge-tin]');
+    const sweepBtn = root.querySelector('[data-bridge-sweep]');
+    const sweepCap = root.querySelector('[data-bridge-caption]');
+    let sweeping = false;
     function syncPresets() {
       presetBtns.forEach(btn => {
         btn.setAttribute('aria-pressed', Math.abs(parseFloat(btn.dataset.bridgeTin) - curTin) < 0.5 ? 'true' : 'false');
@@ -402,21 +423,53 @@
       if (kpis.tau) kpis.tau.textContent = `${speedRatio.toFixed(2)}× faster`;
       if (kpis.ks) kpis.ks.textContent = `${q.mean_ks_eff.toFixed(1)} vs ${c.mean_ks_eff.toFixed(1)}`;
       if (kpis.nu) kpis.nu.textContent = `${q.nu_bulk.toFixed(1)}`;
+      if (sweepCap && sweeping) {
+        if (curTin > 60) sweepCap.textContent = `${curTin.toFixed(0)} K · Classical Fourier regime — Kapitza boundary jump negligible and Dulong–Petit holds.`;
+        else if (curTin > 32) sweepCap.textContent = `${curTin.toFixed(0)} K · Quantum crossover — Debye T³ phonon freeze-out begins accelerating thermal response.`;
+        else sweepCap.textContent = `${curTin.toFixed(0)} K · Deep quantum freeze-out — Kapitza jump spikes to +${q.dt_kapitza_max_k.toFixed(2)} K and cooldown accelerates ${speedRatio.toFixed(2)}×!`;
+      }
       syncPresets();
     }
-    slider?.addEventListener('input', () => { curTin = parseFloat(slider.value); updateKpis(); });
+    slider?.addEventListener('input', () => {
+      sweeping = false;
+      if (sweepBtn) sweepBtn.textContent = '▶ Sweep 100 K → 18 K Freeze-Out';
+      curTin = parseFloat(slider.value);
+      updateKpis();
+    });
     presetBtns.forEach(btn => {
       btn.addEventListener('click', () => {
+        sweeping = false;
+        if (sweepBtn) sweepBtn.textContent = '▶ Sweep 100 K → 18 K Freeze-Out';
         curTin = parseFloat(btn.dataset.bridgeTin);
         if (slider) slider.value = String(curTin);
         updateKpis();
       });
+    });
+    sweepBtn?.addEventListener('click', () => {
+      sweeping = !sweeping;
+      if (sweeping) {
+        if (curTin <= 19) curTin = 100;
+        if (sweepCap) sweepCap.hidden = false;
+        sweepBtn.textContent = '❚❚ Pause Freeze-Out Sweep';
+      } else {
+        sweepBtn.textContent = '▶ Sweep 100 K → 18 K Freeze-Out';
+      }
     });
     updateKpis();
 
     let t = 0;
     function frame() {
       t += 0.025;
+      if (sweeping) {
+        curTin -= 0.28;
+        if (curTin <= 18) {
+          curTin = 18;
+          sweeping = false;
+          if (sweepBtn) sweepBtn.textContent = '↺ Replay 100 K → 18 K Sweep';
+        }
+        if (slider) slider.value = String(curTin.toFixed(1));
+        updateKpis();
+      }
       const d = interpolateSweep(sweep, curTin);
       const q = d.quantum_on;
       const ratio = d.quantum_off.tau90_classical_s / Math.max(q.tau90_debye_s, 1e-3);
@@ -1674,7 +1727,10 @@
     const updateHud = () => {
       const r = reSweep[activeIdx];
       if (!r || !hud) return;
-      hud.innerHTML = `Active Regime: Re=<strong>${r.re_target.toFixed(0)}</strong> · U_in=<strong>${(r.u_in_mean_ms*1e3).toFixed(2)} mm/s</strong> · ΔP=<strong>${r.dp_pa.toFixed(4)} Pa</strong> · Nu=<strong>${r.nu_bulk.toFixed(1)}</strong> · PEC=<strong>${r.pec.toFixed(2)}</strong> · Strouhal St=<strong>${r.strouhal_peak.toFixed(4)}</strong> · Wake Osc=<strong>${(r.vel_osc_amp*100).toFixed(2)}%</strong>`;
+      const stTxt = r.strouhal_peak > 0.001
+        ? `Strouhal St=<strong>${r.strouhal_peak.toFixed(4)}</strong>`
+        : `Strouhal St=<strong>Broadband transition</strong>`;
+      hud.innerHTML = `Active Regime: Re=<strong>${r.re_target.toFixed(0)}</strong> · U_in=<strong>${(r.u_in_mean_ms*1e3).toFixed(2)} mm/s</strong> · ΔP=<strong>${r.dp_pa.toFixed(4)} Pa</strong> · Nu=<strong>${r.nu_bulk.toFixed(1)}</strong> · PEC=<strong>${r.pec.toFixed(2)}</strong> · ${stTxt} · Wake Osc=<strong>${(r.vel_osc_amp*100).toFixed(2)}%</strong>`;
     };
     root.querySelectorAll('[data-wake-re]').forEach((btn, idx) => {
       btn.addEventListener('click', () => {
@@ -1929,7 +1985,8 @@
         desc: 'Smooth Lorentzian geometry breaks down into generalized entropy islands and unitarity-preserving Page-curve radiation.',
         eq: 'S_gen(R) = Area(∂I)/4G_N + S_bulk(R ∪ I)',
         inv: 'Page Unitarity + Deformed Phase Volume',
-        track: 'Quantum Worlds · QM → QG'
+        track: 'Quantum Worlds · QM → QG',
+        href: 'quantum-worlds.html#regime-4'
       },
       {
         exp: -15, label: 'QFT / RG Flow', sub: '10⁻¹⁵ m · RG', col: '#c084fc',
@@ -1937,7 +1994,8 @@
         desc: 'Coupling constants flow continuously across UV fixed points via beta functions while preserving structural gauge symmetries.',
         eq: 'k ∂_k Γ_k = ½ Tr[(Γ_k^(2) + R_k)⁻¹ ∂_k R_k]',
         inv: 'Exact Ward Identities & Fixed Point Flow',
-        track: 'Quantum Worlds · QM → QG'
+        track: 'Quantum Worlds · QM → QG',
+        href: 'quantum-worlds.html#regime-2'
       },
       {
         exp: -9, label: 'Kapitza Seam', sub: '10⁻⁹ m · R_K∝T⁻³', col: '#38bdf8',
@@ -1945,7 +2003,8 @@
         desc: 'Below 35 K, mismatched phonon density of states across SiC/Cu and GHe creates a sharp +2.72 K temperature jump missed by Fourier CFD.',
         eq: 'q = (T_s − T_f) / R_K,   R_K = R_K0 / T_Γ³',
         inv: 'Harmonic Interfacial Flux Continuity (< 10⁻⁸)',
-        track: 'Cryo-TPMS CFD × PC-UFNO'
+        track: 'Cryo-TPMS CFD × PC-UFNO',
+        href: 'quantum-cfd-ml.html'
       },
       {
         exp: -4, label: 'Casimir MFP', sub: '240 μm · Ballistic', col: '#10b981',
@@ -1953,7 +2012,8 @@
         desc: 'Phonon mean free paths rival slender TPMS struts (L_wall), suppressing k_s while T³ heat capacity speeds equilibration 6.28×.',
         eq: 'k_s(T,L) = k_bulk / [1 + ((1−p)/(1+p))(Λ_ph/L_wall)]',
         inv: '16-Pt Gauss–Legendre Debye Quadrature',
-        track: 'Cryo-TPMS CFD × PC-UFNO'
+        track: 'Cryo-TPMS CFD × PC-UFNO',
+        href: 'quantum-cfd-ml.html#qre'
       },
       {
         exp: -2, label: 'TPMS Lattice', sub: '36 mm · Multigrid NS', col: '#f59e0b',
@@ -1961,7 +2021,8 @@
         desc: '160,804-triangle implicit manifold solved via conservative 0.25·Σr cut-wall Multigrid and streamwise ILU(0)-BiCGSTAB.',
         eq: '−∇·(β_f ∇p) = −(ρ₀/Δt)∇·u*,   PEC = Nu / f^(1/3)',
         inv: 'div RMS 5.59×10⁻¹² (Poiseuille) · GCI 7.05%',
-        track: 'Cryo-TPMS CFD × PC-UFNO'
+        track: 'Cryo-TPMS CFD × PC-UFNO',
+        href: 'quantum-cfd-ml.html#cfd'
       },
       {
         exp: -1.4, label: 'DiffCool-3D', sub: '40 mm · 32-Hi TSV', col: '#d49b54',
@@ -1969,7 +2030,8 @@
         desc: 'Implicit Function Theorem (IFT) adjoints jointly carve porous flow arteries ε(x,y) and copper TSV highways φ_TSV(x,y) to break the 85 °C 3D stacking wall.',
         eq: '−∇·(K(ε)/μ ∇p)=0  +  Q_leak(T) ∝ exp(αΔT) + DRAM tREFI(T)',
         inv: 'AD vs FD 4.35×10⁻⁶ · GCI 0.41% · 8-Hi→32-Hi (+300%)',
-        track: 'DiffCool-3D · Datacenter & Storage'
+        track: 'DiffCool-3D · Datacenter & Storage',
+        href: 'gpu-datacenter-physics.html'
       },
       {
         exp: 0.1, label: 'Fusion MHD', sub: '1.2 m · 800 K / 10 T', col: '#34d399',
@@ -1977,7 +2039,8 @@
         desc: 'Coupled Navier–Stokes + φ-Poisson Hartmann MHD + Neutron DPA + Plane-Strain Von Mises elasticity cuts MHD pressure drop 5.80× with $14.5M/yr net reactor profit.',
         eq: 'J = σ(−∇φ + u × B),   ∇·J = 0,   ∇×u,J ≡ 0 (GaugeCurl-FNO)',
         inv: 'Hartmann L₂ 0.37% · Exact Zero Divergence · 5.80× ΔP Drop',
-        track: 'Fusion MHD × GaugeCurl-FNO'
+        track: 'Fusion MHD × GaugeCurl-FNO',
+        href: 'fusion-mhd-ml.html'
       },
       {
         exp: 26, label: 'Hubble Horizon', sub: '10²⁶ m · DESI/ACT', col: '#ece7dd',
@@ -1985,7 +2048,8 @@
         desc: 'Macroscopic dark-energy evolution and primordial spectra anchored strictly against joint DESI BAO, ACT CMB, and SNe posteriors.',
         eq: 'H²(z)/H₀² = Ω_m(1+z)³ + Ω_DE exp[3∫(1+w)d ln(1+z)]',
         inv: 'Joint χ² Likelihood Calibration & Constraints',
-        track: 'Work & Research Archive'
+        track: 'Work & Research Archive',
+        href: 'research.html'
       },
     ];
     let activeIdx = 2; // Default focus: Kapitza bridge connecting Track I & Track II
@@ -1994,7 +2058,10 @@
     const eqEl = root.querySelector('[data-scale-eq]');
     const invEl = root.querySelector('[data-scale-inv]');
     const trackEl = root.querySelector('[data-scale-track]');
+    const launchEl = root.querySelector('[data-scale-launch]');
+    const autoBtn = root.querySelector('[data-scale-auto]');
     const btns = root.querySelectorAll('[data-scale-btn]');
+    let autoTimer = null;
 
     const selectIdx = idx => {
       activeIdx = Math.max(0, Math.min(scales.length - 1, idx));
@@ -2004,11 +2071,22 @@
       if (eqEl) eqEl.textContent = sc.eq;
       if (invEl) invEl.textContent = sc.inv;
       if (trackEl) trackEl.textContent = sc.track;
+      if (launchEl && sc.href) { launchEl.href = sc.href; launchEl.textContent = `Open ${sc.label} →`; }
       btns.forEach((b, k) => b.setAttribute('aria-pressed', k === activeIdx ? 'true' : 'false'));
     };
 
-    btns.forEach((b, k) => b.addEventListener('click', () => selectIdx(k)));
+    const stopAuto = () => {
+      if (autoTimer) { clearInterval(autoTimer); autoTimer = null; }
+      if (autoBtn) autoBtn.textContent = '▶ Auto-Traverse 61 Decades';
+    };
+    autoBtn?.addEventListener('click', () => {
+      if (autoTimer) { stopAuto(); return; }
+      autoBtn.textContent = '❚❚ Pause Traversal';
+      autoTimer = setInterval(() => selectIdx((activeIdx + 1) % scales.length), 1900);
+    });
+    btns.forEach((b, k) => b.addEventListener('click', () => { stopAuto(); selectIdx(k); }));
     canvas.addEventListener('click', e => {
+      stopAuto();
       const r = canvas.getBoundingClientRect();
       const x = e.clientX - r.left;
       const pL = 58, pR = r.width - 58;
@@ -2022,13 +2100,15 @@
     });
     selectIdx(activeIdx);
 
+    const compactTicks = ['10⁻³⁵', '10⁻¹⁵', '10⁻⁹', '240μm', '36mm', '40mm', '1.2m', '10²⁶'];
     let t = 0;
     function frame() {
       t += 0.025;
       const pal = qcPlotPal();
       const { ctx, w, h } = sizeCanvas(canvas, 1120, 155);
+      const compact = w < 720;
       ctx.fillStyle = pal.panel; ctx.fillRect(0, 0, w, h);
-      const pL = 58, pR = w - 58, cy = h * 0.50;
+      const pL = compact ? 26 : 58, pR = w - (compact ? 26 : 58), cy = compact ? h * 0.56 : h * 0.50;
 
       const lineGrad = ctx.createLinearGradient(pL, cy, pR, cy);
       lineGrad.addColorStop(0, pal.amber);
@@ -2043,6 +2123,14 @@
       g.addColorStop(0, pal.cyanSoft); g.addColorStop(1, 'rgba(0,0,0,0)');
       ctx.fillStyle = g; ctx.fillRect(pL - 30, 0, pR - pL + 60, h);
 
+      if (compact) {
+        const cur = scales[activeIdx];
+        ctx.textAlign = 'center';
+        ctx.fillStyle = cur.col;
+        ctx.font = '600 12px "Fira Sans", sans-serif';
+        ctx.fillText(`${cur.label}  ·  ${cur.sub}`, w * 0.5, 24);
+      }
+
       scales.forEach((sc, i) => {
         const u = i / (scales.length - 1);
         const x = pL + u * (pR - pL);
@@ -2051,16 +2139,23 @@
         if (isSel) {
           ctx.strokeStyle = sc.col;
           ctx.lineWidth = 1.8;
-          ctx.beginPath(); ctx.arc(x, cy, 12 + Math.sin(t * 3) * 1.5, 0, Math.PI * 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(x, cy, 11 + Math.sin(t * 3) * 1.5, 0, Math.PI * 2); ctx.stroke();
         }
         ctx.fillStyle = sc.col;
-        ctx.beginPath(); ctx.arc(x, cy, (isSel ? 7 : 5) + 2.8 * near, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x, cy, (isSel ? 6.5 : 4.5) + 2.4 * near, 0, Math.PI * 2); ctx.fill();
         ctx.textAlign = 'center';
-        ctx.font = `${isSel ? '600' : '500'} 11.5px "Fira Sans", sans-serif`;
-        ctx.fillText(sc.label, x, cy - 19);
-        ctx.fillStyle = isSel ? pal.ink : pal.muted;
-        ctx.font = '400 10.5px "Fira Sans", sans-serif';
-        ctx.fillText(sc.sub, x, cy + 27);
+        if (compact) {
+          const tickY = i % 2 === 0 ? cy - 18 : cy + 25;
+          ctx.fillStyle = isSel ? pal.ink : pal.muted;
+          ctx.font = `${isSel ? '600' : '400'} 10px "Fira Sans", sans-serif`;
+          ctx.fillText(compactTicks[i], x, tickY);
+        } else {
+          ctx.font = `${isSel ? '600' : '500'} 11.5px "Fira Sans", sans-serif`;
+          ctx.fillText(sc.label, x, cy - 19);
+          ctx.fillStyle = isSel ? pal.ink : pal.muted;
+          ctx.font = '400 10.5px "Fira Sans", sans-serif';
+          ctx.fillText(sc.sub, x, cy + 27);
+        }
       });
       ctx.textAlign = 'left';
       requestAnimationFrame(frame);

@@ -4,26 +4,64 @@
 
   /* Motion: gentle reveal on scroll and count-up numbers. Off for reduced motion. */
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SEL = '.section-head, .page-head .wrap > *, .service-grid > li, .work-card, .refs > .ref, .honours > li, .three-col > li, .theme, .metrics > div, .process > li, .where > li, .service-block, .project-row, .motion, .fig-panel, .results > div, .steps > li, .about-grid > *, .contact-grid > *, .orgs, .cta-band h2, .cta-band p, .cta-band .actions, .skill, .qw-header-row, .qw-cube-grid, .qw-sim, .qw-frontier, .qw-wf, .qw-problem, .qw-app-card';
+  const SEL = '.service-grid > li, .work-card, .refs > .ref, .honours > li, .three-col > li, .theme, .metrics > div, .process > li, .where > li, .service-block, .project-row, .motion, .results > div, .steps > li, .about-grid > *, .contact-grid > *, .orgs, .cta-band h2, .cta-band p, .cta-band .actions, .skill, .qw-cube-grid, .qw-sim, .qw-frontier, .qw-wf, .qw-problem, .qw-app-card';
+  const revealItems = [];
+  let revealIo = null;
+  const markRevealed = n => {
+    if (!n) return;
+    n.classList.add('in');
+    if (revealIo) revealIo.unobserve(n);
+  };
+  const revealNearViewport = (targetEl = null) => {
+    if (targetEl) {
+      if (targetEl.classList.contains('reveal')) markRevealed(targetEl);
+      targetEl.querySelectorAll('.reveal:not(.in)').forEach(markRevealed);
+    }
+    const vh = window.innerHeight || 900;
+    revealItems.forEach(n => {
+      if (n.classList.contains('in')) return;
+      const r = n.getBoundingClientRect();
+      if (r.top < vh * 1.15 && r.bottom > -200) markRevealed(n);
+    });
+  };
+  window.__revealNow = revealNearViewport;
   if (!reduce && 'IntersectionObserver' in window) {
     document.documentElement.classList.add('motion-ready');
-    const items = [...document.querySelectorAll(SEL)].filter(n => !n.closest('.hero') && !n.closest('.qw-hero'));
+    const items = [...document.querySelectorAll(SEL)].filter(n => !n.closest('.hero') && !n.closest('.qw-hero') && !n.closest('.page-head'));
+    revealItems.push(...items);
     const io = new IntersectionObserver(entries => entries.forEach(en => {
       if (!en.isIntersecting) return;
       const n = en.target, kids = n.parentElement ? [...n.parentElement.children].filter(c => c.matches(SEL)) : [n];
-      n.style.setProperty('--d', Math.min(Math.max(0, kids.indexOf(n)), 4) * 50 + 'ms');
-      n.classList.add('in'); io.unobserve(n);
-    }), { rootMargin: '0px 0px -2% 0px', threshold: 0.02 });
-    items.forEach(n => { n.classList.add('reveal'); io.observe(n); });
-    window.addEventListener('hashchange', () => {
-      requestAnimationFrame(() => {
-        items.forEach(n => {
-          if (!n.classList.contains('in') && n.getBoundingClientRect().top < window.innerHeight * 1.05) {
-            n.classList.add('in'); io.unobserve(n);
-          }
-        });
-      });
+      n.style.setProperty('--d', Math.min(Math.max(0, kids.indexOf(n)), 3) * 35 + 'ms');
+      markRevealed(n);
+    }), { rootMargin: '80px 0px 80px 0px', threshold: 0.01 });
+    revealIo = io;
+    const vh = window.innerHeight || 900;
+    items.forEach(n => {
+      const r = n.getBoundingClientRect();
+      if (r.top < vh * 1.05) {
+        n.classList.add('reveal', 'in');
+      } else {
+        n.classList.add('reveal');
+        io.observe(n);
+      }
+    });
+    const revealHashTarget = () => {
+      const id = location.hash ? decodeURIComponent(location.hash.slice(1)) : '';
+      const target = id ? document.getElementById(id) : null;
+      revealNearViewport(target);
+      setTimeout(() => revealNearViewport(target), 260);
+      setTimeout(() => revealNearViewport(target), 650);
+    };
+    window.addEventListener('hashchange', revealHashTarget, { passive: true });
+    document.addEventListener('click', e => {
+      const a = e.target.closest('a[href^="#"]');
+      if (!a) return;
+      const id = decodeURIComponent(a.getAttribute('href').slice(1));
+      const target = id ? document.getElementById(id) : null;
+      if (target) revealNearViewport(target);
     }, { passive: true });
+    if (location.hash) revealHashTarget();
 
     const counters = document.querySelectorAll('.metrics dd:not([data-live]), .results dd, .card-metric');
     const cio = new IntersectionObserver(entries => entries.forEach(en => {
@@ -34,7 +72,7 @@
       const m = node.textContent.match(/^(\D*?)(\d[\d,]*\.?\d*)(.*)$/s);
       if (!m) return;
       const [, pre, num, post] = m, target = parseFloat(num.replace(/,/g, '')), dec = (num.split('.')[1] || '').length, comma = num.includes(',');
-      const t0 = performance.now(), dur = 900;
+      const t0 = performance.now(), dur = 420;
       const tick = now => {
         const k = Math.min(1, (now - t0) / dur), v = target * (1 - Math.pow(1 - k, 3));
         let s = v.toFixed(dec); if (comma) s = Number(s).toLocaleString('en-GB', { minimumFractionDigits: dec, maximumFractionDigits: dec });
@@ -42,7 +80,7 @@
         if (k < 1) requestAnimationFrame(tick); else node.textContent = pre + num + post;
       };
       requestAnimationFrame(tick);
-    }), { threshold: 0.6 });
+    }), { threshold: 0.15 });
     counters.forEach(c => cio.observe(c));
   }
 
@@ -59,6 +97,7 @@
     const label = toggle.querySelector('span');
     const set = open => {
       header.classList.toggle('is-open', open);
+      document.body.classList.toggle('nav-open', open);
       toggle.setAttribute('aria-expanded', String(open));
       if (label) label.textContent = open ? 'Close' : 'Menu';
     };
@@ -110,7 +149,7 @@
           total++;
           const ok = matchKind && (!q || card.textContent.toLowerCase().includes(q));
           card.hidden = !ok;
-          if (ok) { shown++; secVisible++; }
+          if (ok) { shown++; secVisible++; markRevealed(card); }
         });
         sec.hidden = (secVisible === 0);
       });
@@ -144,7 +183,7 @@
           const matchSolo = activePub !== 'solo' || item.dataset.solo === '1';
           const ok = matchSec && matchSolo && (!q || item.textContent.toLowerCase().includes(q));
           item.hidden = !ok;
-          if (ok) { shown++; secVisible++; }
+          if (ok) { shown++; secVisible++; markRevealed(item); }
         });
         sec.hidden = (secVisible === 0);
       });

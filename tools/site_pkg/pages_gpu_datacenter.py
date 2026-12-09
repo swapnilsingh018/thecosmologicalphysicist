@@ -61,7 +61,7 @@ def build_gpu_datacenter_physics():
     )
 
     body = f"""
-    <header class="qc-hero">
+    <section class="qc-hero">
       <div class="wrap qc-hero-grid">
         <div>
           <p class="qc-kicker">Differentiable 3D Electro-Thermal-Fluidic &amp; Storage Co-Design</p>
@@ -82,7 +82,7 @@ def build_gpu_datacenter_physics():
           </dl>
         </aside>
       </div>
-    </header>
+    </section>
     {_quantum_portal_bar("datacenter", anchors)}
 
     <section class="qc-sec" id="thesis" aria-labelledby="h-dcthesis">

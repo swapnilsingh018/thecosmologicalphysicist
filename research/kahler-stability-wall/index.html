@@ -49,7 +49,19 @@
   }
   </script>
   <script>
-    if (window.self !== window.top) document.documentElement.classList.add("embedded");
+    if (window.self !== window.top) {
+      document.documentElement.classList.add("embedded");
+      document.addEventListener("DOMContentLoaded", function () {
+        var h1 = document.getElementById("heroTitle");
+        if (h1 && h1.tagName === "H1") {
+          var h2 = document.createElement("h2");
+          h2.id = h1.id;
+          h2.className = (h1.className ? h1.className + " " : "") + "embedded-hero-h";
+          h2.innerHTML = h1.innerHTML;
+          h1.replaceWith(h2);
+        }
+      });
+    }
     try {
       const t = localStorage.getItem('theme') || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
       document.documentElement.dataset.theme = t;
@@ -114,7 +126,7 @@
       <div class="maxwrap chamber-intro">
         <div class="section-kicker"><span>00</span><span>Reduced potential, Eq. 7</span></div>
         <div class="chamber-intro-row">
-          <div><h2 id="chamberTitle" class="display-title">The potential<br><em>surface</em></h2></div>
+          <div><h2 id="chamberTitle" class="display-title">The potential <br><em>surface</em></h2></div>
           <div class="chamber-intro-right"><p>What happens if the anti-D3 uplift grows until the compact volume can no longer be stabilized? The surface is the paper's reduced potential at its benchmark. Rotate it, then sweep the uplift through the critical value.</p><div class="chamber-equation">U<sub>σ</sub> = U<sub>σσ</sub> = 0 <span>Fold condition</span></div></div>
         </div>
       </div>
@@ -197,7 +209,7 @@
       <div class="maxwrap">
         <div class="section-kicker"><span>02</span><span>The Kähler potential</span></div>
         <div class="section-heading-row">
-          <div><h2 id="potentialTitle" class="display-title">The potential as<br><em>the tension rises</em></h2>
+          <div><h2 id="potentialTitle" class="display-title">The potential as <br><em>the tension rises</em></h2>
             <p class="section-summary">This plot evaluates the paper's exact reduced potential at its numerical benchmark, rather than a generic cartoon. Move the slider through the critical point.</p></div>
           <div class="corner-annotation">Minimum and barrier are two branches of one solution.</div>
         </div>
@@ -233,7 +245,7 @@
     <section class="wall-section section-pad" id="wall" aria-labelledby="wallTitle">
       <div class="maxwrap">
         <div class="section-kicker"><span>03</span><span>The analytic wall</span></div>
-        <div class="wall-head"><h2 id="wallTitle" class="display-title">The exact<br><em>critical branch</em></h2><p>The fold is defined by U<sub>σ</sub> = U<sub>σσ</sub> = 0. On the positive-tension branch, the paper replaces a complicated implicit solution with an elementary coordinate 0 &lt; y &lt; 1.</p></div>
+        <div class="wall-head"><h2 id="wallTitle" class="display-title">The exact <br><em>critical branch</em></h2><p>The fold is defined by U<sub>σ</sub> = U<sub>σσ</sub> = 0. On the positive-tension branch, the paper replaces a complicated implicit solution with an elementary coordinate 0 &lt; y &lt; 1.</p></div>
         <div class="wall-grid">
           <div class="wall-equations">
             <div class="equation-label"><span>Exact uniformization</span><span>EQ. 59</span></div>
@@ -260,7 +272,7 @@
     <section class="breakdown-section section-pad" id="breakdown" aria-labelledby="breakTitle">
       <div class="maxwrap">
         <div class="section-kicker"><span>04</span><span>Scaling and adiabatic breakdown</span></div>
-        <div class="break-head"><h2 id="breakTitle" class="display-title">Critical scaling<br><em>near the wall</em></h2><p>Near the wall define μ = a<sub>c</sub> − a &gt; 0. The minimum–barrier separation, Kähler mass squared and barrier height vanish with universal saddle-node powers. The Schur-complement correction has the opposite exponent when inflaton–volume mixing persists.</p></div>
+        <div class="break-head"><h2 id="breakTitle" class="display-title">Critical scaling <br><em>near the wall</em></h2><p>Near the wall define μ = a<sub>c</sub> − a &gt; 0. The minimum–barrier separation, Kähler mass squared and barrier height vanish with universal saddle-node powers. The Schur-complement correction has the opposite exponent when inflaton–volume mixing persists.</p></div>
         <div class="break-grid">
           <div class="scaling-plot">
             <div class="chart-title"><span>Critical exponents</span><span>LOG–LOG · NORMALIZED TO μ/a<sub>c</sub></span></div>
@@ -294,7 +306,7 @@
       <div class="maxwrap">
         <div class="section-kicker"><span>05</span><span>6,400 flux configurations</span></div>
         <div class="section-heading-row">
-          <div><h2 id="fluxTitle" class="display-title">Integer flux<br><em>constraints</em></h2><p class="section-summary">A warped throat uses integer flux quanta M and K. The same integers determine the redshift and consume D3 tadpole budget. Explore the paper's necessary-filter benchmark.</p></div>
+          <div><h2 id="fluxTitle" class="display-title">Integer flux <br><em>constraints</em></h2><p class="section-summary">A warped throat uses integer flux quanta M and K. The same integers determine the redshift and consume D3 tadpole budget. Explore the paper's necessary-filter benchmark.</p></div>
           <div class="flux-head-stat"><strong id="survivorCount">24</strong><span>Of 6,400 pass<br>Displayed filters</span></div>
         </div>
         <div class="flux-grid">
@@ -332,7 +344,7 @@
 
     <section class="boundary-section section-pad" aria-labelledby="meaningTitle">
       <div class="maxwrap boundary-grid">
-        <div><div class="section-kicker"><span>06</span><span>What the result establishes</span></div><h2 id="meaningTitle" class="display-title">Scope of<br><em>the result</em></h2></div>
+        <div><div class="section-kicker"><span>06</span><span>What the result establishes</span></div><h2 id="meaningTitle" class="display-title">Scope of <br><em>the result</em></h2></div>
         <div class="boundary-list">
           <div><span class="boundary-number">I</span><p><strong>Exact local result.</strong> The leading nilpotent effective theory has a closed-form positive-tension wall, together with local exponents and an adiabatic-breakdown criterion.</p></div>
           <div><span class="boundary-number">II</span><p><strong>Quantitative pre-filter.</strong> Warping, tadpole accounting and conifold control make the critical-tension inequality arithmetically restrictive.</p></div>

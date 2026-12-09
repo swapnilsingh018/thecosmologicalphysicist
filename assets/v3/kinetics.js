@@ -37,23 +37,57 @@
           btn.style.transform = '';
         });
       });
+
+      /* 2b. Subtle 3D observatory tilt on flagship showcase cards */
+      document.querySelectorAll('.qc-portal-card, .lens-card, .essay-card').forEach((card) => {
+        card.addEventListener('pointermove', (ev) => {
+          const r = card.getBoundingClientRect();
+          if (r.width <= 0 || r.height <= 0) return;
+          const rx = ((ev.clientY - r.top) / r.height - 0.5) * -3.2;
+          const ry = ((ev.clientX - r.left) / r.width - 0.5) * 3.8;
+          card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) translateY(-2px)`;
+        }, { passive: true });
+        card.addEventListener('pointerleave', () => {
+          card.style.transform = '';
+        }, { passive: true });
+      });
     }
 
-    /* 3. Gentle observatory scroll-depth parallax on hero stage */
+    /* 3. Gentle observatory scroll-depth & pointer-lensing parallax on hero stage */
     const heroStage = document.getElementById('blackhole-entry');
     if (heroStage && !reduce) {
       let ticking = false;
+      let targetX = 0, targetY = 0, curX = 0, curY = 0;
       const syncHeroDepth = () => {
         ticking = false;
         const y = Math.min(window.scrollY, window.innerHeight * 1.1);
-        heroStage.style.transform = `translate3d(0, ${(y * 0.12).toFixed(1)}px, 0)`;
+        curX += (targetX - curX) * 0.12;
+        curY += (targetY - curY) * 0.12;
+        heroStage.style.transform = `translate3d(${curX.toFixed(1)}px, ${(y * 0.12 + curY).toFixed(1)}px, 0) scale(1.02)`;
+        if (Math.abs(targetX - curX) > 0.15 || Math.abs(targetY - curY) > 0.15) {
+          ticking = true;
+          requestAnimationFrame(syncHeroDepth);
+        }
       };
-      window.addEventListener('scroll', () => {
+      const queueHero = () => {
         if (!ticking) {
           ticking = true;
           requestAnimationFrame(syncHeroDepth);
         }
-      }, { passive: true });
+      };
+      window.addEventListener('scroll', queueHero, { passive: true });
+      if (fine) {
+        const hero = heroStage.closest('.hero');
+        hero?.addEventListener('pointermove', (ev) => {
+          const r = hero.getBoundingClientRect();
+          if (r.width > 0 && r.height > 0) {
+            targetX = (((ev.clientX - r.left) / r.width) - 0.5) * -18;
+            targetY = (((ev.clientY - r.top) / r.height) - 0.5) * -12;
+            queueHero();
+          }
+        }, { passive: true });
+        hero?.addEventListener('pointerleave', () => { targetX = 0; targetY = 0; queueHero(); });
+      }
     }
   });
 })();

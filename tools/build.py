@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 """Static site generator entrypoint for swapnilsingh.co.in."""
-from site_pkg.common import BUILT, REDIRECTS, build_redirects, build_sitemap
+from site_pkg.common import BUILT, REDIRECTS, build_redirects, build_search_index, build_sitemap
 from site_pkg.pages_core import (
     build_404, build_about, build_contact, build_home, build_lab,
     build_privacy, build_private, build_projects, build_publications,
     build_research, build_services, build_work,
 )
 from site_pkg.pages_cryo_cfd import build_quantum_cfd_ml
+from site_pkg.pages_essays import build_essays
 from site_pkg.pages_fusion_mhd import build_fusion_mhd_ml
 from site_pkg.pages_gpu_datacenter import build_gpu_datacenter_physics
 from site_pkg.pages_quantum_worlds import build_quantum_lab, build_quantum_worlds
@@ -14,6 +15,7 @@ from site_pkg.pages_solutions import build_solutions
 
 
 def main():
+    build_search_index()
     build_home()
     build_services()
     build_work()
@@ -29,12 +31,13 @@ def main():
     build_fusion_mhd_ml()
     build_gpu_datacenter_physics()
     build_solutions()
+    build_essays()
     build_private()
     build_privacy()
     build_404()
     build_redirects()
     build_sitemap()
-    print(f"Built {len(BUILT) + 1} pages, {len(REDIRECTS)} redirects and sitemap.xml")
+    print(f"Built {len(BUILT) + 1} pages, {len(REDIRECTS)} redirects, search-index.json and sitemap.xml")
 
 
 if __name__ == "__main__":

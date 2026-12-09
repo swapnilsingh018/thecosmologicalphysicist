@@ -99,8 +99,9 @@ def v(path):
 def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=False, extra=""):
     canonical = SITE + ("" if path == "index.html" else path)
     robots = '<meta name="robots" content="noindex, follow">' if noindex else '<meta name="robots" content="index, follow, max-image-preview:large">'
+    idx_ver = f"?v={v('assets/v3/search-index.json')}" if (ROOT / "assets/v3/search-index.json").exists() else ""
     return f"""<!doctype html>
-<html lang="en">
+<html lang="en" data-root-prefix="{prefix}" data-search-index="{prefix}assets/v3/search-index.json{idx_ver}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -129,8 +130,10 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
   <link rel="preload" href="{prefix}assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="{prefix}assets/v3/site.css?v={v('assets/v3/site.css')}">
   <link rel="stylesheet" href="{prefix}assets/v3/kinetics.css?v={v('assets/v3/kinetics.css')}">
+  <link rel="stylesheet" href="{prefix}assets/v3/upgrades.css?v={v('assets/v3/upgrades.css')}">
   <script defer src="{prefix}assets/v3/site.js?v={v('assets/v3/site.js')}"></script>
   <script defer src="{prefix}assets/v3/kinetics.js?v={v('assets/v3/kinetics.js')}"></script>
+  <script defer src="{prefix}assets/v3/command-palette.js?v={v('assets/v3/command-palette.js')}"></script>
   <script defer src="{prefix}assets/v3/inspire.js?v={v('assets/v3/inspire.js')}"></script>{extra}
 </head>"""
 
@@ -154,6 +157,7 @@ def header(active, prefix="", transparent=False):
     cta_cur = ' aria-current="page"' if active == "contact" else ""
     pf_cur = ' aria-current="page"' if active == "portfolio" else ""
     items.append(f'<li class="nav-pf-item nav-util-start"><a class="nav-pf" href="{prefix}private.html"{pf_cur}><svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>Dossier</a></li>')
+    items.append('<li class="cmd-trigger-item"><button class="cmd-trigger" type="button" data-open-cmdk aria-label="Open quick search command palette"><span>Search</span><kbd>⌘K</kbd></button></li>')
     items.append('<li class="theme-item"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme">'
                  '<svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg>'
                  '<svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button></li>')
@@ -181,7 +185,7 @@ def footer(prefix=""):
                      ("Multiphysics Hub", "quantum-lab.html"),
                      ("Diff Datacenter Physics", "gpu-datacenter-physics.html"),
                      ("Quantum Cryo-CFD × ML", "quantum-cfd-ml.html"), ("Fusion MHD × Adjoint ML", "fusion-mhd-ml.html"),
-                     ("Quantum worlds", "quantum-worlds.html"), ("Research", "research.html"), ("Publications", "publications.html"),
+                     ("Quantum worlds", "quantum-worlds.html"), ("Research", "research.html"), ("Technical essays", "essays.html"), ("Publications", "publications.html"),
                      ("Interactive lab", "lab.html"), ("About", "about.html")])
     return f"""
   <footer class="site-footer" id="contact">
@@ -196,7 +200,7 @@ def footer(prefix=""):
     </div>
     <div class="wrap bottom">
       <span>© {YEAR} {e(NAME)} · Florence, Italy</span>
-      <span class="footer-small"><a href="{prefix}privacy.html">Privacy</a></span>
+      <span class="footer-small"><button type="button" class="pub-bib-btn" data-toggle-inspect>Inspect mode</button><a href="{prefix}privacy.html">Privacy</a></span>
     </div>
   </footer>
 </body>
@@ -234,14 +238,14 @@ def metrics_band(cls=""):
         (M["groups_display"], f"research groups in {M['countries']} countries", ""),
         (f"₹{lakh:.2f}M", "competitive research funding (~€26k)", ""),
     ]
-    items = "".join(f'<div><dt>{e(l)}</dt><dd{a}>{e(v)}</dd></div>' for v, l, a in tiles)
+    items = "".join(f'<div><dt>{e(l)}<span class="sr-only">: </span></dt><dd{a}>{e(v)}</dd></div>' for v, l, a in tiles)
     return f'<dl class="metrics {cls}" aria-label="Record in numbers">{items}</dl>'
 
 
 def results_list(p, cls="results"):
     if not p.get("results"):
         return ""
-    items = "".join(f"<div><dt>{e(lbl)}</dt><dd>{e(val)}</dd></div>" for val, lbl in p["results"])
+    items = "".join(f'<div><dt>{e(lbl)}<span class="sr-only">: </span></dt><dd>{e(val)}</dd></div>' for val, lbl in p["results"])
     return f'<dl class="{cls}">{items}</dl>'
 
 
@@ -288,7 +292,45 @@ def ref_links(p):
     return out
 
 
-def ref(p, prefix=""):
+def _bibtex_for(p):
+    key = f"Singh{p.get('year', '2026')}_{p.get('id', 'paper').replace('-', '_')}"
+    auths = " and ".join("Swapnil Kumar Singh" if a == "me" else a for a in p.get("authors", ["me"]) if a != "et al.")
+    lines = [f"@article{{{key},", f"  author = {{{auths}}},", f"  title = {{{p['title']}}},", f"  year = {{{p.get('year', '')}}},"]
+    if p.get("venue"): lines.append(f"  journal = {{{p['venue']}}},")
+    if p.get("volume"): lines.append(f"  volume = {{{p['volume']}}},")
+    if p.get("pages"): lines.append(f"  pages = {{{p['pages']}}},")
+    if p.get("doi"): lines.append(f"  doi = {{{p['doi']}}},")
+    if p.get("arxiv"): lines.append(f"  eprint = {{{p['arxiv']}}},")
+    lines.append("}")
+    return "\n".join(lines)
+
+
+def _plain_takeaway(p):
+    if p.get("plain"):
+        return p["plain"]
+    t = p["title"].lower()
+    if "kähler" in t or "kahler" in t:
+        return "Plain takeaway: Derives the exact critical anti-D3 brane tension where compact string vacua lose stability and single-field effective theory breaks down."
+    if "inflation" in t or "attractor" in t:
+        return "Plain takeaway: Tests early-universe inflationary potentials directly against ACT DR6 and DESI DR2 cosmological precision data."
+    if "little red dots" in t or "jwst" in t:
+        return "Plain takeaway: Measures the completeness-corrected abundance and redshift peak of enigmatic high-redshift JWST compact objects."
+    if "recollapse" in t or "dark energy" in t or "no-scale" in t:
+        return "Plain takeaway: Forecasts whether dynamical dark energy consistent with DESI BAO leads to future cosmic turnaround and recollapse."
+    if "hubble" in t or "supernov" in t or "tomography" in t:
+        return "Plain takeaway: Tests whether the inferred Hubble expansion rate drifts systematically with redshift across thousands of Type Ia supernovae."
+    if "wave" in t or "fuzzy" in t or "dark matter" in t:
+        return "Plain takeaway: Quantifies how wave-like dark matter suppresses early dwarf-galaxy formation and which deep surveys can rule it out."
+    if "phase" in t or "gup" in t or "deformed" in t:
+        return "Plain takeaway: Establishes covariant quantum phase-space deformations preserving gauge and Lorentz consistency."
+    if "bounce" in t or "primordial black" in t or "gravitational wave" in t:
+        return "Plain takeaway: Computes primordial black hole formation and scalar-induced gravitational-wave signatures in non-singular bounce cosmologies."
+    if "frb" in t or "lensing" in t:
+        return "Plain takeaway: Uses gravitationally lensed fast radio bursts as high-precision cosmological distance and dark-matter probes."
+    return f"Plain takeaway: Analytical and numerical investigation in {p.get('venue') or 'theoretical physics and cosmology'} ({p.get('year', '2026')})."
+
+
+def ref(p, prefix="", show_tools=False):
     a = authors(p.get("authors"))
     title = e(p["title"])
     href = (f"https://arxiv.org/abs/{p['arxiv']}" if p.get("arxiv") else f"https://doi.org/{p['doi']}" if p.get("doi") else p.get("url"))
@@ -310,11 +352,85 @@ def ref(p, prefix=""):
     venue += ref_links(p)
     if p.get("lab"):
         venue.append(f'<a href="{prefix}lab.html#kahler">Interactive model</a>')
+    if show_tools:
+        venue.append(f'<button type="button" class="pub-bib-btn" data-copy-bib="{e(_bibtex_for(p))}">Copy BibTeX</button>')
     keys = " ".join(x for x in [p.get("arxiv", ""), p.get("doi", "").lower()] if x)
     cites = f'<span class="cites" data-cites="{e(keys)}" hidden></span>' if keys else ""
     a_html = f'<span class="a">{a}</span>' if a else ""
+    plain_html = f'<span class="pub-plain" data-pub-plain hidden>{e(_plain_takeaway(p))}</span>' if show_tools else ""
     solo = "1" if p.get("authors") == ["me"] else "0"
-    return f'<li class="ref" data-solo="{solo}"><div><span class="t">{title}</span>{a_html}<span class="v">{"".join(f"<span>{x}</span>" for x in venue)}{cites}</span></div></li>'
+    return f'<li class="ref" data-solo="{solo}"><div><span class="t">{title}</span>{a_html}<span class="v">{"".join(f"<span>{x}</span>" for x in venue)}{cites}</span>{plain_html}</div></li>'
+
+
+def constellation_block():
+    return """
+    <div class="const-wrap" data-constellation hidden>
+      <div class="const-bar">
+        <div class="chips" style="margin:0" role="group" aria-label="Highlight unifying mathematical engine">
+          <button type="button" class="chip" data-const-engine="all" aria-pressed="true">All 5 Engines</button>
+          <button type="button" class="chip" data-const-engine="conservation" aria-pressed="false">Exact Conservation FVM</button>
+          <button type="button" class="chip" data-const-engine="operators" aria-pressed="false">POD &amp; Neural Operators</button>
+          <button type="button" class="chip" data-const-engine="bayesian" aria-pressed="false">Bayesian MCMC &amp; UQ</button>
+          <button type="button" class="chip" data-const-engine="stability" aria-pressed="false">Stability Walls &amp; RG</button>
+          <button type="button" class="chip" data-const-engine="geometry" aria-pressed="false">Relativistic &amp; Quantum Geometry</button>
+        </div>
+      </div>
+      <div class="const-stage">
+        <canvas data-const-canvas width="960" height="420" role="img" aria-label="Interactive knowledge constellation connecting theoretical physics papers and engineering solvers by shared mathematical engines"></canvas>
+      </div>
+      <div class="const-detail" data-const-detail>
+        <span>Hover or click any node to see how <strong>5 shared mathematical engines</strong> unite theoretical physics and production engineering.</span>
+      </div>
+    </div>"""
+
+
+def build_search_index():
+    idx = [
+        {"group": "Breakthrough Experiences", "title": "61-Order-of-Magnitude Powers-of-Ten Explorer", "sub": "Interactive zoom from 10²⁶ m cosmological horizon down to 10⁻³⁵ m Planck wall", "tag": "Interactive", "href": "index.html#powers-of-ten", "keywords": "powers of ten scale zoom cosmic planck"},
+        {"group": "Breakthrough Experiences", "title": "Black-Box AI vs. Physics-Constrained OOD Torture Test", "sub": "Watch unconstrained neural nets violate energy conservation vs fail-closed POD", "tag": "Interactive", "href": "index.html#ood-torture", "keywords": "ood torture test black box mlp neural pde conservation"},
+        {"group": "Breakthrough Experiences", "title": "Simulation-Bottleneck & ROI Calculator", "sub": "Estimate compute & license savings from physics-constrained surrogates", "tag": "Calculator", "href": "services.html#roi-calc", "keywords": "roi calculator consulting cost savings speedup"},
+        {"group": "Pages & Labs", "title": "Commercial Impact & Research Translation", "sub": "Live 2.5D CFD wake, conservation stress-test, MCMC fault diagnostics & 12-month margin model", "tag": "Impact", "href": "impact.html", "keywords": "commercial impact thermal twin margin profit"},
+        {"group": "Pages & Labs", "title": "Quantum & Multiphysics Lab Hub", "sub": "Unified portal across Quantum Worlds, Cryo-TPMS CFD, Fusion MHD, and DiffCool-3D", "tag": "Lab", "href": "quantum-lab.html", "keywords": "quantum multiphysics hub 18k phonon bridge"},
+        {"group": "Pages & Labs", "title": "DiffCool-3D: Differentiable Datacenter & 32-Hi Stacking", "sub": "PyTorch 3-tier FVM + IFT adjoints cutting 20-Hi peak from 156.2 °C to 71.8 °C", "tag": "3D Solver", "href": "gpu-datacenter-physics.html", "keywords": "gpu datacenter 32-hi hbm tsv adjoint thermal runaway"},
+        {"group": "Pages & Labs", "title": "Cryo-TPMS CFD × PC-UFNO", "sub": "18 K Debye–Casimir–Kapitza Multigrid Navier–Stokes & 509× neural operator", "tag": "CFD × ML", "href": "quantum-cfd-ml.html", "keywords": "cryogenic tpms gyroid tesla cfd pc-ufno kapitza"},
+        {"group": "Pages & Labs", "title": "HELIX-FCI Fusion MHD × GaugeCurl-FNO", "sub": "10 T liquid-metal tokamak blanket MHD, 5.80× drag drop & exact ∇·(u,J)=0", "tag": "Fusion", "href": "fusion-mhd-ml.html", "keywords": "fusion tokamak mhd hartmann gaugecurl fno stress"},
+        {"group": "Pages & Labs", "title": "Quantum Worlds: QM to Quantum Gravity", "sub": "Crank–Nicolson Schrödinger, 1-loop RG, black-hole horizons & Page curve islands", "tag": "Monograph", "href": "quantum-worlds.html", "keywords": "quantum mechanics qft gravity page curve horizon"},
+        {"group": "Pages & Labs", "title": "The Kähler Stability Wall (3D Interactive Atlas)", "sub": "arXiv:2611.08491 · Orbit the 3D string compactification potential & 6,400 flux scan", "tag": "3D Atlas", "href": "research/kahler-stability-wall/", "keywords": "kahler stability wall string theory brane antibrane fold"},
+        {"group": "Pages & Labs", "title": "Interactive Numerical Lab", "sub": "Kähler stability wall, explicit heat-equation convergence & browser MCMC", "tag": "Lab", "href": "lab.html", "keywords": "interactive lab heat equation convergence mcmc"},
+        {"group": "Pages & Labs", "title": "Technical Essays (First-Principles Teardowns)", "sub": "Interactive deep dives on OOD neural PDEs, 32-Hi thermal runaway, and stability walls", "tag": "Essays", "href": "essays.html", "keywords": "essays blog teardowns technical writing"},
+        {"group": "Pages & Labs", "title": "Services & Engagement Models", "sub": "High-fidelity CFD/FEA, physics-constrained surrogates, Bayesian UQ & frontier evals", "tag": "Services", "href": "services.html", "keywords": "services consulting advisory audit sprint"},
+        {"group": "Pages & Labs", "title": "Work & Case Studies (with Knowledge Constellation)", "sub": "25 engineering, inference, and theoretical physics case studies", "tag": "Work", "href": "work.html", "keywords": "work projects portfolio constellation graph"},
+        {"group": "Pages & Labs", "title": "Publications (with Copy BibTeX & Plain Takeaways)", "sub": "30+ journal articles, preprints, manuscripts, and conference talks", "tag": "Papers", "href": "publications.html", "keywords": "publications papers arxiv bibtex inspire"},
+        {"group": "Pages & Labs", "title": "About, Certifications & Funding", "sub": "8 verified micro1 domains, international research appointments & grants", "tag": "About", "href": "about.html", "keywords": "about bio cv certifications micro1 florence"},
+        {"group": "Pages & Labs", "title": "PI & Client Encrypted Dossier", "sub": "Browser-decrypted AES-256-GCM confidential workflows & reproduction scripts", "tag": "Dossier", "href": "private.html", "keywords": "private dossier encrypted vault password"},
+        {"group": "Pages & Labs", "title": "Contact & Project Brief Builder", "sub": "Scope a simulation study, surrogate build, or research collaboration", "tag": "Contact", "href": "contact.html", "keywords": "contact email brief call nda"},
+    ]
+    for slug, title, sub in [
+        ("why-neural-pdes-fail-ood", "Essay: Why Pure Neural PDEs Fail Out-of-Distribution", "Conservation projection & fail-closed Mahalanobis gating"),
+        ("32-hi-hbm-thermal-runaway", "Essay: Inside a 32-Hi HBM Thermal Runaway", "Coupled Arrhenius leakage, DRAM refresh & IFT adjoints"),
+        ("string-compactifications-numerical-stability", "Essay: String Compactifications & Numerical Stability", "Saddle-node Kähler walls & Schur-complement conditioning"),
+    ]:
+        idx.append({"group": "Technical Essays", "title": title, "sub": sub, "tag": "Essay", "href": f"essays/{slug}.html", "keywords": f"{title} {sub}"})
+    for p in PROJECTS:
+        idx.append({
+            "group": "Case Studies",
+            "title": p["title"],
+            "sub": p.get("question", ""),
+            "tag": p.get("kind", "project").title(),
+            "href": project_href(p["slug"]),
+            "keywords": f"{p.get('tools', '')} {p.get('institution', '')} {p.get('summary', '')[:120]}",
+        })
+    for p in pubs["articles"] + pubs["preprints"]:
+        href = f"https://arxiv.org/abs/{p['arxiv']}" if p.get("arxiv") else (f"https://doi.org/{p['doi']}" if p.get("doi") else "publications.html")
+        idx.append({
+            "group": "Publications",
+            "title": p["title"],
+            "sub": f"{p.get('venue') or 'arXiv preprint'} ({p.get('year', '')}) · {p.get('arxiv') or p.get('doi') or ''}",
+            "tag": p.get("arxiv") or str(p.get("year", "")),
+            "href": href,
+            "keywords": " ".join(p.get("authors", [])) + " " + (p.get("arxiv") or "") + " " + (p.get("venue") or ""),
+        })
+    (ROOT / "assets/v3/search-index.json").write_text(json.dumps({"items": idx}, ensure_ascii=False, separators=(",", ":")), "utf8")
 
 def path_from(fn, x0, x1, X, Y, n=160):
     pts = []
@@ -483,7 +599,7 @@ def figure_block(key, prefix=""):
           <div class="twin-controls">
             <div class="chips" data-twin-presets aria-label="Operating presets"></div>
             <div class="twin-sliders">
-              {sl(0, "Package power Q", 900, 2950, 20, 1800, "W", 0)}
+              {sl(0, "Package power Q", 900, 2950, 10, 1800, "W", 0)}
               {sl(1, "Coolant flow V̇", 0.9, 4.6, 0.05, 3.2, "L/min", 2)}
               {sl(2, "Inlet temp T<sub>in</sub>", 22, 46, 0.5, 32, "°C", 1)}
               {sl(3, "Channel pitch p₀", 0.25, 0.55, 0.01, 0.32, "mm", 2)}
@@ -666,6 +782,10 @@ def build_sitemap():
            "quantum-lab.html": ("weekly", "0.95"), "gpu-datacenter-physics.html": ("weekly", "0.95"),
            "quantum-cfd-ml.html": ("weekly", "0.95"), "fusion-mhd-ml.html": ("weekly", "0.95"),
            "research.html": ("monthly", "0.9"), "quantum-worlds.html": ("monthly", "0.9"),
+           "essays.html": ("weekly", "0.9"),
+           "essays/why-neural-pdes-fail-ood.html": ("monthly", "0.85"),
+           "essays/32-hi-hbm-thermal-runaway.html": ("monthly", "0.85"),
+           "essays/string-compactifications-numerical-stability.html": ("monthly", "0.85"),
            "publications.html": ("weekly", "0.9"), "work.html": ("monthly", "0.8"),
            "about.html": ("monthly", "0.8"), "lab.html": ("monthly", "0.8"), "contact.html": ("yearly", "0.6")}
     urls = list(pri)

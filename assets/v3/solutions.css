@@ -454,12 +454,15 @@
 
 /* Comparison table */
 .sol-table-wrap {
+  max-width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
   margin-top: 1.5rem;
 }
 
 .sol-table {
   width: 100%;
+  min-width: 34rem;
   border-collapse: collapse;
   font: 400 .9375rem/1.5 var(--sans);
 }
@@ -912,18 +915,25 @@
 /* Sticky Section Subnav for Long-Form Impact Architecture */
 .sol-subnav {
   position: sticky;
-  top: 4.15rem;
+  top: 4.5rem;
   z-index: 25;
-  background: color-mix(in srgb, var(--bg) 90%, transparent);
-  backdrop-filter: blur(8px);
+  background: var(--header-bg);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--rule);
 }
 
 .sol-subnav-links {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
   gap: .28rem .4rem;
   padding: .58rem 0;
+}
+.sol-subnav-links::-webkit-scrollbar {
+  display: none;
 }
 
 .sol-subnav-links a {
@@ -993,7 +1003,7 @@
     grid-template-columns: minmax(0, 1fr);
   }
   .sol-subnav {
-    top: 3.6rem;
+    top: 4.5rem;
   }
 }
 

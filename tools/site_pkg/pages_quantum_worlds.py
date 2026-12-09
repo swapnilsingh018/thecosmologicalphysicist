@@ -1,5 +1,6 @@
 from .common import *
 from .common import _ld_person, _ld_service, _ld_article, _quantum_portal_bar
+from .pages_essays import ood_torture_block
 
 def build_quantum_worlds():
     def qw_slider(name, label, lo, hi, step, val, default_txt):
@@ -125,7 +126,7 @@ def build_quantum_worlds():
           </li>"""
 
     body = f"""
-    <header class="qw-hero">
+    <section class="qw-hero">
       <canvas class="qw-hero-canvas" data-qw-hero aria-hidden="true"></canvas>
       <div class="wrap qw-hero-inner">
         <div>
@@ -147,7 +148,7 @@ def build_quantum_worlds():
           </dl>
         </aside>
       </div>
-    </header>
+    </section>
 
     <nav class="qc-portal-bar" aria-label="Quantum &amp; Multiphysics Portal">
       <div class="wrap qc-portal-inner">
@@ -622,13 +623,13 @@ def build_quantum_lab():
         '<li><a href="#ledger">Ledger</a></li>'
     )
     body = f"""
-    <header class="qc-hero">
+    <section class="qc-hero">
       <canvas class="qc-hero-canvas" data-q-portal-hero aria-hidden="true"></canvas>
       <div class="wrap qc-hero-grid">
         <div>
           <p class="qc-kicker">Computational Physics · Differentiable Simulation · Scientific AI</p>
           <h1>Quantum &amp; Multiphysics Lab</h1>
-          <p class="lede">An open-ended computational research laboratory uniting non-perturbative quantum mechanics and black-hole horizon dynamics with cryogenic phonon transport, liquid-metal fusion magnetohydrodynamics, and GPU-portable differentiable thermal co-design—built strictly on exact conservation laws, implicit adjoints, and fail-closed neural operators.</p>
+          <p class="lede">Exact conservation solvers, implicit adjoints, and fail-closed neural operators from quantum horizons to 32&#8209;Hi AI hardware.</p>
           <div class="actions">
             <a class="btn btn-primary" href="#tracks">Explore Simulation Programs</a>
             <a class="btn" href="#bridge">Live 18 K Phonon Bridge</a>
@@ -638,13 +639,21 @@ def build_quantum_lab():
         <aside class="qc-hero-card" aria-label="Unified physical regimes and verified solver benchmarks">
           <dl>
             <div><dt>Cross-Scale Continuum</dt><dd>10⁻³⁵ m → 10²⁶ m</dd></div>
-            <div><dt>AI Stack Thermal Ceiling</dt><dd>{dc_u0['t_max_mem_c']:.1f} °C → {dc_co['t_max_mem_c']:.1f} °C ({dc_sto['max_coupled_tiers']}-Hi)</dd></div>
+            <div><dt>AI Stack Thermal Ceiling</dt><dd>{dc_u0['t_max_mem_c']:.1f} °C → {dc_co['t_max_mem_c']:.1f} °C (<span style="white-space:nowrap">{dc_sto['max_coupled_tiers']}&#8209;Hi</span>)</dd></div>
             <div><dt>18 K Debye · 8 T Fusion</dt><dd>{tau_speedup:.2f}× · {f_econ['mhd_drag_reduction_x']:.2f}× ΔP Drop</dd></div>
             <div><dt>Operator Exactness</dt><dd>IFT {dc_adj['max_rel_err_eps']:.1e} · ∇·(u,J) = 0</dd></div>
           </dl>
         </aside>
       </div>
-    </header>
+    </section>
+    <div class="live-telemetry-bar" aria-label="Live multiphysics solver invariants">
+      <div class="wrap live-telemetry-inner">
+        <a class="live-pill" href="quantum-worlds.html"><i class="live-dot amber"></i><strong>Quantum Worlds</strong><span>Norm 10⁻¹² Exact</span></a>
+        <a class="live-pill" href="quantum-cfd-ml.html"><i class="live-dot cyan"></i><strong>Cryo-TPMS 18 K</strong><span>+2.72 K Kapitza · 509×</span></a>
+        <a class="live-pill" href="fusion-mhd-ml.html"><i class="live-dot emerald"></i><strong>HELIX-FCI 10 T</strong><span>∇·(u,J) = 0 · 5.80× ΔP</span></a>
+        <a class="live-pill" href="gpu-datacenter-physics.html"><i class="live-dot amber"></i><strong>DiffCool-3D</strong><span>32&#8209;Hi · 71.8 °C Cleared</span></a>
+      </div>
+    </div>
     {_quantum_portal_bar("hub", anchors)}
 
     <section class="qc-sec" id="tracks" aria-labelledby="h-tracks" data-lab-programs>
@@ -656,7 +665,7 @@ def build_quantum_lab():
             <span class="qc-badge">Quantum · Cryo-CFD · Fusion MHD · AI Hardware</span>
           </div>
         </div>
-        <p class="lede" style="max-width:58rem">Every program in this laboratory targets a critical breakdown of classical engineering approximations—where discrete symplectic evolution, phonon freeze-out, Hartmann current closure, or electro-thermal fixed-point adjoints govern performance. Filter by physics domain below; new solvers and hardware fronts expand this catalog continuously.</p>
+        <p class="lede" style="max-width:48rem">Four live programs where classical approximations fail. Filter by physics domain.</p>
         <div class="qc-toolbar" style="margin:1.25rem 0 1.4rem;border:1px solid var(--rule);border-radius:var(--r-sm)" role="toolbar" aria-label="Filter research programs by physics domain">
           <div class="qc-btn-group">
             <button type="button" class="qc-chip" data-lab-filter="all" aria-pressed="true">All Domains</button>
@@ -674,7 +683,7 @@ def build_quantum_lab():
             </div>
             <div class="qc-portal-body">
               <h3>Quantum Worlds: Wave Mechanics to Spacetime</h3>
-              <p>Real-time Crank–Nicolson Schrödinger propagation, 1-loop RG fixed points, Kruskal black-hole horizons, Page-curve quantum extremal islands, and string moduli stability across eight fundamental regimes.</p>
+              <p>Crank–Nicolson wavepackets, 1-loop RG flow, Kruskal horizons, Page islands, and string moduli across eight regimes.</p>
               <div class="qc-mini-metrics">
                 <div><span>Solvers</span><strong>CN · RG · QES</strong></div>
                 <div><span>Scale Span</span><strong>10⁻³⁵ m → ∞</strong></div>
@@ -693,7 +702,7 @@ def build_quantum_lab():
             </div>
             <div class="qc-portal-body">
               <h3>Cryo-TPMS CFD × PC-UFNO</h3>
-              <p>Automated 160,804-triangle Helical Gyroid–Tesla manifold, 5-level cut-wall Multigrid Navier–Stokes with Debye–Casimir–Kapitza interface jumps across 156 verified FVM runs, and first-law PC-UFNO surrogates.</p>
+              <p>160k-tri Gyroid–Tesla manifold, cut-wall Multigrid Navier–Stokes with 18 K Kapitza jumps, and first-law PC-UFNO.</p>
               <div class="qc-mini-metrics">
                 <div><span>3-Grid GCI</span><strong>{gr['gci_fine_pct']:.2f}%</strong></div>
                 <div><span>DoE Corpus</span><strong>156 FVM Runs</strong></div>
@@ -712,7 +721,7 @@ def build_quantum_lab():
             </div>
             <div class="qc-portal-body">
               <h3>HELIX-FCI Fusion MHD × Adjoint × Stress</h3>
-              <p>Braided {f_cad['total_triangle_count']:,}-triangle SiC blanket insert unifying incompressible MHD, φ-Poisson current closure, neutron DPA swelling, and plane-strain thermo-elasticity with curl-exact GaugeCurl-FNO.</p>
+              <p>Braided {f_cad['total_triangle_count']:,}-tri SiC blanket unifying 10 T MHD, neutron DPA, thermo-elasticity, and curl-exact GaugeCurl-FNO.</p>
               <div class="qc-mini-metrics">
                 <div><span>Plant Value</span><strong>${f_econ['annual_total_profit_musd']:.1f}M / yr</strong></div>
                 <div><span>MHD Drag Drop</span><strong>{f_econ['mhd_drag_reduction_x']:.2f}× Lower</strong></div>
@@ -731,7 +740,7 @@ def build_quantum_lab():
             </div>
             <div class="qc-portal-body">
               <h3>DiffCool-3D: AI Datacenter &amp; 32-Hi Stacking</h3>
-              <p>Vectorized PyTorch 3-tier Finite-Volume solver with O(1)-memory IFT adjoints co-designing graded cold-plate porosity and copper TSV bridges—arresting 20-Hi thermal runaway ({dc_u0['t_max_mem_c']:.1f} → {dc_co['t_max_mem_c']:.1f} °C) and quadrupling stack density.</p>
+              <p>PyTorch 3-tier FVM with O(1) IFT adjoints co-designing cold plates and TSV bridges ({dc_u0['t_max_mem_c']:.1f} → {dc_co['t_max_mem_c']:.1f} °C).</p>
               <div class="qc-mini-metrics">
                 <div><span>Stack Limit</span><strong>{dc_sto['max_uniform_tiers']}-Hi → {dc_sto['max_coupled_tiers']}-Hi</strong></div>
                 <div><span>Power Saved</span><strong>-{(1 - dc_co['p_leak_refresh_w']/dc_u0['p_leak_refresh_w'])*100:.0f}% Leak+Ref</strong></div>
@@ -755,7 +764,7 @@ def build_quantum_lab():
             <span class="qc-badge">18 K Phonon Freeze-Out ↔ 100 K Classical Limit</span>
           </div>
         </div>
-        <p class="lede" style="max-width:56rem">Sweep pressurized Helium inlet temperature from 18 K to 100 K across our compiled C++17 Multigrid solver. Below 35 K, quantum phonon freeze-out (<code>C_v ∝ T³</code>) and acoustic Kapitza mismatch (<code>R_K ∝ T⁻³</code>) overtake classical macroscopic cooling behavior.</p>
+        <p class="lede" style="max-width:48rem">Sweep Helium inlet temperature 18 K → 100 K to watch Debye T³ freeze-out and Kapitza jumps emerge.</p>
         <div class="qc-workbench">
           <div class="qc-toolbar">
             <div class="qc-slider-box" style="min-width:280px;max-width:420px;flex:1">
@@ -765,20 +774,22 @@ def build_quantum_lab():
               </label>
             </div>
             <div class="qc-btn-group">
+              <button type="button" class="story-btn" data-bridge-sweep>▶ Sweep 100 K → 18 K Freeze-Out</button>
               <button type="button" class="qc-chip" data-bridge-tin="18" aria-pressed="false">18 K · Deep Cryo</button>
               <button type="button" class="qc-chip" data-bridge-tin="22" aria-pressed="true">22 K · Design Pt</button>
               <button type="button" class="qc-chip" data-bridge-tin="35" aria-pressed="false">35 K · Crossover</button>
               <button type="button" class="qc-chip" data-bridge-tin="77" aria-pressed="false">77 K · LN₂</button>
               <button type="button" class="qc-chip" data-bridge-tin="100" aria-pressed="false">100 K · Fourier</button>
             </div>
+            <p class="story-caption" data-bridge-caption hidden aria-live="polite"></p>
           </div>
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
-              <h4>Kapitza Boundary Jump ΔT<sub>K</sub> &amp; Phonon Transmission</h4>
+              <h3>Kapitza Boundary Jump ΔT<sub>K</sub> &amp; Phonon Transmission</h3>
               <canvas data-bridge-jump width="540" height="260"></canvas>
             </div>
             <div class="qc-chart-box">
-              <h4>Debye Quantum vs Classical Dulong–Petit Transient τ₉₀</h4>
+              <h3>Debye Quantum vs Classical Dulong–Petit Transient τ₉₀</h3>
               <canvas data-bridge-debye width="540" height="260"></canvas>
             </div>
           </div>
@@ -809,10 +820,11 @@ def build_quantum_lab():
             <span class="qc-badge qc-badge-emerald">Planck Length (10⁻³⁵ m) → Cosmic Horizon (10²⁶ m)</span>
           </div>
         </div>
-        <p class="lede" style="max-width:56rem">Click any scale regime on the toolbar or interactive orbital axis below to inspect its breakdown equation, invariant discretization strategy, and corresponding lab module.</p>
+        <p class="lede" style="max-width:48rem">Select any scale regime or run auto-traverse to inspect its governing equation and live module.</p>
         <div class="qc-workbench" data-scale-ladder-wrap>
           <div class="qc-toolbar">
             <div class="qc-btn-group">
+              <button type="button" class="story-btn" data-scale-auto>▶ Auto-Traverse 61 Decades</button>
               <button type="button" class="qc-chip" data-scale-btn="0" aria-pressed="false">10⁻³⁵ m · Planck QG</button>
               <button type="button" class="qc-chip" data-scale-btn="1" aria-pressed="false">10⁻¹⁵ m · QFT / RG</button>
               <button type="button" class="qc-chip" data-scale-btn="2" aria-pressed="true">10⁻⁹ m · Kapitza Seam</button>
@@ -828,7 +840,7 @@ def build_quantum_lab():
           </div>
           <div class="qc-scale-detail">
             <div>
-              <h4 data-scale-title>Solid–Helium Acoustic Mismatch Kapitza Barrier (10⁻⁹ m)</h4>
+              <h3 data-scale-title>Solid–Helium Acoustic Mismatch Kapitza Barrier (10⁻⁹ m)</h3>
               <p data-scale-desc>Below 35 K, mismatched phonon density of states across SiC/Cu and GHe creates a sharp +2.72 K temperature jump missed by Fourier CFD.</p>
             </div>
             <div class="qc-scale-cell">
@@ -842,9 +854,24 @@ def build_quantum_lab():
             <div class="qc-scale-cell">
               <span>Implemented Program</span>
               <strong data-scale-track>Cryo-TPMS CFD × PC-UFNO</strong>
+              <a class="text-link" style="display:inline-block;margin-top:.45rem;font-size:.82rem" data-scale-launch href="quantum-cfd-ml.html">Open Kapitza Seam →</a>
             </div>
           </div>
         </div>
+      </div>
+    </section>
+
+    <section class="qc-sec" id="ood-arena" aria-labelledby="h-ood-arena">
+      <div class="wrap">
+        <div class="qc-sec-head">
+          <h2 id="h-ood-arena"><span class="num">III-B.</span> Live Conservation vs. Black-Box AI Torture Arena</h2>
+          <div class="qc-sec-meta">
+            <span class="qc-lvl l2">Interactive Stress Test</span>
+            <span class="qc-badge">0.057% Conserved POD vs. Unconstrained MLP Drift</span>
+          </div>
+        </div>
+        <p class="lede" style="max-width:48rem">Drag past 2.4 kW to compare unconstrained neural drift against conservation-locked POD + fail-closed gating.</p>
+        {ood_torture_block()}
       </div>
     </section>
 
@@ -944,6 +971,7 @@ def build_quantum_lab():
         '\n  <script defer src="assets/v3/quantum-cfd.js?v=' + v("assets/v3/quantum-cfd.js") + '"></script>'
         '\n  <script defer src="assets/v3/fusion-mhd.js?v=' + v("assets/v3/fusion-mhd.js") + '"></script>'
         '\n  <script defer src="assets/v3/gpu-datacenter.js?v=' + v("assets/v3/gpu-datacenter.js") + '"></script>'
+        '\n  <script defer src="assets/v3/ood-torture.js?v=' + v("assets/v3/ood-torture.js") + '"></script>'
     )
     page(
         "quantum-lab.html",

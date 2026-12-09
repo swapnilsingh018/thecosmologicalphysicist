@@ -37,7 +37,7 @@ def build_fusion_mhd_ml():
     )
 
     body = f"""
-    <header class="qc-hero">
+    <section class="qc-hero">
       <canvas class="qc-hero-canvas" data-fm-hero aria-hidden="true"></canvas>
       <div class="wrap qc-hero-grid">
         <div>
@@ -60,7 +60,7 @@ def build_fusion_mhd_ml():
           </dl>
         </aside>
       </div>
-    </header>
+    </section>
     {_quantum_portal_bar("fusion", anchors)}
 
     <section class="qc-sec" id="basics" aria-labelledby="h-fmbasics">
@@ -291,11 +291,11 @@ def build_fusion_mhd_ml():
           </div>
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
-              <h4>Hartmann Pumping Pressure Drop (Bare Steel vs HELIX-FCI-3D)</h4>
+              <h3>Hartmann Pumping Pressure Drop (Bare Steel vs HELIX-FCI-3D)</h3>
               <canvas data-fm-bsweep width="540" height="265"></canvas>
             </div>
             <div class="qc-chart-box">
-              <h4>Radiation DPA Phonon Decay vs 500 MPa Eurofer97 Yield Limit</h4>
+              <h3>Radiation DPA Phonon Decay vs 500 MPa Eurofer97 Yield Limit</h3>
               <canvas data-fm-dpasweep width="540" height="265"></canvas>
             </div>
           </div>
@@ -350,11 +350,11 @@ def build_fusion_mhd_ml():
           </div>
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
-              <h4>Live Morphing Blanket Channel &amp; Shercliff Coolant Stream</h4>
+              <h3>Live Morphing Blanket Channel &amp; Shercliff Coolant Stream</h3>
               <canvas data-fm-adj-morph width="520" height="240" role="img" aria-label="Animated channel cross-section morphing across optimization"></canvas>
             </div>
             <div class="qc-chart-box">
-              <h4>Objective Descent Trajectory (J = 1.000 → {adj_end['J']:.4f})</h4>
+              <h3>Objective Descent Trajectory (J = 1.000 → {adj_end['J']:.4f})</h3>
               <canvas data-fm-adj-canvas width="560" height="240" role="img" aria-label="Objective convergence trajectory across 12 iterations"></canvas>
             </div>
           </div>
@@ -401,11 +401,11 @@ def build_fusion_mhd_ml():
           </div>
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
-              <h4>Interactive Analytical Hartmann Velocity Profile Sweep</h4>
+              <h3>Interactive Analytical Hartmann Velocity Profile Sweep</h3>
               <canvas data-fm-hart-canvas width="540" height="265"></canvas>
             </div>
             <div class="qc-chart-box">
-              <h4>Interactive 108-Case 9D DoE Manifold (Hover Any Simulation)</h4>
+              <h3>Interactive 108-Case 9D DoE Manifold (Hover Any Simulation)</h3>
               <canvas data-fm-doe-canvas width="540" height="265"></canvas>
             </div>
           </div>
@@ -463,19 +463,19 @@ def build_fusion_mhd_ml():
           </div>
           <div class="qc-quad-grid">
             <div class="qc-quad-cell">
-              <h4 class="cyan">Velocity Magnitude |u| + Live Advected Tracers</h4>
+              <h3 class="cyan">Velocity Magnitude |u| + Live Advected Tracers</h3>
               <canvas data-fm-ml-field width="540" height="220"></canvas>
             </div>
             <div class="qc-quad-cell">
-              <h4>Solenoidal Conservation &amp; 9D Mahalanobis Gate</h4>
+              <h3>Solenoidal Conservation &amp; 9D Mahalanobis Gate</h3>
               <canvas data-fm-ml-cons width="540" height="220"></canvas>
             </div>
             <div class="qc-quad-cell">
-              <h4>Neutron-Heated Thermal Field T (K)</h4>
+              <h3>Neutron-Heated Thermal Field T (K)</h3>
               <canvas data-fm-ml-temp width="540" height="220"></canvas>
             </div>
             <div class="qc-quad-cell">
-              <h4 class="warn">Structural Von Mises Stress σ<sub>vM</sub> (MPa)</h4>
+              <h3 class="warn">Structural Von Mises Stress σ<sub>vM</sub> (MPa)</h3>
               <canvas data-fm-ml-stress width="540" height="220"></canvas>
             </div>
           </div>

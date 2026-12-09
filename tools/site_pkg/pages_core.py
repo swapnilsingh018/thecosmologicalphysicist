@@ -1,5 +1,6 @@
 from .common import *
 from .common import _ld_person, _ld_service, _ld_article, _quantum_portal_bar
+from .pages_essays import ESSAYS, ood_torture_block
 
 def build_home():
     selected = [p for p in pubs["articles"] if p.get("selected")][:4]
@@ -30,33 +31,100 @@ def build_home():
 
     <section class="section section-tight" aria-labelledby="tracks-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="tracks-h">Two Disciplines, One First-Principles Standard</h2><a class="text-link" href="services.html">Capabilities &amp; background</a></div>
-        <div class="dual-grid">
-          <article class="dual-card">
+        <div class="section-head"><h2 class="section-title" id="tracks-h">Three paths</h2><a class="text-link" href="services.html">Capabilities</a></div>
+        <div class="lens-grid">
+          <article class="lens-card shade-amber">
             <div>
-              <p class="dual-kicker">01 · For Engineering &amp; Deep-Tech Teams</p>
-              <h3>Production CFD, Neural Operators &amp; Bayesian Calibration</h3>
-              <p>Coupled C++17 and OpenFOAM solvers verified to &lt;10⁻⁸ conservation residuals, paired with conservation-locked POD &amp; FNO surrogates (0.052 ms latency) and calibrated MCMC fault diagnostics with full source handoff.</p>
+              <p class="lens-kicker">01 · Engineering &amp; Hardware</p>
+              <h3>Conserved CFD &amp; Surrogates</h3>
+              <p>&lt;10⁻⁸ FVM solvers, 0.05 ms POD/FNO models, and fail-closed OOD gates.</p>
             </div>
-            <div class="dual-links">
-              <a href="services.html">Capabilities &amp; case studies</a>
-              <a href="impact.html#live-twin">Live thermal workbench</a>
-              <a href="projects/thermal-digital-twin.html">Cold-plate digital twin</a>
+            <div class="lens-links">
+              <a href="#ood-torture">OOD Test</a>
+              <a href="services.html#roi-calc">ROI Model</a>
+              <a href="impact.html">Impact</a>
             </div>
           </article>
-          <article class="dual-card">
+          <article class="lens-card shade-cyan">
             <div>
-              <p class="dual-kicker">02 · For Research Groups &amp; Physics Faculty</p>
-              <h3>Theoretical Cosmology, Stability Walls &amp; Inference</h3>
-              <p>Analytical and high-precision numerical studies across no-scale dark energy, string compactification stability boundaries, covariant quantum phase space, and JWST completeness-corrected AGN &amp; halo statistics.</p>
+              <p class="lens-kicker">02 · Physics &amp; Research</p>
+              <h3>Cosmology &amp; Stability Walls</h3>
+              <p>String compactifications, supergravity inflation, quantum phase space, and JWST statistics.</p>
             </div>
-            <div class="dual-links">
-              <a href="research.html">Current research lines</a>
-              <a href="publications.html">All {OUTPUTS} papers &amp; preprints</a>
-              <a href="quantum-lab.html">Multiphysics &amp; Quantum Lab</a>
+            <div class="lens-links">
+              <a href="#powers-of-ten">61-Decade Zoom</a>
+              <a href="publications.html">{OUTPUTS} Papers</a>
+              <a href="quantum-lab.html">Multiphysics Lab</a>
+            </div>
+          </article>
+          <article class="lens-card shade-emerald">
+            <div>
+              <p class="lens-kicker">03 · Advisory &amp; Vetted Briefs</p>
+              <h3>Credentials &amp; Dossier</h3>
+              <p>8 verified domains, international appointments, and a client-side encrypted NDA dossier.</p>
+            </div>
+            <div class="lens-links">
+              <a href="about.html#certifications">Credentials</a>
+              <a href="private.html">Dossier</a>
+              <a href="contact.html#inquire">Contact</a>
             </div>
           </article>
         </div>
+      </div>
+    </section>
+
+    <section class="section" id="powers-of-ten" aria-labelledby="pot-h">
+      <div class="wrap">
+        <div class="section-head"><h2 class="section-title" id="pot-h">61 Orders of Magnitude</h2><a class="text-link" href="quantum-lab.html">Multiphysics Hub</a></div>
+        <div class="pot-shell" data-powers-of-ten>
+          <div class="pot-top">
+            <div class="pot-readout-scale" data-pot-scale>L ≈ 10²⁶ m<span data-pot-scale-sub>Observable Hubble horizon</span></div>
+            <button type="button" class="btn btn-primary" data-pot-play>▶ Guided 61-decade zoom</button>
+          </div>
+          <div class="pot-grid">
+            <div class="pot-stage">
+              <canvas data-pot-canvas width="640" height="340" role="img" aria-label="Interactive procedural visualization morphing across 61 orders of magnitude from cosmological horizon to Planck scale"></canvas>
+              <div class="pot-hud"><span data-pot-hud-l>log₁₀(L / m) = 26.0</span><span data-pot-hud-r>61 decades</span></div>
+            </div>
+            <div class="pot-info">
+              <div>
+                <p class="pot-regime-kicker" data-pot-kicker>Cosmology · 10²⁶ m</p>
+                <h3 data-pot-title>Cosmological Horizon &amp; Recollapse</h3>
+                <p style="margin-top:.5rem" data-pot-desc>Joint DESI DR2, ACT DR6, and 3,714-supernova MCMC bounds on dark-energy decay.</p>
+              </div>
+              <div class="pot-eq" data-pot-eq>H²(z) / H₀² = Ω_m(1+z)³ + Ω_DE exp[3 ∫ (1 + w(z′)) d ln(1+z′)]</div>
+              <dl class="pot-meta">
+                <div><dt>Invariant</dt><dd data-pot-inv>∇_μ G^μν = 0 · R-hat ≤ 1.002</dd></div>
+                <div><dt>Benchmark</dt><dd data-pot-metric>3,714 SNe · 0.984 AUC</dd></div>
+              </dl>
+              <div><a class="btn btn-primary" data-pot-link href="projects/recollapse.html">Open Study →</a></div>
+            </div>
+          </div>
+          <div class="pot-scrub">
+            <div class="pot-scrub-row">
+              <span>10²⁶ m</span>
+              <input type="range" data-pot-slider aria-label="Scrub physical length scale across 61 orders of magnitude" min="0" max="61" step="0.2" value="0">
+              <span>10⁻³⁵ m</span>
+            </div>
+            <div class="pot-stops" data-pot-stops role="group" aria-label="Jump to physical scale regime"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="ood-torture" aria-labelledby="ood-h">
+      <div class="wrap">
+        <div class="section-head"><h2 class="section-title" id="ood-h">Black-Box AI vs. Conserved AI</h2><a class="text-link" href="essays/why-neural-pdes-fail-ood.html">Read essay</a></div>
+        {ood_torture_block()}
+        <details class="verify-drawer">
+          <summary>Benchmark Spec <span>150 ID · 140 OOD · C++17 FVM</span></summary>
+          <div class="verify-drawer-body">
+            <div><strong>Ground Truth</strong>C++17 FVM CHT (96²/288², 0.49% GCI, &lt;10⁻⁸ residual) + OpenFOAM check.</div>
+            <div><strong>Split</strong>150 ID + 140 OOD (up to 2.95 kW, &lt;1.4 L/min), matched parameter budget.</div>
+            <div><strong>Energy Balance</strong>Conserved POD 0.057% ID / 0.062% OOD vs. MLP 3.27% / 7.58% (57× tighter).</div>
+            <div><strong>OOD Gate</strong>Mahalanobis MD &gt; 3.94 + ensemble σ &gt; 1.38 °C → 100.0% OOD recall.</div>
+          </div>
+        </details>
       </div>
     </section>
 
@@ -88,6 +156,13 @@ def build_home():
       </div>
     </section>
 
+    <section class="section" aria-labelledby="essays-h">
+      <div class="wrap">
+        <div class="section-head"><h2 class="section-title" id="essays-h">Technical Essays</h2><a class="text-link" href="essays.html">All essays</a></div>
+        <ul class="essay-grid">{"".join(f'<li class="essay-card"><a href="essays/{es["slug"]}.html"><span class="essay-tag">{e(es["tag"])}</span><h3>{e(es["title"])}</h3><p>{e(es["dek"])}</p><span class="essay-meta">{e(es["read_time"])}</span></a></li>' for es in ESSAYS)}</ul>
+      </div>
+    </section>
+
     <section class="section" aria-labelledby="rec-h">
       <div class="wrap">
         <div class="section-head"><h2 class="section-title" id="rec-h">Recognition &amp; Certifications</h2><a class="text-link" href="about.html#certifications">View certificates &amp; About</a></div>
@@ -95,7 +170,7 @@ def build_home():
       </div>
     </section>
     {cta_band()}"""
-    extra = '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>\n  <script defer src="assets/v3/fold.js?v='+v("assets/v3/fold.js")+'"></script>\n  <script defer src="assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>\n  <script defer src="assets/v3/twin.js?v='+v("assets/v3/twin.js")+'"></script>' + ld_graph(website=True, service=True, articles=[x for x in pubs["articles"] if x.get("selected")] + [ALL_PUBS["kahler-wall"]])
+    extra = '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>\n  <script defer src="assets/v3/powers-of-ten.js?v='+v("assets/v3/powers-of-ten.js")+'"></script>\n  <script defer src="assets/v3/ood-torture.js?v='+v("assets/v3/ood-torture.js")+'"></script>\n  <script defer src="assets/v3/fold.js?v='+v("assets/v3/fold.js")+'"></script>\n  <script defer src="assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>\n  <script defer src="assets/v3/twin.js?v='+v("assets/v3/twin.js")+'"></script>\n  <script defer src="assets/v3/guided-tours.js?v='+v("assets/v3/guided-tours.js")+'"></script>' + ld_graph(website=True, service=True, articles=[x for x in pubs["articles"] if x.get("selected")] + [ALL_PUBS["kahler-wall"]])
     page("index.html", body, title=f"{NAME}, {profile['title']}", description=profile["lede"], transparent=True, extra=extra)
 
 
@@ -125,17 +200,62 @@ def build_services():
           <dl><div><dt>Problem</dt><dd>{e(c['problem'])}</dd></div><div><dt>Numerical method</dt><dd>{e(c['method'])}</dd></div><div><dt>Validated outcome</dt><dd>{e(c['outcome'])}</dd></div></dl></li>""" for c in consulting["cases"])
     toc = "".join(f'<li><a href="#{s["id"]}">{e(s["title"])}</a></li>' for s in consulting["services"])
     body = f"""
-    <header class="page-head"><div class="wrap">
+    <section class="page-head"><div class="wrap">
       <h1>{e(consulting["title"])}</h1>
       <p class="lede">{e(consulting["lede"])}</p>
       <div class="actions">
         <a class="btn btn-primary" href="impact.html">Research to profit impact</a>
-        <a class="btn" href="impact.html#live-twin">Live thermal twin</a>
-        <a class="btn" href="impact.html#frontier-evals">Frontier physics evals</a>
+        <a class="btn" href="#roi-calc">Simulation ROI calculator</a>
+        <button class="btn" type="button" onclick="window.print()">Print 2-page Capabilities Brief (PDF)</button>
       </div>
       <ul class="toc">{toc}</ul>
-    </div></header>
+    </div></section>
     <div class="wrap">
+      <section class="section" id="roi-calc" aria-labelledby="h-roi">
+        <div class="section-head"><h2 class="section-title" id="h-roi">Simulation ROI Estimator</h2><a class="text-link" href="impact.html#roi">12-month model</a></div>
+        <div class="roi-shell" data-roi-calc>
+          <div class="roi-grid">
+            <div class="roi-inputs">
+              <label class="fig-slider" style="margin-top:0"><span>Physics Domain</span>
+                <select class="filter-input" style="max-width:none;margin-top:.35rem" data-roi-domain>
+                  <option value="thermal">GPU / Datacenter Thermal &amp; Cold Plates</option>
+                  <option value="fusion">Fusion Blanket MHD &amp; High-Heat-Flux Hardware</option>
+                  <option value="cryo">Cryogenic / Quantum Hardware (18–77 K)</option>
+                  <option value="battery">EV Battery Pack &amp; Phase-Change Cooling</option>
+                  <option value="aero">Aerodynamics, Aeroacoustics &amp; Turbomachinery</option>
+                </select>
+              </label>
+              <label class="fig-slider" style="margin-top:0"><span>Current solver run time: <output data-roi-val="hrs">4.0 hrs / run</output></span>
+                <input type="range" data-roi-hrs min="0.5" max="24" step="0.5" value="4">
+              </label>
+              <label class="fig-slider" style="margin-top:0"><span>Annual design evaluations / sweeps: <output data-roi-val="runs">250 runs / yr</output></span>
+                <input type="range" data-roi-runs min="50" max="2000" step="25" value="250">
+              </label>
+              <label class="fig-slider" style="margin-top:0"><span>Blended HPC + engineer rate: <output data-roi-val="rate">€110 / hr</output></span>
+                <input type="range" data-roi-rate min="60" max="250" step="10" value="110">
+              </label>
+              <label class="fig-slider" style="margin-top:0"><span>Annual commercial CAE license spend: <output data-roi-val="lic">€45k / yr</output></span>
+                <input type="range" data-roi-lic min="0" max="150000" step="5000" value="45000">
+              </label>
+            </div>
+            <div class="roi-outputs">
+              <dl class="roi-kpis">
+                <div><dt>Est. annual compute &amp; license savings</dt><dd data-roi-out="save">€107,500 / yr</dd></div>
+                <div><dt>Sweep wall-clock compression</dt><dd data-roi-out="time">25.0 wks → 4 s</dd></div>
+                <div><dt>Surrogate speedup vs. FVM</dt><dd data-roi-out="speed">~2,400× faster</dd></div>
+                <div><dt>Verified training runs needed</dt><dd data-roi-out="train">110 FVM runs</dd></div>
+              </dl>
+              <div class="roi-arch">
+                <strong data-roi-arch-title>Coupled C++17 / OpenFOAM CHT + Conserved FVM-POD Surrogate</strong>
+                <span data-roi-arch-note>Enforces exact global enthalpy balance (&lt; 0.06% error) with sub-millisecond evaluation and 100% OOD fallback.</span>
+              </div>
+              <div class="actions" style="margin-top:0">
+                <a class="btn btn-primary" data-roi-brief href="contact.html#inquire">Send scoping profile to Swapnil →</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
       <section class="section" aria-labelledby="h-who">
         <h2 class="section-title" id="h-who">Who I work with</h2>
         <ul class="three-col">{aud}</ul>
@@ -162,7 +282,7 @@ def build_services():
     {cta_band()}"""
     page("services.html", body, title=f"Services: simulation, inference and physics expertise | {NAME}",
          description="High-fidelity simulation, thermal and flow engineering, FEA and design optimisation, Bayesian data analysis, scientific machine learning and physics expertise.",
-         active="services", extra=ld_graph(service=True))
+         active="services", extra='\n  <script defer src="assets/v3/roi-calc.js?v=' + v("assets/v3/roi-calc.js") + '"></script>' + ld_graph(service=True))
 
 
 def build_work():
@@ -182,21 +302,26 @@ def build_work():
         for k in ["engineering", "data", "theory"]
     )
     body = f"""
-    <header class="page-head"><div class="wrap">
+    <section class="page-head"><div class="wrap">
       <h1>Work</h1>
       <p class="lede">Case studies from engineering labs, observatories and theory groups. Each one sets out the problem, the method and what came out of it, in numbers where possible.</p>
       <ul class="toc">{toc}</ul>
       <div class="filter-bar" data-filter-work>
         <div class="chips" role="group" aria-label="Filter case studies by field">{chips}</div>
+        <div class="chips" role="group" aria-label="Switch layout view">
+          <button type="button" class="chip" data-view-toggle="list" aria-pressed="true">List view</button>
+          <button type="button" class="chip" data-view-toggle="graph" aria-pressed="false">Knowledge constellation</button>
+        </div>
         <input class="filter-input" type="search" data-filter-q placeholder="Filter by topic, tool, or institution…" aria-label="Search case studies">
         <p class="filter-count" data-filter-count aria-live="polite"></p>
       </div>
-    </div></header>
-    <div class="wrap">{groups}
+    </div></section>
+    <div class="wrap">{constellation_block()}{groups}
     </div>
     {cta_band()}
 """
-    page("work.html", body, title=f"Work: case studies | {NAME}", description="Case studies in simulation, engineering analysis, Bayesian inference and theoretical physics.", active="work")
+    page("work.html", body, title=f"Work: case studies | {NAME}", description="Case studies in simulation, engineering analysis, Bayesian inference and theoretical physics.", active="work",
+         extra='\n  <script defer src="assets/v3/constellation.js?v=' + v("assets/v3/constellation.js") + '"></script>')
 
 
 def thermal_twin_benchmarks():
@@ -313,12 +438,12 @@ def build_projects():
         tools = f'<div><dt>Methods and tools</dt><dd>{e(p["tools"])}</dd></div>' if p.get("tools") else ""
         repo_link = f'<div><dt>Source code</dt><dd><a href="{e(p["repo"])}">GitHub repository</a></dd></div>' if p.get("repo") else ""
         body = f"""
-    <header class="page-head case-head"><div class="wrap">
+    <section class="page-head case-head"><div class="wrap">
       <p class="crumb"><a href="../work.html">Work</a> / <a href="../work.html#{kind}">{e(FIELD_LABEL.get(kind, ''))}</a></p>
       <h1>{e(p['title'])}</h1>
       <p class="lede"><em>{e(p['question'])}</em></p>
       {results_list(p, "results results-head")}
-    </div></header>
+    </div></section>
     {f'<div class="wrap case-figure">{figure_block(p["figure"], "../")}</div>' if p.get("figure") else ""}
     <div class="wrap project-body">
       <div class="article">
@@ -389,11 +514,11 @@ def build_research():
         <ul class="project-list">{rows}</ul>
       </section>"""
     body = f"""
-    <header class="page-head"><div class="wrap">
+    <section class="page-head"><div class="wrap">
       <h1>Research</h1>
       <p class="lede">{e(profile["bio"][1].split(". ")[0])}.</p>
       <div class="actions"><a class="btn btn-primary" href="quantum-worlds.html">Quantum worlds</a><a class="btn" href="publications.html">Publications</a><a class="btn" href="lab.html">Interactive lab</a></div>
-    </div></header>
+    </div></section>
     <div class="wrap">
       <section class="section" aria-labelledby="h-motion">
         <h2 class="section-title" id="h-motion">Current work</h2>
@@ -418,7 +543,7 @@ def build_publications():
         f'<li class="ref" data-solo="1"><div><span class="t">{e(t["title"])}</span><span class="v"><span>{e(t["kind"])}, {e(t["event"])}' + (f', {e(t["place"])}' if t.get("place") else "") + f' ({e(t["year"])})</span>' +
         (f'<span><a href="{e(t["url"])}">Record</a></span>' if t.get("url") else "") + "</span></div></li>" for t in talks)
     body = f"""
-    <header class="page-head"><div class="wrap">
+    <section class="page-head"><div class="wrap">
       <h1>Publications</h1>
       <p class="lede">{OUTPUTS} papers, manuscripts and talks in cosmology, gravitation, astrophysics and high-energy theory: {len(arts)} journal articles, {len(pre)} preprints, {len(rev)} further manuscripts and {len(talks)} conference talks.</p>
       <div class="filter-bar" data-filter-pubs>
@@ -427,20 +552,27 @@ def build_publications():
           <button type="button" class="chip" data-pub-filter="articles" aria-pressed="false">Journal articles ({len(arts)})</button>
           <button type="button" class="chip" data-pub-filter="preprints" aria-pressed="false">Preprints ({len(pre)})</button>
           <button type="button" class="chip" data-pub-filter="in-review" aria-pressed="false">Submitted ({len(rev)})</button>
+          <button type="button" class="chip" data-pub-filter="talks" aria-pressed="false">Conference talks ({len(talks)})</button>
           <button type="button" class="chip" data-pub-filter="solo" aria-pressed="false">Single-author</button>
+        </div>
+        <div class="chips" role="group" aria-label="Reading and graph options">
+          <button type="button" class="chip" data-toggle-plain aria-pressed="false">Plain-English takeaways</button>
+          <button type="button" class="chip" data-view-toggle="list" aria-pressed="true">List view</button>
+          <button type="button" class="chip" data-view-toggle="graph" aria-pressed="false">Constellation</button>
         </div>
         <input class="filter-input" type="search" data-filter-q placeholder="Filter by title, venue, arXiv ID, or co-author…" aria-label="Search publications">
         <p class="filter-count" data-filter-count aria-live="polite"></p>
       </div>
-    </div></header>
+    </div></section>
     <div class="wrap">
+      {constellation_block()}
       <section class="section" id="articles" data-pub-section="articles" aria-labelledby="h-articles">
         <h2 class="section-title" id="h-articles">Journal articles</h2>
-        <div class="narrow"><ol class="refs">{''.join(ref(p) for p in arts)}</ol></div>
+        <div class="narrow"><ol class="refs">{''.join(ref(p, show_tools=True) for p in arts)}</ol></div>
       </section>
       <section class="section" id="preprints" data-pub-section="preprints" aria-labelledby="h-preprints">
         <h2 class="section-title" id="h-preprints">Preprints</h2>
-        <div class="narrow"><ol class="refs" style="--start:{n1}">{''.join(ref(p) for p in pre)}</ol></div>
+        <div class="narrow"><ol class="refs" style="--start:{n1}">{''.join(ref(p, show_tools=True) for p in pre)}</ol></div>
       </section>
       <section class="section" id="in-review" data-pub-section="in-review" aria-labelledby="h-review">
         <h2 class="section-title" id="h-review">Recent and submitted work</h2>
@@ -452,7 +584,7 @@ def build_publications():
       </section>
     </div>"""
     page("publications.html", body, title=f"Publications | {NAME}", description="Journal articles, preprints and talks by Swapnil Kumar Singh in cosmology, gravitation and high-energy theory.", active="publications",
-         extra=ld_graph(articles=pubs["articles"] + pubs["preprints"]))
+         extra='\n  <script defer src="assets/v3/pub-tools.js?v=' + v("assets/v3/pub-tools.js") + '"></script>\n  <script defer src="assets/v3/constellation.js?v=' + v("assets/v3/constellation.js") + '"></script>' + ld_graph(articles=pubs["articles"] + pubs["preprints"]))
 
 
 def build_about():
@@ -495,10 +627,10 @@ def build_about():
     cert_list = "".join(f"<li>{e(s)}</li>" for s in certified_skills)
 
     body = f"""
-    <header class="page-head"><div class="wrap">
+    <section class="page-head"><div class="wrap">
       <h1>About</h1>
       <p class="lede">Computational Physicist &amp; Multiphysics Simulation Architect in Florence — uniting continuum engineering CFD/FEA, Bayesian uncertainty quantification, and perturbative field theory into verifiable commercial solvers and peer-reviewed research.</p>
-    </div></header>
+    </div></section>
 
     <section class="band" aria-label="Research and engineering record in numbers"><div class="wrap">{metrics_band()}</div></section>
 
@@ -536,8 +668,8 @@ def build_about():
             <figcaption><strong>Official AI Interview Certificate (December 1, 2026):</strong> Recognising outstanding technical performance across theoretical physics, coding, and aerodynamics assessments.</figcaption>
           </figure>
           <figure class="cert-card">
-            <img src="assets/micro1-certified-skills.png" width="1024" height="518" alt="micro1 Talent Portal showing Swapnil Kumar Singh profile (+393793662325) and 8 Certified Skills">
-            <figcaption><strong>Verified Talent Portal Record (+39 379 366 2325 · Florence, Italy):</strong> Live portal status displaying all 8 skills meeting minimum certification thresholds.</figcaption>
+            <img src="assets/micro1-certified-skills.png" width="1024" height="518" alt="micro1 Talent Portal showing Swapnil Kumar Singh profile and 8 Certified Skills">
+            <figcaption><strong>Verified Talent Portal Record (Florence, Italy):</strong> Live portal status displaying all 8 skills meeting minimum certification thresholds.</figcaption>
           </figure>
         </div>
         <ul class="cert-badges">{cert_list}</ul>
@@ -588,10 +720,10 @@ def build_contact():
     links = "".join(f'<li><a href="{e(l["href"])}">{e(l["label"])}</a></li>' for l in LINKS)
     services = "".join(f'<li>{e(s["title"])}</li>' for s in consulting["services"])
     body = f"""
-    <header class="page-head"><div class="wrap">
+    <section class="page-head"><div class="wrap">
       <h1>Contact</h1>
       <p class="lede">Research collaborations, engineering studies and data analysis.</p>
-    </div></header>
+    </div></section>
     <div class="wrap">
       <div class="contact-grid section">
         <div class="contact-card">
@@ -669,11 +801,11 @@ def build_lab():
     def slider(name, label, lo, hi, step, val):
         return f'<label class="fig-slider">{label} <output data-val="{name}"></output><input type="range" name="{name}" min="{lo}" max="{hi}" step="{step}" value="{val}"></label>'
     body = f"""
-    <header class="page-head"><div class="wrap">
+    <section class="page-head"><div class="wrap">
       <h1>Interactive lab</h1>
       <p class="lede">Numerical models that run in your browser: a string-theory potential from a recent paper, a heat-conduction solver checked against its exact solution, and a Bayesian sampler checked against its analytic posterior.</p>
-      <ul class="toc"><li><a href="#kahler">The Kähler stability wall</a></li><li><a href="#heat">Heat conduction and convergence</a></li><li><a href="#bayes">Bayesian inference with MCMC</a></li><li><a href="quantum-worlds.html">Quantum worlds: QM to QG</a></li></ul>
-    </div></header>
+      <ul class="toc"><li><a href="#kahler">The Kähler stability wall</a></li><li><a href="#heat">Heat conduction and convergence</a></li><li><a href="#bayes">Bayesian inference with MCMC</a></li><li><a href="index.html#powers-of-ten">Powers-of-Ten zoom</a></li><li><a href="index.html#ood-torture">OOD Torture Test</a></li><li><a href="quantum-worlds.html">Quantum worlds: QM to QG</a></li></ul>
+    </div></section>
     <div class="wrap">
       <section class="section lab-demo" id="kahler" aria-labelledby="h-kahler">
         <div class="section-head"><h2 class="section-title" id="h-kahler">The Kähler stability wall</h2><a class="text-link" href="https://arxiv.org/abs/2611.08491">arXiv:2611.08491</a></div>
@@ -743,17 +875,23 @@ def build_lab():
 
 def build_private():
     body = f"""
-    <header class="page-head private-head"><div class="wrap">
+    <section class="page-head private-head"><div class="wrap">
       <h1 data-wb-title>PI &amp; client dossier</h1>
       <p class="lede" data-wb-note>Confidential workflows, reproduction scripts and work in progress. Looking for public case studies? See <a href="work.html">Work</a>.</p>
       <form class="private-form" data-private-form autocomplete="off">
         <label for="pw">Access code</label>
         <div class="private-row"><input id="pw" type="password" required minlength="10" autocomplete="current-password"><button class="btn btn-primary" type="submit">Open dossier</button></div>
         <p class="private-status" data-private-status aria-live="polite"></p>
-        <p class="private-request">Access codes are issued by email: <a href="mailto:{EMAIL}?subject=Portfolio%20access">{EMAIL}</a></p>
+      <p class="private-request">Need an access key? <a href="contact.html?area=Technical%20review&amp;timeline=Within%202%20weeks&amp;summary=Requesting%20an%20access%20passphrase%20for%20the%20encrypted%20PI%20%26%20Client%20Dossier.%0A%0AOrganisation%20%2F%20purpose%3A%20#inquire">Request access key →</a> or write to <a href="mailto:{EMAIL}?subject=Portfolio%20access">{EMAIL}</a>.</p>
       </form>
+      <div class="dossier-preview" aria-label="What is inside the encrypted dossier">
+        <article class="dossier-card"><h3>01 · Solver Workflows</h3><p>Interactive flow graphs, convergence gates, and C++/OpenFOAM/PyTorch recipes.</p></article>
+        <article class="dossier-card"><h3>02 · Reproduction Scripts</h3><p>Exact CLI commands, stacks, and harnesses for technical due diligence.</p></article>
+        <article class="dossier-card"><h3>03 · Active Manuscripts</h3><p>Pre-submission derivations, progress trackers, and open mathematical directions.</p></article>
+        <article class="dossier-card"><h3>04 · Local AES-256-GCM</h3><p>Zero-knowledge browser decryption; your key never touches any server.</p></article>
+      </div>
       <div class="wb-meta" data-wb-meta hidden><span data-wb-updated></span><button class="btn" type="button" data-wb-print>Print or save as PDF</button><button class="btn" type="button" data-wb-lock>Close portfolio</button></div>
-    </div></header>
+    </div></section>
     <div data-workbench hidden>
       <nav class="pf-subnav" aria-label="Portfolio sections"><div class="wrap"><ol data-wb-toc></ol></div></nav>
       <div class="wrap pf-body" data-wb-panels></div>
@@ -764,8 +902,8 @@ def build_private():
 
 def build_privacy():
     body = """
-    <header class="page-head"><div class="wrap"><h1>Privacy</h1>
-      <p class="lede">No accounts, advertising, analytics or cookies.</p></div></header>
+    <section class="page-head"><div class="wrap"><h1>Privacy</h1>
+      <p class="lede">No accounts, advertising, analytics or cookies.</p></div></section>
     <div class="wrap"><div class="article" style="padding-top:3.5rem"><div class="main prose">
       <h2>Who is responsible</h2>
       <p>This is the personal research website of Swapnil Kumar Singh, Florence, Italy. Write to <a href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a> with any privacy question.</p>

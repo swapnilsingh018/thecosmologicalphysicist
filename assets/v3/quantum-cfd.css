@@ -2,7 +2,7 @@
 
 .qc-portal-bar {
   position: sticky;
-  top: 4.35rem;
+  top: 4.5rem;
   z-index: 35;
   background: var(--header-bg);
   -webkit-backdrop-filter: blur(12px);
@@ -25,6 +25,27 @@
   align-items: center;
   gap: 0.38rem;
   flex-shrink: 0;
+  max-width: 100%;
+}
+@media (max-width: 960px) {
+  .qc-portal-inner {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.35rem;
+    padding: 0.45rem 0;
+  }
+  .qc-track-switch,
+  .qc-anchor-links {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 2px;
+  }
+  .qc-track-switch::-webkit-scrollbar,
+  .qc-anchor-links::-webkit-scrollbar {
+    display: none;
+  }
 }
 
 .qc-track-pill {
@@ -360,6 +381,7 @@
   align-items: start;
 }
 
+.qc-scale-detail h3,
 .qc-scale-detail h4 {
   font: 400 1.15rem/1.25 var(--display);
   margin: 0 0 0.35rem;
@@ -487,9 +509,15 @@
   border-color: var(--disk);
 }
 
+.qc-chip[aria-pressed="false"] {
+  background: transparent;
+  color: var(--ink-2);
+  border-color: var(--rule-2);
+}
+
 .qc-chip[aria-pressed="true"] {
   background: var(--disk);
-  color: #09090b;
+  color: var(--on-ink);
   border-color: var(--disk);
 }
 
@@ -660,6 +688,7 @@
   padding: 0.75rem;
 }
 
+.qc-chart-box h3,
 .qc-chart-box h4 {
   font: 500 0.84rem/1.28 var(--sans);
   color: var(--disk);
@@ -966,6 +995,7 @@
   padding: 0.6rem 0.7rem;
 }
 
+.qc-quad-cell h3,
 .qc-quad-cell h4 {
   font: 500 0.80rem/1.25 var(--sans);
   letter-spacing: 0.02em;
@@ -973,22 +1003,27 @@
   margin: 0 0 0.42rem;
 }
 
+[data-theme="light"] .qc-quad-cell h3,
 [data-theme="light"] .qc-quad-cell h4 {
   color: var(--disk);
 }
 
+[data-theme="light"] .qc-quad-cell h3.cyan,
 [data-theme="light"] .qc-quad-cell h4.cyan {
   color: var(--accent-cyan);
 }
 
+[data-theme="light"] .qc-quad-cell h3.warn,
 [data-theme="light"] .qc-quad-cell h4.warn {
   color: var(--accent-coral);
 }
 
+.qc-quad-cell h3.cyan,
 .qc-quad-cell h4.cyan {
   color: var(--accent-cyan);
 }
 
+.qc-quad-cell h3.warn,
 .qc-quad-cell h4.warn {
   color: var(--accent-coral);
 }

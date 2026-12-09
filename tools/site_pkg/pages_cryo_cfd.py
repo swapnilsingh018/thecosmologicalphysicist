@@ -52,7 +52,7 @@ def build_quantum_cfd_ml():
     )
 
     body = f"""
-    <header class="qc-hero">
+    <section class="qc-hero">
       <canvas class="qc-hero-canvas" data-qcfd-hero aria-hidden="true"></canvas>
       <div class="wrap qc-hero-grid">
         <div>
@@ -74,7 +74,7 @@ def build_quantum_cfd_ml():
           </dl>
         </aside>
       </div>
-    </header>
+    </section>
     {_quantum_portal_bar("cfd", anchors)}
 
     <section class="qc-sec" id="pipeline" aria-labelledby="h-pipe" data-pipe-explorer>
@@ -242,11 +242,11 @@ def build_quantum_cfd_ml():
         <div class="qc-workbench">
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
-              <h4>Quantum Debye τ₉₀ Speedup (6.28×) &amp; Kapitza Jump (18–100 K)</h4>
+              <h3>Quantum Debye τ₉₀ Speedup (6.28×) &amp; Kapitza Jump (18–100 K)</h3>
               <canvas data-q-sweep-chart width="560" height="260"></canvas>
             </div>
             <div class="qc-chart-box">
-              <h4>Reynolds–Nusselt Performance &amp; Wake Oscillation (St ≈ 0.85–0.92)</h4>
+              <h3>Reynolds–Nusselt Performance &amp; Wake Oscillation (St ≈ 0.85–0.92)</h3>
               <canvas data-re-sweep-chart width="560" height="260"></canvas>
             </div>
           </div>
@@ -265,11 +265,11 @@ def build_quantum_cfd_ml():
           </div>
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
-              <h4>Live Chiral Trailing Vortex Street Simulation</h4>
+              <h3>Live Chiral Trailing Vortex Street Simulation</h3>
               <canvas data-wake-street width="640" height="235"></canvas>
             </div>
             <div class="qc-chart-box">
-              <h4>Downstream Probe Waveform &amp; Strouhal DFT Spectrum</h4>
+              <h3>Downstream Probe Waveform &amp; Strouhal DFT Spectrum</h3>
               <canvas data-wake-fft width="560" height="235"></canvas>
             </div>
           </div>
@@ -293,11 +293,11 @@ def build_quantum_cfd_ml():
           </div>
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
-              <h4>Live Phonon Reflection &amp; Discontinuous Kapitza Barrier</h4>
+              <h3>Live Phonon Reflection &amp; Discontinuous Kapitza Barrier</h3>
               <canvas data-bridge-jump width="540" height="240"></canvas>
             </div>
             <div class="qc-chart-box">
-              <h4>Live Debye Quantum vs Classical Step Transient</h4>
+              <h3>Live Debye Quantum vs Classical Step Transient</h3>
               <canvas data-bridge-debye width="540" height="240"></canvas>
             </div>
           </div>
@@ -346,11 +346,11 @@ def build_quantum_cfd_ml():
           </div>
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
-              <h4>Monotonic 3-Grid Convergence (96×32 → 192×64 → 384×128)</h4>
+              <h3>Monotonic 3-Grid Convergence (96×32 → 192×64 → 384×128)</h3>
               <canvas data-gci-chart width="560" height="260"></canvas>
             </div>
             <div class="qc-chart-box">
-              <h4>Interactive 156-Run DoE Explorer (Hover Any Run)</h4>
+              <h3>Interactive 156-Run DoE Explorer (Hover Any Run)</h3>
               <canvas data-doe-chart width="560" height="260"></canvas>
             </div>
           </div>
@@ -399,11 +399,11 @@ def build_quantum_cfd_ml():
           </div>
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
-              <h4>Predicted vs Reference Thermal Field T(x, y)</h4>
+              <h3>Predicted vs Reference Thermal Field T(x, y)</h3>
               <canvas data-sciml-field width="560" height="215"></canvas>
             </div>
             <div class="qc-chart-box">
-              <h4>Spatial Absolute Error |T<sub>pred</sub> − T<sub>FVM</sub>|</h4>
+              <h3>Spatial Absolute Error |T<sub>pred</sub> − T<sub>FVM</sub>|</h3>
               <canvas data-sciml-err width="560" height="215"></canvas>
             </div>
           </div>
@@ -432,19 +432,19 @@ def build_quantum_cfd_ml():
         <div class="qc-workbench" style="margin-top:1.35rem">
           <div class="qc-quad-grid">
             <div class="qc-quad-cell">
-              <h4>Panel 1 · Ground-Truth C++17 Multigrid FVM</h4>
+              <h3>Panel 1 · Ground-Truth C++17 Multigrid FVM</h3>
               <canvas data-quad-true width="520" height="185"></canvas>
             </div>
             <div class="qc-quad-cell">
-              <h4 class="cyan">Panel 2 · Physics-Constrained PC-UFNO</h4>
+              <h3 class="cyan">Panel 2 · Physics-Constrained PC-UFNO</h3>
               <canvas data-quad-ufno width="520" height="185"></canvas>
             </div>
             <div class="qc-quad-cell">
-              <h4 class="warn">Panel 3 · Data-Only Baseline-UNet</h4>
+              <h3 class="warn">Panel 3 · Data-Only Baseline-UNet</h3>
               <canvas data-quad-unet width="520" height="185"></canvas>
             </div>
             <div class="qc-quad-cell">
-              <h4>Panel 4 · Error Advantage (|e_UNet| − |e_PC-UFNO|)</h4>
+              <h3>Panel 4 · Error Advantage (|e_UNet| − |e_PC-UFNO|)</h3>
               <canvas data-quad-diff width="520" height="185"></canvas>
             </div>
           </div>
@@ -456,11 +456,11 @@ def build_quantum_cfd_ml():
         <div class="qc-workbench" style="margin-top:1.35rem">
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
-              <h4>Epoch Training Trajectory: First-Law Enthalpy Conservation</h4>
+              <h3>Epoch Training Trajectory: First-Law Enthalpy Conservation</h3>
               <canvas data-ml-train-chart width="560" height="235"></canvas>
             </div>
             <div class="qc-chart-box">
-              <h4>Mahalanobis + Conservation OOD Escalation Gate (τ₉₅ = {og['tau_95']:.2f})</h4>
+              <h3>Mahalanobis + Conservation OOD Escalation Gate (τ₉₅ = {og['tau_95']:.2f})</h3>
               <canvas data-ml-gate-chart width="560" height="235"></canvas>
             </div>
           </div>
