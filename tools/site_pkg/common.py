@@ -39,7 +39,7 @@ def project_href(slug, prefix=""):
 
 # ---------------------------------------------------------------- shell
 NAV = [("research", "Research", "research.html"),
-       ("lab", "Invariant Lab", "lab.html"),
+       ("lab", "Aphelion", "lab.html"),
        ("about", "About & CV", "about.html")]
 
 
@@ -170,7 +170,7 @@ def footer(prefix=""):
     links = "".join(f'<li><a href="{e(l["href"])}">{e(l["label"])}</a></li>' for l in LINKS)
     core_pages = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in [
         ("All Research & Publications", "research.html"),
-        ("Invariant Lab", "lab.html"),
+        ("Aphelion", "lab.html"),
         ("Technical Essays", "essays.html"),
         ("About & Executive CV", "about.html"),
         ("Contact & Advisory", "contact.html"),
@@ -192,7 +192,7 @@ def footer(prefix=""):
         <a class="email" href="mailto:{EMAIL}">{EMAIL}</a>
       </div>
       <div><h3>Navigation</h3><ul>{core_pages}</ul></div>
-      <div><h3>Invariant Lab Modules</h3><ul>{lab_modules}</ul></div>
+      <div><h3>Aphelion Modules</h3><ul>{lab_modules}</ul></div>
       <div><h3>Profiles</h3><ul>{links}</ul></div>
     </div>
     <div class="wrap bottom">
@@ -381,7 +381,7 @@ def constellation_block():
 def build_search_index():
     idx = [
         {"group": "Core Pages", "title": "All Research Work & Publication Ledger", "sub": "All 25 studies across physics, cosmology, astrophysics, engineering & multiphysics + 33 papers and talks", "tag": "Research", "href": "research.html", "keywords": "research all work studies papers publications cosmology engineering multiphysics"},
-        {"group": "Core Pages", "title": "The Invariant Lab", "sub": "Conservation-exact solvers & physics models: Cold-Plate Twin, Cryo-TPMS, Fusion MHD, DiffCool-3D, Kähler Wall, Recollapse, JWST, Wave DM", "tag": "Lab", "href": "lab.html", "keywords": "invariant lab multiphysics simulator cold plate cryo fusion hbm kahler recollapse mcmc"},
+        {"group": "Core Pages", "title": "Aphelion — Interactive Physics & Multiphysics Observatory", "sub": "Mouse-reactive solvers across Thermal & Fluids, Fusion & Cryogenics, Cosmology & Strings, and Verification", "tag": "Aphelion", "href": "lab.html", "keywords": "aphelion lab multiphysics simulator cold plate cryo fusion hbm kahler recollapse mcmc"},
         {"group": "Core Pages", "title": "About & Executive CV", "sub": "Biography, NTHU TEEP & BMSCE fellowships, institutional timeline, EUR/INR grants & printable PDF CV", "tag": "About", "href": "about.html", "keywords": "about bio cv fellowships teep frsa kothari florence"},
         {"group": "Core Pages", "title": "Contact, Collaborations & Engineering Advisory", "sub": "Academic collaborations, verification audits, conserved surrogates, NDA/IP terms & project intake", "tag": "Contact", "href": "contact.html", "keywords": "contact collaborate advisory audit surrogate nda brief"},
         {"group": "Multiphysics Lab Modules", "title": "Cold-Plate Conjugate Heat Transfer Digital Twin", "sub": "Live 5-member PyTorch POD surrogate, MCMC fault diagnostics & FVM validation bounds", "tag": "Continuum", "href": "index.html#cold-plate-twin", "keywords": "cold plate thermal twin ood trust gate mcmc validation bounds"},
@@ -591,9 +591,9 @@ def figure_block(key, prefix=""):
         </svg>"""
         return f"""<div class="twin-shell" data-thermal-twin data-bundle="{prefix}assets/v3/thermal-twin-bundle.json?v={v('assets/v3/thermal-twin-bundle.json')}">
       <div class="twin-bar" role="tablist" aria-label="Cold-Plate Digital Twin views">
-        <button type="button" role="tab" id="twin-tab-forward" aria-controls="twin-panel-forward" aria-selected="true" data-twin-mode="forward" aria-pressed="true">1 · Forward Design &amp; OOD Gate</button>
-        <button type="button" role="tab" id="twin-tab-bayes" aria-controls="twin-panel-bayes" aria-selected="false" data-twin-mode="bayes" aria-pressed="false">2 · Live MCMC Diagnostics</button>
-        <button type="button" role="tab" id="twin-tab-bounds" aria-controls="twin-panel-bounds" aria-selected="false" data-twin-mode="bounds" aria-pressed="false">3 · Validation &amp; Operating Envelope</button>
+        <button type="button" role="tab" id="twin-tab-forward" aria-controls="twin-panel-forward" aria-selected="true" data-twin-mode="forward" aria-pressed="true">Forward Design &amp; OOD Gate</button>
+        <button type="button" role="tab" id="twin-tab-bayes" aria-controls="twin-panel-bayes" aria-selected="false" data-twin-mode="bayes" aria-pressed="false">Bayesian MCMC Diagnostics</button>
+        <button type="button" role="tab" id="twin-tab-bounds" aria-controls="twin-panel-bounds" aria-selected="false" data-twin-mode="bounds" aria-pressed="false">Validation &amp; Operating Envelope</button>
       </div>
       <div class="twin-body" role="tabpanel" id="twin-panel-forward" aria-labelledby="twin-tab-forward" data-twin-panel="forward">
         <div class="twin-grid">
@@ -785,10 +785,10 @@ def _quantum_portal_bar(active_track, anchor_html=""):
     p_fus = ' aria-current="page"' if active_track == "fusion" else ""
     p_dc = ' aria-current="page"' if active_track == "datacenter" else ""
     return f"""
-    <nav class="qc-portal-bar monograph-subbar" aria-label="Invariant Lab module switcher">
+    <nav class="qc-portal-bar monograph-subbar" aria-label="Aphelion module switcher">
       <div class="wrap qc-portal-inner">
         <div class="qc-track-switch">
-          <a class="qc-track-pill" href="lab.html"{p_hub}>← Invariant Lab</a>
+          <a class="qc-track-pill" href="lab.html"{p_hub}>← Aphelion</a>
           <a class="qc-track-pill" href="quantum-cfd-ml.html"{p_cfd}>Cryo-TPMS CFD</a>
           <a class="qc-track-pill" href="fusion-mhd-ml.html"{p_fus}>Fusion MHD</a>
           <a class="qc-track-pill" href="gpu-datacenter-physics.html"{p_dc}>DiffCool-3D HBM</a>

@@ -1348,3 +1348,169 @@ body::before { display: none !important; }
   gap: .5rem 1.5rem;
 }
 .section-head .text-link { white-space: nowrap; }
+
+
+/* ==========================================================================
+   Aphelion — Unified Tabbed Observatory (Zero Numbering, Minimal Clutter)
+   ========================================================================== */
+.aph-hero {
+  position: relative;
+  padding: clamp(6rem, 9.5vw, 7.75rem) 0 0;
+  background: #000000;
+  border-bottom: 1px solid var(--rule-2);
+  overflow: hidden;
+  isolation: isolate;
+}
+.aph-hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  display: block;
+}
+.aph-hero-copy { max-width: 40rem; padding-bottom: 2.75rem; position: relative; z-index: 2; }
+.aph-hero h1 {
+  font-family: var(--display);
+  font-size: clamp(3rem, 5.8vw, 4.9rem);
+  line-height: .98;
+  letter-spacing: -.024em;
+  color: #f7f4ee;
+  margin: 0;
+}
+.aph-hero .lede {
+  font-family: var(--serif);
+  font-size: clamp(1.1rem, 1.4vw, 1.24rem);
+  line-height: 1.54;
+  color: #b4ada2;
+  max-width: 52ch;
+  margin-top: .95rem;
+}
+
+/* Single-row Observatory Domain Bar */
+.aph-bar {
+  position: relative;
+  z-index: 3;
+  border-top: 1px solid rgba(247, 244, 238, .12);
+  background: rgba(0, 0, 0, .72);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.aph-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+}
+.aph-tab {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: 1.05rem .1rem;
+  font: 500 .82rem/1.2 var(--mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: rgba(247, 244, 238, .58);
+  cursor: pointer;
+  transition: color .16s ease, border-color .16s ease;
+}
+.aph-tab:hover { color: #f7f4ee; }
+.aph-tab[aria-selected="true"] {
+  color: #f2b968;
+  border-bottom-color: #f2b968;
+}
+
+/* Active Observatory Stage Panels */
+.aph-main {
+  padding: clamp(2.75rem, 5vw, 4rem) 0 clamp(4rem, 7vw, 6rem);
+}
+.aph-stage-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem;
+}
+.aph-card {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--rule-2);
+  transition: border-color .18s ease;
+}
+.aph-card:hover { border-color: var(--disk); }
+.aph-stage-vis {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 8.5;
+  background: #040302;
+  border-bottom: 1px solid var(--rule);
+  cursor: crosshair;
+  overflow: hidden;
+}
+.aph-stage-vis canvas { width: 100%; height: 100%; display: block; }
+.aph-stage-hud {
+  position: absolute;
+  left: .85rem;
+  bottom: .65rem;
+  right: .85rem;
+  font: 400 .69rem/1.3 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: rgba(242, 185, 104, .88);
+  pointer-events: none;
+}
+.aph-card-body {
+  padding: 1.35rem 1.4rem 1.45rem;
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  flex: 1;
+}
+.aph-card-body h2 {
+  font-family: var(--display);
+  font-size: 1.5rem;
+  line-height: 1.18;
+  color: var(--ink);
+  margin: 0;
+}
+.aph-card-body p {
+  font-size: .95rem;
+  line-height: 1.56;
+  color: var(--ink-2);
+  margin: 0;
+}
+.aph-card-foot {
+  margin-top: auto;
+  padding-top: .85rem;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .65rem 1rem;
+}
+.aph-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.25rem;
+  margin-bottom: 1.75rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--rule);
+}
+.aph-subpills { display: flex; flex-wrap: wrap; gap: .45rem; }
+.aph-divider-block {
+  margin-top: 2.75rem;
+  padding-top: 2.5rem;
+  border-top: 1px solid var(--rule);
+}
+@media (max-width: 900px) {
+  .aph-stage-grid { grid-template-columns: minmax(0, 1fr); }
+  .aph-tabs { gap: 0 1.25rem; }
+}
+
+/* Clean Unnumbered Recognition Grid */
+.recog-list.unnumbered li {
+  grid-template-columns: minmax(0, 1fr);
+}
