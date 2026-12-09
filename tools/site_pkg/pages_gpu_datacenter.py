@@ -85,6 +85,21 @@ def build_gpu_datacenter_physics():
     </section>
     {_quantum_portal_bar("datacenter", anchors)}
 
+    <section class="model-spec-box" aria-label="Model specification, verification and explicit physical limitations">
+      <div class="wrap">
+        <div class="model-spec-head">
+          <h2>Model Specification, Verification &amp; Validity Boundaries</h2>
+          <span>Open-Source Computational Benchmark · PyTorch 3-Tier FVM + Implicit Adjoints</span>
+        </div>
+        <dl class="model-spec-grid">
+          <div><dt>Governing Equations</dt><dd><strong>3-tier FVM Darcy-porous flow + conjugate heat conduction</strong> coupled to exponential CMOS static leakage, JEDEC DRAM refresh overhead, and copper TSV conduction.</dd></div>
+          <div><dt>Optimization &amp; Adjoints</dt><dd>O(1)-memory <strong>Implicit Function Theorem (IFT) adjoints</strong> differentiating steady-state PDE residuals w.r.t. spatially graded porosity ε(x,y) and TSV density φ(x,y).</dd></div>
+          <div><dt>Verified Proof</dt><dd>Adjoint vs. central finite-difference relative error <strong>{adj['max_rel_err_eps']:.2e}</strong>; Roache GCI verified across 3-tier meshes (<strong>{gci_m['gci_fine_pct']:.2f}%</strong> T<sub>max</sub> GCI); discrete energy closure.</dd></div>
+          <div><dt>Explicit Limitations</dt><dd><strong>Continuum effective-medium porous approximation</strong> for single-phase liquid cooling (ASHRAE W30). Sub-micron ballistic phonon transport inside individual DRAM dies and two-phase boiling are excluded.</dd></div>
+        </dl>
+      </div>
+    </section>
+
     <section class="qc-sec" id="thesis" aria-labelledby="h-dcthesis">
       <div class="wrap">
         <div class="qc-sec-head">

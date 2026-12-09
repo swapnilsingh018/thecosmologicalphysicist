@@ -26,7 +26,7 @@ def build_fusion_mhd_ml():
         '<li><a href="#pipeline">Pipeline</a></li>'
         '<li><a href="#cad">3D CAD</a></li>'
         '<li><a href="#mhd">4-Physics</a></li>'
-        '<li><a href="#sweeps">$49.2M/yr</a></li>'
+        '<li><a href="#sweeps">Plant Scaling</a></li>'
         '<li><a href="#adjoint">Adjoint</a></li>'
         '<li><a href="#vv">V&amp;V</a></li>'
         '<li><a href="#ml">GaugeCurl-FNO</a></li>'
@@ -41,27 +41,41 @@ def build_fusion_mhd_ml():
       <canvas class="qc-hero-canvas" data-fm-hero aria-hidden="true"></canvas>
       <div class="wrap qc-hero-grid">
         <div>
-          <p class="qc-kicker">Fusion Liquid-Metal MHD × Radiation Elasticity × Gauge-Exact ML</p>
-          <h1>HELIX-FCI-3D Fusion MHD × GaugeCurl-FNO</h1>
-          <p class="lede">An end-to-end physics and deep-learning engineering monograph: synthesizing a synchronized {cad['total_triangle_count']:,}-triangle braided SiC Flow Channel Insert (FCI), solving coupled 8–12 T Magnetohydrodynamics + 14.1 MeV neutron DPA degradation + exact plane-strain thermo-elasticity + adjoint shape discovery yielding <strong>${ec['annual_total_profit_musd']:.1f}M/yr annual net reactor profit</strong> (<strong>${ec['total_lifetime_savings_musd']:.1f}M over 10 yr</strong> on a real 500 MW<sub>e</sub> tokamak), and training a curl-exact <code>GaugeCurl-FNO</code> {round(ml['speedup_vs_fvm']):,}× faster than C++17 FVM.</p>
+          <p class="qc-kicker">Computational Multiphysics Benchmark · Liquid-Metal MHD × GaugeCurl-FNO</p>
+          <h1>HELIX-FCI Fusion Blanket MHD × GaugeCurl-FNO</h1>
+          <p class="lede">Open-source coupled C++17 FVM and PyTorch benchmark: synthesizing a {cad['total_triangle_count']:,}-triangle braided SiC Flow Channel Insert (FCI) geometry, solving 2D poloidal incompressible MHD (8–12 T Hartmann scaling) coupled to neutron DPA conductivity degradation, plane-strain thermo-elasticity, and adjoint shape optimization, alongside a curl-exact <code>GaugeCurl-FNO</code> surrogate enforcing discrete ∇·u = 0 and ∇·J = 0.</p>
           <div class="actions">
-            <a class="btn btn-primary" href="#basics">Start From Basics</a>
-            <a class="btn" href="#mhd">Inspect 4-Physics Solver</a>
-            <a class="btn" href="#sweeps">${ec['annual_total_profit_musd']:.1f}M/yr Annual Profit</a>
+            <a class="btn btn-primary" href="#mhd">Inspect 4-Physics Solver</a>
+            <a class="btn" href="#vv">Verification &amp; GCI</a>
             <a class="btn" href="#ml">GaugeCurl-FNO ({round(ml['speedup_vs_fvm']):,}×)</a>
           </div>
         </div>
         <aside class="qc-hero-card" aria-label="Verified Fusion MHD & ML benchmarks">
           <dl>
-            <div><dt>Annual Net Plant Value</dt><dd>${ec['annual_total_profit_musd']:.2f}M / yr</dd></div>
             <div><dt>MHD Drag &amp; Loop Head</dt><dd>{ec['mhd_drag_reduction_x']:.2f}× · {ec['helix_loop_head_bar']:.1f} bar</dd></div>
             <div><dt>Hartmann · Elastic Bar</dt><dd>{hr['hartmann_l2_err']*100:.2f}% · {tb['thermo_bar_err']:.1e}</dd></div>
             <div><dt>GaugeCurl-FNO div(u,J)</dt><dd>0.00 · {round(ml['speedup_vs_fvm']):,}× Speedup</dd></div>
+            <div><dt>Scaled 500 MWₑ Model</dt><dd>${ec['annual_total_profit_musd']:.1f}M/yr pumping &amp; life delta</dd></div>
           </dl>
         </aside>
       </div>
     </section>
     {_quantum_portal_bar("fusion", anchors)}
+
+    <section class="model-spec-box" aria-label="Model specification, verification and explicit physical limitations">
+      <div class="wrap">
+        <div class="model-spec-head">
+          <h2>Model Specification, Verification &amp; Validity Boundaries</h2>
+          <span>Open-Source Computational Benchmark · C++17 FVM + PyTorch GaugeCurl-FNO</span>
+        </div>
+        <dl class="model-spec-grid">
+          <div><dt>Governing Equations</dt><dd><strong>2D poloidal incompressible MHD</strong> (inductionless u×B Lorentz braking + electric potential φ) coupled to DPA thermal-conductivity degradation and plane-strain thermo-elasticity.</dd></div>
+          <div><dt>Discretization &amp; Operator</dt><dd>Coupled C++17 finite-volume duct solver + <strong>GaugeCurl-FNO</strong> predicting stream-function potentials so discrete ∇·u = 0 and ∇·J = 0 hold structurally.</dd></div>
+          <div><dt>Verified Proof</dt><dd>Hartmann analytical L₂ error <strong>{hr['hartmann_l2_err']*100:.2f}%</strong>; thermo-elastic bar error <strong>{tb['thermo_bar_err']:.1e}</strong>; Roache GCI across 3 meshes; 9D Mahalanobis OOD gate.</dd></div>
+          <div><dt>Explicit Limitations</dt><dd>Reduced <strong>2D duct cross-section</strong>; 3D manifold entry-length MHD pressure drops, free-surface turbulence, and reactor plant economics are analytical/parametric extrapolations, not experimental tokamak measurements.</dd></div>
+        </dl>
+      </div>
+    </section>
 
     <section class="qc-sec" id="basics" aria-labelledby="h-fmbasics">
       <div class="wrap">

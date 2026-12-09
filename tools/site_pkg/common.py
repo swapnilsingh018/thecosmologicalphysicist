@@ -38,11 +38,9 @@ def project_href(slug, prefix=""):
 
 
 # ---------------------------------------------------------------- shell
-NAV = [("capabilities", "Capabilities", "index.html#capabilities"),
-       ("work", "Work", "work.html"),
-       ("research", "Research", "research.html"),
-       ("lab", "Lab", "lab.html"),
-       ("about", "About", "about.html")]
+NAV = [("research", "Research", "research.html"),
+       ("lab", "Multiphysics Lab", "lab.html"),
+       ("about", "About & CV", "about.html")]
 
 
 # ---------- Structured data: one connected @graph ----------
@@ -152,7 +150,7 @@ def header(active, prefix="", transparent=False):
     items.append('<li class="theme-item"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme">'
                  '<svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg>'
                  '<svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button></li>')
-    items.append(f'<li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="{prefix}contact.html"{cta_cur}>Start a Project</a></li>')
+    items.append(f'<li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="{prefix}contact.html"{cta_cur}>Contact</a></li>')
     t = " data-transparent" if transparent else ""
     return f"""
 <body>
@@ -170,14 +168,22 @@ def header(active, prefix="", transparent=False):
 
 def footer(prefix=""):
     links = "".join(f'<li><a href="{e(l["href"])}">{e(l["label"])}</a></li>' for l in LINKS)
-    services = "".join(f'<li><a href="{prefix}services.html#{s["id"]}">{e(s["title"])}</a></li>' for s in consulting["services"])
-    pages = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in
-                    [("Work", "work.html"), ("Commercial impact", "impact.html"),
-                     ("Multiphysics Hub", "quantum-lab.html"),
-                     ("Diff Datacenter Physics", "gpu-datacenter-physics.html"),
-                     ("Quantum Cryo-CFD × ML", "quantum-cfd-ml.html"), ("Fusion MHD × Adjoint ML", "fusion-mhd-ml.html"),
-                     ("Quantum worlds", "quantum-worlds.html"), ("Research", "research.html"), ("Technical essays", "essays.html"), ("Publications", "publications.html"),
-                     ("Interactive lab", "lab.html"), ("PI & Client Dossier", "private.html"), ("About", "about.html")])
+    core_pages = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in [
+        ("All Research & Publications", "research.html"),
+        ("Multiphysics Lab", "lab.html"),
+        ("Technical Essays", "essays.html"),
+        ("About & Executive CV", "about.html"),
+        ("Contact & Advisory", "contact.html"),
+        ("PI & Client Dossier", "private.html"),
+    ])
+    lab_modules = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in [
+        ("Cold-Plate Digital Twin", "projects/thermal-digital-twin.html"),
+        ("Cryo-TPMS CFD × PC-UFNO", "quantum-cfd-ml.html"),
+        ("HELIX-FCI Fusion MHD", "fusion-mhd-ml.html"),
+        ("DiffCool-3D · 32-Hi HBM", "gpu-datacenter-physics.html"),
+        ("Quantum Worlds (QM → QG)", "quantum-worlds.html"),
+        ("Simulation ROI Estimator", "services.html#roi-calc"),
+    ])
     return f"""
   <footer class="site-footer" id="contact">
     <div class="wrap top">
@@ -185,8 +191,8 @@ def footer(prefix=""):
         <h2>{e(NAME)}</h2>
         <a class="email" href="mailto:{EMAIL}">{EMAIL}</a>
       </div>
-      <div><h3>Services</h3><ul>{services}</ul></div>
-      <div><h3>Pages</h3><ul>{pages}</ul></div>
+      <div><h3>Navigation</h3><ul>{core_pages}</ul></div>
+      <div><h3>Multiphysics Modules</h3><ul>{lab_modules}</ul></div>
       <div><h3>Profiles</h3><ul>{links}</ul></div>
     </div>
     <div class="wrap bottom">
@@ -374,24 +380,19 @@ def constellation_block():
 
 def build_search_index():
     idx = [
-        {"group": "Core Sections", "title": "Capabilities & Engagement Tracks (01–03)", "sub": "Solver & Mesh Audit (1–2 wks), Conserved Surrogates & Digital Twins (3–6 wks), SciML Evals", "tag": "Capabilities", "href": "index.html#capabilities", "keywords": "capabilities tracks audit surrogate digital twin sciml evals"},
-        {"group": "Core Sections", "title": "Cold-Plate Conjugate Heat Transfer Digital Twin", "sub": "Live 5-member PyTorch POD surrogate, MCMC fault diagnostics & FVM validation bounds", "tag": "Sandbox", "href": "index.html#cold-plate-twin", "keywords": "cold plate thermal twin ood trust gate mcmc validation bounds"},
-        {"group": "Core Sections", "title": "Simulation-Bottleneck & ROI Calculator", "sub": "Estimate compute & engineering time compression from physics-constrained surrogates", "tag": "Calculator", "href": "services.html#roi-calc", "keywords": "roi calculator consulting cost savings speedup"},
-        {"group": "Pages & Labs", "title": "Commercial Impact & Research Translation", "sub": "Live 2.5D CFD wake, conservation stress-test, MCMC fault diagnostics & margin model", "tag": "Impact", "href": "impact.html", "keywords": "commercial impact thermal twin margin profit"},
-        {"group": "Pages & Labs", "title": "Quantum & Multiphysics Lab Hub", "sub": "Unified portal across Quantum Worlds, Cryo-TPMS CFD, Fusion MHD, and DiffCool-3D", "tag": "Lab", "href": "quantum-lab.html", "keywords": "quantum multiphysics hub 18k phonon bridge"},
-        {"group": "Pages & Labs", "title": "DiffCool-3D: Differentiable Datacenter & 32-Hi Stacking", "sub": "PyTorch 3-tier FVM + IFT adjoints cutting 20-Hi peak from 156.2 °C to 71.8 °C", "tag": "3D Solver", "href": "gpu-datacenter-physics.html", "keywords": "gpu datacenter 32-hi hbm tsv adjoint thermal runaway"},
-        {"group": "Pages & Labs", "title": "Cryo-TPMS CFD × PC-UFNO", "sub": "18 K Debye–Casimir–Kapitza Multigrid Navier–Stokes & 509× neural operator", "tag": "CFD × ML", "href": "quantum-cfd-ml.html", "keywords": "cryogenic tpms gyroid tesla cfd pc-ufno kapitza"},
-        {"group": "Pages & Labs", "title": "HELIX-FCI Fusion MHD × GaugeCurl-FNO", "sub": "10 T liquid-metal tokamak blanket MHD, 5.80× drag drop & exact ∇·(u,J)=0", "tag": "Fusion", "href": "fusion-mhd-ml.html", "keywords": "fusion tokamak mhd hartmann gaugecurl fno stress"},
-        {"group": "Pages & Labs", "title": "Quantum Worlds: QM to Quantum Gravity", "sub": "Crank–Nicolson Schrödinger, 1-loop RG, black-hole horizons & Page curve islands", "tag": "Monograph", "href": "quantum-worlds.html", "keywords": "quantum mechanics qft gravity page curve horizon"},
-        {"group": "Pages & Labs", "title": "The Kähler Stability Wall (3D Interactive Atlas)", "sub": "arXiv:2611.08491 · Orbit the 3D string compactification potential & 6,400 flux scan", "tag": "3D Atlas", "href": "research/kahler-stability-wall/", "keywords": "kahler stability wall string theory brane antibrane fold"},
-        {"group": "Pages & Labs", "title": "Interactive Physics & Cosmology Lab", "sub": "Dark energy recollapse, JWST LRD classifier, Wave DM forecast, Kähler wall, heat & MCMC", "tag": "Lab", "href": "lab.html", "keywords": "interactive lab recollapse lrd wave dark matter kahler heat mcmc"},
-        {"group": "Pages & Labs", "title": "Technical Essays (First-Principles Teardowns)", "sub": "Interactive deep dives on OOD neural PDEs, 32-Hi thermal runaway, and stability walls", "tag": "Essays", "href": "essays.html", "keywords": "essays blog teardowns technical writing"},
-        {"group": "Pages & Labs", "title": "Services & ROI Estimator", "sub": "High-fidelity CFD/FEA, physics-constrained surrogates, Bayesian UQ & frontier evals", "tag": "Services", "href": "services.html", "keywords": "services consulting advisory audit sprint"},
-        {"group": "Pages & Labs", "title": "Work & Case Studies (with Knowledge Constellation)", "sub": "25+ engineering, inference, and theoretical physics case studies", "tag": "Work", "href": "work.html", "keywords": "work projects portfolio constellation graph"},
-        {"group": "Pages & Labs", "title": "Research & Publication Ledger", "sub": "15+ peer-reviewed journal articles & preprints (110+ citations) with arXiv, DOI & BibTeX", "tag": "Papers", "href": "research.html", "keywords": "research publications papers arxiv bibtex inspire"},
-        {"group": "Pages & Labs", "title": "About, Fellowships & Executive CV", "sub": "International research appointments, NTHU TEEP & BMSCE fellowships, EUR/INR grants", "tag": "About", "href": "about.html", "keywords": "about bio cv fellowships teep frsa kothari florence"},
-        {"group": "Pages & Labs", "title": "PI & Client Encrypted Dossier", "sub": "Browser-decrypted AES-256-GCM confidential workflows & reproduction scripts", "tag": "Dossier", "href": "private.html", "keywords": "private dossier encrypted vault password"},
-        {"group": "Pages & Labs", "title": "Start a Project · Technical Intake Desk", "sub": "Scope a verification audit, conserved surrogate build, or research collaboration", "tag": "Contact", "href": "contact.html", "keywords": "contact email brief call nda start project"},
+        {"group": "Core Pages", "title": "All Research Work & Publication Ledger", "sub": "All 25 studies across physics, cosmology, astrophysics, engineering & multiphysics + 33 papers and talks", "tag": "Research", "href": "research.html", "keywords": "research all work studies papers publications cosmology engineering multiphysics"},
+        {"group": "Core Pages", "title": "Multiphysics & Physics Lab", "sub": "Unified laboratory: Cold-Plate Twin, Cryo-TPMS, Fusion MHD, DiffCool-3D, Kähler Wall, Recollapse, JWST, Wave DM", "tag": "Lab", "href": "lab.html", "keywords": "multiphysics lab simulator cold plate cryo fusion hbm kahler recollapse mcmc"},
+        {"group": "Core Pages", "title": "About & Executive CV", "sub": "Biography, NTHU TEEP & BMSCE fellowships, institutional timeline, EUR/INR grants & printable PDF CV", "tag": "About", "href": "about.html", "keywords": "about bio cv fellowships teep frsa kothari florence"},
+        {"group": "Core Pages", "title": "Contact, Collaborations & Engineering Advisory", "sub": "Academic collaborations, verification audits, conserved surrogates, NDA/IP terms & project intake", "tag": "Contact", "href": "contact.html", "keywords": "contact collaborate advisory audit surrogate nda brief"},
+        {"group": "Multiphysics Lab Modules", "title": "Cold-Plate Conjugate Heat Transfer Digital Twin", "sub": "Live 5-member PyTorch POD surrogate, MCMC fault diagnostics & FVM validation bounds", "tag": "Continuum", "href": "index.html#cold-plate-twin", "keywords": "cold plate thermal twin ood trust gate mcmc validation bounds"},
+        {"group": "Multiphysics Lab Modules", "title": "Cryo-TPMS CFD × PC-UFNO", "sub": "2D Multigrid Navier–Stokes + Debye–Casimir–Kapitza conjugate transport (18–100 K gaseous He)", "tag": "CFD × ML", "href": "quantum-cfd-ml.html", "keywords": "cryogenic tpms gyroid tesla cfd pc-ufno kapitza"},
+        {"group": "Multiphysics Lab Modules", "title": "HELIX-FCI Fusion Blanket MHD × GaugeCurl-FNO", "sub": "2D poloidal liquid-metal MHD duct with exact curl divergence-free projection", "tag": "Fusion", "href": "fusion-mhd-ml.html", "keywords": "fusion tokamak mhd hartmann gaugecurl fno stress"},
+        {"group": "Multiphysics Lab Modules", "title": "DiffCool-3D: Stacked Memory Thermal Co-Design", "sub": "3-tier FVM porous cold plate + TSV thermal network with IFT adjoint gradients", "tag": "3D Solver", "href": "gpu-datacenter-physics.html", "keywords": "gpu datacenter 32-hi hbm tsv adjoint thermal runaway"},
+        {"group": "Multiphysics Lab Modules", "title": "Quantum Worlds: QM to Quantum Gravity", "sub": "Crank–Nicolson Schrödinger, 1-loop RG, black-hole horizons & Page curve islands", "tag": "Monograph", "href": "quantum-worlds.html", "keywords": "quantum mechanics qft gravity page curve horizon"},
+        {"group": "Multiphysics Lab Modules", "title": "The Kähler Stability Wall (3D Interactive Atlas)", "sub": "arXiv:2611.08491 · Orbit the 3D string compactification potential & 6,400 flux scan", "tag": "3D Atlas", "href": "research/kahler-stability-wall/", "keywords": "kahler stability wall string theory brane antibrane fold"},
+        {"group": "Additional Resources", "title": "Simulation-Bottleneck & ROI Estimator", "sub": "Estimate compute & sweep compression from physics-constrained surrogates", "tag": "Tool", "href": "services.html#roi-calc", "keywords": "roi calculator consulting cost savings speedup"},
+        {"group": "Additional Resources", "title": "Technical Essays (First-Principles Notes)", "sub": "Deep dives on OOD neural PDEs, 32-Hi thermal runaway, and stability walls", "tag": "Essays", "href": "essays.html", "keywords": "essays blog teardowns technical writing"},
+        {"group": "Additional Resources", "title": "PI & Client Encrypted Dossier", "sub": "Browser-decrypted AES-256-GCM confidential workflows & reproduction scripts", "tag": "Dossier", "href": "private.html", "keywords": "private dossier encrypted vault password"},
     ]
     for slug, title, sub in [
         ("why-neural-pdes-fail-ood", "Essay: Why Pure Neural PDEs Fail Out-of-Distribution", "Conservation projection & fail-closed Mahalanobis gating"),
@@ -783,14 +784,14 @@ def _quantum_portal_bar(active_track, anchor_html=""):
     p_fus = ' aria-current="page"' if active_track == "fusion" else ""
     p_dc = ' aria-current="page"' if active_track == "datacenter" else ""
     return f"""
-    <nav class="qc-portal-bar" aria-label="Quantum &amp; Multiphysics Switcher">
+    <nav class="qc-portal-bar monograph-subbar" aria-label="Multiphysics Lab module switcher">
       <div class="wrap qc-portal-inner">
         <div class="qc-track-switch">
-          <a class="qc-track-pill" href="quantum-lab.html"{p_hub}><span class="qc-track-dot"></span><span>Multiphysics Hub</span></a>
-          <a class="qc-track-pill" href="quantum-worlds.html"{p_qw}><span class="qc-track-dot"></span><span>Quantum Worlds</span></a>
-          <a class="qc-track-pill" href="quantum-cfd-ml.html"{p_cfd}><span class="qc-track-dot cyan"></span><span>Cryo-TPMS CFD × ML</span></a>
-          <a class="qc-track-pill" href="fusion-mhd-ml.html"{p_fus}><span class="qc-track-dot emerald"></span><span>Fusion MHD × Adjoint</span></a>
-          <a class="qc-track-pill" href="gpu-datacenter-physics.html"{p_dc}><span class="qc-track-dot cyan"></span><span>DiffCool-3D · Datacenter</span></a>
+          <a class="qc-track-pill" href="lab.html"{p_hub}>← Multiphysics Lab</a>
+          <a class="qc-track-pill" href="quantum-cfd-ml.html"{p_cfd}>Cryo-TPMS CFD</a>
+          <a class="qc-track-pill" href="fusion-mhd-ml.html"{p_fus}>Fusion MHD</a>
+          <a class="qc-track-pill" href="gpu-datacenter-physics.html"{p_dc}>DiffCool-3D HBM</a>
+          <a class="qc-track-pill" href="quantum-worlds.html"{p_qw}>Quantum Worlds</a>
         </div>
         <ul class="qc-anchor-links">{anchor_html}</ul>
       </div>

@@ -77,6 +77,21 @@ def build_quantum_cfd_ml():
     </section>
     {_quantum_portal_bar("cfd", anchors)}
 
+    <section class="model-spec-box" aria-label="Model specification, verification and explicit physical limitations">
+      <div class="wrap">
+        <div class="model-spec-head">
+          <h2>Model Specification, Verification &amp; Validity Boundaries</h2>
+          <span>Open-Source Computational Benchmark · C++17 FVM + PyTorch PC-UFNO</span>
+        </div>
+        <dl class="model-spec-grid">
+          <div><dt>Governing Equations</dt><dd><strong>2D incompressible Navier–Stokes</strong> on STL-sliced gyroid mid-plane coupled to solid–fluid heat transport with Debye C<sub>v</sub>(T) ∝ (T/Θ<sub>D</sub>)³ and Kapitza jump q″ = ΔT / R<sub>K</sub>(T).</dd></div>
+          <div><dt>Discretization &amp; Grid</dt><dd>5-level geometric multigrid FVM up to <strong>384 × 128</strong> cells; STL geometry extracted from 160,804-triangle implicit CAD surface; 156 verified DoE runs.</dd></div>
+          <div><dt>Verified Proof</dt><dd>Fine-grid div RMS <strong>{fine['div_rms']:.2e} s⁻¹</strong>; Poiseuille energy residual <strong>{po['energy_bal_err']:.2e}</strong>; Roache ΔP GCI <strong>{gr['dp_pa']['gci_fine_pct']:.2f}%</strong>; PC-UFNO enthalpy residual {fno_id['enth_err_pct']:.2f}%.</dd></div>
+          <div><dt>Explicit Limitations</dt><dd>Single-phase laminar gaseous He (<strong>18–100 K, Re ≤ 600</strong>); 2D mid-plane channel slice. Two-phase boiling, radiative transfer, and physical cryostat testing are outside model scope.</dd></div>
+        </dl>
+      </div>
+    </section>
+
     <section class="qc-sec" id="pipeline" aria-labelledby="h-pipe" data-pipe-explorer>
       <div class="wrap">
         <div class="qc-sec-head">

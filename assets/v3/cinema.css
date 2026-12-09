@@ -124,7 +124,7 @@ body::before { display: none !important; }
   transform: none;
 }
 :root[data-theme="light"] .btn-primary:hover { color: #fff; }
-.btn { border-radius: 2px; }
+.btn, .chip { border-radius: 2px; }
 .cmd-trigger, .theme-toggle { border-radius: 2px; }
 .qc-kicker, .sol-kicker, .qw-kicker {
   background: transparent !important;
@@ -858,4 +858,311 @@ body::before { display: none !important; }
 @media print {
   .reveal { opacity: 1 !important; transform: none !important; }
   .site-header, .site-footer, .cta-band, .cmd-trigger, .theme-toggle { display: none !important; }
+}
+
+
+/* ==========================================================================
+   v2 Principal Physicist & Peer-Review Multiphysics Monograph Styles
+   ========================================================================== */
+
+/* Monumental Name Hero (Home) */
+.cinema-hero h1.hero-name {
+  font-family: var(--display);
+  font-size: clamp(3.1rem, 6.2vw, 5.4rem);
+  line-height: .98;
+  letter-spacing: -.022em;
+  color: #f7f4ee;
+  margin: 0;
+}
+.hero-role-sub {
+  font: 400 .9rem/1.4 var(--mono);
+  letter-spacing: .06em;
+  color: #f2b968;
+  margin: 1rem 0 0;
+}
+
+/* Two Intellectual Pillars Diptych (Home) */
+.pillars-sec {
+  padding: clamp(5rem, 8.5vw, 7.5rem) 0;
+  border-top: 2px solid var(--rule-2);
+}
+.pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2.5rem clamp(2.5rem, 6vw, 5rem);
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.pillar-col {
+  border-top: 1px solid var(--rule-2);
+  padding-top: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: .95rem;
+}
+.pillar-num {
+  font: 500 .74rem/1.2 var(--mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--disk);
+}
+.pillar-col h2 {
+  font-family: var(--display);
+  font-size: clamp(1.65rem, 2.5vw, 2.15rem);
+  line-height: 1.15;
+  color: var(--ink);
+  margin: 0;
+}
+.pillar-col p {
+  font-size: 1.02rem;
+  line-height: 1.65;
+  color: var(--ink-2);
+  margin: 0;
+  max-width: 58ch;
+}
+.pillar-points {
+  list-style: none;
+  margin: .25rem 0 0;
+  padding: .85rem 0 0;
+  border-top: 1px solid var(--rule);
+  display: grid;
+  gap: .45rem;
+  font: 400 .86rem/1.48 var(--sans);
+  color: var(--ink-2);
+}
+.pillar-points strong { color: var(--ink); font-weight: 500; }
+@media (max-width: 860px) {
+  .pillars-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* All-In-One Research Archive (/research.html) */
+.archive-controls {
+  position: sticky;
+  top: 4.1rem;
+  z-index: 20;
+  background: var(--header-bg);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule-2);
+  padding: 1rem 0;
+}
+.archive-controls-inner {
+  display: grid;
+  gap: .75rem;
+}
+.archive-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .65rem 1.25rem;
+}
+.archive-sec {
+  padding: clamp(3.5rem, 6vw, 5.25rem) 0;
+  border-top: 1px solid var(--rule);
+}
+.archive-sec:first-of-type { border-top: 0; }
+.archive-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem 1.5rem;
+  margin-bottom: 1.35rem;
+  padding-bottom: .75rem;
+  border-bottom: 2px solid var(--rule-2);
+}
+.archive-head h2 {
+  font-family: var(--display);
+  font-size: clamp(1.55rem, 2.4vw, 2.05rem);
+  margin: 0;
+  color: var(--ink);
+}
+.archive-head span {
+  font: 400 .76rem/1.2 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--disk);
+}
+.archive-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.archive-item {
+  display: grid;
+  grid-template-columns: 5.5rem minmax(0, 1fr) minmax(11rem, 15.5rem);
+  gap: .65rem 1.5rem;
+  padding: 1.35rem 0;
+  border-bottom: 1px solid var(--rule);
+  align-items: start;
+}
+.archive-year {
+  font: 400 .8rem/1.4 var(--mono);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.vtag {
+  display: inline-block;
+  margin-top: .35rem;
+  padding: .16rem .42rem;
+  border: 1px solid var(--rule-2);
+  font: 500 .64rem/1.2 var(--mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--disk);
+  white-space: nowrap;
+}
+.vtag.tier-peer { border-color: rgba(242, 185, 104, .55); color: #f2b968; }
+.vtag.tier-preprint { border-color: rgba(247, 244, 238, .28); color: var(--ink-2); }
+.vtag.tier-exp { border-color: rgba(200, 100, 32, .55); color: #e6c98a; }
+.vtag.tier-solver { border-color: rgba(212, 77, 39, .5); color: #f2b968; }
+.archive-body h3 {
+  font-family: var(--display);
+  font-size: 1.24rem;
+  line-height: 1.24;
+  margin: 0;
+  color: var(--ink);
+}
+.archive-body h3 a { color: inherit; text-decoration: none; }
+.archive-body h3 a:hover { color: var(--disk); }
+.archive-q {
+  font-size: .95rem;
+  line-height: 1.56;
+  color: var(--ink-2);
+  margin: .35rem 0 0;
+  max-width: 64ch;
+}
+.archive-inst {
+  font: 400 .78rem/1.4 var(--mono);
+  color: var(--ink-3);
+  margin: .45rem 0 0;
+}
+.archive-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem 1.05rem;
+  margin-top: .6rem;
+  font: 500 .78rem/1.3 var(--mono);
+}
+.archive-links a { color: var(--disk); text-decoration: none; border-bottom: 1px solid transparent; }
+.archive-links a:hover { border-bottom-color: var(--disk); }
+.archive-metric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.archive-metric strong {
+  display: block;
+  font: 500 1.05rem/1.25 var(--mono);
+  color: var(--ink);
+}
+.archive-metric span {
+  display: block;
+  font: 400 .78rem/1.4 var(--sans);
+  color: var(--ink-2);
+  margin-top: .18rem;
+}
+@media (max-width: 900px) {
+  .archive-controls { position: static; }
+  .archive-item { grid-template-columns: minmax(0, 1fr); gap: .45rem; }
+  .archive-metric { text-align: left; }
+}
+
+/* Unified Multiphysics Lab & Mandatory Model Specification Box */
+.lab-div-sec {
+  padding: clamp(3.5rem, 6.5vw, 5.5rem) 0;
+  border-top: 2px solid var(--rule-2);
+}
+.model-spec-box {
+  background: var(--surface);
+  border-top: 2px solid var(--disk);
+  border-bottom: 1px solid var(--rule-2);
+  padding: 1.5rem 0;
+  margin: 0;
+}
+.model-spec-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  margin-bottom: 1rem;
+}
+.model-spec-head h2 {
+  font: 500 .8rem/1.3 var(--mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--disk);
+  margin: 0;
+}
+.model-spec-head span {
+  font: 400 .76rem/1.3 var(--mono);
+  color: var(--ink-3);
+}
+.model-spec-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.25rem 1.75rem;
+  margin: 0;
+}
+.model-spec-grid > div {
+  border-left: 1px solid var(--rule);
+  padding-left: .9rem;
+}
+.model-spec-grid dt {
+  font: 500 .7rem/1.2 var(--mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: .35rem;
+}
+.model-spec-grid dd {
+  margin: 0;
+  font: 400 .86rem/1.52 var(--sans);
+  color: var(--ink-2);
+}
+.model-spec-grid dd strong { color: var(--ink); font-weight: 500; }
+@media (max-width: 960px) {
+  .model-spec-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .model-spec-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Calm Monograph Restraint on Deep Solver Pages (Strip Promotional Pill Clutter) */
+.monograph-subbar {
+  background: #060504 !important;
+  border-top: 1px solid var(--rule) !important;
+  border-bottom: 1px solid var(--rule-2) !important;
+}
+.monograph-subbar .qc-track-pill {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 2px solid transparent !important;
+  border-radius: 0 !important;
+  padding: .45rem .2rem !important;
+  font: 400 .76rem/1.2 var(--mono) !important;
+  letter-spacing: .05em !important;
+  text-transform: uppercase !important;
+  color: var(--ink-2) !important;
+}
+.monograph-subbar .qc-track-pill[aria-current="page"],
+.monograph-subbar .qc-track-pill:hover {
+  color: var(--disk) !important;
+  border-bottom-color: var(--disk) !important;
+}
+.qc-lvl, .qc-badge, .qc-badge-emerald {
+  background: transparent !important;
+  border: 1px solid var(--rule-2) !important;
+  border-radius: 2px !important;
+  color: var(--ink-2) !important;
+  box-shadow: none !important;
+  font: 400 .72rem/1.2 var(--mono) !important;
+}
+.qc-hero-card {
+  border: 1px solid var(--rule-2) !important;
+  border-radius: 2px !important;
+  box-shadow: none !important;
 }
