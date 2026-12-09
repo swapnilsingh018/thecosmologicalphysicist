@@ -11,20 +11,20 @@
   const isLightTheme = () => document.documentElement.dataset.theme === 'light';
   const qcPlotPal = () => isLightTheme()
     ? {
-        bg: '#faf7f0', panel: '#ffffff', grid: 'rgba(29,26,22,0.09)', axis: 'rgba(29,26,22,0.28)',
-        ink: '#1d1a16', muted: '#5a5347', amber: '#a65a1a', cyan: '#0369a1',
-        emerald: '#047857', coral: '#dc2626', warn: '#b45309',
-        nodeFill: 'rgba(255,255,255,0.96)', nodeStroke: 'rgba(29,26,22,0.22)',
-        cyanSoft: 'rgba(3,105,161,0.12)', amberSoft: 'rgba(166,90,26,0.14)',
-        wireframe: 'rgba(29,26,22,0.20)',
+        bg: '#f3efe6', panel: '#faf7f0', grid: 'rgba(23,21,18,0.09)', axis: 'rgba(23,21,18,0.28)',
+        ink: '#171512', muted: '#5a5347', amber: '#9a641e', cyan: '#355240',
+        emerald: '#355240', coral: '#b83a24', warn: '#b83a24',
+        nodeFill: 'rgba(250,247,240,0.96)', nodeStroke: 'rgba(23,21,18,0.22)',
+        cyanSoft: 'rgba(53,82,64,0.12)', amberSoft: 'rgba(184,58,36,0.12)',
+        wireframe: 'rgba(23,21,18,0.20)',
       }
     : {
-        bg: '#040302', panel: '#090806', grid: 'rgba(255,224,178,0.08)', axis: 'rgba(255,224,178,0.20)',
-        ink: '#f5efe4', muted: '#999082', amber: '#ffb347', cyan: '#56ccf2',
-        emerald: '#34d399', coral: '#ff6b4a', warn: '#ffb347',
-        nodeFill: 'rgba(16,13,9,0.96)', nodeStroke: 'rgba(255,214,145,0.26)',
-        cyanSoft: 'rgba(86,204,242,0.18)', amberSoft: 'rgba(255,179,71,0.22)',
-        wireframe: 'rgba(255,224,178,0.18)',
+        bg: '#12100e', panel: '#181613', grid: 'rgba(237,232,220,0.08)', axis: 'rgba(237,232,220,0.20)',
+        ink: '#ede8dc', muted: '#999082', amber: '#cfa05a', cyan: '#749c7e',
+        emerald: '#749c7e', coral: '#d4563e', warn: '#d4563e',
+        nodeFill: 'rgba(24,22,19,0.96)', nodeStroke: 'rgba(207,160,90,0.26)',
+        cyanSoft: 'rgba(116,156,126,0.18)', amberSoft: 'rgba(212,86,62,0.18)',
+        wireframe: 'rgba(237,232,220,0.18)',
       };
 
   function sizeCanvas(canvas, wFallback = 720, hFallback = 400) {
@@ -188,8 +188,8 @@
       t += 0.016;
       const { ctx, w, h } = sizeCanvas(canvas, 1200, 620);
 
-      // Deep obsidian base
-      ctx.fillStyle = '#040507';
+      // Warm lampblack observatory base
+      ctx.fillStyle = '#12100e';
       ctx.fillRect(0, 0, w, h);
 
       // Right region: glowing softly-blended CFD temperature geometry field
@@ -203,12 +203,12 @@
       ctx.drawImage(heatOff, seamX - w * 0.04, h * 0.06, w - seamX + w * 0.06, h * 0.88);
       ctx.restore();
 
-      // Left region: Coherent Quantum Interference & Phonon Dispersion Rings (pointer-coupled)
+      // Left region: Coherent Quantum Interference Rings (Ochre & Olive Verdigris — zero AI blue)
       const qCx = w * 0.26 + (pointer.active ? (pointer.x - 0.3) * 28 : 0);
       const qCy = h * 0.48 + (pointer.active ? (pointer.y - 0.5) * 24 : 0);
       for (let r = 0; r < 9; r++) {
         const rad = 26 + r * 30 + Math.sin(t * 1.6 + r * 0.7) * 7;
-        ctx.strokeStyle = r % 2 === 0 ? `rgba(227,167,100,${0.34 - r * 0.028})` : `rgba(100,216,247,${0.28 - r * 0.022})`;
+        ctx.strokeStyle = r % 2 === 0 ? `rgba(207,160,90,${0.34 - r * 0.028})` : `rgba(116,156,126,${0.28 - r * 0.022})`;
         ctx.lineWidth = r === 2 ? 1.8 : 1.25;
         ctx.beginPath();
         for (let a = 0; a <= 96; a++) {
@@ -220,26 +220,25 @@
         }
         ctx.stroke();
       }
-      // Subtle cursor field probe halo inside hero
       if (pointer.active) {
         const mx = pointer.x * w, my = pointer.y * h;
         const pg = ctx.createRadialGradient(mx, my, 2, mx, my, 95);
-        pg.addColorStop(0, 'rgba(100, 216, 247, 0.20)');
-        pg.addColorStop(0.55, 'rgba(227, 167, 100, 0.08)');
+        pg.addColorStop(0, 'rgba(212, 86, 62, 0.20)');
+        pg.addColorStop(0.55, 'rgba(207, 160, 90, 0.08)');
         pg.addColorStop(1, 'rgba(0, 0, 0, 0)');
         ctx.fillStyle = pg;
         ctx.beginPath(); ctx.arc(mx, my, 95, 0, Math.PI * 2); ctx.fill();
       }
 
-      // Vertical glowing Quantum Kapitza Thermal Interface Seam
+      // Vertical Kapitza Thermal Interface Seam (Ochre / Vermilion)
       const seamGrad = ctx.createLinearGradient(seamX - 24, 0, seamX + 24, 0);
-      seamGrad.addColorStop(0, 'rgba(100, 216, 247, 0)');
-      seamGrad.addColorStop(0.5, 'rgba(100, 216, 247, 0.34)');
-      seamGrad.addColorStop(1, 'rgba(227, 167, 100, 0)');
+      seamGrad.addColorStop(0, 'rgba(212, 86, 62, 0)');
+      seamGrad.addColorStop(0.5, 'rgba(207, 160, 90, 0.34)');
+      seamGrad.addColorStop(1, 'rgba(116, 156, 126, 0)');
       ctx.fillStyle = seamGrad;
       ctx.fillRect(seamX - 24, 0, 48, h);
 
-      ctx.strokeStyle = 'rgba(236, 231, 221, 0.35)';
+      ctx.strokeStyle = 'rgba(237, 232, 220, 0.35)';
       ctx.setLineDash([4, 6]);
       ctx.beginPath();
       ctx.moveTo(seamX, h * 0.08);
@@ -247,13 +246,13 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Propagating phonon wavelets crossing seam -> right CFD channels
+      // Propagating phonon wavelets crossing seam
       for (let k = 0; k < 6; k++) {
         const y0 = h * (0.18 + 0.13 * k);
         const phase = (t * 0.45 + k * 0.19) % 1;
         const xOrb = seamX - 90 + phase * 180;
-        const alpha = Math.sin(phase * Math.PI) * 0.7;
-        ctx.fillStyle = `rgba(100, 216, 247, ${alpha})`;
+        const alpha = Math.sin(phase * Math.PI) * 0.72;
+        ctx.fillStyle = `rgba(212, 86, 62, ${alpha})`;
         ctx.beginPath();
         ctx.arc(xOrb, y0 + Math.sin(phase * 8 + t * 2) * 5, 2.3, 0, Math.PI * 2);
         ctx.fill();
@@ -1979,8 +1978,7 @@
     const canvas = root.querySelector('[data-scale-ladder]');
     if (!canvas) return;
     const scales = [
-      {
-        exp: -35, label: 'Planck ℓ_P', sub: '10⁻³⁵ m · QG', col: '#e3a764',
+      { exp: -35, label: 'Planck ℓ_P', sub: '10⁻³⁵ m · QG', col: '#d4563e',
         title: 'Planck Horizon & Quantum Extremal Surfaces (10⁻³⁵ m)',
         desc: 'Smooth Lorentzian geometry breaks down into generalized entropy islands and unitarity-preserving Page-curve radiation.',
         eq: 'S_gen(R) = Area(∂I)/4G_N + S_bulk(R ∪ I)',
@@ -1989,7 +1987,7 @@
         href: 'quantum-worlds.html#regime-4'
       },
       {
-        exp: -15, label: 'QFT / RG Flow', sub: '10⁻¹⁵ m · RG', col: '#c084fc',
+        exp: -15, label: 'QFT / RG Flow', sub: '10⁻¹⁵ m · RG', col: '#9a641e',
         title: 'Renormalization Group & Asymptotic Safety (10⁻¹⁵ m)',
         desc: 'Coupling constants flow continuously across UV fixed points via beta functions while preserving structural gauge symmetries.',
         eq: 'k ∂_k Γ_k = ½ Tr[(Γ_k^(2) + R_k)⁻¹ ∂_k R_k]',
@@ -1998,7 +1996,7 @@
         href: 'quantum-worlds.html#regime-2'
       },
       {
-        exp: -9, label: 'Kapitza Seam', sub: '10⁻⁹ m · R_K∝T⁻³', col: '#38bdf8',
+        exp: -9, label: 'Kapitza Seam', sub: '10⁻⁹ m · R_K∝T⁻³', col: '#355240',
         title: 'Solid–Helium Acoustic Mismatch Kapitza Barrier (10⁻⁹ m)',
         desc: 'Below 35 K, mismatched phonon density of states across SiC/Cu and GHe creates a sharp +2.72 K temperature jump missed by Fourier CFD.',
         eq: 'q = (T_s − T_f) / R_K,   R_K = R_K0 / T_Γ³',
@@ -2007,7 +2005,7 @@
         href: 'quantum-cfd-ml.html'
       },
       {
-        exp: -4, label: 'Casimir MFP', sub: '240 μm · Ballistic', col: '#10b981',
+        exp: -4, label: 'Casimir MFP', sub: '240 μm · Ballistic', col: '#56785f',
         title: 'Debye Freeze-Out & Casimir Ligament Scattering (240 μm)',
         desc: 'Phonon mean free paths rival slender TPMS struts (L_wall), suppressing k_s while T³ heat capacity speeds equilibration 6.28×.',
         eq: 'k_s(T,L) = k_bulk / [1 + ((1−p)/(1+p))(Λ_ph/L_wall)]',
@@ -2016,7 +2014,7 @@
         href: 'quantum-cfd-ml.html#qre'
       },
       {
-        exp: -2, label: 'TPMS Lattice', sub: '36 mm · Multigrid NS', col: '#f59e0b',
+        exp: -2, label: 'TPMS Lattice', sub: '36 mm · Multigrid NS', col: '#b87a4b',
         title: 'Graded Gyroid–Tesla Continuum Cold Plate (36 mm)',
         desc: '160,804-triangle implicit manifold solved via conservative 0.25·Σr cut-wall Multigrid and streamwise ILU(0)-BiCGSTAB.',
         eq: '−∇·(β_f ∇p) = −(ρ₀/Δt)∇·u*,   PEC = Nu / f^(1/3)',
@@ -2025,7 +2023,7 @@
         href: 'quantum-cfd-ml.html#cfd'
       },
       {
-        exp: -1.4, label: 'DiffCool-3D', sub: '40 mm · 32-Hi TSV', col: '#d49b54',
+        exp: -1.4, label: 'DiffCool-3D', sub: '40 mm · 32-Hi TSV', col: '#b83a24',
         title: '3D Datacenter Cold Plate × 32-Hi Memory/NAND Stack (40 mm)',
         desc: 'Implicit Function Theorem (IFT) adjoints jointly carve porous flow arteries ε(x,y) and copper TSV highways φ_TSV(x,y) to break the 85 °C 3D stacking wall.',
         eq: '−∇·(K(ε)/μ ∇p)=0  +  Q_leak(T) ∝ exp(αΔT) + DRAM tREFI(T)',
@@ -2034,7 +2032,7 @@
         href: 'gpu-datacenter-physics.html'
       },
       {
-        exp: 0.1, label: 'Fusion MHD', sub: '1.2 m · 800 K / 10 T', col: '#34d399',
+        exp: 0.1, label: 'Fusion MHD', sub: '1.2 m · 800 K / 10 T', col: '#355240',
         title: 'HELIX-FCI Braided Liquid-Metal Fusion Blanket (1.2 m)',
         desc: 'Coupled Navier–Stokes + φ-Poisson Hartmann MHD + Neutron DPA + Plane-Strain Von Mises elasticity cuts MHD pressure drop 5.80× with $14.5M/yr net reactor profit.',
         eq: 'J = σ(−∇φ + u × B),   ∇·J = 0,   ∇×u,J ≡ 0 (GaugeCurl-FNO)',
@@ -2043,7 +2041,7 @@
         href: 'fusion-mhd-ml.html'
       },
       {
-        exp: 26, label: 'Hubble Horizon', sub: '10²⁶ m · DESI/ACT', col: '#ece7dd',
+        exp: 26, label: 'Hubble Horizon', sub: '10²⁶ m · DESI/ACT', col: '#9a641e',
         title: 'Infrared Horizon & Observational Cosmology (10²⁶ m)',
         desc: 'Macroscopic dark-energy evolution and primordial spectra anchored strictly against joint DESI BAO, ACT CMB, and SNe posteriors.',
         eq: 'H²(z)/H₀² = Ω_m(1+z)³ + Ω_DE exp[3∫(1+w)d ln(1+z)]',

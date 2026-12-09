@@ -15,11 +15,11 @@
   const listContainers = document.querySelectorAll('[data-filter-section], [data-pub-section]');
 
   const ENGINES = [
-    { id: 'conservation', label: 'Exact Conservation FVM', col: '#d49b54', angle: -Math.PI / 2 },
-    { id: 'operators', label: 'POD & Neural Operators', col: '#6cb8d6', angle: -Math.PI / 2 + (Math.PI * 2) / 5 },
-    { id: 'bayesian', label: 'Bayesian MCMC & UQ', col: '#4cae82', angle: -Math.PI / 2 + (Math.PI * 4) / 5 },
-    { id: 'stability', label: 'Stability Walls & RG', col: '#9a88d4', angle: -Math.PI / 2 + (Math.PI * 6) / 5 },
-    { id: 'geometry', label: 'Relativistic & Quantum Geometry', col: '#e07a5f', angle: -Math.PI / 2 + (Math.PI * 8) / 5 }
+    { id: 'conservation', label: 'Exact Conservation FVM', col: '#d4563e', angle: -Math.PI / 2 },
+    { id: 'operators', label: 'POD & Neural Operators', col: '#cfa05a', angle: -Math.PI / 2 + (Math.PI * 2) / 5 },
+    { id: 'bayesian', label: 'Bayesian MCMC & UQ', col: '#749c7e', angle: -Math.PI / 2 + (Math.PI * 4) / 5 },
+    { id: 'stability', label: 'Stability Walls & RG', col: '#b87a4b', angle: -Math.PI / 2 + (Math.PI * 6) / 5 },
+    { id: 'geometry', label: 'Relativistic & Quantum Geometry', col: '#ede8dc', angle: -Math.PI / 2 + (Math.PI * 8) / 5 }
   ];
 
   const NODES = [
@@ -111,7 +111,7 @@
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     t += 0.015;
 
-    ctx.fillStyle = '#030407';
+    ctx.fillStyle = '#12100e';
     ctx.fillRect(0, 0, w, h);
 
     const engPos = computePositions(w, h);

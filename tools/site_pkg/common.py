@@ -111,7 +111,7 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
   {robots}
   <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark light">
-  <script>try{{var t=localStorage.getItem("theme")||"dark";document.documentElement.dataset.theme=t}}catch(e){{}}</script>
+  <script>try{{var t=localStorage.getItem("theme")||"light";document.documentElement.dataset.theme=t}}catch(e){{}}</script>
   <link rel="canonical" href="{canonical}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{e(NAME)}">
@@ -131,6 +131,7 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
   <link rel="stylesheet" href="{prefix}assets/v3/site.css?v={v('assets/v3/site.css')}">
   <link rel="stylesheet" href="{prefix}assets/v3/kinetics.css?v={v('assets/v3/kinetics.css')}">
   <link rel="stylesheet" href="{prefix}assets/v3/upgrades.css?v={v('assets/v3/upgrades.css')}">
+  <link rel="stylesheet" href="{prefix}assets/v3/monograph.css?v={v('assets/v3/monograph.css')}">
   <script defer src="{prefix}assets/v3/site.js?v={v('assets/v3/site.js')}"></script>
   <script defer src="{prefix}assets/v3/kinetics.js?v={v('assets/v3/kinetics.js')}"></script>
   <script defer src="{prefix}assets/v3/command-palette.js?v={v('assets/v3/command-palette.js')}"></script>

@@ -1,0 +1,513 @@
+/* ==========================================================================
+   Florentine Monograph & Galley Proof Design System
+   Zero blue. Zero cyan. Zero purple. Zero rounded SaaS Bento cards.
+   Cotton rag paper (#F3EFE6) / Warm Lampblack (#11100E), Iron-Gall Ink,
+   Florentine Vermilion (#B83A24), Botanical Olive Verdigris (#355240),
+   and Burnished Ochre (#9A641E).
+   ========================================================================== */
+
+/* ---------- 1. Zero-Blue Pigment Tokens (Light Paper Default + Warm Lampblack Dark) ---------- */
+:root {
+  --space: #11100e;
+  --bg: #11100e;
+  --surface-solid: #181613;
+  --stage-solid: #13110f;
+  --surface: #181613;
+  --surface-2: #211e1a;
+  --stage-bg: #141210;
+  --band-bg: #161411;
+  --on-ink: #faf7f0;
+  --header-bg: rgba(17, 16, 14, .92);
+  --menu-bg: #11100e;
+  --tint: rgba(237, 232, 220, .035);
+  --node-on: #231f19;
+  --glow: rgba(212, 86, 62, .08);
+  --glow-warm: rgba(207, 160, 90, .08);
+  --glow-cyan: rgba(116, 156, 126, .08);
+  --grad: #d4563e;
+  --grad-spectrum: linear-gradient(90deg, #d4563e 0%, #cfa05a 100%);
+  --page-grad: none;
+  --ink: #ede8dc;
+  --ink-2: #b0a99a;
+  --ink-3: #7d7669;
+  --rule: #2a2620;
+  --rule-2: #413b31;
+  --border: #2a2620;
+  --disk: #d4563e;
+  --olive: #749c7e;
+  --ochre: #cfa05a;
+  --accent-cyan: #749c7e;
+  --accent-emerald: #749c7e;
+  --accent-amber: #cfa05a;
+  --accent-violet: #b88b58;
+  --accent-coral: #d4563e;
+  --shadow: none;
+  --shadow-card: none;
+  --shadow-hover: none;
+  --r-sm: 0px;
+  --r-md: 0px;
+  --r-lg: 2px;
+}
+
+:root[data-theme="light"] {
+  --space: #f3efe6;
+  --bg: #f3efe6;
+  --surface-solid: #faf7f0;
+  --stage-solid: #ece6d9;
+  --surface: #faf7f0;
+  --surface-2: #eae4d6;
+  --stage-bg: #ece6d9;
+  --band-bg: #eae4d6;
+  --on-ink: #faf7f0;
+  --header-bg: rgba(243, 239, 230, .94);
+  --menu-bg: #f3efe6;
+  --tint: rgba(23, 21, 18, .035);
+  --node-on: #e5decb;
+  --glow: rgba(184, 58, 36, .07);
+  --glow-warm: rgba(154, 100, 30, .06);
+  --glow-cyan: rgba(53, 82, 64, .06);
+  --grad: #b83a24;
+  --grad-spectrum: linear-gradient(90deg, #b83a24 0%, #355240 100%);
+  --page-grad: none;
+  --ink: #171512;
+  --ink-2: #4a453c;
+  --ink-3: #756e62;
+  --rule: #d6cebe;
+  --rule-2: #b9af9b;
+  --border: #d6cebe;
+  --disk: #b83a24;
+  --olive: #355240;
+  --ochre: #9a641e;
+  --accent-cyan: #355240;
+  --accent-emerald: #355240;
+  --accent-amber: #9a641e;
+  --accent-violet: #7a4b2a;
+  --accent-coral: #b83a24;
+  --shadow: none;
+  --shadow-card: none;
+  --shadow-hover: none;
+}
+
+/* Tactile cotton-rag / mineral grain overlay (2% opacity, zero cost) */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  pointer-events: none;
+  opacity: .028;
+  background-image: radial-gradient(rgba(23, 21, 18, .55) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
+}
+:root:not([data-theme="light"]) body::before {
+  opacity: .03;
+  background-image: radial-gradient(rgba(237, 232, 220, .5) 0.5px, transparent 0.5px);
+}
+
+/* ---------- 2. Sharp Print Geometry: Kill All Bubbly SaaS Pills ---------- */
+.btn, .btn-primary, .chip, .qc-chip, .qc-badge, .qc-track-pill, .qc-kicker, .sol-kicker, .qw-kicker,
+.cmd-trigger, .tags li, .story-btn, .ood-pill, .qc-portal-tag, .qc-pill-win {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+.btn-primary {
+  background: var(--disk) !important;
+  border-color: var(--disk) !important;
+  color: var(--on-ink) !important;
+  letter-spacing: .01em;
+}
+.btn-primary:hover {
+  background: color-mix(in srgb, var(--disk) 84%, var(--ink)) !important;
+  border-color: color-mix(in srgb, var(--disk) 84%, var(--ink)) !important;
+  color: var(--on-ink) !important;
+  transform: none !important;
+}
+.btn:hover { transform: none !important; }
+.chip[aria-pressed="true"], .qc-chip[aria-pressed="true"] {
+  background: var(--ink) !important;
+  color: var(--bg) !important;
+  border-color: var(--ink) !important;
+}
+.site-header {
+  border-bottom: 1px solid var(--rule-2);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--header-bg);
+}
+.site-header[data-transparent]:not(.is-solid):not(.is-open) {
+  background: var(--header-bg);
+  border-bottom-color: var(--rule);
+}
+:root[data-theme="light"] .site-header[data-transparent]:not(.is-solid):not(.is-open) {
+  --bg: #f3efe6; --ink: #171512; --ink-2: #4a453c; --ink-3: #756e62;
+  --rule: #d6cebe; --rule-2: #b9af9b; --disk: #b83a24; --on-ink: #faf7f0;
+  background: rgba(243, 239, 230, .94);
+  border-bottom-color: #d6cebe;
+}
+.site-name {
+  font-family: var(--display);
+  letter-spacing: -.01em;
+}
+.theme-toggle { border-radius: 0 !important; }
+
+/* ---------- 3. Florentine Split Copperplate Hero (Homepage) ---------- */
+.folio-hero {
+  padding: calc(4.5rem + clamp(2.5rem, 6vw, 4.75rem)) 0 clamp(2.5rem, 5vw, 4rem);
+  background: var(--bg);
+  border-bottom: 1px solid var(--rule-2);
+}
+.folio-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+  gap: clamp(2rem, 5vw, 4.5rem);
+  align-items: center;
+}
+.folio-kicker {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font: 500 .74rem/1.3 var(--mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--disk);
+  margin: 0 0 1.4rem;
+}
+.folio-kicker::before {
+  content: "";
+  width: 2rem;
+  height: 1px;
+  background: var(--disk);
+}
+.folio-hero h1 {
+  font-family: var(--display);
+  font-size: clamp(3rem, 5.8vw, 5.2rem);
+  line-height: .96;
+  letter-spacing: -.02em;
+  color: var(--ink);
+  margin: 0;
+}
+.folio-hero .lede {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1.25rem, 1.85vw, 1.5rem);
+  line-height: 1.5;
+  color: var(--ink-2);
+  max-width: 34rem;
+  margin-top: 1.5rem;
+}
+.folio-hero .hero-meta {
+  margin-top: 1.75rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  font: 400 .84rem/1.5 var(--sans);
+  color: var(--ink-3);
+}
+
+/* Engraved Astronomical Copperplate Frame around the live Black Hole */
+.plate-frame {
+  position: relative;
+  border: 1px solid var(--rule-2);
+  background: var(--surface);
+  padding: .85rem;
+}
+.plate-frame::before,
+.plate-frame::after {
+  content: "+";
+  position: absolute;
+  font: 400 .8rem/1 var(--mono);
+  color: var(--disk);
+  pointer-events: none;
+}
+.plate-frame::before { top: -0.5rem; left: -0.35rem; }
+.plate-frame::after { bottom: -0.5rem; right: -0.35rem; }
+.plate-meta-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: .55rem;
+  margin-bottom: .65rem;
+  border-bottom: 1px solid var(--rule);
+  font: 500 .7rem/1 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.plate-meta-top strong { color: var(--disk); font-weight: 500; }
+.plate-viewport {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  background: #050403;
+  overflow: hidden;
+  border: 1px solid var(--rule-2);
+}
+.plate-viewport .bh-stage {
+  position: absolute;
+  inset: -4% -6%;
+  left: -6%;
+  right: -6%;
+  z-index: 0;
+}
+.plate-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    linear-gradient(to right, rgba(237, 232, 220, .35) 1px, transparent 1px) 0 0 / 25% 7px repeat-x,
+    linear-gradient(to right, rgba(237, 232, 220, .35) 1px, transparent 1px) 0 100% / 25% 7px repeat-x,
+    linear-gradient(to bottom, rgba(237, 232, 220, .35) 1px, transparent 1px) 0 0 / 7px 25% repeat-y,
+    linear-gradient(to bottom, rgba(237, 232, 220, .35) 1px, transparent 1px) 100% 0 / 7px 25% repeat-y;
+}
+.plate-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: .4rem 1rem;
+  margin-top: .65rem;
+  padding-top: .55rem;
+  border-top: 1px solid var(--rule);
+  font: 400 .78rem/1.45 var(--sans);
+  color: var(--ink-3);
+}
+.plate-caption strong { color: var(--ink); font-family: var(--mono); font-size: .72rem; letter-spacing: .05em; }
+@media (max-width: 960px) {
+  .folio-hero-grid { grid-template-columns: minmax(0, 1fr); gap: 2.25rem; }
+}
+
+/* ---------- 4. Tufte Book-Spread & Margin-Note Plate ---------- */
+.tufte-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, .82fr);
+  gap: 2.5rem clamp(2.5rem, 6vw, 5.5rem);
+  align-items: start;
+}
+.folio-disciplines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule-2);
+}
+.folio-disciplines > li {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  gap: .5rem 1.25rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--rule);
+}
+.folio-roman {
+  font: 400 1.45rem/1.15 var(--display);
+  font-style: italic;
+  color: var(--disk);
+}
+.folio-disciplines h3 {
+  font-size: clamp(1.38rem, 2.1vw, 1.65rem);
+  margin: 0 0 .4rem;
+}
+.folio-disciplines p {
+  font-size: 1.08rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+  margin: 0 0 .75rem;
+}
+.folio-inline-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem 1.3rem;
+  font: 500 .84rem/1.3 var(--sans);
+}
+.folio-inline-links a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--disk);
+  padding-bottom: .08rem;
+}
+.folio-inline-links a:hover { color: var(--disk); }
+
+.tufte-margin {
+  border-top: 1px solid var(--rule-2);
+  padding-top: 1.1rem;
+  font: 400 .85rem/1.55 var(--sans);
+  color: var(--ink-3);
+}
+.tufte-margin-k {
+  font: 500 .7rem/1.2 var(--mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--disk);
+  margin-bottom: .7rem;
+  display: block;
+}
+.plotter-fig {
+  width: 100%;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  padding: .75rem;
+  margin-bottom: .85rem;
+}
+.plotter-fig svg { width: 100%; height: auto; display: block; }
+@media (max-width: 960px) {
+  .tufte-spread { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- 5. Architectural Index Catalogue (Replaces Rounded Bento Work Cards) ---------- */
+.folio-catalogue {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule-2);
+}
+.folio-catalogue > li {
+  border-bottom: 1px solid var(--rule);
+}
+.folio-catalogue a {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1.55fr) minmax(0, .95fr) minmax(0, .65fr) 1.5rem;
+  gap: .5rem 1.5rem;
+  align-items: baseline;
+  padding: 1.35rem .65rem;
+  text-decoration: none;
+  color: var(--ink);
+  transition: background .18s ease, padding-left .18s ease;
+}
+.folio-catalogue a:hover {
+  background: var(--surface-2);
+  padding-left: 1rem;
+  color: var(--ink);
+}
+.cat-num {
+  font: 400 .86rem/1 var(--mono);
+  color: var(--disk);
+}
+.cat-title strong {
+  display: block;
+  font: 400 1.32rem/1.25 var(--display);
+  color: var(--ink);
+}
+.folio-catalogue a:hover .cat-title strong { color: var(--disk); }
+.cat-title span {
+  display: block;
+  font: 400 .95rem/1.45 var(--serif);
+  font-style: italic;
+  color: var(--ink-2);
+  margin-top: .2rem;
+}
+.cat-metric {
+  font: 400 1.18rem/1.2 var(--display);
+  color: var(--olive);
+  font-variant-numeric: lining-nums;
+}
+.cat-metric small {
+  display: block;
+  font: 400 .78rem/1.35 var(--sans);
+  color: var(--ink-3);
+  margin-top: .18rem;
+}
+.cat-meta {
+  font: 400 .78rem/1.4 var(--sans);
+  color: var(--ink-3);
+}
+.cat-arrow {
+  font: 400 1rem/1 var(--sans);
+  color: var(--disk);
+  text-align: right;
+}
+@media (max-width: 960px) {
+  .folio-catalogue a {
+    grid-template-columns: 2.4rem minmax(0, 1fr) 1.2rem;
+    gap: .35rem .85rem;
+  }
+  .cat-metric, .cat-meta { grid-column: 2; }
+  .cat-arrow { grid-column: 3; grid-row: 1; }
+}
+
+/* ---------- 6. Unified Observatory & Multiphysics Zero-Blue Overrides ---------- */
+#motion {
+  margin-top: var(--space-section);
+  padding-top: clamp(3rem, 5.5vw, 4.5rem);
+  padding-bottom: clamp(3rem, 5.5vw, 4.5rem);
+  background: var(--band-bg);
+  border-top: 1px solid var(--rule-2);
+  border-bottom: 1px solid var(--rule-2);
+}
+.motion {
+  background: var(--surface);
+  border: 1px solid var(--rule-2);
+}
+.tabs [role="tab"][aria-selected="true"] {
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.tabs [role="tab"][aria-selected="true"]::after {
+  background: var(--disk);
+  box-shadow: none;
+}
+.pot-stage {
+  background: #12100e;
+  border-right: 1px solid var(--rule);
+}
+.live-dot, .live-dot.amber { background: var(--disk); box-shadow: none; }
+.live-dot.cyan, .live-dot.emerald { background: var(--olive); box-shadow: none; }
+
+/* Remove any blue/cyan traces on Multiphysics / Impact / Quantum Worlds dark hero islands */
+:root[data-theme="light"] .qc-hero,
+:root[data-theme="light"] .qw-hero,
+:root[data-theme="light"] .sol-hero {
+  background: #141210;
+  --bg: #141210;
+  --ink: #ede8dc;
+  --ink-2: #b5ae9f;
+  --ink-3: #857e71;
+  --rule: #2c2822;
+  --rule-2: #443e34;
+  --surface: #1b1815;
+  --surface-2: #24201c;
+  --disk: #d4563e;
+  --accent-cyan: #749c7e;
+  --accent-emerald: #749c7e;
+  --accent-amber: #cfa05a;
+  --on-ink: #faf7f0;
+  --grad: #d4563e;
+}
+.qc-hero, .qw-hero, .sol-hero {
+  background: #141210 !important;
+  --cyan: #749c7e !important;
+  --disk: #d4563e !important;
+  --accent-cyan: #749c7e !important;
+  --accent-emerald: #749c7e !important;
+}
+.qc-track-dot { background: var(--disk) !important; box-shadow: none !important; }
+.qc-track-dot.cyan, .qc-track-dot.emerald { background: var(--olive) !important; box-shadow: none !important; }
+.qc-portal-vis { background: #141210 !important; }
+.qc-portal-tag, .qc-portal-tag.cyan, .qc-portal-tag.emerald {
+  background: rgba(20, 18, 16, .88) !important;
+  border-color: var(--rule-2) !important;
+  color: #ede8dc !important;
+}
+.qc-kicker, .sol-kicker, .qw-kicker {
+  background: transparent !important;
+  border: 0 !important;
+  border-left: 2px solid var(--disk) !important;
+  padding: 0 0 0 .7rem !important;
+  backdrop-filter: none !important;
+  color: #cfa05a !important;
+}
+.qc-hero-card, .sol-hero-proof, .qw-hero-meta {
+  background: rgba(24, 22, 19, .92) !important;
+  border-color: #3a342b !important;
+  border-radius: 0 !important;
+}
+.qc-eq-card { border-top-color: var(--disk) !important; }
+.qc-eq-formula { border-left-color: var(--olive) !important; box-shadow: none !important; }
+.qc-qa-qtag { color: var(--disk) !important; background: var(--tint) !important; border-color: var(--rule-2) !important; }
+.qc-method-card:hover, .qc-portal-card:hover, .qc-portal-card.cyan-accent:hover, .qc-portal-card.emerald-accent:hover {
+  border-color: var(--disk) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}
+.work-card a:hover {
+  border-color: var(--disk) !important;
+  box-shadow: none !important;
+  transform: none !important;
+}

@@ -107,11 +107,11 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Predicted profile curve with Quanta-style luminous gradient area fill
-      const strokeCol = isBlackBox ? (ood > 0.05 ? '#f06b56' : '#ebb568') : (ood > 0.05 ? '#ebb568' : '#68c5e8');
+      // Predicted profile curve in physical pigments (Vermilion drift vs Olive Verdigris / Ochre conservation)
+      const strokeCol = isBlackBox ? (ood > 0.05 ? '#d4563e' : '#cfa05a') : (ood > 0.05 ? '#cfa05a' : '#749c7e');
       const fillGrad = ctx.createLinearGradient(0, bandTop, 0, bandBot);
-      fillGrad.addColorStop(0, isBlackBox ? (ood > 0.05 ? 'rgba(240, 107, 86, 0.34)' : 'rgba(235, 181, 104, 0.24)') : (ood > 0.05 ? 'rgba(235, 181, 104, 0.28)' : 'rgba(104, 197, 232, 0.28)'));
-      fillGrad.addColorStop(1, 'rgba(5, 6, 10, 0)');
+      fillGrad.addColorStop(0, isBlackBox ? (ood > 0.05 ? 'rgba(212, 86, 62, 0.34)' : 'rgba(207, 160, 90, 0.24)') : (ood > 0.05 ? 'rgba(207, 160, 90, 0.28)' : 'rgba(116, 156, 126, 0.28)'));
+      fillGrad.addColorStop(1, 'rgba(18, 16, 14, 0)');
       const pts = [];
       for (let i = 0; i <= 60; i++) {
         const u = i / 60;

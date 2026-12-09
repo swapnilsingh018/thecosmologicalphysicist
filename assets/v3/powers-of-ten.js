@@ -33,7 +33,7 @@
       inv: 'Bianchi identity ∇_μ G^μν = 0 · R-hat ≤ 1.002',
       metric: '3,714 SNe · 0.984 JWST AUC',
       href: 'projects/recollapse.html', cta: 'Open Recollapse Study →',
-      col: '#e3a764', mode: 'cosmos'
+      col: '#cfa05a', mode: 'cosmos'
     },
     {
       exp: 10, short: '10¹⁰ m · Horizons', kicker: 'Strong Gravity & Gravitational Lensing · 10¹⁰ m',
@@ -43,7 +43,7 @@
       inv: 'S_gen(R) = Area(∂I)/4G_N + S_bulk(R ∪ I)',
       metric: '8 Quantum-to-QG Regimes',
       href: 'quantum-worlds.html#regime-3', cta: 'Enter Horizon Lab →',
-      col: '#f5b969', mode: 'bh'
+      col: '#d4563e', mode: 'bh'
     },
     {
       exp: 0.1, short: '1.2 m · Fusion MHD', kicker: 'Fusion Energy · 800 K / 10 T Liquid Metal · 10⁰ m',
@@ -53,7 +53,7 @@
       inv: 'Exact curl-streamfunction ∇·(u, J) ≡ 0',
       metric: '5.80× ΔP Drop · $14.76M/yr',
       href: 'fusion-mhd-ml.html', cta: 'Inspect Fusion MHD →',
-      col: '#4cae82', mode: 'mhd'
+      col: '#749c7e', mode: 'mhd'
     },
     {
       exp: -1.4, short: '40 mm · 32-Hi GPU', kicker: 'AI Hardware · Differentiable Electro-Thermal · 10⁻² m',
@@ -63,7 +63,7 @@
       inv: '0.057% Energy Balance · 100% OOD Recall',
       metric: '156.2 °C → 71.8 °C (32-Hi)',
       href: 'gpu-datacenter-physics.html', cta: 'Launch 3D GPU Stack →',
-      col: '#d49b54', mode: 'gpu'
+      col: '#cfa05a', mode: 'gpu'
     },
     {
       exp: -3.6, short: '240 μm · Cryo TPMS', kicker: 'Sub-Continuum Phonon Transport · 10⁻⁴ m',
@@ -73,7 +73,7 @@
       inv: 'Poiseuille div RMS 5.59×10⁻¹² · 156 FVM Runs',
       metric: '6.28× Cooldown · 509× PC-UFNO',
       href: 'quantum-cfd-ml.html', cta: 'Explore Cryo-CFD × ML →',
-      col: '#6cb8d6', mode: 'tpms'
+      col: '#749c7e', mode: 'tpms'
     },
     {
       exp: -9, short: '10⁻⁹ m · Kapitza', kicker: 'Quantum Interface Impedance · 10⁻⁹ m',
@@ -83,7 +83,7 @@
       inv: 'Harmonic Interfacial Flux Continuity (< 10⁻⁸)',
       metric: '+2.72 K Discrete Boundary Jump',
       href: 'quantum-lab.html#bridge', cta: 'Open 18 K Phonon Bridge →',
-      col: '#38bdf8', mode: 'kapitza'
+      col: '#b87a4b', mode: 'kapitza'
     },
     {
       exp: -15, short: '10⁻¹⁵ m · QFT RG', kicker: 'Quantum Field Theory & Renormalization · 10⁻¹⁵ m',
@@ -93,7 +93,7 @@
       inv: 'Ward Identities & Symplectic Volume Form',
       metric: '50-Digit Symbolic Verification',
       href: 'quantum-worlds.html#regime-2', cta: 'Explore RG & QFT →',
-      col: '#9a88d4', mode: 'rg'
+      col: '#cfa05a', mode: 'rg'
     },
     {
       exp: -35, short: '10⁻³⁵ m · Planck', kicker: 'String Compactification & UV Completion · 10⁻³⁵ m',
@@ -103,7 +103,7 @@
       inv: 'Exact Uniformization θ(y) · 6,400 Flux Scan',
       metric: 'arXiv:2611.08491 · 3D Atlas',
       href: 'research/kahler-stability-wall/', cta: 'Open 3D Kähler Atlas →',
-      col: '#e3a764', mode: 'planck'
+      col: '#d4563e', mode: 'planck'
     }
   ];
 
@@ -252,14 +252,14 @@
     const cy = h * 0.5 + (ptr.active ? (ptr.y - 0.5) * 14 : 0);
     const R = Math.min(w, h) * 0.36;
 
-    // Deep obsidian field with soft regime-matched optical nebula glow (Solar Gold / Cryo Cerulean)
-    ctx.fillStyle = '#05060a';
+    // Warm lampblack plate with subtle copperplate ochre/olive aura (zero AI blue)
+    ctx.fillStyle = '#12100e';
     ctx.fillRect(0, 0, w, h);
-    const coolRegime = activeRegime.mode === 'tpms' || activeRegime.mode === 'kapitza' || activeRegime.mode === 'mhd' || activeRegime.mode === 'rg';
+    const oliveRegime = activeRegime.mode === 'tpms' || activeRegime.mode === 'kapitza' || activeRegime.mode === 'mhd';
     const neb = ctx.createRadialGradient(cx, cy, R * 0.08, cx, cy, Math.max(w, h) * 0.62);
-    neb.addColorStop(0, coolRegime ? 'rgba(104, 197, 232, 0.16)' : 'rgba(235, 181, 104, 0.16)');
-    neb.addColorStop(0.5, coolRegime ? 'rgba(104, 197, 232, 0.05)' : 'rgba(235, 181, 104, 0.05)');
-    neb.addColorStop(1, 'rgba(5, 6, 10, 0)');
+    neb.addColorStop(0, oliveRegime ? 'rgba(116, 156, 126, 0.14)' : 'rgba(207, 160, 90, 0.14)');
+    neb.addColorStop(0.5, oliveRegime ? 'rgba(116, 156, 126, 0.04)' : 'rgba(212, 86, 62, 0.05)');
+    neb.addColorStop(1, 'rgba(18, 16, 14, 0)');
     ctx.fillStyle = neb;
     ctx.fillRect(0, 0, w, h);
 
@@ -361,13 +361,13 @@
         ctx.stroke();
       }
     } else if (mode === 'gpu') {
-      // 3D isometric stacked HBM tiers + hot-spot isotherms
+      // 3D isometric stacked HBM tiers + hot-spot isotherms (Ochre -> Vermilion)
       const tiers = 7;
       for (let k = 0; k < tiers; k++) {
         const y = cy + 65 - k * 19;
         const heat = k / (tiers - 1);
-        ctx.fillStyle = `rgba(${Math.round(70 + 165 * heat)}, ${Math.round(140 - 40 * heat)}, ${Math.round(200 - 130 * heat)}, 0.28)`;
-        ctx.strokeStyle = heat > 0.6 ? '#e3a764' : '#6cb8d6';
+        ctx.fillStyle = `rgba(${Math.round(115 + 110 * heat)}, ${Math.round(145 - 65 * heat)}, ${Math.round(112 - 58 * heat)}, 0.28)`;
+        ctx.strokeStyle = heat > 0.55 ? '#d4563e' : '#749c7e';
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(cx, y - 24);
@@ -385,8 +385,8 @@
         ctx.beginPath(); ctx.moveTo(cx + ox, cy + 68); ctx.lineTo(cx + ox, cy - 55); ctx.stroke();
       });
     } else if (mode === 'tpms') {
-      // Gyroid minimal surface contour lines + advected coolant particles
-      ctx.strokeStyle = 'rgba(108, 184, 214, 0.55)';
+      // Gyroid minimal surface contour lines (Botanical Olive Verdigris)
+      ctx.strokeStyle = 'rgba(116, 156, 126, 0.62)';
       ctx.lineWidth = 1.4;
       for (let j = -5; j <= 5; j++) {
         ctx.beginPath();
@@ -399,12 +399,12 @@
         ctx.stroke();
       }
     } else if (mode === 'kapitza') {
-      // Solid-Helium Kapitza discontinuous step & phonon reflection
-      ctx.fillStyle = 'rgba(212, 155, 84, 0.12)';
+      // Solid-Helium Kapitza discontinuous step & phonon reflection (Ochre / Olive Verdigris)
+      ctx.fillStyle = 'rgba(207, 160, 90, 0.12)';
       ctx.fillRect(0, 0, cx, h);
-      ctx.fillStyle = 'rgba(56, 189, 248, 0.12)';
+      ctx.fillStyle = 'rgba(116, 156, 126, 0.12)';
       ctx.fillRect(cx, 0, w - cx, h);
-      ctx.strokeStyle = '#38bdf8';
+      ctx.strokeStyle = '#749c7e';
       ctx.setLineDash([4, 4]);
       ctx.beginPath(); ctx.moveTo(cx, 25); ctx.lineTo(cx, h - 35); ctx.stroke();
       ctx.setLineDash([]);
@@ -425,8 +425,8 @@
         ctx.beginPath(); ctx.arc(px, cy - 45 + k * 24, 3.2, 0, Math.PI * 2); ctx.fill();
       }
     } else if (mode === 'rg') {
-      // RG flow streamlines converging toward UV fixed point
-      ctx.strokeStyle = 'rgba(154, 136, 212, 0.65)';
+      // RG flow streamlines converging toward UV fixed point (Ochre & Vermilion)
+      ctx.strokeStyle = 'rgba(207, 160, 90, 0.65)';
       ctx.lineWidth = 1.5;
       for (let k = 0; k < 12; k++) {
         const ang0 = (k / 12) * Math.PI * 2 + t * 0.25;
@@ -441,7 +441,7 @@
         }
         ctx.stroke();
       }
-      ctx.fillStyle = '#9a88d4';
+      ctx.fillStyle = '#d4563e';
       ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
     } else {
       // Planck / Kähler stability wall saddle-node fold surface

@@ -9,7 +9,7 @@
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark light">
-  <script>try{var t=localStorage.getItem("theme")||"dark";document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script>try{var t=localStorage.getItem("theme")||"light";document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="canonical" href="https://www.swapnilsingh.co.in/">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Swapnil Kumar Singh">
@@ -34,13 +34,14 @@
   <link rel="stylesheet" href="assets/v3/site.css?v=289f7119">
   <link rel="stylesheet" href="assets/v3/kinetics.css?v=d7376e93">
   <link rel="stylesheet" href="assets/v3/upgrades.css?v=362c56db">
+  <link rel="stylesheet" href="assets/v3/monograph.css?v=36aa83a7">
   <script defer src="assets/v3/site.js?v=910f3b33"></script>
   <script defer src="assets/v3/kinetics.js?v=e7b1ea4a"></script>
   <script defer src="assets/v3/command-palette.js?v=1892e5a7"></script>
   <script defer src="assets/v3/inspire.js?v=e93cd41e"></script>
   <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>
-  <script defer src="assets/v3/powers-of-ten.js?v=6269eadd"></script>
-  <script defer src="assets/v3/ood-torture.js?v=2bd4f97d"></script>
+  <script defer src="assets/v3/powers-of-ten.js?v=7fb0db02"></script>
+  <script defer src="assets/v3/ood-torture.js?v=0cf856e8"></script>
   <script defer src="assets/v3/fold.js?v=84ae164d"></script>
   <script defer src="assets/v3/figures.js?v=84d05b6d"></script>
   <script defer src="assets/v3/twin.js?v=774aa406"></script>
@@ -49,7 +50,7 @@
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
-  <header class="site-header" data-transparent>
+  <header class="site-header">
     <div class="wrap">
       <a class="site-name" href="index.html">Swapnil Kumar Singh</a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i><span>Menu</span></button>
@@ -59,11 +60,10 @@
     </div>
   </header>
   <main id="main">
-    <section class="hero" aria-labelledby="name">
-      <div class="bh-stage" id="blackhole-entry" data-gateway-mode="portal"><canvas id="blackhole-gateway-canvas" aria-hidden="true"></canvas></div>
-      <div class="wrap">
-        <div class="hero-copy">
-          <p class="role">Engineer and Computational Physicist</p>
+    <section class="folio-hero" aria-labelledby="name">
+      <div class="wrap folio-hero-grid">
+        <div>
+          <p class="folio-kicker">Florence · MMXXVI · Engineer and Computational Physicist</p>
           <h1 id="name">Swapnil Kumar Singh</h1>
           <p class="lede">I design and validate numerical solvers, multiphysics and CFD simulations, and Bayesian inference pipelines, bridging mechanical engineering and theoretical physics to test complex models against data.</p>
           <div class="actions">
@@ -72,60 +72,76 @@
           </div>
           <p class="hero-meta">Florence, Italy (CET) · Available for engineering simulation sprints, Bayesian and scientific computing consulting, and research collaborations</p>
         </div>
+        <figure class="plate-frame" style="margin:0">
+          <div class="plate-meta-top"><span><strong>PLATE I</strong> · SCHWARZSCHILD NULL GEODESICS</span><span>r / r_s · θ = 85°</span></div>
+          <div class="plate-viewport">
+            <div class="bh-stage" id="blackhole-entry" data-gateway-mode="portal"><canvas id="blackhole-gateway-canvas" aria-hidden="true"></canvas></div>
+            <div class="plate-ticks" aria-hidden="true"></div>
+          </div>
+          <figcaption class="plate-caption"><strong>FIG. 0.1</strong><span>Real-time WebGL2 geodesic lensing &amp; magnetized disk emission.</span></figcaption>
+        </figure>
       </div>
     </section>
 
     <section class="band" aria-label="Record in numbers"><div class="wrap"><dl class="metrics " aria-label="Record in numbers"><div><dt>papers, manuscripts and talks<span class="sr-only">: </span></dt><dd>30+</dd></div><div><dt>citations across Google Scholar and INSPIRE-HEP<span class="sr-only">: </span></dt><dd>110+</dd></div><div><dt>research and engineering projects<span class="sr-only">: </span></dt><dd>25+</dd></div><div><dt>research groups in 7 countries<span class="sr-only">: </span></dt><dd>15+</dd></div><div><dt>competitive research funding (~€26k)<span class="sr-only">: </span></dt><dd>₹2.36M</dd></div></dl></div></section>
 
     <section class="section section-tight" aria-labelledby="tracks-h">
-      <div class="wrap">
-        <h2 class="sr-only" id="tracks-h">Navigation paths</h2>
-        <div class="lens-grid">
-          <article class="lens-card">
-            <div>
-              <p class="lens-kicker">01 · Engineering &amp; Hardware</p>
-              <h3>Conserved CFD &amp; Surrogates</h3>
-              <p>&lt;10⁻⁸ FVM solvers, 0.05 ms POD/FNO surrogates, and fail-closed OOD gates.</p>
-            </div>
-            <div class="lens-links">
-              <a href="#tab-ood">OOD Test</a>
-              <a href="services.html#roi-calc">ROI Model</a>
-              <a href="impact.html">Impact</a>
-            </div>
-          </article>
-          <article class="lens-card">
-            <div>
-              <p class="lens-kicker">02 · Physics &amp; Research</p>
-              <h3>Cosmology &amp; Stability Walls</h3>
-              <p>String compactifications, supergravity inflation, quantum phase space, and JWST statistics.</p>
-            </div>
-            <div class="lens-links">
-              <a href="#tab-powers">61-Decade Zoom</a>
-              <a href="publications.html">30+ Papers</a>
-              <a href="quantum-lab.html">Multiphysics Lab</a>
-            </div>
-          </article>
-          <article class="lens-card">
-            <div>
-              <p class="lens-kicker">03 · Advisory &amp; Vetted Briefs</p>
-              <h3>Credentials &amp; Dossier</h3>
-              <p>8 verified domains, international appointments, and a browser-decrypted NDA dossier.</p>
-            </div>
-            <div class="lens-links">
-              <a href="about.html">About &amp; CV</a>
-              <a href="private.html">Dossier</a>
-              <a href="contact.html#inquire">Contact</a>
-            </div>
-          </article>
+      <div class="wrap tufte-spread">
+        <div>
+          <h2 class="sr-only" id="tracks-h">Core disciplines</h2>
+          <ol class="folio-disciplines">
+            <li>
+              <span class="folio-roman">I.</span>
+              <div>
+                <h3>Conserved CFD, Neural Operators &amp; Hardware</h3>
+                <p>Coupled C++17 and OpenFOAM solvers verified to &lt;10⁻⁸ discrete residuals, paired with 0.05 ms POD/FNO surrogates and fail-closed OOD gates.</p>
+                <div class="folio-inline-links"><a href="#tab-ood">OOD Stress Test</a><a href="services.html#roi-calc">ROI Estimator</a><a href="impact.html">Commercial Impact</a></div>
+              </div>
+            </li>
+            <li>
+              <span class="folio-roman">II.</span>
+              <div>
+                <h3>Cosmology, Stability Walls &amp; Inference</h3>
+                <p>Analytical and high-precision numerical work across string compactification stability boundaries, supergravity inflation, and JWST statistics.</p>
+                <div class="folio-inline-links"><a href="#tab-powers">61-Decade Scale</a><a href="publications.html">30+ Publications</a><a href="quantum-lab.html">Multiphysics Lab</a></div>
+              </div>
+            </li>
+            <li>
+              <span class="folio-roman">III.</span>
+              <div>
+                <h3>Credentials, Grants &amp; Encrypted Dossier</h3>
+                <p>Eight verified technical domains, international research appointments across four countries, and a locally decrypted NDA client dossier.</p>
+                <div class="folio-inline-links"><a href="about.html">About &amp; CV</a><a href="private.html">Encrypted Dossier</a><a href="contact.html#inquire">Contact</a></div>
+              </div>
+            </li>
+          </ol>
         </div>
+        <aside class="tufte-margin" aria-label="Editorial note on methodology">
+          <span class="tufte-margin-k">MARGIN NOTE · FIG. 1</span>
+          <div class="plotter-fig"><svg viewBox="0 0 320 210" role="img" aria-label="Pen-plotter diagram of saddle-node stability fold and geodesic rays">
+      <line x1="24" y1="176" x2="298" y2="176" stroke="var(--rule-2)" stroke-width="1"/>
+      <line x1="24" y1="22" x2="24" y2="176" stroke="var(--rule-2)" stroke-width="1"/>
+      <path d="M24 148 Q95 148 145 104 T292 34" fill="none" stroke="var(--olive)" stroke-width="1.35" stroke-dasharray="4 3"/>
+      <path d="M36 164 C96 42, 168 184, 286 44" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+      <path d="M36 142 C108 72, 178 156, 286 68" fill="none" stroke="var(--disk)" stroke-width="1.6"/>
+      <circle cx="158" cy="112" r="4" fill="var(--disk)"/>
+      <circle cx="102" cy="96" r="3.5" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.3"/>
+      <line x1="158" y1="112" x2="158" y2="176" stroke="var(--disk)" stroke-width="1" stroke-dasharray="2 3"/>
+      <text x="32" y="34" font-family="var(--display)" font-style="italic" font-size="13" fill="var(--ink-2)">U(σ, a)</text>
+      <text x="165" y="110" font-family="var(--mono)" font-size="9.5" fill="var(--disk)">U_σ = U_σσ = 0</text>
+      <text x="220" y="164" font-family="var(--mono)" font-size="9" fill="var(--olive)">∇·q = 0</text>
+      <text x="278" y="192" font-family="var(--display)" font-style="italic" font-size="12" fill="var(--ink-3)">σ</text>
+    </svg></div>
+          <p><strong>One mathematical standard across 61 decades.</strong> Whether stabilizing a Kähler volume against anti-D3 uplift or arresting 32-Hi HBM thermal runaway, exact conservation laws and catastrophe geometry govern what survives out-of-distribution.</p>
+        </aside>
       </div>
     </section>
 
     <section class="section" id="motion" aria-labelledby="obs-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="obs-h">Interactive Observatory</h2><a class="text-link" href="quantum-lab.html">Full Multiphysics Lab</a></div>
+        <div class="section-head"><h2 class="section-title" id="obs-h">Plate II · Interactive Observatory</h2><a class="text-link" href="quantum-lab.html">Multiphysics Lab</a></div>
         <div class="motion" data-tabs>
-          <div class="tabs" role="tablist" aria-label="Interactive physics models"><button type="button" role="tab" id="tab-powers" aria-controls="panel-powers">01 · 61-Decade Scale</button><button type="button" role="tab" id="tab-ood" aria-controls="panel-ood">02 · Black-Box vs. Conserved AI</button><button type="button" role="tab" id="tab-thermal_twin" aria-controls="panel-thermal_twin">03 · Thermal Twin</button><button type="button" role="tab" id="tab-recollapse" aria-controls="panel-recollapse">04 · Recollapse</button><button type="button" role="tab" id="tab-lrd" aria-controls="panel-lrd">05 · Little Red Dots</button><button type="button" role="tab" id="tab-fold" aria-controls="panel-fold">06 · Kähler Wall</button></div>
+          <div class="tabs" role="tablist" aria-label="Interactive physics models"><button type="button" role="tab" id="tab-powers" aria-controls="panel-powers">I · 61-Decade Scale</button><button type="button" role="tab" id="tab-ood" aria-controls="panel-ood">II · Black-Box vs. Conserved AI</button><button type="button" role="tab" id="tab-thermal_twin" aria-controls="panel-thermal_twin">III · Thermal Twin</button><button type="button" role="tab" id="tab-recollapse" aria-controls="panel-recollapse">IV · Recollapse</button><button type="button" role="tab" id="tab-lrd" aria-controls="panel-lrd">V · Little Red Dots</button><button type="button" role="tab" id="tab-fold" aria-controls="panel-fold">VI · Kähler Wall</button></div>
 
           <div role="tabpanel" id="panel-powers" aria-labelledby="tab-powers">
             <div class="pot-shell" style="border:0;background:transparent" data-powers-of-ten>
@@ -133,7 +149,7 @@
                 <div class="pot-readout-scale" data-pot-scale>L ≈ 10²⁶ m<span data-pot-scale-sub>Observable Hubble horizon</span></div>
                 <button type="button" class="btn btn-primary" data-pot-play>▶ Guided 61-decade zoom</button>
               </div>
-              <div class="pot-grid" style="border:1px solid var(--rule);border-radius:var(--r-sm);overflow:hidden">
+              <div class="pot-grid" style="border:1px solid var(--rule);overflow:hidden">
                 <div class="pot-stage">
                   <canvas data-pot-canvas width="640" height="340" role="img" aria-label="Interactive visualization morphing across 61 orders of magnitude from cosmological horizon to Planck scale"></canvas>
                   <div class="pot-hud"><span data-pot-hud-l>log₁₀(L / m) = 26.0</span><span data-pot-hud-r>61 decades</span></div>
@@ -342,38 +358,44 @@
 
     <section class="section" aria-labelledby="work-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="work-h">Selected work</h2><a class="text-link" href="work.html">All 25 studies</a></div>
-        <ul class="work-grid"><li class="work-card"><a href="gpu-datacenter-physics.html">
-      <p class="card-kind">Engineering and simulation</p>
-      <p class="card-metric">+300%<span>stackable 3D memory tiers ≤ 85 °C (8-Hi → 32-Hi · 1,024 GB/brick)</span></p>
-      <h3>DiffCool-3D: Differentiable Datacenter Cooling × 32-Hi Storage Co-Design</h3>
-      <p class="card-org">Independent computational physics lab</p>
-    </a></li><li class="work-card"><a href="projects/thermal-digital-twin.html">
-      <p class="card-kind">Engineering and simulation</p>
-      <p class="card-metric">0.057%<span>energy-balance error vs. 3.27% black-box MLP</span></p>
-      <h3>Conservation-exact thermal digital twin with Bayesian fault diagnostics</h3>
-      <p class="card-org">Independent R&amp;D</p>
-    </a></li><li class="work-card"><a href="quantum-cfd-ml.html">
-      <p class="card-kind">Engineering and simulation</p>
-      <p class="card-metric">509×<span>speedup over coupled C++17 Cryo-CHT FVM (13.3 ms vs ~6.8 s)</span></p>
-      <h3>Cryogenic TPMS Superconducting Cavity CFD × Neural Operator</h3>
-      <p class="card-org">Independent computational multiphysics lab</p>
-    </a></li><li class="work-card"><a href="fusion-mhd-ml.html">
-      <p class="card-kind">Engineering and simulation</p>
-      <p class="card-metric">2,486×<span>speedup over 4-physics FVM (5.7 ms vs 14.1 s)</span></p>
-      <h3>Fusion HELIX-FCI Liquid-Metal Blanket MHD × GaugeCurl-FNO</h3>
-      <p class="card-org">Independent computational multiphysics lab</p>
-    </a></li><li class="work-card"><a href="projects/running-hubble.html">
-      <p class="card-kind">Data, inference and machine learning</p>
-      <p class="card-metric">3,714<span>supernovae in one covariance-aware fit</span></p>
-      <h3>Redshift tomography of the matter density with 3,714 supernovae</h3>
-      <p class="card-org">National Astronomical Observatory of Japan and ENEA–Sapienza University of Rome</p>
-    </a></li><li class="work-card"><a href="projects/little-red-dots.html">
-      <p class="card-kind">Data, inference and machine learning</p>
-      <p class="card-metric">455<span>little red dots selected by a gradient-boosted classifier</span></p>
-      <h3>The rise and fall of little red dots</h3>
-      <p class="card-org">University of Florence</p>
-    </a></li></ul>
+        <div class="section-head"><h2 class="section-title" id="work-h">Catalogue of Selected Work</h2><a class="text-link" href="work.html">All 25 studies</a></div>
+        <ol class="folio-catalogue"><li><a href="gpu-datacenter-physics.html">
+          <span class="cat-num">01</span>
+          <span class="cat-title"><strong>DiffCool-3D: Differentiable Datacenter Cooling × 32-Hi Storage Co-Design</strong><span>Can GPU-portable differentiable FVM co-design break the electro-thermal-retention runaway ceiling locking future 3D HBM and near-storage modules at 8-Hi?</span></span>
+          <span class="cat-metric">+300%<small>stackable 3D memory tiers ≤ 85 °C (8-Hi → 32-Hi · 1,024 GB/brick)</small></span>
+          <span class="cat-meta">Engineering and simulation · 2026</span>
+          <span class="cat-arrow" aria-hidden="true">→</span>
+        </a></li><li><a href="projects/thermal-digital-twin.html">
+          <span class="cat-num">02</span>
+          <span class="cat-title"><strong>Conservation-exact thermal digital twin with Bayesian fault diagnostics</strong><span>Can a physics-constrained surrogate replace hours of conjugate heat-transfer CFD with near-zero energy leakage, diagnose hidden TIM and fouling faults from sparse sensors, and flag when not to trust itself?</span></span>
+          <span class="cat-metric">0.057%<small>energy-balance error vs. 3.27% black-box MLP</small></span>
+          <span class="cat-meta">Engineering and simulation · 2026</span>
+          <span class="cat-arrow" aria-hidden="true">→</span>
+        </a></li><li><a href="quantum-cfd-ml.html">
+          <span class="cat-num">03</span>
+          <span class="cat-title"><strong>Cryogenic TPMS Superconducting Cavity CFD × Neural Operator</strong><span>Can a physics-conserved neural operator generalize across 3D cryogenic TPMS cooling topologies while preserving coupled enthalpy balance and Kapitza interface jumps?</span></span>
+          <span class="cat-metric">509×<small>speedup over coupled C++17 Cryo-CHT FVM (13.3 ms vs ~6.8 s)</small></span>
+          <span class="cat-meta">Engineering and simulation · 2026</span>
+          <span class="cat-arrow" aria-hidden="true">→</span>
+        </a></li><li><a href="fusion-mhd-ml.html">
+          <span class="cat-num">04</span>
+          <span class="cat-title"><strong>Fusion HELIX-FCI Liquid-Metal Blanket MHD × GaugeCurl-FNO</strong><span>How can an operator surrogate preserve exact divergence-free velocity and induced current while resolving coupled thermo-elastic blanket stress?</span></span>
+          <span class="cat-metric">2,486×<small>speedup over 4-physics FVM (5.7 ms vs 14.1 s)</small></span>
+          <span class="cat-meta">Engineering and simulation · 2026</span>
+          <span class="cat-arrow" aria-hidden="true">→</span>
+        </a></li><li><a href="projects/running-hubble.html">
+          <span class="cat-num">05</span>
+          <span class="cat-title"><strong>Redshift tomography of the matter density with 3,714 supernovae</strong><span>Do cosmological parameters inferred from Type Ia supernovae drift with redshift, and is the drift real or an artefact of the analysis?</span></span>
+          <span class="cat-metric">3,714<small>supernovae in one covariance-aware fit</small></span>
+          <span class="cat-meta">Data, inference and machine learning · March – September 2026</span>
+          <span class="cat-arrow" aria-hidden="true">→</span>
+        </a></li><li><a href="projects/little-red-dots.html">
+          <span class="cat-num">06</span>
+          <span class="cat-title"><strong>The rise and fall of little red dots</strong><span>Is the decline of little red dots at the highest redshifts real, or an artefact of incomplete selection?</span></span>
+          <span class="cat-metric">455<small>little red dots selected by a gradient-boosted classifier</small></span>
+          <span class="cat-meta">Data, inference and machine learning · 2026</span>
+          <span class="cat-arrow" aria-hidden="true">→</span>
+        </a></li></ol>
       </div>
     </section>
 
@@ -381,12 +403,12 @@
       <div class="wrap">
         <div class="editorial-split">
           <div>
-            <div class="section-head"><h2 class="section-title" id="papers-h">Selected publications</h2><a class="text-link" href="publications.html">All 30+ outputs</a></div>
+            <div class="section-head"><h2 class="section-title" id="papers-h">Selected Publications</h2><a class="text-link" href="publications.html">All 30+ outputs</a></div>
             <ol class="refs"><li class="ref" data-solo="0"><div><span class="t"><a href="https://arxiv.org/abs/2506.15407">What new physics can we extract from inflation using the ACT DR6 and DESI DR2 observations?</a></span><span class="a">S. Choudhury, G. Bauyrzhan, <b>S. K. Singh</b>, K. Yerzhanov</span><span class="v"><span><i>J. High Energy Astrophys.</i> 54, 100656 (2026)</span><span><a href="https://arxiv.org/abs/2506.15407">arXiv:2506.15407</a></span><span><a href="https://doi.org/10.1016/j.jheap.2026.100656">DOI</a></span><span class="cites" data-cites="2506.15407 10.1016/j.jheap.2026.100656" hidden></span></span></div></li><li class="ref" data-solo="1"><div><span class="t"><a href="https://arxiv.org/abs/2511.05545">Symmetry-protected α-attractor hybrid inflation in supergravity and constraints from ACT DR6 and DESI DR2</a></span><span class="a"><b>S. K. Singh</b></span><span class="v"><span><i>Phys. Dark Univ.</i> 53 (2026)</span><span><a href="https://arxiv.org/abs/2511.05545">arXiv:2511.05545</a></span><span class="cites" data-cites="2511.05545" hidden></span></span></div></li><li class="ref" data-solo="0"><div><span class="t"><a href="https://doi.org/10.1016/j.aop.2026.170708">Covariant Hamilton phase-space deformation of relativistic generalized uncertainty principle kinematics: analytical solutions and observables of dynamically closed and testable inflation</a></span><span class="a"><b>S. K. Singh</b>, S. O. Allehabi, A. A. Alshehri, M. Nasar, A. F. El-Sherif, A. N. Tawfik</span><span class="v"><span><i>Ann. Phys.</i> 495, 170708 (2026)</span><span><a href="https://doi.org/10.1016/j.aop.2026.170708">DOI</a></span><span class="cites" data-cites="10.1016/j.aop.2026.170708" hidden></span></span></div></li><li class="ref" data-solo="0"><div><span class="t"><a href="https://doi.org/10.1016/j.jheap.2026.100672">Emergent cosmology in causal dissipative f(T) gravity</a></span><span class="a"><b>S. K. Singh</b>, S. S. Mishra, P. K. Sahoo</span><span class="v"><span><i>J. High Energy Astrophys.</i> 54, 100672 (2026)</span><span><a href="https://doi.org/10.1016/j.jheap.2026.100672">DOI</a></span><span class="cites" data-cites="10.1016/j.jheap.2026.100672" hidden></span></span></div></li></ol>
           </div>
           <div>
-            <div class="section-head"><h2 class="section-title" id="essays-h">Technical essays</h2><a class="text-link" href="essays.html">All essays</a></div>
-            <ul class="essay-index"><li><a href="essays/why-neural-pdes-fail-ood.html"><span class="essay-tag">Scientific Machine Learning · Conservation Laws</span><h3>Why Pure Neural PDEs Fail Out-of-Distribution — and How Exact Conservation Laws Fix Them</h3><p>How algebraic enthalpy projection cuts surrogate energy leak 57× and stops OOD hallucinations.</p></a></li><li><a href="essays/32-hi-hbm-thermal-runaway.html"><span class="essay-tag">AI Hardware · Differentiable Multiphysics</span><h3>Inside a 32-Hi HBM Thermal Runaway: The Coupled Electro-Thermal Feedback AI Hardware Teams Miss</h3><p>Arrhenius leakage, DRAM refresh feedback, and O(1) IFT adjoints breaking the 8-Hi thermal wall.</p></a></li><li><a href="essays/string-compactifications-numerical-stability.html"><span class="essay-tag">Theoretical Physics → Numerical Engineering</span><h3>What String Compactifications Taught Me About Numerical Stability in Engineering Solvers</h3><p>How saddle-node Kähler walls and Schur-complement poles mirror stiff multiphysics solvers.</p></a></li></ul>
+            <div class="section-head"><h2 class="section-title" id="essays-h">Technical Notes</h2><a class="text-link" href="essays.html">All essays</a></div>
+            <ul class="essay-index"><li><a href="essays/why-neural-pdes-fail-ood.html"><span class="essay-tag">Note I · Scientific Machine Learning · Conservation Laws</span><h3>Why Pure Neural PDEs Fail Out-of-Distribution — and How Exact Conservation Laws Fix Them</h3><p>How algebraic enthalpy projection cuts surrogate energy leak 57× and stops OOD hallucinations.</p></a></li><li><a href="essays/32-hi-hbm-thermal-runaway.html"><span class="essay-tag">Note II · AI Hardware · Differentiable Multiphysics</span><h3>Inside a 32-Hi HBM Thermal Runaway: The Coupled Electro-Thermal Feedback AI Hardware Teams Miss</h3><p>Arrhenius leakage, DRAM refresh feedback, and O(1) IFT adjoints breaking the 8-Hi thermal wall.</p></a></li><li><a href="essays/string-compactifications-numerical-stability.html"><span class="essay-tag">Note III · Theoretical Physics → Numerical Engineering</span><h3>What String Compactifications Taught Me About Numerical Stability in Engineering Solvers</h3><p>How saddle-node Kähler walls and Schur-complement poles mirror stiff multiphysics solvers.</p></a></li></ul>
           </div>
         </div>
         <div class="orgs"><h2>Research and engineering with</h2><ul><li>National Astronomical Observatory of Japan</li><li>Sapienza University of Rome</li><li>ENEA</li><li>University of Warsaw</li><li>National Tsing Hua University</li><li>BITS Pilani</li><li>Future University in Egypt</li><li>Dassault Systèmes</li><li>University of Florence</li></ul></div>

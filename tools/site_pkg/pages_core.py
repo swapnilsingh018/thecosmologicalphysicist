@@ -5,20 +5,31 @@ from .pages_essays import ESSAYS, ood_torture_block
 def build_home():
     selected = [p for p in pubs["articles"] if p.get("selected")][:4]
     featured = sorted([p for p in PROJECTS if p.get("featured")], key=lambda p: p["featured"])
-    cards = "".join(work_card(p) for p in featured)
+    catalogue_rows = ""
+    for i, p in enumerate(featured, 1):
+        top = p["results"][0] if p.get("results") else ("", "")
+        metric_html = f'<span class="cat-metric">{e(top[0])}<small>{e(top[1])}</small></span>' if top[0] else '<span class="cat-metric">—</span>'
+        meta = " · ".join(x for x in [FIELD_LABEL.get(p.get("kind"), ""), p.get("period", "")] if x)
+        catalogue_rows += f"""<li><a href="{project_href(p['slug'])}">
+          <span class="cat-num">{i:02d}</span>
+          <span class="cat-title"><strong>{e(p['title'])}</strong><span>{e(p['question'])}</span></span>
+          {metric_html}
+          <span class="cat-meta">{e(meta)}</span>
+          <span class="cat-arrow" aria-hidden="true">→</span>
+        </a></li>"""
     refs = "".join(ref(p) for p in selected)
     essay_rows = "".join(
-        f'<li><a href="essays/{es["slug"]}.html"><span class="essay-tag">{e(es["tag"])}</span><h3>{e(es["title"])}</h3><p>{e(es["dek"])}</p></a></li>'
-        for es in ESSAYS
+        f'<li><a href="essays/{es["slug"]}.html"><span class="essay-tag">Note {["I","II","III"][idx]} · {e(es["tag"])}</span><h3>{e(es["title"])}</h3><p>{e(es["dek"])}</p></a></li>'
+        for idx, es in enumerate(ESSAYS)
     )
     # Build unified observatory panels: Powers-of-Ten + OOD Torture Test + Thermal Twin + Cosmology/Fold
     obs_tabs = [
-        ("tab-powers", "panel-powers", "01 · 61-Decade Scale"),
-        ("tab-ood", "panel-ood", "02 · Black-Box vs. Conserved AI"),
-        ("tab-thermal_twin", "panel-thermal_twin", "03 · Thermal Twin"),
-        ("tab-recollapse", "panel-recollapse", "04 · Recollapse"),
-        ("tab-lrd", "panel-lrd", "05 · Little Red Dots"),
-        ("tab-fold", "panel-fold", "06 · Kähler Wall"),
+        ("tab-powers", "panel-powers", "I · 61-Decade Scale"),
+        ("tab-ood", "panel-ood", "II · Black-Box vs. Conserved AI"),
+        ("tab-thermal_twin", "panel-thermal_twin", "III · Thermal Twin"),
+        ("tab-recollapse", "panel-recollapse", "IV · Recollapse"),
+        ("tab-lrd", "panel-lrd", "V · Little Red Dots"),
+        ("tab-fold", "panel-fold", "VI · Kähler Wall"),
     ]
     obs_tab_html = "".join(f'<button type="button" role="tab" id="{tid}" aria-controls="{pid}">{lbl}</button>' for tid, pid, lbl in obs_tabs)
 
@@ -36,12 +47,27 @@ def build_home():
           {figure_block(k)}
         </div>"""
 
+    # Bespoke pen-plotter SVG marginalia illustration (saddle-node fold & conservation caustic)
+    plotter_svg = """<svg viewBox="0 0 320 210" role="img" aria-label="Pen-plotter diagram of saddle-node stability fold and geodesic rays">
+      <line x1="24" y1="176" x2="298" y2="176" stroke="var(--rule-2)" stroke-width="1"/>
+      <line x1="24" y1="22" x2="24" y2="176" stroke="var(--rule-2)" stroke-width="1"/>
+      <path d="M24 148 Q95 148 145 104 T292 34" fill="none" stroke="var(--olive)" stroke-width="1.35" stroke-dasharray="4 3"/>
+      <path d="M36 164 C96 42, 168 184, 286 44" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+      <path d="M36 142 C108 72, 178 156, 286 68" fill="none" stroke="var(--disk)" stroke-width="1.6"/>
+      <circle cx="158" cy="112" r="4" fill="var(--disk)"/>
+      <circle cx="102" cy="96" r="3.5" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.3"/>
+      <line x1="158" y1="112" x2="158" y2="176" stroke="var(--disk)" stroke-width="1" stroke-dasharray="2 3"/>
+      <text x="32" y="34" font-family="var(--display)" font-style="italic" font-size="13" fill="var(--ink-2)">U(σ, a)</text>
+      <text x="165" y="110" font-family="var(--mono)" font-size="9.5" fill="var(--disk)">U_σ = U_σσ = 0</text>
+      <text x="220" y="164" font-family="var(--mono)" font-size="9" fill="var(--olive)">∇·q = 0</text>
+      <text x="278" y="192" font-family="var(--display)" font-style="italic" font-size="12" fill="var(--ink-3)">σ</text>
+    </svg>"""
+
     body = f"""
-    <section class="hero" aria-labelledby="name">
-      <div class="bh-stage" id="blackhole-entry" data-gateway-mode="portal"><canvas id="blackhole-gateway-canvas" aria-hidden="true"></canvas></div>
-      <div class="wrap">
-        <div class="hero-copy">
-          <p class="role">{e(profile["title"])}</p>
+    <section class="folio-hero" aria-labelledby="name">
+      <div class="wrap folio-hero-grid">
+        <div>
+          <p class="folio-kicker">Florence · MMXXVI · {e(profile["title"])}</p>
           <h1 id="name">{e(NAME)}</h1>
           <p class="lede">{e(profile["lede"])}</p>
           <div class="actions">
@@ -50,58 +76,61 @@ def build_home():
           </div>
           <p class="hero-meta">{e(profile["availability"])}</p>
         </div>
+        <figure class="plate-frame" style="margin:0">
+          <div class="plate-meta-top"><span><strong>PLATE I</strong> · SCHWARZSCHILD NULL GEODESICS</span><span>r / r_s · θ = 85°</span></div>
+          <div class="plate-viewport">
+            <div class="bh-stage" id="blackhole-entry" data-gateway-mode="portal"><canvas id="blackhole-gateway-canvas" aria-hidden="true"></canvas></div>
+            <div class="plate-ticks" aria-hidden="true"></div>
+          </div>
+          <figcaption class="plate-caption"><strong>FIG. 0.1</strong><span>Real-time WebGL2 geodesic lensing &amp; magnetized disk emission.</span></figcaption>
+        </figure>
       </div>
     </section>
 
     <section class="band" aria-label="Record in numbers"><div class="wrap">{metrics_band()}</div></section>
 
     <section class="section section-tight" aria-labelledby="tracks-h">
-      <div class="wrap">
-        <h2 class="sr-only" id="tracks-h">Navigation paths</h2>
-        <div class="lens-grid">
-          <article class="lens-card">
-            <div>
-              <p class="lens-kicker">01 · Engineering &amp; Hardware</p>
-              <h3>Conserved CFD &amp; Surrogates</h3>
-              <p>&lt;10⁻⁸ FVM solvers, 0.05 ms POD/FNO surrogates, and fail-closed OOD gates.</p>
-            </div>
-            <div class="lens-links">
-              <a href="#tab-ood">OOD Test</a>
-              <a href="services.html#roi-calc">ROI Model</a>
-              <a href="impact.html">Impact</a>
-            </div>
-          </article>
-          <article class="lens-card">
-            <div>
-              <p class="lens-kicker">02 · Physics &amp; Research</p>
-              <h3>Cosmology &amp; Stability Walls</h3>
-              <p>String compactifications, supergravity inflation, quantum phase space, and JWST statistics.</p>
-            </div>
-            <div class="lens-links">
-              <a href="#tab-powers">61-Decade Zoom</a>
-              <a href="publications.html">{OUTPUTS} Papers</a>
-              <a href="quantum-lab.html">Multiphysics Lab</a>
-            </div>
-          </article>
-          <article class="lens-card">
-            <div>
-              <p class="lens-kicker">03 · Advisory &amp; Vetted Briefs</p>
-              <h3>Credentials &amp; Dossier</h3>
-              <p>8 verified domains, international appointments, and a browser-decrypted NDA dossier.</p>
-            </div>
-            <div class="lens-links">
-              <a href="about.html">About &amp; CV</a>
-              <a href="private.html">Dossier</a>
-              <a href="contact.html#inquire">Contact</a>
-            </div>
-          </article>
+      <div class="wrap tufte-spread">
+        <div>
+          <h2 class="sr-only" id="tracks-h">Core disciplines</h2>
+          <ol class="folio-disciplines">
+            <li>
+              <span class="folio-roman">I.</span>
+              <div>
+                <h3>Conserved CFD, Neural Operators &amp; Hardware</h3>
+                <p>Coupled C++17 and OpenFOAM solvers verified to &lt;10⁻⁸ discrete residuals, paired with 0.05 ms POD/FNO surrogates and fail-closed OOD gates.</p>
+                <div class="folio-inline-links"><a href="#tab-ood">OOD Stress Test</a><a href="services.html#roi-calc">ROI Estimator</a><a href="impact.html">Commercial Impact</a></div>
+              </div>
+            </li>
+            <li>
+              <span class="folio-roman">II.</span>
+              <div>
+                <h3>Cosmology, Stability Walls &amp; Inference</h3>
+                <p>Analytical and high-precision numerical work across string compactification stability boundaries, supergravity inflation, and JWST statistics.</p>
+                <div class="folio-inline-links"><a href="#tab-powers">61-Decade Scale</a><a href="publications.html">{OUTPUTS} Publications</a><a href="quantum-lab.html">Multiphysics Lab</a></div>
+              </div>
+            </li>
+            <li>
+              <span class="folio-roman">III.</span>
+              <div>
+                <h3>Credentials, Grants &amp; Encrypted Dossier</h3>
+                <p>Eight verified technical domains, international research appointments across four countries, and a locally decrypted NDA client dossier.</p>
+                <div class="folio-inline-links"><a href="about.html">About &amp; CV</a><a href="private.html">Encrypted Dossier</a><a href="contact.html#inquire">Contact</a></div>
+              </div>
+            </li>
+          </ol>
         </div>
+        <aside class="tufte-margin" aria-label="Editorial note on methodology">
+          <span class="tufte-margin-k">MARGIN NOTE · FIG. 1</span>
+          <div class="plotter-fig">{plotter_svg}</div>
+          <p><strong>One mathematical standard across 61 decades.</strong> Whether stabilizing a Kähler volume against anti-D3 uplift or arresting 32-Hi HBM thermal runaway, exact conservation laws and catastrophe geometry govern what survives out-of-distribution.</p>
+        </aside>
       </div>
     </section>
 
     <section class="section" id="motion" aria-labelledby="obs-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="obs-h">Interactive Observatory</h2><a class="text-link" href="quantum-lab.html">Full Multiphysics Lab</a></div>
+        <div class="section-head"><h2 class="section-title" id="obs-h">Plate II · Interactive Observatory</h2><a class="text-link" href="quantum-lab.html">Multiphysics Lab</a></div>
         <div class="motion" data-tabs>
           <div class="tabs" role="tablist" aria-label="Interactive physics models">{obs_tab_html}</div>
 
@@ -111,7 +140,7 @@ def build_home():
                 <div class="pot-readout-scale" data-pot-scale>L ≈ 10²⁶ m<span data-pot-scale-sub>Observable Hubble horizon</span></div>
                 <button type="button" class="btn btn-primary" data-pot-play>▶ Guided 61-decade zoom</button>
               </div>
-              <div class="pot-grid" style="border:1px solid var(--rule);border-radius:var(--r-sm);overflow:hidden">
+              <div class="pot-grid" style="border:1px solid var(--rule);overflow:hidden">
                 <div class="pot-stage">
                   <canvas data-pot-canvas width="640" height="340" role="img" aria-label="Interactive visualization morphing across 61 orders of magnitude from cosmological horizon to Planck scale"></canvas>
                   <div class="pot-hud"><span data-pot-hud-l>log₁₀(L / m) = 26.0</span><span data-pot-hud-r>61 decades</span></div>
@@ -161,8 +190,8 @@ def build_home():
 
     <section class="section" aria-labelledby="work-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="work-h">Selected work</h2><a class="text-link" href="work.html">All 25 studies</a></div>
-        <ul class="work-grid">{cards}</ul>
+        <div class="section-head"><h2 class="section-title" id="work-h">Catalogue of Selected Work</h2><a class="text-link" href="work.html">All 25 studies</a></div>
+        <ol class="folio-catalogue">{catalogue_rows}</ol>
       </div>
     </section>
 
@@ -170,11 +199,11 @@ def build_home():
       <div class="wrap">
         <div class="editorial-split">
           <div>
-            <div class="section-head"><h2 class="section-title" id="papers-h">Selected publications</h2><a class="text-link" href="publications.html">All {OUTPUTS} outputs</a></div>
+            <div class="section-head"><h2 class="section-title" id="papers-h">Selected Publications</h2><a class="text-link" href="publications.html">All {OUTPUTS} outputs</a></div>
             <ol class="refs">{refs}</ol>
           </div>
           <div>
-            <div class="section-head"><h2 class="section-title" id="essays-h">Technical essays</h2><a class="text-link" href="essays.html">All essays</a></div>
+            <div class="section-head"><h2 class="section-title" id="essays-h">Technical Notes</h2><a class="text-link" href="essays.html">All essays</a></div>
             <ul class="essay-index">{essay_rows}</ul>
           </div>
         </div>
@@ -183,7 +212,7 @@ def build_home():
     </section>
     {cta_band()}"""
     extra = '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>\n  <script defer src="assets/v3/powers-of-ten.js?v='+v("assets/v3/powers-of-ten.js")+'"></script>\n  <script defer src="assets/v3/ood-torture.js?v='+v("assets/v3/ood-torture.js")+'"></script>\n  <script defer src="assets/v3/fold.js?v='+v("assets/v3/fold.js")+'"></script>\n  <script defer src="assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>\n  <script defer src="assets/v3/twin.js?v='+v("assets/v3/twin.js")+'"></script>\n  <script defer src="assets/v3/guided-tours.js?v='+v("assets/v3/guided-tours.js")+'"></script>' + ld_graph(website=True, service=True, articles=[x for x in pubs["articles"] if x.get("selected")] + [ALL_PUBS["kahler-wall"]])
-    page("index.html", body, title=f"{NAME}, {profile['title']}", description=profile["lede"], transparent=True, extra=extra)
+    page("index.html", body, title=f"{NAME}, {profile['title']}", description=profile["lede"], transparent=False, extra=extra)
 
 
 def build_services():
