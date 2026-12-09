@@ -252,8 +252,15 @@
     const cy = h * 0.5 + (ptr.active ? (ptr.y - 0.5) * 14 : 0);
     const R = Math.min(w, h) * 0.36;
 
-    // Deep obsidian field
-    ctx.fillStyle = '#030407';
+    // Deep obsidian field with soft regime-matched optical nebula glow (Solar Gold / Cryo Cerulean)
+    ctx.fillStyle = '#05060a';
+    ctx.fillRect(0, 0, w, h);
+    const coolRegime = activeRegime.mode === 'tpms' || activeRegime.mode === 'kapitza' || activeRegime.mode === 'mhd' || activeRegime.mode === 'rg';
+    const neb = ctx.createRadialGradient(cx, cy, R * 0.08, cx, cy, Math.max(w, h) * 0.62);
+    neb.addColorStop(0, coolRegime ? 'rgba(104, 197, 232, 0.16)' : 'rgba(235, 181, 104, 0.16)');
+    neb.addColorStop(0.5, coolRegime ? 'rgba(104, 197, 232, 0.05)' : 'rgba(235, 181, 104, 0.05)');
+    neb.addColorStop(1, 'rgba(5, 6, 10, 0)');
+    ctx.fillStyle = neb;
     ctx.fillRect(0, 0, w, h);
 
     // Subtle logarithmic concentric scale grid + radial Powers-of-Ten warp streaks

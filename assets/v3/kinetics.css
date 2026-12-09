@@ -4,17 +4,17 @@
    Zero gimmick sliders, zero layout interference.
    ========================================================================== */
 
-/* Top-edge obsidian glass hairline progress */
+/* Top-edge luminous Solar Gold -> Cryo Cerulean progress filament */
 .site-header::after {
   content: "";
   position: absolute;
   left: 0;
   bottom: -1px;
-  height: 1px;
+  height: 2px;
   width: calc(var(--scroll, 0) * 100%);
-  background: var(--disk);
+  background: var(--grad-spectrum, var(--disk));
   pointer-events: none;
-  opacity: .55;
+  opacity: .9;
   transition: width .08s linear;
 }
 .site-header[data-transparent]:not(.is-solid):not(.is-open)::after { opacity: 0; }

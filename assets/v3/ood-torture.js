@@ -107,10 +107,12 @@
       ctx.stroke();
       ctx.setLineDash([]);
 
-      // Predicted profile curve (coral oscillation on Black-Box OOD vs emerald/gold lock on Conserved)
-      ctx.strokeStyle = isBlackBox ? (ood > 0.05 ? '#ff6b4a' : '#d49b54') : (ood > 0.05 ? '#d49b54' : '#4cae82');
-      ctx.lineWidth = 2.1;
-      ctx.beginPath();
+      // Predicted profile curve with Quanta-style luminous gradient area fill
+      const strokeCol = isBlackBox ? (ood > 0.05 ? '#f06b56' : '#ebb568') : (ood > 0.05 ? '#ebb568' : '#68c5e8');
+      const fillGrad = ctx.createLinearGradient(0, bandTop, 0, bandBot);
+      fillGrad.addColorStop(0, isBlackBox ? (ood > 0.05 ? 'rgba(240, 107, 86, 0.34)' : 'rgba(235, 181, 104, 0.24)') : (ood > 0.05 ? 'rgba(235, 181, 104, 0.28)' : 'rgba(104, 197, 232, 0.28)'));
+      fillGrad.addColorStop(1, 'rgba(5, 6, 10, 0)');
+      const pts = [];
       for (let i = 0; i <= 60; i++) {
         const u = i / 60;
         const d1 = Math.exp(-(((u - 0.30) ** 2) / 0.014));
@@ -119,10 +121,27 @@
         if (isBlackBox) {
           pr += 0.04 * Math.sin(u * 12) + ood * (0.34 * Math.sin(u * 22 + t * 2.4) - 0.22 * d2);
         }
-        const py = bandBot - Math.max(0.02, Math.min(1.02, pr)) * (bandBot - bandTop);
-        if (i === 0) ctx.moveTo(u * W, py); else ctx.lineTo(u * W, py);
+        pts.push([u * W, bandBot - Math.max(0.02, Math.min(1.02, pr)) * (bandBot - bandTop)]);
       }
+      ctx.beginPath();
+      ctx.moveTo(pts[0][0], bandBot);
+      pts.forEach(([px, py]) => ctx.lineTo(px, py));
+      ctx.lineTo(pts[pts.length - 1][0], bandBot);
+      ctx.closePath();
+      ctx.fillStyle = fillGrad;
+      ctx.fill();
+
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = 2.2;
+      ctx.beginPath();
+      pts.forEach(([px, py], i) => { if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py); });
       ctx.stroke();
+
+      // Luminous scanning tracer dot riding the profile curve
+      const scanIdx = Math.floor(((t * 14) % 60));
+      const [sx, sy] = pts[scanIdx];
+      ctx.fillStyle = strokeCol;
+      ctx.beginPath(); ctx.arc(sx, sy, 3.2, 0, Math.PI * 2); ctx.fill();
 
       // Animated escalation beacon on Conserved panel when OOD gate trips
       if (!isBlackBox && ood > 0.05) {
