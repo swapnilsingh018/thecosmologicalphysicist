@@ -39,7 +39,7 @@ def project_href(slug, prefix=""):
 
 # ---------------------------------------------------------------- shell
 NAV = [("research", "Research", "research.html"),
-       ("lab", "Multiphysics Lab", "lab.html"),
+       ("lab", "Invariant Lab", "lab.html"),
        ("about", "About & CV", "about.html")]
 
 
@@ -170,7 +170,7 @@ def footer(prefix=""):
     links = "".join(f'<li><a href="{e(l["href"])}">{e(l["label"])}</a></li>' for l in LINKS)
     core_pages = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in [
         ("All Research & Publications", "research.html"),
-        ("Multiphysics Lab", "lab.html"),
+        ("Invariant Lab", "lab.html"),
         ("Technical Essays", "essays.html"),
         ("About & Executive CV", "about.html"),
         ("Contact & Advisory", "contact.html"),
@@ -192,7 +192,7 @@ def footer(prefix=""):
         <a class="email" href="mailto:{EMAIL}">{EMAIL}</a>
       </div>
       <div><h3>Navigation</h3><ul>{core_pages}</ul></div>
-      <div><h3>Multiphysics Modules</h3><ul>{lab_modules}</ul></div>
+      <div><h3>Invariant Lab Modules</h3><ul>{lab_modules}</ul></div>
       <div><h3>Profiles</h3><ul>{links}</ul></div>
     </div>
     <div class="wrap bottom">
@@ -381,7 +381,7 @@ def constellation_block():
 def build_search_index():
     idx = [
         {"group": "Core Pages", "title": "All Research Work & Publication Ledger", "sub": "All 25 studies across physics, cosmology, astrophysics, engineering & multiphysics + 33 papers and talks", "tag": "Research", "href": "research.html", "keywords": "research all work studies papers publications cosmology engineering multiphysics"},
-        {"group": "Core Pages", "title": "Multiphysics & Physics Lab", "sub": "Unified laboratory: Cold-Plate Twin, Cryo-TPMS, Fusion MHD, DiffCool-3D, Kähler Wall, Recollapse, JWST, Wave DM", "tag": "Lab", "href": "lab.html", "keywords": "multiphysics lab simulator cold plate cryo fusion hbm kahler recollapse mcmc"},
+        {"group": "Core Pages", "title": "The Invariant Lab", "sub": "Conservation-exact solvers & physics models: Cold-Plate Twin, Cryo-TPMS, Fusion MHD, DiffCool-3D, Kähler Wall, Recollapse, JWST, Wave DM", "tag": "Lab", "href": "lab.html", "keywords": "invariant lab multiphysics simulator cold plate cryo fusion hbm kahler recollapse mcmc"},
         {"group": "Core Pages", "title": "About & Executive CV", "sub": "Biography, NTHU TEEP & BMSCE fellowships, institutional timeline, EUR/INR grants & printable PDF CV", "tag": "About", "href": "about.html", "keywords": "about bio cv fellowships teep frsa kothari florence"},
         {"group": "Core Pages", "title": "Contact, Collaborations & Engineering Advisory", "sub": "Academic collaborations, verification audits, conserved surrogates, NDA/IP terms & project intake", "tag": "Contact", "href": "contact.html", "keywords": "contact collaborate advisory audit surrogate nda brief"},
         {"group": "Multiphysics Lab Modules", "title": "Cold-Plate Conjugate Heat Transfer Digital Twin", "sub": "Live 5-member PyTorch POD surrogate, MCMC fault diagnostics & FVM validation bounds", "tag": "Continuum", "href": "index.html#cold-plate-twin", "keywords": "cold plate thermal twin ood trust gate mcmc validation bounds"},
@@ -563,9 +563,10 @@ def figure_block(key, prefix=""):
       <p class="fig-cap"><b>Analytical model and forecast.</b> Left: the suppression used in the paper, n<sub>ψ</sub>/n<sub>CDM</sub> = [1 + (M/M₀)<sup>−2</sup>]<sup>−1</sup> with M₀ = 2.4 × 10¹⁰ m₂₂<sup>−4/3</sup> M☉. Right: forecast 95% limits with all galaxy physics refitted.</p>
     </div>"""
     if key == "fold":
+        btn_html = '' if prefix == "__NO_LINK__" else f'<div class="actions"><a class="btn" href="{prefix}lab.html#kahler">Open the 3D model</a></div>'
         return f"""<div class="fig-panel fig-panel-fold"><div class="fig-plot">{fig_fold_interactive()}</div>
-      <div class="fig-read"><p>Drag <span class="math">a</span> toward zero. Near the wall the potential reduces to <span class="math">V = x<sup>3</sup>/3 − a x</span>: the minimum and the barrier close in on each other, the barrier height falls as <span class="math">a<sup>3/2</sup></span> and the curvature as <span class="math">a<sup>1/2</sup></span>.</p>
-      <div class="actions"><a class="btn" href="{prefix}lab.html#kahler">Open the 3D model</a></div></div>
+      <div class="fig-read"><p>Drag <span class="math">a</span> toward zero. Near the wall the potential reduces to <span class="math">V = x<sup>3</sup>/3 − a x</span> — the minimum and the barrier close in on each other, the barrier height falls as <span class="math">a<sup>3/2</sup></span> and the curvature as <span class="math">a<sup>1/2</sup></span>.</p>
+      {btn_html}</div>
       <p class="fig-cap"><b>Analytical model.</b> The normal form of the potential near the stability wall, from arXiv:2611.08491; no data are plotted.</p></div>"""
     if key == "thermal_twin":
         def sl(idx, lbl, aria_lbl, lo, hi, step, val, unit, dec=1):
@@ -606,7 +607,7 @@ def figure_block(key, prefix=""):
           </div>
           <div class="twin-controls">
             <div class="chips" data-twin-presets aria-label="Operating scenario presets"></div>
-            <details class="twin-params-acc" data-twin-accordion open>
+            <details class="twin-params-acc" data-twin-accordion>
               <summary>Adjust 10 Physical Parameters <span class="acc-hint">Power · Flow · Geometry · Faults</span></summary>
               <div class="twin-sliders">
                 {sl(0, "Package power Q", "Package thermal power in Watts", 900, 2950, 10, 1800, "W", 0)}
@@ -784,10 +785,10 @@ def _quantum_portal_bar(active_track, anchor_html=""):
     p_fus = ' aria-current="page"' if active_track == "fusion" else ""
     p_dc = ' aria-current="page"' if active_track == "datacenter" else ""
     return f"""
-    <nav class="qc-portal-bar monograph-subbar" aria-label="Multiphysics Lab module switcher">
+    <nav class="qc-portal-bar monograph-subbar" aria-label="Invariant Lab module switcher">
       <div class="wrap qc-portal-inner">
         <div class="qc-track-switch">
-          <a class="qc-track-pill" href="lab.html"{p_hub}>← Multiphysics Lab</a>
+          <a class="qc-track-pill" href="lab.html"{p_hub}>← Invariant Lab</a>
           <a class="qc-track-pill" href="quantum-cfd-ml.html"{p_cfd}>Cryo-TPMS CFD</a>
           <a class="qc-track-pill" href="fusion-mhd-ml.html"{p_fus}>Fusion MHD</a>
           <a class="qc-track-pill" href="gpu-datacenter-physics.html"{p_dc}>DiffCool-3D HBM</a>

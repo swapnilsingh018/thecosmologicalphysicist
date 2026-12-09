@@ -23,7 +23,7 @@ def build_home():
           <p class="lede">Research across early-universe cosmology, string compactifications, and observational inference — paired with verified C++/OpenFOAM multiphysics solvers and physics-constrained neural surrogates.</p>
           <div class="actions">
             <a class="btn btn-primary" href="research.html">All Research &amp; Papers</a>
-            <a class="btn" href="lab.html">Multiphysics Lab</a>
+            <a class="btn" href="lab.html">The Invariant Lab</a>
           </div>
           <p class="cinema-hero-status"><strong>Florence, Italy (CET)</strong> · Research Collaborations, Doctoral/Postdoctoral Exchange &amp; Technical Advisory</p>
         </div>
@@ -69,7 +69,7 @@ def build_home():
               <li><strong>Open-Source Multiphysics Benchmarks:</strong> Cryo-TPMS CFD × PC-UFNO (18–100 K), HELIX-FCI Fusion MHD × GaugeCurl-FNO, and DiffCool-3D stacked HBM.</li>
               <li><strong>Experimental &amp; Industrial Validation:</strong> Wind-tunnel bio-inspired airfoil aeroacoustics (−6 dB) and Dassault Systèmes orthotics (−5.5% mass, &gt; 10⁶ cycles).</li>
             </ul>
-            <div style="margin-top:.35rem"><a class="text-link" href="lab.html">Enter the verified Multiphysics Lab →</a></div>
+            <div style="margin-top:.35rem"><a class="text-link" href="lab.html">Enter The Invariant Lab →</a></div>
           </li>
         </ol>
       </div>
@@ -79,7 +79,7 @@ def build_home():
       <div class="wrap">
         <div class="section-head">
           <h2 class="section-title" id="twin-h">Live Verification Instrument · Cold-Plate Digital Twin</h2>
-          <a class="text-link" href="lab.html">Explore all 11 models in the Multiphysics Lab →</a>
+          <a class="text-link" href="lab.html">Explore all 11 models in The Invariant Lab →</a>
         </div>
         <p class="lab-lede" style="margin-top:0;margin-bottom:1.5rem">Browser-executed 5-member PyTorch POD-conserved surrogate paired with Metropolis–Hastings fault inversion: 0.057% mean energy-balance residual (&lt; 0.65 °C max T<sub>j</sub> deviation vs. 1.8M-cell OpenFOAM FVM across 1.0–2.5 kW single-phase liquid cooling).</p>
         {figure_block("thermal_twin")}
@@ -524,7 +524,7 @@ def build_research():
       <p class="lede">Every study, computational solver, peer-reviewed paper, arXiv preprint, and conference talk in one unified ledger — {len(PROJECTS)} technical studies, {len(arts)} peer-reviewed articles, {len(pre)} preprints, {len(rev)} submitted manuscripts, and {len(talks)} talks ({M["citations_display"]} citations).</p>
       <div class="actions">
         <a class="btn btn-primary" href="#publications">Jump to Publication Ledger ↓</a>
-        <a class="btn" href="lab.html">Open Multiphysics Lab</a>
+        <a class="btn" href="lab.html">The Invariant Lab</a>
         <a class="btn" href="about.html">Executive CV</a>
       </div>
     </div></section>
@@ -890,71 +890,119 @@ def build_lab():
     p_rec = BY_SLUG["recollapse"]
     p_lrd = BY_SLUG["little-red-dots"]
     p_wdm = BY_SLUG["wave-dark-matter"]
+    q_gci = json.loads((ROOT / "quantum-cfd/data/verification_gci.json").read_text("utf8"))
+    f_ver = json.loads((ROOT / "fusion-mhd/data/verification_gci.json").read_text("utf8"))
+    g_ver = json.loads((ROOT / "gpu-datacenter/data/verification.json").read_text("utf8"))
+
+    plates = [
+        (
+            "01", "coldplate", "C++17 FVM + OpenFOAM + POD", "0.057% Balance · 0.49% GCI",
+            "Cold-Plate CHT Digital Twin",
+            "∮<sub>∂Ω</sub> (ρ c<sub>p</sub> T u − k ∇T)·n dS = Q<sub>die</sub>",
+            "Split-flow dual-die copper cold plate surrogate (0.05 ms) paired with 6-sensor Metropolis–Hastings fault inversion and calibrated Mahalanobis OOD gating.",
+            "Single-phase water/glycol, Q ∈ [1.0, 2.5] kW, 1.5–4.5 L/min, T_in ∈ [25, 45] °C; validated against 1.8M-cell OpenFOAM chtMultiRegionSimpleFoam (0.49% GCI, 94.7% ID certification).",
+            "Single-phase liquid cooling only; queries outside certified envelope are flagged by the epistemic/Mahalanobis gate and escalated to FVM.",
+            "0.05 ms · 94.7% ID cert",
+            "#twin-inline", "Run Live Workbench ↓",
+        ),
+        (
+            "02", "cryo", "2D Multigrid NS · 384×128", f"{q_gci['roache_gci']['dp_pa']['gci_fine_pct']:.2f}% ΔP GCI · {q_gci['grids']['fine_384x128']['div_rms']:.2e} div",
+            "Cryo-TPMS CFD × PC-UFNO",
+            "q″ = (T<sub>s</sub> − T<sub>f</sub>) / R<sub>K</sub>(T) ,   C<sub>v</sub> ∝ (T / Θ<sub>D</sub>)³",
+            "Geometric multigrid incompressible Navier–Stokes on an STL-sliced helical gyroid coupled to Debye phonon freeze-out and interfacial Kapitza discontinuities (18–100 K gaseous He).",
+            f"Fine-grid 384×128 divergence RMS {q_gci['grids']['fine_384x128']['div_rms']:.2e} s⁻¹; Poiseuille energy balance {q_gci['poiseuille_check']['energy_bal_err']:.2e}; Roache ΔP GCI {q_gci['roache_gci']['dp_pa']['gci_fine_pct']:.2f}% across 156 verified simulations.",
+            "Laminar single-phase gaseous He (18–100 K, Re ≤ 600) on a 2D mid-plane channel slice. Two-phase boiling, radiation, and physical cryostat experiments are excluded.",
+            "18–100 K · 509× PC-UFNO",
+            "quantum-cfd-ml.html", "Open Full Monograph →",
+        ),
+        (
+            "03", "mhd", "2D Poloidal MHD · Curl Exact", f"{f_ver['hartmann_analytical']['hartmann_l2_err']*100:.2f}% Hartmann L₂ · ∇·(u,J)=0",
+            "HELIX-FCI Fusion Blanket MHD",
+            "ρ(u·∇)u = −∇p + ν∇²u + J × B ,   ∇·u = 0 ,   ∇·J = 0",
+            "Coupled liquid-metal PbLi magnetohydrodynamics (Hartmann scaling to 10 T), neutron DPA degradation, and plane-strain thermo-elasticity with curl-exact GaugeCurl-FNO.",
+            f"Hartmann analytical profile L₂ error {f_ver['hartmann_analytical']['hartmann_l2_err']*100:.2f}%; thermo-elastic bar check {f_ver['thermo_elastic_bar']['thermo_bar_err']:.1e}; discrete divergence zero by stream-function curl construction.",
+            "Reduced 2D poloidal duct cross-section; 3D manifold entry-length MHD pressure drops and reactor-scale economics are parametric models, not experimental tokamak data.",
+            "5.80× drag drop · 10 T Ha",
+            "fusion-mhd-ml.html", "Open Full Monograph →",
+        ),
+        (
+            "04", "hbm", "3-Tier FVM + IFT Adjoints", f"{g_ver['adjoint_check']['max_rel_err_eps']:.1e} Adjoint Err · {g_ver['roache_gci']['t_max_mem_c']['gci_fine_pct']:.2f}% GCI",
+            "DiffCool-3D · Stacked HBM Co-Design",
+            "∇·(k<sub>eff</sub> ∇T) + q<sub>leak</sub>(T) + q<sub>refresh</sub>(T) = 0",
+            "Differentiable 3-tier finite-volume solver optimizing spatially graded TPMS porosity and copper TSV density via O(1)-memory Implicit Function Theorem adjoints.",
+            f"Implicit adjoint vs. finite-difference relative error {g_ver['adjoint_check']['max_rel_err_eps']:.2e}; 3-tier Roache T_max GCI {g_ver['roache_gci']['t_max_mem_c']['gci_fine_pct']:.2f}%; discrete energy closure to machine tolerance.",
+            "Continuum effective-medium porous cold-plate model under single-phase liquid cooling (ASHRAE W30). Sub-micron ballistic phonon effects inside DRAM dies and boiling are excluded.",
+            "20-Hi → 32-Hi ≤ 85 °C",
+            "gpu-datacenter-physics.html", "Open Full Monograph →",
+        ),
+    ]
+
+    plates_html = "".join(
+        f"""<article class="inv-plate">
+          <div class="inv-plate-top"><span><strong>PLATE {num}</strong> · {e(scope_tag)}</span><span>{e(proof_tag)}</span></div>
+          <div class="inv-plate-vis"><canvas data-plate-canvas="{kind}" width="560" height="266" aria-hidden="true"></canvas></div>
+          <div class="inv-plate-body">
+            <h3>{e(title)}</h3>
+            <div class="inv-plate-eq">{eq_html}</div>
+            <p class="inv-plate-desc">{e(desc)}</p>
+            <details class="inv-plate-specs">
+              <summary>Verification Proof &amp; Validity Limits</summary>
+              <dl>
+                <div><dt>Verified Benchmark</dt><dd>{e(verif_txt)}</dd></div>
+                <div><dt>Explicit Physical Limitations</dt><dd>{e(limit_txt)}</dd></div>
+              </dl>
+            </details>
+            <div class="inv-plate-foot">
+              <span class="inv-plate-kpi">{e(kpi)}</span>
+              <a class="inv-plate-cta" href="{href}">{e(cta)}</a>
+            </div>
+          </div>
+        </article>"""
+        for num, kind, scope_tag, proof_tag, title, eq_html, desc, verif_txt, limit_txt, kpi, href, cta in plates
+    )
+
     body = f"""
-    <section class="page-head"><div class="wrap">
-      <h1>Multiphysics &amp; Physics Verification Lab</h1>
-      <p class="lede">Unified scientific workbench combining continuum CFD/MHD/thermal computational solvers, cosmology and field-theory models, and numerical verification primers. Every model states its exact governing equations, discretization, verified residuals, and physical validity boundaries.</p>
-      <div class="actions">
-        <a class="btn btn-primary" href="#continuum">Division I · Continuum Solvers ↓</a>
-        <a class="btn" href="#physics">Division II · Physics &amp; Cosmology ↓</a>
-        <a class="btn" href="#verification">Division III · Numerical Verification ↓</a>
+    <section class="inv-hero" aria-labelledby="lab-h">
+      <canvas class="inv-hero-canvas" data-inv-hero-canvas aria-hidden="true"></canvas>
+      <div class="wrap">
+        <div class="inv-hero-copy">
+          <p class="cinema-eyebrow">Florence · Conservation-Exact Computational Physics</p>
+          <h1 id="lab-h">The Invariant Lab</h1>
+          <p class="lede">Interactive finite-volume solvers, conservation-enforced neural operators, and cosmological models — every instrument accompanied by its governing equations, verified residuals, and explicit physical validity boundaries.</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#continuum">I · Continuum Solvers (4)</a>
+            <a class="btn" href="#twin-inline">II · Live Cold-Plate Twin</a>
+            <a class="btn" href="#physics">III · Cosmology &amp; Verification (6)</a>
+          </div>
+        </div>
       </div>
-    </div></section>
+    </section>
 
     <div class="wrap">
       <section class="lab-div-sec" id="continuum" style="border-top:0" aria-labelledby="h-div1">
         <div class="section-head">
-          <h2 class="section-title" id="h-div1">Division I · Continuum Multiphysics &amp; Conserved Neural Operators</h2>
-          <a class="text-link" href="research.html#solvers">View Solver Archive →</a>
+          <h2 class="section-title" id="h-div1">I · Continuum Multiphysics &amp; Conserved Neural Operators</h2>
+          <a class="text-link" href="research.html#solvers">All Solver Code &amp; Papers →</a>
         </div>
-        <p class="lab-lede" style="margin-top:0">All four continuum benchmarks below are computational research solvers verified against analytical limits, grid-convergence studies (Roache GCI), or OpenFOAM FVM references. Dimensionality and physical exclusions are stated explicitly.</p>
-        <div class="bench-wrap" style="margin-bottom:2.25rem"><table class="bench-table">
-          <thead><tr><th>Solver Module</th><th>Governing Equations &amp; Scope</th><th>Verified Numerical Proof</th><th>Explicit Physical Limitations</th><th>Workbench</th></tr></thead>
-          <tbody>
-            <tr>
-              <td><strong>Cold-Plate CHT Twin</strong></td>
-              <td>Coupled copper–water split-flow CHT (Q ∈ [1.0, 2.5] kW, 1.5–4.5 L/min) + 5-member POD ensemble + 6-sensor MCMC</td>
-              <td>1.8M-cell OpenFOAM FVM + C++17 (0.49% GCI); 0.057% mean energy residual; 94.7% ID trust-gate pass</td>
-              <td>Single-phase water/glycol only; OOD queries escalate to FVM</td>
-              <td><a href="#twin-inline">Run Inline ↓</a></td>
-            </tr>
-            <tr>
-              <td><strong>Cryo-TPMS CFD × PC-UFNO</strong></td>
-              <td>2D Multigrid incompressible NS on STL-sliced gyroid + Debye C<sub>v</sub>(T) &amp; Kapitza R<sub>K</sub> ∝ T⁻³ jump (18–100 K He)</td>
-              <td>384×128 fine-grid div(u) RMS, Poiseuille analytical check, Roache GCI, PC-UFNO enthalpy conservation</td>
-              <td>Laminar single-phase He (Re ≤ 600); 2D mid-plane slice; no boiling or cryostat experiment</td>
-              <td><a href="quantum-cfd-ml.html">Open Monograph →</a></td>
-            </tr>
-            <tr>
-              <td><strong>HELIX-FCI Fusion MHD</strong></td>
-              <td>2D poloidal incompressible MHD duct (Ha scaled to 10 T), exact curl ∇·u = 0 &amp; ∇·J = 0 projection + thermo-elastic stress</td>
-              <td>Hartmann analytical L₂ benchmark, thermo-elastic bar check, Roache GCI, 9D Mahalanobis OOD gate</td>
-              <td>2D cross-section; 3D manifold entry-length MHD losses approximated; computational benchmark</td>
-              <td><a href="fusion-mhd-ml.html">Open Monograph →</a></td>
-            </tr>
-            <tr>
-              <td><strong>DiffCool-3D · 32-Hi HBM</strong></td>
-              <td>3-tier FVM porous Darcy cold plate + TSV thermal network + CMOS leakage / DRAM refresh + IFT implicit adjoints</td>
-              <td>Finite-difference adjoint check (10⁻⁶–10⁻⁷ rel. err), Roache GCI across 3-tier grids, discrete energy balance</td>
-              <td>Continuum effective-medium porous model; sub-micron ballistic phonon effects &amp; boiling excluded</td>
-              <td><a href="gpu-datacenter-physics.html">Open Monograph →</a></td>
-            </tr>
-          </tbody>
-        </table></div>
+        <div class="inv-plates-grid">{plates_html}</div>
+      </section>
 
-        <div id="twin-inline">
-          <div class="section-head"><h3 class="subhead" style="margin:0">Live Inline Solver · Cold-Plate CHT Digital Twin</h3><a class="text-link" href="projects/thermal-digital-twin.html">Full Verification Dossier →</a></div>
-          {figure_block("thermal_twin")}
+      <section class="lab-div-sec" id="twin-inline" aria-labelledby="h-div-twin">
+        <div class="section-head">
+          <h2 class="section-title" id="h-div-twin">II · Live Interactive Workbench · Cold-Plate CHT Digital Twin</h2>
+          <a class="text-link" href="projects/thermal-digital-twin.html">Full Verification Dossier →</a>
         </div>
+        <p class="lab-lede" style="margin-top:0;margin-bottom:1.5rem">Select any of the five operating scenarios below (or expand the 10 physical parameters) to run the 5-member PyTorch POD-conserved surrogate, Metropolis–Hastings fault diagnostics, and JSON telemetry export directly in your browser.</p>
+        {figure_block("thermal_twin")}
       </section>
 
       <section class="lab-div-sec" id="physics" aria-labelledby="h-div2">
         <div class="section-head">
-          <h2 class="section-title" id="h-div2">Division II · Fundamental Physics, Cosmology &amp; Observational Models</h2>
-          <a class="text-link" href="quantum-worlds.html">Open Quantum Worlds (QM → QFT → QG) →</a>
+          <h2 class="section-title" id="h-div2">III · Cosmology, Field Theory &amp; Numerical Verification</h2>
+          <a class="text-link" href="quantum-worlds.html">Open Quantum Worlds (QM → QG) →</a>
         </div>
-        <div class="lab-ws" data-lab-workspace style="padding-top:1rem">
-          <div class="lab-ws-nav" role="tablist" aria-label="Select physics or verification simulator">
+        <div class="lab-ws" data-lab-workspace style="padding-top:1.25rem">
+          <div class="lab-ws-nav" role="tablist" aria-label="Select cosmology or verification simulator">
             <button type="button" class="lab-ws-btn" role="tab" aria-selected="true" data-lab-pick="kahler"><strong>01 · Kähler Stability Wall</strong><span>arXiv:2611.08491 · 3D Atlas</span></button>
             <button type="button" class="lab-ws-btn" role="tab" aria-selected="false" data-lab-pick="recollapse"><strong>02 · Dark Energy Recollapse</strong><span>DESI DR2 · 3,714 SNe</span></button>
             <button type="button" class="lab-ws-btn" role="tab" aria-selected="false" data-lab-pick="lrd"><strong>03 · JWST Little Red Dots</strong><span>455 LRDs · 0.984 AUC</span></button>
@@ -965,8 +1013,8 @@ def build_lab():
           <div class="lab-ws-stage">
             <section class="lab-demo" id="kahler" data-lab-panel="kahler" aria-labelledby="h-kahler">
               <div class="section-head"><h3 class="section-title" id="h-kahler">The Kähler Stability Wall Explorer</h3><a class="text-link" href="https://arxiv.org/abs/2611.08491">arXiv:2611.08491 →</a></div>
-              <p class="lab-lede">Exact cubic saddle-node normal form V(x) = x³/3 − a x governing where anti-D3 brane uplift merges the volume minimum with its decompactification barrier (U_σ = U_σσ = 0). The interactive 3D atlas lazy-loads on selection.</p>
-              {figure_block("fold")}
+              <p class="lab-lede">Exact cubic saddle-node normal form V(x) = x³/3 − a x governing where anti-D3 brane uplift merges the volume minimum with its decompactification barrier (U<sub>σ</sub> = U<sub>σσ</sub> = 0). The interactive 3D atlas lazy-loads below.</p>
+              {figure_block("fold", "__NO_LINK__")}
               <div class="lab-frame" style="margin-top:1.75rem">
                 <iframe title="The Kähler stability wall: interactive 3D model" data-lazy-src="research/kahler-stability-wall/" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
                 <div class="lab-frame-bar"><span>Reduced 3D string-compactification potential &amp; 6,400 flux scan.</span><a href="research/kahler-stability-wall/">Open in full tab →</a></div>
@@ -995,7 +1043,7 @@ def build_lab():
             </section>
 
             <section class="lab-demo" id="heat" data-lab="heat" data-lab-panel="heat" hidden aria-labelledby="h-heat">
-              <div class="section-head"><h3 class="section-title" id="h-heat">Division III · FTCS Heat Conduction &amp; Order of Convergence</h3></div>
+              <div class="section-head"><h3 class="section-title" id="h-heat">FTCS Heat Conduction &amp; Order of Convergence</h3></div>
               <p class="lab-lede">Explicit finite-difference heat equation u<sub>t</sub> = u<sub>xx</sub> checked directly against exact e<sup>−π²t</sup> sin πx. Refine N to measure second-order convergence; push Fourier number r past 0.5 to trigger CFL instability.</p>
               <div class="fig-panel">
                 <div class="fig-plot">
@@ -1017,7 +1065,7 @@ def build_lab():
             </section>
 
             <section class="lab-demo" id="bayes" data-lab="bayes" data-lab-panel="bayes" hidden aria-labelledby="h-bayes">
-              <div class="section-head"><h3 class="section-title" id="h-bayes">Division III · 20,000-Step Browser Metropolis–Hastings vs. Analytic Posterior</h3></div>
+              <div class="section-head"><h3 class="section-title" id="h-bayes">20,000-Step Browser Metropolis–Hastings vs. Analytic Posterior</h3></div>
               <p class="lab-lede">Linear Bayesian inference sampled live in your browser and checked directly against its exact closed-form posterior.</p>
               <div class="fig-panel">
                 <div class="fig-plot">
@@ -1040,16 +1088,13 @@ def build_lab():
             </section>
           </div>
         </div>
-        <div id="verification" style="margin-top:2rem;padding-top:1.5rem;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem">
-          <p style="margin:0;color:var(--ink-2);font-size:.92rem">Need the quantum-mechanics through quantum-gravity interactive monograph (Crank–Nicolson Schrödinger, 1-loop RG flow, horizons &amp; Page curve)?</p>
-          <a class="btn" href="quantum-worlds.html">Open Quantum Worlds Monograph →</a>
-        </div>
       </section>
     </div>"""
-    page("lab.html", body, title=f"Multiphysics & Physics Lab | {NAME}",
-         description="Unified, peer-review-accurate Multiphysics & Physics Lab: Cold-Plate CHT Twin, Cryo-TPMS CFD, HELIX-FCI Fusion MHD, DiffCool-3D HBM, Kähler Stability Wall, Dark Energy Recollapse, JWST LRDs, Wave DM, Heat Convergence, and Browser MCMC.",
+    page("lab.html", body, title=f"The Invariant Lab | {NAME}",
+         description="The Invariant Lab by Swapnil Kumar Singh: conservation-exact finite-volume solvers, physics-constrained neural operators, and cosmological verification models.",
          active="lab", og_image="research/kahler-stability-wall/og-cover.png",
          extra=(
+             '\n  <script defer src="assets/v3/invariant-lab.js?v=' + v("assets/v3/invariant-lab.js") + '"></script>'
              '\n  <script defer src="assets/v3/twin.js?v=' + v("assets/v3/twin.js") + '"></script>'
              '\n  <script defer src="assets/v3/lab-workspace.js?v=' + v("assets/v3/lab-workspace.js") + '"></script>'
              '\n  <script defer src="assets/v3/figures.js?v=' + v("assets/v3/figures.js") + '"></script>'

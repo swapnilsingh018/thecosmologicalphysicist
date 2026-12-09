@@ -1166,3 +1166,185 @@ body::before { display: none !important; }
   border-radius: 2px !important;
   box-shadow: none !important;
 }
+
+
+/* ==========================================================================
+   The Invariant Lab — Darkroom Hero & 2×2 Live Blackbody Instrument Plates
+   ========================================================================== */
+.inv-hero {
+  position: relative;
+  padding: clamp(6.5rem, 11vw, 8.5rem) 0 clamp(3.5rem, 6vw, 4.75rem);
+  background: #000000;
+  border-bottom: 1px solid var(--rule-2);
+  overflow: hidden;
+  isolation: isolate;
+}
+.inv-hero-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  pointer-events: none;
+  display: block;
+}
+.inv-hero-copy { max-width: 44rem; position: relative; z-index: 2; }
+.inv-hero h1 {
+  font-family: var(--display);
+  font-size: clamp(2.85rem, 5.4vw, 4.45rem);
+  line-height: 1.02;
+  letter-spacing: -.022em;
+  color: #f7f4ee;
+  margin: 0;
+}
+.inv-hero .lede {
+  font-family: var(--serif);
+  font-size: clamp(1.1rem, 1.45vw, 1.26rem);
+  line-height: 1.56;
+  color: #b4ada2;
+  max-width: 58ch;
+  margin-top: 1.15rem;
+}
+
+/* 2×2 Live Blackbody Instrument Plates (Zero Spreadsheet Tables) */
+.inv-plates-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 2rem 2.25rem;
+  margin-top: 1.75rem;
+}
+.inv-plate {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border: 1px solid var(--rule-2);
+  border-top: 2px solid var(--disk);
+  transition: border-color .18s ease;
+}
+.inv-plate:hover { border-color: var(--disk); }
+.inv-plate-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .35rem .85rem;
+  padding: .68rem 1rem;
+  border-bottom: 1px solid var(--rule);
+  font: 400 .72rem/1.3 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.inv-plate-top strong { color: var(--disk); font-weight: 500; }
+.inv-plate-vis {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 7.6;
+  background: #040302;
+  border-bottom: 1px solid var(--rule);
+  overflow: hidden;
+}
+.inv-plate-vis canvas { width: 100%; height: 100%; display: block; }
+.inv-plate-body {
+  padding: 1.25rem 1.3rem 1.35rem;
+  display: flex;
+  flex-direction: column;
+  gap: .75rem;
+  flex: 1;
+}
+.inv-plate-body h3 {
+  font-family: var(--display);
+  font-size: 1.42rem;
+  line-height: 1.18;
+  color: var(--ink);
+  margin: 0;
+}
+.inv-plate-eq {
+  padding: .5rem .75rem;
+  border-left: 2px solid var(--disk);
+  background: var(--surface-2);
+  font: 400 .82rem/1.4 var(--mono);
+  color: var(--ink);
+  overflow-x: auto;
+}
+.inv-plate-desc {
+  font-size: .93rem;
+  line-height: 1.56;
+  color: var(--ink-2);
+  margin: 0;
+}
+.inv-plate-specs {
+  border-top: 1px solid var(--rule);
+  padding-top: .7rem;
+  margin-top: .15rem;
+}
+.inv-plate-specs summary {
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font: 500 .73rem/1.3 var(--mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+}
+.inv-plate-specs summary::-webkit-details-marker { display: none; }
+.inv-plate-specs summary::after { content: "+"; color: var(--disk); font-size: .95rem; }
+.inv-plate-specs[open] summary::after { content: "−"; }
+.inv-plate-specs dl {
+  display: grid;
+  gap: .55rem;
+  margin: .75rem 0 0;
+  padding: .75rem;
+  background: var(--surface-2);
+  border: 1px solid var(--rule);
+}
+.inv-plate-specs dt { font: 500 .68rem/1.2 var(--mono); text-transform: uppercase; letter-spacing: .07em; color: var(--disk); }
+.inv-plate-specs dd { margin: .15rem 0 0; font-size: .84rem; line-height: 1.48; color: var(--ink-2); }
+.inv-plate-foot {
+  margin-top: auto;
+  padding-top: .85rem;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem 1rem;
+}
+.inv-plate-kpi {
+  font: 500 .78rem/1.3 var(--mono);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.inv-plate-cta {
+  font: 500 .8rem/1.2 var(--mono);
+  color: var(--disk);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.inv-plate-cta:hover { text-decoration: underline; }
+@media (max-width: 900px) {
+  .inv-plates-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Balanced Cold-Plate Presets & Section Header Alignment */
+.twin-controls .chips[data-twin-presets] {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr));
+  gap: .45rem;
+}
+.twin-controls .chips[data-twin-presets] .chip {
+  text-align: center;
+  width: 100%;
+  padding: .48rem .55rem;
+  font-size: .74rem;
+}
+.section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem 1.5rem;
+}
+.section-head .text-link { white-space: nowrap; }
