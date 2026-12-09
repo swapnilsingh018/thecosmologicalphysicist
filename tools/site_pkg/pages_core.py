@@ -4,194 +4,141 @@ from .pages_essays import ESSAYS, ood_torture_block
 
 def build_home():
     selected = [p for p in pubs["articles"] if p.get("selected")][:4]
-    featured = sorted([p for p in PROJECTS if p.get("featured")], key=lambda p: p["featured"])
-    catalogue_rows = ""
-    for i, p in enumerate(featured, 1):
-        top = p["results"][0] if p.get("results") else ("", "")
-        metric_html = f'<span class="cat-metric">{e(top[0])}<small>{e(top[1])}</small></span>' if top[0] else '<span class="cat-metric">—</span>'
-        meta = " · ".join(x for x in [FIELD_LABEL.get(p.get("kind"), ""), p.get("period", "")] if x)
-        catalogue_rows += f"""<li><a href="{project_href(p['slug'])}">
-          <span class="cat-num">{i:02d}</span>
-          <span class="cat-title"><strong>{e(p['title'])}</strong><span>{e(p['question'])}</span></span>
-          {metric_html}
-          <span class="cat-meta">{e(meta)}</span>
-          <span class="cat-arrow" aria-hidden="true">→</span>
-        </a></li>"""
     refs = "".join(ref(p) for p in selected)
     essay_rows = "".join(
         f'<li><a href="essays/{es["slug"]}.html"><span class="essay-tag">Note {["I","II","III"][idx]} · {e(es["tag"])}</span><h3>{e(es["title"])}</h3><p>{e(es["dek"])}</p></a></li>'
         for idx, es in enumerate(ESSAYS)
     )
-    # Build unified observatory panels: Powers-of-Ten + OOD Torture Test + Thermal Twin + Cosmology/Fold
-    obs_tabs = [
-        ("tab-powers", "panel-powers", "I · 61-Decade Scale"),
-        ("tab-ood", "panel-ood", "II · Black-Box vs. Conserved AI"),
-        ("tab-thermal_twin", "panel-thermal_twin", "III · Thermal Twin"),
-        ("tab-recollapse", "panel-recollapse", "IV · Recollapse"),
-        ("tab-lrd", "panel-lrd", "V · Little Red Dots"),
-        ("tab-fold", "panel-fold", "VI · Kähler Wall"),
+
+    specimens = [
+        ("01", "thermal", "projects/thermal-digital-twin.html",
+         "Conserved Thermal Digital Twin",
+         "C++17 FVM conjugate heat transfer paired with 0.05 ms POD surrogates and fail-closed OOD gates.",
+         "0.057% energy err",
+         "SPECIMEN 01 · FVM + POD",
+         "57× tighter enthalpy balance than unconstrained MLPs under 2.85 kW out-of-distribution thermal shock."),
+        ("02", "diffcool", "gpu-datacenter-physics.html",
+         "DiffCool-3D · 32-Hi HBM Stack Co-Design",
+         "Differentiable porous TPMS and TSV thermal topology optimization for next-generation GPU stacks.",
+         "222.7 → 71.8 °C",
+         "SPECIMEN 02 · DIFFCOOL-3D",
+         "Extinguishes stacked HBM thermal runaway by 150.9 °C while holding pumping power within envelope."),
+        ("03", "fusion", "fusion-mhd-ml.html",
+         "HELIX-FCI Fusion Blanket MHD × GaugeCurl-FNO",
+         "Divergence-free curl neural operators for 10 T liquid-metal tokamak breeding blankets.",
+         "5.80× drag drop",
+         "SPECIMEN 03 · 10 T MHD",
+         "Exact discrete ∇·u = 0 and ∇·J = 0 preserved across Hartmann boundary layers at sub-millisecond speed."),
+        ("04", "cryo", "quantum-cfd-ml.html",
+         "Cryo-TPMS Microchannels & Kapitza Jump (20 K)",
+         "Quantum Debye freeze-out and interfacial phonon mismatch in cryogenic helium gyroid lattices.",
+         "3.1× Nu · 4.3× cooldown",
+         "SPECIMEN 04 · CRYO-TPMS",
+         "Resolves solid-fluid Kapitza thermal discontinuities and non-Fourier transient acceleration at 18–77 K."),
+        ("05", "kahler", "research/kahler-stability-wall/",
+         "The Kähler Stability Wall (arXiv:2611.08491)",
+         "Analytical saddle-node catastrophe governing anti-D3 brane uplift and 6,400-flux compactification filters.",
+         "U_σ = U_σσ = 0",
+         "SPECIMEN 05 · SADDLE-NODE FOLD",
+         "Exact normal form V(x) = x³/3 − ax proving barrier height scales as a^(3/2) and curvature as a^(1/2)."),
+        ("06", "recollapse", "projects/recollapse.html",
+         "Cosmological Recollapse & DESI DR2 Inference",
+         "Joint DESI DR2, ACT DR6, and 3,714-supernova Bayesian MCMC constraints on dark-energy evolution.",
+         "R-hat ≤ 1.002",
+         "SPECIMEN 06 · BAYESIAN MCMC",
+         "Cross-chain calibrated posterior bounds on future cosmic deceleration and phantom equation-of-state crossing."),
     ]
-    obs_tab_html = "".join(f'<button type="button" role="tab" id="{tid}" aria-controls="{pid}">{lbl}</button>' for tid, pid, lbl in obs_tabs)
-
-    extra_panels = ""
-    for k, _, slug in [
-        ("thermal_twin", "Thermal digital twin", "thermal-digital-twin"),
-        ("recollapse", "Will the Universe recollapse?", "recollapse"),
-        ("lrd", "The rise and fall of little red dots", "little-red-dots"),
-        ("fold", "The Kähler stability wall", "kahler-stability-wall"),
-    ]:
-        p = BY_SLUG[slug]
-        extra_panels += f"""<div role="tabpanel" id="panel-{k}" aria-labelledby="tab-{k}" hidden>
-          <div class="motion-head"><div><h3><a href="{project_href(slug)}">{e(p.get("headline") or p["title"])}</a></h3><p>{e(p["question"])}</p></div>
-          {results_list(p, "results results-compact")}</div>
-          {figure_block(k)}
-        </div>"""
-
-    # Bespoke pen-plotter SVG marginalia illustration (saddle-node fold & conservation caustic)
-    plotter_svg = """<svg viewBox="0 0 320 210" role="img" aria-label="Pen-plotter diagram of saddle-node stability fold and geodesic rays">
-      <line x1="24" y1="176" x2="298" y2="176" stroke="var(--rule-2)" stroke-width="1"/>
-      <line x1="24" y1="22" x2="24" y2="176" stroke="var(--rule-2)" stroke-width="1"/>
-      <path d="M24 148 Q95 148 145 104 T292 34" fill="none" stroke="var(--olive)" stroke-width="1.35" stroke-dasharray="4 3"/>
-      <path d="M36 164 C96 42, 168 184, 286 44" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
-      <path d="M36 142 C108 72, 178 156, 286 68" fill="none" stroke="var(--disk)" stroke-width="1.6"/>
-      <circle cx="158" cy="112" r="4" fill="var(--disk)"/>
-      <circle cx="102" cy="96" r="3.5" fill="var(--surface)" stroke="var(--ink)" stroke-width="1.3"/>
-      <line x1="158" y1="112" x2="158" y2="176" stroke="var(--disk)" stroke-width="1" stroke-dasharray="2 3"/>
-      <text x="32" y="34" font-family="var(--display)" font-style="italic" font-size="13" fill="var(--ink-2)">U(σ, a)</text>
-      <text x="165" y="110" font-family="var(--mono)" font-size="9.5" fill="var(--disk)">U_σ = U_σσ = 0</text>
-      <text x="220" y="164" font-family="var(--mono)" font-size="9" fill="var(--olive)">∇·q = 0</text>
-      <text x="278" y="192" font-family="var(--display)" font-style="italic" font-size="12" fill="var(--ink-3)">σ</text>
-    </svg>"""
+    specimen_rows = "".join(
+        f"""<li><a href="{href}" data-specimen="{kind}" data-active="{'true' if idx == 0 else 'false'}" data-spec-kicker="{e(kicker)}" data-spec-note="{e(note)}">
+          <span class="sp-idx">{num}</span>
+          <span><span class="sp-title">{e(title)}</span><span class="sp-sub">{e(sub)}</span></span>
+          <span class="sp-kpi">{e(kpi)}</span>
+        </a></li>"""
+        for idx, (num, kind, href, title, sub, kpi, kicker, note) in enumerate(specimens)
+    )
 
     body = f"""
-    <section class="folio-hero" aria-labelledby="name">
-      <div class="wrap folio-hero-grid">
-        <div>
-          <p class="folio-kicker">Florence · MMXXVI · {e(profile["title"])}</p>
+    <section class="cinema-hero" aria-labelledby="name">
+      <div class="bh-stage" id="blackhole-entry" data-gateway-mode="portal"><canvas id="blackhole-gateway-canvas" aria-hidden="true"></canvas></div>
+      <canvas class="photon-layer" data-photon-canvas aria-hidden="true"></canvas>
+      <div class="wrap">
+        <div class="cinema-hero-copy">
+          <p class="cinema-eyebrow">Florence · {e(profile["title"])}</p>
           <h1 id="name">{e(NAME)}</h1>
           <p class="lede">{e(profile["lede"])}</p>
           <div class="actions">
             <a class="btn btn-primary" href="work.html">Selected work</a>
             <a class="btn" href="impact.html">Commercial impact</a>
           </div>
-          <p class="hero-meta">{e(profile["availability"])}</p>
         </div>
-        <figure class="plate-frame" style="margin:0">
-          <div class="plate-meta-top"><span><strong>PLATE I</strong> · SCHWARZSCHILD NULL GEODESICS</span><span>r / r_s · θ = 85°</span></div>
-          <div class="plate-viewport">
-            <div class="bh-stage" id="blackhole-entry" data-gateway-mode="portal"><canvas id="blackhole-gateway-canvas" aria-hidden="true"></canvas></div>
-            <div class="plate-ticks" aria-hidden="true"></div>
-          </div>
-          <figcaption class="plate-caption"><strong>FIG. 0.1</strong><span>Real-time WebGL2 geodesic lensing &amp; magnetized disk emission.</span></figcaption>
-        </figure>
+      </div>
+      <a class="cinema-scroll-cue" href="#split-curtain">↓ 01 · Split-Curtain Thermal Lab</a>
+      <div class="cinema-hero-hud" data-photon-hud aria-live="polite">
+        <span><strong>PHOTON SPHERE</strong> · r = 1.5 r_s</span>
+        <span>CLICK ANYWHERE TO FIRE PHOTON</span>
       </div>
     </section>
 
     <section class="band" aria-label="Record in numbers"><div class="wrap">{metrics_band()}</div></section>
 
-    <section class="section section-tight" aria-labelledby="tracks-h">
-      <div class="wrap tufte-spread">
-        <div>
-          <h2 class="sr-only" id="tracks-h">Core disciplines</h2>
-          <ol class="folio-disciplines">
-            <li>
-              <span class="folio-roman">I.</span>
-              <div>
-                <h3>Conserved CFD, Neural Operators &amp; Hardware</h3>
-                <p>Coupled C++17 and OpenFOAM solvers verified to &lt;10⁻⁸ discrete residuals, paired with 0.05 ms POD/FNO surrogates and fail-closed OOD gates.</p>
-                <div class="folio-inline-links"><a href="#tab-ood">OOD Stress Test</a><a href="services.html#roi-calc">ROI Estimator</a><a href="impact.html">Commercial Impact</a></div>
-              </div>
-            </li>
-            <li>
-              <span class="folio-roman">II.</span>
-              <div>
-                <h3>Cosmology, Stability Walls &amp; Inference</h3>
-                <p>Analytical and high-precision numerical work across string compactification stability boundaries, supergravity inflation, and JWST statistics.</p>
-                <div class="folio-inline-links"><a href="#tab-powers">61-Decade Scale</a><a href="publications.html">{OUTPUTS} Publications</a><a href="quantum-lab.html">Multiphysics Lab</a></div>
-              </div>
-            </li>
-            <li>
-              <span class="folio-roman">III.</span>
-              <div>
-                <h3>Credentials, Grants &amp; Encrypted Dossier</h3>
-                <p>Eight verified technical domains, international research appointments across four countries, and a locally decrypted NDA client dossier.</p>
-                <div class="folio-inline-links"><a href="about.html">About &amp; CV</a><a href="private.html">Encrypted Dossier</a><a href="contact.html#inquire">Contact</a></div>
-              </div>
-            </li>
-          </ol>
+    <section class="curtain-sec" id="split-curtain" data-split-curtain aria-labelledby="curtain-h">
+      <div class="wrap">
+        <div class="curtain-top">
+          <div>
+            <p class="curtain-kicker">01 · Drag-to-Compare Physics Proof</p>
+            <h2 id="curtain-h">Conserved solvers vs. black-box drift</h2>
+          </div>
+          <div class="eyepiece-stops" role="group" aria-label="Select thermal comparison benchmark">
+            <button type="button" class="eyepiece-stop" data-curtain-mode="ood" aria-pressed="true">OOD Neural Drift</button>
+            <button type="button" class="eyepiece-stop" data-curtain-mode="hbm" aria-pressed="false">32-Hi HBM Runaway</button>
+          </div>
         </div>
-        <aside class="tufte-margin" aria-label="Editorial note on methodology">
-          <span class="tufte-margin-k">MARGIN NOTE · FIG. 1</span>
-          <div class="plotter-fig">{plotter_svg}</div>
-          <p><strong>One mathematical standard across 61 decades.</strong> Whether stabilizing a Kähler volume against anti-D3 uplift or arresting 32-Hi HBM thermal runaway, exact conservation laws and catastrophe geometry govern what survives out-of-distribution.</p>
-        </aside>
+        <div class="curtain-stage" data-curtain-stage role="slider" tabindex="0" aria-label="Drag divider to compare unconstrained baseline against physics-conserved solver" aria-valuemin="6" aria-valuemax="94" aria-valuenow="50">
+          <canvas data-curtain-canvas width="960" height="492" role="img" aria-label="Live thermal simulation comparing unconstrained failure against physics-conserved solver across a draggable divider"></canvas>
+          <div class="curtain-tag left" data-curtain-tag-l>BLACK-BOX MLP · 2.85 kW OOD<small>11.4% enthalpy leak · phantom hot-spots</small></div>
+          <div class="curtain-tag right" data-curtain-tag-r>CONSERVED FVM+POD · FAIL-CLOSED<small>0.057% balance · MD = 5.58 → FVM lock</small></div>
+          <div class="curtain-divider" data-curtain-divider><span class="curtain-knob" aria-hidden="true">◄ ►</span></div>
+        </div>
+        <div class="curtain-foot">
+          <span data-curtain-note><strong>57× tighter energy balance.</strong> Drag the divider across the 2.85 kW out-of-distribution thermal shock to compare unconstrained neural ringing against exact discrete flux conservation.</span>
+          <a class="text-link" data-curtain-link href="projects/thermal-digital-twin.html">Inspect thermal twin →</a>
+        </div>
       </div>
     </section>
 
-    <section class="section" id="motion" aria-labelledby="obs-h">
+    <section class="eyepiece-sec" id="eyepiece" data-eyepiece aria-labelledby="eyepiece-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="obs-h">Plate II · Interactive Observatory</h2><a class="text-link" href="quantum-lab.html">Multiphysics Lab</a></div>
-        <div class="motion" data-tabs>
-          <div class="tabs" role="tablist" aria-label="Interactive physics models">{obs_tab_html}</div>
-
-          <div role="tabpanel" id="panel-powers" aria-labelledby="tab-powers">
-            <div class="pot-shell" style="border:0;background:transparent" data-powers-of-ten>
-              <div class="pot-top" style="background:transparent;padding-left:0;padding-right:0;padding-top:0">
-                <div class="pot-readout-scale" data-pot-scale>L ≈ 10²⁶ m<span data-pot-scale-sub>Observable Hubble horizon</span></div>
-                <button type="button" class="btn btn-primary" data-pot-play>▶ Guided 61-decade zoom</button>
-              </div>
-              <div class="pot-grid" style="border:1px solid var(--rule);overflow:hidden">
-                <div class="pot-stage">
-                  <canvas data-pot-canvas width="640" height="340" role="img" aria-label="Interactive visualization morphing across 61 orders of magnitude from cosmological horizon to Planck scale"></canvas>
-                  <div class="pot-hud"><span data-pot-hud-l>log₁₀(L / m) = 26.0</span><span data-pot-hud-r>61 decades</span></div>
-                </div>
-                <div class="pot-info">
-                  <div>
-                    <p class="pot-regime-kicker" data-pot-kicker>Cosmology · 10²⁶ m</p>
-                    <h3 data-pot-title>Cosmological Horizon &amp; Recollapse</h3>
-                    <p style="margin-top:.5rem" data-pot-desc>Joint DESI DR2, ACT DR6, and 3,714-supernova MCMC bounds on dark-energy decay.</p>
-                  </div>
-                  <div class="pot-eq" data-pot-eq>H²(z) / H₀² = Ω_m(1+z)³ + Ω_DE exp[3 ∫ (1 + w(z′)) d ln(1+z′)]</div>
-                  <dl class="pot-meta">
-                    <div><dt>Invariant</dt><dd data-pot-inv>∇_μ G^μν = 0 · R-hat ≤ 1.002</dd></div>
-                    <div><dt>Benchmark</dt><dd data-pot-metric>3,714 SNe · 0.984 AUC</dd></div>
-                  </dl>
-                  <div><a class="btn btn-primary" data-pot-link href="projects/recollapse.html">Open Study →</a></div>
-                </div>
-              </div>
-              <div class="pot-scrub" style="background:transparent;border-top:0;padding-left:0;padding-right:0;padding-bottom:0">
-                <div class="pot-scrub-row">
-                  <span>10²⁶ m</span>
-                  <input type="range" data-pot-slider aria-label="Scrub physical length scale across 61 orders of magnitude" min="0" max="61" step="0.2" value="0">
-                  <span>10⁻³⁵ m</span>
-                </div>
-                <div class="pot-stops" data-pot-stops role="group" aria-label="Jump to physical scale regime"></div>
-              </div>
+        <div class="eyepiece-grid">
+          <div class="eyepiece-dial-wrap">
+            <canvas data-eyepiece-canvas width="500" height="500" role="img" aria-label="Interactive circular observatory dial spanning 61 orders of magnitude from cosmological horizon to Planck length"></canvas>
+          </div>
+          <div class="eyepiece-readout">
+            <p class="curtain-kicker" style="margin:0">02 · Observatory Eyepiece · 61 Decades</p>
+            <h2 class="sr-only" id="eyepiece-h">Physics across 61 orders of magnitude</h2>
+            <div class="eyepiece-scale-num" data-ep-scale>L ≈ 10²⁶ m<span data-ep-sub>Observable Hubble Horizon · Cosmology</span></div>
+            <h3 data-ep-title>Cosmological Recollapse &amp; Dark-Energy Decay</h3>
+            <p data-ep-desc>Joint DESI DR2, ACT DR6, and 3,714-supernova Bayesian MCMC constraints on future deceleration and phantom crossing.</p>
+            <div class="eyepiece-eq" data-ep-eq>H²(z)/H₀² = Ω_m(1+z)³ + Ω_DE exp[ 3 ∫ (1 + w(z′)) d ln(1+z′) ]</div>
+            <div class="eyepiece-stops" data-ep-stops role="group" aria-label="Jump to physical length scale"></div>
+            <div class="actions" style="margin-top:.35rem">
+              <a class="btn btn-primary" data-ep-link href="projects/recollapse.html">Open Recollapse Study →</a>
+              <button type="button" class="btn" data-ep-play>▶ Descend 61 Decades</button>
             </div>
           </div>
-
-          <div role="tabpanel" id="panel-ood" aria-labelledby="tab-ood" hidden>
-            {ood_torture_block()}
-            <details class="verify-drawer">
-              <summary>Benchmark Spec <span>150 ID · 140 OOD · C++17 FVM</span></summary>
-              <div class="verify-drawer-body">
-                <div><strong>Ground Truth</strong>C++17 FVM CHT (96²/288², 0.49% GCI, &lt;10⁻⁸ residual) + OpenFOAM check.</div>
-                <div><strong>Split</strong>150 ID + 140 OOD (up to 2.95 kW, &lt;1.4 L/min), matched parameter budget.</div>
-                <div><strong>Energy Balance</strong>Conserved POD 0.057% ID / 0.062% OOD vs. MLP 3.27% / 7.58% (57× tighter).</div>
-                <div><strong>OOD Gate</strong>Mahalanobis MD &gt; 3.94 + ensemble σ &gt; 1.38 °C → 100.0% OOD recall.</div>
-              </div>
-            </details>
-          </div>
-
-          {extra_panels}
         </div>
       </div>
     </section>
 
-    <section class="section" aria-labelledby="work-h">
+    <section class="specimen-sec" id="work-index" data-specimen-index aria-labelledby="work-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="work-h">Catalogue of Selected Work</h2><a class="text-link" href="work.html">All 25 studies</a></div>
-        <ol class="folio-catalogue">{catalogue_rows}</ol>
+        <div class="section-head"><h2 class="section-title" id="work-h">03 · Selected Work</h2><a class="text-link" href="work.html">All 25 studies</a></div>
+        <div class="specimen-layout">
+          <ol class="specimen-list">{specimen_rows}</ol>
+          <aside class="specimen-stage" aria-label="Live procedural physics preview">
+            <canvas data-specimen-canvas width="440" height="374" aria-hidden="true"></canvas>
+            <div class="specimen-cap" data-specimen-cap><strong>SPECIMEN 01 · FVM + POD</strong>57× tighter enthalpy balance than unconstrained MLPs under 2.85 kW out-of-distribution thermal shock.</div>
+          </aside>
+        </div>
       </div>
     </section>
 
@@ -211,8 +158,15 @@ def build_home():
       </div>
     </section>
     {cta_band()}"""
-    extra = '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>\n  <script defer src="assets/v3/powers-of-ten.js?v='+v("assets/v3/powers-of-ten.js")+'"></script>\n  <script defer src="assets/v3/ood-torture.js?v='+v("assets/v3/ood-torture.js")+'"></script>\n  <script defer src="assets/v3/fold.js?v='+v("assets/v3/fold.js")+'"></script>\n  <script defer src="assets/v3/figures.js?v='+v("assets/v3/figures.js")+'"></script>\n  <script defer src="assets/v3/twin.js?v='+v("assets/v3/twin.js")+'"></script>\n  <script defer src="assets/v3/guided-tours.js?v='+v("assets/v3/guided-tours.js")+'"></script>' + ld_graph(website=True, service=True, articles=[x for x in pubs["articles"] if x.get("selected")] + [ALL_PUBS["kahler-wall"]])
-    page("index.html", body, title=f"{NAME}, {profile['title']}", description=profile["lede"], transparent=False, extra=extra)
+    extra = (
+        '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>'
+        '\n  <script defer src="assets/v3/photon-hero.js?v=' + v("assets/v3/photon-hero.js") + '"></script>'
+        '\n  <script defer src="assets/v3/split-curtain.js?v=' + v("assets/v3/split-curtain.js") + '"></script>'
+        '\n  <script defer src="assets/v3/eyepiece.js?v=' + v("assets/v3/eyepiece.js") + '"></script>'
+        '\n  <script defer src="assets/v3/specimen-index.js?v=' + v("assets/v3/specimen-index.js") + '"></script>'
+        + ld_graph(website=True, service=True, articles=[x for x in pubs["articles"] if x.get("selected")] + [ALL_PUBS["kahler-wall"]])
+    )
+    page("index.html", body, title=f"{NAME}, {profile['title']}", description=profile["lede"], transparent=True, extra=extra)
 
 
 def build_services():
@@ -845,7 +799,7 @@ def build_lab():
     <section class="page-head"><div class="wrap">
       <h1>Interactive lab</h1>
       <p class="lede">Numerical models that run in your browser: a string-theory potential from a recent paper, a heat-conduction solver checked against its exact solution, and a Bayesian sampler checked against its analytic posterior.</p>
-      <ul class="toc"><li><a href="#kahler">The Kähler stability wall</a></li><li><a href="#heat">Heat conduction and convergence</a></li><li><a href="#bayes">Bayesian inference with MCMC</a></li><li><a href="index.html#tab-powers">Powers-of-Ten zoom</a></li><li><a href="index.html#tab-ood">OOD Torture Test</a></li><li><a href="quantum-worlds.html">Quantum worlds: QM to QG</a></li></ul>
+      <ul class="toc"><li><a href="#kahler">The Kähler stability wall</a></li><li><a href="#heat">Heat conduction and convergence</a></li><li><a href="#bayes">Bayesian inference with MCMC</a></li><li><a href="index.html#eyepiece">61-decade eyepiece</a></li><li><a href="index.html#split-curtain">Split-curtain OOD lab</a></li><li><a href="quantum-worlds.html">Quantum worlds: QM to QG</a></li></ul>
     </div></section>
     <div class="wrap">
       <section class="section lab-demo" id="kahler" aria-labelledby="h-kahler">

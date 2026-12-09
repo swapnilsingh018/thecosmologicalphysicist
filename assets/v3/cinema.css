@@ -1,0 +1,552 @@
+/* ==========================================================================
+   Planck Blackbody Cinema Observatory (Zero AI Blue, Zero Beige, Zero Card Soup)
+   Color derived strictly from blackbody thermal radiation (800 K -> 6000 K)
+   on true vacuum #000000: Ember (#D44D27) -> Copper (#C86420) -> Tungsten (#F2B968) -> Starlight (#F7F4EE).
+   Light mode: Pure Leica/Apple Gallery White (#FFFFFF) + Jet Ink (#0A0A0A) + Molten Copper (#B85214).
+   ========================================================================== */
+
+:root {
+  --space: #000000;
+  --bg: #000000;
+  --surface-solid: #0a0908;
+  --stage-solid: #050403;
+  --surface: #0a0908;
+  --surface-2: #12100e;
+  --stage-bg: #050403;
+  --band-bg: #060504;
+  --on-ink: #000000;
+  --header-bg: rgba(0, 0, 0, .78);
+  --menu-bg: #000000;
+  --tint: rgba(247, 244, 238, .03);
+  --node-on: #17130f;
+  --glow: rgba(242, 185, 104, .10);
+  --glow-warm: rgba(212, 77, 39, .10);
+  --glow-cyan: rgba(242, 185, 104, .06);
+  --grad: linear-gradient(180deg, #f5c67d 0%, #d69340 100%);
+  --grad-spectrum: linear-gradient(90deg, #d44d27 0%, #f2b968 65%, #fff6e5 100%);
+  --page-grad: none;
+  --ink: #f7f4ee;
+  --ink-2: #9c958b;
+  --ink-3: #666058;
+  --rule: rgba(247, 244, 238, .10);
+  --rule-2: rgba(247, 244, 238, .20);
+  --border: rgba(247, 244, 238, .10);
+  --disk: #f2b968;
+  --ember: #d44d27;
+  --copper: #c86420;
+  --starlight: #fff6e5;
+  /* Zero blue / cyan / purple anywhere on the site */
+  --accent-cyan: #f2b968;
+  --accent-emerald: #e6c98a;
+  --accent-amber: #f2b968;
+  --accent-violet: #c86420;
+  --accent-coral: #d44d27;
+  --shadow: none;
+  --shadow-card: none;
+  --shadow-hover: none;
+  --r-sm: 2px;
+  --r-md: 2px;
+  --r-lg: 2px;
+}
+
+:root[data-theme="light"] {
+  --space: #ffffff;
+  --bg: #ffffff;
+  --surface-solid: #ffffff;
+  --stage-solid: #f7f6f4;
+  --surface: #ffffff;
+  --surface-2: #f5f4f1;
+  --stage-bg: #f7f6f4;
+  --band-bg: #f7f6f4;
+  --on-ink: #ffffff;
+  --header-bg: rgba(255, 255, 255, .90);
+  --menu-bg: #ffffff;
+  --tint: rgba(10, 10, 10, .03);
+  --node-on: #f2ede6;
+  --glow: rgba(184, 82, 20, .08);
+  --glow-warm: rgba(184, 82, 20, .07);
+  --glow-cyan: rgba(10, 10, 10, .04);
+  --grad: #0a0a0a;
+  --grad-spectrum: linear-gradient(90deg, #b85214 0%, #0a0a0a 100%);
+  --page-grad: none;
+  --ink: #0a0a0a;
+  --ink-2: #4a4845;
+  --ink-3: #78746e;
+  --rule: #e6e4e0;
+  --rule-2: #c9c5be;
+  --border: #e6e4e0;
+  --disk: #b85214;
+  --ember: #b83a1d;
+  --copper: #b85214;
+  --starlight: #0a0a0a;
+  --accent-cyan: #b85214;
+  --accent-emerald: #2f5e42;
+  --accent-amber: #b85214;
+  --accent-violet: #784824;
+  --accent-coral: #b83a1d;
+  --shadow: none;
+  --shadow-card: none;
+  --shadow-hover: none;
+}
+
+/* Remove cotton-rag dot grain & keep pure vacuum / crisp gallery white */
+body::before { display: none !important; }
+
+/* ---------- Quiet Floating Header & Sharp Architectural Controls ---------- */
+.site-header {
+  background: var(--header-bg);
+  border-bottom: 1px solid var(--rule);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+.site-header[data-transparent]:not(.is-solid):not(.is-open) {
+  background: transparent;
+  border-bottom-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-theme="light"] .site-header[data-transparent]:not(.is-solid):not(.is-open) {
+  --ink: #f7f4ee; --ink-2: #a8a196; --ink-3: #6e685f; --rule: rgba(247,244,238,.12); --rule-2: rgba(247,244,238,.22);
+  --disk: #f2b968; --on-ink: #000000;
+}
+.btn-primary {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--bg);
+  box-shadow: none;
+  border-radius: 2px;
+}
+.btn-primary:hover {
+  background: var(--disk);
+  border-color: var(--disk);
+  color: #000;
+  box-shadow: 0 0 28px -8px rgba(242, 185, 104, .45);
+  transform: none;
+}
+:root[data-theme="light"] .btn-primary:hover { color: #fff; }
+.btn { border-radius: 2px; }
+.cmd-trigger, .theme-toggle { border-radius: 2px; }
+.qc-kicker, .sol-kicker, .qw-kicker {
+  background: transparent !important;
+  border: 0 !important;
+  border-left: 2px solid var(--disk) !important;
+  border-radius: 0 !important;
+  padding: 0 0 0 .75rem !important;
+  color: var(--disk) !important;
+  backdrop-filter: none !important;
+}
+.qc-portal-tag, .qc-portal-tag.cyan, .qc-portal-tag.emerald {
+  border-radius: 2px !important;
+  border-color: rgba(242, 185, 104, .35) !important;
+  color: #f2b968 !important;
+  background: rgba(0, 0, 0, .82) !important;
+}
+.qc-track-dot, .qc-track-dot.cyan, .qc-track-dot.emerald,
+.live-dot, .live-dot.amber, .live-dot.cyan, .live-dot.emerald {
+  background: var(--disk) !important;
+  box-shadow: 0 0 8px var(--disk) !important;
+}
+.qc-hero, .qw-hero, .sol-hero {
+  background: #000000 !important;
+  --disk: #f2b968 !important;
+  --cyan: #f2b968 !important;
+  --accent-cyan: #f2b968 !important;
+  --accent-emerald: #e6c98a !important;
+}
+.qc-portal-vis { background: #040302 !important; }
+.qc-hero-card, .qc-hero-vis { background: #0a0908 !important; }
+.qc-portal-card:hover, .qc-portal-card.cyan-accent:hover, .qc-portal-card.emerald-accent:hover {
+  border-color: var(--disk) !important;
+  box-shadow: 0 0 32px -16px rgba(242, 185, 104, .35) !important;
+  transform: none !important;
+}
+.qc-eq-card { border-top-color: var(--disk) !important; }
+.qc-eq-formula { border-left-color: var(--disk) !important; box-shadow: none !important; }
+.qc-qa-qtag { color: var(--disk) !important; border-color: var(--rule-2) !important; background: var(--tint) !important; }
+
+/* ---------- 1. Direct-Manipulation Black-Hole Hero with Live Photon Firing ---------- */
+.cinema-hero {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  background: #000000;
+  color: #f7f4ee;
+  overflow: hidden;
+  isolation: isolate;
+  --ink: #f7f4ee;
+  --ink-2: #a8a196;
+  --ink-3: #6e685f;
+  --bg: #000000;
+  --surface: rgba(0, 0, 0, .42);
+  --surface-2: rgba(247, 244, 238, .08);
+  --on-ink: #000000;
+  --disk: #f2b968;
+  --rule: rgba(247, 244, 238, .12);
+  --rule-2: rgba(247, 244, 238, .24);
+}
+:root[data-theme="light"] .cinema-hero .btn-primary {
+  background: #f7f4ee;
+  border-color: #f7f4ee;
+  color: #000000;
+}
+:root[data-theme="light"] .cinema-hero .btn-primary:hover {
+  background: #f2b968;
+  border-color: #f2b968;
+  color: #000000;
+}
+:root[data-theme="light"] .cinema-hero .btn:not(.btn-primary) {
+  background: rgba(0, 0, 0, .48);
+  border-color: rgba(247, 244, 238, .28);
+  color: #f7f4ee;
+}
+:root[data-theme="light"] .cinema-hero .btn:not(.btn-primary):hover {
+  border-color: #f2b968;
+  color: #f2b968;
+}
+.cinema-hero .bh-stage {
+  position: absolute;
+  inset: 0;
+  left: 12%;
+  right: -12%;
+  z-index: -3;
+}
+.photon-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: -1;
+  cursor: crosshair;
+  display: block;
+}
+.cinema-hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, #000 0%, rgba(0, 0, 0, .86) 24%, rgba(0, 0, 0, .28) 46%, rgba(0, 0, 0, 0) 68%),
+    linear-gradient(0deg, #000 0%, rgba(0, 0, 0, 0) 20%);
+}
+.cinema-hero-copy {
+  position: relative;
+  z-index: 2;
+  max-width: 39rem;
+  padding: 5.5rem 0 4rem;
+  pointer-events: none;
+}
+.cinema-hero-copy a,
+.cinema-hero-copy button { pointer-events: auto; }
+.cinema-eyebrow {
+  font: 400 .76rem/1.3 var(--mono);
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  color: #f2b968;
+  margin: 0 0 1.4rem;
+}
+.cinema-hero h1 {
+  font-family: var(--display);
+  font-size: clamp(3.4rem, 7vw, 6.4rem);
+  line-height: .94;
+  letter-spacing: -.022em;
+  color: #f7f4ee;
+  margin: 0;
+}
+.cinema-hero .lede {
+  font-family: var(--serif);
+  font-size: clamp(1.25rem, 1.85vw, 1.52rem);
+  line-height: 1.48;
+  color: #b4ada2;
+  max-width: 32rem;
+  margin-top: 1.75rem;
+}
+.cinema-hero-hud {
+  position: absolute;
+  right: var(--gutter);
+  bottom: 1.65rem;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem 1.25rem;
+  font: 400 .72rem/1.3 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: rgba(247, 244, 238, .62);
+  pointer-events: none;
+}
+.cinema-hero-hud strong { color: #f2b968; font-weight: 500; }
+.cinema-scroll-cue {
+  position: absolute;
+  left: var(--gutter);
+  bottom: 1.65rem;
+  z-index: 3;
+  font: 400 .72rem/1.3 var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: rgba(247, 244, 238, .55);
+  text-decoration: none;
+}
+.cinema-scroll-cue:hover { color: #f2b968; }
+@media (max-width: 900px) {
+  .cinema-hero { align-items: flex-end; }
+  .cinema-hero .bh-stage { left: -40%; right: -40%; top: -8%; bottom: 26%; }
+  .cinema-hero::before { background: linear-gradient(0deg, #000 0%, #000 32%, rgba(0,0,0,.55) 54%, rgba(0,0,0,0) 76%); }
+  .cinema-hero-copy { padding-bottom: 4.5rem; }
+  .cinema-hero-hud { left: var(--gutter); right: var(--gutter); bottom: 1rem; justify-content: space-between; }
+  .cinema-scroll-cue { display: none; }
+}
+
+/* ---------- 2. Draggable Split-Curtain Thermal & OOD Reveal ---------- */
+.curtain-sec {
+  padding: clamp(5rem, 9vw, 8.5rem) 0;
+  border-top: 1px solid var(--rule);
+}
+.curtain-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.25rem 2rem;
+  margin-bottom: 2rem;
+}
+.curtain-kicker {
+  font: 400 .74rem/1.2 var(--mono);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--disk);
+  margin: 0 0 .75rem;
+}
+.curtain-top h2 {
+  font-size: clamp(2.4rem, 4.6vw, 4rem);
+  line-height: 1.02;
+  letter-spacing: -.018em;
+  max-width: 18ch;
+}
+.curtain-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 8.2;
+  min-height: 320px;
+  background: #040302;
+  border: 1px solid var(--rule-2);
+  overflow: hidden;
+  cursor: ew-resize;
+  touch-action: none;
+  user-select: none;
+}
+.curtain-stage canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.curtain-divider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: #fff6e5;
+  box-shadow: 0 0 18px rgba(242, 185, 104, .85);
+  pointer-events: none;
+  z-index: 4;
+}
+.curtain-knob {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  background: #000;
+  border: 1.5px solid #f2b968;
+  color: #fff6e5;
+  display: grid;
+  place-items: center;
+  font: 500 .78rem/1 var(--mono);
+  letter-spacing: -.05em;
+  box-shadow: 0 0 24px rgba(0, 0, 0, .85), 0 0 16px rgba(242, 185, 104, .35);
+}
+.curtain-tag {
+  position: absolute;
+  top: 1rem;
+  z-index: 3;
+  padding: .42rem .75rem;
+  background: rgba(0, 0, 0, .78);
+  border: 1px solid rgba(247, 244, 238, .18);
+  font: 500 .74rem/1.3 var(--mono);
+  letter-spacing: .04em;
+  color: #f7f4ee;
+  pointer-events: none;
+}
+.curtain-tag.left { left: 1rem; border-left: 2px solid #d44d27; }
+.curtain-tag.right { right: 1rem; border-right: 2px solid #f2b968; text-align: right; }
+.curtain-tag small { display: block; color: #a8a196; font-weight: 400; font-size: .68rem; margin-top: .15rem; }
+.curtain-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .85rem 2rem;
+  padding-top: 1.25rem;
+  font: 400 .88rem/1.5 var(--sans);
+  color: var(--ink-2);
+}
+.curtain-foot strong { color: var(--disk); font-weight: 500; }
+@media (max-width: 720px) {
+  .curtain-stage { aspect-ratio: 4 / 3.4; min-height: 290px; }
+  .curtain-tag { font-size: .66rem; padding: .32rem .5rem; max-width: 44%; }
+}
+
+/* ---------- 3. Circular Observatory Eyepiece (61 Orders of Magnitude) ---------- */
+.eyepiece-sec {
+  padding: clamp(5rem, 9vw, 8.5rem) 0;
+  border-top: 1px solid var(--rule);
+  background: var(--band-bg);
+}
+.eyepiece-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+  gap: clamp(2.5rem, 6vw, 5.5rem);
+  align-items: center;
+}
+.eyepiece-dial-wrap {
+  position: relative;
+  width: min(100%, 31rem);
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+}
+.eyepiece-dial-wrap canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: grab;
+  touch-action: none;
+}
+.eyepiece-dial-wrap canvas:active { cursor: grabbing; }
+.eyepiece-readout {
+  display: grid;
+  gap: 1.15rem;
+}
+.eyepiece-scale-num {
+  font: 400 clamp(3rem, 5.6vw, 4.9rem)/.95 var(--display);
+  letter-spacing: -.02em;
+  color: var(--ink);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.eyepiece-scale-num span {
+  display: block;
+  font: 400 .78rem/1.3 var(--mono);
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--disk);
+  margin-top: .55rem;
+}
+.eyepiece-readout h3 {
+  font-size: clamp(1.55rem, 2.5vw, 2.1rem);
+  line-height: 1.15;
+  margin: 0;
+}
+.eyepiece-readout p {
+  font-size: 1.12rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+  margin: 0;
+  max-width: 34rem;
+}
+.eyepiece-eq {
+  padding: .85rem 0 .85rem 1rem;
+  border-left: 2px solid var(--disk);
+  font: 400 .94rem/1.45 var(--mono);
+  color: var(--ink);
+  overflow-x: auto;
+}
+.eyepiece-stops {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+}
+.eyepiece-stop {
+  appearance: none;
+  background: transparent;
+  border: 1px solid var(--rule-2);
+  color: var(--ink-2);
+  font: 400 .74rem/1 var(--mono);
+  padding: .45rem .68rem;
+  cursor: pointer;
+  transition: border-color .16s ease, color .16s ease, background .16s ease;
+}
+.eyepiece-stop:hover { border-color: var(--disk); color: var(--ink); }
+.eyepiece-stop[aria-pressed="true"] { background: var(--disk); border-color: var(--disk); color: #000; font-weight: 500; }
+:root[data-theme="light"] .eyepiece-stop[aria-pressed="true"] { color: #fff; }
+@media (max-width: 960px) {
+  .eyepiece-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ---------- 4. Monumental Hover-Specimen Work Index ---------- */
+.specimen-sec {
+  padding: clamp(5rem, 9vw, 8.5rem) 0;
+  border-top: 1px solid var(--rule);
+}
+.specimen-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, .82fr);
+  gap: 2.5rem clamp(2.5rem, 6vw, 5rem);
+  align-items: start;
+}
+.specimen-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule-2);
+}
+.specimen-list li { border-bottom: 1px solid var(--rule); }
+.specimen-list a {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr) auto;
+  gap: .35rem 1.25rem;
+  align-items: baseline;
+  padding: 1.45rem .25rem;
+  text-decoration: none;
+  color: var(--ink);
+  transition: padding-left .2s ease, color .2s ease;
+}
+.specimen-list a:hover,
+.specimen-list a[data-active="true"] {
+  padding-left: .75rem;
+}
+.specimen-list a:hover .sp-title,
+.specimen-list a[data-active="true"] .sp-title {
+  color: var(--disk);
+}
+.sp-idx { font: 400 .78rem/1 var(--mono); color: var(--disk); }
+.sp-title { font: 400 clamp(1.35rem, 2.2vw, 1.85rem)/1.18 var(--display); color: var(--ink); transition: color .18s ease; }
+.sp-sub { display: block; font: 400 .95rem/1.45 var(--serif); color: var(--ink-2); margin-top: .25rem; }
+.sp-kpi { font: 400 .8rem/1.3 var(--mono); color: var(--ink-3); text-align: right; white-space: nowrap; }
+.specimen-stage {
+  position: sticky;
+  top: 6rem;
+  border: 1px solid var(--rule-2);
+  background: #040302;
+  overflow: hidden;
+}
+.specimen-stage canvas { width: 100%; aspect-ratio: 4 / 3.4; display: block; }
+.specimen-cap {
+  padding: .9rem 1.05rem;
+  border-top: 1px solid var(--rule);
+  background: var(--surface);
+  font: 400 .82rem/1.48 var(--sans);
+  color: var(--ink-2);
+}
+.specimen-cap strong { display: block; font: 500 .74rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--disk); margin-bottom: .3rem; }
+@media (max-width: 960px) {
+  .specimen-layout { grid-template-columns: minmax(0, 1fr); }
+  .specimen-stage { position: static; order: -1; }
+  .specimen-list a { grid-template-columns: 2.1rem minmax(0, 1fr); }
+  .sp-kpi { grid-column: 2; text-align: left; }
+}

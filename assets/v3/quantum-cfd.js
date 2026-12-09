@@ -11,20 +11,20 @@
   const isLightTheme = () => document.documentElement.dataset.theme === 'light';
   const qcPlotPal = () => isLightTheme()
     ? {
-        bg: '#f3efe6', panel: '#faf7f0', grid: 'rgba(23,21,18,0.09)', axis: 'rgba(23,21,18,0.28)',
-        ink: '#171512', muted: '#5a5347', amber: '#9a641e', cyan: '#355240',
-        emerald: '#355240', coral: '#b83a24', warn: '#b83a24',
-        nodeFill: 'rgba(250,247,240,0.96)', nodeStroke: 'rgba(23,21,18,0.22)',
-        cyanSoft: 'rgba(53,82,64,0.12)', amberSoft: 'rgba(184,58,36,0.12)',
-        wireframe: 'rgba(23,21,18,0.20)',
+        bg: '#ffffff', panel: '#f7f6f4', grid: 'rgba(10,10,10,0.08)', axis: 'rgba(10,10,10,0.26)',
+        ink: '#0a0a0a', muted: '#4a4845', amber: '#b85214', cyan: '#784824',
+        emerald: '#2f5e42', coral: '#b83a1d', warn: '#b83a1d',
+        nodeFill: 'rgba(255,255,255,0.96)', nodeStroke: 'rgba(10,10,10,0.22)',
+        cyanSoft: 'rgba(184,82,20,0.08)', amberSoft: 'rgba(184,58,29,0.10)',
+        wireframe: 'rgba(10,10,10,0.20)',
       }
     : {
-        bg: '#12100e', panel: '#181613', grid: 'rgba(237,232,220,0.08)', axis: 'rgba(237,232,220,0.20)',
-        ink: '#ede8dc', muted: '#999082', amber: '#cfa05a', cyan: '#749c7e',
-        emerald: '#749c7e', coral: '#d4563e', warn: '#d4563e',
-        nodeFill: 'rgba(24,22,19,0.96)', nodeStroke: 'rgba(207,160,90,0.26)',
-        cyanSoft: 'rgba(116,156,126,0.18)', amberSoft: 'rgba(212,86,62,0.18)',
-        wireframe: 'rgba(237,232,220,0.18)',
+        bg: '#040302', panel: '#0a0908', grid: 'rgba(247,244,238,0.07)', axis: 'rgba(247,244,238,0.20)',
+        ink: '#f7f4ee', muted: '#9c958b', amber: '#f2b968', cyan: '#e6c98a',
+        emerald: '#e6c98a', coral: '#d44d27', warn: '#d44d27',
+        nodeFill: 'rgba(10,9,8,0.96)', nodeStroke: 'rgba(242,185,104,0.28)',
+        cyanSoft: 'rgba(242,185,104,0.10)', amberSoft: 'rgba(212,77,39,0.14)',
+        wireframe: 'rgba(247,244,238,0.18)',
       };
 
   function sizeCanvas(canvas, wFallback = 720, hFallback = 400) {
@@ -41,39 +41,39 @@
     return { ctx, w, h };
   }
 
-  // Scientific color palettes: plasma-gold, ice-cyan, signed diverging
+  // Strict Planck Blackbody scientific palettes (zero blue/purple)
   function magmaColor(t) {
     const x = Math.max(0, Math.min(1, t));
-    const r = Math.round(14 + 240 * Math.pow(x, 0.72));
-    const g = Math.round(16 + 175 * Math.pow(x, 1.55) + 40 * Math.sin(x * Math.PI));
-    const b = Math.round(45 + 150 * Math.sin(Math.pow(x, 0.85) * Math.PI * 0.85) - 25 * x * x);
+    const r = Math.round(6 + 249 * Math.pow(x, 0.58));
+    const g = Math.round(5 + 230 * Math.pow(x, 1.48));
+    const b = Math.round(4 + 205 * Math.pow(x, 2.75));
     return [Math.min(255, Math.max(0, r)), Math.min(255, Math.max(0, g)), Math.min(255, Math.max(0, b))];
   }
 
   function cryoSpeedColor(t) {
     const x = Math.max(0, Math.min(1, t));
-    const r = Math.round(10 + 95 * Math.pow(x, 2.0) + 145 * Math.max(0, x - 0.55) * 2.2);
-    const g = Math.round(22 + 195 * Math.pow(x, 0.9));
-    const b = Math.round(52 + 200 * Math.sqrt(x) - 110 * Math.max(0, x - 0.7));
+    const r = Math.round(12 + 238 * Math.pow(x, 0.72));
+    const g = Math.round(10 + 195 * Math.pow(x, 1.15));
+    const b = Math.round(8 + 150 * Math.pow(x, 1.95));
     return [Math.min(255, Math.max(0, r)), Math.min(255, Math.max(0, g)), Math.min(255, Math.max(0, b))];
   }
 
   function divergeColor(v) {
-    // v in [-1, 1] -> cyan (-1) to dark slate (0) to hot brass (+1)
+    // v in [-1, 1] -> warm parchment/starlight (-1) to obsidian (0) to volcanic ember (+1)
     const x = Math.max(-1, Math.min(1, v));
     const a = Math.abs(x);
     if (x < 0) {
-      return [Math.round(14 + 70 * a), Math.round(18 + 185 * a), Math.round(26 + 225 * a)];
+      return [Math.round(14 + 218 * a), Math.round(12 + 186 * a), Math.round(10 + 124 * a)];
     }
-    return [Math.round(14 + 232 * a), Math.round(18 + 142 * Math.pow(a, 1.15)), Math.round(26 + 52 * a)];
+    return [Math.round(14 + 210 * a), Math.round(12 + 72 * Math.pow(a, 1.15)), Math.round(10 + 30 * a)];
   }
 
   function errorColor(t) {
     const x = Math.max(0, Math.min(1, t));
     return [
-      Math.round(16 + 235 * Math.pow(x, 0.65)),
-      Math.round(19 + 115 * (1 - Math.abs(2 * x - 1)) + 80 * Math.pow(x, 2.2)),
-      Math.round(28 + 150 * (1 - x) * x * 3),
+      Math.round(10 + 235 * Math.pow(x, 0.62)),
+      Math.round(8 + 165 * Math.pow(x, 1.55)),
+      Math.round(6 + 96 * Math.pow(x, 2.4)),
     ];
   }
 
@@ -369,7 +369,7 @@
           if (p.x > 1 || p.y < 0.07 || p.y > 0.93 || p.life > 1) {
             p.x = 0.01; p.y = 0.1 + Math.random() * 0.8; p.life = 0; continue;
           }
-          ctx.strokeStyle = 'rgba(100, 216, 247, 0.85)';
+          ctx.strokeStyle = 'rgba(242, 185, 104, 0.85)';
           ctx.lineWidth = 1.4;
           ctx.beginPath();
           ctx.moveTo(px * w, py * h);
@@ -499,7 +499,7 @@
           ctx.fill();
           if (ph > 0.25) {
             const xtr = midX + ((ph - 0.25) / 0.75) * (w - midX);
-            ctx.fillStyle = isLightTheme() ? `rgba(3, 105, 161, ${0.75 * transProb})` : `rgba(100, 216, 247, ${0.75 * transProb})`;
+            ctx.fillStyle = isLightTheme() ? `rgba(120, 72, 36, ${0.75 * transProb})` : `rgba(255, 246, 229, ${0.75 * transProb})`;
             ctx.beginPath();
             ctx.arc(xtr, yw, 2.0 * transProb + 1.0, 0, Math.PI * 2);
             ctx.fill();
@@ -762,7 +762,7 @@
 
       const curves = [
         { k: 'straight_pins', col: 'rgba(139,133,122,0.55)', lbl: 'Pins' },
-        { k: 'uniform_gyroid', col: 'rgba(100,216,247,0.7)', lbl: 'Uniform Gyroid' },
+        { k: 'uniform_gyroid', col: 'rgba(242,185,104,0.75)', lbl: 'Uniform Gyroid' },
         { k: 'graded_tesla', col: '#e3a764', lbl: 'Graded Gyroid–Tesla' },
       ];
       curves.forEach(c => {
@@ -877,8 +877,8 @@
       if (showSlice) {
         const zCut = Math.sin(t * 1.1) * 1.3;
         const sc = [[-18,-6,zCut],[18,-6,zCut],[18,6,zCut],[-18,6,zCut]].map(([x,y,z]) => proj(x,y,z));
-        ctx.fillStyle = 'rgba(100, 216, 247, 0.10)';
-        ctx.strokeStyle = 'rgba(100, 216, 247, 0.72)';
+        ctx.fillStyle = 'rgba(242, 185, 104, 0.10)';
+        ctx.strokeStyle = 'rgba(242, 185, 104, 0.72)';
         ctx.lineWidth = 1.4;
         ctx.beginPath();
         ctx.moveTo(sc[0][0], sc[0][1]);
@@ -1037,7 +1037,7 @@
 
       // Draw crisp scanline indicator showing where live y-cross-section is sampled
       const sxLine = padL + activeFx * plotW;
-      ctx.strokeStyle = hover.active ? 'rgba(236,231,221,0.75)' : 'rgba(100,216,247,0.45)';
+      ctx.strokeStyle = hover.active ? 'rgba(255,246,229,0.75)' : 'rgba(242,185,104,0.45)';
       ctx.setLineDash([4, 4]);
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -1088,7 +1088,7 @@
           }
         }
         // Velocity profile u(y) in cyan
-        pctx.strokeStyle = 'rgba(100,216,247,0.85)';
+        pctx.strokeStyle = 'rgba(242,185,104,0.85)';
         pctx.lineWidth = 1.6;
         pctx.beginPath();
         for (let jj = 0; jj < ny; jj++) {
@@ -1794,7 +1794,7 @@
           if (p.x > 1 || p.y < 0.08 || p.y > 0.92 || p.life > 1) {
             p.x = 0.02 + Math.random() * 0.12; p.y = 0.15 + Math.random() * 0.7; p.life = 0; continue;
           }
-          const col = p.y < 0.5 ? (isLightTheme() ? '3,105,161' : '100,216,247') : (isLightTheme() ? '166,90,26' : '227,167,100');
+          const col = p.y < 0.5 ? (isLightTheme() ? '120,72,36' : '255,246,229') : (isLightTheme() ? '184,82,20' : '242,185,104');
           ctx.strokeStyle = `rgba(${col},${0.70 * Math.sin(p.life * Math.PI)})`;
           ctx.lineWidth = 1.25;
           ctx.beginPath(); ctx.moveTo(px * w, py * h); ctx.lineTo(p.x * w, p.y * h); ctx.stroke();
@@ -1836,7 +1836,7 @@
           const pwr = Math.min(1.0, (0.12 + amp * 2.2) * Math.exp(-dist * dist / 0.008) + 0.22 * amp * Math.exp(-harmonic * harmonic / 0.012) + 0.03);
           const bh = pwr * (pB - midY - 26);
           const bx = pL + (b / nBars) * (pR - pL) + 2;
-          ctx.fillStyle = dist < 0.08 ? '#e3a764' : 'rgba(100,216,247,0.45)';
+          ctx.fillStyle = dist < 0.08 ? '#d44d27' : 'rgba(242,185,104,0.55)';
           ctx.fillRect(bx, pB - bh, barW, bh);
         }
 

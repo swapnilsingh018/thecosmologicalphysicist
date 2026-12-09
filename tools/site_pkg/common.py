@@ -111,7 +111,7 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
   {robots}
   <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark light">
-  <script>try{{var t=localStorage.getItem("theme")||"light";document.documentElement.dataset.theme=t}}catch(e){{}}</script>
+  <script>try{{var t=localStorage.getItem("theme")||"dark";document.documentElement.dataset.theme=t}}catch(e){{}}</script>
   <link rel="canonical" href="{canonical}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{e(NAME)}">
@@ -131,7 +131,7 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
   <link rel="stylesheet" href="{prefix}assets/v3/site.css?v={v('assets/v3/site.css')}">
   <link rel="stylesheet" href="{prefix}assets/v3/kinetics.css?v={v('assets/v3/kinetics.css')}">
   <link rel="stylesheet" href="{prefix}assets/v3/upgrades.css?v={v('assets/v3/upgrades.css')}">
-  <link rel="stylesheet" href="{prefix}assets/v3/monograph.css?v={v('assets/v3/monograph.css')}">
+  <link rel="stylesheet" href="{prefix}assets/v3/cinema.css?v={v('assets/v3/cinema.css')}">
   <script defer src="{prefix}assets/v3/site.js?v={v('assets/v3/site.js')}"></script>
   <script defer src="{prefix}assets/v3/kinetics.js?v={v('assets/v3/kinetics.js')}"></script>
   <script defer src="{prefix}assets/v3/command-palette.js?v={v('assets/v3/command-palette.js')}"></script>
@@ -385,8 +385,8 @@ def constellation_block():
 
 def build_search_index():
     idx = [
-        {"group": "Breakthrough Experiences", "title": "61-Order-of-Magnitude Powers-of-Ten Explorer", "sub": "Interactive zoom from 10²⁶ m cosmological horizon down to 10⁻³⁵ m Planck wall", "tag": "Interactive", "href": "index.html#tab-powers", "keywords": "powers of ten scale zoom cosmic planck"},
-        {"group": "Breakthrough Experiences", "title": "Black-Box AI vs. Physics-Constrained OOD Torture Test", "sub": "Watch unconstrained neural nets violate energy conservation vs fail-closed POD", "tag": "Interactive", "href": "index.html#tab-ood", "keywords": "ood torture test black box mlp neural pde conservation"},
+        {"group": "Breakthrough Experiences", "title": "Circular Observatory Eyepiece (61 Decades)", "sub": "Rotate the engraved bezel from 10²⁶ m cosmic horizon down to 10⁻³⁵ m Planck wall", "tag": "Instrument", "href": "index.html#eyepiece", "keywords": "eyepiece powers of ten scale zoom cosmic planck"},
+        {"group": "Breakthrough Experiences", "title": "Draggable Split-Curtain Thermal & OOD Reveal", "sub": "Swipe across Black-Box AI thermal drift vs. Conserved POD & 32-Hi HBM cooling", "tag": "Instrument", "href": "index.html#split-curtain", "keywords": "curtain ood torture test black box 32-hi thermal runaway"},
         {"group": "Breakthrough Experiences", "title": "Simulation-Bottleneck & ROI Calculator", "sub": "Estimate compute & license savings from physics-constrained surrogates", "tag": "Calculator", "href": "services.html#roi-calc", "keywords": "roi calculator consulting cost savings speedup"},
         {"group": "Pages & Labs", "title": "Commercial Impact & Research Translation", "sub": "Live 2.5D CFD wake, conservation stress-test, MCMC fault diagnostics & 12-month margin model", "tag": "Impact", "href": "impact.html", "keywords": "commercial impact thermal twin margin profit"},
         {"group": "Pages & Labs", "title": "Quantum & Multiphysics Lab Hub", "sub": "Unified portal across Quantum Worlds, Cryo-TPMS CFD, Fusion MHD, and DiffCool-3D", "tag": "Lab", "href": "quantum-lab.html", "keywords": "quantum multiphysics hub 18k phonon bridge"},
