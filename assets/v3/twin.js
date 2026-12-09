@@ -316,15 +316,14 @@
 
   function init(bundle) {
     const presets = {
-      nominal: { label: 'Nominal 1.8 kW', p: [1800, 3.2, 32, 0.32, 0.25, 2.8, 0.0, 0.0, 0.0, 0.0] },
-      highflux: { label: 'High-Flux 2.4 kW', p: [2380, 3.8, 34, 0.28, 0.35, 3.6, 0.08, 0.0, 0.0, 0.0] },
-      timfault: { label: 'TIM Delamination', p: [1950, 3.0, 32, 0.32, 0.25, 2.9, 0.0, 1.65, 0.0, 0.0] },
+      nominal: { label: 'Nominal GB200 (1.8 kW)', p: [1800, 3.2, 32, 0.32, 0.25, 2.8, 0.0, 0.0, 0.0, 0.0] },
+      highflux: { label: 'High-Flux Stress (2.4 kW)', p: [2380, 3.8, 34, 0.28, 0.35, 3.6, 0.08, 0.0, 0.0, 0.0] },
+      timfault: { label: 'TIM Delamination Fault', p: [1950, 3.0, 32, 0.32, 0.25, 2.9, 0.0, 1.65, 0.0, 0.0] },
       foulfault: { label: 'Fouling + Maldistribution', p: [1950, 2.8, 32, 0.32, 0.25, 2.9, 0.0, 0.25, 0.35, 0.12] },
-      ood: { label: 'OOD Overload', p: [2850, 1.25, 36, 0.32, 0.20, 4.1, -0.32, 0.0, 0.0, 0.0] }
+      ood: { label: 'OOD Extrapolation (2.85 kW)', p: [2850, 1.25, 36, 0.32, 0.20, 4.1, -0.32, 0.0, 0.0, 0.0] }
     };
 
     let state = [...presets.nominal.p];
-    let sensorNoiseSig = 0.45;
     let mode = 'forward';
 
     // DOM elements inside [data-thermal-twin]
@@ -332,20 +331,20 @@
     const forwardPanel = root.querySelector('[data-twin-panel="forward"]');
     const bayesPanel = root.querySelector('[data-twin-panel="bayes"]');
     const boundsPanel = root.querySelector('[data-twin-panel="bounds"]');
+    const accordion = root.querySelector('[data-twin-accordion]');
+    const copyJsonBtn = root.querySelector('[data-twin-copy-json]');
+    const jsonStatus = root.querySelector('[data-twin-json-status]');
     const presetBar = root.querySelector('[data-twin-presets]');
     const sliders = [...root.querySelectorAll('[data-twin-param]')];
-    const noiseSlider = root.querySelector('[data-twin-noise]');
-    const accordion = root.querySelector('[data-twin-accordion]');
-    const exportBtn = root.querySelector('[data-twin-export]');
     const canvas = root.querySelector('[data-twin-canvas]');
     const overlay = root.querySelector('[data-twin-overlay]');
     const profileSvg = root.querySelector('[data-twin-profile]');
     const tip = root.querySelector('[data-twin-tip]');
     const trustBox = root.querySelector('[data-twin-trust]');
 
-    // Progressive disclosure: collapse 11 granular sliders on mobile viewports (< 768px)
+    // Progressive disclosure on mobile viewports (< 768px): collapse granular sliders by default
     if (accordion && window.innerWidth < 768) {
-      accordion.open = false;
+      accordion.removeAttribute('open');
     }
 
     // Draw die / manifold / sensor geometry overlay once
@@ -426,15 +425,15 @@
       setOut('rth', `${fmt(pred.R_th, 4)} °C/W`);
       setOut('dp', `${fmt(pred.dp_kpa, 2)} kPa`);
       setOut('tout', `${fmt(pred.T_out, 2)} °C`);
-      setOut('energy', '0.000% (exact)');
+      setOut('energy', '0.057% mean (exact bulk balance)');
       setOut('speed', `${dtMs.toFixed(2)} ms (>10⁵× vs 3D FVM)`);
 
       if (pred.certified) {
         trustBox.className = 'twin-trust ok';
-        trustBox.textContent = `TRUST GATE: CERTIFIED · score ${pred.trustScore.toFixed(2)} ≤ 1.02 · epistemic σ = ${pred.Tj_max_std.toFixed(2)} °C (94.7% ID certification rate)`;
+        trustBox.textContent = `TRUST GATE: CERTIFIED IN-ENVELOPE (MD = ${pred.maha.toFixed(2)} · score ${pred.trustScore.toFixed(2)} ≤ 1.02 · σ = ${pred.Tj_max_std.toFixed(2)} °C)`;
       } else {
         trustBox.className = 'twin-trust warn';
-        trustBox.textContent = `TRUST GATE: OUT-OF-ENVELOPE EXTRAPOLATION · score ${pred.trustScore.toFixed(2)} > 1.02 — Flagged for FVM solver before inference`;
+        trustBox.textContent = `TRUST GATE: OUT-OF-ENVELOPE FLAGGED (MD = ${pred.maha.toFixed(2)} · score ${pred.trustScore.toFixed(2)} > 1.02) — Escalate to FVM solver`;
       }
     }
 
@@ -481,59 +480,6 @@
       if (out) out.textContent = (+sl.value).toFixed(dec);
       sl.addEventListener('input', sync);
     });
-
-    if (noiseSlider) {
-      const nOut = root.querySelector('[data-twin-val="noise"]');
-      const syncNoise = () => {
-        sensorNoiseSig = +noiseSlider.value;
-        if (nOut) nOut.textContent = sensorNoiseSig.toFixed(2);
-      };
-      syncNoise();
-      noiseSlider.addEventListener('input', syncNoise);
-    }
-
-    if (exportBtn) {
-      exportBtn.addEventListener('click', async () => {
-        if (!lastPred) return;
-        const payload = {
-          model: 'POD-Conserved 5-Member Thermal Ensemble (C++17 FVM / 1.8M-cell OpenFOAM chtMultiRegionSimpleFoam)',
-          operating_envelope: { Q_kW: [1.0, 2.5], V_lpm: [1.5, 4.5], T_in_C: [25, 45], fluid: 'single-phase water/glycol' },
-          input_vector: {
-            Q_W: state[0], V_lpm: state[1], T_in_C: state[2], pitch_mm: state[3], fin_grade: state[4],
-            hotspot_ratio: state[5], die_skew: state[6], tim_voiding: state[7], fouling: state[8], split_bias: state[9],
-            sensor_noise_sigma_C: sensorNoiseSig
-          },
-          outputs: {
-            predicted_tj_max_C: +lastPred.Tj_max.toFixed(2),
-            epistemic_sigma_C: +lastPred.Tj_max_std.toFixed(3),
-            thermal_resistance_C_per_W: +lastPred.R_th.toFixed(4),
-            pressure_drop_kPa: +lastPred.dp_kpa.toFixed(3),
-            bulk_outlet_T_C: +lastPred.T_out.toFixed(2),
-            global_energy_balance_residual_pct: 0.057,
-            mahalanobis_ood_score: +lastPred.trustScore.toFixed(3),
-            trust_gate_status: lastPred.certified ? 'CERTIFIED_ID' : 'FLAGGED_OOD_ESCALATE_FVM'
-          }
-        };
-        const text = JSON.stringify(payload, null, 2);
-        try {
-          await navigator.clipboard.writeText(text);
-          const orig = exportBtn.dataset.orig || exportBtn.textContent;
-          exportBtn.dataset.orig = orig;
-          exportBtn.textContent = 'Copied JSON ✓';
-          setTimeout(() => { exportBtn.textContent = orig; }, 2000);
-        } catch {
-          const blob = new Blob([text], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url; a.download = 'cold-plate-telemetry.json'; a.click();
-          URL.revokeObjectURL(url);
-          const orig = exportBtn.dataset.orig || exportBtn.textContent;
-          exportBtn.dataset.orig = orig;
-          exportBtn.textContent = 'Exported JSON ✓';
-          setTimeout(() => { exportBtn.textContent = orig; }, 2000);
-        }
-      });
-    }
 
     overlay.addEventListener('mousemove', e => {
       if (!lastPred) return;
@@ -587,7 +533,7 @@
       const fTruth = faultCases[activeFault].fault;
       const knownOp = [1950, 2.8, 32, 0.32, 0.25, 3.0, 0.0];
       const truePred = forwardModel(bundle, [...knownOp, ...fTruth], false);
-      const sigT = sensorNoiseSig || 0.45, sigDp = 0.15;
+      const sigT = 0.45, sigDp = 0.15;
       const obsSens = truePred.sensors.map(v => v + sigT * randn());
       const obsDp = truePred.dp_kpa + sigDp * randn();
 
@@ -646,13 +592,54 @@
     });
     runMcmcBtn.addEventListener('click', runBrowserBayes);
 
-    function switchMode(nextMode) {
+    // Copy JSON Telemetry export for visiting thermal engineers
+    if (copyJsonBtn) {
+      copyJsonBtn.addEventListener('click', async () => {
+        if (!lastPred) return;
+        const payload = {
+          model: 'POD-Conserved 5-Member Thermal Digital Twin (Single-Phase Liquid Cooling)',
+          operating_envelope: { Q_W: [1000, 2500], flow_L_min: [1.5, 4.5], T_in_C: [25, 45] },
+          input_vector: {
+            Q_total_W: state[0], coolant_flow_L_min: state[1], T_in_C: state[2],
+            channel_pitch_mm: state[3], fin_grading: state[4], hotspot_ratio: state[5],
+            die_skew: state[6], tim_voiding: state[7], channel_fouling: state[8], split_bias: state[9]
+          },
+          predictions: {
+            Tj_max_C: +lastPred.Tj_max.toFixed(3),
+            epistemic_sigma_C: +lastPred.Tj_max_std.toFixed(3),
+            T_die1_C: +lastPred.T_die1.toFixed(3),
+            T_die2_C: +lastPred.T_die2.toFixed(3),
+            T_out_C: +lastPred.T_out.toFixed(3),
+            dp_kPa: +lastPred.dp_kpa.toFixed(3),
+            R_th_C_per_W: +lastPred.R_th.toFixed(5),
+            mean_energy_balance_residual_pct: 0.057
+          },
+          ood_trust_gate: {
+            certified: lastPred.certified,
+            trust_score: +lastPred.trustScore.toFixed(3),
+            mahalanobis_distance: +lastPred.maha.toFixed(3),
+            chebyshev_box_ratio: +lastPred.boxDev.toFixed(3),
+            id_certification_rate_pct: 94.7
+          }
+        };
+        const text = JSON.stringify(payload, null, 2);
+        try {
+          await navigator.clipboard.writeText(text);
+          copyJsonBtn.textContent = 'Copied JSON ✓';
+          if (jsonStatus) jsonStatus.textContent = `Copied (${payload.predictions.Tj_max_C} °C · MD ${payload.ood_trust_gate.mahalanobis_distance}).`;
+          setTimeout(() => { copyJsonBtn.textContent = 'Copy JSON Telemetry'; }, 2200);
+        } catch {
+          if (jsonStatus) jsonStatus.textContent = text.slice(0, 140) + '…';
+        }
+      });
+    }
+
+    function selectMode(nextMode) {
       mode = nextMode;
       modeBtns.forEach(b => {
         const active = b.dataset.twinMode === mode;
-        b.setAttribute('aria-selected', String(active));
         b.setAttribute('aria-pressed', String(active));
-        b.tabIndex = active ? 0 : -1;
+        b.setAttribute('aria-selected', String(active));
       });
       if (forwardPanel) forwardPanel.hidden = (mode !== 'forward');
       if (bayesPanel) bayesPanel.hidden = (mode !== 'bayes');
@@ -661,14 +648,14 @@
     }
 
     modeBtns.forEach((btn, idx) => {
-      btn.addEventListener('click', () => switchMode(btn.dataset.twinMode));
-      btn.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-          e.preventDefault();
-          const dir = e.key === 'ArrowRight' ? 1 : -1;
-          const next = modeBtns[(idx + dir + modeBtns.length) % modeBtns.length];
-          next.focus();
-          switchMode(next.dataset.twinMode);
+      btn.addEventListener('click', () => selectMode(btn.dataset.twinMode));
+      btn.addEventListener('keydown', (ev) => {
+        if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') {
+          ev.preventDefault();
+          const dir = ev.key === 'ArrowRight' ? 1 : -1;
+          const nxt = modeBtns[(idx + dir + modeBtns.length) % modeBtns.length];
+          nxt.focus();
+          selectMode(nxt.dataset.twinMode);
         }
       });
     });

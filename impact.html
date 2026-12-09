@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-root-prefix="" data-search-index="assets/v3/search-index.json?v=c8807d1f">
+<html lang="en" data-root-prefix="" data-search-index="assets/v3/search-index.json?v=94328c67">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +9,7 @@
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark light">
-  <script>try{var t=localStorage.getItem("cinema-theme")||"dark";document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script>try{var t=localStorage.getItem("theme")||"dark";document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="canonical" href="https://www.swapnilsingh.co.in/impact.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Swapnil Kumar Singh">
@@ -17,7 +17,7 @@
   <meta property="og:description" content="How published research in exact conservation laws, perturbation stability walls, and Bayesian inversion translates into faster R&amp;D throughput, seat independence, and hardware margin.">
   <meta property="og:url" content="https://www.swapnilsingh.co.in/impact.html">
   <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-thermal-twin.png">
-  <meta property="og:image:alt" content="Swapnil Kumar Singh, Engineer and Computational Physicist">
+  <meta property="og:image:alt" content="Swapnil Kumar Singh, Computational Physicist &amp; Multiphysics Engineer">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Commercial Impact &amp; Research Translation | Swapnil Kumar Singh">
@@ -34,13 +34,13 @@
   <link rel="stylesheet" href="assets/v3/site.css?v=289f7119">
   <link rel="stylesheet" href="assets/v3/kinetics.css?v=d7376e93">
   <link rel="stylesheet" href="assets/v3/upgrades.css?v=362c56db">
-  <link rel="stylesheet" href="assets/v3/cinema.css?v=e7c33fd8">
-  <script defer src="assets/v3/site.js?v=83d81d0d"></script>
+  <link rel="stylesheet" href="assets/v3/cinema.css?v=f42b60e9">
+  <script defer src="assets/v3/site.js?v=dca4574e"></script>
   <script defer src="assets/v3/kinetics.js?v=e7b1ea4a"></script>
   <script defer src="assets/v3/command-palette.js?v=1892e5a7"></script>
   <script defer src="assets/v3/inspire.js?v=e93cd41e"></script>
   <link rel="stylesheet" href="assets/v3/solutions.css?v=6e867812">
-  <script defer src="assets/v3/solutions.js?v=15572c7b"></script>
+  <script defer src="assets/v3/solutions.js?v=61eb5fb8"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -225,7 +225,7 @@
               <dl class="sol-out-grid">
                 <div><dt>Unconstrained ML blind error</dt><dd class="hot" data-kpi="mlptemp">+5.3 °C unpredicted</dd></div>
                 <div><dt>Conserved POD residual</dt><dd data-kpi="poderr2">0.050% residual</dd></div>
-                <div><dt>Trust Gate assurance</dt><dd class="hot" data-kpi="gate2">100% OOD Escalated</dd></div>
+                <div><dt>Trust Gate assurance</dt><dd class="hot" data-kpi="gate2">OOD Flagged → FVM</dd></div>
                 <div><dt>Business exposure</dt><dd data-kpi="exposure">Early drift caught</dd></div>
               </dl>
               <div class="actions" style="margin-top:.25rem">
@@ -438,7 +438,7 @@
               <div class="sol-pkg-top"><span class="sol-badge">Surrogate Systems</span><span class="sol-turnaround">Full codebase delivery</span></div>
               <h3>Cold Plate & Battery Thermal Digital Twin + POD Surrogate</h3>
               <p class="sol-pkg-desc">Replace multi-hour 3D CFD queues with a conservation-exact PyTorch/JAX surrogate running in sub-millisecond inference across unseen power maps.</p>
-              <ul class="sol-pkg-list" style="margin-top:.95rem"><li>Coupled CHT simulation matrix (OpenFOAM + C++17 FVM reference)</li><li>5-member POD-conserved neural residual ensemble (&lt; 0.1% energy error)</li><li>Mahalanobis + epistemic OOD Trust Gate (100% OOD detection recall)</li><li>Open-source deployment + interactive parameter explorer</li></ul>
+              <ul class="sol-pkg-list" style="margin-top:.95rem"><li>Coupled CHT simulation matrix (OpenFOAM + C++17 FVM reference)</li><li>5-member POD-conserved neural residual ensemble (0.057% mean balance residual)</li><li>Epistemic Ensemble + Mahalanobis Trust Gate (94.7% ID certification; flags OOD extrapolation)</li><li>Open-source deployment + interactive parameter explorer</li></ul>
             </div>
             <div>
               <div class="sol-roi-pill">Throughput gain: >10⁵× evaluation speedup (0.05 ms) + 57× lower energy leakage than unconstrained neural nets.</div>
@@ -462,7 +462,7 @@
               <div class="sol-pkg-top"><span class="sol-badge">AI Labs &amp; Frontier R&amp;D</span><span class="sol-turnaround">Deterministic graders</span></div>
               <h3>Custom Scientific AI &amp; Frontier Physics Benchmark Suites</h3>
               <p class="sol-pkg-desc">Designed for reasoning-model post-training teams and deep-tech R&amp;D requiring auditable derivations, symbolic verification, and executable C++/Python graders.</p>
-              <ul class="sol-pkg-list" style="margin-top:.95rem"><li>Graduate PDE, QFT, GR, and cosmology verification tasks</li><li>High-precision symbolic/numerical cross-checks &amp; CI-ready unit tests</li><li>Nonlinear dispersive, acoustic, and coupled soliton benchmarks</li><li>Adversarial rubric design catching silent gauge &amp; sign drift</li></ul>
+              <ul class="sol-pkg-list" style="margin-top:.95rem"><li>Graduate PDE, QFT, GR, and cosmology verification tasks</li><li>Arbitrary-precision symbolic cross-checks &amp; CI-ready unit tests</li><li>Nonlinear dispersive, acoustic, and coupled soliton benchmarks</li><li>Adversarial rubric design catching silent gauge &amp; sign drift</li></ul>
             </div>
             <div>
               <div class="sol-roi-pill">Audit certainty: Zero black-box guesswork—every analytical step and numerical residual verified to machine precision.</div>
@@ -477,7 +477,7 @@
           <span class="sol-sec-tag">Quantitative proof over unverified colorful plots</span>
         </div>
         <ul class="sol-pillars">
-          <li><div class="big-num">0.057%</div><h3>Energy-Conserved AI</h3><p>Global flux projection eliminates the 3.27%+ energy violation seen in standard black-box PyTorch/PINN surrogates on unseen extreme loads.</p></li>
+          <li><div class="big-num">0.057%</div> <h3>Energy-Conserved AI</h3> <p>Global flux projection eliminates the 3.27%+ energy violation seen in standard black-box PyTorch/PINN surrogates on unseen extreme loads.</p></li>
           <li><div class="big-num">0.49%</div><h3>Verified Grid Convergence</h3><p>Every CFD &amp; FEA deliverable ships with multi-grid Richardson GCI bounds and strict residual budgets before any design decision relies on it.</p></li>
           <li><div class="big-num">91.7%</div><h3>Calibrated Uncertainty</h3><p>Bayesian MCMC inversion quantifies TIM delamination and microchannel fouling within honest 95% credible intervals instead of deterministic guesses.</p></li>
         </ul>
@@ -496,7 +496,7 @@
             <tbody>
               <tr><td>Manual 3D Commercial CFD</td><td>2–6 hours / run</td><td>&lt; 0.1% (solver converged)</td><td>Accurate if re-meshed &amp; run manually</td><td>€25k–€85k/yr recurring license overhead</td></tr>
               <tr><td>Unconstrained Black-Box MLP</td><td>0.03 ms</td><td>3.27% ID → 7.58% OOD</td><td>Silent unphysical drift on extreme power/flow skew</td><td>Hidden respin &amp; throttling risk</td></tr>
-              <tr><td><strong>Conserved FVM + POD Digital Twin</strong></td><td><strong>0.05 ms (&gt;10⁵×)</strong></td><td><strong>0.057% ID / 0.062% OOD</strong></td><td><strong>94.7% ID certified · flags OOD before inference</strong></td><td><strong>Full code ownership · Zero seat fees</strong></td></tr>
+              <tr><td><strong>Conserved FVM + POD Digital Twin</strong></td><td><strong>0.05 ms (&gt;10⁵×)</strong></td><td><strong>0.057% ID / 0.062% OOD</strong></td><td><strong>94.7% ID cert + out-of-envelope OOD flagging + Bayesian UQ</strong></td><td><strong>Full code ownership · Open solver stack</strong></td></tr>
             </tbody>
           </table>
         </div>
@@ -519,7 +519,7 @@
         <p class="sol-intro">Modern reasoning models stall on problems that demand simultaneous symbolic field-theory manipulation, gauge/regularization discipline, and executable numerical convergence tests. Every benchmark task I author ships with deterministic ground-truth checks.</p>
         <ul class="sol-pillars">
           <li><div class="big-num">SymPy → C++</div><h3>Adversarial Derivation Traps</h3><p>Tasks across QFT beta functions, covariant GUP phase space, and GR perturbations designed specifically to catch subtle gauge, factor-of-two, and boundary-condition hallucinations.</p></li>
-          <li><div class="big-num">Exact</div><h3>Symbolic &amp; Numerical Verification</h3><p>Analytical closed forms cross-checked numerically alongside finite-difference, RK4, and FVM unit tests so automated harnesses run deterministically in CI.</p></li>
+          <li><div class="big-num">Exact</div><h3>Symbolic-to-Numerical Verification</h3><p>Analytical closed forms cross-checked numerically to arbitrary precision alongside finite-difference / RK4 / FVM unit tests so graders run deterministically in CI.</p></li>
           <li><div class="big-num">R-hat &le; 1.01</div><h3>Published Audit Discipline</h3><p>Full-stack execution across theoretical derivations, automated benchmark harnesses, and statistical convergence diagnostics aligned with peer-review standards.</p></li>
         </ul>
       </section>
@@ -535,7 +535,7 @@
             <button class="sol-spec-tab" type="button" role="tab" aria-selected="true" data-spec-tab="gci">01 · OpenFOAM GCI Gate</button>
             <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="pod">02 · Conserved POD Layer</button>
             <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="mcmc">03 · Bayesian Fault Audit</button>
-            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="grader">04 · Physics Eval Harness</button>
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="grader">04 · Symbolic AI Grader</button>
           </div>
           <div class="sol-spec-body" role="tabpanel">
             <div class="sol-spec-meta">
@@ -557,7 +557,7 @@
         <div class="sol-assurance" aria-label="Engagement assurance">
           <div><strong>Full Code Ownership</strong><span>Open-source Git, Docker &amp; PyTorch/OpenFOAM handoff with zero recurring runtime fees.</span></div>
           <div><strong>NDA &amp; IP Ready</strong><span>Standard confidentiality workflows suited for pre-tape-out hardware and frontier R&amp;D.</span></div>
-          <div><strong>Mathematical Proof First</strong><span>Every claim backed by discrete residual bounds, credible intervals, or analytical verification harnesses.</span></div>
+          <div><strong>Mathematical Proof First</strong><span>Every claim backed by discrete residual bounds, credible intervals, or analytical verification checks.</span></div>
           <div><strong>Direct CET Execution</strong><span>Direct collaboration from Florence across EU &amp; US engineering overlap hours.</span></div>
         </div>
       </section>
@@ -577,13 +577,13 @@
         <h2>Swapnil Kumar Singh</h2>
         <a class="email" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
       </div>
-      <div><h3>Capabilities</h3><ul><li><a href="index.html#capabilities">Solver & Mesh Verification Audit (1–2 Wks)</a></li><li><a href="index.html#capabilities">Conserved Surrogates & Digital Twins (3–6 Wks)</a></li><li><a href="index.html#capabilities">Scientific ML & Frontier Physics Evals</a></li><li><a href="services.html#roi-calc">Simulation ROI Estimator</a></li></ul></div>
-      <div><h3>Routes</h3><ul><li><a href="work.html">Case Studies (/work)</a></li><li><a href="research.html">Research & Publications (/research)</a></li><li><a href="lab.html">Interactive Lab (/lab)</a></li><li><a href="about.html">About & Executive CV (/about)</a></li><li><a href="contact.html">Start a Project (/contact)</a></li><li><a href="quantum-lab.html">Multiphysics Labs Hub</a></li><li><a href="essays.html">Technical Essays</a></li></ul></div>
+      <div><h3>Services</h3><ul><li><a href="services.html#simulation">High-fidelity simulation</a></li><li><a href="services.html#thermal">Thermal and flow engineering</a></li><li><a href="services.html#structural">Structural analysis and design optimisation</a></li><li><a href="services.html#inference">Statistical inference</a></li><li><a href="services.html#ml">Machine learning for scientific and engineering data</a></li><li><a href="services.html#expertise">Physics review and problem design</a></li></ul></div>
+      <div><h3>Pages</h3><ul><li><a href="work.html">Work</a></li><li><a href="impact.html">Commercial impact</a></li><li><a href="quantum-lab.html">Multiphysics Hub</a></li><li><a href="gpu-datacenter-physics.html">Diff Datacenter Physics</a></li><li><a href="quantum-cfd-ml.html">Quantum Cryo-CFD × ML</a></li><li><a href="fusion-mhd-ml.html">Fusion MHD × Adjoint ML</a></li><li><a href="quantum-worlds.html">Quantum worlds</a></li><li><a href="research.html">Research</a></li><li><a href="essays.html">Technical essays</a></li><li><a href="publications.html">Publications</a></li><li><a href="lab.html">Interactive lab</a></li><li><a href="private.html">PI & Client Dossier</a></li><li><a href="about.html">About</a></li></ul></div>
       <div><h3>Profiles</h3><ul><li><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></li><li><a href="https://arxiv.org/search/?searchtype=author&amp;query=Singh%2C+Swapnil+Kumar">arXiv</a></li><li><a href="https://orcid.org/0000-0003-1317-4563">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">Google Scholar</a></li><li><a href="https://github.com/swapnilsingh018">GitHub</a></li><li><a href="https://www.linkedin.com/in/swapnilsingh018">LinkedIn</a></li></ul></div>
     </div>
     <div class="wrap bottom">
-      <span>© 2026 Swapnil Kumar Singh · Florence, Italy (CET)</span>
-      <span class="footer-small"><a href="privacy.html">Privacy</a></span>
+      <span>© 2026 Swapnil Kumar Singh · Florence, Italy</span>
+      <span class="footer-small"><button type="button" class="pub-bib-btn" data-toggle-inspect>Inspect mode</button><a href="privacy.html">Privacy</a></span>
     </div>
   </footer>
 </body>

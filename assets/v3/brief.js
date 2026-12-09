@@ -46,21 +46,20 @@
     e.preventDefault();
     const f = new FormData(form);
     const name = (f.get('name') || '').trim(), type = (f.get('type') || '').trim(), timeline = (f.get('timeline') || '').trim();
-    const stack = (f.get('stack') || '').trim(), budget = (f.get('budget') || '').trim();
     const email = (f.get('email') || '').trim(), summary = (f.get('summary') || '').trim(), nda = (f.get('nda') || '').trim();
-    const missing = [!name && 'your name or company', !type && 'a project domain', !email && 'your work email', !summary && 'a technical summary'].filter(Boolean);
-    if (missing.length) { status.textContent = `Please complete: ${missing.join(', ')}.`; return; }
-    if (!form.querySelector('[name="email"]').checkValidity()) { status.textContent = 'Please enter a valid work email address.'; return; }
+    const stack = (f.get('stack') || '').trim(), budget = (f.get('budget') || '').trim();
+    const missing = [!name && 'your name or company', !type && 'a project track', !email && 'your work email', !summary && 'a technical summary'].filter(Boolean);
+    if (missing.length) { status.textContent = `Please add ${missing.join(', ')}.`; return; }
+    if (!form.querySelector('[name="email"]').checkValidity()) { status.textContent = 'Please check your email address.'; return; }
 
-    const subject = `Technical Scoping Brief: ${type} (${name})`;
-    const body = `From: ${name}\nWork email: ${email}\nDomain / Track: ${type}\nSolver / Tool Stack: ${stack || 'Not specified'}\nTimeline: ${timeline || 'Not specified'}\nBudget / Engagement Tier: ${budget || 'To discuss'}\nNDA required: ${nda || 'Standard mutual NDA available'}\n\nTechnical Summary & Deliverables:\n${summary}\n`;
+    const subject = `Project brief: ${type} (${name})`;
+    const body = `From: ${name}\nTrack / Domain: ${type}\nSolver Stack: ${stack || 'Not specified'}\nBudget / Tier: ${budget || 'To scope'}\nTimeline: ${timeline || 'Not stated'}\nNDA required: ${nda || 'Not stated'}\nReply to: ${email}\n\n${summary}\n`;
 
-    const confirmBox = form.querySelector('[data-intake-confirm]');
+    // Render immediate structured confirmation summary card
+    const confirmBox = form.querySelector('[data-brief-confirm]');
     if (confirmBox) {
       confirmBox.hidden = false;
-      confirmBox.innerHTML = `<strong>Scoping Brief Validated &amp; Assembled</strong>` +
-        `<div><span>Track:</span> ${type} · <span>Timeline:</span> ${timeline || 'Flexible'} · <span>Tier:</span> ${budget || 'To discuss'} · <span>NDA:</span> ${nda || 'Available'}</div>` +
-        `<div style="margin-top:.35rem">Prepared for <strong>${to}</strong> — dispatch via your preferred mail client or copy the structured brief below.</div>`;
+      confirmBox.innerHTML = `<strong>Brief validated &amp; assembled</strong><span>${name} · ${type}${budget ? ' · ' + budget : ''}${timeline ? ' · ' + timeline : ''}${nda ? ' · NDA: ' + nda : ''}</span>`;
     }
 
     if (via === 'direct' && endpoint) {
@@ -69,7 +68,7 @@
         const res = await fetch(endpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ name, email, type, timeline, nda, summary })
+          body: JSON.stringify({ name, email, type, stack, budget, timeline, nda, summary })
         });
         if (!res.ok) throw new Error(res.status);
         status.textContent = 'Brief sent. I will reply within one working day.';
@@ -84,11 +83,11 @@
     if (via === 'copy') {
       try {
         await navigator.clipboard.writeText(`To: ${to}\nSubject: ${subject}\n\n${body}`);
-        status.textContent = `Brief copied. Paste it into an email to ${to}.`;
+        status.textContent = `Structured brief copied to clipboard. Paste into an email to ${to}.`;
         if (clickedBtn) {
           const orig = clickedBtn.dataset.origLabel || clickedBtn.textContent;
           clickedBtn.dataset.origLabel = orig;
-          clickedBtn.textContent = 'Copied';
+          clickedBtn.textContent = 'Copied ✓';
           setTimeout(() => { clickedBtn.textContent = orig; }, 2000);
         }
       } catch { status.textContent = `Copying is blocked in this browser. Please write to ${to}.`; }
@@ -106,6 +105,6 @@
       url = `mailto:${to}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       location.href = url;
     }
-    status.textContent = 'Your draft is ready. Send it from your email account to complete the request.';
+    status.textContent = 'Confirmation summary generated and draft opened. Send from your email client to complete.';
   });
 })();

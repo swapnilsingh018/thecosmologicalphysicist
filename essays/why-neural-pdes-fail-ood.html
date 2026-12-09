@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-root-prefix="../" data-search-index="../assets/v3/search-index.json?v=c8807d1f">
+<html lang="en" data-root-prefix="../" data-search-index="../assets/v3/search-index.json?v=94328c67">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -9,7 +9,7 @@
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark light">
-  <script>try{var t=localStorage.getItem("cinema-theme")||"dark";document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script>try{var t=localStorage.getItem("theme")||"dark";document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="canonical" href="https://www.swapnilsingh.co.in/essays/why-neural-pdes-fail-ood.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Swapnil Kumar Singh">
@@ -17,7 +17,7 @@
   <meta property="og:description" content="How algebraic enthalpy projection cuts surrogate energy leak 57× and stops OOD hallucinations.">
   <meta property="og:url" content="https://www.swapnilsingh.co.in/essays/why-neural-pdes-fail-ood.html">
   <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-card.png">
-  <meta property="og:image:alt" content="Swapnil Kumar Singh, Engineer and Computational Physicist">
+  <meta property="og:image:alt" content="Swapnil Kumar Singh, Computational Physicist &amp; Multiphysics Engineer">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Why Pure Neural PDEs Fail Out-of-Distribution — and How Exact Conservation Laws Fix Them | Swapnil Kumar Singh">
@@ -34,8 +34,8 @@
   <link rel="stylesheet" href="../assets/v3/site.css?v=289f7119">
   <link rel="stylesheet" href="../assets/v3/kinetics.css?v=d7376e93">
   <link rel="stylesheet" href="../assets/v3/upgrades.css?v=362c56db">
-  <link rel="stylesheet" href="../assets/v3/cinema.css?v=e7c33fd8">
-  <script defer src="../assets/v3/site.js?v=83d81d0d"></script>
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=f42b60e9">
+  <script defer src="../assets/v3/site.js?v=dca4574e"></script>
   <script defer src="../assets/v3/kinetics.js?v=e7b1ea4a"></script>
   <script defer src="../assets/v3/command-palette.js?v=1892e5a7"></script>
   <script defer src="../assets/v3/inspire.js?v=e93cd41e"></script>
@@ -112,7 +112,7 @@
           <p>Soft physics-informed penalties (PINN losses) trade off PDE residuals against data MSE through fragile Lagrange multipliers. Whenever an engineer queries a skewed power map or starved flow rate outside the training hypercube, the network ignores the soft penalty.</p>
           <p>Instead, decompose the physical field into an <strong>exact analytical conservation baseline</strong> plus a learned reduced-order residual projected onto a zero-flux-leak subspace: <code>T(x, y) = T_cons(x, y; Q, V̇) + Σ c_k(p) φ_k(x, y)</code>. By construction, global bulk enthalpy closes to machine/quadrature tolerance (<code>0.057%</code> ID and <code>0.062%</code> severe OOD vs. <code>3.27% → 7.58%</code> for an identical-budget MLP).</p>
           <h2>3. Fail-closed epistemic governance</h2>
-          <p>Even a conserved surrogate should never guess blindly in an uncharted regime. Pairing a 5-member ensemble spread (<code>σ_ens</code>) with regularized Mahalanobis distance in dimensionless feature space yields <strong>100.0% OOD recall</strong>: out-of-distribution queries automatically route back to the verified C++17 Finite-Volume solver.</p>
+          <p>Even a conserved surrogate should never guess blindly in an uncharted regime. Pairing a 5-member ensemble spread (<code>σ_ens</code>) with regularized Mahalanobis distance in dimensionless feature space certifies <strong>94.7% of in-distribution queries</strong> and flags out-of-envelope extrapolation before inference, routing flagged queries back to the verified C++17 Finite-Volume solver.</p>
           <nav class="project-nav" aria-label="Next essay">
             <a href="../essays.html"><span>All essays</span><strong>Back to Essays</strong></a>
             <a class="next" href="32-hi-hbm-thermal-runaway.html"><span>Next essay</span><strong>Inside a 32-Hi HBM Thermal Runaway</strong></a>
@@ -142,13 +142,13 @@
         <h2>Swapnil Kumar Singh</h2>
         <a class="email" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
       </div>
-      <div><h3>Capabilities</h3><ul><li><a href="../index.html#capabilities">Solver & Mesh Verification Audit (1–2 Wks)</a></li><li><a href="../index.html#capabilities">Conserved Surrogates & Digital Twins (3–6 Wks)</a></li><li><a href="../index.html#capabilities">Scientific ML & Frontier Physics Evals</a></li><li><a href="../services.html#roi-calc">Simulation ROI Estimator</a></li></ul></div>
-      <div><h3>Routes</h3><ul><li><a href="../work.html">Case Studies (/work)</a></li><li><a href="../research.html">Research & Publications (/research)</a></li><li><a href="../lab.html">Interactive Lab (/lab)</a></li><li><a href="../about.html">About & Executive CV (/about)</a></li><li><a href="../contact.html">Start a Project (/contact)</a></li><li><a href="../quantum-lab.html">Multiphysics Labs Hub</a></li><li><a href="../essays.html">Technical Essays</a></li></ul></div>
+      <div><h3>Services</h3><ul><li><a href="../services.html#simulation">High-fidelity simulation</a></li><li><a href="../services.html#thermal">Thermal and flow engineering</a></li><li><a href="../services.html#structural">Structural analysis and design optimisation</a></li><li><a href="../services.html#inference">Statistical inference</a></li><li><a href="../services.html#ml">Machine learning for scientific and engineering data</a></li><li><a href="../services.html#expertise">Physics review and problem design</a></li></ul></div>
+      <div><h3>Pages</h3><ul><li><a href="../work.html">Work</a></li><li><a href="../impact.html">Commercial impact</a></li><li><a href="../quantum-lab.html">Multiphysics Hub</a></li><li><a href="../gpu-datacenter-physics.html">Diff Datacenter Physics</a></li><li><a href="../quantum-cfd-ml.html">Quantum Cryo-CFD × ML</a></li><li><a href="../fusion-mhd-ml.html">Fusion MHD × Adjoint ML</a></li><li><a href="../quantum-worlds.html">Quantum worlds</a></li><li><a href="../research.html">Research</a></li><li><a href="../essays.html">Technical essays</a></li><li><a href="../publications.html">Publications</a></li><li><a href="../lab.html">Interactive lab</a></li><li><a href="../private.html">PI & Client Dossier</a></li><li><a href="../about.html">About</a></li></ul></div>
       <div><h3>Profiles</h3><ul><li><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></li><li><a href="https://arxiv.org/search/?searchtype=author&amp;query=Singh%2C+Swapnil+Kumar">arXiv</a></li><li><a href="https://orcid.org/0000-0003-1317-4563">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">Google Scholar</a></li><li><a href="https://github.com/swapnilsingh018">GitHub</a></li><li><a href="https://www.linkedin.com/in/swapnilsingh018">LinkedIn</a></li></ul></div>
     </div>
     <div class="wrap bottom">
-      <span>© 2026 Swapnil Kumar Singh · Florence, Italy (CET)</span>
-      <span class="footer-small"><a href="../privacy.html">Privacy</a></span>
+      <span>© 2026 Swapnil Kumar Singh · Florence, Italy</span>
+      <span class="footer-small"><button type="button" class="pub-bib-btn" data-toggle-inspect>Inspect mode</button><a href="../privacy.html">Privacy</a></span>
     </div>
   </footer>
 </body>

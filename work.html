@@ -1,27 +1,27 @@
 <!doctype html>
-<html lang="en" data-root-prefix="" data-search-index="assets/v3/search-index.json?v=c8807d1f">
+<html lang="en" data-root-prefix="" data-search-index="assets/v3/search-index.json?v=94328c67">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Work &amp; Case Studies | Swapnil Kumar Singh</title>
-  <meta name="description" content="Long-form engineering dossiers and 25 verified case studies in CFD, thermal digital twins, Bayesian inference, and physics.">
+  <title>Work: case studies | Swapnil Kumar Singh</title>
+  <meta name="description" content="Case studies in simulation, engineering analysis, Bayesian inference and theoretical physics.">
   <meta name="author" content="Swapnil Kumar Singh">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark light">
-  <script>try{var t=localStorage.getItem("cinema-theme")||"dark";document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script>try{var t=localStorage.getItem("theme")||"dark";document.documentElement.dataset.theme=t}catch(e){}</script>
   <link rel="canonical" href="https://www.swapnilsingh.co.in/work.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Swapnil Kumar Singh">
-  <meta property="og:title" content="Work &amp; Case Studies | Swapnil Kumar Singh">
-  <meta property="og:description" content="Long-form engineering dossiers and 25 verified case studies in CFD, thermal digital twins, Bayesian inference, and physics.">
+  <meta property="og:title" content="Work: case studies | Swapnil Kumar Singh">
+  <meta property="og:description" content="Case studies in simulation, engineering analysis, Bayesian inference and theoretical physics.">
   <meta property="og:url" content="https://www.swapnilsingh.co.in/work.html">
   <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-card.png">
-  <meta property="og:image:alt" content="Swapnil Kumar Singh, Engineer and Computational Physicist">
+  <meta property="og:image:alt" content="Swapnil Kumar Singh, Computational Physicist &amp; Multiphysics Engineer">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Work &amp; Case Studies | Swapnil Kumar Singh">
-  <meta name="twitter:description" content="Long-form engineering dossiers and 25 verified case studies in CFD, thermal digital twins, Bayesian inference, and physics.">
+  <meta name="twitter:title" content="Work: case studies | Swapnil Kumar Singh">
+  <meta name="twitter:description" content="Case studies in simulation, engineering analysis, Bayesian inference and theoretical physics.">
   <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/og-card.png">
   <link rel="me" href="https://inspirehep.net/authors/2052015">
   <link rel="me" href="https://orcid.org/0000-0003-1317-4563">
@@ -34,11 +34,12 @@
   <link rel="stylesheet" href="assets/v3/site.css?v=289f7119">
   <link rel="stylesheet" href="assets/v3/kinetics.css?v=d7376e93">
   <link rel="stylesheet" href="assets/v3/upgrades.css?v=362c56db">
-  <link rel="stylesheet" href="assets/v3/cinema.css?v=e7c33fd8">
-  <script defer src="assets/v3/site.js?v=83d81d0d"></script>
+  <link rel="stylesheet" href="assets/v3/cinema.css?v=f42b60e9">
+  <script defer src="assets/v3/site.js?v=dca4574e"></script>
   <script defer src="assets/v3/kinetics.js?v=e7b1ea4a"></script>
   <script defer src="assets/v3/command-palette.js?v=1892e5a7"></script>
   <script defer src="assets/v3/inspire.js?v=e93cd41e"></script>
+  <script defer src="assets/v3/constellation.js?v=d3964975"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -53,159 +54,117 @@
   </header>
   <main id="main">
     <section class="page-head"><div class="wrap">
-      <p class="mono-eyebrow">Engineering &amp; Research Case Studies</p>
-      <h1>Technical Dossiers &amp; Verified Work</h1>
-      <p class="lede">Four flagship long-form engineering dossiers structured strictly by physical problem, governing equations, surrogate architecture, ground-truth validation bounds, and reproducible deliverables—followed by the complete 25-study index.</p>
-    </div></section>
-    <div class="wrap mono-sec" style="padding-top:3rem">
-      <div class="dossier-shell">
-        <nav class="dossier-toc" aria-label="Technical dossiers table of contents">
-          <h2>Contents</h2>
-          <ol><li><a href="#dossier-cold-plate">Cold-Plate Conjugate Heat Transfer Digital Twin</a></li><li><a href="#dossier-cryo-cfd">Quantum Cryo-CFD &amp; Physics-Conserved PC-UFNO</a></li><li><a href="#dossier-aeroacoustics">Bio-Inspired Airfoil Trailing-Edge Aeroacoustics</a></li><li><a href="#dossier-jwst">JWST Morphological Classifier &amp; Little Red Dots Census</a></li><li><a href="#archive">Full 25-Study Archive</a></li></ol>
-        </nav>
-        <div>
-        <article class="dossier-article" id="dossier-cold-plate">
-          <p class="dossier-kicker">Dossier 01 · Conjugate Heat Transfer &amp; Bayesian UQ</p>
-          <h2>Cold-Plate Conjugate Heat Transfer Digital Twin</h2>
-          <div class="dossier-parts">
-            <div class="dossier-part"><h3>01 · Physical Problem &amp; Bottleneck</h3><p>Multi-die 1.0–2.5 kW AI accelerators cooled by split-flow microchannel cold plates require full 3D conjugate heat-transfer (CHT) solves that take hours per geometry/fault sweep, while unconstrained black-box neural surrogates silently violate first-law energy balance (3.27%–7.58% leak) when extrapolating to unseen high-flux or starved-flow regimes.</p></div>
-            <div class="dossier-part"><h3>02 · Governing Equations &amp; Solver Setup</h3><p>Steady-state single-phase incompressible Navier–Stokes coupled to solid copper conduction and interfacial TIM resistance, discretized via a compiled C++17 FVM CHT solver (96²/288² meshes, 0.49% fine-grid GCI, &lt; 10⁻⁸ discrete energy residual) anchored against a 1.8M-cell hexahedral OpenFOAM chtMultiRegionSimpleFoam unit-cell reference.</p><div class="dossier-eq">∮_∂Ω (ρ c_p T u − k ∇T)·n dS = Q_die ,   Δp = f(Re, p₀, β_foul) · ½ ρ U² (L / D_h)</div></div>
-            <div class="dossier-part"><h3>03 · Surrogate / ML Architecture</h3><p>5-member PyTorch residual ensemble predicting 28 POD spatial modes (100.0% variance) strictly on top of an analytical bulk-enthalpy conservation baseline, paired with a regularized Mahalanobis + epistemic variance Trust Gate and a 950-step Metropolis–Hastings MCMC fault inverter on 6 sparse noisy sensors.</p></div>
-            <div class="dossier-part"><h3>04 · Ground-Truth Validation &amp; Error Bounds</h3><p>0.057% mean energy-balance residual (&lt; 0.65 °C max Tj deviation vs. 1.8M-cell OpenFOAM across 1.0–2.5 kW single-phase liquid cooling), 1.34 °C ID RMSE (2.3× tighter than matched MLP), 94.7% in-distribution certification rate with fail-closed OOD escalation, and 91.7% empirical 95% credible coverage across 60 blind fault injections.</p></div>
-            <div class="dossier-part"><h3>05 · Reproducible Stack &amp; Deliverables</h3><p>C++17 FVM solver, OpenFOAM chtMultiRegionSimpleFoam case, PyTorch training pipeline, emcee MCMC verification harness, and browser-executed surrogate weights (thermal-twin/ repository).</p></div>
-          </div>
-          <a class="text-link" href="projects/thermal-digital-twin.html">Open full solver benchmarks &amp; live twin →</a>
-        </article>
-        <article class="dossier-article" id="dossier-cryo-cfd">
-          <p class="dossier-kicker">Dossier 02 · Cryogenic Multiphysics &amp; Neural Operators</p>
-          <h2>Quantum Cryo-CFD &amp; Physics-Conserved PC-UFNO</h2>
-          <div class="dossier-parts">
-            <div class="dossier-part"><h3>01 · Physical Problem &amp; Bottleneck</h3><p>Cryogenic gaseous-helium heat exchangers (18–77 K) for superconducting cavities and quantum hardware experience nonlinear property swings, Debye T³ specific-heat freeze-out, and interfacial Kapitza acoustic mismatch jumps that break classical constant-property CFD and vanilla U-Net surrogates.</p></div>
-            <div class="dossier-part"><h3>02 · Governing Equations &amp; Solver Setup</h3><p>Coupled cryogenic Navier–Stokes and conjugate solid-wall energy transport across graded Triply Periodic Minimal Surface (Gyroid–Tesla–Schwarz-D) microchannels, incorporating temperature-dependent helium transport, Debye phonon heat capacity, and solid-fluid Kapitza thermal boundary resistance R_K ∝ T⁻³.</p><div class="dossier-eq">q″_int = (T_s − T_f) / R_K(T) ,   C_v(T) ∝ (T / Θ_D)³ ,   sin(x)cos(y) + sin(y)cos(z) + sin(z)cos(x) = t_iso</div></div>
-            <div class="dossier-part"><h3>03 · Surrogate / ML Architecture</h3><p>Physics-Conserved U-Net Fourier Neural Operator (PC-UFNO) trained on coupled 192×64 and 384×128 FVM fields with explicit enthalpy-flux projection layers and an ensemble OOD Trust Gate flagging unseen cryogenic operating regimes.</p></div>
-            <div class="dossier-part"><h3>04 · Ground-Truth Validation &amp; Error Bounds</h3><p>509× forward speedup over coupled C++17 Cryo-CHT FVM (13.3 ms vs ~6.8 s), 3.41% enthalpy residual vs 42.8% baseline U-Net (12.5× tighter), 0.947 OOD Trust Gate AUROC, and 8.27× pressure-drop reduction via streamwise porosity grading (PEC +25.6% over uniform Gyroid).</p></div>
-            <div class="dossier-part"><h3>05 · Reproducible Stack &amp; Deliverables</h3><p>C++17 multigrid Cryo-CHT solver, PyTorch PC-UFNO weights and ablation ledger, TPMS CAD geometry generator, and interactive browser verification dashboard (quantum-cfd-ml.html).</p></div>
-          </div>
-          <a class="text-link" href="quantum-cfd-ml.html">Open Cryo-TPMS interactive solver &amp; benchmarks →</a>
-        </article>
-        <article class="dossier-article" id="dossier-aeroacoustics">
-          <p class="dossier-kicker">Dossier 03 · Fluid Mechanics &amp; Experimental Validation</p>
-          <h2>Bio-Inspired Airfoil Trailing-Edge Aeroacoustics</h2>
-          <div class="dossier-parts">
-            <div class="dossier-part"><h3>01 · Physical Problem &amp; Bottleneck</h3><p>Trailing-edge turbulent boundary-layer scattering dominates broadband self-noise in low-Reynolds-number UAV rotors and axial fans; naive trailing-edge modifications reduce acoustic emission at the cost of unacceptable lift-to-drag degradation.</p></div>
-            <div class="dossier-part"><h3>02 · Governing Equations &amp; Solver Setup</h3><p>Unsteady Reynolds-Averaged Navier–Stokes (URANS) and Large-Eddy Simulation (LES) coupled to Ffowcs Williams–Hawkings (FW–H) acoustic analogy over owl-inspired serrated and wavy NACA airfoil trailing edges, cross-checked directly against wind-tunnel aerodynamic and acoustic measurements.</p><div class="dossier-eq">(1/c₀² ∂²/∂t² − ∇²) p′ = ∂²T_ij / (∂x_i ∂x_j) − ∂/∂x_i [ P_ij n_j δ(f) ]</div></div>
-            <div class="dossier-part"><h3>03 · Surrogate / ML Architecture</h3><p>Parametric geometry optimization sweeping serration amplitude, wavelength, and spanwise phase to break spanwise vortex coherence across the trailing-edge shear layer without triggering early boundary-layer separation.</p></div>
-            <div class="dossier-part"><h3>04 · Ground-Truth Validation &amp; Error Bounds</h3><p>−6 dB broadband trailing-edge noise reduction confirmed across CFD and wind-tunnel tests while holding aerodynamic lift penalty strictly below 3%. Competitive research funding awarded by VGST, Government of Karnataka.</p></div>
-            <div class="dossier-part"><h3>05 · Reproducible Stack &amp; Deliverables</h3><p>ANSYS Fluent URANS/FW–H meshes, parametric SolidWorks CAD models, wind-tunnel acoustic spectra post-processing scripts, and peer-reviewed thesis documentation.</p></div>
-          </div>
-          <a class="text-link" href="projects/bio-inspired-aeroacoustics.html">Open airfoil aeroacoustics study →</a>
-        </article>
-        <article class="dossier-article" id="dossier-jwst">
-          <p class="dossier-kicker">Dossier 04 · Astrophysical ML &amp; Completeness Calibration</p>
-          <h2>JWST Morphological Classifier &amp; Little Red Dots Census</h2>
-          <div class="dossier-parts">
-            <div class="dossier-part"><h3>01 · Physical Problem &amp; Bottleneck</h3><p>Measuring the true cosmic abundance of compact high-redshift JWST &#x27;Little Red Dots&#x27; (z = 4–10) from 530,000 multi-band photometric sources fails without an unbiased out-of-field selection function and forward-modeled redshift-migration correction.</p></div>
-            <div class="dossier-part"><h3>02 · Governing Equations &amp; Solver Setup</h3><p>Multi-band photometric color-morphology feature extraction across seven deep ASTRODEEP-JWST extragalactic fields (PRIMER-UDS, PRIMER-COSMOS, CEERS, JADES-GS, JADES-GN, A2744, NGDEEP) paired with Bayesian hierarchical luminosity-function inversion.</p><div class="dossier-eq">Φ_obs(L, z) = ∫ Φ_true(L′, z′) · C_sel(L′, z′) · P(z | z′) dz′</div></div>
-            <div class="dossier-part"><h3>03 · Surrogate / ML Architecture</h3><p>Gradient-boosted decision tree classifier (LightGBM) trained and evaluated strictly via leave-one-field-out cross-validation, calibrated by injecting spectral energy distributions of 109 spectroscopically confirmed objects into real survey noise maps.</p></div>
-            <div class="dossier-part"><h3>04 · Ground-Truth Validation &amp; Error Bounds</h3><p>455 Little Red Dots cleanly selected across 7 ASTRODEEP-JWST fields with 0.984 out-of-field ROC-AUC, establishing a 4.5σ rejection of constant comoving number density above z = 5 and identifying a new X-ray-weak broad-line AGN at z = 6.0.</p></div>
-            <div class="dossier-part"><h3>05 · Reproducible Stack &amp; Deliverables</h3><p>Reproducible Python LightGBM training/OOF-validation pipeline, synthetic SED injection-recovery suite, Bayesian model-comparison scripts, and public interactive abundance explorer on /lab.</p></div>
-          </div>
-          <a class="text-link" href="projects/little-red-dots.html">Open JWST study &amp; live abundance model →</a>
-        </article></div>
+      <h1>Work</h1>
+      <p class="lede">Case studies from engineering labs, observatories and theory groups. Each one sets out the problem, the method and what came out of it, in numbers where possible.</p>
+      <ul class="toc"><li><a href="#engineering">Engineering and simulation</a></li><li><a href="#data">Data, inference and machine learning</a></li><li><a href="#theory">Theory and modelling</a></li></ul>
+      <div class="filter-bar" data-filter-work>
+        <div class="chips" role="group" aria-label="Filter case studies by field"><button type="button" class="chip" data-filter-kind="all" aria-pressed="true">All (25)</button><button type="button" class="chip" data-filter-kind="engineering" aria-pressed="false">Engineering and simulation</button><button type="button" class="chip" data-filter-kind="data" aria-pressed="false">Data, inference and machine learning</button><button type="button" class="chip" data-filter-kind="theory" aria-pressed="false">Theory and modelling</button></div>
+        <div class="chips" role="group" aria-label="Switch layout view">
+          <button type="button" class="chip" data-view-toggle="list" aria-pressed="true">List view</button>
+          <button type="button" class="chip" data-view-toggle="graph" aria-pressed="false">Knowledge constellation</button>
+        </div>
+        <input class="filter-input" type="search" data-filter-q placeholder="Filter by topic, tool, or institution…" aria-label="Search case studies">
+        <p class="filter-count" data-filter-count aria-live="polite"></p>
       </div>
-
-      <section class="mono-sec" id="archive" aria-labelledby="arch-h">
-        <div class="mono-sec-head">
-          <div>
-            <span class="mono-sec-num">Complete Project Ledger</span>
-            <h2 id="arch-h">All 25 Verified Engineering &amp; Physics Studies</h2>
-          </div>
+    </div></section>
+    <div class="wrap">
+    <div class="const-wrap" data-constellation hidden>
+      <div class="const-bar">
+        <div class="chips" style="margin:0" role="group" aria-label="Highlight unifying mathematical engine">
+          <button type="button" class="chip" data-const-engine="all" aria-pressed="true">All 5 Engines</button>
+          <button type="button" class="chip" data-const-engine="conservation" aria-pressed="false">Exact Conservation FVM</button>
+          <button type="button" class="chip" data-const-engine="operators" aria-pressed="false">POD &amp; Neural Operators</button>
+          <button type="button" class="chip" data-const-engine="bayesian" aria-pressed="false">Bayesian MCMC &amp; UQ</button>
+          <button type="button" class="chip" data-const-engine="stability" aria-pressed="false">Stability Walls &amp; RG</button>
+          <button type="button" class="chip" data-const-engine="geometry" aria-pressed="false">Relativistic &amp; Quantum Geometry</button>
         </div>
-        <div class="filter-bar" data-filter-work>
-          <div class="chips" role="group" aria-label="Filter case studies by field"><button type="button" class="chip" data-filter-kind="all" aria-pressed="true">All (25)</button><button type="button" class="chip" data-filter-kind="engineering" aria-pressed="false">Engineering and simulation</button><button type="button" class="chip" data-filter-kind="data" aria-pressed="false">Data, inference and machine learning</button><button type="button" class="chip" data-filter-kind="theory" aria-pressed="false">Theory and modelling</button></div>
-          <input class="filter-input" type="search" data-filter-q placeholder="Filter by topic, solver, metric, or institution…" aria-label="Search case studies">
-          <p class="filter-count" data-filter-count aria-live="polite"></p>
-        </div>
-        
+      </div>
+      <div class="const-stage">
+        <canvas data-const-canvas width="960" height="420" role="img" aria-label="Interactive knowledge constellation connecting theoretical physics papers and engineering solvers by shared mathematical engines"></canvas>
+      </div>
+      <div class="const-detail" data-const-detail>
+        <span>Hover or click any node to see how <strong>5 shared mathematical engines</strong> unite theoretical physics and production engineering.</span>
+      </div>
+    </div>
       <section class="section" id="engineering" data-filter-section="engineering" aria-labelledby="h-engineering">
-        <h3 class="section-title" id="h-engineering">Engineering and simulation</h3>
+        <h2 class="section-title" id="h-engineering">Engineering and simulation</h2>
         <ul class="work-grid"><li class="work-card"><a href="gpu-datacenter-physics.html">
       <p class="card-kind">Engineering and simulation</p>
-      <p class="card-metric"><strong>+300%</strong> <span>stackable 3D memory tiers ≤ 85 °C (8-Hi → 32-Hi · 1,024 GB/brick)</span></p>
+      <p class="card-metric"><span class="card-metric-val">+300%</span> <span class="card-metric-lbl">stackable 3D memory tiers ≤ 85 °C (8-Hi → 32-Hi · 1,024 GB/brick)</span></p>
       <h3>DiffCool-3D: Differentiable Datacenter Cooling × 32-Hi Storage Co-Design</h3>
       <p class="card-org">Independent computational physics lab</p>
     </a></li><li class="work-card"><a href="projects/thermal-digital-twin.html">
       <p class="card-kind">Engineering and simulation</p>
-      <p class="card-metric"><strong>0.057%</strong> <span>energy-balance error vs. 3.27% black-box MLP</span></p>
+      <p class="card-metric"><span class="card-metric-val">0.057%</span> <span class="card-metric-lbl">energy-balance error vs. 3.27% black-box MLP</span></p>
       <h3>Conservation-exact thermal digital twin with Bayesian fault diagnostics</h3>
       <p class="card-org">Independent R&amp;D</p>
     </a></li><li class="work-card"><a href="quantum-cfd-ml.html">
       <p class="card-kind">Engineering and simulation</p>
-      <p class="card-metric"><strong>509×</strong> <span>speedup over coupled C++17 Cryo-CHT FVM (13.3 ms vs ~6.8 s)</span></p>
+      <p class="card-metric"><span class="card-metric-val">509×</span> <span class="card-metric-lbl">speedup over coupled C++17 Cryo-CHT FVM (13.3 ms vs ~6.8 s)</span></p>
       <h3>Cryogenic TPMS Superconducting Cavity CFD × Neural Operator</h3>
       <p class="card-org">Independent computational multiphysics lab</p>
     </a></li><li class="work-card"><a href="fusion-mhd-ml.html">
       <p class="card-kind">Engineering and simulation</p>
-      <p class="card-metric"><strong>2,486×</strong> <span>speedup over 4-physics FVM (5.7 ms vs 14.1 s)</span></p>
+      <p class="card-metric"><span class="card-metric-val">2,486×</span> <span class="card-metric-lbl">speedup over 4-physics FVM (5.7 ms vs 14.1 s)</span></p>
       <h3>Fusion HELIX-FCI Liquid-Metal Blanket MHD × GaugeCurl-FNO</h3>
       <p class="card-org">Independent computational multiphysics lab</p>
     </a></li><li class="work-card"><a href="projects/ammonia-hydrogen-combustion.html">
       <p class="card-kind">Engineering and simulation</p>
-      <p class="card-metric"><strong>3</strong> <span>kinetic mechanisms compared</span></p>
+      <p class="card-metric"><span class="card-metric-val">3</span> <span class="card-metric-lbl">kinetic mechanisms compared</span></p>
       <h3>Ammonia–hydrogen combustion and emissions</h3>
       <p class="card-org">CFD Laboratory, BMS College of Engineering</p>
     </a></li><li class="work-card"><a href="projects/battery-thermal-management.html">
       <p class="card-kind">Engineering and simulation</p>
-      <p class="card-metric"><strong>291.1 K</strong> <span>steady-state cell temperature</span></p>
+      <p class="card-metric"><span class="card-metric-val">291.1 K</span> <span class="card-metric-lbl">steady-state cell temperature</span></p>
       <h3>Thermal management for high-power battery cells</h3>
       <p class="card-org">Heat Transfer Laboratory, BMS College of Engineering</p>
     </a></li><li class="work-card"><a href="projects/bio-inspired-aeroacoustics.html">
       <p class="card-kind">Engineering and simulation</p>
-      <p class="card-metric"><strong>−6 dB</strong> <span>airfoil noise</span></p>
+      <p class="card-metric"><span class="card-metric-val">−6 dB</span> <span class="card-metric-lbl">airfoil noise</span></p>
       <h3>Bio-inspired aeroacoustics of tubercles and serrations</h3>
       <p class="card-org">Wind Tunnel Laboratory, BMS College of Engineering</p>
     </a></li><li class="work-card"><a href="projects/deep-space-power.html">
       <p class="card-kind">Engineering and simulation</p>
-      <p class="card-metric"><strong>3</strong> <span>power-conversion pathways modelled</span></p>
+      <p class="card-metric"><span class="card-metric-val">3</span> <span class="card-metric-lbl">power-conversion pathways modelled</span></p>
       <h3>Power architectures for deep space</h3>
       <p class="card-org">Deep Space Initiative, Andromeda Research Project</p>
     </a></li><li class="work-card"><a href="projects/satellite-servicing.html">
       <p class="card-kind">Engineering and simulation</p>
-      <p class="card-metric"><strong>2</strong> <span>papers at IAC 2024, Milan</span></p>
+      <p class="card-metric"><span class="card-metric-val">2</span> <span class="card-metric-lbl">papers at IAC 2024, Milan</span></p>
       <h3>Autonomous satellite servicing and hybrid propulsion</h3>
       <p class="card-org">Propel Lab 3, BMS College of Engineering</p>
     </a></li><li class="work-card"><a href="projects/orthotic-systems.html">
       <p class="card-kind">Engineering and simulation</p>
-      <p class="card-metric"><strong>5.5%</strong> <span>mass reduction</span></p>
+      <p class="card-metric"><span class="card-metric-val">5.5%</span> <span class="card-metric-lbl">mass reduction</span></p>
       <h3>Fatigue-resistant lower-limb orthotics</h3>
       <p class="card-org">Dassault Systèmes Product Innovation Lab</p>
     </a></li></ul>
       </section>
       <section class="section" id="data" data-filter-section="data" aria-labelledby="h-data">
-        <h3 class="section-title" id="h-data">Data, inference and machine learning</h3>
+        <h2 class="section-title" id="h-data">Data, inference and machine learning</h2>
         <ul class="work-grid"><li class="work-card"><a href="projects/running-hubble.html">
       <p class="card-kind">Data, inference and machine learning</p>
-      <p class="card-metric"><strong>3,714</strong> <span>supernovae in one covariance-aware fit</span></p>
+      <p class="card-metric"><span class="card-metric-val">3,714</span> <span class="card-metric-lbl">supernovae in one covariance-aware fit</span></p>
       <h3>Redshift tomography of the matter density with 3,714 supernovae</h3>
       <p class="card-org">National Astronomical Observatory of Japan and ENEA–Sapienza University of Rome</p>
     </a></li><li class="work-card"><a href="projects/little-red-dots.html">
       <p class="card-kind">Data, inference and machine learning</p>
-      <p class="card-metric"><strong>455</strong> <span>little red dots selected by a gradient-boosted classifier</span></p>
+      <p class="card-metric"><span class="card-metric-val">455</span> <span class="card-metric-lbl">little red dots selected by a gradient-boosted classifier</span></p>
       <h3>The rise and fall of little red dots</h3>
       <p class="card-org">University of Florence</p>
     </a></li><li class="work-card"><a href="projects/wave-dark-matter.html">
       <p class="card-kind">Data, inference and machine learning</p>
-      <p class="card-metric"><strong>1.7</strong> <span>× 10⁻²² eV: boson masses below this excluded (95%)</span></p>
+      <p class="card-metric"><span class="card-metric-val">1.7</span> <span class="card-metric-lbl">× 10⁻²² eV: boson masses below this excluded (95%)</span></p>
       <h3>Wave dark matter at cosmic dawn: what JWST galaxy counts can reveal</h3>
       <p class="card-org">University of Florence</p>
     </a></li><li class="work-card"><a href="projects/frb-lensing.html">
       <p class="card-kind">Data, inference and machine learning</p>
-      <p class="card-metric"><strong>Percent-level</strong> <span>H₀ precision in fiducial simulations</span></p>
+      <p class="card-metric"><span class="card-metric-val">Percent-level</span> <span class="card-metric-lbl">H₀ precision in fiducial simulations</span></p>
       <h3>Scintillated binary microlensing of fast radio bursts</h3>
       <p class="card-org">Institute of Astronomy, National Tsing Hua University</p>
     </a></li><li class="work-card"><a href="projects/superluminous-supernovae.html">
       <p class="card-kind">Data, inference and machine learning</p>
-      <p class="card-metric"><strong>4</strong> <span>cosmological models compared</span></p>
+      <p class="card-metric"><span class="card-metric-val">4</span> <span class="card-metric-lbl">cosmological models compared</span></p>
       <h3>Superluminous supernovae as cosmological probes</h3>
       <p class="card-org">Miranda House, University of Delhi</p>
     </a></li><li class="work-card"><a href="projects/qatar-1b.html">
@@ -215,46 +174,46 @@
       <p class="card-org">MIT Exoplanet Research Project</p>
     </a></li><li class="work-card"><a href="projects/solar-radio-plasma.html">
       <p class="card-kind">Data, inference and machine learning</p>
-      <p class="card-metric"><strong>2</strong> <span>burst types modelled</span></p>
+      <p class="card-metric"><span class="card-metric-val">2</span> <span class="card-metric-lbl">burst types modelled</span></p>
       <h3>Solar radio bursts and coronal plasma diagnostics</h3>
       <p class="card-org">Space Advancement and Research Cell</p>
     </a></li><li class="work-card"><a href="projects/asteroid-search.html">
       <p class="card-kind">Data, inference and machine learning</p>
-      <p class="card-metric"><strong>P21AvMC</strong> <span>asteroid candidate identified</span></p>
+      <p class="card-metric"><span class="card-metric-val">P21AvMC</span> <span class="card-metric-lbl">asteroid candidate identified</span></p>
       <h3>Asteroid search and candidate identification</h3>
       <p class="card-org">International Astronomical Search Collaboration (NASA partner)</p>
     </a></li></ul>
       </section>
       <section class="section" id="theory" data-filter-section="theory" aria-labelledby="h-theory">
-        <h3 class="section-title" id="h-theory">Theory and modelling</h3>
+        <h2 class="section-title" id="h-theory">Theory and modelling</h2>
         <ul class="work-grid"><li class="work-card"><a href="projects/recollapse.html">
       <p class="card-kind">Theory and modelling</p>
-      <p class="card-metric"><strong>2.1–3.7σ</strong> <span>preference over ΛCDM, calibrated with mock data</span></p>
+      <p class="card-metric"><span class="card-metric-val">2.1–3.7σ</span> <span class="card-metric-lbl">preference over ΛCDM, calibrated with mock data</span></p>
       <h3>Will the Universe recollapse? Radiative dark energy from no-scale supergravity</h3>
       <p class="card-org">University of Florence</p>
     </a></li><li class="work-card"><a href="lab.html">
       <p class="card-kind">Theory and modelling</p>
-      <p class="card-metric"><strong>Exact</strong> <span>analytic bound on the anti-D3 uplift</span></p>
+      <p class="card-metric"><span class="card-metric-val">Exact</span> <span class="card-metric-lbl">analytic bound on the anti-D3 uplift</span></p>
       <h3>The Kähler stability wall in brane–antibrane inflation</h3>
       <p class="card-org">Single author</p>
     </a></li><li class="work-card"><a href="projects/inflation-act-desi.html">
       <p class="card-kind">Theory and modelling</p>
-      <p class="card-metric"><strong>5</strong> <span>model families confronted with data</span></p>
+      <p class="card-metric"><span class="card-metric-val">5</span> <span class="card-metric-lbl">model families confronted with data</span></p>
       <h3>Inflation under ACT DR6 and DESI DR2</h3>
       <p class="card-org">Institute of Theoretical Physics, University of Warsaw</p>
     </a></li><li class="work-card"><a href="projects/pbh-sigw-bounce.html">
       <p class="card-kind">Theory and modelling</p>
-      <p class="card-metric"><strong>fₙₗ ≈ −40</strong> <span>non-Gaussianity that rescues PBH production</span></p>
+      <p class="card-metric"><span class="card-metric-val">fₙₗ ≈ −40</span> <span class="card-metric-lbl">non-Gaussianity that rescues PBH production</span></p>
       <h3>Primordial black holes and induced gravitational waves in a bounce</h3>
       <p class="card-org">Centre for Cosmology and Science Popularization, SGT University</p>
     </a></li><li class="work-card"><a href="projects/quantum-phase-space.html">
       <p class="card-kind">Theory and modelling</p>
-      <p class="card-metric"><strong>2</strong> <span>Annals of Physics articles</span></p>
+      <p class="card-metric"><span class="card-metric-val">2</span> <span class="card-metric-lbl">Annals of Physics articles</span></p>
       <h3>Quantum-deformed phase-space geometry and emergent inflation</h3>
       <p class="card-org">Future University in Egypt and Egyptian Center for Theoretical Physics</p>
     </a></li><li class="work-card"><a href="projects/emergent-ft-gravity.html">
       <p class="card-kind">Theory and modelling</p>
-      <p class="card-metric"><strong>3</strong> <span>datasets fitted jointly</span></p>
+      <p class="card-metric"><span class="card-metric-val">3</span> <span class="card-metric-lbl">datasets fitted jointly</span></p>
       <h3>Emergent cosmology in causal dissipative f(T) gravity</h3>
       <p class="card-org">BITS Pilani, Hyderabad Campus</p>
     </a></li><li class="work-card"><a href="projects/spacetime-foundations.html">
@@ -264,16 +223,16 @@
       <p class="card-org">Minkowski Institute for Fundamental Studies</p>
     </a></li></ul>
       </section>
-      </section>
     </div>
     
     <section class="cta-band" aria-labelledby="cta-h">
       <div class="wrap">
-        <h2 id="cta-h">Need a validated model or surrogate audit?</h2>
-        <p>Fixed-scope verification sprints, conservation-enforced neural surrogates, and Bayesian UQ pipelines.</p>
+        <h2 id="cta-h">Start a project</h2>
+        <p>Simulation studies, Bayesian modelling, scientific machine learning and research collaborations.</p>
         <div class="actions"><a class="btn btn-primary" href="contact.html#inquire">Describe your project</a><button class="btn" type="button" data-copy="swapnilsingh.ph@gmail.com">Copy email</button></div>
       </div>
     </section>
+
   </main>
   <footer class="site-footer" id="contact">
     <div class="wrap top">
@@ -281,13 +240,13 @@
         <h2>Swapnil Kumar Singh</h2>
         <a class="email" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
       </div>
-      <div><h3>Capabilities</h3><ul><li><a href="index.html#capabilities">Solver & Mesh Verification Audit (1–2 Wks)</a></li><li><a href="index.html#capabilities">Conserved Surrogates & Digital Twins (3–6 Wks)</a></li><li><a href="index.html#capabilities">Scientific ML & Frontier Physics Evals</a></li><li><a href="services.html#roi-calc">Simulation ROI Estimator</a></li></ul></div>
-      <div><h3>Routes</h3><ul><li><a href="work.html">Case Studies (/work)</a></li><li><a href="research.html">Research & Publications (/research)</a></li><li><a href="lab.html">Interactive Lab (/lab)</a></li><li><a href="about.html">About & Executive CV (/about)</a></li><li><a href="contact.html">Start a Project (/contact)</a></li><li><a href="quantum-lab.html">Multiphysics Labs Hub</a></li><li><a href="essays.html">Technical Essays</a></li></ul></div>
+      <div><h3>Services</h3><ul><li><a href="services.html#simulation">High-fidelity simulation</a></li><li><a href="services.html#thermal">Thermal and flow engineering</a></li><li><a href="services.html#structural">Structural analysis and design optimisation</a></li><li><a href="services.html#inference">Statistical inference</a></li><li><a href="services.html#ml">Machine learning for scientific and engineering data</a></li><li><a href="services.html#expertise">Physics review and problem design</a></li></ul></div>
+      <div><h3>Pages</h3><ul><li><a href="work.html">Work</a></li><li><a href="impact.html">Commercial impact</a></li><li><a href="quantum-lab.html">Multiphysics Hub</a></li><li><a href="gpu-datacenter-physics.html">Diff Datacenter Physics</a></li><li><a href="quantum-cfd-ml.html">Quantum Cryo-CFD × ML</a></li><li><a href="fusion-mhd-ml.html">Fusion MHD × Adjoint ML</a></li><li><a href="quantum-worlds.html">Quantum worlds</a></li><li><a href="research.html">Research</a></li><li><a href="essays.html">Technical essays</a></li><li><a href="publications.html">Publications</a></li><li><a href="lab.html">Interactive lab</a></li><li><a href="private.html">PI & Client Dossier</a></li><li><a href="about.html">About</a></li></ul></div>
       <div><h3>Profiles</h3><ul><li><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></li><li><a href="https://arxiv.org/search/?searchtype=author&amp;query=Singh%2C+Swapnil+Kumar">arXiv</a></li><li><a href="https://orcid.org/0000-0003-1317-4563">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">Google Scholar</a></li><li><a href="https://github.com/swapnilsingh018">GitHub</a></li><li><a href="https://www.linkedin.com/in/swapnilsingh018">LinkedIn</a></li></ul></div>
     </div>
     <div class="wrap bottom">
-      <span>© 2026 Swapnil Kumar Singh · Florence, Italy (CET)</span>
-      <span class="footer-small"><a href="privacy.html">Privacy</a></span>
+      <span>© 2026 Swapnil Kumar Singh · Florence, Italy</span>
+      <span class="footer-small"><button type="button" class="pub-bib-btn" data-toggle-inspect>Inspect mode</button><a href="privacy.html">Privacy</a></span>
     </div>
   </footer>
 </body>

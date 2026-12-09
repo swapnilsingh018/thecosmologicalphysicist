@@ -1,6 +1,5 @@
 {
  "name": "Swapnil Kumar Singh",
- "title": "Computational Physicist & Multiphysics Engineer",
  "email": "swapnilsingh.ph@gmail.com",
  "lede": "I help hardware teams, scientific organizations, and AI labs build verified CFD/thermal models, millisecond neural surrogates with strict conservation laws, and uncertainty-quantified diagnostic pipelines.",
  "bio": [
@@ -190,7 +189,7 @@
   "REYES Research Programme, University of California, Berkeley, 2023",
   "Satellite Remote Sensing of the Atmosphere, Indian Institute of Remote Sensing, 2022"
  ],
- "title": "Engineer and Computational Physicist",
+ "title": "Computational Physicist & Multiphysics Engineer",
  "currently": [
   {
    "label": "Based in",
@@ -225,6 +224,7 @@
   "groups": 12,
   "funding_inr": 2360000,
   "funding_eur": "~€26k",
+  "papers_display": "15+",
   "talks": 9,
   "citations_display": "110+",
   "projects_display": "25+",

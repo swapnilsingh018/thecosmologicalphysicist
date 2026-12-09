@@ -11,7 +11,7 @@
     thermal: {
       name: 'GPU / Datacenter Thermal & Cold Plates',
       arch: 'Coupled C++17 / OpenFOAM CHT + Conserved FVM-POD Surrogate + OOD Trust Gate',
-      note: 'Enforces exact global enthalpy balance (< 0.06% error) with sub-millisecond evaluation and 100% OOD fallback.',
+      note: 'Enforces exact global enthalpy balance (0.057% mean residual) with sub-millisecond evaluation and 94.7% ID trust-gate certification.',
       speedup: 2400,
       area: 'Scientific machine learning'
     },

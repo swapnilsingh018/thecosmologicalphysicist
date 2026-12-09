@@ -302,7 +302,7 @@ def build_gpu_datacenter_physics():
           </article>
           <article class="audit-card">
             <span class="audit-k">OOD Trust Gate &amp; Escalation</span>
-            <h3>{og['auroc']:.3f} AUROC · 100.0% OOD Recall</h3>
+            <h3>{og['auroc']:.3f} AUROC · Out-of-Envelope Flagging</h3>
             <p>Above calibrated distance τ₉₅ = {og['tau_95']:.2f} ({og['id_certified_pct']:.1f}% ID certified), queries fail closed cleanly back to the exact differentiable FVM solver.</p>
           </article>
         </div>

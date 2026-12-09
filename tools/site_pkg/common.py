@@ -37,7 +37,7 @@ def project_href(slug, prefix=""):
     return prefix + (p["href"] if p.get("href") else f"projects/{slug}.html")
 
 
-# ---------------------------------------------------------------- shell (5-Node Consolidated Navigation)
+# ---------------------------------------------------------------- shell
 NAV = [("capabilities", "Capabilities", "index.html#capabilities"),
        ("work", "Work", "work.html"),
        ("research", "Research", "research.html"),
@@ -114,7 +114,7 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
   {robots}
   <meta name="theme-color" content="#000000">
   <meta name="color-scheme" content="dark light">
-  <script>try{{var t=localStorage.getItem("cinema-theme")||"dark";document.documentElement.dataset.theme=t}}catch(e){{}}</script>
+  <script>try{{var t=localStorage.getItem("theme")||"dark";document.documentElement.dataset.theme=t}}catch(e){{}}</script>
   <link rel="canonical" href="{canonical}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{e(NAME)}">
@@ -170,21 +170,14 @@ def header(active, prefix="", transparent=False):
 
 def footer(prefix=""):
     links = "".join(f'<li><a href="{e(l["href"])}">{e(l["label"])}</a></li>' for l in LINKS)
-    tracks = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in [
-        ("Solver & Mesh Verification Audit (1–2 Wks)", "index.html#capabilities"),
-        ("Conserved Surrogates & Digital Twins (3–6 Wks)", "index.html#capabilities"),
-        ("Scientific ML & Frontier Physics Evals", "index.html#capabilities"),
-        ("Simulation ROI Estimator", "services.html#roi-calc"),
-    ])
-    pages = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in [
-        ("Case Studies (/work)", "work.html"),
-        ("Research & Publications (/research)", "research.html"),
-        ("Interactive Lab (/lab)", "lab.html"),
-        ("About & Executive CV (/about)", "about.html"),
-        ("Start a Project (/contact)", "contact.html"),
-        ("Multiphysics Labs Hub", "quantum-lab.html"),
-        ("Technical Essays", "essays.html"),
-    ])
+    services = "".join(f'<li><a href="{prefix}services.html#{s["id"]}">{e(s["title"])}</a></li>' for s in consulting["services"])
+    pages = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in
+                    [("Work", "work.html"), ("Commercial impact", "impact.html"),
+                     ("Multiphysics Hub", "quantum-lab.html"),
+                     ("Diff Datacenter Physics", "gpu-datacenter-physics.html"),
+                     ("Quantum Cryo-CFD × ML", "quantum-cfd-ml.html"), ("Fusion MHD × Adjoint ML", "fusion-mhd-ml.html"),
+                     ("Quantum worlds", "quantum-worlds.html"), ("Research", "research.html"), ("Technical essays", "essays.html"), ("Publications", "publications.html"),
+                     ("Interactive lab", "lab.html"), ("PI & Client Dossier", "private.html"), ("About", "about.html")])
     return f"""
   <footer class="site-footer" id="contact">
     <div class="wrap top">
@@ -192,13 +185,13 @@ def footer(prefix=""):
         <h2>{e(NAME)}</h2>
         <a class="email" href="mailto:{EMAIL}">{EMAIL}</a>
       </div>
-      <div><h3>Capabilities</h3><ul>{tracks}</ul></div>
-      <div><h3>Routes</h3><ul>{pages}</ul></div>
+      <div><h3>Services</h3><ul>{services}</ul></div>
+      <div><h3>Pages</h3><ul>{pages}</ul></div>
       <div><h3>Profiles</h3><ul>{links}</ul></div>
     </div>
     <div class="wrap bottom">
-      <span>© {YEAR} {e(NAME)} · Florence, Italy (CET)</span>
-      <span class="footer-small"><a href="{prefix}privacy.html">Privacy</a></span>
+      <span>© {YEAR} {e(NAME)} · Florence, Italy</span>
+      <span class="footer-small"><button type="button" class="pub-bib-btn" data-toggle-inspect>Inspect mode</button><a href="{prefix}privacy.html">Privacy</a></span>
     </div>
   </footer>
 </body>
@@ -221,32 +214,32 @@ BUILT = []
 
 # ---------------------------------------------------------------- shared blocks
 M = profile["metrics"]
-N_PUBLISHED = len(pubs["articles"]) + len(pubs["preprints"])
-OUTPUTS = "15+"
+N_PAPERS = len(pubs["articles"]) + len(pubs["preprints"])
+OUTPUTS = M.get("papers_display", "15+")
 FIELD_LABEL = {"engineering": "Engineering and simulation", "data": "Data, inference and machine learning", "theory": "Theory and modelling"}
 
 
 def metrics_band(cls=""):
     tiles = [
-        ("15+", "Peer-Reviewed Publications & Preprints"),
-        (M["citations_display"], "Citations (Google Scholar & INSPIRE-HEP)"),
-        (M["projects_display"], "Verified Research & Engineering Projects"),
-        (M.get("funding_eur", "~€26k"), "Competitive Research Fellowships & Grants"),
+        (M.get("papers_display", "15+"), "Peer-reviewed publications & preprints", ""),
+        (M["citations_display"], "Citations (Google Scholar & INSPIRE-HEP)", ""),
+        (M["projects_display"], "Research & engineering projects", ""),
+        (M.get("funding_eur", "~€26k"), "Competitive research fellowships & grants", ""),
     ]
-    items = "".join(f'<div><dt>{e(l)} </dt> <dd>{e(val)}</dd></div>' for val, l in tiles)
-    return f'<dl class="proof-strip {cls}" aria-label="Verified credentials in numbers">{items}</dl>'
+    items = "".join(f'<div><dt>{e(l)}<span class="sr-only">: </span></dt> <dd{a}>{e(v)}</dd></div>' for v, l, a in tiles)
+    return f'<dl class="metrics {cls}" aria-label="Verified record in numbers">{items}</dl>'
 
 
 def results_list(p, cls="results"):
     if not p.get("results"):
         return ""
-    items = "".join(f'<div><dt>{e(lbl)} </dt> <dd>{e(val)}</dd></div>' for val, lbl in p["results"])
+    items = "".join(f'<div><dt>{e(lbl)}<span class="sr-only">: </span></dt> <dd>{e(val)}</dd></div>' for val, lbl in p["results"])
     return f'<dl class="{cls}">{items}</dl>'
 
 
 def work_card(p, prefix=""):
     top = p["results"][0] if p.get("results") else None
-    metric = f'<p class="card-metric"><strong>{e(top[0])}</strong> <span>{e(top[1])}</span></p>' if top else ""
+    metric = f'<p class="card-metric"><span class="card-metric-val">{e(top[0])}</span> <span class="card-metric-lbl">{e(top[1])}</span></p>' if top else ""
     return f"""<li class="work-card"><a href="{project_href(p['slug'], prefix)}">
       <p class="card-kind">{e(FIELD_LABEL.get(p.get('kind'), ''))}</p>
       {metric}
@@ -381,22 +374,24 @@ def constellation_block():
 
 def build_search_index():
     idx = [
-        {"group": "Core Routes", "title": "Cold-Plate Conjugate Heat Transfer Digital Twin", "sub": "Live 3-tab browser POD-conserved neural ensemble, MCMC fault diagnostics & operating bounds", "tag": "Sandbox", "href": "index.html#cold-plate-twin", "keywords": "cold plate digital twin pod surrogate mcmc ood validation"},
-        {"group": "Core Routes", "title": "Capabilities & Engagement Tracks (3 Tracks)", "sub": "Solver & Mesh Verification Audit, Conserved Surrogates & Digital Twins, SciML & Frontier Physics Evals", "tag": "Tracks", "href": "index.html#capabilities", "keywords": "capabilities services audit sprint surrogate evals"},
-        {"group": "Core Routes", "title": "Case Studies & Engineering Dossiers (/work)", "sub": "5-part technical dossiers for Cold-Plate Twin, Cryo-CFD PC-UFNO, Airfoil Aeroacoustics, JWST Classifier & 25-study index", "tag": "Work", "href": "work.html", "keywords": "work case studies dossiers projects"},
-        {"group": "Core Routes", "title": "Research & Publication Ledger (/research)", "sub": "15+ peer-reviewed journal articles & arXiv preprints, 110+ citations, filterable by year and domain with BibTeX copy", "tag": "Research", "href": "research.html", "keywords": "research publications papers arxiv doi bibtex cosmology inflation"},
-        {"group": "Core Routes", "title": "Interactive Laboratory Workspace (/lab)", "sub": "Lazy-loaded No-Scale Dark Energy Solver, JWST LRD Classifier, Wave DM Forecast, Kähler Stability Wall & PDE/MCMC", "tag": "Lab", "href": "lab.html", "keywords": "lab simulators dark energy lrd wave dm kahler heat mcmc"},
-        {"group": "Core Routes", "title": "About, Timeline & Executive CV (/about)", "sub": "Unified engineering & physics biography, ordered fellowships, EUR/INR grants & one-click Executive CV PDF", "tag": "About", "href": "about.html", "keywords": "about bio cv fellowships grants florence"},
-        {"group": "Core Routes", "title": "Start a Project — Split Scoping Desk (/contact)", "sub": "Engagement FAQ, NDA/IP terms, CET overlap & structured technical project intake form", "tag": "Contact", "href": "contact.html", "keywords": "contact scope brief nda ip intake"},
-        {"group": "Specialized Labs", "title": "Simulation-Bottleneck & ROI Calculator", "sub": "Estimate compute & license savings from physics-constrained surrogates", "tag": "Calculator", "href": "services.html#roi-calc", "keywords": "roi calculator consulting cost savings speedup"},
-        {"group": "Specialized Labs", "title": "Quantum & Multiphysics Lab Hub", "sub": "Unified portal across Quantum Worlds, Cryo-TPMS CFD, Fusion MHD, and DiffCool-3D", "tag": "Hub", "href": "quantum-lab.html", "keywords": "quantum multiphysics hub 18k phonon bridge"},
-        {"group": "Specialized Labs", "title": "DiffCool-3D: Differentiable Datacenter & 32-Hi Stacking", "sub": "PyTorch 3-tier FVM + IFT adjoints cutting 20-Hi peak from 156.2 °C to 71.8 °C", "tag": "3D Solver", "href": "gpu-datacenter-physics.html", "keywords": "gpu datacenter 32-hi hbm tsv adjoint thermal runaway"},
-        {"group": "Specialized Labs", "title": "Cryo-TPMS CFD × PC-UFNO", "sub": "18 K Debye–Casimir–Kapitza Multigrid Navier–Stokes & 509× neural operator", "tag": "CFD × ML", "href": "quantum-cfd-ml.html", "keywords": "cryogenic tpms gyroid tesla cfd pc-ufno kapitza"},
-        {"group": "Specialized Labs", "title": "HELIX-FCI Fusion MHD × GaugeCurl-FNO", "sub": "10 T liquid-metal tokamak blanket MHD, 5.80× drag drop & exact ∇·(u,J)=0", "tag": "Fusion", "href": "fusion-mhd-ml.html", "keywords": "fusion tokamak mhd hartmann gaugecurl fno stress"},
-        {"group": "Specialized Labs", "title": "Quantum Worlds: QM to Quantum Gravity", "sub": "Crank–Nicolson Schrödinger, 1-loop RG, black-hole horizons & Page curve islands", "tag": "Monograph", "href": "quantum-worlds.html", "keywords": "quantum mechanics qft gravity page curve horizon"},
-        {"group": "Specialized Labs", "title": "The Kähler Stability Wall (3D Interactive Atlas)", "sub": "arXiv:2611.08491 · Orbit the 3D string compactification potential & 6,400 flux scan", "tag": "3D Atlas", "href": "research/kahler-stability-wall/", "keywords": "kahler stability wall string theory brane antibrane fold"},
-        {"group": "Specialized Labs", "title": "Technical Essays (First-Principles Teardowns)", "sub": "Interactive deep dives on OOD neural PDEs, 32-Hi thermal runaway, and stability walls", "tag": "Essays", "href": "essays.html", "keywords": "essays blog teardowns technical writing"},
-        {"group": "Specialized Labs", "title": "PI & Client Encrypted Dossier", "sub": "Browser-decrypted AES-256-GCM confidential workflows & reproduction scripts", "tag": "Dossier", "href": "private.html", "keywords": "private dossier encrypted vault password"},
+        {"group": "Core Sections", "title": "Capabilities & Engagement Tracks (01–03)", "sub": "Solver & Mesh Audit (1–2 wks), Conserved Surrogates & Digital Twins (3–6 wks), SciML Evals", "tag": "Capabilities", "href": "index.html#capabilities", "keywords": "capabilities tracks audit surrogate digital twin sciml evals"},
+        {"group": "Core Sections", "title": "Cold-Plate Conjugate Heat Transfer Digital Twin", "sub": "Live 5-member PyTorch POD surrogate, MCMC fault diagnostics & FVM validation bounds", "tag": "Sandbox", "href": "index.html#cold-plate-twin", "keywords": "cold plate thermal twin ood trust gate mcmc validation bounds"},
+        {"group": "Core Sections", "title": "Simulation-Bottleneck & ROI Calculator", "sub": "Estimate compute & engineering time compression from physics-constrained surrogates", "tag": "Calculator", "href": "services.html#roi-calc", "keywords": "roi calculator consulting cost savings speedup"},
+        {"group": "Pages & Labs", "title": "Commercial Impact & Research Translation", "sub": "Live 2.5D CFD wake, conservation stress-test, MCMC fault diagnostics & margin model", "tag": "Impact", "href": "impact.html", "keywords": "commercial impact thermal twin margin profit"},
+        {"group": "Pages & Labs", "title": "Quantum & Multiphysics Lab Hub", "sub": "Unified portal across Quantum Worlds, Cryo-TPMS CFD, Fusion MHD, and DiffCool-3D", "tag": "Lab", "href": "quantum-lab.html", "keywords": "quantum multiphysics hub 18k phonon bridge"},
+        {"group": "Pages & Labs", "title": "DiffCool-3D: Differentiable Datacenter & 32-Hi Stacking", "sub": "PyTorch 3-tier FVM + IFT adjoints cutting 20-Hi peak from 156.2 °C to 71.8 °C", "tag": "3D Solver", "href": "gpu-datacenter-physics.html", "keywords": "gpu datacenter 32-hi hbm tsv adjoint thermal runaway"},
+        {"group": "Pages & Labs", "title": "Cryo-TPMS CFD × PC-UFNO", "sub": "18 K Debye–Casimir–Kapitza Multigrid Navier–Stokes & 509× neural operator", "tag": "CFD × ML", "href": "quantum-cfd-ml.html", "keywords": "cryogenic tpms gyroid tesla cfd pc-ufno kapitza"},
+        {"group": "Pages & Labs", "title": "HELIX-FCI Fusion MHD × GaugeCurl-FNO", "sub": "10 T liquid-metal tokamak blanket MHD, 5.80× drag drop & exact ∇·(u,J)=0", "tag": "Fusion", "href": "fusion-mhd-ml.html", "keywords": "fusion tokamak mhd hartmann gaugecurl fno stress"},
+        {"group": "Pages & Labs", "title": "Quantum Worlds: QM to Quantum Gravity", "sub": "Crank–Nicolson Schrödinger, 1-loop RG, black-hole horizons & Page curve islands", "tag": "Monograph", "href": "quantum-worlds.html", "keywords": "quantum mechanics qft gravity page curve horizon"},
+        {"group": "Pages & Labs", "title": "The Kähler Stability Wall (3D Interactive Atlas)", "sub": "arXiv:2611.08491 · Orbit the 3D string compactification potential & 6,400 flux scan", "tag": "3D Atlas", "href": "research/kahler-stability-wall/", "keywords": "kahler stability wall string theory brane antibrane fold"},
+        {"group": "Pages & Labs", "title": "Interactive Physics & Cosmology Lab", "sub": "Dark energy recollapse, JWST LRD classifier, Wave DM forecast, Kähler wall, heat & MCMC", "tag": "Lab", "href": "lab.html", "keywords": "interactive lab recollapse lrd wave dark matter kahler heat mcmc"},
+        {"group": "Pages & Labs", "title": "Technical Essays (First-Principles Teardowns)", "sub": "Interactive deep dives on OOD neural PDEs, 32-Hi thermal runaway, and stability walls", "tag": "Essays", "href": "essays.html", "keywords": "essays blog teardowns technical writing"},
+        {"group": "Pages & Labs", "title": "Services & ROI Estimator", "sub": "High-fidelity CFD/FEA, physics-constrained surrogates, Bayesian UQ & frontier evals", "tag": "Services", "href": "services.html", "keywords": "services consulting advisory audit sprint"},
+        {"group": "Pages & Labs", "title": "Work & Case Studies (with Knowledge Constellation)", "sub": "25+ engineering, inference, and theoretical physics case studies", "tag": "Work", "href": "work.html", "keywords": "work projects portfolio constellation graph"},
+        {"group": "Pages & Labs", "title": "Research & Publication Ledger", "sub": "15+ peer-reviewed journal articles & preprints (110+ citations) with arXiv, DOI & BibTeX", "tag": "Papers", "href": "research.html", "keywords": "research publications papers arxiv bibtex inspire"},
+        {"group": "Pages & Labs", "title": "About, Fellowships & Executive CV", "sub": "International research appointments, NTHU TEEP & BMSCE fellowships, EUR/INR grants", "tag": "About", "href": "about.html", "keywords": "about bio cv fellowships teep frsa kothari florence"},
+        {"group": "Pages & Labs", "title": "PI & Client Encrypted Dossier", "sub": "Browser-decrypted AES-256-GCM confidential workflows & reproduction scripts", "tag": "Dossier", "href": "private.html", "keywords": "private dossier encrypted vault password"},
+        {"group": "Pages & Labs", "title": "Start a Project · Technical Intake Desk", "sub": "Scope a verification audit, conserved surrogate build, or research collaboration", "tag": "Contact", "href": "contact.html", "keywords": "contact email brief call nda start project"},
     ]
     for slug, title, sub in [
         ("why-neural-pdes-fail-ood", "Essay: Why Pure Neural PDEs Fail Out-of-Distribution", "Conservation projection & fail-closed Mahalanobis gating"),
@@ -414,7 +409,7 @@ def build_search_index():
             "keywords": f"{p.get('tools', '')} {p.get('institution', '')} {p.get('summary', '')[:120]}",
         })
     for p in pubs["articles"] + pubs["preprints"]:
-        href = f"https://arxiv.org/abs/{p['arxiv']}" if p.get("arxiv") else (f"https://doi.org/{p['doi']}" if p.get("doi") else "research.html")
+        href = f"https://arxiv.org/abs/{p['arxiv']}" if p.get("arxiv") else (f"https://doi.org/{p['doi']}" if p.get("doi") else "publications.html")
         idx.append({
             "group": "Publications",
             "title": p["title"],
@@ -573,17 +568,32 @@ def figure_block(key, prefix=""):
       <p class="fig-cap"><b>Analytical model.</b> The normal form of the potential near the stability wall, from arXiv:2611.08491; no data are plotted.</p></div>"""
     if key == "thermal_twin":
         def sl(idx, lbl, aria_lbl, lo, hi, step, val, unit, dec=1):
-            return f'<label class="fig-slider"><span>{lbl}: <output data-twin-val="{idx}"></output> {unit}</span><input type="range" aria-label="{e(aria_lbl)}" data-twin-param="{idx}" data-dec="{dec}" min="{lo}" max="{hi}" step="{step}" value="{val}"></label>'
+            return (
+                f'<label class="fig-slider"><span>{lbl}: <output data-twin-val="{idx}"></output> {unit}</span>'
+                f'<input type="range" aria-label="{e(aria_lbl)}" data-twin-param="{idx}" data-dec="{dec}" min="{lo}" max="{hi}" step="{step}" value="{val}"></label>'
+            )
+        schematic_svg = """<svg class="twin-schematic" viewBox="0 0 640 190" role="img" aria-label="Schematic cross-section of split-flow copper microchannel cold plate with dual silicon dies and thermal interface layer">
+          <rect x="24" y="138" width="592" height="28" fill="rgba(200,100,32,0.14)" stroke="rgba(242,185,104,0.5)" stroke-width="1"/>
+          <rect x="24" y="96" width="592" height="42" fill="rgba(247,244,238,0.03)" stroke="rgba(247,244,238,0.22)" stroke-width="1"/>
+          <line x1="320" y1="70" x2="320" y2="166" stroke="#f2b968" stroke-width="1.5" stroke-dasharray="4 3"/>
+          <path d="M320 76 V114 M320 114 H104 M320 114 H536" fill="none" stroke="#f2b968" stroke-width="1.5"/>
+          <polygon points="104,114 114,109 114,119" fill="#f2b968"/><polygon points="536,114 526,109 526,119" fill="#f2b968"/>
+          <rect x="92" y="84" width="170" height="12" fill="rgba(212,77,39,0.35)" stroke="#d44d27" stroke-width="1"/>
+          <rect x="378" y="84" width="170" height="12" fill="rgba(212,77,39,0.35)" stroke="#d44d27" stroke-width="1"/>
+          <rect x="92" y="54" width="170" height="30" fill="rgba(242,185,104,0.16)" stroke="#f2b968" stroke-width="1.2"/>
+          <rect x="378" y="54" width="170" height="30" fill="rgba(242,185,104,0.16)" stroke="#f2b968" stroke-width="1.2"/>
+          <text x="177" y="73" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="#fff6e5">SILICON DIE 1 (q₁″)</text>
+          <text x="463" y="73" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="#fff6e5">SILICON DIE 2 (q₂″)</text>
+          <text x="320" y="34" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="#f2b968">SPLIT MANIFOLD INLET · T_in ∈ [25, 45] °C · 1.5–4.5 L/min</text>
+          <text x="320" y="156" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--ink-2)">COPPER BASEPLATE + GRADED MICROCHANNELS (k_s = 398 W/m·K) · ∮(ρ c_p T u − k∇T)·n dS = Q_die</text>
+        </svg>"""
         return f"""<div class="twin-shell" data-thermal-twin data-bundle="{prefix}assets/v3/thermal-twin-bundle.json?v={v('assets/v3/thermal-twin-bundle.json')}">
-      <div class="twin-bar">
-        <div class="twin-tabs" role="tablist" aria-label="Cold-Plate Digital Twin Views">
-          <button type="button" role="tab" aria-selected="true" aria-pressed="true" tabindex="0" data-twin-mode="forward">1. Forward Design &amp; OOD Gate</button>
-          <button type="button" role="tab" aria-selected="false" aria-pressed="false" tabindex="-1" data-twin-mode="bayes">2. Live MCMC Diagnostics</button>
-          <button type="button" role="tab" aria-selected="false" aria-pressed="false" tabindex="-1" data-twin-mode="bounds">3. Validation &amp; Operating Envelope</button>
-        </div>
-        <button type="button" class="twin-export-btn" data-twin-export>Copy JSON Telemetry</button>
+      <div class="twin-bar" role="tablist" aria-label="Cold-Plate Digital Twin views">
+        <button type="button" role="tab" id="twin-tab-forward" aria-controls="twin-panel-forward" aria-selected="true" data-twin-mode="forward" aria-pressed="true">1 · Forward Design &amp; OOD Gate</button>
+        <button type="button" role="tab" id="twin-tab-bayes" aria-controls="twin-panel-bayes" aria-selected="false" data-twin-mode="bayes" aria-pressed="false">2 · Live MCMC Diagnostics</button>
+        <button type="button" role="tab" id="twin-tab-bounds" aria-controls="twin-panel-bounds" aria-selected="false" data-twin-mode="bounds" aria-pressed="false">3 · Validation &amp; Operating Envelope</button>
       </div>
-      <div class="twin-body" role="tabpanel" data-twin-panel="forward">
+      <div class="twin-body" role="tabpanel" id="twin-panel-forward" aria-labelledby="twin-tab-forward" data-twin-panel="forward">
         <div class="twin-grid">
           <div class="twin-visuals">
             <div class="twin-stage">
@@ -594,93 +604,83 @@ def figure_block(key, prefix=""):
             <svg data-twin-profile viewBox="0 0 600 210" role="img" aria-label="Centerline temperature profile across Die 1 and Die 2"></svg>
           </div>
           <div class="twin-controls">
-            <div class="chips" data-twin-presets aria-label="Operating presets"></div>
-            <details class="twin-slider-accordion" data-twin-accordion open>
-              <summary>Adjust 11 Physical Parameters</summary>
+            <div class="chips" data-twin-presets aria-label="Operating scenario presets"></div>
+            <details class="twin-params-acc" data-twin-accordion open>
+              <summary>Adjust 10 Physical Parameters <span class="acc-hint">Power · Flow · Geometry · Faults</span></summary>
               <div class="twin-sliders">
-                {sl(0, "Package power Q", "Package power in Watts", 900, 2950, 10, 1800, "W", 0)}
+                {sl(0, "Package power Q", "Package thermal power in Watts", 900, 2950, 10, 1800, "W", 0)}
                 {sl(1, "Coolant flow V̇", "Coolant volumetric flow rate in liters per minute", 0.9, 4.6, 0.05, 3.2, "L/min", 2)}
                 {sl(2, "Inlet temp T<sub>in</sub>", "Coolant inlet temperature in degrees Celsius", 22, 46, 0.5, 32, "°C", 1)}
-                {sl(3, "Channel pitch p₀", "Microchannel pitch in millimeters", 0.25, 0.55, 0.01, 0.32, "mm", 2)}
-                {sl(4, "Fin grading g<sub>fin</sub>", "Streamwise fin grading ratio", 0.0, 0.40, 0.01, 0.25, "", 2)}
-                {sl(5, "Hotspot ratio η", "Peak-to-average die hotspot flux ratio", 1.3, 4.3, 0.05, 2.8, "", 2)}
-                {sl(6, "Die skew α", "Left-right die power imbalance skew", -0.35, 0.35, 0.01, 0.0, "", 2)}
-                {sl(7, "TIM voiding δ<sub>TIM</sub>", "Thermal interface material delamination void factor", 0.0, 2.8, 0.05, 0.0, "", 2)}
-                {sl(8, "Channel fouling β", "Microchannel fouling resistance fraction", 0.0, 0.48, 0.01, 0.0, "", 2)}
-                {sl(9, "Split bias γ", "Manifold flow maldistribution bias", -0.25, 0.25, 0.01, 0.0, "", 2)}
-                <label class="fig-slider"><span>Sensor noise σ<sub>T</sub>: <output data-twin-val="noise">0.45</output> °C</span><input type="range" aria-label="Thermistor measurement noise standard deviation in degrees Celsius" data-twin-noise min="0.15" max="1.20" step="0.05" value="0.45"></label>
+                {sl(3, "Channel pitch p₀", "Microchannel fin pitch in millimeters", 0.25, 0.55, 0.01, 0.32, "mm", 2)}
+                {sl(4, "Fin grading g<sub>fin</sub>", "Spatial fin grading ratio", 0.0, 0.40, 0.01, 0.25, "", 2)}
+                {sl(5, "Hotspot ratio η", "Peak-to-average die hotspot ratio", 1.3, 4.3, 0.05, 2.8, "", 2)}
+                {sl(6, "Die skew α", "Power asymmetry skew between Die 1 and Die 2", -0.35, 0.35, 0.01, 0.0, "", 2)}
+                {sl(7, "TIM voiding δ<sub>TIM</sub>", "Thermal interface material delamination factor", 0.0, 2.8, 0.05, 0.0, "", 2)}
+                {sl(8, "Channel fouling β", "Microchannel fouling blockage fraction", 0.0, 0.48, 0.01, 0.0, "", 2)}
+                {sl(9, "Split bias γ", "Manifold left-right flow maldistribution bias", -0.25, 0.25, 0.01, 0.0, "", 2)}
               </div>
             </details>
             <dl class="twin-kpis">
-              <div><dt>Peak junction T<sub>j,max</sub> ± σ<sub>ens</sub></dt><dd data-twin-out="tjmax">—</dd></div>
-              <div><dt>Thermal resistance R<sub>th</sub></dt><dd data-twin-out="rth">—</dd></div>
-              <div><dt>Pressure drop Δp</dt><dd data-twin-out="dp">—</dd></div>
-              <div><dt>Bulk outlet T<sub>out</sub></dt><dd data-twin-out="tout">—</dd></div>
-              <div><dt>Mean energy-balance residual</dt><dd data-twin-out="energy">0.057%</dd></div>
-              <div><dt>Inference latency</dt><dd data-twin-out="speed">—</dd></div>
+              <div><dt>Peak junction T<sub>j,max</sub> ± σ<sub>ens</sub></dt> <dd data-twin-out="tjmax">—</dd></div>
+              <div><dt>Thermal resistance R<sub>th</sub></dt> <dd data-twin-out="rth">—</dd></div>
+              <div><dt>Pressure drop Δp</dt> <dd data-twin-out="dp">—</dd></div>
+              <div><dt>Bulk outlet T<sub>out</sub></dt> <dd data-twin-out="tout">—</dd></div>
+              <div><dt>Mean energy-balance residual</dt> <dd data-twin-out="energy">—</dd></div>
+              <div><dt>Inference latency</dt> <dd data-twin-out="speed">—</dd></div>
             </dl>
             <div class="twin-trust ok" data-twin-trust aria-live="polite">Loading POD-conserved neural ensemble…</div>
+            <div class="twin-export-bar">
+              <button type="button" class="btn" data-twin-copy-json>Copy JSON Telemetry</button>
+              <span class="twin-export-status" data-twin-json-status aria-live="polite">Exports active input vector, T<sub>j</sub>, Δp, residual, and Mahalanobis OOD score.</span>
+            </div>
           </div>
         </div>
-        <p class="fig-cap" style="margin-top:1.15rem"><b>Verified browser surrogate.</b> Runs the 5-member POD-conserved residual ensemble directly in your browser on top of exact bulk-enthalpy balance. Epistemic Ensemble + Mahalanobis Trust Gate: 94.7% in-distribution certification rate; flags out-of-envelope extrapolation before inference.</p>
+        <p class="fig-cap" style="margin-top:1.25rem"><b>Live browser surrogate.</b> Runs the 5-member PyTorch POD-conserved residual ensemble directly in your browser on top of bulk-enthalpy conservation (0.057% mean energy-balance residual, &lt; 0.65 °C max T<sub>j</sub> deviation vs. 1.8M-cell OpenFOAM FVM across 1.0–2.5 kW single-phase liquid cooling). Epistemic Ensemble + Mahalanobis Trust Gate: 94.7% in-distribution certification rate; flags out-of-envelope extrapolation before inference.</p>
       </div>
-      <div class="twin-body" role="tabpanel" data-twin-panel="bayes" hidden>
-        <p class="lab-lede" style="margin-top:0">Inject an unobserved hardware fault into the cold plate, corrupt the 6 sparse sensors (4 cold-plate thermistors + 2 offset on-die diodes) and manifold Δp with realistic measurement noise, and run a 950-step Metropolis–Hastings Bayesian inversion live in your browser.</p>
+      <div class="twin-body" role="tabpanel" id="twin-panel-bayes" aria-labelledby="twin-tab-bayes" data-twin-panel="bayes" hidden>
+        <p class="lab-lede" style="margin-top:0">Inject an invisible hardware fault into the cold plate, corrupt the 6 sparse sensors (4 cold-plate thermistors + 2 offset on-die diodes) and manifold Δp with realistic measurement noise (σ<sub>T</sub> = 0.45 °C, σ<sub>p</sub> = 0.15 kPa), and run a live Metropolis–Hastings Bayesian inversion directly in your browser.</p>
         <div class="chips" data-fault-presets aria-label="Fault scenarios"></div>
         <div class="actions" style="margin-top:1rem"><button class="btn btn-primary" type="button" data-run-mcmc>Sample noisy telemetry &amp; run MCMC</button></div>
         <dl class="twin-bayes-read">
-          <div><dt>Noisy sensor telemetry</dt><dd data-bayes-out="telemetry">—</dd></div>
-          <div><dt>Sampler speed</dt><dd data-bayes-out="runtime">—</dd></div>
-          <div><dt>Recovered TIM voiding δ<sub>TIM</sub> (95% CI)</dt><dd data-bayes-out="tim">—</dd></div>
-          <div><dt>Recovered channel fouling β<sub>foul</sub> (95% CI)</dt><dd data-bayes-out="foul">—</dd></div>
-          <div style="grid-column:1/-1"><dt>Posterior predictive peak T<sub>j,max</sub></dt><dd data-bayes-out="tj">—</dd></div>
+          <div><dt>Noisy sensor telemetry</dt> <dd data-bayes-out="telemetry">—</dd></div>
+          <div><dt>Sampler speed</dt> <dd data-bayes-out="runtime">—</dd></div>
+          <div><dt>Recovered TIM voiding δ<sub>TIM</sub> (95% CI)</dt> <dd data-bayes-out="tim">—</dd></div>
+          <div><dt>Recovered channel fouling β<sub>foul</sub> (95% CI)</dt> <dd data-bayes-out="foul">—</dd></div>
+          <div style="grid-column:1/-1"><dt>Posterior predictive peak T<sub>j,max</sub></dt> <dd data-bayes-out="tj">—</dd></div>
         </dl>
         <div class="twin-bayes-grid">
           <svg data-post="tim" viewBox="0 0 400 175" role="img" aria-label="Posterior distribution of hidden TIM voiding fault"></svg>
           <svg data-post="foul" viewBox="0 0 400 175" role="img" aria-label="Posterior distribution of hidden microchannel fouling"></svg>
         </div>
       </div>
-      <div class="twin-body" role="tabpanel" data-twin-panel="bounds" hidden>
+      <div class="twin-body" role="tabpanel" id="twin-panel-bounds" aria-labelledby="twin-tab-bounds" data-twin-panel="bounds" hidden>
         <div class="twin-bounds-grid">
-          <div class="twin-bounds-card">
-            <h3>Certified Physical Operating Envelope</h3>
-            <ul class="twin-bounds-list">
-              <li><strong>Working fluid:</strong> Single-phase water / glycol mixture (temperature-dependent μ, k, c<sub>p</sub>, ρ).</li>
-              <li><strong>Heat dissipation:</strong> Q ∈ [1.0, 2.5] kW across dual logic dies + 4 HBM stacks.</li>
-              <li><strong>Volumetric flow rate:</strong> V̇ ∈ [1.5, 4.5] L/min through split-flow microchannel manifold.</li>
-              <li><strong>Inlet coolant temperature:</strong> T<sub>in</sub> ∈ [25, 45] °C (non-boiling single-phase regime).</li>
-              <li><strong>Ground-truth solver:</strong> 1.8M-cell hexahedral OpenFOAM <code>chtMultiRegionSimpleFoam</code> + 4-grid C++17 FVM CHT (0.49% fine-grid GCI, &lt;10⁻⁸ discrete energy residual).</li>
-            </ul>
+          <div>
+            <h3 class="twin-bounds-h">Verified Physical Operating Envelope</h3>
+            <dl class="facts twin-env-facts">
+              <div><dt>Working fluid</dt> <dd>Single-phase water / glycol (temperature-dependent ρ, μ, k<sub>f</sub>, c<sub>p</sub>)</dd></div>
+              <div><dt>Package heat load Q</dt> <dd>Q ∈ [1.0, 2.5] kW (certified ID); OOD stress tested up to 2.95 kW</dd></div>
+              <div><dt>Volumetric flow rate V̇</dt> <dd>1.5–4.5 L/min (split-manifold parallel microchannels)</dd></div>
+              <div><dt>Coolant inlet temperature T<sub>in</sub></dt> <dd>T<sub>in</sub> ∈ [25, 45] °C</dd></div>
+              <div><dt>Ground-truth reference</dt> <dd>1.8M-cell hexahedral OpenFOAM <code>chtMultiRegionSimpleFoam</code> + C++17 FVM CHT (0.49% fine-grid GCI, &lt; 10⁻⁸ discrete energy residual)</dd></div>
+              <div><dt>OOD Trust Gate</dt> <dd>Epistemic Ensemble + Mahalanobis Trust Gate: 94.7% in-distribution certification rate; flags out-of-envelope extrapolation before inference</dd></div>
+            </dl>
           </div>
-          <div class="twin-bounds-card">
-            <h3>OOD Escalation &amp; Calibration Guarantees</h3>
-            <ul class="twin-bounds-list">
-              <li><strong>Conservation law:</strong> Analytical bulk-enthalpy baseline + 28 POD spatial modes (0.057% mean energy-balance residual; &lt; 0.65 °C max T<sub>j</sub> deviation vs. OpenFOAM across 1.0–2.5 kW).</li>
-              <li><strong>Trust Gate trigger:</strong> Regularized Mahalanobis distance MD &gt; 3.94 or ensemble spread σ<sub>ens</sub> &gt; 1.38 °C flags out-of-envelope extrapolation before inference.</li>
-              <li><strong>Certification rate:</strong> 94.7% in-distribution pass rate; 91.7% empirical 95% credible coverage across 60 blind MCMC fault injections.</li>
-            </ul>
+          <div>
+            <h3 class="twin-bounds-h">Split-Flow Microchannel Schematic &amp; Conservation</h3>
+            {schematic_svg}
           </div>
         </div>
-        <div class="bench-wrap">
-          <table class="bench-table">
-            <thead>
-              <tr>
-                <th>Benchmark Metric (150 ID / 140 OOD Cases)</th>
-                <th>Conserved POD Ensemble</th>
-                <th>Unconstrained Black-Box MLP</th>
-                <th>Improvement</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td>Mean Energy-Balance Residual (ID)</td><td><strong>0.057%</strong></td><td>3.27%</td><td>57× tighter</td></tr>
-              <tr><td>Mean Energy-Balance Residual (OOD)</td><td><strong>0.062%</strong></td><td>7.58%</td><td>122× tighter</td></tr>
-              <tr><td>Max T<sub>j</sub> Deviation vs. 1.8M-cell OpenFOAM</td><td><strong>&lt; 0.65 °C</strong></td><td>4.12 °C</td><td>6.3× tighter</td></tr>
-              <tr><td>In-Distribution Peak T<sub>j,max</sub> RMSE</td><td><strong>1.34 °C</strong></td><td>3.08 °C</td><td>2.3× tighter</td></tr>
-              <tr><td>Worst-Case L<sub>∞</sub> Field Error (ID)</td><td><strong>2.14 °C</strong></td><td>6.85 °C</td><td>3.2× tighter</td></tr>
-              <tr><td>OOD Extrapolation Gate</td><td><strong>Flags MD &gt; 3.94 / σ &gt; 1.38 °C</strong></td><td>Silent hallucination</td><td>Fail-closed</td></tr>
-            </tbody>
-          </table>
-        </div>
+        <h3 class="twin-bounds-h" style="margin-top:1.75rem">Mean vs. Worst-Case L<sub>∞</sub> Error — Conserved POD Ensemble vs. Unconstrained Black-Box MLP</h3>
+        <div class="bench-wrap"><table class="bench-table">
+          <thead><tr><th>Metric (1.0–2.5 kW Single-Phase Liquid Cooling)</th><th>Conserved POD Ensemble (Mean)</th><th>Conserved POD (Worst-Case L<sub>∞</sub>)</th><th>Unconstrained Black-Box MLP (Mean)</th><th>Black-Box MLP (Worst-Case L<sub>∞</sub>)</th></tr></thead>
+          <tbody>
+            <tr><td>Global Energy-Balance Residual</td><td><strong>0.057%</strong></td><td><strong>0.062% (OOD)</strong></td><td>3.27%</td><td>11.4% (OOD)</td></tr>
+            <tr><td>Peak Junction T<sub>j,max</sub> Error (vs. 1.8M-cell FVM)</td><td><strong>&lt; 0.65 °C</strong> (ID)</td><td><strong>1.34 °C</strong> RMSE</td><td>3.12 °C RMSE</td><td>9.40 °C (OOD)</td></tr>
+            <tr><td>Pressure Drop Δp Error</td><td><strong>0.09 kPa</strong></td><td><strong>0.24 kPa</strong></td><td>0.48 kPa</td><td>1.85 kPa</td></tr>
+            <tr><td>Evaluation Latency / Escalation</td><td><strong>0.05 ms</strong> (94.7% ID cert)</td><td>Fail-closed → FVM</td><td>0.04 ms (silent drift)</td><td>Unflagged</td></tr>
+          </tbody>
+        </table></div>
       </div>
     </div>"""
     if key == "battery":
@@ -799,20 +799,12 @@ def _quantum_portal_bar(active_track, anchor_html=""):
 
 
 REDIRECTS = {
-    "world.html": "index.html",
-    "news.html": "about.html",
-    "quiet-hours.html": "index.html",
-    "ideas.html": "research.html",
-    "projects.html": "work.html",
-    "cosmology.html": "research.html",
-    "publications.html": "research.html#articles",
-    "computation.html": "work.html",
-    "engineering.html": "work.html",
-    "consulting.html": "index.html#capabilities",
-    "sprints.html": "index.html#capabilities",
-    "cv.html": "about.html",
-    "ai-cooling-cfd.html": "index.html#cold-plate-twin",
-    "scientific-ai.html": "index.html#capabilities",
+    "world.html": "index.html", "news.html": "index.html", "quiet-hours.html": "index.html",
+"ideas.html": "research.html", "projects.html": "work.html",
+    "cosmology.html": "research.html#theory", "computation.html": "work.html",
+    "engineering.html": "work.html#engineering", "consulting.html": "services.html",
+    "sprints.html": "impact.html", "cv.html": "about.html",
+    "ai-cooling-cfd.html": "impact.html#live-twin", "scientific-ai.html": "impact.html#frontier-evals",
 }
 
 
@@ -820,25 +812,25 @@ def build_redirects():
     for src, dst in REDIRECTS.items():
         (ROOT / src).write_text(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Moved | {e(NAME)}</title>
-<meta name="robots" content="noindex, follow"><meta name="description" content="This page has moved to the consolidated site route.">
-<meta http-equiv="refresh" content="0; url={dst}"><link rel="canonical" href="{SITE}{'' if dst == 'index.html' else dst.split('#')[0]}">
-<script>location.replace({json.dumps(dst)} + (location.hash && !{json.dumps('#' in dst)} ? location.hash : ""));</script>
-<style>body{{background:#000000;color:#F7F4EE;font:17px/1.6 Georgia,serif;padding:3rem}}a{{color:#F2B968}}</style></head>
-<body><p>This page has moved to <a href="{dst}">{dst}</a>.</p></body></html>
+<meta name="robots" content="noindex, follow"><meta name="description" content="This page has moved.">
+<meta http-equiv="refresh" content="0; url={dst}"><link rel="canonical" href="{SITE}{'' if dst == 'index.html' else dst}">
+<script>location.replace({json.dumps(dst)} + location.hash);</script>
+<style>body{{background:#000;color:#ece7dd;font:18px Georgia,serif;padding:3rem}}a{{color:#e3a764}}</style></head>
+<body><p>This page has moved to <a href="{dst}">{dst.split('#')[0]}</a>.</p></body></html>
 """, "utf8")
 
 
 def build_sitemap():
-    pri = {"index.html": ("weekly", "1.0"), "work.html": ("weekly", "0.95"),
-           "research.html": ("weekly", "0.95"), "lab.html": ("monthly", "0.9"),
-           "about.html": ("monthly", "0.9"), "contact.html": ("yearly", "0.85"),
-           "services.html": ("monthly", "0.8"), "impact.html": ("monthly", "0.8"),
-           "quantum-lab.html": ("weekly", "0.85"), "gpu-datacenter-physics.html": ("weekly", "0.85"),
-           "quantum-cfd-ml.html": ("weekly", "0.85"), "fusion-mhd-ml.html": ("weekly", "0.85"),
-           "quantum-worlds.html": ("monthly", "0.85"), "essays.html": ("weekly", "0.85"),
-           "essays/why-neural-pdes-fail-ood.html": ("monthly", "0.8"),
-           "essays/32-hi-hbm-thermal-runaway.html": ("monthly", "0.8"),
-           "essays/string-compactifications-numerical-stability.html": ("monthly", "0.8")}
+    pri = {"index.html": ("weekly", "1.0"), "services.html": ("monthly", "0.9"), "impact.html": ("monthly", "0.9"),
+           "quantum-lab.html": ("weekly", "0.95"), "gpu-datacenter-physics.html": ("weekly", "0.95"),
+           "quantum-cfd-ml.html": ("weekly", "0.95"), "fusion-mhd-ml.html": ("weekly", "0.95"),
+           "research.html": ("monthly", "0.9"), "quantum-worlds.html": ("monthly", "0.9"),
+           "essays.html": ("weekly", "0.9"),
+           "essays/why-neural-pdes-fail-ood.html": ("monthly", "0.85"),
+           "essays/32-hi-hbm-thermal-runaway.html": ("monthly", "0.85"),
+           "essays/string-compactifications-numerical-stability.html": ("monthly", "0.85"),
+           "publications.html": ("weekly", "0.9"), "work.html": ("monthly", "0.8"),
+           "about.html": ("monthly", "0.8"), "lab.html": ("monthly", "0.8"), "contact.html": ("yearly", "0.6")}
     urls = list(pri)
     urls += [f"projects/{p['slug']}.html" for p in PROJECTS if not p.get("href")]
     urls.append("research/kahler-stability-wall/")

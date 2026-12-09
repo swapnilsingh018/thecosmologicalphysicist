@@ -4,7 +4,7 @@
 
   /* Motion: gentle reveal on scroll and count-up numbers. Off for reduced motion. */
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SEL = '.service-grid > li, .work-card, .refs > .ref, .honours > li, .three-col > li, .theme, .metrics > div, .process > li, .where > li, .service-block, .project-row, .motion, .results > div, .steps > li, .about-grid > *, .contact-grid > *, .orgs, .cta-band h2, .cta-band p, .cta-band .actions, .skill, .qw-cube-grid, .qw-sim, .qw-frontier, .qw-wf, .qw-problem, .qw-app-card';
+  const SEL = '.service-grid > li, .work-card, .refs > .ref, .three-col > li, .theme, .metrics > div, .process > li, .service-block, .project-row, .motion, .results > div, .steps > li, .about-grid > *, .contact-grid > *, .orgs, .cta-band h2, .cta-band p, .cta-band .actions, .skill, .qw-cube-grid, .qw-sim, .qw-frontier, .qw-wf, .qw-problem, .qw-app-card';
   const revealItems = [];
   let revealIo = null;
   const markRevealed = n => {
@@ -209,7 +209,7 @@
   };
   const syncThemeMeta = theme => {
     const m = document.querySelector('meta[name="theme-color"]');
-    if (m) m.setAttribute('content', theme === 'light' ? '#FFFFFF' : '#000000');
+    if (m) m.setAttribute('content', theme === 'light' ? '#f9f5ec' : '#000000');
   };
   document.querySelectorAll('.lab-frame iframe, iframe[data-theme-sync]').forEach(frame => {
     frame.addEventListener('load', () => {
@@ -225,7 +225,7 @@
     syncIframes(next);
     syncThemeMeta(next);
     window.dispatchEvent(new CustomEvent('themechange', { detail: next }));
-    try { localStorage.setItem('cinema-theme', next); } catch (e) {}
+    try { localStorage.setItem('theme', next); } catch (e) {}
   }));
 
   /* Copy-to-clipboard buttons, e.g. the email address. */

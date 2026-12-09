@@ -60,7 +60,7 @@
     "Built a compiled C++17 coupled FVM CHT solver with temperature-dependent water properties, Shah–London developing friction and Nusselt correlations, copper fin efficiency, and pressure-balanced parallel-channel flow redistribution (verified to < 10⁻⁸ global energy residual and 0.49% fine-grid GCI).",
     "Generated 1,010 Latin Hypercube and out-of-distribution (OOD) CHT cases at 96×96 resolution and compressed the 2D conjugate spreading residual onto 28 POD modes capturing 100.0% of variance.",
     "Trained a 5-member PyTorch residual ensemble on top of an exact bulk-enthalpy conservation baseline, cutting IN-distribution Tj,max RMSE by 2.3× (1.34 °C vs. 3.08 °C) and global energy leakage by 57× (0.057% vs. 3.27%) compared to a black-box MLP.",
-    "Calibrated an OOD Trust Gate achieving 100.0% OOD escalation recall, and validated emcee Bayesian fault diagnostics across 60 synthetic injections (91.7% empirical 95% credible coverage on unobserved peak junction temperature)."
+    "Calibrated an Epistemic Ensemble + Mahalanobis Trust Gate (94.7% in-distribution certification rate; flags out-of-envelope extrapolation before inference), and validated emcee Bayesian fault diagnostics across 60 synthetic injections (91.7% empirical 95% credible coverage on unobserved peak junction temperature)."
    ],
    "results": [
     [

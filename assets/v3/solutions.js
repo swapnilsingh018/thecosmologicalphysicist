@@ -253,7 +253,7 @@
         cureDesc: 'Applies exact perturbation stability theory and conservation-projected latent spaces so every prediction obeys balance laws—or explicitly escalates to FVM.',
         curePoints: [
           'Global flux-projected latent residuals hold discrete conservation below 0.06%',
-          '2.3× lower in-distribution temperature RMSE alongside 100% OOD anomaly recall',
+          '2.3× lower in-distribution temperature RMSE with 94.7% ID trust-gate certification and out-of-envelope OOD flagging',
           'Seamless escalation protocol hands extreme boundary runs cleanly back to OpenFOAM',
         ],
         delta: 'P&L impact: Safe autonomous SciML deployment at 0.05 ms speed with zero silent physical conservation violations',
@@ -289,7 +289,7 @@
           'Unverified symbolic answers inflate post-training benchmark contamination & noise',
           'Models struggle most at the exact interface between closed-form math and working C++/Python',
         ],
-        cureTitle: '50-Digit Symbolic-to-Numerical Verification & Adversarial Eval Suites',
+        cureTitle: 'Arbitrary-Precision Symbolic-to-Numerical Verification & Adversarial Eval Suites',
         cureDesc: 'Every problem is grounded in published QFT, GR, nonlinear PDE, and cosmology workflows cross-checked numerically to 50–60 decimal precision.',
         curePoints: [
           'SymPy-to-C++/Python unit-tested harnesses run deterministically inside CI graders',
@@ -297,7 +297,7 @@
           'Rapid Florence (CET) iteration from an active author of 30+ manuscripts',
         ],
         delta: 'P&L impact: High-signal physics post-training benchmarks & adversarial rubrics with zero false positives',
-        artifact: 'First 14-day artifact: Containerized multi-step physics eval suite + 50-digit reference graders',
+        artifact: 'First 14-day artifact: Containerized multi-step physics eval suite + arbitrary-precision reference graders',
         area: 'AI evaluation and benchmark authoring',
         summary: 'We are scoping verified physics/math reasoning benchmarks or symbolic-to-numerical post-training evaluation suites.',
       },
@@ -360,7 +360,7 @@
       surgeOut.textContent = `${s.toFixed(2)}× Nominal`;
       if (kpis.mlpTemp) kpis.mlpTemp.textContent = `+${underPredictC.toFixed(1)} °C unpredicted`;
       if (kpis.podErr) kpis.podErr.textContent = `${podEnergyErr.toFixed(3)}% residual`;
-      if (kpis.gate) kpis.gate.textContent = inOOD ? '100% OOD Escalated' : 'In-Envelope Certified';
+      if (kpis.gate) kpis.gate.textContent = inOOD ? 'OOD Flagged → FVM' : 'In-Envelope Certified';
       if (kpis.exposure) kpis.exposure.textContent = s > 1.5 ? '€150k+ respin risk avoided' : (s > 1.25 ? 'Early drift caught' : 'Nominal envelope');
 
       modeBtns.forEach((b) => b.setAttribute('aria-pressed', Math.abs(Number(b.dataset.surge) - s) < 0.03 ? 'true' : 'false'));
@@ -839,7 +839,7 @@
 
       const sciBrief = root.querySelector('[data-sciml-brief-link]');
       if (sciBrief) {
-        const msg = `Physics-Constrained Surrogate / OpenFOAM Migration profile:\nOperating stretch: ${ext.toFixed(2)}x ID | Commercial CAE seats targeted: ${seats} (€${save.toLocaleString('en-GB')}/yr overhead)\nRequirement: POD conservation < 0.06% (${podLeak.toFixed(3)}%) with 100% OOD Trust Gate escalation.`;
+        const msg = `Physics-Constrained Surrogate / OpenFOAM Migration profile:\nOperating stretch: ${ext.toFixed(2)}x ID | Commercial CAE seats targeted: ${seats} (€${save.toLocaleString('en-GB')}/yr overhead)\nRequirement: POD conservation < 0.06% (${podLeak.toFixed(3)}%) with calibrated OOD Trust Gate escalation.`;
         sciBrief.setAttribute('href', `contact.html?area=Scientific%20machine%20learning&timeline=1%E2%80%933%20months&summary=${encodeURIComponent(msg)}#inquire`);
       }
     }
@@ -1290,10 +1290,10 @@
         pnl: 'Compresses 2–6 hr 3D CFD queues to 0.05 ms sweeps (>10⁵× speedup).',
       },
       {
-        id: '3', short: '04 · TRUST + UQ', sub: '100% OOD · R-hat 1.001', title: '04 · Epistemic OOD Trust Gate & Bayesian Inversion',
+        id: '3', short: '04 · TRUST + UQ', sub: '94.7% ID · R-hat 1.001', title: '04 · Epistemic OOD Trust Gate & Bayesian Inversion',
         color: '#b88aff', soft: 'rgba(184, 138, 255, 0.18)',
         desc: 'Every inference checks manifold distance; out-of-distribution surges cleanly escalate to FVM.',
-        gate: '100% OOD Trust Gate recall + R-hat <= 1.002 MCMC fault coverage (91.7%).',
+        gate: '94.7% ID certification + out-of-envelope OOD flagging + R-hat <= 1.002 MCMC fault coverage (91.7%).',
         pnl: 'Stops €50k–€250k+ prototype respins and catches field fouling early.',
       },
       {
@@ -1556,7 +1556,7 @@
       ctx.fillStyle = 'rgba(236, 231, 221, 0.56)';
       ctx.font = compact ? '400 9.5px "Fira Sans", system-ui, sans-serif' : '400 10.5px "Fira Sans", system-ui, sans-serif';
       ctx.textAlign = 'left';
-      ctx.fillText('FAST PATH: 20,000 eval/s (0.05 ms POD)   |   ENERGY BALANCE: 0.057%   |   TRUST GATE: 100% OOD RECALL   |   CI HANDOFF: ZERO SEAT LOCK-IN', 18, h - 14);
+      ctx.fillText('FAST PATH: 20,000 eval/s (0.05 ms POD)   |   ENERGY BALANCE: 0.057%   |   TRUST GATE: 94.7% ID CERT   |   CI HANDOFF: FULL CODE OWNERSHIP', 18, h - 14);
     }
 
     canvas.addEventListener('click', (ev) => {
@@ -1613,10 +1613,10 @@
         code: `# Hierarchical MCMC Posterior Diagnostic Pipeline (emcee / PyMC)\nfor chain_set in posterior_chains:\n    assert r_hat(chain_set) <= 1.002          # Multi-chain convergence\n    assert coverage_95ci(blind_injections) >= 0.90  # Verified 91.7%\nreport_fault_intervals(["tim_delamination", "channel_fouling"])`,
       },
       grader: {
-        title: '50-Digit Symbolic-to-C++ Verification Grader',
+        title: 'Arbitrary-Precision Symbolic-to-C++ Verification Grader',
         desc: 'Built for frontier reasoning-model post-training teams requiring deterministic physics/math grading across derivations and numerical solvers.',
         checks: [
-          'Exact mpmath 50-digit reference comparison catches subtle branch/sign bugs',
+          'High-precision mpmath reference comparison catches subtle branch/sign bugs',
           'Enforces gauge covariance, boundary conditions, and dimensionless invariants',
           'Self-contained pytest / CTest harness executes hermetically inside CI',
         ],
@@ -1628,7 +1628,7 @@
         checks: [
           'Root cause: Wrong UV matching coefficient flips sign of quartic running',
           'Model failure mode: Plausible LaTeX derivation failing high-precision root tests',
-          'Suite catch: 50-digit mpmath evaluator + positivity invariant rejects deterministically',
+          'Suite catch: mpmath arbitrary-precision evaluator + positivity invariant rejects deterministically',
         ],
         code: `[CHECK] Verify 3-loop beta running & Padé stability scale at dps = 60\n[TRAP]  Dropped cross-term shifts stability contour beyond tol = 1e-48\n[AUDIT] Symbolic factor check isolates mismatched MS-bar coefficient\n[CI]    Deterministic exit: FAIL until exact closed-form & numerics match`,
       },

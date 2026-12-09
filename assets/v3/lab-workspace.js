@@ -1,73 +1,76 @@
-/* Focused Laboratory Workspace (/lab)
-   Sidebar selector + true lazy-loading of the 4 migrated cosmology/astrophysics simulators
-   plus classical PDE convergence & Bayesian MCMC benchmarks.
+/* Focused Laboratory Workspace selector with lazy iframe loading
+   Drives lab.html sidebar/tab switching across the 4 cosmology/physics simulators + heat/MCMC.
 */
 (() => {
   'use strict';
 
-  const root = document.querySelector('[data-lab-workspace]');
-  if (!root) return;
+  const ws = document.querySelector('[data-lab-workspace]');
+  if (!ws) return;
 
-  const btns = [...root.querySelectorAll('[data-lab-select]')];
-  const panels = [...root.querySelectorAll('[data-lab-panel]')];
-  const loadedScripts = new Set();
+  const btns = [...ws.querySelectorAll('[data-lab-pick]')];
+  const panels = [...ws.querySelectorAll('[data-lab-panel]')];
+  if (!btns.length || !panels.length) return;
 
-  function loadScriptOnce(src) {
-    if (!src || loadedScripts.has(src)) return Promise.resolve();
-    loadedScripts.add(src);
-    return new Promise((resolve) => {
-      const s = document.createElement('script');
-      s.src = src;
-      s.defer = true;
-      s.onload = resolve;
-      s.onerror = resolve;
-      document.body.appendChild(s);
-    });
-  }
-
-  function selectModule(id, pushHash = false) {
-    const targetPanel = panels.find((p) => p.dataset.labPanel === id) || panels[0];
-    if (!targetPanel) return;
-    const activeId = targetPanel.dataset.labPanel;
-
-    btns.forEach((b) => {
-      const on = b.dataset.labSelect === activeId;
-      b.setAttribute('aria-selected', String(on));
-      b.tabIndex = on ? 0 : -1;
-    });
+  function show(id, pushHash = false) {
+    let matched = false;
     panels.forEach((p) => {
-      p.hidden = p !== targetPanel;
-    });
-
-    // Lazy-load iframe src if deferred via data-src
-    targetPanel.querySelectorAll('iframe[data-src]').forEach((fr) => {
-      if (!fr.getAttribute('src')) {
-        fr.setAttribute('src', fr.dataset.src);
+      const on = p.dataset.labPanel === id;
+      p.hidden = !on;
+      if (on) {
+        matched = true;
+        // Lazy-load embedded 3D iframes only when panel becomes visible
+        p.querySelectorAll('iframe[data-lazy-src]').forEach((fr) => {
+          if (!fr.getAttribute('src')) {
+            fr.setAttribute('src', fr.dataset.lazySrc);
+          }
+        });
       }
     });
-
-    // Lazy-load simulator script only when this module is selected
-    const scripts = (targetPanel.dataset.lazyScripts || '').split(',').map((s) => s.trim()).filter(Boolean);
-    scripts.forEach((src) => loadScriptOnce(src));
-
-    if (pushHash) {
-      try { history.replaceState(null, '', '#' + activeId); } catch {}
+    if (!matched) {
+      id = panels[0].dataset.labPanel;
+      panels[0].hidden = false;
+    }
+    btns.forEach((b) => {
+      const active = b.dataset.labPick === id;
+      b.setAttribute('aria-selected', String(active));
+      b.setAttribute('aria-pressed', String(active));
+    });
+    if (pushHash && history.replaceState) {
+      history.replaceState(null, '', '#' + id);
     }
   }
 
   btns.forEach((btn, idx) => {
-    btn.addEventListener('click', () => selectModule(btn.dataset.labSelect, true));
-    btn.addEventListener('keydown', (e) => {
-      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault();
-        const dir = e.key === 'ArrowDown' ? 1 : -1;
-        const next = btns[(idx + dir + btns.length) % btns.length];
-        next.focus();
-        selectModule(next.dataset.labSelect, true);
+    btn.addEventListener('click', () => show(btn.dataset.labPick, true));
+    btn.addEventListener('keydown', (ev) => {
+      if (ev.key === 'ArrowDown' || ev.key === 'ArrowRight' || ev.key === 'ArrowUp' || ev.key === 'ArrowLeft') {
+        ev.preventDefault();
+        const dir = (ev.key === 'ArrowDown' || ev.key === 'ArrowRight') ? 1 : -1;
+        const nxt = btns[(idx + dir + btns.length) % btns.length];
+        nxt.focus();
+        show(nxt.dataset.labPick, true);
       }
     });
   });
 
-  const initial = location.hash ? location.hash.slice(1) : (btns[0]?.dataset.labSelect || 'recollapse');
-  selectModule(initial, false);
+  // Support direct hash navigation (#recollapse, #lrd, #wavedm, #kahler, #heat, #bayes)
+  const hashMap = {
+    'sim-recollapse': 'recollapse',
+    'sim-lrd': 'lrd',
+    'sim-wavedm': 'wavedm',
+    'sim-kahler': 'kahler',
+    'recollapse': 'recollapse',
+    'lrd': 'lrd',
+    'wavedm': 'wavedm',
+    'kahler': 'kahler',
+    'heat': 'heat',
+    'bayes': 'bayes',
+  };
+  const applyHash = () => {
+    const h = (location.hash || '').replace(/^#/, '');
+    if (h && hashMap[h]) show(hashMap[h], false);
+    else show(panels[0].dataset.labPanel, false);
+  };
+  window.addEventListener('hashchange', applyHash);
+  applyHash();
 })();

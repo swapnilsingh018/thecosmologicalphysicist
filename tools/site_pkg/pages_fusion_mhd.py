@@ -508,7 +508,7 @@ def build_fusion_mhd_ml():
           </article>
           <article class="audit-card">
             <span class="audit-k">9D Gate &amp; Reproducible Tests</span>
-            <h3>{og['auroc']:.3f} AUROC · 100% OOD Escalation</h3>
+            <h3>{og['auroc']:.3f} AUROC · Fail-Closed OOD Gate</h3>
             <p>A 9-parameter Mahalanobis gate flags extreme field/dose extrapolations cleanly so structural peak stress never goes unverified by C++17 elasticity. Public PyTorch primitives run open-source.</p>
           </article>
         </div>
@@ -563,7 +563,7 @@ def build_fusion_mhd_ml():
             <p><code>GaugeCurl-FNO</code> stacks 2D spectral Fourier convolutions inside a U-shaped multi-scale trunk to learn scalar potential operators <code>(ψ<sub>u</sub>, Ψ<sub>J</sub>)</code> before differentiating via <code>u = ∇×(d<sub>wall</sub>² ψ<sub>u</sub> e<sub>z</sub>)</code> and <code>J = ∇×(Ψ<sub>J</sub> e<sub>z</sub>)</code>.</p>
             <ul>
               <li>Enforces zero mass divergence and zero magnetic/charge monopoles by exact calculus across every input regime.</li>
-              <li>Calibrated 9D Mahalanobis distance <code>d<sub>M</sub></code> in physical/geometric feature space achieves <code>1.000</code> AUROC (<code>100%</code> OOD recall @ 5% FPR), escalating extreme unseen <code>>10 T / >45 dpa</code> designs safely back to compiled C++ FVM.</li>
+              <li>Calibrated 9D Mahalanobis distance <code>d<sub>M</sub></code> in physical/geometric feature space achieves <code>1.000</code> AUROC on held-out test regimes (calibrated out-of-envelope flagging @ 5% FPR), escalating extreme unseen <code>&gt;10 T / &gt;45 dpa</code> designs safely back to compiled C++ FVM.</li>
             </ul>
           </article>
         </div>

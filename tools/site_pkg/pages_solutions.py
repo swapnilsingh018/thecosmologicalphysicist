@@ -23,7 +23,7 @@ def build_solutions():
          "contact.html?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=Interested%20in%20OpenFOAM%20%2F%20FEA%20Verification%20and%20Convergence%20Assurance.#inquire"),
         ("Surrogate Systems", "Full codebase delivery", "Cold Plate & Battery Thermal Digital Twin + POD Surrogate",
          "Replace multi-hour 3D CFD queues with a conservation-exact PyTorch/JAX surrogate running in sub-millisecond inference across unseen power maps.",
-         ["Coupled CHT simulation matrix (OpenFOAM + C++17 FVM reference)", "5-member POD-conserved neural residual ensemble (< 0.1% energy error)", "Mahalanobis + epistemic OOD Trust Gate (100% OOD detection recall)", "Open-source deployment + interactive parameter explorer"],
+         ["Coupled CHT simulation matrix (OpenFOAM + C++17 FVM reference)", "5-member POD-conserved neural residual ensemble (0.057% mean balance residual)", "Epistemic Ensemble + Mahalanobis Trust Gate (94.7% ID certification; flags OOD extrapolation)", "Open-source deployment + interactive parameter explorer"],
          "Throughput gain: >10⁵× evaluation speedup (0.05 ms) + 57× lower energy leakage than unconstrained neural nets.",
          "contact.html?area=Scientific%20machine%20learning&timeline=2%E2%80%934%20weeks&summary=Interested%20in%20a%20Cold%20Plate%20or%20Battery%20Thermal%20Digital%20Twin%20%2B%20POD%20Surrogate.#inquire"),
         ("Diagnostics &amp; UQ", "Calibrated risk bounds", "Bayesian Sensor Inversion &amp; Preventive Fault Detection",
@@ -33,7 +33,7 @@ def build_solutions():
          "contact.html?area=Bayesian%20modelling%20or%20data%20analysis&timeline=Within%202%20weeks&summary=Interested%20in%20Bayesian%20Calibration%20and%20Sensor%20Fault%20Inversion.#inquire"),
         ("AI Labs &amp; Frontier R&amp;D", "Deterministic graders", "Custom Scientific AI &amp; Frontier Physics Benchmark Suites",
          "Designed for reasoning-model post-training teams and deep-tech R&amp;D requiring auditable derivations, symbolic verification, and executable C++/Python graders.",
-         ["Graduate PDE, QFT, GR, and cosmology verification tasks", "High-precision symbolic/numerical cross-checks & CI-ready unit tests", "Nonlinear dispersive, acoustic, and coupled soliton benchmarks", "Adversarial rubric design catching silent gauge & sign drift"],
+         ["Graduate PDE, QFT, GR, and cosmology verification tasks", "Arbitrary-precision symbolic cross-checks & CI-ready unit tests", "Nonlinear dispersive, acoustic, and coupled soliton benchmarks", "Adversarial rubric design catching silent gauge & sign drift"],
          "Audit certainty: Zero black-box guesswork—every analytical step and numerical residual verified to machine precision.",
          "contact.html?area=AI%20evaluation%20and%20benchmark%20authoring&timeline=Within%202%20weeks&summary=Interested%20in%20Custom%20Physics%20SciML%20or%20Frontier%20Physics%20Benchmark%20work.#inquire"),
     ]
@@ -259,7 +259,7 @@ def build_solutions():
               <dl class="sol-out-grid">
                 <div><dt>Unconstrained ML blind error</dt><dd class="hot" data-kpi="mlptemp">+5.3 °C unpredicted</dd></div>
                 <div><dt>Conserved POD residual</dt><dd data-kpi="poderr2">0.050% residual</dd></div>
-                <div><dt>Trust Gate assurance</dt><dd class="hot" data-kpi="gate2">100% OOD Escalated</dd></div>
+                <div><dt>Trust Gate assurance</dt><dd class="hot" data-kpi="gate2">OOD Flagged → FVM</dd></div>
                 <div><dt>Business exposure</dt><dd data-kpi="exposure">Early drift caught</dd></div>
               </dl>
               <div class="actions" style="margin-top:.25rem">
@@ -407,7 +407,7 @@ def build_solutions():
           <span class="sol-sec-tag">Quantitative proof over unverified colorful plots</span>
         </div>
         <ul class="sol-pillars">
-          <li><div class="big-num">0.057%</div><h3>Energy-Conserved AI</h3><p>Global flux projection eliminates the 3.27%+ energy violation seen in standard black-box PyTorch/PINN surrogates on unseen extreme loads.</p></li>
+          <li><div class="big-num">0.057%</div> <h3>Energy-Conserved AI</h3> <p>Global flux projection eliminates the 3.27%+ energy violation seen in standard black-box PyTorch/PINN surrogates on unseen extreme loads.</p></li>
           <li><div class="big-num">0.49%</div><h3>Verified Grid Convergence</h3><p>Every CFD &amp; FEA deliverable ships with multi-grid Richardson GCI bounds and strict residual budgets before any design decision relies on it.</p></li>
           <li><div class="big-num">91.7%</div><h3>Calibrated Uncertainty</h3><p>Bayesian MCMC inversion quantifies TIM delamination and microchannel fouling within honest 95% credible intervals instead of deterministic guesses.</p></li>
         </ul>
@@ -426,7 +426,7 @@ def build_solutions():
             <tbody>
               <tr><td>Manual 3D Commercial CFD</td><td>2–6 hours / run</td><td>&lt; 0.1% (solver converged)</td><td>Accurate if re-meshed &amp; run manually</td><td>€25k–€85k/yr recurring license overhead</td></tr>
               <tr><td>Unconstrained Black-Box MLP</td><td>0.03 ms</td><td>3.27% ID → 7.58% OOD</td><td>Silent unphysical drift on extreme power/flow skew</td><td>Hidden respin &amp; throttling risk</td></tr>
-              <tr><td><strong>Conserved FVM + POD Digital Twin</strong></td><td><strong>0.05 ms (&gt;10⁵×)</strong></td><td><strong>0.057% ID / 0.062% OOD</strong></td><td><strong>94.7% ID certified · flags OOD before inference</strong></td><td><strong>Full code ownership · Zero seat fees</strong></td></tr>
+              <tr><td><strong>Conserved FVM + POD Digital Twin</strong></td><td><strong>0.05 ms (&gt;10⁵×)</strong></td><td><strong>0.057% ID / 0.062% OOD</strong></td><td><strong>94.7% ID cert + out-of-envelope OOD flagging + Bayesian UQ</strong></td><td><strong>Full code ownership · Open solver stack</strong></td></tr>
             </tbody>
           </table>
         </div>
@@ -449,7 +449,7 @@ def build_solutions():
         <p class="sol-intro">Modern reasoning models stall on problems that demand simultaneous symbolic field-theory manipulation, gauge/regularization discipline, and executable numerical convergence tests. Every benchmark task I author ships with deterministic ground-truth checks.</p>
         <ul class="sol-pillars">
           <li><div class="big-num">SymPy → C++</div><h3>Adversarial Derivation Traps</h3><p>Tasks across QFT beta functions, covariant GUP phase space, and GR perturbations designed specifically to catch subtle gauge, factor-of-two, and boundary-condition hallucinations.</p></li>
-          <li><div class="big-num">Exact</div><h3>Symbolic &amp; Numerical Verification</h3><p>Analytical closed forms cross-checked numerically alongside finite-difference, RK4, and FVM unit tests so automated harnesses run deterministically in CI.</p></li>
+          <li><div class="big-num">Exact</div><h3>Symbolic-to-Numerical Verification</h3><p>Analytical closed forms cross-checked numerically to arbitrary precision alongside finite-difference / RK4 / FVM unit tests so graders run deterministically in CI.</p></li>
           <li><div class="big-num">R-hat &le; 1.01</div><h3>Published Audit Discipline</h3><p>Full-stack execution across theoretical derivations, automated benchmark harnesses, and statistical convergence diagnostics aligned with peer-review standards.</p></li>
         </ul>
       </section>
@@ -465,7 +465,7 @@ def build_solutions():
             <button class="sol-spec-tab" type="button" role="tab" aria-selected="true" data-spec-tab="gci">01 · OpenFOAM GCI Gate</button>
             <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="pod">02 · Conserved POD Layer</button>
             <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="mcmc">03 · Bayesian Fault Audit</button>
-            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="grader">04 · Physics Eval Harness</button>
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="grader">04 · Symbolic AI Grader</button>
           </div>
           <div class="sol-spec-body" role="tabpanel">
             <div class="sol-spec-meta">
@@ -487,7 +487,7 @@ def build_solutions():
         <div class="sol-assurance" aria-label="Engagement assurance">
           <div><strong>Full Code Ownership</strong><span>Open-source Git, Docker &amp; PyTorch/OpenFOAM handoff with zero recurring runtime fees.</span></div>
           <div><strong>NDA &amp; IP Ready</strong><span>Standard confidentiality workflows suited for pre-tape-out hardware and frontier R&amp;D.</span></div>
-          <div><strong>Mathematical Proof First</strong><span>Every claim backed by discrete residual bounds, credible intervals, or analytical verification harnesses.</span></div>
+          <div><strong>Mathematical Proof First</strong><span>Every claim backed by discrete residual bounds, credible intervals, or analytical verification checks.</span></div>
           <div><strong>Direct CET Execution</strong><span>Direct collaboration from Florence across EU &amp; US engineering overlap hours.</span></div>
         </div>
       </section>

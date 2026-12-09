@@ -228,7 +228,7 @@
    "title": "Conservation-exact cold-plate digital twin and fault diagnostics",
    "problem": "Replace slow 3D conjugate heat-transfer CFD for multi-die liquid cold plates while preserving energy conservation, flagging extrapolation, and diagnosing invisible TIM or fouling faults.",
    "method": "Coupled FVM CHT solver (96×96, <10⁻⁸ energy error) generating 1,010 DoE + OOD runs; 5-member PyTorch POD-conserved residual ensemble (0.05 ms inference) with Mahalanobis + epistemic Trust Gate and emcee Bayesian sensor inversion.",
-   "outcome": "1.34 °C ID RMSE (2.3× tighter than black-box MLP), 0.057% energy error, 100% OOD escalation recall, and 91.7% empirical 95% credible coverage across 60 synthetic fault injections.",
+   "outcome": "1.34 °C ID RMSE (2.3× tighter than black-box MLP), 0.057% mean energy-balance residual (< 0.65 °C max Tj deviation across 1.0–2.5 kW), 94.7% in-distribution certification with out-of-envelope OOD flagging, and 91.7% empirical 95% credible coverage across 60 synthetic fault injections.",
    "slug": "thermal-digital-twin"
   },
   {
