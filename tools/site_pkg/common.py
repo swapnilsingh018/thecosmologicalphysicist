@@ -112,9 +112,9 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
   <meta name="description" content="{e(description)}">
   <meta name="author" content="{e(NAME)}">
   {robots}
-  <meta name="theme-color" content="#FAF9F6">
-  <meta name="color-scheme" content="light dark">
-  <script>try{{var t=localStorage.getItem("monograph-theme")||"light";document.documentElement.dataset.theme=t}}catch(e){{}}</script>
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark light">
+  <script>try{{var t=localStorage.getItem("cinema-theme")||"dark";document.documentElement.dataset.theme=t}}catch(e){{}}</script>
   <link rel="canonical" href="{canonical}">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="{e(NAME)}">
@@ -134,7 +134,7 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
   <link rel="stylesheet" href="{prefix}assets/v3/site.css?v={v('assets/v3/site.css')}">
   <link rel="stylesheet" href="{prefix}assets/v3/kinetics.css?v={v('assets/v3/kinetics.css')}">
   <link rel="stylesheet" href="{prefix}assets/v3/upgrades.css?v={v('assets/v3/upgrades.css')}">
-  <link rel="stylesheet" href="{prefix}assets/v3/monograph-spec.css?v={v('assets/v3/monograph-spec.css')}">
+  <link rel="stylesheet" href="{prefix}assets/v3/cinema.css?v={v('assets/v3/cinema.css')}">
   <script defer src="{prefix}assets/v3/site.js?v={v('assets/v3/site.js')}"></script>
   <script defer src="{prefix}assets/v3/kinetics.js?v={v('assets/v3/kinetics.js')}"></script>
   <script defer src="{prefix}assets/v3/command-palette.js?v={v('assets/v3/command-palette.js')}"></script>
@@ -823,7 +823,7 @@ def build_redirects():
 <meta name="robots" content="noindex, follow"><meta name="description" content="This page has moved to the consolidated site route.">
 <meta http-equiv="refresh" content="0; url={dst}"><link rel="canonical" href="{SITE}{'' if dst == 'index.html' else dst.split('#')[0]}">
 <script>location.replace({json.dumps(dst)} + (location.hash && !{json.dumps('#' in dst)} ? location.hash : ""));</script>
-<style>body{{background:#FAF9F6;color:#0F172A;font:17px/1.6 Georgia,serif;padding:3rem}}a{{color:#B45309}}</style></head>
+<style>body{{background:#000000;color:#F7F4EE;font:17px/1.6 Georgia,serif;padding:3rem}}a{{color:#F2B968}}</style></head>
 <body><p>This page has moved to <a href="{dst}">{dst}</a>.</p></body></html>
 """, "utf8")
 

@@ -3,51 +3,6 @@ from .common import _ld_person, _ld_service, _ld_article, _quantum_portal_bar, _
 from .pages_essays import ESSAYS, ood_torture_block
 
 def build_home():
-    # Bespoke architectural SVG cross-section of the microchannel cold-plate (Section 10 visual craft)
-    coldplate_svg = """<svg class="schematic-svg" viewBox="0 0 420 218" role="img" aria-label="Microchannel cold-plate conjugate heat transfer cross-section schematic showing silicon dies, TIM interface, copper microchannels, and split-flow coolant stream">
-      <defs>
-        <marker id="arr-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#1E3A8A"/>
-        </marker>
-        <marker id="arr-terra" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
-          <path d="M 0 1 L 10 5 L 0 9 z" fill="#B45309"/>
-        </marker>
-      </defs>
-      <rect x="46" y="24" width="136" height="24" fill="#FAF9F6" stroke="#0F172A" stroke-width="1.3"/>
-      <text x="114" y="40" text-anchor="middle" font-family="var(--mono)" font-size="10" font-weight="600" fill="#0F172A">DIE 1 · Q₁</text>
-      <rect x="238" y="24" width="136" height="24" fill="#FAF9F6" stroke="#0F172A" stroke-width="1.3"/>
-      <text x="306" y="40" text-anchor="middle" font-family="var(--mono)" font-size="10" font-weight="600" fill="#0F172A">DIE 2 · Q₂</text>
-      <line x1="84" y1="8" x2="84" y2="22" stroke="#B45309" stroke-width="1.4" marker-end="url(#arr-terra)"/>
-      <line x1="144" y1="8" x2="144" y2="22" stroke="#B45309" stroke-width="1.4" marker-end="url(#arr-terra)"/>
-      <line x1="276" y1="8" x2="276" y2="22" stroke="#B45309" stroke-width="1.4" marker-end="url(#arr-terra)"/>
-      <line x1="336" y1="8" x2="336" y2="22" stroke="#B45309" stroke-width="1.4" marker-end="url(#arr-terra)"/>
-      <text x="210" y="15" text-anchor="middle" font-family="var(--mono)" font-size="9.5" fill="#B45309">q″ = 1.0–2.5 kW</text>
-      <rect x="34" y="48" width="352" height="11" fill="#FEF3C7" stroke="#B45309" stroke-width="1" stroke-dasharray="3 2"/>
-      <text x="210" y="56.5" text-anchor="middle" font-family="var(--mono)" font-size="8.5" fill="#92400E">TIM INTERFACE (δ_TIM MONITORED)</text>
-      <rect x="34" y="59" width="352" height="18" fill="#E2E8F0" stroke="#0F172A" stroke-width="1.2"/>
-      <text x="210" y="71.5" text-anchor="middle" font-family="var(--mono)" font-size="9" fill="#0F172A">Cu SPREADER · k = 398 W/(m·K)</text>
-      <rect x="34" y="77" width="352" height="62" fill="#EFF6FF" stroke="#1E3A8A" stroke-width="1.2"/>
-      <g fill="#CBD5E1" stroke="#475569" stroke-width="0.9">
-        <rect x="52" y="77" width="12" height="44"/><rect x="80" y="77" width="12" height="44"/>
-        <rect x="108" y="77" width="12" height="44"/><rect x="136" y="77" width="12" height="44"/>
-        <rect x="164" y="77" width="12" height="44"/><rect x="244" y="77" width="12" height="44"/>
-        <rect x="272" y="77" width="12" height="44"/><rect x="300" y="77" width="12" height="44"/>
-        <rect x="328" y="77" width="12" height="44"/><rect x="356" y="77" width="12" height="44"/>
-      </g>
-      <line x1="210" y1="139" x2="210" y2="96" stroke="#1E3A8A" stroke-width="1.8" marker-end="url(#arr-blue)"/>
-      <path d="M 206 102 L 154 102" stroke="#1E3A8A" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)"/>
-      <path d="M 214 102 L 266 102" stroke="#1E3A8A" stroke-width="1.5" fill="none" marker-end="url(#arr-blue)"/>
-      <path d="M 102 128 L 44 128" stroke="#1E3A8A" stroke-width="1.4" fill="none" marker-end="url(#arr-blue)"/>
-      <path d="M 318 128 L 376 128" stroke="#1E3A8A" stroke-width="1.4" fill="none" marker-end="url(#arr-blue)"/>
-      <rect x="34" y="139" width="352" height="22" fill="#FAF9F6" stroke="#0F172A" stroke-width="1.2"/>
-      <text x="210" y="153.5" text-anchor="middle" font-family="var(--mono)" font-size="9.5" font-weight="600" fill="#1E3A8A">SPLIT-FLOW INLET · V̇ = 1.5–4.5 L/min · T_in = 25–45 °C</text>
-      <line x1="34" y1="180" x2="386" y2="180" stroke="#475569" stroke-width="0.9"/>
-      <line x1="34" y1="175" x2="34" y2="185" stroke="#475569" stroke-width="0.9"/>
-      <line x1="386" y1="175" x2="386" y2="185" stroke="#475569" stroke-width="0.9"/>
-      <text x="210" y="196" text-anchor="middle" font-family="var(--mono)" font-size="9" fill="#475569">L = 70 mm · p₀ = 0.25–0.55 mm · 6 Sparse Thermistors (S1–S6)</text>
-      <text x="210" y="211" text-anchor="middle" font-family="var(--mono)" font-size="8.5" fill="#1E3A8A">Ground Truth: 1.8M-Cell OpenFOAM chtMultiRegionSimpleFoam + C++17 FVM</text>
-    </svg>"""
-
     honours_top = [
         ("01", "Global Outstanding Youth Fellowship (TEEP)", "National Tsing Hua University / Taiwan Ministry of Education", "2025"),
         ("02", "Award for Highest Research Distinction", "BMS College of Engineering, Bengaluru", "2025"),
@@ -60,27 +15,24 @@ def build_home():
     )
 
     body = f"""
-    <section class="mono-hero" aria-labelledby="hero-h">
-      <div class="wrap mono-hero-grid">
-        <div class="mono-hero-thesis">
-          <p class="mono-eyebrow">Computational Physicist &amp; Multiphysics Engineer</p>
-          <h1 id="hero-h">Validated Multiphysics Simulation, Conserved Surrogates &amp; Bayesian UQ.</h1>
-          <p class="mono-hero-sub">I help hardware teams, scientific organizations, and AI labs build verified CFD/thermal models, millisecond neural surrogates with strict conservation laws, and uncertainty-quantified diagnostic pipelines.</p>
+    <section class="cinema-hero" aria-labelledby="hero-h">
+      <div class="bh-stage" id="blackhole-entry" data-gateway-mode="portal"><canvas id="blackhole-gateway-canvas" aria-hidden="true"></canvas></div>
+      <canvas class="photon-layer" data-photon-canvas aria-hidden="true"></canvas>
+      <div class="wrap">
+        <div class="cinema-hero-copy">
+          <p class="cinema-eyebrow">Florence · {e(profile["title"])}</p>
+          <h1 id="hero-h">{e(NAME)}</h1>
+          <p class="lede">Validated multiphysics CFD, conservation-exact neural surrogates, and Bayesian uncertainty quantification—from 1.0–2.5 kW liquid-cooled hardware to early-universe cosmology.</p>
           <div class="actions">
             <a class="btn btn-primary" href="contact.html">Scope a Technical Project</a>
             <a class="btn" href="#cold-plate-twin">Inspect Live Cold-Plate Twin ↓</a>
           </div>
-          <p class="mono-hero-status"><span class="status-dot" aria-hidden="true"></span><span>Florence, Italy (CET) · Available for Q1/Q2 Engineering Sprints</span></p>
         </div>
-        <aside class="mono-hero-proof" aria-label="Physical conservation benchmark schematic">
-          <div class="schematic-head"><span><strong>FIG. 1</strong> · CONJUGATE CHT SCHEMATIC</span><span>OPENFOAM + C++17 FVM</span></div>
-          {coldplate_svg}
-          <div class="schematic-eq">∮<sub>∂Ω</sub> (ρ c<sub>p</sub> T u − k ∇T)·n dS = Q<sub>die</sub></div>
-          <dl class="schematic-meta">
-            <div><dt>Energy Residual</dt><dd>0.057% (&lt; 0.65 °C)</dd></div>
-            <div><dt>OOD Trust Gate</dt><dd>94.7% ID · Fail-Closed</dd></div>
-          </dl>
-        </aside>
+      </div>
+      <a class="cinema-scroll-cue" href="#capabilities">↓ 01 · Capabilities &amp; Live Twin</a>
+      <div class="cinema-hero-hud" data-photon-hud aria-live="polite">
+        <span><strong>PHOTON SPHERE</strong> · r = 1.5 r_s</span>
+        <span>CLICK ANYWHERE TO FIRE PHOTON</span>
       </div>
     </section>
 
@@ -192,10 +144,12 @@ def build_home():
     </section>
     {cta_band("Start a technical engagement", "Scoped verification audits, physics-constrained neural surrogates, Bayesian UQ pipelines, and research collaborations.")}"""
     extra = (
+        '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>'
+        '\n  <script defer src="assets/v3/photon-hero.js?v=' + v("assets/v3/photon-hero.js") + '"></script>'
         '\n  <script defer src="assets/v3/twin.js?v=' + v("assets/v3/twin.js") + '"></script>'
         + ld_graph(website=True, service=True, articles=[x for x in pubs["articles"] if x.get("selected")] + [ALL_PUBS["kahler-wall"]])
     )
-    page("index.html", body, title=f"{NAME} | {profile['title']}", description=profile["lede"], transparent=False, extra=extra)
+    page("index.html", body, title=f"{NAME} | {profile['title']}", description=profile["lede"], transparent=True, extra=extra)
 
 
 def build_services():
