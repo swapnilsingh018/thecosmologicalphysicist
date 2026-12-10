@@ -22,7 +22,7 @@ def build_home():
           <p class="lede">Research across early-universe cosmology, string compactifications, and observational inference — paired with verified C++/OpenFOAM multiphysics solvers and physics-constrained neural surrogates.</p>
           <div class="actions">
             <a class="btn btn-primary" href="research.html">All Research &amp; Papers</a>
-            <a class="btn" href="lab.html">Quantum Foundry</a>
+            <a class="btn" href="lab.html">Periastra Labs</a>
           </div>
           <p class="cinema-hero-status"><strong>Florence, Italy (CET)</strong> · Research Collaborations, Doctoral/Postdoctoral Exchange &amp; Technical Advisory</p>
         </div>
@@ -68,7 +68,7 @@ def build_home():
               <li><strong>Open-Source Multiphysics Benchmarks:</strong> Cryo-TPMS CFD × PC-UFNO (18–100 K), HELIX-FCI Fusion MHD × GaugeCurl-FNO, and DiffCool-3D stacked HBM.</li>
               <li><strong>Experimental &amp; Industrial Validation:</strong> Wind-tunnel bio-inspired airfoil aeroacoustics (−6 dB) and Dassault Systèmes orthotics (−5.5% mass, &gt; 10⁶ cycles).</li>
             </ul>
-            <div style="margin-top:.35rem"><a class="text-link" href="lab.html">Enter Quantum Foundry →</a></div>
+            <div style="margin-top:.35rem"><a class="text-link" href="lab.html">Enter Periastra Labs →</a></div>
           </li>
         </ul>
       </div>
@@ -78,7 +78,7 @@ def build_home():
       <div class="wrap">
         <div class="section-head">
           <h2 class="section-title" id="twin-h">Live Verification Instrument · Cold-Plate Digital Twin</h2>
-          <a class="text-link" href="lab.html">Explore all models in Quantum Foundry →</a>
+          <a class="text-link" href="lab.html">Explore all models in Periastra Labs →</a>
         </div>
         <p class="lab-lede" style="margin-top:0;margin-bottom:1.5rem">Browser-executed 5-member PyTorch POD-conserved surrogate paired with Metropolis–Hastings fault inversion: 0.057% mean energy-balance residual (&lt; 0.65 °C max T<sub>j</sub> deviation vs. 1.8M-cell OpenFOAM FVM across 1.0–2.5 kW single-phase liquid cooling).</p>
         {figure_block("thermal_twin")}
@@ -523,7 +523,7 @@ def build_research():
       <p class="lede">Every study, computational solver, peer-reviewed paper, arXiv preprint, and conference talk in one unified ledger — {len(PROJECTS)} technical studies, {len(arts)} peer-reviewed articles, {len(pre)} preprints, {len(rev)} submitted manuscripts, and {len(talks)} talks ({M["citations_display"]} citations).</p>
       <div class="actions">
         <a class="btn btn-primary" href="#publications">Jump to Publication Ledger ↓</a>
-        <a class="btn" href="lab.html">Quantum Foundry</a>
+        <a class="btn" href="lab.html">Periastra Labs</a>
         <a class="btn" href="about.html">About</a>
       </div>
     </div></section>
@@ -702,7 +702,7 @@ def build_about():
       <p class="lede">Computational Physicist &amp; Multiphysics Engineer in Florence — bridging continuum mechanical engineering (thermal/fluid transport) and theoretical physics (cosmology, field theory) into verifiable scientific computing.</p>
       <div class="actions">
         <a class="btn btn-primary" href="research.html">All Research</a>
-        <a class="btn" href="lab.html">Quantum Foundry</a>
+        <a class="btn" href="lab.html">Periastra Labs</a>
         <a class="btn" href="contact.html#inquire">Contact</a>
       </div>
     </div></section>
@@ -717,7 +717,7 @@ def build_about():
             <p>Rather than treating industrial simulation and theoretical physics as separate careers, I bring formal derivation rigor straight into production numerical software: coupled C++17 and OpenFOAM solvers verified to &lt; 10⁻⁸ discrete residuals, 0.05 ms POD-conserved surrogates that hold physical balance across operating envelopes, and multi-chain MCMC pipelines with calibrated 95% credible intervals.</p>
             <div class="actions">
               <a class="btn btn-primary" href="research.html">Research &amp; Papers</a>
-              <a class="btn" href="lab.html">Quantum Foundry</a>
+              <a class="btn" href="lab.html">Periastra Labs</a>
               <a class="btn" href="private.html">Encrypted PI Dossier</a>
             </div>
           </div>
@@ -886,6 +886,8 @@ def build_contact():
 def build_lab():
     def slider(name, label, aria_lbl, lo, hi, step, val):
         return f'<label class="fig-slider">{label} <output data-val="{name}"></output><input type="range" aria-label="{e(aria_lbl)}" name="{name}" min="{lo}" max="{hi}" step="{step}" value="{val}"></label>'
+
+    lab_cfg = json.loads((ROOT / "content/periastra_lab.json").read_text("utf8"))
     p_rec = BY_SLUG["recollapse"]
     p_lrd = BY_SLUG["little-red-dots"]
     p_wdm = BY_SLUG["wave-dark-matter"]
@@ -893,51 +895,88 @@ def build_lab():
     f_ver = json.loads((ROOT / "fusion-mhd/data/verification_gci.json").read_text("utf8"))
     g_ver = json.loads((ROOT / "gpu-datacenter/data/verification.json").read_text("utf8"))
 
+    # Data-driven Index view (extensible via content/periastra_lab.json)
+    index_groups = []
+    for dom in lab_cfg["domains"]:
+        items = [x for x in lab_cfg["instruments"] if x["domain"] == dom["id"]]
+        if not items:
+            continue
+        rows = []
+        for it in items:
+            if it.get("mode") == "live" and it.get("sub"):
+                primary_act = f'<button type="button" class="pl-act-live" data-pl-launch="{e(it["domain"])}" data-pl-sub="{e(it["sub"])}">Run live →</button>'
+                sec_act = f'<a class="pl-act-link" href="{e(it["href"])}">{e(it["href_label"])}</a>' if it.get("href") else ""
+                acts = f"{primary_act}{sec_act}"
+            else:
+                acts = f'<a class="pl-act-live" href="{e(it["href"])}">{e(it.get("href_label", "Open"))} →</a>'
+            rows.append(
+                f'<li class="pl-row">'
+                f'<div class="pl-row-info"><h3>{e(it["title"])}</h3><p>{e(it["summary"])}</p></div>'
+                f'<div class="pl-row-metric">{e(it["metric"])}</div>'
+                f'<div class="pl-row-actions">{acts}</div>'
+                f'</li>'
+            )
+        index_groups.append(
+            f'<section class="pl-group" aria-labelledby="pl-g-{e(dom["id"])}">'
+            f'<div class="pl-group-head"><h2 id="pl-g-{e(dom["id"])}">{e(dom["label"])}</h2><span>{len(items)} modules</span></div>'
+            f'<ul class="pl-list">{"".join(rows)}</ul>'
+            f'</section>'
+        )
+
+    domain_tabs = '<button type="button" class="pl-tab" role="tab" aria-selected="true" data-pl-domain="index">Index</button>' + "".join(
+        f'<button type="button" class="pl-tab" role="tab" aria-selected="false" data-pl-domain="{e(d["id"])}">{e(d["label"])}</button>'
+        for d in lab_cfg["domains"]
+    )
+
     body = f"""
-    <section class="aph-hero" aria-labelledby="lab-h">
-      <canvas class="aph-hero-canvas" data-aph-hero aria-hidden="true"></canvas>
-      <div class="wrap">
-        <div class="aph-hero-copy">
-          <p class="cinema-eyebrow">Florence · Quantum &amp; Multiphysics Engineering</p>
-          <h1 id="lab-h">Quantum Foundry</h1>
-          <p class="lede">Conservation-exact finite-volume solvers, physics-constrained neural operators, and quantum-to-continuum models — move across any instrument to perturb the physics in real time.</p>
+    <div class="pl-shell">
+      <section class="pl-hero" aria-labelledby="lab-h">
+        <div class="wrap pl-hero-inner">
+          <h1 id="lab-h">{e(lab_cfg["brand"])}</h1>
+          <p class="pl-descriptor">{e(lab_cfg["descriptor"])}</p>
         </div>
-      </div>
-      <div class="aph-bar">
+      </section>
+
+      <nav class="pl-nav" aria-label="Periastra Labs domains">
         <div class="wrap">
-          <div class="aph-tabs" role="tablist" aria-label="Quantum Foundry physics domains">
-            <button type="button" class="aph-tab" role="tab" aria-selected="true" data-aph-domain="thermal">Thermal &amp; Fluids</button>
-            <button type="button" class="aph-tab" role="tab" aria-selected="false" data-aph-domain="fusion">Fusion &amp; Cryogenics</button>
-            <button type="button" class="aph-tab" role="tab" aria-selected="false" data-aph-domain="cosmology">Cosmology &amp; Strings</button>
-            <button type="button" class="aph-tab" role="tab" aria-selected="false" data-aph-domain="verification">Verification</button>
-          </div>
+          <div class="pl-tabs" role="tablist">{domain_tabs}</div>
         </div>
-      </div>
-    </section>
+      </nav>
 
-    <div class="wrap aph-main">
-      <section data-aph-panel="thermal" id="continuum" aria-label="Thermal and Fluids Solvers">
-        <div id="twin-inline">
-          <div class="section-head">
-            <h2 class="section-title">Cold-Plate Conjugate Heat Transfer Digital Twin</h2>
-            <a class="text-link" href="projects/thermal-digital-twin.html">Verification Dossier →</a>
-          </div>
-          {figure_block("thermal_twin")}
-        </div>
+      <div class="wrap pl-main">
+        <section data-pl-panel="index" id="index" aria-label="Periastra Labs module index">
+          {"".join(index_groups)}
+          <p class="pl-registry-note">Modular architecture · {len(lab_cfg["instruments"])} active instruments across {len(lab_cfg["domains"])} physics domains — extensible as new quantum, thermal, fusion, and physical-intelligence engines come online.</p>
+        </section>
 
-        <div class="aph-divider-block">
-          <div class="section-head">
-            <h2 class="section-title">DiffCool-3D · Stacked HBM Thermal Co-Design</h2>
-            <a class="text-link" href="gpu-datacenter-physics.html">Open Full Monograph →</a>
-          </div>
-          <article class="aph-card" style="margin-top:1.25rem">
-            <div class="aph-stage-vis" data-aph-stage="hbm">
-              <canvas width="960" height="360" aria-hidden="true"></canvas>
-              <span class="aph-stage-hud" data-stage-hud>TSV &amp; POROSITY GRADE · MOVE CURSOR TO SWEEP JUNCTION TEMPERATURE</span>
+        <section data-pl-panel="thermal" id="continuum" hidden aria-label="Thermal and Fluids Workbenches">
+          <div data-sub-group>
+            <div class="pl-subbar">
+              <div class="pl-subtabs" role="tablist" aria-label="Thermal and Fluids instruments">
+                <button type="button" class="pl-subtab" role="tab" aria-selected="true" data-sub-pick="coldplate">Cold-Plate Digital Twin</button>
+                <button type="button" class="pl-subtab" role="tab" aria-selected="false" data-sub-pick="hbm">DiffCool-3D · Stacked HBM</button>
+              </div>
+              <a class="pl-act-link" href="projects/thermal-digital-twin.html">Verification Dossier →</a>
             </div>
-            <div class="aph-card-body">
-              <p>Differentiable 3-tier finite-volume solver optimizing spatially graded TPMS porosity and copper TSV density via O(1)-memory Implicit Function Theorem adjoints — unlocking 20-Hi to 32-Hi stacking below the 85 °C JEDEC ceiling.</p>
-              <details class="inv-plate-specs">
+
+            <div id="twin-inline" data-sub-panel="coldplate">
+              {figure_block("thermal_twin")}
+            </div>
+
+            <div id="hbm" data-sub-panel="hbm" hidden>
+              <div class="pl-bench-head">
+                <h2>DiffCool-3D · Stacked HBM Thermal Co-Design</h2>
+                <a class="pl-act-link" href="gpu-datacenter-physics.html">Open Full Monograph →</a>
+              </div>
+              <p class="pl-bench-lede">Differentiable 3-tier finite-volume solver optimizing spatially graded TPMS porosity and copper TSV density via O(1)-memory Implicit Function Theorem adjoints — holding 20-Hi to 32-Hi stacking below the 85 °C JEDEC ceiling.</p>
+              <div class="pl-stage-frame">
+                <div class="pl-stage-vis" data-pl-stage="hbm"><canvas width="960" height="360" aria-hidden="true"></canvas></div>
+                <div class="pl-stage-bar">
+                  <span data-pl-readout>Graded porosity · Sweep cursor across viewport</span>
+                  <a href="gpu-datacenter-physics.html">Full 3D Solver →</a>
+                </div>
+              </div>
+              <details class="pl-specs">
                 <summary>Model Specification &amp; Validity Boundaries</summary>
                 <dl>
                   <div><dt>Governing Equations</dt><dd>∇·(k<sub>eff</sub> ∇T) + q<sub>leak</sub>(T) + q<sub>refresh</sub>(T) = 0 coupled to variable-permeability Darcy flow and TSV conduction.</dd></div>
@@ -945,170 +984,171 @@ def build_lab():
                   <div><dt>Explicit Limitations</dt><dd>Continuum effective-medium porous model under single-phase liquid cooling (ASHRAE W30). Sub-micron ballistic phonon transport and boiling are excluded.</dd></div>
                 </dl>
               </details>
-              <div class="aph-card-foot">
-                <span class="inv-plate-kpi">3-Tier FVM + IFT Adjoints · 20-Hi → 32-Hi</span>
-                <a class="inv-plate-cta" href="gpu-datacenter-physics.html">Launch Full DiffCool-3D Monograph →</a>
-              </div>
             </div>
-          </article>
-        </div>
-      </section>
+          </div>
+        </section>
 
-      <section data-aph-panel="fusion" id="fusion" hidden aria-label="Fusion and Cryogenic Solvers">
-        <div class="aph-stage-grid">
-          <article class="aph-card">
-            <div class="aph-stage-vis" data-aph-stage="cryo">
-              <canvas width="580" height="290" aria-hidden="true"></canvas>
-              <span class="aph-stage-hud" data-stage-hud>T_in = 18–100 K · MOVE CURSOR TO SWEEP KAPITZA JUMP</span>
+        <section data-pl-panel="fusion" id="fusion" hidden aria-label="Fusion and Cryogenic Workbenches">
+          <div data-sub-group>
+            <div class="pl-subbar">
+              <div class="pl-subtabs" role="tablist" aria-label="Fusion and Cryogenics instruments">
+                <button type="button" class="pl-subtab" role="tab" aria-selected="true" data-sub-pick="cryo">Cryo-TPMS CFD × PC-UFNO</button>
+                <button type="button" class="pl-subtab" role="tab" aria-selected="false" data-sub-pick="mhd">HELIX-FCI Fusion Blanket MHD</button>
+              </div>
+              <a class="pl-act-link" href="research.html#solvers">All Solver Benchmarks →</a>
             </div>
-            <div class="aph-card-body">
-              <h2>Cryo-TPMS CFD × PC-UFNO</h2>
-              <p>Geometric multigrid Navier–Stokes on an STL-sliced helical gyroid coupled to Debye T³ heat-capacity freeze-out and Kapitza R<sub>K</sub> ∝ T⁻³ interface discontinuities in gaseous helium.</p>
-              <details class="inv-plate-specs">
+
+            <div id="cryo" data-sub-panel="cryo">
+              <div class="pl-bench-head">
+                <h2>Cryo-TPMS CFD × PC-UFNO</h2>
+                <a class="pl-act-link" href="quantum-cfd-ml.html">Open Full Monograph →</a>
+              </div>
+              <p class="pl-bench-lede">Geometric multigrid Navier–Stokes on an STL-sliced helical gyroid coupled to Debye T³ heat-capacity freeze-out and Kapitza R<sub>K</sub> ∝ T⁻³ interface discontinuities in gaseous helium (18–100 K).</p>
+              <div class="pl-stage-frame">
+                <div class="pl-stage-vis" data-pl-stage="cryo"><canvas width="960" height="360" aria-hidden="true"></canvas></div>
+                <div class="pl-stage-bar">
+                  <span data-pl-readout>Inlet T = 18–100 K · Sweep cursor to freeze</span>
+                  <a href="quantum-cfd-ml.html">Full Cryo-CFD Monograph →</a>
+                </div>
+              </div>
+              <details class="pl-specs">
                 <summary>Model Specification &amp; Validity Boundaries</summary>
                 <dl>
                   <div><dt>Verified Proof</dt><dd>Fine-grid 384×128 divergence RMS {q_gci['grids']['fine_384x128']['div_rms']:.2e} s⁻¹; Poiseuille energy residual {q_gci['poiseuille_check']['energy_bal_err']:.2e}; Roache ΔP GCI {q_gci['roache_gci']['dp_pa']['gci_fine_pct']:.2f}%.</dd></div>
                   <div><dt>Explicit Limitations</dt><dd>Laminar single-phase gaseous He (18–100 K, Re ≤ 600) on a 2D mid-plane slice. Two-phase boiling, radiation, and physical cryostat testing are outside scope.</dd></div>
                 </dl>
               </details>
-              <div class="aph-card-foot">
-                <span class="inv-plate-kpi">18–100 K · 509× PC-UFNO</span>
-                <a class="inv-plate-cta" href="quantum-cfd-ml.html">Open Full Monograph →</a>
-              </div>
             </div>
-          </article>
 
-          <article class="aph-card">
-            <div class="aph-stage-vis" data-aph-stage="mhd">
-              <canvas width="580" height="290" aria-hidden="true"></canvas>
-              <span class="aph-stage-hud" data-stage-hud>B = 1–12 T · MOVE CURSOR TO COMPRESS HARTMANN LAYERS</span>
-            </div>
-            <div class="aph-card-body">
-              <h2>HELIX-FCI Fusion Blanket MHD</h2>
-              <p>Coupled liquid-metal PbLi magnetohydrodynamics, neutron DPA degradation, and plane-strain thermo-elasticity with curl-exact GaugeCurl-FNO preserving discrete ∇·u = 0 and ∇·J = 0.</p>
-              <details class="inv-plate-specs">
+            <div id="mhd" data-sub-panel="mhd" hidden>
+              <div class="pl-bench-head">
+                <h2>HELIX-FCI Fusion Blanket MHD</h2>
+                <a class="pl-act-link" href="fusion-mhd-ml.html">Open Full Monograph →</a>
+              </div>
+              <p class="pl-bench-lede">Coupled liquid-metal PbLi magnetohydrodynamics, neutron DPA degradation, and plane-strain thermo-elasticity with curl-exact GaugeCurl-FNO preserving discrete ∇·u = 0 and ∇·J = 0.</p>
+              <div class="pl-stage-frame">
+                <div class="pl-stage-vis" data-pl-stage="mhd"><canvas width="960" height="360" aria-hidden="true"></canvas></div>
+                <div class="pl-stage-bar">
+                  <span data-pl-readout>Toroidal field B = 1–12 T · Sweep cursor</span>
+                  <a href="fusion-mhd-ml.html">Full Fusion MHD Monograph →</a>
+                </div>
+              </div>
+              <details class="pl-specs">
                 <summary>Model Specification &amp; Validity Boundaries</summary>
                 <dl>
                   <div><dt>Verified Proof</dt><dd>Hartmann analytical profile L₂ error {f_ver['hartmann_analytical']['hartmann_l2_err']*100:.2f}%; thermo-elastic bar check {f_ver['thermo_elastic_bar']['thermo_bar_err']:.1e}; curl-exact divergence closure.</dd></div>
                   <div><dt>Explicit Limitations</dt><dd>Reduced 2D poloidal duct cross-section; 3D manifold entry-length MHD pressure drops and plant-scale economics are parametric models, not experimental tokamak data.</dd></div>
                 </dl>
               </details>
-              <div class="aph-card-foot">
-                <span class="inv-plate-kpi">5.80× Drag Drop · 10 T Ha</span>
-                <a class="inv-plate-cta" href="fusion-mhd-ml.html">Open Full Monograph →</a>
-              </div>
             </div>
-          </article>
-        </div>
-      </section>
-
-      <section data-aph-panel="cosmology" id="physics" hidden aria-label="Cosmology and Field Theory Models">
-        <div data-sub-group>
-          <div class="aph-subbar">
-            <div class="aph-subpills" role="tablist" aria-label="Select cosmology model">
-              <button type="button" class="chip" role="tab" aria-selected="true" aria-pressed="true" data-sub-pick="kahler">Kähler Stability Wall</button>
-              <button type="button" class="chip" role="tab" aria-selected="false" aria-pressed="false" data-sub-pick="recollapse">Dark Energy Recollapse</button>
-              <button type="button" class="chip" role="tab" aria-selected="false" aria-pressed="false" data-sub-pick="lrd">JWST Little Red Dots</button>
-              <button type="button" class="chip" role="tab" aria-selected="false" aria-pressed="false" data-sub-pick="wavedm">Wave Dark Matter</button>
-            </div>
-            <a class="text-link" href="quantum-worlds.html">Quantum Worlds (QM → QG) →</a>
           </div>
+        </section>
 
-          <section class="lab-demo" id="kahler" data-sub-panel="kahler" aria-labelledby="h-kahler">
-            <div class="section-head"><h2 class="section-title" id="h-kahler">The Kähler Stability Wall</h2><a class="text-link" href="https://arxiv.org/abs/2611.08491">arXiv:2611.08491 →</a></div>
-            <p class="lab-lede">Exact cubic saddle-node normal form V(x) = x³/3 − a x governing where anti-D3 brane uplift merges the volume minimum with its decompactification barrier (U<sub>σ</sub> = U<sub>σσ</sub> = 0).</p>
-            {figure_block("fold", "__NO_LINK__")}
-            <div class="lab-frame" style="margin-top:1.75rem">
-              <iframe title="The Kähler stability wall: interactive 3D model" data-lazy-src="research/kahler-stability-wall/" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
-              <div class="lab-frame-bar"><span>Reduced 3D string-compactification potential &amp; 6,400 flux scan.</span><a href="research/kahler-stability-wall/">Open in full tab →</a></div>
+        <section data-pl-panel="quantum" id="physics" hidden aria-label="Quantum and Cosmology Models">
+          <div data-sub-group>
+            <div class="pl-subbar">
+              <div class="pl-subtabs" role="tablist" aria-label="Quantum and Cosmology instruments">
+                <button type="button" class="pl-subtab" role="tab" aria-selected="true" data-sub-pick="kahler">Kähler Stability Wall</button>
+                <button type="button" class="pl-subtab" role="tab" aria-selected="false" data-sub-pick="recollapse">Dark Energy Recollapse</button>
+                <button type="button" class="pl-subtab" role="tab" aria-selected="false" data-sub-pick="lrd">JWST Little Red Dots</button>
+                <button type="button" class="pl-subtab" role="tab" aria-selected="false" data-sub-pick="wavedm">Wave Dark Matter</button>
+              </div>
+              <a class="pl-act-link" href="quantum-worlds.html">Quantum Worlds Atlas →</a>
             </div>
-          </section>
 
-          <section class="lab-demo" id="recollapse" data-sub-panel="recollapse" hidden aria-labelledby="h-rec">
-            <div class="section-head"><h2 class="section-title" id="h-rec">Radiative Dark Energy &amp; Cosmic Recollapse</h2><a class="text-link" href="{project_href('recollapse')}">Case Study →</a></div>
-            <p class="lab-lede">{e(p_rec["question"])}</p>
-            {results_list(p_rec, "results results-compact")}
-            {figure_block("recollapse")}
-          </section>
+            <section id="kahler" data-sub-panel="kahler" aria-labelledby="h-kahler">
+              <div class="pl-bench-head"><h2 id="h-kahler">The Kähler Stability Wall</h2><a class="pl-act-link" href="https://arxiv.org/abs/2611.08491">arXiv:2611.08491 →</a></div>
+              <p class="pl-bench-lede">Exact cubic saddle-node normal form V(x) = x³/3 − a x governing where anti-D3 brane uplift merges the volume minimum with its decompactification barrier (U<sub>σ</sub> = U<sub>σσ</sub> = 0).</p>
+              {figure_block("fold", "__NO_LINK__")}
+              <div class="lab-frame" style="margin-top:1.75rem">
+                <iframe title="The Kähler stability wall: interactive 3D model" data-lazy-src="research/kahler-stability-wall/" loading="lazy" allow="fullscreen" allowfullscreen></iframe>
+                <div class="lab-frame-bar"><span>Reduced 3D string-compactification potential &amp; 6,400 flux scan.</span><a href="research/kahler-stability-wall/">Open in full tab →</a></div>
+              </div>
+            </section>
 
-          <section class="lab-demo" id="lrd" data-sub-panel="lrd" hidden aria-labelledby="h-lrd">
-            <div class="section-head"><h2 class="section-title" id="h-lrd">JWST Little Red Dots Demographics</h2><a class="text-link" href="{project_href('little-red-dots')}">Case Study →</a></div>
-            <p class="lab-lede">{e(p_lrd["question"])}</p>
-            {results_list(p_lrd, "results results-compact")}
-            {figure_block("lrd")}
-          </section>
+            <section id="recollapse" data-sub-panel="recollapse" hidden aria-labelledby="h-rec">
+              <div class="pl-bench-head"><h2 id="h-rec">Radiative Dark Energy &amp; Cosmic Recollapse</h2><a class="pl-act-link" href="{project_href('recollapse')}">Case Study →</a></div>
+              <p class="pl-bench-lede">{e(p_rec["question"])}</p>
+              {figure_block("recollapse")}
+            </section>
 
-          <section class="lab-demo" id="wavedm" data-sub-panel="wavedm" hidden aria-labelledby="h-wdm">
-            <div class="section-head"><h2 class="section-title" id="h-wdm">Ultralight Wave Dark Matter Forecast</h2><a class="text-link" href="{project_href('wave-dark-matter')}">Case Study →</a></div>
-            <p class="lab-lede">{e(p_wdm["question"])}</p>
-            {results_list(p_wdm, "results results-compact")}
-            {figure_block("wavedm")}
-          </section>
-        </div>
-      </section>
+            <section id="lrd" data-sub-panel="lrd" hidden aria-labelledby="h-lrd">
+              <div class="pl-bench-head"><h2 id="h-lrd">JWST Little Red Dots Demographics</h2><a class="pl-act-link" href="{project_href('little-red-dots')}">Case Study →</a></div>
+              <p class="pl-bench-lede">{e(p_lrd["question"])}</p>
+              {figure_block("lrd")}
+            </section>
 
-      <section data-aph-panel="verification" id="verification" hidden aria-label="Numerical Verification Primers">
-        <div data-sub-group>
-          <div class="aph-subbar">
-            <div class="aph-subpills" role="tablist" aria-label="Select numerical verification primer">
-              <button type="button" class="chip" role="tab" aria-selected="true" aria-pressed="true" data-sub-pick="heat">Heat Conduction &amp; Convergence</button>
-              <button type="button" class="chip" role="tab" aria-selected="false" aria-pressed="false" data-sub-pick="bayes">Browser Metropolis–Hastings MCMC</button>
-            </div>
-            <a class="text-link" href="research.html#solvers">All Solver Verification Suites →</a>
+            <section id="wavedm" data-sub-panel="wavedm" hidden aria-labelledby="h-wdm">
+              <div class="pl-bench-head"><h2 id="h-wdm">Ultralight Wave Dark Matter Forecast</h2><a class="pl-act-link" href="{project_href('wave-dark-matter')}">Case Study →</a></div>
+              <p class="pl-bench-lede">{e(p_wdm["question"])}</p>
+              {figure_block("wavedm")}
+            </section>
           </div>
+        </section>
 
-          <section class="lab-demo" id="heat" data-lab="heat" data-sub-panel="heat" aria-labelledby="h-heat">
-            <div class="section-head"><h2 class="section-title" id="h-heat">FTCS Heat Conduction &amp; Order of Convergence</h2></div>
-            <p class="lab-lede">Explicit finite-difference heat equation u<sub>t</sub> = u<sub>xx</sub> checked directly against exact e<sup>−π²t</sup> sin πx. Refine N to measure second-order convergence; push Fourier number r past 0.5 to trigger CFL instability.</p>
-            <div class="fig-panel">
-              <div class="fig-plot">
-                <svg data-plot="profile" viewBox="0 0 600 340" role="img" aria-label="Numerical and exact temperature profiles at t = 0.1"></svg>
-                <svg data-plot="conv" viewBox="0 0 600 240" role="img" aria-label="Maximum error against grid spacing on logarithmic axes" class="lab-second"></svg>
+        <section data-pl-panel="verification" id="verification" hidden aria-label="Numerical Verification Primers">
+          <div data-sub-group>
+            <div class="pl-subbar">
+              <div class="pl-subtabs" role="tablist" aria-label="Numerical Verification instruments">
+                <button type="button" class="pl-subtab" role="tab" aria-selected="true" data-sub-pick="heat">FTCS Heat Conduction</button>
+                <button type="button" class="pl-subtab" role="tab" aria-selected="false" data-sub-pick="bayes">Metropolis–Hastings MCMC</button>
               </div>
-              <div class="fig-read">
-                {slider("n", "Grid intervals N", "Number of spatial grid intervals N", 6, 80, 1, 20)}
-                {slider("r", "Fourier number r = Δt / Δx²", "Fourier stability number r", 0.1, 0.6, 0.01, 0.4)}
-                <dl>
-                  <div><dt>Maximum error at t = 0.1</dt> <dd data-out="err">—</dd></div>
-                  <div><dt>Observed order of convergence</dt> <dd data-out="order">—</dd></div>
-                  <div><dt>Time steps</dt> <dd data-out="steps">—</dd></div>
-                </dl>
-                <p class="fig-tip" data-out="state" aria-live="polite"></p>
-              </div>
-              <p class="fig-cap"><b>Exact-solution verification primer.</b> Illustrates the same order-of-convergence discipline applied to production CFD and thermal solvers.</p>
+              <a class="pl-act-link" href="research.html#solvers">Verification Archive →</a>
             </div>
-          </section>
 
-          <section class="lab-demo" id="bayes" data-lab="bayes" data-sub-panel="bayes" hidden aria-labelledby="h-bayes">
-            <div class="section-head"><h2 class="section-title" id="h-bayes">20,000-Step Browser Metropolis–Hastings vs. Analytic Posterior</h2></div>
-            <p class="lab-lede">Linear Bayesian inference sampled live in your browser and checked directly against its exact closed-form posterior.</p>
-            <div class="fig-panel">
-              <div class="fig-plot">
-                <svg data-plot="fit" viewBox="0 0 600 340" role="img" aria-label="Data, true line and lines drawn from the posterior"></svg>
-                <svg data-plot="post" viewBox="0 0 600 210" role="img" aria-label="Posterior of the slope: MCMC histogram and analytic curve" class="lab-second"></svg>
+            <section id="heat" data-lab="heat" data-sub-panel="heat" aria-labelledby="h-heat">
+              <div class="pl-bench-head"><h2 id="h-heat">FTCS Heat Conduction &amp; Order of Convergence</h2></div>
+              <p class="pl-bench-lede">Explicit finite-difference heat equation u<sub>t</sub> = u<sub>xx</sub> checked directly against exact e<sup>−π²t</sup> sin πx. Refine N to measure second-order convergence; push Fourier number r past 0.5 to trigger CFL instability.</p>
+              <div class="fig-panel">
+                <div class="fig-plot">
+                  <svg data-plot="profile" viewBox="0 0 600 340" role="img" aria-label="Numerical and exact temperature profiles at t = 0.1"></svg>
+                  <svg data-plot="conv" viewBox="0 0 600 240" role="img" aria-label="Maximum error against grid spacing on logarithmic axes" class="lab-second"></svg>
+                </div>
+                <div class="fig-read">
+                  {slider("n", "Grid intervals N", "Number of spatial grid intervals N", 6, 80, 1, 20)}
+                  {slider("r", "Fourier number r = Δt / Δx²", "Fourier stability number r", 0.1, 0.6, 0.01, 0.4)}
+                  <dl>
+                    <div><dt>Maximum error at t = 0.1</dt> <dd data-out="err">—</dd></div>
+                    <div><dt>Observed order of convergence</dt> <dd data-out="order">—</dd></div>
+                    <div><dt>Time steps</dt> <dd data-out="steps">—</dd></div>
+                  </dl>
+                  <p class="fig-tip" data-out="state" aria-live="polite"></p>
+                </div>
+                <p class="fig-cap"><b>Exact-solution verification primer.</b> Illustrates the same order-of-convergence discipline applied to production CFD and thermal solvers.</p>
               </div>
-              <div class="fig-read">
-                {slider("npts", "Data points", "Number of synthetic data points", 5, 100, 1, 20)}
-                {slider("sigma", "Noise σ", "Measurement noise standard deviation sigma", 0.2, 4, 0.1, 1.5)}
-                <div class="actions"><button class="btn" type="button" data-redraw>Draw new data</button></div>
-                <dl>
-                  <div><dt>Slope from MCMC</dt> <dd data-out="mcmc">—</dd></div>
-                  <div><dt>Slope, analytic posterior</dt> <dd data-out="exact">—</dd></div>
-                  <div><dt>Distance from true slope 1.2</dt> <dd data-out="pull">—</dd></div>
-                  <div><dt>Acceptance rate</dt> <dd data-out="acc">—</dd></div>
-                </dl>
+            </section>
+
+            <section id="bayes" data-lab="bayes" data-sub-panel="bayes" hidden aria-labelledby="h-bayes">
+              <div class="pl-bench-head"><h2 id="h-bayes">20,000-Step Browser Metropolis–Hastings vs. Analytic Posterior</h2></div>
+              <p class="pl-bench-lede">Linear Bayesian inference sampled live in your browser and checked directly against its exact closed-form posterior.</p>
+              <div class="fig-panel">
+                <div class="fig-plot">
+                  <svg data-plot="fit" viewBox="0 0 600 340" role="img" aria-label="Data, true line and lines drawn from the posterior"></svg>
+                  <svg data-plot="post" viewBox="0 0 600 210" role="img" aria-label="Posterior of the slope: MCMC histogram and analytic curve" class="lab-second"></svg>
+                </div>
+                <div class="fig-read">
+                  {slider("npts", "Data points", "Number of synthetic data points", 5, 100, 1, 20)}
+                  {slider("sigma", "Noise σ", "Measurement noise standard deviation sigma", 0.2, 4, 0.1, 1.5)}
+                  <div class="actions"><button class="btn" type="button" data-redraw>Draw new data</button></div>
+                  <dl>
+                    <div><dt>Slope from MCMC</dt> <dd data-out="mcmc">—</dd></div>
+                    <div><dt>Slope, analytic posterior</dt> <dd data-out="exact">—</dd></div>
+                    <div><dt>Distance from true slope 1.2</dt> <dd data-out="pull">—</dd></div>
+                    <div><dt>Acceptance rate</dt> <dd data-out="acc">—</dd></div>
+                  </dl>
+                </div>
+                <p class="fig-cap"><b>Synthetic calibration primer.</b> Exact-posterior and injection-recovery verification discipline used across supernova and JWST pipelines.</p>
               </div>
-              <p class="fig-cap"><b>Synthetic calibration primer.</b> Exact-posterior and injection-recovery verification discipline used across supernova and JWST pipelines.</p>
-            </div>
-          </section>
-        </div>
-      </section>
+            </section>
+          </div>
+        </section>
+      </div>
     </div>"""
-    page("lab.html", body, title=f"Quantum Foundry | {NAME}",
-         description="Quantum Foundry — Quantum & Multiphysics Engineering by Swapnil Kumar Singh: conservation-exact solvers across Thermal & Fluids, Fusion & Cryogenics, Cosmology & Strings, and Verification.",
+    page("lab.html", body, title=f"Periastra Labs | {NAME}",
+         description="Periastra Labs — Quantum & Multiphysics Engineering by Swapnil Kumar Singh: extensible workbench and directory across Thermal & Fluids, Fusion & Cryogenics, Quantum & Cosmology, and Verification.",
          active="lab", og_image="research/kahler-stability-wall/og-cover.png",
          extra=(
-             '\n  <script defer src="assets/v3/quantum-foundry.js?v=' + v("assets/v3/quantum-foundry.js") + '"></script>'
+             '\n  <script defer src="assets/v3/periastra-lab.js?v=' + v("assets/v3/periastra-lab.js") + '"></script>'
              '\n  <script defer src="assets/v3/twin.js?v=' + v("assets/v3/twin.js") + '"></script>'
              '\n  <script defer src="assets/v3/figures.js?v=' + v("assets/v3/figures.js") + '"></script>'
              '\n  <script defer src="assets/v3/fold.js?v=' + v("assets/v3/fold.js") + '"></script>'

@@ -39,7 +39,7 @@ def project_href(slug, prefix=""):
 
 # ---------------------------------------------------------------- shell
 NAV = [("research", "Research", "research.html"),
-       ("lab", "Quantum Foundry", "lab.html"),
+       ("lab", "Periastra Labs", "lab.html"),
        ("about", "About", "about.html")]
 
 
@@ -170,7 +170,7 @@ def footer(prefix=""):
     links = "".join(f'<li><a href="{e(l["href"])}">{e(l["label"])}</a></li>' for l in LINKS)
     core_pages = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in [
         ("All Research & Publications", "research.html"),
-        ("Quantum Foundry", "lab.html"),
+        ("Periastra Labs", "lab.html"),
         ("Technical Essays", "essays.html"),
         ("About", "about.html"),
         ("Contact & Advisory", "contact.html"),
@@ -192,7 +192,7 @@ def footer(prefix=""):
         <a class="email" href="mailto:{EMAIL}">{EMAIL}</a>
       </div>
       <div><h3>Navigation</h3><ul>{core_pages}</ul></div>
-      <div><h3>Quantum Foundry</h3><ul>{lab_modules}</ul></div>
+      <div><h3>Periastra Labs</h3><ul>{lab_modules}</ul></div>
       <div><h3>Profiles</h3><ul>{links}</ul></div>
     </div>
     <div class="wrap bottom">
@@ -381,7 +381,7 @@ def constellation_block():
 def build_search_index():
     idx = [
         {"group": "Core Pages", "title": "All Research Work & Publication Ledger", "sub": "All 25 studies across physics, cosmology, astrophysics, engineering & multiphysics + 33 papers and talks", "tag": "Research", "href": "research.html", "keywords": "research all work studies papers publications cosmology engineering multiphysics"},
-        {"group": "Core Pages", "title": "Quantum Foundry — Quantum & Multiphysics Engineering", "sub": "Mouse-reactive solvers across Thermal & Fluids, Fusion & Cryogenics, Cosmology & Strings, and Verification", "tag": "Foundry", "href": "lab.html", "keywords": "quantum foundry multiphysics engineering simulator cold plate cryo fusion hbm kahler recollapse mcmc"},
+        {"group": "Core Pages", "title": "Periastra Labs — Quantum & Multiphysics", "sub": "Extensible workbench and directory across Thermal & Fluids, Fusion & Cryogenics, Quantum & Cosmology, and Verification", "tag": "Periastra", "href": "lab.html", "keywords": "periastra labs quantum multiphysics engineering simulator cold plate cryo fusion hbm kahler recollapse mcmc"},
         {"group": "Core Pages", "title": "About Swapnil Kumar Singh", "sub": "Biography, NTHU TEEP & BMSCE fellowships, institutional appointments, grants & technical stack", "tag": "About", "href": "about.html", "keywords": "about bio fellowships teep frsa kothari florence"},
         {"group": "Core Pages", "title": "Contact, Collaborations & Engineering Advisory", "sub": "Academic collaborations, verification audits, conserved surrogates, NDA/IP terms & project intake", "tag": "Contact", "href": "contact.html", "keywords": "contact collaborate advisory audit surrogate nda brief"},
         {"group": "Multiphysics Lab Modules", "title": "Cold-Plate Conjugate Heat Transfer Digital Twin", "sub": "Live 5-member PyTorch POD surrogate, MCMC fault diagnostics & FVM validation bounds", "tag": "Continuum", "href": "index.html#cold-plate-twin", "keywords": "cold plate thermal twin ood trust gate mcmc validation bounds"},
@@ -785,10 +785,10 @@ def _quantum_portal_bar(active_track, anchor_html=""):
     p_fus = ' aria-current="page"' if active_track == "fusion" else ""
     p_dc = ' aria-current="page"' if active_track == "datacenter" else ""
     return f"""
-    <nav class="qc-portal-bar monograph-subbar" aria-label="Quantum Foundry module switcher">
+    <nav class="qc-portal-bar monograph-subbar" aria-label="Periastra Labs module switcher">
       <div class="wrap qc-portal-inner">
         <div class="qc-track-switch">
-          <a class="qc-track-pill" href="lab.html"{p_hub}>← Quantum Foundry</a>
+          <a class="qc-track-pill" href="lab.html"{p_hub}>← Periastra Labs</a>
           <a class="qc-track-pill" href="quantum-cfd-ml.html"{p_cfd}>Cryo-TPMS CFD</a>
           <a class="qc-track-pill" href="fusion-mhd-ml.html"{p_fus}>Fusion MHD</a>
           <a class="qc-track-pill" href="gpu-datacenter-physics.html"{p_dc}>DiffCool-3D HBM</a>
