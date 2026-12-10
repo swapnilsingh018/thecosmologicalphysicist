@@ -29,7 +29,7 @@ LINKS = [l for l in profile["links"] if l.get("href")]
 OG_DEFAULT = "assets/og-card.png"
 ME_LINKS = "".join(f'\n  <link rel="me" href="{e(l["href"])}">' for l in LINKS if "search" not in l["href"])
 MAIL_LINK = '<a class="email-big" href="mailto:' + EMAIL + '?subject={subject}">' + EMAIL + '</a>'
-BUILD_DATE = __import__("datetime").date.today().isoformat()
+BUILD_DATE = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).date().isoformat()
 
 
 def project_href(slug, prefix=""):
@@ -93,8 +93,11 @@ import hashlib
 
 
 def v(path):
-    """Version query from the file's content, so browsers never mix old and new assets."""
-    return hashlib.md5((ROOT / path).read_bytes()).hexdigest()[:8]
+    """Version query from LF-normalized content, so Windows and Linux CI produce identical hashes."""
+    raw = (ROOT / path).read_bytes()
+    if str(path).endswith((".css", ".js", ".json", ".svg", ".html", ".xml", ".txt")):
+        raw = raw.replace(b"\r\n", b"\n")
+    return hashlib.md5(raw).hexdigest()[:8]
 
 
 def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=False, extra=""):
@@ -211,7 +214,7 @@ def page(path, body, *, title, description, active=None, transparent=False, noin
     out = head(title=title, description=description, path=path, prefix=prefix, noindex=noindex, extra=extra, **kw)
     out += header(active, prefix, transparent) + "\n  <main id=\"main\">" + body + "\n  </main>" + footer(prefix)
     (ROOT / path).parent.mkdir(parents=True, exist_ok=True)
-    (ROOT / path).write_text(out, "utf8")
+    (ROOT / path).write_text(out, "utf8", newline="\n")
     BUILT.append((path, noindex))
 
 
@@ -419,7 +422,7 @@ def build_search_index():
             "href": href,
             "keywords": " ".join(p.get("authors", [])) + " " + (p.get("arxiv") or "") + " " + (p.get("venue") or ""),
         })
-    (ROOT / "assets/v3/search-index.json").write_text(json.dumps({"items": idx}, ensure_ascii=False, separators=(",", ":")), "utf8")
+    (ROOT / "assets/v3/search-index.json").write_text(json.dumps({"items": idx}, ensure_ascii=False, separators=(",", ":")), "utf8", newline="\n")
 
 def path_from(fn, x0, x1, X, Y, n=160):
     pts = []
@@ -819,7 +822,7 @@ def build_redirects():
 <script>location.replace({json.dumps(dst)} + location.hash);</script>
 <style>body{{background:#000;color:#ece7dd;font:18px Georgia,serif;padding:3rem}}a{{color:#e3a764}}</style></head>
 <body><p>This page has moved to <a href="{dst}">{dst.split('#')[0]}</a>.</p></body></html>
-""", "utf8")
+""", "utf8", newline="\n")
 
 
 def build_sitemap():
@@ -840,8 +843,8 @@ def build_sitemap():
     for u in urls:
         cf, pr = pri.get(u, ("monthly", "0.6"))
         body += f"  <url><loc>{SITE}{'' if u == 'index.html' else u}</loc><lastmod>{BUILD_DATE}</lastmod><changefreq>{cf}</changefreq><priority>{pr}</priority></url>\n"
-    (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n', "utf8")
+    (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n', "utf8", newline="\n")
     bots = ["Googlebot", "Bingbot", "OAI-SearchBot", "GPTBot", "ClaudeBot", "PerplexityBot"]
     robots = "User-agent: *\nAllow: /\n\n" + "".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + f"Sitemap: {SITE}sitemap.xml\n"
-    (ROOT / "robots.txt").write_text(robots, "utf8")
+    (ROOT / "robots.txt").write_text(robots, "utf8", newline="\n")
 

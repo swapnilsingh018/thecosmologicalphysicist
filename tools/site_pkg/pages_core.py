@@ -1009,5 +1009,5 @@ def build_404():
     # 404 is served at arbitrary depths, so it uses root-absolute asset paths.
     out = head(title=f"Page not found | {NAME}", description="This page does not exist.", path="404.html", prefix="/", noindex=True)
     out += header(None, "/") + '\n  <main id="main">' + body + "\n  </main>" + footer("/")
-    (ROOT / "404.html").write_text(out, "utf8")
+    (ROOT / "404.html").write_text(out, "utf8", newline="\n")
 
