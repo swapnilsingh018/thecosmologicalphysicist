@@ -764,7 +764,7 @@ def build_quantum_cfd_ml():
         </div>
 
         <div class="actions" style="margin-top:2rem">
-          <a class="btn btn-primary" href="quantum-lab.html">Back to Multiphysics Gateway</a>
+          <a class="btn btn-primary" href="lab.html">Back to Periastra Labs</a>
           <a class="btn" href="quantum-worlds.html">Explore Quantum Worlds</a>
           <a class="btn" href="gpu-datacenter-physics.html">Explore DiffCool-3D</a>
           <a class="btn" href="impact.html#live-twin">2.8 kW Cold-Plate Digital Twin</a>

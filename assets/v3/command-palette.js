@@ -118,7 +118,14 @@
       .filter(x => x.s > 0)
       .sort((a, b) => b.s - a.s)
       .slice(0, tokens.length ? 24 : 14);
-    filtered = scored.map(x => x.it);
+    const grouped = new Map();
+    scored.forEach(({ it }) => {
+      const gKey = it.group || '';
+      if (!grouped.has(gKey)) grouped.set(gKey, []);
+      grouped.get(gKey).push(it);
+    });
+    filtered = [];
+    grouped.forEach(arr => filtered.push(...arr));
     activeIdx = 0;
 
     list.replaceChildren();

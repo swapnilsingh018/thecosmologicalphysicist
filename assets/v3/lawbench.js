@@ -1365,13 +1365,20 @@
     });
   }
 
+  const SDK_COPY_LABELS = {
+    python: 'Copy Python Example',
+    torch: 'Copy PyTorch Example',
+    cli: 'Copy CLI & API Example',
+  };
+  let activeSdkTab = 'python';
+
   if (copySdkBtn) {
     copySdkBtn.addEventListener('click', async () => {
       const code = root.querySelector('[data-lb-sdk]')?.textContent || '';
       try {
         await navigator.clipboard.writeText(code);
         copySdkBtn.textContent = 'Copied Snippet';
-        setTimeout(() => { copySdkBtn.textContent = 'Copy Python Example'; }, 1800);
+        setTimeout(() => { copySdkBtn.textContent = SDK_COPY_LABELS[activeSdkTab] || 'Copy Example'; }, 1800);
       } catch (_) {}
     });
   }
@@ -1959,9 +1966,13 @@
   });
   sdkTabs.forEach((btn) => {
     btn.addEventListener('click', () => {
+      activeSdkTab = btn.dataset.sdkTab || 'python';
       sdkTabs.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
-      if (sdkCodeEl && sdkSnippets[btn.dataset.sdkTab]) {
-        sdkCodeEl.textContent = sdkSnippets[btn.dataset.sdkTab];
+      if (sdkCodeEl && sdkSnippets[activeSdkTab]) {
+        sdkCodeEl.textContent = sdkSnippets[activeSdkTab];
+      }
+      if (copySdkBtn) {
+        copySdkBtn.textContent = SDK_COPY_LABELS[activeSdkTab] || 'Copy Example';
       }
     });
   });

@@ -785,6 +785,11 @@ def build_contact():
     <section class="page-head"><div class="wrap">
       <h1>Contact &amp; Collaborate</h1>
       <p class="lede">Direct channels for academic research collaborations, doctoral/postdoctoral exchange, and focused technical engineering advisory from Florence (CET).</p>
+      <div class="actions" style="margin-top:1.25rem">
+        <a class="btn btn-primary" href="#inquire">Technical Intake Form ↓</a>
+        <a class="btn" href="mailto:{EMAIL}?subject=Research%20%2F%20Project%20enquiry">{EMAIL}</a>
+        <button class="btn" type="button" data-copy="{EMAIL}">Copy email</button>
+      </div>
     </div></section>
     <div class="wrap">
       <section class="tracks-sec" id="advisory" style="padding-top:2.75rem;padding-bottom:2.75rem;border-top:0" aria-labelledby="adv-h">

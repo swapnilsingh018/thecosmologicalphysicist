@@ -10,9 +10,10 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: .38rem;
+  gap: .52rem;
   height: 2.25rem;
-  padding: 0 .62rem;
+  min-width: 4.65rem;
+  padding: 0 .82rem;
   background: transparent;
   border: 1px solid var(--rule-2);
   border-radius: 999px;
@@ -22,10 +23,11 @@
   white-space: nowrap;
   transition: color .18s ease, border-color .18s ease;
 }
-.cmd-trigger svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.75; }
+.cmd-trigger svg { width: 13px; height: 13px; flex-shrink: 0; stroke: currentColor; fill: none; stroke-width: 1.75; }
 .cmd-trigger:hover { color: var(--disk); border-color: var(--disk); }
 .cmd-trigger kbd {
-  font: 400 .68rem/1 var(--mono);
+  font: 400 .72rem/1 var(--mono);
+  letter-spacing: .04em;
   color: var(--ink-3);
 }
 @media (max-width: 1080px) {

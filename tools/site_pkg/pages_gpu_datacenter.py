@@ -65,8 +65,8 @@ def build_gpu_datacenter_physics():
       <div class="wrap qc-hero-grid">
         <div>
           <p class="qc-kicker">Differentiable 3D Electro-Thermal-Fluidic &amp; Storage Co-Design</p>
-          <h1>DiffCool-3D: Differentiable Datacenter Cooling &amp; High-Density Storage</h1>
-          <p class="lede">GPU-portable vectorized PyTorch Finite-Volume solver coupling variable-permeability porous cold plates, exponential CMOS static leakage, JEDEC DRAM thermal refresh overhead, and Arrhenius charge-trap retention across stacked logic + 3D HBM/NAND tiers—solving O(1)-memory Implicit Adjoints to <code>{adj['max_rel_err_eps']:.2e}</code> finite-difference agreement and unlocking <strong>{sto['max_uniform_tiers']}-Hi → {sto['max_coupled_tiers']}-Hi (+{sto['capacity_gain_pct']:.0f}% capacity)</strong> below the 85 °C ceiling.</p>
+          <h1>DiffCool-3D: Stacked Memory &amp; Cooling Co-Design</h1>
+          <p class="lede">Vectorized PyTorch 3-tier Finite-Volume solver coupling porous cold plates, CMOS static leakage, JEDEC DRAM refresh overhead, and Arrhenius retention across stacked logic + 3D HBM tiers—solving Implicit Adjoints to <code>{adj['max_rel_err_eps']:.2e}</code> finite-difference agreement and unlocking <strong>{sto['max_uniform_tiers']}-Hi → {sto['max_coupled_tiers']}-Hi (+{sto['capacity_gain_pct']:.0f}% capacity)</strong> below 85 °C.</p>
           <div class="actions">
             <a class="btn btn-primary" href="#explorer">Launch 3D CFD Stack</a>
             <a class="btn" href="#codesign">Inspect Co-Design Fields</a>
@@ -365,7 +365,7 @@ def build_gpu_datacenter_physics():
           </div>
         </div>
         <div class="actions" style="margin-top:2rem">
-          <a class="btn btn-primary" href="quantum-lab.html">Back to Multiphysics Gateway</a>
+          <a class="btn btn-primary" href="lab.html">Back to Periastra Labs</a>
           <a class="btn" href="quantum-cfd-ml.html">Explore Cryo-TPMS CFD × ML</a>
           <a class="btn" href="fusion-mhd-ml.html">Explore Fusion MHD × Adjoint</a>
         </div>

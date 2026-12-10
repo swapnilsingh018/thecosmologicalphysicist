@@ -554,7 +554,7 @@ def build_quantum_worlds():
           <ul class="qw-apps-grid">{apps_html}</ul>
         </div>
         <div class="actions" style="margin-top:2rem">
-          <a class="btn btn-primary" href="quantum-lab.html">Back to Multiphysics Gateway</a>
+          <a class="btn btn-primary" href="lab.html">Back to Periastra Labs</a>
           <a class="btn" href="quantum-cfd-ml.html">Explore Cryo-TPMS CFD × ML</a>
           <a class="btn" href="gpu-datacenter-physics.html">Explore DiffCool-3D</a>
         </div>

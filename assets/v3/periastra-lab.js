@@ -92,8 +92,9 @@
 
       const cx = W * 0.5;
       const cy = H * 0.505;
-      const rxScale = W * 0.365;
-      const ryScale = H * 0.43;
+      const compact = W <= 760;
+      const rxScale = W * (compact ? 0.375 : 0.365);
+      const ryScale = H * (compact ? 0.445 : 0.43);
 
       const addNode = (n) => {
         n.curAlpha = 1;
@@ -617,14 +618,25 @@
             '600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace',
             `rgba(255, 232, 174, ${(alpha * 0.98).toFixed(3)})`, 4, true);
         } else if (n.tier === 2) {
-          const font = isHovered ? '600 12px Georgia, serif' : '500 11.5px Georgia, serif';
+          const compact = W <= 760;
+          const font = isHovered
+            ? (compact ? '600 11px Georgia, serif' : '600 12px Georgia, serif')
+            : (compact ? '500 10.5px Georgia, serif' : '500 11.5px Georgia, serif');
           const fill = isHovered ? '#fff8e6' : `rgba(248, 241, 226, ${(alpha * 0.95).toFixed(3)})`;
-          // Prefer above node; automatically fall back to below or outer side if above collides
-          if (!tryPlace(n.label, n.x, n.y - 12, 'center', font, fill, 4, false)) {
-            if (!tryPlace(n.label, n.x, n.y + 20, 'center', font, fill, 4, false)) {
-              const right = n.side > 0;
-              tryPlace(n.label, n.x + (right ? 12 : -12), n.y + 4, right ? 'left' : 'right', font, fill, 4, true);
-            }
+          const right = n.side > 0;
+          const slots = [
+            [n.x, n.y - 12, 'center'],
+            [n.x, n.y + 20, 'center'],
+            [n.x + (right ? 12 : -12), n.y + 4, right ? 'left' : 'right'],
+            [n.x + (right ? 10 : -10), n.y - 10, right ? 'left' : 'right'],
+            [n.x + (right ? 10 : -10), n.y + 18, right ? 'left' : 'right'],
+            [n.x + (right ? -12 : 12), n.y + 4, right ? 'right' : 'left'],
+            [n.x, n.y - 24, 'center'],
+            [n.x, n.y + 30, 'center'],
+          ];
+          for (let si = 0; si < slots.length; si++) {
+            const [lx, ly, al] = slots[si];
+            if (tryPlace(n.label, lx, ly, al, font, fill, 4, false)) break;
           }
         } else if (n.tier === 3 && alpha > 0.34 && (focused || W >= 980)) {
           const right = n.side > 0;
