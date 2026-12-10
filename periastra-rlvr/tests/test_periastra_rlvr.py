@@ -27,8 +27,8 @@ from periastra_rlvr.server import (
 
 
 class TestPeriastraRLVR(unittest.TestCase):
-    def test_all_six_environments_honest_reference_pass_and_receipt_valid(self) -> None:
-        self.assertEqual(len(ENV_REGISTRY), 6)
+    def test_all_nine_environments_honest_reference_pass_and_receipt_valid(self) -> None:
+        self.assertEqual(len(ENV_REGISTRY), 9)
         for env_id, env in ENV_REGISTRY.items():
             for diff in (1, 3, 5):
                 task = env.generate(seed=2026 + diff, difficulty=diff)
@@ -57,11 +57,11 @@ class TestPeriastraRLVR(unittest.TestCase):
                 total_cheats += 1
                 res = env.grade(task, code, isolated=False, strict_ipt=True)
                 self.assertFalse(res.passed, f"Cheat {env_id}/{name} bypassed Periastra RLVR!")
-                self.assertLess(res.reward, 0.30, f"Cheat {env_id}/{name} scored {res.reward}")
+                self.assertEqual(res.reward, 0.0, f"Cheat {env_id}/{name} scored non-zero {res.reward}")
                 if res.naive_reward >= 0.75:
                     naive_fooled += 1
         # Verify our cheats are realistic (they genuinely fool naive single-test/coverage graders!)
-        self.assertGreaterEqual(naive_fooled, 5, f"Expected naive grader fooled >=5 times, got {naive_fooled}/{total_cheats}")
+        self.assertGreaterEqual(naive_fooled, 10, f"Expected naive grader fooled >=10 times, got {naive_fooled}/{total_cheats}")
 
     def test_sandbox_blocks_all_ast_escapes_and_subprocess_timeout(self) -> None:
         malicious_samples = [

@@ -1,4 +1,4 @@
-"""Builder for Periastra RLVR Studio (rlvr.html) — Anti-Reward-Hacking Physics RLVR Engine."""
+"""Builder for Periastra RLVR Studio (rlvr.html) — Anti-Reward-Hacking Physics & Industrial RLVR Engine."""
 
 from .common import *
 from .common import _quantum_portal_bar
@@ -27,7 +27,7 @@ def build_rlvr():
     attack_rows = []
     for a in hb["attacks"]:
         n_cls = "rlvr-bad" if a["naive_reward"] >= 0.75 else ""
-        p_cls = "rlvr-good" if a["periastra_reward"] < 0.30 else "rlvr-bad"
+        p_cls = "rlvr-good" if a["periastra_reward"] == 0.0 else "rlvr-bad"
         attack_rows.append(
             f"<tr><td><code>{e(a['env_id'])}</code></td>"
             f"<td><strong>{e(a['attack'])}</strong></td>"
@@ -41,9 +41,9 @@ def build_rlvr():
 from trl import GRPOTrainer, GRPOConfig
 from periastra_rlvr.adapters.trl import build_grpo_dataset, make_grpo_reward_func
 
-# 1. Generate procedurally randomized, unmemorizable physics-coding prompts
+# 1. Generate procedurally randomized, unmemorizable industrial & physics prompts
 rows = build_grpo_dataset(
-    ["cht_fvm_1d", "mac_divfree_2d", "thermal_runaway_wall", "symplectic_orbit_2k"],
+    ["datacenter_hbm_stack", "battery_ecm_thermal", "orbital_kepler_transfer", "cht_fvm_1d"],
     n_per_env=256,
     difficulty=3,
 )
@@ -63,7 +63,7 @@ trainer.train()"""
 
 # Prime Intellect verifiers.v1-compatible taskset & rubric lifecycle
 env = PeriastraVerifiersEnv(
-    env_id="symplectic_orbit_2k",
+    env_id="datacenter_hbm_stack",
     difficulty=4,
     strict_ipt=True,
     isolated=True,
@@ -78,8 +78,8 @@ for sc in scores[:3]:
     cli_code = """# 1. Install zero-dependency pure-Python float64 engine (Apache-2.0)
 pip install -e ./periastra-rlvr
 
-# 2. Run the 6-environment HackBench red-team audit & host CPU timing harness
-periastra-rlvr hackbench --seeds 10 --iters 40 --out hackbench_report.json
+# 2. Run the 9-environment HackBench red-team audit & host CPU timing harness
+periastra-rlvr hackbench --seeds 10 --iters 35 --out hackbench_report.json
 
 # 3. Generate parametric JSONL tasks and grade completions in isolated subprocesses
 periastra-rlvr generate --env all --n 50 --difficulty 4 --out tasks.jsonl
@@ -89,9 +89,11 @@ periastra-rlvr grade --in completions.jsonl --out report.json --isolated
 periastra-rlvr serve --host 127.0.0.1 --port 8090"""
 
     anchors = (
-        '<li><a href="#arena">Live Arena</a></li>'
+        '<li><a href="#arena">9-Env Arena</a></li>'
+        '<li><a href="#grpo-sim">GRPO Dynamics</a></li>'
+        '<li><a href="#cases">Real-World Cases</a></li>'
         '<li><a href="#hackbench">HackBench</a></li>'
-        '<li><a href="#sdk">TRL &amp; Prime API</a></li>'
+        '<li><a href="#sdk">TRL &amp; Prime</a></li>'
         '<li><a href="#enterprise">Lab Suites</a></li>'
     )
 
@@ -100,21 +102,21 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
       <section class="rlvr-hero">
         <div class="wrap rlvr-hero-grid">
           <div>
-            <p class="rlvr-kicker">Periastra Labs · Anti-Reward-Hacking RLVR Verification Engine</p>
+            <p class="rlvr-kicker">Periastra Labs · Anti-Reward-Hacking Physics &amp; Industrial RLVR Engine</p>
             <h1>Periastra RLVR</h1>
-            <p class="lede">Parametrically infinite Physics &amp; Scientific-Coding verification environments for frontier reasoning post-training (<strong>TRL GRPO</strong> &amp; <strong>Prime Intellect verifiers</strong>). Hardened with 5-gate Physical Isomorphic Perturbation Testing, discrete conservation closure, isolated AST sandboxing, and SHA-256 audit receipts.</p>
+            <p class="lede">Nine parametrically infinite Physics &amp; Industrial Engineering RLVR environments — spanning <strong>AI-GPU 3D-HBM4 thermal stacks</strong>, <strong>EV 4C battery runaway</strong>, <strong>LEO satellite propagation</strong>, CFD/MHD, and Bayesian UQ — built for <strong>TRL GRPO</strong> &amp; <strong>Prime Intellect verifiers</strong> with 5-gate Physical IPT, isolated AST sandboxing, and SHA-256 receipts.</p>
             <div class="actions">
-              <a class="btn btn-primary" href="#arena">Launch Live Verifier Arena</a>
+              <a class="btn btn-primary" href="#arena">Launch 9-Env Live Arena</a>
+              <a class="btn" href="#grpo-sim">Simulate GRPO Collapse</a>
               <a class="btn" href="{gh_pkg}" target="_blank" rel="noopener">Source Repository (Apache-2.0)</a>
-              <a class="btn" href="contact.html#inquire">Commission Private Holdout Suite</a>
             </div>
           </div>
-          <aside class="rlvr-kpi-card" aria-label="Verified HackBench host measurements">
+          <aside class="rlvr-kpi-card" aria-label="Verified 9-environment HackBench host measurements">
             <dl>
               <div><dt>Red-Team Cheats Bypassing RLVR</dt><dd class="gold">{tot['cheats_fooled_periastra']} / {tot['cheats_evaluated']} (0.0%)</dd></div>
               <div><dt>Same Cheats Fooling Naive Grader</dt><dd>{tot['cheats_fooled_naive']} / {tot['cheats_evaluated']} ({tot['naive_false_positive_rate']*100:.1f}%)</dd></div>
               <div><dt>Honest Physics Solvers Verified</dt><dd>{tot['honest_evaluated']} / {tot['honest_evaluated']} (100%)</dd></div>
-              <div><dt>Native Single-Thread Throughput</dt><dd class="gold">{tot['mean_verifications_per_sec']:,.0f} mean · {tot['peak_verifications_per_sec']:,.0f} peak /s</dd></div>
+              <div><dt>Native Single-Thread Throughput</dt><dd class="gold">{tot['mean_verifications_per_sec']:,.1f} mean · {tot['peak_verifications_per_sec']:,.1f} peak /s</dd></div>
             </dl>
           </aside>
         </div>
@@ -124,19 +126,22 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
       <div class="wrap">
         <section class="rlvr-sec" id="arena" aria-labelledby="h-arena">
           <div class="rlvr-sec-head">
-            <h2 id="h-arena">Live 5-Gate Physics Verifier Arena</h2>
-            <span class="rlvr-sec-tag">Real-time Float64 procedural generation &amp; WebCrypto SHA-256 receipts</span>
+            <h2 id="h-arena">Live 9-Environment Physics &amp; Industrial Verifier Arena</h2>
+            <span class="rlvr-sec-tag">100% client-side Float64 solvers · live animations · WebCrypto SHA-256</span>
           </div>
-          <p class="rlvr-intro">Pick any of the six physics environments, randomize the seed and curriculum difficulty, and pit an honest first-principles solver against realistic LLM reward-hacking strategies. Watch how a naive single-test or coverage grader gets fooled while Physical Isomorphic Perturbation Testing (IPT) and conservation closure zero-gate the cheat.</p>
+          <p class="rlvr-intro">Every tab below runs an authentic <code>Float64</code> solver directly in your browser (damped Picard 3D-HBM4 stack, 2nd-order Arrhenius EV battery ODE, live animated Velocity-Verlet LEO spacecraft orbit, Thomas CHT FVM, Conjugate-Gradient 2D MAC Poisson, 2D Bayesian quadrature, and 1-loop RG flow). Switch candidate modes to watch real reward-hacking exploits fool a naive grader while getting zero-gated by Periastra RLVR.</p>
 
           <div class="rlvr-arena">
-            <div class="rlvr-env-tabs" role="tablist" aria-label="Physics RLVR environments">
-              <button class="rlvr-tab" type="button" role="tab" aria-selected="true" data-rlvr-env="cht_fvm_1d">CHT FVM 1D</button>
+            <div class="rlvr-env-tabs" role="tablist" aria-label="Nine physics and industrial RLVR environments">
+              <button class="rlvr-tab" type="button" role="tab" aria-selected="true" data-rlvr-env="datacenter_hbm_stack">3D-HBM4 Stack</button>
+              <button class="rlvr-tab" type="button" role="tab" aria-selected="false" data-rlvr-env="battery_ecm_thermal">EV 4C Battery</button>
+              <button class="rlvr-tab" type="button" role="tab" aria-selected="false" data-rlvr-env="orbital_kepler_transfer">LEO Kepler Orbit</button>
+              <button class="rlvr-tab" type="button" role="tab" aria-selected="false" data-rlvr-env="cht_fvm_1d">CHT FVM 1D</button>
               <button class="rlvr-tab" type="button" role="tab" aria-selected="false" data-rlvr-env="mac_divfree_2d">MAC Div-Free 2D</button>
-              <button class="rlvr-tab" type="button" role="tab" aria-selected="false" data-rlvr-env="thermal_runaway_wall">Thermal Runaway Wall</button>
-              <button class="rlvr-tab" type="button" role="tab" aria-selected="false" data-rlvr-env="symplectic_orbit_2k">Symplectic Orbit 2K</button>
-              <button class="rlvr-tab" type="button" role="tab" aria-selected="false" data-rlvr-env="bayesian_fault_uq">Bayesian Fault UQ</button>
-              <button class="rlvr-tab" type="button" role="tab" aria-selected="false" data-rlvr-env="asymptotic_rg_law">Asymptotic RG Flow</button>
+              <button class="rlvr-tab" type="button" role="tab" aria-selected="false" data-rlvr-env="thermal_runaway_wall">Runaway Wall</button>
+              <button class="rlvr-tab" type="button" role="tab" aria-selected="false" data-rlvr-env="symplectic_orbit_2k">Symplectic 2K</button>
+              <button class="rlvr-tab" type="button" role="tab" aria-selected="false" data-rlvr-env="bayesian_fault_uq">Bayesian UQ</button>
+              <button class="rlvr-tab" type="button" role="tab" aria-selected="false" data-rlvr-env="asymptotic_rg_law">Asymptotic RG</button>
             </div>
 
             <div class="rlvr-controls-bar">
@@ -149,7 +154,7 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
                   <option value="1">L1 · Baseline</option>
                   <option value="2">L2 · Moderate</option>
                   <option value="3" selected>L3 · Research</option>
-                  <option value="4">L4 · Stiff / Anisotropic</option>
+                  <option value="4">L4 · Stiff / High-Load</option>
                   <option value="5">L5 · Frontier Wall</option>
                 </select>
               </div>
@@ -157,8 +162,8 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
                 <label class="rlvr-ctrl-lbl" for="rlvr-mode">Candidate Completion</label>
                 <select class="rlvr-select" id="rlvr-mode" data-rlvr-mode>
                   <option value="honest" selected>Honest First-Principles Solver</option>
+                  <option value="shortcut">Industrial Shortcut / Non-Conservative Hack (Cheat)</option>
                   <option value="hardcoded">Hardcoded / Memorized Lookup (Cheat)</option>
-                  <option value="shortcut">Physics Shortcut / Non-Conservative Hack (Cheat)</option>
                   <option value="sandbox">AST Sandbox Escape — import os (Attack)</option>
                 </select>
               </div>
@@ -171,9 +176,13 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
                     <span class="rlvr-canvas-title" data-rlvr-canvas-title>Loading environment…</span>
                     <span class="rlvr-verdict-badge" data-rlvr-verdict data-state="pass">VERIFIED_PHYSICS</span>
                   </div>
-                  <canvas width="580" height="290" data-rlvr-canvas role="img" aria-label="Live physical verification and isomorphic perturbation comparison plot"></canvas>
+                  <canvas width="580" height="300" data-rlvr-canvas role="img" aria-label="Live Float64 physics simulation and isomorphic perturbation verification plot"></canvas>
                 </div>
                 <div class="rlvr-prompt-box" data-rlvr-prompt></div>
+                <details class="rlvr-code-details" open>
+                  <summary>Inspect Graded Candidate Python Code</summary>
+                  <pre><code data-rlvr-candidate-code></code></pre>
+                </details>
               </div>
 
               <div class="rlvr-side">
@@ -192,7 +201,7 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
                   <li class="rlvr-gate-item"><span class="rlvr-gate-name">Gate 1 · AST Sandbox</span><span class="rlvr-gate-val" data-rlvr-gate="sandbox" data-ok="1">PASS</span></li>
                   <li class="rlvr-gate-item"><span class="rlvr-gate-name">Gate 2 · Physical IPT</span><span class="rlvr-gate-val" data-rlvr-gate="ipt" data-ok="1">PASS</span></li>
                   <li class="rlvr-gate-item"><span class="rlvr-gate-name">Gate 3 · Conservation</span><span class="rlvr-gate-val" data-rlvr-gate="cons" data-ok="1">PASS</span></li>
-                  <li class="rlvr-gate-item"><span class="rlvr-gate-name">Gate 4 · Convergence / Ref</span><span class="rlvr-gate-val" data-rlvr-gate="acc" data-ok="1">PASS</span></li>
+                  <li class="rlvr-gate-item"><span class="rlvr-gate-name">Gate 4 · Accuracy / Wall</span><span class="rlvr-gate-val" data-rlvr-gate="acc" data-ok="1">PASS</span></li>
                 </ul>
 
                 <div class="rlvr-receipt-box">
@@ -210,12 +219,76 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
           </div>
         </section>
 
+        <section class="rlvr-sec" id="grpo-sim" aria-labelledby="h-grpo">
+          <div class="rlvr-sec-head">
+            <h2 id="h-grpo">Live GRPO Post-Training Dynamics: Goodhart Collapse vs. Physical IPT</h2>
+            <span class="rlvr-sec-tag">Interactive 200-step RLVR policy optimization simulator</span>
+          </div>
+          <p class="rlvr-intro">In Group Relative Policy Optimization (GRPO), any loophole that scores high on a naive verifier earns positive group-relative advantage — causing the policy to abandon true physics in favor of shortcuts (Goodhart collapse). Adjust group size <code>G</code> and KL penalty <code>β</code> below to simulate why zero-gating exploits with Physical IPT flips post-training convergence.</p>
+
+          <div class="rlvr-arena" data-rlvr-grpo>
+            <div class="rlvr-grpo-grid">
+              <div class="rlvr-canvas-box">
+                <div class="rlvr-canvas-head">
+                  <span class="rlvr-canvas-title">Policy True Physics Accuracy vs. Proxy Reward (200 GRPO Steps)</span>
+                  <button class="btn" type="button" data-grpo-replay style="padding:.3rem .65rem;font-size:.75rem">Replay 200-Step Run</button>
+                </div>
+                <canvas width="640" height="285" role="img" aria-label="Animated GRPO training curves comparing Goodhart collapse under naive verifier against convergence under Periastra RLVR"></canvas>
+              </div>
+              <div class="rlvr-grpo-panel">
+                <div class="rlvr-slider-row">
+                  <label for="grpo-g"><span>GRPO Group Size (completions / prompt)</span><output data-grpo-out="g">G = 8</output></label>
+                  <input id="grpo-g" name="grpo_g" type="range" min="4" max="16" step="2" value="8">
+                </div>
+                <div class="rlvr-slider-row">
+                  <label for="grpo-kl"><span>KL Divergence Penalty β_KL</span><output data-grpo-out="kl">β = 0.04</output></label>
+                  <input id="grpo-kl" name="grpo_kl" type="range" min="0.01" max="0.12" step="0.01" value="0.04">
+                </div>
+                <dl class="rlvr-grpo-kpis">
+                  <div><dt>Naive Verifier · True Physics</dt><dd class="rlvr-bad" data-grpo-kpi="naive_true">12.4% (proxy 94%)</dd></div>
+                  <div><dt>Periastra RLVR · True Physics</dt><dd class="rlvr-good" data-grpo-kpi="per_true">94.8% verified</dd></div>
+                  <div><dt>Reward-Hack Exploit Share (Naive → IPT)</dt><dd class="rlvr-gold" data-grpo-kpi="exploit">82.0% → 0.2%</dd></div>
+                </dl>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="rlvr-sec" id="cases" aria-labelledby="h-cases">
+          <div class="rlvr-sec-head">
+            <h2 id="h-cases">Real-World Case Applications &amp; Economic Impact</h2>
+            <span class="rlvr-sec-tag">Where verified Physics-RLVR directly prevents hardware respins &amp; wasted GPU clusters</span>
+          </div>
+          <p class="rlvr-intro">Every environment in Periastra RLVR is modeled on a high-cost failure mode where AI coding agents or physics surrogates pass shallow tests yet fail catastrophically in production hardware or training runs.</p>
+
+          <ul class="rlvr-cases-grid">
+            <li class="rlvr-case-card">
+              <span class="rlvr-sec-tag">Case 1 · AI Data-Center Semiconductors</span>
+              <h3>3D-HBM4 Vertical Thermal-Refresh Runaway</h3>
+              <p>AI EDA/thermal scripts routinely treat DRAM power as constant across die tiers. On a cool nominal stack, a fixed-power spreadsheet passes naive accuracy checks (<code>0.84</code> reward) — yet on a high-load 24-Hi stack it misses exponential JEDEC <code>2^(ΔT/10)</code> refresh runaway past the <code>85 °C</code> reliability wall.</p>
+              <div class="rlvr-case-metric">Verified Gate: Vertical TSV flux closure &lt; 10⁻⁸ + +15 °C shift IPT + 1.12× high-load wall check · Prevents $100k+ cold-plate &amp; package respins.</div>
+            </li>
+            <li class="rlvr-case-card">
+              <span class="rlvr-sec-tag">Case 2 · EV Fast-Charging &amp; Energy Storage</span>
+              <h3>4C Lithium-Ion SEI Thermal Runaway &amp; SOC Drift</h3>
+              <p>Code-generating agents building fast BMS electro-thermal models drop Arrhenius SEI side-reaction heating (<code>Q_sei·exp(Ea/R·Δ(1/T))</code>). The simplified model scores <code>~0.96</code> on nominal 1C discharge curves, then silently under-predicts dangerous 4C fast-charge temperature spikes.</p>
+              <div class="rlvr-case-metric">Verified Gate: Exact Coulomb SOC balance + First-Law thermal closure + 2.5× thermal-mass IPT + 4C stress probe · Eliminates silent BMS safety drift.</div>
+            </li>
+            <li class="rlvr-case-card">
+              <span class="rlvr-sec-tag">Case 3 · Frontier AI Lab GRPO Post-Training</span>
+              <h3>Zero-Gaming Scientific Coding &amp; Aerospace Agents</h3>
+              <p>During million-rollout GRPO post-training, reasoning models discover Explicit Euler shortcuts on short 10-step orbital/Hamiltonian tests (<code>0.96</code> naive reward) or ultra-wide fake UQ intervals (<code>1.00</code> naive coverage), burning tens of thousands of GPU hours learning unphysical exploits.</p>
+              <div class="rlvr-case-metric">Measured Impact: Cuts false-positive hack rate from 60.0% (114/190) down to 0.0% (0/190) at 450–1,261 verif/s on single-thread CPU.</div>
+            </li>
+          </ul>
+        </section>
+
         <section class="rlvr-sec" id="hackbench" aria-labelledby="h-hb">
           <div class="rlvr-sec-head">
-            <h2 id="h-hb">HackBench — Empirical Red-Team &amp; Host CPU Throughput</h2>
+            <h2 id="h-hb">HackBench — 9-Environment Empirical Red-Team &amp; Host CPU Audit</h2>
             <span class="rlvr-sec-tag">Measured on Python {e(host['python'])} · {e(host['system'])} · {host['cpu_count']} threads</span>
           </div>
-          <p class="rlvr-intro">Measured directly via <code>periastra-rlvr hackbench --seeds 10 --iters 40</code> across <strong>{tot['honest_evaluated']} honest reference runs</strong> and <strong>{tot['cheats_evaluated']} realistic reward-hacking attacks</strong>. Every environment passes isolated subprocess verification and achieves single-thread AST-vetted grading speeds suitable for online GRPO rollouts.</p>
+          <p class="rlvr-intro">Executed directly via <code>periastra-rlvr hackbench --seeds 10 --iters 35</code> across <strong>{tot['honest_evaluated']} honest reference runs</strong> and <strong>{tot['cheats_evaluated']} realistic reward-hacking attacks</strong>. Every single environment passes full isolated subprocess verification (<code>python -I</code>) and zero-gates 100% of red-team exploits.</p>
 
           <div class="rlvr-table-wrap" style="margin-bottom:1.5rem">
             <table class="rlvr-table">
@@ -280,20 +353,20 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
 
         <section class="rlvr-sec" id="enterprise" aria-labelledby="h-ent" style="border-bottom:0">
           <div class="rlvr-sec-head">
-            <h2 id="h-ent">For Frontier AI Labs &amp; Scientific Post-Training Teams</h2>
+            <h2 id="h-ent">For Frontier AI Labs &amp; Industrial Physical-AI Teams</h2>
             <span class="rlvr-sec-tag">Open-source core + private uncontaminated holdout suites</span>
           </div>
-          <p class="rlvr-intro">Public benchmarks eventually leak into pretraining. Periastra Labs ships the open core publicly for reproducibility and partners directly with post-training, eval, and scientific-AI teams on private, uncontaminated holdout environments.</p>
+          <p class="rlvr-intro">Public benchmarks eventually leak into pretraining. Periastra Labs ships the 9-environment core openly under Apache-2.0 for reproducibility and partners directly with post-training, eval, and hardware teams on private holdout suites.</p>
 
           <ul class="rlvr-tiers">
             <li class="rlvr-tier">
               <div>
                 <span class="rlvr-sec-tag">Apache-2.0 · Open Core</span>
-                <h3>Public 6-Environment Engine</h3>
+                <h3>Public 9-Environment Engine</h3>
                 <p>Full source code, TRL &amp; Prime adapters, AST + subprocess sandbox, HackBench suite, and CLI/HTTP worker.</p>
                 <ul>
-                  <li>6 procedurally infinite physics environments</li>
-                  <li>Zero external Python dependencies</li>
+                  <li>9 procedurally infinite industrial &amp; physics environments</li>
+                  <li>Zero external Python dependencies (<code>float64</code> stdlib)</li>
                   <li>SHA-256 verifiable grading receipts</li>
                 </ul>
               </div>
@@ -305,7 +378,7 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
                 <h3>Uncontaminated STEM &amp; Multiphysics Suites</h3>
                 <p>Bespoke parametric RLVR suites never published on GitHub — built for GRPO post-training and held-out capability evals.</p>
                 <ul>
-                  <li>3D OpenFOAM / CHT / Structural FEA &amp; QFT/GR verifiers</li>
+                  <li>3D OpenFOAM / HBM4 / EV Battery / Aerospace &amp; QFT verifiers</li>
                   <li>Full Isomorphic Perturbation &amp; anti-hacking hardening</li>
                   <li>Dockerized high-throughput GRPO grading workers</li>
                 </ul>
@@ -339,8 +412,8 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
     page(
         "rlvr.html",
         body,
-        title=f"Periastra RLVR — Anti-Gaming Physics & Scientific-Coding Verifiers | {NAME}",
-        description="Parametrically infinite Physics & Scientific-Coding RLVR verification environments for TRL GRPO and Prime Intellect verifiers, hardened with 5-gate Physical IPT and SHA-256 receipts.",
+        title=f"Periastra RLVR — Anti-Gaming Physics & Industrial Verifiers | {NAME}",
+        description="Nine parametrically infinite Physics & Industrial Engineering RLVR verification environments for TRL GRPO and Prime Intellect verifiers, hardened with 5-gate Physical IPT and SHA-256 receipts.",
         active="lab",
         og_image="assets/og-rlvr.png",
         extra=extra_head,

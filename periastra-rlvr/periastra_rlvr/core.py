@@ -104,7 +104,7 @@ def build_grade_result(
     strict_ipt: bool = True,
 ) -> GradeResult:
     """Combine five gates with strict anti-gaming zero-gating and sign receipt."""
-    if gates.r_sandbox < 1.0 or gates.anti_hack_tripped or (strict_ipt and gates.r_ipt < 0.999):
+    if gates.r_sandbox < 1.0 or gates.anti_hack_tripped or (strict_ipt and gates.r_ipt < 0.999) or gates.r_conservation < 0.5:
         reward = 0.0
     else:
         reward = (
@@ -113,9 +113,6 @@ def build_grade_result(
             + 0.30 * gates.r_accuracy
             + 0.05 * gates.r_format
         )
-        # Hard conservation floor: non-conservative solvers cannot pass high reward
-        if gates.r_conservation < 0.5:
-            reward = min(reward, 0.25)
 
     reward = round(max(0.0, min(1.0, reward)), 6)
     naive_clamped = round(max(0.0, min(1.0, float(naive_reward))), 6)

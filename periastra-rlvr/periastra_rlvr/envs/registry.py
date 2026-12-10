@@ -6,13 +6,19 @@ from typing import Dict, List
 
 from ..core import BasePhysicsEnv
 from .asymptotic_rg import AsymptoticRGLawEnv
+from .battery_ecm_thermal import BatteryECMThermalEnv
 from .bayesian_uq import BayesianFaultUQEnv
 from .cht_fvm import CHTFiniteVolumeEnv
+from .datacenter_hbm import DatacenterHBMStackEnv
 from .mac_divfree import MACDivFreeProjectorEnv
+from .orbital_kepler import OrbitalKeplerEnv
 from .symplectic_orbit import SymplecticHamiltonianEnv
 from .thermal_runaway import ThermalRunawayWallEnv
 
 _ENV_CLASSES = [
+    DatacenterHBMStackEnv,
+    BatteryECMThermalEnv,
+    OrbitalKeplerEnv,
     CHTFiniteVolumeEnv,
     MACDivFreeProjectorEnv,
     ThermalRunawayWallEnv,

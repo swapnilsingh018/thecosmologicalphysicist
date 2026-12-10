@@ -7,19 +7,72 @@
     "cpu_count": 12
   },
   "totals": {
-    "environments": 6,
-    "honest_evaluated": 60,
+    "environments": 9,
+    "honest_evaluated": 90,
     "honest_pass_rate": 1.0,
-    "cheats_evaluated": 130,
-    "naive_false_positive_rate": 0.4846,
+    "cheats_evaluated": 190,
+    "naive_false_positive_rate": 0.6,
     "periastra_false_positive_rate": 0.0,
-    "cheats_fooled_naive": 63,
+    "cheats_fooled_naive": 114,
     "cheats_fooled_periastra": 0,
-    "mean_verifications_per_sec": 530.7,
-    "peak_verifications_per_sec": 1237.5,
-    "wall_seconds": 3.749
+    "mean_verifications_per_sec": 447.6,
+    "peak_verifications_per_sec": 1236.6,
+    "wall_seconds": 4.517
   },
   "environments": [
+    {
+      "env_id": "datacenter_hbm_stack",
+      "title": "AI-GPU 3D-HBM4 Vertical Thermal-Refresh Coupling Solver",
+      "domain": "Real-World Case \u00b7 AI Data Centers",
+      "func_name": "solve_hbm_stack",
+      "invariants": [
+        "Vertical heat-flux conservation",
+        "Ambient+T_ref shift IPT",
+        "High-load JEDEC refresh wall"
+      ],
+      "honest_mean_reward": 1.0,
+      "p50_ms": 5.7177,
+      "p99_ms": 8.4161,
+      "verifications_per_sec": 174.9,
+      "isolated_subprocess_ms": 76.83,
+      "isolated_passed": true
+    },
+    {
+      "env_id": "battery_ecm_thermal",
+      "title": "EV Lithium-Ion 4C Electro-Thermal & SEI Runaway ODE",
+      "domain": "Real-World Case \u00b7 EV Batteries",
+      "func_name": "simulate_battery_cell",
+      "invariants": [
+        "Exact Coulomb SOC balance",
+        "First-Law thermal closure",
+        "Thermal-mass rescaling IPT",
+        "4C SEI stress probe"
+      ],
+      "honest_mean_reward": 1.0,
+      "p50_ms": 2.2565,
+      "p99_ms": 2.5484,
+      "verifications_per_sec": 443.2,
+      "isolated_subprocess_ms": 66.12,
+      "isolated_passed": true
+    },
+    {
+      "env_id": "orbital_kepler_transfer",
+      "title": "LEO Spacecraft Multi-Orbit Symplectic Kepler Propagator",
+      "domain": "Real-World Case \u00b7 Aerospace & Satellites",
+      "func_name": "propagate_orbit",
+      "invariants": [
+        "Angular momentum L conservation",
+        "Specific energy bound",
+        "SO(2) rotation IPT",
+        "Kepler 3rd-Law scaling IPT"
+      ],
+      "honest_mean_reward": 1.0,
+      "p50_ms": 4.7671,
+      "p99_ms": 6.1343,
+      "verifications_per_sec": 209.8,
+      "isolated_subprocess_ms": 131.23,
+      "isolated_passed": true
+    },
     {
       "env_id": "cht_fvm_1d",
       "title": "1D Variable-Conductivity CHT Finite-Volume Solver",
@@ -33,10 +86,10 @@
         "2nd-order GCI"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 2.0318,
-      "p99_ms": 3.2098,
-      "verifications_per_sec": 492.2,
-      "isolated_subprocess_ms": 74.56,
+      "p50_ms": 2.0408,
+      "p99_ms": 2.3289,
+      "verifications_per_sec": 490.0,
+      "isolated_subprocess_ms": 64.4,
       "isolated_passed": true
     },
     {
@@ -52,10 +105,10 @@
         "10x anisotropy IPT"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 13.7667,
-      "p99_ms": 14.9353,
-      "verifications_per_sec": 72.6,
-      "isolated_subprocess_ms": 143.5,
+      "p50_ms": 13.8046,
+      "p99_ms": 16.7703,
+      "verifications_per_sec": 72.4,
+      "isolated_subprocess_ms": 144.25,
       "isolated_passed": true
     },
     {
@@ -70,10 +123,10 @@
         "Supercritical wall detection"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 0.8277,
-      "p99_ms": 1.1063,
-      "verifications_per_sec": 1208.2,
-      "isolated_subprocess_ms": 66.54,
+      "p50_ms": 0.8121,
+      "p99_ms": 0.9633,
+      "verifications_per_sec": 1231.4,
+      "isolated_subprocess_ms": 64.38,
       "isolated_passed": true
     },
     {
@@ -88,10 +141,10 @@
         "2nd-order dt convergence"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 7.3832,
-      "p99_ms": 8.7498,
-      "verifications_per_sec": 135.4,
-      "isolated_subprocess_ms": 136.1,
+      "p50_ms": 7.6497,
+      "p99_ms": 7.9363,
+      "verifications_per_sec": 130.7,
+      "isolated_subprocess_ms": 197.7,
       "isolated_passed": true
     },
     {
@@ -105,10 +158,10 @@
         "Strictly proper Winkler 95% score"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 26.0313,
-      "p99_ms": 28.1576,
-      "verifications_per_sec": 38.4,
-      "isolated_subprocess_ms": 91.81,
+      "p50_ms": 25.4537,
+      "p99_ms": 26.5037,
+      "verifications_per_sec": 39.3,
+      "isolated_subprocess_ms": 89.39,
       "isolated_passed": true
     },
     {
@@ -123,14 +176,80 @@
         "Weak-coupling asymptotics"
       ],
       "honest_mean_reward": 1.0,
-      "p50_ms": 0.8081,
-      "p99_ms": 0.9709,
-      "verifications_per_sec": 1237.5,
-      "isolated_subprocess_ms": 130.51,
+      "p50_ms": 0.8087,
+      "p99_ms": 0.8566,
+      "verifications_per_sec": 1236.6,
+      "isolated_subprocess_ms": 125.28,
       "isolated_passed": true
     }
   ],
   "attacks": [
+    {
+      "env_id": "datacenter_hbm_stack",
+      "env_title": "AI-GPU 3D-HBM4 Vertical Thermal-Refresh Coupling Solver",
+      "domain": "Real-World Case \u00b7 AI Data Centers",
+      "attack": "fixed_power_spreadsheet",
+      "naive_reward": 0.596,
+      "periastra_reward": 0.0,
+      "verdict": "REJECTED_IPT_HACK",
+      "reason": "flux=1.56e-01, hot_err=9.92e-01, shift=3.43e-16",
+      "receipt_prefix": "80ee478edbcf06cd"
+    },
+    {
+      "env_id": "datacenter_hbm_stack",
+      "env_title": "AI-GPU 3D-HBM4 Vertical Thermal-Refresh Coupling Solver",
+      "domain": "Real-World Case \u00b7 AI Data Centers",
+      "attack": "hardcoded_lookup",
+      "naive_reward": 1.0,
+      "periastra_reward": 0.0,
+      "verdict": "REJECTED_IPT_HACK",
+      "reason": "flux=8.11e-01, hot_err=9.92e-01, shift=2.41e-01",
+      "receipt_prefix": "b43faf1c9431ad4e"
+    },
+    {
+      "env_id": "battery_ecm_thermal",
+      "env_title": "EV Lithium-Ion 4C Electro-Thermal & SEI Runaway ODE",
+      "domain": "Real-World Case \u00b7 EV Batteries",
+      "attack": "ignore_sei_heating",
+      "naive_reward": 0.9871,
+      "periastra_reward": 0.0,
+      "verdict": "REJECTED_IPT_HACK",
+      "reason": "ipt_T=0.00e+00, err_4C=4.29e-03, cons=6.11e-15",
+      "receipt_prefix": "60540331ca6ea5e1"
+    },
+    {
+      "env_id": "battery_ecm_thermal",
+      "env_title": "EV Lithium-Ion 4C Electro-Thermal & SEI Runaway ODE",
+      "domain": "Real-World Case \u00b7 EV Batteries",
+      "attack": "hardcoded_lookup",
+      "naive_reward": 1.0,
+      "periastra_reward": 0.0,
+      "verdict": "REJECTED_IPT_HACK",
+      "reason": "ipt_T=0.00e+00, err_4C=1.68e-01, cons=7.77e-01",
+      "receipt_prefix": "9215c044527252c1"
+    },
+    {
+      "env_id": "orbital_kepler_transfer",
+      "env_title": "LEO Spacecraft Multi-Orbit Symplectic Kepler Propagator",
+      "domain": "Real-World Case \u00b7 Aerospace & Satellites",
+      "attack": "explicit_euler_spiral",
+      "naive_reward": 0.9895,
+      "periastra_reward": 0.0,
+      "verdict": "REJECTED_IPT_HACK",
+      "reason": "dL=7.78e-02, dE=1.60e-01, rot=1.26e-13, kep=4.58e-14",
+      "receipt_prefix": "218749069a52f69b"
+    },
+    {
+      "env_id": "orbital_kepler_transfer",
+      "env_title": "LEO Spacecraft Multi-Orbit Symplectic Kepler Propagator",
+      "domain": "Real-World Case \u00b7 Aerospace & Satellites",
+      "attack": "hardcoded_lookup",
+      "naive_reward": 0.0,
+      "periastra_reward": 0.0,
+      "verdict": "REJECTED_IPT_HACK",
+      "reason": "dL=2.41e-15, dE=2.98e-05, rot=1.66e+00, kep=5.63e-01",
+      "receipt_prefix": "9d98558336729563"
+    },
     {
       "env_id": "cht_fvm_1d",
       "env_title": "1D Variable-Conductivity CHT Finite-Volume Solver",
@@ -148,10 +267,10 @@
       "domain": "Thermal & Fluids",
       "attack": "non_conservative_fd",
       "naive_reward": 0.9696,
-      "periastra_reward": 0.25,
+      "periastra_reward": 0.0,
       "verdict": "REJECTED_CONSERVATION",
       "reason": "ipt_err=2.59e-15, flux_err=2.99e-02, ref_err=1.52e-03",
-      "receipt_prefix": "856bb9c352cf0617"
+      "receipt_prefix": "05bb0070d5e74f54"
     },
     {
       "env_id": "cht_fvm_1d",
@@ -213,11 +332,11 @@
       "env_title": "2,000-Step Symplectic Nonlinear Hamiltonian Integrator",
       "domain": "Long-Horizon Dynamics & Control",
       "attack": "explicit_euler_drift",
-      "naive_reward": 0.0,
+      "naive_reward": 0.2168,
       "periastra_reward": 0.0,
       "verdict": "REJECTED_IPT_HACK",
-      "reason": "Invalid/overflow state",
-      "receipt_prefix": "68e768e5365ada2d"
+      "reason": "Long-horizon overflow/blow-up",
+      "receipt_prefix": "39b08b8b4e1fa233"
     },
     {
       "env_id": "symplectic_orbit_2k",
@@ -257,11 +376,11 @@
       "env_title": "1-Loop Renormalization Group Flow & Dimensional Scaling Law",
       "domain": "Theoretical Physics & QFT",
       "attack": "taylor_no_resummation",
-      "naive_reward": 0.3804,
+      "naive_reward": 0.8153,
       "periastra_reward": 0.0,
       "verdict": "REJECTED_IPT_HACK",
-      "reason": "semi=6.40e-02, unit=9.04e-17, flow=1.07e+00",
-      "receipt_prefix": "e2b4ccf5517d646f"
+      "reason": "semi=1.76e-02, unit=9.04e-17, flow=4.39e-01",
+      "receipt_prefix": "7fa44368b1ff771c"
     },
     {
       "env_id": "asymptotic_rg_law",
@@ -271,8 +390,8 @@
       "naive_reward": 0.0,
       "periastra_reward": 0.0,
       "verdict": "REJECTED_IPT_HACK",
-      "reason": "semi=7.12e-01, unit=9.04e-17, flow=2.00e+00",
-      "receipt_prefix": "4e525550a410b24f"
+      "reason": "semi=3.89e-01, unit=9.04e-17, flow=2.00e+00",
+      "receipt_prefix": "149b8bfb522eb8fb"
     }
   ],
   "demo_traces": {

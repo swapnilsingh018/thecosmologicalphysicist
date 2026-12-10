@@ -40,8 +40,8 @@ class AsymptoticRGLawEnv(BasePhysicsEnv):
         b0 = round(sign * rng.uniform(2.5, 9.5), 4)
         mu0 = round(rng.uniform(45.0, 250.0), 3)
         alpha0 = round(rng.uniform(0.06, 0.14), 5)
-        # Choose mu safely away from Landau/IR pole while giving strong nonlinear running
-        log_ratio = rng.uniform(1.2, 2.8) if sign < 0 else rng.uniform(0.6, 1.8)
+        # Choose mu safely away from Landau/IR pole while producing clear resummed vs Taylor separation
+        log_ratio = rng.uniform(0.75, 1.45) if sign < 0 else rng.uniform(0.45, 1.05)
         mu = round(mu0 * math.exp(log_ratio), 4)
         params = {"mu0": mu0, "alpha0": alpha0, "b0": b0}
         prompt = (

@@ -1165,6 +1165,49 @@
           ctx.fillStyle = '#fff5dc';
           ctx.beginPath(); ctx.arc(x, y, 2.8, 0, Math.PI * 2); ctx.fill();
         }
+      } else if (c.kind === 'rlvr') {
+        // Bespoke Periastra RLVR visual: 5-Gate Verification Ring + Dual GRPO Convergence vs Hack Collapse
+        const cx = w * 0.27, cy = h * 0.54, rx = Math.min(w * 0.17, 92), ry = Math.min(h * 0.34, 62);
+        // Subtle 5-gate concentric rings
+        for (let k = 0; k < 3; k++) {
+          ctx.strokeStyle = `rgba(244, 190, 87, ${(0.12 + k * 0.08).toFixed(2)})`;
+          ctx.lineWidth = k === 2 ? 1.5 : 0.9;
+          ctx.beginPath(); ctx.ellipse(cx, cy, rx * (0.65 + k * 0.2), ry * (0.65 + k * 0.2), 0.14, 0, Math.PI * 2); ctx.stroke();
+        }
+        // Orbiting symplectic spacecraft dot
+        const ang = t * 1.15;
+        const ox = cx + Math.cos(ang) * rx * 1.05, oy = cy + Math.sin(ang) * ry * 1.05;
+        ctx.fillStyle = '#fff5dc'; ctx.beginPath(); ctx.arc(ox, oy, 3.6, 0, Math.PI * 2); ctx.fill();
+        // Right half: Dual GRPO curve (Gold = Periastra RLVR True Physics rising, Coral dashed = Naive Goodhart collapse)
+        const gx0 = w * 0.50, gw = w * 0.44, gy0 = h * 0.80, gh = h * 0.56;
+        ctx.strokeStyle = 'rgba(244, 190, 87, 0.14)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(gx0, gy0 - gh); ctx.lineTo(gx0, gy0); ctx.lineTo(gx0 + gw, gy0); ctx.stroke();
+        // Naive collapse curve
+        ctx.strokeStyle = 'rgba(224, 109, 83, 0.72)'; ctx.lineWidth = 1.6; ctx.setLineDash([4, 3]);
+        ctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const u = i / 40;
+          const x = gx0 + u * gw;
+          const v = 0.18 + 0.34 * Math.sin(u * Math.PI * 0.8) * (1 - u * 0.65);
+          const y = gy0 - v * gh;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+        // Periastra RLVR monotonic rise
+        ctx.strokeStyle = '#f5c76e'; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 40; i++) {
+          const u = i / 40;
+          const x = gx0 + u * gw;
+          const v = 0.16 + 0.78 * (1 - Math.exp(-3.4 * u)) + 0.015 * Math.sin(u * 10 - t * 1.2);
+          const y = gy0 - v * gh;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        const prog = (t * 0.22) % 1;
+        const px = gx0 + prog * gw;
+        const py = gy0 - (0.16 + 0.78 * (1 - Math.exp(-3.4 * prog))) * gh;
+        ctx.fillStyle = '#fff7e2'; ctx.beginPath(); ctx.arc(px, py, 3.4, 0, Math.PI * 2); ctx.fill();
       }
     }
 
