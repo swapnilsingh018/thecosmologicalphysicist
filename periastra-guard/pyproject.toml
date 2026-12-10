@@ -4,15 +4,15 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "periastra-guard"
-version = "0.1.0"
-description = "Machine-exact conservation-law projectors, split-conformal OOD escalation gates, saddle-node wall monitors, and SHA-256 Physics Certificates for Physical AI."
+version = "0.2.0"
+description = "Double-precision conservation-law projectors, split-conformal escalation gates, saddle-node bifurcation monitors, CLI/HTTP runtime, and SHA-256 verification receipts."
 readme = "README.md"
-license = {text = "Apache-2.0"}
+license = {file = "LICENSE"}
 requires-python = ">=3.10"
 authors = [
   {name = "Swapnil Kumar Singh", email = "swapnilsingh.ph@gmail.com"}
 ]
-keywords = ["physical-ai", "scientific-ml", "neural-pde", "conservation-laws", "conformal-prediction", "multiphysics", "cfd", "mhd"]
+keywords = ["scientific-ml", "neural-pde", "conservation-laws", "conformal-prediction", "multiphysics", "cfd", "mhd"]
 classifiers = [
   "Development Status :: 4 - Beta",
   "Intended Audience :: Science/Research",
@@ -22,6 +22,9 @@ classifiers = [
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
 ]
 dependencies = []
+
+[project.scripts]
+periastra-guard = "periastra_guard.cli:main"
 
 [project.optional-dependencies]
 numpy = ["numpy>=1.24"]

@@ -1583,6 +1583,64 @@ body::before {
   align-items: center;
   gap: .75rem;
 }
+/* Bring-Your-Own-Data Client Utility */
+.lb-byod-panel {
+  margin-top: 1.15rem;
+  border: 1px solid rgba(244, 190, 87, .22);
+  background: linear-gradient(180deg, rgba(16, 13, 10, .9) 0%, rgba(9, 8, 7, .96) 100%);
+  padding: 1.25rem 1.35rem;
+}
+.lb-byod-panel[hidden] { display: none; }
+.lb-byod-presets {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .5rem .65rem;
+  margin-bottom: .9rem;
+  font: 400 .8rem/1.3 var(--sans);
+  color: var(--ink-3);
+}
+.lb-byod-lbl {
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+  font: 400 .8rem/1.3 var(--sans);
+  color: var(--ink-2);
+}
+.lb-byod-area,
+.lb-byod-num {
+  width: 100%;
+  background: #060505;
+  border: 1px solid rgba(244, 190, 87, .24);
+  color: var(--ink);
+  font: 400 .82rem/1.5 var(--mono);
+  padding: .6rem .75rem;
+  border-radius: 2px;
+}
+.lb-byod-area:focus,
+.lb-byod-num:focus {
+  outline: none;
+  border-color: var(--disk);
+}
+.lb-byod-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .85rem;
+  margin-top: .8rem;
+}
+:root[data-theme="light"] .lb-byod-panel {
+  background: #ffffff;
+  border-color: #dfd5c2;
+}
+:root[data-theme="light"] .lb-byod-area,
+:root[data-theme="light"] .lb-byod-num {
+  background: #faf6ee;
+  border-color: #d6cab4;
+  color: #161310;
+}
+@media (max-width: 720px) {
+  .lb-byod-inputs { grid-template-columns: minmax(0, 1fr); }
+}
 .lb-stress-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));

@@ -1,0 +1,43 @@
+{
+  "schema": "periastra.pdebench.canonical.v1",
+  "benchmarks": [
+    {
+      "id": "taylor_green_2d",
+      "name": "2D Taylor-Green Vortex (48\u00d748)",
+      "unconstrained_metric": "max |\u2207\u00b7u| = 3.429",
+      "guarded_metric": "dimless |\u2207\u00b7u| = 4.54e-17",
+      "unconstrained_val": 3.4293,
+      "guarded_val": 4.54e-17,
+      "guarantee": "Exact discrete de Rham solenoidality"
+    },
+    {
+      "id": "lid_cavity_2d",
+      "name": "2D Lid-Driven Cavity (32\u00d732 Non-Periodic)",
+      "unconstrained_metric": "Boundary slip & flux leak",
+      "guarded_metric": "|\u2207\u00b7u| = 1.42e-14 \u00b7 wall flux = 0.0e+00",
+      "guarded_val": 1.421e-14,
+      "boundary_flux_max": 0.0,
+      "guarantee": "Exact no-penetration walls + div-free interior"
+    },
+    {
+      "id": "conservation_1d_rollout",
+      "name": "1D Conservation Rollout (64 cells \u00b7 20 steps)",
+      "unconstrained_metric": "23.53% mass drift \u00b7 L2 = 0.1656",
+      "guarded_metric": "0.00e+00% drift \u00b7 L2 = 0.0221 (86.7% cut)",
+      "raw_mass_err_pct": 23.5269,
+      "proj_mass_err_pct": 0.0,
+      "raw_l2": 0.16563,
+      "proj_l2": 0.02207,
+      "guarantee": "Pythagorean L2 reduction + exact positivity"
+    },
+    {
+      "id": "beltrami_abc_3d",
+      "name": "3D Beltrami / ABC MHD Flow (16\u00b3 Yee)",
+      "unconstrained_metric": "Collocated \u2207\u00b7B \u2260 0 monopoles",
+      "guarded_metric": "max |\u2207\u00b7B| = 1.67e-15",
+      "guarded_val": 1.672e-15,
+      "guarantee": "Exact 3D non-periodic curl cochain identity"
+    }
+  ],
+  "sha256": "f633b34a38ca2ca2d8ab11d49e691a0c52084de818ba29a42427fd918124f08c"
+}

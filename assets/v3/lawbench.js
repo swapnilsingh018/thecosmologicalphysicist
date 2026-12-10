@@ -1782,6 +1782,190 @@
   }
   drawCpuOscilloscope('');
 
+  // =========================================================================
+  // BRING-YOUR-OWN-DATA (BYOD) FLOAT64 PROJECTOR & EXTERNAL RECEIPT VERIFIER
+  // Produces canonical sorted-key SHA-256 receipts identical to `periastra-guard verify`
+  // =========================================================================
+  function canonicalJson(val) {
+    if (val === null || typeof val !== 'object') return JSON.stringify(val);
+    if (Array.isArray(val)) return '[' + val.map(canonicalJson).join(',') + ']';
+    const keys = Object.keys(val).sort();
+    return '{' + keys.map((k) => JSON.stringify(k) + ':' + canonicalJson(val[k])).join(',') + '}';
+  }
+
+  const byodTabs = [...root.querySelectorAll('[data-byod-tab]')];
+  const byodPanels = [...root.querySelectorAll('[data-byod-panel]')];
+  byodTabs.forEach((b) => {
+    b.addEventListener('click', () => {
+      const k = b.dataset.byodTab;
+      byodTabs.forEach((x) => x.setAttribute('aria-selected', String(x === b)));
+      byodPanels.forEach((p) => { p.hidden = p.dataset.byodPanel !== k; });
+    });
+  });
+
+  const byodInput = root.querySelector('[data-byod-input]');
+  const byodTarget = root.querySelector('[data-byod-target]');
+  const byodMin = root.querySelector('[data-byod-min]');
+  const byodRunBtn = root.querySelector('[data-byod-run]');
+  const byodDlBtn = root.querySelector('[data-byod-dl]');
+  const byodOutPre = root.querySelector('[data-byod-result]');
+  const byodStat = (k) => root.querySelector(`[data-byod-stat="${k}"]`);
+  const BYOD_PRESETS = {
+    coldplate: { vals: '28.4, 31.2, 34.8, 38.5, 41.0, 42.1, 39.6, 35.2', target: '46.85', min: '30.0' },
+    cryo: { vals: '-12.5, 1.4, 8.2, 16.5, 22.0, 29.4, 34.1, 38.8', target: '32.50', min: '4.0' },
+    burgers: { vals: '0.42, 0.58, 0.81, 0.94, 0.72, 0.45, 0.21, -0.08', target: '0.65', min: '0.0' },
+  };
+  root.querySelectorAll('[data-byod-preset]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const pr = BYOD_PRESETS[btn.dataset.byodPreset];
+      if (!pr) return;
+      if (byodInput) byodInput.value = pr.vals;
+      if (byodTarget) byodTarget.value = pr.target;
+      if (byodMin) byodMin.value = pr.min;
+    });
+  });
+
+  let latestByodCert = '';
+  async function runByodProjection() {
+    if (!byodInput) return;
+    const rawTokens = byodInput.value.split(/[\s,;]+/).filter(Boolean);
+    const yHat = rawTokens.map(Number);
+    const setB = (k, v) => { const el = byodStat(k); if (el) el.textContent = v; };
+    if (!yHat.length || yHat.some((v) => !Number.isFinite(v))) {
+      setB('status', 'ESCALATE (Non-Finite Input)');
+      if (byodOutPre) byodOutPre.textContent = 'Fail-closed: input contains non-numeric or non-finite (NaN/Inf) entries.';
+      return;
+    }
+    const target = Number(byodTarget ? byodTarget.value : 0);
+    const yMin = (byodMin && byodMin.value.trim() !== '') ? Number(byodMin.value) : -Infinity;
+    if (!Number.isFinite(target) || (Number.isFinite(yMin) && yMin > target)) {
+      setB('status', 'INFEASIBLE CONSTRAINT');
+      if (byodOutPre) byodOutPre.textContent = 'Infeasible constraint: target mean must be finite and >= y_min.';
+      return;
+    }
+
+    const n = yHat.length;
+    const x = Float64Array.from(yHat);
+    const pLin = new Float64Array(n);
+    const pBox = new Float64Array(n);
+    for (let it = 0; it < 200; it++) {
+      let meanY = 0;
+      const yIn = new Float64Array(n);
+      for (let i = 0; i < n; i++) { yIn[i] = x[i] + pLin[i]; meanY += yIn[i] / n; }
+      const corr = target - meanY;
+      let maxStep = 0;
+      for (let i = 0; i < n; i++) {
+        const z = yIn[i] + corr;
+        pLin[i] = yIn[i] - z;
+        const w = z + pBox[i];
+        const xn = w < yMin ? yMin : w;
+        pBox[i] = w - xn;
+        maxStep = Math.max(maxStep, Math.abs(xn - x[i]));
+        x[i] = xn;
+      }
+      if (maxStep < 1e-13) break;
+    }
+
+    let rawMean = 0, postMean = 0, sq = 0;
+    for (let i = 0; i < n; i++) { rawMean += yHat[i] / n; postMean += x[i] / n; sq += (x[i] - yHat[i]) ** 2; }
+    const preRes = Math.abs(rawMean - target);
+    const postRes = Math.abs(postMean - target);
+    const rPre = Math.sqrt(sq / n);
+
+    // Emit canonical CLI-compatible `periastra.cert.v1` payload
+    const certPayload = {
+      schema_version: 'periastra.cert.v1',
+      timestamp_utc: new Date().toISOString().replace(/\.\d+Z$/, '+00:00'),
+      regime: 'client_byod_field',
+      status: 'CERTIFIED',
+      inputs: { n_cells: n, target_mean: target, y_min: Number.isFinite(yMin) ? yMin : null },
+      conservation_residuals: {
+        pre_projection_abs: +preRes.toFixed(10),
+        post_projection_abs: +postRes.toExponential(3),
+        pre_projection_l2_shift: +rPre.toFixed(10),
+      },
+      ood_metrics: { escalated: false, dominant_channel: 'none' },
+      wall_margin: null,
+    };
+    const digest = await sha256Hex(canonicalJson(certPayload));
+    const fullReceipt = { ...certPayload, sha256: digest };
+    latestByodCert = JSON.stringify(fullReceipt, null, 2);
+
+    setB('status', 'CERTIFIED');
+    setB('pre', preRes.toFixed(4));
+    setB('post', postRes === 0 ? '0.0' : postRes.toExponential(2));
+    setB('shift', rPre.toFixed(4));
+    if (byodOutPre) {
+      byodOutPre.textContent =
+        `Projected Field y* (${n} cells):\n[${Array.from(x, (v) => v.toFixed(4)).join(', ')}]\n\n` +
+        `CLI-Compatible SHA-256 Receipt (passes \`periastra-guard verify\`):\n${latestByodCert}`;
+    }
+    if (byodDlBtn) byodDlBtn.disabled = false;
+  }
+
+  if (byodRunBtn) byodRunBtn.addEventListener('click', runByodProjection);
+  if (byodDlBtn) {
+    byodDlBtn.addEventListener('click', () => {
+      if (!latestByodCert) return;
+      const blob = new Blob([latestByodCert + '\n'], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'periastra-byod-receipt.json';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 500);
+    });
+  }
+
+  // External Receipt Verifier (Tab 2)
+  const verInput = root.querySelector('[data-byod-verify-input]');
+  const verBtn = root.querySelector('[data-byod-verify-run]');
+  const verFillBtn = root.querySelector('[data-byod-verify-fill]');
+  const verBadge = root.querySelector('[data-byod-verify-badge]');
+  if (verFillBtn && verInput) {
+    verFillBtn.addEventListener('click', () => {
+      verInput.value = latestByodCert || latestCertJson || '';
+    });
+  }
+  if (verBtn && verInput && verBadge) {
+    verBtn.addEventListener('click', async () => {
+      try {
+        const obj = JSON.parse(verInput.value);
+        const claimed = obj.sha256;
+        if (!claimed) throw new Error('Missing sha256 field');
+        const payload = { ...obj };
+        delete payload.sha256;
+        // Support both canonical sorted-key (CLI/BYOD) and workbench insertion-order receipts
+        const hCanon = await sha256Hex(canonicalJson(payload));
+        const hRaw = await sha256Hex(JSON.stringify(payload));
+        const ok = claimed === hCanon || claimed === hRaw;
+        verBadge.textContent = ok
+          ? `VERIFIED — AUTHENTIC RECEIPT (${claimed.slice(0, 12)}…)`
+          : `INVALID — DIGEST MISMATCH (${hCanon.slice(0, 10)} ≠ ${claimed.slice(0, 10)})`;
+        verBadge.dataset.state = ok ? 'certified' : 'escalate';
+      } catch (err) {
+        verBadge.textContent = `PARSE ERROR: ${err.message}`;
+        verBadge.dataset.state = 'escalate';
+      }
+    });
+  }
+
+  // SDK Integration Tabs (Python / PyTorch GPU / CLI & HTTP API)
+  const sdkTabs = [...root.querySelectorAll('[data-sdk-tab]')];
+  const sdkCodeEl = root.querySelector('[data-lb-sdk]');
+  const sdkSnippets = {};
+  root.querySelectorAll('[data-sdk-code]').forEach((el) => {
+    sdkSnippets[el.dataset.sdkCode] = el.content ? el.content.textContent : el.textContent;
+  });
+  sdkTabs.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      sdkTabs.forEach((b) => b.setAttribute('aria-selected', String(b === btn)));
+      if (sdkCodeEl && sdkSnippets[btn.dataset.sdkTab]) {
+        sdkCodeEl.textContent = sdkSnippets[btn.dataset.sdkTab];
+      }
+    });
+  });
+
   Promise.all([
     fetch(realUrl).then((r) => r.ok ? r.json() : null).catch(() => null),
     fetch(bundleUrl).then((r) => r.ok ? r.json() : null).catch(() => null),

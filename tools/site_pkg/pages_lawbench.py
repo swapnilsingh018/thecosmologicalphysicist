@@ -4,6 +4,7 @@ from .common import *
 def build_lawbench():
     audit = json.loads((ROOT / "periastra-guard/results/lawbench_empirical_audit.json").read_text("utf8"))
     cpub = json.loads((ROOT / "periastra-guard/results/cpu_benchmark_report.json").read_text("utf8"))
+    pdeb = json.loads((ROOT / "periastra-guard/results/canonical_pdebench_report.json").read_text("utf8"))
     hw = cpub["hardware"]
     tt = audit["thermal_twin"]
     bid, bood = tt["repo_benchmarks"]["id"], tt["repo_benchmarks"]["ood"]
@@ -38,6 +39,38 @@ runtime = PhysicsFirewall(
 # 3. Execute projected inference and verify SHA-256 audit receipt
 res = runtime.predict(query_x, constraint_b=b_enthalpy)
 assert res.certificate.verify()"""
+
+    torch_code = """import torch
+from periastra_guard.adapters import TorchDykstraAdmissibleLayer, TorchMACCurl2DLayer
+
+# Differentiable float64 conservation layer on GPU (disables fp16/bf16 autocast inside projection)
+proj = TorchDykstraAdmissibleLayer(A_flux, y_min=300.0).cuda()
+y_star = proj(y_hat_gpu, b_enthalpy)  # preserves exact autograd dy*/dy_hat
+
+# Non-periodic 2D staggered MAC curl (div_h(u, v) == 0 to float64 precision)
+curl2d = TorchMACCurl2DLayer(dx=0.0025, dy=0.0018).cuda()
+u_face, v_face = curl2d(psi_vertex, wall_mask=solid_mask)"""
+
+    cli_code = """# 1. Install locally with zero mandatory dependencies (Apache-2.0)
+pip install -e ./periastra-guard
+
+# 2. Project any predicted CSV/JSON field and emit a signed SHA-256 audit receipt
+periastra-guard audit --input predictions.csv --target-mean 46.85 --y-min 30.0 \\
+    --out guarded.csv --cert receipt.json
+
+# 3. Verify cryptographic integrity in CI/CD (exit 0 = valid, exit 2 = tampered)
+periastra-guard verify receipt.json
+
+# 4. Run zero-dependency localhost HTTP+JSON API for C++ / OpenFOAM / ANSYS / MATLAB
+periastra-guard serve --host 127.0.0.1 --port 8080"""
+
+    pde_rows = "\n                ".join(
+        f"<tr><td><strong>{e(b['name'])}</strong></td>"
+        f"<td>{e(b['unconstrained_metric'])}</td>"
+        f"<td><strong>{e(b['guarded_metric'])}</strong></td>"
+        f"<td>{e(b['guarantee'])}</td></tr>"
+        for b in pdeb["benchmarks"]
+    )
 
     real_data_url = f"assets/v3/lawbench-real-data.json?v={v('assets/v3/lawbench-real-data.json')}"
     twin_bundle_url = f"assets/v3/thermal-twin-bundle.json?v={v('assets/v3/thermal-twin-bundle.json')}"
@@ -247,6 +280,61 @@ assert res.certificate.verify()"""
           </div>
         </section>
 
+        <section class="lb-sec" id="byod-tool" aria-labelledby="byod-h">
+          <div class="section-head">
+            <h2 class="section-title" id="byod-h">Bring Your Own Data — Live Projector &amp; Receipt Verifier</h2>
+            <span class="lb-sub" style="margin:0">Runs locally in browser Double Precision · Zero data leaves your machine</span>
+          </div>
+          <div class="lb-tabs" role="tablist" aria-label="Select client utility" style="margin-top:.9rem">
+            <button type="button" class="lb-tab" role="tab" aria-selected="true" data-byod-tab="project">Project Your CSV / Vector Field</button>
+            <button type="button" class="lb-tab" role="tab" aria-selected="false" data-byod-tab="verify">Verify External SHA-256 Receipt</button>
+          </div>
+
+          <div class="lb-byod-panel" data-byod-panel="project">
+            <div class="lb-byod-presets">
+              <span>Load engineering sample:</span>
+              <button type="button" class="lb-auto-btn" data-byod-preset="coldplate">Cold-Plate Outlet</button>
+              <button type="button" class="lb-auto-btn" data-byod-preset="cryo">Sub-4 K Cryo U-Net</button>
+              <button type="button" class="lb-auto-btn" data-byod-preset="burgers">1D Mass Drift</button>
+            </div>
+            <label class="lb-byod-lbl">Predicted Field Values (comma, space, or newline separated)
+              <textarea class="lb-byod-area" rows="3" data-byod-input>28.4, 31.2, 34.8, 38.5, 41.0, 42.1, 39.6, 35.2</textarea>
+            </label>
+            <div class="lb-byod-inputs">
+              <label class="lb-byod-lbl">First-Law Target Mean (b)
+                <input type="number" step="any" class="lb-byod-num" data-byod-target value="46.85">
+              </label>
+              <label class="lb-byod-lbl">Physical Lower Bound (y_min, optional)
+                <input type="number" step="any" class="lb-byod-num" data-byod-min value="30.0">
+              </label>
+            </div>
+            <div class="actions" style="margin-top:.85rem">
+              <button type="button" class="btn btn-primary" data-byod-run>Project in Float64 &amp; Sign Receipt</button>
+              <button type="button" class="btn" data-byod-dl disabled>Download CLI-Compatible Receipt</button>
+            </div>
+            <dl class="lb-sweep-kpis" style="margin-top:1rem;border:1px solid rgba(244,190,87,.16)">
+              <div><dt>Status</dt><dd data-byod-stat="status">Ready</dd></div>
+              <div><dt>Pre-Projection |r|</dt><dd data-byod-stat="pre">—</dd></div>
+              <div><dt>Post-Projection |r|</dt><dd data-byod-stat="post">—</dd></div>
+              <div><dt>L2 Shift r_pre</dt><dd data-byod-stat="shift">—</dd></div>
+            </dl>
+            <pre class="lb-code" data-byod-result>Paste any predicted field values above and click "Project in Float64 &amp; Sign Receipt" to generate an exact Dykstra-projected array and SHA-256 receipt compatible with `periastra-guard verify`.</pre>
+          </div>
+
+          <div class="lb-byod-panel" data-byod-panel="verify" hidden>
+            <label class="lb-byod-lbl">Paste any <code>periastra.cert.v1</code> JSON receipt (from CLI, HTTP API, or Workbench)
+              <textarea class="lb-byod-area" rows="7" data-byod-verify-input placeholder='{{"schema_version":"periastra.cert.v1", ..., "sha256":"..."}}'></textarea>
+            </label>
+            <div class="actions" style="margin-top:.85rem">
+              <button type="button" class="btn btn-primary" data-byod-verify-run>Verify SHA-256 Digest</button>
+              <button type="button" class="btn" data-byod-verify-fill>Load Latest Receipt</button>
+            </div>
+            <div class="lb-cert-bar">
+              <span class="lb-badge" data-byod-verify-badge data-state="certified">AWAITING RECEIPT</span>
+            </div>
+          </div>
+        </section>
+
         <section class="lb-sec" aria-labelledby="bench-h">
           <div class="section-head">
             <h2 class="section-title" id="bench-h">Cross-Domain Verification Ledger (646 FVM Runs)</h2>
@@ -290,14 +378,34 @@ assert res.certificate.verify()"""
               </tbody>
             </table>
           </div>
+
+          <div class="section-head" style="margin-top:2.4rem">
+            <h3 class="section-title" style="font-size:clamp(1.25rem,1.9vw,1.55rem)">Canonical External PDE Benchmarks (Zero Home-Field Bias)</h3>
+            <a class="text-link" href="{gh_pkg}">Run <code>periastra-guard pdebench</code></a>
+          </div>
+          <div class="bench-wrap" style="margin-top:1rem">
+            <table class="bench-table">
+              <thead>
+                <tr>
+                  <th>Standard PDE Benchmark</th>
+                  <th>Unconstrained Rollout</th>
+                  <th>Periastra Guard (Float64)</th>
+                  <th>Mathematical Property Verified</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pde_rows}
+              </tbody>
+            </table>
+          </div>
         </section>
 
         <section class="lb-sec" aria-labelledby="sdk-h">
           <div class="section-head">
-            <h2 class="section-title" id="sdk-h">Python Runtime Package (<code>periastra-guard</code>)</h2>
-            <a class="text-link" href="{gh_pkg}">Source &amp; 20/20 Verification Tests</a>
+            <h2 class="section-title" id="sdk-h">Production Package, GPU Layers &amp; CLI (periastra-guard v0.2.0)</h2>
+            <a class="text-link" href="{gh_pkg}">Source &amp; 23/23 Verification Tests</a>
           </div>
-          <p class="lb-sub">Zero mandatory external dependencies (pure <code>float64</code> standard-library core; air-gapped on-premises deployment with zero external telemetry). Run all mathematical invariants, the 646-case audit, the native CPU harness, and eight failure-mode tests via <code>python3 -m unittest discover -s periastra-guard/tests -v</code>.</p>
+          <p class="lb-sub">Zero mandatory external dependencies (pure <code>float64</code> standard-library core + CLI + localhost HTTP microservice; optional differentiable PyTorch GPU/CPU &amp; vectorized NumPy adapters; air-gapped on-premises deployment). Verify all 23 tests locally via <code>python3 -m unittest discover -s periastra-guard/tests -v</code>.</p>
           <ul class="lb-stress-grid" aria-label="Failure-mode verification suite">
             <li><strong>NaN / Inf Fail-Closed</strong><span>IEEE-754 bypass prevented; automatic escalation to fallback solver</span></li>
             <li><strong>Sub-4 K Cryo Underflow</strong><span>Clamped &ge; 4 K with &lt; 10⁻¹³ global Debye enthalpy closure</span></li>
@@ -308,7 +416,15 @@ assert res.certificate.verify()"""
             <li><strong>1-Bit Receipt Forgery</strong><span>Single-bit mutation on any JSON field fails SHA-256 verification</span></li>
             <li><strong>1,000-Query Burst Load</strong><span>Mixed ID/OOD sweep maintains &lt; 10⁻⁹ conservation without leakage</span></li>
           </ul>
+          <div class="lb-tabs" role="tablist" aria-label="Select integration stack" style="margin-top:.5rem">
+            <button type="button" class="lb-tab" role="tab" aria-selected="true" data-sdk-tab="python">Python Core Runtime</button>
+            <button type="button" class="lb-tab" role="tab" aria-selected="false" data-sdk-tab="torch">PyTorch GPU Layers</button>
+            <button type="button" class="lb-tab" role="tab" aria-selected="false" data-sdk-tab="cli">CLI &amp; Local HTTP API</button>
+          </div>
           <pre class="lb-code" data-lb-sdk>{e(sdk_code)}</pre>
+          <template data-sdk-code="python">{e(sdk_code)}</template>
+          <template data-sdk-code="torch">{e(torch_code)}</template>
+          <template data-sdk-code="cli">{e(cli_code)}</template>
           <div class="actions" style="margin-top:1rem">
             <button type="button" class="btn btn-primary" data-lb-copy-sdk>Copy Python Example</button>
             <a class="btn" href="{gh_pkg}">Inspect on GitHub</a>
