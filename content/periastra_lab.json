@@ -312,6 +312,20 @@
               "Conformal",
               "SHA-256"
             ]
+          },
+          {
+            "id": "b-rlvr",
+            "label": "Periastra RLVR",
+            "fullLabel": "Periastra RLVR — Frontier AI Physics Verifiers",
+            "metric": "9 Envs · 0/190 Hack",
+            "href": "rlvr.html",
+            "leaves": [
+              "TRL GRPO",
+              "5-Gate IPT",
+              "HackBench",
+              "3D-HBM4",
+              "EV 4C"
+            ]
           }
         ]
       },
@@ -468,7 +482,11 @@
       ["b-inflation", "b-hubble", "Precision Cosmology"],
       ["b-guard", "b-coldplate", "Exact Enthalpy Projection"],
       ["b-guard", "b-mhd", "Exact Solenoidal Curl"],
-      ["b-guard", "b-kahler", "Saddle-Node Wall Margin"]
+      ["b-guard", "b-kahler", "Saddle-Node Wall Margin"],
+      ["b-rlvr", "b-guard", "5-Gate Conservation Core"],
+      ["b-rlvr", "b-hbm", "3D-HBM4 Refresh Wall"],
+      ["b-rlvr", "b-battery", "EV 4C SEI Runaway"],
+      ["b-rlvr", "b-qworlds", "1-Loop RG Semigroup IPT"]
     ]
   }
 }
