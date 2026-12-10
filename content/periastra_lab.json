@@ -146,72 +146,79 @@
   "tree": {
     "core": {
       "id": "core",
-      "label": "Periastra Labs",
+      "label": "Periastra",
+      "fullLabel": "Periastra Labs",
       "note": "Quantum & Multiphysics Research Connectome"
     },
     "domains": [
       {
         "id": "thermal",
         "label": "Thermal & Fluids",
+        "shortLabel": "Thermal",
         "quadrant": "tl",
         "note": "Coupled continuum heat transfer, porous media, aeroacoustics & conserved neural operators",
         "branches": [
           {
             "id": "b-coldplate",
-            "label": "Cold-Plate Twin",
+            "label": "Cold-Plate",
+            "fullLabel": "Cold-Plate Conjugate Heat Transfer Twin",
             "metric": "0.057% balance",
             "href": "projects/thermal-digital-twin.html",
             "leaves": [
-              "C++17 CHT FVM",
-              "OpenFOAM 1.8M",
-              "POD Conservation",
-              "Mahalanobis OOD",
+              "C++17 FVM",
+              "OpenFOAM",
+              "POD Balance",
+              "OOD Gate",
               "MCMC Faults"
             ]
           },
           {
             "id": "b-hbm",
-            "label": "DiffCool-3D HBM",
+            "label": "DiffCool-3D",
+            "fullLabel": "DiffCool-3D · Stacked HBM Architecture",
             "metric": "32-Hi · 71.8 °C",
             "href": "gpu-datacenter-physics.html",
             "leaves": [
-              "IFT O(1) Adjoints",
-              "Graded TPMS",
-              "Copper TSV Mesh",
-              "Arrhenius Leakage"
+              "IFT Adjoint",
+              "TPMS Porous",
+              "Copper TSVs",
+              "Leakage"
             ]
           },
           {
             "id": "b-aero",
-            "label": "Bio-Aeroacoustics",
+            "label": "Aeroacoustics",
+            "fullLabel": "Bio-Inspired Airfoil Aeroacoustics",
             "metric": "−6 dB noise",
             "href": "projects/bio-inspired-aeroacoustics.html",
             "leaves": [
-              "Wind Tunnel Exp",
-              "Serrated Trailing",
-              "LES Wake Spectra"
+              "Wind Tunnel",
+              "Serrations",
+              "LES Wake"
             ]
           },
           {
             "id": "b-battery",
-            "label": "EV Battery PCM",
+            "label": "Battery PCM",
+            "fullLabel": "EV Battery Phase-Change Thermal Management",
             "metric": "Phase-change CHT",
             "href": "projects/battery-thermal-management.html",
             "leaves": [
-              "Enthalpy Porosity",
-              "Thermal Runaway",
-              "Cell Pack Array"
+              "Enthalpy",
+              "Runaway",
+              "Cell Array"
             ]
           },
           {
             "id": "b-combust",
-            "label": "NH₃–H₂ & Orthotics",
+            "label": "Combustion",
+            "fullLabel": "NH₃–H₂ Combustion & Orthotic FEA",
             "metric": "−5.5% mass · >10⁶",
             "href": "projects/ammonia-hydrogen-combustion.html",
             "leaves": [
-              "Reacting CFD",
-              "Fatigue Topology",
-              "Dassault FEA"
+              "NH₃–H₂ CFD",
+              "Orthotics",
+              "Dassault"
             ]
           }
         ]
@@ -219,44 +226,48 @@
       {
         "id": "fusion",
         "label": "Fusion & Cryogenics",
+        "shortLabel": "Fusion & Cryo",
         "quadrant": "bl",
         "note": "Extreme-temperature helium transport, tokamak liquid-metal MHD & deep-space power",
         "branches": [
           {
             "id": "b-cryo",
-            "label": "Cryo-TPMS CFD",
+            "label": "Cryo-TPMS",
+            "fullLabel": "Cryo-TPMS CFD × PC-UFNO",
             "metric": "18–100 K · 509×",
             "href": "quantum-cfd-ml.html",
             "leaves": [
-              "Geometric Multigrid",
-              "Debye T³ Freeze",
-              "Kapitza Jump",
-              "PC-UFNO Operator",
-              "Helical Gyroid"
+              "Multigrid",
+              "Debye T³",
+              "Kapitza",
+              "PC-UFNO",
+              "Gyroid"
             ]
           },
           {
             "id": "b-mhd",
-            "label": "HELIX-FCI MHD",
+            "label": "HELIX MHD",
+            "fullLabel": "HELIX-FCI Fusion Blanket MHD",
             "metric": "10 T · ∇·J = 0",
             "href": "fusion-mhd-ml.html",
             "leaves": [
-              "PbLi Hartmann",
-              "GaugeCurl-FNO",
+              "10 T PbLi",
+              "GaugeCurl",
               "Neutron DPA",
-              "Thermo-Elasticity",
-              "5.80× Drag Drop"
+              "Elasticity",
+              "5.8× Drag"
             ]
           },
           {
             "id": "b-space",
-            "label": "Deep-Space Power",
+            "label": "Space Power",
+            "fullLabel": "Deep-Space Radioisotope Power",
             "metric": "RTG & Radiators",
             "href": "projects/deep-space-power.html",
             "leaves": [
-              "Radiative Rejection",
-              "Closed Brayton",
-              "Orbital Servicing"
+              "Radiators",
+              "Brayton",
+              "Servicing"
             ]
           }
         ]
@@ -264,53 +275,58 @@
       {
         "id": "quantum",
         "label": "Quantum & Gravity",
+        "shortLabel": "Quantum",
         "quadrant": "tr",
         "note": "String compactifications, non-perturbative stability walls, deformed phase space & holography",
         "branches": [
           {
             "id": "b-qworlds",
             "label": "Quantum Worlds",
+            "fullLabel": "Quantum Worlds: QM to Quantum Gravity",
             "metric": "QM → QFT → QG",
             "href": "quantum-worlds.html",
             "leaves": [
-              "Crank–Nicolson",
-              "1-Loop RG Flow",
-              "Kerr Horizons",
-              "Page Curve Islands"
+              "Schrödinger",
+              "1-Loop RG",
+              "Kerr Metric",
+              "Page Curve"
             ]
           },
           {
             "id": "b-kahler",
-            "label": "Kähler Stability Wall",
+            "label": "Kähler Wall",
+            "fullLabel": "The Kähler Stability Wall",
             "metric": "arXiv:2611.08491",
             "href": "research/kahler-stability-wall/",
             "leaves": [
-              "Anti-D3 Uplift",
-              "Saddle-Node Fold",
-              "6,400 Flux Scan",
-              "Volume Moduli"
+              "Anti-D3",
+              "Fold Wall",
+              "6.4k Fluxes",
+              "Moduli"
             ]
           },
           {
             "id": "b-gup",
-            "label": "Quantum Phase Space",
+            "label": "Phase Space",
+            "fullLabel": "Covariant Quantum Phase Space (GUP)",
             "metric": "Covariant GUP",
             "href": "projects/quantum-phase-space.html",
             "leaves": [
-              "Symplectic Algebra",
-              "Gauge Invariance",
-              "Minimal Length"
+              "Symplectic",
+              "Gauge GUP",
+              "Min Length"
             ]
           },
           {
             "id": "b-spacetime",
-            "label": "Spacetime Foundations",
+            "label": "Spacetime",
+            "fullLabel": "Emergent Spacetime Foundations",
             "metric": "Emergent Metric",
             "href": "projects/spacetime-foundations.html",
             "leaves": [
-              "Holographic Entropy",
-              "Vacuum Energy",
-              "Causal Structure"
+              "Holography",
+              "Vacuum",
+              "Causality"
             ]
           }
         ]
@@ -318,65 +334,71 @@
       {
         "id": "cosmology",
         "label": "Cosmology & Observables",
+        "shortLabel": "Cosmology",
         "quadrant": "br",
         "note": "Precision CMB/BAO/supernova inference, early-universe attractors & JWST machine learning",
         "branches": [
           {
             "id": "b-inflation",
-            "label": "Inflation · ACT & DESI",
+            "label": "Inflation",
+            "fullLabel": "Inflation · ACT DR6 & DESI DR2",
             "metric": "α-Attractors",
             "href": "projects/inflation-act-desi.html",
             "leaves": [
-              "ACT DR6 CMB",
-              "DESI DR2 BAO",
-              "Reheating Bounds",
-              "Emergent f(T)"
+              "ACT DR6",
+              "DESI DR2",
+              "Reheating",
+              "f(T) Gravity"
             ]
           },
           {
             "id": "b-recollapse",
-            "label": "Dark Energy Recollapse",
+            "label": "Recollapse",
+            "fullLabel": "Radiative Dark Energy & Recollapse",
             "metric": "No-Scale SUGRA",
             "href": "projects/recollapse.html",
             "leaves": [
-              "Radiative Decay",
-              "Turnaround MCMC",
-              "w(z) Covariance"
+              "SUGRA Decay",
+              "Turnaround",
+              "w(z) MCMC"
             ]
           },
           {
             "id": "b-hubble",
-            "label": "Running Hubble H₀(z)",
+            "label": "Hubble H₀(z)",
+            "fullLabel": "Running Hubble H₀(z) Tomography",
             "metric": "3,714 Supernovae",
             "href": "projects/running-hubble.html",
             "leaves": [
-              "Redshift Tomography",
-              "Pantheon+ / DES5Y",
-              "PBH & SIGW Bounce"
+              "3,714 SNe",
+              "Tomography",
+              "PBH Bounce"
             ]
           },
           {
             "id": "b-lrd",
-            "label": "JWST Little Red Dots",
+            "label": "JWST LRDs",
+            "fullLabel": "JWST Little Red Dots Demographics",
             "metric": "0.984 AUC · 455",
             "href": "projects/little-red-dots.html",
             "leaves": [
-              "Out-of-Field ML",
-              "LightGBM Pipeline",
-              "PRIMER-UDS 176",
-              "Completeness Map"
+              "0.984 AUC",
+              "LightGBM",
+              "PRIMER 176",
+              "455 LRDs"
             ]
           },
           {
             "id": "b-wavedm",
-            "label": "Wave DM & Transients",
+            "label": "Wave DM",
+            "fullLabel": "Ultralight Wave Dark Matter & Transients",
             "metric": "FRB · SLSNe · ULDM",
             "href": "projects/wave-dark-matter.html",
             "leaves": [
-              "Boson Halo Cutoff",
+              "Boson Halo",
               "FRB Lensing",
-              "Superluminous SNe",
-              "Solar Radio Plasma"
+              "SLSNe",
+              "Solar Radio"
             ]
           }
         ]

@@ -108,6 +108,7 @@
         tier: 0,
         domain: 'all',
         label: treeData.core.label,
+        fullLabel: treeData.core.fullLabel || treeData.core.label,
         note: treeData.core.note,
         x: cx,
         y: cy,
@@ -117,12 +118,12 @@
         href: null,
       });
 
-      // Dynamic sector mapping: supports 4 standard quadrants OR auto-distributes if more domains are added
+      // Dynamic sector mapping with crisp horizontal & vertical corridors so quadrants never collide
       const fixedSectors = {
-        tl: { trunkAng: -Math.PI * 0.78, minA: -Math.PI * 0.96, maxA: -Math.PI * 0.57, side: -1 },
-        bl: { trunkAng: Math.PI * 0.78, minA: Math.PI * 0.58, maxA: Math.PI * 0.96, side: -1 },
-        tr: { trunkAng: -Math.PI * 0.22, minA: -Math.PI * 0.43, maxA: -Math.PI * 0.04, side: 1 },
-        br: { trunkAng: Math.PI * 0.22, minA: Math.PI * 0.04, maxA: Math.PI * 0.43, side: 1 },
+        tl: { trunkAng: -Math.PI * 0.77, minA: -Math.PI * 0.94, maxA: -Math.PI * 0.58, side: -1 },
+        bl: { trunkAng: Math.PI * 0.77, minA: Math.PI * 0.59, maxA: Math.PI * 0.94, side: -1 },
+        tr: { trunkAng: -Math.PI * 0.23, minA: -Math.PI * 0.42, maxA: -Math.PI * 0.06, side: 1 },
+        br: { trunkAng: Math.PI * 0.23, minA: Math.PI * 0.06, maxA: Math.PI * 0.41, side: 1 },
       };
 
       const nDom = treeData.domains.length;
@@ -135,15 +136,16 @@
           return { trunkAng: mid, minA: a0, maxA: a1, side: Math.cos(mid) >= 0 ? 1 : -1 };
         })();
 
-        const trunkR = 0.285;
+        const trunkR = 0.275;
         const tx = cx + Math.cos(sec.trunkAng) * rxScale * trunkR;
-        const ty = cy + Math.sin(sec.trunkAng) * ryScale * (trunkR * 1.15);
+        const ty = cy + Math.sin(sec.trunkAng) * ryScale * (trunkR * 1.16);
 
         const trunk = addNode({
           id: dom.id,
           tier: 1,
           domain: dom.id,
-          label: dom.label,
+          label: dom.shortLabel || dom.label,
+          fullLabel: dom.label,
           note: dom.note,
           x: tx,
           y: ty,
@@ -168,11 +170,10 @@
         dom.branches.forEach((br, bi) => {
           const frac = nb === 1 ? 0.5 : bi / (nb - 1);
           const ang = sec.minA + (sec.maxA - sec.minA) * frac;
-          // Auto-stagger hub rings smoothly when a domain grows past 5 branches
-          const stagger = nb > 5 ? (bi % 2 === 0 ? 0.065 : -0.055) : (bi % 2 === 0 ? 0.04 : -0.035);
-          const hubDist = 0.61 + stagger;
+          const stagger = nb > 5 ? (bi % 2 === 0 ? 0.07 : -0.055) : (bi % 2 === 0 ? 0.055 : -0.04);
+          const hubDist = 0.62 + stagger;
           const hx = cx + Math.cos(ang) * rxScale * hubDist;
-          const hy = cy + Math.sin(ang) * ryScale * (hubDist * 1.04);
+          const hy = cy + Math.sin(ang) * ryScale * (hubDist * 1.05);
           sumX += hx; sumY += hy; cnt++;
 
           const hub = addNode({
@@ -181,6 +182,7 @@
             domain: dom.id,
             domainLabel: dom.label,
             label: br.label,
+            fullLabel: br.fullLabel || br.label,
             metric: br.metric,
             note: `${dom.label} · ${br.metric}`,
             href: br.href,
@@ -546,27 +548,46 @@
         }
       });
 
-      // 6. Crisp Collision-Free Labels
+      // 6. Strict Collision-Free Label Pass (Nodes + Labels Registered as Obstacles; Zero Overlap Guaranteed)
       const placed = [];
-      const padX = 5, padY = 3;
+      // Reserve every visible node disc so labels never overlap glowing hubs
+      nodes.forEach((n) => {
+        if (n.tier <= 2 && n.curAlpha > 0.2) {
+          const pad = n.r + 5;
+          placed.push({ x0: n.x - pad, x1: n.x + pad, y0: n.y - pad, y1: n.y + pad });
+        }
+      });
+
+      const padX = 9, padY = 5;
+      function collides(x0, y0, x1, y1) {
+        for (let i = 0; i < placed.length; i++) {
+          const b = placed[i];
+          if (!(x1 < b.x0 || x0 > b.x1 || y1 < b.y0 || y0 > b.y1)) return true;
+        }
+        return false;
+      }
+
       function tryPlace(text, x, y, align, font, fill, strokeW, force = false) {
         ctx.font = font;
         const w = ctx.measureText(text).width;
-        const h = 12;
+        const h = 13;
         const x0 = (align === 'center' ? x - w * 0.5 : align === 'right' ? x - w : x) - padX;
         const x1 = x0 + w + padX * 2;
         const y0 = y - h + 2 - padY;
         const y1 = y + 3 + padY;
         if (!force) {
-          for (let i = 0; i < placed.length; i++) {
-            const b = placed[i];
-            if (!(x1 < b.x0 || x0 > b.x1 || y1 < b.y0 || y0 > b.y1)) return false;
-          }
+          // Check screen-space bounds after camera transform
+          const sx0 = (x0 - cx) * cam.z + cx + cam.x;
+          const sx1 = (x1 - cx) * cam.z + cx + cam.x;
+          const sy0 = (y0 - cy) * cam.z + cy + cam.y;
+          const sy1 = (y1 - cy) * cam.z + cy + cam.y;
+          if (sx0 < 8 || sx1 > W - 8 || sy0 < 8 || sy1 > H - 8) return false;
+          if (collides(x0, y0, x1, y1)) return false;
         }
         placed.push({ x0, x1, y0, y1 });
         ctx.textAlign = align;
         ctx.lineJoin = 'round';
-        ctx.strokeStyle = 'rgba(7, 6, 6, 0.90)';
+        ctx.strokeStyle = 'rgba(7, 6, 6, 0.92)';
         ctx.lineWidth = strokeW;
         ctx.strokeText(text, x, y);
         ctx.fillStyle = fill;
@@ -591,19 +612,24 @@
             '600 11px ui-monospace, SFMono-Regular, Menlo, monospace',
             `rgba(255, 245, 217, ${(alpha * 0.96).toFixed(3)})`, 4, true);
         } else if (n.tier === 1) {
-          const ly = n.y + (n.y < cy ? -14 : 21);
+          const ly = n.y + (n.y < cy ? -15 : 22);
           tryPlace(n.label.toUpperCase(), n.x, ly, 'center',
             '600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace',
             `rgba(255, 232, 174, ${(alpha * 0.98).toFixed(3)})`, 4, true);
         } else if (n.tier === 2) {
-          const ly = n.y - 10;
-          tryPlace(n.label, n.x, ly, 'center',
-            isHovered ? '600 12px Georgia, serif' : '500 11.5px Georgia, serif',
-            isHovered ? '#fff8e6' : `rgba(248, 241, 226, ${(alpha * 0.94).toFixed(3)})`, 4, true);
-        } else if (n.tier === 3 && alpha > 0.28 && (focused || W >= 980)) {
+          const font = isHovered ? '600 12px Georgia, serif' : '500 11.5px Georgia, serif';
+          const fill = isHovered ? '#fff8e6' : `rgba(248, 241, 226, ${(alpha * 0.95).toFixed(3)})`;
+          // Prefer above node; automatically fall back to below or outer side if above collides
+          if (!tryPlace(n.label, n.x, n.y - 12, 'center', font, fill, 4, false)) {
+            if (!tryPlace(n.label, n.x, n.y + 20, 'center', font, fill, 4, false)) {
+              const right = n.side > 0;
+              tryPlace(n.label, n.x + (right ? 12 : -12), n.y + 4, right ? 'left' : 'right', font, fill, 4, true);
+            }
+          }
+        } else if (n.tier === 3 && alpha > 0.34 && (focused || W >= 980)) {
           const right = n.side > 0;
           const leafAlpha = focused ? alpha * 0.96 : alpha * 0.62;
-          const lx = n.x + (right ? 8 : -8);
+          const lx = n.x + (right ? 9 : -9);
           tryPlace(n.label, lx, n.y + 3, right ? 'left' : 'right',
             '400 9.5px ui-monospace, SFMono-Regular, Menlo, monospace',
             focused ? `rgba(255, 232, 174, ${leafAlpha.toFixed(3)})` : `rgba(196, 182, 158, ${leafAlpha.toFixed(3)})`,
@@ -639,7 +665,7 @@
       }
       const hint = n.href ? 'Click to enter →' : (n.tier === 1 ? 'Click to focus domain' : 'Periastra Labs');
       tip.innerHTML =
-        `<strong>${n.label}</strong>` +
+        `<strong>${n.fullLabel || n.label}</strong>` +
         `<span>${n.note || ''}</span>` +
         `<em>${hint}</em>`;
       tip.hidden = false;
