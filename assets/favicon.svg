@@ -1,5 +1,18 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <circle cx="32" cy="32" r="31" fill="#06100a"/>
-  <circle cx="32" cy="32" r="29" fill="none" stroke="#d9bd83" stroke-width="1.5"/>
-  <text x="32" y="40" text-anchor="middle" fill="#e4cd9b" font-family="Georgia, serif" font-size="21" letter-spacing="-1.7">SKS</text>
+  <defs>
+    <radialGradient id="g" cx="72%" cy="24%" r="75%">
+      <stop offset="0%" stop-color="#2c190a"/>
+      <stop offset="55%" stop-color="#0d0a07"/>
+      <stop offset="100%" stop-color="#070606"/>
+    </radialGradient>
+    <linearGradient id="rim" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe29e"/>
+      <stop offset="50%" stop-color="#f4be57"/>
+      <stop offset="100%" stop-color="#b85c1b"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="14" fill="url(#g)" stroke="url(#rim)" stroke-width="1.6"/>
+  <circle cx="32" cy="32" r="14" fill="none" stroke="url(#rim)" stroke-width="1.2" opacity=".45"/>
+  <circle cx="32" cy="32" r="4.5" fill="#fff5dc"/>
+  <circle cx="44" cy="24" r="2.2" fill="#f4be57"/>
 </svg>
