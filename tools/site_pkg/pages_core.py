@@ -22,7 +22,7 @@ def build_home():
           <p class="lede">Research across early-universe cosmology, string compactifications, and observational inference — paired with verified C++/OpenFOAM multiphysics solvers and physics-constrained neural surrogates.</p>
           <div class="actions">
             <a class="btn btn-primary" href="research.html">All Research &amp; Papers</a>
-            <a class="btn" href="lab.html">Explore Aphelion</a>
+            <a class="btn" href="lab.html">Quantum Foundry</a>
           </div>
           <p class="cinema-hero-status"><strong>Florence, Italy (CET)</strong> · Research Collaborations, Doctoral/Postdoctoral Exchange &amp; Technical Advisory</p>
         </div>
@@ -68,7 +68,7 @@ def build_home():
               <li><strong>Open-Source Multiphysics Benchmarks:</strong> Cryo-TPMS CFD × PC-UFNO (18–100 K), HELIX-FCI Fusion MHD × GaugeCurl-FNO, and DiffCool-3D stacked HBM.</li>
               <li><strong>Experimental &amp; Industrial Validation:</strong> Wind-tunnel bio-inspired airfoil aeroacoustics (−6 dB) and Dassault Systèmes orthotics (−5.5% mass, &gt; 10⁶ cycles).</li>
             </ul>
-            <div style="margin-top:.35rem"><a class="text-link" href="lab.html">Enter Aphelion →</a></div>
+            <div style="margin-top:.35rem"><a class="text-link" href="lab.html">Enter Quantum Foundry →</a></div>
           </li>
         </ul>
       </div>
@@ -78,7 +78,7 @@ def build_home():
       <div class="wrap">
         <div class="section-head">
           <h2 class="section-title" id="twin-h">Live Verification Instrument · Cold-Plate Digital Twin</h2>
-          <a class="text-link" href="lab.html">Explore all models in Aphelion →</a>
+          <a class="text-link" href="lab.html">Explore all models in Quantum Foundry →</a>
         </div>
         <p class="lab-lede" style="margin-top:0;margin-bottom:1.5rem">Browser-executed 5-member PyTorch POD-conserved surrogate paired with Metropolis–Hastings fault inversion: 0.057% mean energy-balance residual (&lt; 0.65 °C max T<sub>j</sub> deviation vs. 1.8M-cell OpenFOAM FVM across 1.0–2.5 kW single-phase liquid cooling).</p>
         {figure_block("thermal_twin")}
@@ -87,7 +87,7 @@ def build_home():
 
     <section class="recog-sec" id="recognition" aria-labelledby="recog-h">
       <div class="wrap">
-        <div class="section-head"><h2 class="section-title" id="recog-h">Academic Distinctions &amp; Fellowships</h2><a class="text-link" href="about.html">Full Institutional CV &amp; Grants →</a></div>
+        <div class="section-head"><h2 class="section-title" id="recog-h">Academic Distinctions &amp; Fellowships</h2><a class="text-link" href="about.html">About &amp; Institutional Record →</a></div>
         <ul class="recog-list unnumbered">{recog_rows}</ul>
       </div>
     </section>
@@ -523,8 +523,8 @@ def build_research():
       <p class="lede">Every study, computational solver, peer-reviewed paper, arXiv preprint, and conference talk in one unified ledger — {len(PROJECTS)} technical studies, {len(arts)} peer-reviewed articles, {len(pre)} preprints, {len(rev)} submitted manuscripts, and {len(talks)} talks ({M["citations_display"]} citations).</p>
       <div class="actions">
         <a class="btn btn-primary" href="#publications">Jump to Publication Ledger ↓</a>
-        <a class="btn" href="lab.html">Explore Aphelion</a>
-        <a class="btn" href="about.html">Executive CV</a>
+        <a class="btn" href="lab.html">Quantum Foundry</a>
+        <a class="btn" href="about.html">About</a>
       </div>
     </div></section>
 
@@ -698,12 +698,12 @@ def build_about():
 
     body = f"""
     <section class="page-head"><div class="wrap">
-      <h1>About &amp; Executive CV</h1>
-      <p class="lede">Computational Physicist &amp; Multiphysics Engineer in Florence — explaining how continuum mechanical engineering (thermal/fluid transport) and theoretical physics (cosmology, field theory) reinforce each other in verifiable scientific computing.</p>
+      <h1>About</h1>
+      <p class="lede">Computational Physicist &amp; Multiphysics Engineer in Florence — bridging continuum mechanical engineering (thermal/fluid transport) and theoretical physics (cosmology, field theory) into verifiable scientific computing.</p>
       <div class="actions">
-        <button class="btn btn-primary" type="button" onclick="window.print()">Download Executive CV (PDF)</button>
-        <a class="btn" href="contact.html#inquire">Start a Project</a>
-        <a class="btn" href="private.html">Encrypted PI &amp; Client Dossier</a>
+        <a class="btn btn-primary" href="research.html">All Research</a>
+        <a class="btn" href="lab.html">Quantum Foundry</a>
+        <a class="btn" href="contact.html#inquire">Contact</a>
       </div>
     </div></section>
 
@@ -716,9 +716,9 @@ def build_about():
           <div class="text">{bio}
             <p>Rather than treating industrial simulation and theoretical physics as separate careers, I bring formal derivation rigor straight into production numerical software: coupled C++17 and OpenFOAM solvers verified to &lt; 10⁻⁸ discrete residuals, 0.05 ms POD-conserved surrogates that hold physical balance across operating envelopes, and multi-chain MCMC pipelines with calibrated 95% credible intervals.</p>
             <div class="actions">
-              <a class="btn btn-primary" href="work.html">Case Studies</a>
-              <a class="btn" href="research.html">Publication Ledger</a>
-              <a class="btn" href="contact.html#inquire">Start a Project</a>
+              <a class="btn btn-primary" href="research.html">Research &amp; Papers</a>
+              <a class="btn" href="lab.html">Quantum Foundry</a>
+              <a class="btn" href="private.html">Encrypted PI Dossier</a>
             </div>
           </div>
           <dl class="now">{now}</dl>
@@ -775,7 +775,7 @@ def build_about():
       </section>
     </div>
     {cta_band("Working on complex thermal hardware, CFD verification, or frontier physics AI?", "Reach out from Florence (CET) with your simulation challenge, noisy dataset, or collaboration brief.")}"""
-    page("about.html", body, title=f"About & CV | {NAME}", description=f"{NAME}, Computational Physicist & Multiphysics Engineer in Florence: NTHU TEEP Fellow, BMSCE Highest Research Distinction, FRSA, and D.S. Kothari Fellow.", active="about",
+    page("about.html", body, title=f"About | {NAME}", description=f"{NAME}, Computational Physicist & Multiphysics Engineer in Florence: NTHU TEEP Fellow, BMSCE Highest Research Distinction, FRSA, and D.S. Kothari Fellow.", active="about",
          extra=ld_graph())
 
 
@@ -898,14 +898,14 @@ def build_lab():
       <canvas class="aph-hero-canvas" data-aph-hero aria-hidden="true"></canvas>
       <div class="wrap">
         <div class="aph-hero-copy">
-          <p class="cinema-eyebrow">Florence · Interactive Computational Observatory</p>
-          <h1 id="lab-h">Aphelion</h1>
-          <p class="lede">Live finite-volume solvers, conservation-enforced neural operators, and cosmological models — move across any instrument to perturb the physics in real time.</p>
+          <p class="cinema-eyebrow">Florence · Quantum &amp; Multiphysics Engineering</p>
+          <h1 id="lab-h">Quantum Foundry</h1>
+          <p class="lede">Conservation-exact finite-volume solvers, physics-constrained neural operators, and quantum-to-continuum models — move across any instrument to perturb the physics in real time.</p>
         </div>
       </div>
       <div class="aph-bar">
         <div class="wrap">
-          <div class="aph-tabs" role="tablist" aria-label="Aphelion physics domains">
+          <div class="aph-tabs" role="tablist" aria-label="Quantum Foundry physics domains">
             <button type="button" class="aph-tab" role="tab" aria-selected="true" data-aph-domain="thermal">Thermal &amp; Fluids</button>
             <button type="button" class="aph-tab" role="tab" aria-selected="false" data-aph-domain="fusion">Fusion &amp; Cryogenics</button>
             <button type="button" class="aph-tab" role="tab" aria-selected="false" data-aph-domain="cosmology">Cosmology &amp; Strings</button>
@@ -1104,11 +1104,11 @@ def build_lab():
         </div>
       </section>
     </div>"""
-    page("lab.html", body, title=f"Aphelion | {NAME}",
-         description="Aphelion — Swapnil Kumar Singh's interactive computational physics observatory spanning continuum multiphysics solvers, cosmology, and numerical verification.",
+    page("lab.html", body, title=f"Quantum Foundry | {NAME}",
+         description="Quantum Foundry — Quantum & Multiphysics Engineering by Swapnil Kumar Singh: conservation-exact solvers across Thermal & Fluids, Fusion & Cryogenics, Cosmology & Strings, and Verification.",
          active="lab", og_image="research/kahler-stability-wall/og-cover.png",
          extra=(
-             '\n  <script defer src="assets/v3/aphelion.js?v=' + v("assets/v3/aphelion.js") + '"></script>'
+             '\n  <script defer src="assets/v3/quantum-foundry.js?v=' + v("assets/v3/quantum-foundry.js") + '"></script>'
              '\n  <script defer src="assets/v3/twin.js?v=' + v("assets/v3/twin.js") + '"></script>'
              '\n  <script defer src="assets/v3/figures.js?v=' + v("assets/v3/figures.js") + '"></script>'
              '\n  <script defer src="assets/v3/fold.js?v=' + v("assets/v3/fold.js") + '"></script>'
