@@ -62,32 +62,50 @@ class PhysicsFirewall:
             if isinstance(self.projector, DykstraAdmissibleProjector)
             else self.projector
         )
+        x_finite = all(math.isfinite(float(v)) for v in x)
+        raw_finite = all(math.isfinite(v) for v in raw_field) and math.isfinite(sigma_ens)
 
-        if self.projector is not None:
-            proj_field = self.projector(raw_field, constraint_b)
-            diff = [proj_field[i] - raw_field[i] for i in range(len(raw_field))]
-            r_pre = affine.weighted_norm(diff) if affine is not None else math.sqrt(sum(d * d for d in diff))
-            pre_res = max(abs(v) for v in affine.residual(raw_field, constraint_b)) if affine is not None else 0.0
-            post_res = max(abs(v) for v in affine.residual(proj_field, constraint_b)) if affine is not None else 0.0
-        else:
-            proj_field = list(raw_field)
-            r_pre = 0.0
-            pre_res = 0.0
-            post_res = 0.0
-
-        if self.ood_gate is not None:
-            decision = self.ood_gate.evaluate(x, epistemic_sigma=sigma_ens, pre_projection_norm=r_pre)
-        else:
+        if not (x_finite and raw_finite):
+            proj_field = [0.0 if not math.isfinite(v) else v for v in raw_field]
+            r_pre = 1e9
+            pre_res = 1e9
+            post_res = 1e9
             decision = GateDecision(
-                status="CERTIFIED",
-                escalate=False,
-                composite_score=0.0,
-                threshold=1.0,
-                mahalanobis=0.0,
-                epistemic_sigma=sigma_ens,
-                pre_projection_norm=r_pre,
-                dominant_channel="none",
+                status="ESCALATE_TO_SOLVER",
+                escalate=True,
+                composite_score=1e9,
+                threshold=self.ood_gate.q_hat if self.ood_gate is not None else 1.0,
+                mahalanobis=1e9,
+                epistemic_sigma=0.0,
+                pre_projection_norm=1e9,
+                dominant_channel="non_finite_model_output" if not raw_finite else "non_finite_input",
             )
+        else:
+            if self.projector is not None:
+                proj_field = self.projector(raw_field, constraint_b)
+                diff = [proj_field[i] - raw_field[i] for i in range(len(raw_field))]
+                r_pre = affine.weighted_norm(diff) if affine is not None else math.sqrt(sum(d * d for d in diff))
+                pre_res = max(abs(v) for v in affine.residual(raw_field, constraint_b)) if affine is not None else 0.0
+                post_res = max(abs(v) for v in affine.residual(proj_field, constraint_b)) if affine is not None else 0.0
+            else:
+                proj_field = list(raw_field)
+                r_pre = 0.0
+                pre_res = 0.0
+                post_res = 0.0
+
+            if self.ood_gate is not None:
+                decision = self.ood_gate.evaluate(x, epistemic_sigma=sigma_ens, pre_projection_norm=r_pre)
+            else:
+                decision = GateDecision(
+                    status="CERTIFIED",
+                    escalate=False,
+                    composite_score=0.0,
+                    threshold=1.0,
+                    mahalanobis=0.0,
+                    epistemic_sigma=sigma_ens,
+                    pre_projection_norm=r_pre,
+                    dominant_channel="none",
+                )
 
         used_fallback = False
         final_field = proj_field
@@ -99,10 +117,11 @@ class PhysicsFirewall:
             if affine is not None:
                 post_res = max(abs(v) for v in affine.residual(final_field, constraint_b))
 
+        safe_x = [round(float(v), 6) if math.isfinite(float(v)) else None for v in x]
         cert = PhysicsCertificate(
             regime=self.regime,
             status=status,
-            inputs=input_labels if input_labels is not None else {"x": [round(float(v), 6) for v in x]},
+            inputs=input_labels if input_labels is not None else {"x": safe_x},
             conservation_residuals={
                 "pre_projection_max_abs": pre_res,
                 "post_projection_max_abs": post_res,

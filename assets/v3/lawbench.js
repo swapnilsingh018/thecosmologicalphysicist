@@ -18,6 +18,8 @@
   const certPre = root.querySelector('[data-lb-cert]');
   const copyBtn = root.querySelector('[data-lb-copy-cert]');
   const dlBtn = root.querySelector('[data-lb-dl-cert]');
+  const tamperBtn = root.querySelector('[data-lb-tamper-cert]');
+  const verifyBadge = root.querySelector('[data-lb-cert-verify-badge]');
   const copySdkBtn = root.querySelector('[data-lb-copy-sdk]');
 
   // Live Real-Dataset Stress Test Runner elements
@@ -608,6 +610,14 @@
     payload.sha256 = digest;
     latestCertJson = JSON.stringify(payload, null, 2);
     if (certPre) certPre.textContent = latestCertJson;
+    if (verifyBadge) {
+      verifyBadge.textContent = 'SHA-256 VERIFIED ✓';
+      verifyBadge.dataset.state = 'certified';
+    }
+    if (tamperBtn) {
+      tamperBtn.dataset.tampered = '0';
+      tamperBtn.textContent = 'Simulate 1-Bit Tamper Attack';
+    }
   }
 
   // =========================================================================
@@ -1129,6 +1139,40 @@
     });
   }
 
+  if (tamperBtn) {
+    tamperBtn.addEventListener('click', async () => {
+      if (!latestCertJson) return;
+      if (tamperBtn.dataset.tampered === '1') {
+        if (certPre) certPre.textContent = latestCertJson;
+        if (verifyBadge) {
+          verifyBadge.textContent = 'SHA-256 VERIFIED ✓';
+          verifyBadge.dataset.state = 'certified';
+        }
+        tamperBtn.dataset.tampered = '0';
+        tamperBtn.textContent = 'Simulate 1-Bit Tamper Attack';
+        return;
+      }
+      // Mutate a single field inside the signed certificate and re-verify live via WebCrypto SHA-256
+      const forged = JSON.parse(latestCertJson);
+      const claimedDigest = forged.sha256;
+      forged.status = forged.status === 'CERTIFIED' ? 'FORGED_OVERRIDE' : 'CERTIFIED';
+      forged.wall_margin_pct = 100;
+      const checkPayload = { ...forged };
+      delete checkPayload.sha256;
+      const recomputed = await sha256Hex(JSON.stringify(checkPayload));
+      const match = recomputed === claimedDigest;
+      if (certPre) certPre.textContent = JSON.stringify(forged, null, 2);
+      if (verifyBadge) {
+        verifyBadge.textContent = match
+          ? 'SHA-256 VERIFIED ✓'
+          : `TAMPER DETECTED — DIGEST MISMATCH (${recomputed.slice(0, 8)} ≠ ${claimedDigest.slice(0, 8)}) ✕`;
+        verifyBadge.dataset.state = match ? 'certified' : 'escalate';
+      }
+      tamperBtn.dataset.tampered = '1';
+      tamperBtn.textContent = 'Restore Authentic Receipt';
+    });
+  }
+
   if (copySdkBtn) {
     copySdkBtn.addEventListener('click', async () => {
       const code = root.querySelector('[data-lb-sdk]')?.textContent || '';
@@ -1199,9 +1243,14 @@
     }
 
     if (!cpuBenchBars.length) {
-      ctx.font = '500 11px ui-monospace, SFMono-Regular, Menlo, monospace';
-      ctx.fillStyle = 'rgba(244, 190, 87, 0.72)';
-      ctx.fillText('READY — CLICK "RUN LIVE CPU BENCHMARK" TO TIME 6 FLOAT64 KERNELS ON YOUR PROCESSOR', padL + 8, padT + ph * 0.52);
+      ctx.font = '500 10.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.fillStyle = 'rgba(244, 190, 87, 0.78)';
+      ctx.textAlign = 'center';
+      const promptTxt = w < 560
+        ? 'TAP "RUN LIVE CPU BENCHMARK" ABOVE'
+        : 'READY — CLICK "RUN LIVE CPU BENCHMARK" TO TIME 6 FLOAT64 KERNELS ON YOUR PROCESSOR';
+      ctx.fillText(promptTxt, w * 0.5, padT + ph * 0.52);
+      ctx.textAlign = 'left';
       return;
     }
 
@@ -1466,18 +1515,16 @@
     };
 
     const specs = [
-      { name: 'Thermal 5-Net PyTorch POD', shortName: '5-Net POD', cells: 576, samples: 24, targetMs: 6.0, fvmMs: 25.97, fn: runK1, async: false },
-      { name: 'Dykstra 2D Admissible (576)', shortName: 'Dykstra 2D', cells: 576, samples: 24, targetMs: 6.0, fvmMs: 25.97, fn: runK2, async: false },
-      { name: '18 K Debye h(T) + Newton (112)', shortName: 'Debye 18K', cells: 112, samples: 24, targetMs: 6.0, fvmMs: 6777.67, fn: runK3, async: false },
-      { name: '2D MAC Curl (192×64 = 12,288)', shortName: 'MAC 192×64', cells: 12288, samples: 24, targetMs: 6.0, fvmMs: 14080.07, fn: runK4, async: false },
-      { name: '3D Yee Curl (16³ = 4,096)', shortName: 'Yee 3D 16³', cells: 4096, samples: 24, targetMs: 6.0, fvmMs: 14080.07, fn: runK5, async: false },
-      { name: 'Conformal Gate + SHA-256 Sign', shortName: 'Gate+SHA', cells: 10, samples: 20, targetMs: 5.0, fvmMs: null, fn: runK6, async: true },
+      { name: 'Thermal 5-Net PyTorch POD', shortName: '5-Net POD', role: 'surrogate', cells: 576, samples: 24, targetMs: 6.0, fvmMs: 25.97, fn: runK1, async: false },
+      { name: 'Dykstra 2D Admissible (576)', shortName: 'Dykstra 2D', role: 'guard', cells: 576, samples: 24, targetMs: 6.0, fvmMs: 25.97, fn: runK2, async: false },
+      { name: '18 K Debye h(T) + Newton (112)', shortName: 'Debye 18K', role: 'guard', cells: 112, samples: 24, targetMs: 6.0, fvmMs: 6777.67, fn: runK3, async: false },
+      { name: '2D MAC Curl (192×64 = 12,288)', shortName: 'MAC 192×64', role: 'guard', cells: 12288, samples: 24, targetMs: 6.0, fvmMs: 14080.07, fn: runK4, async: false },
+      { name: '3D Yee Curl (16³ = 4,096)', shortName: 'Yee 3D 16³', role: 'guard', cells: 4096, samples: 24, targetMs: 6.0, fvmMs: 14080.07, fn: runK5, async: false },
+      { name: 'Conformal Gate + SHA-256 Sign', shortName: 'Gate+SHA', role: 'firewall', cells: 10, samples: 20, targetMs: 5.0, fvmMs: null, fn: runK6, async: true },
     ];
 
     let totalIters = 0;
     let peakMcells = 0;
-    let totalGuardSpeedup = 0;
-    let speedupCnt = 0;
     let dceSink = 0; // Anti-DCE accumulator preventing JIT loop elimination
     const results = [];
 
@@ -1515,16 +1562,17 @@
       const p99 = Math.max(0.0005, pctSorted(times, 0.99));
       const ops = 1000 / p50;
       const mcells = (sp.cells * ops) / 1e6;
-      const speedup = sp.fvmMs ? sp.fvmMs / p50 : null;
+      const speedup = sp.role === 'surrogate' && sp.fvmMs ? sp.fvmMs / p50 : null;
+      const pctFvm = sp.role === 'guard' && sp.fvmMs ? (p50 / sp.fvmMs) * 100 : null;
       const runTotal = sp.samples * batch;
 
       totalIters += runTotal;
       if (sp.cells >= 1000 && mcells > peakMcells) peakMcells = mcells;
-      if (speedup && sp.cells >= 4096) { totalGuardSpeedup += speedup; speedupCnt++; }
 
       const rec = {
         kernel: sp.name,
         shortName: sp.shortName,
+        role: sp.role,
         iters: runTotal,
         batchSize: batch,
         cells: sp.cells,
@@ -1533,7 +1581,8 @@
         p99Ms: +p99.toFixed(5),
         opsSec: Math.round(ops),
         mcellsSec: +mcells.toFixed(2),
-        speedupVsFvm: speedup ? Math.round(speedup) : null,
+        surrogateSpeedupVsFvm: speedup ? Math.round(speedup) : null,
+        guardOverheadPctOfFvm: pctFvm !== null ? +pctFvm.toFixed(5) : null,
         verifiedResidual: maxRes,
       };
       results.push(rec);
@@ -1543,13 +1592,19 @@
         const tr = document.createElement('tr');
         const fmtLat = (v) => v < 1 ? `${(v * 1000).toFixed(1)} µs` : `${v.toFixed(2)} ms`;
         const resStr = maxRes === 0 ? '0.0 (Exact)' : maxRes.toExponential(1);
+        let roleCell = 'Firewall + SHA-256';
+        if (sp.role === 'surrogate' && speedup) {
+          roleCell = `<strong>${Math.round(speedup).toLocaleString()}×</strong> vs 26ms FVM`;
+        } else if (sp.role === 'guard' && pctFvm !== null) {
+          roleCell = `+${fmtLat(p50)} (${pctFvm < 0.01 ? '<0.01%' : pctFvm.toFixed(2) + '%'} of FVM)`;
+        }
         tr.innerHTML =
           `<td><strong>${sp.name}</strong></td>` +
           `<td>${rec.iters.toLocaleString()}</td>` +
           `<td><strong>${fmtLat(p50)}</strong></td>` +
           `<td>${fmtLat(p95)} / ${fmtLat(p99)}</td>` +
           `<td>${rec.opsSec.toLocaleString()} ops/s${sp.cells >= 1000 ? ` · <strong>${rec.mcellsSec} Mcells/s</strong>` : ''}</td>` +
-          `<td>${speedup ? `<strong>${Math.round(speedup).toLocaleString()}×</strong>` : 'Firewall Overhead'}</td>` +
+          `<td>${roleCell}</td>` +
           `<td><code>${resStr}</code></td>`;
         cpuBody.appendChild(tr);
       }
@@ -1561,11 +1616,11 @@
     drawCpuOscilloscope('');
 
     const setC = (k, v) => { const el = cpuOut(k); if (el) el.textContent = v; };
-    const k1 = results[0], k6 = results[5];
+    const k1 = results[0], k2 = results[1], k6 = results[5];
     setC('iters', totalIters.toLocaleString());
     setC('mcells', `${peakMcells.toFixed(1)} Mcells/s`);
-    setC('overhead', k6 ? `${(k6.p50Ms * 1000).toFixed(0)} µs` : '—');
-    setC('speedup', speedupCnt ? `${Math.round(totalGuardSpeedup / speedupCnt).toLocaleString()}×` : (k1 && k1.speedupVsFvm ? `${k1.speedupVsFvm}×` : '—'));
+    setC('overhead', k2 && k6 ? `+${((k2.p50Ms + k6.p50Ms) * 1000).toFixed(1)} µs` : '—');
+    setC('speedup', k1 && k1.surrogateSpeedupVsFvm ? `${k1.surrogateSpeedupVsFvm}× (Live JIT)` : '—');
 
     const payload = {
       schema: 'periastra.lawbench.client_cpu_bench.v1',

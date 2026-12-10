@@ -164,6 +164,21 @@ class SplitConformalOODGate:
         epistemic_sigma: float = 0.0,
         pre_projection_norm: float = 0.0,
     ) -> GateDecision:
+        if (
+            not all(math.isfinite(float(v)) for v in x)
+            or not math.isfinite(float(epistemic_sigma))
+            or not math.isfinite(float(pre_projection_norm))
+        ):
+            return GateDecision(
+                status="ESCALATE_TO_SOLVER",
+                escalate=True,
+                composite_score=1e9,
+                threshold=self.q_hat,
+                mahalanobis=1e9,
+                epistemic_sigma=0.0,
+                pre_projection_norm=0.0,
+                dominant_channel="non_finite_input",
+            )
         dm = self.mahalanobis(x)
         channels = {
             "mahalanobis": dm / self.q_m,

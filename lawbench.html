@@ -37,12 +37,12 @@
   <link rel="stylesheet" href="assets/v3/site.css?v=d43a3e79">
   <link rel="stylesheet" href="assets/v3/kinetics.css?v=33fed9f4">
   <link rel="stylesheet" href="assets/v3/upgrades.css?v=362c56db">
-  <link rel="stylesheet" href="assets/v3/cinema.css?v=266da158">
+  <link rel="stylesheet" href="assets/v3/cinema.css?v=8a15f805">
   <script defer src="assets/v3/site.js?v=df6fa298"></script>
   <script defer src="assets/v3/kinetics.js?v=00b66da4"></script>
   <script defer src="assets/v3/command-palette.js?v=1892e5a7"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
-  <script defer src="assets/v3/lawbench.js?v=890abe9d"></script>
+  <script defer src="assets/v3/lawbench.js?v=572f0e42"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -122,11 +122,15 @@
           </dl>
 
           <details class="lb-cert-box">
-            <summary>Live Cryptographic SHA-256 Physics Certificate (JSON)</summary>
+            <summary>Live Cryptographic SHA-256 Physics Certificate (JSON) &amp; Tamper Verifier</summary>
+            <div class="lb-cert-bar">
+              <span class="lb-badge" data-lb-cert-verify-badge data-state="certified">SHA-256 VERIFIED ✓</span>
+            </div>
             <pre class="lb-code" data-lb-cert>Computing SHA-256 digest…</pre>
             <div class="actions" style="margin-top:.85rem">
               <button type="button" class="btn btn-primary" data-lb-copy-cert>Copy JSON Certificate</button>
               <button type="button" class="btn" data-lb-dl-cert>Download .json</button>
+              <button type="button" class="btn" data-lb-tamper-cert data-tampered="0">Simulate 1-Bit Tamper Attack</button>
             </div>
           </details>
         </section>
@@ -149,8 +153,8 @@
             <dl class="lb-sweep-kpis">
               <div><dt>Timed Executions</dt><dd data-lb-cpu-out="iters">—</dd></div>
               <div><dt>Peak Curl Throughput</dt><dd data-lb-cpu-out="mcells">—</dd></div>
-              <div><dt>Firewall + SHA-256 P50</dt><dd data-lb-cpu-out="overhead">—</dd></div>
-              <div><dt>Avg Curl Speedup vs FVM</dt><dd data-lb-cpu-out="speedup">—</dd></div>
+              <div><dt>Guard + SHA-256 Overhead</dt><dd data-lb-cpu-out="overhead">—</dd></div>
+              <div><dt>5-Net Surrogate vs FVM</dt><dd data-lb-cpu-out="speedup">—</dd></div>
             </dl>
           </div>
 
@@ -163,7 +167,7 @@
                   <th>P50 Latency</th>
                   <th>P95 / P99 Tail</th>
                   <th>Throughput</th>
-                  <th>vs C++17 FVM</th>
+                  <th>Role / Cost vs FVM</th>
                   <th>Verified Residual</th>
                 </tr>
               </thead>
@@ -186,17 +190,17 @@
                     <th>P99</th>
                     <th>Throughput</th>
                     <th>Peak RAM</th>
-                    <th>vs C++17 FVM</th>
+                    <th>Role / Cost vs FVM</th>
                     <th>Residual</th>
                   </tr>
                 </thead>
                 <tbody>
-                <tr><td><strong>Thermal 5-Net PyTorch POD</strong></td><td>40</td><td><strong>114.40 ms</strong></td><td>120.90 ms</td><td>8.7 ops/s</td><td>9.8 KiB</td><td>0.052 ms in PyTorch (495×)</td><td><code>0.0 (Exact)</code></td></tr>
-                <tr><td><strong>Dykstra 2D Admissible Projector</strong></td><td>50</td><td><strong>8.93 ms</strong></td><td>9.61 ms</td><td>112.0 ops/s</td><td>131.0 KiB</td><td><strong>2.9×</strong> vs 26 ms FVM</td><td><code>0.0 (Exact)</code></td></tr>
-                <tr><td><strong>18 K Debye Nonlinear h(T) + Dykstra</strong></td><td>16</td><td><strong>40.56 ms</strong></td><td>42.67 ms</td><td>24.7 ops/s</td><td>31.8 KiB</td><td><strong>167.1×</strong> vs 6778 ms FVM</td><td><code>1.31e-15</code></td></tr>
-                <tr><td><strong>2D MAC Staggered Curl (192×64)</strong></td><td>12</td><td><strong>68.98 ms</strong></td><td>72.56 ms</td><td>14.5 ops/s · 0.178 Mcells/s</td><td>1214.2 KiB</td><td><strong>204.1×</strong> vs 14080 ms FVM</td><td><code>5.50e-18</code></td></tr>
-                <tr><td><strong>3D Yee Vector-Potential Curl (16³)</strong></td><td>12</td><td><strong>68.53 ms</strong></td><td>69.41 ms</td><td>14.6 ops/s · 0.060 Mcells/s</td><td>622.9 KiB</td><td><strong>205.5×</strong> vs 14080 ms FVM</td><td><code>2.84e-12</code></td></tr>
-                <tr><td><strong>Split-Conformal Gate + SHA-256 Cert</strong></td><td>160</td><td><strong>155 µs</strong></td><td>216 µs</td><td>6,451.6 ops/s</td><td>9.7 KiB</td><td>Firewall Signing</td><td><code>0.0 (Exact)</code></td></tr>
+                <tr><td><strong>Thermal 5-Net PyTorch POD</strong></td><td>40</td><td><strong>114.40 ms</strong></td><td>120.90 ms</td><td>8.7 ops/s</td><td>9.8 KiB</td><td>0.052 ms in PyTorch (<strong>495×</strong> vs FVM)</td><td><code>0.0 (Exact)</code></td></tr>
+                <tr><td><strong>Dykstra 2D Admissible Projector</strong></td><td>50</td><td><strong>8.93 ms</strong></td><td>9.61 ms</td><td>112.0 ops/s</td><td>131.0 KiB</td><td>+8.93 ms guard (34.39% of 26 ms FVM)</td><td><code>0.0 (Exact)</code></td></tr>
+                <tr><td><strong>18 K Debye Nonlinear h(T) + Dykstra</strong></td><td>16</td><td><strong>40.56 ms</strong></td><td>42.67 ms</td><td>24.7 ops/s</td><td>31.8 KiB</td><td>+40.56 ms guard (0.60% of 6778 ms FVM)</td><td><code>1.31e-15</code></td></tr>
+                <tr><td><strong>2D MAC Staggered Curl (192×64)</strong></td><td>12</td><td><strong>68.98 ms</strong></td><td>72.56 ms</td><td>14.5 ops/s · 0.178 Mcells/s</td><td>1214.2 KiB</td><td>+68.98 ms guard (0.49% of 14080 ms FVM)</td><td><code>5.50e-18</code></td></tr>
+                <tr><td><strong>3D Yee Vector-Potential Curl (16³)</strong></td><td>12</td><td><strong>68.53 ms</strong></td><td>69.41 ms</td><td>14.6 ops/s · 0.060 Mcells/s</td><td>622.9 KiB</td><td>+68.53 ms guard (0.49% of 14080 ms FVM)</td><td><code>2.84e-12</code></td></tr>
+                <tr><td><strong>Split-Conformal Gate + SHA-256 Cert</strong></td><td>160</td><td><strong>155 µs</strong></td><td>216 µs</td><td>6,451.6 ops/s</td><td>9.7 KiB</td><td>+155 µs Firewall + Signing</td><td><code>0.0 (Exact)</code></td></tr>
                 </tbody>
               </table>
             </div>
@@ -282,9 +286,19 @@
         <section class="lb-sec" aria-labelledby="sdk-h">
           <div class="section-head">
             <h2 class="section-title" id="sdk-h">Drop-In Open-Source Python Runtime (<code>periastra-guard</code>)</h2>
-            <a class="text-link" href="https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/periastra-guard">Browse Source &amp; 11/11 Passing Tests →</a>
+            <a class="text-link" href="https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/periastra-guard">Browse Source &amp; 20/20 Passing Tests →</a>
           </div>
-          <p class="lb-sub">Zero mandatory external dependencies (pure <code>float64</code> core, optional NumPy &amp; PyTorch adapters). Verify all theorems and the 646-case real audit locally via <code>python3 -m unittest discover -s periastra-guard/tests -v</code>.</p>
+          <p class="lb-sub">Zero mandatory external dependencies (pure <code>float64</code> core, air-gapped on-prem ready, zero telemetry). Verify all theorems, the 646-case real audit, native CPU benchmark, and 8 adversarial enterprise failure-mode tests locally via <code>python3 -m unittest discover -s periastra-guard/tests -v</code>.</p>
+          <ul class="lb-stress-grid" aria-label="Enterprise adversarial stress-test checks">
+            <li><strong>NaN / Inf Fail-Closed</strong><span>IEEE-754 bypass blocked; auto-escalates to fallback solver</span></li>
+            <li><strong>−50 K Cryo Underflow</strong><span>Clamped &ge; 4 K with &lt; 10⁻¹³ Debye enthalpy closure</span></li>
+            <li><strong>Infeasible Bounds Guard</strong><span>Contradictory y_min &gt; y_max rejected explicitly</span></li>
+            <li><strong>1000:1 Anisotropic MAC</strong><span>Thin boundary-layer meshes hold &lt; 10⁻¹⁴ div</span></li>
+            <li><strong>In-Box Hallucination</strong><span>Caught at d_M = 0 via r_pre physics residual channel</span></li>
+            <li><strong>Correlated OOD Drift</strong><span>Caught inside marginal box via Mahalanobis metric</span></li>
+            <li><strong>1-Bit Receipt Forgery</strong><span>Every JSON field tamper rejected by SHA-256 verify</span></li>
+            <li><strong>1,000-Query Burst</strong><span>Mixed ID/OOD sweep closes to &lt; 10⁻⁹ with 0 leaks</span></li>
+          </ul>
           <pre class="lb-code" data-lb-sdk>from periastra_guard import (
     PhysicsFirewall,
     OrthogonalConservationProjector,

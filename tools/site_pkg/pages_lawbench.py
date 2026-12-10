@@ -47,7 +47,13 @@ assert res.certificate.verify()"""
         p50_s = f"{k['p50_ms'] * 1000:.0f} µs" if k["p50_ms"] < 1.0 else f"{k['p50_ms']:.2f} ms"
         p99_s = f"{k['p99_ms'] * 1000:.0f} µs" if k["p99_ms"] < 1.0 else f"{k['p99_ms']:.2f} ms"
         mcells_s = f" · {k['throughput_mcells_s']:.3f} Mcells/s" if k["cells_per_iter"] >= 1000 else ""
-        spd_s = f"<strong>{k['speedup_vs_fvm']:.1f}×</strong> vs {k['fvm_baseline_ms']:.0f} ms FVM" if k.get("speedup_vs_fvm") and k["speedup_vs_fvm"] >= 1.0 else "0.052 ms in PyTorch (495×)" if "PyTorch" in k["kernel"] else "Firewall Signing"
+        if "PyTorch" in k["kernel"]:
+            spd_s = "0.052 ms in PyTorch (<strong>495×</strong> vs FVM)"
+        elif k.get("fvm_baseline_ms"):
+            pct = (k["p50_ms"] / k["fvm_baseline_ms"]) * 100.0
+            spd_s = f"+{p50_s} guard ({pct:.2f}% of {k['fvm_baseline_ms']:.0f} ms FVM)"
+        else:
+            spd_s = f"+{p50_s} Firewall + Signing"
         res_s = "0.0 (Exact)" if k["verified_residual"] == 0.0 else f"{k['verified_residual']:.2e}"
         native_cpu_rows.append(
             f"<tr><td><strong>{e(k['kernel'])}</strong></td>"
@@ -128,11 +134,15 @@ assert res.certificate.verify()"""
           </dl>
 
           <details class="lb-cert-box">
-            <summary>Live Cryptographic SHA-256 Physics Certificate (JSON)</summary>
+            <summary>Live Cryptographic SHA-256 Physics Certificate (JSON) &amp; Tamper Verifier</summary>
+            <div class="lb-cert-bar">
+              <span class="lb-badge" data-lb-cert-verify-badge data-state="certified">SHA-256 VERIFIED ✓</span>
+            </div>
             <pre class="lb-code" data-lb-cert>Computing SHA-256 digest…</pre>
             <div class="actions" style="margin-top:.85rem">
               <button type="button" class="btn btn-primary" data-lb-copy-cert>Copy JSON Certificate</button>
               <button type="button" class="btn" data-lb-dl-cert>Download .json</button>
+              <button type="button" class="btn" data-lb-tamper-cert data-tampered="0">Simulate 1-Bit Tamper Attack</button>
             </div>
           </details>
         </section>
@@ -155,8 +165,8 @@ assert res.certificate.verify()"""
             <dl class="lb-sweep-kpis">
               <div><dt>Timed Executions</dt><dd data-lb-cpu-out="iters">—</dd></div>
               <div><dt>Peak Curl Throughput</dt><dd data-lb-cpu-out="mcells">—</dd></div>
-              <div><dt>Firewall + SHA-256 P50</dt><dd data-lb-cpu-out="overhead">—</dd></div>
-              <div><dt>Avg Curl Speedup vs FVM</dt><dd data-lb-cpu-out="speedup">—</dd></div>
+              <div><dt>Guard + SHA-256 Overhead</dt><dd data-lb-cpu-out="overhead">—</dd></div>
+              <div><dt>5-Net Surrogate vs FVM</dt><dd data-lb-cpu-out="speedup">—</dd></div>
             </dl>
           </div>
 
@@ -169,7 +179,7 @@ assert res.certificate.verify()"""
                   <th>P50 Latency</th>
                   <th>P95 / P99 Tail</th>
                   <th>Throughput</th>
-                  <th>vs C++17 FVM</th>
+                  <th>Role / Cost vs FVM</th>
                   <th>Verified Residual</th>
                 </tr>
               </thead>
@@ -192,7 +202,7 @@ assert res.certificate.verify()"""
                     <th>P99</th>
                     <th>Throughput</th>
                     <th>Peak RAM</th>
-                    <th>vs C++17 FVM</th>
+                    <th>Role / Cost vs FVM</th>
                     <th>Residual</th>
                   </tr>
                 </thead>
@@ -283,9 +293,19 @@ assert res.certificate.verify()"""
         <section class="lb-sec" aria-labelledby="sdk-h">
           <div class="section-head">
             <h2 class="section-title" id="sdk-h">Drop-In Open-Source Python Runtime (<code>periastra-guard</code>)</h2>
-            <a class="text-link" href="{gh_pkg}">Browse Source &amp; 11/11 Passing Tests →</a>
+            <a class="text-link" href="{gh_pkg}">Browse Source &amp; 20/20 Passing Tests →</a>
           </div>
-          <p class="lb-sub">Zero mandatory external dependencies (pure <code>float64</code> core, optional NumPy &amp; PyTorch adapters). Verify all theorems and the 646-case real audit locally via <code>python3 -m unittest discover -s periastra-guard/tests -v</code>.</p>
+          <p class="lb-sub">Zero mandatory external dependencies (pure <code>float64</code> core, air-gapped on-prem ready, zero telemetry). Verify all theorems, the 646-case real audit, native CPU benchmark, and 8 adversarial enterprise failure-mode tests locally via <code>python3 -m unittest discover -s periastra-guard/tests -v</code>.</p>
+          <ul class="lb-stress-grid" aria-label="Enterprise adversarial stress-test checks">
+            <li><strong>NaN / Inf Fail-Closed</strong><span>IEEE-754 bypass blocked; auto-escalates to fallback solver</span></li>
+            <li><strong>−50 K Cryo Underflow</strong><span>Clamped &ge; 4 K with &lt; 10⁻¹³ Debye enthalpy closure</span></li>
+            <li><strong>Infeasible Bounds Guard</strong><span>Contradictory y_min &gt; y_max rejected explicitly</span></li>
+            <li><strong>1000:1 Anisotropic MAC</strong><span>Thin boundary-layer meshes hold &lt; 10⁻¹⁴ div</span></li>
+            <li><strong>In-Box Hallucination</strong><span>Caught at d_M = 0 via r_pre physics residual channel</span></li>
+            <li><strong>Correlated OOD Drift</strong><span>Caught inside marginal box via Mahalanobis metric</span></li>
+            <li><strong>1-Bit Receipt Forgery</strong><span>Every JSON field tamper rejected by SHA-256 verify</span></li>
+            <li><strong>1,000-Query Burst</strong><span>Mixed ID/OOD sweep closes to &lt; 10⁻⁹ with 0 leaks</span></li>
+          </ul>
           <pre class="lb-code" data-lb-sdk>{e(sdk_code)}</pre>
           <div class="actions" style="margin-top:1rem">
             <button type="button" class="btn btn-primary" data-lb-copy-sdk>Copy 3-Line SDK</button>

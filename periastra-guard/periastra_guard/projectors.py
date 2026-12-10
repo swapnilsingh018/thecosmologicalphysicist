@@ -369,6 +369,8 @@ class DykstraAdmissibleProjector:
         self.n = affine_projector.n
         self.y_min = self._expand_bound(y_min, -math.inf)
         self.y_max = self._expand_bound(y_max, math.inf)
+        if any(lo > hi for lo, hi in zip(self.y_min, self.y_max)):
+            raise ValueError("Infeasible box bounds: y_min exceeds y_max on at least one coordinate.")
         self.max_iter = int(max_iter)
         self.tol = float(tol)
 
