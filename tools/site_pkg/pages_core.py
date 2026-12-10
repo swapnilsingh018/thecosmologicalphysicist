@@ -892,16 +892,27 @@ def build_lab():
         for d in lab_cfg["tree"]["domains"]
     )
 
-    portal_boxes = "".join(
-        f'<li id="{e(p["id"])}">'
-        f'<a class="pl-box" href="{e(p["href"])}">'
-        f'<p class="pl-box-dom">{e(p["domain"])}</p>'
-        f'<h2>{e(p["title"])}</h2>'
-        f'<p>{e(p["summary"])}</p>'
-        f'<div class="pl-box-foot"><span class="pl-box-metric">{e(p["metric"])}</span><span class="pl-box-enter">Enter →</span></div>'
-        f'</a></li>'
-        for p in lab_cfg["portals"]
-    )
+    portal_boxes = []
+    for p in lab_cfg["portals"]:
+        specs_html = "".join(
+            f'<div><dt>{e(k)}</dt><dd>{e(val)}</dd></div>'
+            for k, val in p.get("specs", [])
+        )
+        portal_boxes.append(
+            f'<li id="{e(p["id"])}">'
+            f'<a class="pl-box" href="{e(p["href"])}">'
+            f'<div class="pl-box-vis">'
+            f'<span class="pl-box-tag">{e(p["tag"])}</span>'
+            f'<canvas data-pl-card-anim="{e(p["anim"])}" width="540" height="260" aria-hidden="true"></canvas>'
+            f'</div>'
+            f'<div class="pl-box-body">'
+            f'<h2>{e(p["title"])}</h2>'
+            f'<p>{e(p["summary"])}</p>'
+            f'<dl class="pl-box-specs">{specs_html}</dl>'
+            f'<span class="pl-box-cta">{e(p.get("cta", "Enter →"))}</span>'
+            f'</div>'
+            f'</a></li>'
+        )
 
     body = f"""
     <div class="pl-shell">
@@ -920,14 +931,13 @@ def build_lab():
           </div>
           <div class="pl-tree-bar">
             <div class="pl-tree-filters" role="group" aria-label="Spotlight physics domain">{tree_filters}</div>
-            <p class="pl-tree-status" data-pl-tree-status>Interactive research connectome · Click any hub to enter</p>
           </div>
         </div>
       </section>
 
-      <section class="pl-portals-sec" aria-label="Direct-entry solver and model portals">
+      <section class="pl-portals-sec" aria-label="Direct-entry animated solver and model portals">
         <div class="wrap">
-          <ul class="pl-boxes">{portal_boxes}</ul>
+          <ul class="pl-boxes">{"".join(portal_boxes)}</ul>
         </div>
       </section>
     </div>
