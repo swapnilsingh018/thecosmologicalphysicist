@@ -898,8 +898,9 @@ def build_lab():
             f'<div><dt>{e(k)}</dt><dd>{e(val)}</dd></div>'
             for k, val in p.get("specs", [])
         )
+        wide_cls = ' class="pl-box-wide"' if p.get("wide") else ""
         portal_boxes.append(
-            f'<li id="{e(p["id"])}">'
+            f'<li id="{e(p["id"])}"{wide_cls}>'
             f'<a class="pl-box" href="{e(p["href"])}">'
             f'<div class="pl-box-vis">'
             f'<span class="pl-box-tag">{e(p["tag"])}</span>'

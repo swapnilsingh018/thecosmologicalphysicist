@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "periastra-guard"
+version = "0.1.0"
+description = "Machine-exact conservation-law projectors, split-conformal OOD escalation gates, saddle-node wall monitors, and SHA-256 Physics Certificates for Physical AI."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+authors = [
+  {name = "Swapnil Kumar Singh", email = "swapnilsingh.ph@gmail.com"}
+]
+keywords = ["physical-ai", "scientific-ml", "neural-pde", "conservation-laws", "conformal-prediction", "multiphysics", "cfd", "mhd"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Physics",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.optional-dependencies]
+numpy = ["numpy>=1.24"]
+torch = ["torch>=2.1", "numpy>=1.24"]
+
+[project.urls]
+Homepage = "https://www.swapnilsingh.co.in/lawbench.html"
+Repository = "https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/periastra-guard"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["periastra_guard*"]

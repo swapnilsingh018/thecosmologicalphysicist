@@ -3,6 +3,21 @@
   "descriptor": "Quantum & Multiphysics",
   "portals": [
     {
+      "id": "periastra-guard",
+      "wide": true,
+      "tag": "Flagship · Open-Source Physical-AI Firewall",
+      "anim": "firewall",
+      "title": "Periastra Guard & LawBench",
+      "summary": "Machine-exact float64 conservation projectors (2D MAC / 3D Yee curl, nonlinear Debye enthalpy, Dykstra positivity), Split-Conformal OOD solver escalation, and live SHA-256 Physics Certificates.",
+      "specs": [
+        ["Energy Leak", "0.057% vs 3.27%"],
+        ["MAC Curl", "10⁻¹⁷ Exact"],
+        ["License", "Apache-2.0"]
+      ],
+      "cta": "Launch LawBench →",
+      "href": "lawbench.html"
+    },
+    {
       "id": "quantum-worlds",
       "tag": "Quantum Theory · QM → QG",
       "anim": "quantum",
@@ -269,6 +284,19 @@
               "Brayton",
               "Servicing"
             ]
+          },
+          {
+            "id": "b-guard",
+            "label": "Periastra Guard",
+            "fullLabel": "Periastra Guard & LawBench",
+            "metric": "10⁻¹⁷ Curl · OOD Gate",
+            "href": "lawbench.html",
+            "leaves": [
+              "MAC Curl",
+              "Dykstra",
+              "Conformal",
+              "SHA-256"
+            ]
           }
         ]
       },
@@ -422,7 +450,10 @@
       ["b-aero", "b-cryo", "Multiscale Fluid Transport"],
       ["b-battery", "b-hbm", "Thermal Runaway Control"],
       ["b-space", "b-mhd", "High-Flux Energy Systems"],
-      ["b-inflation", "b-hubble", "Precision Cosmology"]
+      ["b-inflation", "b-hubble", "Precision Cosmology"],
+      ["b-guard", "b-coldplate", "Exact Enthalpy Projection"],
+      ["b-guard", "b-mhd", "Exact Solenoidal Curl"],
+      ["b-guard", "b-kahler", "Saddle-Node Wall Margin"]
     ]
   }
 }

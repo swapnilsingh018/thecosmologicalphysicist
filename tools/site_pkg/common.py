@@ -186,6 +186,7 @@ def footer(prefix=""):
         ("PI & Client Dossier", "private.html"),
     ])
     lab_modules = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in [
+        ("Periastra Guard &amp; LawBench", "lawbench.html"),
         ("Cold-Plate Digital Twin", "projects/thermal-digital-twin.html"),
         ("Cryo-TPMS CFD × PC-UFNO", "quantum-cfd-ml.html"),
         ("HELIX-FCI Fusion MHD", "fusion-mhd-ml.html"),
@@ -391,6 +392,7 @@ def build_search_index():
     idx = [
         {"group": "Core Pages", "title": "All Research Work & Publication Ledger", "sub": "All 25 studies across physics, cosmology, astrophysics, engineering & multiphysics + 33 papers and talks", "tag": "Research", "href": "research.html", "keywords": "research all work studies papers publications cosmology engineering multiphysics"},
         {"group": "Core Pages", "title": "Periastra Labs — Quantum & Multiphysics", "sub": "Extensible workbench and directory across Thermal & Fluids, Fusion & Cryogenics, Quantum & Cosmology, and Verification", "tag": "Periastra", "href": "lab.html", "keywords": "periastra labs quantum multiphysics engineering simulator cold plate cryo fusion hbm kahler recollapse mcmc"},
+        {"group": "Multiphysics Lab Modules", "title": "Periastra Guard & LawBench — Physical-AI Firewall", "sub": "Open-source float64 conservation projectors, Split-Conformal OOD gate, SHA-256 Physics Certificates & live torture test", "tag": "Flagship", "href": "lawbench.html", "keywords": "periastra guard lawbench firewall conservation projector ood conformal rlvr physics certificate sha256"},
         {"group": "Core Pages", "title": "About Swapnil Kumar Singh", "sub": "Biography, NTHU TEEP & BMSCE fellowships, institutional appointments, grants & technical stack", "tag": "About", "href": "about.html", "keywords": "about bio fellowships teep frsa kothari florence"},
         {"group": "Core Pages", "title": "Contact, Collaborations & Engineering Advisory", "sub": "Academic collaborations, verification audits, conserved surrogates, NDA/IP terms & project intake", "tag": "Contact", "href": "contact.html", "keywords": "contact collaborate advisory audit surrogate nda brief"},
         {"group": "Multiphysics Lab Modules", "title": "Cold-Plate Conjugate Heat Transfer Digital Twin", "sub": "Live 5-member PyTorch POD surrogate, MCMC fault diagnostics & FVM validation bounds", "tag": "Continuum", "href": "index.html#cold-plate-twin", "keywords": "cold plate thermal twin ood trust gate mcmc validation bounds"},
@@ -798,6 +800,7 @@ def _quantum_portal_bar(active_track, anchor_html=""):
       <div class="wrap qc-portal-inner">
         <div class="qc-track-switch">
           <a class="qc-track-pill" href="lab.html"{p_hub}>← Periastra Labs</a>
+          <a class="qc-track-pill" href="lawbench.html">LawBench</a>
           <a class="qc-track-pill" href="quantum-cfd-ml.html"{p_cfd}>Cryo-TPMS CFD</a>
           <a class="qc-track-pill" href="fusion-mhd-ml.html"{p_fus}>Fusion MHD</a>
           <a class="qc-track-pill" href="gpu-datacenter-physics.html"{p_dc}>DiffCool-3D HBM</a>
@@ -832,7 +835,7 @@ def build_redirects():
 
 
 def build_sitemap():
-    pri = {"index.html": ("weekly", "1.0"), "services.html": ("monthly", "0.9"), "impact.html": ("monthly", "0.9"),
+    pri = {"index.html": ("weekly", "1.0"), "lawbench.html": ("weekly", "0.98"), "services.html": ("monthly", "0.9"), "impact.html": ("monthly", "0.9"),
            "quantum-lab.html": ("weekly", "0.95"), "gpu-datacenter-physics.html": ("weekly", "0.95"),
            "quantum-cfd-ml.html": ("weekly", "0.95"), "fusion-mhd-ml.html": ("weekly", "0.95"),
            "research.html": ("monthly", "0.9"), "quantum-worlds.html": ("monthly", "0.9"),

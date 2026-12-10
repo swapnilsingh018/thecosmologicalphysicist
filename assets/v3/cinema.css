@@ -1332,6 +1332,300 @@ body::before {
   .pl-tree-stage { height: 500px; }
 }
 
+/* Flagship Full-Width Portal Card (Periastra Guard & LawBench) */
+.pl-box-wide {
+  grid-column: 1 / -1;
+}
+@media (min-width: 901px) {
+  .pl-box-wide .pl-box {
+    display: grid;
+    grid-template-columns: 1.12fr 1fr;
+    align-items: stretch;
+  }
+  .pl-box-wide .pl-box-vis {
+    aspect-ratio: auto;
+    min-height: 290px;
+    border-bottom: 0;
+    border-right: 1px solid rgba(244, 190, 87, .18);
+  }
+  .pl-box-wide .pl-box-body {
+    padding: 2rem 2.1rem;
+  }
+}
+
+/* ==========================================================================
+   Periastra Guard & LawBench — Live Physical-AI Torture Arena
+   Matte obsidian surfaces, radiant burnished gold, ember OOD alerts.
+   ========================================================================== */
+.lb-main {
+  padding-top: clamp(2.25rem, 4vw, 3.25rem);
+  padding-bottom: clamp(4.5rem, 7.5vw, 6.5rem);
+}
+.lb-arena {
+  border: 1px solid rgba(244, 190, 87, .26);
+  background: linear-gradient(180deg, rgba(16, 13, 10, .94) 0%, rgba(9, 8, 7, .98) 100%);
+  padding: clamp(1.35rem, 2.8vw, 2.2rem);
+}
+.lb-arena-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid rgba(244, 190, 87, .14);
+}
+.lb-arena-head h2 {
+  font-family: var(--display);
+  font-size: clamp(1.5rem, 2.3vw, 1.95rem);
+  font-weight: 400;
+  margin: 0 0 .35rem;
+  color: var(--ink);
+}
+.lb-sub {
+  margin: 0;
+  font-size: .92rem;
+  line-height: 1.56;
+  color: var(--ink-2);
+  max-width: 68ch;
+}
+.lb-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: .45rem .85rem;
+  border: 1px solid rgba(244, 190, 87, .55);
+  background: rgba(244, 190, 87, .10);
+  color: var(--gold-bright);
+  font: 600 .72rem/1.2 var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.lb-badge[data-state="escalate"] {
+  border-color: rgba(218, 85, 40, .82);
+  background: rgba(218, 85, 40, .16);
+  color: #ff9c75;
+}
+.lb-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.5rem;
+  margin-top: 1.25rem;
+  border-bottom: 1px solid rgba(244, 190, 87, .12);
+}
+.lb-tab {
+  appearance: none;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  padding: .6rem .1rem .75rem;
+  margin-bottom: -1px;
+  font: 500 .78rem/1.2 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease;
+}
+.lb-tab:hover { color: var(--gold-bright); }
+.lb-tab[aria-selected="true"] {
+  color: var(--disk);
+  border-bottom-color: var(--disk);
+}
+.lb-slider-row {
+  display: grid;
+  grid-template-columns: auto minmax(180px, 1fr);
+  align-items: center;
+  gap: .75rem 1.5rem;
+  margin: 1.35rem 0;
+  padding: .9rem 1.15rem;
+  border: 1px solid rgba(244, 190, 87, .16);
+  background: rgba(7, 6, 5, .72);
+}
+.lb-slider-row label {
+  font: 400 .84rem/1.3 var(--sans);
+  color: var(--ink-2);
+}
+.lb-slider-row label strong {
+  color: var(--disk);
+  font-family: var(--mono);
+  font-weight: 600;
+  margin-left: .35rem;
+}
+.lb-slider-row input[type="range"] {
+  width: 100%;
+  accent-color: #f4be57;
+  cursor: pointer;
+}
+.lb-split {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.lb-pane {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(244, 190, 87, .18);
+  background: #070605;
+  overflow: hidden;
+}
+.lb-pane-raw { border-color: rgba(218, 85, 40, .34); }
+.lb-pane-guard { border-color: rgba(244, 190, 87, .42); }
+.lb-pane-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .4rem 1rem;
+  padding: .85rem 1rem;
+  border-bottom: 1px solid rgba(244, 190, 87, .12);
+}
+.lb-pane-kicker {
+  font: 500 .68rem/1.2 var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.lb-pane-raw .lb-pane-top strong {
+  font: 600 .82rem/1.2 var(--mono);
+  color: #f08a62;
+}
+.lb-pane-guard .lb-pane-top strong {
+  font: 600 .82rem/1.2 var(--mono);
+  color: var(--gold-bright);
+}
+.lb-pane canvas {
+  width: 100%;
+  height: 250px;
+  display: block;
+  background: #050404;
+}
+.lb-pane-foot {
+  margin: 0;
+  padding: .8rem 1rem;
+  border-top: 1px solid rgba(244, 190, 87, .10);
+  font: 400 .8rem/1.45 var(--mono);
+  color: var(--ink-2);
+}
+.lb-telemetry {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: .85rem;
+  margin: 1.35rem 0 0;
+  padding: 1.15rem 0 0;
+  border-top: 1px solid rgba(244, 190, 87, .14);
+}
+.lb-telemetry > div {
+  border-left: 1px solid rgba(244, 190, 87, .22);
+  padding-left: .75rem;
+}
+.lb-telemetry dt {
+  font: 400 .68rem/1.25 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: .3rem;
+}
+.lb-telemetry dd {
+  margin: 0;
+  font: 600 .9rem/1.3 var(--mono);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.lb-cert-box {
+  margin-top: 1.35rem;
+  border: 1px solid rgba(244, 190, 87, .22);
+  background: rgba(6, 5, 4, .88);
+  padding: .95rem 1.1rem;
+}
+.lb-cert-box summary {
+  cursor: pointer;
+  font: 500 .78rem/1.3 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--disk);
+}
+.lb-code {
+  margin: .9rem 0 0;
+  padding: 1.05rem 1.15rem;
+  background: #050404;
+  border: 1px solid rgba(244, 190, 87, .16);
+  color: #f3e4c5;
+  font: 400 .78rem/1.55 var(--mono);
+  overflow-x: auto;
+  white-space: pre;
+}
+.lb-sec {
+  margin-top: clamp(3rem, 5.5vw, 4.5rem);
+  padding-top: clamp(2.25rem, 4vw, 3rem);
+  border-top: 1px solid var(--rule);
+}
+.lb-two-col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.5rem;
+  margin-top: 1.35rem;
+}
+.lb-track {
+  border: 1px solid rgba(244, 190, 87, .22);
+  background: linear-gradient(180deg, rgba(16, 13, 10, .86) 0%, rgba(9, 8, 7, .96) 100%);
+  padding: 1.65rem 1.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: .65rem;
+}
+.lb-track h3 {
+  font-family: var(--display);
+  font-size: 1.35rem;
+  font-weight: 400;
+  margin: 0;
+  color: var(--ink);
+}
+.lb-track p {
+  margin: 0;
+  font-size: .92rem;
+  line-height: 1.58;
+  color: var(--ink-2);
+  flex: 1;
+}
+
+/* Light Mode Parity for LawBench */
+:root[data-theme="light"] .lb-arena,
+:root[data-theme="light"] .lb-track {
+  background: #ffffff;
+  border-color: #dfd5c2;
+}
+:root[data-theme="light"] .lb-slider-row,
+:root[data-theme="light"] .lb-cert-box {
+  background: #faf6ee;
+  border-color: #e2d8c5;
+}
+:root[data-theme="light"] .lb-pane {
+  background: #fcfaf6;
+}
+:root[data-theme="light"] .lb-badge {
+  color: #7d3c0d;
+  background: rgba(184, 82, 20, .09);
+  border-color: #b85214;
+}
+:root[data-theme="light"] .lb-badge[data-state="escalate"] {
+  color: #a12c0b;
+  background: rgba(212, 77, 39, .12);
+  border-color: #c83e18;
+}
+:root[data-theme="light"] .lb-pane-raw .lb-pane-top strong { color: #b53512; }
+:root[data-theme="light"] .lb-pane-guard .lb-pane-top strong { color: #8c4510; }
+:root[data-theme="light"] .lb-code {
+  background: #14110e;
+  color: #f7ebd2;
+}
+
+@media (max-width: 960px) {
+  .lb-split, .lb-two-col { grid-template-columns: minmax(0, 1fr); }
+  .lb-telemetry { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lb-slider-row { grid-template-columns: minmax(0, 1fr); }
+}
+
 /* Clean Unnumbered Recognition Grid */
 .recog-list.unnumbered li {
   grid-template-columns: minmax(0, 1fr);

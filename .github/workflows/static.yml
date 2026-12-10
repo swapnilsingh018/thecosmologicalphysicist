@@ -25,3 +25,5 @@ jobs:
         run: node tools/check-site.mjs
       - name: Site structure
         run: for test_file in tools/test-*.mjs; do node "$test_file"; done
+      - name: Periastra Guard mathematical invariants
+        run: PYTHONPATH=periastra-guard python3 -m unittest discover -s periastra-guard/tests -v

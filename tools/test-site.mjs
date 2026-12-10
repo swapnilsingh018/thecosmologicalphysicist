@@ -10,7 +10,7 @@ const projects = JSON.parse(read('content/projects.json')).projects;
 const pubs = JSON.parse(read('content/publications.json'));
 const labCfg = JSON.parse(read('content/periastra_lab.json'));
 
-const pages = ['index.html', 'services.html', 'impact.html', 'quantum-lab.html', 'gpu-datacenter-physics.html', 'quantum-cfd-ml.html', 'fusion-mhd-ml.html', 'work.html', 'research.html', 'quantum-worlds.html', 'publications.html', 'about.html', 'contact.html', 'lab.html', 'privacy.html',
+const pages = ['index.html', 'services.html', 'impact.html', 'quantum-lab.html', 'gpu-datacenter-physics.html', 'quantum-cfd-ml.html', 'fusion-mhd-ml.html', 'work.html', 'research.html', 'quantum-worlds.html', 'publications.html', 'about.html', 'contact.html', 'lab.html', 'lawbench.html', 'privacy.html',
   ...projects.filter(p => !p.href).map(p => `projects/${p.slug}.html`)];
 
 for (const page of pages) {
@@ -77,12 +77,15 @@ console.log(`PASS: ${pages.length} pages share one system; publications complete
 
 // Contact brief, copy button, Periastra Labs neural tree & animated portals, structured data.
 {
-  const contact = read('contact.html'), lab = read('lab.html'), services = read('services.html');
+  const contact = read('contact.html'), lab = read('lab.html'), lawbench = read('lawbench.html'), services = read('services.html');
   assert.match(contact, /id="inquire" data-brief/, 'contact: project brief form');
   assert.match(contact, /data-copy="swapnilsingh.ph@gmail.com"/, 'contact: copy email button');
   assert.match(lab, /id="pl-tree-data"/, 'lab: data-driven Periastra neural tree payload');
   assert.match(lab, /data-pl-tree-stage/, 'lab: interactive neural connectome canvas');
   assert.equal((lab.match(/class="pl-box"/g) || []).length, labCfg.portals.length, 'lab: all portal boxes rendered');
+  assert.match(lawbench, /data-lawbench/, 'lawbench: arena root');
+  assert.match(lawbench, /data-lb-stress/, 'lawbench: OOD stress slider');
+  assert.match(lawbench, /assets\/og-lawbench\.png/, 'lawbench: dedicated OpenGraph card');
   assert.match(services, /"@type": "ProfessionalService"/, 'services: ProfessionalService JSON-LD');
   assert.match(services, /class="case-study"/, 'services: case studies');
   console.log('PASS: brief form, copy button, Periastra Labs neural tree & portals, JSON-LD, case studies.');

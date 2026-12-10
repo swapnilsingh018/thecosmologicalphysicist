@@ -785,7 +785,91 @@
       ctx.fillStyle = '#060504';
       ctx.fillRect(0, 0, w, h);
 
-      if (c.kind === 'quantum') {
+      if (c.kind === 'firewall') {
+        // Split-screen Conservation Firewall: ember-drifted non-conserved waves (left)
+        // separated by a radiant golden barrier from exact smooth gold-conserved trajectories (right)
+        const mid = w * 0.5;
+        const gL = ctx.createRadialGradient(w * 0.25, h * 0.5, 4, w * 0.25, h * 0.5, w * 0.32);
+        gL.addColorStop(0, 'rgba(218, 85, 40, 0.22)');
+        gL.addColorStop(1, 'rgba(6, 5, 4, 0)');
+        ctx.fillStyle = gL;
+        ctx.fillRect(0, 0, mid, h);
+
+        const gR = ctx.createRadialGradient(w * 0.75, h * 0.5, 4, w * 0.75, h * 0.5, w * 0.34);
+        gR.addColorStop(0, 'rgba(244, 190, 87, 0.24)');
+        gR.addColorStop(1, 'rgba(6, 5, 4, 0)');
+        ctx.fillStyle = gR;
+        ctx.fillRect(mid, 0, w - mid, h);
+
+        // Left: unconstrained drifting waves
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 0, mid - 2, h);
+        ctx.clip();
+        for (let k = 0; k < 5; k++) {
+          ctx.strokeStyle = k === 2 ? 'rgba(228, 92, 46, 0.92)' : 'rgba(218, 85, 40, 0.32)';
+          ctx.lineWidth = k === 2 ? 2.0 : 1.0;
+          ctx.beginPath();
+          for (let x = 0; x <= mid; x += 4) {
+            const u = x / mid;
+            const drift = Math.sin(u * 7.5 - t * 1.6 + k * 0.9) * (10 + u * 26)
+              + Math.cos(u * 13 + t * 2.1 + k) * (4 + u * 8);
+            const y = h * (0.24 + k * 0.13) + drift;
+            if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // Right: exact conserved smooth gold arcs
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(mid + 2, 0, w - mid, h);
+        ctx.clip();
+        for (let k = 0; k < 5; k++) {
+          ctx.strokeStyle = k === 2 ? '#ffe29e' : 'rgba(244, 190, 87, 0.34)';
+          ctx.lineWidth = k === 2 ? 2.1 : 1.0;
+          ctx.beginPath();
+          for (let x = mid; x <= w; x += 4) {
+            const u = (x - mid) / (w - mid);
+            const y = h * (0.24 + k * 0.13) - Math.sin(u * Math.PI) * (12 + (k === 2 ? 8 : 0))
+              + Math.sin(t * 0.7 + k * 0.4) * 2.0;
+            if (x === mid) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+        // Moving certified pulse on right
+        const pu = (t * 0.28) % 1;
+        const px = mid + pu * (w - mid);
+        const py = h * 0.50 - Math.sin(pu * Math.PI) * 20 + Math.sin(t * 0.7 + 0.8) * 2.0;
+        const halo = ctx.createRadialGradient(px, py, 1, px, py, 16);
+        halo.addColorStop(0, 'rgba(255, 246, 223, 0.95)');
+        halo.addColorStop(1, 'rgba(244, 190, 87, 0)');
+        ctx.fillStyle = halo;
+        ctx.beginPath(); ctx.arc(px, py, 16, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Radiant golden vertical firewall divider
+        const barG = ctx.createLinearGradient(0, h * 0.08, 0, h * 0.92);
+        barG.addColorStop(0, 'rgba(244, 190, 87, 0)');
+        barG.addColorStop(0.5, 'rgba(255, 232, 174, 0.96)');
+        barG.addColorStop(1, 'rgba(244, 190, 87, 0)');
+        ctx.strokeStyle = barG;
+        ctx.lineWidth = 2.0;
+        ctx.beginPath();
+        ctx.moveTo(mid, h * 0.08);
+        ctx.lineTo(mid, h * 0.92);
+        ctx.stroke();
+
+        // Subtle labels
+        ctx.font = '500 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
+        ctx.fillStyle = 'rgba(228, 112, 68, 0.82)';
+        ctx.textAlign = 'left';
+        ctx.fillText('UNCONSTRAINED DRIFT', 14, h - 14);
+        ctx.fillStyle = 'rgba(244, 190, 87, 0.9)';
+        ctx.textAlign = 'right';
+        ctx.fillText('FLOAT64 CERTIFIED', w - 14, h - 14);
+      } else if (c.kind === 'quantum') {
         // Luminous golden wavepacket over tilted spacetime horizon ellipses
         const cx = w * 0.5, cy = h * 0.52;
         for (let k = 1; k <= 5; k++) {
