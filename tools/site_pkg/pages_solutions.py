@@ -125,16 +125,16 @@ def build_solutions():
 
     <nav class="sol-subnav" aria-label="Impact page simulations and workflows">
       <div class="wrap sol-subnav-links">
-        <a href="#buyer-lens">01 · Bottleneck Diagnosis</a>
-        <a href="#live-twin">02 · Live 2.5D CFD Wake</a>
-        <a href="#stress-test">03 · Conservation Stress-Test</a>
-        <a href="#live-uq">04 · Live Bayesian MCMC</a>
-        <a href="#flow-pipeline">05 · End-to-End Signal Flow</a>
-        <a href="#bridges">06 · Research → P&amp;L</a>
-        <a href="#roi">07 · 12-Month Margin Model</a>
-        <a href="#tracks">08 · Engagement Tracks</a>
-        <a href="#frontier-evals">09 · Frontier AI Evals</a>
-        <a href="#specimens">10 · Verification Artifacts</a>
+        <a href="#buyer-lens">Bottleneck Diagnosis</a>
+        <a href="#live-twin">Live 2.5D CFD Wake</a>
+        <a href="#stress-test">Conservation Stress-Test</a>
+        <a href="#live-uq">Live Bayesian MCMC</a>
+        <a href="#flow-pipeline">End-to-End Signal Flow</a>
+        <a href="#bridges">Research → P&amp;L</a>
+        <a href="#roi">12-Month Margin Model</a>
+        <a href="#tracks">Engagement Tracks</a>
+        <a href="#frontier-evals">Frontier AI Evals</a>
+        <a href="#specimens">Verification Artifacts</a>
       </div>
     </nav>
 
@@ -147,11 +147,11 @@ def build_solutions():
         <p class="sol-intro">Different technical teams bleed margin for different physical reasons. Select your primary bottleneck below to inspect what fails in status-quo workflows, how exact physics removes it, and what lands in your codebase inside two weeks.</p>
         <div data-sol-lens>
           <div class="sol-lens-tabs" role="tablist" aria-label="Engineering challenges">
-            <button class="sol-lens-btn" type="button" role="tab" aria-selected="true" data-lens="cooling">01 · AI Cooling &amp; Silicon Hotspots</button>
-            <button class="sol-lens-btn" type="button" role="tab" aria-selected="false" data-lens="licenses">02 · License Overhead &amp; CFD Queues</button>
-            <button class="sol-lens-btn" type="button" role="tab" aria-selected="false" data-lens="sciml">03 · Unverified Neural Surrogates</button>
-            <button class="sol-lens-btn" type="button" role="tab" aria-selected="false" data-lens="telemetry">04 · Noisy Rig &amp; Field Degradation</button>
-            <button class="sol-lens-btn" type="button" role="tab" aria-selected="false" data-lens="benchmarks">05 · Frontier AI Reasoning Evals</button>
+            <button class="sol-lens-btn" type="button" role="tab" aria-selected="true" data-lens="cooling">AI Cooling &amp; Silicon Hotspots</button>
+            <button class="sol-lens-btn" type="button" role="tab" aria-selected="false" data-lens="licenses">License Overhead &amp; CFD Queues</button>
+            <button class="sol-lens-btn" type="button" role="tab" aria-selected="false" data-lens="sciml">Unverified Neural Surrogates</button>
+            <button class="sol-lens-btn" type="button" role="tab" aria-selected="false" data-lens="telemetry">Noisy Rig &amp; Field Degradation</button>
+            <button class="sol-lens-btn" type="button" role="tab" aria-selected="false" data-lens="benchmarks">Frontier AI Reasoning Evals</button>
           </div>
           <div class="sol-lens-card" role="tabpanel">
             <div class="sol-lens-grid">
@@ -317,11 +317,11 @@ def build_solutions():
           <div class="sol-wb-bar">
             <span class="sol-wb-title">Closed-Loop Numerical &amp; Surrogate Control Architecture</span>
             <div class="sol-stress-modes" role="group" aria-label="Pipeline stage selector" style="margin:0">
-              <button class="sol-mode-btn" type="button" data-flow-stage="0" aria-pressed="false">01 · CAD &amp; Field</button>
-              <button class="sol-mode-btn" type="button" data-flow-stage="1" aria-pressed="false">02 · FVM / OpenFOAM</button>
-              <button class="sol-mode-btn" type="button" data-flow-stage="2" aria-pressed="true">03 · POD Surrogate</button>
-              <button class="sol-mode-btn" type="button" data-flow-stage="3" aria-pressed="false">04 · OOD + MCMC Gate</button>
-              <button class="sol-mode-btn" type="button" data-flow-stage="4" aria-pressed="false">05 · Margin Retained</button>
+              <button class="sol-mode-btn" type="button" data-flow-stage="0" aria-pressed="false">CAD &amp; Field</button>
+              <button class="sol-mode-btn" type="button" data-flow-stage="1" aria-pressed="false">FVM / OpenFOAM</button>
+              <button class="sol-mode-btn" type="button" data-flow-stage="2" aria-pressed="true">POD Surrogate</button>
+              <button class="sol-mode-btn" type="button" data-flow-stage="3" aria-pressed="false">OOD + MCMC Gate</button>
+              <button class="sol-mode-btn" type="button" data-flow-stage="4" aria-pressed="false">Margin Retained</button>
             </div>
           </div>
           <div class="sol-flow-canvas-wrap">
@@ -330,7 +330,7 @@ def build_solutions():
           <div class="sol-flow-detail">
             <div>
               <span class="sol-sec-tag">Selected Pipeline Node</span>
-              <h3 data-flow-title>03 · Flux-Locked POD Residual Digital Twin</h3>
+              <h3 data-flow-title>Flux-Locked POD Residual Digital Twin</h3>
               <p data-flow-desc>Trains 5-member ensemble projecting directly onto energy-conserving spatial modes.</p>
             </div>
             <div class="sol-flow-col">
@@ -462,10 +462,10 @@ def build_solutions():
         <p class="sol-intro">Technical teams do not hire for slide decks alone—every workflow ships with runnable code, mathematical conservation gates, and signed verification harnesses your engineers can audit directly.</p>
         <div class="sol-spec-box" data-sol-specimens>
           <div class="sol-spec-head" role="tablist" aria-label="Deliverable verification specimens">
-            <button class="sol-spec-tab" type="button" role="tab" aria-selected="true" data-spec-tab="gci">01 · OpenFOAM GCI Gate</button>
-            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="pod">02 · Conserved POD Layer</button>
-            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="mcmc">03 · Bayesian Fault Audit</button>
-            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="grader">04 · Symbolic AI Grader</button>
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="true" data-spec-tab="gci">OpenFOAM GCI Gate</button>
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="pod">Conserved POD Layer</button>
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="mcmc">Bayesian Fault Audit</button>
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="grader">Symbolic AI Grader</button>
           </div>
           <div class="sol-spec-body" role="tabpanel">
             <div class="sol-spec-meta">

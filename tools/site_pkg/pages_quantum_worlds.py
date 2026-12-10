@@ -135,8 +135,8 @@ def build_quantum_worlds():
           <p class="lede">From linear wave mechanics over a fixed clock to covariant phase-space deformations, event-horizon thermodynamics, and the breakdown of smooth spacetime at the Planck length—solved live in the browser alongside the open questions between each regime.</p>
           <div class="actions">
             <a class="btn btn-primary" href="#regime-1">Enter solver I</a>
-            <a class="btn" href="quantum-cfd-ml.html">Open Cryo-CFD × ML</a>
-            <a class="btn" href="quantum-lab.html">Multiphysics Hub</a>
+            <a class="btn" href="lawbench.html">Open LawBench</a>
+            <a class="btn" href="lab.html">Periastra Labs</a>
           </div>
         </div>
         <aside class="qw-hero-meta" aria-label="Fundamental constants and Planck scales">
@@ -150,18 +150,7 @@ def build_quantum_worlds():
       </div>
     </section>
 
-    <nav class="qc-portal-bar" aria-label="Quantum &amp; Multiphysics Portal">
-      <div class="wrap qc-portal-inner">
-        <div class="qc-track-switch">
-          <a class="qc-track-pill" href="quantum-lab.html"><span class="qc-track-dot"></span><span>Multiphysics Hub</span></a>
-          <a class="qc-track-pill" href="quantum-worlds.html" aria-current="page"><span class="qc-track-dot"></span><span>Quantum Worlds</span></a>
-          <a class="qc-track-pill" href="quantum-cfd-ml.html"><span class="qc-track-dot cyan"></span><span>Cryo-TPMS CFD × ML</span></a>
-          <a class="qc-track-pill" href="fusion-mhd-ml.html"><span class="qc-track-dot emerald"></span><span>Fusion MHD × Adjoint</span></a>
-          <a class="qc-track-pill" href="gpu-datacenter-physics.html"><span class="qc-track-dot cyan"></span><span>DiffCool-3D · Datacenter</span></a>
-        </div>
-        <span class="qw-scale-pill">Focus: <strong data-qw-scale>Constants cube (1/c, ħ, G)</strong></span>
-      </div>
-    </nav>
+    {_quantum_portal_bar("qw")}
 
     <nav class="qw-rail" aria-label="Physical regimes" style="position:static">
       <div class="wrap qw-rail-inner">

@@ -1269,35 +1269,35 @@
 
     const STAGES = [
       {
-        id: '0', short: '01 · INGEST', sub: 'CAD · Boundary · CSV', title: '01 · Geometry, Boundary & Telemetry Ingestion',
+        id: '0', short: 'INGEST', sub: 'CAD · Boundary · CSV', title: 'Geometry, Boundary & Telemetry Ingestion',
         color: '#6aa9ff', soft: 'rgba(106, 169, 255, 0.16)',
         desc: 'Ingests step CAD manifolds, heatsink fin specs, or noisy test-rig CSV logs with zero vendor lock-in.',
         gate: 'Strict unit consistency & boundary condition sanity audit before meshing.',
         pnl: 'Eliminates rework cycles caused by flawed vendor assumptions upfront.',
       },
       {
-        id: '1', short: '02 · FVM / C++17', sub: 'GCI 0.49% · <10⁻⁸ Res', title: '02 · Conservation-Exact OpenFOAM & C++17 Solvers',
+        id: '1', short: 'FVM / C++17', sub: 'GCI 0.49% · <10⁻⁸ Res', title: 'Conservation-Exact OpenFOAM & C++17 Solvers',
         color: '#ffb454', soft: 'rgba(255, 180, 84, 0.16)',
         desc: 'Executes 3-grid Richardson GCI studies and DoE simulation matrices on open-source compute.',
         gate: 'Fine-grid GCI <= 0.49% · Discrete enthalpy/mass residual < 10⁻⁸.',
         pnl: 'Displaces €25k–€85k/yr commercial CAE licenses while proving physical truth.',
       },
       {
-        id: '2', short: '03 · POD TWIN', sub: '0.05 ms · 0.057% Err', title: '03 · Flux-Locked POD Residual Digital Twin',
+        id: '2', short: 'POD TWIN', sub: '0.05 ms · 0.057% Err', title: 'Flux-Locked POD Residual Digital Twin',
         color: '#38e8b0', soft: 'rgba(56, 232, 176, 0.16)',
         desc: 'Trains 5-member ensemble projecting directly onto energy-conserving spatial modes.',
         gate: '0.057% global energy conservation error (57× tighter than black-box MLP).',
         pnl: 'Compresses 2–6 hr 3D CFD queues to 0.05 ms sweeps (>10⁵× speedup).',
       },
       {
-        id: '3', short: '04 · TRUST + UQ', sub: '94.7% ID · R-hat 1.001', title: '04 · Epistemic OOD Trust Gate & Bayesian Inversion',
+        id: '3', short: 'TRUST + UQ', sub: '94.7% ID · R-hat 1.001', title: 'Epistemic OOD Trust Gate & Bayesian Inversion',
         color: '#b88aff', soft: 'rgba(184, 138, 255, 0.18)',
         desc: 'Every inference checks manifold distance; out-of-distribution surges cleanly escalate to FVM.',
         gate: '94.7% ID certification + out-of-envelope OOD flagging + R-hat <= 1.002 MCMC fault coverage (91.7%).',
         pnl: 'Stops €50k–€250k+ prototype respins and catches field fouling early.',
       },
       {
-        id: '4', short: '05 · MARGIN P&L', sub: '+€25k–€85k/yr Saved', title: '05 · Audited Production Handoff & Margin Lift',
+        id: '4', short: 'MARGIN P&L', sub: '+€25k–€85k/yr Saved', title: 'Audited Production Handoff & Margin Lift',
         color: '#ffd166', soft: 'rgba(255, 209, 102, 0.18)',
         desc: 'Delivers runnable PyTorch/Docker/OpenFOAM repo directly to client internal engineering CI.',
         gate: 'Zero recurring license seats + reproducible pytest/CTest CI verification.',

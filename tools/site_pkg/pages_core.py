@@ -962,10 +962,10 @@ def build_private():
       <p class="private-request">Need an access key? <a href="contact.html?area=Technical%20review&amp;timeline=Within%202%20weeks&amp;summary=Requesting%20an%20access%20passphrase%20for%20the%20encrypted%20PI%20%26%20Client%20Dossier.%0A%0AOrganisation%20%2F%20purpose%3A%20#inquire">Request access key →</a> or write to <a href="mailto:{EMAIL}?subject=Portfolio%20access">{EMAIL}</a>.</p>
       </form>
       <div class="dossier-preview" aria-label="What is inside the encrypted dossier">
-        <article class="dossier-card"><h3>01 · Solver Workflows</h3><p>Interactive flow graphs, convergence gates, and C++/OpenFOAM/PyTorch recipes.</p></article>
-        <article class="dossier-card"><h3>02 · Reproduction Scripts</h3><p>Exact CLI commands, stacks, and harnesses for technical due diligence.</p></article>
-        <article class="dossier-card"><h3>03 · Active Manuscripts</h3><p>Pre-submission derivations, progress trackers, and open mathematical directions.</p></article>
-        <article class="dossier-card"><h3>04 · Local AES-256-GCM</h3><p>Zero-knowledge browser decryption; your key never touches any server.</p></article>
+        <article class="dossier-card"><h3>Solver Workflows</h3><p>Interactive flow graphs, convergence gates, and C++/OpenFOAM/PyTorch recipes.</p></article>
+        <article class="dossier-card"><h3>Reproduction Scripts</h3><p>Exact CLI commands, stacks, and harnesses for technical due diligence.</p></article>
+        <article class="dossier-card"><h3>Active Manuscripts</h3><p>Pre-submission derivations, progress trackers, and open mathematical directions.</p></article>
+        <article class="dossier-card"><h3>Local AES-256-GCM</h3><p>Zero-knowledge browser decryption; your key never touches any server.</p></article>
       </div>
       <div class="wb-meta" data-wb-meta hidden><span data-wb-updated></span><button class="btn" type="button" data-wb-print>Print or save as PDF</button><button class="btn" type="button" data-wb-lock>Close portfolio</button></div>
     </div></section>

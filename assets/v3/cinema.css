@@ -955,6 +955,7 @@ body::before {
 
 /* Calm Monograph Restraint on Deep Solver Pages (Strip Promotional Pill Clutter) */
 .monograph-subbar {
+  position: static !important;
   background: #060504 !important;
   border-top: 1px solid var(--rule) !important;
   border-bottom: 1px solid var(--rule-2) !important;
