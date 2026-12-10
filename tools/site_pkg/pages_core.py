@@ -13,7 +13,6 @@ def build_home():
     body = f"""
     <section class="cinema-hero" aria-labelledby="hero-h">
       <div class="bh-stage" id="blackhole-entry" data-gateway-mode="portal"><canvas id="blackhole-gateway-canvas" aria-hidden="true"></canvas></div>
-      <canvas class="photon-layer" data-photon-canvas aria-hidden="true"></canvas>
       <div class="wrap">
         <div class="cinema-hero-copy">
           <p class="cinema-eyebrow">University of Florence · Computational Physics &amp; Multiphysics Engineering</p>
@@ -28,10 +27,6 @@ def build_home():
         </div>
       </div>
       <a class="cinema-scroll-cue" href="#pillars">↓ Research Pillars &amp; Live Verification</a>
-      <div class="cinema-hero-hud" data-photon-hud aria-live="polite">
-        <span><strong>PHOTON SPHERE</strong> · r = 1.5 r_s</span>
-        <span>CLICK ANYWHERE TO FIRE PHOTON</span>
-      </div>
     </section>
 
     <section class="band" aria-label="Verified research record and institutional affiliations">
@@ -94,8 +89,7 @@ def build_home():
 
     {cta_band("Research Collaborations & Technical Engineering Advisory", "Open to joint cosmology and multiphysics research, doctoral/postdoctoral exchange, and focused solver-verification or surrogate sprints from Florence (CET).")}"""
     extra = (
-        '\n  <script defer src="assets/blackhole-gateway-v3.js?v=16"></script>'
-        '\n  <script defer src="assets/v3/photon-hero.js?v=' + v("assets/v3/photon-hero.js") + '"></script>'
+        '\n  <script defer src="assets/blackhole-gateway-v3.js?v=' + v("assets/blackhole-gateway-v3.js") + '"></script>'
         '\n  <script defer src="assets/v3/twin.js?v=' + v("assets/v3/twin.js") + '"></script>'
         + ld_graph(website=True, service=True, articles=[x for x in pubs["articles"] if x.get("selected")] + [ALL_PUBS["kahler-wall"]])
     )
