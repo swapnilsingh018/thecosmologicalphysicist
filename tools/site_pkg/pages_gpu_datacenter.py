@@ -378,9 +378,10 @@ def build_gpu_datacenter_physics():
     page(
         "gpu-datacenter-physics.html",
         body,
-        title=f"DiffCool-3D: Differentiable Datacenter Physics & Storage Co-Design — {NAME}",
-        description=f"GPU-portable differentiable 3D FVM solver & Physics-Constrained Spectral Operator arresting 20-Hi thermal runaway (156 C -> 71.8 C) and expanding stackable memory density +300% below 85 C.",
+        title=f"DiffCool-3D: Differentiable Stacked HBM Thermal Co-Design | {NAME}",
+        description="Differentiable 3-tier porous finite-volume solver with O(1)-memory Implicit Function Theorem adjoints optimizing graded TPMS porosity and copper TSV density for 20-Hi to 32-Hi HBM below 85 C.",
         active="gpu-datacenter-physics",
         transparent=False,
+        og_image="assets/og-periastra.png",
         extra=extra_head + ld_graph(website=True, service=True),
     )

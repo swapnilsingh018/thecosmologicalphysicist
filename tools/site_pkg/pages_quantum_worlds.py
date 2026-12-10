@@ -628,7 +628,7 @@ def build_quantum_lab():
       <div class="wrap qc-hero-grid">
         <div>
           <p class="qc-kicker">Computational Physics · Differentiable Simulation · Scientific AI</p>
-          <h1>Quantum &amp; Multiphysics Lab</h1>
+          <h1>Periastra Labs · Solver Overview</h1>
           <p class="lede">Exact conservation solvers, implicit adjoints, and fail-closed neural operators from quantum horizons to 32&#8209;Hi AI hardware.</p>
           <div class="actions">
             <a class="btn btn-primary" href="#tracks">Explore Simulation Programs</a>
@@ -884,7 +884,7 @@ def build_quantum_lab():
             <span class="qc-badge">Structure-Preserving Stencils · IFT Adjoints · Honest OOD Gates</span>
           </div>
         </div>
-        <p class="lede" style="max-width:56rem">Every solver family and neural operator added to the Quantum &amp; Multiphysics Lab adheres to four non-negotiable engineering invariants.</p>
+        <p class="lede" style="max-width:56rem">Every solver family and neural operator in Periastra Labs adheres to four non-negotiable engineering invariants.</p>
         <div class="qc-method-grid">
           <article class="qc-method-card">
             <span class="qc-method-step">Pillar 01 · Exact Operator Conservation</span>
@@ -976,10 +976,11 @@ def build_quantum_lab():
     page(
         "quantum-lab.html",
         body,
-        title=f"Quantum & Multiphysics Lab | {NAME}",
-        description="Unified portal connecting foundational Quantum Worlds (QM to Quantum Gravity) with Cryo-TPMS Multiphysics Navier-Stokes CFD, Kapitza interface physics, and Physics-Constrained Neural Operators.",
+        title=f"Periastra Labs Overview | {NAME}",
+        description="Unified solver overview in Periastra Labs connecting Quantum Worlds (QM to Quantum Gravity) with Cryo-TPMS Multiphysics CFD, Fusion MHD, and DiffCool-3D.",
         active="quantum-lab",
         transparent=True,
+        og_image="assets/og-periastra.png",
         extra=extra,
     )
 

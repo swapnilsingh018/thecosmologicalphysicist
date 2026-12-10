@@ -714,10 +714,11 @@ def build_fusion_mhd_ml():
     page(
         "fusion-mhd-ml.html",
         body,
-        title=f"Fusion Liquid-Metal MHD, Adjoint CAD & GaugeCurl-FNO | {NAME}",
-        description=f"Novel HELIX-FCI-3D fusion breeding blanket CAD ({cad['total_triangle_count']:,} STL tris), coupled C++17 MHD + neutron DPA + thermo-elastic solver delivering ${ec['annual_total_profit_musd']:.1f}M/yr profit on a 500 MWe plant, and divergence-free GaugeCurl-FNO.",
+        title=f"HELIX-FCI Fusion Liquid-Metal MHD & GaugeCurl-FNO | {NAME}",
+        description=f"HELIX-FCI-3D fusion blanket CAD ({cad['total_triangle_count']:,} STL tris), coupled C++17 liquid-metal MHD + neutron DPA + thermo-elastic solver (5.80x Hartmann drag reduction), and curl-exact GaugeCurl-FNO.",
         active="fusion-mhd-ml",
         transparent=True,
+        og_image="assets/og-periastra.png",
         extra=extra,
     )
 

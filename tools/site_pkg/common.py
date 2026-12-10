@@ -104,6 +104,9 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
     canonical = SITE + ("" if path == "index.html" else path)
     robots = '<meta name="robots" content="noindex, follow">' if noindex else '<meta name="robots" content="index, follow, max-image-preview:large">'
     idx_ver = f"?v={v('assets/v3/search-index.json')}" if (ROOT / "assets/v3/search-index.json").exists() else ""
+    og_ver = f"?v={v(og_image)}" if (ROOT / og_image).exists() else ""
+    fav_ver = f"?v={v('assets/favicon.svg')}" if (ROOT / "assets/favicon.svg").exists() else ""
+    touch_ver = f"?v={v('assets/apple-touch-icon.png')}" if (ROOT / "assets/apple-touch-icon.png").exists() else ""
     return f"""<!doctype html>
 <html lang="en" data-root-prefix="{prefix}" data-search-index="{prefix}assets/v3/search-index.json{idx_ver}">
 <head>
@@ -113,7 +116,7 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
   <meta name="description" content="{e(description)}">
   <meta name="author" content="{e(NAME)}">
   {robots}
-  <meta name="theme-color" content="#000000">
+  <meta name="theme-color" content="#070606">
   <meta name="color-scheme" content="dark light">
   <script>try{{var t=localStorage.getItem("theme")||"dark";document.documentElement.dataset.theme=t}}catch(e){{}}</script>
   <link rel="canonical" href="{canonical}">
@@ -122,14 +125,17 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
   <meta property="og:title" content="{e(title)}">
   <meta property="og:description" content="{e(description)}">
   <meta property="og:url" content="{canonical}">
-  <meta property="og:image" content="{SITE}{og_image}">
-  <meta property="og:image:alt" content="{e(NAME)}, {e(profile["title"])}">
+  <meta property="og:image" content="{SITE}{og_image}{og_ver}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="{e(title)}">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{e(title)}">
   <meta name="twitter:description" content="{e(description)}">
-  <meta name="twitter:image" content="{SITE}{og_image}">{ME_LINKS}
-  <link rel="icon" href="{prefix}assets/favicon.svg" type="image/svg+xml">
+  <meta name="twitter:image" content="{SITE}{og_image}{og_ver}">{ME_LINKS}
+  <link rel="icon" href="{prefix}assets/favicon.svg{fav_ver}" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png{touch_ver}">
   <link rel="preload" href="{prefix}assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="{prefix}assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
   <link rel="stylesheet" href="{prefix}assets/v3/site.css?v={v('assets/v3/site.css')}">

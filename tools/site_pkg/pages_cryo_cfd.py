@@ -840,6 +840,7 @@ def build_quantum_cfd_ml():
         description="Automated 3D Helical Gyroid-Tesla CAD (.stl) to C++17 Multigrid Navier-Stokes CFD with Quantum Debye-Casimir-Kapitza boundary physics and Physics-Constrained Spectral U-FNO benchmarks.",
         active="quantum-cfd-ml",
         transparent=True,
+        og_image="assets/og-periastra.png",
         extra=extra,
     )
 

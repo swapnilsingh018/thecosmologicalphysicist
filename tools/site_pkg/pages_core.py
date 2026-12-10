@@ -944,7 +944,7 @@ def build_lab():
     <script id="pl-tree-data" type="application/json">{tree_json}</script>"""
     page("lab.html", body, title=f"Periastra Labs | {NAME}",
          description="Periastra Labs — Quantum & Multiphysics Engineering by Swapnil Kumar Singh: interactive gold-and-obsidian neural research connectome and direct-entry portals across thermal, fusion, cryogenic, quantum, and cosmological solvers.",
-         active="lab", og_image="research/kahler-stability-wall/og-cover.png",
+         active="lab", og_image="assets/og-periastra.png",
          extra='\n  <script defer src="assets/v3/periastra-lab.js?v=' + v("assets/v3/periastra-lab.js") + '"></script>')
 
 

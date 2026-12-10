@@ -91,8 +91,72 @@
   --shadow-hover: none;
 }
 
-/* Remove cotton-rag dot grain & keep pure vacuum / crisp gallery white */
-body::before { display: none !important; }
+/* Site-wide Matte Obsidian Textured Gradient & Vibrant Gold Color-Map */
+body {
+  background:
+    radial-gradient(ellipse 75% 38% at 84% 2%, rgba(244, 190, 87, .12) 0%, rgba(186, 86, 26, .06) 34%, rgba(7, 6, 6, 0) 68%),
+    radial-gradient(ellipse 58% 42% at 12% 68%, rgba(201, 122, 31, .05) 0%, rgba(7, 6, 6, 0) 64%),
+    linear-gradient(180deg, #0b0908 0%, #070606 48%, #0a0807 100%);
+  background-attachment: fixed;
+}
+body::before {
+  content: "" !important;
+  display: block !important;
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 9999 !important;
+  pointer-events: none !important;
+  opacity: .042 !important;
+  mix-blend-mode: overlay !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E") !important;
+  background-size: 180px 180px !important;
+}
+:root[data-theme="light"] body {
+  background:
+    radial-gradient(ellipse 75% 42% at 82% 4%, rgba(196, 122, 34, .09) 0%, rgba(196, 122, 34, 0) 68%),
+    linear-gradient(180deg, #faf8f4 0%, #ffffff 50%, #f8f5ef 100%);
+}
+:root[data-theme="light"] body::before {
+  opacity: .028 !important;
+  mix-blend-mode: multiply !important;
+}
+
+/* Unified Periastra Color-Map Header Treatment Across All Subpages */
+.page-head {
+  position: relative;
+  background:
+    radial-gradient(ellipse 68% 120% at 86% 18%, rgba(246, 193, 86, .26) 0%, rgba(206, 108, 30, .14) 32%, rgba(82, 36, 12, .07) 56%, rgba(7, 6, 6, 0) 78%),
+    linear-gradient(120deg, #090807 0%, #110c08 56%, #1c120a 100%) !important;
+  border-bottom: 1px solid var(--rule) !important;
+  overflow: hidden;
+}
+.page-head::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(244, 190, 87, 0) 0%, rgba(186, 86, 26, .55) 18%, rgba(244, 190, 87, .92) 52%, rgba(255, 226, 158, .95) 74%, rgba(186, 86, 26, .45) 90%, rgba(244, 190, 87, 0) 100%);
+  pointer-events: none;
+}
+.page-head h1 {
+  background: linear-gradient(106deg, #fff7e2 0%, #f8cf74 52%, #d78a26 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+:root[data-theme="light"] .page-head {
+  background:
+    radial-gradient(ellipse 68% 120% at 86% 18%, rgba(204, 128, 36, .16) 0%, rgba(184, 82, 20, .06) 44%, rgba(255, 255, 255, 0) 76%),
+    linear-gradient(120deg, #fbf9f5 0%, #f5efe4 100%) !important;
+}
+:root[data-theme="light"] .page-head h1 {
+  background: linear-gradient(106deg, #12100e 0%, #5c3611 58%, #a85414 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
 
 /* ---------- Quiet Floating Header & Sharp Architectural Controls ---------- */
 .site-header {
@@ -149,11 +213,20 @@ body::before { display: none !important; }
   box-shadow: 0 0 8px var(--disk) !important;
 }
 .qc-hero, .qw-hero, .sol-hero {
-  background: #000000 !important;
-  --disk: #f2b968 !important;
-  --cyan: #f2b968 !important;
-  --accent-cyan: #f2b968 !important;
-  --accent-emerald: #e6c98a !important;
+  position: relative;
+  background:
+    radial-gradient(ellipse 68% 115% at 86% 18%, rgba(246, 193, 86, .24) 0%, rgba(206, 108, 30, .13) 34%, rgba(82, 36, 12, .06) 58%, rgba(7, 6, 6, 0) 78%),
+    linear-gradient(120deg, #090807 0%, #110c08 56%, #1c120a 100%) !important;
+  --disk: #f4be57 !important;
+  --cyan: #f4be57 !important;
+  --accent-cyan: #f4be57 !important;
+  --accent-emerald: #e8c67a !important;
+}
+.qc-hero h1, .qw-hero h1, .sol-hero h1 {
+  background: linear-gradient(106deg, #fff7e2 0%, #f8cf74 52%, #d78a26 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 .qc-portal-vis { background: #040302 !important; }
 .qc-hero-card, .qc-hero-vis { background: #0a0908 !important; }
