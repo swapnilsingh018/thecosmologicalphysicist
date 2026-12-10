@@ -68,7 +68,7 @@
             <div class="actions">
               <a class="btn btn-primary" href="#arena">Launch 9-Env Live Arena</a>
               <a class="btn" href="#grpo-sim">Simulate GRPO Collapse</a>
-              <a class="btn" href="https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/periastra-rlvr" target="_blank" rel="noopener">Source Repository (Apache-2.0)</a>
+              <a class="btn" href="https://github.com/swapnilsingh018/periastra-rlvr" target="_blank" rel="noopener">GitHub Repository (Apache-2.0)</a>
             </div>
           </div>
           <aside class="rlvr-kpi-card" aria-label="Verified 9-environment HackBench host measurements">
@@ -376,7 +376,9 @@ scores = env.score_batch(completions=model_outputs, infos=[r[&quot;info&quot;] f
 for sc in scores[:3]:
     print(sc.reward, sc.verdict, sc.metrics[&quot;r_ipt&quot;], sc.sha256[:16])</template>
             <template data-rlvr-tpl="cli"># 1. Install zero-dependency pure-Python float64 engine (Apache-2.0)
-pip install -e ./periastra-rlvr
+pip install periastra-rlvr
+# Or install directly from GitHub:
+# pip install git+https://github.com/swapnilsingh018/periastra-rlvr.git
 
 # 2. Run the 9-environment HackBench red-team audit &amp; host CPU timing harness
 periastra-rlvr hackbench --seeds 10 --iters 35 --out hackbench_report.json
@@ -409,7 +411,7 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090</template>
                   <li>SHA-256 verifiable grading receipts</li>
                 </ul>
               </div>
-              <div class="actions"><a class="btn" href="https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/periastra-rlvr" target="_blank" rel="noopener">Inspect on GitHub</a></div>
+              <div class="actions"><a class="btn" href="https://github.com/swapnilsingh018/periastra-rlvr" target="_blank" rel="noopener">Inspect on GitHub</a></div>
             </li>
             <li class="rlvr-tier featured">
               <div>
