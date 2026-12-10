@@ -1,145 +1,338 @@
 {
   "brand": "Periastra Labs",
   "descriptor": "Quantum & Multiphysics",
-  "domains": [
+  "portals": [
     {
-      "id": "thermal",
-      "label": "Thermal & Fluids"
+      "id": "continuum",
+      "domain": "Thermal & Fluids",
+      "title": "Cold-Plate Digital Twin",
+      "summary": "Conserved 5-member PyTorch POD surrogate with Mahalanobis OOD gating and Metropolis–Hastings fault inversion.",
+      "metric": "0.057% energy balance · < 0.65 °C",
+      "href": "projects/thermal-digital-twin.html"
     },
     {
-      "id": "fusion",
-      "label": "Fusion & Cryogenics"
+      "id": "hbm",
+      "domain": "Thermal & Fluids",
+      "title": "DiffCool-3D · Stacked HBM",
+      "summary": "Differentiable 3-tier porous FVM co-design optimizing graded TPMS porosity and copper TSV density via IFT adjoints.",
+      "metric": "20-Hi → 32-Hi · 71.8 °C peak",
+      "href": "gpu-datacenter-physics.html"
     },
     {
-      "id": "quantum",
-      "label": "Quantum & Cosmology"
-    },
-    {
-      "id": "verification",
-      "label": "Verification"
-    }
-  ],
-  "instruments": [
-    {
-      "id": "thermal-twin",
-      "domain": "thermal",
-      "sub": "coldplate",
-      "title": "Cold-Plate Conjugate Heat Transfer Twin",
-      "summary": "5-member PyTorch POD surrogate with global enthalpy projection, Mahalanobis OOD gating, and Metropolis–Hastings fault inversion.",
-      "metric": "0.057% energy balance · < 0.65 °C vs FVM",
-      "mode": "live",
-      "href": "projects/thermal-digital-twin.html",
-      "href_label": "Dossier"
-    },
-    {
-      "id": "diffcool-3d",
-      "domain": "thermal",
-      "sub": "hbm",
-      "title": "DiffCool-3D · Stacked HBM Co-Design",
-      "summary": "Differentiable 3-tier porous finite-volume solver optimizing graded TPMS porosity and copper TSV density via IFT adjoints.",
-      "metric": "20-Hi → 32-Hi · 71.8 °C peak Tj",
-      "mode": "live",
-      "href": "gpu-datacenter-physics.html",
-      "href_label": "Monograph"
-    },
-    {
-      "id": "cryo-tpms",
-      "domain": "fusion",
-      "sub": "cryo",
+      "id": "cryo",
+      "domain": "Cryogenic CFD",
       "title": "Cryo-TPMS CFD × PC-UFNO",
       "summary": "Geometric multigrid Navier–Stokes on helical gyroids coupled to Debye T³ freeze-out and Kapitza boundary jumps.",
-      "metric": "18–100 K He · 509× neural operator",
-      "mode": "live",
-      "href": "quantum-cfd-ml.html",
-      "href_label": "Monograph"
+      "metric": "18–100 K He · 509× operator",
+      "href": "quantum-cfd-ml.html"
     },
     {
-      "id": "helix-mhd",
-      "domain": "fusion",
-      "sub": "mhd",
-      "title": "HELIX-FCI Fusion Blanket MHD",
+      "id": "mhd",
+      "domain": "Fusion MHD",
+      "title": "HELIX-FCI Fusion Blanket",
       "summary": "Liquid-metal PbLi magnetohydrodynamics, neutron DPA degradation, and thermo-elasticity with curl-exact GaugeCurl-FNO.",
-      "metric": "10 T Hartmann · ∇·(u, J) = 0 exact",
-      "mode": "live",
-      "href": "fusion-mhd-ml.html",
-      "href_label": "Monograph"
+      "metric": "10 T Hartmann · ∇·(u, J) = 0",
+      "href": "fusion-mhd-ml.html"
     },
     {
       "id": "quantum-worlds",
-      "domain": "quantum",
-      "sub": null,
-      "title": "Quantum Worlds · QM to Quantum Gravity",
-      "summary": "Crank–Nicolson Schrödinger dynamics, one-loop renormalization group flow, black-hole horizons, and Page-curve islands.",
-      "metric": "Dedicated interactive atlas",
-      "mode": "page",
-      "href": "quantum-worlds.html",
-      "href_label": "Open Atlas"
+      "domain": "Quantum & Gravity",
+      "title": "Quantum Worlds (QM → QG)",
+      "summary": "Interactive monograph spanning Crank–Nicolson wavepackets, 1-loop RG flow, Kerr horizons, and Page-curve islands.",
+      "metric": "QM · QFT · Black Holes",
+      "href": "quantum-worlds.html"
     },
     {
-      "id": "kahler-wall",
-      "domain": "quantum",
-      "sub": "kahler",
+      "id": "kahler",
+      "domain": "String Theory",
       "title": "The Kähler Stability Wall",
-      "summary": "Exact saddle-node normal form governing anti-D3 brane uplift, volume moduli breakdown, and 6,400 flux compactifications.",
-      "metric": "arXiv:2611.08491 · 3D potential",
-      "mode": "live",
-      "href": "research/kahler-stability-wall/",
-      "href_label": "3D Atlas"
+      "summary": "Exact saddle-node fold governing anti-D3 brane uplift, volume moduli collapse, and 6,400 flux compactifications.",
+      "metric": "arXiv:2611.08491 · 3D Atlas",
+      "href": "research/kahler-stability-wall/"
     },
     {
       "id": "recollapse",
-      "domain": "quantum",
-      "sub": "recollapse",
-      "title": "Radiative Dark Energy & Cosmic Recollapse",
-      "summary": "No-scale supergravity dark-energy trajectories confronting DESI BAO and late-time cosmic turnaround forecasts.",
-      "metric": "MCMC trajectory solver",
-      "mode": "live",
-      "href": "projects/recollapse.html",
-      "href_label": "Case Study"
+      "domain": "Cosmology",
+      "title": "Dark Energy Recollapse",
+      "summary": "No-scale supergravity radiative dark-energy trajectories confronting DESI BAO and cosmic turnaround bounds.",
+      "metric": "SUGRA · DESI BAO MCMC",
+      "href": "projects/recollapse.html"
     },
     {
       "id": "lrd",
-      "domain": "quantum",
-      "sub": "lrd",
-      "title": "JWST Little Red Dots Demographics",
-      "summary": "Out-of-field validated LightGBM selection and completeness-corrected abundance of 455 high-redshift compact sources.",
-      "metric": "0.984 AUC · 455 JWST sources",
-      "mode": "live",
-      "href": "projects/little-red-dots.html",
-      "href_label": "Case Study"
+      "domain": "Observational ML",
+      "title": "JWST Little Red Dots",
+      "summary": "Out-of-field validated LightGBM selection and completeness-corrected demographics of 455 high-redshift compact objects.",
+      "metric": "0.984 AUC · 455 Sources",
+      "href": "projects/little-red-dots.html"
     },
     {
       "id": "wavedm",
-      "domain": "quantum",
-      "sub": "wavedm",
-      "title": "Ultralight Wave Dark Matter Forecast",
-      "summary": "Transfer-function suppression of dwarf-galaxy halos and observational exclusion bounds for ultralight bosonic dark matter.",
-      "metric": "Halo mass function forecast",
-      "mode": "live",
-      "href": "projects/wave-dark-matter.html",
-      "href_label": "Case Study"
-    },
-    {
-      "id": "ftcs-heat",
-      "domain": "verification",
-      "sub": "heat",
-      "title": "FTCS Heat Conduction & Convergence",
-      "summary": "Explicit finite-difference PDE benchmarked directly against exact analytical decay with live CFL stability threshold testing.",
-      "metric": "2nd-order convergence · r = 0.5 CFL",
-      "mode": "live",
-      "href": "research.html#solvers",
-      "href_label": "Benchmarks"
-    },
-    {
-      "id": "mh-mcmc",
-      "domain": "verification",
-      "sub": "bayes",
-      "title": "Metropolis–Hastings vs. Analytic Posterior",
-      "summary": "20,000-step browser Markov-chain sampler calibrated directly against its exact closed-form Bayesian posterior.",
-      "metric": "20k steps · closed-form check",
-      "mode": "live",
-      "href": "research.html#solvers",
-      "href_label": "Benchmarks"
+      "domain": "Dark Matter",
+      "title": "Wave Dark Matter Forecast",
+      "summary": "Transfer-function halo suppression and deep-survey exclusion bounds for ultralight bosonic dark matter.",
+      "metric": "Dwarf-Halo Mass Bounds",
+      "href": "projects/wave-dark-matter.html"
     }
-  ]
+  ],
+  "tree": {
+    "core": {
+      "id": "core",
+      "label": "Periastra Labs",
+      "note": "Quantum & Multiphysics Research Connectome · Hover any neuron or click to enter"
+    },
+    "domains": [
+      {
+        "id": "thermal",
+        "label": "Thermal & Fluids",
+        "quadrant": "tl",
+        "note": "Coupled continuum heat transfer, porous media, aeroacoustics & conserved neural operators",
+        "branches": [
+          {
+            "id": "b-coldplate",
+            "label": "Cold-Plate Twin",
+            "metric": "0.057% balance",
+            "href": "projects/thermal-digital-twin.html",
+            "leaves": [
+              "C++17 CHT FVM",
+              "OpenFOAM 1.8M",
+              "POD Conservation",
+              "Mahalanobis OOD",
+              "MCMC Faults"
+            ]
+          },
+          {
+            "id": "b-hbm",
+            "label": "DiffCool-3D HBM",
+            "metric": "32-Hi · 71.8 °C",
+            "href": "gpu-datacenter-physics.html",
+            "leaves": [
+              "IFT O(1) Adjoints",
+              "Graded TPMS",
+              "Copper TSV Mesh",
+              "Arrhenius Leakage"
+            ]
+          },
+          {
+            "id": "b-aero",
+            "label": "Bio-Aeroacoustics",
+            "metric": "−6 dB noise",
+            "href": "projects/bio-inspired-aeroacoustics.html",
+            "leaves": [
+              "Wind Tunnel Exp",
+              "Serrated Trailing",
+              "LES Wake Spectra"
+            ]
+          },
+          {
+            "id": "b-battery",
+            "label": "EV Battery PCM",
+            "metric": "Phase-change CHT",
+            "href": "projects/battery-thermal-management.html",
+            "leaves": [
+              "Enthalpy Porosity",
+              "Thermal Runaway",
+              "Cell Pack Array"
+            ]
+          },
+          {
+            "id": "b-combust",
+            "label": "NH₃–H₂ & Orthotics",
+            "metric": "−5.5% mass · >10⁶",
+            "href": "projects/ammonia-hydrogen-combustion.html",
+            "leaves": [
+              "Reacting CFD",
+              "Fatigue Topology",
+              "Dassault FEA"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "fusion",
+        "label": "Fusion & Cryogenics",
+        "quadrant": "bl",
+        "note": "Extreme-temperature helium transport, tokamak liquid-metal MHD & deep-space power",
+        "branches": [
+          {
+            "id": "b-cryo",
+            "label": "Cryo-TPMS CFD",
+            "metric": "18–100 K · 509×",
+            "href": "quantum-cfd-ml.html",
+            "leaves": [
+              "Geometric Multigrid",
+              "Debye T³ Freeze",
+              "Kapitza Jump",
+              "PC-UFNO Operator",
+              "Helical Gyroid"
+            ]
+          },
+          {
+            "id": "b-mhd",
+            "label": "HELIX-FCI MHD",
+            "metric": "10 T · ∇·J = 0",
+            "href": "fusion-mhd-ml.html",
+            "leaves": [
+              "PbLi Hartmann",
+              "GaugeCurl-FNO",
+              "Neutron DPA",
+              "Thermo-Elasticity",
+              "5.80× Drag Drop"
+            ]
+          },
+          {
+            "id": "b-space",
+            "label": "Deep-Space Power",
+            "metric": "RTG & Radiators",
+            "href": "projects/deep-space-power.html",
+            "leaves": [
+              "Radiative Rejection",
+              "Closed Brayton",
+              "Orbital Servicing"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "quantum",
+        "label": "Quantum & Gravity",
+        "quadrant": "tr",
+        "note": "String compactifications, non-perturbative stability walls, deformed phase space & holography",
+        "branches": [
+          {
+            "id": "b-qworlds",
+            "label": "Quantum Worlds",
+            "metric": "QM → QFT → QG",
+            "href": "quantum-worlds.html",
+            "leaves": [
+              "Crank–Nicolson",
+              "1-Loop RG Flow",
+              "Kerr Horizons",
+              "Page Curve Islands"
+            ]
+          },
+          {
+            "id": "b-kahler",
+            "label": "Kähler Stability Wall",
+            "metric": "arXiv:2611.08491",
+            "href": "research/kahler-stability-wall/",
+            "leaves": [
+              "Anti-D3 Uplift",
+              "Saddle-Node Fold",
+              "6,400 Flux Scan",
+              "Volume Moduli"
+            ]
+          },
+          {
+            "id": "b-gup",
+            "label": "Quantum Phase Space",
+            "metric": "Covariant GUP",
+            "href": "projects/quantum-phase-space.html",
+            "leaves": [
+              "Symplectic Algebra",
+              "Gauge Invariance",
+              "Minimal Length"
+            ]
+          },
+          {
+            "id": "b-spacetime",
+            "label": "Spacetime Foundations",
+            "metric": "Emergent Metric",
+            "href": "projects/spacetime-foundations.html",
+            "leaves": [
+              "Holographic Entropy",
+              "Vacuum Energy",
+              "Causal Structure"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cosmology",
+        "label": "Cosmology & Observables",
+        "quadrant": "br",
+        "note": "Precision CMB/BAO/supernova inference, early-universe attractors & JWST machine learning",
+        "branches": [
+          {
+            "id": "b-inflation",
+            "label": "Inflation · ACT & DESI",
+            "metric": "α-Attractors",
+            "href": "projects/inflation-act-desi.html",
+            "leaves": [
+              "ACT DR6 CMB",
+              "DESI DR2 BAO",
+              "Reheating Bounds",
+              "Emergent f(T)"
+            ]
+          },
+          {
+            "id": "b-recollapse",
+            "label": "Dark Energy Recollapse",
+            "metric": "No-Scale SUGRA",
+            "href": "projects/recollapse.html",
+            "leaves": [
+              "Radiative Decay",
+              "Turnaround MCMC",
+              "w(z) Covariance"
+            ]
+          },
+          {
+            "id": "b-hubble",
+            "label": "Running Hubble H₀(z)",
+            "metric": "3,714 Supernovae",
+            "href": "projects/running-hubble.html",
+            "leaves": [
+              "Redshift Tomography",
+              "Pantheon+ / DES5Y",
+              "PBH & SIGW Bounce"
+            ]
+          },
+          {
+            "id": "b-lrd",
+            "label": "JWST Little Red Dots",
+            "metric": "0.984 AUC · 455",
+            "href": "projects/little-red-dots.html",
+            "leaves": [
+              "Out-of-Field ML",
+              "LightGBM Pipeline",
+              "PRIMER-UDS 176",
+              "Completeness Map"
+            ]
+          },
+          {
+            "id": "b-wavedm",
+            "label": "Wave DM & Transients",
+            "metric": "FRB · SLSNe · ULDM",
+            "href": "projects/wave-dark-matter.html",
+            "leaves": [
+              "Boson Halo Cutoff",
+              "FRB Lensing",
+              "Superluminous SNe",
+              "Solar Radio Plasma"
+            ]
+          }
+        ]
+      }
+    ],
+    "synapses": [
+      ["b-coldplate", "b-cryo", "Conservation-Exact FVM"],
+      ["b-coldplate", "b-mhd", "Global Flux Projection"],
+      ["b-cryo", "b-mhd", "Physics-Constrained FNO"],
+      ["b-hbm", "b-cryo", "TPMS Gyroid Lattices"],
+      ["b-coldplate", "b-recollapse", "Bayesian MCMC UQ"],
+      ["b-coldplate", "b-hubble", "Covariance Calibration"],
+      ["b-hbm", "b-kahler", "Stability & Saddle Walls"],
+      ["b-mhd", "b-gup", "Gauge & Curl Symmetries"],
+      ["b-kahler", "b-recollapse", "Supergravity Potentials"],
+      ["b-kahler", "b-inflation", "String Moduli Inflation"],
+      ["b-qworlds", "b-spacetime", "Black-Hole Horizons"],
+      ["b-qworlds", "b-gup", "Quantum Phase Geometry"],
+      ["b-lrd", "b-wavedm", "JWST Deep-Field ML"],
+      ["b-hubble", "b-recollapse", "Late-Time Dark Energy"],
+      ["b-aero", "b-cryo", "Multiscale Fluid Transport"],
+      ["b-battery", "b-hbm", "Thermal Runaway Control"],
+      ["b-space", "b-mhd", "High-Flux Energy Systems"],
+      ["b-inflation", "b-hubble", "Precision Cosmology"]
+    ]
+  }
 }
