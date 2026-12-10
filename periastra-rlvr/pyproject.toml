@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "periastra-rlvr"
+version = "0.1.0"
+description = "Anti-reward-hacking Physics & Scientific-Coding RLVR Verification Engine for GRPO and Prime Intellect verifiers"
+readme = "README.md"
+license = { text = "Apache-2.0" }
+requires-python = ">=3.10"
+authors = [{ name = "Swapnil Kumar Singh", email = "swapnilsingh.ph@gmail.com" }]
+keywords = [
+    "rlvr",
+    "grpo",
+    "physics-ai",
+    "scientific-computing",
+    "reward-hacking",
+    "isomorphic-perturbation-testing",
+    "verifiers",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Physics",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+
+[project.scripts]
+periastra-rlvr = "periastra_rlvr.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["periastra_rlvr*"]

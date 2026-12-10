@@ -394,6 +394,7 @@ def build_search_index():
         {"group": "Core Pages", "title": "Periastra Labs — Quantum & Multiphysics", "sub": "Extensible workbench and directory across Thermal & Fluids, Fusion & Cryogenics, Quantum & Cosmology, and Verification", "tag": "Periastra", "href": "lab.html", "keywords": "periastra labs quantum multiphysics engineering simulator cold plate cryo fusion hbm kahler recollapse mcmc"},
         {"group": "Core Pages", "title": "About Swapnil Kumar Singh", "sub": "Biography, NTHU TEEP & BMSCE fellowships, institutional appointments, grants & technical stack", "tag": "About", "href": "about.html", "keywords": "about bio fellowships teep frsa kothari florence"},
         {"group": "Core Pages", "title": "Contact, Collaborations & Engineering Advisory", "sub": "Academic collaborations, verification audits, conserved surrogates, NDA/IP terms & project intake", "tag": "Contact", "href": "contact.html", "keywords": "contact collaborate advisory audit surrogate nda brief"},
+        {"group": "Periastra Labs", "title": "Periastra RLVR — Anti-Gaming Physics Verifiers", "sub": "Parametrically infinite physics & scientific-coding RLVR environments for TRL GRPO & Prime Intellect (0/130 hack rate)", "tag": "Flagship", "href": "rlvr.html", "keywords": "periastra rlvr grpo trl prime intellect verifiers hackbench ipt reward hacking physics benchmark"},
         {"group": "Periastra Labs", "title": "Periastra Guard & LawBench — Conservation-Law Runtime", "sub": "Double-precision conservation projectors, split-conformal escalation, client CPU timing harness & BYOD verifier", "tag": "Flagship", "href": "lawbench.html", "keywords": "periastra guard lawbench conservation projector ood conformal rlvr physics certificate sha256 byod cpu benchmark"},
         {"group": "Periastra Labs", "title": "Cold-Plate Conjugate Heat Transfer Digital Twin", "sub": "Live 5-member PyTorch POD surrogate, MCMC fault diagnostics & FVM validation bounds", "tag": "Continuum", "href": "index.html#cold-plate-twin", "keywords": "cold plate thermal twin ood trust gate mcmc validation bounds"},
         {"group": "Periastra Labs", "title": "Cryo-TPMS CFD × PC-UFNO", "sub": "2D Multigrid Navier–Stokes + Debye–Casimir–Kapitza conjugate transport (18–100 K gaseous He)", "tag": "CFD × ML", "href": "quantum-cfd-ml.html", "keywords": "cryogenic tpms gyroid tesla cfd pc-ufno kapitza"},
@@ -791,6 +792,7 @@ def orgs_block(heading="Research and engineering with"):
 
 def _quantum_portal_bar(active_track, anchor_html=""):
     p_hub = ' aria-current="page"' if active_track == "hub" else ""
+    p_rlvr = ' aria-current="page"' if active_track == "rlvr" else ""
     p_qw = ' aria-current="page"' if active_track == "qw" else ""
     p_cfd = ' aria-current="page"' if active_track == "cfd" else ""
     p_fus = ' aria-current="page"' if active_track == "fusion" else ""
@@ -800,6 +802,7 @@ def _quantum_portal_bar(active_track, anchor_html=""):
       <div class="wrap qc-portal-inner">
         <div class="qc-track-switch">
           <a class="qc-track-pill" href="lab.html"{p_hub}>← Periastra Labs</a>
+          <a class="qc-track-pill" href="rlvr.html"{p_rlvr}>RLVR Studio</a>
           <a class="qc-track-pill" href="lawbench.html">LawBench</a>
           <a class="qc-track-pill" href="quantum-cfd-ml.html"{p_cfd}>Cryo-TPMS CFD</a>
           <a class="qc-track-pill" href="fusion-mhd-ml.html"{p_fus}>Fusion MHD</a>
@@ -835,7 +838,7 @@ def build_redirects():
 
 
 def build_sitemap():
-    pri = {"index.html": ("weekly", "1.0"), "lawbench.html": ("weekly", "0.98"), "services.html": ("monthly", "0.9"), "impact.html": ("monthly", "0.9"),
+    pri = {"index.html": ("weekly", "1.0"), "rlvr.html": ("weekly", "0.99"), "lawbench.html": ("weekly", "0.98"), "services.html": ("monthly", "0.9"), "impact.html": ("monthly", "0.9"),
            "quantum-lab.html": ("weekly", "0.95"), "gpu-datacenter-physics.html": ("weekly", "0.95"),
            "quantum-cfd-ml.html": ("weekly", "0.95"), "fusion-mhd-ml.html": ("weekly", "0.95"),
            "research.html": ("monthly", "0.9"), "quantum-worlds.html": ("monthly", "0.9"),

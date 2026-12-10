@@ -3,6 +3,21 @@
   "descriptor": "Quantum & Multiphysics",
   "portals": [
     {
+      "id": "periastra-rlvr",
+      "wide": true,
+      "tag": "Flagship · Anti-Gaming Physics RLVR",
+      "anim": "firewall",
+      "title": "Periastra RLVR — Frontier AI Physics Verifiers",
+      "summary": "Parametrically infinite Physics & Scientific-Coding RLVR environments for TRL GRPO and Prime Intellect verifiers: 5-gate Physical Isomorphic Perturbation Testing, AST subprocess sandbox, and SHA-256 receipts.",
+      "specs": [
+        ["Red-Team Hack Rate", "0 / 130 (0.0%)"],
+        ["Naive Grader Fooled", "63 / 130 (48.5%)"],
+        ["Throughput", "530–1,237 /s"]
+      ],
+      "cta": "Open RLVR Studio →",
+      "href": "rlvr.html"
+    },
+    {
       "id": "periastra-guard",
       "wide": true,
       "tag": "Flagship · Conservation-Law Runtime",
