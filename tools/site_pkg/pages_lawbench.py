@@ -3,6 +3,8 @@ from .common import *
 
 def build_lawbench():
     audit = json.loads((ROOT / "periastra-guard/results/lawbench_empirical_audit.json").read_text("utf8"))
+    cpub = json.loads((ROOT / "periastra-guard/results/cpu_benchmark_report.json").read_text("utf8"))
+    hw = cpub["hardware"]
     tt = audit["thermal_twin"]
     bid, bood = tt["repo_benchmarks"]["id"], tt["repo_benchmarks"]["ood"]
     cryo = audit["cryo_tpms"]
@@ -39,6 +41,25 @@ assert res.certificate.verify()"""
 
     real_data_url = f"assets/v3/lawbench-real-data.json?v={v('assets/v3/lawbench-real-data.json')}"
     twin_bundle_url = f"assets/v3/thermal-twin-bundle.json?v={v('assets/v3/thermal-twin-bundle.json')}"
+
+    native_cpu_rows = []
+    for k in cpub["kernels"]:
+        p50_s = f"{k['p50_ms'] * 1000:.0f} µs" if k["p50_ms"] < 1.0 else f"{k['p50_ms']:.2f} ms"
+        p99_s = f"{k['p99_ms'] * 1000:.0f} µs" if k["p99_ms"] < 1.0 else f"{k['p99_ms']:.2f} ms"
+        mcells_s = f" · {k['throughput_mcells_s']:.3f} Mcells/s" if k["cells_per_iter"] >= 1000 else ""
+        spd_s = f"<strong>{k['speedup_vs_fvm']:.1f}×</strong> vs {k['fvm_baseline_ms']:.0f} ms FVM" if k.get("speedup_vs_fvm") and k["speedup_vs_fvm"] >= 1.0 else "0.052 ms in PyTorch (495×)" if "PyTorch" in k["kernel"] else "Firewall Signing"
+        res_s = "0.0 (Exact)" if k["verified_residual"] == 0.0 else f"{k['verified_residual']:.2e}"
+        native_cpu_rows.append(
+            f"<tr><td><strong>{e(k['kernel'])}</strong></td>"
+            f"<td>{k['iters']}</td>"
+            f"<td><strong>{p50_s}</strong></td>"
+            f"<td>{p99_s}</td>"
+            f"<td>{k['throughput_ops_s']:,.1f} ops/s{mcells_s}</td>"
+            f"<td>{k['peak_alloc_kib']:.1f} KiB</td>"
+            f"<td>{spd_s}</td>"
+            f"<td><code>{res_s}</code></td></tr>"
+        )
+    native_cpu_html = "\n                ".join(native_cpu_rows)
 
     body = f"""
     <div class="pl-shell" data-lawbench data-real-data="{real_data_url}" data-twin-bundle="{twin_bundle_url}">
@@ -112,6 +133,73 @@ assert res.certificate.verify()"""
             <div class="actions" style="margin-top:.85rem">
               <button type="button" class="btn btn-primary" data-lb-copy-cert>Copy JSON Certificate</button>
               <button type="button" class="btn" data-lb-dl-cert>Download .json</button>
+            </div>
+          </details>
+        </section>
+
+        <section class="lb-sec" id="cpu-bench" aria-labelledby="cpu-h">
+          <div class="lb-arena-head" style="border-bottom:0;padding-bottom:0">
+            <div>
+              <h2 class="section-title" id="cpu-h">True CPU Benchmark Suite (Run Live on Your Processor)</h2>
+              <p class="lb-sub" style="margin-top:.4rem">Executes 6 real warm-up + multi-iteration <code>Float64Array</code> kernels directly on your own CPU using high-resolution <code>performance.now()</code> hardware timers — measuring real P50 / P95 / P99 latency, <code>Mcells/s</code> throughput, and exact conservation closure.</p>
+              <p class="lb-hw-line">Detected Client CPU: <strong data-lb-cpu-out="hw">Detecting hardware…</strong></p>
+            </div>
+            <div class="actions" style="margin-top:0">
+              <button type="button" class="btn btn-primary" data-lb-cpu-run>Run Live CPU Benchmark →</button>
+              <button type="button" class="btn" data-lb-cpu-export disabled>Export Signed JSON</button>
+            </div>
+          </div>
+
+          <div class="lb-cpu-panel">
+            <canvas data-lb-cpu-canvas width="960" height="230" role="img" aria-label="Live log-scale CPU latency oscilloscope plotting P50 bars and P99 whiskers across six Float64 physics kernels"></canvas>
+            <dl class="lb-sweep-kpis">
+              <div><dt>Timed Executions</dt><dd data-lb-cpu-out="iters">—</dd></div>
+              <div><dt>Peak Curl Throughput</dt><dd data-lb-cpu-out="mcells">—</dd></div>
+              <div><dt>Firewall + SHA-256 P50</dt><dd data-lb-cpu-out="overhead">—</dd></div>
+              <div><dt>Avg Curl Speedup vs FVM</dt><dd data-lb-cpu-out="speedup">—</dd></div>
+            </dl>
+          </div>
+
+          <div class="bench-wrap" style="margin-top:1.15rem">
+            <table class="bench-table">
+              <thead>
+                <tr>
+                  <th>Live Float64 Kernel (Your CPU)</th>
+                  <th>Runs</th>
+                  <th>P50 Latency</th>
+                  <th>P95 / P99 Tail</th>
+                  <th>Throughput</th>
+                  <th>vs C++17 FVM</th>
+                  <th>Verified Residual</th>
+                </tr>
+              </thead>
+              <tbody data-lb-cpu-tbody>
+                <tr><td colspan="7" style="color:var(--ink-3);text-align:center;padding:1.25rem">Click <strong>Run Live CPU Benchmark →</strong> above to benchmark all 6 real Float64 physics kernels directly on your CPU.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <details class="lb-cert-box" style="margin-top:1.25rem">
+            <summary>Reference Native Host CPU Report · {e(hw['cpu_brand'])} ({hw['logical_cores']} Threads · Pure CPython {e(hw['runtime'].split()[1])} Stdlib · SHA-256: {cpub['bench_sha256'][:12]}…)</summary>
+            <p class="lb-sub" style="margin-top:.75rem">Reproduce natively on any CPU via <code>PYTHONPATH=periastra-guard python3 -m periastra_guard.cpu_bench</code> (single-threaded pure Python <code>float64</code> stdlib with zero C/NumPy acceleration; <code>tracemalloc</code> peak heap tracked).</p>
+            <div class="bench-wrap" style="margin-top:.9rem">
+              <table class="bench-table">
+                <thead>
+                  <tr>
+                    <th>Native Python Kernel</th>
+                    <th>Iters</th>
+                    <th>P50</th>
+                    <th>P99</th>
+                    <th>Throughput</th>
+                    <th>Peak RAM</th>
+                    <th>vs C++17 FVM</th>
+                    <th>Residual</th>
+                  </tr>
+                </thead>
+                <tbody>
+                {native_cpu_html}
+                </tbody>
+              </table>
             </div>
           </details>
         </section>

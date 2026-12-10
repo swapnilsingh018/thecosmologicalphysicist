@@ -37,12 +37,12 @@
   <link rel="stylesheet" href="assets/v3/site.css?v=d43a3e79">
   <link rel="stylesheet" href="assets/v3/kinetics.css?v=33fed9f4">
   <link rel="stylesheet" href="assets/v3/upgrades.css?v=362c56db">
-  <link rel="stylesheet" href="assets/v3/cinema.css?v=00a452b3">
+  <link rel="stylesheet" href="assets/v3/cinema.css?v=266da158">
   <script defer src="assets/v3/site.js?v=df6fa298"></script>
   <script defer src="assets/v3/kinetics.js?v=00b66da4"></script>
   <script defer src="assets/v3/command-palette.js?v=1892e5a7"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
-  <script defer src="assets/v3/lawbench.js?v=4a2711ee"></script>
+  <script defer src="assets/v3/lawbench.js?v=890abe9d"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -127,6 +127,78 @@
             <div class="actions" style="margin-top:.85rem">
               <button type="button" class="btn btn-primary" data-lb-copy-cert>Copy JSON Certificate</button>
               <button type="button" class="btn" data-lb-dl-cert>Download .json</button>
+            </div>
+          </details>
+        </section>
+
+        <section class="lb-sec" id="cpu-bench" aria-labelledby="cpu-h">
+          <div class="lb-arena-head" style="border-bottom:0;padding-bottom:0">
+            <div>
+              <h2 class="section-title" id="cpu-h">True CPU Benchmark Suite (Run Live on Your Processor)</h2>
+              <p class="lb-sub" style="margin-top:.4rem">Executes 6 real warm-up + multi-iteration <code>Float64Array</code> kernels directly on your own CPU using high-resolution <code>performance.now()</code> hardware timers — measuring real P50 / P95 / P99 latency, <code>Mcells/s</code> throughput, and exact conservation closure.</p>
+              <p class="lb-hw-line">Detected Client CPU: <strong data-lb-cpu-out="hw">Detecting hardware…</strong></p>
+            </div>
+            <div class="actions" style="margin-top:0">
+              <button type="button" class="btn btn-primary" data-lb-cpu-run>Run Live CPU Benchmark →</button>
+              <button type="button" class="btn" data-lb-cpu-export disabled>Export Signed JSON</button>
+            </div>
+          </div>
+
+          <div class="lb-cpu-panel">
+            <canvas data-lb-cpu-canvas width="960" height="230" role="img" aria-label="Live log-scale CPU latency oscilloscope plotting P50 bars and P99 whiskers across six Float64 physics kernels"></canvas>
+            <dl class="lb-sweep-kpis">
+              <div><dt>Timed Executions</dt><dd data-lb-cpu-out="iters">—</dd></div>
+              <div><dt>Peak Curl Throughput</dt><dd data-lb-cpu-out="mcells">—</dd></div>
+              <div><dt>Firewall + SHA-256 P50</dt><dd data-lb-cpu-out="overhead">—</dd></div>
+              <div><dt>Avg Curl Speedup vs FVM</dt><dd data-lb-cpu-out="speedup">—</dd></div>
+            </dl>
+          </div>
+
+          <div class="bench-wrap" style="margin-top:1.15rem">
+            <table class="bench-table">
+              <thead>
+                <tr>
+                  <th>Live Float64 Kernel (Your CPU)</th>
+                  <th>Runs</th>
+                  <th>P50 Latency</th>
+                  <th>P95 / P99 Tail</th>
+                  <th>Throughput</th>
+                  <th>vs C++17 FVM</th>
+                  <th>Verified Residual</th>
+                </tr>
+              </thead>
+              <tbody data-lb-cpu-tbody>
+                <tr><td colspan="7" style="color:var(--ink-3);text-align:center;padding:1.25rem">Click <strong>Run Live CPU Benchmark →</strong> above to benchmark all 6 real Float64 physics kernels directly on your CPU.</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <details class="lb-cert-box" style="margin-top:1.25rem">
+            <summary>Reference Native Host CPU Report · AMD Ryzen 5 5600H with Radeon Graphics (12 Threads · Pure CPython 3.14.5 Stdlib · SHA-256: 4d14777eda42…)</summary>
+            <p class="lb-sub" style="margin-top:.75rem">Reproduce natively on any CPU via <code>PYTHONPATH=periastra-guard python3 -m periastra_guard.cpu_bench</code> (single-threaded pure Python <code>float64</code> stdlib with zero C/NumPy acceleration; <code>tracemalloc</code> peak heap tracked).</p>
+            <div class="bench-wrap" style="margin-top:.9rem">
+              <table class="bench-table">
+                <thead>
+                  <tr>
+                    <th>Native Python Kernel</th>
+                    <th>Iters</th>
+                    <th>P50</th>
+                    <th>P99</th>
+                    <th>Throughput</th>
+                    <th>Peak RAM</th>
+                    <th>vs C++17 FVM</th>
+                    <th>Residual</th>
+                  </tr>
+                </thead>
+                <tbody>
+                <tr><td><strong>Thermal 5-Net PyTorch POD</strong></td><td>40</td><td><strong>114.40 ms</strong></td><td>120.90 ms</td><td>8.7 ops/s</td><td>9.8 KiB</td><td>0.052 ms in PyTorch (495×)</td><td><code>0.0 (Exact)</code></td></tr>
+                <tr><td><strong>Dykstra 2D Admissible Projector</strong></td><td>50</td><td><strong>8.93 ms</strong></td><td>9.61 ms</td><td>112.0 ops/s</td><td>131.0 KiB</td><td><strong>2.9×</strong> vs 26 ms FVM</td><td><code>0.0 (Exact)</code></td></tr>
+                <tr><td><strong>18 K Debye Nonlinear h(T) + Dykstra</strong></td><td>16</td><td><strong>40.56 ms</strong></td><td>42.67 ms</td><td>24.7 ops/s</td><td>31.8 KiB</td><td><strong>167.1×</strong> vs 6778 ms FVM</td><td><code>1.31e-15</code></td></tr>
+                <tr><td><strong>2D MAC Staggered Curl (192×64)</strong></td><td>12</td><td><strong>68.98 ms</strong></td><td>72.56 ms</td><td>14.5 ops/s · 0.178 Mcells/s</td><td>1214.2 KiB</td><td><strong>204.1×</strong> vs 14080 ms FVM</td><td><code>5.50e-18</code></td></tr>
+                <tr><td><strong>3D Yee Vector-Potential Curl (16³)</strong></td><td>12</td><td><strong>68.53 ms</strong></td><td>69.41 ms</td><td>14.6 ops/s · 0.060 Mcells/s</td><td>622.9 KiB</td><td><strong>205.5×</strong> vs 14080 ms FVM</td><td><code>2.84e-12</code></td></tr>
+                <tr><td><strong>Split-Conformal Gate + SHA-256 Cert</strong></td><td>160</td><td><strong>155 µs</strong></td><td>216 µs</td><td>6,451.6 ops/s</td><td>9.7 KiB</td><td>Firewall Signing</td><td><code>0.0 (Exact)</code></td></tr>
+                </tbody>
+              </table>
             </div>
           </details>
         </section>
