@@ -58,15 +58,19 @@ class GateDecision:
 class SplitConformalOODGate:
     """3-channel Split-Conformal OOD gate with finite-sample distribution-free coverage >= 1 - alpha."""
 
-    def __init__(self, alpha: float = 0.05, shrinkage_reg: float = 1e-3) -> None:
+    def __init__(self, alpha: float = 0.05, shrinkage_reg: float = 1e-3, use_box_channel: bool = True) -> None:
         if not (0.0 < alpha < 0.5):
             raise ValueError("alpha must lie strictly in (0, 0.5).")
         self.alpha = float(alpha)
         self.reg = float(shrinkage_reg)
+        self.use_box = bool(use_box_channel)
         self.mean: list[float] | None = None
         self.std: list[float] | None = None
         self.prec: list[list[float]] | None = None
+        self.box_mid: list[float] | None = None
+        self.box_half: list[float] | None = None
         self.q_m: float = 1.0
+        self.q_box: float = 1.0
         self.q_sigma: float = 1.0
         self.q_rpre: float = 1.0
         self.use_sigma: bool = False
@@ -76,6 +80,11 @@ class SplitConformalOODGate:
     def _standardize(self, x: Sequence[float]) -> list[float]:
         assert self.mean is not None and self.std is not None
         return [(float(x[j]) - self.mean[j]) / self.std[j] for j in range(len(self.mean))]
+
+    def box_deviation(self, x: Sequence[float]) -> float:
+        if self.box_mid is None or self.box_half is None:
+            return 0.0
+        return max(abs(float(x[j]) - self.box_mid[j]) / self.box_half[j] for j in range(len(self.box_mid)))
 
     def mahalanobis(self, x: Sequence[float]) -> float:
         if self.prec is None or self.mean is None:
@@ -95,7 +104,7 @@ class SplitConformalOODGate:
         sigma_cal: Sequence[float] | None = None,
         r_pre_cal: Sequence[float] | None = None,
     ) -> "SplitConformalOODGate":
-        """Fit standardized shrinkage Mahalanobis metric on x_train and calibrate conformal cutoff on x_cal."""
+        """Fit standardized shrinkage Mahalanobis + Chebyshev envelope on x_train and calibrate conformal cutoff on x_cal."""
         n_tr = len(x_train)
         if n_tr < 2:
             raise ValueError("Need at least 2 training points to estimate covariance.")
@@ -105,6 +114,13 @@ class SplitConformalOODGate:
             max(1e-9, math.sqrt(sum((float(row[j]) - self.mean[j]) ** 2 for row in x_train) / max(1, n_tr - 1)))
             for j in range(d)
         ]
+        self.box_mid = []
+        self.box_half = []
+        for j in range(d):
+            col = [float(row[j]) for row in x_train]
+            lo, hi = min(col), max(col)
+            self.box_mid.append(0.5 * (lo + hi))
+            self.box_half.append(max(1e-9, 0.5 * (hi - lo)))
 
         z_tr = [self._standardize(row) for row in x_train]
         cov = [[0.0] * d for _ in range(d)]
@@ -118,6 +134,7 @@ class SplitConformalOODGate:
         if n_cal < 5:
             raise ValueError("Calibration set x_cal should have at least 5 samples.")
         dm_cal = [self.mahalanobis(row) for row in x_cal]
+        box_cal = [self.box_deviation(row) for row in x_cal]
         sig_cal = [float(v) for v in sigma_cal] if sigma_cal is not None else [0.0] * n_cal
         rp_cal = [float(v) for v in r_pre_cal] if r_pre_cal is not None else [0.0] * n_cal
 
@@ -125,6 +142,7 @@ class SplitConformalOODGate:
         self.use_rpre = r_pre_cal is not None
         # Scale each calibrated channel by its 90th calibration quantile (robust, non-zero)
         self.q_m = max(1e-9, _conformal_quantile(dm_cal, 0.10))
+        self.q_box = max(1e-9, _conformal_quantile(box_cal, 0.10)) if self.use_box else 1.0
         self.q_sigma = max(1e-9, _conformal_quantile(sig_cal, 0.10)) if (self.use_sigma and any(v > 0 for v in sig_cal)) else 1.0
         self.q_rpre = max(1e-9, _conformal_quantile(rp_cal, 0.10)) if (self.use_rpre and any(v > 0 for v in rp_cal)) else 1.0
 
@@ -132,6 +150,7 @@ class SplitConformalOODGate:
         for i in range(n_cal):
             s_i = max(
                 dm_cal[i] / self.q_m,
+                (box_cal[i] / self.q_box) if self.use_box else 0.0,
                 (sig_cal[i] / self.q_sigma) if self.use_sigma else 0.0,
                 (rp_cal[i] / self.q_rpre) if self.use_rpre else 0.0,
             )
@@ -148,6 +167,7 @@ class SplitConformalOODGate:
         dm = self.mahalanobis(x)
         channels = {
             "mahalanobis": dm / self.q_m,
+            "chebyshev_box": (self.box_deviation(x) / self.q_box) if self.use_box else 0.0,
             "epistemic_sigma": (float(epistemic_sigma) / self.q_sigma) if (self.use_sigma and epistemic_sigma > 0) else 0.0,
             "pre_projection_norm": (float(pre_projection_norm) / self.q_rpre) if (self.use_rpre and pre_projection_norm > 0) else 0.0,
         }

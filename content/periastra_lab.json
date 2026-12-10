@@ -8,11 +8,11 @@
       "tag": "Flagship · Open-Source Physical-AI Firewall",
       "anim": "firewall",
       "title": "Periastra Guard & LawBench",
-      "summary": "Machine-exact float64 conservation projectors (2D MAC / 3D Yee curl, nonlinear Debye enthalpy, Dykstra positivity), Split-Conformal OOD solver escalation, and live SHA-256 Physics Certificates.",
+      "summary": "Audited live across 646 real C++ FVM and PyTorch cases: machine-exact float64 conservation projectors (2D MAC curl, Dykstra Debye enthalpy), Chebyshev + Mahalanobis Split-Conformal OOD escalation, and SHA-256 Physics Certificates.",
       "specs": [
-        ["Energy Leak", "0.057% vs 3.27%"],
-        ["MAC Curl", "10⁻¹⁷ Exact"],
-        ["License", "Apache-2.0"]
+        ["Audited Corpus", "646 Real Cases"],
+        ["MAC Curl", "2.7×10⁻¹⁷ Exact"],
+        ["Cryo OOD RMSE", "−28.5% Cut"]
       ],
       "cta": "Launch LawBench →",
       "href": "lawbench.html"

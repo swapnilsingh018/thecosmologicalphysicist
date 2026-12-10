@@ -1434,13 +1434,31 @@ body::before {
 }
 .lb-slider-row {
   display: grid;
-  grid-template-columns: auto minmax(180px, 1fr);
+  grid-template-columns: auto minmax(180px, 1fr) auto;
   align-items: center;
-  gap: .75rem 1.5rem;
+  gap: .75rem 1.25rem;
   margin: 1.35rem 0;
-  padding: .9rem 1.15rem;
+  padding: .85rem 1.1rem;
   border: 1px solid rgba(244, 190, 87, .16);
   background: rgba(7, 6, 5, .72);
+}
+.lb-auto-btn {
+  appearance: none;
+  background: transparent;
+  border: 1px solid rgba(244, 190, 87, .38);
+  color: var(--ink-2);
+  padding: .42rem .75rem;
+  font: 500 .7rem/1.2 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background .18s ease, color .18s ease, border-color .18s ease;
+}
+.lb-auto-btn:hover,
+.lb-auto-btn[aria-pressed="true"] {
+  background: rgba(244, 190, 87, .16);
+  border-color: var(--disk);
+  color: var(--gold-bright);
 }
 .lb-slider-row label {
   font: 400 .84rem/1.3 var(--sans);
@@ -1496,7 +1514,7 @@ body::before {
 }
 .lb-pane canvas {
   width: 100%;
-  height: 250px;
+  height: 280px;
   display: block;
   background: #050404;
 }
@@ -1587,6 +1605,93 @@ body::before {
   line-height: 1.58;
   color: var(--ink-2);
   flex: 1;
+}
+
+/* Live 84-Case Real-Dataset Stress Replay Panel */
+.lb-sweep-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 1.35rem;
+  margin-top: 1.35rem;
+  align-items: stretch;
+}
+.lb-sweep-vis {
+  border: 1px solid rgba(244, 190, 87, .22);
+  background: #070605;
+  display: flex;
+  flex-direction: column;
+}
+.lb-sweep-vis canvas {
+  width: 100%;
+  height: 220px;
+  display: block;
+}
+.lb-sweep-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .65rem;
+  margin: 0;
+  padding: .85rem 1rem;
+  border-top: 1px solid rgba(244, 190, 87, .14);
+}
+.lb-sweep-kpis dt {
+  font: 400 .64rem/1.2 var(--mono);
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--ink-3);
+  margin-bottom: .25rem;
+}
+.lb-sweep-kpis dd {
+  margin: 0;
+  font: 600 .8rem/1.25 var(--mono);
+  color: var(--gold-bright);
+  font-variant-numeric: tabular-nums;
+}
+.lb-sweep-log {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .55rem;
+}
+.lb-sweep-log li {
+  display: grid;
+  grid-template-columns: 7.2rem 2.9rem minmax(0, 1fr) auto;
+  gap: .5rem;
+  align-items: center;
+  padding: .68rem .85rem;
+  border: 1px solid rgba(244, 190, 87, .16);
+  background: rgba(12, 10, 8, .92);
+  font: 400 .73rem/1.3 var(--mono);
+  color: var(--ink-2);
+}
+.lb-sweep-log li[data-state="escalate"] {
+  border-left: 2px solid #da5528;
+}
+.lb-sweep-log li[data-state="certified"] {
+  border-left: 2px solid #f4be57;
+}
+.lb-sweep-log li strong {
+  color: var(--gold-bright);
+  font-weight: 600;
+  text-align: right;
+}
+.lb-sweep-log li[data-state="escalate"] strong {
+  color: #ff9c75;
+}
+:root[data-theme="light"] .lb-sweep-vis,
+:root[data-theme="light"] .lb-sweep-log li {
+  background: #ffffff;
+  border-color: #dfd5c2;
+}
+:root[data-theme="light"] .lb-sweep-kpis dd,
+:root[data-theme="light"] .lb-sweep-log li strong { color: #8c4510; }
+:root[data-theme="light"] .lb-sweep-log li[data-state="escalate"] strong { color: #b53512; }
+@media (max-width: 960px) {
+  .lb-sweep-grid { grid-template-columns: minmax(0, 1fr); }
+  .lb-sweep-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lb-sweep-log li { grid-template-columns: auto auto minmax(0, 1fr); }
 }
 
 /* Light Mode Parity for LawBench */

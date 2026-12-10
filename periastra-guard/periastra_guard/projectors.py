@@ -301,6 +301,15 @@ class NonlinearEnthalpyProjector:
                 in_row[idx] = inv_c
             rows.append(in_row)
         self._lin_proj = OrthogonalConservationProjector(rows)
+        self._h_min = float(self.enthalpy_fn(self.t_min_k))
+        self._h_max = float(self.enthalpy_fn(self.t_max_k))
+        self._dykstra = DykstraAdmissibleProjector(
+            self._lin_proj,
+            y_min=self._h_min,
+            y_max=self._h_max,
+            max_iter=200,
+            tol=1e-12,
+        )
 
     def _invert_enthalpy(self, h_target: float, t_guess: float) -> float:
         lo, hi = self.t_min_k, self.t_max_k
@@ -337,7 +346,7 @@ class NonlinearEnthalpyProjector:
         h_out_exact = h_in + float(q_total_w) / float(m_dot_kgs)
         h_hat = [self.enthalpy_fn(max(self.t_min_k, val)) for val in th]
         targets = [h_out_exact, h_in] if self.inlet_indices else [h_out_exact]
-        h_star = self._lin_proj(h_hat, targets)
+        h_star = self._dykstra(h_hat, targets)
         return [self._invert_enthalpy(hs, th[i]) for i, hs in enumerate(h_star)]
 
 
