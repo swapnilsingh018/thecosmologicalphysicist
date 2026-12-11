@@ -792,6 +792,7 @@ def orgs_block(heading="Research and engineering with"):
 
 def _quantum_portal_bar(active_track, anchor_html=""):
     p_hub = ' aria-current="page"' if active_track == "hub" else ""
+    p_co = ' aria-current="page"' if active_track == "coolops" else ""
     p_pnn = ' aria-current="page"' if active_track == "pnn" else ""
     p_rlvr = ' aria-current="page"' if active_track == "rlvr" else ""
     p_qw = ' aria-current="page"' if active_track == "qw" else ""
@@ -803,6 +804,7 @@ def _quantum_portal_bar(active_track, anchor_html=""):
       <div class="wrap qc-portal-inner">
         <div class="qc-track-switch">
           <a class="qc-track-pill" href="lab.html"{p_hub}>← Periastra Labs</a>
+          <a class="qc-track-pill" href="coolops.html"{p_co}>CoolOps AI-DC</a>
           <a class="qc-track-pill" href="pnn.html"{p_pnn}>PNN Workbench</a>
           <a class="qc-track-pill" href="rlvr.html"{p_rlvr}>RLVR Studio</a>
           <a class="qc-track-pill" href="lawbench.html">LawBench</a>
@@ -840,7 +842,7 @@ def build_redirects():
 
 
 def build_sitemap():
-    pri = {"index.html": ("weekly", "1.0"), "pnn.html": ("weekly", "0.99"), "rlvr.html": ("weekly", "0.99"), "lawbench.html": ("weekly", "0.98"), "services.html": ("monthly", "0.9"), "impact.html": ("monthly", "0.9"),
+    pri = {"index.html": ("weekly", "1.0"), "coolops.html": ("weekly", "0.99"), "pnn.html": ("weekly", "0.99"), "rlvr.html": ("weekly", "0.99"), "lawbench.html": ("weekly", "0.98"), "services.html": ("monthly", "0.9"), "impact.html": ("monthly", "0.9"),
            "quantum-lab.html": ("weekly", "0.95"), "gpu-datacenter-physics.html": ("weekly", "0.95"),
            "quantum-cfd-ml.html": ("weekly", "0.95"), "fusion-mhd-ml.html": ("weekly", "0.95"),
            "research.html": ("monthly", "0.9"), "quantum-worlds.html": ("monthly", "0.9"),

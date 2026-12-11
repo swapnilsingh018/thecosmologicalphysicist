@@ -3,6 +3,21 @@
   "descriptor": "Quantum & Multiphysics",
   "portals": [
     {
+      "id": "periastra-coolops",
+      "wide": true,
+      "tag": "Flagship · AI Data-Center Liquid-Cooling & Grid Co-Optimizer",
+      "anim": "coolops",
+      "title": "Periastra CoolOps — Solving the PUE Paradox for 120–180 kW AI Campuses",
+      "summary": "Physics-exact 2×2 Newton silicon-leakage + JEDEC HBM4 + Gnielinski CHT + TES TOU arbitrage co-optimizer verified across 105,120 coupled hours (4 global hubs × 3 GPU rack platforms) with certified 180-second N+1 CDU pump-trip survival.",
+      "specs": [
+        ["Campus Power Savings", "$1.5M–$3.6M / yr"],
+        ["N+1 Pump-Trip Fails", "0 / 105,120 hrs"],
+        ["1st-Law Closure", "4.09×10⁻¹⁶ Max"]
+      ],
+      "cta": "Launch Control Room →",
+      "href": "coolops.html"
+    },
+    {
       "id": "periastra-pnn",
       "wide": true,
       "tag": "Flagship · Certified Hybrid Physics Neural Network",

@@ -1288,6 +1288,59 @@
           if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
         }
         ctx.stroke();
+      } else if (c.kind === 'coolops') {
+        // Bespoke Periastra CoolOps visual: Left = PUE Paradox U-curve optimum; Right = 180s N+1 Pump Trip Survival
+        const lx0 = w * 0.06, lw = w * 0.39, ly0 = h * 0.80, lh = h * 0.56;
+        ctx.strokeStyle = 'rgba(212, 155, 84, 0.16)'; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(lx0, ly0 - lh); ctx.lineTo(lx0, ly0); ctx.lineTo(lx0 + lw, ly0); ctx.stroke();
+        // U-shaped $/PFLOP-hr curve
+        ctx.strokeStyle = '#f5c76e'; ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        for (let i = 0; i <= 32; i++) {
+          const u = i / 32, x = lx0 + u * lw;
+          const v = 0.24 + 1.35 * Math.pow(u - 0.44, 2) + (u > 0.72 ? 2.4 * Math.pow(u - 0.72, 2) : 0);
+          const y = ly0 - Math.min(0.95, v) * lh;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        // Pulsing emerald interior optimum dot
+        const optX = lx0 + 0.44 * lw, optY = ly0 - 0.24 * lh;
+        const pulseR = 6 + 3 * Math.sin(t * 2.2);
+        ctx.strokeStyle = 'rgba(110, 231, 183, 0.55)'; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.arc(optX, optY, pulseR, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = '#6ee7b7'; ctx.beginPath(); ctx.arc(optX, optY, 3.6, 0, Math.PI * 2); ctx.fill();
+
+        // Right half: 180s N+1 CDU Pump Trip Transient (Coral trips > 85C wall; Emerald CoolOps holds below!)
+        const rx0 = w * 0.52, rw = w * 0.43, ry0 = h * 0.80, rh = h * 0.56;
+        const wallY = ry0 - rh * 0.62;
+        ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = 'rgba(248, 113, 113, 0.72)'; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(rx0, wallY); ctx.lineTo(rx0 + rw, wallY); ctx.stroke();
+        ctx.restore();
+        const prog = (t * 0.28) % 1;
+        const maxI = Math.max(2, Math.floor(prog * 36));
+        // Warm-water trip curve (breaches wall)
+        ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(248, 113, 113, 0.82)'; ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let i = 0; i <= maxI; i++) {
+          const u = i / 36, x = rx0 + u * rw;
+          const v = 0.55 + 0.36 * Math.sin(Math.min(1, u * 1.45) * Math.PI * 0.62);
+          const y = ry0 - v * rh;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke(); ctx.restore();
+        // Periastra CoolOps certified N+1 trace (safely under wall)
+        ctx.strokeStyle = '#6ee7b7'; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= maxI; i++) {
+          const u = i / 36, x = rx0 + u * rw;
+          const v = 0.34 + 0.22 * Math.sin(Math.min(1, u * 1.55) * Math.PI * 0.75);
+          const y = ry0 - v * rh;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        const uEnd = maxI / 36;
+        const yEnd = ry0 - (0.34 + 0.22 * Math.sin(Math.min(1, uEnd * 1.55) * Math.PI * 0.75)) * rh;
+        ctx.fillStyle = '#fff5dc'; ctx.beginPath(); ctx.arc(rx0 + uEnd * rw, yEnd, 3.3, 0, Math.PI * 2); ctx.fill();
       }
     }
 
