@@ -92,7 +92,7 @@ assert verify_certificate(pred.certificate)[0]  # Canonical SHA-256 Engineering 
               <div><dt>Max First-Law Conservation Error</dt><dd class="gold">{s['periastra_max_conservation_err']:.2e} (vs {s['vanilla_pinn_max_conservation_err']*100:.1f}% Soft-PINN)</dd></div>
               <div><dt>Unsafe Thermal False Clearances</dt><dd class="gold">{s['periastra_hybrid_unsafe_false_clearances']} / {s['total_unsafe_designs_in_sweep']} (0.0%)</dd></div>
               <div><dt>Empirical Split-Conformal Coverage</dt><dd>{s['mean_id_conformal_coverage']*100:.1f}% (target 95.0%)</dd></div>
-              <div><dt>Active-Learning OOD Fallback Drop</dt><dd class="gold">100% &rarr; 0% (HBM4 &amp; EV 4C)</dd></div>
+              <div><dt>Active-Learning OOD Fallback Drop</dt><dd class="gold">100% &rarr; 0% (EV) &middot; 15% (HBM4)</dd></div>
             </dl>
           </aside>
         </div>
