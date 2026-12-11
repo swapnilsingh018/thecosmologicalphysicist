@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Periastra CoolOps — 3D CAD, CHT-FVM &amp; AI Data-Center Liquid-Cooling Co-Optimizer | Swapnil Kumar Singh</title>
-  <meta name="description" content="Watertight 3D CAD &amp; CHT-FVM validated AI data-center liquid-cooling (PG25), silicon-leakage, and grid-TOU co-optimizer delivering $1.87M-$5.61M/yr savings per 400-rack campus with 0/140,160 N+1 pump-trip failures.">
+  <title>Periastra CoolOps v0.5.0 — 3D CAD, NS-CFD, 11-Mode Safety &amp; IPMVP M&amp;V | Swapnil Kumar Singh</title>
+  <meta name="description" content="Physics-verified AI data-center liquid-cooling digital twin with watertight 3D CAD, MAC-grid NS-CFD, blind OOS worst-case UQ, READ_ONLY_ADVISORY 11-mode safety guard, and realistic IPMVP Option B/C TCO economics (8.91% simulated cooling savings; physical facility pilot pending).">
   <meta name="author" content="Swapnil Kumar Singh">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#070606">
@@ -13,17 +13,17 @@
   <link rel="canonical" href="https://www.swapnilsingh.co.in/coolops.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Swapnil Kumar Singh">
-  <meta property="og:title" content="Periastra CoolOps — 3D CAD, CHT-FVM &amp; AI Data-Center Liquid-Cooling Co-Optimizer | Swapnil Kumar Singh">
-  <meta property="og:description" content="Watertight 3D CAD &amp; CHT-FVM validated AI data-center liquid-cooling (PG25), silicon-leakage, and grid-TOU co-optimizer delivering $1.87M-$5.61M/yr savings per 400-rack campus with 0/140,160 N+1 pump-trip failures.">
+  <meta property="og:title" content="Periastra CoolOps v0.5.0 — 3D CAD, NS-CFD, 11-Mode Safety &amp; IPMVP M&amp;V | Swapnil Kumar Singh">
+  <meta property="og:description" content="Physics-verified AI data-center liquid-cooling digital twin with watertight 3D CAD, MAC-grid NS-CFD, blind OOS worst-case UQ, READ_ONLY_ADVISORY 11-mode safety guard, and realistic IPMVP Option B/C TCO economics (8.91% simulated cooling savings; physical facility pilot pending).">
   <meta property="og:url" content="https://www.swapnilsingh.co.in/coolops.html">
   <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-lab.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Periastra CoolOps — 3D CAD, CHT-FVM &amp; AI Data-Center Liquid-Cooling Co-Optimizer | Swapnil Kumar Singh">
+  <meta property="og:image:alt" content="Periastra CoolOps v0.5.0 — 3D CAD, NS-CFD, 11-Mode Safety &amp; IPMVP M&amp;V | Swapnil Kumar Singh">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Periastra CoolOps — 3D CAD, CHT-FVM &amp; AI Data-Center Liquid-Cooling Co-Optimizer | Swapnil Kumar Singh">
-  <meta name="twitter:description" content="Watertight 3D CAD &amp; CHT-FVM validated AI data-center liquid-cooling (PG25), silicon-leakage, and grid-TOU co-optimizer delivering $1.87M-$5.61M/yr savings per 400-rack campus with 0/140,160 N+1 pump-trip failures.">
+  <meta name="twitter:title" content="Periastra CoolOps v0.5.0 — 3D CAD, NS-CFD, 11-Mode Safety &amp; IPMVP M&amp;V | Swapnil Kumar Singh">
+  <meta name="twitter:description" content="Physics-verified AI data-center liquid-cooling digital twin with watertight 3D CAD, MAC-grid NS-CFD, blind OOS worst-case UQ, READ_ONLY_ADVISORY 11-mode safety guard, and realistic IPMVP Option B/C TCO economics (8.91% simulated cooling savings; physical facility pilot pending).">
   <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/og-lab.png">
   <link rel="me" href="https://inspirehep.net/authors/2052015">
   <link rel="me" href="https://orcid.org/0000-0003-1317-4563">
@@ -111,6 +111,18 @@
       .co-cad-dl a:hover { background:rgba(212,155,84,.16); border-color:#f4be57; }
       .co-row-win { background:rgba(212,155,84,.11); }
       .co-bad { color:#f87171; }
+      .co-ev-banner { background:rgba(20,16,12,.94); border:1px solid rgba(212,155,84,.38); border-left:4px solid #f4be57; border-radius:9px; padding:.9rem 1.1rem; margin:1.1rem 0 0; font-size:.82rem; line-height:1.55; color:var(--ink-2); }
+      .co-ev-banner strong { color:#fff5dc; }
+      .co-ev-pills { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:.55rem; }
+      .co-ev-pill { font-family:var(--font-mono); font-size:.67rem; font-weight:700; padding:.2rem .52rem; border-radius:5px; letter-spacing:.02em; }
+      .co-ev-pill.is-ok { background:rgba(87,191,161,.16); color:#6ee7b7; border:1px solid rgba(87,191,161,.4); }
+      .co-ev-pill.is-sim { background:rgba(244,190,87,.16); color:#f4be57; border:1px solid rgba(244,190,87,.45); }
+      .co-ev-pill.is-pend { background:rgba(248,113,113,.14); color:#fca5a5; border:1px solid rgba(248,113,113,.38); }
+      .co-dd-grid { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:1.25rem; margin-top:1.25rem; align-items:start; }
+      @media (max-width: 920px) { .co-dd-grid { grid-template-columns: minmax(0, 1fr); } }
+      .co-dd-links { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.15rem; }
+      .co-dd-links a { font-family:var(--font-mono); font-size:.73rem; padding:.38rem .72rem; border-radius:6px; border:1px solid rgba(212,155,84,.32); background:#0c0a08; color:#f4be57; text-decoration:none; transition:background .15s, border-color .15s; }
+      .co-dd-links a:hover { background:rgba(212,155,84,.16); border-color:#f4be57; }
       .rlvr-sec { scroll-margin-top: 88px; }
     </style>
 </head>
@@ -130,23 +142,31 @@
       <section class="rlvr-hero">
         <div class="wrap rlvr-hero-grid">
           <div>
-            <p class="rlvr-kicker">Periastra Labs · v0.4.0 · High-Detail 3D CAD, Navier–Stokes CHT CFD &amp; Closed-Loop AI Data-Center Co-Optimizer</p>
+            <p class="rlvr-kicker">Periastra Labs · v0.5.0 · Physics-Verified Liquid-Cooling Digital Twin, 11-Mode Safety Guard &amp; IPMVP M&amp;V</p>
             <h1>Periastra CoolOps</h1>
-            <p class="lede">Solving the <strong>PUE Paradox</strong> on 120–180 kW direct-liquid-cooled (PG25) AI racks. Naive PUE-only and plant-only HVAC controllers ignore CMOS leakage, JEDEC HBM4 <code>2<sup>&Delta;T/10</sup></code> refresh, and 180-second N+1 pump-trip survival; legacy 22 °C chilled water burns <strong>$1.87M–$5.61M/yr</strong> in avoidable chiller and tower water expense per 400-rack campus. <strong>Periastra CoolOps v0.4.0</strong> pairs high-detail watertight STEP AP214 CAD (<code>149 + 120</code> solids) and staggered MAC-grid Navier–Stokes CHT CFD (<code>||&nabla;&middot;u|| = 3.6e-14</code>) with closed-loop Bellman TOU MPC, Redfish/Modbus safety interlocks, and hash-chained SHA-256 receipts.</p>
+            <p class="lede">Coupled electro-thermal and hydraulic supervisory engine for 120–180 kW direct-liquid-cooled (PG25) AI clusters. Pairs watertight STEP AP214 CAD (<code>149 + 120</code> solids) and MAC-grid Navier–Stokes CHT CFD (<code>||&nabla;&middot;u|| = 3.6e-14</code>) with blind OOS uncertainty bounds, explicit OOD refusal (<code>REFUSE_RECOMMENDATION</code>), and a <code>READ_ONLY_ADVISORY</code> 11-mode industrial safety guard. Against a realistic modern weather-reset DCIM baseline (<code>24–28.5 °C</code>), software-only deployment projects <strong>8.91%</strong> normalized cooling-energy savings (<code>95% CI [6.93%, 10.88%]</code>) and <strong>$1.26M/yr</strong> net customer profit after full SaaS, wear, and commissioning TCO (simulated pre-facility benchmark).</p>
             <div class="actions">
-              <a class="btn btn-primary" href="#cad-cfd">3D CAD &amp; Navier–Stokes CFD</a>
-              <a class="btn" href="#software-benchmark">Closed-Loop &amp; 6-Software</a>
+              <a class="btn btn-primary" href="#diligence">Investor Diligence &amp; IPMVP TCO</a>
+              <a class="btn" href="#cad-cfd">3D CAD &amp; NS-CFD</a>
+              <a class="btn" href="#software-benchmark">6-Software</a>
               <a class="btn" href="#control-room">Control Room</a>
-              <a class="btn" href="#workflows">Production Workflows</a>
-              <a class="btn" href="https://github.com/swapnilsingh018/periastra-coolops" target="_blank" rel="noopener">GitHub v0.4.0 (Apache-2.0)</a>
+              <a class="btn" href="https://github.com/swapnilsingh018/periastra-coolops" target="_blank" rel="noopener">GitHub v0.5.0 (Apache-2.0)</a>
+            </div>
+            <div class="co-ev-banner" role="note" aria-label="Evidence classification and validation status disclosure">
+              <div class="co-ev-pills">
+                <span class="co-ev-pill is-ok">NUMERICAL CONSERVATION &amp; NS-CFD: VERIFIED (15/15 PILLARS)</span>
+                <span class="co-ev-pill is-sim">ECONOMIC &amp; FAULT BENCHMARKS: SIMULATED (REPRODUCIBLE FROM v0.5.0)</span>
+                <span class="co-ev-pill is-pend">PHYSICAL OPERATING FACILITY: PENDING FIRST PARTNER</span>
+              </div>
+              <strong>Validation Status Disclosure:</strong> Every conservation check, 3D CAD assembly, MAC-grid NS-CFD cross-validation, blind chronological drift test, 12/12 safety fault-injection case, and 8,760-hour IPMVP TCO table on this page is deterministic and reproducible via <code>periastra-coolops diligence-audit</code>. Independent measurements from a live third-party liquid-cooled facility have <strong>not yet been executed</strong> (zero paying customers today; all economic figures are simulated projections, not realized customer savings).
             </div>
           </div>
-          <aside class="rlvr-kpi-card" aria-label="140,160-hour global matrix and Navier-Stokes CFD validation highlights">
+          <aside class="rlvr-kpi-card" aria-label="v0.5.0 Investor diligence and numerical verification highlights">
             <dl>
-              <div><dt>Peak Campus Savings (400&times; GB200, PG25)</dt><dd class="gold">$5,611,119 / yr (5.6 mo payback)</dd></div>
-              <div><dt>Closed-Loop NS-CFD Plant vs. HVAC MPC</dt><dd class="gold">0 vs 3 breaches (+$7,669/hr)</dd></div>
-              <div><dt>Navier–Stokes CFD &amp; 3D CHT Parity</dt><dd class="gold">||&nabla;&middot;u|| 3.6e-14 · 1.369 °C MAE · 21,845&times; faster</dd></div>
-              <div><dt>N+1 Fail Hours &amp; Validation Pillars</dt><dd>0 / 140,160 hrs · 4.07e-16 err · 13/13 pillars</dd></div>
+              <div><dt>Software-Only vs. Modern Weather-Reset (Sim)</dt><dd class="gold">8.91% [6.93–10.88%] · $1.26M/yr net</dd></div>
+              <div><dt>Blind OOS Worst-Case Error &amp; Drift N+1</dt><dd class="gold">1.74 °C max T<sub>j</sub> · 1.42 °C HBM4 · 0 breaches</dd></div>
+              <div><dt>Industrial Safety Guard &amp; Default Mode</dt><dd class="gold">12/12 Fault Modes · READ_ONLY_ADVISORY</dd></div>
+              <div><dt>Validation Pillars · Physical Facility Status</dt><dd>15/15 Pillars · NS ||&nabla;&middot;u|| 3.6e-14 · Partner Pending</dd></div>
             </dl>
           </aside>
         </div>
@@ -165,9 +185,88 @@
           <a class="qc-track-pill" href="gpu-datacenter-physics.html">DiffCool-3D HBM</a>
           <a class="qc-track-pill" href="quantum-worlds.html">Quantum Worlds</a>
         </div>
-        <ul class="qc-anchor-links"><li><a href="#cad-cfd">3D CAD &amp; Flow</a></li><li><a href="#software-benchmark">6-Software</a></li><li><a href="#how-it-works">How It Works</a></li><li><a href="#control-room">Control Room</a></li><li><a href="#matrix">140k-Hr Matrix</a></li></ul>
+        <ul class="qc-anchor-links"><li><a href="#diligence">Diligence &amp; Safety</a></li><li><a href="#cad-cfd">3D CAD &amp; Flow</a></li><li><a href="#software-benchmark">6-Software</a></li><li><a href="#how-it-works">How It Works</a></li><li><a href="#control-room">Control Room</a></li><li><a href="#matrix">140k-Hr Matrix</a></li></ul>
       </div>
     </nav>
+
+      <section class="rlvr-sec" id="diligence" aria-labelledby="h-diligence">
+        <div class="wrap">
+          <div class="rlvr-sec-head">
+            <h2 id="h-diligence">Industrial Readiness, Realistic IPMVP TCO &amp; 11-Mode Safety Verification</h2>
+            <span class="rlvr-sec-tag">Frozen Release v0.5.0 · Reproducible via <code>periastra-coolops diligence-audit</code> · SHA-256 Signed</span>
+          </div>
+          <p class="rlvr-intro">Built to answer industrial due-diligence scrutiny without hype: realistic weather-reset DCIM baseline (<code>24–28.5 °C</code>) alongside legacy <code>22 °C</code>, explicit Software-Only vs. TES-CapEx separation, complete utility + SaaS + wear + commissioning TCO, chronological blind out-of-sample worst-case error reporting, explicit OOD abstention (<code>REFUSE_RECOMMENDATION</code>), and <code>READ_ONLY_ADVISORY</code> default authority with facility BMS/PLC strictly authoritative.</p>
+
+          <div class="rlvr-sec-head" style="margin-top:1.15rem">
+            <h3 style="margin:0;font-size:1.02rem">IPMVP Option B/C Realistic-Baseline &amp; Full-TCO Economics (400&times; GB200 NVL72, ERCOT, 8,760 h — Simulated)</h3>
+            <span class="rlvr-sec-tag">Includes $18/kW-mo Demand · $3.35/m&sup3; Water+Chem · $900/rack-yr SaaS · $320/rack-yr Wear · $50k/yr Comm. · &plusmn;1.5% Meter Uncertainty</span>
+          </div>
+          <div class="rlvr-table-wrap" style="margin-top:.65rem">
+            <table class="rlvr-table">
+              <thead>
+                <tr>
+                  <th>Comparison Scenario (Simulated — Not Realized Customer Savings)</th>
+                  <th class="num">Norm. Cooling Savings (95% CI)</th>
+                  <th class="num">Gross Utility Savings/yr</th>
+                  <th class="num">Full Annual TCO</th>
+                  <th class="num">Net Customer Profit/yr</th>
+                  <th class="num">MFU Loss</th>
+                  <th class="num">N+1 Fail Hrs</th>
+                </tr>
+              </thead>
+              <tbody><tr class='co-row-win'><td><strong>CoolOps Software-Only vs Modern Weather-Reset DCIM</strong></td><td class='num rlvr-gold'><strong>8.91%</strong><br><span style='color:var(--ink-3);font-size:.73rem'>95% CI [6.93%, 10.88%]</span></td><td class='num'>$1,799,885</td><td class='num'>$538,000</td><td class='num rlvr-good'><strong>$1,261,885</strong></td><td class='num'>0.0%</td><td class='num'>4,213 &rarr; <strong class='rlvr-good'>0</strong></td></tr><tr><td><strong>CoolOps + TES Retrofit vs Modern Weather-Reset DCIM</strong></td><td class='num rlvr-gold'><strong>8.40%</strong><br><span style='color:var(--ink-3);font-size:.73rem'>95% CI [6.42%, 10.37%]</span></td><td class='num'>$2,206,160</td><td class='num'>$909,429</td><td class='num rlvr-good'><strong>$1,296,731</strong></td><td class='num'>0.0%</td><td class='num'>4,213 &rarr; <strong class='rlvr-good'>0</strong></td></tr><tr><td><strong>CoolOps Software-Only vs Legacy Static 22C Chiller</strong></td><td class='num rlvr-gold'><strong>20.22%</strong><br><span style='color:var(--ink-3);font-size:.73rem'>95% CI [18.25%, 22.20%]</span></td><td class='num'>$2,137,803</td><td class='num'>$538,000</td><td class='num rlvr-good'><strong>$1,599,803</strong></td><td class='num'>0.0%</td><td class='num'>0 &rarr; <strong class='rlvr-good'>0</strong></td></tr><tr><td><strong>CoolOps + TES Retrofit vs Legacy Static 22C Chiller</strong></td><td class='num rlvr-gold'><strong>19.78%</strong><br><span style='color:var(--ink-3);font-size:.73rem'>95% CI [17.80%, 21.75%]</span></td><td class='num'>$2,544,078</td><td class='num'>$909,429</td><td class='num rlvr-good'><strong>$1,634,649</strong></td><td class='num'>0.0%</td><td class='num'>0 &rarr; <strong class='rlvr-good'>0</strong></td></tr></tbody>
+            </table>
+          </div>
+
+          <div class="co-dd-grid">
+            <div class="co-studio-card">
+              <div class="co-studio-head">
+                <h3>Blind Chronological Out-of-Sample Worst-Case Error</h3>
+                <span class="pnn-badge is-surr">0 / 72 DRIFTED N+1 BREACHES</span>
+              </div>
+              <p style="font-size:.82rem;color:var(--ink-2);margin:0 0 .75rem;line-height:1.5">Calibrated strictly on <code>72 h</code> of mild Spring telemetry (fouling <code>0.22</code>, TIM wear <code>+0.0018 K/W</code>), then tested blind on an <strong>unseen <code>72 h</code> July heatwave</strong> with unseen fouling growth (<code>+0.025</code>), unseen workload steps (<code>0.72&times;–1.00&times;</code>), and unmodeled structural bias. Wiring calibrated <code>r_cond_delta</code> + UCB95 margin into <code>optimize_single_hour()</code> cut drifted N+1 breaches from <code>50</code> to <strong><code>0</code></strong>.</p>
+              <div class="rlvr-table-wrap">
+                <table class="rlvr-table">
+                  <thead>
+                    <tr><th>Channel (Unseen July Test)</th><th class="num">MAE</th><th class="num">RMSE</th><th class="num">P95</th><th class="num">MAX Worst-Case</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr><td><strong>GPU Junction T<sub>j</sub> (°C)</strong></td><td class="num">0.582</td><td class="num">0.725</td><td class="num">1.555</td><td class="num rlvr-gold"><strong>1.735 °C</strong></td></tr>
+                    <tr><td><strong>HBM4 Stack T<sub>hbm</sub> (°C)</strong></td><td class="num">0.564</td><td class="num">0.676</td><td class="num">1.258</td><td class="num rlvr-gold"><strong>1.419 °C</strong></td></tr>
+                    <tr><td><strong>Coolant Return T<sub>out</sub> (°C)</strong></td><td class="num">0.177</td><td class="num">0.234</td><td class="num">0.473</td><td class="num">0.731 °C</td></tr>
+                    <tr><td><strong>Loop Pressure Drop &Delta;P (kPa)</strong></td><td class="num">3.12</td><td class="num">3.99</td><td class="num">7.34</td><td class="num">13.31 kPa</td></tr>
+                    <tr><td><strong>Total Facility Power (%)</strong></td><td class="num">0.80%</td><td class="num">1.02%</td><td class="num">2.09%</td><td class="num rlvr-gold"><strong>2.42%</strong></td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="co-studio-card">
+              <div class="co-studio-head">
+                <h3>11-Mode Safety Fault-Injection (12/12 PASS)</h3>
+                <span class="pnn-badge is-fb">DEFAULT: READ_ONLY_ADVISORY</span>
+              </div>
+              <p style="font-size:.82rem;color:var(--ink-2);margin:0 0 .75rem;line-height:1.5">Default deployment permits <strong>zero actuator writes</strong>. Optional bounded supervisory mode requires an operator approval token, clamps <code>&plusmn;1.5 °C</code> around the authoritative BMS baseline, and revokes write authority immediately on any hardware, sensor, comm, OOD, or oscillation fault. (Software fault-injection is a prerequisite; physical BMS/CDU interlock testing is mandatory before field writes.)</p>
+              <div class="rlvr-table-wrap" style="max-height:260px;overflow-y:auto">
+                <table class="rlvr-table">
+                  <thead>
+                    <tr><th>Injected Fault Mode</th><th>Verified Safe Response</th><th class="num">Result</th></tr>
+                  </thead>
+                  <tbody><tr><td><code>00_default_read_only_advisory_authority</code></td><td><code>READ_ONLY_ADVISORY_ONLY</code></td><td class='num'><span class='rlvr-good'><strong>PASS</strong></span></td></tr><tr><td><code>01_cdu_pump_failure_1of3_and_2of3</code></td><td><code>BOUNDED_SUPERVISORY_ACTIVE / FAILSAFE_MULTI_PUMP_LOSS</code></td><td class='num'><span class='rlvr-good'><strong>PASS</strong></span></td></tr><tr><td><code>02_sensor_nan_and_4.5c_drift</code></td><td><code>FAILSAFE_SENSOR_FAULT / REFUSE_RECOMMENDATION_OOD_OR_DRIFT</code></td><td class='num'><span class='rlvr-good'><strong>PASS</strong></span></td></tr><tr><td><code>03_stuck_control_valve</code></td><td><code>FAILSAFE_STUCK_VALVE</code></td><td class='num'><span class='rlvr-good'><strong>PASS</strong></span></td></tr><tr><td><code>04_blocked_coolant_pathway</code></td><td><code>FAILSAFE_BLOCKED_PATHWAY</code></td><td class='num'><span class='rlvr-good'><strong>PASS</strong></span></td></tr><tr><td><code>05_cdu_or_chiller_failure</code></td><td><code>FAILSAFE_CHILLER_LOSS</code></td><td class='num'><span class='rlvr-good'><strong>PASS</strong></span></td></tr><tr><td><code>06_communication_watchdog_timeout</code></td><td><code>FAILSAFE_COMM_TIMEOUT</code></td><td class='num'><span class='rlvr-good'><strong>PASS</strong></span></td></tr><tr><td><code>07_unexpected_it_load_step_clamp</code></td><td><code>BOUNDED_SUPERVISORY_ACTIVE</code></td><td class='num'><span class='rlvr-good'><strong>PASS</strong></span></td></tr><tr><td><code>08_abnormal_thermal_and_dewpoint</code></td><td><code>FAILSAFE_THERMAL_OVERRIDE / T=16.41C</code></td><td class='num'><span class='rlvr-good'><strong>PASS</strong></span></td></tr><tr><td><code>09_model_uncertainty_ood_refusal</code></td><td><code>REFUSE_RECOMMENDATION_OOD_OR_DRIFT</code></td><td class='num'><span class='rlvr-good'><strong>PASS</strong></span></td></tr><tr><td><code>10_controller_oscillation_lockout</code></td><td><code>OSCILLATION_LOCKOUT_HOLD</code></td><td class='num'><span class='rlvr-good'><strong>PASS</strong></span></td></tr><tr><td><code>11_power_or_network_loss_passthrough</code></td><td><code>FAILSAFE_BMS_PASSTHROUGH</code></td><td class='num'><span class='rlvr-good'><strong>PASS</strong></span></td></tr></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="co-dd-links" aria-label="Frozen v0.5.0 engineering and investor due-diligence documentation on GitHub">
+            <a href="https://github.com/swapnilsingh018/periastra-coolops/blob/main/docs/INVESTOR_DUE_DILIGENCE_RESPONSE.md" target="_blank" rel="noopener">Executive Diligence Response (Sec. 1–11)</a>
+            <a href="https://github.com/swapnilsingh018/periastra-coolops/blob/main/docs/MODEL_SPECIFICATION.md" target="_blank" rel="noopener">Model Equations &amp; Known Limitations</a>
+            <a href="https://github.com/swapnilsingh018/periastra-coolops/blob/main/docs/SAFETY_ARCHITECTURE.md" target="_blank" rel="noopener">Safety Architecture &amp; Fault Matrix</a>
+            <a href="https://github.com/swapnilsingh018/periastra-coolops/blob/main/docs/REPRODUCIBILITY.md" target="_blank" rel="noopener">Frozen v0.5.0 Reproducibility Dossier</a>
+            <a href="https://github.com/swapnilsingh018/periastra-coolops/blob/main/docs/COMMERCIAL_PILOT_PROTOCOL.md" target="_blank" rel="noopener">12-Channel Real-Facility Pilot &amp; IP Protocol</a>
+          </div>
+        </div>
+      </section>
 
       <section class="rlvr-sec" id="cad-cfd" aria-labelledby="h-cad-cfd" data-coolops-cad3d data-cad-src="assets/v3/coolops-cad-3d-data.json?v=9dca09e5">
         <div class="wrap">
@@ -464,9 +563,9 @@
                 
           </svg>
         </div>
-        <h3>4. Grid-TOU Arbitrage & Sign-Off</h3>
-        <p>Pre-charges thermal energy storage during cheap off-peak tariffs, shaves peak chiller power during heatwaves, and signs every BMS/Redfish command with a canonical SHA-256 receipt.</p>
-        <div class="hiw-eq">$1.87M–$5.61M/yr saved · 5.6 mo best payback</div>
+        <h3>4. Advisory-First & Bounded Dispatch</h3>
+        <p>Defaults strictly to READ_ONLY_ADVISORY (facility BMS/PLC stays authoritative); optional operator-approved bounded mode clamps ±1.5 °C with 11-mode fault lockouts and SHA-256 receipts.</p>
+        <div class="hiw-eq">READ_ONLY_ADVISORY default · 8.91% ± 1.97% sim. savings</div>
       </article>
           </div>
         </div>
@@ -593,10 +692,10 @@
       <section class="rlvr-sec" id="matrix" aria-labelledby="h-mat">
         <div class="wrap">
           <div class="rlvr-sec-head">
-            <h2 id="h-mat">Verified 140,160-Hour Global AI Data-Center Benchmark (400-Rack PG25 Campuses)</h2>
-            <span class="rlvr-sec-tag">4 Global Hubs &times; 4 Multi-Vendor GPU Platforms &times; 8,760 Hourly Points · 15% Fouling</span>
+            <h2 id="h-mat">Simulated 140,160-Hour Global Sensitivity Matrix (Legacy 22 °C Retrofit Upper-Bound Reference)</h2>
+            <span class="rlvr-sec-tag">4 Global Hubs &times; 4 Multi-Vendor GPU Platforms &times; 8,760 Hourly Points · Gross Utility Delta (Pre-TCO, Simulated)</span>
           </div>
-          <p class="rlvr-intro">Generated directly via <code>periastra-coolops benchmark --racks 400 --fouling 0.15 --hours 8760</code>. Periastra CoolOps delivers <strong>$0.79M–$5.61M/yr</strong> in verified total economic savings (power + demand charges + cooling-tower water) vs. Legacy Chilled Water while sustaining <strong>100.0% training MFU</strong> and <strong>0 / 140,160 N+1 pump-trip failure hours</strong> across all 16 global configurations.</p>
+          <p class="rlvr-intro">Generated directly via <code>periastra-coolops benchmark --racks 400 --fouling 0.15 --hours 8760</code>. This sensitivity table quantifies the upper-bound gross utility delta against an unoptimized static <code>22 °C</code> chilled-water loop (before SaaS, wear, and commissioning TCO; see the <a href="#diligence">Realistic Modern Weather-Reset IPMVP TCO table</a> above for net post-TCO customer economics).</p>
           <div class="rlvr-table-wrap">
             <table class="rlvr-table">
               <thead>
@@ -634,18 +733,20 @@
                 <button type="button" class="btn" style="padding:.2rem .55rem;font-size:.7rem" data-wf-copy>Copy Snippet</button>
               </div>
               <pre><code data-wf-code>from periastra_coolops import (
-    export_full_cad_package, run_3grid_gci_study,
-    validate_coolops_against_3d_cht, run_campus_audit, verify_certificate
+    run_blind_out_of_sample_audit, run_11_mode_safety_fault_injection,
+    run_ipmvp_realistic_economics_audit, verify_certificate
 )
 
-# 1. Export watertight STEP, STL, OBJ/MTL, OpenSCAD &amp; OpenFOAM chtMultiRegionFoam CAD
-cad = export_full_cad_package(&quot;cad_exports&quot;)
-val3d = validate_coolops_against_3d_cht(&quot;gb200_nvl72&quot;)  # 1.41 C MAE · 21,807x faster
+# 1. Blind chronological OOS worst-case error &amp; OOD abstention audit
+blind = run_blind_out_of_sample_audit()     # 1.735 C max T_j err · 0 drifted N+1 breaches
 
-# 2. Full-year 8,760-hour 4-strategy PG25 audit for a 400-rack GB200 NVL72 campus
-report = run_campus_audit(rack_id=&quot;gb200_nvl72&quot;, hub_id=&quot;apac_singapore&quot;, n_racks=400, fouling=0.15)
-print(report[&quot;executive_roi&quot;])          # $5.61M/yr total savings, $19.80M 5-yr NPV, 5.6 mo payback
-assert verify_certificate(report[&quot;audit_certificate&quot;])[0]</code></pre>
+# 2. 11-mode industrial safety fault-injection (READ_ONLY_ADVISORY default)
+safety = run_11_mode_safety_fault_injection()  # 12/12 PASS · BMS/PLC remains authoritative
+
+# 3. 8,760h IPMVP Option B/C Software-Only vs. Modern Weather-Reset DCIM (Full TCO)
+econ = run_ipmvp_realistic_economics_audit(n_racks=400, n_hours=8760)
+print(econ[&quot;ipmvp_comparisons&quot;][0])         # 8.91% [6.93%, 10.88%] · $1.26M/yr net profit (sim)
+assert verify_certificate(econ[&quot;certificate&quot;])[0]</code></pre>
             </div>
             <div class="wf-pane is-out">
               <div class="wf-bar">
@@ -657,7 +758,8 @@ assert verify_certificate(report[&quot;audit_certificate&quot;])[0]</code></pre>
           </div>
 
           <div class="actions" style="margin-top:1.2rem">
-            <a class="btn btn-primary" href="contact.html?area=AI%20Data-Center%20Cooling%20%26%20ROI%20Audit&amp;summary=Requesting%20a%20calibrated%208,760-hour%20Periastra%20CoolOps%20CAD%20%26%20physics%20audit%20for%20our%20cluster.#inquire">Book an 8,760-Hr Campus Physics Audit →</a>
+            <a class="btn btn-primary" href="contact.html?area=Shadow-Mode%20Facility%20Validation%20Pilot&amp;summary=Interested%20in%20a%2014-day%20read-only%20shadow-mode%20digital-twin%20validation%20pilot%20on%20an%20instrumented%20DLC%20facility.#inquire">Propose a 14-Day Read-Only Facility Validation Pilot →</a>
+            <a class="btn" href="https://github.com/swapnilsingh018/periastra-coolops/blob/main/docs/INVESTOR_DUE_DILIGENCE_RESPONSE.md" target="_blank" rel="noopener">Read v0.5.0 Diligence Dossier</a>
             <a class="btn" href="https://github.com/swapnilsingh018/periastra-coolops" target="_blank" rel="noopener">Inspect periastra-coolops on GitHub</a>
           </div>
         </div>

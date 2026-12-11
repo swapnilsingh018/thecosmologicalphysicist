@@ -114,9 +114,9 @@ def render_how_it_works(product_id: str) -> str:
                 <text x="185" y="66" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="8">(T_sup*, Flow*, TES)</text>
                 <text x="185" y="80" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="8">SHA-256 SIGNED</text>
                 """,
-                "4. Grid-TOU Arbitrage & Sign-Off",
-                "Pre-charges thermal energy storage during cheap off-peak tariffs, shaves peak chiller power during heatwaves, and signs every BMS/Redfish command with a canonical SHA-256 receipt.",
-                "$1.87M–$5.61M/yr saved · 5.6 mo best payback",
+                "4. Advisory-First & Bounded Dispatch",
+                "Defaults strictly to READ_ONLY_ADVISORY (facility BMS/PLC stays authoritative); optional operator-approved bounded mode clamps ±1.5 °C with 11-mode fault lockouts and SHA-256 receipts.",
+                "READ_ONLY_ADVISORY default · 8.91% ± 1.97% sim. savings",
             ),
         ]
 
