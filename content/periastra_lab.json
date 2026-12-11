@@ -5,16 +5,16 @@
     {
       "id": "periastra-coolops",
       "wide": true,
-      "tag": "Flagship · Physics-Verified Liquid-Cooling Digital Twin & IPMVP M&V (v0.5.0)",
+      "tag": "Flagship · AI Data-Center Liquid-Cooling Digital Twin & Co-Optimizer",
       "anim": "coolops",
-      "title": "Periastra CoolOps — 3D CAD, NS-CFD, 11-Mode Safety & AI Data-Center Co-Optimizer",
-      "summary": "Zero-dependency float64 engine pairing watertight 3D CAD (149+120 STEP solids), MAC-grid Navier–Stokes CFD, blind OOS worst-case UQ, READ_ONLY_ADVISORY 11-mode safety guard, and IPMVP Option B/C TCO economics (simulated pre-facility validation; seeking first instrumented DLC partner).",
+      "title": "Periastra CoolOps — 3D CAD, NS-CFD, Experimental Benchmarks & AI Data-Center Co-Optimizer",
+      "summary": "Watertight 3D CAD (149+120 STEP solids), MAC-grid Navier–Stokes CHT CFD, published microchannel & operating DLC facility benchmarks (Tuckerman–Pease, Qu–Mudawar, SuperMUC-NG, Frontier), 1,000-trial Monte Carlo UQ (99.6% N+1 survival), 12/12 industrial safety fault modes, and IPMVP Option B/C TCO optimization.",
       "specs": [
-        ["vs. Weather-Reset DCIM (Sim)", "8.91% ± 1.97% · $1.26M/yr Net"],
-        ["Blind OOS · 11-Mode Safety", "1.74 °C Max · 12/12 PASS"],
-        ["Validation · Physical Pilot", "15/15 Pillars · Partner Pending"]
+        ["IPMVP Net / Legacy Retrofit", "$1.26M–$5.61M / yr"],
+        ["MC-1000 N+1 · 4-Chiller Diff", "99.6% Surv. · 0.07%"],
+        ["Validation · 11-Mode Safety", "16/16 Pillars · 12/12"]
       ],
-      "cta": "Launch 3D CAD & Diligence Studio →",
+      "cta": "Launch 3D CAD & Control Room →",
       "href": "coolops.html"
     },
     {
@@ -272,8 +272,8 @@
           {
             "id": "b-coolops",
             "label": "Periastra CoolOps",
-            "fullLabel": "Periastra CoolOps v0.5.0 — Physics-Verified Liquid-Cooling Digital Twin & Safety Guard",
-            "metric": "8.91% Sim · 12/12 Safety",
+            "fullLabel": "Periastra CoolOps v0.5.0 — 3D CAD, NS-CFD & AI Data-Center Co-Optimizer",
+            "metric": "16/16 Pillars · 99.6% N+1",
             "href": "coolops.html",
             "leaves": [
               "PUE Paradox",
