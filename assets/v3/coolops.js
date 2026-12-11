@@ -19,6 +19,12 @@
       pPlantNom: 1100, rConv0: 0.0145, rCond: 0.0195, rHbmOff: 0.0012, wallJ: 83, wallH: 85,
       capexHr: 42.81, pflops: 126, cLoop: 110000, cDie: 380, nPumps: 3,
     },
+    amd_mi355x_dlc: {
+      name: "AMD Instinct MI355X DLC (140 kW)", nGpus: 64, pDyn: 1380, pLeak0: 195, alpha: 0.026,
+      pHbmDyn: 145, pHbmRef0: 24, pAux: 28000, liqFrac: 0.90, vNom: 0.00235, dpNom: 175000,
+      pPlantNom: 2600, rConv0: 0.0092, rCond: 0.0128, rHbmOff: 0.0009, wallJ: 84, wallH: 85,
+      capexHr: 101.47, pflops: 420, cLoop: 158000, cDie: 440, nPumps: 3,
+    },
     rubin_ultra_180: {
       name: "Rubin Ultra 180 kW Rack", nGpus: 72, pDyn: 1540, pLeak0: 245, alpha: 0.028,
       pHbmDyn: 165, pHbmRef0: 28, pAux: 36000, liqFrac: 0.92, vNom: 0.00295, dpNom: 195000,
@@ -434,7 +440,7 @@
           sub: "1st-Law <= 4.1e-16",
           title: "Stage 02 · Coupled 2x2 Damped Newton Silicon-HBM4-CHT Solver",
           math: "Q_in(T_j, T_hbm) = P_dyn + P_leak0*exp(gamma*(T_j-65)) + P_ref0*2^((T_hbm-65)/10) == m_dot*c_p*dT",
-          meta: "Solves Gnielinski turbulent microchannel CHT, biofouling penalty, CMOS static leakage, and JEDEC HBM4 refresh feedback in ~5 damped Newton iterations to 4.09e-16 enthalpy closure.",
+          meta: "Solves Gnielinski turbulent microchannel CHT, biofouling penalty, CMOS static leakage, and JEDEC HBM4 refresh feedback in ~5 damped Newton iterations to 4.07e-16 enthalpy closure.",
         },
         {
           code: "03",
@@ -442,7 +448,7 @@
           sub: "1-of-3 CDU Pump Trip",
           title: "Stage 03 · Exact 180-Second RK2 N+1 CDU Pump-Trip Transient Gate",
           math: "C_th dT/dt = Q_in(T) - UA_degraded(0.67*flow)*(T - T_c)   |   max_{t<=180s} T_hbm(t) <= 85.0 C",
-          meta: "Simulates an instantaneous 1-of-3 CDU pump failure across 90 RK2 timesteps for every candidate setpoint. Eliminates all 70,080 annual warm-water failure hours (0 / 105,120 fails).",
+          meta: "Simulates an instantaneous 1-of-3 CDU pump failure across 90 RK2 timesteps for every candidate setpoint. Eliminates all 105,120 annual warm-water failure hours (0 / 140,160 fails).",
         },
         {
           code: "04",
@@ -458,7 +464,7 @@
           sub: "SHA-256 Receipt",
           title: "Stage 05A · Certified Setpoint Dispatch + Canonical SHA-256 Audit Receipt",
           math: "route = N1_CERTIFIED_OPTIMUM   |   sha256(canonical_json(coolops_receipt))",
-          meta: "Dispatches optimal (T_sup*, flow*, TES) to Redfish / Modbus / BACnet while signing a 15-field tamper-evident SHA-256 operational certificate ($1.5M-$3.6M/yr campus power savings).",
+          meta: "Dispatches optimal (T_sup*, flow*, TES) to Redfish / Modbus / BACnet while signing a hash-chained SHA-256 operational certificate ($1.87M-$5.61M/yr campus economic savings).",
         },
         {
           code: "05B",

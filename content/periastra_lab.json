@@ -7,14 +7,14 @@
       "wide": true,
       "tag": "Flagship · AI Data-Center Liquid-Cooling & Grid Co-Optimizer",
       "anim": "coolops",
-      "title": "Periastra CoolOps — Solving the PUE Paradox for 120–180 kW AI Campuses",
-      "summary": "Physics-exact 2×2 Newton silicon-leakage + JEDEC HBM4 + Gnielinski CHT + TES TOU arbitrage co-optimizer verified across 105,120 coupled hours (4 global hubs × 3 GPU rack platforms) with certified 180-second N+1 CDU pump-trip survival.",
+      "title": "Periastra CoolOps — 3D CAD, CHT-FVM & AI Data-Center Cooling Co-Optimizer",
+      "summary": "Watertight 3D CAD (STEP/STL/OpenFOAM) and 3D CHT-FVM validated PG25 liquid-cooling, silicon-leakage, JEDEC HBM4, and Bellman TOU MPC engine verified across 140,160 coupled hours (4 hubs × 4 multi-vendor GPU platforms) with 0 N+1 pump-trip failures.",
       "specs": [
-        ["Campus Power Savings", "$1.5M–$3.6M / yr"],
-        ["N+1 Pump-Trip Fails", "0 / 105,120 hrs"],
-        ["1st-Law Closure", "4.09×10⁻¹⁶ Max"]
+        ["Campus Savings (400 Racks)", "$1.87M–$5.61M / yr"],
+        ["3D CHT Parity · N+1 Fails", "1.41 °C MAE · 0 / 140,160"],
+        ["vs. HVAC Plant-Only MPC", "+$31.46M / yr (ERCOT)"]
       ],
-      "cta": "Launch Control Room →",
+      "cta": "Launch 3D CAD & Control Room →",
       "href": "coolops.html"
     },
     {

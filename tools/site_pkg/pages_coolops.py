@@ -1,59 +1,126 @@
-"""Builder for Periastra CoolOps Control Room (coolops.html) — AI Data-Center Liquid-Cooling & Grid-TOU Co-Optimizer."""
+"""Builder for Periastra CoolOps Control Room (coolops.html) — 3D CAD, CHT-FVM Fluid Flow, 6-Software Benchmark & AI Data-Center Co-Optimizer."""
 
 from .common import *
 from .common import _quantum_portal_bar
 from .how_it_works import render_how_it_works
 
 
+def _fmt_usd(val):
+    if val is None:
+        return "—"
+    v = float(val)
+    if abs(v) >= 1e6:
+        return f"${v / 1e6:,.2f}M"
+    return f"${v:,.0f}"
+
+
 def build_coolops():
     bm = json.loads((ROOT / "assets/v3/coolops-bench-data.json").read_text("utf8"))
+    cad3d = json.loads((ROOT / "assets/v3/coolops-cad-3d-data.json").read_text("utf8"))
     s = bm["summary"]
     gh_repo = "https://github.com/swapnilsingh018/periastra-coolops"
+    gh_cad = f"{gh_repo}/tree/main/cad_exports"
 
+    # 16-row 140,160-hour PG25 matrix
     rows_html = []
     for r in bm["matrix"]:
         pb = f"{r['payback_months']:.1f} mo" if r["payback_months"] is not None else "—"
         rows_html.append(
             f"<tr>"
-            f"<td><strong>{e(r['rack_id'])}</strong><br><span style='color:var(--ink-3);font-size:.75rem'>{r['campus_it_mw']} MW IT</span></td>"
+            f"<td><strong>{e(r['rack_id'])}</strong><br><span style='color:var(--ink-3);font-size:.75rem'>{r['campus_it_mw']} MW IT · PG25</span></td>"
             f"<td>{e(r['hub_id'])}</td>"
             f"<td class='num'>{r['legacy_pue']:.3f}</td>"
             f"<td class='num rlvr-gold'><strong>{r['periastra_pue']:.3f}</strong></td>"
             f"<td class='num rlvr-good'>{r['periastra_mfu_pct']:.1f}% <span style='color:var(--ink-3)'>(vs {r['greedy_mfu_pct']:.0f}%)</span></td>"
             f"<td class='num rlvr-good'><strong>{int(r['periastra_n1_fail_hrs'])}</strong> <span style='color:#f87171'>(vs {int(r['warm_n1_fail_hrs'])})</span></td>"
-            f"<td class='num rlvr-gold'><strong>${r['power_savings_vs_legacy_usd_yr']:,.0f}</strong></td>"
+            f"<td class='num rlvr-gold'><strong>${r['econ_savings_vs_legacy_usd_yr']:,.0f}</strong></td>"
             f"<td class='num'>${r['five_year_npv_usd']/1e6:.2f}M</td>"
             f"<td class='num'>{pb}</td>"
             f"</tr>"
         )
 
-    sdk_snippet = """from periastra_coolops import run_campus_audit, verify_certificate
+    # 6-software 8,760-hour benchmark rows
+    sw_tools = cad3d["software_benchmark"]["tools"]
+    sw_rows_html = []
+    for t in sw_tools:
+        is_peri = t["id"] == "periastra_coolops_v030"
+        row_cls = " class='co-row-win'" if is_peri else ""
+        pue_s = f"{t['mean_pue']:.4f}" if t["mean_pue"] is not None else "Offline Ref"
+        mfu_s = f"{t['mean_mfu_pct']:.1f}%" if t["mean_mfu_pct"] is not None else "—"
+        fmfu_s = f"{t['all_reduce_fleet_mfu_pct']:.1f}%" if t["all_reduce_fleet_mfu_pct"] is not None else "—"
+        n1_s = f"{t['n1_fail_hours_yr']:,.0f} hr" if t["n1_fail_hours_yr"] is not None else "Offline"
+        n1_cls = "rlvr-good" if t["n1_fail_hours_yr"] == 0.0 else ("co-bad" if t["n1_fail_hours_yr"] and t["n1_fail_hours_yr"] > 0 else "")
+        adv_s = (
+            "Baseline (Winner)"
+            if is_peri
+            else (f"+{_fmt_usd(t['periastra_annual_advantage_usd'])}/yr" if t["periastra_annual_advantage_usd"] is not None else "Design Ref")
+        )
+        sw_rows_html.append(
+            f"<tr{row_cls}>"
+            f"<td><strong>{e(t['category'])}</strong><br><span style='color:var(--ink-3);font-size:.74rem'>{e(t['representative_software'])}</span></td>"
+            f"<td>{e(t['control_loop_latency'])}</td>"
+            f"<td class='num'>{pue_s}</td>"
+            f"<td class='num'>{mfu_s} / {fmfu_s}</td>"
+            f"<td class='num {n1_cls}'><strong>{n1_s}</strong></td>"
+            f"<td class='num'>{_fmt_usd(t['annual_power_bill_usd'])}</td>"
+            f"<td class='num'>{_fmt_usd(t['annual_throttle_capex_burn_usd'])}</td>"
+            f"<td class='num rlvr-gold'><strong>{adv_s}</strong></td>"
+            f"</tr>"
+        )
 
-# Full-year 8,760-hour 4-strategy audit for a 400-rack (~48 MW) GB200 NVL72 campus
-report = run_campus_audit(
-    rack_id="gb200_nvl72",
-    hub_id="apac_singapore",
-    n_racks=400,
-    fouling=0.15,
-    n_hours=8760,
+    # 10-regime 3D CHT-FVM parity rows
+    p3d = cad3d["parity3d"]
+    parity_rows_html = []
+    for r in p3d["rows"]:
+        err_cls = "rlvr-good" if abs(r["err_t_j_c"]) <= 2.0 else "rlvr-gold"
+        parity_rows_html.append(
+            f"<tr>"
+            f"<td><strong>{e(r['case'])}</strong></td>"
+            f"<td class='num'>{r['t_sup_c']:.0f} &deg;C</td>"
+            f"<td class='num'>{r['flow_frac']:.2f}&times;</td>"
+            f"<td class='num'>{r['fouling']*100:.0f}%</td>"
+            f"<td>{e(r['coolant'].upper())}</td>"
+            f"<td class='num'>{r['fvm3d_t_j_c']:.2f}</td>"
+            f"<td class='num'>{r['coolops_t_j_c']:.2f}</td>"
+            f"<td class='num {err_cls}'><strong>{r['err_t_j_c']:+.2f}</strong></td>"
+            f"<td class='num'>{r['fvm3d_t_ret_c']:.2f} / {r['coolops_t_ret_c']:.2f}</td>"
+            f"<td class='num'>{r['fvm3d_first_law_err']:.1e}</td>"
+            f"</tr>"
+        )
+
+    cad_m = cad3d["cad"]["metrology"]
+    gci = cad3d["gci"]
+    man = cad3d["manifold"]
+    sw_kf = cad3d["software_benchmark"]["key_findings"]
+
+    sdk_snippet = """from periastra_coolops import (
+    export_full_cad_package, run_3grid_gci_study,
+    validate_coolops_against_3d_cht, run_campus_audit, verify_certificate
 )
-print(report["executive_roi"])          # $3.53M/yr power savings, $11.5M 5-yr NPV, 0 N+1 fail hrs
+
+# 1. Export watertight STEP, STL, OBJ/MTL, OpenSCAD & OpenFOAM chtMultiRegionFoam CAD
+cad = export_full_cad_package("cad_exports")
+val3d = validate_coolops_against_3d_cht("gb200_nvl72")  # 1.41 C MAE · 21,807x faster
+
+# 2. Full-year 8,760-hour 4-strategy PG25 audit for a 400-rack GB200 NVL72 campus
+report = run_campus_audit(rack_id="gb200_nvl72", hub_id="apac_singapore", n_racks=400, fouling=0.15)
+print(report["executive_roi"])          # $5.61M/yr total savings, $19.80M 5-yr NPV, 5.6 mo payback
 assert verify_certificate(report["audit_certificate"])[0]"""
 
     extra_css = """
     <style>
       .co-grid { display:grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap:1.5rem; align-items:start; }
-      .co-grid > *, .co-ctrl, .co-stage > *, .co-card, .co-cert { min-width:0; max-width:100%; }
+      .co-grid > *, .co-ctrl, .co-stage > *, .co-card, .co-cert, .co-cad-grid > * { min-width:0; max-width:100%; }
       @media (max-width: 960px) { .co-grid { grid-template-columns: minmax(0, 1fr); } }
       .co-ctrl { background:rgba(18,15,13,.9); border:1px solid rgba(212,155,84,.24); border-radius:10px; padding:1.15rem; }
-      .co-ctrl label { display:flex; justify-content:space-between; font-size:.8rem; color:var(--ink-2); margin:.7rem 0 .25rem; font-family:var(--font-mono); }
+      .co-ctrl label { display:flex; justify-content:space-between; gap:.5rem; font-size:.8rem; color:var(--ink-2); margin:.7rem 0 .25rem; font-family:var(--font-mono); }
       .co-ctrl select { width:100%; background:#0c0a08; color:var(--ink-1); border:1px solid rgba(212,155,84,.34); border-radius:6px; padding:.45rem .55rem; font-family:var(--font-mono); font-size:.78rem; margin-bottom:.35rem; }
       .co-ctrl input[type=range] { width:100%; accent-color:#d49b54; }
       .co-stage { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:1rem; }
       @media (max-width: 760px) { .co-stage { grid-template-columns: minmax(0, 1fr); } }
       .co-card { background:rgba(14,12,10,.94); border:1px solid rgba(212,155,84,.22); border-radius:10px; padding:1rem; }
       .co-card h3 { margin:0 0 .55rem; font-size:.98rem; }
-      .co-card canvas { width:100%; height:auto; display:block; border-radius:6px; }
+      .co-card canvas { width:100%; height:auto; display:block; border-radius:6px; touch-action:none; }
       .co-kpis { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:.65rem; margin:1rem 0 0; }
       @media (max-width: 960px) { .co-kpis { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
       @media (max-width: 480px) { .co-kpis { grid-template-columns:minmax(0, 1fr); } }
@@ -66,6 +133,28 @@ assert verify_certificate(report["audit_certificate"])[0]"""
       .pnn-badge.is-fb { background:rgba(244,190,87,.18); color:#f4be57; border:1px solid rgba(244,190,87,.5); }
       .co-cert { margin-top:1rem; background:#090807; border:1px solid rgba(212,155,84,.22); border-radius:8px; padding:.85rem; }
       .co-cert pre { margin:.45rem 0 0; font-size:.72rem; line-height:1.45; overflow-x:auto; color:#e7dac7; }
+      .co-cad-grid { display:grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap:1.25rem; align-items:start; }
+      @media (max-width: 980px) { .co-cad-grid { grid-template-columns: minmax(0, 1fr); } }
+      .co-cad-bar { display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; margin-bottom:.75rem; }
+      .co-cad-bar button { background:#120f0c; color:var(--ink-2); border:1px solid rgba(212,155,84,.26); border-radius:6px; padding:.38rem .68rem; font-family:var(--font-mono); font-size:.72rem; cursor:pointer; }
+      .co-cad-bar button.is-active, .co-cad-bar button:hover { border-color:#f4be57; color:#fff5dc; background:rgba(212,155,84,.16); }
+      .co-cad-slider { display:flex; align-items:center; gap:.45rem; font-family:var(--font-mono); font-size:.72rem; color:var(--ink-2); background:#0c0a08; border:1px solid rgba(212,155,84,.2); border-radius:6px; padding:.28rem .55rem; }
+      .co-cad-slider input[type=range] { width:92px; accent-color:#d49b54; }
+      .co-cfd-ctrls { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:.55rem .85rem; margin:.75rem 0; background:#0a0908; border:1px solid rgba(212,155,84,.18); border-radius:8px; padding:.75rem; }
+      @media (max-width: 560px) { .co-cfd-ctrls { grid-template-columns: minmax(0, 1fr); } }
+      .co-cfd-ctrls label { display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:.73rem; color:var(--ink-2); margin-bottom:.2rem; }
+      .co-cfd-ctrls input[type=range], .co-cfd-ctrls select { width:100%; accent-color:#d49b54; }
+      .co-cfd-ctrls select { background:#110e0b; color:var(--ink-1); border:1px solid rgba(212,155,84,.3); border-radius:5px; padding:.3rem .45rem; font-family:var(--font-mono); font-size:.74rem; }
+      .co-cad-kpis { display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:.55rem; margin:.75rem 0 0; }
+      @media (max-width: 680px) { .co-cad-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+      .co-cad-kpis div { min-width:0; background:#0a0908; border:1px solid rgba(212,155,84,.18); border-radius:7px; padding:.5rem .6rem; }
+      .co-cad-kpis dt { font-family:var(--font-mono); font-size:.67rem; color:var(--ink-3); }
+      .co-cad-kpis dd { margin:.18rem 0 0; font-family:var(--font-mono); font-size:.78rem; font-weight:700; color:#fff5dc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+      .co-cad-dl { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.75rem; }
+      .co-cad-dl a { font-family:var(--font-mono); font-size:.72rem; padding:.32rem .6rem; border-radius:5px; border:1px solid rgba(212,155,84,.28); background:#0d0b09; color:#f4be57; text-decoration:none; }
+      .co-cad-dl a:hover { background:rgba(212,155,84,.16); border-color:#f4be57; }
+      .co-row-win { background:rgba(212,155,84,.11); }
+      .co-bad { color:#f87171; }
     </style>"""
 
     body = f"""
@@ -73,28 +162,153 @@ assert verify_certificate(report["audit_certificate"])[0]"""
       <section class="rlvr-hero">
         <div class="wrap rlvr-hero-grid">
           <div>
-            <p class="rlvr-kicker">Periastra Labs · AI Data-Center Thermal-Power &amp; Grid-TOU Co-Optimizer</p>
+            <p class="rlvr-kicker">Periastra Labs · v0.3.0 · 3D CAD &amp; CHT-FVM Validated AI Data-Center Co-Optimizer</p>
             <h1>Periastra CoolOps</h1>
-            <p class="lede">Solving the <strong>PUE Paradox</strong> on 120–180 kW liquid-cooled AI racks. Naive PUE-only controllers trigger CMOS leakage, JEDEC HBM4 <code>2<sup>&Delta;T/10</sup></code> throttling, and N+1 pump-trip burnouts; legacy 22 °C chilled water burns <strong>$1.5M–$3.6M/yr</strong> in wasted chiller power. <strong>Periastra CoolOps</strong> jointly optimizes <code>(T<sub>sup</sub>, flow, TES)</code> for minimum <strong>$/Effective-PFLOP-hr</strong> with certified 180-second N+1 pump-trip survival.</p>
+            <p class="lede">Solving the <strong>PUE Paradox</strong> on 120–180 kW direct-liquid-cooled (PG25) AI racks. Naive PUE-only and plant-only HVAC controllers ignore CMOS leakage, JEDEC HBM4 <code>2<sup>&Delta;T/10</sup></code> refresh, and 180-second N+1 pump-trip survival; legacy 22 °C chilled water burns <strong>$1.87M–$5.61M/yr</strong> in avoidable chiller and tower water expense per 400-rack campus. <strong>Periastra CoolOps</strong> pairs watertight 3D CAD &amp; CHT-FVM validation (<code>1.41 °C</code> MAE, <code>21,807&times;</code> faster) with Bellman TOU MPC, Redfish/Modbus safety interlocks, and hash-chained SHA-256 receipts.</p>
             <div class="actions">
-              <a class="btn btn-primary" href="#how-it-works">How Does It Work?</a>
-              <a class="btn" href="#architecture">Live Signal Flow</a>
+              <a class="btn btn-primary" href="#cad-cfd">3D CAD &amp; Fluid Flow</a>
+              <a class="btn" href="#software-benchmark">6-Software Benchmark</a>
               <a class="btn" href="#control-room">Control Room</a>
               <a class="btn" href="#workflows">Production Workflows</a>
-              <a class="btn" href="{gh_repo}" target="_blank" rel="noopener">GitHub (Apache-2.0)</a>
+              <a class="btn" href="{gh_repo}" target="_blank" rel="noopener">GitHub v0.3.0 (Apache-2.0)</a>
             </div>
           </div>
-          <aside class="rlvr-kpi-card" aria-label="105,120-hour global matrix benchmark highlights">
+          <aside class="rlvr-kpi-card" aria-label="140,160-hour global matrix and 3D CAD validation highlights">
             <dl>
-              <div><dt>Peak Campus Power Savings (400 Racks)</dt><dd class="gold">${s['max_annual_savings_vs_legacy_usd']:,.0f} / yr (8.7 mo payback)</dd></div>
-              <div><dt>Mean Savings Across 12 Global Campuses</dt><dd class="gold">${s['mean_annual_savings_vs_legacy_usd']:,.0f} / yr</dd></div>
-              <div><dt>N+1 CDU Pump-Trip Failure Hours</dt><dd class="gold">0 / 105,120 (vs 70,080 Warm · 105,120 PUE-ML)</dd></div>
-              <div><dt>Max First-Law Enthalpy Closure Error</dt><dd>{s['max_first_law_conservation_err']:.2e} (exact float64)</dd></div>
+              <div><dt>Peak Campus Savings (400&times; GB200, PG25)</dt><dd class="gold">${s['max_annual_savings_vs_legacy_usd']:,.0f} / yr (5.6 mo payback)</dd></div>
+              <div><dt>vs. EnergyPlus / Modelica Plant-Only MPC</dt><dd class="gold">+${sw_kf['savings_vs_hvac_plant_only_mpc_usd_yr']:,.0f} / yr (0 vs 8,760 N+1 fails)</dd></div>
+              <div><dt>3D CAD CHT-FVM Parity &amp; Roache GCI</dt><dd class="gold">{p3d['mae_t_j_c']} °C MAE · {gci['gci_fine_pct']}% GCI · {p3d['speedup_factor_vs_3d_fvm']:,.0f}&times; faster</dd></div>
+              <div><dt>N+1 Fail Hours &amp; 1st-Law Closure</dt><dd>0 / 140,160 hrs · {s['max_first_law_conservation_err']:.2e} err · 12/12 pillars</dd></div>
             </dl>
           </aside>
         </div>
       </section>
-      {_quantum_portal_bar("coolops", '<li><a href="#how-it-works">How It Works</a></li><li><a href="#architecture">Signal Flow</a></li><li><a href="#control-room">Control Room</a></li><li><a href="#matrix">105k-Hr Matrix</a></li><li><a href="#workflows">Workflows</a></li>')}
+      {_quantum_portal_bar("coolops", '<li><a href="#cad-cfd">3D CAD &amp; Flow</a></li><li><a href="#software-benchmark">6-Software</a></li><li><a href="#how-it-works">How It Works</a></li><li><a href="#control-room">Control Room</a></li><li><a href="#matrix">140k-Hr Matrix</a></li>')}
+
+      <section class="rlvr-sec" id="cad-cfd" aria-labelledby="h-cad-cfd" data-coolops-cad3d data-cad-src="assets/v3/coolops-cad-3d-data.json?v={v('assets/v3/coolops-cad-3d-data.json')}">
+        <div class="wrap">
+          <div class="rlvr-sec-head">
+            <h2 id="h-cad-cfd">Interactive 3D CAD Assemblies &amp; Live 3D CHT-FVM Fluid-Flow Simulation</h2>
+            <span class="rlvr-sec-tag">Watertight STEP / STL / OBJ / OpenFOAM · 3,696-Cell 3D FVM · 18-Tray DN40 Manifold</span>
+          </div>
+          <p class="rlvr-intro">Orbit and explode the watertight <strong>107-part Dual-Blackwell Skived-Fin Microchannel Cold Plate</strong> and <strong>79-part 42U OCP ORv3 Rack + 1.35 MW N+1 CDU + TES Tank</strong> directly below, then vary PG25/DI-water supply temperature, flow rate, fouling, or inject an instantaneous 1-of-3 CDU pump trip to watch real microchannel streamlines, silicon/HBM4 temperatures, and 18-tray manifold flow maldistribution update live.</p>
+
+          <div class="co-cad-grid">
+            <div class="co-card">
+              <h3>Watertight 3D CAD Viewport (Drag to Orbit &middot; Scroll to Zoom)</h3>
+              <div class="co-cad-bar">
+                <button type="button" id="co-cad-btn-cp" class="is-active">Skived Cold Plate (107 parts)</button>
+                <button type="button" id="co-cad-btn-rk">42U ORv3 Rack + CDU + TES (79 parts)</button>
+                <button type="button" id="co-cad-btn-spin" class="is-active">Auto-Orbit</button>
+                <button type="button" id="co-cad-btn-reset">Reset</button>
+                <span class="co-cad-slider">Explode <input id="co-cad-explode" type="range" min="0" max="1" step="0.02" value="0.16" aria-label="CAD explode factor"><strong id="co-cad-explode-val">16%</strong></span>
+              </div>
+              <canvas id="co-cad-cv" width="680" height="415" aria-label="Interactive 3D CAD viewport of GB200 skived cold plate and 42U ORv3 liquid-cooled rack with CDU and TES tank"></canvas>
+
+              <dl class="co-cad-kpis">
+                <div><dt>Cu-11000 Cold Plate</dt><dd>{cad_m['coldplate_length_mm']:.0f}&times;{cad_m['coldplate_width_mm']:.0f} mm · {cad_m['n_microchannels']} ch</dd></div>
+                <div><dt>Channel D<sub>h</sub> / Wetted</dt><dd>{cad_m['hydraulic_diameter_mm']} mm · {cad_m['wetted_heat_transfer_area_cm2']} cm&sup2;</dd></div>
+                <div><dt>Rack PG25 / TES</dt><dd>{cad_m['rack_pg25_holdup_l']} L · {cad_m['tes_tank_volume_m3']} m&sup3;</dd></div>
+                <div><dt>Roache 3-Grid GCI</dt><dd class="rlvr-good">{gci['gci_fine_pct']}% Fine</dd></div>
+              </dl>
+
+              <div class="co-cad-dl" aria-label="Download real CAD and OpenFOAM exports from GitHub">
+                <a href="{gh_cad}/gb200_skived_coldplate.step" target="_blank" rel="noopener">Cold Plate .STEP</a>
+                <a href="{gh_cad}/gb200_skived_coldplate.stl" target="_blank" rel="noopener">Cold Plate .STL</a>
+                <a href="{gh_cad}/gb200_orv3_rack_cdu_tes.step" target="_blank" rel="noopener">Rack+CDU+TES .STEP</a>
+                <a href="{gh_cad}/gb200_skived_coldplate.scad" target="_blank" rel="noopener">OpenSCAD .SCAD</a>
+                <a href="{gh_cad}/openfoam_coldplate_cht" target="_blank" rel="noopener">OpenFOAM chtMultiRegionFoam</a>
+              </div>
+            </div>
+
+            <div class="co-card">
+              <h3>Live 3D CHT-FVM Die Thermal Field &amp; Microchannel Streamlines</h3>
+              <div class="pnn-banner" style="margin-bottom:.65rem;padding:.55rem .75rem">
+                <span id="co-cfd-status" class="pnn-badge is-surr">THERMAL ENVELOPE SAFE · 1st-Law ≤ 1.34e-9</span>
+              </div>
+              <canvas id="co-cfd-cv" width="580" height="258" aria-label="Animated 3D CHT-FVM temperature map and PG25 microchannel streamlines across dual Blackwell GPU dies and 8 HBM4 stacks"></canvas>
+
+              <div class="co-cfd-ctrls">
+                <div>
+                  <label for="co-cfd-tsup"><span>Supply T<sub>sup</sub></span><strong id="co-cfd-tsup-val">25 °C</strong></label>
+                  <input id="co-cfd-tsup" type="range" min="20" max="36" step="1" value="25">
+                </div>
+                <div>
+                  <label for="co-cfd-flow"><span>Loop Flow</span><strong id="co-cfd-flow-val">1.00×</strong></label>
+                  <input id="co-cfd-flow" type="range" min="0.75" max="1.30" step="0.05" value="1.00">
+                </div>
+                <div>
+                  <label for="co-cfd-foul"><span>Channel Fouling</span><strong id="co-cfd-foul-val">0%</strong></label>
+                  <input id="co-cfd-foul" type="range" min="0" max="0.40" step="0.05" value="0.00">
+                </div>
+                <div>
+                  <label for="co-cfd-coolant"><span>Coolant Fluid</span></label>
+                  <select id="co-cfd-coolant">
+                    <option value="pg25" selected>PG25 (25% Propylene Glycol)</option>
+                    <option value="water">DI Water (IAPWS-95)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="co-cad-bar" style="margin-bottom:.6rem">
+                <button type="button" id="co-cfd-n1">Inject 1-of-3 CDU Pump Trip (66.7% Flow)</button>
+              </div>
+
+              <dl class="co-cad-kpis" style="margin-top:0;margin-bottom:.75rem">
+                <div><dt>Peak GPU T<sub>j</sub></dt><dd id="co-cfd-tj">68.11 °C</dd></div>
+                <div><dt>Peak HBM4</dt><dd id="co-cfd-hbm">70.64 °C</dd></div>
+                <div><dt>Coolant T<sub>in</sub>&rarr;T<sub>out</sub></dt><dd id="co-cfd-tret">25.0 &rarr; 38.3 °C</dd></div>
+                <div><dt>18-Tray Loop &Delta;P</dt><dd id="co-cfd-dp">{man['total_rack_dp_kpa']} kPa</dd></div>
+              </dl>
+
+              <canvas id="co-hyd-cv" width="580" height="142" aria-label="Animated 18-tray DN40 rack hydraulic manifold flow maldistribution chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="rlvr-sec" id="software-benchmark" aria-labelledby="h-sw-bench">
+        <div class="wrap">
+          <div class="rlvr-sec-head">
+            <h2 id="h-sw-bench">6-Software Quantitative Benchmark &amp; 3D CHT-FVM Parity</h2>
+            <span class="rlvr-sec-tag">8,760 Hours · 400&times; GB200 NVL72 (PG25, 15% Fouling) · ERCOT West Texas</span>
+          </div>
+          <p class="rlvr-intro">Apples-to-apples execution on the identical 3D-CAD-validated coupled silicon-HBM4-PG25 campus model. Uncoupled plant-only HVAC MPC (EnergyPlus/Modelica paradigm) reports a lower headline PUE (<code>1.1219</code>) while silently throttling GPUs during summer peaks (<code>$29.81M/yr</code> CapEx burn) and failing N+1 failover in all <code>8,760</code> hours. Offline 3D CFD suites (Ansys Fluent/Icepak, Cadence 6SigmaDCX, OpenFOAM) provide the mechanical design reference, whereas Periastra CoolOps matches 3D FVM within <strong>{p3d['mae_t_j_c']} °C MAE</strong> at <strong>{p3d['speedup_factor_vs_3d_fvm']:,.0f}&times;</strong> higher speed for real-time closed-loop control.</p>
+
+          <div class="rlvr-table-wrap">
+            <table class="rlvr-table">
+              <thead>
+                <tr>
+                  <th>Software Category &amp; Representative Tools</th>
+                  <th>Latency</th>
+                  <th class="num">Mean PUE</th>
+                  <th class="num">Rack / Fleet MFU</th>
+                  <th class="num">N+1 Fail Hrs</th>
+                  <th class="num">Power Bill/yr</th>
+                  <th class="num">Throttle Burn/yr</th>
+                  <th class="num">Periastra Net Gain</th>
+                </tr>
+              </thead>
+              <tbody>{"".join(sw_rows_html)}</tbody>
+            </table>
+          </div>
+
+          <div class="rlvr-sec-head" style="margin-top:1.75rem">
+            <h3 style="margin:0;font-size:1.05rem">10-Regime 3D CAD CHT-FVM vs. Periastra CoolOps Parity Matrix</h3>
+            <span class="rlvr-sec-tag">T<sub>j</sub> MAE {p3d['mae_t_j_c']} °C · T<sub>ret</sub> MAE {p3d['mae_t_ret_c']} °C · R&sup2; = {p3d['r2_t_j']} · Max 3D 1st-Law Err {p3d['max_3d_first_law_err']:.1e}</span>
+          </div>
+          <div class="rlvr-table-wrap" style="margin-top:.7rem">
+            <table class="rlvr-table">
+              <thead>
+                <tr>
+                  <th>Operating Regime</th><th class="num">T<sub>sup</sub></th><th class="num">Flow</th><th class="num">Fouling</th><th>Fluid</th><th class="num">3D FVM T<sub>j</sub></th><th class="num">CoolOps T<sub>j</sub></th><th class="num">&Delta;T<sub>j</sub> (°C)</th><th class="num">T<sub>ret</sub> 3D/CO</th><th class="num">3D 1st-Law</th>
+                </tr>
+              </thead>
+              <tbody>{"".join(parity_rows_html)}</tbody>
+            </table>
+          </div>
+        </div>
+      </section>
 
       {render_how_it_works("coolops")}
 
@@ -130,7 +344,7 @@ assert verify_certificate(report["audit_certificate"])[0]"""
             <div class="rlvr-inspector">
               <h3 id="co-stage-title">Stage 02 · Coupled 2&times;2 Damped Newton Silicon-HBM4-CHT Solver</h3>
               <code id="co-stage-math">Q_in(T_j, T_hbm) = P_dyn + P_leak0·exp(&gamma;(T_j-65)) + P_ref0·2^((T_hbm-65)/10) == m_dot·c_p·(T_out - T_sup)</code>
-              <p id="co-stage-meta">Resolves Gnielinski microchannel convection, biofouling penalty, CMOS leakage, and JEDEC HBM4 refresh in ~5 damped Newton iterations to 4.09&times;10⁻¹⁶ First-Law closure.</p>
+              <p id="co-stage-meta">Resolves Gnielinski microchannel convection, biofouling penalty, CMOS leakage, and JEDEC HBM4 refresh in ~5 damped Newton iterations to 4.07&times;10⁻¹⁶ First-Law closure.</p>
             </div>
           </div>
         </div>
@@ -142,13 +356,14 @@ assert verify_certificate(report["audit_certificate"])[0]"""
             <h2 id="h-cr">Live AI Data-Center Control Room &amp; 180-Second N+1 Fault Injector</h2>
             <span class="rlvr-sec-tag">Real Float64 2&times;2 Newton Silicon-HBM4-CHT + Exact RK2 Pump-Trip Transient ODE + WebCrypto SHA-256</span>
           </div>
-          <p class="rlvr-intro">Switch GPU hardware, global hub, ambient heatwave, or microchannel cold-plate fouling below. Watch <strong>Periastra CoolOps</strong> locate the exact interior minimum of <code>$/PFLOP-hr</code> while surviving an instantaneous 1-of-3 CDU pump trip below the <code>85 °C</code> HBM4 wall.</p>
+          <p class="rlvr-intro">Switch GPU hardware (including NVIDIA GB200 NVL72, AMD Instinct MI355X, HGX H200, and Rubin Ultra 180 kW), global hub, ambient heatwave, or cold-plate fouling below. Watch <strong>Periastra CoolOps</strong> locate the interior minimum of <code>$/PFLOP-hr</code> while surviving an instantaneous 1-of-3 CDU pump trip below the <code>85 °C</code> HBM4 wall.</p>
 
           <div class="co-grid">
             <div class="co-ctrl">
               <label for="co-rack"><span>GPU Rack Platform</span></label>
               <select id="co-rack">
                 <option value="gb200_nvl72" selected>NVIDIA GB200 NVL72 (120 kW)</option>
+                <option value="amd_mi355x_dlc">AMD Instinct MI355X DLC (140 kW)</option>
                 <option value="h200_hgx">NVIDIA HGX H200 DLC (48 kW)</option>
                 <option value="rubin_ultra_180">Rubin-Class Rack (180 kW)</option>
               </select>
@@ -218,15 +433,15 @@ assert verify_certificate(report["audit_certificate"])[0]"""
       <section class="rlvr-sec" id="matrix" aria-labelledby="h-mat">
         <div class="wrap">
           <div class="rlvr-sec-head">
-            <h2 id="h-mat">Verified 105,120-Hour Global AI Data-Center Benchmark (400-Rack Campuses)</h2>
-            <span class="rlvr-sec-tag">4 Global Hubs &times; 3 GPU Rack Platforms &times; 8,760 Hourly Points · 15% Fouling</span>
+            <h2 id="h-mat">Verified 140,160-Hour Global AI Data-Center Benchmark (400-Rack PG25 Campuses)</h2>
+            <span class="rlvr-sec-tag">4 Global Hubs &times; 4 Multi-Vendor GPU Platforms &times; 8,760 Hourly Points · 15% Fouling</span>
           </div>
-          <p class="rlvr-intro">Generated directly via <code>periastra-coolops benchmark --racks 400 --fouling 0.15 --hours 8760</code>. Notice how Periastra CoolOps delivers <strong>$0.77M–$3.60M/yr</strong> in verified hard power-bill savings vs. Legacy Chilled Water while maintaining <strong>100.0% training MFU</strong> and <strong>0 N+1 pump-trip failure hours</strong> across all 12 global configurations.</p>
+          <p class="rlvr-intro">Generated directly via <code>periastra-coolops benchmark --racks 400 --fouling 0.15 --hours 8760</code>. Periastra CoolOps delivers <strong>$0.79M–$5.61M/yr</strong> in verified total economic savings (power + demand charges + cooling-tower water) vs. Legacy Chilled Water while sustaining <strong>100.0% training MFU</strong> and <strong>0 / 140,160 N+1 pump-trip failure hours</strong> across all 16 global configurations.</p>
           <div class="rlvr-table-wrap">
             <table class="rlvr-table">
               <thead>
                 <tr>
-                  <th>GPU Platform</th><th>Global Hub</th><th class="num">Legacy PUE</th><th class="num">CoolOps PUE</th><th class="num">CoolOps MFU (vs PUE-ML)</th><th class="num">N+1 Fail Hrs (vs Warm)</th><th class="num">Power Savings/yr</th><th class="num">5-Yr NPV</th><th class="num">Payback</th>
+                  <th>GPU Platform</th><th>Global Hub</th><th class="num">Legacy PUE</th><th class="num">CoolOps PUE</th><th class="num">CoolOps MFU (vs PUE-ML)</th><th class="num">N+1 Fail Hrs (vs Warm)</th><th class="num">Total Econ Savings/yr</th><th class="num">5-Yr NPV</th><th class="num">Payback</th>
                 </tr>
               </thead>
               <tbody>{"".join(rows_html)}</tbody>
@@ -238,13 +453,13 @@ assert verify_certificate(report["audit_certificate"])[0]"""
       <section class="rlvr-sec" id="workflows" aria-labelledby="h-wf" data-co-workflows>
         <div class="wrap">
           <div class="rlvr-sec-head">
-            <h2 id="h-wf">Production Engineering Workflows: From 8,760-Hr Audit to Live BMS Control</h2>
+            <h2 id="h-wf">Production Engineering Workflows: From 3D CAD &amp; 8,760-Hr Audit to Live BMS Control</h2>
             <span class="rlvr-sec-tag">pip install periastra-coolops · Zero Dependencies · Air-Gapped On-Prem Ready</span>
           </div>
-          <p class="rlvr-intro">Deploy Periastra CoolOps as a full-year financial physics auditor, a sub-millisecond on-premises REST sidecar for your Building Management System, an automated 180-second N+1 fault certifier, or a Redfish / Modbus supervisory controller.</p>
+          <p class="rlvr-intro">Deploy Periastra CoolOps to export watertight STEP/STL/OpenFOAM CAD, run a read-only Shadow-Mode BMS pilot, run a full-year financial physics audit, or run an on-premises Redfish / Modbus + Prometheus supervisory sidecar.</p>
 
           <div class="wf-tabs" role="tablist" aria-label="CoolOps production workflows">
-            <button type="button" class="is-active" data-wf-tab="audit" aria-selected="true">01 · 8,760-Hr Campus Audit</button>
+            <button type="button" class="is-active" data-wf-tab="audit" aria-selected="true">01 · 3D CAD &amp; 8,760-Hr Audit</button>
             <button type="button" data-wf-tab="rest" aria-selected="false">02 · Live BMS REST Worker</button>
             <button type="button" data-wf-tab="n1" aria-selected="false">03 · 180s N+1 Fault Certifier</button>
             <button type="button" data-wf-tab="scada" aria-selected="false">04 · Redfish / SCADA Hook</button>
@@ -270,7 +485,7 @@ assert verify_certificate(report["audit_certificate"])[0]"""
           </div>
 
           <div class="actions" style="margin-top:1.2rem">
-            <a class="btn btn-primary" href="contact.html?area=AI%20Data-Center%20Cooling%20%26%20ROI%20Audit&amp;summary=Requesting%20a%20calibrated%208,760-hour%20Periastra%20CoolOps%20physics%20%26%20N%2B1%20audit%20for%20our%20cluster.#inquire">Book an 8,760-Hr Campus Physics Audit →</a>
+            <a class="btn btn-primary" href="contact.html?area=AI%20Data-Center%20Cooling%20%26%20ROI%20Audit&amp;summary=Requesting%20a%20calibrated%208,760-hour%20Periastra%20CoolOps%20CAD%20%26%20physics%20audit%20for%20our%20cluster.#inquire">Book an 8,760-Hr Campus Physics Audit →</a>
             <a class="btn" href="{gh_repo}" target="_blank" rel="noopener">Inspect periastra-coolops on GitHub</a>
           </div>
         </div>
@@ -282,14 +497,15 @@ assert verify_certificate(report["audit_certificate"])[0]"""
         f'\n  <link rel="stylesheet" href="assets/v3/rlvr.css?v={v("assets/v3/rlvr.css")}">'
         f'\n  <script defer src="assets/v3/periastra-flow.js?v={v("assets/v3/periastra-flow.js")}"></script>'
         f'\n  <script defer src="assets/v3/coolops.js?v={v("assets/v3/coolops.js")}"></script>'
+        f'\n  <script defer src="assets/v3/coolops-cad3d.js?v={v("assets/v3/coolops-cad3d.js")}"></script>'
         f'{extra_css}'
     )
 
     page(
         "coolops.html",
         body,
-        title=f"Periastra CoolOps — AI Data-Center Liquid-Cooling & Grid-TOU Co-Optimizer | {NAME}",
-        description="Physics-exact AI data-center liquid-cooling, silicon-leakage, and grid-TOU co-optimizer delivering $1.5M-$3.6M/yr savings per 400-rack campus with certified 180s N+1 pump-trip survival.",
+        title=f"Periastra CoolOps — 3D CAD, CHT-FVM & AI Data-Center Liquid-Cooling Co-Optimizer | {NAME}",
+        description="Watertight 3D CAD & CHT-FVM validated AI data-center liquid-cooling (PG25), silicon-leakage, and grid-TOU co-optimizer delivering $1.87M-$5.61M/yr savings per 400-rack campus with 0/140,160 N+1 pump-trip failures.",
         active="lab",
         og_image="assets/og-lab.png",
         extra=extra,

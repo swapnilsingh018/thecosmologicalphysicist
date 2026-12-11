@@ -79,7 +79,7 @@ def render_how_it_works(product_id: str) -> str:
                 """,
                 "2. Exact Coupled Physics Solve",
                 "Damped 2×2 Newton–Raphson closes Gnielinski cold-plate convection, microchannel fouling, exponential CMOS leakage, and 2^(ΔT/10) HBM4 refresh to machine precision.",
-                "Q_in(T_j, T_hbm) == m_dot·c_p·ΔT  (err ≤ 4.09e-16)",
+                "Q_in(T_j, T_hbm) == m_dot·c_p·ΔT  (err ≤ 4.07e-16)",
             ),
             _card(
                 "Step 03",
@@ -96,7 +96,7 @@ def render_how_it_works(product_id: str) -> str:
                 """,
                 "3. Certified 180s Fault Gate",
                 "Before approving any setpoint, an exact RK2 transient ODE simulates an instantaneous 1-of-3 CDU pump failure. Any setpoint that breaches 85 °C HBM4 within 180 seconds is rejected.",
-                "0 / 105,120 N+1 fail hrs (vs 70,080 Warm-Water)",
+                "0 / 140,160 N+1 fail hrs (vs 105,120 Warm-Water)",
             ),
             _card(
                 "Step 04",
@@ -116,7 +116,7 @@ def render_how_it_works(product_id: str) -> str:
                 """,
                 "4. Grid-TOU Arbitrage & Sign-Off",
                 "Pre-charges thermal energy storage during cheap off-peak tariffs, shaves peak chiller power during heatwaves, and signs every BMS/Redfish command with a canonical SHA-256 receipt.",
-                "$1.5M–$3.6M/yr saved · 8.7–8.8 mo payback",
+                "$1.87M–$5.61M/yr saved · 5.6 mo best payback",
             ),
         ]
 
