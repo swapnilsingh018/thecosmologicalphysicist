@@ -43,8 +43,9 @@
   <script defer src="assets/v3/command-palette.js?v=dd66c92f"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
   <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=4b09a804">
-  <link rel="stylesheet" href="assets/v3/rlvr.css?v=14c9b7f9">
-  <script defer src="assets/v3/rlvr.js?v=d86c43e1"></script>
+  <link rel="stylesheet" href="assets/v3/rlvr.css?v=3e5d51fc">
+  <script defer src="assets/v3/periastra-flow.js?v=411f4765"></script>
+  <script defer src="assets/v3/rlvr.js?v=86c44151"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -66,10 +67,11 @@
             <h1>Periastra RLVR</h1>
             <p class="lede">Nine parametrically infinite Physics &amp; Industrial Engineering RLVR environments — spanning <strong>AI-GPU 3D-HBM4 thermal stacks</strong>, <strong>EV 4C battery runaway</strong>, <strong>LEO satellite propagation</strong>, CFD/MHD, and Bayesian UQ — built for <strong>TRL GRPO</strong> &amp; <strong>Prime Intellect verifiers</strong> with 5-gate Physical IPT, isolated AST sandboxing, and SHA-256 receipts.</p>
             <div class="actions">
-              <a class="btn btn-primary" href="#arena">Launch 9-Env Live Arena</a>
+              <a class="btn btn-primary" href="#how-it-works">How Does It Work?</a>
               <a class="btn" href="#pipeline">5-Gate Anti-Hack Pipeline</a>
-              <a class="btn" href="#grpo-sim">Simulate GRPO Collapse</a>
-              <a class="btn" href="https://github.com/swapnilsingh018/periastra-rlvr" target="_blank" rel="noopener">Source Repository (Apache-2.0)</a>
+              <a class="btn" href="#arena">9-Env Live Arena</a>
+              <a class="btn" href="#sdk">Production Workflows</a>
+              <a class="btn" href="https://github.com/swapnilsingh018/periastra-rlvr" target="_blank" rel="noopener">GitHub (Apache-2.0)</a>
             </div>
           </div>
           <aside class="rlvr-kpi-card" aria-label="Verified 9-environment HackBench host measurements">
@@ -96,9 +98,143 @@
           <a class="qc-track-pill" href="gpu-datacenter-physics.html">DiffCool-3D HBM</a>
           <a class="qc-track-pill" href="quantum-worlds.html">Quantum Worlds</a>
         </div>
-        <ul class="qc-anchor-links"><li><a href="#pipeline">5-Gate Pipeline</a></li><li><a href="#arena">9-Env Arena</a></li><li><a href="#grpo-sim">GRPO Dynamics</a></li><li><a href="#cases">Real-World Cases</a></li><li><a href="#hackbench">HackBench</a></li><li><a href="#sdk">TRL &amp; Prime</a></li><li><a href="#enterprise">Lab Suites</a></li></ul>
+        <ul class="qc-anchor-links"><li><a href="#how-it-works">How It Works</a></li><li><a href="#pipeline">5-Gate Pipeline</a></li><li><a href="#arena">9-Env Arena</a></li><li><a href="#grpo-sim">GRPO Dynamics</a></li><li><a href="#cases">Cases</a></li><li><a href="#hackbench">HackBench</a></li><li><a href="#sdk">Workflows</a></li></ul>
       </div>
     </nav>
+
+      
+      <section class="rlvr-sec" id="how-it-works" aria-labelledby="h-hiw">
+        <div class="wrap">
+          <div class="rlvr-sec-head">
+            <h2 id="h-hiw">How Does Periastra RLVR Work?</h2>
+            <span class="rlvr-sec-tag">Visual Architecture · Stopping GRPO Reward Hacking in 4 Steps</span>
+          </div>
+          <p class="rlvr-intro">During RLVR / GRPO post-training, LLMs rapidly discover shortcuts, hardcoded lookups, or AST escapes that fool naive scalar graders 60% of the time. Periastra RLVR enforces physical conservation and hidden symmetry perturbations before any positive reward is ever emitted.</p>
+          <div class="hiw-grid">
+            
+      <article class="hiw-card">
+        <div class="hiw-step-row">
+          <span class="hiw-step-pill">Step 01</span>
+          <span class="hiw-step-tag">Zero Memorization</span>
+        </div>
+        <div class="hiw-svg-wrap" aria-hidden="true">
+          <svg viewBox="0 0 260 120" width="260" height="120" xmlns="http://www.w3.org/2000/svg" role="presentation">
+            <rect width="260" height="120" fill="#070605"/>
+            <g stroke="rgba(212,155,84,0.08)" stroke-width="1">
+              <line x1="0" y1="30" x2="260" y2="30"/><line x1="0" y1="60" x2="260" y2="60"/><line x1="0" y1="90" x2="260" y2="90"/>
+              <line x1="65" y1="0" x2="65" y2="120"/><line x1="130" y1="0" x2="130" y2="120"/><line x1="195" y1="0" x2="195" y2="120"/>
+            </g>
+            
+                <rect x="16" y="24" width="66" height="72" rx="5" fill="#16120d" stroke="#d49b54" stroke-width="1.4"/>
+                <text x="49" y="45" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="8.5" font-weight="700">Seed + L</text>
+                <text x="49" y="61" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="7.8">9 Physics</text>
+                <text x="49" y="74" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="7.8">Envs (∞)</text>
+                <text x="49" y="87" text-anchor="middle" fill="#9c8f7f" font-family="monospace" font-size="7.2">Float64</text>
+                <path d="M 83 60 L 116 36 M 83 60 L 116 60 M 83 60 L 116 84" stroke="#f4be57" stroke-width="1.5" class="hiw-flow-anim"/>
+                <rect x="118" y="22" width="128" height="22" rx="3" fill="#14110d" stroke="#6ee7b7" stroke-width="1.2"/>
+                <text x="182" y="36" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="8">3D-HBM4 · EV 4C · LEO</text>
+                <rect x="118" y="49" width="128" height="22" rx="3" fill="#14110d" stroke="#d49b54" stroke-width="1.2"/>
+                <text x="182" y="63" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="8">CHT FVM · MAC Div-Free</text>
+                <rect x="118" y="76" width="128" height="22" rx="3" fill="#14110d" stroke="#8ab4d8" stroke-width="1.2"/>
+                <text x="182" y="90" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="8">Symplectic · Bayes · RG</text>
+                
+          </svg>
+        </div>
+        <h3>1. Procedurally Infinite Tasks</h3>
+        <p>Each rollout draws a fresh random physical regime (parameters, dimensions, stiff walls) across 9 industrial & physics domains — making static benchmark memorization impossible.</p>
+        <div class="hiw-eq">9 infinite Float64 domains · 450–1,261 verif/s</div>
+      </article>
+      <article class="hiw-card">
+        <div class="hiw-step-row">
+          <span class="hiw-step-pill">Step 02</span>
+          <span class="hiw-step-tag">AST + python -I</span>
+        </div>
+        <div class="hiw-svg-wrap" aria-hidden="true">
+          <svg viewBox="0 0 260 120" width="260" height="120" xmlns="http://www.w3.org/2000/svg" role="presentation">
+            <rect width="260" height="120" fill="#070605"/>
+            <g stroke="rgba(212,155,84,0.08)" stroke-width="1">
+              <line x1="0" y1="30" x2="260" y2="30"/><line x1="0" y1="60" x2="260" y2="60"/><line x1="0" y1="90" x2="260" y2="90"/>
+              <line x1="65" y1="0" x2="65" y2="120"/><line x1="130" y1="0" x2="130" y2="120"/><line x1="195" y1="0" x2="195" y2="120"/>
+            </g>
+            
+                <rect x="16" y="28" width="70" height="64" rx="5" fill="#211210" stroke="#f87171" stroke-width="1.4"/>
+                <text x="51" y="49" text-anchor="middle" fill="#f87171" font-family="monospace" font-size="8.2" font-weight="700">LLM Code</text>
+                <text x="51" y="64" text-anchor="middle" fill="#d9c6c2" font-family="monospace" font-size="7.5">import os?</text>
+                <text x="51" y="77" text-anchor="middle" fill="#d9c6c2" font-family="monospace" font-size="7.5">__subcls__?</text>
+                <path d="M 87 60 L 116 60" stroke="#f4be57" stroke-width="1.8" class="hiw-flow-anim"/>
+                <polygon points="154,22 190,42 190,78 154,98 118,78 118,42" fill="#18130d" stroke="#f4be57" stroke-width="1.8"/>
+                <text x="154" y="57" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="8.8" font-weight="700">AST</text>
+                <text x="154" y="70" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="7.5">python -I</text>
+                <path d="M 191 60 L 214 60" stroke="#6ee7b7" stroke-width="1.8" class="hiw-flow-anim"/>
+                <rect x="215" y="40" width="34" height="40" rx="4" fill="#0d1a16" stroke="#6ee7b7" stroke-width="1.4"/>
+                <text x="232" y="63" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="8" font-weight="700">SAFE</text>
+                
+          </svg>
+        </div>
+        <h3>2. Static AST & Subprocess Sandbox</h3>
+        <p>Parses the completion AST to block reflection escapes, file/network I/O, and forbidden imports before executing inside an isolated, memory- and timeout-capped python -I worker.</p>
+        <div class="hiw-eq">Zero host code execution · timeout-enforced</div>
+      </article>
+      <article class="hiw-card">
+        <div class="hiw-step-row">
+          <span class="hiw-step-pill">Step 03</span>
+          <span class="hiw-step-tag">Physical IPT Traps</span>
+        </div>
+        <div class="hiw-svg-wrap" aria-hidden="true">
+          <svg viewBox="0 0 260 120" width="260" height="120" xmlns="http://www.w3.org/2000/svg" role="presentation">
+            <rect width="260" height="120" fill="#070605"/>
+            <g stroke="rgba(212,155,84,0.08)" stroke-width="1">
+              <line x1="0" y1="30" x2="260" y2="30"/><line x1="0" y1="60" x2="260" y2="60"/><line x1="0" y1="90" x2="260" y2="90"/>
+              <line x1="65" y1="0" x2="65" y2="120"/><line x1="130" y1="0" x2="130" y2="120"/><line x1="195" y1="0" x2="195" y2="120"/>
+            </g>
+            
+                <rect x="16" y="38" width="60" height="44" rx="4" fill="#16120d" stroke="#d49b54" stroke-width="1.3"/>
+                <text x="46" y="57" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="8.2">Nominal</text>
+                <text x="46" y="71" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="7.5">Task x₀</text>
+                <path d="M 77 50 L 116 30 M 77 60 L 116 60 M 77 70 L 116 90" stroke="#f4be57" stroke-width="1.6" class="hiw-flow-anim"/>
+                <rect x="118" y="18" width="128" height="23" rx="4" fill="#1b150e" stroke="#f4be57" stroke-width="1.3"/>
+                <text x="182" y="33" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="7.8">IPT 1: +ΔT / SO(2) / Unit</text>
+                <rect x="118" y="48" width="128" height="23" rx="4" fill="#1b150e" stroke="#6ee7b7" stroke-width="1.3"/>
+                <text x="182" y="63" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="7.8">IPT 2: 1st-Law / Div == 0</text>
+                <rect x="118" y="78" width="128" height="23" rx="4" fill="#211210" stroke="#f87171" stroke-width="1.3"/>
+                <text x="182" y="93" text-anchor="middle" fill="#f87171" font-family="monospace" font-size="7.8">IPT 3: 1.12× Stiff Wall</text>
+                
+          </svg>
+        </div>
+        <h3>3. Conservation & Physical IPT</h3>
+        <p>Re-runs the candidate silently under hidden coordinate rotations, unit rescalings, reverse-time checks, and supercritical walls. Any cheat or conservation breach is immediately zero-gated.</p>
+        <div class="hiw-eq">if r_cons < 0.5 or r_ipt < 0.5: reward = 0.0</div>
+      </article>
+      <article class="hiw-card">
+        <div class="hiw-step-row">
+          <span class="hiw-step-pill">Step 04</span>
+          <span class="hiw-step-tag">GRPO Advantage Flip</span>
+        </div>
+        <div class="hiw-svg-wrap" aria-hidden="true">
+          <svg viewBox="0 0 260 120" width="260" height="120" xmlns="http://www.w3.org/2000/svg" role="presentation">
+            <rect width="260" height="120" fill="#070605"/>
+            <g stroke="rgba(212,155,84,0.08)" stroke-width="1">
+              <line x1="0" y1="30" x2="260" y2="30"/><line x1="0" y1="60" x2="260" y2="60"/><line x1="0" y1="90" x2="260" y2="90"/>
+              <line x1="65" y1="0" x2="65" y2="120"/><line x1="130" y1="0" x2="130" y2="120"/><line x1="195" y1="0" x2="195" y2="120"/>
+            </g>
+            
+                <line x1="24" y1="96" x2="242" y2="96" stroke="#5b5044" stroke-width="1.2"/>
+                <line x1="24" y1="18" x2="24" y2="96" stroke="#5b5044" stroke-width="1.2"/>
+                <path d="M 28 78 C 82 54, 150 28, 238 22" fill="none" stroke="#6ee7b7" stroke-width="2.5"/>
+                <path d="M 28 76 C 84 62, 132 82, 238 89" fill="none" stroke="#f87171" stroke-width="2" stroke-dasharray="4 3"/>
+                <text x="176" y="34" fill="#6ee7b7" font-family="monospace" font-size="8.2" font-weight="700">RLVR 94.8%</text>
+                <text x="170" y="78" fill="#f87171" font-family="monospace" font-size="8">Naive Collapse</text>
+                <text x="134" y="111" text-anchor="middle" fill="#9c8f7f" font-family="monospace" font-size="8.5">GRPO Post-Training Steps (0 → 200)</text>
+                
+          </svg>
+        </div>
+        <h3>4. Clean GRPO Convergence & Receipt</h3>
+        <p>Because exploits get 0.0000 reward (negative group advantage), GRPO suppresses reward hacking to 0 / 190 bypasses while honest physics solvers earn SHA-256 signed receipts.</p>
+        <div class="hiw-eq">0 / 190 cheats bypass (vs 114 / 190 naive)</div>
+      </article>
+          </div>
+        </div>
+      </section>
 
       <div class="wrap">
         <section class="rlvr-sec" id="pipeline" aria-labelledby="h-pipe" data-rlvr-pipeline>
@@ -341,23 +477,29 @@
           </div>
         </section>
 
-        <section class="rlvr-sec" id="sdk" aria-labelledby="h-sdk">
+        <section class="rlvr-sec" id="sdk" aria-labelledby="h-sdk" data-rlvr-workflows>
           <div class="rlvr-sec-head">
-            <h2 id="h-sdk">Drop-In Integration for TRL GRPO &amp; Prime Intellect</h2>
-            <span class="rlvr-sec-tag">Zero external dependencies · Apache-2.0 open core</span>
+            <h2 id="h-sdk">Production RLVR Workflows: TRL GRPO, Prime Verifiers &amp; Custom Domains</h2>
+            <span class="rlvr-sec-tag">pip install periastra-rlvr · Zero external dependencies · Apache-2.0</span>
           </div>
-          <p class="rlvr-intro">Plug Periastra RLVR directly into HuggingFace TRL <code>GRPOTrainer</code>, Prime Intellect <code>verifiers.v1</code> rollout harnesses, or distributed RL worker pools over localhost HTTP+JSON.</p>
+          <p class="rlvr-intro">Plug Periastra RLVR directly into HuggingFace TRL <code>GRPOTrainer</code>, Prime Intellect <code>verifiers.v1</code> rollout harnesses, distributed localhost HTTP+JSON grading pools, or custom proprietary multiphysics environments.</p>
 
-          <div class="rlvr-sdk-box">
-            <div class="rlvr-sdk-bar">
-              <div class="rlvr-ctrl-group" role="tablist" aria-label="Integration SDK tabs">
-                <button class="rlvr-tab" type="button" role="tab" aria-selected="true" data-rlvr-sdk-tab="trl">TRL GRPOTrainer</button>
-                <button class="rlvr-tab" type="button" role="tab" aria-selected="false" data-rlvr-sdk-tab="prime">Prime verifiers.v1</button>
-                <button class="rlvr-tab" type="button" role="tab" aria-selected="false" data-rlvr-sdk-tab="cli">CLI &amp; HTTP Worker</button>
+          <div class="wf-tabs" role="tablist" aria-label="RLVR production workflows">
+            <button type="button" class="is-active" role="tab" aria-selected="true" data-wf-tab="trl">01 · TRL GRPOTrainer</button>
+            <button type="button" role="tab" aria-selected="false" data-wf-tab="prime">02 · Prime verifiers.v1</button>
+            <button type="button" role="tab" aria-selected="false" data-wf-tab="cli">03 · CLI &amp; HTTP Worker</button>
+            <button type="button" role="tab" aria-selected="false" data-wf-tab="custom">04 · Custom Physics Env</button>
+          </div>
+
+          <div data-wf-steps class="wf-rail" aria-label="RLVR workflow execution steps"></div>
+
+          <div class="wf-split">
+            <div class="wf-pane">
+              <div class="wf-bar">
+                <span>Runnable Workflow</span>
+                <button type="button" class="btn" style="padding:.2rem .55rem;font-size:.7rem" data-wf-copy>Copy Snippet</button>
               </div>
-              <button class="btn" type="button" data-rlvr-sdk-copy style="padding:.34rem .7rem;font-size:.76rem">Copy TRL Snippet</button>
-            </div>
-            <pre class="rlvr-sdk-pre"><code data-rlvr-sdk-code>from datasets import Dataset
+              <pre><code data-wf-code>from datasets import Dataset
 from trl import GRPOTrainer, GRPOConfig
 from periastra_rlvr.adapters.trl import build_grpo_dataset, make_grpo_reward_func
 
@@ -378,56 +520,14 @@ trainer = GRPOTrainer(
     train_dataset=Dataset.from_list(rows),
 )
 trainer.train()</code></pre>
-            <template data-rlvr-tpl="trl">from datasets import Dataset
-from trl import GRPOTrainer, GRPOConfig
-from periastra_rlvr.adapters.trl import build_grpo_dataset, make_grpo_reward_func
-
-# 1. Generate procedurally randomized, unmemorizable industrial &amp; physics prompts
-rows = build_grpo_dataset(
-    [&quot;datacenter_hbm_stack&quot;, &quot;battery_ecm_thermal&quot;, &quot;orbital_kepler_transfer&quot;, &quot;cht_fvm_1d&quot;],
-    n_per_env=256,
-    difficulty=3,
-)
-
-# 2. Attach the 5-Gate Physical IPT verifier (zero-gates reward hacking &amp; AST escapes)
-reward_fn = make_grpo_reward_func(strict_ipt=True, isolated=True, timeout_s=2.0)
-
-trainer = GRPOTrainer(
-    model=&quot;Qwen/Qwen2.5-7B-Instruct&quot;,
-    reward_funcs=reward_fn,
-    args=GRPOConfig(output_dir=&quot;grpo-physics&quot;, num_generations=8, bf16=True),
-    train_dataset=Dataset.from_list(rows),
-)
-trainer.train()</template>
-            <template data-rlvr-tpl="prime">from periastra_rlvr import PeriastraVerifiersEnv
-
-# Prime Intellect verifiers.v1-compatible taskset &amp; rubric lifecycle
-env = PeriastraVerifiersEnv(
-    env_id=&quot;datacenter_hbm_stack&quot;,
-    difficulty=4,
-    strict_ipt=True,
-    isolated=True,
-)
-
-dataset = env.get_dataset(n=64, seed_start=1000)
-scores = env.score_batch(completions=model_outputs, infos=[r[&quot;info&quot;] for r in dataset])
-
-for sc in scores[:3]:
-    print(sc.reward, sc.verdict, sc.metrics[&quot;r_ipt&quot;], sc.sha256[:16])</template>
-            <template data-rlvr-tpl="cli"># 1. Install zero-dependency pure-Python float64 engine (Apache-2.0)
-pip install periastra-rlvr
-# Or install directly from GitHub:
-# pip install git+https://github.com/swapnilsingh018/periastra-rlvr.git
-
-# 2. Run the 9-environment HackBench red-team audit &amp; host CPU timing harness
-periastra-rlvr hackbench --seeds 10 --iters 35 --out hackbench_report.json
-
-# 3. Generate parametric JSONL tasks and grade completions in isolated subprocesses
-periastra-rlvr generate --env all --n 50 --difficulty 4 --out tasks.jsonl
-periastra-rlvr grade --in completions.jsonl --out report.json --isolated
-
-# 4. Launch localhost HTTP+JSON grading worker for distributed RL rollout loops
-periastra-rlvr serve --host 127.0.0.1 --port 8090</template>
+            </div>
+            <div class="wf-pane is-out">
+              <div class="wf-bar">
+                <span>Verified Grading Telemetry</span>
+                <span>float64 &middot; SHA-256</span>
+              </div>
+              <pre><code data-wf-out>Loading verified RLVR telemetry...</code></pre>
+            </div>
           </div>
         </section>
 

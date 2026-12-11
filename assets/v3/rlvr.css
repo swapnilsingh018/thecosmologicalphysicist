@@ -640,11 +640,15 @@
   font: 400 .76rem/1.4 var(--mono);
   color: var(--ink-2);
 }
-#rlvr-pipe-cv {
+#rlvr-pipe-cv,
+#pnn-pipe-cv,
+#co-pipe-cv,
+#gd-pipe-cv {
   width: 100%;
-  height: 290px;
+  height: auto;
+  min-height: 280px;
   display: block;
-  border-radius: 2px;
+  border-radius: 6px;
   cursor: pointer;
   border: 1px solid var(--rule);
   background: #090807;
@@ -656,11 +660,13 @@
   background: var(--surface-2);
   border: 1px solid var(--rule-2);
   border-left: 2px solid var(--disk);
+  min-width: 0;
 }
 .rlvr-inspector h3 {
   margin: 0 0 .35rem;
   font: 500 .98rem/1.3 var(--serif);
   color: var(--disk);
+  overflow-wrap: break-word;
 }
 .rlvr-inspector code {
   display: block;
@@ -672,6 +678,7 @@
   border: 1px solid rgba(87, 191, 161, .28);
   margin: .45rem 0;
   overflow-x: auto;
+  max-width: 100%;
 }
 .rlvr-inspector p {
   margin: 0;
@@ -682,3 +689,207 @@
   background: #14110e;
   color: #8ce5be;
 }
+
+/* ==========================================================================
+ * Graphical "How Does It Work?" Architectural Cards (.hiw-*)
+ * ========================================================================== */
+.hiw-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1.05rem;
+  margin-top: 1.15rem;
+}
+@media (max-width: 1080px) {
+  .hiw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .hiw-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+.hiw-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: linear-gradient(165deg, rgba(20, 16, 12, .96) 0%, rgba(11, 9, 8, .98) 100%);
+  border: 1px solid rgba(212, 155, 84, .24);
+  border-top: 2px solid var(--disk);
+  border-radius: 6px;
+  padding: 1rem 1.05rem 1.05rem;
+  transition: border-color .18s ease, transform .18s ease, box-shadow .18s ease;
+}
+.hiw-card:hover {
+  border-color: rgba(244, 190, 87, .55);
+  transform: translateY(-2px);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, .35);
+}
+.hiw-step-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+  margin-bottom: .65rem;
+}
+.hiw-step-pill {
+  font: 700 .68rem/1.1 var(--mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--disk);
+  padding: .22rem .5rem;
+  border-radius: 3px;
+  background: rgba(244, 190, 87, .12);
+  border: 1px solid rgba(244, 190, 87, .32);
+  white-space: nowrap;
+}
+.hiw-step-tag {
+  font: 500 .68rem/1.2 var(--mono);
+  color: var(--ink-3);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.hiw-svg-wrap {
+  background: #070605;
+  border: 1px solid rgba(212, 155, 84, .18);
+  border-radius: 5px;
+  padding: .35rem;
+  margin-bottom: .8rem;
+  overflow: hidden;
+}
+.hiw-svg-wrap svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.hiw-card h3 {
+  margin: 0 0 .4rem;
+  font: 500 1.04rem/1.25 var(--serif);
+  color: #f7f1e6;
+  overflow-wrap: break-word;
+}
+.hiw-card p {
+  margin: 0 0 .85rem;
+  font: 400 .83rem/1.55 var(--sans);
+  color: var(--ink-2);
+  overflow-wrap: break-word;
+}
+.hiw-eq {
+  margin-top: auto;
+  padding: .45rem .6rem;
+  border-radius: 4px;
+  background: rgba(7, 6, 5, .92);
+  border: 1px solid rgba(87, 191, 161, .28);
+  font: 500 .71rem/1.38 var(--mono);
+  color: #6ee7b7;
+  overflow-wrap: anywhere;
+}
+@keyframes hiwDash {
+  to { stroke-dashoffset: -28; }
+}
+.hiw-flow-anim {
+  stroke-dasharray: 5 4;
+  animation: hiwDash 1.9s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hiw-flow-anim { animation: none; }
+}
+:root[data-theme="light"] .hiw-card {
+  background: linear-gradient(165deg, #fbf8f1 0%, #f3ece0 100%);
+  border-color: rgba(168, 114, 34, .28);
+}
+:root[data-theme="light"] .hiw-card h3 { color: #1b1611; }
+:root[data-theme="light"] .hiw-eq { background: #14110e; color: #8ce5be; }
+
+/* ==========================================================================
+ * Shared Production Workflow Switcher (.wf-*) — Zero Overflow / Zero Overlap
+ * ========================================================================== */
+.wf-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+  margin-bottom: .9rem;
+}
+.wf-tabs button {
+  appearance: none;
+  font: 500 .75rem/1.2 var(--mono);
+  padding: .45rem .78rem;
+  border-radius: 5px;
+  border: 1px solid rgba(212, 155, 84, .30);
+  background: rgba(212, 155, 84, .06);
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.wf-tabs button:hover {
+  background: rgba(212, 155, 84, .18);
+  color: var(--ink);
+}
+.wf-tabs button.is-active {
+  background: rgba(244, 190, 87, .22);
+  border-color: #f4be57;
+  color: #fff5dc;
+}
+:root[data-theme="light"] .wf-tabs button.is-active {
+  color: #5c3a00;
+  background: rgba(212, 155, 84, .22);
+}
+.wf-rail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .45rem .6rem;
+  margin: 0 0 1rem;
+  padding: .72rem .95rem;
+  border-radius: 7px;
+  background: rgba(19, 16, 13, .92);
+  border: 1px solid rgba(212, 155, 84, .22);
+}
+.wf-step {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font: 500 .75rem/1.3 var(--mono);
+  color: #f4be57;
+  max-width: 100%;
+}
+.wf-step i {
+  font-style: normal;
+  color: var(--ink-3);
+}
+.wf-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+@media (max-width: 900px) {
+  .wf-split { grid-template-columns: minmax(0, 1fr); }
+}
+.wf-pane {
+  min-width: 0;
+  background: #090807;
+  border: 1px solid rgba(212, 155, 84, .22);
+  border-radius: 8px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.wf-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .5rem;
+  padding: .5rem .85rem;
+  background: rgba(212, 155, 84, .08);
+  border-bottom: 1px solid rgba(212, 155, 84, .18);
+  font: 500 .73rem/1.2 var(--mono);
+  color: #d49b54;
+}
+.wf-pane pre {
+  margin: 0;
+  padding: .95rem;
+  font: 400 .75rem/1.5 var(--mono);
+  overflow-x: auto;
+  color: #efe4d4;
+  flex: 1;
+}
+.wf-pane.is-out pre { color: #6ee7b7; }

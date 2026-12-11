@@ -1,4 +1,6 @@
 from .common import *
+from .common import _quantum_portal_bar
+from .how_it_works import render_how_it_works
 
 
 def build_lawbench():
@@ -108,9 +110,51 @@ periastra-guard serve --host 127.0.0.1 --port 8080"""
           <h1 id="lb-h">Periastra Guard &amp; LawBench</h1>
           <p class="lede" style="max-width:62ch;margin-top:.55rem">Double-precision conservation projectors, distribution-free conformal escalation gates, and cryptographically signed verification receipts for neural PDE surrogates and automated engineering workflows.</p>
           <div class="actions" style="margin-top:1.15rem">
-            <a class="btn btn-primary" href="{gh_pkg}">Source Repository (Apache-2.0)</a>
-            <a class="btn" href="lab.html">Periastra Labs</a>
-            <a class="btn" href="contact.html#inquire">Technical Licensing</a>
+            <a class="btn btn-primary" href="#how-it-works">How Does It Work?</a>
+            <a class="btn" href="#architecture">Live Firewall Pipeline</a>
+            <a class="btn" href="#sdk-h">Production Workflows</a>
+            <a class="btn" href="{gh_pkg}">Source Repository (Apache-2.0)</a>
+          </div>
+        </div>
+      </section>
+      {_quantum_portal_bar("lawbench", '<li><a href="#how-it-works">How It Works</a></li><li><a href="#architecture">Pipeline</a></li><li><a href="#arena-h">2D Workbench</a></li><li><a href="#cpu-bench">CPU Bench</a></li><li><a href="#byod-tool">BYOD</a></li><li><a href="#sdk-h">Workflows</a></li>')}
+
+      {render_how_it_works("guard")}
+
+      <section class="rlvr-sec" id="architecture" aria-labelledby="h-gd-arch" data-gd-pipeline>
+        <div class="wrap">
+          <div class="rlvr-sec-head">
+            <h2 id="h-gd-arch">Live Conservation Firewall Pipeline: Intercept, Project, Gate &amp; Sign</h2>
+            <span class="rlvr-sec-tag">Interactive 6-Stage Runtime · Click Any Stage to Inspect Kernels &amp; Guarantees</span>
+          </div>
+          <p class="rlvr-intro">Trace how unconstrained PyTorch or FNO fields pass through Periastra Guard's float64 Dykstra / MAC-curl projection kernels and 3-channel split-conformal firewall before returning a <strong>495&times; Certified Field + SHA-256 Receipt (05A)</strong> or auto-escalating to <strong>Compiled C++17 / OpenFOAM Fallback (05B)</strong>.</p>
+
+          <div class="rlvr-pipe-shell">
+            <div class="rlvr-pipe-top">
+              <div class="rlvr-pipe-tabs">
+                <button type="button" class="is-active" data-gd-pipe-mode="auto">Auto Mixed Fields</button>
+                <button type="button" data-gd-pipe-mode="id">Inject In-Envelope Field</button>
+                <button type="button" data-gd-pipe-mode="ood">Inject OOD Excursion / Drift</button>
+              </div>
+              <span id="gd-pipe-status" class="rlvr-pipe-status">Live Guard Firewall &rarr; Enforcing 10⁻¹³% enthalpy &amp; 10⁻¹⁷ divergence on every inference</span>
+            </div>
+
+            <canvas id="gd-pipe-cv" aria-label="Animated 6-stage Periastra Guard conservation-law runtime pipeline"></canvas>
+
+            <div class="rlvr-pipe-tabs" style="margin:.85rem 0 0">
+              <button type="button" data-gd-stage-btn="0">01 · Raw Neural Field</button>
+              <button type="button" class="is-active" data-gd-stage-btn="1">02 · Dykstra / MAC Curl</button>
+              <button type="button" data-gd-stage-btn="2">03 · 3-Channel Trust Score</button>
+              <button type="button" data-gd-stage-btn="3">04 · Conformal Firewall</button>
+              <button type="button" data-gd-stage-btn="4">05A · Certified Fast Return</button>
+              <button type="button" data-gd-stage-btn="5">05B · C++/FVM Escalation</button>
+            </div>
+
+            <div class="rlvr-inspector">
+              <h3 id="gd-stage-title">Stage 02 · Double-Precision Dykstra Enthalpy &amp; Staggered 2D MAC Curl Projection</h3>
+              <code id="gd-stage-math">y* = Dykstra(A y = b, y &ge; T_min)  |  (u, v) = curl_MAC(&psi;)  &rArr;  div_h(u, v) = 2.7&times;10⁻¹⁷</code>
+              <p id="gd-stage-meta">Disables fp16/bf16 autocast inside projection to lock First-Law balance to 1.26&times;10⁻¹³% and solenoidal divergence to 2.7&times;10⁻¹⁷ while cutting Cryo OOD RMSE by 28.5%.</p>
+            </div>
           </div>
         </div>
       </section>
@@ -416,18 +460,34 @@ periastra-guard serve --host 127.0.0.1 --port 8080"""
             <li><strong>1-Bit Receipt Forgery</strong><span>Single-bit mutation on any JSON field fails SHA-256 verification</span></li>
             <li><strong>1,000-Query Burst Load</strong><span>Mixed ID/OOD sweep maintains &lt; 10⁻⁹ conservation without leakage</span></li>
           </ul>
-          <div class="lb-tabs" role="tablist" aria-label="Select integration stack" style="margin-top:.5rem">
-            <button type="button" class="lb-tab" role="tab" aria-selected="true" data-sdk-tab="python">Python Core Runtime</button>
-            <button type="button" class="lb-tab" role="tab" aria-selected="false" data-sdk-tab="torch">PyTorch GPU Layers</button>
-            <button type="button" class="lb-tab" role="tab" aria-selected="false" data-sdk-tab="cli">CLI &amp; Local HTTP API</button>
+          <div data-gd-workflows style="margin-top:1.1rem">
+            <div class="wf-tabs" role="tablist" aria-label="Select integration stack">
+              <button type="button" class="is-active" role="tab" aria-selected="true" data-wf-tab="python">01 · Python Core Runtime</button>
+              <button type="button" role="tab" aria-selected="false" data-wf-tab="torch">02 · PyTorch GPU Layers</button>
+              <button type="button" role="tab" aria-selected="false" data-wf-tab="cli">03 · CLI &amp; Local HTTP API</button>
+              <button type="button" role="tab" aria-selected="false" data-wf-tab="sidecar">04 · OpenFOAM / CI Gate</button>
+            </div>
+            <div data-wf-steps class="wf-rail" aria-label="Guard workflow steps"></div>
+            <div class="wf-split">
+              <div class="wf-pane">
+                <div class="wf-bar">
+                  <span>Runnable Integration Workflow</span>
+                  <button type="button" class="btn" style="padding:.2rem .55rem;font-size:.7rem" data-wf-copy>Copy Snippet</button>
+                </div>
+                <pre><code data-wf-code>{e(sdk_code)}</code></pre>
+              </div>
+              <div class="wf-pane is-out">
+                <div class="wf-bar">
+                  <span>Verified Firewall Telemetry</span>
+                  <span>float64 &middot; SHA-256</span>
+                </div>
+                <pre><code data-wf-out>Loading verified Guard telemetry...</code></pre>
+              </div>
+            </div>
           </div>
-          <pre class="lb-code" data-lb-sdk>{e(sdk_code)}</pre>
-          <template data-sdk-code="python">{e(sdk_code)}</template>
-          <template data-sdk-code="torch">{e(torch_code)}</template>
-          <template data-sdk-code="cli">{e(cli_code)}</template>
           <div class="actions" style="margin-top:1rem">
-            <button type="button" class="btn btn-primary" data-lb-copy-sdk>Copy Python Example</button>
-            <a class="btn" href="{gh_pkg}">Inspect on GitHub</a>
+            <a class="btn btn-primary" href="{gh_pkg}">Inspect periastra-guard on GitHub</a>
+            <a class="btn" href="contact.html#inquire">Scope Technical Pilot</a>
           </div>
         </section>
 
@@ -457,5 +517,10 @@ periastra-guard serve --host 127.0.0.1 --port 8080"""
         description="Periastra Guard & LawBench: double-precision conservation-law projectors, split-conformal escalation gates, and verifiable multiphysics benchmarks audited across 646 FVM runs.",
         active="lab",
         og_image="assets/og-lawbench.png",
-        extra='\n  <script defer src="assets/v3/lawbench.js?v=' + v("assets/v3/lawbench.js") + '"></script>',
+        extra=(
+            '\n  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=' + v("assets/v3/quantum-cfd.css") + '">'
+            '\n  <link rel="stylesheet" href="assets/v3/rlvr.css?v=' + v("assets/v3/rlvr.css") + '">'
+            '\n  <script defer src="assets/v3/periastra-flow.js?v=' + v("assets/v3/periastra-flow.js") + '"></script>'
+            '\n  <script defer src="assets/v3/lawbench.js?v=' + v("assets/v3/lawbench.js") + '"></script>'
+        ),
     )

@@ -227,19 +227,22 @@
     });
     ctx.stroke();
 
-    // Pins for Legacy, Warm, Periastra Optimum
+    // Pins for Legacy, Warm, Periastra Optimum (clamped inside bounds so labels never clip or overlap)
     const pin = (st, col, lbl, dy) => {
       const x = xOf(st.tSup), y = yOf(st.costPflop);
       ctx.fillStyle = col; ctx.beginPath(); ctx.arc(x, y, 4.5, 0, Math.PI * 2); ctx.fill();
-      ctx.font = "bold 9.5px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
-      ctx.fillText(lbl, x, y + dy);
+      ctx.font = "bold 9px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
+      const tw = ctx.measureText(lbl).width * 0.5 + 4;
+      const cx = Math.max(pL + tw, Math.min(pL + gw - tw, x));
+      const cy = Math.max(pT + 11, Math.min(pT + gh - 6, y + dy));
+      ctx.fillText(lbl, cx, cy);
     };
-    pin(legacy, "#9c8f7f", `Legacy 22C`, -9);
-    pin(warm, "#f87171", `Warm 33C`, -9);
+    pin(legacy, "#9c8f7f", `Legacy 22C`, -10);
+    pin(warm, "#f87171", `Warm 33C`, -10);
     pin(opt, "#6ee7b7", `CoolOps ${opt.tSup}C*`, 16);
 
-    ctx.fillStyle = "#cfc3b4"; ctx.font = "10px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
-    ctx.fillText("Total Goodput Cost ($/PFLOP-hr) vs Supply Temp T_sup", pL + gw / 2, 14);
+    ctx.fillStyle = "#cfc3b4"; ctx.font = "9.5px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
+    ctx.fillText("Goodput Cost ($/PFLOP-hr) vs T_sup", pL + gw / 2, 14, gw);
     [16, 22, 28, 34, 40].forEach((ts) => ctx.fillText(`${ts}C`, xOf(ts), H - 10));
   }
 
@@ -294,9 +297,9 @@
     ctx.fillStyle = "#f87171"; ctx.beginPath(); ctx.arc(xOf(end), yOf(fWarm.thArr[end]), 4, 0, Math.PI * 2); ctx.fill();
     ctx.fillStyle = "#6ee7b7"; ctx.beginPath(); ctx.arc(xOf(end), yOf(fPeri.thArr[end]), 4, 0, Math.PI * 2); ctx.fill();
 
-    ctx.fillStyle = "#cfc3b4"; ctx.font = "10px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
-    ctx.fillText("180s N+1 Pump Trip: CoolOps [Emerald] vs Warm [Coral]", pL + gw / 2, 14);
-    ctx.fillText(`t = ${(end * 2).toFixed(0)}s / 180s · CoolOps HBM=${fPeri.thArr[end].toFixed(1)}C · Warm=${fWarm.thArr[end].toFixed(1)}C`, pL + gw / 2, H - 10);
+    ctx.fillStyle = "#cfc3b4"; ctx.font = "9.5px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
+    ctx.fillText("180s N+1 Pump Trip: CoolOps vs Warm", pL + gw / 2, 14, gw);
+    ctx.fillText(`t=${(end * 2).toFixed(0)}s/180s · CoolOps ${fPeri.thArr[end].toFixed(1)}C · Warm ${fWarm.thArr[end].toFixed(1)}C`, pL + gw / 2, H - 10, gw);
   }
 
   async function recompute(triggerAnim) {
@@ -388,4 +391,175 @@
 
   recompute(true);
   window.requestAnimationFrame(tick);
+
+  /* ==========================================================================
+   * 2. LIVE ANIMATED 6-STAGE COOLOPS SIGNAL-FLOW PIPELINE (#architecture)
+   * ========================================================================== */
+  const coPipeRoot = document.querySelector("[data-co-pipeline]");
+  if (coPipeRoot && window.PeriastraFlow) {
+    window.PeriastraFlow.mountBranchingPipeline(coPipeRoot, {
+      canvasSelector: "#co-pipe-cv",
+      titleSelector: "#co-stage-title",
+      mathSelector: "#co-stage-math",
+      metaSelector: "#co-stage-meta",
+      statusSelector: "#co-pipe-status",
+      modeAttr: "data-co-pipe-mode",
+      stageAttr: "data-co-stage-btn",
+      initialStage: 1,
+      primaryKind: "nominal",
+      secondaryKind: "fault",
+      primaryColor: "#57bfa1",
+      secondaryColor: "#f4be57",
+      passTag: "N+1 SAFE",
+      altTag: "OVERRIDE",
+      feedbackTarget: 1,
+      feedbackLabel: "LIVE FOULING ESTIMATOR + TES STATE-OF-CHARGE FEEDBACK LOOP (EVERY 5 MIN)",
+      statusText: {
+        auto: "Live Campus Loop -> Optimizing $/PFLOP-hr with certified 180s N+1 survival on every 5-minute cycle",
+        nominal: "Injecting Nominal TOU Interval -> Clearing 180s N+1 Gate -> Signed BMS Setpoint Dispatch (05A)",
+        fault: "Injecting 46 C Heatwave + Fouled Plate -> N+1 Wall Breach Caught -> Failsafe TES Override (05B)",
+      },
+      stages: [
+        {
+          code: "01",
+          label: "BMS & TOU Ingest",
+          sub: "T_amb, T_wb, $/kWh",
+          title: "Stage 01 · Real-Time Rack Telemetry, Wet-Bulb Weather & Grid TOU Ingestion",
+          math: "u_in = [T_amb, T_wb, TOU($/kWh), fouling_est, P_rack_kW, TES_soc]",
+          meta: "Ingests 5-minute BMS coolant temperatures, CDU pump RPM, ambient wet-bulb forecast, and ISO grid tariff prices (ERCOT / PJM / EU-PUN / APAC) with strict bounds validation.",
+        },
+        {
+          code: "02",
+          label: "2x2 Newton Physics",
+          sub: "1st-Law <= 4.1e-16",
+          title: "Stage 02 · Coupled 2x2 Damped Newton Silicon-HBM4-CHT Solver",
+          math: "Q_in(T_j, T_hbm) = P_dyn + P_leak0*exp(gamma*(T_j-65)) + P_ref0*2^((T_hbm-65)/10) == m_dot*c_p*dT",
+          meta: "Solves Gnielinski turbulent microchannel CHT, biofouling penalty, CMOS static leakage, and JEDEC HBM4 refresh feedback in ~5 damped Newton iterations to 4.09e-16 enthalpy closure.",
+        },
+        {
+          code: "03",
+          label: "180s RK2 N+1 Gate",
+          sub: "1-of-3 CDU Pump Trip",
+          title: "Stage 03 · Exact 180-Second RK2 N+1 CDU Pump-Trip Transient Gate",
+          math: "C_th dT/dt = Q_in(T) - UA_degraded(0.67*flow)*(T - T_c)   |   max_{t<=180s} T_hbm(t) <= 85.0 C",
+          meta: "Simulates an instantaneous 1-of-3 CDU pump failure across 90 RK2 timesteps for every candidate setpoint. Eliminates all 70,080 annual warm-water failure hours (0 / 105,120 fails).",
+        },
+        {
+          code: "04",
+          label: "TES & Cost Optimizer",
+          sub: "min $/PFLOP-hr",
+          title: "Stage 04 · Grid-TOU Thermal Storage & Goodput Cost Co-Optimizer",
+          math: "(T_sup*, flow*, u_TES*) = argmin [ GridCost(T_amb, TOU) / Effective_PFLOP_hr(T_hbm) ] s.t. N+1 SAFE",
+          meta: "Jointly searches coolant supply temperature, variable-speed CDU flow, and ice/chilled-water TES charge-discharge to locate the true interior optimum beyond naive PUE minimization.",
+        },
+        {
+          code: "05A",
+          label: "Signed BMS Dispatch",
+          sub: "SHA-256 Receipt",
+          title: "Stage 05A · Certified Setpoint Dispatch + Canonical SHA-256 Audit Receipt",
+          math: "route = N1_CERTIFIED_OPTIMUM   |   sha256(canonical_json(coolops_receipt))",
+          meta: "Dispatches optimal (T_sup*, flow*, TES) to Redfish / Modbus / BACnet while signing a 15-field tamper-evident SHA-256 operational certificate ($1.5M-$3.6M/yr campus power savings).",
+        },
+        {
+          code: "05B",
+          label: "Failsafe TES Override",
+          sub: "Holds < 85 C Wall",
+          title: "Stage 05B · N+1 Margin Override, TES Discharge & Fouling Alert Loop",
+          math: "T_sup -> T_safe_clamp,  flow -> 1.15x,  discharge_TES = ON  ->  100% MFU preserved",
+          meta: "Under 46 C heatwaves or 60% microchannel biofouling, CoolOps clamps supply temperature, discharges thermal storage, flags maintenance, and keeps training MFU locked at 100.0%.",
+        },
+      ],
+    });
+  }
+
+  /* ==========================================================================
+   * 3. INTERACTIVE 4-TAB PRODUCTION WORKFLOWS (#workflows)
+   * ========================================================================== */
+  const coWfRoot = document.querySelector("[data-co-workflows]");
+  if (coWfRoot && window.PeriastraFlow) {
+    window.PeriastraFlow.mountWorkflowSwitcher(
+      coWfRoot,
+      {
+        audit: {
+          steps: ["01 · Select Hardware & Hub", "02 · Run 8,760-Hr Newton Sweep", "03 · Verify 0 N+1 Fails", "04 · Export Signed CFO ROI"],
+          code: `from periastra_coolops import run_campus_audit, verify_certificate
+
+# Full-year 8,760-hour 4-strategy audit for a 400-rack (~48 MW) GB200 NVL72 campus
+report = run_campus_audit(
+    rack_id="gb200_nvl72",
+    hub_id="apac_singapore",
+    n_racks=400,
+    fouling=0.15,
+    n_hours=8760,
+)
+print(report["executive_roi"])
+assert verify_certificate(report["audit_certificate"])[0]`,
+          out: `Campus : 400x NVIDIA GB200 NVL72 (48.0 MW IT) · Singapore APAC
+Legacy PUE : 1.326  ->  CoolOps PUE : 1.174  |  Training MFU : 100.0%
+N+1 Pump-Trip Fails : 0 / 8,760 hrs  (vs 8,760 Warm-Water / PUE-ML)
+Hard Power Savings  : $3,531,323 / yr  |  5-Yr NPV : $11.50M  (8.8 mo payback)
+SHA-256 Receipt     : 8c2f419e0b1a7d34... [VERIFIED 15/15 FIELDS]`,
+        },
+        rest: {
+          steps: ["01 · Start Air-Gapped Worker", "02 · POST /v1/optimize-hour", "03 · Certify 180s Fault", "04 · Apply Setpoint to BMS"],
+          code: `# Launch zero-dependency on-prem HTTP worker (no cluster telemetry leaves VPC)
+periastra-coolops serve --host 127.0.0.1 --port 8098
+
+# Query real-time certified setpoint from BMS / Redfish / Kubernetes
+curl -s http://127.0.0.1:8098/v1/optimize-hour \\
+  -H "Content-Type: application/json" \\
+  -d '{"rack_id":"gb200_nvl72","t_amb_c":36.0,"t_wb_c":24.5,"fouling":0.15,"elec_price":0.21}'`,
+          out: `HTTP/1.1 200 OK   (32 concurrent threads verified in 0.13s)
+{
+  "t_sup_opt_c": 29.0,
+  "flow_opt_frac": 1.05,
+  "pue": 1.1194,
+  "mfu_pct": 100.0,
+  "n1_pump_trip_survived": true,
+  "n1_peak_hbm_c": 82.41,
+  "first_law_err": 1.84e-16,
+  "certificate": { "schema": "periastra.coolops.cert.v1", "sha256": "a49d72b1..." }
+}`,
+        },
+        n1: {
+          steps: ["01 · Define Fault Profile", "02 · Integrate 180s RK2 ODE", "03 · Check 85 C HBM4 Wall", "04 · Emit Fault Certificate"],
+          code: `from periastra_coolops import simulate_n1_pump_trip, PLATFORMS
+
+rack = PLATFORMS["rubin_ultra_180"]
+# Compare ASHRAE Warm-Water (33 C) vs Periastra CoolOps (28 C) under 1-of-3 CDU trip
+warm = simulate_n1_pump_trip(rack, t_sup_c=33.0, flow_frac=0.92, fouling=0.15)
+opt  = simulate_n1_pump_trip(rack, t_sup_c=28.0, flow_frac=1.10, fouling=0.15)
+
+print("Warm-Water :", warm.peak_hbm_c, "C | Survived:", warm.survived)
+print("CoolOps    :", opt.peak_hbm_c,  "C | Survived:", opt.survived)`,
+          out: `Platform : Next-Gen Rubin Ultra (180 kW/rack) · 15% Fouling · 180s RK2 ODE
+Warm-Water (33 C) : Peak HBM4 = 93.84 C | Survived: False [BREACHES 85 C WALL]
+CoolOps    (28 C) : Peak HBM4 = 83.62 C | Survived: True  [CERTIFIED SAFE]
+Integral 1st-Law Closure : 3.21e-16 (exact double precision)`,
+        },
+        scada: {
+          steps: ["01 · Poll Redfish/Modbus", "02 · Solve CoolOps Optimum", "03 · Verify SHA-256 Hash", "04 · Write CDU Setpoint"],
+          code: `from periastra_coolops import optimize_hour, verify_certificate
+
+def bms_control_loop(telemetry):
+    res = optimize_hour(
+        rack_id=telemetry["rack_id"],
+        t_amb_c=telemetry["ambient_c"],
+        t_wb_c=telemetry["wetbulb_c"],
+        fouling=telemetry["dp_fouling_est"],
+        elec_price=telemetry["iso_tou_kwh"],
+    )
+    ok, _ = verify_certificate(res.certificate)
+    if ok and res.n1_survived:
+        return {"cdu_t_sup_c": res.t_sup_c, "cdu_pump_pct": res.flow_frac * 100}
+    return {"cdu_t_sup_c": 22.0, "cdu_pump_pct": 115.0}  # Failsafe clamp`,
+          out: `BMS Supervisory Loop Active (5-minute cadence · Air-Gapped VPC):
+  [14:00 ERCOT Peak $0.24/kWh] -> T_sup=29.0 C, Pump=105%, TES=DISCHARGE -> SAFE
+  [14:05 Fouling +45% Alert  ] -> T_sup=24.0 C, Pump=115%, MFU=100.0%   -> SAFE
+  Audit Trail : 288 daily SHA-256 receipts archived for SLA & uptime sign-off`,
+        },
+      },
+      "audit"
+    );
+  }
 })();

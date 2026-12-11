@@ -498,61 +498,69 @@
       });
     });
 
+    let lastLayout = null;
+    canvas.style.cursor = 'pointer';
+    canvas.addEventListener('click', (ev) => {
+      if (!lastLayout) return;
+      const rect = canvas.getBoundingClientRect();
+      const mx = ev.clientX - rect.left;
+      const my = ev.clientY - rect.top;
+      for (let i = 0; i < lastLayout.boxes.length; i++) {
+        const b = lastLayout.boxes[i];
+        if (mx >= b.l && mx <= b.r && my >= b.t && my <= b.b) {
+          active = i;
+          btns.forEach((btn, k) => btn.setAttribute('aria-pressed', k === active ? 'true' : 'false'));
+          syncText();
+          break;
+        }
+      }
+    });
+
     function frame() {
       tick += 0.035;
-      const { ctx, w, h } = sizeCanvas(canvas, 1120, 148);
+      const PF = window.PeriastraFlow;
+      const cssW = Math.max(280, Math.round(canvas.clientWidth || 960));
+      const layout = PF ? PF.computeLinear5Layout(cssW, { topPad: 22, botPad: 22, boxH: 78 }) : null;
+      lastLayout = layout;
+      const cssH = layout ? layout.H : 148;
+      if (canvas.style.height !== cssH + 'px') canvas.style.height = cssH + 'px';
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = cssW, h = cssH;
       ctx.fillStyle = '#06080d'; ctx.fillRect(0, 0, w, h);
 
-      const n = stages.length;
-      const bw = Math.min(184, Math.floor((w - 56) / (n * 1.15)));
-      const bh = Math.min(76, h - 42);
-      const padX = Math.max(20, bw * 0.5 + 14);
-      const span = Math.max(100, w - padX * 2);
-      const nodes = stages.map((st, i) => ({ x: padX + (i / (n - 1)) * span, y: h * 0.50, st }));
-
-      for (let i = 0; i < n - 1; i++) {
-        const a = nodes[i], b = nodes[i + 1];
-        const g = ctx.createLinearGradient(a.x, a.y, b.x, b.y);
-        g.addColorStop(0, a.st.col + '66');
-        g.addColorStop(1, b.st.col + '66');
-        ctx.strokeStyle = g; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      if (PF && layout) {
+        const n = stages.length;
+        for (let i = 0; i < n - 1; i++) {
+          const pts = PF.linearEdgePoints(layout, i);
+          if (pts) PF.strokeEdge(ctx, pts, stages[i].col + '88', 2.4, null, true);
+        }
+        for (const pk of packets) {
+          pk.u = (pk.u + pk.spd) % 1;
+          const segFloat = pk.u * (n - 1);
+          const i = Math.min(n - 2, Math.floor(segFloat));
+          const f = segFloat - i;
+          const pts = PF.linearEdgePoints(layout, i);
+          if (!pts) continue;
+          const pos = PF.bezPt(pts[0], pts[1], pts[2], pts[3], f);
+          ctx.fillStyle = stages[i].col;
+          ctx.beginPath(); ctx.arc(pos.x, pos.y, 3.2, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(pos.x, pos.y, 1.3, 0, Math.PI * 2); ctx.fill();
+        }
+        stages.forEach((st, idx) => {
+          PF.drawStageBox(ctx, layout.boxes[idx], {
+            code: `0${idx + 1}`,
+            label: st.short,
+            sub: st.sub,
+            accent: st.col,
+            isSel: idx === active,
+          });
+        });
       }
-
-      for (const pk of packets) {
-        pk.u = (pk.u + pk.spd) % 1;
-        const segFloat = pk.u * (n - 1);
-        const i = Math.min(n - 2, Math.floor(segFloat));
-        const f = segFloat - i;
-        const x = lerp(nodes[i].x, nodes[i + 1].x, f);
-        const y = nodes[i].y + Math.sin(pk.u * Math.PI * 10 + tick) * 2.5;
-        ctx.fillStyle = stages[i].col;
-        ctx.beginPath(); ctx.arc(x, y, 3.2, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#ffffff';
-        ctx.beginPath(); ctx.arc(x, y, 1.3, 0, Math.PI * 2); ctx.fill();
-      }
-
-      nodes.forEach((nd, idx) => {
-        const isOn = idx === active;
-        const x0 = nd.x - bw / 2, y0 = nd.y - bh / 2;
-        if (isOn) { ctx.shadowColor = nd.st.col; ctx.shadowBlur = 16; }
-        ctx.fillStyle = isOn ? 'rgba(18, 24, 36, 0.98)' : 'rgba(11, 14, 20, 0.95)';
-        ctx.strokeStyle = isOn ? nd.st.col : 'rgba(255,255,255,0.18)';
-        ctx.lineWidth = isOn ? 2 : 1;
-        ctx.beginPath(); ctx.roundRect(x0, y0, bw, bh, 5); ctx.fill(); ctx.stroke();
-        ctx.shadowBlur = 0;
-
-        const pulse = 3.2 + (isOn ? Math.sin(tick * 2) * 1.1 : 0);
-        ctx.fillStyle = nd.st.col;
-        ctx.beginPath(); ctx.arc(x0 + 13, y0 + 19, pulse, 0, Math.PI * 2); ctx.fill();
-
-        ctx.fillStyle = '#ece7dd';
-        ctx.font = `600 ${bw < 130 ? 10 : 12}px "Fira Sans", sans-serif`;
-        ctx.fillText(`${idx + 1}. ${nd.st.short}`, x0 + 22, y0 + 23);
-        ctx.fillStyle = nd.st.col;
-        ctx.font = `500 ${bw < 130 ? 9.5 : 11}px "Fira Sans", sans-serif`;
-        ctx.fillText(nd.st.sub, x0 + 13, y0 + bh - 18);
-      });
 
       requestAnimationFrame(frame);
     }

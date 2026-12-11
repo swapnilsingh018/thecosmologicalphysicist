@@ -42,7 +42,10 @@
   <script defer src="assets/v3/kinetics.js?v=00b66da4"></script>
   <script defer src="assets/v3/command-palette.js?v=dd66c92f"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
-  <script defer src="assets/v3/lawbench.js?v=547796b8"></script>
+  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=4b09a804">
+  <link rel="stylesheet" href="assets/v3/rlvr.css?v=3e5d51fc">
+  <script defer src="assets/v3/periastra-flow.js?v=411f4765"></script>
+  <script defer src="assets/v3/lawbench.js?v=8059f13e"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -63,9 +66,199 @@
           <h1 id="lb-h">Periastra Guard &amp; LawBench</h1>
           <p class="lede" style="max-width:62ch;margin-top:.55rem">Double-precision conservation projectors, distribution-free conformal escalation gates, and cryptographically signed verification receipts for neural PDE surrogates and automated engineering workflows.</p>
           <div class="actions" style="margin-top:1.15rem">
-            <a class="btn btn-primary" href="https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/periastra-guard">Source Repository (Apache-2.0)</a>
-            <a class="btn" href="lab.html">Periastra Labs</a>
-            <a class="btn" href="contact.html#inquire">Technical Licensing</a>
+            <a class="btn btn-primary" href="#how-it-works">How Does It Work?</a>
+            <a class="btn" href="#architecture">Live Firewall Pipeline</a>
+            <a class="btn" href="#sdk-h">Production Workflows</a>
+            <a class="btn" href="https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/periastra-guard">Source Repository (Apache-2.0)</a>
+          </div>
+        </div>
+      </section>
+      
+    <nav class="qc-portal-bar monograph-subbar" aria-label="Periastra Labs module switcher">
+      <div class="wrap qc-portal-inner">
+        <div class="qc-track-switch">
+          <a class="qc-track-pill" href="lab.html">← Periastra Labs</a>
+          <a class="qc-track-pill" href="coolops.html">CoolOps AI-DC</a>
+          <a class="qc-track-pill" href="pnn.html">PNN Workbench</a>
+          <a class="qc-track-pill" href="rlvr.html">RLVR Studio</a>
+          <a class="qc-track-pill" href="lawbench.html" aria-current="page">LawBench</a>
+          <a class="qc-track-pill" href="quantum-cfd-ml.html">Cryo-TPMS CFD</a>
+          <a class="qc-track-pill" href="fusion-mhd-ml.html">Fusion MHD</a>
+          <a class="qc-track-pill" href="gpu-datacenter-physics.html">DiffCool-3D HBM</a>
+          <a class="qc-track-pill" href="quantum-worlds.html">Quantum Worlds</a>
+        </div>
+        <ul class="qc-anchor-links"><li><a href="#how-it-works">How It Works</a></li><li><a href="#architecture">Pipeline</a></li><li><a href="#arena-h">2D Workbench</a></li><li><a href="#cpu-bench">CPU Bench</a></li><li><a href="#byod-tool">BYOD</a></li><li><a href="#sdk-h">Workflows</a></li></ul>
+      </div>
+    </nav>
+
+      
+      <section class="rlvr-sec" id="how-it-works" aria-labelledby="h-hiw">
+        <div class="wrap">
+          <div class="rlvr-sec-head">
+            <h2 id="h-hiw">How Does Periastra Guard Work?</h2>
+            <span class="rlvr-sec-tag">Visual Architecture · Drop-In Conservation Firewall in 4 Steps</span>
+          </div>
+          <p class="rlvr-intro">Periastra Guard wraps any existing PyTorch, JAX, FNO, or POD neural surrogate without retraining it from scratch — enforcing double-precision conservation laws, gating out-of-envelope queries, and signing auditable SHA-256 receipts.</p>
+          <div class="hiw-grid">
+            
+      <article class="hiw-card">
+        <div class="hiw-step-row">
+          <span class="hiw-step-pill">Step 01</span>
+          <span class="hiw-step-tag">Intercept Raw Field</span>
+        </div>
+        <div class="hiw-svg-wrap" aria-hidden="true">
+          <svg viewBox="0 0 260 120" width="260" height="120" xmlns="http://www.w3.org/2000/svg" role="presentation">
+            <rect width="260" height="120" fill="#070605"/>
+            <g stroke="rgba(212,155,84,0.08)" stroke-width="1">
+              <line x1="0" y1="30" x2="260" y2="30"/><line x1="0" y1="60" x2="260" y2="60"/><line x1="0" y1="90" x2="260" y2="90"/>
+              <line x1="65" y1="0" x2="65" y2="120"/><line x1="130" y1="0" x2="130" y2="120"/><line x1="195" y1="0" x2="195" y2="120"/>
+            </g>
+            
+                <rect x="16" y="28" width="76" height="64" rx="5" fill="#211210" stroke="#f87171" stroke-width="1.4"/>
+                <text x="54" y="49" text-anchor="middle" fill="#f87171" font-family="monospace" font-size="8.2" font-weight="700">Raw FNO</text>
+                <text x="54" y="64" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="7.6">22–41% Leak</text>
+                <text x="54" y="78" text-anchor="middle" fill="#d9c6c2" font-family="monospace" font-size="7.4">div(u) ≠ 0</text>
+                <path d="M 93 60 L 146 60" stroke="#f4be57" stroke-width="2" class="hiw-flow-anim"/>
+                <rect x="148" y="24" width="96" height="72" rx="5" fill="#18130d" stroke="#f4be57" stroke-width="1.7"/>
+                <text x="196" y="47" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="8.6" font-weight="700">Guard Layer</text>
+                <text x="196" y="62" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="7.8">Float64 Cast</text>
+                <text x="196" y="76" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="7.5">NaN Fail-Safe</text>
+                
+          </svg>
+        </div>
+        <h3>1. Intercepts Unconstrained Surrogates</h3>
+        <p>Sits directly downstream of any neural PDE or CSV field output, disabling fp16/bf16 autocast drift and failing closed immediately on IEEE-754 NaN/Inf or infeasible physical bounds.</p>
+        <div class="hiw-eq">Zero retraining · < 0.05 ms PyTorch/stdlib wrap</div>
+      </article>
+      <article class="hiw-card">
+        <div class="hiw-step-row">
+          <span class="hiw-step-pill">Step 02</span>
+          <span class="hiw-step-tag">Dykstra & MAC Curl</span>
+        </div>
+        <div class="hiw-svg-wrap" aria-hidden="true">
+          <svg viewBox="0 0 260 120" width="260" height="120" xmlns="http://www.w3.org/2000/svg" role="presentation">
+            <rect width="260" height="120" fill="#070605"/>
+            <g stroke="rgba(212,155,84,0.08)" stroke-width="1">
+              <line x1="0" y1="30" x2="260" y2="30"/><line x1="0" y1="60" x2="260" y2="60"/><line x1="0" y1="90" x2="260" y2="90"/>
+              <line x1="65" y1="0" x2="65" y2="120"/><line x1="130" y1="0" x2="130" y2="120"/><line x1="195" y1="0" x2="195" y2="120"/>
+            </g>
+            
+                <rect x="14" y="22" width="108" height="34" rx="4" fill="#0d1a16" stroke="#6ee7b7" stroke-width="1.4"/>
+                <text x="68" y="37" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="8.2" font-weight="700">Dykstra Enthalpy</text>
+                <text x="68" y="49" text-anchor="middle" fill="#d7efe5" font-family="monospace" font-size="7.5">A y = b &amp; y ≥ T_min</text>
+                <rect x="14" y="64" width="108" height="34" rx="4" fill="#16120d" stroke="#8ab4d8" stroke-width="1.4"/>
+                <text x="68" y="79" text-anchor="middle" fill="#8ab4d8" font-family="monospace" font-size="8.2" font-weight="700">2D Staggered Curl</text>
+                <text x="68" y="91" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="7.5">div_h(u,v) == 0</text>
+                <path d="M 123 39 L 154 55 M 123 81 L 154 65" stroke="#f4be57" stroke-width="1.7" class="hiw-flow-anim"/>
+                <rect x="156" y="34" width="90" height="52" rx="5" fill="#0d1a16" stroke="#f4be57" stroke-width="1.6"/>
+                <text x="201" y="54" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="8.4" font-weight="700">EXACT LAW</text>
+                <text x="201" y="69" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="8">2.7×10⁻¹⁷ div</text>
+                
+          </svg>
+        </div>
+        <h3>2. Double-Precision Conservation Kernels</h3>
+        <p>Applies Dykstra alternating projections for global Debye/First-Law enthalpy plus positivity bounds, and discrete de Rham MAC curls for exact divergence-free MHD/CFD velocity fields.</p>
+        <div class="hiw-eq">1.26×10⁻¹³% leak · −28.5% Cryo OOD RMSE</div>
+      </article>
+      <article class="hiw-card">
+        <div class="hiw-step-row">
+          <span class="hiw-step-pill">Step 03</span>
+          <span class="hiw-step-tag">3-Channel OOD Gate</span>
+        </div>
+        <div class="hiw-svg-wrap" aria-hidden="true">
+          <svg viewBox="0 0 260 120" width="260" height="120" xmlns="http://www.w3.org/2000/svg" role="presentation">
+            <rect width="260" height="120" fill="#070605"/>
+            <g stroke="rgba(212,155,84,0.08)" stroke-width="1">
+              <line x1="0" y1="30" x2="260" y2="30"/><line x1="0" y1="60" x2="260" y2="60"/><line x1="0" y1="90" x2="260" y2="90"/>
+              <line x1="65" y1="0" x2="65" y2="120"/><line x1="130" y1="0" x2="130" y2="120"/><line x1="195" y1="0" x2="195" y2="120"/>
+            </g>
+            
+                <ellipse cx="92" cy="60" rx="56" ry="34" fill="rgba(110,231,183,0.10)" stroke="#6ee7b7" stroke-width="1.6"/>
+                <text x="92" y="42" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="8" font-weight="700">q₉₀ Conformal</text>
+                <circle cx="72" cy="62" r="3" fill="#6ee7b7"/>
+                <circle cx="96" cy="56" r="3" fill="#6ee7b7"/>
+                <circle cx="110" cy="68" r="3" fill="#6ee7b7"/>
+                <circle cx="84" cy="72" r="3" fill="#6ee7b7"/>
+                <circle cx="206" cy="36" r="5" fill="#f87171"/>
+                <line x1="146" y1="50" x2="200" y2="38" stroke="#f87171" stroke-width="1.5" stroke-dasharray="3 2"/>
+                <text x="204" y="56" text-anchor="middle" fill="#f87171" font-family="monospace" font-size="8" font-weight="700">OOD Catch</text>
+                <text x="204" y="70" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="7.5">d_M · σ · r_pre</text>
+                
+          </svg>
+        </div>
+        <h3>3. Conformal & Mahalanobis Trust Gate</h3>
+        <p>Scores every query across three independent channels — Mahalanobis covariance distance d_M, ensemble spread σ_ens, and projection shift r_pre — catching correlated and in-envelope drift.</p>
+        <div class="hiw-eq">97.6% ID Pass · 100% MHD/HBM OOD Escalation</div>
+      </article>
+      <article class="hiw-card">
+        <div class="hiw-step-row">
+          <span class="hiw-step-pill">Step 04</span>
+          <span class="hiw-step-tag">Fallback + SHA-256</span>
+        </div>
+        <div class="hiw-svg-wrap" aria-hidden="true">
+          <svg viewBox="0 0 260 120" width="260" height="120" xmlns="http://www.w3.org/2000/svg" role="presentation">
+            <rect width="260" height="120" fill="#070605"/>
+            <g stroke="rgba(212,155,84,0.08)" stroke-width="1">
+              <line x1="0" y1="30" x2="260" y2="30"/><line x1="0" y1="60" x2="260" y2="60"/><line x1="0" y1="90" x2="260" y2="90"/>
+              <line x1="65" y1="0" x2="65" y2="120"/><line x1="130" y1="0" x2="130" y2="120"/><line x1="195" y1="0" x2="195" y2="120"/>
+            </g>
+            
+                <rect x="16" y="22" width="106" height="34" rx="4" fill="#0d1a16" stroke="#6ee7b7" stroke-width="1.5"/>
+                <text x="69" y="37" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="8.2" font-weight="700">CERTIFIED</text>
+                <text x="69" y="49" text-anchor="middle" fill="#d7efe5" font-family="monospace" font-size="7.5">495× Surrogate</text>
+                <rect x="16" y="64" width="106" height="34" rx="4" fill="#21180e" stroke="#f4be57" stroke-width="1.5"/>
+                <text x="69" y="79" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="8.2" font-weight="700">ESCALATE</text>
+                <text x="69" y="91" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="7.5">C++17 / OpenFOAM</text>
+                <path d="M 123 39 L 154 55 M 123 81 L 154 65" stroke="#f4be57" stroke-width="1.7" class="hiw-flow-anim"/>
+                <rect x="156" y="28" width="90" height="64" rx="5" fill="#16120d" stroke="#d49b54" stroke-width="1.5"/>
+                <text x="201" y="49" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="8.2" font-weight="700">cert.v1</text>
+                <text x="201" y="64" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="8">SHA-256</text>
+                <text x="201" y="79" text-anchor="middle" fill="#9c8f7f" font-family="monospace" font-size="7.3">CI Verified</text>
+                
+          </svg>
+        </div>
+        <h3>4. Automated Fallback & Audit Receipt</h3>
+        <p>Safe in-envelope calls return up to 495× faster than FVM; excursions auto-escalate to C++/OpenFOAM, and every decision emits a canonical SHA-256 JSON receipt verifiable in CI.</p>
+        <div class="hiw-eq">646 FVM Runs Audited · 1-bit tamper caught</div>
+      </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="rlvr-sec" id="architecture" aria-labelledby="h-gd-arch" data-gd-pipeline>
+        <div class="wrap">
+          <div class="rlvr-sec-head">
+            <h2 id="h-gd-arch">Live Conservation Firewall Pipeline: Intercept, Project, Gate &amp; Sign</h2>
+            <span class="rlvr-sec-tag">Interactive 6-Stage Runtime · Click Any Stage to Inspect Kernels &amp; Guarantees</span>
+          </div>
+          <p class="rlvr-intro">Trace how unconstrained PyTorch or FNO fields pass through Periastra Guard's float64 Dykstra / MAC-curl projection kernels and 3-channel split-conformal firewall before returning a <strong>495&times; Certified Field + SHA-256 Receipt (05A)</strong> or auto-escalating to <strong>Compiled C++17 / OpenFOAM Fallback (05B)</strong>.</p>
+
+          <div class="rlvr-pipe-shell">
+            <div class="rlvr-pipe-top">
+              <div class="rlvr-pipe-tabs">
+                <button type="button" class="is-active" data-gd-pipe-mode="auto">Auto Mixed Fields</button>
+                <button type="button" data-gd-pipe-mode="id">Inject In-Envelope Field</button>
+                <button type="button" data-gd-pipe-mode="ood">Inject OOD Excursion / Drift</button>
+              </div>
+              <span id="gd-pipe-status" class="rlvr-pipe-status">Live Guard Firewall &rarr; Enforcing 10⁻¹³% enthalpy &amp; 10⁻¹⁷ divergence on every inference</span>
+            </div>
+
+            <canvas id="gd-pipe-cv" aria-label="Animated 6-stage Periastra Guard conservation-law runtime pipeline"></canvas>
+
+            <div class="rlvr-pipe-tabs" style="margin:.85rem 0 0">
+              <button type="button" data-gd-stage-btn="0">01 · Raw Neural Field</button>
+              <button type="button" class="is-active" data-gd-stage-btn="1">02 · Dykstra / MAC Curl</button>
+              <button type="button" data-gd-stage-btn="2">03 · 3-Channel Trust Score</button>
+              <button type="button" data-gd-stage-btn="3">04 · Conformal Firewall</button>
+              <button type="button" data-gd-stage-btn="4">05A · Certified Fast Return</button>
+              <button type="button" data-gd-stage-btn="5">05B · C++/FVM Escalation</button>
+            </div>
+
+            <div class="rlvr-inspector">
+              <h3 id="gd-stage-title">Stage 02 · Double-Precision Dykstra Enthalpy &amp; Staggered 2D MAC Curl Projection</h3>
+              <code id="gd-stage-math">y* = Dykstra(A y = b, y &ge; T_min)  |  (u, v) = curl_MAC(&psi;)  &rArr;  div_h(u, v) = 2.7&times;10⁻¹⁷</code>
+              <p id="gd-stage-meta">Disables fp16/bf16 autocast inside projection to lock First-Law balance to 1.26&times;10⁻¹³% and solenoidal divergence to 2.7&times;10⁻¹⁷ while cutting Cryo OOD RMSE by 28.5%.</p>
+            </div>
           </div>
         </div>
       </section>
@@ -379,86 +572,58 @@
             <li><strong>1-Bit Receipt Forgery</strong><span>Single-bit mutation on any JSON field fails SHA-256 verification</span></li>
             <li><strong>1,000-Query Burst Load</strong><span>Mixed ID/OOD sweep maintains &lt; 10⁻⁹ conservation without leakage</span></li>
           </ul>
-          <div class="lb-tabs" role="tablist" aria-label="Select integration stack" style="margin-top:.5rem">
-            <button type="button" class="lb-tab" role="tab" aria-selected="true" data-sdk-tab="python">Python Core Runtime</button>
-            <button type="button" class="lb-tab" role="tab" aria-selected="false" data-sdk-tab="torch">PyTorch GPU Layers</button>
-            <button type="button" class="lb-tab" role="tab" aria-selected="false" data-sdk-tab="cli">CLI &amp; Local HTTP API</button>
+          <div data-gd-workflows style="margin-top:1.1rem">
+            <div class="wf-tabs" role="tablist" aria-label="Select integration stack">
+              <button type="button" class="is-active" role="tab" aria-selected="true" data-wf-tab="python">01 · Python Core Runtime</button>
+              <button type="button" role="tab" aria-selected="false" data-wf-tab="torch">02 · PyTorch GPU Layers</button>
+              <button type="button" role="tab" aria-selected="false" data-wf-tab="cli">03 · CLI &amp; Local HTTP API</button>
+              <button type="button" role="tab" aria-selected="false" data-wf-tab="sidecar">04 · OpenFOAM / CI Gate</button>
+            </div>
+            <div data-wf-steps class="wf-rail" aria-label="Guard workflow steps"></div>
+            <div class="wf-split">
+              <div class="wf-pane">
+                <div class="wf-bar">
+                  <span>Runnable Integration Workflow</span>
+                  <button type="button" class="btn" style="padding:.2rem .55rem;font-size:.7rem" data-wf-copy>Copy Snippet</button>
+                </div>
+                <pre><code data-wf-code>from periastra_guard import (
+    PhysicsFirewall,
+    OrthogonalConservationProjector,
+    DykstraAdmissibleProjector,
+    SplitConformalOODGate,
+)
+
+# 1. Exact float64 First-Law conservation and positivity projector
+projector = DykstraAdmissibleProjector(
+    OrthogonalConservationProjector(A_flux, b_enthalpy),
+    y_min=T_inlet_K,
+)
+
+# 2. Wrap neural surrogate with distribution-free conformal escalation
+runtime = PhysicsFirewall(
+    model=neural_pde_ensemble,
+    projector=projector,
+    ood_gate=SplitConformalOODGate(alpha=0.05).fit(X_train, X_cal),
+    fallback_solver=compiled_fvm_solver,
+    regime=&quot;cold_plate_cht&quot;,
+)
+
+# 3. Execute projected inference and verify SHA-256 audit receipt
+res = runtime.predict(query_x, constraint_b=b_enthalpy)
+assert res.certificate.verify()</code></pre>
+              </div>
+              <div class="wf-pane is-out">
+                <div class="wf-bar">
+                  <span>Verified Firewall Telemetry</span>
+                  <span>float64 &middot; SHA-256</span>
+                </div>
+                <pre><code data-wf-out>Loading verified Guard telemetry...</code></pre>
+              </div>
+            </div>
           </div>
-          <pre class="lb-code" data-lb-sdk>from periastra_guard import (
-    PhysicsFirewall,
-    OrthogonalConservationProjector,
-    DykstraAdmissibleProjector,
-    SplitConformalOODGate,
-)
-
-# 1. Exact float64 First-Law conservation and positivity projector
-projector = DykstraAdmissibleProjector(
-    OrthogonalConservationProjector(A_flux, b_enthalpy),
-    y_min=T_inlet_K,
-)
-
-# 2. Wrap neural surrogate with distribution-free conformal escalation
-runtime = PhysicsFirewall(
-    model=neural_pde_ensemble,
-    projector=projector,
-    ood_gate=SplitConformalOODGate(alpha=0.05).fit(X_train, X_cal),
-    fallback_solver=compiled_fvm_solver,
-    regime=&quot;cold_plate_cht&quot;,
-)
-
-# 3. Execute projected inference and verify SHA-256 audit receipt
-res = runtime.predict(query_x, constraint_b=b_enthalpy)
-assert res.certificate.verify()</pre>
-          <template data-sdk-code="python">from periastra_guard import (
-    PhysicsFirewall,
-    OrthogonalConservationProjector,
-    DykstraAdmissibleProjector,
-    SplitConformalOODGate,
-)
-
-# 1. Exact float64 First-Law conservation and positivity projector
-projector = DykstraAdmissibleProjector(
-    OrthogonalConservationProjector(A_flux, b_enthalpy),
-    y_min=T_inlet_K,
-)
-
-# 2. Wrap neural surrogate with distribution-free conformal escalation
-runtime = PhysicsFirewall(
-    model=neural_pde_ensemble,
-    projector=projector,
-    ood_gate=SplitConformalOODGate(alpha=0.05).fit(X_train, X_cal),
-    fallback_solver=compiled_fvm_solver,
-    regime=&quot;cold_plate_cht&quot;,
-)
-
-# 3. Execute projected inference and verify SHA-256 audit receipt
-res = runtime.predict(query_x, constraint_b=b_enthalpy)
-assert res.certificate.verify()</template>
-          <template data-sdk-code="torch">import torch
-from periastra_guard.adapters import TorchDykstraAdmissibleLayer, TorchMACCurl2DLayer
-
-# Differentiable float64 conservation layer on GPU (disables fp16/bf16 autocast inside projection)
-proj = TorchDykstraAdmissibleLayer(A_flux, y_min=300.0).cuda()
-y_star = proj(y_hat_gpu, b_enthalpy)  # preserves exact autograd dy*/dy_hat
-
-# Non-periodic 2D staggered MAC curl (div_h(u, v) == 0 to float64 precision)
-curl2d = TorchMACCurl2DLayer(dx=0.0025, dy=0.0018).cuda()
-u_face, v_face = curl2d(psi_vertex, wall_mask=solid_mask)</template>
-          <template data-sdk-code="cli"># 1. Install locally with zero mandatory dependencies (Apache-2.0)
-pip install -e ./periastra-guard
-
-# 2. Project any predicted CSV/JSON field and emit a signed SHA-256 audit receipt
-periastra-guard audit --input predictions.csv --target-mean 46.85 --y-min 30.0 \
-    --out guarded.csv --cert receipt.json
-
-# 3. Verify cryptographic integrity in CI/CD (exit 0 = valid, exit 2 = tampered)
-periastra-guard verify receipt.json
-
-# 4. Run zero-dependency localhost HTTP+JSON API for C++ / OpenFOAM / ANSYS / MATLAB
-periastra-guard serve --host 127.0.0.1 --port 8080</template>
           <div class="actions" style="margin-top:1rem">
-            <button type="button" class="btn btn-primary" data-lb-copy-sdk>Copy Python Example</button>
-            <a class="btn" href="https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/periastra-guard">Inspect on GitHub</a>
+            <a class="btn btn-primary" href="https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/periastra-guard">Inspect periastra-guard on GitHub</a>
+            <a class="btn" href="contact.html#inquire">Scope Technical Pilot</a>
           </div>
         </section>
 

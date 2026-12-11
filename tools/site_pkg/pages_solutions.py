@@ -11,6 +11,7 @@ def build_solutions():
 
     sol_assets = (
         '\n  <link rel="stylesheet" href="assets/v3/solutions.css?v=' + v("assets/v3/solutions.css") + '">'
+        '\n  <script defer src="assets/v3/periastra-flow.js?v=' + v("assets/v3/periastra-flow.js") + '"></script>'
         '\n  <script defer src="assets/v3/solutions.js?v=' + v("assets/v3/solutions.js") + '"></script>'
     )
 

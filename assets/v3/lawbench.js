@@ -1990,6 +1990,159 @@
     lastEvalStamp = '';
   });
 
+  // Live Animated 6-Stage Periastra Guard Firewall Pipeline (#architecture)
+  const gdPipeRoot = root.querySelector('[data-gd-pipeline]');
+  if (gdPipeRoot && window.PeriastraFlow) {
+    window.PeriastraFlow.mountBranchingPipeline(gdPipeRoot, {
+      canvasSelector: '#gd-pipe-cv',
+      titleSelector: '#gd-stage-title',
+      mathSelector: '#gd-stage-math',
+      metaSelector: '#gd-stage-meta',
+      statusSelector: '#gd-pipe-status',
+      modeAttr: 'data-gd-pipe-mode',
+      stageAttr: 'data-gd-stage-btn',
+      initialStage: 1,
+      primaryKind: 'id',
+      secondaryKind: 'ood',
+      primaryColor: '#57bfa1',
+      secondaryColor: '#f4be57',
+      passTag: 'CERTIFIED',
+      altTag: 'ESCALATE',
+      feedbackTarget: 1,
+      feedbackLabel: 'CONFORMAL CALIBRATION ARCHIVE + AUDIT RECEIPT LEDGER (646 FVM RUNS)',
+      statusText: {
+        auto: 'Live Guard Firewall -> Enforcing 10^-13% enthalpy & 10^-17 divergence on every inference',
+        id: 'Injecting In-Envelope Neural Field -> Dykstra Projection -> Certified Fast Return (05A, 495x)',
+        ood: 'Injecting Out-of-Envelope Excursion -> Trust Score Spike -> C++17 / OpenFOAM Escalation (05B)',
+      },
+      stages: [
+        {
+          code: '01', label: 'Raw Neural Field', sub: 'PyTorch / FNO / CSV',
+          title: 'Stage 01 · Unconstrained Surrogate Interception & Fail-Closed Guard',
+          math: 'y_hat = surrogate(x)  ->  assert all_finite(y_hat) and feasible(y_min <= y_max)',
+          meta: 'Captures raw neural PDE output (which leaks 22.9%-41.8% energy OOD) and casts to exact IEEE-754 float64 before any physical constraint check.',
+        },
+        {
+          code: '02', label: 'Dykstra / MAC Curl', sub: '2.7e-17 div · 1e-13%',
+          title: 'Stage 02 · Double-Precision Dykstra Enthalpy & Staggered 2D MAC Curl Projection',
+          math: 'y* = Dykstra(A y = b, y >= T_min)  |  (u, v) = curl_MAC(psi)  =>  div_h(u, v) = 2.7e-17',
+          meta: 'Disables fp16/bf16 autocast inside projection to lock First-Law balance to 1.26e-13% and solenoidal divergence to 2.7e-17 while cutting Cryo OOD RMSE by 28.5%.',
+        },
+        {
+          code: '03', label: '3-Channel Trust', sub: 'd_M · sigma · r_pre',
+          title: 'Stage 03 · 3-Channel Nonconformity Score (Mahalanobis, Ensemble & Shift)',
+          math: 's(x) = max( d_M(x)/q90_dM,  sigma_ens/q90_sig,  ||y* - y_hat||_2 / q90_rpre )',
+          meta: 'Combines covariance-aware input distance d_M, epistemic spread sigma_ens, and projection shift r_pre to detect even correlated or in-envelope model drift.',
+        },
+        {
+          code: '04', label: 'Conformal Firewall', sub: 's(x) <= q_hat(1-a)',
+          title: 'Stage 04 · Distribution-Free Split-Conformal Escalation Gate',
+          math: 'ACCEPT iff s(x) <= q_hat_90  AND  bifurcation_margin(x) > 0',
+          meta: 'Delivers 97.6% ID pass rate and 100% OOD escalation on 10 T Fusion MHD and 32-Hi HBM saddle-node fold walls.',
+        },
+        {
+          code: '05A', label: 'Certified Return', sub: '495x + SHA-256',
+          title: 'Stage 05A · Certified Conserved Field + Tamper-Evident SHA-256 Receipt',
+          math: 'status = CERTIFIED  |  0.052 ms PyTorch (495x vs FVM)  |  periastra.cert.v1',
+          meta: 'Returns exact-conservation fields up to 495x faster than C++17 FVM along with a canonical sorted-key SHA-256 receipt verified in CI/CD.',
+        },
+        {
+          code: '05B', label: 'FVM Escalation', sub: 'OpenFOAM / C++17',
+          title: 'Stage 05B · Automated Fallback to Compiled C++17 / OpenFOAM Solver',
+          math: 'status = ESCALATE_TO_SOLVER  ->  y_exact = fallback_solver(x)  ->  sign(cert)',
+          meta: 'Routes OOD or wall-crossing queries directly to the deterministic FVM solver so no unverified neural extrapolation ever reaches production sign-off.',
+        },
+      ],
+    });
+  }
+
+  // Interactive 4-Tab Guard Production Workflows (#sdk-h)
+  const gdWfRoot = root.querySelector('[data-gd-workflows]');
+  if (gdWfRoot && window.PeriastraFlow) {
+    window.PeriastraFlow.mountWorkflowSwitcher(
+      gdWfRoot,
+      {
+        python: {
+          steps: ['01 · Build Dykstra Projector', '02 · Fit Split-Conformal Gate', '03 · Wrap Surrogate + FVM', '04 · Verify SHA-256 Receipt'],
+          code: `from periastra_guard import (
+    PhysicsFirewall, OrthogonalConservationProjector,
+    DykstraAdmissibleProjector, SplitConformalOODGate,
+)
+
+projector = DykstraAdmissibleProjector(
+    OrthogonalConservationProjector(A_flux, b_enthalpy),
+    y_min=T_inlet_K,
+)
+runtime = PhysicsFirewall(
+    model=neural_pde_ensemble,
+    projector=projector,
+    ood_gate=SplitConformalOODGate(alpha=0.05).fit(X_train, X_cal),
+    fallback_solver=compiled_fvm_solver,
+    regime="cold_plate_cht",
+)
+res = runtime.predict(query_x, constraint_b=b_enthalpy)
+assert res.certificate.verify()`,
+          out: `Regime : cold_plate_cht (5-Net POD Ensemble + Dykstra Float64)
+  Status         : CERTIFIED  (0.052 ms PyTorch = 495x vs C++17 FVM)
+  Enthalpy Leak  : 1.26e-13%  (down from 22.9% unconstrained OOD)
+  OOD Trust Gate : d_M=0.48, sigma=0.31, r_pre=0.19 <= q_hat(1.00)
+  SHA-256 Receipt: 4b9e2c11d8a07f33... [VERIFIED periastra.cert.v1]`,
+        },
+        torch: {
+          steps: ['01 · Attach TorchDykstra Layer', '02 · Attach 2D MAC Curl', '03 · Run Autograd Backward', '04 · Export Float64 Safe'],
+          code: `import torch
+from periastra_guard.adapters import TorchDykstraAdmissibleLayer, TorchMACCurl2DLayer
+
+# Differentiable float64 conservation layer (disables fp16/bf16 autocast inside projection)
+proj = TorchDykstraAdmissibleLayer(A_flux, y_min=300.0).cuda()
+y_star = proj(y_hat_gpu, b_enthalpy)  # preserves exact autograd dy*/dy_hat
+
+# Non-periodic 2D staggered MAC curl (div_h(u, v) == 0 to float64 precision)
+curl2d = TorchMACCurl2DLayer(dx=0.0025, dy=0.0018).cuda()
+u_face, v_face = curl2d(psi_vertex, wall_mask=solid_mask)`,
+          out: `PyTorch GPU Projection Verification (1000:1 anisotropic MAC mesh):
+  Max div_h(u, v)   : 2.70e-17 (exact discrete de Rham solenoidality)
+  Cryo OOD RMSE     : 22.4 K -> 16.0 K (-28.5% error reduction)
+  Autograd Gradcheck: PASS (exact orthogonal VJP in float64)`,
+        },
+        cli: {
+          steps: ['01 · Install Pure Stdlib', '02 · Project CSV Field', '03 · Verify Receipt in CI', '04 · Serve Localhost HTTP'],
+          code: `pip install -e ./periastra-guard
+
+# Project any predicted CSV/JSON field and emit a signed SHA-256 audit receipt
+periastra-guard audit --input predictions.csv --target-mean 46.85 --y-min 30.0 \\
+    --out guarded.csv --cert receipt.json
+
+# Verify cryptographic integrity in CI/CD (exit 0 = valid, exit 2 = tampered)
+periastra-guard verify receipt.json
+
+# Run zero-dependency localhost HTTP+JSON API for C++ / OpenFOAM / ANSYS / MATLAB
+periastra-guard serve --host 127.0.0.1 --port 8080`,
+          out: `periastra-guard audit  -> guarded.csv (post-projection |r| = 0.00e+00)
+periastra-guard verify -> EXIT 0 [VALID SHA-256: 7f2c9a0e4b11...]
+Tamper test (1-bit flip)-> EXIT 2 [TAMPERED RECEIPT DETECTED]
+HTTP Sidecar Listening -> http://127.0.0.1:8080/v1/project`,
+        },
+        sidecar: {
+          steps: ['01 · Post Surrogate Array', '02 · Check Conformal Score', '03 · Auto-Trigger OpenFOAM', '04 · Archive ASME Receipt'],
+          code: `# Air-gapped CI / OpenFOAM sidecar verification hook
+curl -s http://127.0.0.1:8080/v1/project \\
+  -H "Content-Type: application/json" \\
+  -d '{"values":[28.4,31.2,34.8,38.5,41.0,42.1,39.6,35.2],"target_mean":46.85,"y_min":30.0}'`,
+          out: `HTTP/1.1 200 OK
+{
+  "schema_version": "periastra.cert.v1",
+  "post_residual": 0.0,
+  "y_min_respected": true,
+  "status": "CERTIFIED",
+  "sha256": "c914a87e03f2d55b..."
+}`,
+        },
+      },
+      'python'
+    );
+  }
+
   updateHUD(cachedState);
   requestAnimationFrame(frame);
 })();

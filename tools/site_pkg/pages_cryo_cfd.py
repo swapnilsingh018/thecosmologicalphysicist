@@ -831,6 +831,7 @@ def build_quantum_cfd_ml():
     """
     extra = (
         '\n  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=' + v("assets/v3/quantum-cfd.css") + '">'
+        '\n  <script defer src="assets/v3/periastra-flow.js?v=' + v("assets/v3/periastra-flow.js") + '"></script>'
         '\n  <script defer src="assets/v3/quantum-cfd.js?v=' + v("assets/v3/quantum-cfd.js") + '"></script>'
     )
     page(

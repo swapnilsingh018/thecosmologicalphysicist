@@ -43,9 +43,10 @@
   <script defer src="assets/v3/command-palette.js?v=dd66c92f"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
   <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=4b09a804">
-  <link rel="stylesheet" href="assets/v3/rlvr.css?v=14c9b7f9">
+  <link rel="stylesheet" href="assets/v3/rlvr.css?v=3e5d51fc">
+  <script defer src="assets/v3/periastra-flow.js?v=411f4765"></script>
   <script defer src="assets/v3/pnn.js?v=734fdff4"></script>
-  <script defer src="assets/v3/pnn-workflows.js?v=c2787ed5"></script>
+  <script defer src="assets/v3/pnn-workflows.js?v=9ccc7ac8"></script>
     <style>
       .pnn-grid { display:grid; grid-template-columns: 320px 1fr; gap: 1.5rem; align-items:start; }
       @media (max-width: 960px) { .pnn-grid { grid-template-columns: 1fr; } }
@@ -75,8 +76,7 @@
       .pnn-pipe-shell { background:rgba(13,11,9,.94); border:1px solid rgba(212,155,84,.24); border-radius:12px; padding:1.15rem; }
       .pnn-pipe-top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.75rem; margin-bottom:.75rem; }
       .pnn-pipe-status { font-family:var(--font-mono); font-size:.78rem; color:#e7dac7; }
-      #pnn-pipe-cv { width:100%; height:290px; display:block; border-radius:8px; cursor:pointer; border:1px solid rgba(212,155,84,.16); }
-      .pnn-inspector { margin-top:.9rem; padding:.95rem 1.1rem; border-radius:9px; background:rgba(22,18,14,.92); border:1px solid rgba(212,155,84,.26); }
+      .pnn-inspector { margin-top:.9rem; padding:.95rem 1.1rem; border-radius:9px; background:rgba(22,18,14,.92); border:1px solid rgba(212,155,84,.26); min-width:0; }
       .pnn-inspector h3 { margin:0 0 .35rem; font-size:.98rem; color:#f4be57; }
       .pnn-inspector code { display:block; font-size:.78rem; color:#6ee7b7; background:#090807; padding:.5rem .7rem; border-radius:6px; border:1px solid rgba(87,191,161,.25); margin:.45rem 0; overflow-x:auto; }
       .pnn-inspector p { margin:0; font-size:.86rem; color:var(--ink-2); }
@@ -125,9 +125,9 @@
             <h1>Periastra PNN</h1>
             <p class="lede">Standard PINNs violate conservation by 15–21% and silently clear lethal out-of-distribution designs. <strong>Periastra PNN</strong> pairs differentiable <strong>Hard Conservation Projection (&Pi;<sub>FVM</sub>)</strong> with <strong>Physics-Residual Split-Conformal Error Certificates</strong>, automatic exact-FVM fallback, and continuous active learning — engineered as drop-in certified infrastructure for AI cooling, 3D-HBM4, EV batteries, and HTS fusion magnets.</p>
             <div class="actions">
-              <a class="btn btn-primary" href="#architecture">Live Runtime Pipeline</a>
+              <a class="btn btn-primary" href="#how-it-works">How Does It Work?</a>
+              <a class="btn" href="#architecture">Live Runtime Pipeline</a>
               <a class="btn" href="#hts-quench">Animated HTS Quench PDE</a>
-              <a class="btn" href="#evals">10-Pillar Stress Evals</a>
               <a class="btn" href="#workflows">Production Workflows</a>
               <a class="btn" href="https://github.com/swapnilsingh018/periastra-pnn" target="_blank" rel="noopener">GitHub (Apache-2.0)</a>
             </div>
@@ -156,9 +156,147 @@
           <a class="qc-track-pill" href="gpu-datacenter-physics.html">DiffCool-3D HBM</a>
           <a class="qc-track-pill" href="quantum-worlds.html">Quantum Worlds</a>
         </div>
-        <ul class="qc-anchor-links"></ul>
+        <ul class="qc-anchor-links"><li><a href="#how-it-works">How It Works</a></li><li><a href="#architecture">Pipeline</a></li><li><a href="#hts-quench">HTS Quench</a></li><li><a href="#workbench">2D Workbench</a></li><li><a href="#evals">10-Pillar Evals</a></li><li><a href="#workflows">Workflows</a></li></ul>
       </div>
     </nav>
+
+      
+      <section class="rlvr-sec" id="how-it-works" aria-labelledby="h-hiw">
+        <div class="wrap">
+          <div class="rlvr-sec-head">
+            <h2 id="h-hiw">How Does Periastra PNN Work?</h2>
+            <span class="rlvr-sec-tag">Visual Architecture · Exact Conservation + Conformal Certification in 4 Steps</span>
+          </div>
+          <p class="rlvr-intro">Vanilla PINNs penalize physics only in the loss function, allowing 15–21% conservation drift and silent catastrophic errors out-of-distribution. Periastra PNN enforces exact conservation in the forward pass and wraps every prediction in a distribution-free conformal error certificate.</p>
+          <div class="hiw-grid">
+            
+      <article class="hiw-card">
+        <div class="hiw-step-row">
+          <span class="hiw-step-pill">Step 01</span>
+          <span class="hiw-step-tag">Buckingham-Π Lift</span>
+        </div>
+        <div class="hiw-svg-wrap" aria-hidden="true">
+          <svg viewBox="0 0 260 120" width="260" height="120" xmlns="http://www.w3.org/2000/svg" role="presentation">
+            <rect width="260" height="120" fill="#070605"/>
+            <g stroke="rgba(212,155,84,0.08)" stroke-width="1">
+              <line x1="0" y1="30" x2="260" y2="30"/><line x1="0" y1="60" x2="260" y2="60"/><line x1="0" y1="90" x2="260" y2="90"/>
+              <line x1="65" y1="0" x2="65" y2="120"/><line x1="130" y1="0" x2="130" y2="120"/><line x1="195" y1="0" x2="195" y2="120"/>
+            </g>
+            
+                <rect x="14" y="34" width="60" height="52" rx="4" fill="#16120d" stroke="#d49b54" stroke-width="1.3"/>
+                <text x="44" y="55" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="8.5">CAD μ</text>
+                <text x="44" y="70" text-anchor="middle" fill="#9c8f7f" font-family="monospace" font-size="7.5">P, k, B, I₀</text>
+                <path d="M 75 60 L 106 60" stroke="#f4be57" stroke-width="1.8" class="hiw-flow-anim"/>
+                <rect x="108" y="24" width="64" height="72" rx="5" fill="#1b150e" stroke="#f4be57" stroke-width="1.6"/>
+                <text x="140" y="46" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="9" font-weight="700">Π-Lift</text>
+                <text x="140" y="61" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="7.8">Pe, Stekly</text>
+                <text x="140" y="74" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="7.8">I/I_c(B,T)</text>
+                <text x="140" y="87" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="7.2">Fourier NN</text>
+                <path d="M 173 60 L 198 60" stroke="#f4be57" stroke-width="1.8" class="hiw-flow-anim"/>
+                <rect x="200" y="38" width="48" height="44" rx="4" fill="#16120d" stroke="#8ab4d8" stroke-width="1.3"/>
+                <text x="224" y="57" text-anchor="middle" fill="#8ab4d8" font-family="monospace" font-size="9">u_raw</text>
+                <text x="224" y="71" text-anchor="middle" fill="#9c8f7f" font-family="monospace" font-size="7.5">0.2 ms</text>
+                
+          </svg>
+        </div>
+        <h3>1. Dimensionless Lift & Proposal</h3>
+        <p>Validates physical bounds first (rejecting NaN/Inf inputs), lifts CAD parameters into dimensionless Buckingham-Π groups, and generates a sub-millisecond Fourier-ResPNN field proposal.</p>
+        <div class="hiw-eq">phi(μ) = [μ_norm, Pe, Stekly, I/I_c] (< 0.25 ms)</div>
+      </article>
+      <article class="hiw-card">
+        <div class="hiw-step-row">
+          <span class="hiw-step-pill">Step 02</span>
+          <span class="hiw-step-tag">Hard Projection Π_FVM</span>
+        </div>
+        <div class="hiw-svg-wrap" aria-hidden="true">
+          <svg viewBox="0 0 260 120" width="260" height="120" xmlns="http://www.w3.org/2000/svg" role="presentation">
+            <rect width="260" height="120" fill="#070605"/>
+            <g stroke="rgba(212,155,84,0.08)" stroke-width="1">
+              <line x1="0" y1="30" x2="260" y2="30"/><line x1="0" y1="60" x2="260" y2="60"/><line x1="0" y1="90" x2="260" y2="90"/>
+              <line x1="65" y1="0" x2="65" y2="120"/><line x1="130" y1="0" x2="130" y2="120"/><line x1="195" y1="0" x2="195" y2="120"/>
+            </g>
+            
+                <line x1="22" y1="88" x2="238" y2="52" stroke="#6ee7b7" stroke-width="2.4"/>
+                <text x="192" y="45" fill="#6ee7b7" font-family="monospace" font-size="8.5" font-weight="700">A u = b Plane</text>
+                <circle cx="112" cy="24" r="5" fill="#f87171"/>
+                <text x="130" y="27" fill="#f87171" font-family="monospace" font-size="8.5">u_raw (leaks 21%)</text>
+                <line x1="112" y1="29" x2="120" y2="71" stroke="#f4be57" stroke-width="2" class="hiw-flow-anim"/>
+                <rect x="119" y="63" width="7" height="7" fill="none" stroke="#f4be57" stroke-width="1.1"/>
+                <circle cx="120" cy="72" r="5.5" fill="#6ee7b7" stroke="#070605" stroke-width="1.5"/>
+                <text x="136" y="96" fill="#f4be57" font-family="monospace" font-size="8.5" font-weight="700">u* = Π_FVM(u_raw)</text>
+                <text x="136" y="109" fill="#9c8f7f" font-family="monospace" font-size="8">1st-Law Err ≤ 7.6e-15</text>
+                
+          </svg>
+        </div>
+        <h3>2. Orthogonal Conservation Projection</h3>
+        <p>Projects the neural output orthogonally onto the exact First-Law conservation hyperplane A u = b in float64 — preserving exact gradients while reducing energy balance error to 10⁻¹⁵.</p>
+        <div class="hiw-eq">u* = u_raw − Aᵀ(AAᵀ)⁻¹(Au_raw − b)</div>
+      </article>
+      <article class="hiw-card">
+        <div class="hiw-step-row">
+          <span class="hiw-step-pill">Step 03</span>
+          <span class="hiw-step-tag">Conformal Safety Ball</span>
+        </div>
+        <div class="hiw-svg-wrap" aria-hidden="true">
+          <svg viewBox="0 0 260 120" width="260" height="120" xmlns="http://www.w3.org/2000/svg" role="presentation">
+            <rect width="260" height="120" fill="#070605"/>
+            <g stroke="rgba(212,155,84,0.08)" stroke-width="1">
+              <line x1="0" y1="30" x2="260" y2="30"/><line x1="0" y1="60" x2="260" y2="60"/><line x1="0" y1="90" x2="260" y2="90"/>
+              <line x1="65" y1="0" x2="65" y2="120"/><line x1="130" y1="0" x2="130" y2="120"/><line x1="195" y1="0" x2="195" y2="120"/>
+            </g>
+            
+                <line x1="186" y1="16" x2="186" y2="104" stroke="#f87171" stroke-width="2" stroke-dasharray="5 3"/>
+                <text x="192" y="28" fill="#f87171" font-family="monospace" font-size="8.5" font-weight="700">T_wall</text>
+                <text x="192" y="40" fill="#f87171" font-family="monospace" font-size="7.5">Burnout</text>
+                <circle cx="76" cy="50" r="32" fill="rgba(110,231,183,0.14)" stroke="#6ee7b7" stroke-width="1.6"/>
+                <circle cx="76" cy="50" r="3.2" fill="#6ee7b7"/>
+                <text x="76" y="38" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="7.2" font-weight="700">ID ±Δ_cert</text>
+                <text x="76" y="68" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="7.2">FAST PASS</text>
+                <circle cx="164" cy="82" r="24" fill="rgba(244,190,87,0.15)" stroke="#f4be57" stroke-width="1.6" stroke-dasharray="3 2"/>
+                <circle cx="164" cy="82" r="3.2" fill="#f4be57"/>
+                <text x="132" y="102" text-anchor="end" fill="#f4be57" font-family="monospace" font-size="7.8">Touches Wall → FVM</text>
+                
+          </svg>
+        </div>
+        <h3>3. PDE Oracle & Conformal Gate</h3>
+        <p>Evaluates the discrete PDE stencil defect in <0.5 ms and multiplies by calibrated split-conformal quantile q̂(1−α). If the error ball touches the thermal safety wall, fast path is blocked.</p>
+        <div class="hiw-eq">Δ_cert = q̂(1−α)·max(r_PDE, r_floor) · 96.3% cov</div>
+      </article>
+      <article class="hiw-card">
+        <div class="hiw-step-row">
+          <span class="hiw-step-pill">Step 04</span>
+          <span class="hiw-step-tag">Zero-Miss + Active ML</span>
+        </div>
+        <div class="hiw-svg-wrap" aria-hidden="true">
+          <svg viewBox="0 0 260 120" width="260" height="120" xmlns="http://www.w3.org/2000/svg" role="presentation">
+            <rect width="260" height="120" fill="#070605"/>
+            <g stroke="rgba(212,155,84,0.08)" stroke-width="1">
+              <line x1="0" y1="30" x2="260" y2="30"/><line x1="0" y1="60" x2="260" y2="60"/><line x1="0" y1="90" x2="260" y2="90"/>
+              <line x1="65" y1="0" x2="65" y2="120"/><line x1="130" y1="0" x2="130" y2="120"/><line x1="195" y1="0" x2="195" y2="120"/>
+            </g>
+            
+                <rect x="16" y="20" width="96" height="32" rx="4" fill="#0d1a16" stroke="#6ee7b7" stroke-width="1.5"/>
+                <text x="64" y="34" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="8.2" font-weight="700">05A · Fast Path</text>
+                <text x="64" y="46" text-anchor="middle" fill="#d7efe5" font-family="monospace" font-size="7.5">SHA-256 Certified</text>
+                <rect x="16" y="66" width="96" height="32" rx="4" fill="#21180e" stroke="#f4be57" stroke-width="1.5"/>
+                <text x="64" y="80" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="8.2" font-weight="700">05B · Exact FVM</text>
+                <text x="64" y="92" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="7.5">0.00 K Err Fallback</text>
+                <path d="M 113 82 C 154 82, 148 38, 174 38" fill="none" stroke="#f4be57" stroke-width="1.7" class="hiw-flow-anim"/>
+                <rect x="176" y="22" width="72" height="76" rx="5" fill="#16120d" stroke="#d49b54" stroke-width="1.4"/>
+                <text x="212" y="42" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="8.2" font-weight="700">Active ML</text>
+                <text x="212" y="57" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="7.8">W1: 100%</text>
+                <text x="212" y="70" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="7.8">W2: 37.5%</text>
+                <text x="212" y="83" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="8" font-weight="700">W3: 6.2%</text>
+                
+          </svg>
+        </div>
+        <h3>4. Exact Fallback & Self-Healing Loop</h3>
+        <p>Out-of-distribution designs auto-route to the exact FVM/ODE solver (0 / 200 unsafe false clearances), then feed back via ridge-replay to cut future OOD fallback from 100% to 6.2%.</p>
+        <div class="hiw-eq">0 / 200 unsafe clears (vs 43 / 200 Soft-PINN)</div>
+      </article>
+          </div>
+        </div>
+      </section>
 
       <section class="rlvr-sec" id="architecture" aria-labelledby="h-arch" data-pnn-pipeline>
         <div class="wrap">
@@ -395,14 +533,14 @@
                 <span>Runnable Workflow</span>
                 <button type="button" class="btn" style="padding:.2rem .55rem;font-size:.7rem" data-wf-copy>Copy Snippet</button>
               </div>
-              <pre><code id="pnn-wf-code"></code></pre>
+              <pre><code id="pnn-wf-code" data-wf-code></code></pre>
             </div>
             <div class="pnn-wf-pane is-out">
               <div class="pnn-wf-bar">
                 <span>Verified Telemetry Output</span>
                 <span>float64 &middot; SHA-256</span>
               </div>
-              <pre><code id="pnn-wf-out"></code></pre>
+              <pre><code id="pnn-wf-out" data-wf-out></code></pre>
             </div>
           </div>
 

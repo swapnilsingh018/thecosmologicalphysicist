@@ -2,6 +2,7 @@
 
 from .common import *
 from .common import _quantum_portal_bar
+from .how_it_works import render_how_it_works
 
 
 def build_pnn():
@@ -62,8 +63,7 @@ def build_pnn():
       .pnn-pipe-shell { background:rgba(13,11,9,.94); border:1px solid rgba(212,155,84,.24); border-radius:12px; padding:1.15rem; }
       .pnn-pipe-top { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.75rem; margin-bottom:.75rem; }
       .pnn-pipe-status { font-family:var(--font-mono); font-size:.78rem; color:#e7dac7; }
-      #pnn-pipe-cv { width:100%; height:290px; display:block; border-radius:8px; cursor:pointer; border:1px solid rgba(212,155,84,.16); }
-      .pnn-inspector { margin-top:.9rem; padding:.95rem 1.1rem; border-radius:9px; background:rgba(22,18,14,.92); border:1px solid rgba(212,155,84,.26); }
+      .pnn-inspector { margin-top:.9rem; padding:.95rem 1.1rem; border-radius:9px; background:rgba(22,18,14,.92); border:1px solid rgba(212,155,84,.26); min-width:0; }
       .pnn-inspector h3 { margin:0 0 .35rem; font-size:.98rem; color:#f4be57; }
       .pnn-inspector code { display:block; font-size:.78rem; color:#6ee7b7; background:#090807; padding:.5rem .7rem; border-radius:6px; border:1px solid rgba(87,191,161,.25); margin:.45rem 0; overflow-x:auto; }
       .pnn-inspector p { margin:0; font-size:.86rem; color:var(--ink-2); }
@@ -101,9 +101,9 @@ def build_pnn():
             <h1>Periastra PNN</h1>
             <p class="lede">Standard PINNs violate conservation by 15–21% and silently clear lethal out-of-distribution designs. <strong>Periastra PNN</strong> pairs differentiable <strong>Hard Conservation Projection (&Pi;<sub>FVM</sub>)</strong> with <strong>Physics-Residual Split-Conformal Error Certificates</strong>, automatic exact-FVM fallback, and continuous active learning — engineered as drop-in certified infrastructure for AI cooling, 3D-HBM4, EV batteries, and HTS fusion magnets.</p>
             <div class="actions">
-              <a class="btn btn-primary" href="#architecture">Live Runtime Pipeline</a>
+              <a class="btn btn-primary" href="#how-it-works">How Does It Work?</a>
+              <a class="btn" href="#architecture">Live Runtime Pipeline</a>
               <a class="btn" href="#hts-quench">Animated HTS Quench PDE</a>
-              <a class="btn" href="#evals">10-Pillar Stress Evals</a>
               <a class="btn" href="#workflows">Production Workflows</a>
               <a class="btn" href="{gh_repo}" target="_blank" rel="noopener">GitHub (Apache-2.0)</a>
             </div>
@@ -118,7 +118,9 @@ def build_pnn():
           </aside>
         </div>
       </section>
-      {_quantum_portal_bar("pnn")}
+      {_quantum_portal_bar("pnn", '<li><a href="#how-it-works">How It Works</a></li><li><a href="#architecture">Pipeline</a></li><li><a href="#hts-quench">HTS Quench</a></li><li><a href="#workbench">2D Workbench</a></li><li><a href="#evals">10-Pillar Evals</a></li><li><a href="#workflows">Workflows</a></li>')}
+
+      {render_how_it_works("pnn")}
 
       <section class="rlvr-sec" id="architecture" aria-labelledby="h-arch" data-pnn-pipeline>
         <div class="wrap">
@@ -355,14 +357,14 @@ def build_pnn():
                 <span>Runnable Workflow</span>
                 <button type="button" class="btn" style="padding:.2rem .55rem;font-size:.7rem" data-wf-copy>Copy Snippet</button>
               </div>
-              <pre><code id="pnn-wf-code"></code></pre>
+              <pre><code id="pnn-wf-code" data-wf-code></code></pre>
             </div>
             <div class="pnn-wf-pane is-out">
               <div class="pnn-wf-bar">
                 <span>Verified Telemetry Output</span>
                 <span>float64 &middot; SHA-256</span>
               </div>
-              <pre><code id="pnn-wf-out"></code></pre>
+              <pre><code id="pnn-wf-out" data-wf-out></code></pre>
             </div>
           </div>
 
@@ -377,6 +379,7 @@ def build_pnn():
     extra = (
         f'\n  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v={v("assets/v3/quantum-cfd.css")}">'
         f'\n  <link rel="stylesheet" href="assets/v3/rlvr.css?v={v("assets/v3/rlvr.css")}">'
+        f'\n  <script defer src="assets/v3/periastra-flow.js?v={v("assets/v3/periastra-flow.js")}"></script>'
         f'\n  <script defer src="assets/v3/pnn.js?v={v("assets/v3/pnn.js")}"></script>'
         f'\n  <script defer src="assets/v3/pnn-workflows.js?v={v("assets/v3/pnn-workflows.js")}"></script>'
         f'{extra_css}'

@@ -270,6 +270,20 @@
             ]
           },
           {
+            "id": "b-coolops",
+            "label": "Periastra CoolOps",
+            "fullLabel": "Periastra CoolOps — AI Data-Center Liquid-Cooling & Grid-TOU Co-Optimizer",
+            "metric": "$3.6M/yr · 0 N+1 Fails",
+            "href": "coolops.html",
+            "leaves": [
+              "PUE Paradox",
+              "2×2 Newton",
+              "180s N+1",
+              "TES TOU",
+              "SHA-256"
+            ]
+          },
+          {
             "id": "b-pnn",
             "label": "Periastra PNN",
             "fullLabel": "Periastra PNN — Certified Flux-Exact Hybrid Physics Neural Network",
@@ -533,7 +547,10 @@
       ["b-rlvr", "b-qworlds", "1-Loop RG Semigroup IPT"],
       ["b-pnn", "b-coldplate", "2D CHT Hard Projection"],
       ["b-pnn", "b-hbm", "3D-HBM4 Flux Closure"],
-      ["b-pnn", "b-guard", "Split-Conformal OOD Gate"]
+      ["b-pnn", "b-guard", "Split-Conformal OOD Gate"],
+      ["b-coolops", "b-hbm", "JEDEC 2^(ΔT/10) Refresh"],
+      ["b-coolops", "b-coldplate", "Gnielinski CHT & Fouling"],
+      ["b-coolops", "b-pnn", "Certified Thermal Safety"]
     ]
   }
 }

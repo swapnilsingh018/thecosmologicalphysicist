@@ -2,6 +2,7 @@
 
 from .common import *
 from .common import _quantum_portal_bar
+from .how_it_works import render_how_it_works
 
 
 def build_coolops():
@@ -52,11 +53,12 @@ assert verify_certificate(report["audit_certificate"])[0]"""
       .co-card { background:rgba(14,12,10,.94); border:1px solid rgba(212,155,84,.22); border-radius:10px; padding:1rem; }
       .co-card h3 { margin:0 0 .55rem; font-size:.98rem; }
       .co-card canvas { width:100%; height:auto; display:block; border-radius:6px; }
-      .co-kpis { display:grid; grid-template-columns:repeat(5, 1fr); gap:.65rem; margin:1rem 0 0; }
-      @media (max-width: 900px) { .co-kpis { grid-template-columns:repeat(2, 1fr); } }
-      .co-kpis div { background:#0a0908; border:1px solid rgba(212,155,84,.2); border-radius:8px; padding:.6rem .7rem; }
-      .co-kpis dt { font-size:.69rem; color:var(--ink-3); font-family:var(--font-mono); }
-      .co-kpis dd { margin:.22rem 0 0; font-size:.86rem; font-weight:700; font-family:var(--font-mono); color:#fff5dc; }
+      .co-kpis { display:grid; grid-template-columns:repeat(5, minmax(0, 1fr)); gap:.65rem; margin:1rem 0 0; }
+      @media (max-width: 960px) { .co-kpis { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+      @media (max-width: 480px) { .co-kpis { grid-template-columns:minmax(0, 1fr); } }
+      .co-kpis div { min-width:0; background:#0a0908; border:1px solid rgba(212,155,84,.2); border-radius:8px; padding:.6rem .7rem; }
+      .co-kpis dt { font-size:.69rem; color:var(--ink-3); font-family:var(--font-mono); overflow-wrap:break-word; }
+      .co-kpis dd { margin:.22rem 0 0; font-size:.86rem; font-weight:700; font-family:var(--font-mono); color:#fff5dc; overflow-wrap:break-word; }
       .pnn-banner { display:flex; flex-wrap:wrap; align-items:center; gap:.75rem; padding:.8rem 1rem; border-radius:8px; margin-bottom:1rem; background:rgba(20,17,14,.92); border:1px solid rgba(212,155,84,.28); }
       .pnn-badge { font-family:var(--font-mono); font-size:.75rem; font-weight:700; padding:.28rem .6rem; border-radius:5px; }
       .pnn-badge.is-surr { background:rgba(87,191,161,.18); color:#6ee7b7; border:1px solid rgba(87,191,161,.45); }
@@ -74,9 +76,10 @@ assert verify_certificate(report["audit_certificate"])[0]"""
             <h1>Periastra CoolOps</h1>
             <p class="lede">Solving the <strong>PUE Paradox</strong> on 120–180 kW liquid-cooled AI racks. Naive PUE-only controllers trigger CMOS leakage, JEDEC HBM4 <code>2<sup>&Delta;T/10</sup></code> throttling, and N+1 pump-trip burnouts; legacy 22 °C chilled water burns <strong>$1.5M–$3.6M/yr</strong> in wasted chiller power. <strong>Periastra CoolOps</strong> jointly optimizes <code>(T<sub>sup</sub>, flow, TES)</code> for minimum <strong>$/Effective-PFLOP-hr</strong> with certified 180-second N+1 pump-trip survival.</p>
             <div class="actions">
-              <a class="btn btn-primary" href="#control-room">Launch Live Control Room</a>
-              <a class="btn" href="#matrix">105,120-Hr Global Matrix</a>
-              <a class="btn" href="contact.html?area=AI%20Data-Center%20Cooling%20%26%20ROI%20Audit&amp;summary=Fixed-fee%208,760-hour%20Periastra%20CoolOps%20physics%20and%20N%2B1%20audit%20for%20our%20AI%20cluster.#inquire">Scope 8,760-Hr Campus Audit</a>
+              <a class="btn btn-primary" href="#how-it-works">How Does It Work?</a>
+              <a class="btn" href="#architecture">Live Signal Flow</a>
+              <a class="btn" href="#control-room">Control Room</a>
+              <a class="btn" href="#workflows">Production Workflows</a>
               <a class="btn" href="{gh_repo}" target="_blank" rel="noopener">GitHub (Apache-2.0)</a>
             </div>
           </div>
@@ -90,7 +93,47 @@ assert verify_certificate(report["audit_certificate"])[0]"""
           </aside>
         </div>
       </section>
-      {_quantum_portal_bar("coolops")}
+      {_quantum_portal_bar("coolops", '<li><a href="#how-it-works">How It Works</a></li><li><a href="#architecture">Signal Flow</a></li><li><a href="#control-room">Control Room</a></li><li><a href="#matrix">105k-Hr Matrix</a></li><li><a href="#workflows">Workflows</a></li>')}
+
+      {render_how_it_works("coolops")}
+
+      <section class="rlvr-sec" id="architecture" aria-labelledby="h-co-arch" data-co-pipeline>
+        <div class="wrap">
+          <div class="rlvr-sec-head">
+            <h2 id="h-co-arch">Live Runtime Control Flow: Telemetry to N+1 Certified BMS Dispatch</h2>
+            <span class="rlvr-sec-tag">Interactive 6-Stage Pipeline · Click Any Stage to Inspect Equations &amp; Safety Gates</span>
+          </div>
+          <p class="rlvr-intro">Watch real-time campus telemetry flow from rack sensors and grid TOU tariffs through the coupled 2&times;2 Newton solver and 180-second RK2 pump-trip simulator. Safe interior optima dispatch immediately to <strong>Certified BMS Setpoint + SHA-256 (05A)</strong>; heatwave or fouled-plate fault breaches auto-route to <strong>N+1 Margin Override &amp; TES Discharge (05B)</strong>.</p>
+
+          <div class="rlvr-pipe-shell">
+            <div class="rlvr-pipe-top">
+              <div class="rlvr-pipe-tabs">
+                <button type="button" class="is-active" data-co-pipe-mode="auto">Auto Mixed Grid Traffic</button>
+                <button type="button" data-co-pipe-mode="nominal">Inject Nominal TOU Interval</button>
+                <button type="button" data-co-pipe-mode="fault">Inject Heatwave + N+1 Fault</button>
+              </div>
+              <span id="co-pipe-status" class="rlvr-pipe-status">Live Campus Loop &rarr; Optimizing $/PFLOP-hr with certified 180s N+1 survival on every 5-minute cycle</span>
+            </div>
+
+            <canvas id="co-pipe-cv" aria-label="Animated 6-stage Periastra CoolOps runtime control and N+1 fault certification pipeline"></canvas>
+
+            <div class="rlvr-pipe-tabs" style="margin:.85rem 0 0">
+              <button type="button" data-co-stage-btn="0">01 · BMS &amp; TOU Ingest</button>
+              <button type="button" class="is-active" data-co-stage-btn="1">02 · 2&times;2 Newton Physics</button>
+              <button type="button" data-co-stage-btn="2">03 · 180s RK2 N+1 Gate</button>
+              <button type="button" data-co-stage-btn="3">04 · TES &amp; Cost Optimizer</button>
+              <button type="button" data-co-stage-btn="4">05A · Signed BMS Dispatch</button>
+              <button type="button" data-co-stage-btn="5">05B · Failsafe Override</button>
+            </div>
+
+            <div class="rlvr-inspector">
+              <h3 id="co-stage-title">Stage 02 · Coupled 2&times;2 Damped Newton Silicon-HBM4-CHT Solver</h3>
+              <code id="co-stage-math">Q_in(T_j, T_hbm) = P_dyn + P_leak0·exp(&gamma;(T_j-65)) + P_ref0·2^((T_hbm-65)/10) == m_dot·c_p·(T_out - T_sup)</code>
+              <p id="co-stage-meta">Resolves Gnielinski microchannel convection, biofouling penalty, CMOS leakage, and JEDEC HBM4 refresh in ~5 damped Newton iterations to 4.09&times;10⁻¹⁶ First-Law closure.</p>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section class="rlvr-sec" id="control-room" aria-labelledby="h-cr">
         <div class="wrap">
@@ -191,13 +234,40 @@ assert verify_certificate(report["audit_certificate"])[0]"""
         </div>
       </section>
 
-      <section class="rlvr-sec" id="sdk" aria-labelledby="h-sdk">
+      <section class="rlvr-sec" id="workflows" aria-labelledby="h-wf" data-co-workflows>
         <div class="wrap">
           <div class="rlvr-sec-head">
-            <h2 id="h-sdk">Zero-Dependency Python SDK, CLI &amp; Fixed-Fee Campus Physics Audits</h2>
-            <span class="rlvr-sec-tag">pip install periastra-coolops · On-Prem REST Worker · Air-Gapped Ready</span>
+            <h2 id="h-wf">Production Engineering Workflows: From 8,760-Hr Audit to Live BMS Control</h2>
+            <span class="rlvr-sec-tag">pip install periastra-coolops · Zero Dependencies · Air-Gapped On-Prem Ready</span>
           </div>
-          <pre class="rlvr-code" style="padding:1.1rem;border-radius:8px;background:#0a0908;border:1px solid rgba(212,155,84,.22);overflow-x:auto"><code>{e(sdk_snippet)}</code></pre>
+          <p class="rlvr-intro">Deploy Periastra CoolOps as a full-year financial physics auditor, a sub-millisecond on-premises REST sidecar for your Building Management System, an automated 180-second N+1 fault certifier, or a Redfish / Modbus supervisory controller.</p>
+
+          <div class="wf-tabs" role="tablist" aria-label="CoolOps production workflows">
+            <button type="button" class="is-active" data-wf-tab="audit" aria-selected="true">01 · 8,760-Hr Campus Audit</button>
+            <button type="button" data-wf-tab="rest" aria-selected="false">02 · Live BMS REST Worker</button>
+            <button type="button" data-wf-tab="n1" aria-selected="false">03 · 180s N+1 Fault Certifier</button>
+            <button type="button" data-wf-tab="scada" aria-selected="false">04 · Redfish / SCADA Hook</button>
+          </div>
+
+          <div data-wf-steps class="wf-rail" aria-label="Workflow execution steps"></div>
+
+          <div class="wf-split">
+            <div class="wf-pane">
+              <div class="wf-bar">
+                <span>Runnable Production Workflow</span>
+                <button type="button" class="btn" style="padding:.2rem .55rem;font-size:.7rem" data-wf-copy>Copy Snippet</button>
+              </div>
+              <pre><code data-wf-code>{e(sdk_snippet)}</code></pre>
+            </div>
+            <div class="wf-pane is-out">
+              <div class="wf-bar">
+                <span>Verified Telemetry Output</span>
+                <span>float64 &middot; SHA-256</span>
+              </div>
+              <pre><code data-wf-out>Loading verified telemetry...</code></pre>
+            </div>
+          </div>
+
           <div class="actions" style="margin-top:1.2rem">
             <a class="btn btn-primary" href="contact.html?area=AI%20Data-Center%20Cooling%20%26%20ROI%20Audit&amp;summary=Requesting%20a%20calibrated%208,760-hour%20Periastra%20CoolOps%20physics%20%26%20N%2B1%20audit%20for%20our%20cluster.#inquire">Book an 8,760-Hr Campus Physics Audit →</a>
             <a class="btn" href="{gh_repo}" target="_blank" rel="noopener">Inspect periastra-coolops on GitHub</a>
@@ -209,6 +279,7 @@ assert verify_certificate(report["audit_certificate"])[0]"""
     extra = (
         f'\n  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v={v("assets/v3/quantum-cfd.css")}">'
         f'\n  <link rel="stylesheet" href="assets/v3/rlvr.css?v={v("assets/v3/rlvr.css")}">'
+        f'\n  <script defer src="assets/v3/periastra-flow.js?v={v("assets/v3/periastra-flow.js")}"></script>'
         f'\n  <script defer src="assets/v3/coolops.js?v={v("assets/v3/coolops.js")}"></script>'
         f'{extra_css}'
     )

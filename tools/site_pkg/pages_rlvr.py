@@ -2,6 +2,7 @@
 
 from .common import *
 from .common import _quantum_portal_bar
+from .how_it_works import render_how_it_works
 
 
 def build_rlvr():
@@ -91,13 +92,13 @@ periastra-rlvr grade --in completions.jsonl --out report.json --isolated
 periastra-rlvr serve --host 127.0.0.1 --port 8090"""
 
     anchors = (
+        '<li><a href="#how-it-works">How It Works</a></li>'
         '<li><a href="#pipeline">5-Gate Pipeline</a></li>'
         '<li><a href="#arena">9-Env Arena</a></li>'
         '<li><a href="#grpo-sim">GRPO Dynamics</a></li>'
-        '<li><a href="#cases">Real-World Cases</a></li>'
+        '<li><a href="#cases">Cases</a></li>'
         '<li><a href="#hackbench">HackBench</a></li>'
-        '<li><a href="#sdk">TRL &amp; Prime</a></li>'
-        '<li><a href="#enterprise">Lab Suites</a></li>'
+        '<li><a href="#sdk">Workflows</a></li>'
     )
 
     body = f"""
@@ -109,10 +110,11 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
             <h1>Periastra RLVR</h1>
             <p class="lede">Nine parametrically infinite Physics &amp; Industrial Engineering RLVR environments — spanning <strong>AI-GPU 3D-HBM4 thermal stacks</strong>, <strong>EV 4C battery runaway</strong>, <strong>LEO satellite propagation</strong>, CFD/MHD, and Bayesian UQ — built for <strong>TRL GRPO</strong> &amp; <strong>Prime Intellect verifiers</strong> with 5-gate Physical IPT, isolated AST sandboxing, and SHA-256 receipts.</p>
             <div class="actions">
-              <a class="btn btn-primary" href="#arena">Launch 9-Env Live Arena</a>
+              <a class="btn btn-primary" href="#how-it-works">How Does It Work?</a>
               <a class="btn" href="#pipeline">5-Gate Anti-Hack Pipeline</a>
-              <a class="btn" href="#grpo-sim">Simulate GRPO Collapse</a>
-              <a class="btn" href="{gh_pkg}" target="_blank" rel="noopener">Source Repository (Apache-2.0)</a>
+              <a class="btn" href="#arena">9-Env Live Arena</a>
+              <a class="btn" href="#sdk">Production Workflows</a>
+              <a class="btn" href="{gh_pkg}" target="_blank" rel="noopener">GitHub (Apache-2.0)</a>
             </div>
           </div>
           <aside class="rlvr-kpi-card" aria-label="Verified 9-environment HackBench host measurements">
@@ -126,6 +128,8 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
         </div>
       </section>
       {_quantum_portal_bar("rlvr", anchors)}
+
+      {render_how_it_works("rlvr")}
 
       <div class="wrap">
         <section class="rlvr-sec" id="pipeline" aria-labelledby="h-pipe" data-rlvr-pipeline>
@@ -368,26 +372,37 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
           </div>
         </section>
 
-        <section class="rlvr-sec" id="sdk" aria-labelledby="h-sdk">
+        <section class="rlvr-sec" id="sdk" aria-labelledby="h-sdk" data-rlvr-workflows>
           <div class="rlvr-sec-head">
-            <h2 id="h-sdk">Drop-In Integration for TRL GRPO &amp; Prime Intellect</h2>
-            <span class="rlvr-sec-tag">Zero external dependencies · Apache-2.0 open core</span>
+            <h2 id="h-sdk">Production RLVR Workflows: TRL GRPO, Prime Verifiers &amp; Custom Domains</h2>
+            <span class="rlvr-sec-tag">pip install periastra-rlvr · Zero external dependencies · Apache-2.0</span>
           </div>
-          <p class="rlvr-intro">Plug Periastra RLVR directly into HuggingFace TRL <code>GRPOTrainer</code>, Prime Intellect <code>verifiers.v1</code> rollout harnesses, or distributed RL worker pools over localhost HTTP+JSON.</p>
+          <p class="rlvr-intro">Plug Periastra RLVR directly into HuggingFace TRL <code>GRPOTrainer</code>, Prime Intellect <code>verifiers.v1</code> rollout harnesses, distributed localhost HTTP+JSON grading pools, or custom proprietary multiphysics environments.</p>
 
-          <div class="rlvr-sdk-box">
-            <div class="rlvr-sdk-bar">
-              <div class="rlvr-ctrl-group" role="tablist" aria-label="Integration SDK tabs">
-                <button class="rlvr-tab" type="button" role="tab" aria-selected="true" data-rlvr-sdk-tab="trl">TRL GRPOTrainer</button>
-                <button class="rlvr-tab" type="button" role="tab" aria-selected="false" data-rlvr-sdk-tab="prime">Prime verifiers.v1</button>
-                <button class="rlvr-tab" type="button" role="tab" aria-selected="false" data-rlvr-sdk-tab="cli">CLI &amp; HTTP Worker</button>
+          <div class="wf-tabs" role="tablist" aria-label="RLVR production workflows">
+            <button type="button" class="is-active" role="tab" aria-selected="true" data-wf-tab="trl">01 · TRL GRPOTrainer</button>
+            <button type="button" role="tab" aria-selected="false" data-wf-tab="prime">02 · Prime verifiers.v1</button>
+            <button type="button" role="tab" aria-selected="false" data-wf-tab="cli">03 · CLI &amp; HTTP Worker</button>
+            <button type="button" role="tab" aria-selected="false" data-wf-tab="custom">04 · Custom Physics Env</button>
+          </div>
+
+          <div data-wf-steps class="wf-rail" aria-label="RLVR workflow execution steps"></div>
+
+          <div class="wf-split">
+            <div class="wf-pane">
+              <div class="wf-bar">
+                <span>Runnable Workflow</span>
+                <button type="button" class="btn" style="padding:.2rem .55rem;font-size:.7rem" data-wf-copy>Copy Snippet</button>
               </div>
-              <button class="btn" type="button" data-rlvr-sdk-copy style="padding:.34rem .7rem;font-size:.76rem">Copy TRL Snippet</button>
+              <pre><code data-wf-code>{e(trl_code)}</code></pre>
             </div>
-            <pre class="rlvr-sdk-pre"><code data-rlvr-sdk-code>{e(trl_code)}</code></pre>
-            <template data-rlvr-tpl="trl">{e(trl_code)}</template>
-            <template data-rlvr-tpl="prime">{e(prime_code)}</template>
-            <template data-rlvr-tpl="cli">{e(cli_code)}</template>
+            <div class="wf-pane is-out">
+              <div class="wf-bar">
+                <span>Verified Grading Telemetry</span>
+                <span>float64 &middot; SHA-256</span>
+              </div>
+              <pre><code data-wf-out>Loading verified RLVR telemetry...</code></pre>
+            </div>
           </div>
         </section>
 
@@ -447,6 +462,7 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
     extra_head = (
         f'\n  <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v={v("assets/v3/quantum-cfd.css")}">'
         f'\n  <link rel="stylesheet" href="assets/v3/rlvr.css?v={v("assets/v3/rlvr.css")}">'
+        f'\n  <script defer src="assets/v3/periastra-flow.js?v={v("assets/v3/periastra-flow.js")}"></script>'
         f'\n  <script defer src="assets/v3/rlvr.js?v={v("assets/v3/rlvr.js")}"></script>'
     )
     page(

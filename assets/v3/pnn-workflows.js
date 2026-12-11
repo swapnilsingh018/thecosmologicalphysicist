@@ -4,315 +4,83 @@
 
   /* ==========================================================================
    * 1. LIVE ANIMATED SIGNAL-FLOW ARCHITECTURE PIPELINE (#architecture)
+   *    Powered by shared zero-overlap PeriastraFlow responsive layout engine
    * ========================================================================== */
   const pipeRoot = document.querySelector("[data-pnn-pipeline]");
-  if (pipeRoot) {
-    const cv = pipeRoot.querySelector("#pnn-pipe-cv");
-    const elStageTitle = pipeRoot.querySelector("#pnn-stage-title");
-    const elStageMath = pipeRoot.querySelector("#pnn-stage-math");
-    const elStageMeta = pipeRoot.querySelector("#pnn-stage-meta");
-    const elModeStatus = pipeRoot.querySelector("#pnn-pipe-status");
-
-    const STAGES = [
-      {
-        id: 0,
-        code: "01",
-        label: "Design & Pi-Lift",
-        sub: "validate + Buckingham-Pi",
-        x: 0.09, y: 0.36, w: 0.145, h: 0.25,
-        title: "Stage 01 · Input Validation & Buckingham-Pi Dimensionless Lift",
-        math: "validate_design(mu) -> phi(mu) = [mu_norm, Pe, Stekly, I/I_c(B,T), tau_dump]",
-        meta: "Rejects NaN/Inf/non-physical bounds (HTTP 400 / ValueError) before inference; lifts raw CAD params into dimensionless physics invariants (< 0.02 ms).",
+  if (pipeRoot && window.PeriastraFlow) {
+    window.PeriastraFlow.mountBranchingPipeline(pipeRoot, {
+      canvasSelector: "#pnn-pipe-cv",
+      titleSelector: "#pnn-stage-title",
+      mathSelector: "#pnn-stage-math",
+      metaSelector: "#pnn-stage-meta",
+      statusSelector: "#pnn-pipe-status",
+      modeAttr: "data-pipe-mode",
+      stageAttr: "data-stage-btn",
+      initialStage: 1,
+      primaryKind: "id",
+      secondaryKind: "ood",
+      primaryColor: "#57bfa1",
+      secondaryColor: "#f4be57",
+      passTag: "FAST",
+      altTag: "OOD",
+      feedbackTarget: 1,
+      feedbackLabel: "ONLINE ACTIVE-LEARNING REPLAY + AUTOMATIC CONFORMAL RECALIBRATION LOOP",
+      statusText: {
+        auto: "Live Mixed Traffic -> Automatically routing ID packets to 05A and OOD/Cliff packets to 05B + Active Learning",
+        id: "Injecting In-Distribution CAD Packets -> Fast Certified Path (05A, <0.5 ms)",
+        ood: "Injecting OOD Burnout / MQE Cliff Packets -> Residual Spike -> Exact FVM (05B) + Active-Learning Feedback",
       },
-      {
-        id: 1,
-        code: "02",
-        label: "Fourier-ResPNN + Pi_FVM",
-        sub: "1st-Law <= 7.6e-15",
-        x: 0.285, y: 0.36, w: 0.165, h: 0.25,
-        title: "Stage 02 · Fourier-ResPNN + Differentiable Hard Conservation Projection (Pi_FVM)",
-        math: "u* = u_raw - A^T (A A^T)^(-1) (A u_raw - b),   ||A J_Pi(g)||_inf <= 1.0e-13",
-        meta: "Projects every neural proposal orthogonally onto exact single- or 4-slice First-Law conservation hyperplanes plus Second-Law cryogenic bounds (~0.25 ms).",
-      },
-      {
-        id: 2,
-        code: "03",
-        label: "PDE Defect Oracle",
-        sub: "r_PDE(u*) < 0.5 ms",
-        x: 0.495, y: 0.36, w: 0.155, h: 0.25,
-        title: "Stage 03 · Fast Exact Discrete PDE / ODE Defect Residual",
-        math: "r_PDE(u*) = || L_FVM(u*, mu) - f(mu) ||_inf   (zero iterative solve)",
-        meta: "Evaluates exact discrete FVM stencil or 2-microstep shooting defect in < 0.5 ms. Immediately spikes 10x-100x on OOD extrapolation or MQE phase cliffs.",
-      },
-      {
-        id: 3,
-        code: "04",
-        label: "Conformal Safety Gate",
-        sub: "Delta_cert <= tol & wall",
-        x: 0.695, y: 0.36, w: 0.155, h: 0.25,
-        title: "Stage 04 · Physics-Residual Split-Conformal Router (Finite-Sample Guarantee)",
-        math: "Delta_cert = q_hat(1 - alpha) * max(r_PDE, r_floor);   Accept iff Delta_cert <= tol AND |T_crit - T_wall| > Delta_cert",
-        meta: "Distribution-free finite-sample coverage (96.3% empirical at 95% target; tracks 99%/95%/90%/80% across alpha). Guarantees 0 / 200 unsafe false clearances.",
-      },
-      {
-        id: 4,
-        code: "05A",
-        label: "Certified Fast Path",
-        sub: "SHA-256 Sign-Off",
-        x: 0.895, y: 0.19, w: 0.145, h: 0.22,
-        title: "Stage 05A · Certified Surrogate Return + Canonical SHA-256 Sign-Off Receipt",
-        math: "route = CERTIFIED_SURROGATE   |   sha256(canonical_json(cert_payload))",
-        meta: "In-distribution designs return immediately (up to 3.19x-4.11x faster than exact FVM) with an auditable, tamper-evident SHA-256 engineering certificate (14/14 fields protected).",
-      },
-      {
-        id: 5,
-        code: "05B",
-        label: "Exact FVM + Active Loop",
-        sub: "Recalibrates Stage 02",
-        x: 0.895, y: 0.72, w: 0.145, h: 0.22,
-        title: "Stage 05B · Automatic Exact FVM/ODE Fallback + Online Active-Learning Loop",
-        math: "u_exact = solve_exact(mu) -> Ridge-Replay Update + Split-Conformal Recalibration",
-        meta: "OOD or wall-straddling designs auto-route to exact physics (0.00 error), then feed back into Stage 02 to drop Wave-2 OOD fallback from 100% -> 6.2%-15% with zero forgetting.",
-      },
-    ];
-
-    let mode = "auto"; // "auto" | "id" | "ood"
-    let selectedStage = 1;
-    let t = 0;
-    let packets = [];
-    let spawnClock = 0;
-
-    function selectStage(idx) {
-      selectedStage = idx;
-      const s = STAGES[idx];
-      elStageTitle.textContent = s.title;
-      elStageMath.textContent = s.math;
-      elStageMeta.textContent = s.meta;
-      pipeRoot.querySelectorAll("[data-stage-btn]").forEach((b) => {
-        b.classList.toggle("is-active", Number(b.getAttribute("data-stage-btn")) === idx);
-      });
-    }
-
-    function spawnPacket(kind) {
-      packets.push({
-        kind, // "id" or "ood"
-        seg: 0, // 0:0->1, 1:1->2, 2:2->3, 3:3->4(id) or 3->5(ood), 4:feedback 5->1 (ood only)
-        u: 0,
-        speed: kind === "id" ? 0.022 : 0.017,
-      });
-      if (packets.length > 10) packets.shift();
-    }
-
-    function bezierPt(p0, p1, p2, p3, u) {
-      const m = 1 - u;
-      return {
-        x: m * m * m * p0.x + 3 * m * m * u * p1.x + 3 * m * u * u * p2.x + u * u * u * p3.x,
-        y: m * m * m * p0.y + 3 * m * m * u * p1.y + 3 * m * u * u * p2.y + u * u * u * p3.y,
-      };
-    }
-
-    function drawPipe() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const cssW = cv.clientWidth || 920;
-      const cssH = 290;
-      if (cv.width !== Math.round(cssW * dpr) || cv.height !== Math.round(cssH * dpr)) {
-        cv.width = Math.round(cssW * dpr);
-        cv.height = Math.round(cssH * dpr);
-      }
-      const ctx = cv.getContext("2d");
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const W = cssW, H = cssH;
-
-      // Obsidian subtle radial backdrop
-      const bg = ctx.createRadialGradient(W * 0.5, H * 0.42, 20, W * 0.5, H * 0.42, W * 0.65);
-      bg.addColorStop(0, "#17120c");
-      bg.addColorStop(1, "#090807");
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W, H);
-
-      const boxOf = (s) => ({
-        cx: s.x * W, cy: s.y * H,
-        w: s.w * W, h: s.h * H,
-        l: (s.x - s.w / 2) * W, r: (s.x + s.w / 2) * W,
-        t: (s.y - s.h / 2) * H, b: (s.y + s.h / 2) * H,
-      });
-      const B = STAGES.map(boxOf);
-
-      // Helper for connecting curves
-      const segCurve = (seg, kind) => {
-        if (seg === 0) return [{ x: B[0].r, y: B[0].cy }, { x: (B[0].r + B[1].l) / 2, y: B[0].cy }, { x: (B[0].r + B[1].l) / 2, y: B[1].cy }, { x: B[1].l, y: B[1].cy }];
-        if (seg === 1) return [{ x: B[1].r, y: B[1].cy }, { x: (B[1].r + B[2].l) / 2, y: B[1].cy }, { x: (B[1].r + B[2].l) / 2, y: B[2].cy }, { x: B[2].l, y: B[2].cy }];
-        if (seg === 2) return [{ x: B[2].r, y: B[2].cy }, { x: (B[2].r + B[3].l) / 2, y: B[2].cy }, { x: (B[2].r + B[3].l) / 2, y: B[3].cy }, { x: B[3].l, y: B[3].cy }];
-        if (seg === 3 && kind === "id") {
-          return [{ x: B[3].r, y: B[3].cy - 8 }, { x: B[3].r + 26, y: B[3].cy - 18 }, { x: B[4].l - 26, y: B[4].cy }, { x: B[4].l, y: B[4].cy }];
-        }
-        if (seg === 3 && kind === "ood") {
-          return [{ x: B[3].r, y: B[3].cy + 10 }, { x: B[3].r + 28, y: B[3].cy + 36 }, { x: B[5].l - 26, y: B[5].cy }, { x: B[5].l, y: B[5].cy }];
-        }
-        // Active-learning feedback arc from 5B back into Stage 02
-        return [
-          { x: B[5].cx, y: B[5].b },
-          { x: B[5].cx - 30, y: H - 10 },
-          { x: B[1].cx + 30, y: H - 10 },
-          { x: B[1].cx, y: B[1].b },
-        ];
-      };
-
-      const strokeCurve = (pts, color, width, dash) => {
-        ctx.save();
-        ctx.strokeStyle = color;
-        ctx.lineWidth = width;
-        if (dash) ctx.setLineDash(dash);
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y);
-        ctx.bezierCurveTo(pts[1].x, pts[1].y, pts[2].x, pts[2].y, pts[3].x, pts[3].y);
-        ctx.stroke();
-        ctx.restore();
-      };
-
-      // Draw static wiring
-      strokeCurve(segCurve(0, "id"), "rgba(212,155,84,0.38)", 1.8);
-      strokeCurve(segCurve(1, "id"), "rgba(212,155,84,0.38)", 1.8);
-      strokeCurve(segCurve(2, "id"), "rgba(212,155,84,0.38)", 1.8);
-      strokeCurve(segCurve(3, "id"), "rgba(87,191,161,0.52)", 2.0);
-      strokeCurve(segCurve(3, "ood"), "rgba(244,190,87,0.55)", 2.0);
-      strokeCurve(segCurve(4, "ood"), "rgba(244,190,87,0.42)", 1.6, [5, 4]);
-
-      // Feedback loop caption
-      ctx.fillStyle = "rgba(244,190,87,0.78)";
-      ctx.font = "10.5px 'JetBrains Mono', monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("ONLINE ACTIVE-LEARNING REPLAY + AUTOMATIC CONFORMAL RECALIBRATION LOOP", W * 0.58, H - 16);
-
-      // Branch labels positioned cleanly above/below curves without touching stage borders
-      ctx.fillStyle = "#6ee7b7";
-      ctx.font = "9.5px 'JetBrains Mono', monospace";
-      ctx.textAlign = "center";
-      ctx.fillText("FAST", (B[3].r + B[4].l) / 2, B[4].t - 5);
-      ctx.fillStyle = "#f4be57";
-      ctx.fillText("OOD", (B[3].r + B[5].l) / 2, B[5].cy + 30);
-
-      // Highlight nodes currently receiving a packet
-      const hotNode = new Map();
-      packets.forEach((pk) => {
-        if (pk.u > 0.78) {
-          const target = pk.seg === 0 ? 1 : pk.seg === 1 ? 2 : pk.seg === 2 ? 3 : pk.seg === 3 ? (pk.kind === "id" ? 4 : 5) : 1;
-          hotNode.set(target, pk.kind);
-        }
-      });
-
-      // Draw stage nodes
-      STAGES.forEach((s, idx) => {
-        const b = B[idx];
-        const isSel = idx === selectedStage;
-        const hitKind = hotNode.get(idx);
-        const accent = idx === 4 ? "#57bfa1" : idx === 5 ? "#f4be57" : "#d49b54";
-
-        ctx.save();
-        ctx.fillStyle = isSel ? "rgba(32,24,16,0.96)" : "rgba(17,14,11,0.92)";
-        ctx.strokeStyle = hitKind ? (hitKind === "id" ? "#6ee7b7" : "#f4be57") : (isSel ? accent : "rgba(212,155,84,0.32)");
-        ctx.lineWidth = isSel || hitKind ? 2.0 : 1.1;
-        ctx.beginPath();
-        ctx.roundRect(b.l, b.t, b.w, b.h, 8);
-        ctx.fill();
-        ctx.stroke();
-
-        // Top tag
-        ctx.fillStyle = accent;
-        ctx.font = "bold 10px 'JetBrains Mono', monospace";
-        ctx.textAlign = "left";
-        ctx.fillText(s.code, b.l + 9, b.t + 16);
-
-        // Main label
-        ctx.fillStyle = "#f5efe6";
-        ctx.font = "600 11.5px system-ui, -apple-system, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(s.label, b.cx, b.cy + 2);
-
-        // Subtitle
-        ctx.fillStyle = "#b8aa99";
-        ctx.font = "9.5px 'JetBrains Mono', monospace";
-        ctx.fillText(s.sub, b.cx, b.cy + 18);
-        ctx.restore();
-      });
-
-      // Update & draw glowing travelling packets
-      spawnClock += 1;
-      const spawnInterval = mode === "auto" ? 68 : 56;
-      if (spawnClock >= spawnInterval) {
-        spawnClock = 0;
-        const kind = mode === "auto" ? (Math.floor(t / 1.15) % 2 === 0 ? "id" : "ood") : mode;
-        spawnPacket(kind);
-      }
-
-      const nextPackets = [];
-      packets.forEach((pk) => {
-        pk.u += pk.speed;
-        if (pk.u >= 1) {
-          pk.u = 0;
-          pk.seg += 1;
-          const maxSeg = pk.kind === "id" ? 3 : 4;
-          if (pk.seg > maxSeg) return;
-        }
-        nextPackets.push(pk);
-        const pts = segCurve(pk.seg, pk.kind);
-        const pos = bezierPt(pts[0], pts[1], pts[2], pts[3], pk.u);
-        const col = pk.kind === "id" ? "110, 231, 183" : (pk.seg === 4 ? "244, 190, 87" : "248, 133, 94");
-
-        const g = ctx.createRadialGradient(pos.x, pos.y, 1, pos.x, pos.y, 14);
-        g.addColorStop(0, `rgba(${col}, 0.95)`);
-        g.addColorStop(0.45, `rgba(${col}, 0.35)`);
-        g.addColorStop(1, `rgba(${col}, 0)`);
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(pos.x, pos.y, 14, 0, Math.PI * 2); ctx.fill();
-
-        ctx.fillStyle = "#fff8ea";
-        ctx.beginPath(); ctx.arc(pos.x, pos.y, 3.6, 0, Math.PI * 2); ctx.fill();
-      });
-      packets = nextPackets;
-      t += 0.016;
-      window.requestAnimationFrame(drawPipe);
-    }
-
-    // Canvas click-to-inspect stage
-    cv.addEventListener("click", (ev) => {
-      const rect = cv.getBoundingClientRect();
-      const mx = (ev.clientX - rect.left) / rect.width;
-      const my = (ev.clientY - rect.top) / rect.height;
-      for (let i = 0; i < STAGES.length; i++) {
-        const s = STAGES[i];
-        if (Math.abs(mx - s.x) <= s.w / 2 && Math.abs(my - s.y) <= s.h / 2) {
-          selectStage(i);
-          break;
-        }
-      }
+      stages: [
+        {
+          code: "01",
+          label: "Design & Pi-Lift",
+          sub: "validate + Buckingham-Pi",
+          title: "Stage 01 · Input Validation & Buckingham-Pi Dimensionless Lift",
+          math: "validate_design(mu) -> phi(mu) = [mu_norm, Pe, Stekly, I/I_c(B,T), tau_dump]",
+          meta: "Rejects NaN/Inf/non-physical bounds (HTTP 400 / ValueError) before inference; lifts raw CAD params into dimensionless physics invariants (< 0.02 ms).",
+        },
+        {
+          code: "02",
+          label: "Fourier-ResPNN + Pi_FVM",
+          sub: "1st-Law <= 7.6e-15",
+          title: "Stage 02 · Fourier-ResPNN + Differentiable Hard Conservation Projection (Pi_FVM)",
+          math: "u* = u_raw - A^T (A A^T)^(-1) (A u_raw - b),   ||A J_Pi(g)||_inf <= 1.0e-13",
+          meta: "Projects every neural proposal orthogonally onto exact single- or 4-slice First-Law conservation hyperplanes plus Second-Law cryogenic bounds (~0.25 ms).",
+        },
+        {
+          code: "03",
+          label: "PDE Defect Oracle",
+          sub: "r_PDE(u*) < 0.5 ms",
+          title: "Stage 03 · Fast Exact Discrete PDE / ODE Defect Residual",
+          math: "r_PDE(u*) = || L_FVM(u*, mu) - f(mu) ||_inf   (zero iterative solve)",
+          meta: "Evaluates exact discrete FVM stencil or 2-microstep shooting defect in < 0.5 ms. Immediately spikes 10x-100x on OOD extrapolation or MQE phase cliffs.",
+        },
+        {
+          code: "04",
+          label: "Conformal Safety Gate",
+          sub: "Delta_cert <= tol & wall",
+          title: "Stage 04 · Physics-Residual Split-Conformal Router (Finite-Sample Guarantee)",
+          math: "Delta_cert = q_hat(1 - alpha) * max(r_PDE, r_floor);   Accept iff Delta_cert <= tol AND |T_crit - T_wall| > Delta_cert",
+          meta: "Distribution-free finite-sample coverage (96.3% empirical at 95% target; tracks 99%/95%/90%/80% across alpha). Guarantees 0 / 200 unsafe false clearances.",
+        },
+        {
+          code: "05A",
+          label: "Certified Fast Path",
+          sub: "SHA-256 Sign-Off",
+          title: "Stage 05A · Certified Surrogate Return + Canonical SHA-256 Sign-Off Receipt",
+          math: "route = CERTIFIED_SURROGATE   |   sha256(canonical_json(cert_payload))",
+          meta: "In-distribution designs return immediately (up to 3.19x-4.11x faster than exact FVM) with an auditable, tamper-evident SHA-256 engineering certificate (14/14 fields protected).",
+        },
+        {
+          code: "05B",
+          label: "Exact FVM + Active Loop",
+          sub: "Recalibrates Stage 02",
+          title: "Stage 05B · Automatic Exact FVM/ODE Fallback + Online Active-Learning Loop",
+          math: "u_exact = solve_exact(mu) -> Ridge-Replay Update + Split-Conformal Recalibration",
+          meta: "OOD or wall-straddling designs auto-route to exact physics (0.00 error), then feed back into Stage 02 to drop Wave-2 OOD fallback from 100% -> 6.2%-15% with zero forgetting.",
+        },
+      ],
     });
-
-    pipeRoot.querySelectorAll("[data-pipe-mode]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        mode = btn.getAttribute("data-pipe-mode") || "auto";
-        pipeRoot.querySelectorAll("[data-pipe-mode]").forEach((b) => b.classList.toggle("is-active", b === btn));
-        packets = [];
-        spawnPacket(mode === "ood" ? "ood" : "id");
-        if (elModeStatus) {
-          elModeStatus.textContent =
-            mode === "id"
-              ? "Injecting In-Distribution CAD Packets -> Fast Certified Path (05A, <0.5 ms)"
-              : mode === "ood"
-                ? "Injecting OOD Burnout / MQE Cliff Packets -> Residual Spike -> Exact FVM (05B) + Active-Learning Feedback"
-                : "Live Mixed Traffic -> Automatically routing ID packets to 05A and OOD/Cliff packets to 05B + Active Learning";
-        }
-      });
-    });
-
-    pipeRoot.querySelectorAll("[data-stage-btn]").forEach((btn) => {
-      btn.addEventListener("click", () => selectStage(Number(btn.getAttribute("data-stage-btn"))));
-    });
-
-    selectStage(1);
-    spawnPacket("id");
-    spawnPacket("ood");
-    window.requestAnimationFrame(drawPipe);
   }
 
   /* ==========================================================================
@@ -440,9 +208,9 @@
         ctx.fillStyle = "rgba(248,113,113,0.10)";
         ctx.fillRect(xOf(0.70), pT, xOf(1.08) - xOf(0.70), gh);
         ctx.fillStyle = "#f87171";
-        ctx.font = "10px 'JetBrains Mono', monospace";
+        ctx.font = "9.5px 'JetBrains Mono', monospace";
         ctx.textAlign = "center";
-        ctx.fillText("SOFT-PINN FALSE-CLEAR ZONE (87.5% MISS)", xOf(0.89), pT + 14);
+        ctx.fillText("SOFT-PINN FALSE-CLEAR ZONE", Math.min(pL + gw - 74, Math.max(pL + 74, xOf(0.89))), pT + 14, gw * 0.6);
 
         // Soft-PINN curve
         ctx.strokeStyle = "#f87171";
@@ -474,7 +242,7 @@
           ctx.fillText(`s=${s.toFixed(2)}`, x, pT + gh + 16);
         });
         ctx.fillStyle = "#cfc3b4"; ctx.font = "10px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
-        ctx.fillText("Dashed Coral: Soft-PINN (542 K Blowup) · Gold: Periastra (<=2.68 K, 0 Misses)", pL + gw / 2, 16);
+        ctx.fillText("Dashed Coral: Soft-PINN (542 K Blowup) · Gold: Periastra (<=2.68 K, 0 Misses)", pL + gw / 2, 16, gw);
       } else if (key === "mqe") {
         const yMax = 190;
         drawGrid([0, 0.25, 0.5, 0.75, 1.0], (f) => `${Math.round(f * yMax)}K`);
@@ -517,7 +285,7 @@
           }
         });
         ctx.fillStyle = "#cfc3b4"; ctx.font = "10px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
-        ctx.fillText("Gold: Exact & Periastra (0.00 K Err) · Dashed Coral: Soft-PINN (84.9 K Smear)", pL + gw / 2, 16);
+        ctx.fillText("Gold: Exact & Periastra (0.00 K Err) · Dashed Coral: Soft-PINN (84.9 K Smear)", pL + gw / 2, 16, gw);
       } else if (key === "conformal") {
         drawGrid([0, 0.25, 0.5, 0.75, 1.0], (f) => `${Math.round(75 + f * 25)}%`);
         const xOf = (v) => pL + ((v - 75) / 25) * gw;
@@ -547,7 +315,7 @@
           ctx.fillText(`${tg.toFixed(0)}%`, x, pT + gh + 16);
         });
         ctx.fillStyle = "#cfc3b4"; ctx.font = "10px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
-        ctx.fillText("Dashed Emerald: Ideal (1 - alpha) · Solid Gold: Empirical Coverage (N=150)", pL + gw / 2, 16);
+        ctx.fillText("Dashed Emerald: Ideal (1 - alpha) · Solid Gold: Empirical Coverage (N=150)", pL + gw / 2, 16, gw);
       } else {
         drawGrid([0, 0.25, 0.5, 0.75, 1.0], (f) => `${Math.round(f * 100)}%`);
         const slotW = gw / d.waves.length;
@@ -566,13 +334,13 @@
 
           ctx.fillStyle = "#fff5dc"; ctx.font = "bold 11px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
           ctx.fillText(`${d.fbPct[i].toFixed(1)}%`, cx, by - 7);
-          ctx.fillStyle = "#6ee7b7"; ctx.font = "10px 'JetBrains Mono', monospace";
-          ctx.fillText(`ID err ${d.idErr[i].toFixed(3)}K`, cx, pT + gh + 30);
+          ctx.fillStyle = "#6ee7b7"; ctx.font = "9.5px 'JetBrains Mono', monospace";
+          ctx.fillText(`ID ${d.idErr[i].toFixed(3)}K`, cx, pT + gh + 30, slotW - 6);
           ctx.fillStyle = "#cfc3b4";
-          ctx.fillText(lbl, cx, pT + gh + 15);
+          ctx.fillText(lbl, cx, pT + gh + 15, slotW - 6);
         });
         ctx.fillStyle = "#cfc3b4"; ctx.font = "10px 'JetBrains Mono', monospace"; ctx.textAlign = "center";
-        ctx.fillText("Gold Bars: OOD Fallback Rate · Emerald: ID Anchor Error (Zero Forgetting)", pL + gw / 2, 16);
+        ctx.fillText("Gold Bars: OOD Fallback Rate · Emerald: ID Anchor Error (Zero Forgetting)", pL + gw / 2, 16, gw);
       }
     }
 

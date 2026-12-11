@@ -1343,9 +1343,22 @@
 
     function draw(dt) {
       t += (dt || 0) * (reduced ? 0.25 : 0.9);
-      const { ctx, w, h } = sizeCanvas(canvas, 0.458);
+      const PF = window.PeriastraFlow;
+      const cssW = Math.max(280, Math.round(canvas.clientWidth || 920));
+      const wide = cssW >= 840;
+      const layout = PF
+        ? PF.computeLinear5Layout(cssW, { topPad: wide ? 114 : 46, botPad: wide ? 114 : 42, boxH: wide ? 96 : 82 })
+        : null;
+      const cssH = layout ? layout.H : 360;
+      if (canvas.style.height !== cssH + 'px') canvas.style.height = cssH + 'px';
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = cssW, h = cssH;
 
-      // Deep vibrant obsidian telemetry instrument backdrop (consistent in both dark and light site themes)
+      // Deep vibrant obsidian telemetry instrument backdrop
       const bgGrad = ctx.createLinearGradient(0, 0, w, h);
       bgGrad.addColorStop(0, '#050811');
       bgGrad.addColorStop(0.5, '#090e1c');
@@ -1363,200 +1376,96 @@
         ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(w, gy); ctx.stroke();
       }
 
-      const compact = w < 620;
-      const padX = Math.max(22, w * 0.035);
-      const boxW = Math.min(162, (w - padX * 2) * 0.168);
-      const boxH = compact ? 74 : 98;
-      const spanW = w - padX * 2 - boxW;
-      const startX = padX + boxW * 0.5;
-      const stepX = spanW / (STAGES.length - 1);
-      const cy = h * 0.50;
+      if (!PF || !layout) return;
+      const B = layout.boxes;
 
       // Spotlight behind selected active node
-      const selX = startX + active * stepX;
-      const spot = ctx.createRadialGradient(selX, cy, 8, selX, cy, Math.max(150, boxW * 1.45));
+      const selB = B[active];
+      const spot = ctx.createRadialGradient(selB.cx, selB.cy, 8, selB.cx, selB.cy, Math.max(130, selB.w * 1.35));
       spot.addColorStop(0, STAGES[active].soft);
       spot.addColorStop(1, 'rgba(6, 9, 17, 0)');
       ctx.fillStyle = spot;
       ctx.fillRect(0, 0, w, h);
 
-      // Header legend strip inside oscilloscope stage
-      ctx.fillStyle = 'rgba(236, 231, 221, 0.72)';
-      ctx.font = compact ? '500 10px "Fira Sans", system-ui, sans-serif' : '500 11px "Fira Sans", system-ui, sans-serif';
+      // Header legend strip (fitted inside canvas width so it never overflows)
+      const hdrTxt = w < 540
+        ? 'CLOSED-LOOP VERIFICATION · TAP NODE TO INSPECT'
+        : 'CLOSED-LOOP VERIFICATION TELEMETRY  ·  CLICK ANY NODE TO INSPECT GATE';
+      ctx.fillStyle = 'rgba(236, 231, 221, 0.76)';
+      ctx.font = `500 ${w < 540 ? 9.5 : 10.5}px "Fira Sans", system-ui, sans-serif`;
       ctx.textAlign = 'left';
-      ctx.fillText('CLOSED-LOOP VERIFICATION TELEMETRY  ·  CLICK ANY NODE TO INSPECT GATE', 18, 22);
+      ctx.textBaseline = 'top';
+      ctx.fillText(hdrTxt, 14, 12, w - 28);
 
-      // 1. Main High-Speed Forward Conduits (Nodes 0 -> 1 -> 2 -> 3 -> 4)
+      // 1. Forward conduits between all 5 stages (serpentine on narrow screens!)
       for (let i = 0; i < STAGES.length - 1; i++) {
-        const x1 = startX + i * stepX + boxW * 0.5;
-        const x2 = startX + (i + 1) * stepX - boxW * 0.5;
-        const cGrad = ctx.createLinearGradient(x1, cy, x2, cy);
-        cGrad.addColorStop(0, STAGES[i].color);
-        cGrad.addColorStop(1, STAGES[i + 1].color);
-
-        // Glow under-stroke
-        ctx.strokeStyle = 'rgba(56, 232, 176, 0.22)';
-        ctx.lineWidth = 6;
-        ctx.beginPath(); ctx.moveTo(x1, cy); ctx.lineTo(x2, cy); ctx.stroke();
-
-        // Sharp main track
-        ctx.strokeStyle = cGrad;
-        ctx.lineWidth = 2.2;
-        ctx.beginPath(); ctx.moveTo(x1, cy); ctx.lineTo(x2, cy); ctx.stroke();
-
-        // Arrowhead
-        ctx.fillStyle = STAGES[i + 1].color;
-        ctx.beginPath();
-        ctx.moveTo(x2 - 1, cy);
-        ctx.lineTo(x2 - 8, cy - 4.5);
-        ctx.lineTo(x2 - 8, cy + 4.5);
-        ctx.closePath();
-        ctx.fill();
-
-        // Dual animated high-speed signal packets per segment
+        const pts = PF.linearEdgePoints(layout, i);
+        if (!pts) continue;
+        PF.strokeEdge(ctx, pts, 'rgba(56, 232, 176, 0.22)', 5.5, null, false);
+        PF.strokeEdge(ctx, pts, STAGES[i + 1].color, 2.1, null, true);
         for (let k = 0; k < 2; k++) {
           const u = (t * 0.65 + i * 0.19 + k * 0.5) % 1;
-          glowDot(ctx, x1 + (x2 - x1) * u, cy, 3.6, STAGES[i + 1].color);
+          const pos = PF.bezPt(pts[0], pts[1], pts[2], pts[3], u);
+          glowDot(ctx, pos.x, pos.y, 3.4, STAGES[i + 1].color);
         }
       }
 
-      // 2. Upper Escalation Loop: Trust Gate (Node 3) -> Verified OpenFOAM (Node 1)
-      const n3x = startX + 3 * stepX;
-      const n1x = startX + 1 * stepX;
-      const topY = cy - boxH * 0.5;
-      const arcTop = h * 0.14;
+      // 2. Upper & lower feedback arcs cleanly drawn in wide desktop mode (zero collision on narrow!)
+      if (wide) {
+        const n1x = B[1].cx, n2x = B[2].cx, n3x = B[3].cx, n4x = B[4].cx;
+        const topY = B[0].t, botY = B[0].b;
+        const arcTop = 44, arcBot = h - 42;
 
-      ctx.strokeStyle = 'rgba(255, 107, 87, 0.22)';
-      ctx.lineWidth = 7;
-      ctx.beginPath();
-      ctx.moveTo(n3x, topY);
-      ctx.bezierCurveTo(n3x, arcTop, n1x, arcTop, n1x, topY);
-      ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 107, 87, 0.22)';
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(n3x, topY); ctx.bezierCurveTo(n3x, arcTop, n1x, arcTop, n1x, topY); ctx.stroke();
 
-      ctx.strokeStyle = '#ff6b57';
-      ctx.lineWidth = 2.2;
-      ctx.setLineDash([6, 4]);
-      ctx.beginPath();
-      ctx.moveTo(n3x, topY);
-      ctx.bezierCurveTo(n3x, arcTop, n1x, arcTop, n1x, topY);
-      ctx.stroke();
-      ctx.setLineDash([]);
+        ctx.strokeStyle = '#ff6b57'; ctx.lineWidth = 2.0; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.moveTo(n3x, topY); ctx.bezierCurveTo(n3x, arcTop, n1x, arcTop, n1x, topY); ctx.stroke();
+        ctx.setLineDash([]);
+        for (let k = 0; k < 2; k++) {
+          const fu = (t * 0.45 + k * 0.5) % 1;
+          const pt = bezierPt(n3x, topY, n3x, arcTop, n1x, arcTop, n1x, topY, fu);
+          glowDot(ctx, pt.x, pt.y, 3.8, '#ff6b57');
+        }
+        badge(ctx, 'OOD EXCURSION (> 1.25× ID) → AUTO-ESCALATES TO OPENFOAM', (n1x + n3x) * 0.5, arcTop + 14, 'rgba(12, 16, 28, 0.94)', '#ff6b57', '#ff9d8f');
 
-      for (let k = 0; k < 2; k++) {
-        const fu = (t * 0.45 + k * 0.5) % 1;
-        const pt = bezierPt(n3x, topY, n3x, arcTop, n1x, arcTop, n1x, topY, fu);
-        glowDot(ctx, pt.x, pt.y, 4.2, '#ff6b57');
+        ctx.strokeStyle = 'rgba(79, 209, 255, 0.18)'; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(n3x, botY); ctx.bezierCurveTo(n3x, arcBot, n2x, arcBot, n2x, botY); ctx.stroke();
+        ctx.strokeStyle = '#4fd1ff'; ctx.lineWidth = 1.9;
+        ctx.beginPath(); ctx.moveTo(n3x, botY); ctx.bezierCurveTo(n3x, arcBot, n2x, arcBot, n2x, botY); ctx.stroke();
+        const cpt = bezierPt(n3x, botY, n3x, arcBot, n2x, arcBot, n2x, botY, (t * 0.58) % 1);
+        glowDot(ctx, cpt.x, cpt.y, 3.5, '#4fd1ff');
+        badge(ctx, 'BAYESIAN CALIBRATION RETURN · ENERGY ERR ≤ 0.057%', (n2x + n3x) * 0.5, arcBot - 14, 'rgba(12, 16, 28, 0.94)', '#4fd1ff', '#9ee6ff');
+
+        ctx.strokeStyle = 'rgba(184, 138, 255, 0.35)'; ctx.lineWidth = 1.4; ctx.setLineDash([3, 4]);
+        ctx.beginPath(); ctx.moveTo(n4x, botY); ctx.bezierCurveTo(n4x, arcBot - 6, n3x + 28, arcBot - 6, n3x + 28, botY); ctx.stroke();
+        ctx.setLineDash([]);
       }
-      badge(ctx, 'OOD EXCURSION (> 1.25× ID) → AUTO-ESCALATES TO OPENFOAM', (n1x + n3x) * 0.5, arcTop + 14, 'rgba(12, 16, 28, 0.94)', '#ff6b57', '#ff9d8f');
 
-      // 3. Lower Online Calibration Loop: MCMC Posteriori (Node 3) -> POD Surrogate (Node 2) & Node 4 -> Node 2
-      const n4x = startX + 4 * stepX;
-      const n2x = startX + 2 * stepX;
-      const botY = cy + boxH * 0.5;
-      const arcBot = h * 0.87;
-
-      ctx.strokeStyle = 'rgba(79, 209, 255, 0.18)';
-      ctx.lineWidth = 6;
-      ctx.beginPath();
-      ctx.moveTo(n3x, botY);
-      ctx.bezierCurveTo(n3x, arcBot, n2x, arcBot, n2x, botY);
-      ctx.stroke();
-
-      ctx.strokeStyle = '#4fd1ff';
-      ctx.lineWidth = 2.0;
-      ctx.beginPath();
-      ctx.moveTo(n3x, botY);
-      ctx.bezierCurveTo(n3x, arcBot, n2x, arcBot, n2x, botY);
-      ctx.stroke();
-
-      const cu = (t * 0.58) % 1;
-      const cpt = bezierPt(n3x, botY, n3x, arcBot, n2x, arcBot, n2x, botY, cu);
-      glowDot(ctx, cpt.x, cpt.y, 3.8, '#4fd1ff');
-      badge(ctx, 'BAYESIAN CALIBRATION RETURN  ·  LOCKS ENERGY ERROR ≤ 0.057%', (n2x + n3x) * 0.5, arcBot - 14, 'rgba(12, 16, 28, 0.94)', '#4fd1ff', '#9ee6ff');
-
-      // Secondary long telemetry archive path from Node 4 -> Node 3 (bottom right subtle)
-      ctx.strokeStyle = 'rgba(184, 138, 255, 0.35)';
-      ctx.lineWidth = 1.4;
-      ctx.setLineDash([3, 4]);
-      ctx.beginPath();
-      ctx.moveTo(n4x, botY);
-      ctx.bezierCurveTo(n4x, arcBot - 6, n3x + 28, arcBot - 6, n3x + 28, botY);
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      // 4. Detailed Hardware/Verification Module Cards
+      // 3. Draw all 5 workflow boxes with guaranteed zero-overflow typography & exact hitboxes
       hitBoxes = [];
       STAGES.forEach((st, i) => {
-        const nx = startX + i * stepX;
-        const bx = nx - boxW * 0.5;
-        const by = cy - boxH * 0.5;
-        const isSel = i === active;
-        hitBoxes.push({ idx: i, x: bx, y: by, w: boxW, h: boxH });
-
-        // Outer active aura
-        if (isSel) {
-          ctx.strokeStyle = st.color;
-          ctx.lineWidth = 1.4;
-          ctx.globalAlpha = 0.4 + 0.25 * Math.sin(t * 3.5);
-          ctx.beginPath();
-          if (typeof ctx.roundRect === 'function') ctx.roundRect(bx - 5, by - 5, boxW + 10, boxH + 10, 6);
-          else ctx.rect(bx - 5, by - 5, boxW + 10, boxH + 10);
-          ctx.stroke();
-          ctx.globalAlpha = 1;
-        }
-
-        // Card chassis
-        ctx.fillStyle = isSel ? 'rgba(17, 25, 44, 0.96)' : 'rgba(11, 16, 28, 0.92)';
-        ctx.strokeStyle = isSel ? st.color : 'rgba(130, 160, 210, 0.32)';
-        ctx.lineWidth = isSel ? 2.2 : 1.2;
-        ctx.beginPath();
-        if (typeof ctx.roundRect === 'function') ctx.roundRect(bx, by, boxW, boxH, 4);
-        else ctx.rect(bx, by, boxW, boxH);
-        ctx.fill();
-        ctx.stroke();
-
-        // Top vibrant accent bar
-        ctx.fillStyle = st.color;
-        ctx.fillRect(bx + 1, by + 1, boxW - 2, 4);
-
-        // Title & verified quantitative metric line
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#f3efe6';
-        ctx.font = compact ? '600 9.5px "Fira Sans", system-ui, sans-serif' : '600 11.5px "Fira Sans", system-ui, sans-serif';
-        ctx.fillText(st.short, nx, by + (compact ? 22 : 25));
-
-        ctx.fillStyle = st.color;
-        ctx.font = compact ? '500 8.5px "Fira Sans", system-ui, sans-serif' : '500 10px "Fira Sans", system-ui, sans-serif';
-        ctx.fillText(st.sub, nx, by + (compact ? 40 : 45));
-
-        // Mini live oscilloscope instrument graphic at bottom of each module
-        const gx0 = bx + 14;
-        const gx1 = bx + boxW - 14;
-        const gy0 = by + boxH - (compact ? 14 : 22);
-        ctx.strokeStyle = st.color;
-        ctx.lineWidth = 1.5;
-        ctx.beginPath();
-        for (let k = 0; k <= 18; k++) {
-          const u = k / 18;
-          const x = gx0 + u * (gx1 - gx0);
-          let dy = 0;
-          if (i === 0) dy = Math.sin(u * 12 - t * 3) * 4.5;
-          else if (i === 1) dy = (1 - u) * 8 - 4 + Math.cos(u * 9 + t * 2) * 1.4;
-          else if (i === 2) dy = Math.sin(u * 6.28 * 2 - t * 5) * 4.8;
-          else if (i === 3) dy = Math.exp(-(((u - 0.5) * 3.5) ** 2)) * (-7 + Math.sin(t * 4) * 1.5) + 3;
-          else dy = -u * 8 + 4 + Math.sin(t * 3 + u * 6) * 1.2;
-          if (k === 0) ctx.moveTo(x, gy0 + dy);
-          else ctx.lineTo(x, gy0 + dy);
-        }
-        ctx.stroke();
+        const b = B[i];
+        hitBoxes.push({ idx: i, x: b.l, y: b.t, w: b.w, h: b.h });
+        PF.drawStageBox(ctx, b, {
+          code: `0${i + 1}`,
+          label: st.short,
+          sub: st.sub,
+          accent: st.color,
+          isSel: i === active,
+        });
       });
 
-      // Live Footer Telemetry Bar
-      ctx.fillStyle = 'rgba(236, 231, 221, 0.56)';
-      ctx.font = compact ? '400 9.5px "Fira Sans", system-ui, sans-serif' : '400 10.5px "Fira Sans", system-ui, sans-serif';
-      ctx.textAlign = 'left';
-      ctx.fillText('FAST PATH: 20,000 eval/s (0.05 ms POD)   |   ENERGY BALANCE: 0.057%   |   TRUST GATE: 94.7% ID CERT   |   CI HANDOFF: FULL CODE OWNERSHIP', 18, h - 14);
+      // 4. Fitted footer telemetry strip (clamped to w - 28 so ZERO clipping!)
+      const footTxt = w < 640
+        ? '0.05 ms POD · 0.057% ENERGY ERR · 94.7% ID CERT · FULL CODE OWNERSHIP'
+        : 'FAST PATH: 20,000 eval/s (0.05 ms POD)   |   ENERGY BALANCE: 0.057%   |   TRUST GATE: 94.7% ID CERT   |   CI HANDOFF: FULL CODE OWNERSHIP';
+      ctx.fillStyle = 'rgba(236, 231, 221, 0.62)';
+      ctx.font = `400 ${w < 640 ? 9 : 10}px "Fira Sans", system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(footTxt, w * 0.5, h - 10, w - 24);
     }
 
     canvas.addEventListener('click', (ev) => {

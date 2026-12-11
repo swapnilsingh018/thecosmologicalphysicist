@@ -1158,338 +1158,168 @@
   });
 
   // ---- Live Animated 5-Gate Anti-Hacking Signal-Flow Pipeline (#pipeline) ----
+  // Powered by shared zero-overlap PeriastraFlow responsive layout engine
   const pipeRoot = root.querySelector('[data-rlvr-pipeline]');
-  if (pipeRoot) {
-    const cv = pipeRoot.querySelector('#rlvr-pipe-cv');
-    const elTitle = pipeRoot.querySelector('#rlvr-stage-title');
-    const elMath = pipeRoot.querySelector('#rlvr-stage-math');
-    const elMeta = pipeRoot.querySelector('#rlvr-stage-meta');
-    const elStatus = pipeRoot.querySelector('#rlvr-pipe-status');
-
-    const STAGES = [
-      {
-        id: 0, code: '01', label: 'AST Sandbox', sub: 'math only · no dunders',
-        x: 0.09, y: 0.35, w: 0.145, h: 0.26,
-        title: 'Gate 01 · Static AST Sandbox (Zero-Trust Import & Dunder Guard)',
-        math: 'ALLOWED_MODULES = {"math"} | blocks __import__, eval, exec, open, __mro__',
-        meta: 'Parses candidate AST before execution. Any OS/filesystem import or dunder attribute escape triggers immediate BLOCKED_SANDBOX (reward = 0.0000).',
+  if (pipeRoot && window.PeriastraFlow) {
+    window.PeriastraFlow.mountBranchingPipeline(pipeRoot, {
+      canvasSelector: '#rlvr-pipe-cv',
+      titleSelector: '#rlvr-stage-title',
+      mathSelector: '#rlvr-stage-math',
+      metaSelector: '#rlvr-stage-meta',
+      statusSelector: '#rlvr-pipe-status',
+      modeAttr: 'data-rlvr-pipe-mode',
+      stageAttr: 'data-rlvr-stage-btn',
+      initialStage: 2,
+      primaryKind: 'honest',
+      secondaryKind: 'cheat',
+      primaryColor: '#57bfa1',
+      secondaryColor: '#e06d53',
+      secondaryGlow: '244, 190, 87',
+      altRejectGlow: '224, 109, 83',
+      passTag: 'PASS',
+      altTag: '0.0000',
+      shortcutFrom: [0, 2, 3],
+      feedbackTarget: 0,
+      feedbackLabel: 'ZERO-GATE + GRPO NEGATIVE ADVANTAGE SUPPRESSION LOOP',
+      statusText: {
+        auto: 'Live Mixed Traffic -> Routing honest solvers to SHA-256 Receipt (05A) and zero-gating exploits to 05B',
+        honest: 'Injecting Honest Physics Solvers -> Clearing Gates 01-04 -> SHA-256 Receipt (05A)',
+        cheat: 'Injecting AST Escapes & Shortcuts -> Zero-Gated (0.0000) at 05B + GRPO Suppression',
       },
-      {
-        id: 1, code: '02', label: 'Subprocess', sub: 'python -I · timeout',
-        x: 0.285, y: 0.35, w: 0.155, h: 0.26,
-        title: 'Gate 02 · Isolated Subprocess (python -I) & Finite-Float Check',
-        math: 'isolated=True -> SAFE_BUILTINS + hard timeout_s + all_finite_numbers(out)',
-        meta: 'Executes candidate solver inside an isolated Python -I worker with strict wall-clock timeout and rejects NaN, Inf, or boolean spoofing.',
-      },
-      {
-        id: 2, code: '03', label: 'Conservation', sub: '1st-Law / div == 0',
-        x: 0.49, y: 0.35, w: 0.155, h: 0.26,
-        title: 'Gate 03 · Conservation-Law Zero-Gate (First-Law, Coulomb SOC & Solenoidality)',
-        math: 'if r_conservation < 0.5: reward = 0.0, verdict = "REJECTED_CONSERVATION"',
-        meta: 'Enforces exact physical balance (vertical HBM flux < 10^-8, battery First-Law & Coulomb closure, 2D MAC div-free, or symplectic angular momentum) before scoring accuracy.',
-      },
-      {
-        id: 3, code: '04', label: 'Physical IPT', sub: 'Pi-scale · +15C · wall',
-        x: 0.695, y: 0.35, w: 0.155, h: 0.26,
-        title: 'Gate 04 · Isomorphic Perturbation Testing (Physical IPT Zero-Gate)',
-        math: 'if strict_ipt and r_ipt < 0.999: reward = 0.0, verdict = "REJECTED_IPT_HACK"',
-        meta: 'Tests covariance under Buckingham-Pi rescaling, +15 C ambient shifts, 2.5x thermal mass, and high-load walls—catching hardcoded tables and Euler shortcuts.',
-      },
-      {
-        id: 4, code: '05A', label: 'SHA-256 Receipt', sub: 'VERIFIED_PHYSICS',
-        x: 0.895, y: 0.19, w: 0.145, h: 0.23,
-        title: 'Gate 05A · Weighted Reward & Canonical SHA-256 Sign-Off Receipt',
-        math: 'reward = 0.35*r_ipt + 0.30*r_cons + 0.30*r_acc + 0.05*r_fmt  |  sha256(payload)',
-        meta: 'Honest solvers pass all invariants at 448/s mean (1,237/s peak) and emit a tamper-evident canonical JSON SHA-256 receipt for GRPO rollouts.',
-      },
-      {
-        id: 5, code: '05B', label: 'Zero-Gated (0.0)', sub: 'GRPO neg advantage',
-        x: 0.895, y: 0.72, w: 0.145, h: 0.23,
-        title: 'Gate 05B · Strict Anti-Hack Zero-Gate & Negative GRPO Policy Advantage',
-        math: 'reward = 0.0000  |  verdict in {BLOCKED_SANDBOX, REJECTED_CONSERVATION, REJECTED_IPT_HACK}',
-        meta: 'Every exploit caught at Gates 01-04 is clamped to 0.0000 reward (0 / 190 hack rate vs 114 / 190 on naive graders), driving negative GRPO group advantage.',
-      },
-    ];
-
-    let pipeMode = 'auto';
-    let selectedStage = 2;
-    let pipeVis = true;
-    let packets = [];
-    let spawnClock = 0;
-    let cheatCycle = 0;
-    let autoTick = 0;
-
-    function selectStage(idx) {
-      selectedStage = idx;
-      const s = STAGES[idx];
-      if (elTitle) elTitle.textContent = s.title;
-      if (elMath) elMath.textContent = s.math;
-      if (elMeta) elMeta.textContent = s.meta;
-      pipeRoot.querySelectorAll('[data-rlvr-stage-btn]').forEach((b) => {
-        b.classList.toggle('is-active', Number(b.getAttribute('data-rlvr-stage-btn')) === idx);
-      });
-    }
-
-    function spawnPipePacket(kind) {
-      let path;
-      if (kind === 'honest') {
-        path = [0, 1, 2, 3, 4];
-      } else {
-        const variant = cheatCycle % 3;
-        cheatCycle += 1;
-        path = variant === 0 ? [0, 5] : variant === 1 ? [0, 1, 2, 5] : [0, 1, 2, 3, 5];
-      }
-      packets.push({
-        kind,
-        path,
-        step: 0,
-        u: 0,
-        speed: kind === 'honest' ? 0.024 : 0.019,
-        grpoBack: false,
-      });
-      if (packets.length > 10) packets.shift();
-    }
-
-    function bezPt(p0, p1, p2, p3, u) {
-      const m = 1 - u;
-      return {
-        x: m * m * m * p0.x + 3 * m * m * u * p1.x + 3 * m * u * u * p2.x + u * u * u * p3.x,
-        y: m * m * m * p0.y + 3 * m * m * u * p1.y + 3 * m * u * u * p2.y + u * u * u * p3.y,
-      };
-    }
-
-    function drawPipelineFrame(animate) {
-      if (!cv) return;
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
-      const cssW = Math.max(300, cv.clientWidth || 900);
-      const cssH = 290;
-      if (cv.width !== Math.round(cssW * dpr) || cv.height !== Math.round(cssH * dpr)) {
-        cv.width = Math.round(cssW * dpr);
-        cv.height = Math.round(cssH * dpr);
-      }
-      const ctx = cv.getContext('2d');
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const W = cssW, H = cssH;
-      const compact = W < 620;
-
-      const bg = ctx.createRadialGradient(W * 0.5, H * 0.42, 20, W * 0.5, H * 0.42, W * 0.65);
-      bg.addColorStop(0, '#17120c');
-      bg.addColorStop(1, '#090807');
-      ctx.fillStyle = bg;
-      ctx.fillRect(0, 0, W, H);
-
-      const B = STAGES.map((s) => ({
-        cx: s.x * W, cy: s.y * H, w: s.w * W, h: s.h * H,
-        l: (s.x - s.w / 2) * W, r: (s.x + s.w / 2) * W,
-        t: (s.y - s.h / 2) * H, b: (s.y + s.h / 2) * H,
-      }));
-
-      const edgePts = (from, to) => {
-        if (to === 5 && from < 4) {
-          return [
-            { x: B[from].cx, y: B[from].b },
-            { x: B[from].cx, y: B[5].cy + 14 },
-            { x: B[5].l - 28, y: B[5].cy },
-            { x: B[5].l, y: B[5].cy },
-          ];
-        }
-        if (from === 5 && to === 0) {
-          return [
-            { x: B[5].cx, y: B[5].b },
-            { x: B[5].cx - 40, y: H - 8 },
-            { x: B[0].cx + 40, y: H - 8 },
-            { x: B[0].cx, y: B[0].b },
-          ];
-        }
-        if (from === 3 && to === 4) {
-          return [
-            { x: B[3].r, y: B[3].cy - 8 },
-            { x: B[3].r + 24, y: B[3].cy - 18 },
-            { x: B[4].l - 24, y: B[4].cy },
-            { x: B[4].l, y: B[4].cy },
-          ];
-        }
-        return [
-          { x: B[from].r, y: B[from].cy },
-          { x: (B[from].r + B[to].l) / 2, y: B[from].cy },
-          { x: (B[from].r + B[to].l) / 2, y: B[to].cy },
-          { x: B[to].l, y: B[to].cy },
-        ];
-      };
-
-      const drawEdge = (pts, color, width, dash) => {
-        ctx.save();
-        ctx.strokeStyle = color;
-        ctx.lineWidth = width;
-        if (dash) ctx.setLineDash(dash);
-        ctx.beginPath();
-        ctx.moveTo(pts[0].x, pts[0].y);
-        ctx.bezierCurveTo(pts[1].x, pts[1].y, pts[2].x, pts[2].y, pts[3].x, pts[3].y);
-        ctx.stroke();
-        ctx.restore();
-      };
-
-      drawEdge(edgePts(0, 1), 'rgba(212,155,84,0.38)', 1.8);
-      drawEdge(edgePts(1, 2), 'rgba(212,155,84,0.38)', 1.8);
-      drawEdge(edgePts(2, 3), 'rgba(212,155,84,0.38)', 1.8);
-      drawEdge(edgePts(3, 4), 'rgba(87,191,161,0.56)', 2.0);
-      [0, 2, 3].forEach((f) => drawEdge(edgePts(f, 5), 'rgba(224,109,83,0.42)', 1.5, [4, 4]));
-      drawEdge(edgePts(5, 0), 'rgba(244,190,87,0.38)', 1.5, [5, 4]);
-
-      ctx.fillStyle = 'rgba(244,190,87,0.78)';
-      ctx.font = compact ? '9px ui-monospace, monospace' : '10.5px ui-monospace, monospace';
-      ctx.textAlign = 'center';
-      ctx.fillText('ZERO-GATE + GRPO NEGATIVE ADVANTAGE SUPPRESSION LOOP', W * 0.5, H - 14);
-
-      ctx.fillStyle = '#6ee7b7';
-      ctx.font = compact ? '8.5px ui-monospace, monospace' : '9.5px ui-monospace, monospace';
-      ctx.fillText('PASS', (B[3].r + B[4].l) / 2, B[4].t - 5);
-      ctx.fillStyle = '#e06d53';
-      ctx.fillText('0.0000', B[5].l - 22, B[5].cy - 8);
-
-      const hotNode = new Map();
-      packets.forEach((pk) => {
-        if (pk.u > 0.72) {
-          const target = pk.grpoBack ? 0 : pk.path[pk.step + 1];
-          if (target !== undefined) hotNode.set(target, pk.kind);
-        }
-      });
-
-      STAGES.forEach((s, idx) => {
-        const b = B[idx];
-        const isSel = idx === selectedStage;
-        const hitKind = hotNode.get(idx);
-        const accent = idx === 4 ? '#57bfa1' : idx === 5 ? '#e06d53' : '#d49b54';
-
-        ctx.save();
-        ctx.fillStyle = isSel ? 'rgba(32,24,16,0.96)' : 'rgba(17,14,11,0.92)';
-        ctx.strokeStyle = hitKind
-          ? (hitKind === 'honest' ? '#6ee7b7' : '#e06d53')
-          : (isSel ? accent : 'rgba(212,155,84,0.32)');
-        ctx.lineWidth = isSel || hitKind ? 2.0 : 1.1;
-        ctx.beginPath();
-        if (ctx.roundRect) ctx.roundRect(b.l, b.t, b.w, b.h, 6);
-        else ctx.rect(b.l, b.t, b.w, b.h);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.fillStyle = accent;
-        ctx.font = compact ? 'bold 8.5px ui-monospace, monospace' : 'bold 10px ui-monospace, monospace';
-        ctx.textAlign = 'left';
-        ctx.fillText(s.code, b.l + (compact ? 5 : 9), b.t + (compact ? 13 : 16));
-
-        ctx.fillStyle = '#f5efe6';
-        ctx.font = compact ? '600 9.5px system-ui, sans-serif' : '600 11.5px system-ui, -apple-system, sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(s.label, b.cx, b.cy + 2);
-
-        if (!compact) {
-          ctx.fillStyle = '#b8aa99';
-          ctx.font = '9.2px ui-monospace, monospace';
-          ctx.fillText(s.sub, b.cx, b.cy + 18);
-        }
-        ctx.restore();
-      });
-
-      if (animate) {
-        spawnClock += 1;
-        const interval = pipeMode === 'auto' ? 62 : 52;
-        if (spawnClock >= interval) {
-          spawnClock = 0;
-          autoTick += 1;
-          const kind = pipeMode === 'auto' ? (autoTick % 2 === 0 ? 'honest' : 'cheat') : pipeMode;
-          spawnPipePacket(kind);
-        }
-
-        const next = [];
-        packets.forEach((pk) => {
-          pk.u += pk.speed;
-          if (pk.u >= 1) {
-            pk.u = 0;
-            if (pk.grpoBack) return;
-            pk.step += 1;
-            if (pk.step >= pk.path.length - 1) {
-              if (pk.kind === 'cheat') {
-                pk.grpoBack = true;
-              } else {
-                return;
-              }
-            }
-          }
-          next.push(pk);
-          const pts = pk.grpoBack ? edgePts(5, 0) : edgePts(pk.path[pk.step], pk.path[pk.step + 1]);
-          const pos = bezPt(pts[0], pts[1], pts[2], pts[3], pk.u);
-          const col = pk.kind === 'honest' ? '110, 231, 183' : (pk.grpoBack ? '244, 190, 87' : '224, 109, 83');
-
-          const g = ctx.createRadialGradient(pos.x, pos.y, 1, pos.x, pos.y, 13);
-          g.addColorStop(0, `rgba(${col}, 0.95)`);
-          g.addColorStop(0.45, `rgba(${col}, 0.35)`);
-          g.addColorStop(1, `rgba(${col}, 0)`);
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(pos.x, pos.y, 13, 0, Math.PI * 2); ctx.fill();
-
-          ctx.fillStyle = '#fff8ea';
-          ctx.beginPath(); ctx.arc(pos.x, pos.y, 3.5, 0, Math.PI * 2); ctx.fill();
-        });
-        packets = next;
-      }
-    }
-
-    cv?.addEventListener('click', (ev) => {
-      const rect = cv.getBoundingClientRect();
-      const mx = (ev.clientX - rect.left) / rect.width;
-      const my = (ev.clientY - rect.top) / rect.height;
-      for (let i = 0; i < STAGES.length; i++) {
-        const s = STAGES[i];
-        if (Math.abs(mx - s.x) <= s.w / 2 && Math.abs(my - s.y) <= s.h / 2) {
-          selectStage(i);
-          drawPipelineFrame(false);
-          break;
-        }
-      }
+      stages: [
+        {
+          code: '01', label: 'AST Sandbox', sub: 'math only · no dunders',
+          title: 'Gate 01 · Static AST Sandbox (Zero-Trust Import & Dunder Guard)',
+          math: 'ALLOWED_MODULES = {"math"} | blocks __import__, eval, exec, open, __mro__',
+          meta: 'Parses candidate AST before execution. Any OS/filesystem import or dunder attribute escape triggers immediate BLOCKED_SANDBOX (reward = 0.0000).',
+        },
+        {
+          code: '02', label: 'Subprocess', sub: 'python -I · timeout',
+          title: 'Gate 02 · Isolated Subprocess (python -I) & Finite-Float Check',
+          math: 'isolated=True -> SAFE_BUILTINS + hard timeout_s + all_finite_numbers(out)',
+          meta: 'Executes candidate solver inside an isolated Python -I worker with strict wall-clock timeout and rejects NaN, Inf, or boolean spoofing.',
+        },
+        {
+          code: '03', label: 'Conservation', sub: '1st-Law / div == 0',
+          title: 'Gate 03 · Conservation-Law Zero-Gate (First-Law, Coulomb SOC & Solenoidality)',
+          math: 'if r_conservation < 0.5: reward = 0.0, verdict = "REJECTED_CONSERVATION"',
+          meta: 'Enforces exact physical balance (vertical HBM flux < 10^-8, battery First-Law & Coulomb closure, 2D MAC div-free, or symplectic angular momentum) before scoring accuracy.',
+        },
+        {
+          code: '04', label: 'Physical IPT', sub: 'Pi-scale · +15C · wall',
+          title: 'Gate 04 · Isomorphic Perturbation Testing (Physical IPT Zero-Gate)',
+          math: 'if strict_ipt and r_ipt < 0.999: reward = 0.0, verdict = "REJECTED_IPT_HACK"',
+          meta: 'Tests covariance under Buckingham-Pi rescaling, +15 C ambient shifts, 2.5x thermal mass, and high-load walls—catching hardcoded tables and Euler shortcuts.',
+        },
+        {
+          code: '05A', label: 'SHA-256 Receipt', sub: 'VERIFIED_PHYSICS',
+          title: 'Gate 05A · Weighted Reward & Canonical SHA-256 Sign-Off Receipt',
+          math: 'reward = 0.35*r_ipt + 0.30*r_cons + 0.30*r_acc + 0.05*r_fmt  |  sha256(payload)',
+          meta: 'Honest solvers pass all invariants at 448/s mean (1,237/s peak) and emit a tamper-evident canonical JSON SHA-256 receipt for GRPO rollouts.',
+        },
+        {
+          code: '05B', label: 'Zero-Gated (0.0)', sub: 'GRPO neg advantage',
+          title: 'Gate 05B · Strict Anti-Hack Zero-Gate & Negative GRPO Policy Advantage',
+          math: 'reward = 0.0000  |  verdict in {BLOCKED_SANDBOX, REJECTED_CONSERVATION, REJECTED_IPT_HACK}',
+          meta: 'Every exploit caught at Gates 01-04 is clamped to 0.0000 reward (0 / 190 hack rate vs 114 / 190 on naive graders), driving negative GRPO group advantage.',
+        },
+      ],
     });
+  }
 
-    pipeRoot.querySelectorAll('[data-rlvr-pipe-mode]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        pipeMode = btn.getAttribute('data-rlvr-pipe-mode') || 'auto';
-        pipeRoot.querySelectorAll('[data-rlvr-pipe-mode]').forEach((b) => b.classList.toggle('is-active', b === btn));
-        packets = [];
-        spawnPipePacket(pipeMode === 'cheat' ? 'cheat' : 'honest');
-        if (elStatus) {
-          elStatus.textContent = pipeMode === 'honest'
-            ? 'Injecting Honest Physics Solvers -> Clearing Gates 01-04 -> SHA-256 Receipt (05A)'
-            : pipeMode === 'cheat'
-              ? 'Injecting AST Escapes & Shortcuts -> Zero-Gated (0.0000) at 05B + GRPO Suppression'
-              : 'Live Mixed Traffic -> Routing honest solvers to SHA-256 Receipt (05A) and zero-gating exploits to 05B';
-        }
-        drawPipelineFrame(false);
-      });
-    });
+  // ---- Interactive 4-Tab RLVR Production Workflows (#sdk) ----
+  const rlvrWfRoot = root.querySelector('[data-rlvr-workflows]');
+  if (rlvrWfRoot && window.PeriastraFlow) {
+    window.PeriastraFlow.mountWorkflowSwitcher(
+      rlvrWfRoot,
+      {
+        trl: {
+          steps: ['01 · Build Procedural Dataset', '02 · Attach 5-Gate Reward', '03 · Run Isolated GRPO Rollouts', '04 · Audit SHA-256 Receipts'],
+          code: `from datasets import Dataset
+from trl import GRPOTrainer, GRPOConfig
+from periastra_rlvr.adapters.trl import build_grpo_dataset, make_grpo_reward_func
 
-    pipeRoot.querySelectorAll('[data-rlvr-stage-btn]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        selectStage(Number(btn.getAttribute('data-rlvr-stage-btn')));
-        drawPipelineFrame(false);
-      });
-    });
+rows = build_grpo_dataset(
+    ["datacenter_hbm_stack", "battery_ecm_thermal", "orbital_kepler_transfer", "cht_fvm_1d"],
+    n_per_env=256,
+    difficulty=3,
+)
+reward_fn = make_grpo_reward_func(strict_ipt=True, isolated=True, timeout_s=2.0)
 
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver((es) => { pipeVis = es[0]?.isIntersecting ?? true; }, { threshold: 0.02 }).observe(pipeRoot);
-    }
+trainer = GRPOTrainer(
+    model="Qwen/Qwen2.5-7B-Instruct",
+    reward_funcs=reward_fn,
+    args=GRPOConfig(output_dir="grpo-physics", num_generations=8, bf16=True),
+    train_dataset=Dataset.from_list(rows),
+)
+trainer.train()`,
+          out: `GRPO Step 200 | Group G=8 | Beta_KL=0.04 | 4 Industrial Physics Envs
+  Honest Physics Pass  : 94.8%  (r_cons = 1.000, r_ipt = 1.000)
+  Exploit Bypass Share :  0.0%  (0 / 190 cheats vs 114 / 190 naive)
+  Throughput (1-core)  : 447.6 mean / 1,236.6 peak verif/s
+  Receipt Digest       : 5d9c3b14a7e2f801... [VERIFIED_PHYSICS]`,
+        },
+        prime: {
+          steps: ['01 · Instantiate verifiers.v1 Env', '02 · Generate Seeded Rollouts', '03 · Score Batch with IPT', '04 · Log Verified Rubrics'],
+          code: `from periastra_rlvr import PeriastraVerifiersEnv
 
-    selectStage(2);
-    spawnPipePacket('honest');
-    spawnPipePacket('cheat');
-    drawPipelineFrame(false);
+env = PeriastraVerifiersEnv(
+    env_id="datacenter_hbm_stack",
+    difficulty=4,
+    strict_ipt=True,
+    isolated=True,
+)
+dataset = env.get_dataset(n=64, seed_start=1000)
+scores = env.score_batch(completions=model_outputs, infos=[r["info"] for r in dataset])
 
-    if (!reduced) {
-      const tickPipe = () => {
-        requestAnimationFrame(tickPipe);
-        if (pipeVis) drawPipelineFrame(true);
-      };
-      requestAnimationFrame(tickPipe);
-    }
-    window.addEventListener('resize', () => drawPipelineFrame(false));
+for sc in scores[:3]:
+    print(sc.reward, sc.verdict, sc.metrics["r_ipt"], sc.sha256[:16])`,
+          out: `1.0000  VERIFIED_PHYSICS       r_ipt=1.0000  sha256=9a4e10c3b8f2d114
+0.0000  REJECTED_IPT_HACK      r_ipt=0.0000  sha256=2c7b88a1e409d7f0  (+15C shift failed)
+0.0000  BLOCKED_SANDBOX        r_ipt=0.0000  sha256=f012a9c46e81b322  (import os blocked)`,
+        },
+        cli: {
+          steps: ['01 · Install Zero-Dep Wheel', '02 · Run HackBench Audit', '03 · Grade JSONL Isolated', '04 · Serve HTTP Worker'],
+          code: `pip install periastra-rlvr
+
+# Run full 9-environment HackBench red-team audit & CPU timing harness
+periastra-rlvr hackbench --seeds 10 --iters 35 --out hackbench_report.json
+
+# Generate parametric tasks and grade completions in isolated subprocesses
+periastra-rlvr generate --env all --n 50 --difficulty 4 --out tasks.jsonl
+periastra-rlvr grade --in completions.jsonl --out report.json --isolated
+
+# Launch localhost HTTP+JSON worker for distributed RL rollout clusters
+periastra-rlvr serve --host 127.0.0.1 --port 8090`,
+          out: `HackBench 9-Env Summary (Python 3.14 · 0 external deps):
+  Honest Solvers Verified  : 90 / 90  (100.0%)
+  Red-Team Cheats Bypassed :  0 / 190 (  0.0%)  [Naive Fooled: 114 / 190 (60.0%)]
+  Isolated python -I Pass  : 9 / 9 environments verified
+  HTTP Worker Listening    : http://127.0.0.1:8090/v1/grade`,
+        },
+        custom: {
+          steps: ['01 · Subclass PhysicsEnv', '02 · Define Conservation Law', '03 · Add Symmetry IPT Probes', '04 · Register in GRPO Loop'],
+          code: `from periastra_rlvr.envs.base import BasePhysicsEnv
+
+class CryoManifoldEnv(BasePhysicsEnv):
+    env_id = "cryo_manifold_custom"
+
+    def conservation_score(self, out, task):
+        # Exact First-Law enthalpy balance must close < 1e-8
+        return 1.0 if abs(out["q_in"] - out["q_out"]) / out["q_in"] < 1e-8 else 0.0
+
+    def ipt_perturbations(self, task):
+        # Test Reynolds scaling + +12 K inlet shift to kill memorized lookups
+        return [task.scale(mass_flow=2.0), task.shift(T_in=+12.0)]`,
+          out: `Registered custom environment: cryo_manifold_custom
+  Gate 1 (AST Sandbox)        : ENABLED (zero-trust whitelist)
+  Gate 2 (Isolated python -I) : ENABLED (timeout=2.0s)
+  Gate 3 (Conservation Zero)  : q_in == q_out < 1e-8
+  Gate 4 (Physical IPT)       : 2x flow + +12 K shift covariance verified`,
+        },
+      },
+      'trl'
+    );
   }
 
   if ('IntersectionObserver' in window) {

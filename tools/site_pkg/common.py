@@ -795,6 +795,7 @@ def _quantum_portal_bar(active_track, anchor_html=""):
     p_co = ' aria-current="page"' if active_track == "coolops" else ""
     p_pnn = ' aria-current="page"' if active_track == "pnn" else ""
     p_rlvr = ' aria-current="page"' if active_track == "rlvr" else ""
+    p_lb = ' aria-current="page"' if active_track == "lawbench" else ""
     p_qw = ' aria-current="page"' if active_track == "qw" else ""
     p_cfd = ' aria-current="page"' if active_track == "cfd" else ""
     p_fus = ' aria-current="page"' if active_track == "fusion" else ""
@@ -807,7 +808,7 @@ def _quantum_portal_bar(active_track, anchor_html=""):
           <a class="qc-track-pill" href="coolops.html"{p_co}>CoolOps AI-DC</a>
           <a class="qc-track-pill" href="pnn.html"{p_pnn}>PNN Workbench</a>
           <a class="qc-track-pill" href="rlvr.html"{p_rlvr}>RLVR Studio</a>
-          <a class="qc-track-pill" href="lawbench.html">LawBench</a>
+          <a class="qc-track-pill" href="lawbench.html"{p_lb}>LawBench</a>
           <a class="qc-track-pill" href="quantum-cfd-ml.html"{p_cfd}>Cryo-TPMS CFD</a>
           <a class="qc-track-pill" href="fusion-mhd-ml.html"{p_fus}>Fusion MHD</a>
           <a class="qc-track-pill" href="gpu-datacenter-physics.html"{p_dc}>DiffCool-3D HBM</a>

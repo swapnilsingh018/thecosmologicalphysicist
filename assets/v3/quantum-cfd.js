@@ -1545,59 +1545,66 @@
     selectStage(0);
 
     let t = 0;
+    let lastLayout = null;
+    canvas.style.cursor = 'pointer';
+    canvas.addEventListener('click', (ev) => {
+      if (!lastLayout) return;
+      const rect = canvas.getBoundingClientRect();
+      const mx = ev.clientX - rect.left;
+      const my = ev.clientY - rect.top;
+      for (let i = 0; i < lastLayout.boxes.length; i++) {
+        const b = lastLayout.boxes[i];
+        if (mx >= b.l && mx <= b.r && my >= b.t && my <= b.b) {
+          selectStage(i);
+          break;
+        }
+      }
+    });
+
     function frame() {
       t += 0.022;
       const pal = qcPlotPal();
-      const { ctx, w, h } = sizeCanvas(canvas, 1120, 148);
+      const PF = window.PeriastraFlow;
+      const cssW = Math.max(280, Math.round(canvas.clientWidth || 960));
+      const layout = PF ? PF.computeLinear5Layout(cssW, { topPad: 22, botPad: 22, boxH: 78 }) : null;
+      lastLayout = layout;
+      const cssH = layout ? layout.H : 148;
+      if (canvas.style.height !== cssH + 'px') canvas.style.height = cssH + 'px';
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const pw = Math.round(cssW * dpr), ph = Math.round(cssH * dpr);
+      if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const w = cssW, h = cssH;
       ctx.fillStyle = pal.bg;
       ctx.fillRect(0, 0, w, h);
 
-      const nodeNames = ['1 · TPMS STL CAD', '2 · SDF & Percolation', '3 · Multigrid NS', '4 · Quantum Kapitza', '5 · PC-UFNO + Gate'];
-      const subNames = ['160,804 tris', 'wall + β mask', 'div 1.6e-7 s⁻¹', 'ebal 8.5e-10', '13.3 ms (509×)'];
-      const padX = Math.max(70, w * 0.09);
-      const stepX = (w - 2 * padX) / 4;
-      const cy = h * 0.48;
+      const nodeNames = ['TPMS STL CAD', 'SDF & Percolation', 'Multigrid NS', 'Quantum Kapitza', 'PC-UFNO + Gate'];
+      const subNames = ['160,804 tris', 'wall + beta mask', 'div 1.6e-7 s^-1', 'ebal 8.5e-10', '13.3 ms (509x)'];
 
-      // Connecting glowing cables & propagating data pulses
-      for (let i = 0; i < 4; i++) {
-        const x1 = padX + i * stepX, x2 = padX + (i + 1) * stepX;
-        ctx.strokeStyle = i < activeIdx ? pal.amber : pal.cyan;
-        ctx.globalAlpha = i < activeIdx ? 0.65 : 0.35;
-        ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(x1, cy); ctx.lineTo(x2, cy); ctx.stroke();
-        ctx.globalAlpha = 1;
-
-        // Moving packet pulse
-        for (let k = 0; k < 2; k++) {
-          const u = ((t * 0.48 - i * 0.22 + k * 0.5) % 1 + 1) % 1;
-          const px = x1 + u * (x2 - x1);
-          ctx.fillStyle = i >= 3 ? pal.cyan : pal.amber;
-          ctx.beginPath(); ctx.arc(px, cy, 3.2, 0, Math.PI * 2); ctx.fill();
+      if (PF && layout) {
+        for (let i = 0; i < 4; i++) {
+          const pts = PF.linearEdgePoints(layout, i);
+          if (!pts) continue;
+          const col = i < activeIdx ? pal.amber : pal.cyan;
+          PF.strokeEdge(ctx, pts, col, 2.0, null, true);
+          for (let k = 0; k < 2; k++) {
+            const u = ((t * 0.48 - i * 0.22 + k * 0.5) % 1 + 1) % 1;
+            const pos = PF.bezPt(pts[0], pts[1], pts[2], pts[3], u);
+            ctx.fillStyle = i >= 3 ? pal.cyan : pal.amber;
+            ctx.beginPath(); ctx.arc(pos.x, pos.y, 3.2, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+        for (let i = 0; i < 5; i++) {
+          PF.drawStageBox(ctx, layout.boxes[i], {
+            code: `0${i + 1}`,
+            label: nodeNames[i],
+            sub: subNames[i],
+            accent: i === 4 ? pal.cyan : pal.amber,
+            isSel: i === activeIdx,
+          });
         }
       }
-
-      // 5 Interactive Pipeline Nodes
-      for (let i = 0; i < 5; i++) {
-        const x = padX + i * stepX;
-        const isSel = i === activeIdx;
-        const bw = Math.min(168, stepX * 0.84), bh = 66;
-        ctx.fillStyle = isSel ? pal.amberSoft : pal.nodeFill;
-        ctx.strokeStyle = isSel ? pal.amber : (i === 4 ? pal.cyan : pal.nodeStroke);
-        ctx.lineWidth = isSel ? 2.0 : 1.1;
-        ctx.beginPath();
-        ctx.roundRect(x - bw * 0.5, cy - bh * 0.5, bw, bh, 4);
-        ctx.fill();
-        ctx.stroke();
-
-        ctx.textAlign = 'center';
-        ctx.fillStyle = isSel ? pal.amber : pal.ink;
-        ctx.font = '500 11.5px "Fira Sans", sans-serif';
-        ctx.fillText(nodeNames[i], x, cy - 6);
-        ctx.fillStyle = i === 4 ? pal.cyan : pal.muted;
-        ctx.font = '400 10.5px "Fira Sans", sans-serif';
-        ctx.fillText(subNames[i], x, cy + 14);
-      }
-      ctx.textAlign = 'left';
       requestAnimationFrame(frame);
     }
     requestAnimationFrame(frame);
