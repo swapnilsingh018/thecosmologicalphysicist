@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="assets/v3/rlvr.css?v=3e5d51fc">
   <script defer src="assets/v3/periastra-flow.js?v=411f4765"></script>
   <script defer src="assets/v3/coolops.js?v=9a1b4d81"></script>
-  <script defer src="assets/v3/coolops-cad3d.js?v=9c4819c0"></script>
+  <script defer src="assets/v3/coolops-cad3d.js?v=2028b641"></script>
     <style>
       .co-grid { display:grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap:1.5rem; align-items:start; }
       .co-grid > *, .co-ctrl, .co-stage > *, .co-card, .co-cert, .co-cad-grid > * { min-width:0; max-width:100%; }
@@ -72,25 +72,42 @@
       .pnn-badge.is-fb { background:rgba(244,190,87,.18); color:#f4be57; border:1px solid rgba(244,190,87,.5); }
       .co-cert { margin-top:1rem; background:#090807; border:1px solid rgba(212,155,84,.22); border-radius:8px; padding:.85rem; }
       .co-cert pre { margin:.45rem 0 0; font-size:.72rem; line-height:1.45; overflow-x:auto; color:#e7dac7; }
-      .co-cad-grid { display:grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap:1.25rem; align-items:start; }
+      .co-cad-grid { display:grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap:1.35rem; align-items:start; }
       @media (max-width: 980px) { .co-cad-grid { grid-template-columns: minmax(0, 1fr); } }
-      .co-cad-bar { display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; margin-bottom:.75rem; }
-      .co-cad-bar button { background:#120f0c; color:var(--ink-2); border:1px solid rgba(212,155,84,.26); border-radius:6px; padding:.38rem .68rem; font-family:var(--font-mono); font-size:.72rem; cursor:pointer; }
+      .co-studio-card { background:linear-gradient(180deg, rgba(17,15,13,.96) 0%, rgba(11,10,9,.98) 100%); border:1px solid rgba(212,155,84,.24); border-radius:12px; padding:1.1rem 1.15rem; box-shadow:0 18px 48px rgba(0,0,0,.45); }
+      .co-studio-head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.6rem; margin-bottom:.75rem; }
+      .co-studio-head h3 { margin:0; font-size:.96rem; letter-spacing:-.01em; color:#f7efe1; }
+      .co-seg { display:inline-flex; background:#090807; border:1px solid rgba(212,155,84,.22); border-radius:7px; padding:2px; gap:2px; flex-wrap:wrap; }
+      .co-seg button { background:transparent; color:var(--ink-3); border:0; border-radius:5px; padding:.34rem .68rem; font-family:var(--font-mono); font-size:.71rem; font-weight:600; cursor:pointer; transition:background .15s, color .15s; }
+      .co-seg button.is-active { background:rgba(212,155,84,.22); color:#fff5dc; }
+      .co-seg button:hover:not(.is-active) { color:var(--ink-1); }
+      .co-cad-bar { display:flex; flex-wrap:wrap; gap:.45rem; align-items:center; justify-content:space-between; margin-bottom:.65rem; }
+      .co-cad-bar button { background:#110f0d; color:var(--ink-2); border:1px solid rgba(212,155,84,.24); border-radius:6px; padding:.32rem .62rem; font-family:var(--font-mono); font-size:.7rem; cursor:pointer; transition:border-color .15s, color .15s, background .15s; }
       .co-cad-bar button.is-active, .co-cad-bar button:hover { border-color:#f4be57; color:#fff5dc; background:rgba(212,155,84,.16); }
-      .co-cad-slider { display:flex; align-items:center; gap:.45rem; font-family:var(--font-mono); font-size:.72rem; color:var(--ink-2); background:#0c0a08; border:1px solid rgba(212,155,84,.2); border-radius:6px; padding:.28rem .55rem; }
-      .co-cad-slider input[type=range] { width:92px; accent-color:#d49b54; }
-      .co-cfd-ctrls { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:.55rem .85rem; margin:.75rem 0; background:#0a0908; border:1px solid rgba(212,155,84,.18); border-radius:8px; padding:.75rem; }
+      .co-cad-slider { display:inline-flex; align-items:center; gap:.45rem; font-family:var(--font-mono); font-size:.7rem; color:var(--ink-2); background:#0a0908; border:1px solid rgba(212,155,84,.2); border-radius:6px; padding:.24rem .55rem; }
+      .co-cad-slider input[type=range] { width:84px; accent-color:#d49b54; }
+      .co-viewport { position:relative; border-radius:9px; overflow:hidden; border:1px solid rgba(212,155,84,.2); background:#080706; }
+      .co-viewport canvas { width:100%; height:410px; display:block; touch-action:none; cursor:grab; }
+      .co-viewport canvas:active { cursor:grabbing; }
+      @media (max-width: 680px) { .co-viewport canvas { height:310px; } }
+      .co-hud-bar { position:absolute; left:10px; right:10px; bottom:10px; pointer-events:none; display:flex; justify-content:space-between; align-items:center; gap:.5rem; padding:.34rem .62rem; border-radius:6px; background:rgba(8,7,6,.76); backdrop-filter:blur(6px); border:1px solid rgba(212,155,84,.18); font-family:var(--font-mono); font-size:.67rem; color:#dfd1ba; }
+      .co-cfd-wrap { border-radius:8px; overflow:hidden; border:1px solid rgba(212,155,84,.18); background:#080706; }
+      .co-cfd-wrap canvas { width:100%; height:248px; display:block; }
+      .co-hyd-wrap { border-radius:8px; overflow:hidden; border:1px solid rgba(212,155,84,.18); background:#080706; margin-top:.65rem; }
+      .co-hyd-wrap canvas { width:100%; height:132px; display:block; }
+      .co-cfd-ctrls { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:.5rem .85rem; margin:.7rem 0 .6rem; background:#0a0908; border:1px solid rgba(212,155,84,.18); border-radius:8px; padding:.7rem .75rem; }
       @media (max-width: 560px) { .co-cfd-ctrls { grid-template-columns: minmax(0, 1fr); } }
-      .co-cfd-ctrls label { display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:.73rem; color:var(--ink-2); margin-bottom:.2rem; }
+      .co-cfd-ctrls label { display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:.71rem; color:var(--ink-2); margin-bottom:.18rem; }
       .co-cfd-ctrls input[type=range], .co-cfd-ctrls select { width:100%; accent-color:#d49b54; }
-      .co-cfd-ctrls select { background:#110e0b; color:var(--ink-1); border:1px solid rgba(212,155,84,.3); border-radius:5px; padding:.3rem .45rem; font-family:var(--font-mono); font-size:.74rem; }
-      .co-cad-kpis { display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:.55rem; margin:.75rem 0 0; }
+      .co-cfd-ctrls select { background:#110e0b; color:var(--ink-1); border:1px solid rgba(212,155,84,.28); border-radius:5px; padding:.28rem .45rem; font-family:var(--font-mono); font-size:.72rem; }
+      .co-cad-kpis { display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:.5rem; margin:.75rem 0 0; }
       @media (max-width: 680px) { .co-cad-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-      .co-cad-kpis div { min-width:0; background:#0a0908; border:1px solid rgba(212,155,84,.18); border-radius:7px; padding:.5rem .6rem; }
-      .co-cad-kpis dt { font-family:var(--font-mono); font-size:.67rem; color:var(--ink-3); }
-      .co-cad-kpis dd { margin:.18rem 0 0; font-family:var(--font-mono); font-size:.78rem; font-weight:700; color:#fff5dc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-      .co-cad-dl { display:flex; flex-wrap:wrap; gap:.45rem; margin-top:.75rem; }
-      .co-cad-dl a { font-family:var(--font-mono); font-size:.72rem; padding:.32rem .6rem; border-radius:5px; border:1px solid rgba(212,155,84,.28); background:#0d0b09; color:#f4be57; text-decoration:none; }
+      .co-cad-kpis div { min-width:0; background:#090807; border:1px solid rgba(212,155,84,.16); border-radius:7px; padding:.48rem .58rem; }
+      .co-cad-kpis dt { font-family:var(--font-mono); font-size:.65rem; color:var(--ink-3); text-transform:uppercase; letter-spacing:.03em; }
+      .co-cad-kpis dd { margin:.18rem 0 0; font-family:var(--font-mono); font-size:.78rem; font-weight:700; color:#fff5dc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
+      .co-cad-dl { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; margin-top:.75rem; padding-top:.65rem; border-top:1px solid rgba(212,155,84,.14); }
+      .co-cad-dl span { font-family:var(--font-mono); font-size:.66rem; color:var(--ink-3); text-transform:uppercase; letter-spacing:.04em; margin-right:.2rem; }
+      .co-cad-dl a { font-family:var(--font-mono); font-size:.7rem; padding:.26rem .55rem; border-radius:5px; border:1px solid rgba(212,155,84,.26); background:#0c0a08; color:#f4be57; text-decoration:none; transition:background .15s, border-color .15s; }
       .co-cad-dl a:hover { background:rgba(212,155,84,.16); border-color:#f4be57; }
       .co-row-win { background:rgba(212,155,84,.11); }
       .co-bad { color:#f87171; }
@@ -152,7 +169,7 @@
       </div>
     </nav>
 
-      <section class="rlvr-sec" id="cad-cfd" aria-labelledby="h-cad-cfd" data-coolops-cad3d data-cad-src="assets/v3/coolops-cad-3d-data.json?v=854f4406">
+      <section class="rlvr-sec" id="cad-cfd" aria-labelledby="h-cad-cfd" data-coolops-cad3d data-cad-src="assets/v3/coolops-cad-3d-data.json?v=9dca09e5">
         <div class="wrap">
           <div class="rlvr-sec-head">
             <h2 id="h-cad-cfd">High-Detail 3D CAD Assemblies &amp; Real Navier–Stokes CHT CFD Explorer</h2>
@@ -161,45 +178,64 @@
           <p class="rlvr-intro">Orbit and explode the watertight <strong>149-part Dual-Blackwell Cold Plate</strong> (chamfered mounting flange, 8&times; M4 spring bolts, EPDM O-ring, 84 skived fins, swept 90&deg; UQD hex-barb elbows, CoWoS-L interposer &amp; MLCC banks) and <strong>120-part 42U ORv3 Rack + Open N+1 CDU + ASME-Domed TES Tank</strong>, then switch live between the 3D FVM die streamlines and exact MAC-grid Navier–Stokes velocity, Poisson pressure, and conjugate solid-fluid slices.</p>
 
           <div class="co-cad-grid">
-            <div class="co-card">
-              <h3>Watertight 3D CAD Viewport (Drag to Orbit &middot; Scroll to Zoom)</h3>
-              <div class="co-cad-bar">
-                <button type="button" id="co-cad-btn-cp" class="is-active">Skived Cold Plate (149 parts)</button>
-                <button type="button" id="co-cad-btn-rk">42U ORv3 Rack + CDU + TES (120 parts)</button>
-                <button type="button" id="co-cad-btn-spin" class="is-active">Auto-Orbit</button>
-                <button type="button" id="co-cad-btn-reset">Reset</button>
-                <span class="co-cad-slider">Explode <input id="co-cad-explode" type="range" min="0" max="1" step="0.02" value="0.16" aria-label="CAD explode factor"><strong id="co-cad-explode-val">16%</strong></span>
+            <div class="co-studio-card">
+              <div class="co-studio-head">
+                <h3>Hardware WebGL PBR CAD Studio</h3>
+                <div class="co-seg" role="tablist" aria-label="3D CAD assembly selector">
+                  <button type="button" id="co-cad-btn-cp" class="is-active">Skived Cold Plate (149)</button>
+                  <button type="button" id="co-cad-btn-rk">42U Rack + CDU + TES (120)</button>
+                </div>
               </div>
-              <canvas id="co-cad-cv" width="680" height="415" aria-label="Interactive 3D CAD viewport of 149-part GB200 skived cold plate and 120-part 42U ORv3 liquid-cooled rack with open CDU and domed TES tank"></canvas>
+              <div class="co-cad-bar">
+                <div style="display:flex;flex-wrap:wrap;gap:.35rem">
+                  <button type="button" id="co-cad-btn-xray" class="is-active">X-Ray Lid</button>
+                  <button type="button" id="co-cad-btn-iso">Iso</button>
+                  <button type="button" id="co-cad-btn-top">Top</button>
+                  <button type="button" id="co-cad-btn-spin" class="is-active">Orbit</button>
+                </div>
+                <span class="co-cad-slider">Explode <input id="co-cad-explode" type="range" min="0" max="1" step="0.02" value="0.00" aria-label="CAD explode factor"><strong id="co-cad-explode-val">0%</strong></span>
+              </div>
+              <div class="co-viewport">
+                <canvas id="co-cad-cv" width="760" height="410" aria-label="Hardware-accelerated WebGL PBR 3D CAD viewport of 149-part GB200 skived cold plate and 120-part 42U ORv3 rack with open CDU and domed TES tank"></canvas>
+                <div class="co-hud-bar">
+                  <span id="co-cad-hud">WebGL PBR · GB200 Cold Plate (149 solids, 84 channels) · X-Ray Lid</span>
+                  <span>Drag Orbit · Scroll Zoom</span>
+                </div>
+              </div>
 
               <dl class="co-cad-kpis">
-                <div><dt>Cu-11000 Cold Plate</dt><dd>140&times;110 mm · 84 ch</dd></div>
-                <div><dt>NS-CFD &Delta;P / Shear</dt><dd>10,823 Pa · 6.537 Pa</dd></div>
-                <div><dt>NS-CFD ||&nabla;&middot;u||</dt><dd class="rlvr-good">3.6e-14</dd></div>
-                <div><dt>NS / 3D Roache GCI</dt><dd class="rlvr-good">0.984% / 0.037%</dd></div>
+                <div><dt>Cold Plate</dt><dd>140&times;110 · 84ch</dd></div>
+                <div><dt>NS-CFD &Delta;P</dt><dd>10,823 Pa</dd></div>
+                <div><dt>NS ||&nabla;&middot;u||</dt><dd class="rlvr-good">3.6e-14</dd></div>
+                <div><dt>Roache GCI</dt><dd class="rlvr-good">0.98% / 0.04%</dd></div>
               </dl>
 
               <div class="co-cad-dl" aria-label="Download real CAD and OpenFOAM exports from GitHub">
-                <a href="https://github.com/swapnilsingh018/periastra-coolops/tree/main/cad_exports/gb200_skived_coldplate.step" target="_blank" rel="noopener">Cold Plate .STEP (1.14 MB)</a>
-                <a href="https://github.com/swapnilsingh018/periastra-coolops/tree/main/cad_exports/gb200_skived_coldplate.stl" target="_blank" rel="noopener">Cold Plate .STL</a>
-                <a href="https://github.com/swapnilsingh018/periastra-coolops/tree/main/cad_exports/gb200_orv3_rack_cdu_tes.step" target="_blank" rel="noopener">Rack+CDU+TES .STEP (1.79 MB)</a>
-                <a href="https://github.com/swapnilsingh018/periastra-coolops/tree/main/cad_exports/gb200_skived_coldplate.scad" target="_blank" rel="noopener">OpenSCAD .SCAD</a>
-                <a href="https://github.com/swapnilsingh018/periastra-coolops/tree/main/cad_exports/openfoam_coldplate_cht" target="_blank" rel="noopener">OpenFOAM Case (11 files)</a>
+                <span>CAD / CFD Exports</span>
+                <a href="https://github.com/swapnilsingh018/periastra-coolops/tree/main/cad_exports/gb200_skived_coldplate.step" target="_blank" rel="noopener">Cold Plate .STEP</a>
+                <a href="https://github.com/swapnilsingh018/periastra-coolops/tree/main/cad_exports/gb200_orv3_rack_cdu_tes.step" target="_blank" rel="noopener">Rack+CDU+TES .STEP</a>
+                <a href="https://github.com/swapnilsingh018/periastra-coolops/tree/main/cad_exports/gb200_skived_coldplate.stl" target="_blank" rel="noopener">.STL</a>
+                <a href="https://github.com/swapnilsingh018/periastra-coolops/tree/main/cad_exports/gb200_skived_coldplate.scad" target="_blank" rel="noopener">.SCAD</a>
+                <a href="https://github.com/swapnilsingh018/periastra-coolops/tree/main/cad_exports/openfoam_coldplate_cht" target="_blank" rel="noopener">OpenFOAM Case</a>
               </div>
             </div>
 
-            <div class="co-card">
-              <h3>Live Navier–Stokes &amp; 3D CHT-FVM Fluid-Flow Simulator</h3>
-              <div class="co-cad-bar" style="margin-bottom:.55rem">
-                <button type="button" class="is-active" data-cfd-mode="die_stream">3D Die + Streamlines</button>
-                <button type="button" data-cfd-mode="ns_vel">NS Velocity |u|</button>
-                <button type="button" data-cfd-mode="ns_pres">NS Pressure p</button>
-                <button type="button" data-cfd-mode="ns_slice">NS Conjugate Slice</button>
+            <div class="co-studio-card">
+              <div class="co-studio-head">
+                <h3>Navier–Stokes &amp; 3D CHT-FVM Explorer</h3>
+                <div class="co-seg" role="tablist" aria-label="CFD field selector">
+                  <button type="button" class="is-active" data-cfd-mode="die_stream">Die Flow</button>
+                  <button type="button" data-cfd-mode="ns_vel">NS |u|</button>
+                  <button type="button" data-cfd-mode="ns_pres">NS p</button>
+                  <button type="button" data-cfd-mode="ns_slice">NS Slice</button>
+                </div>
               </div>
-              <div class="pnn-banner" style="margin-bottom:.65rem;padding:.55rem .75rem">
-                <span id="co-cfd-status" class="pnn-badge is-surr">THERMAL ENVELOPE SAFE · 1st-Law ≤ 5.4e-11</span>
+              <div class="pnn-banner" style="margin-bottom:.6rem;padding:.48rem .72rem">
+                <span id="co-cfd-status" class="pnn-badge is-surr">THERMAL ENVELOPE SAFE · ||&nabla;&middot;u|| = 3.6e-14</span>
               </div>
-              <canvas id="co-cfd-cv" width="580" height="258" aria-label="Animated 3D CHT-FVM temperature map and PG25 microchannel streamlines across dual Blackwell GPU dies and 8 HBM4 stacks"></canvas>
+              <div class="co-cfd-wrap">
+                <canvas id="co-cfd-cv" width="580" height="248" aria-label="HiDPI smooth bilinear 3D CHT-FVM and MAC Navier-Stokes CFD field viewer"></canvas>
+              </div>
 
               <div class="co-cfd-ctrls">
                 <div>
@@ -223,18 +259,20 @@
                 </div>
               </div>
 
-              <div class="co-cad-bar" style="margin-bottom:.6rem">
+              <div class="co-cad-bar" style="margin-bottom:.55rem">
                 <button type="button" id="co-cfd-n1">Inject 1-of-3 CDU Pump Trip (66.7% Flow)</button>
               </div>
 
-              <dl class="co-cad-kpis" style="margin-top:0;margin-bottom:.75rem">
-                <div><dt>Peak GPU T<sub>j</sub></dt><dd id="co-cfd-tj">68.11 °C</dd></div>
-                <div><dt>Peak HBM4</dt><dd id="co-cfd-hbm">70.64 °C</dd></div>
-                <div><dt>Coolant T<sub>in</sub>&rarr;T<sub>out</sub></dt><dd id="co-cfd-tret">25.0 &rarr; 38.3 °C</dd></div>
-                <div><dt>18-Tray Loop &Delta;P</dt><dd id="co-cfd-dp">159.543 kPa</dd></div>
+              <dl class="co-cad-kpis" style="margin-top:0">
+                <div><dt>Peak T<sub>j</sub></dt><dd id="co-cfd-tj">67.35 °C</dd></div>
+                <div><dt>Peak HBM4</dt><dd id="co-cfd-hbm">69.88 °C</dd></div>
+                <div><dt>T<sub>in</sub>&rarr;T<sub>out</sub></dt><dd id="co-cfd-tret">25&rarr;38.3°C</dd></div>
+                <div><dt>Loop &Delta;P</dt><dd id="co-cfd-dp">159.543 kPa</dd></div>
               </dl>
 
-              <canvas id="co-hyd-cv" width="580" height="142" aria-label="Animated 18-tray DN40 rack hydraulic manifold flow maldistribution chart"></canvas>
+              <div class="co-hyd-wrap">
+                <canvas id="co-hyd-cv" width="580" height="132" aria-label="HiDPI animated 18-tray DN40 rack hydraulic manifold flow maldistribution chart"></canvas>
+              </div>
             </div>
           </div>
         </div>
