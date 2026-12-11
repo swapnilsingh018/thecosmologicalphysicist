@@ -11,6 +11,7 @@ from site_pkg.pages_essays import build_essays
 from site_pkg.pages_fusion_mhd import build_fusion_mhd_ml
 from site_pkg.pages_gpu_datacenter import build_gpu_datacenter_physics
 from site_pkg.pages_lawbench import build_lawbench
+from site_pkg.pages_pnn import build_pnn
 from site_pkg.pages_rlvr import build_rlvr
 from site_pkg.pages_quantum_worlds import build_quantum_lab, build_quantum_worlds
 from site_pkg.pages_solutions import build_solutions
@@ -28,6 +29,7 @@ def main():
     build_contact()
     build_lab()
     build_lawbench()
+    build_pnn()
     build_rlvr()
     build_quantum_worlds()
     build_quantum_lab()

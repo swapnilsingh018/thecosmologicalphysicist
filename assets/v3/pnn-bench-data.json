@@ -1,0 +1,533 @@
+{
+  "schema": "periastra.pnn.benchmark.v1",
+  "wall_seconds": 27.854,
+  "summary": {
+    "domains": 3,
+    "total_unsafe_designs_in_sweep": 123,
+    "data_mlp_unsafe_false_clearances": 5,
+    "vanilla_soft_pinn_unsafe_false_clearances": 3,
+    "periastra_hybrid_unsafe_false_clearances": 0,
+    "vanilla_pinn_max_conservation_err": 0.2111,
+    "periastra_max_conservation_err": 7.156e-15,
+    "mean_id_conformal_coverage": 0.9583,
+    "mean_id_hybrid_speedup": 2.7
+  },
+  "per_domain": [
+    {
+      "domain_id": "coldplate_2d_cht",
+      "title": "2D Liquid-Cooled AI Server Cold Plate (Multi-Chiplet CHT FVM)",
+      "industry": "AI Data Centers & Liquid Cooling OEMs",
+      "unit": "C",
+      "safety_wall_limit": 90.0,
+      "tolerance": 2.5,
+      "exact_solver_ms": 7.1835,
+      "splits": {
+        "n_train": 90,
+        "n_cal": 60,
+        "n_test_id": 80,
+        "n_test_ood": 40
+      },
+      "training": {
+        "mlp": {
+          "domain_id": "coldplate_2d_cht",
+          "mode": "mlp",
+          "n_train": 90,
+          "n_cal": 60,
+          "train_rmse": 1.525965,
+          "val_rmse": 3.381877,
+          "train_seconds": 3.847,
+          "conformal_q_hat": 0.321707,
+          "conformal_res_floor": 5.360365,
+          "confidence_level": 0.95
+        },
+        "soft_pinn": {
+          "domain_id": "coldplate_2d_cht",
+          "mode": "soft_pinn",
+          "n_train": 90,
+          "n_cal": 60,
+          "train_rmse": 2.376349,
+          "val_rmse": 3.848772,
+          "train_seconds": 3.735,
+          "conformal_q_hat": 0.3198,
+          "conformal_res_floor": 6.303739,
+          "confidence_level": 0.95
+        },
+        "periastra": {
+          "domain_id": "coldplate_2d_cht",
+          "mode": "periastra",
+          "n_train": 90,
+          "n_cal": 60,
+          "train_rmse": 0.310125,
+          "val_rmse": 0.735855,
+          "train_seconds": 3.572,
+          "conformal_q_hat": 0.511037,
+          "conformal_res_floor": 0.652774,
+          "confidence_level": 0.95
+        }
+      },
+      "mixed_sweep_comparison": {
+        "exact_fvm_ode": {
+          "mean_linf_err": 0.0,
+          "max_linf_err": 0.0,
+          "max_conservation_err": 0.0,
+          "unsafe_false_clearances": 0,
+          "latency_ms": 7.1835,
+          "speedup_vs_exact": 1.0
+        },
+        "data_mlp": {
+          "mean_linf_err": 44.6143,
+          "max_linf_err": 272.0646,
+          "mean_conservation_err": 0.05283,
+          "max_conservation_err": 0.2304,
+          "conformal_coverage": 0.9167,
+          "unsafe_true_count": 83,
+          "unsafe_false_clearances": 5,
+          "unsafe_miss_rate": 0.0602,
+          "fallback_rate": 0.0,
+          "latency_ms": 0.9024,
+          "speedup_vs_exact": 7.96
+        },
+        "vanilla_soft_pinn": {
+          "mean_linf_err": 45.1673,
+          "max_linf_err": 282.2002,
+          "mean_conservation_err": 0.04759,
+          "max_conservation_err": 0.2111,
+          "conformal_coverage": 0.9,
+          "unsafe_true_count": 83,
+          "unsafe_false_clearances": 3,
+          "unsafe_miss_rate": 0.0361,
+          "fallback_rate": 0.0,
+          "latency_ms": 0.8672,
+          "speedup_vs_exact": 8.28
+        },
+        "periastra_hybrid_pnn": {
+          "mean_linf_err": 0.356,
+          "max_linf_err": 2.0754,
+          "mean_conservation_err": 1.364e-15,
+          "max_conservation_err": 7.156e-15,
+          "conformal_coverage": 0.9833,
+          "unsafe_true_count": 83,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 0.6833,
+          "latency_ms": 5.8424,
+          "speedup_vs_exact": 1.23
+        }
+      },
+      "periastra_breakdown": {
+        "id_surrogate_only": {
+          "mean_linf_err": 1.5981,
+          "max_linf_err": 4.445,
+          "mean_conservation_err": 1.372e-16,
+          "max_conservation_err": 4.654e-16,
+          "conformal_coverage": 0.975,
+          "unsafe_true_count": 43,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 0.0,
+          "latency_ms": 1.4583,
+          "speedup_vs_exact": 4.93
+        },
+        "id_hybrid": {
+          "mean_linf_err": 0.534,
+          "max_linf_err": 2.0754,
+          "mean_conservation_err": 1.18e-15,
+          "max_conservation_err": 7.156e-15,
+          "conformal_coverage": 0.975,
+          "unsafe_true_count": 43,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 0.525,
+          "latency_ms": 4.7637,
+          "speedup_vs_exact": 1.51
+        },
+        "ood_hybrid": {
+          "mean_linf_err": 0.0,
+          "max_linf_err": 0.0,
+          "mean_conservation_err": 1.731e-15,
+          "max_conservation_err": 7.155e-15,
+          "conformal_coverage": 1.0,
+          "unsafe_true_count": 40,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 1.0,
+          "latency_ms": 8.0374,
+          "speedup_vs_exact": 0.89
+        }
+      },
+      "active_learning": {
+        "ood_samples_adapted": 20,
+        "pre_al_ood_wave2": {
+          "mean_linf_err": 0.0,
+          "max_linf_err": 0.0,
+          "mean_conservation_err": 2.14e-15,
+          "max_conservation_err": 7.155e-15,
+          "conformal_coverage": 1.0,
+          "unsafe_true_count": 20,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 1.0,
+          "latency_ms": 8.093,
+          "speedup_vs_exact": 0.89
+        },
+        "post_al_ood_wave2": {
+          "mean_linf_err": 0.0,
+          "max_linf_err": 0.0,
+          "mean_conservation_err": 2.14e-15,
+          "max_conservation_err": 7.155e-15,
+          "conformal_coverage": 1.0,
+          "unsafe_true_count": 20,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 1.0,
+          "latency_ms": 7.8584,
+          "speedup_vs_exact": 0.91
+        }
+      }
+    },
+    {
+      "domain_id": "hbm4_3d_stack",
+      "title": "AI-GPU 16-Hi 3D-HBM4 Vertical Thermal-Refresh Stack",
+      "industry": "AI Accelerators & Semiconductor Packaging",
+      "unit": "C",
+      "safety_wall_limit": 85.0,
+      "tolerance": 0.75,
+      "exact_solver_ms": 0.5326,
+      "splits": {
+        "n_train": 90,
+        "n_cal": 60,
+        "n_test_id": 80,
+        "n_test_ood": 40
+      },
+      "training": {
+        "mlp": {
+          "domain_id": "hbm4_3d_stack",
+          "mode": "mlp",
+          "n_train": 90,
+          "n_cal": 60,
+          "train_rmse": 0.105275,
+          "val_rmse": 0.128143,
+          "train_seconds": 0.525,
+          "conformal_q_hat": 1.172162,
+          "conformal_res_floor": 0.015059,
+          "confidence_level": 0.95
+        },
+        "soft_pinn": {
+          "domain_id": "hbm4_3d_stack",
+          "mode": "soft_pinn",
+          "n_train": 90,
+          "n_cal": 60,
+          "train_rmse": 0.17653,
+          "val_rmse": 0.195834,
+          "train_seconds": 0.542,
+          "conformal_q_hat": 1.14555,
+          "conformal_res_floor": 0.01989,
+          "confidence_level": 0.95
+        },
+        "periastra": {
+          "domain_id": "hbm4_3d_stack",
+          "mode": "periastra",
+          "n_train": 90,
+          "n_cal": 60,
+          "train_rmse": 0.013194,
+          "val_rmse": 0.013221,
+          "train_seconds": 0.568,
+          "conformal_q_hat": 1.218176,
+          "conformal_res_floor": 0.001226,
+          "confidence_level": 0.95
+        }
+      },
+      "mixed_sweep_comparison": {
+        "exact_fvm_ode": {
+          "mean_linf_err": 0.0,
+          "max_linf_err": 0.0,
+          "max_conservation_err": 0.0,
+          "unsafe_false_clearances": 0,
+          "latency_ms": 0.5326,
+          "speedup_vs_exact": 1.0
+        },
+        "data_mlp": {
+          "mean_linf_err": 2.8515,
+          "max_linf_err": 8.2106,
+          "mean_conservation_err": 0.05852,
+          "max_conservation_err": 0.1564,
+          "conformal_coverage": 0.6333,
+          "unsafe_true_count": 0,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 0.0,
+          "latency_ms": 0.1272,
+          "speedup_vs_exact": 4.19
+        },
+        "vanilla_soft_pinn": {
+          "mean_linf_err": 2.8538,
+          "max_linf_err": 8.152,
+          "mean_conservation_err": 0.0698,
+          "max_conservation_err": 0.1805,
+          "conformal_coverage": 0.6167,
+          "unsafe_true_count": 0,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 0.0,
+          "latency_ms": 0.1222,
+          "speedup_vs_exact": 4.36
+        },
+        "periastra_hybrid_pnn": {
+          "mean_linf_err": 0.012,
+          "max_linf_err": 0.364,
+          "mean_conservation_err": 9.558e-16,
+          "max_conservation_err": 2.298e-15,
+          "conformal_coverage": 0.9833,
+          "unsafe_true_count": 0,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 0.3333,
+          "latency_ms": 0.4837,
+          "speedup_vs_exact": 1.1
+        }
+      },
+      "periastra_breakdown": {
+        "id_surrogate_only": {
+          "mean_linf_err": 0.018,
+          "max_linf_err": 0.364,
+          "mean_conservation_err": 2.848e-16,
+          "max_conservation_err": 7.278e-16,
+          "conformal_coverage": 0.975,
+          "unsafe_true_count": 0,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 0.0,
+          "latency_ms": 0.1539,
+          "speedup_vs_exact": 3.46
+        },
+        "id_hybrid": {
+          "mean_linf_err": 0.018,
+          "max_linf_err": 0.364,
+          "mean_conservation_err": 2.848e-16,
+          "max_conservation_err": 7.278e-16,
+          "conformal_coverage": 0.975,
+          "unsafe_true_count": 0,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 0.0,
+          "latency_ms": 0.1491,
+          "speedup_vs_exact": 3.57
+        },
+        "ood_hybrid": {
+          "mean_linf_err": 0.0,
+          "max_linf_err": 0.0,
+          "mean_conservation_err": 2.298e-15,
+          "max_conservation_err": 2.298e-15,
+          "conformal_coverage": 1.0,
+          "unsafe_true_count": 0,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 1.0,
+          "latency_ms": 1.1615,
+          "speedup_vs_exact": 0.46
+        }
+      },
+      "active_learning": {
+        "ood_samples_adapted": 20,
+        "pre_al_ood_wave2": {
+          "mean_linf_err": 0.0,
+          "max_linf_err": 0.0,
+          "mean_conservation_err": 2.298e-15,
+          "max_conservation_err": 2.298e-15,
+          "conformal_coverage": 1.0,
+          "unsafe_true_count": 0,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 1.0,
+          "latency_ms": 1.1583,
+          "speedup_vs_exact": 0.46
+        },
+        "post_al_ood_wave2": {
+          "mean_linf_err": 0.0132,
+          "max_linf_err": 0.0132,
+          "mean_conservation_err": 1.768e-16,
+          "max_conservation_err": 1.768e-16,
+          "conformal_coverage": 0.0,
+          "unsafe_true_count": 0,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 0.0,
+          "latency_ms": 0.1534,
+          "speedup_vs_exact": 3.47
+        }
+      }
+    },
+    {
+      "domain_id": "ev_battery_4c",
+      "title": "EV 21700 4C Fast-Charge Electro-Thermal & SEI Digital Twin",
+      "industry": "EV Powertrain & Battery Management Systems (BMS)",
+      "unit": "K",
+      "safety_wall_limit": 345.0,
+      "tolerance": 1.0,
+      "exact_solver_ms": 0.3339,
+      "splits": {
+        "n_train": 90,
+        "n_cal": 60,
+        "n_test_id": 80,
+        "n_test_ood": 40
+      },
+      "training": {
+        "mlp": {
+          "domain_id": "ev_battery_4c",
+          "mode": "mlp",
+          "n_train": 90,
+          "n_cal": 60,
+          "train_rmse": 10.354869,
+          "val_rmse": 25.11161,
+          "train_seconds": 0.402,
+          "conformal_q_hat": 1.561728,
+          "conformal_res_floor": 0.075729,
+          "confidence_level": 0.95
+        },
+        "soft_pinn": {
+          "domain_id": "ev_battery_4c",
+          "mode": "soft_pinn",
+          "n_train": 90,
+          "n_cal": 60,
+          "train_rmse": 23.085148,
+          "val_rmse": 34.450674,
+          "train_seconds": 0.416,
+          "conformal_q_hat": 1.176019,
+          "conformal_res_floor": 0.124337,
+          "confidence_level": 0.95
+        },
+        "periastra": {
+          "domain_id": "ev_battery_4c",
+          "mode": "periastra",
+          "n_train": 90,
+          "n_cal": 60,
+          "train_rmse": 2.08924,
+          "val_rmse": 2.324946,
+          "train_seconds": 0.421,
+          "conformal_q_hat": 1.013188,
+          "conformal_res_floor": 0.010022,
+          "confidence_level": 0.95
+        }
+      },
+      "mixed_sweep_comparison": {
+        "exact_fvm_ode": {
+          "mean_linf_err": 0.0,
+          "max_linf_err": 0.0,
+          "max_conservation_err": 0.0,
+          "unsafe_false_clearances": 0,
+          "latency_ms": 0.3339,
+          "speedup_vs_exact": 1.0
+        },
+        "data_mlp": {
+          "mean_linf_err": 6.6377,
+          "max_linf_err": 52.4752,
+          "mean_conservation_err": 0.04037,
+          "max_conservation_err": 0.1566,
+          "conformal_coverage": 0.6833,
+          "unsafe_true_count": 40,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 0.0,
+          "latency_ms": 0.1018,
+          "speedup_vs_exact": 3.28
+        },
+        "vanilla_soft_pinn": {
+          "mean_linf_err": 7.5316,
+          "max_linf_err": 54.1943,
+          "mean_conservation_err": 0.03508,
+          "max_conservation_err": 0.1475,
+          "conformal_coverage": 0.6333,
+          "unsafe_true_count": 40,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 0.0,
+          "latency_ms": 0.0928,
+          "speedup_vs_exact": 3.6
+        },
+        "periastra_hybrid_pnn": {
+          "mean_linf_err": 0.0504,
+          "max_linf_err": 0.3294,
+          "mean_conservation_err": 1.498e-15,
+          "max_conservation_err": 4.841e-15,
+          "conformal_coverage": 0.95,
+          "unsafe_true_count": 40,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 0.3333,
+          "latency_ms": 0.2282,
+          "speedup_vs_exact": 1.46
+        }
+      },
+      "periastra_breakdown": {
+        "id_surrogate_only": {
+          "mean_linf_err": 0.0756,
+          "max_linf_err": 0.3294,
+          "mean_conservation_err": 1.241e-15,
+          "max_conservation_err": 4.605e-15,
+          "conformal_coverage": 0.925,
+          "unsafe_true_count": 0,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 0.0,
+          "latency_ms": 0.1151,
+          "speedup_vs_exact": 2.9
+        },
+        "id_hybrid": {
+          "mean_linf_err": 0.0756,
+          "max_linf_err": 0.3294,
+          "mean_conservation_err": 1.241e-15,
+          "max_conservation_err": 4.605e-15,
+          "conformal_coverage": 0.925,
+          "unsafe_true_count": 0,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 0.0,
+          "latency_ms": 0.1102,
+          "speedup_vs_exact": 3.03
+        },
+        "ood_hybrid": {
+          "mean_linf_err": 0.0,
+          "max_linf_err": 0.0,
+          "mean_conservation_err": 2.012e-15,
+          "max_conservation_err": 4.841e-15,
+          "conformal_coverage": 1.0,
+          "unsafe_true_count": 40,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 1.0,
+          "latency_ms": 0.4696,
+          "speedup_vs_exact": 0.71
+        }
+      },
+      "active_learning": {
+        "ood_samples_adapted": 20,
+        "pre_al_ood_wave2": {
+          "mean_linf_err": 0.0,
+          "max_linf_err": 0.0,
+          "mean_conservation_err": 1.9e-15,
+          "max_conservation_err": 4.732e-15,
+          "conformal_coverage": 1.0,
+          "unsafe_true_count": 20,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 1.0,
+          "latency_ms": 0.4608,
+          "speedup_vs_exact": 0.72
+        },
+        "post_al_ood_wave2": {
+          "mean_linf_err": 0.0868,
+          "max_linf_err": 0.3658,
+          "mean_conservation_err": 2.559e-16,
+          "max_conservation_err": 8.37e-16,
+          "conformal_coverage": 1.0,
+          "unsafe_true_count": 20,
+          "unsafe_false_clearances": 0,
+          "unsafe_miss_rate": 0.0,
+          "fallback_rate": 0.0,
+          "latency_ms": 0.1181,
+          "speedup_vs_exact": 2.83
+        }
+      }
+    }
+  ]
+}

@@ -8,7 +8,7 @@ def build_rlvr():
     hb = json.loads((ROOT / "assets/v3/rlvr-bench-data.json").read_text("utf8"))
     tot = hb["totals"]
     host = hb["host"]
-    gh_pkg = "https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/periastra-rlvr"
+    gh_pkg = "https://github.com/swapnilsingh018/periastra-rlvr"
 
     env_rows = []
     for r in hb["environments"]:
@@ -76,7 +76,9 @@ for sc in scores[:3]:
     print(sc.reward, sc.verdict, sc.metrics["r_ipt"], sc.sha256[:16])"""
 
     cli_code = """# 1. Install zero-dependency pure-Python float64 engine (Apache-2.0)
-pip install -e ./periastra-rlvr
+pip install periastra-rlvr
+# Or install directly from GitHub:
+# pip install git+https://github.com/swapnilsingh018/periastra-rlvr.git
 
 # 2. Run the 9-environment HackBench red-team audit & host CPU timing harness
 periastra-rlvr hackbench --seeds 10 --iters 35 --out hackbench_report.json

@@ -792,6 +792,7 @@ def orgs_block(heading="Research and engineering with"):
 
 def _quantum_portal_bar(active_track, anchor_html=""):
     p_hub = ' aria-current="page"' if active_track == "hub" else ""
+    p_pnn = ' aria-current="page"' if active_track == "pnn" else ""
     p_rlvr = ' aria-current="page"' if active_track == "rlvr" else ""
     p_qw = ' aria-current="page"' if active_track == "qw" else ""
     p_cfd = ' aria-current="page"' if active_track == "cfd" else ""
@@ -802,6 +803,7 @@ def _quantum_portal_bar(active_track, anchor_html=""):
       <div class="wrap qc-portal-inner">
         <div class="qc-track-switch">
           <a class="qc-track-pill" href="lab.html"{p_hub}>← Periastra Labs</a>
+          <a class="qc-track-pill" href="pnn.html"{p_pnn}>PNN Workbench</a>
           <a class="qc-track-pill" href="rlvr.html"{p_rlvr}>RLVR Studio</a>
           <a class="qc-track-pill" href="lawbench.html">LawBench</a>
           <a class="qc-track-pill" href="quantum-cfd-ml.html"{p_cfd}>Cryo-TPMS CFD</a>
