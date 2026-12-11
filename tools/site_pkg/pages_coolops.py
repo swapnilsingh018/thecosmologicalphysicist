@@ -258,6 +258,27 @@ assert verify_certificate(econ["certificate"])[0]"""
       .pnn-badge { font-family:var(--font-mono); font-size:.75rem; font-weight:700; padding:.28rem .6rem; border-radius:5px; }
       .pnn-badge.is-surr { background:rgba(87,191,161,.18); color:#6ee7b7; border:1px solid rgba(87,191,161,.45); }
       .pnn-badge.is-fb { background:rgba(244,190,87,.18); color:#f4be57; border:1px solid rgba(244,190,87,.5); }
+      .pnn-badge.is-crit { background:rgba(248,113,113,.18); color:#fca5a5; border:1px solid rgba(248,113,113,.5); }
+      .co-dyn-shell { background:linear-gradient(180deg, rgba(18,15,12,.97) 0%, rgba(10,9,8,.99) 100%); border:1px solid rgba(212,155,84,.34); border-radius:12px; padding:1.15rem 1.2rem; margin:1.1rem 0 1.45rem; box-shadow:0 20px 52px rgba(0,0,0,.48); }
+      .co-dyn-tabs { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:1rem; padding-bottom:.75rem; border-bottom:1px solid rgba(212,155,84,.16); }
+      .co-dyn-tabs button { background:#0c0a08; color:var(--ink-2); border:1px solid rgba(212,155,84,.24); border-radius:7px; padding:.45rem .8rem; font-family:var(--font-mono); font-size:.73rem; font-weight:600; cursor:pointer; transition:all .15s; }
+      .co-dyn-tabs button.is-active { background:rgba(212,155,84,.22); color:#fff5dc; border-color:#f4be57; }
+      .co-dyn-tabs button:hover:not(.is-active) { border-color:rgba(244,190,87,.55); color:#fff5dc; }
+      .co-dyn-grid { display:grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap:1.15rem; align-items:start; }
+      @media (max-width: 900px) { .co-dyn-grid { grid-template-columns: minmax(0, 1fr); } }
+      .co-dyn-panel { background:#0a0908; border:1px solid rgba(212,155,84,.18); border-radius:9px; padding:.9rem; min-width:0; }
+      .co-dyn-panel label { display:flex; justify-content:space-between; gap:.5rem; font-family:var(--font-mono); font-size:.73rem; color:var(--ink-2); margin:.55rem 0 .2rem; }
+      .co-dyn-panel label:first-child { margin-top:0; }
+      .co-dyn-panel input[type=range], .co-dyn-panel select { width:100%; accent-color:#d49b54; }
+      .co-dyn-panel select { background:#120f0c; color:var(--ink-1); border:1px solid rgba(212,155,84,.3); border-radius:6px; padding:.36rem .5rem; font-family:var(--font-mono); font-size:.74rem; }
+      .co-fault-pills { display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.45rem; }
+      .co-fault-pills button { background:#110e0b; color:var(--ink-2); border:1px solid rgba(212,155,84,.22); border-radius:6px; padding:.3rem .52rem; font-family:var(--font-mono); font-size:.68rem; cursor:pointer; text-align:left; transition:all .14s; }
+      .co-fault-pills button.is-active { background:rgba(244,190,87,.2); border-color:#f4be57; color:#fff5dc; }
+      .co-fault-pills button:hover:not(.is-active) { border-color:rgba(244,190,87,.5); color:#fff5dc; }
+      .co-dyn-cvwrap { border-radius:8px; overflow:hidden; border:1px solid rgba(212,155,84,.2); background:#080706; }
+      .co-dyn-cvwrap canvas { width:100%; height:240px; display:block; }
+      .co-dyn-cvwrap.is-scope canvas { height:220px; }
+      .co-dyn-pre { margin:.65rem 0 0; padding:.68rem .8rem; border-radius:7px; background:#070605; border:1px solid rgba(212,155,84,.18); font-family:var(--font-mono); font-size:.69rem; line-height:1.48; color:#e7dac7; overflow-x:auto; white-space:pre; }
       .co-cert { margin-top:1rem; background:#090807; border:1px solid rgba(212,155,84,.22); border-radius:8px; padding:.85rem; }
       .co-cert pre { margin:.45rem 0 0; font-size:.72rem; line-height:1.45; overflow-x:auto; color:#e7dac7; }
       .co-cad-grid { display:grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); gap:1.35rem; align-items:start; }
@@ -351,6 +372,149 @@ assert verify_certificate(econ["certificate"])[0]"""
             <span class="rlvr-sec-tag">Release v0.5.1 · 17/17 Pillars · 26/26 Tests · Reproducible via <code>periastra-coolops diligence-audit</code></span>
           </div>
           <p class="rlvr-intro">Engineered for real industrial OT commissioning: fin-efficiency-damped skived microchannel CHT (<code>0.642 °C</code> MAE vs. 3D FVM), peer-reviewed experimental &amp; operating DLC facility validation, 1,000-trial Monte Carlo uncertainty (<code>100.0%</code> N+1 survival), discrete 4-chiller surge/hysteresis staging, <code>13/13</code> safety fault-injection (including low-&Delta;P coolant leak/bypass lockout), and a zero-dependency OT deployment stack.</p>
+
+          <div class="co-dyn-shell" data-coolops-diligence-studio>
+            <div class="co-studio-head" style="margin-bottom:.75rem">
+              <h3>Interactive v0.5.1 Engineering Analysis Workbench (Live Float64 in Browser)</h3>
+              <span class="pnn-badge is-surr">4 LIVE LABORATORIES · ZERO-CDN FLOAT64 + WEBCRYPTO SHA-256</span>
+            </div>
+            <div class="co-dyn-tabs" role="tablist" aria-label="Interactive CoolOps v0.5.1 analysis labs">
+              <button type="button" class="is-active" data-dd-tab="ot" aria-selected="true">01 · Live 13-Mode OT Fault &amp; Modbus/SQLite Lab</button>
+              <button type="button" data-dd-tab="mc" aria-selected="false">02 · 1,000-Trial Monte Carlo N+1 Simulator</button>
+              <button type="button" data-dd-tab="fin" aria-selected="false">03 · Fin-Efficiency CHT vs. 3D FVM Explorer</button>
+              <button type="button" data-dd-tab="mv" aria-selected="false">04 · Live OLS Switchback IPMVP &amp; TCO Lab</button>
+            </div>
+
+            <!-- LAB 1: LIVE 13-MODE OT FAULT INJECTOR + MODBUS-TCP + SQLITE WAL -->
+            <div data-dd-panel="ot">
+              <div class="co-dyn-grid">
+                <div class="co-dyn-panel">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:.4rem;margin-bottom:.45rem">
+                    <strong style="font-family:var(--font-mono);font-size:.73rem;color:#f4be57">OT Authority Mode</strong>
+                    <div class="co-seg">
+                      <button type="button" class="is-active" data-ot-auth="READ_ONLY_ADVISORY">Read-Only</button>
+                      <button type="button" data-ot-auth="BOUNDED_SUPERVISORY">Bounded + Token</button>
+                    </div>
+                  </div>
+                  <strong style="font-family:var(--font-mono);font-size:.72rem;color:var(--ink-3)">Inject Live Industrial Fault Scenario:</strong>
+                  <div class="co-fault-pills">
+                    <button type="button" class="is-active" data-ot-fault="nominal">00 · Nominal</button>
+                    <button type="button" data-ot-fault="low_dp_leak">12 · 40 kPa Leak/Bypass</button>
+                    <button type="button" data-ot-fault="blocked_dp">04 · 310 kPa Blockage</button>
+                    <button type="button" data-ot-fault="pump_2of3">01a · 1-of-3 Pump Trip</button>
+                    <button type="button" data-ot-fault="pump_1of3">01b · 2-of-3 Pump Loss</button>
+                    <button type="button" data-ot-fault="stuck_valve">03 · Stuck Valve</button>
+                    <button type="button" data-ot-fault="sensor_drift">02 · +4.5 °C Drift</button>
+                    <button type="button" data-ot-fault="comm_timeout">06 · 180 s Timeout</button>
+                    <button type="button" data-ot-fault="fouling_ood">09 · 62% Fouling OOD</button>
+                    <button type="button" data-ot-fault="oscillation">10 · Oscillation Lock</button>
+                  </div>
+                  <p id="dd-ot-detail" style="font-size:.76rem;color:var(--ink-2);margin:.65rem 0 0;line-height:1.48"></p>
+                </div>
+                <div style="min-width:0">
+                  <div class="pnn-banner" style="margin-bottom:.6rem;padding:.52rem .75rem">
+                    <span id="dd-ot-badge" class="pnn-badge is-fb">READ_ONLY_ADVISORY_ONLY · WRITE BLOCKED</span>
+                  </div>
+                  <div class="co-dyn-cvwrap is-scope">
+                    <canvas id="dd-ot-cv" width="680" height="220" aria-label="Live real-time OT differential pressure and HBM4 telemetry oscilloscope"></canvas>
+                  </div>
+                  <pre id="dd-ot-frame" class="co-dyn-pre">Initializing Modbus-TCP binary frame &amp; RBAC telemetry...</pre>
+                  <pre id="dd-ot-wal" class="co-dyn-pre" style="color:#6ee7b7">Computing live WebCrypto SHA-256 SQLite WAL audit chain...</pre>
+                </div>
+              </div>
+            </div>
+
+            <!-- LAB 2: LIVE 1,000-TRIAL MONTE CARLO N+1 SURVIVAL SIMULATOR -->
+            <div data-dd-panel="mc" hidden>
+              <div class="co-dyn-grid">
+                <div class="co-dyn-panel">
+                  <label for="dd-mc-tamb"><span>Ambient Dry-Bulb</span><strong id="dd-mc-tamb-val">40 °C</strong></label>
+                  <input id="dd-mc-tamb" type="range" min="18" max="44" step="1" value="40">
+                  <label for="dd-mc-foul"><span>Cold-Plate Fouling</span><strong id="dd-mc-foul-val">18%</strong></label>
+                  <input id="dd-mc-foul" type="range" min="0" max="0.42" step="0.02" value="0.18">
+                  <label for="dd-mc-sig"><span>Sensor Noise &sigma;<sub>T</sub></span><strong id="dd-mc-sig-val">&plusmn;0.25 °C</strong></label>
+                  <input id="dd-mc-sig" type="range" min="0.10" max="0.80" step="0.05" value="0.25">
+                  <label for="dd-mc-mode"><span>Controller Safety Buffer</span></label>
+                  <select id="dd-mc-mode">
+                    <option value="ucb95" selected>CoolOps UCB95-Buffered Margin (100% Target)</option>
+                    <option value="unbuf">Unbuffered Nominal MPC</option>
+                  </select>
+                  <dl class="co-cad-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:.75rem">
+                    <div><dt>UCB95 Survival</dt><dd id="dd-mc-surv-buf" class="rlvr-good">100.0%</dd></div>
+                    <div><dt>Unbuf Survival</dt><dd id="dd-mc-surv-unbuf" class="co-bad">94.8%</dd></div>
+                    <div><dt>Peak HBM4 P95</dt><dd id="dd-mc-p95">—</dd></div>
+                    <div><dt>Worst-Case MAX</dt><dd id="dd-mc-max" class="rlvr-gold">—</dd></div>
+                  </dl>
+                </div>
+                <div style="min-width:0">
+                  <div class="co-dyn-cvwrap">
+                    <canvas id="dd-mc-cv" width="680" height="240" aria-label="Live 1,000-trial joint Monte Carlo N+1 peak HBM4 temperature histogram"></canvas>
+                  </div>
+                  <p style="font-size:.77rem;color:var(--ink-2);margin:.55rem 0 0;line-height:1.48">Runs <code>1,000</code> live Box–Muller Gaussian trials in browser <code>float64</code> jointly perturbing supply temp, flow, fouling, TIM resistance, and load against the hard <code>85 °C</code> JEDEC HBM4 wall.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- LAB 3: FIN-EFFICIENCY CHT VS. 3D CHT-FVM EXPLORER -->
+            <div data-dd-panel="fin" hidden>
+              <div class="co-dyn-grid">
+                <div class="co-dyn-panel">
+                  <label for="dd-fin-flow"><span>Inspect Loop Flow</span><strong id="dd-fin-flow-val">0.80&times;</strong></label>
+                  <input id="dd-fin-flow" type="range" min="0.65" max="1.30" step="0.01" value="0.80">
+                  <label for="dd-fin-foul"><span>Biofouling Factor</span><strong id="dd-fin-foul-val">0%</strong></label>
+                  <input id="dd-fin-foul" type="range" min="0" max="0.35" step="0.05" value="0.00">
+                  <label for="dd-fin-coolant"><span>Working Fluid</span></label>
+                  <select id="dd-fin-coolant">
+                    <option value="pg25" selected>PG25 (25% Propylene Glycol)</option>
+                    <option value="water">DI Water (IAPWS-95)</option>
+                  </select>
+                  <dl class="co-cad-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:.75rem">
+                    <div><dt>Fin Efficiency &eta;<sub>f</sub></dt><dd id="dd-fin-eta" class="rlvr-good">—</dd></div>
+                    <div><dt>Channel Re<sub>ch</sub></dt><dd id="dd-fin-re">—</dd></div>
+                    <div><dt>v0.5.1 Fin-Damped</dt><dd id="dd-fin-tj-new" class="rlvr-gold">—</dd></div>
+                    <div><dt>v0.5.0 Un-Finned</dt><dd id="dd-fin-tj-old" class="co-bad">—</dd></div>
+                  </dl>
+                </div>
+                <div style="min-width:0">
+                  <div class="co-dyn-cvwrap">
+                    <canvas id="dd-fin-cv" width="680" height="240" aria-label="Interactive comparison of v0.5.1 fin-efficiency CHT curve vs legacy Re^0.8 and exact 3D CHT-FVM checkpoints"></canvas>
+                  </div>
+                  <p style="font-size:.77rem;color:var(--ink-2);margin:.55rem 0 0;line-height:1.48">Drag the flow cursor across <code>0.65&times;&ndash;1.30&times;</code> to see how analytical Cu-11000 fin efficiency <code>&eta;<sub>f</sub> = tanh(mH)/(mH)</code> closes the <code>+4.33 °C</code> low-flow error and aligns directly with the emerald 3D CHT-FVM checkpoints (<code>0.642 °C</code> MAE, <code>R&sup2; = 0.9625</code>).</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- LAB 4: LIVE OLS SWITCHBACK IPMVP M&V & TCO CALCULATOR -->
+            <div data-dd-panel="mv" hidden>
+              <div class="co-dyn-grid">
+                <div class="co-dyn-panel">
+                  <label for="dd-mv-racks"><span>Campus Size</span><strong id="dd-mv-racks-val">400 racks</strong></label>
+                  <input id="dd-mv-racks" type="range" min="50" max="1000" step="50" value="400">
+                  <label for="dd-mv-tariff"><span>Electricity Tariff</span><strong id="dd-mv-tariff-val">$0.12/kWh</strong></label>
+                  <input id="dd-mv-tariff" type="range" min="0.06" max="0.28" step="0.01" value="0.12">
+                  <label for="dd-mv-noise"><span>Meter Noise (1&sigma;)</span><strong id="dd-mv-noise-val">&plusmn;1.5%</strong></label>
+                  <input id="dd-mv-noise" type="range" min="0.5" max="3.0" step="0.1" value="1.5">
+                  <label for="dd-mv-base"><span>Facility Baseline</span></label>
+                  <select id="dd-mv-base">
+                    <option value="modern" selected>Modern Weather-Reset DCIM (24–28.5 °C)</option>
+                    <option value="legacy">Legacy Static 22 °C Chilled Water</option>
+                  </select>
+                  <dl class="co-cad-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:.75rem">
+                    <div><dt>OLS Savings (95% CI)</dt><dd id="dd-mv-pct" class="rlvr-gold">—</dd></div>
+                    <div><dt>Fit Quality</dt><dd id="dd-mv-tstat" class="rlvr-good">—</dd></div>
+                    <div><dt>Gross Utility Sav.</dt><dd id="dd-mv-gross">—</dd></div>
+                    <div><dt>Net Profit Post-TCO</dt><dd id="dd-mv-net" class="rlvr-good">—</dd></div>
+                  </dl>
+                </div>
+                <div style="min-width:0">
+                  <div class="co-dyn-cvwrap">
+                    <canvas id="dd-mv-cv" width="680" height="240" aria-label="Live 336-hour ON/OFF switchback IPMVP Option B/C OLS regression scatter and trend lines"></canvas>
+                  </div>
+                  <p style="font-size:.77rem;color:var(--ink-2);margin:.55rem 0 0;line-height:1.48">Solves the exact <code>5&times;5</code> Gauss–Jordan OLS normal equations live over <code>336 h</code> of alternating 48-hour ON/OFF switchback blocks, separating weather/load variance from net CoolOps cooling savings and full annual SaaS + wear + commissioning TCO.</p>
+                </div>
+              </div>
+            </div>
+          </div>
 
           <div class="co-studio-card" style="margin-top:1rem">
             <div class="co-studio-head">
@@ -847,6 +1011,7 @@ assert verify_certificate(econ["certificate"])[0]"""
         f'\n  <script defer src="assets/v3/periastra-flow.js?v={v("assets/v3/periastra-flow.js")}"></script>'
         f'\n  <script defer src="assets/v3/coolops.js?v={v("assets/v3/coolops.js")}"></script>'
         f'\n  <script defer src="assets/v3/coolops-cad3d.js?v={v("assets/v3/coolops-cad3d.js")}"></script>'
+        f'\n  <script defer src="assets/v3/coolops-diligence.js?v={v("assets/v3/coolops-diligence.js")}"></script>'
         f'{extra_css}'
     )
 
