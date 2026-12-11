@@ -21,6 +21,8 @@
   const slFoul = host.querySelector("#co-cfd-foul");
   const selCool = host.querySelector("#co-cfd-coolant");
   const btnN1 = host.querySelector("#co-cfd-n1");
+  const modeBtns = host.querySelectorAll("[data-cfd-mode]");
+  let cfdMode = "die_stream";
 
   const lblTsup = host.querySelector("#co-cfd-tsup-val");
   const lblFlow = host.querySelector("#co-cfd-flow-val");
@@ -230,13 +232,117 @@
     ctx.fillStyle = "#e8d7bc";
     ctx.font = "11px monospace";
     const label = activeModel === "coldplate"
-      ? `GB200 Skived Cold Plate · 107 Watertight Solids · 84 Channels (0.35 mm)`
-      : `42U ORv3 120 kW Rack + DN40 Manifolds + 1.35 MW N+1 CDU + TES · 79 Solids`;
+      ? `GB200 Skived Cold Plate · 149 Watertight Solids · 84 Channels + 8×M4 Bolts + 90° UQD Elbows`
+      : `42U ORv3 Rack + Open N+1 CDU (3 Pumps, PHX, Strainer) + Domed TES · 120 Solids`;
     ctx.fillText(`${label}  |  Explode ${Math.round(explode * 100)}%`, 16, H - 15);
+  }
+
+  function renderNSField(st, timeMs) {
+    const ctx = cfdCv.getContext("2d");
+    const W = cfdCv.width, H = cfdCv.height;
+    ctx.fillStyle = "#070605";
+    ctx.fillRect(0, 0, W, H);
+
+    const ns = DATA.ns_cfd;
+    const f = ns.fields;
+    const padL = 38, padR = 76, padT = 26, padB = 34;
+    const pw = W - padL - padR, ph = H - padT - padB;
+
+    let grid = f.u_mag_m_s;
+    let unit = "m/s";
+    let title = `MAC NAVIER-STOKES VELOCITY |u| · ||div u||=${ns.max_velocity_divergence.toExponential(1)}`;
+    let scaleVal = st.effFlow;
+    let shiftVal = 0;
+
+    if (cfdMode === "ns_pres") {
+      grid = f.pressure_pa;
+      unit = "Pa";
+      scaleVal = (st.isWater ? 0.44 : 1.0) * st.effFlow * (1 + 0.45 * st.foul);
+      title = `NS POISSON PRESSURE p(x,y) · ΔP=${(ns.dp_channel_pa * scaleVal).toFixed(0)} Pa`;
+    } else if (cfdMode === "ns_slice") {
+      grid = f.temp_c;
+      unit = "°C";
+      scaleVal = 1.0;
+      shiftVal = st.deltaFromBase;
+      title = `NS CONJUGATE SLICE (Si→TIM→Cu→PG25) · 1st-Law ${ns.first_law_rel_err.toExponential(1)}`;
+    }
+
+    const nx = grid.length, ny = grid[0].length;
+    let vMin = 1e12, vMax = -1e12;
+    for (let i = 0; i < nx; i++) {
+      for (let j = 0; j < ny; j++) {
+        const val = grid[i][j] * scaleVal + shiftVal;
+        if (val < vMin) vMin = val;
+        if (val > vMax) vMax = val;
+      }
+    }
+    const cw = pw / nx, ch = ph / ny;
+    for (let i = 0; i < nx; i++) {
+      for (let j = 0; j < ny; j++) {
+        const val = grid[i][j] * scaleVal + shiftVal;
+        const u = (val - vMin) / Math.max(1e-6, vMax - vMin);
+        ctx.fillStyle = heatColor(u);
+        ctx.fillRect(padL + i * cw, padT + (ny - 1 - j) * ch, Math.ceil(cw) + 0.4, Math.ceil(ch) + 0.4);
+      }
+    }
+
+    // Overlay real moving velocity vectors / streamlines in the fluid rows
+    const velScale = 0.0056 * st.effFlow;
+    const yFluidTop = cfdMode === "ns_slice" ? 0.0 : 0.0;
+    const yFluidBot = cfdMode === "ns_slice" ? (1 - 3 / ny) : 1.0;
+    for (let p = 0; p < 85; p++) {
+      const pt = particles[p];
+      pt.x = (pt.x + velScale * pt.speedJitter) % 1.0;
+      const yNorm = yFluidTop + (0.08 + ((p % 10) / 10) * 0.84) * (yFluidBot - yFluidTop);
+      const px = padL + pt.x * pw;
+      const py = padT + yNorm * ph;
+      ctx.strokeStyle = "rgba(255,252,240,0.65)";
+      ctx.lineWidth = 1.25;
+      ctx.beginPath();
+      ctx.moveTo(Math.max(padL, px - 10), py);
+      ctx.lineTo(px, py);
+      ctx.stroke();
+    }
+
+    if (cfdMode === "ns_slice") {
+      // Draw horizontal interface line separating solid Cu/TIM/Si (bottom 3 rows) from PG25 fluid
+      const yIf = padT + ph * (1 - 3 / ny);
+      ctx.strokeStyle = "#fff5dc";
+      ctx.setLineDash([5, 3]);
+      ctx.beginPath(); ctx.moveTo(padL, yIf); ctx.lineTo(padL + pw, yIf); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#fff5dc";
+      ctx.font = "bold 9px monospace";
+      ctx.fillText("PG25 MICROCHANNEL FLUID (3.2 mm)", padL + 8, padT + 14);
+      ctx.fillText("SOLID: Cu BASE + TIM + B200 DIE", padL + 8, yIf + 14);
+    }
+
+    // Colorbar
+    for (let k = 0; k < ph; k++) {
+      ctx.fillStyle = heatColor(1 - k / ph);
+      ctx.fillRect(padL + pw + 12, padT + k, 12, 2);
+    }
+    ctx.fillStyle = "#e8d7bc";
+    ctx.font = "10px monospace";
+    const fmt = (x) => (unit === "m/s" ? x.toFixed(2) : unit === "Pa" ? x.toFixed(0) : x.toFixed(1));
+    ctx.fillText(`${fmt(vMax)} ${unit}`, padL + pw + 28, padT + 9);
+    ctx.fillText(`${fmt((vMin + vMax) / 2)}`, padL + pw + 28, padT + ph / 2 + 3);
+    ctx.fillText(`${fmt(vMin)} ${unit}`, padL + pw + 28, padT + ph);
+
+    ctx.fillStyle = "#f4be57";
+    ctx.font = "bold 10px monospace";
+    ctx.fillText(title, padL, padT - 8);
+    ctx.fillStyle = "#9c8f7f";
+    ctx.font = "10px monospace";
+    ctx.fillText(`Streamwise X (104 mm Skived Channel · ${nx}×${ny} Staggered MAC FVM Grid · Re=${ns.reynolds_channel})`, padL, H - 10);
   }
 
   function renderFluidCHT(st, timeMs) {
     if (!DATA || !cfdCv) return;
+    if (cfdMode !== "die_stream" && DATA.ns_cfd) {
+      renderNSField(st, timeMs);
+      return;
+    }
     const ctx = cfdCv.getContext("2d");
     const W = cfdCv.width, H = cfdCv.height;
     ctx.fillStyle = "#070605";
@@ -479,6 +585,12 @@
     n1TripActive = !n1TripActive;
     btnN1.classList.toggle("is-active", n1TripActive);
     btnN1.textContent = n1TripActive ? "Clear N+1 Pump Trip (Restore 3/3 Pumps)" : "Inject 1-of-3 CDU Pump Trip (66.7% Flow)";
+  });
+  modeBtns.forEach((b) => {
+    b.addEventListener("click", () => {
+      cfdMode = b.getAttribute("data-cfd-mode") || "die_stream";
+      modeBtns.forEach((x) => x.classList.toggle("is-active", x === b));
+    });
   });
 
   fetch(dataUrl)

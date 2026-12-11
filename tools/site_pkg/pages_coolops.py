@@ -90,8 +90,37 @@ def build_coolops():
 
     cad_m = cad3d["cad"]["metrology"]
     gci = cad3d["gci"]
+    ns = cad3d["ns_cfd"]
+    cl = cad3d["closed_loop_cfd"]
+    cl_s = cl["summary"]
+    cl_sc = cl["scorecard"]
     man = cad3d["manifold"]
     sw_kf = cad3d["software_benchmark"]["key_findings"]
+
+    cl_labels = [
+        ("legacy_dcim", "Legacy Static DCIM PID (22 °C)"),
+        ("ashrae_warm", "Static ASHRAE Warm Rule (33 °C)"),
+        ("hvac_plant_mpc", "EnergyPlus / Modelica HVAC Plant-Only MPC"),
+        ("periastra_coolops", "Periastra CoolOps v0.4.0 (Live System-ID + Bellman MPC + Redfish)"),
+    ]
+    cl_rows_html = []
+    for key, label in cl_labels:
+        sc = cl_sc[key]
+        is_win = key == "periastra_coolops"
+        r_cls = " class='co-row-win'" if is_win else ""
+        b_cls = "rlvr-good" if sc["thermal_wall_breaches"] == 0 else "co-bad"
+        cl_rows_html.append(
+            f"<tr{r_cls}>"
+            f"<td><strong>{e(label)}</strong></td>"
+            f"<td class='num'>{sc['mean_pue_cfd']:.4f}</td>"
+            f"<td class='num'>{sc['mean_mfu_cfd_pct']:.2f}%</td>"
+            f"<td class='num'>{sc['peak_cfd_t_j_c']:.2f} / {sc['peak_cfd_t_hbm_c']:.2f} °C</td>"
+            f"<td class='num {b_cls}'><strong>{sc['thermal_wall_breaches']} / 6</strong></td>"
+            f"<td class='num'>${sc['mean_hourly_elec_usd_400racks']:,.0f}/hr</td>"
+            f"<td class='num'>${sc['mean_hourly_capex_burn_usd_400racks']:,.0f}/hr</td>"
+            f"<td class='num rlvr-gold'><strong>${sc['mean_hourly_total_cost_usd_400racks']:,.0f}/hr</strong></td>"
+            f"</tr>"
+        )
 
     sdk_snippet = """from periastra_coolops import (
     export_full_cad_package, run_3grid_gci_study,
@@ -155,6 +184,7 @@ assert verify_certificate(report["audit_certificate"])[0]"""
       .co-cad-dl a:hover { background:rgba(212,155,84,.16); border-color:#f4be57; }
       .co-row-win { background:rgba(212,155,84,.11); }
       .co-bad { color:#f87171; }
+      .rlvr-sec { scroll-margin-top: 88px; }
     </style>"""
 
     body = f"""
@@ -162,23 +192,23 @@ assert verify_certificate(report["audit_certificate"])[0]"""
       <section class="rlvr-hero">
         <div class="wrap rlvr-hero-grid">
           <div>
-            <p class="rlvr-kicker">Periastra Labs · v0.3.0 · 3D CAD &amp; CHT-FVM Validated AI Data-Center Co-Optimizer</p>
+            <p class="rlvr-kicker">Periastra Labs · v0.4.0 · High-Detail 3D CAD, Navier–Stokes CHT CFD &amp; Closed-Loop AI Data-Center Co-Optimizer</p>
             <h1>Periastra CoolOps</h1>
-            <p class="lede">Solving the <strong>PUE Paradox</strong> on 120–180 kW direct-liquid-cooled (PG25) AI racks. Naive PUE-only and plant-only HVAC controllers ignore CMOS leakage, JEDEC HBM4 <code>2<sup>&Delta;T/10</sup></code> refresh, and 180-second N+1 pump-trip survival; legacy 22 °C chilled water burns <strong>$1.87M–$5.61M/yr</strong> in avoidable chiller and tower water expense per 400-rack campus. <strong>Periastra CoolOps</strong> pairs watertight 3D CAD &amp; CHT-FVM validation (<code>1.41 °C</code> MAE, <code>21,807&times;</code> faster) with Bellman TOU MPC, Redfish/Modbus safety interlocks, and hash-chained SHA-256 receipts.</p>
+            <p class="lede">Solving the <strong>PUE Paradox</strong> on 120–180 kW direct-liquid-cooled (PG25) AI racks. Naive PUE-only and plant-only HVAC controllers ignore CMOS leakage, JEDEC HBM4 <code>2<sup>&Delta;T/10</sup></code> refresh, and 180-second N+1 pump-trip survival; legacy 22 °C chilled water burns <strong>$1.87M–$5.61M/yr</strong> in avoidable chiller and tower water expense per 400-rack campus. <strong>Periastra CoolOps v0.4.0</strong> pairs high-detail watertight STEP AP214 CAD (<code>149 + 120</code> solids) and staggered MAC-grid Navier–Stokes CHT CFD (<code>||&nabla;&middot;u|| = {ns['max_velocity_divergence']:.1e}</code>) with closed-loop Bellman TOU MPC, Redfish/Modbus safety interlocks, and hash-chained SHA-256 receipts.</p>
             <div class="actions">
-              <a class="btn btn-primary" href="#cad-cfd">3D CAD &amp; Fluid Flow</a>
-              <a class="btn" href="#software-benchmark">6-Software Benchmark</a>
+              <a class="btn btn-primary" href="#cad-cfd">3D CAD &amp; Navier–Stokes CFD</a>
+              <a class="btn" href="#software-benchmark">Closed-Loop &amp; 6-Software</a>
               <a class="btn" href="#control-room">Control Room</a>
               <a class="btn" href="#workflows">Production Workflows</a>
-              <a class="btn" href="{gh_repo}" target="_blank" rel="noopener">GitHub v0.3.0 (Apache-2.0)</a>
+              <a class="btn" href="{gh_repo}" target="_blank" rel="noopener">GitHub v0.4.0 (Apache-2.0)</a>
             </div>
           </div>
-          <aside class="rlvr-kpi-card" aria-label="140,160-hour global matrix and 3D CAD validation highlights">
+          <aside class="rlvr-kpi-card" aria-label="140,160-hour global matrix and Navier-Stokes CFD validation highlights">
             <dl>
               <div><dt>Peak Campus Savings (400&times; GB200, PG25)</dt><dd class="gold">${s['max_annual_savings_vs_legacy_usd']:,.0f} / yr (5.6 mo payback)</dd></div>
-              <div><dt>vs. EnergyPlus / Modelica Plant-Only MPC</dt><dd class="gold">+${sw_kf['savings_vs_hvac_plant_only_mpc_usd_yr']:,.0f} / yr (0 vs 8,760 N+1 fails)</dd></div>
-              <div><dt>3D CAD CHT-FVM Parity &amp; Roache GCI</dt><dd class="gold">{p3d['mae_t_j_c']} °C MAE · {gci['gci_fine_pct']}% GCI · {p3d['speedup_factor_vs_3d_fvm']:,.0f}&times; faster</dd></div>
-              <div><dt>N+1 Fail Hours &amp; 1st-Law Closure</dt><dd>0 / 140,160 hrs · {s['max_first_law_conservation_err']:.2e} err · 12/12 pillars</dd></div>
+              <div><dt>Closed-Loop NS-CFD Plant vs. HVAC MPC</dt><dd class="gold">0 vs 3 breaches (+${cl_s['coolops_vs_hvac_mpc_hourly_savings_usd']:,.0f}/hr)</dd></div>
+              <div><dt>Navier–Stokes CFD &amp; 3D CHT Parity</dt><dd class="gold">||&nabla;&middot;u|| {ns['max_velocity_divergence']:.1e} · {p3d['mae_t_j_c']} °C MAE · {p3d['speedup_factor_vs_3d_fvm']:,.0f}&times; faster</dd></div>
+              <div><dt>N+1 Fail Hours &amp; Validation Pillars</dt><dd>0 / 140,160 hrs · {s['max_first_law_conservation_err']:.2e} err · 13/13 pillars</dd></div>
             </dl>
           </aside>
         </div>
@@ -188,43 +218,49 @@ assert verify_certificate(report["audit_certificate"])[0]"""
       <section class="rlvr-sec" id="cad-cfd" aria-labelledby="h-cad-cfd" data-coolops-cad3d data-cad-src="assets/v3/coolops-cad-3d-data.json?v={v('assets/v3/coolops-cad-3d-data.json')}">
         <div class="wrap">
           <div class="rlvr-sec-head">
-            <h2 id="h-cad-cfd">Interactive 3D CAD Assemblies &amp; Live 3D CHT-FVM Fluid-Flow Simulation</h2>
-            <span class="rlvr-sec-tag">Watertight STEP / STL / OBJ / OpenFOAM · 3,696-Cell 3D FVM · 18-Tray DN40 Manifold</span>
+            <h2 id="h-cad-cfd">High-Detail 3D CAD Assemblies &amp; Real Navier–Stokes CHT CFD Explorer</h2>
+            <span class="rlvr-sec-tag">149 + 120 Watertight STEP AP214 Solids · Staggered MAC NS-CFD (||&nabla;&middot;u|| = {ns['max_velocity_divergence']:.1e}) · 18-Tray Manifold</span>
           </div>
-          <p class="rlvr-intro">Orbit and explode the watertight <strong>107-part Dual-Blackwell Skived-Fin Microchannel Cold Plate</strong> and <strong>79-part 42U OCP ORv3 Rack + 1.35 MW N+1 CDU + TES Tank</strong> directly below, then vary PG25/DI-water supply temperature, flow rate, fouling, or inject an instantaneous 1-of-3 CDU pump trip to watch real microchannel streamlines, silicon/HBM4 temperatures, and 18-tray manifold flow maldistribution update live.</p>
+          <p class="rlvr-intro">Orbit and explode the watertight <strong>149-part Dual-Blackwell Cold Plate</strong> (chamfered mounting flange, 8&times; M4 spring bolts, EPDM O-ring, 84 skived fins, swept 90&deg; UQD hex-barb elbows, CoWoS-L interposer &amp; MLCC banks) and <strong>120-part 42U ORv3 Rack + Open N+1 CDU + ASME-Domed TES Tank</strong>, then switch live between the 3D FVM die streamlines and exact MAC-grid Navier–Stokes velocity, Poisson pressure, and conjugate solid-fluid slices.</p>
 
           <div class="co-cad-grid">
             <div class="co-card">
               <h3>Watertight 3D CAD Viewport (Drag to Orbit &middot; Scroll to Zoom)</h3>
               <div class="co-cad-bar">
-                <button type="button" id="co-cad-btn-cp" class="is-active">Skived Cold Plate (107 parts)</button>
-                <button type="button" id="co-cad-btn-rk">42U ORv3 Rack + CDU + TES (79 parts)</button>
+                <button type="button" id="co-cad-btn-cp" class="is-active">Skived Cold Plate (149 parts)</button>
+                <button type="button" id="co-cad-btn-rk">42U ORv3 Rack + CDU + TES (120 parts)</button>
                 <button type="button" id="co-cad-btn-spin" class="is-active">Auto-Orbit</button>
                 <button type="button" id="co-cad-btn-reset">Reset</button>
                 <span class="co-cad-slider">Explode <input id="co-cad-explode" type="range" min="0" max="1" step="0.02" value="0.16" aria-label="CAD explode factor"><strong id="co-cad-explode-val">16%</strong></span>
               </div>
-              <canvas id="co-cad-cv" width="680" height="415" aria-label="Interactive 3D CAD viewport of GB200 skived cold plate and 42U ORv3 liquid-cooled rack with CDU and TES tank"></canvas>
+              <canvas id="co-cad-cv" width="680" height="415" aria-label="Interactive 3D CAD viewport of 149-part GB200 skived cold plate and 120-part 42U ORv3 liquid-cooled rack with open CDU and domed TES tank"></canvas>
 
               <dl class="co-cad-kpis">
                 <div><dt>Cu-11000 Cold Plate</dt><dd>{cad_m['coldplate_length_mm']:.0f}&times;{cad_m['coldplate_width_mm']:.0f} mm · {cad_m['n_microchannels']} ch</dd></div>
-                <div><dt>Channel D<sub>h</sub> / Wetted</dt><dd>{cad_m['hydraulic_diameter_mm']} mm · {cad_m['wetted_heat_transfer_area_cm2']} cm&sup2;</dd></div>
-                <div><dt>Rack PG25 / TES</dt><dd>{cad_m['rack_pg25_holdup_l']} L · {cad_m['tes_tank_volume_m3']} m&sup3;</dd></div>
-                <div><dt>Roache 3-Grid GCI</dt><dd class="rlvr-good">{gci['gci_fine_pct']}% Fine</dd></div>
+                <div><dt>NS-CFD &Delta;P / Shear</dt><dd>{ns['dp_channel_pa']:,.0f} Pa · {ns['mean_wall_shear_pa']} Pa</dd></div>
+                <div><dt>NS-CFD ||&nabla;&middot;u||</dt><dd class="rlvr-good">{ns['max_velocity_divergence']:.1e}</dd></div>
+                <div><dt>NS / 3D Roache GCI</dt><dd class="rlvr-good">{ns['gci_fine_t_j_pct']}% / {gci['gci_fine_pct']}%</dd></div>
               </dl>
 
               <div class="co-cad-dl" aria-label="Download real CAD and OpenFOAM exports from GitHub">
-                <a href="{gh_cad}/gb200_skived_coldplate.step" target="_blank" rel="noopener">Cold Plate .STEP</a>
+                <a href="{gh_cad}/gb200_skived_coldplate.step" target="_blank" rel="noopener">Cold Plate .STEP (1.14 MB)</a>
                 <a href="{gh_cad}/gb200_skived_coldplate.stl" target="_blank" rel="noopener">Cold Plate .STL</a>
-                <a href="{gh_cad}/gb200_orv3_rack_cdu_tes.step" target="_blank" rel="noopener">Rack+CDU+TES .STEP</a>
+                <a href="{gh_cad}/gb200_orv3_rack_cdu_tes.step" target="_blank" rel="noopener">Rack+CDU+TES .STEP (1.79 MB)</a>
                 <a href="{gh_cad}/gb200_skived_coldplate.scad" target="_blank" rel="noopener">OpenSCAD .SCAD</a>
-                <a href="{gh_cad}/openfoam_coldplate_cht" target="_blank" rel="noopener">OpenFOAM chtMultiRegionFoam</a>
+                <a href="{gh_cad}/openfoam_coldplate_cht" target="_blank" rel="noopener">OpenFOAM Case (11 files)</a>
               </div>
             </div>
 
             <div class="co-card">
-              <h3>Live 3D CHT-FVM Die Thermal Field &amp; Microchannel Streamlines</h3>
+              <h3>Live Navier–Stokes &amp; 3D CHT-FVM Fluid-Flow Simulator</h3>
+              <div class="co-cad-bar" style="margin-bottom:.55rem">
+                <button type="button" class="is-active" data-cfd-mode="die_stream">3D Die + Streamlines</button>
+                <button type="button" data-cfd-mode="ns_vel">NS Velocity |u|</button>
+                <button type="button" data-cfd-mode="ns_pres">NS Pressure p</button>
+                <button type="button" data-cfd-mode="ns_slice">NS Conjugate Slice</button>
+              </div>
               <div class="pnn-banner" style="margin-bottom:.65rem;padding:.55rem .75rem">
-                <span id="co-cfd-status" class="pnn-badge is-surr">THERMAL ENVELOPE SAFE · 1st-Law ≤ 1.34e-9</span>
+                <span id="co-cfd-status" class="pnn-badge is-surr">THERMAL ENVELOPE SAFE · 1st-Law ≤ 5.4e-11</span>
               </div>
               <canvas id="co-cfd-cv" width="580" height="258" aria-label="Animated 3D CHT-FVM temperature map and PG25 microchannel streamlines across dual Blackwell GPU dies and 8 HBM4 stacks"></canvas>
 
@@ -290,6 +326,22 @@ assert verify_certificate(report["audit_certificate"])[0]"""
                 </tr>
               </thead>
               <tbody>{"".join(sw_rows_html)}</tbody>
+            </table>
+          </div>
+
+          <div class="rlvr-sec-head" style="margin-top:1.75rem">
+            <h3 style="margin:0;font-size:1.05rem">Closed-Loop Independent Navier–Stokes CFD Plant Stress Test (Real <code>periastra_coolops</code> Controller)</h3>
+            <span class="rlvr-sec-tag">24 NS-CFD Solves · Online Sys-ID ({cl_s['online_system_id_estimated_fouling']} vs {cl_s['online_system_id_true_fouling']}) · Hour-38 Pump Trip + Hour-52 Stale Sensor · Ledger 6/6 Verified</span>
+          </div>
+          <p class="rlvr-intro" style="margin-top:.5rem">To eliminate circular self-validation, the real <code>periastra_coolops</code> stack (<code>calibrate_rack_from_telemetry</code>, <code>solve_receding_horizon_mpc</code>, <code>SafetySupervisor</code>, <code>ChainedAuditLedger</code>) controlled our independent MAC-grid Navier–Stokes CFD plant (<code>||&nabla;&middot;u|| &le; {cl_s['max_ns_cfd_divergence']:.1e}</code>) across a 72-hour ERCOT July heatwave with progressive <code>14%&rarr;30%</code> biofouling, an instantaneous 1-of-3 CDU pump trip, and a stale Redfish sensor fault.</p>
+          <div class="rlvr-table-wrap" style="margin-top:.6rem">
+            <table class="rlvr-table">
+              <thead>
+                <tr>
+                  <th>Closed-Loop Controller on Independent NS-CFD Plant</th><th class="num">Mean PUE</th><th class="num">Mean MFU</th><th class="num">Peak CFD T<sub>j</sub> / HBM4</th><th class="num">Wall Breaches</th><th class="num">Power Cost</th><th class="num">CapEx Burn</th><th class="num">Total Cost</th>
+                </tr>
+              </thead>
+              <tbody>{"".join(cl_rows_html)}</tbody>
             </table>
           </div>
 

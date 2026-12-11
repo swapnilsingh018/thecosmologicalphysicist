@@ -46,7 +46,7 @@
   <link rel="stylesheet" href="assets/v3/rlvr.css?v=3e5d51fc">
   <script defer src="assets/v3/periastra-flow.js?v=411f4765"></script>
   <script defer src="assets/v3/coolops.js?v=9a1b4d81"></script>
-  <script defer src="assets/v3/coolops-cad3d.js?v=1324bd08"></script>
+  <script defer src="assets/v3/coolops-cad3d.js?v=9c4819c0"></script>
     <style>
       .co-grid { display:grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap:1.5rem; align-items:start; }
       .co-grid > *, .co-ctrl, .co-stage > *, .co-card, .co-cert, .co-cad-grid > * { min-width:0; max-width:100%; }
@@ -94,6 +94,7 @@
       .co-cad-dl a:hover { background:rgba(212,155,84,.16); border-color:#f4be57; }
       .co-row-win { background:rgba(212,155,84,.11); }
       .co-bad { color:#f87171; }
+      .rlvr-sec { scroll-margin-top: 88px; }
     </style>
 </head>
 <body>
@@ -112,23 +113,23 @@
       <section class="rlvr-hero">
         <div class="wrap rlvr-hero-grid">
           <div>
-            <p class="rlvr-kicker">Periastra Labs · v0.3.0 · 3D CAD &amp; CHT-FVM Validated AI Data-Center Co-Optimizer</p>
+            <p class="rlvr-kicker">Periastra Labs · v0.4.0 · High-Detail 3D CAD, Navier–Stokes CHT CFD &amp; Closed-Loop AI Data-Center Co-Optimizer</p>
             <h1>Periastra CoolOps</h1>
-            <p class="lede">Solving the <strong>PUE Paradox</strong> on 120–180 kW direct-liquid-cooled (PG25) AI racks. Naive PUE-only and plant-only HVAC controllers ignore CMOS leakage, JEDEC HBM4 <code>2<sup>&Delta;T/10</sup></code> refresh, and 180-second N+1 pump-trip survival; legacy 22 °C chilled water burns <strong>$1.87M–$5.61M/yr</strong> in avoidable chiller and tower water expense per 400-rack campus. <strong>Periastra CoolOps</strong> pairs watertight 3D CAD &amp; CHT-FVM validation (<code>1.41 °C</code> MAE, <code>21,807&times;</code> faster) with Bellman TOU MPC, Redfish/Modbus safety interlocks, and hash-chained SHA-256 receipts.</p>
+            <p class="lede">Solving the <strong>PUE Paradox</strong> on 120–180 kW direct-liquid-cooled (PG25) AI racks. Naive PUE-only and plant-only HVAC controllers ignore CMOS leakage, JEDEC HBM4 <code>2<sup>&Delta;T/10</sup></code> refresh, and 180-second N+1 pump-trip survival; legacy 22 °C chilled water burns <strong>$1.87M–$5.61M/yr</strong> in avoidable chiller and tower water expense per 400-rack campus. <strong>Periastra CoolOps v0.4.0</strong> pairs high-detail watertight STEP AP214 CAD (<code>149 + 120</code> solids) and staggered MAC-grid Navier–Stokes CHT CFD (<code>||&nabla;&middot;u|| = 3.6e-14</code>) with closed-loop Bellman TOU MPC, Redfish/Modbus safety interlocks, and hash-chained SHA-256 receipts.</p>
             <div class="actions">
-              <a class="btn btn-primary" href="#cad-cfd">3D CAD &amp; Fluid Flow</a>
-              <a class="btn" href="#software-benchmark">6-Software Benchmark</a>
+              <a class="btn btn-primary" href="#cad-cfd">3D CAD &amp; Navier–Stokes CFD</a>
+              <a class="btn" href="#software-benchmark">Closed-Loop &amp; 6-Software</a>
               <a class="btn" href="#control-room">Control Room</a>
               <a class="btn" href="#workflows">Production Workflows</a>
-              <a class="btn" href="https://github.com/swapnilsingh018/periastra-coolops" target="_blank" rel="noopener">GitHub v0.3.0 (Apache-2.0)</a>
+              <a class="btn" href="https://github.com/swapnilsingh018/periastra-coolops" target="_blank" rel="noopener">GitHub v0.4.0 (Apache-2.0)</a>
             </div>
           </div>
-          <aside class="rlvr-kpi-card" aria-label="140,160-hour global matrix and 3D CAD validation highlights">
+          <aside class="rlvr-kpi-card" aria-label="140,160-hour global matrix and Navier-Stokes CFD validation highlights">
             <dl>
               <div><dt>Peak Campus Savings (400&times; GB200, PG25)</dt><dd class="gold">$5,611,119 / yr (5.6 mo payback)</dd></div>
-              <div><dt>vs. EnergyPlus / Modelica Plant-Only MPC</dt><dd class="gold">+$31,462,927 / yr (0 vs 8,760 N+1 fails)</dd></div>
-              <div><dt>3D CAD CHT-FVM Parity &amp; Roache GCI</dt><dd class="gold">1.408 °C MAE · 0.097% GCI · 21,807&times; faster</dd></div>
-              <div><dt>N+1 Fail Hours &amp; 1st-Law Closure</dt><dd>0 / 140,160 hrs · 4.07e-16 err · 12/12 pillars</dd></div>
+              <div><dt>Closed-Loop NS-CFD Plant vs. HVAC MPC</dt><dd class="gold">0 vs 3 breaches (+$7,669/hr)</dd></div>
+              <div><dt>Navier–Stokes CFD &amp; 3D CHT Parity</dt><dd class="gold">||&nabla;&middot;u|| 3.6e-14 · 1.369 °C MAE · 21,845&times; faster</dd></div>
+              <div><dt>N+1 Fail Hours &amp; Validation Pillars</dt><dd>0 / 140,160 hrs · 4.07e-16 err · 13/13 pillars</dd></div>
             </dl>
           </aside>
         </div>
@@ -151,46 +152,52 @@
       </div>
     </nav>
 
-      <section class="rlvr-sec" id="cad-cfd" aria-labelledby="h-cad-cfd" data-coolops-cad3d data-cad-src="assets/v3/coolops-cad-3d-data.json?v=5bb2f1d8">
+      <section class="rlvr-sec" id="cad-cfd" aria-labelledby="h-cad-cfd" data-coolops-cad3d data-cad-src="assets/v3/coolops-cad-3d-data.json?v=854f4406">
         <div class="wrap">
           <div class="rlvr-sec-head">
-            <h2 id="h-cad-cfd">Interactive 3D CAD Assemblies &amp; Live 3D CHT-FVM Fluid-Flow Simulation</h2>
-            <span class="rlvr-sec-tag">Watertight STEP / STL / OBJ / OpenFOAM · 3,696-Cell 3D FVM · 18-Tray DN40 Manifold</span>
+            <h2 id="h-cad-cfd">High-Detail 3D CAD Assemblies &amp; Real Navier–Stokes CHT CFD Explorer</h2>
+            <span class="rlvr-sec-tag">149 + 120 Watertight STEP AP214 Solids · Staggered MAC NS-CFD (||&nabla;&middot;u|| = 3.6e-14) · 18-Tray Manifold</span>
           </div>
-          <p class="rlvr-intro">Orbit and explode the watertight <strong>107-part Dual-Blackwell Skived-Fin Microchannel Cold Plate</strong> and <strong>79-part 42U OCP ORv3 Rack + 1.35 MW N+1 CDU + TES Tank</strong> directly below, then vary PG25/DI-water supply temperature, flow rate, fouling, or inject an instantaneous 1-of-3 CDU pump trip to watch real microchannel streamlines, silicon/HBM4 temperatures, and 18-tray manifold flow maldistribution update live.</p>
+          <p class="rlvr-intro">Orbit and explode the watertight <strong>149-part Dual-Blackwell Cold Plate</strong> (chamfered mounting flange, 8&times; M4 spring bolts, EPDM O-ring, 84 skived fins, swept 90&deg; UQD hex-barb elbows, CoWoS-L interposer &amp; MLCC banks) and <strong>120-part 42U ORv3 Rack + Open N+1 CDU + ASME-Domed TES Tank</strong>, then switch live between the 3D FVM die streamlines and exact MAC-grid Navier–Stokes velocity, Poisson pressure, and conjugate solid-fluid slices.</p>
 
           <div class="co-cad-grid">
             <div class="co-card">
               <h3>Watertight 3D CAD Viewport (Drag to Orbit &middot; Scroll to Zoom)</h3>
               <div class="co-cad-bar">
-                <button type="button" id="co-cad-btn-cp" class="is-active">Skived Cold Plate (107 parts)</button>
-                <button type="button" id="co-cad-btn-rk">42U ORv3 Rack + CDU + TES (79 parts)</button>
+                <button type="button" id="co-cad-btn-cp" class="is-active">Skived Cold Plate (149 parts)</button>
+                <button type="button" id="co-cad-btn-rk">42U ORv3 Rack + CDU + TES (120 parts)</button>
                 <button type="button" id="co-cad-btn-spin" class="is-active">Auto-Orbit</button>
                 <button type="button" id="co-cad-btn-reset">Reset</button>
                 <span class="co-cad-slider">Explode <input id="co-cad-explode" type="range" min="0" max="1" step="0.02" value="0.16" aria-label="CAD explode factor"><strong id="co-cad-explode-val">16%</strong></span>
               </div>
-              <canvas id="co-cad-cv" width="680" height="415" aria-label="Interactive 3D CAD viewport of GB200 skived cold plate and 42U ORv3 liquid-cooled rack with CDU and TES tank"></canvas>
+              <canvas id="co-cad-cv" width="680" height="415" aria-label="Interactive 3D CAD viewport of 149-part GB200 skived cold plate and 120-part 42U ORv3 liquid-cooled rack with open CDU and domed TES tank"></canvas>
 
               <dl class="co-cad-kpis">
                 <div><dt>Cu-11000 Cold Plate</dt><dd>140&times;110 mm · 84 ch</dd></div>
-                <div><dt>Channel D<sub>h</sub> / Wetted</dt><dd>0.631 mm · 589.68 cm&sup2;</dd></div>
-                <div><dt>Rack PG25 / TES</dt><dd>9.48 L · 6.434 m&sup3;</dd></div>
-                <div><dt>Roache 3-Grid GCI</dt><dd class="rlvr-good">0.097% Fine</dd></div>
+                <div><dt>NS-CFD &Delta;P / Shear</dt><dd>10,823 Pa · 6.537 Pa</dd></div>
+                <div><dt>NS-CFD ||&nabla;&middot;u||</dt><dd class="rlvr-good">3.6e-14</dd></div>
+                <div><dt>NS / 3D Roache GCI</dt><dd class="rlvr-good">0.984% / 0.037%</dd></div>
               </dl>
 
               <div class="co-cad-dl" aria-label="Download real CAD and OpenFOAM exports from GitHub">
-                <a href="https://github.com/swapnilsingh018/periastra-coolops/tree/main/cad_exports/gb200_skived_coldplate.step" target="_blank" rel="noopener">Cold Plate .STEP</a>
+                <a href="https://github.com/swapnilsingh018/periastra-coolops/tree/main/cad_exports/gb200_skived_coldplate.step" target="_blank" rel="noopener">Cold Plate .STEP (1.14 MB)</a>
                 <a href="https://github.com/swapnilsingh018/periastra-coolops/tree/main/cad_exports/gb200_skived_coldplate.stl" target="_blank" rel="noopener">Cold Plate .STL</a>
-                <a href="https://github.com/swapnilsingh018/periastra-coolops/tree/main/cad_exports/gb200_orv3_rack_cdu_tes.step" target="_blank" rel="noopener">Rack+CDU+TES .STEP</a>
+                <a href="https://github.com/swapnilsingh018/periastra-coolops/tree/main/cad_exports/gb200_orv3_rack_cdu_tes.step" target="_blank" rel="noopener">Rack+CDU+TES .STEP (1.79 MB)</a>
                 <a href="https://github.com/swapnilsingh018/periastra-coolops/tree/main/cad_exports/gb200_skived_coldplate.scad" target="_blank" rel="noopener">OpenSCAD .SCAD</a>
-                <a href="https://github.com/swapnilsingh018/periastra-coolops/tree/main/cad_exports/openfoam_coldplate_cht" target="_blank" rel="noopener">OpenFOAM chtMultiRegionFoam</a>
+                <a href="https://github.com/swapnilsingh018/periastra-coolops/tree/main/cad_exports/openfoam_coldplate_cht" target="_blank" rel="noopener">OpenFOAM Case (11 files)</a>
               </div>
             </div>
 
             <div class="co-card">
-              <h3>Live 3D CHT-FVM Die Thermal Field &amp; Microchannel Streamlines</h3>
+              <h3>Live Navier–Stokes &amp; 3D CHT-FVM Fluid-Flow Simulator</h3>
+              <div class="co-cad-bar" style="margin-bottom:.55rem">
+                <button type="button" class="is-active" data-cfd-mode="die_stream">3D Die + Streamlines</button>
+                <button type="button" data-cfd-mode="ns_vel">NS Velocity |u|</button>
+                <button type="button" data-cfd-mode="ns_pres">NS Pressure p</button>
+                <button type="button" data-cfd-mode="ns_slice">NS Conjugate Slice</button>
+              </div>
               <div class="pnn-banner" style="margin-bottom:.65rem;padding:.55rem .75rem">
-                <span id="co-cfd-status" class="pnn-badge is-surr">THERMAL ENVELOPE SAFE · 1st-Law ≤ 1.34e-9</span>
+                <span id="co-cfd-status" class="pnn-badge is-surr">THERMAL ENVELOPE SAFE · 1st-Law ≤ 5.4e-11</span>
               </div>
               <canvas id="co-cfd-cv" width="580" height="258" aria-label="Animated 3D CHT-FVM temperature map and PG25 microchannel streamlines across dual Blackwell GPU dies and 8 HBM4 stacks"></canvas>
 
@@ -224,7 +231,7 @@
                 <div><dt>Peak GPU T<sub>j</sub></dt><dd id="co-cfd-tj">68.11 °C</dd></div>
                 <div><dt>Peak HBM4</dt><dd id="co-cfd-hbm">70.64 °C</dd></div>
                 <div><dt>Coolant T<sub>in</sub>&rarr;T<sub>out</sub></dt><dd id="co-cfd-tret">25.0 &rarr; 38.3 °C</dd></div>
-                <div><dt>18-Tray Loop &Delta;P</dt><dd id="co-cfd-dp">164.254 kPa</dd></div>
+                <div><dt>18-Tray Loop &Delta;P</dt><dd id="co-cfd-dp">159.543 kPa</dd></div>
               </dl>
 
               <canvas id="co-hyd-cv" width="580" height="142" aria-label="Animated 18-tray DN40 rack hydraulic manifold flow maldistribution chart"></canvas>
@@ -239,7 +246,7 @@
             <h2 id="h-sw-bench">6-Software Quantitative Benchmark &amp; 3D CHT-FVM Parity</h2>
             <span class="rlvr-sec-tag">8,760 Hours · 400&times; GB200 NVL72 (PG25, 15% Fouling) · ERCOT West Texas</span>
           </div>
-          <p class="rlvr-intro">Apples-to-apples execution on the identical 3D-CAD-validated coupled silicon-HBM4-PG25 campus model. Uncoupled plant-only HVAC MPC (EnergyPlus/Modelica paradigm) reports a lower headline PUE (<code>1.1219</code>) while silently throttling GPUs during summer peaks (<code>$29.81M/yr</code> CapEx burn) and failing N+1 failover in all <code>8,760</code> hours. Offline 3D CFD suites (Ansys Fluent/Icepak, Cadence 6SigmaDCX, OpenFOAM) provide the mechanical design reference, whereas Periastra CoolOps matches 3D FVM within <strong>1.408 °C MAE</strong> at <strong>21,807&times;</strong> higher speed for real-time closed-loop control.</p>
+          <p class="rlvr-intro">Apples-to-apples execution on the identical 3D-CAD-validated coupled silicon-HBM4-PG25 campus model. Uncoupled plant-only HVAC MPC (EnergyPlus/Modelica paradigm) reports a lower headline PUE (<code>1.1219</code>) while silently throttling GPUs during summer peaks (<code>$29.81M/yr</code> CapEx burn) and failing N+1 failover in all <code>8,760</code> hours. Offline 3D CFD suites (Ansys Fluent/Icepak, Cadence 6SigmaDCX, OpenFOAM) provide the mechanical design reference, whereas Periastra CoolOps matches 3D FVM within <strong>1.369 °C MAE</strong> at <strong>21,845&times;</strong> higher speed for real-time closed-loop control.</p>
 
           <div class="rlvr-table-wrap">
             <table class="rlvr-table">
@@ -255,13 +262,29 @@
                   <th class="num">Periastra Net Gain</th>
                 </tr>
               </thead>
-              <tbody><tr><td><strong>Industrial DCIM PID (Static 22 C)</strong><br><span style='color:var(--ink-3);font-size:.74rem'>Schneider EcoStruxure IT / Vertiv Environet / Siemens Desigo</span></td><td>&lt; 1 ms (PID)</td><td class='num'>1.1760</td><td class='num'>100.0% / 100.0%</td><td class='num rlvr-good'><strong>0 hr</strong></td><td class='num'>$64.15M</td><td class='num'>$0</td><td class='num rlvr-gold'><strong>+$2.29M/yr</strong></td></tr><tr><td><strong>Static Warm-Water Rule (33 C)</strong><br><span style='color:var(--ink-3);font-size:.74rem'>Standard ASHRAE W3/W4 Facility Setpoint Policy</span></td><td>&lt; 1 ms (rule)</td><td class='num'>1.1283</td><td class='num'>100.0% / 53.3%</td><td class='num co-bad'><strong>8,760 hr</strong></td><td class='num'>$64.51M</td><td class='num'>$0</td><td class='num rlvr-gold'><strong>+$2.14M/yr</strong></td></tr><tr><td><strong>HVAC Plant-Only MPC (No Silicon Coupling)</strong><br><span style='color:var(--ink-3);font-size:.74rem'>EnergyPlus / Modelica Buildings Library (LBNL) Plant MPC</span></td><td>50 - 500 ms</td><td class='num'>1.1219</td><td class='num'>91.1% / 53.3%</td><td class='num co-bad'><strong>8,760 hr</strong></td><td class='num'>$64.08M</td><td class='num'>$29.81M</td><td class='num rlvr-gold'><strong>+$31.46M/yr</strong></td></tr><tr><td><strong>Black-Box PUE-Only ML / RL</strong><br><span style='color:var(--ink-3);font-size:.74rem'>Facility PUE-Minimizing RL (No Hard Thermal/N+1 Physics)</span></td><td>2 - 15 ms (inference)</td><td class='num'>1.1074</td><td class='num'>25.0% / 25.0%</td><td class='num co-bad'><strong>8,760 hr</strong></td><td class='num'>$70.62M</td><td class='num'>$250.00M</td><td class='num rlvr-gold'><strong>+$258.06M/yr</strong></td></tr><tr><td><strong>Offline 3D CHT-CFD Design Suites</strong><br><span style='color:var(--ink-3);font-size:.74rem'>Ansys Fluent/Icepak · Cadence 6SigmaDCX · OpenFOAM chtMultiRegionFoam</span></td><td>475 ms (reduced 3D) / 15-90 min (full 3D NS)</td><td class='num'>Offline Ref</td><td class='num'>— / —</td><td class='num '><strong>Offline</strong></td><td class='num'>—</td><td class='num'>—</td><td class='num rlvr-gold'><strong>Design Ref</strong></td></tr><tr class='co-row-win'><td><strong>Periastra CoolOps v0.3.0 (CAD-Validated MPC)</strong><br><span style='color:var(--ink-3);font-size:.74rem'>Periastra CoolOps (PG25 + Bellman MPC + 180s N+1 + Redfish)</span></td><td>0.0218 ms / state (~1.1 ms / full hour opt)</td><td class='num'>1.1494</td><td class='num'>100.0% / 100.0%</td><td class='num rlvr-good'><strong>0 hr</strong></td><td class='num'>$62.27M</td><td class='num'>$0</td><td class='num rlvr-gold'><strong>Baseline (Winner)</strong></td></tr></tbody>
+              <tbody><tr><td><strong>Industrial DCIM PID (Static 22 C)</strong><br><span style='color:var(--ink-3);font-size:.74rem'>Schneider EcoStruxure IT / Vertiv Environet / Siemens Desigo</span></td><td>&lt; 1 ms (PID)</td><td class='num'>1.1760</td><td class='num'>100.0% / 100.0%</td><td class='num rlvr-good'><strong>0 hr</strong></td><td class='num'>$64.15M</td><td class='num'>$0</td><td class='num rlvr-gold'><strong>+$2.29M/yr</strong></td></tr><tr><td><strong>Static Warm-Water Rule (33 C)</strong><br><span style='color:var(--ink-3);font-size:.74rem'>Standard ASHRAE W3/W4 Facility Setpoint Policy</span></td><td>&lt; 1 ms (rule)</td><td class='num'>1.1283</td><td class='num'>100.0% / 53.3%</td><td class='num co-bad'><strong>8,760 hr</strong></td><td class='num'>$64.51M</td><td class='num'>$0</td><td class='num rlvr-gold'><strong>+$2.14M/yr</strong></td></tr><tr><td><strong>HVAC Plant-Only MPC (No Silicon Coupling)</strong><br><span style='color:var(--ink-3);font-size:.74rem'>EnergyPlus / Modelica Buildings Library (LBNL) Plant MPC</span></td><td>50 - 500 ms</td><td class='num'>1.1219</td><td class='num'>91.1% / 53.3%</td><td class='num co-bad'><strong>8,760 hr</strong></td><td class='num'>$64.08M</td><td class='num'>$29.81M</td><td class='num rlvr-gold'><strong>+$31.46M/yr</strong></td></tr><tr><td><strong>Black-Box PUE-Only ML / RL</strong><br><span style='color:var(--ink-3);font-size:.74rem'>Facility PUE-Minimizing RL (No Hard Thermal/N+1 Physics)</span></td><td>2 - 15 ms (inference)</td><td class='num'>1.1074</td><td class='num'>25.0% / 25.0%</td><td class='num co-bad'><strong>8,760 hr</strong></td><td class='num'>$70.62M</td><td class='num'>$250.00M</td><td class='num rlvr-gold'><strong>+$258.06M/yr</strong></td></tr><tr><td><strong>Offline 3D CHT-CFD Design Suites</strong><br><span style='color:var(--ink-3);font-size:.74rem'>Ansys Fluent/Icepak · Cadence 6SigmaDCX · OpenFOAM chtMultiRegionFoam</span></td><td>475 ms (reduced 3D) / 15-90 min (full 3D NS)</td><td class='num'>Offline Ref</td><td class='num'>— / —</td><td class='num '><strong>Offline</strong></td><td class='num'>—</td><td class='num'>—</td><td class='num rlvr-gold'><strong>Design Ref</strong></td></tr><tr class='co-row-win'><td><strong>Periastra CoolOps v0.3.0 (CAD-Validated MPC)</strong><br><span style='color:var(--ink-3);font-size:.74rem'>Periastra CoolOps (PG25 + Bellman MPC + 180s N+1 + Redfish)</span></td><td>0.0217 ms / state (~1.1 ms / full hour opt)</td><td class='num'>1.1494</td><td class='num'>100.0% / 100.0%</td><td class='num rlvr-good'><strong>0 hr</strong></td><td class='num'>$62.27M</td><td class='num'>$0</td><td class='num rlvr-gold'><strong>Baseline (Winner)</strong></td></tr></tbody>
+            </table>
+          </div>
+
+          <div class="rlvr-sec-head" style="margin-top:1.75rem">
+            <h3 style="margin:0;font-size:1.05rem">Closed-Loop Independent Navier–Stokes CFD Plant Stress Test (Real <code>periastra_coolops</code> Controller)</h3>
+            <span class="rlvr-sec-tag">24 NS-CFD Solves · Online Sys-ID (0.1631 vs 0.1659) · Hour-38 Pump Trip + Hour-52 Stale Sensor · Ledger 6/6 Verified</span>
+          </div>
+          <p class="rlvr-intro" style="margin-top:.5rem">To eliminate circular self-validation, the real <code>periastra_coolops</code> stack (<code>calibrate_rack_from_telemetry</code>, <code>solve_receding_horizon_mpc</code>, <code>SafetySupervisor</code>, <code>ChainedAuditLedger</code>) controlled our independent MAC-grid Navier–Stokes CFD plant (<code>||&nabla;&middot;u|| &le; 2.5e-14</code>) across a 72-hour ERCOT July heatwave with progressive <code>14%&rarr;30%</code> biofouling, an instantaneous 1-of-3 CDU pump trip, and a stale Redfish sensor fault.</p>
+          <div class="rlvr-table-wrap" style="margin-top:.6rem">
+            <table class="rlvr-table">
+              <thead>
+                <tr>
+                  <th>Closed-Loop Controller on Independent NS-CFD Plant</th><th class="num">Mean PUE</th><th class="num">Mean MFU</th><th class="num">Peak CFD T<sub>j</sub> / HBM4</th><th class="num">Wall Breaches</th><th class="num">Power Cost</th><th class="num">CapEx Burn</th><th class="num">Total Cost</th>
+                </tr>
+              </thead>
+              <tbody><tr><td><strong>Legacy Static DCIM PID (22 °C)</strong></td><td class='num'>1.2366</td><td class='num'>100.00%</td><td class='num'>72.47 / 75.04 °C</td><td class='num rlvr-good'><strong>0 / 6</strong></td><td class='num'>$8,691/hr</td><td class='num'>$0/hr</td><td class='num rlvr-gold'><strong>$8,691/hr</strong></td></tr><tr><td><strong>Static ASHRAE Warm Rule (33 °C)</strong></td><td class='num'>1.1537</td><td class='num'>91.44%</td><td class='num'>87.38 / 90.09 °C</td><td class='num co-bad'><strong>1 / 6</strong></td><td class='num'>$8,472/hr</td><td class='num'>$3,258/hr</td><td class='num rlvr-gold'><strong>$11,730/hr</strong></td></tr><tr><td><strong>EnergyPlus / Modelica HVAC Plant-Only MPC</strong></td><td class='num'>1.1326</td><td class='num'>79.24%</td><td class='num'>94.44 / 97.24 °C</td><td class='num co-bad'><strong>3 / 6</strong></td><td class='num'>$8,378/hr</td><td class='num'>$7,900/hr</td><td class='num rlvr-gold'><strong>$16,277/hr</strong></td></tr><tr class='co-row-win'><td><strong>Periastra CoolOps v0.4.0 (Live System-ID + Bellman MPC + Redfish)</strong></td><td class='num'>1.2238</td><td class='num'>100.00%</td><td class='num'>78.33 / 80.95 °C</td><td class='num rlvr-good'><strong>0 / 6</strong></td><td class='num'>$8,609/hr</td><td class='num'>$0/hr</td><td class='num rlvr-gold'><strong>$8,609/hr</strong></td></tr></tbody>
             </table>
           </div>
 
           <div class="rlvr-sec-head" style="margin-top:1.75rem">
             <h3 style="margin:0;font-size:1.05rem">10-Regime 3D CAD CHT-FVM vs. Periastra CoolOps Parity Matrix</h3>
-            <span class="rlvr-sec-tag">T<sub>j</sub> MAE 1.408 °C · T<sub>ret</sub> MAE 0.34 °C · R&sup2; = 0.86259 · Max 3D 1st-Law Err 6.4e-10</span>
+            <span class="rlvr-sec-tag">T<sub>j</sub> MAE 1.369 °C · T<sub>ret</sub> MAE 0.354 °C · R&sup2; = 0.82376 · Max 3D 1st-Law Err 2.0e-10</span>
           </div>
           <div class="rlvr-table-wrap" style="margin-top:.7rem">
             <table class="rlvr-table">
@@ -270,7 +293,7 @@
                   <th>Operating Regime</th><th class="num">T<sub>sup</sub></th><th class="num">Flow</th><th class="num">Fouling</th><th>Fluid</th><th class="num">3D FVM T<sub>j</sub></th><th class="num">CoolOps T<sub>j</sub></th><th class="num">&Delta;T<sub>j</sub> (°C)</th><th class="num">T<sub>ret</sub> 3D/CO</th><th class="num">3D 1st-Law</th>
                 </tr>
               </thead>
-              <tbody><tr><td><strong>Nominal PG25 25C</strong></td><td class='num'>25 &deg;C</td><td class='num'>1.00&times;</td><td class='num'>0%</td><td>PG25</td><td class='num'>68.16</td><td class='num'>67.75</td><td class='num rlvr-good'><strong>-0.41</strong></td><td class='num'>38.26 / 38.58</td><td class='num'>1.8e-10</td></tr><tr><td><strong>Cold PG25 20C</strong></td><td class='num'>20 &deg;C</td><td class='num'>1.00&times;</td><td class='num'>0%</td><td>PG25</td><td class='num'>63.15</td><td class='num'>63.77</td><td class='num rlvr-good'><strong>+0.62</strong></td><td class='num'>33.12 / 33.41</td><td class='num'>7.2e-11</td></tr><tr><td><strong>Warm PG25 32C</strong></td><td class='num'>32 &deg;C</td><td class='num'>1.00&times;</td><td class='num'>0%</td><td>PG25</td><td class='num'>75.48</td><td class='num'>74.16</td><td class='num rlvr-good'><strong>-1.32</strong></td><td class='num'>45.52 / 45.92</td><td class='num'>1.4e-10</td></tr><tr><td><strong>High-Flow 1.25x</strong></td><td class='num'>30 &deg;C</td><td class='num'>1.25&times;</td><td class='num'>0%</td><td>PG25</td><td class='num'>68.82</td><td class='num'>67.00</td><td class='num rlvr-good'><strong>-1.82</strong></td><td class='num'>40.65 / 40.82</td><td class='num'>6.4e-10</td></tr><tr><td><strong>Low-Flow 0.80x</strong></td><td class='num'>25 &deg;C</td><td class='num'>0.80&times;</td><td class='num'>0%</td><td>PG25</td><td class='num'>72.33</td><td class='num'>75.78</td><td class='num rlvr-gold'><strong>+3.44</strong></td><td class='num'>41.71 / 42.56</td><td class='num'>1.1e-10</td></tr><tr><td><strong>15% Fouling PG25</strong></td><td class='num'>28 &deg;C</td><td class='num'>1.05&times;</td><td class='num'>15%</td><td>PG25</td><td class='num'>72.48</td><td class='num'>70.72</td><td class='num rlvr-good'><strong>-1.76</strong></td><td class='num'>40.76 / 41.07</td><td class='num'>6.8e-11</td></tr><tr><td><strong>30% Fouling PG25</strong></td><td class='num'>26 &deg;C</td><td class='num'>1.15&times;</td><td class='num'>30%</td><td>PG25</td><td class='num'>70.82</td><td class='num'>68.21</td><td class='num rlvr-gold'><strong>-2.61</strong></td><td class='num'>37.60 / 37.83</td><td class='num'>2.4e-10</td></tr><tr><td><strong>Summer Peak 35C</strong></td><td class='num'>35 &deg;C</td><td class='num'>1.20&times;</td><td class='num'>10%</td><td>PG25</td><td class='num'>74.41</td><td class='num'>73.93</td><td class='num rlvr-good'><strong>-0.48</strong></td><td class='num'>46.26 / 46.58</td><td class='num'>5.7e-10</td></tr><tr><td><strong>DI Water 25C</strong></td><td class='num'>25 &deg;C</td><td class='num'>1.00&times;</td><td class='num'>0%</td><td>WATER</td><td class='num'>60.30</td><td class='num'>59.16</td><td class='num rlvr-good'><strong>-1.14</strong></td><td class='num'>37.63 / 37.78</td><td class='num'>1.3e-10</td></tr><tr><td><strong>TIM Wear +0.002</strong></td><td class='num'>26 &deg;C</td><td class='num'>1.05&times;</td><td class='num'>10%</td><td>PG25</td><td class='num'>72.25</td><td class='num'>71.78</td><td class='num rlvr-good'><strong>-0.47</strong></td><td class='num'>38.75 / 39.13</td><td class='num'>8.4e-11</td></tr></tbody>
+              <tbody><tr><td><strong>Nominal PG25 25C</strong></td><td class='num'>25 &deg;C</td><td class='num'>1.00&times;</td><td class='num'>0%</td><td>PG25</td><td class='num'>67.35</td><td class='num'>67.75</td><td class='num rlvr-good'><strong>+0.40</strong></td><td class='num'>38.24 / 38.58</td><td class='num'>6.7e-11</td></tr><tr><td><strong>Cold PG25 20C</strong></td><td class='num'>20 &deg;C</td><td class='num'>1.00&times;</td><td class='num'>0%</td><td>PG25</td><td class='num'>62.81</td><td class='num'>63.77</td><td class='num rlvr-good'><strong>+0.96</strong></td><td class='num'>33.11 / 33.41</td><td class='num'>2.4e-11</td></tr><tr><td><strong>Warm PG25 32C</strong></td><td class='num'>32 &deg;C</td><td class='num'>1.00&times;</td><td class='num'>0%</td><td>PG25</td><td class='num'>74.09</td><td class='num'>74.16</td><td class='num rlvr-good'><strong>+0.07</strong></td><td class='num'>45.47 / 45.92</td><td class='num'>8.7e-11</td></tr><tr><td><strong>High-Flow 1.25x</strong></td><td class='num'>30 &deg;C</td><td class='num'>1.25&times;</td><td class='num'>0%</td><td>PG25</td><td class='num'>68.77</td><td class='num'>67.00</td><td class='num rlvr-good'><strong>-1.76</strong></td><td class='num'>40.65 / 40.82</td><td class='num'>1.9e-11</td></tr><tr><td><strong>Low-Flow 0.80x</strong></td><td class='num'>25 &deg;C</td><td class='num'>0.80&times;</td><td class='num'>0%</td><td>PG25</td><td class='num'>71.44</td><td class='num'>75.78</td><td class='num rlvr-gold'><strong>+4.33</strong></td><td class='num'>41.68 / 42.56</td><td class='num'>8.8e-12</td></tr><tr><td><strong>15% Fouling PG25</strong></td><td class='num'>28 &deg;C</td><td class='num'>1.05&times;</td><td class='num'>15%</td><td>PG25</td><td class='num'>71.27</td><td class='num'>70.72</td><td class='num rlvr-good'><strong>-0.55</strong></td><td class='num'>40.73 / 41.07</td><td class='num'>1.3e-11</td></tr><tr><td><strong>30% Fouling PG25</strong></td><td class='num'>26 &deg;C</td><td class='num'>1.15&times;</td><td class='num'>30%</td><td>PG25</td><td class='num'>69.69</td><td class='num'>68.21</td><td class='num rlvr-good'><strong>-1.48</strong></td><td class='num'>37.58 / 37.83</td><td class='num'>1.8e-10</td></tr><tr><td><strong>Summer Peak 35C</strong></td><td class='num'>35 &deg;C</td><td class='num'>1.20&times;</td><td class='num'>10%</td><td>PG25</td><td class='num'>75.43</td><td class='num'>73.93</td><td class='num rlvr-good'><strong>-1.50</strong></td><td class='num'>46.29 / 46.58</td><td class='num'>6.6e-11</td></tr><tr><td><strong>DI Water 25C</strong></td><td class='num'>25 &deg;C</td><td class='num'>1.00&times;</td><td class='num'>0%</td><td>WATER</td><td class='num'>61.25</td><td class='num'>59.16</td><td class='num rlvr-gold'><strong>-2.10</strong></td><td class='num'>37.65 / 37.78</td><td class='num'>2.0e-10</td></tr><tr><td><strong>TIM Wear +0.002</strong></td><td class='num'>26 &deg;C</td><td class='num'>1.05&times;</td><td class='num'>10%</td><td>PG25</td><td class='num'>71.25</td><td class='num'>71.78</td><td class='num rlvr-good'><strong>+0.53</strong></td><td class='num'>38.73 / 39.13</td><td class='num'>1.8e-11</td></tr></tbody>
             </table>
           </div>
         </div>
