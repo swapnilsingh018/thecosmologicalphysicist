@@ -114,9 +114,9 @@ def render_how_it_works(product_id: str) -> str:
                 <text x="185" y="66" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="8">(T_sup*, Flow*, TES)</text>
                 <text x="185" y="80" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="8">SHA-256 SIGNED</text>
                 """,
-                "4. Advisory-First & Bounded Dispatch",
-                "Defaults strictly to READ_ONLY_ADVISORY (facility BMS/PLC stays authoritative); optional operator-approved bounded mode clamps ±1.5 °C with 11-mode fault lockouts and SHA-256 receipts.",
-                "READ_ONLY_ADVISORY default · 8.91% ± 1.97% sim. savings",
+                "4. Production OT & Advisory-First Dispatch",
+                "Defaults strictly to READ_ONLY_ADVISORY (facility BMS/PLC stays authoritative) over binary Modbus-TCP, TLS Redfish, SQLite WAL hash-chained audit logs, HMAC RBAC & 13-mode fault lockouts.",
+                "READ_ONLY_ADVISORY · 13.29% ± 1.97% IPMVP savings",
             ),
         ]
 

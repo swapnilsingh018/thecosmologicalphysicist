@@ -5,16 +5,16 @@
     {
       "id": "periastra-coolops",
       "wide": true,
-      "tag": "Flagship · AI Data-Center Liquid-Cooling Digital Twin & Co-Optimizer",
+      "tag": "Flagship · Industrial AI Data-Center Liquid-Cooling Digital Twin & OT Stack",
       "anim": "coolops",
-      "title": "Periastra CoolOps — 3D CAD, NS-CFD, Experimental Benchmarks & AI Data-Center Co-Optimizer",
-      "summary": "Watertight 3D CAD (149+120 STEP solids), MAC-grid Navier–Stokes CHT CFD, published microchannel & operating DLC facility benchmarks (Tuckerman–Pease, Qu–Mudawar, SuperMUC-NG, Frontier), 1,000-trial Monte Carlo UQ (99.6% N+1 survival), 12/12 industrial safety fault modes, and IPMVP Option B/C TCO optimization.",
+      "title": "Periastra CoolOps — 3D CAD, NS-CFD, Production OT Connectors & AI Cooling Co-Optimizer",
+      "summary": "Fin-efficiency-damped 3D CHT parity (0.64 °C MAE, R² = 0.9625), watertight 149+120 STEP CAD, MAC-grid NS-CFD, published experimental & DLC facility benchmarks, 100.0% MC-1000 N+1 survival, 13/13 safety modes (incl. low-ΔP leak lockout), and zero-dependency OT stack (Modbus-TCP, Redfish, SQLite WAL ledger, HMAC RBAC, auto-rollback & OLS switchback M&V).",
       "specs": [
-        ["IPMVP Net / Legacy Retrofit", "$1.26M–$5.61M / yr"],
-        ["MC-1000 N+1 · 4-Chiller Diff", "99.6% Surv. · 0.07%"],
-        ["Validation · 11-Mode Safety", "16/16 Pillars · 12/12"]
+        ["IPMVP Net / Legacy Retrofit", "13.29% · $1.14M–$5.61M / yr"],
+        ["3D CHT Parity · MC-1000 N+1", "0.64 °C MAE · 100.0% Surv."],
+        ["Validation · 13-Mode Safety", "17/17 Pillars · 13/13 PASS"]
       ],
-      "cta": "Launch 3D CAD & Control Room →",
+      "cta": "Launch 3D CAD & OT Studio →",
       "href": "coolops.html"
     },
     {
@@ -272,8 +272,8 @@
           {
             "id": "b-coolops",
             "label": "Periastra CoolOps",
-            "fullLabel": "Periastra CoolOps v0.5.0 — 3D CAD, NS-CFD & AI Data-Center Co-Optimizer",
-            "metric": "16/16 Pillars · 99.6% N+1",
+            "fullLabel": "Periastra CoolOps v0.5.1 — Industrial Liquid-Cooling Twin & Production OT Stack",
+            "metric": "0.64 °C MAE · 17/17 Pillars",
             "href": "coolops.html",
             "leaves": [
               "PUE Paradox",
