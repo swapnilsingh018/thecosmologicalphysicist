@@ -1208,6 +1208,86 @@
         const px = gx0 + prog * gw;
         const py = gy0 - (0.16 + 0.78 * (1 - Math.exp(-3.4 * prog))) * gh;
         ctx.fillStyle = '#fff7e2'; ctx.beginPath(); ctx.arc(px, py, 3.4, 0, Math.PI * 2); ctx.fill();
+      } else if (c.kind === 'pnn') {
+        // Bespoke Periastra PNN visual: Live 3-node Certification Router + Travelling HTS Quench Wave & Conformal Tube
+        const cy = h * 0.50;
+        const n1 = { x: w * 0.11, y: cy }, n2 = { x: w * 0.26, y: cy }, n3a = { x: w * 0.41, y: h * 0.30 }, n3b = { x: w * 0.41, y: h * 0.70 };
+        ctx.strokeStyle = 'rgba(212, 155, 84, 0.36)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(n1.x, n1.y); ctx.lineTo(n2.x, n2.y); ctx.stroke();
+        ctx.strokeStyle = 'rgba(87, 191, 161, 0.50)';
+        ctx.beginPath(); ctx.moveTo(n2.x, n2.y); ctx.quadraticCurveTo(w * 0.33, h * 0.30, n3a.x, n3a.y); ctx.stroke();
+        ctx.strokeStyle = 'rgba(244, 190, 87, 0.55)';
+        ctx.beginPath(); ctx.moveTo(n2.x, n2.y); ctx.quadraticCurveTo(w * 0.33, h * 0.70, n3b.x, n3b.y); ctx.stroke();
+        // Active-learning feedback arc
+        ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = 'rgba(244, 190, 87, 0.35)';
+        ctx.beginPath(); ctx.moveTo(n3b.x, n3b.y + 6); ctx.quadraticCurveTo(w * 0.25, h * 0.90, n1.x, n1.y + 8); ctx.stroke();
+        ctx.restore();
+        [n1, n2, n3a, n3b].forEach((nd, i) => {
+          ctx.fillStyle = '#14100c';
+          ctx.strokeStyle = i === 2 ? '#6ee7b7' : '#f4be57';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.arc(nd.x, nd.y, i === 1 ? 8 : 6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        });
+        // Travelling glowing packet switching between fast emerald & OOD gold branch
+        const pCycle = (t * 0.35) % 2;
+        const isOod = pCycle >= 1;
+        const u = pCycle % 1;
+        let px, py;
+        if (u < 0.45) {
+          const s = u / 0.45;
+          px = n1.x + (n2.x - n1.x) * s; py = n1.y;
+        } else {
+          const s = (u - 0.45) / 0.55;
+          const tgt = isOod ? n3b : n3a;
+          px = n2.x + (tgt.x - n2.x) * s;
+          py = n2.y + (tgt.y - n2.y) * s;
+        }
+        ctx.fillStyle = isOod ? '#f4be57' : '#6ee7b7';
+        ctx.beginPath(); ctx.arc(px, py, 3.6, 0, Math.PI * 2); ctx.fill();
+
+        // Right half: Live travelling quench wave with conformal error tube + 200 K wall
+        const gx0 = w * 0.50, gw = w * 0.45, gy0 = h * 0.80, gh = h * 0.58;
+        // 200 K wall dashed line
+        ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = 'rgba(248, 113, 113, 0.65)'; ctx.lineWidth = 1.1;
+        ctx.beginPath(); ctx.moveTo(gx0, gy0 - gh * 0.68); ctx.lineTo(gx0 + gw, gy0 - gh * 0.68); ctx.stroke();
+        ctx.restore();
+        const amp = 0.45 + 0.38 * (0.5 + 0.5 * Math.sin(t * 0.9));
+        // Conformal tube
+        ctx.fillStyle = 'rgba(244, 190, 87, 0.14)';
+        ctx.beginPath();
+        for (let i = 0; i <= 36; i++) {
+          const f = i / 36, x = gx0 + f * gw;
+          const bell = Math.exp(-Math.pow((f - 0.5) / 0.24, 2));
+          const y = gy0 - Math.min(0.95, amp * bell + 0.08) * gh;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        for (let i = 36; i >= 0; i--) {
+          const f = i / 36, x = gx0 + f * gw;
+          const bell = Math.exp(-Math.pow((f - 0.5) / 0.24, 2));
+          const y = gy0 - Math.max(0.02, amp * bell - 0.06) * gh;
+          ctx.lineTo(x, y);
+        }
+        ctx.closePath(); ctx.fill();
+        // Dashed Soft-PINN under-prediction
+        ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = 'rgba(248, 113, 113, 0.72)'; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 36; i++) {
+          const f = i / 36, x = gx0 + f * gw;
+          const bell = Math.exp(-Math.pow((f - 0.5) / 0.29, 2));
+          const y = gy0 - (amp * 0.64 * bell + 0.05) * gh;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke(); ctx.restore();
+        // Solid Periastra gold wave
+        ctx.strokeStyle = '#f5c76e'; ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 36; i++) {
+          const f = i / 36, x = gx0 + f * gw;
+          const bell = Math.exp(-Math.pow((f - 0.5) / 0.24, 2));
+          const y = gy0 - (amp * bell + 0.04) * gh;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
       }
     }
 
