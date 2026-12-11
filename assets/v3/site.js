@@ -4,7 +4,7 @@
 
   /* Motion: gentle reveal on scroll and count-up numbers. Off for reduced motion. */
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const SEL = '.service-grid > li, .work-card, .refs > .ref, .three-col > li, .theme, .metrics > div, .process > li, .service-block, .project-row, .motion, .results > div, .steps > li, .about-grid > *, .contact-grid > *, .orgs, .cta-band h2, .cta-band p, .cta-band .actions, .skill, .qw-cube-grid, .qw-sim, .qw-frontier, .qw-wf, .qw-problem, .qw-app-card';
+  const SEL = '.service-grid > li, .work-card, .refs > .ref, .three-col > li, .theme, .metrics > div, .process > li, .service-block, .project-row, .motion, .results > div, .steps > li, .about-grid > *, .contact-grid > *, .orgs, .cta-band h2, .cta-band p, .cta-band .actions, .skill, .qw-cube-grid, .qw-sim, .qw-frontier, .qw-wf, .qw-problem, .qw-app-card, .hiw-card, .rlvr-pipe-shell, .pnn-pipe-shell, .wf-split, .pl-portal-card, .sol-matrix-card, .rlvr-case-card, .rlvr-tier, .essay-card, .lb-track, .co-card, .pnn-card, .archive-item';
   const revealItems = [];
   let revealIo = null;
   const markRevealed = n => {
@@ -32,7 +32,7 @@
     const io = new IntersectionObserver(entries => entries.forEach(en => {
       if (!en.isIntersecting) return;
       const n = en.target, kids = n.parentElement ? [...n.parentElement.children].filter(c => c.matches(SEL)) : [n];
-      n.style.setProperty('--d', Math.min(Math.max(0, kids.indexOf(n)), 3) * 35 + 'ms');
+      n.style.setProperty('--d', Math.min(Math.max(0, kids.indexOf(n)), 4) * 45 + 'ms');
       markRevealed(n);
     }), { rootMargin: '80px 0px 80px 0px', threshold: 0.01 });
     revealIo = io;

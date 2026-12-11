@@ -66,7 +66,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 5.5rem; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; scroll-padding-top: 6rem; overscroll-behavior-y: none; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 body {
@@ -84,7 +84,9 @@ em, i { font-style: italic; }
 strong, b { font-weight: 700; }
 img, svg { max-width: 100%; height: auto; display: block; }
 
-a { color: inherit; text-decoration-line: underline; text-decoration-thickness: 1px; text-decoration-color: var(--rule-2); text-underline-offset: .2em; transition: color .15s, text-decoration-color .15s; }
+a { color: inherit; text-decoration-line: underline; text-decoration-thickness: 1px; text-decoration-color: var(--rule-2); text-underline-offset: .2em; overflow-wrap: break-word; transition: color .18s var(--ease), text-decoration-color .18s var(--ease); }
+.main a, p a, li a, dd a { overflow-wrap: anywhere; }
+section[id], [id] { scroll-margin-top: 6rem; }
 a:hover { color: var(--disk); text-decoration-color: currentColor; }
 :focus-visible { outline: 2px solid var(--disk); outline-offset: 3px; border-radius: 2px; }
 ::selection { background: var(--disk); color: var(--on-ink); }
@@ -588,10 +590,36 @@ a, .btn, .chip, .toc a, .text-link, .work-card a, .service-grid a, .where a, .pr
 .btn:active, .chip:active { transform: translateY(1px); }
 .work-card a:hover { transform: none; }
 .service-grid a:hover h3, .work-card a:hover h3 { transition: color var(--t) var(--ease); }
-html.motion-ready .reveal { opacity: 0; transform: translateY(10px); will-change: opacity, transform; }
-html.motion-ready .reveal.in { opacity: 1; transform: none; will-change: auto; transition: opacity .55s var(--ease) var(--d, 0ms), transform .55s var(--ease) var(--d, 0ms); }
-[role="tabpanel"]:not([hidden]) { animation: panel .45s var(--ease); }
-@keyframes panel { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@view-transition { navigation: auto; }
+::view-transition-old(root) {
+  animation: vt-out .26s cubic-bezier(.22, 1, .36, 1) both;
+}
+::view-transition-new(root) {
+  animation: vt-in .34s cubic-bezier(.22, 1, .36, 1) both;
+}
+@keyframes vt-out {
+  from { opacity: 1; transform: translate3d(0, 0, 0); }
+  to   { opacity: 0; transform: translate3d(0, -6px, 0); }
+}
+@keyframes vt-in {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+  to   { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+html.motion-ready .reveal {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0) scale(.988);
+  will-change: opacity, transform;
+}
+html.motion-ready .reveal.in {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  will-change: auto;
+  transition:
+    opacity .62s cubic-bezier(.22, 1, .36, 1) var(--d, 0ms),
+    transform .68s cubic-bezier(.22, 1, .36, 1) var(--d, 0ms);
+}
+[role="tabpanel"]:not([hidden]) { animation: panel .42s cubic-bezier(.22, 1, .36, 1); }
+@keyframes panel { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; transform: translate3d(0, 0, 0); } }
 @media (prefers-reduced-motion: reduce) { @view-transition { navigation: none; } html.motion-ready .reveal { opacity: 1; transform: none; } }
 
 /* Private workbench: built only from the site's tokens, fonts and components */

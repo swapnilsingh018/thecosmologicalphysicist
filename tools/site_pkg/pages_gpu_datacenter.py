@@ -66,7 +66,7 @@ def build_gpu_datacenter_physics():
         <div>
           <p class="qc-kicker">Differentiable 3D Electro-Thermal-Fluidic &amp; Storage Co-Design</p>
           <h1>DiffCool-3D: Stacked Memory &amp; Cooling Co-Design</h1>
-          <p class="lede">Vectorized PyTorch 3-tier Finite-Volume solver coupling porous cold plates, CMOS static leakage, JEDEC DRAM refresh overhead, and Arrhenius retention across stacked logic + 3D HBM tiers—solving Implicit Adjoints to <code>{adj['max_rel_err_eps']:.2e}</code> finite-difference agreement and unlocking <strong>{sto['max_uniform_tiers']}-Hi → {sto['max_coupled_tiers']}-Hi (+{sto['capacity_gain_pct']:.0f}% capacity)</strong> below 85 °C.</p>
+          <p class="lede">Vectorized PyTorch 3-tier Finite-Volume solver coupling porous cold plates, CMOS static leakage, JEDEC DRAM refresh overhead, and Arrhenius retention across stacked logic + 3D HBM tiers—solving Implicit Adjoints to <code>{adj['max_rel_err_eps']:.2e}</code> finite-difference agreement and extending stack feasibility from <strong>{sto['max_uniform_tiers']}-Hi to {sto['max_coupled_tiers']}-Hi (+{sto['capacity_gain_pct']:.0f}% capacity)</strong> below 85 °C.</p>
           <div class="actions">
             <a class="btn btn-primary" href="#explorer">Launch 3D CFD Stack</a>
             <a class="btn" href="#codesign">Inspect Co-Design Fields</a>
@@ -103,7 +103,7 @@ def build_gpu_datacenter_physics():
     <section class="qc-sec" id="thesis" aria-labelledby="h-dcthesis">
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-dcthesis"><span class="num">I.</span> Why Next-Gen AI Memory &amp; Storage Hit a Coupled Electro-Thermal Wall</h2>
+          <h2 id="h-dcthesis"><span class="num">I.</span> Why Stacked AI Memory &amp; Storage Hit a Coupled Electro-Thermal Wall</h2>
           <div class="qc-sec-meta">
             <span class="qc-lvl l1">First Principles · Electro-Thermal-Storage</span>
             <span class="qc-badge">ASHRAE W30 (30 °C) · 18.5 kPa Fixed Loop</span>

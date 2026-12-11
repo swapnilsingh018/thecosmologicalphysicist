@@ -35,8 +35,9 @@ def build_pnn():
 
     extra_css = """
     <style>
-      .pnn-grid { display:grid; grid-template-columns: 320px 1fr; gap: 1.5rem; align-items:start; }
-      @media (max-width: 960px) { .pnn-grid { grid-template-columns: 1fr; } }
+      .pnn-grid { display:grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 1.5rem; align-items:start; }
+      .pnn-grid > *, .pnn-ctrl, .pnn-stage > *, .pnn-card, .pnn-cert-box { min-width:0; max-width:100%; }
+      @media (max-width: 960px) { .pnn-grid { grid-template-columns: minmax(0, 1fr); } }
       .pnn-ctrl { background: rgba(18,15,13,.88); border: 1px solid rgba(212,155,84,.22); border-radius: 10px; padding: 1.15rem; }
       .pnn-ctrl label { display:flex; justify-content:space-between; font-size:.82rem; color:var(--ink-2); margin:.75rem 0 .25rem; font-family:var(--font-mono); }
       .pnn-ctrl input[type=range] { width:100%; accent-color:#d49b54; }
@@ -44,8 +45,8 @@ def build_pnn():
       .pnn-presets button, .pnn-tabs button { font-size:.75rem; font-family:var(--font-mono); padding:.42rem .75rem; border-radius:6px; border:1px solid rgba(212,155,84,.30); background:rgba(212,155,84,.06); color:var(--ink-2); cursor:pointer; transition:background .15s, border-color .15s, color .15s; }
       .pnn-presets button:hover, .pnn-tabs button:hover { background:rgba(212,155,84,.18); color:var(--ink-1); }
       .pnn-tabs button.is-active { background:rgba(212,155,84,.24); border-color:#f4be57; color:#fff5dc; }
-      .pnn-stage { display:grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-      @media (max-width: 720px) { .pnn-stage { grid-template-columns: 1fr; } }
+      .pnn-stage { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+      @media (max-width: 720px) { .pnn-stage { grid-template-columns: minmax(0, 1fr); } }
       .pnn-card { background: rgba(15,13,11,.92); border: 1px solid rgba(212,155,84,.2); border-radius: 10px; padding: 1rem; }
       .pnn-card h3 { margin:0 0 .5rem; font-size:1rem; }
       .pnn-card canvas { width:100%; height:auto; border-radius:6px; display:block; }

@@ -314,24 +314,24 @@ def _plain_takeaway(p):
         return p["plain"]
     t = p["title"].lower()
     if "kähler" in t or "kahler" in t:
-        return "Plain takeaway: Derives the exact critical anti-D3 brane tension where compact string vacua lose stability and single-field effective theory breaks down."
+        return "Derives the critical anti-D3 brane tension where compact string vacua lose stability and single-field effective theory breaks down."
     if "inflation" in t or "attractor" in t:
-        return "Plain takeaway: Tests early-universe inflationary potentials directly against ACT DR6 and DESI DR2 cosmological precision data."
+        return "Tests early-universe inflationary potentials directly against ACT DR6 and DESI DR2 cosmological datasets."
     if "little red dots" in t or "jwst" in t:
-        return "Plain takeaway: Measures the completeness-corrected abundance and redshift peak of enigmatic high-redshift JWST compact objects."
+        return "Measures the completeness-corrected abundance and redshift distribution of high-redshift JWST compact sources."
     if "recollapse" in t or "dark energy" in t or "no-scale" in t:
-        return "Plain takeaway: Forecasts whether dynamical dark energy consistent with DESI BAO leads to future cosmic turnaround and recollapse."
+        return "Forecasts whether dynamical dark energy consistent with DESI BAO leads to future cosmic turnaround and recollapse."
     if "hubble" in t or "supernov" in t or "tomography" in t:
-        return "Plain takeaway: Tests whether the inferred Hubble expansion rate drifts systematically with redshift across thousands of Type Ia supernovae."
+        return "Tests whether the inferred Hubble expansion rate drifts systematically with redshift across 3,714 Type Ia supernovae."
     if "wave" in t or "fuzzy" in t or "dark matter" in t:
-        return "Plain takeaway: Quantifies how wave-like dark matter suppresses early dwarf-galaxy formation and which deep surveys can rule it out."
+        return "Quantifies how ultralight bosonic dark matter suppresses early dwarf-galaxy formation and derives deep-survey exclusion bounds."
     if "phase" in t or "gup" in t or "deformed" in t:
-        return "Plain takeaway: Establishes covariant quantum phase-space deformations preserving gauge and Lorentz consistency."
+        return "Establishes covariant quantum phase-space deformations preserving gauge and Lorentz consistency."
     if "bounce" in t or "primordial black" in t or "gravitational wave" in t:
-        return "Plain takeaway: Computes primordial black hole formation and scalar-induced gravitational-wave signatures in non-singular bounce cosmologies."
+        return "Computes primordial black hole formation and scalar-induced gravitational-wave spectra in non-singular bounce cosmologies."
     if "frb" in t or "lensing" in t:
-        return "Plain takeaway: Uses gravitationally lensed fast radio bursts as high-precision cosmological distance and dark-matter probes."
-    return f"Plain takeaway: Analytical and numerical investigation in {p.get('venue') or 'theoretical physics and cosmology'} ({p.get('year', '2026')})."
+        return "Uses gravitationally lensed fast radio bursts as cosmological distance and dark-matter probes."
+    return f"Analytical and numerical study published in {p.get('venue') or 'theoretical physics and cosmology'} ({p.get('year', '2026')})."
 
 
 def ref(p, prefix="", show_tools=False):
@@ -403,7 +403,7 @@ def build_search_index():
         {"group": "Periastra Labs", "title": "Quantum Worlds: QM to Quantum Gravity", "sub": "Crank–Nicolson Schrödinger, 1-loop RG, black-hole horizons & Page curve islands", "tag": "Monograph", "href": "quantum-worlds.html", "keywords": "quantum mechanics qft gravity page curve horizon"},
         {"group": "Periastra Labs", "title": "The Kähler Stability Wall (3D Interactive Atlas)", "sub": "arXiv:2611.08491 · Orbit the 3D string compactification potential & 6,400 flux scan", "tag": "3D Atlas", "href": "research/kahler-stability-wall/", "keywords": "kahler stability wall string theory brane antibrane fold"},
         {"group": "Additional Resources", "title": "Simulation-Bottleneck & ROI Estimator", "sub": "Estimate compute & sweep compression from physics-constrained surrogates", "tag": "Tool", "href": "services.html#roi-calc", "keywords": "roi calculator consulting cost savings speedup"},
-        {"group": "Additional Resources", "title": "Technical Essays (First-Principles Notes)", "sub": "Deep dives on OOD neural PDEs, 32-Hi thermal runaway, and stability walls", "tag": "Essays", "href": "essays.html", "keywords": "essays blog teardowns technical writing"},
+        {"group": "Additional Resources", "title": "Technical Essays (First-Principles Notes)", "sub": "Technical notes on OOD neural PDEs, 32-Hi thermal runaway, and stability walls", "tag": "Essays", "href": "essays.html", "keywords": "essays notes technical writing"},
         {"group": "Additional Resources", "title": "PI & Client Encrypted Dossier", "sub": "Browser-decrypted AES-256-GCM confidential workflows & reproduction scripts", "tag": "Dossier", "href": "private.html", "keywords": "private dossier encrypted vault password"},
     ]
     for slug, title, sub in [

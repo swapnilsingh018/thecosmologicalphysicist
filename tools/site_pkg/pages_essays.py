@@ -1,4 +1,4 @@
-"""Technical Essays ("First-Principles Teardowns") — hub and 3 interactive deep dives."""
+"""Technical Essays — hub and 3 interactive engineering & physics notes."""
 from .common import *
 
 
@@ -92,7 +92,7 @@ def build_essays():
     hub_body = f"""
     <section class="page-head"><div class="wrap">
       <h1>Technical Essays</h1>
-      <p class="lede">First-principles teardowns with live browser simulations—showing how conservation laws, stability boundaries, and Bayesian uncertainty connect theoretical physics to high-stakes engineering.</p>
+      <p class="lede">Technical notes with interactive browser simulations examining how conservation laws, stability boundaries, and Bayesian uncertainty connect theoretical physics to engineering solvers.</p>
     </div></section>
     <div class="wrap">
       <section class="section" aria-label="Published technical essays">
@@ -121,9 +121,9 @@ def build_essays():
     <div class="wrap project-body">
       <div class="article">
         <div class="main prose">
-          <h2>1. The silent failure of MSE-trained physics surrogates</h2>
-          <p class="big">A neural network trained purely with pixel-wise mean squared error can look astonishingly accurate on a held-out validation split—and still violate the First Law of Thermodynamics by 3% to 40%.</p>
-          <p>In production hardware engineering (whether liquid-cooled AI GPU packages at 2.8 kW or 18 K cryogenic cold plates), that violation is catastrophic. A surrogate that silently invents or destroys heat creates phantom cooling margin right where silicon approaches its 85 °C throttle limit.</p>
+          <h2>1. How MSE-trained physics surrogates fail out of distribution</h2>
+          <p class="big">A neural network trained purely with pixel-wise mean squared error can reach low validation error on held-out splits while violating the First Law of Thermodynamics by 3% to 40%.</p>
+          <p>In hardware thermal design—whether liquid-cooled AI GPU packages at 2.8 kW or 18 K cryogenic cold plates—unconserved heat flux produces false thermal margin precisely where silicon approaches its 85 °C throttle limit.</p>
           <p>Try it live below. Drag the operating-point lever past the 2.4 kW training boundary and watch how an unconstrained black-box surrogate hallucinates non-physical gradients while the conservation-projected POD operator locks global enthalpy and trips its fail-closed Mahalanobis gate.</p>
           {ood_torture_block("../")}
           <h2>2. Algebraic projection beats soft penalty losses</h2>

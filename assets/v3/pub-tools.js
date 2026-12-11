@@ -1,4 +1,4 @@
-/* Publications Power Tools: 1-Click Copy BibTeX & Plain-English Takeaways Toggle. */
+/* Publications Tools: 1-Click Copy BibTeX & Technical Summaries Toggle. */
 (() => {
   'use strict';
 

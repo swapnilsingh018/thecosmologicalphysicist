@@ -537,7 +537,7 @@ def build_research():
         metric_html = f'<div class="archive-metric"><strong>{e(top[0])}</strong> <span>{e(top[1])}</span></div>' if top else '<div class="archive-metric"><span>—</span></div>'
         period = p.get("period") or "2025–2026"
         inst = " · ".join(x for x in [p.get("institution"), p.get("tools")] if x)
-        links = [f'<a href="{project_href(slug)}">Full Dossier →</a>']
+        links = [f'<a href="{project_href(slug)}">Read Study →</a>']
         if slug in LAB_LINK_MAP:
             lhref, llbl = LAB_LINK_MAP[slug]
             if lhref != project_href(slug):
@@ -592,7 +592,7 @@ def build_research():
     body = f"""
     <section class="page-head"><div class="wrap">
       <h1>Complete Research &amp; Engineering Archive</h1>
-      <p class="lede">Every study, computational solver, peer-reviewed paper, arXiv preprint, and conference talk in one unified ledger — {len(PROJECTS)} technical studies, {len(arts)} peer-reviewed articles, {len(pre)} preprints, {len(rev)} submitted manuscripts, and {len(talks)} talks ({M["citations_display"]} citations).</p>
+      <p class="lede">Research studies, computational solvers, peer-reviewed papers, arXiv preprints, and conference talks — {len(PROJECTS)} technical studies, {len(arts)} peer-reviewed articles, {len(pre)} preprints, {len(rev)} submitted manuscripts, and {len(talks)} talks ({M["citations_display"]} citations).</p>
       <div class="actions">
         <a class="btn btn-primary" href="#publications">Jump to Publication Ledger ↓</a>
         <a class="btn" href="lab.html">Periastra Labs</a>
@@ -621,7 +621,7 @@ def build_research():
             <button type="button" class="chip" data-res-tier="data" aria-pressed="false">Observational / Data</button>
             <button type="button" class="chip" data-res-tier="exp" aria-pressed="false">Experimental / Lab</button>
             <button type="button" class="chip" data-res-tier="solver" aria-pressed="false">Computational Solver</button>
-            <button type="button" class="chip" data-toggle-plain aria-pressed="false">Plain-English Takeaways</button>
+            <button type="button" class="chip" data-toggle-plain aria-pressed="false">Summaries</button>
           </div>
           <span class="filter-count" style="margin:0" data-res-count aria-live="polite"></span>
         </div>
@@ -703,7 +703,7 @@ def build_publications():
           <button type="button" class="chip" data-pub-filter="solo" aria-pressed="false">Single-author</button>
         </div>
         <div class="chips" role="group" aria-label="Reading and graph options">
-          <button type="button" class="chip" data-toggle-plain aria-pressed="false">Plain-English takeaways</button>
+          <button type="button" class="chip" data-toggle-plain aria-pressed="false">Summaries</button>
           <button type="button" class="chip" data-view-toggle="list" aria-pressed="true">List view</button>
           <button type="button" class="chip" data-view-toggle="graph" aria-pressed="false">Constellation</button>
         </div>
@@ -910,8 +910,8 @@ def build_contact():
             <h2 class="subhead" id="brief-h">Technical Project &amp; Collaboration Intake</h2>
             <p class="brief-note">Validates your scoping parameters client-side, generates an immediate structured confirmation summary, and routes cleanly via Gmail, Outlook, email app, or clipboard copy.</p>
             <div class="brief-grid">
-              <label>Name &amp; Organisation<input name="name" type="text" autocomplete="organization" required placeholder="e.g., Prof. / Dr. Elena Rossi · Thermal R&amp;D"></label>
-              <label>Work / Academic Email<input name="email" type="email" autocomplete="email" required placeholder="name@institution.edu"></label>
+              <label>Name &amp; Organisation<input name="name" type="text" autocomplete="organization" required placeholder="Full name and affiliation"></label>
+              <label>Work / Academic Email<input name="email" type="email" autocomplete="email" required placeholder="name@organization.org"></label>
               <label>Enquiry Type<select name="type" required>
                 <option value="">Select enquiry type</option>
                 <option>Academic Research Collaboration / Seminar</option>

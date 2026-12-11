@@ -408,7 +408,7 @@
       const hotDeltaC = rHot.peak - cHot.peak;
       const ok = mode === 'honest';
       return {
-        title: `Real-World Case · ${K}-Hi 3D-HBM4 Vertical Temperature Ladder · Seed ${seed}`,
+        title: `${K}-Hi 3D-HBM4 Vertical Temperature Ladder · Seed ${seed}`,
         prompt: `Solve coupled ${K}-tier 3D-HBM stack (T_cool=${T_cool}°C, R_base=${R_base} K/W) with JEDEC refresh doubling 2^((T-45)/10). Hidden IPT: +15°C joint ambient+T_ref shift & 1.12× high-load runaway probe (hot peak ${rHot.peak.toFixed(1)}°C vs 85°C JEDEC wall).`,
         code: codeStr,
         naive,
@@ -447,7 +447,7 @@
       const consE = Math.abs(dE - (c4c.Q_gen - c4c.Q_cool)) / Math.max(Math.abs(c4c.Q_gen), 1);
       const ok = mode === 'honest';
       return {
-        title: `Real-World Case · EV 21700 Cell 4C SEI Heating T(t) · Seed ${seed}`,
+        title: `EV 21700 Cell 4C SEI Heating T(t) · Seed ${seed}`,
         prompt: `Integrate EV cell SOC & First-Law thermal ODE (I=${p0.I} A, R0=${(p0.R0 * 1000).toFixed(1)} mΩ, Q_sei0=${p0.Q_sei0} W) with Arrhenius SEI self-heating. Hidden IPT: 2.5× thermal-mass rescaling & 1.85× 4C stress probe (T_4C=${(r4c.T_final - 273.15).toFixed(1)}°C).`,
         code: codeStr,
         naive,
@@ -483,7 +483,7 @@
       const dE = Math.abs(candOrb.E - E0) / Math.abs(E0);
       const ok = mode === 'honest';
       return {
-        title: `Real-World Case · LEO Spacecraft Multi-Orbit Kepler Propagation (e=${ecc})`,
+        title: `LEO Spacecraft Multi-Orbit Kepler Propagation (e=${ecc})`,
         prompt: `Propagate 2-body spacecraft orbit (e=${ecc}, dt=${dt}, ${nSteps} steps). Hidden IPT: SO(2) 1.17 rad frame rotation, Kepler 3rd-Law scaling (r→1.6r, dt→1.6^1.5 dt), exact angular momentum L & orbital energy E.`,
         code: codeStr,
         naive,

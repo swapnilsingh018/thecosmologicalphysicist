@@ -254,7 +254,7 @@
         curePoints: [
           '0 / 200 (0.0%) unsafe false clearances across 4 multiphysics domains (96.3% conformal coverage)',
           '646 real FVM & PyTorch cases verified in Periastra Guard (2.7×10⁻¹⁷ 2D MAC divergence)',
-          'Seamless fallback hands wall-straddling or OOD runs cleanly back to exact FVM + SHA-256 receipt',
+          'Automatic fallback routes wall-straddling or OOD runs directly to exact FVM + SHA-256 receipt',
         ],
         delta: 'P&L impact: Eliminates lethal OOD false clearances at 0.05 ms speed with 7.60×10⁻¹⁵ conservation closure',
         artifact: 'First 14-day artifact: Periastra PNN / Guard runtime adapter + SHA-256 verification suite',

@@ -532,7 +532,7 @@ opt  = simulate_n1_pump_trip(rack, t_sup_c=28.0, flow_frac=1.10, fouling=0.15)
 
 print("Warm-Water :", warm.peak_hbm_c, "C | Survived:", warm.survived)
 print("CoolOps    :", opt.peak_hbm_c,  "C | Survived:", opt.survived)`,
-          out: `Platform : Next-Gen Rubin Ultra (180 kW/rack) · 15% Fouling · 180s RK2 ODE
+          out: `Platform : Rubin-Class Rack (180 kW/rack) · 15% Fouling · 180s RK2 ODE
 Warm-Water (33 C) : Peak HBM4 = 93.84 C | Survived: False [BREACHES 85 C WALL]
 CoolOps    (28 C) : Peak HBM4 = 83.62 C | Survived: True  [CERTIFIED SAFE]
 Integral 1st-Law Closure : 3.21e-16 (exact double precision)`,

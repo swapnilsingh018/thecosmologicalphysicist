@@ -156,15 +156,89 @@
   box-shadow: inset 0 0 0 1px rgba(236, 231, 221, 0.08);
 }
 
-/* Tactile micro-magnetism on primary buttons */
-.btn-primary,
-.nav-cta {
-  will-change: transform;
+/* Tactile micro-feedback on buttons, chips, cards & swipeable rails */
+.btn,
+.chip,
+.wf-tabs button,
+.rlvr-pipe-tabs button,
+.pnn-tabs button,
+.rlvr-tab,
+.qc-track-pill {
+  transition:
+    transform .22s cubic-bezier(.22, 1, .36, 1),
+    background-color .22s cubic-bezier(.22, 1, .36, 1),
+    border-color .22s cubic-bezier(.22, 1, .36, 1),
+    color .22s cubic-bezier(.22, 1, .36, 1),
+    box-shadow .26s cubic-bezier(.22, 1, .36, 1);
+}
+.btn:active,
+.chip:active,
+.wf-tabs button:active,
+.rlvr-pipe-tabs button:active,
+.pnn-tabs button:active,
+.rlvr-tab:active {
+  transform: scale(.978);
+}
+
+/* Smooth tactile elevation on product, research & study cards */
+.hiw-card,
+.sol-matrix-card,
+.rlvr-case-card,
+.rlvr-tier,
+.essay-card,
+.pl-portal-card,
+.archive-item {
+  transition:
+    transform .36s cubic-bezier(.22, 1, .36, 1),
+    border-color .26s cubic-bezier(.22, 1, .36, 1),
+    background-color .26s cubic-bezier(.22, 1, .36, 1),
+    box-shadow .36s cubic-bezier(.22, 1, .36, 1);
+}
+.sol-matrix-card:hover,
+.rlvr-case-card:hover,
+.rlvr-tier:hover,
+.essay-card:hover {
+  transform: translate3d(0, -3px, 0);
+  border-color: color-mix(in srgb, var(--disk) 55%, var(--rule-2));
+  box-shadow: 0 14px 32px -16px rgba(0, 0, 0, .55);
+}
+
+/* Silky momentum swipe rails (touch + mouse drag) */
+.swipe-rail {
+  scroll-snap-type: x proximity;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  touch-action: pan-x pan-y;
+}
+.swipe-rail.is-grabbing {
+  cursor: grabbing;
+  user-select: none;
+  scroll-snap-type: none;
+}
+.swipe-rail > * {
+  scroll-snap-align: start;
+}
+
+/* Active section highlight inside sticky anchor bars */
+.qc-anchor-links a.is-section-active,
+.sol-subnav-links a.is-section-active,
+.pf-subnav a.is-section-active {
+  color: var(--disk);
+  border-color: color-mix(in srgb, var(--disk) 45%, transparent);
+  background: color-mix(in srgb, var(--disk) 10%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {
   .dual-card,
   .metrics > div,
-  .btn-primary,
+  .btn,
+  .chip,
+  .hiw-card,
+  .sol-matrix-card,
+  .rlvr-case-card,
+  .rlvr-tier,
+  .essay-card,
+  .pl-portal-card,
+  .archive-item,
   .nav-cta { transition: none !important; transform: none !important; }
 }

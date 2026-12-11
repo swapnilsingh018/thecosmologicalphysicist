@@ -300,7 +300,7 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
 
         <section class="rlvr-sec" id="cases" aria-labelledby="h-cases">
           <div class="rlvr-sec-head">
-            <h2 id="h-cases">Real-World Case Applications &amp; Economic Impact</h2>
+            <h2 id="h-cases">Industrial &amp; Scientific Verification Cases</h2>
             <span class="rlvr-sec-tag">Where verified Physics-RLVR directly prevents hardware respins &amp; wasted GPU clusters</span>
           </div>
           <p class="rlvr-intro">Every environment in Periastra RLVR is modeled on a high-cost failure mode where AI coding agents or physics surrogates pass shallow tests yet fail catastrophically in production hardware or training runs.</p>

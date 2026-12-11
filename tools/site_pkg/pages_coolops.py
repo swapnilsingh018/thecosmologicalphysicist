@@ -42,14 +42,15 @@ assert verify_certificate(report["audit_certificate"])[0]"""
 
     extra_css = """
     <style>
-      .co-grid { display:grid; grid-template-columns: 330px 1fr; gap:1.5rem; align-items:start; }
-      @media (max-width: 960px) { .co-grid { grid-template-columns: 1fr; } }
+      .co-grid { display:grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap:1.5rem; align-items:start; }
+      .co-grid > *, .co-ctrl, .co-stage > *, .co-card, .co-cert { min-width:0; max-width:100%; }
+      @media (max-width: 960px) { .co-grid { grid-template-columns: minmax(0, 1fr); } }
       .co-ctrl { background:rgba(18,15,13,.9); border:1px solid rgba(212,155,84,.24); border-radius:10px; padding:1.15rem; }
       .co-ctrl label { display:flex; justify-content:space-between; font-size:.8rem; color:var(--ink-2); margin:.7rem 0 .25rem; font-family:var(--font-mono); }
       .co-ctrl select { width:100%; background:#0c0a08; color:var(--ink-1); border:1px solid rgba(212,155,84,.34); border-radius:6px; padding:.45rem .55rem; font-family:var(--font-mono); font-size:.78rem; margin-bottom:.35rem; }
       .co-ctrl input[type=range] { width:100%; accent-color:#d49b54; }
-      .co-stage { display:grid; grid-template-columns: 1fr 1fr; gap:1rem; }
-      @media (max-width: 760px) { .co-stage { grid-template-columns: 1fr; } }
+      .co-stage { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:1rem; }
+      @media (max-width: 760px) { .co-stage { grid-template-columns: minmax(0, 1fr); } }
       .co-card { background:rgba(14,12,10,.94); border:1px solid rgba(212,155,84,.22); border-radius:10px; padding:1rem; }
       .co-card h3 { margin:0 0 .55rem; font-size:.98rem; }
       .co-card canvas { width:100%; height:auto; display:block; border-radius:6px; }
@@ -149,7 +150,7 @@ assert verify_certificate(report["audit_certificate"])[0]"""
               <select id="co-rack">
                 <option value="gb200_nvl72" selected>NVIDIA GB200 NVL72 (120 kW)</option>
                 <option value="h200_hgx">NVIDIA HGX H200 DLC (48 kW)</option>
-                <option value="rubin_ultra_180">Next-Gen Rubin Ultra (180 kW)</option>
+                <option value="rubin_ultra_180">Rubin-Class Rack (180 kW)</option>
               </select>
 
               <label for="co-hub"><span>Global Climate &amp; Tariff Hub</span></label>

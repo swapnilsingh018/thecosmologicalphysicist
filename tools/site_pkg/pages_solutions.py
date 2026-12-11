@@ -20,7 +20,7 @@ def build_solutions():
         ("Simulation Assurance", "Full verification report", "OpenFOAM &amp; FEA Convergence Assurance",
          "For thermal, structural, and hardware teams losing weeks to diverging meshes, suspect turbulence wall functions, or unphysical heat leakage.",
          ["Full mesh-independence & Grid Convergence Index (GCI) proof", "Discrete energy & mass residual certification (< 10⁻⁶ / < 10⁻⁸)", "y+ boundary-layer & coupled CHT solver audit (RANS SST k-ω)", "Reproducible solver patches + automated regression suite"],
-         "Profit lever: Prevents €50k–€250k+ faulty hardware respins and eliminates weeks of stalled pre-prototype debug.",
+         "Impact: Prevents €50k–€250k+ hardware respins and removes weeks of pre-prototype solver debug.",
          "contact.html?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=Interested%20in%20OpenFOAM%20%2F%20FEA%20Verification%20and%20Convergence%20Assurance.#inquire"),
         ("Surrogate Systems", "Full codebase delivery", "Cold Plate & Battery Thermal Digital Twin + POD Surrogate",
          "Replace multi-hour 3D CFD queues with a conservation-exact PyTorch/JAX surrogate running in sub-millisecond inference across unseen power maps.",
@@ -35,7 +35,7 @@ def build_solutions():
         ("AI Labs &amp; Frontier R&amp;D", "Deterministic graders", "Custom Scientific AI &amp; Frontier Physics Benchmark Suites",
          "Designed for reasoning-model post-training teams and deep-tech R&amp;D requiring auditable derivations, symbolic verification, and executable C++/Python graders.",
          ["Graduate PDE, QFT, GR, and cosmology verification tasks", "Arbitrary-precision symbolic cross-checks & CI-ready unit tests", "Nonlinear dispersive, acoustic, and coupled soliton benchmarks", "Adversarial rubric design catching silent gauge & sign drift"],
-         "Audit certainty: Zero black-box guesswork—every analytical step and numerical residual verified to machine precision.",
+         "Audit guarantee: Every analytical derivation and numerical residual is verified to machine precision.",
          "contact.html?area=AI%20evaluation%20and%20benchmark%20authoring&timeline=Within%202%20weeks&summary=Interested%20in%20Custom%20Physics%20SciML%20or%20Frontier%20Physics%20Benchmark%20work.#inquire"),
     ]
     pkg_html = ""
@@ -82,7 +82,7 @@ def build_solutions():
                 <p>{r_core}</p>
               </div>
               <div class="sol-bridge-col">
-                <h4>Commercial Profit Lever</h4>
+                <h4>Engineering &amp; Cost Impact</h4>
                 <p>{p_mech}</p>
               </div>
             </div>
@@ -143,10 +143,10 @@ def build_solutions():
     <div class="wrap">
       <section class="sol-section" id="buyer-lens" aria-labelledby="h-lens">
         <div class="sol-sec-head">
-          <h2 id="h-lens">What Is Slowing Your Engineering Margin Right Now?</h2>
-          <span class="sol-sec-tag">Interactive executive lens · pick your challenge</span>
+          <h2 id="h-lens">Engineering Bottlenecks &amp; Physical Failure Modes</h2>
+          <span class="sol-sec-tag">Select a problem to inspect failure mode and method</span>
         </div>
-        <p class="sol-intro">Different technical teams bleed margin for different physical reasons. Select your primary bottleneck below to inspect what fails in status-quo workflows, how exact physics removes it, and what lands in your codebase inside two weeks.</p>
+        <p class="sol-intro">Engineering delays and hardware respins trace back to specific numerical and physical failure modes. Select a bottleneck below to inspect what fails in standard workflows, how exact conservation resolves it, and what ships in the repository.</p>
         <div data-sol-lens>
           <div class="sol-lens-tabs" role="tablist" aria-label="Engineering challenges">
             <button class="sol-lens-btn" type="button" role="tab" aria-selected="true" data-lens="cooling">AI Cooling &amp; Silicon Hotspots</button>
@@ -469,8 +469,8 @@ def build_solutions():
 
       <section class="section" aria-labelledby="h-pil">
         <div class="sol-sec-head">
-          <h2 id="h-pil">Why Technical Leaders Prefer Verified Physics Over Generic Black Boxes</h2>
-          <span class="sol-sec-tag">Quantitative proof over unverified colorful plots</span>
+          <h2 id="h-pil">Verified Physics vs. Unconstrained Surrogates</h2>
+          <span class="sol-sec-tag">Audited residuals, GCI bounds, and credible intervals</span>
         </div>
         <ul class="sol-pillars">
           <li><div class="big-num">0.057%</div> <h3>Energy-Conserved AI</h3> <p>Global flux projection eliminates the 3.27%+ energy violation seen in standard black-box PyTorch/PINN surrogates on unseen extreme loads.</p></li>
@@ -529,7 +529,7 @@ def build_solutions():
           <h2 id="h-spec">Verification &amp; Deliverable Artifacts</h2>
           <span class="sol-sec-tag">What actually lands in your repository &amp; CI pipeline</span>
         </div>
-        <p class="sol-intro">Technical teams do not hire for slide decks alone—every workflow ships with runnable code, mathematical conservation gates, and signed verification harnesses your engineers can audit directly.</p>
+        <p class="sol-intro">Every engagement delivers runnable source code, mathematical conservation gates, and reproducible verification suites your engineering team can inspect and run directly.</p>
         <div class="sol-spec-box" data-sol-specimens>
           <div class="sol-spec-head" role="tablist" aria-label="Deliverable verification specimens">
             <button class="sol-spec-tab" type="button" role="tab" aria-selected="true" data-spec-tab="gci">OpenFOAM GCI Gate</button>
