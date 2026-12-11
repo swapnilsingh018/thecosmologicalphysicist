@@ -10,20 +10,126 @@
   let via = 'gmail', clickedBtn = null;
   form.querySelectorAll('button[type="submit"]').forEach(b => b.addEventListener('click', () => { via = b.dataset.via; clickedBtn = b; }));
 
-  /* Optional URL query prefill (e.g. from sprints.html / ai-cooling-cfd.html) */
+  const PRESETS = {
+    pnn: {
+      label: 'Custom PNN Surrogate Sprint',
+      type: 'Physics-Constrained Surrogate & Digital Twin (3–6 wks)',
+      stack: 'PyTorch / JAX, OpenFOAM or C++17 FVM, Periastra PNN / Guard',
+      budget: 'Surrogate / Twin Build (€10k – €25k)',
+      timeline: '1–2 months',
+      nda: 'Yes — before sharing technical files',
+      summary:
+        'Scoping a Custom Periastra PNN / Guard Certified Surrogate Sprint.\n\n' +
+        '1. Physical domain & geometry (e.g., AI cold plate, 3D-HBM4, EV battery, HTS magnet):\n' +
+        '2. Operating envelope & critical safety wall (e.g., T_max <= 90 C):\n' +
+        '3. Required conservation laws & conformal error tolerance:\n' +
+        '4. Existing reference solver / dataset size available:'
+    },
+    rlvr: {
+      label: 'Frontier AI RLVR Verifier Suite',
+      type: 'Scientific ML & Frontier Physics Evals',
+      stack: 'Periastra RLVR, TRL GRPOTrainer / Prime verifiers.v1, Python',
+      budget: 'Multi-Month Retainer (€25k+)',
+      timeline: 'Immediate (within 2 weeks)',
+      nda: 'Yes — before sharing technical files',
+      summary:
+        'Scoping a Frontier AI Periastra RLVR Verifier Suite / Private Holdout.\n\n' +
+        '1. Target physics or industrial engineering domains:\n' +
+        '2. Training / eval stack (TRL GRPO, Prime verifiers.v1, or HTTP worker):\n' +
+        '3. Reward-hacking failure modes or Physical IPT invariants required:\n' +
+        '4. Target rollout throughput & delivery timeline:'
+    },
+    audit: {
+      label: 'CFD / Thermal / FEA Freelance Audit',
+      type: 'Solver, Mesh & Multiphysics Verification (1–2 wks)',
+      stack: 'OpenFOAM, ANSYS Fluent/Mechanical, COMSOL, C++17',
+      budget: 'Audit Sprint (€3k – €8k)',
+      timeline: 'Immediate (within 2 weeks)',
+      nda: 'Yes — before sharing technical files',
+      summary:
+        'Scoping a 1–2 Week CFD / Thermal / FEA Verification Audit.\n\n' +
+        '1. Current solver, mesh size, and failure/divergence symptom:\n' +
+        '2. Coupled physics (CHT, turbulence, multiphase, structural/fatigue):\n' +
+        '3. Target verification metrics (e.g., Richardson GCI < 0.5%, residual < 1e-8):\n' +
+        '4. Available CAD / case files:'
+    },
+    research: {
+      label: 'Research Collaboration',
+      type: 'Academic Research Collaboration / Seminar',
+      stack: 'Python, Cobaya / emcee, SymPy, C++, OpenFOAM',
+      budget: 'Academic Joint Paper / Grant',
+      timeline: 'Flexible',
+      nda: 'No — public / academic discussion',
+      summary:
+        'Proposing an Academic Research Collaboration / Seminar.\n\n' +
+        '1. Research topic (cosmology, string moduli, JWST ML, or multiphysics):\n' +
+        '2. Institution / research group:\n' +
+        '3. Target paper, dataset, or seminar dates:'
+    }
+  };
+
+  function setSelectMatch(sel, val) {
+    if (!sel || !val) return false;
+    const norm = val.toLowerCase();
+    for (const o of sel.options) {
+      if (o.text === val || o.value === val) { sel.value = o.value || o.text; return true; }
+    }
+    const rules = [
+      [/surrogate|digital twin|scientific ml runtime|scientific machine learning|conservation-law|pnn/i, 'Physics-Constrained Surrogate & Digital Twin (3–6 wks)'],
+      [/rlvr|eval|benchmark/i, 'Scientific ML & Frontier Physics Evals'],
+      [/simulation|cfd|thermal|structural|verification|audit|mesh/i, 'Solver, Mesh & Multiphysics Verification (1–2 wks)'],
+      [/bayesian|uq|uncertainty|inference/i, 'Bayesian Inference / Uncertainty Quantification'],
+      [/academic|research|seminar|collaboration/i, 'Academic Research Collaboration / Seminar'],
+      [/within 2 weeks|immediate/i, 'Immediate (within 2 weeks)'],
+      [/1.?3 months|1.?2 months|2.?4 weeks/i, '1–2 months']
+    ];
+    for (const [re, target] of rules) {
+      if (re.test(norm)) {
+        for (const o of sel.options) {
+          if (o.text === target) { sel.value = o.text; return true; }
+        }
+      }
+    }
+    return false;
+  }
+
+  function applyPreset(key, focusSummary = true) {
+    const p = PRESETS[key];
+    if (!p) return;
+    setSelectMatch(form.querySelector('[name="type"]'), p.type);
+    const stackEl = form.querySelector('[name="stack"]');
+    if (stackEl) stackEl.value = p.stack;
+    setSelectMatch(form.querySelector('[name="budget"]'), p.budget);
+    setSelectMatch(form.querySelector('[name="timeline"]'), p.timeline);
+    setSelectMatch(form.querySelector('[name="nda"]'), p.nda);
+    const sum = form.querySelector('[name="summary"]');
+    if (sum) sum.value = p.summary;
+    form.querySelectorAll('[data-brief-preset]').forEach(b => {
+      b.setAttribute('aria-pressed', String(b.dataset.briefPreset === key));
+    });
+    status.textContent = `Loaded "${p.label}" template. Add your name, email, and project details below.`;
+    if (focusSummary) {
+      const nameEl = form.querySelector('[name="name"]');
+      if (nameEl && !nameEl.value.trim()) nameEl.focus();
+      else if (sum) sum.focus();
+    }
+  }
+
+  form.querySelectorAll('[data-brief-preset]').forEach(btn => {
+    btn.addEventListener('click', () => applyPreset(btn.dataset.briefPreset, true));
+  });
+
+  /* Optional URL query prefill (e.g. from services.html / impact.html / rlvr.html) */
   try {
     const qp = new URLSearchParams(location.search);
-    if (qp.get('area')) {
-      const sel = form.querySelector('[name="type"]');
-      if (sel) [...sel.options].forEach(o => { if (o.text === qp.get('area')) sel.value = o.text; });
+    if (qp.get('preset') && PRESETS[qp.get('preset')]) {
+      applyPreset(qp.get('preset'), false);
     }
-    if (qp.get('timeline')) {
-      const tl = form.querySelector('[name="timeline"]');
-      if (tl) [...tl.options].forEach(o => { if (o.text === qp.get('timeline')) tl.value = o.text; });
-    }
+    if (qp.get('area')) setSelectMatch(form.querySelector('[name="type"]'), qp.get('area'));
+    if (qp.get('timeline')) setSelectMatch(form.querySelector('[name="timeline"]'), qp.get('timeline'));
     if (qp.get('summary')) {
       const sum = form.querySelector('[name="summary"]');
-      if (sum && !sum.value.trim()) sum.value = qp.get('summary');
+      if (sum) sum.value = qp.get('summary');
       status.textContent = 'Sprint profile prefilled below. Add your name, email, and send.';
     }
   } catch (e) {}
@@ -31,8 +137,7 @@
   document.querySelectorAll('[data-prefill-call]').forEach(btn => {
     btn.addEventListener('click', () => {
       const sum = form.querySelector('[name="summary"]');
-      const tl = form.querySelector('[name="timeline"]');
-      if (tl && !tl.value) tl.value = 'Within 2 weeks';
+      setSelectMatch(form.querySelector('[name="timeline"]'), 'Immediate (within 2 weeks)');
       if (sum && !sum.value.trim()) {
         sum.value = 'Requesting a 15-minute technical scoping call.\n\nProject context:\nPreferred days/times (CET): ';
       }

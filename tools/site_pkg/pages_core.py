@@ -908,7 +908,32 @@ def build_contact():
         <div>
           <form class="brief" id="inquire" data-brief data-to="{EMAIL}" data-endpoint="" aria-labelledby="brief-h" novalidate>
             <h2 class="subhead" id="brief-h">Technical Project &amp; Collaboration Intake</h2>
-            <p class="brief-note">Validates your scoping parameters client-side, generates an immediate structured confirmation summary, and routes cleanly via Gmail, Outlook, email app, or clipboard copy.</p>
+            <p class="brief-note">Pick a 1-click scoping template below or fill in your parameters. Validates client-side, generates an immediate structured confirmation summary, and routes cleanly via Gmail, Outlook, email app, or clipboard copy.</p>
+            <div class="brief-presets-wrap">
+              <span class="brief-presets-lbl">1-Click Engagement Brief Templates</span>
+              <div class="brief-presets" role="group" aria-label="1-click engagement brief templates">
+                <button type="button" class="brief-preset-card" data-brief-preset="pnn" aria-pressed="false">
+                  <span class="brief-preset-meta">3–6 Wks · €10k – €25k</span>
+                  <strong>Custom PNN Surrogate Sprint</strong>
+                  <span class="brief-preset-desc">Periastra PNN / Guard certified thermal, battery, or HTS surrogate</span>
+                </button>
+                <button type="button" class="brief-preset-card" data-brief-preset="rlvr" aria-pressed="false">
+                  <span class="brief-preset-meta">Milestone / Retainer · €25k+</span>
+                  <strong>Frontier AI RLVR Verifier Suite</strong>
+                  <span class="brief-preset-desc">Anti-gaming 5-gate Physical IPT &amp; TRL GRPO / Prime environments</span>
+                </button>
+                <button type="button" class="brief-preset-card" data-brief-preset="audit" aria-pressed="false">
+                  <span class="brief-preset-meta">1–2 Wks · €3k – €8k</span>
+                  <strong>CFD / Thermal / FEA Freelance Audit</strong>
+                  <span class="brief-preset-desc">GCI mesh-independence proof, CHT convergence &amp; solver patches</span>
+                </button>
+                <button type="button" class="brief-preset-card" data-brief-preset="research" aria-pressed="false">
+                  <span class="brief-preset-meta">Joint Paper / Seminar · Academic</span>
+                  <strong>Research Collaboration</strong>
+                  <span class="brief-preset-desc">Cosmology, string compactifications, JWST ML, or multiphysics</span>
+                </button>
+              </div>
+            </div>
             <div class="brief-grid">
               <label>Name &amp; Organisation<input name="name" type="text" autocomplete="organization" required placeholder="Full name and affiliation"></label>
               <label>Work / Academic Email<input name="email" type="email" autocomplete="email" required placeholder="name@organization.org"></label>
