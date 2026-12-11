@@ -29,7 +29,7 @@ LINKS = [l for l in profile["links"] if l.get("href")]
 OG_DEFAULT = "assets/og-card.png"
 ME_LINKS = "".join(f'\n  <link rel="me" href="{e(l["href"])}">' for l in LINKS if "search" not in l["href"])
 MAIL_LINK = '<a class="email-big" href="mailto:' + EMAIL + '?subject={subject}">' + EMAIL + '</a>'
-BUILD_DATE = __import__("datetime").datetime.now(__import__("datetime").timezone.utc).date().isoformat()
+BUILD_DATE = "2026-12-11"
 
 
 def project_href(slug, prefix=""):
@@ -840,7 +840,7 @@ def build_redirects():
 
 
 def build_sitemap():
-    pri = {"index.html": ("weekly", "1.0"), "rlvr.html": ("weekly", "0.99"), "lawbench.html": ("weekly", "0.98"), "services.html": ("monthly", "0.9"), "impact.html": ("monthly", "0.9"),
+    pri = {"index.html": ("weekly", "1.0"), "pnn.html": ("weekly", "0.99"), "rlvr.html": ("weekly", "0.99"), "lawbench.html": ("weekly", "0.98"), "services.html": ("monthly", "0.9"), "impact.html": ("monthly", "0.9"),
            "quantum-lab.html": ("weekly", "0.95"), "gpu-datacenter-physics.html": ("weekly", "0.95"),
            "quantum-cfd-ml.html": ("weekly", "0.95"), "fusion-mhd-ml.html": ("weekly", "0.95"),
            "research.html": ("monthly", "0.9"), "quantum-worlds.html": ("monthly", "0.9"),
