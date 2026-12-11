@@ -1020,7 +1020,8 @@
 @media (max-width: 980px) {
   .sol-hero-grid,
   .sol-wb-grid,
-  .sol-packages {
+  .sol-packages,
+  .sol-matrix-grid {
     grid-template-columns: minmax(0, 1fr);
   }
   .sol-kpi-row {
@@ -1041,11 +1042,81 @@
 @media (max-width: 600px) {
   .sol-kpi-row,
   .sol-sliders,
-  .sol-out-grid {
+  .sol-out-grid,
+  .sol-matrix-kpis {
     grid-template-columns: minmax(0, 1fr);
   }
   .sol-kpi-row > div {
     border-left: 0 !important;
     padding-left: 0 !important;
   }
+}
+
+/* Quantified Client Case Matrix (Periastra PNN, RLVR, Guard) */
+.sol-matrix-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+.sol-matrix-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.35rem;
+  background: var(--surface);
+  border: 1px solid var(--rule-2);
+  border-top: 2px solid var(--disk);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow-card);
+}
+.sol-matrix-card h3 {
+  font-size: 1.36rem;
+  line-height: 1.2;
+  margin: .35rem 0 .35rem;
+  color: var(--ink);
+}
+.sol-matrix-domain {
+  font: 500 .78rem/1.35 var(--sans);
+  color: var(--disk);
+  margin: 0 0 .7rem;
+}
+.sol-matrix-kpis {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .65rem;
+  margin: 0 0 .8rem;
+  padding: .75rem 0;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+.sol-matrix-kpis div {
+  display: grid;
+  gap: .15rem;
+}
+.sol-matrix-kpis dt {
+  font: 400 .72rem/1.3 var(--sans);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--ink-3);
+}
+.sol-matrix-kpis dd {
+  margin: 0;
+  font: 600 .98rem/1.25 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+.sol-matrix-kpis dd.is-gold {
+  color: var(--disk);
+}
+.sol-matrix-kpis dd.is-risk {
+  color: var(--ink-2);
+}
+.sol-matrix-outcome {
+  margin: 0;
+  font: 400 .92rem/1.55 var(--sans);
+  color: var(--ink-2);
 }

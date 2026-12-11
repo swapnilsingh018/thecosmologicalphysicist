@@ -42,8 +42,8 @@
   <script defer src="assets/v3/kinetics.js?v=00b66da4"></script>
   <script defer src="assets/v3/command-palette.js?v=dd66c92f"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
-  <link rel="stylesheet" href="assets/v3/solutions.css?v=8f2246c7">
-  <script defer src="assets/v3/solutions.js?v=5623f24b"></script>
+  <link rel="stylesheet" href="assets/v3/solutions.css?v=463acf29">
+  <script defer src="assets/v3/solutions.js?v=9911c781"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -100,6 +100,7 @@
         <a href="#live-uq">Live Bayesian MCMC</a>
         <a href="#flow-pipeline">End-to-End Signal Flow</a>
         <a href="#bridges">Research → P&amp;L</a>
+        <a href="#case-matrix">Periastra Case Matrix</a>
         <a href="#roi">12-Month Margin Model</a>
         <a href="#tracks">Engagement Tracks</a>
         <a href="#frontier-evals">Frontier AI Evals</a>
@@ -379,6 +380,70 @@
           </article></div>
       </section>
 
+      <section class="sol-section" id="case-matrix" aria-labelledby="h-matrix">
+        <div class="sol-sec-head">
+          <h2 id="h-matrix">Commercial Outcomes &amp; Quantified Client Case Matrix</h2>
+          <span class="sol-sec-tag">Periastra PNN · Periastra RLVR · Periastra Guard</span>
+        </div>
+        <p class="sol-intro">Measured failure elimination across hardware engineering, thermal-fluid simulation, and frontier AI post-training. Every figure below is audited in-repo against baseline MLPs, Soft-PINNs, and naive graders with reproducible test suites.</p>
+        <ul class="sol-matrix-grid">
+          <li class="sol-matrix-card">
+            <div>
+              <span class="sol-sec-tag">Certified Hybrid PNN · Apache-2.0</span>
+              <h3>Periastra PNN</h3>
+              <p class="sol-matrix-domain">AI Cold Plates · 16-Hi 3D-HBM4 · EV 4C Batteries · HTS Fusion Magnets</p>
+              <dl class="sol-matrix-kpis">
+                <div><dt>Periastra False Clears</dt><dd class="is-gold">0 / 200 (0.0%)</dd></div>
+                <div><dt>Soft-PINN / MLP Clears</dt><dd class="is-risk">43 / 200 (21.5%)</dd></div>
+                <div><dt>1st-Law Closure</dt><dd class="is-gold">7.60&times;10<sup>&minus;15</sup></dd></div>
+                <div><dt>Conformal Coverage</dt><dd>96.3% (95% target)</dd></div>
+              </dl>
+              <p class="sol-matrix-outcome">Eliminates silent out-of-distribution thermal and quench sign-offs that cause €50k–€250k+ prototype respins, routing wall-straddling queries automatically to exact FVM.</p>
+            </div>
+            <div class="actions" style="margin-top:.25rem">
+              <a class="btn btn-primary" href="contact.html?area=Scientific%20machine%20learning&amp;timeline=Within%202%20weeks&amp;summary=Scoping%20a%20Periastra%20PNN%20certified%20surrogate%20sprint%20(0%2F200%20false%20clearances).#inquire">Scope PNN Sprint</a>
+              <a class="btn" href="pnn.html">PNN Workbench</a>
+            </div>
+          </li>
+          <li class="sol-matrix-card">
+            <div>
+              <span class="sol-sec-tag">PyPI Live · pip install periastra-rlvr</span>
+              <h3>Periastra RLVR</h3>
+              <p class="sol-matrix-domain">Frontier AI Post-Training · TRL GRPO · Prime Intellect Verifiers</p>
+              <dl class="sol-matrix-kpis">
+                <div><dt>RLVR Hack Bypass</dt><dd class="is-gold">0 / 190 (0.0%)</dd></div>
+                <div><dt>Naive Grader Fooled</dt><dd class="is-risk">114 / 190 (60.0%)</dd></div>
+                <div><dt>Honest Reference Pass</dt><dd class="is-gold">90 / 90 (100%)</dd></div>
+                <div><dt>CPU Throughput</dt><dd>447.6 /s mean (1,236.6 /s peak)</dd></div>
+              </dl>
+              <p class="sol-matrix-outcome">Stops Goodhart reward-hacking collapse across 9 procedurally infinite physics &amp; engineering environments, protecting multi-node GPU post-training budgets with SHA-256 receipts.</p>
+            </div>
+            <div class="actions" style="margin-top:.25rem">
+              <a class="btn btn-primary" href="contact.html?area=AI%20evaluation%20and%20benchmark%20authoring&amp;timeline=Within%202%20weeks&amp;summary=Commissioning%20a%20Periastra%20RLVR%20anti-gaming%20physics%20verifier%20suite%20for%20GRPO.#inquire">Scope RLVR Suite</a>
+              <a class="btn" href="rlvr.html">RLVR Studio</a>
+            </div>
+          </li>
+          <li class="sol-matrix-card">
+            <div>
+              <span class="sol-sec-tag">Conservation Runtime · 646 FVM Runs</span>
+              <h3>Periastra Guard</h3>
+              <p class="sol-matrix-domain">Production PyTorch · OpenFOAM · Cryo-CFD · Fusion MHD · 32-Hi HBM</p>
+              <dl class="sol-matrix-kpis">
+                <div><dt>Max Thermal Leak</dt><dd class="is-gold">1.26&times;10<sup>&minus;13</sup>%</dd></div>
+                <div><dt>Raw Surrogate Leak</dt><dd class="is-risk">22.9% (41.8% Cryo)</dd></div>
+                <div><dt>2D MAC Divergence</dt><dd class="is-gold">2.7&times;10<sup>&minus;17</sup></dd></div>
+                <div><dt>OOD Escalation Recall</dt><dd>100.0% (94.7% ID cert)</dd></div>
+              </dl>
+              <p class="sol-matrix-outcome">Drop-in double-precision conservation projector and Mahalanobis/conformal firewall that wraps existing neural surrogates and emits cryptographic SHA-256 audit receipts.</p>
+            </div>
+            <div class="actions" style="margin-top:.25rem">
+              <a class="btn btn-primary" href="contact.html?area=Scientific%20machine%20learning&amp;timeline=Within%202%20weeks&amp;summary=Integrating%20Periastra%20Guard%20conservation%20runtime%20into%20our%20production%20ML%20pipeline.#inquire">Scope Guard Runtime</a>
+              <a class="btn" href="lawbench.html">Open LawBench</a>
+            </div>
+          </li>
+        </ul>
+      </section>
+
       <section class="sol-section" id="roi" aria-labelledby="h-roi">
         <div class="sol-sec-head">
           <h2 id="h-roi">12-Month Profit &amp; Engineering Capacity Simulator</h2>
@@ -519,12 +584,16 @@
           <h2 id="h-evals">Frontier AI Labs: Verifiable Physics Benchmark Standard</h2>
           <span class="sol-sec-tag">For reasoning-model post-training, evals &amp; scientific coding tracks</span>
         </div>
-        <p class="sol-intro">Modern reasoning models stall on problems that demand simultaneous symbolic field-theory manipulation, gauge/regularization discipline, and executable numerical convergence tests. Every benchmark task I author ships with deterministic ground-truth checks.</p>
+        <p class="sol-intro">Modern reasoning models stall on problems that demand simultaneous symbolic field-theory manipulation, gauge/regularization discipline, and executable numerical convergence tests — or exploit naive scalar graders via shortcuts. Powered by <a href="rlvr.html">Periastra RLVR</a> (<code>0 / 190</code> red-team bypasses vs. <code>114 / 190</code> fooling naive graders), every benchmark task ships with 5-gate Physical IPT and deterministic ground-truth checks.</p>
         <ul class="sol-pillars">
-          <li><div class="big-num">SymPy → C++</div><h3>Adversarial Derivation Traps</h3><p>Tasks across QFT beta functions, covariant GUP phase space, and GR perturbations designed specifically to catch subtle gauge, factor-of-two, and boundary-condition hallucinations.</p></li>
+          <li><div class="big-num">0 / 190</div><h3>Anti-Gaming 5-Gate RLVR</h3><p>AST sandboxing, isolated <code>python -I</code> subprocesses, conservation zero-gates, and Buckingham-Π Physical IPT reduce reward-hacking bypasses from 60.0% to 0.0% at 448/s CPU throughput.</p></li>
           <li><div class="big-num">Exact</div><h3>Symbolic-to-Numerical Verification</h3><p>Analytical closed forms cross-checked numerically to arbitrary precision alongside finite-difference / RK4 / FVM unit tests so graders run deterministically in CI.</p></li>
           <li><div class="big-num">R-hat &le; 1.01</div><h3>Published Audit Discipline</h3><p>Full-stack execution across theoretical derivations, automated benchmark harnesses, and statistical convergence diagnostics aligned with peer-review standards.</p></li>
         </ul>
+        <div class="actions" style="margin-top:1.35rem">
+          <a class="btn btn-primary" href="rlvr.html">Open Periastra RLVR Studio</a>
+          <a class="btn" href="contact.html?area=AI%20evaluation%20and%20benchmark%20authoring&amp;timeline=Within%202%20weeks&amp;summary=Commissioning%20a%20Periastra%20RLVR%20verifier%20suite%20or%20private%20physics%20holdout%20eval.#inquire">Scope RLVR / Eval Suite</a>
+        </div>
       </section>
 
       <section class="sol-section" id="specimens" aria-labelledby="h-spec">
