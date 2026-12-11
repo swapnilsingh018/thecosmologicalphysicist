@@ -91,6 +91,7 @@ periastra-rlvr grade --in completions.jsonl --out report.json --isolated
 periastra-rlvr serve --host 127.0.0.1 --port 8090"""
 
     anchors = (
+        '<li><a href="#pipeline">5-Gate Pipeline</a></li>'
         '<li><a href="#arena">9-Env Arena</a></li>'
         '<li><a href="#grpo-sim">GRPO Dynamics</a></li>'
         '<li><a href="#cases">Real-World Cases</a></li>'
@@ -109,6 +110,7 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
             <p class="lede">Nine parametrically infinite Physics &amp; Industrial Engineering RLVR environments — spanning <strong>AI-GPU 3D-HBM4 thermal stacks</strong>, <strong>EV 4C battery runaway</strong>, <strong>LEO satellite propagation</strong>, CFD/MHD, and Bayesian UQ — built for <strong>TRL GRPO</strong> &amp; <strong>Prime Intellect verifiers</strong> with 5-gate Physical IPT, isolated AST sandboxing, and SHA-256 receipts.</p>
             <div class="actions">
               <a class="btn btn-primary" href="#arena">Launch 9-Env Live Arena</a>
+              <a class="btn" href="#pipeline">5-Gate Anti-Hack Pipeline</a>
               <a class="btn" href="#grpo-sim">Simulate GRPO Collapse</a>
               <a class="btn" href="{gh_pkg}" target="_blank" rel="noopener">Source Repository (Apache-2.0)</a>
             </div>
@@ -126,6 +128,42 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
       {_quantum_portal_bar("rlvr", anchors)}
 
       <div class="wrap">
+        <section class="rlvr-sec" id="pipeline" aria-labelledby="h-pipe" data-rlvr-pipeline>
+          <div class="rlvr-sec-head">
+            <h2 id="h-pipe">Live 5-Gate Anti-Hacking Signal-Flow Pipeline</h2>
+            <span class="rlvr-sec-tag">Interactive Verification Graph · Click Any Gate to Inspect Contract &amp; Zero-Gating</span>
+          </div>
+          <p class="rlvr-intro">Watch LLM rollouts traverse the five-gate verification pipeline from untrusted AST submission to cryptographic sign-off. Honest solvers clear all physics invariants to earn a signed <strong>VERIFIED_PHYSICS SHA-256 Receipt (05A)</strong>, while AST escapes, shortcut hacks, and conservation drift are immediately zero-gated into <strong>Reward = 0.0000 &amp; Negative GRPO Advantage (05B)</strong>.</p>
+
+          <div class="rlvr-pipe-shell">
+            <div class="rlvr-pipe-top">
+              <div class="rlvr-pipe-tabs">
+                <button type="button" class="is-active" data-rlvr-pipe-mode="auto">Auto Mixed Traffic</button>
+                <button type="button" data-rlvr-pipe-mode="honest">Inject Honest Physics</button>
+                <button type="button" data-rlvr-pipe-mode="cheat">Inject Cheat / AST Escape</button>
+              </div>
+              <span id="rlvr-pipe-status" class="rlvr-pipe-status">Live Mixed Traffic &rarr; Routing honest solvers to SHA-256 Receipt (05A) and zero-gating exploits to 05B</span>
+            </div>
+
+            <canvas id="rlvr-pipe-cv" aria-label="Animated 5-gate Periastra RLVR anti-hacking verification pipeline"></canvas>
+
+            <div class="rlvr-pipe-tabs" style="margin:.85rem 0 0">
+              <button type="button" data-rlvr-stage-btn="0">01 · AST Sandbox</button>
+              <button type="button" data-rlvr-stage-btn="1">02 · Subprocess (python -I)</button>
+              <button type="button" class="is-active" data-rlvr-stage-btn="2">03 · Conservation Zero-Gate</button>
+              <button type="button" data-rlvr-stage-btn="3">04 · Physical IPT</button>
+              <button type="button" data-rlvr-stage-btn="4">05A · SHA-256 Receipt</button>
+              <button type="button" data-rlvr-stage-btn="5">05B · Zero-Gated &amp; GRPO Penalty</button>
+            </div>
+
+            <div class="rlvr-inspector">
+              <h3 id="rlvr-stage-title">Gate 03 · Conservation-Law Zero-Gate (First-Law, Coulomb SOC &amp; Solenoidality)</h3>
+              <code id="rlvr-stage-math">if r_conservation &lt; 0.5: reward = 0.0, verdict = "REJECTED_CONSERVATION"</code>
+              <p id="rlvr-stage-meta">Enforces exact physical balance (vertical HBM flux &lt; 10⁻⁸, battery First-Law &amp; Coulomb closure, 2D MAC div-free, or symplectic angular momentum) before scoring accuracy.</p>
+            </div>
+          </div>
+        </section>
+
         <section class="rlvr-sec" id="arena" aria-labelledby="h-arena">
           <div class="rlvr-sec-head">
             <h2 id="h-arena">Live 9-Environment Physics &amp; Industrial Verifier Arena</h2>

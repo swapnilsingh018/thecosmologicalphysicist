@@ -595,3 +595,90 @@
   }
   .rlvr-arena { padding: .95rem; }
 }
+
+/* Live 5-Gate Anti-Hacking Signal-Flow Pipeline */
+.rlvr-pipe-shell {
+  background: var(--surface-solid);
+  border: 1px solid var(--rule-2);
+  border-radius: 2px;
+  padding: 1.15rem;
+}
+.rlvr-pipe-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .75rem 1.25rem;
+  margin-bottom: .8rem;
+}
+.rlvr-pipe-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+.rlvr-pipe-tabs button {
+  appearance: none;
+  font: 500 .74rem/1.2 var(--mono);
+  padding: .44rem .76rem;
+  border-radius: 2px;
+  border: 1px solid var(--rule-2);
+  background: transparent;
+  color: var(--ink-2);
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.rlvr-pipe-tabs button:hover {
+  border-color: var(--disk);
+  color: var(--ink);
+}
+.rlvr-pipe-tabs button.is-active {
+  background: rgba(244, 190, 87, .16);
+  border-color: var(--disk);
+  color: var(--disk);
+}
+.rlvr-pipe-status {
+  font: 400 .76rem/1.4 var(--mono);
+  color: var(--ink-2);
+}
+#rlvr-pipe-cv {
+  width: 100%;
+  height: 290px;
+  display: block;
+  border-radius: 2px;
+  cursor: pointer;
+  border: 1px solid var(--rule);
+  background: #090807;
+}
+.rlvr-inspector {
+  margin-top: .9rem;
+  padding: .95rem 1.1rem;
+  border-radius: 2px;
+  background: var(--surface-2);
+  border: 1px solid var(--rule-2);
+  border-left: 2px solid var(--disk);
+}
+.rlvr-inspector h3 {
+  margin: 0 0 .35rem;
+  font: 500 .98rem/1.3 var(--serif);
+  color: var(--disk);
+}
+.rlvr-inspector code {
+  display: block;
+  font: 400 .76rem/1.45 var(--mono);
+  color: #6ee7b7;
+  background: #090807;
+  padding: .5rem .7rem;
+  border-radius: 2px;
+  border: 1px solid rgba(87, 191, 161, .28);
+  margin: .45rem 0;
+  overflow-x: auto;
+}
+.rlvr-inspector p {
+  margin: 0;
+  font: 400 .86rem/1.55 var(--sans);
+  color: var(--ink-2);
+}
+:root[data-theme="light"] .rlvr-inspector code {
+  background: #14110e;
+  color: #8ce5be;
+}
