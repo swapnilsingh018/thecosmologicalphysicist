@@ -1,0 +1,23 @@
+# Periastra Website Autopilot — Continuous Upgrade Backlog
+
+North Star:
+1. **Periastra Labs (Billion-Dollar Deep-Tech Positioning):** Obsidian-and-gold editorial craft, zero generic AI-blue slop, live dynamical workflows, mathematically exact simulations, verifiable benchmarks, and open-source + enterprise software clarity.
+2. **Freelance & Enterprise Advisory Conversion:** High-trust proof of work, transparent scoping paths, ROI clarity, frictionless project-brief handoffs, fast load times, and 100% CI / SEO / accessibility hygiene.
+
+---
+
+## Shipped Upgrades
+- [x] **#01 (`services.html` — Flagship Periastra Labs Enterprise Adapters & Software Proof Strip):** Added a 3-engine production software & enterprise adapter strip (`Periastra PNN`, `Periastra RLVR`, `Periastra Guard`) with verified metrics and 1-click pre-filled scoping handoffs into `contact.html#inquire`.
+
+---
+
+## Queued High-Impact Upgrades (Pick 1 Per Automated Run)
+- [ ] **#02 (`index.html` — Flagship Systems Strip & Enterprise Conversion Path):** Upgrade the homepage proof band so first-time visitors immediately see live links to `Periastra PNN`, `Periastra RLVR` (PyPI live), and `Periastra Guard` alongside the black-hole hero and Cold-Plate Twin, plus a crisp 1-click "Hire / Scope a Sprint" CTA.
+- [ ] **#03 (`rlvr.html` — Live Animated 5-Gate Anti-Hacking Signal-Flow Pipeline):** Bring `rlvr.html` to visual parity with `pnn.html` by adding an interactive animated 5-gate verification pipeline (AST Sandbox → Subprocess → Conservation Zero-Gate → Physical IPT → SHA-256 Receipt) with inject-honest vs inject-cheat traffic controls.
+- [ ] **#04 (`impact.html` — Commercial Outcomes & Quantified Client Case Matrix):** Integrate `Periastra PNN` (`0 / 200` vs `43 / 200` Soft-PINN) and `Periastra RLVR` (`0 / 190` vs `114 / 190` Naive Grader) into the Research-to-Profit commercial impact narrative.
+- [ ] **#05 (`contact.html` — Smart Engagement Preset Cards & Instant Brief Templates):** Add 1-click preset cards (`Custom PNN Surrogate Sprint`, `Frontier AI RLVR Verifier Suite`, `CFD / Thermal / FEA Freelance Audit`, `Research Collaboration`) that auto-populate the inquiry brief cleanly.
+- [ ] **#06 (`lawbench.html` — Interactive Workflow Switcher & Side-by-Side PyTorch/CLI Integration):** Add tabbed runnable workflows mirroring `pnn.html` so engineering leads can immediately see how `Periastra Guard` wraps existing PyTorch / OpenFOAM pipelines.
+- [ ] **#07 (`work.html` & `projects/*.html` — Commercial Impact & Methodology Audit):** Ensure every flagship project case study has tight executive takeaways, clean cross-links to relevant Periastra engines, and verified mobile layout.
+- [ ] **#08 (`about.html` & `research.html` — Founder & Principal Scientist Positioning):** Refine founder bio narrative to seamlessly unite University of Florence computational physics credibility, Periastra Labs software leadership, and industrial freelance availability.
+- [ ] **#09 (Site-Wide SEO, JSON-LD SoftwareApplication Schema & OpenGraph Audit):** Add structured `SoftwareApplication` JSON-LD for `Periastra PNN` and `Periastra RLVR`, verify all OG images/canonicals, and ensure `sitemap.xml` priorities match flagship pages.
+- [ ] **#10 (Mobile Viewport, Contrast, Accessibility & Asset Performance Sweep):** Audit responsive breakpoints (`375px`, `768px`, `1366px`), keyboard focus rings, ARIA labels, and canvas resize throttling across all interactive pages.

@@ -125,13 +125,53 @@ def build_services():
       <h1>{e(consulting["title"])}</h1>
       <p class="lede">{e(consulting["lede"])}</p>
       <div class="actions">
-        <a class="btn btn-primary" href="impact.html">Research to profit impact</a>
+        <a class="btn btn-primary" href="#flagship-engines">Enterprise Software &amp; Adapters</a>
         <a class="btn" href="#roi-calc">Simulation ROI calculator</a>
+        <a class="btn" href="impact.html">Research to profit impact</a>
         <button class="btn" type="button" onclick="window.print()">Print 2-page Capabilities Brief (PDF)</button>
       </div>
       <ul class="toc">{toc}</ul>
     </div></section>
     <div class="wrap">
+      <section class="section" id="flagship-engines" aria-labelledby="h-engines">
+        <div class="section-head"><h2 class="section-title" id="h-engines">Periastra Labs Production Software &amp; Custom Enterprise Adapters</h2><a class="text-link" href="lab.html">Explore Periastra Labs →</a></div>
+        <p style="color:var(--ink-2);max-width:74ch;margin:-.35rem 0 1.35rem">Beyond standalone consulting, Periastra Labs ships open-source, zero-dependency verification and physics-neural engines. Hire me to wrap your proprietary OpenFOAM, ANSYS, COMSOL, or frontier AI post-training stack inside these certified architectures—fully on-premise with SHA-256 audit trails.</p>
+        <ul class="three-col">
+          <li style="display:flex;flex-direction:column;justify-content:space-between;gap:.85rem">
+            <div>
+              <p style="font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#d49b54;margin:0 0 .35rem">Certified Hybrid PNN · Apache-2.0</p>
+              <h3 style="margin:0 0 .45rem">Periastra PNN Custom Surrogate Sprint</h3>
+              <p style="margin:0 0 .7rem">Wrap slow CFD/FEA/thermal solvers inside differentiable First-Law projection (&Pi;<sub>FVM</sub>), split-conformal error bounds, and automatic exact fallback. Verified at <strong>0 / 200</strong> unsafe false clearances (vs 43 / 200 for Soft-PINNs) and <strong>7.60&times;10<sup>&minus;15</sup></strong> max conservation error.</p>
+            </div>
+            <div class="actions" style="margin:0">
+              <a class="btn btn-primary" href="contact.html?area=Scientific%20ML%20and%20certified%20surrogates&amp;summary=Custom%20Periastra%20PNN%20certified%20surrogate%20adapter%20for%20our%20simulation%20solver.#inquire">Scope PNN Adapter →</a>
+              <a class="btn" href="pnn.html">Live Workbench</a>
+            </div>
+          </li>
+          <li style="display:flex;flex-direction:column;justify-content:space-between;gap:.85rem">
+            <div>
+              <p style="font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#d49b54;margin:0 0 .35rem">AI Post-Training RLVR · Live on PyPI</p>
+              <h3 style="margin:0 0 .45rem">Periastra RLVR Custom Verifier Environments</h3>
+              <p style="margin:0 0 .7rem">Bespoke parametrically infinite physics &amp; engineering RLVR environments for HuggingFace TRL GRPO and Prime Intellect post-training. Verified at <strong>0 / 190 (0.0%)</strong> red-team reward-hack rate vs <strong>114 / 190 (60.0%)</strong> fooling naive graders.</p>
+            </div>
+            <div class="actions" style="margin:0">
+              <a class="btn btn-primary" href="contact.html?area=AI%20RLVR%20physics%20verifiers&amp;summary=Custom%20anti-gaming%20physics%20RLVR%20environments%20for%20GRPO%20post-training.#inquire">Scope RLVR Suite →</a>
+              <a class="btn" href="rlvr.html">RLVR Studio</a>
+            </div>
+          </li>
+          <li style="display:flex;flex-direction:column;justify-content:space-between;gap:.85rem">
+            <div>
+              <p style="font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:#d49b54;margin:0 0 .35rem">Conservation Runtime · 646 Verified Cases</p>
+              <h3 style="margin:0 0 .45rem">Periastra Guard Runtime Integration</h3>
+              <p style="margin:0 0 .7rem">Drop-in double-precision conservation projectors (2D MAC curl <strong>2.7&times;10<sup>&minus;17</sup></strong>, Dykstra Debye enthalpy) and OOD escalation gates protecting your existing PyTorch / neural-operator deployments in production.</p>
+            </div>
+            <div class="actions" style="margin:0">
+              <a class="btn btn-primary" href="contact.html?area=Conservation-law%20ML%20runtime&amp;summary=Integrating%20Periastra%20Guard%20conservation%20projection%20into%20our%20production%20ML%20pipeline.#inquire">Scope Integration →</a>
+              <a class="btn" href="lawbench.html">Open LawBench</a>
+            </div>
+          </li>
+        </ul>
+      </section>
       <section class="section" id="roi-calc" aria-labelledby="h-roi">
         <div class="section-head"><h2 class="section-title" id="h-roi">Simulation ROI Estimator</h2><a class="text-link" href="impact.html#roi">12-month model</a></div>
         <div class="roi-shell" data-roi-calc>
