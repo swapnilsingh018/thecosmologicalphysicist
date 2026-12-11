@@ -8,11 +8,11 @@ North Star:
 
 ## Shipped Upgrades
 - [x] **#01 (`services.html` — Flagship Periastra Labs Enterprise Adapters & Software Proof Strip):** Added a 3-engine production software & enterprise adapter strip (`Periastra PNN`, `Periastra RLVR`, `Periastra Guard`) with verified metrics and 1-click pre-filled scoping handoffs into `contact.html#inquire`.
+- [x] **#02 (`index.html` — Flagship Systems Strip & Enterprise Conversion Path):** Added the `Periastra Labs · Production Engines` flagship systems strip to the homepage proof band with live links & verified metrics for `Periastra PNN`, `Periastra RLVR` (`pip install periastra-rlvr` PyPI live), and `Periastra Guard`, plus 1-click `Hire / Scope a Sprint` CTAs in the black-hole hero and proof band.
 
 ---
 
 ## Queued High-Impact Upgrades (Pick 1 Per Automated Run)
-- [ ] **#02 (`index.html` — Flagship Systems Strip & Enterprise Conversion Path):** Upgrade the homepage proof band so first-time visitors immediately see live links to `Periastra PNN`, `Periastra RLVR` (PyPI live), and `Periastra Guard` alongside the black-hole hero and Cold-Plate Twin, plus a crisp 1-click "Hire / Scope a Sprint" CTA.
 - [ ] **#03 (`rlvr.html` — Live Animated 5-Gate Anti-Hacking Signal-Flow Pipeline):** Bring `rlvr.html` to visual parity with `pnn.html` by adding an interactive animated 5-gate verification pipeline (AST Sandbox → Subprocess → Conservation Zero-Gate → Physical IPT → SHA-256 Receipt) with inject-honest vs inject-cheat traffic controls.
 - [ ] **#04 (`impact.html` — Commercial Outcomes & Quantified Client Case Matrix):** Integrate `Periastra PNN` (`0 / 200` vs `43 / 200` Soft-PINN) and `Periastra RLVR` (`0 / 190` vs `114 / 190` Naive Grader) into the Research-to-Profit commercial impact narrative.
 - [ ] **#05 (`contact.html` — Smart Engagement Preset Cards & Instant Brief Templates):** Add 1-click preset cards (`Custom PNN Surrogate Sprint`, `Frontier AI RLVR Verifier Suite`, `CFD / Thermal / FEA Freelance Audit`, `Research Collaboration`) that auto-populate the inquiry brief cleanly.

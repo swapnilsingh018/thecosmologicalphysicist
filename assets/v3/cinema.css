@@ -1847,3 +1847,119 @@ body::before {
 .recog-list.unnumbered li {
   grid-template-columns: minmax(0, 1fr);
 }
+
+/* Homepage Proof Band: Flagship Periastra Systems Strip & Enterprise Conversion */
+.flagship-strip {
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--rule);
+}
+.flagship-strip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+.flagship-eyebrow {
+  display: block;
+  font: 500 .72rem/1.3 var(--mono);
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--disk);
+  margin-bottom: .3rem;
+}
+.flagship-strip-head h2 {
+  font-family: var(--display);
+  font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+  line-height: 1.2;
+  color: var(--ink);
+  margin: 0;
+}
+.flagship-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+.flagship-item {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: .55rem;
+  height: 100%;
+  padding: 1.05rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-top: 2px solid var(--rule-2);
+  border-radius: var(--r-sm);
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color .18s ease, background-color .18s ease;
+}
+.flagship-item:hover {
+  border-color: var(--disk);
+  border-top-color: var(--disk);
+  background: var(--surface-2);
+  color: var(--ink);
+}
+.flagship-meta {
+  font: 500 .7rem/1.35 var(--mono);
+  letter-spacing: .05em;
+  text-transform: uppercase;
+  color: var(--disk);
+}
+.flagship-meta code {
+  font-family: var(--mono);
+  font-size: .7rem;
+  text-transform: none;
+  color: var(--ink);
+  background: var(--tint);
+  padding: .1rem .32rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
+}
+.flagship-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: .5rem;
+}
+.flagship-title-row strong {
+  font-family: var(--display);
+  font-size: 1.28rem;
+  font-weight: 400;
+  line-height: 1.2;
+  color: var(--ink);
+}
+.flagship-arrow {
+  font: 500 .82rem/1 var(--mono);
+  color: var(--disk);
+  transition: transform .18s ease;
+}
+.flagship-item:hover .flagship-arrow {
+  transform: translateX(3px);
+}
+.flagship-desc {
+  font-size: .95rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.flagship-stat {
+  margin-top: auto;
+  padding-top: .65rem;
+  border-top: 1px solid var(--rule);
+  font: 400 .74rem/1.45 var(--mono);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+}
+.flagship-stat b {
+  color: var(--ink);
+  font-weight: 500;
+}
+@media (max-width: 960px) {
+  .flagship-grid { grid-template-columns: minmax(0, 1fr); }
+}

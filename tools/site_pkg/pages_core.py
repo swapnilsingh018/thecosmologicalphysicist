@@ -21,6 +21,7 @@ def build_home():
           <div class="actions">
             <a class="btn btn-primary" href="research.html">All Research &amp; Papers</a>
             <a class="btn" href="lab.html">Periastra Labs</a>
+            <a class="btn" href="contact.html?area=Physics-Constrained%20Surrogate%20%26%20Digital%20Twin%20(3%E2%80%936%20wks)&amp;timeline=Immediate%20(within%202%20weeks)#inquire">Hire / Scope a Sprint</a>
           </div>
           <p class="cinema-hero-status"><strong>Florence, Italy</strong></p>
         </div>
@@ -28,10 +29,48 @@ def build_home():
       <a class="cinema-scroll-cue" href="#pillars">↓ Research Pillars &amp; Live Verification</a>
     </section>
 
-    <section class="band" aria-label="Verified research record and institutional affiliations">
+    <section class="band" aria-label="Verified research record, institutional affiliations, and Periastra Labs flagship systems">
       <div class="wrap">
         {metrics_band()}
         <div class="proof-affil"><strong>Institutional Record</strong><span>{e(affil_list)}</span></div>
+        <div class="flagship-strip" aria-labelledby="flagship-h">
+          <div class="flagship-strip-head">
+            <div>
+              <span class="flagship-eyebrow">Periastra Labs · Production Engines</span>
+              <h2 id="flagship-h">Verified Scientific AI &amp; Conservation Infrastructure</h2>
+            </div>
+            <div class="actions" style="margin-top:0">
+              <a class="btn btn-primary" href="services.html#flagship-engines">Hire / Scope a Sprint →</a>
+              <a class="btn" href="services.html#roi-calc">ROI Estimator</a>
+            </div>
+          </div>
+          <ul class="flagship-grid">
+            <li>
+              <a class="flagship-item" href="pnn.html">
+                <span class="flagship-meta">Certified Hybrid PNN · Apache-2.0</span>
+                <span class="flagship-title-row"><strong>Periastra PNN</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
+                <span class="flagship-desc">Differentiable First-Law projection (&Pi;<sub>FVM</sub>) and split-conformal error bounds across 4 multiphysics domains.</span>
+                <span class="flagship-stat"><b>0 / 200</b> unsafe clears (vs 43 / 200 Soft-PINN) · <b>7.60&times;10<sup>&minus;15</sup></b> closure</span>
+              </a>
+            </li>
+            <li>
+              <a class="flagship-item" href="rlvr.html">
+                <span class="flagship-meta">PyPI Live · <code>pip install periastra-rlvr</code></span>
+                <span class="flagship-title-row"><strong>Periastra RLVR</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
+                <span class="flagship-desc">9 parametrically infinite Physics &amp; Industrial RLVR environments for TRL GRPO &amp; Prime Intellect verifiers.</span>
+                <span class="flagship-stat"><b>0 / 190 (0.0%)</b> red-team hacks vs <b>114 / 190</b> naive · <b>448 /s</b></span>
+              </a>
+            </li>
+            <li>
+              <a class="flagship-item" href="lawbench.html">
+                <span class="flagship-meta">Conservation Runtime · 646 FVM Runs</span>
+                <span class="flagship-title-row"><strong>Periastra Guard</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
+                <span class="flagship-desc">Double-precision orthogonal &amp; MAC curl projectors, OOD conformal escalation gates, and SHA-256 receipts.</span>
+                <span class="flagship-stat"><b>2.7&times;10<sup>&minus;17</sup></b> MAC div · <b>1.26&times;10<sup>&minus;13</sup>%</b> max thermal leak</span>
+              </a>
+            </li>
+          </ul>
+        </div>
       </div>
     </section>
 
