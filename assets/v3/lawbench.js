@@ -2124,19 +2124,28 @@ Tamper test (1-bit flip)-> EXIT 2 [TAMPERED RECEIPT DETECTED]
 HTTP Sidecar Listening -> http://127.0.0.1:8080/v1/project`,
         },
         sidecar: {
-          steps: ['01 · Post Surrogate Array', '02 · Check Conformal Score', '03 · Auto-Trigger OpenFOAM', '04 · Archive ASME Receipt'],
-          code: `# Air-gapped CI / OpenFOAM sidecar verification hook
-curl -s http://127.0.0.1:8080/v1/project \\
+          steps: ['01 · Extract Surrogate Field', '02 · Post to Guard Sidecar', '03 · Trigger OpenFOAM on OOD', '04 · Sign & Verify in CI'],
+          code: `# 1. Start localhost Guard sidecar next to OpenFOAM / ANSYS / C++
+periastra-guard serve --host 127.0.0.1 --port 8080 &
+
+# 2. Project surrogate prediction & check enthalpy / y_min bounds
+curl -sf http://127.0.0.1:8080/v1/project \\
   -H "Content-Type: application/json" \\
-  -d '{"values":[28.4,31.2,34.8,38.5,41.0,42.1,39.6,35.2],"target_mean":46.85,"y_min":30.0}'`,
-          out: `HTTP/1.1 200 OK
+  -d '{"values":[28.4,31.2,34.8,38.5,41.0,42.1,39.6,35.2],"target_mean":46.85,"y_min":30.0}' \\
+  -o receipt.json
+
+# 3. Fail-closed gate: escalate to chtMultiRegionSimpleFoam if r_pre > q_hat
+periastra-guard verify receipt.json || ./openfoam/Allrun`,
+          out: `HTTP/1.1 200 OK (localhost sidecar · zero external deps)
 {
   "schema_version": "periastra.cert.v1",
+  "pre_residual": 11.25,
   "post_residual": 0.0,
   "y_min_respected": true,
   "status": "CERTIFIED",
   "sha256": "c914a87e03f2d55b..."
-}`,
+}
+CI Gate -> periastra-guard verify receipt.json [EXIT 0]`,
         },
       },
       'python'

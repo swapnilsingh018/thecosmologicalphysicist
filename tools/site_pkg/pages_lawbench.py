@@ -42,30 +42,6 @@ runtime = PhysicsFirewall(
 res = runtime.predict(query_x, constraint_b=b_enthalpy)
 assert res.certificate.verify()"""
 
-    torch_code = """import torch
-from periastra_guard.adapters import TorchDykstraAdmissibleLayer, TorchMACCurl2DLayer
-
-# Differentiable float64 conservation layer on GPU (disables fp16/bf16 autocast inside projection)
-proj = TorchDykstraAdmissibleLayer(A_flux, y_min=300.0).cuda()
-y_star = proj(y_hat_gpu, b_enthalpy)  # preserves exact autograd dy*/dy_hat
-
-# Non-periodic 2D staggered MAC curl (div_h(u, v) == 0 to float64 precision)
-curl2d = TorchMACCurl2DLayer(dx=0.0025, dy=0.0018).cuda()
-u_face, v_face = curl2d(psi_vertex, wall_mask=solid_mask)"""
-
-    cli_code = """# 1. Install locally with zero mandatory dependencies (Apache-2.0)
-pip install -e ./periastra-guard
-
-# 2. Project any predicted CSV/JSON field and emit a signed SHA-256 audit receipt
-periastra-guard audit --input predictions.csv --target-mean 46.85 --y-min 30.0 \\
-    --out guarded.csv --cert receipt.json
-
-# 3. Verify cryptographic integrity in CI/CD (exit 0 = valid, exit 2 = tampered)
-periastra-guard verify receipt.json
-
-# 4. Run zero-dependency localhost HTTP+JSON API for C++ / OpenFOAM / ANSYS / MATLAB
-periastra-guard serve --host 127.0.0.1 --port 8080"""
-
     pde_rows = "\n                ".join(
         f"<tr><td><strong>{e(b['name'])}</strong></td>"
         f"<td>{e(b['unconstrained_metric'])}</td>"
@@ -444,7 +420,7 @@ periastra-guard serve --host 127.0.0.1 --port 8080"""
           </div>
         </section>
 
-        <section class="lb-sec" aria-labelledby="sdk-h">
+        <section class="lb-sec" id="workflows" aria-labelledby="sdk-h">
           <div class="section-head">
             <h2 class="section-title" id="sdk-h">Production Package, GPU Layers &amp; CLI (periastra-guard v0.2.0)</h2>
             <a class="text-link" href="{gh_pkg}">Source &amp; 23/23 Verification Tests</a>
@@ -486,8 +462,9 @@ periastra-guard serve --host 127.0.0.1 --port 8080"""
             </div>
           </div>
           <div class="actions" style="margin-top:1rem">
-            <a class="btn btn-primary" href="{gh_pkg}">Inspect periastra-guard on GitHub</a>
-            <a class="btn" href="contact.html#inquire">Scope Technical Pilot</a>
+            <a class="btn btn-primary" href="contact.html?preset=pnn&amp;area=Physics-Constrained%20Surrogate%20%26%20Digital%20Twin%20(3%E2%80%936%20wks)&amp;summary=Integrating%20Periastra%20Guard%20conservation%20projection%20and%20conformal%20escalation%20into%20our%20PyTorch%20%2F%20OpenFOAM%20pipeline.#inquire">Scope Custom Guard Integration</a>
+            <a class="btn" href="{gh_pkg}">Inspect periastra-guard on GitHub</a>
+            <a class="btn" href="pnn.html">Compare with Periastra PNN</a>
           </div>
         </section>
 
@@ -498,13 +475,13 @@ periastra-guard serve --host 127.0.0.1 --port 8080"""
               <span class="lb-pane-kicker">Scientific &amp; Frontier Model Evaluation</span>
               <h3>Deterministic Multiphysics Verification Suites</h3>
               <p>Reproducible continuum and quantum physics sandboxes (CFD, cryogenic heat transfer, fusion MHD, stacked-silicon thermal design) scoring automated solvers strictly on conservation closure, mesh convergence, and bifurcation stability.</p>
-              <a class="text-link" href="contact.html#inquire">Scope an Evaluation Suite →</a>
+              <a class="text-link" href="contact.html?preset=rlvr&amp;area=Scientific%20ML%20%26%20Frontier%20Physics%20Evals&amp;summary=Scoping%20a%20deterministic%20multiphysics%20evaluation%20%26%20LawBench%20verification%20suite.#inquire">Scope an Evaluation Suite →</a>
             </article>
             <article class="lb-track">
               <span class="lb-pane-kicker">Hardware, Datacenter &amp; Energy Engineering</span>
               <h3>Conservation-Certified Surrogates &amp; Solver Audits</h3>
               <p>Integrate Periastra Guard around existing OpenFOAM, ANSYS, or PyTorch workflows with automated fallback routing, custom C++/CUDA projection kernels, and ASME V&amp;V 20 verification receipts.</p>
-              <a class="text-link" href="contact.html#inquire">Discuss a Technical Pilot →</a>
+              <a class="text-link" href="contact.html?preset=pnn&amp;area=Physics-Constrained%20Surrogate%20%26%20Digital%20Twin%20(3%E2%80%936%20wks)&amp;summary=Discussing%20a%20Periastra%20Guard%20pilot%20around%20our%20OpenFOAM%20%2F%20ANSYS%20%2F%20PyTorch%20workflow.#inquire">Discuss a Technical Pilot →</a>
             </article>
           </div>
         </section>
