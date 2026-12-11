@@ -8,11 +8,11 @@
       "tag": "Flagship · Certified Hybrid Physics Neural Network",
       "anim": "thermal",
       "title": "Periastra PNN — Flux-Exact Certified Neural Surrogates",
-      "summary": "Differentiable Hard Conservation Projection (Pi_FVM), Physics-Residual Split-Conformal Error Certificates, automatic exact-FVM fallback, and online active learning for 2D AI cold plates, 16-Hi 3D-HBM4 stacks, and EV 4C batteries.",
+      "summary": "Differentiable Hard Conservation Projection (Pi_FVM), Physics-Residual Split-Conformal Error Certificates, automatic exact-FVM fallback, and online active learning across 2D AI cold plates, 16-Hi 3D-HBM4 stacks, EV 4C batteries, and coupled nonlinear transient HTS fusion magnet quench PDEs.",
       "specs": [
         ["1st-Law Closure", "7.60×10⁻¹⁵ Max"],
-        ["Unsafe False Clears", "0 / 163 (0.0%)"],
-        ["OOD Active Learning", "100% → 0–15%"]
+        ["Unsafe False Clears", "0 / 200 (0.0%)"],
+        ["Soft-PINN False Clears", "43 / 200 (21.5%)"]
       ],
       "cta": "Launch PNN Workbench →",
       "href": "pnn.html"

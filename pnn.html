@@ -44,7 +44,7 @@
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
   <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=4b09a804">
   <link rel="stylesheet" href="assets/v3/rlvr.css?v=8621425b">
-  <script defer src="assets/v3/pnn.js?v=c5f1292a"></script>
+  <script defer src="assets/v3/pnn.js?v=734fdff4"></script>
     <style>
       .pnn-grid { display:grid; grid-template-columns: 320px 1fr; gap: 1.5rem; align-items:start; }
       @media (max-width: 960px) { .pnn-grid { grid-template-columns: 1fr; } }
@@ -88,17 +88,18 @@
           <div>
             <p class="rlvr-kicker">Periastra Labs · Certified Flux-Exact Hybrid Physics Neural Network</p>
             <h1>Periastra PNN</h1>
-            <p class="lede">Standard PINNs violate conservation by 15–21% and hallucinate silently out-of-distribution. <strong>Periastra PNN</strong> pairs differentiable <strong>Hard Conservation Projection (&Pi;<sub>FVM</sub>)</strong> with <strong>Physics-Residual Split-Conformal Error Certificates</strong>, automatic exact-FVM fallback, and online active learning — built for AI cold plates, 3D-HBM4 stacks, and EV 4C battery packs.</p>
+            <p class="lede">Standard PINNs violate conservation by 15–21% and hallucinate silently out-of-distribution. <strong>Periastra PNN</strong> pairs differentiable <strong>Hard Conservation Projection (&Pi;<sub>FVM</sub>)</strong> with <strong>Physics-Residual Split-Conformal Error Certificates</strong>, automatic exact-FVM fallback, and online active learning — verified across 4 industrial multiphysics domains including coupled nonlinear transient HTS fusion magnet quench PDEs.</p>
             <div class="actions">
-              <a class="btn btn-primary" href="#workbench">Launch Live 2D Cold-Plate Simulator</a>
-              <a class="btn" href="#benchmark">4-Way CPU Benchmark</a>
-              <a class="btn" href="https://github.com/swapnilsingh018/periastra-pnn" target="_blank" rel="noopener">GitHub Repository (Apache-2.0)</a>
+              <a class="btn btn-primary" href="#workbench">2D Cold-Plate Simulator</a>
+              <a class="btn" href="#hts-quench">Animated HTS Quench PDE</a>
+              <a class="btn" href="#benchmark">4-Domain Benchmark</a>
+              <a class="btn" href="https://github.com/swapnilsingh018/periastra-pnn" target="_blank" rel="noopener">GitHub (Apache-2.0)</a>
             </div>
           </div>
           <aside class="rlvr-kpi-card" aria-label="Verified 4-way CPU benchmark highlights">
             <dl>
               <div><dt>Max First-Law Conservation Error</dt><dd class="gold">7.60e-15 (vs 20.8% Soft-PINN)</dd></div>
-              <div><dt>Unsafe Thermal False Clearances</dt><dd class="gold">0 / 163 (0.0%)</dd></div>
+              <div><dt>Unsafe Thermal False Clearances</dt><dd class="gold">0 / 200 (0.0%)</dd></div>
               <div><dt>Empirical Split-Conformal Coverage</dt><dd>96.2% (target 95.0%)</dd></div>
               <div><dt>Active-Learning OOD Fallback Drop</dt><dd class="gold">100% &rarr; 0% (EV) &middot; 15% (HBM4)</dd></div>
             </dl>
@@ -186,13 +187,73 @@
         </div>
       </section>
 
+      <section class="rlvr-sec" id="hts-quench" aria-labelledby="h-hts" data-hts-quench-sim>
+        <div class="wrap">
+          <div class="rlvr-sec-head">
+            <h2 id="h-hts">Live Animated Dynamical PDE: Coupled HTS Fusion Magnet Quench &amp; Leidenfrost Boiling Cliff</h2>
+            <span class="rlvr-sec-tag">Real-Time Float64 Nonlinear Transient FVM + Debye C<sub>p</sub>(T) + REBCO Current Sharing + Inductive Dump ODE</span>
+          </div>
+          <p class="rlvr-intro">A stiff spatio-temporal multiphysics benchmark where Vanilla Soft-PINNs falsely clear <strong>30 / 37 (81.1%)</strong> catastrophic magnet burnouts and smear the sharp Minimum Quench Energy (MQE) phase bifurcation by <strong>84.9 K</strong>. Test all three physical regimes live below.</p>
+
+          <div class="pnn-grid">
+            <div class="pnn-ctrl">
+              <div class="pnn-presets">
+                <button type="button" data-hts-preset="submqe">Sub-MQE Recovery (31 K)</button>
+                <button type="button" data-hts-preset="controlled">Controlled Quench + Dump</button>
+                <button type="button" data-hts-preset="burnout">OOD Burnout Cliff (&gt;200 K)</button>
+              </div>
+              <label for="hts-i0"><span>Coil Operating Current I<sub>0</sub></span><strong id="hts-i0-val">665 A</strong></label>
+              <input id="hts-i0" type="range" min="480" max="740" step="5" value="665">
+              <label for="hts-b"><span>Background Field B</span><strong id="hts-b-val">16.5 T</strong></label>
+              <input id="hts-b" type="range" min="11.0" max="18.0" step="0.2" value="16.5">
+              <label for="hts-ep"><span>Disturbance Pulse E<sub>pulse</sub></span><strong id="hts-ep-val">4.8 MJ/m²</strong></label>
+              <input id="hts-ep" type="range" min="1.2" max="5.4" step="0.1" value="4.8">
+              <label for="hts-rd"><span>Dump Resistor R<sub>dump</sub></span><strong id="hts-rd-val">0.22 &Omega;</strong></label>
+              <input id="hts-rd" type="range" min="0.12" max="0.88" step="0.02" value="0.22">
+
+              <label for="hts-time"><span>Animation Time t</span><strong id="hts-time-val">0.00 s</strong></label>
+              <input id="hts-time" type="range" min="0" max="96" step="1" value="0">
+              <div class="pnn-presets" style="margin-top:.65rem;margin-bottom:0">
+                <button type="button" id="hts-play">Pause</button>
+                <button type="button" id="hts-reset">Restart Wave</button>
+              </div>
+
+              <dl class="pnn-stat" style="margin-top:1rem;padding-top:.75rem;border-top:1px solid rgba(212,155,84,.18)">
+                <dt>Boiling Regime</dt><dd id="hts-regime">—</dd>
+                <dt>Periastra Peak T<sub>max</sub></dt><dd id="hts-peak">—</dd>
+                <dt>Soft-PINN Peak</dt><dd id="hts-pinn-peak">—</dd>
+                <dt>Quench Front NZPV</dt><dd id="hts-nzpv">—</dd>
+                <dt>4-Slice 1st-Law Err</dt><dd id="hts-cons">—</dd>
+              </dl>
+            </div>
+
+            <div>
+              <div class="pnn-banner">
+                <span id="hts-route-badge" class="pnn-badge is-fb">EXACT_FALLBACK</span>
+                <span id="hts-route-reason" style="font-size:.86rem;color:var(--ink-2)">Solving coupled nonlinear transient HTS quench PDE...</span>
+              </div>
+              <div class="pnn-stage">
+                <div class="pnn-card">
+                  <h3>Travelling Quench Wave T(x, t)</h3>
+                  <canvas id="hts-cv-wave" width="380" height="310" aria-label="Animated spatial HTS quench wave"></canvas>
+                </div>
+                <div class="pnn-card">
+                  <h3>Coupled Hotspot T<sub>max</sub>(t) &amp; Dump Current I(t)</h3>
+                  <canvas id="hts-cv-phase" width="380" height="310" aria-label="Animated hotspot temperature and inductive coil current decay"></canvas>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section class="rlvr-sec" id="benchmark" aria-labelledby="h-bm">
         <div class="wrap">
           <div class="rlvr-sec-head">
             <h2 id="h-bm">Verified 4-Way Industrial CPU Benchmark</h2>
-            <span class="rlvr-sec-tag">360-Design Mixed In-Dist + 33% Unseen OOD Stress Sweep</span>
+            <span class="rlvr-sec-tag">480-Design Mixed In-Dist + 33% Unseen OOD Stress Sweep (4 Domains)</span>
           </div>
-          <p class="rlvr-intro">Measured directly via <code>periastra-pnn benchmark --domain all</code> with identical train/calibration/test/OOD splits across all 3 industrial domains.</p>
+          <p class="rlvr-intro">Measured directly via <code>periastra-pnn benchmark --domain all</code> with identical train/calibration/test/OOD splits across all 4 industrial domains.</p>
           <div class="rlvr-table-wrap">
             <table class="rlvr-table">
               <thead>
@@ -200,7 +261,7 @@
                   <th>Domain</th><th>Baseline</th><th class="num">Mean L&infin; Err</th><th class="num">Max L&infin; Err</th><th class="num">Max 1st-Law Cons. Err</th><th class="num">Unsafe False Clearances</th><th class="num">Conformal Cov.</th>
                 </tr>
               </thead>
-              <tbody><tr><td><strong>coldplate_2d_cht</strong><br><span style='color:var(--ink-3);font-size:.76rem'>AI Data Centers &amp; Liquid Cooling OEMs</span></td><td class=''><strong>Data MLP</strong></td><td class='num '>44.736 C</td><td class='num'>272.23 C</td><td class='num '>23.1%</td><td class='num rlvr-bad'>5 / 83</td><td class='num'>91.7%</td></tr><tr><td style='color:var(--ink-3)'>↳</td><td class=''><strong>Vanilla Soft-PINN</strong></td><td class='num '>45.369 C</td><td class='num'>284.32 C</td><td class='num '>20.8%</td><td class='num rlvr-bad'>3 / 83</td><td class='num'>90.0%</td></tr><tr><td style='color:var(--ink-3)'>↳</td><td class='rlvr-gold'><strong>Periastra Hybrid PNN</strong></td><td class='num rlvr-good'>0.388 C</td><td class='num'>2.12 C</td><td class='num rlvr-good'>7.16e-15</td><td class='num rlvr-good'>0 / 83</td><td class='num'>99.2%</td></tr><tr><td><strong>hbm4_3d_stack</strong><br><span style='color:var(--ink-3);font-size:.76rem'>AI Accelerators &amp; Semiconductor Packaging</span></td><td class=''><strong>Data MLP</strong></td><td class='num '>2.969 C</td><td class='num'>16.38 C</td><td class='num '>12.6%</td><td class='num rlvr-bad'>10 / 40</td><td class='num'>62.5%</td></tr><tr><td style='color:var(--ink-3)'>↳</td><td class=''><strong>Vanilla Soft-PINN</strong></td><td class='num '>2.928 C</td><td class='num'>16.10 C</td><td class='num '>13.5%</td><td class='num rlvr-bad'>10 / 40</td><td class='num'>61.7%</td></tr><tr><td style='color:var(--ink-3)'>↳</td><td class='rlvr-gold'><strong>Periastra Hybrid PNN</strong></td><td class='num rlvr-good'>0.012 C</td><td class='num'>0.89 C</td><td class='num rlvr-good'>1.68e-15</td><td class='num rlvr-good'>0 / 40</td><td class='num'>95.0%</td></tr><tr><td><strong>ev_battery_4c</strong><br><span style='color:var(--ink-3);font-size:.76rem'>EV Powertrain &amp; Battery Management Systems (BMS)</span></td><td class=''><strong>Data MLP</strong></td><td class='num '>6.623 K</td><td class='num'>52.42 K</td><td class='num '>15.5%</td><td class='num rlvr-good'>0 / 40</td><td class='num'>67.5%</td></tr><tr><td style='color:var(--ink-3)'>↳</td><td class=''><strong>Vanilla Soft-PINN</strong></td><td class='num '>7.826 K</td><td class='num'>54.87 K</td><td class='num '>14.9%</td><td class='num rlvr-good'>0 / 40</td><td class='num'>61.7%</td></tr><tr><td style='color:var(--ink-3)'>↳</td><td class='rlvr-gold'><strong>Periastra Hybrid PNN</strong></td><td class='num rlvr-good'>0.059 K</td><td class='num'>0.36 K</td><td class='num rlvr-good'>7.60e-15</td><td class='num rlvr-good'>0 / 40</td><td class='num'>97.5%</td></tr></tbody>
+              <tbody><tr><td><strong>coldplate_2d_cht</strong><br><span style='color:var(--ink-3);font-size:.76rem'>AI Data Centers &amp; Liquid Cooling OEMs</span></td><td class=''><strong>Data MLP</strong></td><td class='num '>44.736 C</td><td class='num'>272.23 C</td><td class='num '>23.1%</td><td class='num rlvr-bad'>5 / 83</td><td class='num'>91.7%</td></tr><tr><td style='color:var(--ink-3)'>↳</td><td class=''><strong>Vanilla Soft-PINN</strong></td><td class='num '>45.369 C</td><td class='num'>284.32 C</td><td class='num '>20.8%</td><td class='num rlvr-bad'>3 / 83</td><td class='num'>90.0%</td></tr><tr><td style='color:var(--ink-3)'>↳</td><td class='rlvr-gold'><strong>Periastra Hybrid PNN</strong></td><td class='num rlvr-good'>0.388 C</td><td class='num'>2.12 C</td><td class='num rlvr-good'>7.16e-15</td><td class='num rlvr-good'>0 / 83</td><td class='num'>99.2%</td></tr><tr><td><strong>hbm4_3d_stack</strong><br><span style='color:var(--ink-3);font-size:.76rem'>AI Accelerators &amp; Semiconductor Packaging</span></td><td class=''><strong>Data MLP</strong></td><td class='num '>2.969 C</td><td class='num'>16.38 C</td><td class='num '>12.6%</td><td class='num rlvr-bad'>10 / 40</td><td class='num'>62.5%</td></tr><tr><td style='color:var(--ink-3)'>↳</td><td class=''><strong>Vanilla Soft-PINN</strong></td><td class='num '>2.928 C</td><td class='num'>16.10 C</td><td class='num '>13.5%</td><td class='num rlvr-bad'>10 / 40</td><td class='num'>61.7%</td></tr><tr><td style='color:var(--ink-3)'>↳</td><td class='rlvr-gold'><strong>Periastra Hybrid PNN</strong></td><td class='num rlvr-good'>0.012 C</td><td class='num'>0.89 C</td><td class='num rlvr-good'>1.68e-15</td><td class='num rlvr-good'>0 / 40</td><td class='num'>95.0%</td></tr><tr><td><strong>ev_battery_4c</strong><br><span style='color:var(--ink-3);font-size:.76rem'>EV Powertrain &amp; Battery Management Systems (BMS)</span></td><td class=''><strong>Data MLP</strong></td><td class='num '>6.623 K</td><td class='num'>52.42 K</td><td class='num '>15.5%</td><td class='num rlvr-good'>0 / 40</td><td class='num'>67.5%</td></tr><tr><td style='color:var(--ink-3)'>↳</td><td class=''><strong>Vanilla Soft-PINN</strong></td><td class='num '>7.826 K</td><td class='num'>54.87 K</td><td class='num '>14.9%</td><td class='num rlvr-good'>0 / 40</td><td class='num'>61.7%</td></tr><tr><td style='color:var(--ink-3)'>↳</td><td class='rlvr-gold'><strong>Periastra Hybrid PNN</strong></td><td class='num rlvr-good'>0.059 K</td><td class='num'>0.36 K</td><td class='num rlvr-good'>7.60e-15</td><td class='num rlvr-good'>0 / 40</td><td class='num'>97.5%</td></tr><tr><td><strong>hts_quench_transient_pde</strong><br><span style='color:var(--ink-3);font-size:.76rem'>Fusion Energy Magnets (HTS REBCO) &amp; Cryogenic Systems</span></td><td class=''><strong>Data MLP</strong></td><td class='num '>59.359 K</td><td class='num'>298.62 K</td><td class='num '>7.3%</td><td class='num rlvr-bad'>28 / 37</td><td class='num'>97.5%</td></tr><tr><td style='color:var(--ink-3)'>↳</td><td class=''><strong>Vanilla Soft-PINN</strong></td><td class='num '>56.925 K</td><td class='num'>245.70 K</td><td class='num '>2.8%</td><td class='num rlvr-bad'>30 / 37</td><td class='num'>96.7%</td></tr><tr><td style='color:var(--ink-3)'>↳</td><td class='rlvr-gold'><strong>Periastra Hybrid PNN</strong></td><td class='num rlvr-good'>3.391 K</td><td class='num'>37.30 K</td><td class='num rlvr-good'>6.42e-15</td><td class='num rlvr-good'>0 / 37</td><td class='num'>97.5%</td></tr></tbody>
             </table>
           </div>
         </div>
