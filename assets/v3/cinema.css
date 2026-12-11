@@ -701,6 +701,118 @@ body::before {
 .case-toc li { margin: .35rem 0; }
 .case-toc a { font: 400 .78rem/1.3 var(--mono); text-decoration: none; color: var(--ink-2); letter-spacing: .04em; }
 .case-toc a:hover { color: var(--disk); }
+.card-takeaway {
+  font: 400 .94rem/1.48 var(--sans);
+  color: var(--ink-2);
+  margin: 0 0 .85rem;
+}
+.card-org {
+  font: 400 .84rem/1.4 var(--sans);
+  color: var(--ink-3);
+  margin: auto 0 0;
+  padding-top: .65rem;
+  border-top: 1px solid var(--rule);
+}
+.work-engines-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .85rem 1.5rem;
+  margin-top: 2rem;
+  padding: 1rem 1.2rem;
+  background: var(--surface);
+  border: 1px solid var(--rule-2);
+  border-left: 2px solid var(--disk);
+  border-radius: var(--r-sm);
+}
+.work-engines-copy {
+  display: grid;
+  gap: .2rem;
+}
+.work-engines-copy strong {
+  font: 500 .76rem/1.25 var(--mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--disk);
+}
+.work-engines-copy span {
+  font: 400 .9rem/1.45 var(--sans);
+  color: var(--ink-2);
+}
+.work-engines-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem .85rem;
+  font: 500 .82rem/1.3 var(--mono);
+}
+.work-engines-links a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule-2);
+  padding-bottom: .12rem;
+}
+.work-engines-links a:hover {
+  color: var(--disk);
+  border-color: var(--disk);
+}
+.case-exec-box {
+  margin: 0 0 2.25rem;
+  padding: 1.15rem 1.25rem;
+  background: var(--surface);
+  border: 1px solid var(--rule-2);
+  border-left: 2px solid var(--disk);
+  border-radius: var(--r-sm);
+}
+.case-exec-kicker {
+  display: block;
+  font: 500 .72rem/1.25 var(--mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--disk);
+  margin-bottom: .4rem;
+}
+.case-exec-box p {
+  margin: 0 0 .85rem;
+  font: 500 1.05rem/1.45 var(--sans);
+  color: var(--ink);
+}
+.case-engine-box {
+  margin: 2.75rem 0 0;
+  padding: 1.35rem 1.4rem;
+  background: var(--surface);
+  border: 1px solid var(--rule-2);
+  border-top: 2px solid var(--disk);
+  border-radius: var(--r-sm);
+}
+.case-engine-box h3 {
+  font-size: 1.32rem;
+  line-height: 1.25;
+  margin: 0 0 .45rem;
+  color: var(--ink);
+}
+.case-engine-box p {
+  margin: 0 0 1rem;
+  font: 400 .95rem/1.55 var(--sans);
+  color: var(--ink-2);
+}
+.case-engine-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.1rem;
+  margin-bottom: 1rem;
+  font: 500 .82rem/1.35 var(--mono);
+}
+.case-engine-links a {
+  color: var(--disk);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule-2);
+  padding-bottom: .1rem;
+}
+.case-engine-links a:hover {
+  color: var(--ink);
+  border-color: var(--disk);
+}
 .skills-note-box {
   border-top: 1px solid var(--rule-2);
   padding-top: 1.25rem;

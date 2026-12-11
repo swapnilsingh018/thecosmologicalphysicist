@@ -256,10 +256,12 @@ def results_list(p, cls="results"):
 def work_card(p, prefix=""):
     top = p["results"][0] if p.get("results") else None
     metric = f'<p class="card-metric"><span class="card-metric-val">{e(top[0])}</span> <span class="card-metric-lbl">{e(top[1])}</span></p>' if top else ""
+    takeaway = f'<p class="card-takeaway">{e(p["headline"])}</p>' if p.get("headline") else ""
     return f"""<li class="work-card"><a href="{project_href(p['slug'], prefix)}">
       <p class="card-kind">{e(FIELD_LABEL.get(p.get('kind'), ''))}</p>
       {metric}
       <h3>{e(p['title'])}</h3>
+      {takeaway}
       <p class="card-org">{e(p.get('institution') or p.get('role') or '')}</p>
     </a></li>"""
 

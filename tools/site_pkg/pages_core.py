@@ -305,6 +305,11 @@ def build_work():
     <section class="page-head"><div class="wrap">
       <h1>Work</h1>
       <p class="lede">Case studies from engineering labs, observatories and theory groups. Each one sets out the problem, the method and what came out of it, in numbers where possible.</p>
+      <div class="actions" style="margin-top:1.25rem">
+        <a class="btn btn-primary" href="services.html#flagship-engines">Periastra Software &amp; Adapters</a>
+        <a class="btn" href="impact.html#case-matrix">Commercial Impact Matrix</a>
+        <a class="btn" href="contact.html?preset=audit&amp;summary=Reviewing%20case%20studies%20and%20scoping%20a%20simulation%2C%20surrogate%2C%20or%20Bayesian%20engagement.#inquire">Scope Similar Work</a>
+      </div>
       <ul class="toc">{toc}</ul>
       <div class="filter-bar" data-filter-work>
         <div class="chips" role="group" aria-label="Filter case studies by field">{chips}</div>
@@ -316,7 +321,20 @@ def build_work():
         <p class="filter-count" data-filter-count aria-live="polite"></p>
       </div>
     </div></section>
-    <div class="wrap">{constellation_block()}{groups}
+    <div class="wrap">
+      <div class="work-engines-bar" aria-label="Periastra Labs production software">
+        <div class="work-engines-copy">
+          <strong>Periastra Labs · Production Engines</strong>
+          <span>These research and solver validations directly power our open-source and enterprise engineering stack.</span>
+        </div>
+        <div class="work-engines-links">
+          <a href="pnn.html">Periastra PNN →</a>
+          <a href="rlvr.html">Periastra RLVR →</a>
+          <a href="lawbench.html">Periastra Guard →</a>
+          <a href="coolops.html">Periastra CoolOps →</a>
+        </div>
+      </div>
+      {constellation_block()}{groups}
     </div>
     {cta_band()}
 """
@@ -411,6 +429,89 @@ def thermal_twin_benchmarks():
           <p><strong>Full archive:</strong> Browse the entire open-source workspace at <a href="https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/thermal-twin">github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/thermal-twin</a>.</p>"""
 
 
+def _project_engine_bridge(p):
+    slug = p["slug"]
+    kind = p.get("kind")
+    if slug == "thermal-digital-twin":
+        return {
+            "kicker": "Production Software Lineage · Periastra PNN, Guard & CoolOps",
+            "title": "Deployed as Periastra PNN, Periastra Guard & Periastra CoolOps",
+            "desc": "This C++17 / OpenFOAM / POD digital twin forms the empirical baseline for Periastra PNN (0 / 200 unsafe clears), Periastra Guard (646 FVM runs), and Periastra CoolOps.",
+            "links": [
+                ("../pnn.html", "Periastra PNN Workbench →"),
+                ("../lawbench.html", "Periastra Guard & LawBench →"),
+                ("../coolops.html", "Periastra CoolOps Control Room →"),
+                ("../impact.html#case-matrix", "Commercial Case Matrix →"),
+            ],
+            "cta_label": "Scope PNN / Thermal Twin Sprint",
+            "cta_href": "../contact.html?preset=pnn&area=Physics-Constrained%20Surrogate%20%26%20Digital%20Twin%20(3%E2%80%936%20wks)&summary=Scoping%20a%20conserved%20thermal%20digital%20twin%20or%20Periastra%20PNN%20surrogate%20sprint.#inquire",
+        }
+    if slug in ("battery-thermal-management",):
+        return {
+            "kicker": "Related Periastra Engines · EV Thermal & RLVR",
+            "title": "Accelerated with Periastra PNN & Verified by Periastra RLVR",
+            "desc": "Battery electro-thermal coupled CHT and 4C SEI thermal-runaway constraints map directly into Periastra PNN certified surrogates and the Periastra RLVR battery environment.",
+            "links": [
+                ("../pnn.html", "Periastra PNN Workbench →"),
+                ("../rlvr.html", "Periastra RLVR Studio →"),
+                ("../services.html#roi-calc", "Simulation ROI Estimator →"),
+            ],
+            "cta_label": "Scope Battery Thermal Sprint",
+            "cta_href": "../contact.html?preset=pnn&area=Physics-Constrained%20Surrogate%20%26%20Digital%20Twin%20(3%E2%80%936%20wks)&summary=Scoping%20high-power%20battery%20thermal%20management%20CFD%20or%20Periastra%20PNN%20surrogate.#inquire",
+        }
+    if slug in ("satellite-servicing", "deep-space-power"):
+        return {
+            "kicker": "Related Periastra Engines · Orbital & Aerospace Verification",
+            "title": "Connected to Periastra RLVR Symplectic & Kepler Verifiers",
+            "desc": "Multi-impulse orbital transfer and spacecraft energy budgets share first-principles symplectic and conservation invariants with the Periastra RLVR orbital environments.",
+            "links": [
+                ("../rlvr.html", "Periastra RLVR Studio →"),
+                ("../services.html#simulation", "Simulation & Verification Advisory →"),
+                ("../impact.html#case-matrix", "Commercial Case Matrix →"),
+            ],
+            "cta_label": "Scope Aerospace / RLVR Work",
+            "cta_href": "../contact.html?preset=audit&area=Solver%2C%20Mesh%20%26%20Multiphysics%20Verification%20(1%E2%80%932%20wks)&summary=Scoping%20aerospace%20simulation%2C%20trajectory%20verification%2C%20or%20RLVR%20environments.#inquire",
+        }
+    if kind == "engineering":
+        return {
+            "kicker": "Applied CFD, FEA & Multiphysics Advisory",
+            "title": "Turn Solver Verification into Production Margin",
+            "desc": "Pair Richardson GCI mesh independence and experimental/FEA validation with Periastra Guard conservation runtimes or custom OpenFOAM/ANSYS verification sprints.",
+            "links": [
+                ("../services.html#simulation", "CFD / FEA Verification Services →"),
+                ("../services.html#roi-calc", "Simulation ROI Estimator →"),
+                ("../lawbench.html", "Periastra Guard Runtime →"),
+            ],
+            "cta_label": "Scope CFD / FEA Audit",
+            "cta_href": "../contact.html?preset=audit&area=Solver%2C%20Mesh%20%26%20Multiphysics%20Verification%20(1%E2%80%932%20wks)&summary=Scoping%20a%201-2%20week%20CFD%2C%20thermal%2C%20or%20FEA%20verification%20audit.#inquire",
+        }
+    if kind == "data":
+        return {
+            "kicker": "Related Periastra Engines · Bayesian UQ & Scientific ML",
+            "title": "Calibration, Out-of-Field Generalization & Trust Gates",
+            "desc": "Out-of-field ML validation and multi-chain Bayesian inference methods translate directly to industrial fault inversion, conformal trust gating, and Periastra RLVR UQ verifiers.",
+            "links": [
+                ("../rlvr.html", "Periastra RLVR (Bayesian UQ) →"),
+                ("../impact.html#live-uq", "Live Bayesian MCMC Twin →"),
+                ("../services.html#inference", "Bayesian Inference Advisory →"),
+            ],
+            "cta_label": "Scope Bayesian / ML Pipeline",
+            "cta_href": "../contact.html?preset=research&area=Bayesian%20Inference%20%2F%20Uncertainty%20Quantification&summary=Scoping%20Bayesian%20inference%2C%20uncertainty%20quantification%2C%20or%20out-of-field%20ML%20validation.#inquire",
+        }
+    return {
+        "kicker": "Related Periastra Systems · Frontier Physics & RLVR Evals",
+        "title": "Analytical Derivation Rigor & Frontier AI Physics Verifiers",
+        "desc": "Exact stability-wall analysis, arbitrary-precision checks, and covariant perturbation pipelines inform Periastra RLVR verifiers and Quantum Worlds interactive monographs.",
+        "links": [
+            ("../rlvr.html", "Periastra RLVR Studio →"),
+            ("../quantum-worlds.html", "Quantum Worlds Monograph →"),
+            ("../impact.html#frontier-evals", "Frontier AI Physics Evals →"),
+        ],
+        "cta_label": "Propose Research / Eval Suite",
+        "cta_href": "../contact.html?preset=research&area=Academic%20Research%20Collaboration%20%2F%20Seminar&summary=Proposing%20a%20theoretical%20physics%20collaboration%20or%20frontier%20AI%20evaluation%20suite.#inquire",
+    }
+
+
 def build_projects():
     order = [p for p in PROJECTS if not p.get("href")]
     for i, p in enumerate(order):
@@ -437,6 +538,29 @@ def build_projects():
         nxt = order[(i + 1) % len(order)]
         tools = f'<div><dt>Methods and tools</dt><dd>{e(p["tools"])}</dd></div>' if p.get("tools") else ""
         repo_link = f'<div><dt>Source code</dt><dd><a href="{e(p["repo"])}">GitHub repository</a></dd></div>' if p.get("repo") else ""
+        method_tags = "".join(f"<li>{e(m)}</li>" for m in p.get("methods", []))
+        exec_box = ""
+        if p.get("headline") or method_tags:
+            exec_box = (
+                '<div class="case-exec-box" aria-label="Executive takeaway and methodology">'
+                '<span class="case-exec-kicker">Executive Takeaway &amp; Methodology</span>'
+                + (f'<p>{e(p["headline"])}</p>' if p.get("headline") else "")
+                + (f'<ul class="tags">{method_tags}</ul>' if method_tags else "")
+                + "</div>"
+            )
+        bridge = _project_engine_bridge(p)
+        bridge_links = "".join(f'<a href="{e(href)}">{e(lbl)}</a>' for href, lbl in bridge["links"])
+        bridge_box = f"""
+          <aside class="case-engine-box" aria-labelledby="h-bridge-{e(p['slug'])}">
+            <span class="case-exec-kicker">{e(bridge['kicker'])}</span>
+            <h3 id="h-bridge-{e(p['slug'])}">{e(bridge['title'])}</h3>
+            <p>{e(bridge['desc'])}</p>
+            <div class="case-engine-links">{bridge_links}</div>
+            <div class="actions" style="margin-top:0">
+              <a class="btn btn-primary" href="{e(bridge['cta_href'])}">{e(bridge['cta_label'])}</a>
+              <a class="btn" href="../work.html">All Case Studies</a>
+            </div>
+          </aside>"""
         body = f"""
     <section class="page-head case-head"><div class="wrap">
       <p class="crumb"><a href="../research.html">All Research</a> / <a href="../research.html#{'engineering' if kind == 'engineering' else ('astro' if kind == 'data' else 'theory')}">{e(FIELD_LABEL.get(kind, ''))}</a></p>
@@ -448,10 +572,12 @@ def build_projects():
     <div class="wrap project-body">
       <div class="article">
         <div class="main prose">
+          {exec_box}
           <h2 class="subhead" id="problem">Physical Problem &amp; Overview</h2>
           <p class="big">{e(p['summary'])}</p>
           {f'<h2 class="subhead" id="approach">Governing Equations &amp; Solver Approach</h2><ol class="steps">{steps}</ol>' if steps else ''}
           <div id="outputs">{outputs}</div>
+          {bridge_box}
           <nav class="project-nav" aria-label="Next case study"><span></span><a class="next" href="{nxt['slug']}.html"><span>Next case study</span><strong>{e(nxt['title'])}</strong></a></nav>
         </div>
         <aside class="margin">
@@ -459,6 +585,7 @@ def build_projects():
             <li><a href="#problem">Physical Problem</a></li>
             {'<li><a href="#approach">Equations &amp; Approach</a></li>' if steps else ''}
             {'<li><a href="#outputs">Validation &amp; Outputs</a></li>' if outputs else ''}
+            <li><a href="#h-bridge-{e(p['slug'])}">Periastra Systems &amp; Scope</a></li>
           </ul>
           <dl class="facts">{facts}{tools}{repo_link}</dl>
         </aside>
