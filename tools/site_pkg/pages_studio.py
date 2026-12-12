@@ -1,5 +1,6 @@
 """Builders for Periastra Studio (studio.html), Engineering Workbench Hub (workbench.html),
-and Air-Gapped Browser Engineering Tools (workbench/cfd-gci.html).
+and Air-Gapped Browser Engineering Tools (workbench/cfd-gci.html, workbench/openfoam-log.html,
+workbench/openfoam-generator.html).
 """
 
 from .common import *
@@ -409,6 +410,15 @@ def build_workbench():
         ("CFD / ASME V&V 20", "Roache 3-Grid CFD GCI & LaTeX Table Generator", "workbench/cfd-gci.html",
          "Exact Celik (2008) / Roache (1998) nonlinear fixed-point solver for general refinement ratios (r21 ≠ r32): computes p, Richardson continuum limit f_ext, GCI_fine %, asymptotic ratio, plot, and 1-click LaTeX table.",
          "ASME V&V 20 exact · Shareable URL · LaTeX export"),
+        ("OPENFOAM · AIR-GAPPED", "OpenFOAM Residual & Convergence Log Analyzer", "workbench/openfoam-log.html",
+         "Drag-and-drop any raw log.simpleFoam, log.pimpleFoam, or log.chtMultiRegionFoam locally in browser — plots Ux/Uy/Uz/p_rgh/h residuals on a log10 HiDPI canvas, flags pressure-velocity oscillation or stalling, and recommends fvSolution fixes.",
+         "100% local FileReader · SVG & JSON export · Zero upload"),
+        ("OPENFOAM · GENERATOR", "Browser-Side OpenFOAM chtMultiRegionFoam ZIP Generator", "workbench/openfoam-generator.html",
+         "Enter cold-plate dimensions, microchannel geometry, coolant (PG25 / DI Water), heat load, and flow rate — computes live Shah–London ΔP, Re, and ΔT and packages a complete runnable 9-file OpenFOAM case ZIP right in browser.",
+         "Pure JS PKZIP + CRC-32 · 9 OpenFOAM files · Live preview"),
+        ("DATA CENTERS · AIR-GAPPED", "BMS / Liquid-Cooling Telemetry First-Law & Fouling Auditor", "workbench/bms-auditor.html",
+         "Drop a local rack CSV (or load 5 CoolOps presets) to run PG25 First-Law closure, live Alduchov–Eskridge dew-point margin, swapped-RTD / stuck-sensor / flow-loss / °F-bar rejection, Theil–Sen Days-to-Thermal-Wall RUL, and WebCrypto SHA-256 signed JSON export.",
+         "100% local FileReader · CoolOps v0.8.0 checks · SHA-256 JSON"),
         ("AI DATA CENTERS", "CoolOps v0.6.1 3D WebGL CAD & 5-Lab OT Studio", "coolops.html",
          "Interactive 149-solid WebGL PBR cold plate, 10,000-case adversarial qualification explorer (Tests A–J), live Modbus-TCP/SQLite WAL fault lab, 1,000-trial Monte Carlo, and 5×5 OLS switchback IPMVP M&V.",
          "WebGL PBR · 14/14 Qualification Gates · 3.36 ms P99"),
@@ -418,12 +428,6 @@ def build_workbench():
     ]
 
     queued_tools = [
-        ("OPENFOAM · AIR-GAPPED", "OpenFOAM Residual & Convergence Log Analyzer",
-         "Drag-and-drop any raw log.simpleFoam / log.chtMultiRegionFoam locally in browser — instant Ux/Uy/Uz/p/h residual chart, oscillation detector, and fvSolution tuning guidance."),
-        ("OPENFOAM · GENERATOR", "Browser-Side OpenFOAM chtMultiRegionFoam ZIP Case Generator",
-         "Enter cold-plate dimensions, channel count, coolant, and heat flux — builds and downloads a complete runnable OpenFOAM case ZIP right in the browser."),
-        ("DATA CENTERS · AIR-GAPPED", "BMS / Liquid-Cooling Telemetry First-Law & Fouling Auditor",
-         "Drop a local rack CSV to run First-Law closure, detect swapped RTDs, frozen sensors, leaks/blockages, and estimate Days-to-Thermal-Wall with a signed PDF/JSON report."),
         ("THERMAL HARDWARE", "Microchannel Cold-Plate Designer + Parametric 2D CAD SVG",
          "Live Reynolds, Shah–London/Gnielinski Nu, Cu-11000 fin efficiency η_f, junction R_th, ΔP, and live parametric cross-section SVG export."),
         ("AI POST-TRAINING", "RLVR Reward-Hacking Stress-Tester & GRPO Verifier Builder",
@@ -632,6 +636,389 @@ def build_tool_cfd_gci():
         body,
         title="Roache 3-Grid CFD GCI & LaTeX Calculator | Periastra Workbench",
         description="Free browser-native float64 ASME V&V 20 / Roache (1998) 3-grid CFD mesh independence calculator with Richardson extrapolation, convergence plot, and LaTeX table generator.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_openfoam_log():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "Air-Gapped OpenFOAM Residual & Convergence Log Analyzer",
+                "path": "workbench/openfoam-log.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Zero-upload browser-local parser for OpenFOAM solver logs (log.simpleFoam, log.pimpleFoam, log.chtMultiRegionFoam) with log10 residual plotting, pressure-velocity oscillation detection, fvSolution tuning advice, and SVG/JSON export.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-openfoam-log.js?v={v("assets/v3/tool-openfoam-log.js")}"></script>'
+        + """
+  <style>
+    .of-wrap { padding: 4.2rem 0 3.5rem; }
+    .of-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .of-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .of-presets button, .of-pills button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .of-presets button.is-active, .of-pills button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .of-grid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 900px) { .of-grid { grid-template-columns: minmax(0, 1fr); } }
+    .of-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.1rem 1.2rem; min-width: 0; }
+    .of-drop {
+      border: 1.5px dashed rgba(212, 155, 84, .42); border-radius: 10px; padding: 1.2rem 1rem; text-align: center;
+      background: #090807; transition: border-color .16s, background .16s; margin-bottom: .9rem;
+    }
+    .of-drop.is-drag { border-color: #6ee7b7; background: rgba(87, 191, 161, .09); }
+    .of-drop p { margin: 0 0 .55rem; font-size: .84rem; color: var(--ink-2); }
+    .of-drop input[type=file] { max-width: 100%; font-family: var(--font-mono); font-size: .72rem; color: var(--ink-2); }
+    .of-fname { font-family: var(--font-mono); font-size: .7rem; color: #6ee7b7; margin: .45rem 0 0; word-break: break-word; }
+    .of-pill {
+      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .8rem;
+    }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .of-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .of-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .52rem .65rem; }
+    .of-kpis dt { font-family: var(--font-mono); font-size: .63rem; color: var(--ink-3); text-transform: uppercase; }
+    .of-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .9rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .of-pills { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .75rem; }
+    .of-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .95rem; }
+    .of-cv-wrap canvas { width: 100%; display: block; }
+    .of-advice { margin: .45rem 0 0; padding-left: 1.15rem; color: var(--ink-2); font-size: .85rem; line-height: 1.55; }
+    .of-advice li { margin-bottom: .4rem; }
+  </style>"""
+    )
+
+    body = """
+    <section class="of-wrap" data-of-log-tool>
+      <div class="wrap">
+        <p class="of-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · OPENFOAM · ZERO-UPLOAD PARSER</p>
+        <h1 style="margin:0 0 .55rem">OpenFOAM Residual &amp; Convergence Log Analyzer</h1>
+        <p class="lede" style="max-width:74ch">Drop any raw <code>log.simpleFoam</code>, <code>log.pimpleFoam</code>, or <code>log.chtMultiRegionFoam</code> file directly into your browser. Parses Initial/Final residuals and global continuity errors 100% locally via <code>FileReader</code>, detects pressure–velocity oscillations or stalled plateaus, recommends <code>fvSolution</code> fixes, and exports vector SVG + JSON audit logs.</p>
+
+        <div class="of-presets" role="group" aria-label="Load synthetic OpenFOAM solver log presets">
+          <button type="button" class="is-active" data-of-preset="converged">Preset: Converged CHT (&lt; 1e-6)</button>
+          <button type="button" data-of-preset="oscillating">Preset: Oscillating p_rgh–U Coupling</button>
+          <button type="button" data-of-preset="stalled">Preset: Stalled Plateau + Continuity Drift</button>
+        </div>
+
+        <div class="of-grid">
+          <div class="of-card">
+            <h2 style="font-size:1rem;margin:0 0 .75rem;color:#fbf5eb">Local Log Dropzone (Air-Gapped)</h2>
+            <div id="of-drop" class="of-drop">
+              <p>Drag &amp; drop a raw OpenFOAM solver log here, or pick a local file.</p>
+              <label for="of-file" class="sr-only">Choose local OpenFOAM log file</label>
+              <input id="of-file" type="file" accept=".log,.txt,*">
+              <p id="of-filename" class="of-fname">Sample: Converged chtMultiRegionFoam (160 iters)</p>
+            </div>
+
+            <div id="of-status-badge" class="of-pill is-ok">CONVERGED · RESIDUALS &lt; 1e-4</div>
+
+            <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:.4rem 0 .25rem">Diagnostic &amp; fvSolution Guidance</h3>
+            <ul id="of-advice" class="of-advice"></ul>
+
+            <div class="actions" style="margin-top:1.05rem">
+              <button type="button" class="btn btn-primary" id="of-export-svg">Export SVG Plot</button>
+              <button type="button" class="btn" id="of-export-json">Export JSON Audit</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="openfoam-generator.html">OpenFOAM Case ZIP Generator →</a>
+              <a class="btn" href="cfd-gci.html">Roache 3-Grid GCI →</a>
+            </div>
+          </div>
+
+          <div class="of-card">
+            <dl class="of-kpis">
+              <div><dt>Solved Fields</dt><dd id="of-out-fields">—</dd></div>
+              <div><dt>Parsed Lines</dt><dd id="of-out-lines">—</dd></div>
+              <div><dt>Worst Final Init</dt><dd id="of-out-worst" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Max Global Cont.</dt><dd id="of-out-cont">—</dd></div>
+            </dl>
+
+            <h2 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .45rem">Toggle Plotted Fields</h2>
+            <div id="of-field-pills" class="of-pills" role="group" aria-label="Toggle solved fields on residual chart"></div>
+
+            <div class="of-cv-wrap">
+              <canvas id="of-cv" width="640" height="285" aria-label="Log-scale OpenFOAM initial residuals plotted against solver iteration or physical time"></canvas>
+            </div>
+            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:0">AIR-GAPPED GUARANTEE · Parses <code>Solving for &lt;field&gt;, Initial residual = ...</code> and <code>time step continuity errors</code> strictly in client RAM. Nothing leaves your workstation.</p>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/openfoam-log.html",
+        body,
+        title="OpenFOAM Residual & Convergence Log Analyzer | Periastra Workbench",
+        description="Free zero-upload browser parser for OpenFOAM logs (simpleFoam, pimpleFoam, chtMultiRegionFoam) plotting residuals, flagging oscillation or stalling, and recommending fvSolution tuning.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_openfoam_generator():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "Browser-Side OpenFOAM chtMultiRegionFoam Cold-Plate ZIP Case Generator",
+                "path": "workbench/openfoam-generator.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Zero-dependency browser-side float64 thermophysics calculator and PKZIP builder generating a complete runnable 9-file OpenFOAM chtMultiRegionFoam cold-plate case ZIP.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-openfoam-gen.js?v={v("assets/v3/tool-openfoam-gen.js")}"></script>'
+        + """
+  <style>
+    .og-wrap { padding: 4.2rem 0 3.5rem; }
+    .og-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .og-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 1.25rem; align-items: start; margin-top: 1.25rem; }
+    @media (max-width: 920px) { .og-grid { grid-template-columns: minmax(0, 1fr); } }
+    .og-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .og-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem .75rem; }
+    .og-fields label { display: flex; flex-direction: column; gap: .24rem; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); }
+    .og-fields input, .og-fields select {
+      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .44rem .55rem;
+      color: #fbf5eb; font-family: var(--font-mono); font-size: .82rem; width: 100%;
+    }
+    .og-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; margin-bottom: .95rem; }
+    @media (max-width: 780px) { .og-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .og-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .6rem; }
+    .og-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); text-transform: uppercase; }
+    .og-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .og-tabs { display: flex; flex-wrap: wrap; gap: .38rem; margin-bottom: .75rem; }
+    .og-tabs button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .24); border-radius: 6px; padding: .35rem .6rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .68rem; cursor: pointer;
+    }
+    .og-tabs button.is-active { background: rgba(212, 155, 84, .22); border-color: #f4be57; color: #fff5dc; }
+    .og-pre {
+      background: #080706; border: 1px solid rgba(87, 191, 161, .3); border-radius: 8px; padding: .85rem .95rem;
+      font-family: var(--font-mono); font-size: .74rem; line-height: 1.52; color: #d8f5eb; overflow-x: auto; margin: 0;
+      min-height: 290px; white-space: pre;
+    }
+  </style>"""
+    )
+
+    body = """
+    <section class="og-wrap" data-of-gen-tool>
+      <div class="wrap">
+        <p class="og-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · OPENFOAM v2406 · PURE-JS PKZIP BUILDER</p>
+        <h1 style="margin:0 0 .55rem">Browser-Side OpenFOAM <code>chtMultiRegionFoam</code> ZIP Generator</h1>
+        <p class="lede" style="max-width:74ch">Enter microchannel cold-plate dimensions, working coolant (<code>PG25</code> or <code>DI Water</code>), heat load, and flow rate. Computes live <code>float64</code> inlet velocity, hydraulic diameter Reynolds number, Shah–London rectangular-duct pressure drop, and bulk enthalpy rise <code>&Delta;T = Q / (&dot;m c_p)</code> — then builds an authentic CRC-32 PKZIP archive containing 9 ready-to-run OpenFOAM files directly in your browser.</p>
+
+        <div class="og-grid">
+          <div class="og-card">
+            <h2 style="font-size:1rem;margin:0 0 .85rem;color:#fbf5eb">Cold-Plate &amp; Boundary Parameters</h2>
+            <div class="og-fields">
+              <label>Plate Length L (mm)
+                <input id="og-len" type="number" step="1" min="20" max="400" value="140">
+              </label>
+              <label>Plate Width W (mm)
+                <input id="og-wid" type="number" step="1" min="20" max="300" value="110">
+              </label>
+              <label>Microchannels N_ch
+                <input id="og-nch" type="number" step="1" min="10" max="300" value="84">
+              </label>
+              <label>Channel Width w_ch (mm)
+                <input id="og-wch" type="number" step="0.01" min="0.1" max="5" value="0.35">
+              </label>
+              <label>Fin Height H_fin (mm)
+                <input id="og-hfin" type="number" step="0.1" min="0.5" max="15" value="3.2">
+              </label>
+              <label>Heat Load Q (W)
+                <input id="og-qw" type="number" step="50" min="100" max="8000" value="2400">
+              </label>
+              <label>Coolant Flow (L/min)
+                <input id="og-lpm" type="number" step="0.1" min="0.4" max="20" value="3.6">
+              </label>
+              <label>Inlet Temp T_in (°C)
+                <input id="og-tin" type="number" step="0.5" min="10" max="55" value="24.0">
+              </label>
+              <label style="grid-column:1 / -1">Working Coolant
+                <select id="og-cool">
+                  <option value="pg25" selected>PG25 (25% Propylene Glycol / Water)</option>
+                  <option value="water">DI Water (Deionized Water)</option>
+                </select>
+              </label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="og-download-zip">Download OpenFOAM Case (.zip)</button>
+              <button type="button" class="btn" id="og-copy-file">Copy Active File</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="openfoam-log.html">Analyze Solver Log →</a>
+              <a class="btn" href="../coolops.html">CoolOps 3D CAD Studio →</a>
+            </div>
+          </div>
+
+          <div class="og-card">
+            <dl class="og-kpis">
+              <div><dt>Inlet u_in</dt><dd id="og-out-uin">—</dd></div>
+              <div><dt>Channel Re</dt><dd id="og-out-re" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Bulk &Delta;T</dt><dd id="og-out-dt">—</dd></div>
+              <div><dt>Channel &Delta;P</dt><dd id="og-out-dp">—</dd></div>
+              <div><dt>Base Flux q″</dt><dd id="og-out-qflux">—</dd></div>
+            </dl>
+
+            <h2 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .45rem">Inspect Generated Case Tree (9 Files)</h2>
+            <div id="og-file-tabs" class="og-tabs" role="tablist" aria-label="Select generated OpenFOAM case file to inspect"></div>
+            <pre id="og-code-preview" class="og-pre"></pre>
+            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">USAGE · Unzip locally and execute <code>chmod +x Allrun &amp;&amp; ./Allrun</code> inside any OpenFOAM v2212–v2412 shell. Zero server upload; PKZIP binary constructed client-side.</p>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/openfoam-generator.html",
+        body,
+        title="OpenFOAM chtMultiRegionFoam ZIP Case Generator | Periastra Workbench",
+        description="Free browser-side float64 thermophysics calculator and PKZIP generator creating runnable 9-file OpenFOAM chtMultiRegionFoam cold-plate cases with zero server upload.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_bms_auditor():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "Air-Gapped BMS & Liquid-Cooling Telemetry First-Law and Fouling Auditor",
+                "path": "workbench/bms-auditor.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Zero-upload browser-local float64 liquid-cooling rack CSV auditor computing PG25 First-Law closure, live dew-point margin, swapped-RTD/stuck-sensor/flow-loss/unit-error detection, Theil-Sen biofouling RUL, and WebCrypto SHA-256 signed reports.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-bms-auditor.js?v={v("assets/v3/tool-bms-auditor.js")}"></script>'
+        + """
+  <style>
+    .bms-wrap { padding: 4.2rem 0 3.5rem; }
+    .bms-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .bms-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .bms-presets button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .bms-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .bms-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 920px) { .bms-grid { grid-template-columns: minmax(0, 1fr); } }
+    .bms-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .of-drop {
+      border: 1.5px dashed rgba(212, 155, 84, .42); border-radius: 10px; padding: 1.15rem 1rem; text-align: center;
+      background: #090807; transition: border-color .16s, background .16s; margin-bottom: .9rem;
+    }
+    .of-drop.is-drag { border-color: #6ee7b7; background: rgba(87, 191, 161, .09); }
+    .of-drop p { margin: 0 0 .5rem; font-size: .84rem; color: var(--ink-2); }
+    .of-drop input[type=file] { max-width: 100%; font-family: var(--font-mono); font-size: .72rem; color: var(--ink-2); }
+    .of-fname { font-family: var(--font-mono); font-size: .7rem; color: #6ee7b7; margin: .45rem 0 0; word-break: break-word; }
+    .of-pill {
+      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .8rem;
+    }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .bms-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; margin-bottom: .9rem; }
+    @media (max-width: 780px) { .bms-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .bms-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .6rem; }
+    .bms-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); text-transform: uppercase; }
+    .bms-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .88rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .bms-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .bms-cv-wrap canvas { width: 100%; display: block; }
+    .bms-faults { margin: .4rem 0 0; padding-left: 1.1rem; color: var(--ink-2); font-size: .83rem; line-height: 1.55; }
+    .bms-faults li { margin-bottom: .4rem; }
+    .bms-sha {
+      background: #080706; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .52rem .68rem;
+      font-family: var(--font-mono); font-size: .68rem; color: #6ee7b7; word-break: break-all; margin-top: .75rem;
+    }
+  </style>"""
+    )
+
+    body = """
+    <section class="bms-wrap" data-bms-auditor>
+      <div class="wrap">
+        <p class="bms-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · PERIASTRA COOLOPS v0.8.0 · READ-ONLY ADVISORY</p>
+        <h1 style="margin:0 0 .55rem">BMS / Liquid-Cooling Telemetry First-Law &amp; Fouling Auditor</h1>
+        <p class="lede" style="max-width:76ch">Drop a local direct-liquid-cooling rack CSV (or inspect 5 built-in <code>Periastra CoolOps</code> scenarios) to audit PG25 First-Law closure <code>Q_cool = &dot;m c_p &Delta;T</code> vs. <code>P_IT</code>, live Alduchov–Eskridge dew-point margins, swapped RTDs, frozen sensors, flow loss, &deg;F/bar unit corruption, and Theil–Sen <strong>Days-to-Thermal-Wall</strong> RUL. 100% browser-local <code>float64</code> — zero server upload; <code>physical_facility_validated: false</code>.</p>
+
+        <div class="bms-presets" role="group" aria-label="Load liquid-cooling telemetry audit presets">
+          <button type="button" class="is-active" data-bms-preset="healthy">Healthy 120 kW GB200 Rack</button>
+          <button type="button" data-bms-preset="flow_loss">22% Flow Loss + Swapped RTD</button>
+          <button type="button" data-bms-preset="stuck_drift">Frozen RTD + +5.2 °C Drift</button>
+          <button type="button" data-bms-preset="fouling">Progressive Biofouling (RUL)</button>
+          <button type="button" data-bms-preset="unit_error">Corrupted °F / bar Units</button>
+        </div>
+
+        <div class="bms-grid">
+          <div class="bms-card">
+            <h2 style="font-size:1rem;margin:0 0 .75rem;color:#fbf5eb">Local Rack Telemetry CSV (Air-Gapped)</h2>
+            <div id="bms-drop" class="of-drop">
+              <p>Drag &amp; drop a rack telemetry CSV here, or select a local file.</p>
+              <label for="bms-file" class="sr-only">Choose local rack CSV telemetry file</label>
+              <input id="bms-file" type="file" accept=".csv,.txt">
+              <p id="bms-filename" class="of-fname">Preset: Healthy 120 kW GB200 Rack (48 hourly rows)</p>
+            </div>
+
+            <div id="bms-status-badge" class="of-pill is-ok">HEALTHY · READ_ONLY_ADVISORY</div>
+
+            <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:.35rem 0 .25rem">CoolOps Stage 1 Fault &amp; Refusal Ledger</h3>
+            <ul id="bms-fault-list" class="bms-faults" aria-live="polite"></ul>
+
+            <div id="bms-sha" class="bms-sha">WebCrypto SHA-256: computing...</div>
+
+            <div class="actions" style="margin-top:.95rem">
+              <button type="button" class="btn btn-primary" id="bms-export-json">Export Signed JSON</button>
+              <button type="button" class="btn" id="bms-download-csv">Download Sample CSV</button>
+              <button type="button" class="btn" onclick="window.print()">Print / PDF</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="../coolops.html#terminal-stage">CoolOps 7-Stage Roadmap →</a>
+              <a class="btn" href="../contact.html?preset=coolops#inquire">Partner on Stage 3 Shadow →</a>
+            </div>
+          </div>
+
+          <div class="bms-card">
+            <dl class="bms-kpis">
+              <div><dt>Mean 1st-Law |Err|</dt><dd id="bms-out-fl">—</dd></div>
+              <div><dt>Peak Silicon</dt><dd id="bms-out-tj">—</dd></div>
+              <div><dt>Est. Fouling</dt><dd id="bms-out-foul">—</dd></div>
+              <div><dt>Wall RUL (85°C)</dt><dd id="bms-out-rul" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Min Dew Margin</dt><dd id="bms-out-dew" style="color:#6ee7b7">—</dd></div>
+            </dl>
+
+            <div class="bms-cv-wrap">
+              <canvas id="bms-cv" width="640" height="290" aria-label="Dual-panel liquid-cooling telemetry audit chart showing junction, HBM, supply, live dew-point temperatures, biofouling percentage, and First-Law error"></canvas>
+            </div>
+
+            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:0;line-height:1.55">REQUIRED CSV HEADERS · <code>timestamp, t_sup_c, t_out_c, flow_lpm, dp_kpa, t_j_c, t_hbm_c, p_it_kw, t_amb_c, rh_pct</code>. Zero silent defaults: missing columns, &deg;F temperatures, bar/Pa pressures, swapped RTDs, and frozen flatline sensors are rejected loudly in browser RAM. Nothing leaves your workstation.</p>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/bms-auditor.html",
+        body,
+        title="BMS & Liquid-Cooling Telemetry First-Law & Fouling Auditor | Periastra Workbench",
+        description="Free air-gapped browser float64 CSV auditor for liquid-cooled AI data centers: PG25 First-Law closure, live dew-point margins, swapped RTD / stuck sensor / flow-loss detection, biofouling RUL, and WebCrypto SHA-256 reports.",
         active="studio",
         og_image="assets/og-periastra.png",
         extra=extra,

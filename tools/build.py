@@ -16,7 +16,10 @@ from site_pkg.pages_pnn import build_pnn
 from site_pkg.pages_rlvr import build_rlvr
 from site_pkg.pages_quantum_worlds import build_quantum_lab, build_quantum_worlds
 from site_pkg.pages_solutions import build_solutions
-from site_pkg.pages_studio import build_studio, build_tool_cfd_gci, build_workbench
+from site_pkg.pages_studio import (
+    build_studio, build_tool_bms_auditor, build_tool_cfd_gci, build_tool_openfoam_generator,
+    build_tool_openfoam_log, build_workbench,
+)
 
 
 def main():
@@ -33,6 +36,9 @@ def main():
     build_studio()
     build_workbench()
     build_tool_cfd_gci()
+    build_tool_openfoam_log()
+    build_tool_openfoam_generator()
+    build_tool_bms_auditor()
     build_lawbench()
     build_coolops()
     build_pnn()
