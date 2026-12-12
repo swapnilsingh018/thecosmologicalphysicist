@@ -719,10 +719,11 @@ def build_research():
     body = f"""
     <section class="page-head"><div class="wrap">
       <h1>Complete Research &amp; Engineering Archive</h1>
-      <p class="lede">Research studies, computational solvers, peer-reviewed papers, arXiv preprints, and conference talks — {len(PROJECTS)} technical studies, {len(arts)} peer-reviewed articles, {len(pre)} preprints, {len(rev)} submitted manuscripts, and {len(talks)} talks ({M["citations_display"]} citations).</p>
+      <p class="lede">Research studies, computational solvers, peer-reviewed papers, arXiv preprints, and conference talks from the University of Florence and international collaborations — {len(PROJECTS)} technical studies, {len(arts)} peer-reviewed articles, {len(pre)} preprints, {len(rev)} submitted manuscripts, and {len(talks)} talks ({M["citations_display"]} citations).</p>
       <div class="actions">
         <a class="btn btn-primary" href="#publications">Jump to Publication Ledger ↓</a>
         <a class="btn" href="lab.html">Periastra Labs</a>
+        <a class="btn" href="services.html#flagship-engines">Engineering Advisory</a>
         <a class="btn" href="about.html">About</a>
       </div>
     </div></section>
@@ -773,6 +774,19 @@ def build_research():
 
       <section class="archive-sec" id="solvers" data-archive-part="solvers" aria-labelledby="h-arc-solvers">
         <div class="archive-head"><h2 id="h-arc-solvers">Open-Source Multiphysics &amp; SciML Research Codes</h2><span>Verified Computational Benchmarks · C++17 / OpenFOAM / PyTorch</span></div>
+        <div class="work-engines-bar" style="margin-top:0;margin-bottom:1.25rem" aria-label="Periastra Labs production software">
+          <div class="work-engines-copy">
+            <strong>Periastra Labs · Production Software</strong>
+            <span>Benchmarks below underpin our Apache-2.0 verification engines and custom enterprise adapters.</span>
+          </div>
+          <div class="work-engines-links">
+            <a href="pnn.html">Periastra PNN →</a>
+            <a href="rlvr.html">Periastra RLVR →</a>
+            <a href="lawbench.html">Periastra Guard →</a>
+            <a href="coolops.html">Periastra CoolOps →</a>
+            <a href="services.html#flagship-engines">Scope Custom Adapter →</a>
+          </div>
+        </div>
         <ul class="archive-list">{''.join(render_study_row(p) for p in solver_list)}</ul>
       </section>
 
@@ -800,7 +814,8 @@ def build_research():
         <div class="archive-head"><h2 id="h-arc-notes">First-Principles Technical Notes</h2><span>Engineering &amp; Physics Essays</span></div>
         <ul class="archive-list">{essay_rows}</ul>
       </section>
-    </div>"""
+    </div>
+    {cta_band("Research Collaborations, Frontier Evals & Technical Advisory", "Open to joint cosmology and multiphysics papers, academic exchanges, and fixed-scope CFD, surrogate, or RLVR verification sprints from Florence (CET).")}"""
     page("research.html", body, title=f"Research & Publications | {NAME}", description="Complete research archive of Swapnil Kumar Singh: 25 theoretical physics, observational cosmology, mechanical engineering, and multiphysics studies alongside 33 peer-reviewed articles, preprints, and talks.", active="research",
          extra=(
              '\n  <script defer src="assets/v3/research-archive.js?v=' + v("assets/v3/research-archive.js") + '"></script>'
@@ -864,6 +879,8 @@ def build_publications():
 def build_about():
     bio = "".join(f"<p>{e(p)}</p>" for p in profile["bio"])
     now_items = profile["currently"] + [
+        {"label": "Periastra Labs", "text": "Founder & Principal Scientist (PNN, RLVR, Guard, CoolOps)", "href": "lab.html"},
+        {"label": "Advisory", "text": "Available for fixed-scope CFD, SciML & RLVR sprints (CET)", "href": "services.html#flagship-engines"},
         {"label": "Phone / Direct", "text": "+39 379 366 2325", "href": "tel:+393793662325"},
         {"label": "Email", "text": EMAIL, "href": f"mailto:{EMAIL}"},
     ]
@@ -898,9 +915,10 @@ def build_about():
     body = f"""
     <section class="page-head"><div class="wrap">
       <h1>About</h1>
-      <p class="lede">Computational Physicist &amp; Multiphysics Engineer in Florence — bridging continuum mechanical engineering (thermal/fluid transport) and theoretical physics (cosmology, field theory) into verifiable scientific computing.</p>
+      <p class="lede">Computational Physicist &amp; Multiphysics Engineer at the University of Florence and Founder of Periastra Labs — uniting early-universe cosmology, verifiable scientific AI software, and industrial CFD/thermal advisory.</p>
       <div class="actions">
-        <a class="btn btn-primary" href="research.html">All Research</a>
+        <a class="btn btn-primary" href="services.html#flagship-engines">Advisory &amp; Periastra Software</a>
+        <a class="btn" href="research.html">Research &amp; Papers</a>
         <a class="btn" href="lab.html">Periastra Labs</a>
         <a class="btn" href="contact.html#inquire">Contact</a>
       </div>
@@ -913,9 +931,11 @@ def build_about():
         <div class="about-grid">
           <figure class="portrait"><img src="assets/portrait-about.webp" width="1122" height="1402" alt="Portrait of {e(NAME)}"></figure>
           <div class="text">{bio}
-            <p>Rather than treating industrial simulation and theoretical physics as separate careers, I bring formal derivation rigor straight into production numerical software: coupled C++17 and OpenFOAM solvers verified to &lt; 10⁻⁸ discrete residuals, 0.05 ms POD-conserved surrogates that hold physical balance across operating envelopes, and multi-chain MCMC pipelines with calibrated 95% credible intervals.</p>
+            <p>As Founder &amp; Principal Scientist at <a href="lab.html">Periastra Labs</a>, I translate that dual mathematical and hardware background into open-source and enterprise verification software: <a href="pnn.html">Periastra PNN</a> (0 / 200 unsafe thermal false clearances, 7.60&times;10⁻¹⁵ First-Law closure), <a href="rlvr.html">Periastra RLVR</a> (PyPI-live anti-gaming verifiers blocking 190 / 190 red-team exploits), and <a href="lawbench.html">Periastra Guard</a> (audited across 646 FVM runs).</p>
+            <p>Alongside my research in Florence, I partner directly with hardware, datacenter, energy, and AI post-training teams on fixed-scope freelance sprints and technical advisory—delivering GCI-verified OpenFOAM/ANSYS audits, 0.05 ms conserved surrogates, Bayesian MCMC fault diagnostics, and custom RLVR environments with 100% client IP ownership.</p>
             <div class="actions">
-              <a class="btn btn-primary" href="research.html">Research &amp; Papers</a>
+              <a class="btn btn-primary" href="contact.html?preset=audit#inquire">Hire / Scope a Sprint</a>
+              <a class="btn" href="research.html">Research &amp; Papers</a>
               <a class="btn" href="lab.html">Periastra Labs</a>
               <a class="btn" href="private.html">Encrypted PI Dossier</a>
             </div>
