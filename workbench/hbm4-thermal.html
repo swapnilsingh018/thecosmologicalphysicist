@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" data-root-prefix="../" data-search-index="../assets/v3/search-index.json?v=2bd9afbb">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>16-Hi / 32-Hi HBM4 Coupled Thermal Runaway Solver | Periastra Workbench</title>
+  <meta name="description" content="Free browser float64 3D-HBM4 thermal-refresh continuation solver finding the exact Saddle-Node Thermal Runaway Fold Q_crit under Arrhenius leakage and JEDEC 2^(ΔT/10) refresh feedback.">
+  <meta name="author" content="Swapnil Kumar Singh">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#070606">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var t=localStorage.getItem("theme")||"dark";document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="canonical" href="https://www.swapnilsingh.co.in/workbench/hbm4-thermal.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Swapnil Kumar Singh">
+  <meta property="og:title" content="16-Hi / 32-Hi HBM4 Coupled Thermal Runaway Solver | Periastra Workbench">
+  <meta property="og:description" content="Free browser float64 3D-HBM4 thermal-refresh continuation solver finding the exact Saddle-Node Thermal Runaway Fold Q_crit under Arrhenius leakage and JEDEC 2^(ΔT/10) refresh feedback.">
+  <meta property="og:url" content="https://www.swapnilsingh.co.in/workbench/hbm4-thermal.html">
+  <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="16-Hi / 32-Hi HBM4 Coupled Thermal Runaway Solver | Periastra Workbench">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="16-Hi / 32-Hi HBM4 Coupled Thermal Runaway Solver | Periastra Workbench">
+  <meta name="twitter:description" content="Free browser float64 3D-HBM4 thermal-refresh continuation solver finding the exact Saddle-Node Thermal Runaway Fold Q_crit under Arrhenius leakage and JEDEC 2^(ΔT/10) refresh feedback.">
+  <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
+  <link rel="me" href="https://inspirehep.net/authors/2052015">
+  <link rel="me" href="https://orcid.org/0000-0003-1317-4563">
+  <link rel="me" href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">
+  <link rel="me" href="https://github.com/swapnilsingh018">
+  <link rel="me" href="https://www.linkedin.com/in/swapnilsingh018">
+  <link rel="icon" href="../assets/favicon.svg?v=7ab48177" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=012c5be0">
+  <link rel="preload" href="../assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../assets/v3/site.css?v=f83d684c" as="style">
+  <link rel="preload" href="../assets/v3/cinema.css?v=c688b3c7" as="style">
+  <link rel="stylesheet" href="../assets/v3/site.css?v=f83d684c">
+  <link rel="stylesheet" href="../assets/v3/kinetics.css?v=de326d41">
+  <link rel="stylesheet" href="../assets/v3/upgrades.css?v=0f1e9ff9">
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=c688b3c7">
+  <script defer src="../assets/v3/site.js?v=e0a1c94a"></script>
+  <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
+  <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
+  <script defer src="../assets/v3/inspire.js?v=81a2a0b2"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/workbench/hbm4-thermal.html#software", "name": "16-Hi / 32-Hi HBM4 Coupled Arrhenius Leakage & JEDEC Refresh Runaway Solver", "description": "Free zero-upload float64 K-tier 3D-HBM4 thermal-refresh continuation solver computing exact Saddle-Node Thermal Runaway Fold Q_crit, JEDEC 2^(ΔT/10) amplification, vertical tier gradients, and shareable URLs.", "url": "https://www.swapnilsingh.co.in/workbench/hbm4-thermal.html", "applicationCategory": "EngineeringApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "1.0.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
+  <script defer src="../assets/v3/tool-hbm4-thermal.js?v=5b64808b"></script>
+  <style>
+    .hm-wrap { padding: 4.2rem 0 3.5rem; }
+    .hm-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .hm-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .hm-presets button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .hm-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .hm-grid { display: grid; grid-template-columns: minmax(0, 345px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 920px) { .hm-grid { grid-template-columns: minmax(0, 1fr); } }
+    .hm-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .hm-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .62rem .72rem; }
+    .hm-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
+    .hm-fields input {
+      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
+      color: #fbf5eb; font-family: var(--font-mono); font-size: .8rem; width: 100%;
+    }
+    .hm-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .hm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .hm-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .hm-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); text-transform: uppercase; }
+    .hm-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .hm-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .hm-cv-wrap canvas { width: 100%; display: block; }
+    .of-pill {
+      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .8rem;
+    }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html">Swapnil Kumar Singh</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i><span>Menu</span></button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul><li><a href="../research.html">Research</a></li><li><a href="../lab.html">Periastra Labs</a></li><li><a href="../studio.html" aria-current="page">Studio</a></li><li><a href="../about.html">About</a></li><li class="cmd-trigger-item nav-util-start"><button class="cmd-trigger" type="button" data-open-cmdk aria-label="Search site, papers, and solvers (Command K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><kbd>⌘K</kbd></button></li><li class="theme-item"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme"><svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg><svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button></li><li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="../contact.html">Contact</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hm-wrap" data-hbm4-tool>
+      <div class="wrap">
+        <p class="hm-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · DIFFCOOL-3D · SADDLE-NODE BIFURCATION</p>
+        <h1 style="margin:0 0 .55rem">16-Hi / 32-Hi HBM4 Coupled Thermal Runaway Solver</h1>
+        <p class="lede" style="max-width:74ch">Solves the coupled nonlinear K-tier 3D-HBM vertical thermal network in browser <code>float64</code> — uniting <strong>Arrhenius leakage</strong> <code>exp[(E_a/k_B)(1/T_ref &minus; 1/T)]</code> and <strong>JEDEC <code>2<sup>(&Delta;T/10)</sup></code> refresh self-heating</strong>. Sweeps continuation equilibrium to pinpoint the exact Saddle-Node Thermal Runaway Fold <code>Q_crit</code> where no steady-state cooling solution exists.</p>
+
+        <div class="hm-presets" role="group" aria-label="Select 3D HBM thermal stack preset">
+          <button type="button" class="is-active" data-hbm-preset="hbm4_16hi">16-Hi HBM4 Nominal (56 W)</button>
+          <button type="button" data-hbm-preset="hbm4_32hi">32-Hi Next-Gen HBM (72 W)</button>
+          <button type="button" data-hbm-preset="hbm3e_12hi">12-Hi HBM3E Production</button>
+          <button type="button" data-hbm-preset="edge_runaway">24-Hi Past Fold Wall (Runaway Test)</button>
+        </div>
+
+        <div class="hm-grid">
+          <div class="hm-card">
+            <h2 style="font-size:1rem;margin:0 0 .85rem;color:#fbf5eb">Stack &amp; Packaging Parameters</h2>
+            <div class="hm-fields">
+              <label>DRAM Tiers (K-Hi)<input id="hbm-tiers" type="number" step="4" min="4" max="36" value="16"></label>
+              <label>DRAM Stack Q (W)<input id="hbm-qstack" type="number" step="2" min="5" max="150" value="42"></label>
+              <label>Base Logic Die Q (W)<input id="hbm-qbase" type="number" step="1" min="1" max="50" value="14"></label>
+              <label>Cold-Plate T_cool (°C)<input id="hbm-tcool" type="number" step="1" min="15" max="55" value="32"></label>
+              <label>Top Cold-Plate R_cp (K/W)<input id="hbm-rcp" type="number" step="0.02" min="0.1" max="1.2" value="0.35"></label>
+              <label>Inter-Tier TSV R_tsv (K/W)<input id="hbm-rtier" type="number" step="0.005" min="0.01" max="0.25" value="0.045"></label>
+              <label>Base Leakage Share (%)<input id="hbm-leak" type="number" step="1" min="2" max="45" value="16"></label>
+              <label>Arrhenius E_a (eV)<input id="hbm-ea" type="number" step="0.02" min="0.2" max="0.85" value="0.48"></label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="hbm-share-url">Copy Shareable URL</button>
+              <button type="button" class="btn" id="hbm-export-json">Export JSON</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="../gpu-datacenter-physics.html">Open DiffCool-3D Solver →</a>
+              <a class="btn" href="../essays/32-hi-hbm-thermal-runaway.html">Read 32-Hi Runaway Essay →</a>
+            </div>
+          </div>
+
+          <div class="hm-card">
+            <div id="hbm-badge" class="of-pill is-ok">THERMALLY STABLE</div>
+            <dl class="hm-kpis">
+              <div><dt>Peak Base-Die T_max</dt><dd id="hbm-out-peak">—</dd></div>
+              <div><dt>Top Tier T_top</dt><dd id="hbm-out-top">—</dd></div>
+              <div><dt>Coupled Power Q_eff</dt><dd id="hbm-out-qeff">—</dd></div>
+              <div><dt>Saddle-Node Fold Q_crit</dt><dd id="hbm-out-qcrit">—</dd></div>
+              <div><dt>Power Margin to Fold</dt><dd id="hbm-out-mw">—</dd></div>
+              <div><dt>Margin to 95°C JEDEC</dt><dd id="hbm-out-mc">—</dd></div>
+            </dl>
+            <div class="hm-cv-wrap">
+              <canvas id="hbm-cv" width="640" height="275" aria-label="Dual chart showing HBM4 saddle-node thermal runaway continuation fold curve and vertical K-tier temperature profile"></canvas>
+            </div>
+            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">PHYSICS · Exact bottom-up vertical heat-flux closure with Arrhenius leakage + JEDEC refresh multiplier above 85 °C; binary-refined saddle-node fold boundary in browser RAM.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" id="contact">
+    <div class="wrap top">
+      <div class="footer-lead">
+        <h2>Swapnil Kumar Singh</h2>
+        <a class="email" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
+      </div>
+      <div><h3>Navigation</h3><ul><li><a href="../research.html">All Research & Publications</a></li><li><a href="../lab.html">Periastra Labs</a></li><li><a href="../essays.html">Technical Essays</a></li><li><a href="../about.html">About</a></li><li><a href="../contact.html">Contact & Advisory</a></li><li><a href="../private.html">PI & Client Dossier</a></li></ul></div>
+      <div><h3>Periastra Labs</h3><ul><li><a href="../studio.html">Periastra Studio (Live IDE)</a></li><li><a href="../workbench.html">Air-Gapped Workbench (15 Tools)</a></li><li><a href="../diligence.html">3-Min Due-Diligence Room</a></li><li><a href="../coolops.html">Periastra CoolOps AI-DC</a></li><li><a href="../lawbench.html">Periastra Guard &amp; LawBench</a></li><li><a href="../quantum-cfd-ml.html">Cryo-TPMS CFD × PC-UFNO</a></li><li><a href="../fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a></li><li><a href="../quantum-worlds.html">Quantum Worlds (QM → QG)</a></li></ul></div>
+      <div><h3>Profiles</h3><ul><li><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></li><li><a href="https://arxiv.org/search/?searchtype=author&amp;query=Singh%2C+Swapnil+Kumar">arXiv</a></li><li><a href="https://orcid.org/0000-0003-1317-4563">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">Google Scholar</a></li><li><a href="https://github.com/swapnilsingh018">GitHub</a></li><li><a href="https://www.linkedin.com/in/swapnilsingh018">LinkedIn</a></li></ul></div>
+    </div>
+    <div class="wrap bottom">
+      <span>© 2026 Swapnil Kumar Singh · Florence, Italy</span>
+      <span class="footer-small"><button type="button" class="pub-bib-btn" data-toggle-inspect>Inspect mode</button><a href="../privacy.html">Privacy</a></span>
+    </div>
+  </footer>
+</body>
+</html>

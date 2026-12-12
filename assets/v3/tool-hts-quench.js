@@ -13,10 +13,10 @@
   var $$ = function (s) { return Array.from(root.querySelectorAll(s)); };
 
   var PRESETS = {
-    compact_tf: { i0: 28000, aCu: 185, rrr: 100, bT: 20, tOp: 20, lH: 0.42, rDump: 0.045, tDet: 120 },
-    fast_dump: { i0: 32000, aCu: 220, rrr: 120, bT: 18, tOp: 20, lH: 0.35, rDump: 0.065, tDet: 60 },
-    delayed_burnout: { i0: 34000, aCu: 130, rrr: 70, bT: 20, tOp: 20, lH: 0.65, rDump: 0.025, tDet: 240 },
-    high_margin: { i0: 18000, aCu: 160, rrr: 150, bT: 14, tOp: 18, lH: 0.28, rDump: 0.055, tDet: 80 }
+    compact_tf: { i0: 24000, aCu: 260, rrr: 100, bT: 20, tOp: 20, lH: 0.28, rDump: 0.12, tDet: 100 },
+    fast_dump: { i0: 24000, aCu: 260, rrr: 120, bT: 18, tOp: 20, lH: 0.24, rDump: 0.16, tDet: 50 },
+    delayed_burnout: { i0: 28000, aCu: 190, rrr: 70, bT: 20, tOp: 20, lH: 0.42, rDump: 0.08, tDet: 240 },
+    high_margin: { i0: 18000, aCu: 220, rrr: 150, bT: 14, tOp: 18, lH: 0.25, rDump: 0.12, tDet: 80 }
   };
 
   // NIST-calibrated cryogenic copper resistivity rho_Cu(T, RRR, B) [Ohm*m] with Kohler magnetoresistance

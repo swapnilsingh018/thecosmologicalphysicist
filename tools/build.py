@@ -19,8 +19,8 @@ from site_pkg.pages_solutions import build_solutions
 from site_pkg.pages_studio import (
     build_diligence, build_studio, build_tool_bms_auditor, build_tool_cfd_gci,
     build_tool_coldplate_designer, build_tool_conformal_calibrator, build_tool_dlc_sizer,
-    build_tool_openfoam_generator, build_tool_openfoam_log, build_tool_pinn_checker,
-    build_tool_rlvr_auditor, build_workbench,
+    build_tool_hbm4_thermal, build_tool_hts_quench, build_tool_openfoam_generator,
+    build_tool_openfoam_log, build_tool_pinn_checker, build_tool_rlvr_auditor, build_workbench,
 )
 
 
@@ -46,6 +46,8 @@ def main():
     build_tool_rlvr_auditor()
     build_tool_pinn_checker()
     build_tool_conformal_calibrator()
+    build_tool_hbm4_thermal()
+    build_tool_hts_quench()
     build_diligence()
     build_lawbench()
     build_coolops()

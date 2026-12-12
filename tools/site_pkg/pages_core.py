@@ -41,12 +41,12 @@ def build_home():
             </div>
             <div class="actions" style="margin-top:0">
               <a class="btn btn-primary" href="studio.html">Open Periastra Studio IDE →</a>
-              <a class="btn" href="workbench.html">14 Air-Gapped Tools</a>
+              <a class="btn" href="workbench.html">15 Air-Gapped Tools</a>
               <a class="btn" href="diligence.html">3-Min Due-Diligence Room</a>
               <a class="btn" href="services.html#flagship-engines">Hire / Scope a Sprint</a>
             </div>
           </div>
-          <ul class="flagship-grid">
+          <ul class="flagship-grid is-4">
             <li>
               <a class="flagship-item" href="coolops.html">
                 <span class="flagship-meta">AI Data-Center Cooling · 60fps Cockpit</span>

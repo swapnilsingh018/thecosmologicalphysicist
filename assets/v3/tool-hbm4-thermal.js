@@ -13,10 +13,10 @@
   var $$ = function (s) { return Array.from(root.querySelectorAll(s)); };
 
   var PRESETS = {
-    hbm4_16hi: { tiers: 16, qStack: 42, qBase: 14, tCool: 32, rCp: 0.42, rTier: 0.085, leakFrac: 0.16, eaEv: 0.48 },
-    hbm4_32hi: { tiers: 32, qStack: 68, qBase: 18, tCool: 30, rCp: 0.36, rTier: 0.062, leakFrac: 0.18, eaEv: 0.48 },
-    hbm3e_12hi: { tiers: 12, qStack: 32, qBase: 11, tCool: 35, rCp: 0.48, rTier: 0.095, leakFrac: 0.14, eaEv: 0.46 },
-    edge_runaway: { tiers: 24, qStack: 78, qBase: 20, tCool: 40, rCp: 0.45, rTier: 0.080, leakFrac: 0.22, eaEv: 0.50 }
+    hbm4_16hi: { tiers: 16, qStack: 42, qBase: 14, tCool: 32, rCp: 0.35, rTier: 0.045, leakFrac: 0.16, eaEv: 0.48 },
+    hbm4_32hi: { tiers: 32, qStack: 58, qBase: 14, tCool: 30, rCp: 0.30, rTier: 0.028, leakFrac: 0.18, eaEv: 0.48 },
+    hbm3e_12hi: { tiers: 12, qStack: 32, qBase: 11, tCool: 35, rCp: 0.42, rTier: 0.065, leakFrac: 0.14, eaEv: 0.46 },
+    edge_runaway: { tiers: 24, qStack: 72, qBase: 20, tCool: 38, rCp: 0.40, rTier: 0.055, leakFrac: 0.22, eaEv: 0.50 }
   };
 
   var KB_EV = 8.617333262e-5;
@@ -166,7 +166,7 @@
     ctx.restore();
     ctx.fillStyle = "#fca5a5";
     ctx.font = "9px ui-monospace, monospace";
-    ctx.fillText("95°C JEDEC WALL", p1.x + p1.w - 86, y95 - 4);
+    ctx.fillText("95°C JEDEC WALL", p1.x + 6, y95 - 4);
 
     // Stable equilibrium branch
     ctx.strokeStyle = "#6ee7b7";
