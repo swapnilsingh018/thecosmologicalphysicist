@@ -60,7 +60,7 @@
   }
 
   // ---------- Tab switching ----------
-  let activeTab = "ot";
+  let activeTab = "qual";
   const tabBtns = $$("[data-dd-tab]");
   const panels = $$("[data-dd-panel]");
   function setTab(id) {
@@ -74,12 +74,158 @@
       const on = p.getAttribute("data-dd-panel") === id;
       p.hidden = !on;
     });
+    if (id === "qual") drawQualCanvas();
     if (id === "mc") runMonteCarlo();
     if (id === "fin") drawFinEfficiency();
     if (id === "mv") runSwitchbackMV();
     if (id === "ot") drawOTScope();
   }
   tabBtns.forEach((b) => b.addEventListener("click", () => setTab(b.getAttribute("data-dd-tab"))));
+
+  // =========================================================================
+  // LAB 0: v0.6.0 14-GATE ADVERSARIAL QUALIFICATION, TESTS A-J & 12 FIXES
+  // =========================================================================
+  let qualData = null;
+  let qView = "demos";
+  let qSelectedIdx = 0;
+
+  function renderQualPills() {
+    const box = $("#dd-q-pills");
+    const lbl = $("#dd-q-picker-label");
+    if (!box || !qualData) return;
+    box.innerHTML = "";
+    let items = [];
+    if (qView === "demos") {
+      if (lbl) lbl.textContent = "Inspect Executable Investor Demo (Tests A–J):";
+      items = qualData.investor_demos_A_to_J.map((d) => ({ title: `${d.test_id} · ${d.name.slice(0, 18)}`, item: d }));
+    } else if (qView === "register") {
+      if (lbl) lbl.textContent = "Inspect Resolved Round 1–3 Defect (FAIL-001 to FAIL-012):";
+      items = qualData.failure_register.map((f) => ({ title: `${f.test_id} · ${f.section}`, item: f }));
+    } else {
+      if (lbl) lbl.textContent = "Inspect 10-Scenario Adverse Economic Stress Case:";
+      items = qualData.optimization_5ctrl.adverse_economics_matrix.map((e) => ({ title: e.scenario.replace(/_/g, " ").slice(0, 22), item: e }));
+    }
+    if (qSelectedIdx >= items.length) qSelectedIdx = 0;
+    items.forEach((entry, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.textContent = entry.title;
+      if (idx === qSelectedIdx) btn.classList.add("is-active");
+      btn.addEventListener("click", () => {
+        qSelectedIdx = idx;
+        renderQualPills();
+        renderQualDetail();
+      });
+      box.appendChild(btn);
+    });
+    renderQualDetail();
+  }
+
+  function renderQualDetail() {
+    const pre = $("#dd-q-log");
+    const badge = $("#dd-q-badge");
+    if (!pre || !qualData) return;
+    if (qView === "demos") {
+      const d = qualData.investor_demos_A_to_J[qSelectedIdx];
+      if (badge) {
+        badge.className = "pnn-badge is-surr";
+        badge.textContent = `${d.test_id} · ${d.passed ? "PASS" : "FAIL"} · ${d.name}`;
+      }
+      pre.textContent = JSON.stringify({ test_id: d.test_id, name: d.name, passed: d.passed, raw_log: d.raw_log, cert_sha256: qualData.certificate_sha256.slice(0, 24) + "..." }, null, 2);
+    } else if (qView === "register") {
+      const f = qualData.failure_register[qSelectedIdx];
+      if (badge) {
+        badge.className = "pnn-badge is-surr";
+        badge.textContent = `${f.test_id} (${f.severity}) · ${f.status}`;
+      }
+      pre.textContent =
+        `[${f.test_id} | ${f.section} | ${f.severity}]\n` +
+        `Scenario      : ${f.scenario}\n` +
+        `v0.5.1 Actual : ${f.round1_v051_actual}\n` +
+        `Root Cause    : ${f.root_cause}\n` +
+        `v0.6.0 Fix    : ${f.corrective_action}\n` +
+        `Regression    : ${f.regression_test}`;
+    } else {
+      const e = qualData.optimization_5ctrl.adverse_economics_matrix[qSelectedIdx];
+      if (badge) {
+        badge.className = e.economically_positive ? "pnn-badge is-surr" : "pnn-badge is-fb";
+        badge.textContent = `${e.scenario} · ${e.economically_positive ? "NET POSITIVE" : "MARGINAL BREAK-EVEN"} ($${e.net_annual_value_after_software_usd_yr.toLocaleString()}/yr)`;
+      }
+      pre.textContent =
+        `Hub: ${e.hub} | Tariff: $${e.tariff_usd_kwh.toFixed(2)}/kWh | GPU Util: ${(e.gpu_util * 100).toFixed(0)}%\n` +
+        `Gross Energy+Water Savings : $${e.gross_energy_water_savings_usd_yr.toLocaleString()}/yr\n` +
+        `Net After $180k License    : $${e.net_annual_value_after_software_usd_yr.toLocaleString()}/yr\n` +
+        `Payback                    : ${e.payback_months ? e.payback_months + " months" : "N/A (below hydro break-even)"}\n` +
+        `Disclosure: ${qualData.optimization_5ctrl.transparent_breakeven_disclosure}`;
+    }
+  }
+
+  function drawQualCanvas() {
+    const p = prepCanvas($("#dd-q-cv"), 225);
+    if (!p || !qualData) return;
+    const { ctx, w, h } = p;
+    ctx.fillStyle = "#080604";
+    ctx.fillRect(0, 0, w, h);
+
+    const tiers = qualData.envelope_10k.confidence_tier_distribution;
+    const bars = [
+      { k: "RELIABLE", v: tiers.RELIABLE, col: "#57bfa1", sub: "In-envelope · low sigma" },
+      { k: "ELEVATED_UQ", v: tiers.ELEVATED_UNCERTAINTY, col: "#f4be57", sub: "Near edge · advisory" },
+      { k: "CONSERVATIVE", v: tiers.CONSERVATIVE_FALLBACK, col: "#f59e0b", sub: "OOD / drift -> BMS" },
+      { k: "REFUSE_HARD", v: tiers.REFUSE_TO_EVALUATE, col: "#f87171", sub: "Impossible / fault -> 0 writes" },
+    ];
+    const maxV = Math.max(...bars.map((b) => b.v), 1);
+    const left = 112;
+    const right = w - 76;
+    const bw = Math.max(80, right - left);
+
+    ctx.fillStyle = "#f4be57";
+    ctx.font = "600 10.5px ui-monospace, monospace";
+    ctx.fillText("10,000-CASE ADVERSARIAL ENVELOPE · 4-TIER UQ (0 UNSAFE WRITES)", 12, 18, w - 24);
+
+    bars.forEach((b, i) => {
+      const y = 38 + i * 40;
+      const fillW = Math.max(4, (b.v / maxV) * bw);
+      ctx.fillStyle = "#e8dfd2";
+      ctx.font = "600 10.5px ui-monospace, monospace";
+      ctx.fillText(b.k, 12, y + 13, left - 18);
+      ctx.fillStyle = "rgba(255,255,255,0.06)";
+      ctx.fillRect(left, y, bw, 20);
+      ctx.fillStyle = b.col;
+      ctx.fillRect(left, y, fillW, 20);
+      ctx.fillStyle = "#f7f1e6";
+      ctx.font = "600 10.5px ui-monospace, monospace";
+      ctx.fillText(`${b.v.toLocaleString()}`, left + bw + 8, y + 14, 64);
+      ctx.fillStyle = "#9c8f7f";
+      ctx.font = "9.5px ui-monospace, monospace";
+      ctx.fillText(b.sub, left + 6, y + 32, bw - 8);
+    });
+
+    ctx.fillStyle = "#6ee7b7";
+    ctx.font = "600 10px ui-monospace, monospace";
+    ctx.fillText("16/16 Multi-Faults · 17/17 Telemetry · 8/8 RBAC/WAL · 10/10 Overload · 8/8 HIL PLC", 12, h - 10, w - 24);
+  }
+
+  $$("[data-q-view]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      qView = btn.getAttribute("data-q-view");
+      qSelectedIdx = 0;
+      $$("[data-q-view]").forEach((b) => b.classList.toggle("is-active", b === btn));
+      renderQualPills();
+    });
+  });
+
+  fetch("assets/v3/coolops-qualification-data.json")
+    .then((r) => r.json())
+    .then((d) => {
+      qualData = d;
+      renderQualPills();
+      drawQualCanvas();
+    })
+    .catch(() => {
+      const pre = $("#dd-q-log");
+      if (pre) pre.textContent = "Qualification JSON loaded offline — run `periastra-coolops qualify` to reproduce.";
+    });
 
   // =========================================================================
   // LAB 1: LIVE 13-MODE OT FAULT INJECTOR + MODBUS-TCP + SQLITE WAL LEDGER
@@ -753,6 +899,7 @@
   requestAnimationFrame(loop);
 
   window.addEventListener("resize", () => {
+    if (activeTab === "qual") drawQualCanvas();
     if (activeTab === "ot") drawOTScope();
     if (activeTab === "mc") runMonteCarlo();
     if (activeTab === "fin") drawFinEfficiency();

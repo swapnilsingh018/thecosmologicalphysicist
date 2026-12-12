@@ -5,16 +5,16 @@
     {
       "id": "periastra-coolops",
       "wide": true,
-      "tag": "Flagship · Industrial AI Data-Center Liquid-Cooling Digital Twin & OT Stack",
+      "tag": "Flagship · Adversarially Qualified AI Data-Center Cooling Digital Twin & OT Runtime",
       "anim": "coolops",
-      "title": "Periastra CoolOps — 3D CAD, NS-CFD, Production OT Connectors & AI Cooling Co-Optimizer",
-      "summary": "Fin-efficiency-damped 3D CHT parity (0.64 °C MAE, R² = 0.9625), watertight 149+120 STEP CAD, MAC-grid NS-CFD, published experimental & DLC facility benchmarks, 100.0% MC-1000 N+1 survival, 13/13 safety modes (incl. low-ΔP leak lockout), and zero-dependency OT stack (Modbus-TCP, Redfish, SQLite WAL ledger, HMAC RBAC, auto-rollback & OLS switchback M&V).",
+      "title": "Periastra CoolOps v0.6.0 — 3D CAD, NS-CFD, Fail-Closed OT Runtime & 14-Gate Qualification",
+      "summary": "Adversarially qualified across 10,000 operating-envelope cases (0 unsafe writes, 0.0% false confidence, 99.0% PI95 coverage), 16 combined multi-faults, 17 telemetry + 8 RBAC/WAL attacks, 10 fail-closed overload crashes (42.0 ms P99), authoritative Modbus-TCP/PLC HIL, fin-damped 3D CHT (0.64 °C MAE, R² = 0.9625), watertight 149+120 STEP CAD, and 10/10 executable Investor Demos (Tests A–J).",
       "specs": [
-        ["IPMVP Net / Legacy Retrofit", "13.29% · $1.14M–$5.61M / yr"],
-        ["3D CHT Parity · MC-1000 N+1", "0.64 °C MAE · 100.0% Surv."],
-        ["Validation · 13-Mode Safety", "17/17 Pillars · 13/13 PASS"]
+        ["Qualification · 10k Cases", "14/14 Gates · 0 Unsafe Cmds"],
+        ["3D CHT Parity · 4-Tier UQ", "0.64 °C MAE · 99.0% PI95"],
+        ["Validation · Investor Demos", "18/18 Pillars · 10/10 A–J"]
       ],
-      "cta": "Launch 3D CAD & OT Studio →",
+      "cta": "Launch 3D CAD & Qualification Studio →",
       "href": "coolops.html"
     },
     {
