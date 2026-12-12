@@ -17,9 +17,9 @@ from site_pkg.pages_rlvr import build_rlvr
 from site_pkg.pages_quantum_worlds import build_quantum_lab, build_quantum_worlds
 from site_pkg.pages_solutions import build_solutions
 from site_pkg.pages_studio import (
-    build_studio, build_tool_bms_auditor, build_tool_cfd_gci, build_tool_coldplate_designer,
-    build_tool_dlc_sizer, build_tool_openfoam_generator, build_tool_openfoam_log,
-    build_tool_rlvr_auditor, build_workbench,
+    build_diligence, build_studio, build_tool_bms_auditor, build_tool_cfd_gci,
+    build_tool_coldplate_designer, build_tool_dlc_sizer, build_tool_openfoam_generator,
+    build_tool_openfoam_log, build_tool_pinn_checker, build_tool_rlvr_auditor, build_workbench,
 )
 
 
@@ -43,6 +43,8 @@ def main():
     build_tool_coldplate_designer()
     build_tool_dlc_sizer()
     build_tool_rlvr_auditor()
+    build_tool_pinn_checker()
+    build_diligence()
     build_lawbench()
     build_coolops()
     build_pnn()

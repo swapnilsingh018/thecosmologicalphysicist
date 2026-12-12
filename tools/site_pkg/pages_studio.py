@@ -428,6 +428,12 @@ def build_workbench():
         ("AI POST-TRAINING", "RLVR Reward-Hacking Stress-Tester & GRPOTrainer Builder", "workbench/rlvr-auditor.html",
          "Interactive 8-exploit red-team simulator comparing naive scalar graders (114/190 hacked) vs. 5-gate Physical Isomorphic Perturbation Testing (0/190 hacked) + drop-in Python TRL GRPOTrainer & Prime Intellect verifiers.v1 code generator.",
          "pip install periastra-rlvr · 5-Gate IPT · WebCrypto SHA-256"),
+        ("SCIML · CONSERVATION", "Neural PDE / PINN Conservation & Divergence Inspector", "workbench/pinn-checker.html",
+         "Drop a 2D field CSV/JSON (or inspect 4 Soft-PINN / Cryo-TPMS / MHD presets) to measure First-Law enthalpy leak and MAC divergence ||∇·u||_∞, apply exact Dykstra + Helmholtz–Hodge Π_FVM projection, and export a SHA-256 certified field.",
+         "Exact Π_FVM Dykstra · MAC ||∇·u||_∞ · 3-Up Diff Heatmap"),
+        ("EXECUTIVE DILIGENCE", "3-Minute Technical Due-Diligence & Hiring Room", "diligence.html",
+         "Single executive URL uniting CoolOps, PNN, RLVR, and Guard with honest verification ledgers, live in-browser WebCrypto SHA-256 receipt verifier, downloadable packs, and 1-click NDA / pilot / advisory scoping.",
+         "4 Open-Source Engines · Live SHA-256 Verifier · 1-Page PDF"),
         ("AI DATA CENTERS", "CoolOps v0.6.1 3D WebGL CAD & 5-Lab OT Studio", "coolops.html",
          "Interactive 149-solid WebGL PBR cold plate, 10,000-case adversarial qualification explorer (Tests A–J), live Modbus-TCP/SQLite WAL fault lab, 1,000-trial Monte Carlo, and 5×5 OLS switchback IPMVP M&V.",
          "WebGL PBR · 14/14 Qualification Gates · 3.36 ms P99"),
@@ -436,10 +442,7 @@ def build_workbench():
          "0/200 false clears · 7.6e-15 closure · PyTorch/CLI"),
     ]
 
-    queued_tools = [
-        ("SCIML · CONSERVATION", "Neural PDE / PINN Conservation & Divergence Inspector",
-         "Drop any 2D field CSV/JSON to measure exact discrete enthalpy residual, MAC divergence ||∇·u||_∞, and OOD safety coverage."),
-    ]
+    queued_tools = []
 
     live_cards = "".join(
         f"""<article class="wb-card is-live">
@@ -490,11 +493,11 @@ def build_workbench():
 
     <section id="autopilot-queue" style="padding:1rem 0 3.5rem">
       <div class="wrap">
-        <h2 style="margin:0 0 .35rem">Upcoming Autonomous Releases (Autopilot Queue)</h2>
-        <p style="color:var(--ink-2);margin:0">Continuously built, analytically verified against published benchmarks, and published by <code>Periastra Website Autopilot</code>.</p>
-        <div class="wb-grid">{q_cards}</div>
+        <h2 style="margin:0 0 .35rem">Custom Sovereign Tooling &amp; Technical Due Diligence</h2>
+        <p style="color:var(--ink-2);margin:0 0 1rem">All 7 air-gapped workbench tools are now live. Need a bespoke browser/Python verifier, CFD automation, or technical review for your engineering team?</p>
         <div class="actions">
-          <a class="btn btn-primary" href="contact.html?preset=audit#inquire">Request a Custom Engineering Tool or Audit</a>
+          <a class="btn btn-primary" href="diligence.html">Open 3-Min Technical Due-Diligence Room →</a>
+          <a class="btn" href="contact.html?preset=audit#inquire">Request a Custom Engineering Tool or Audit</a>
           <a class="btn" href="studio.html">Open Periastra Studio</a>
         </div>
       </div>
@@ -1460,6 +1463,261 @@ def build_tool_rlvr_auditor():
         body,
         title="RLVR Reward-Hacking Stress-Tester & GRPOTrainer Builder | Periastra Workbench",
         description="Interactive 8-exploit RLVR reward-hacking auditor comparing naive scalar graders vs. 5-gate Physical IPT (0/190 HackBench) with drop-in TRL GRPOTrainer and Prime Intellect verifiers.v1 code export.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_pinn_checker():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "Air-Gapped Neural PDE / PINN Conservation & Divergence Inspector",
+                "path": "workbench/pinn-checker.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Zero-upload browser float64 Neural PDE and PINN conservation inspector computing discrete First-Law enthalpy residuals, staggered MAC divergence ||div u||_inf, Dykstra + Helmholtz-Hodge Pi_FVM projection, 3-up diff heatmaps, and WebCrypto SHA-256 receipts.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-pinn-checker.js?v={v("assets/v3/tool-pinn-checker.js")}"></script>'
+        + """
+  <style>
+    .pn-wrap { padding: 4.2rem 0 3.5rem; }
+    .pn-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .pn-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .pn-presets button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .pn-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .pn-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .of-pill {
+      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .85rem;
+    }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .pn-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; margin-bottom: .9rem; }
+    @media (max-width: 900px) { .pn-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+    @media (max-width: 540px) { .pn-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .pn-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .6rem; }
+    .pn-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
+    .pn-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .pn-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .9rem; }
+    .pn-cv-wrap canvas { width: 100%; display: block; }
+    .pn-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .48rem .65rem; font-family: var(--font-mono); font-size: .67rem; color: #6ee7b7; word-break: break-all; margin-bottom: .9rem; }
+  </style>"""
+    )
+
+    body = """
+    <section class="pn-wrap" data-pinn-checker>
+      <div class="wrap">
+        <p class="pn-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · PERIASTRA GUARD &amp; PNN · EXACT Π_FVM PROJECTION</p>
+        <h1 style="margin:0 0 .55rem">Air-Gapped Neural PDE / PINN Conservation &amp; Divergence Inspector</h1>
+        <p class="lede" style="max-width:76ch">Audit any 2D neural surrogate or PINN output locally in browser <code>float64</code>: measures exact discrete First-Law enthalpy leak and staggered MAC velocity divergence <code>||&nabla;&middot;u||_&infin;</code>, applies <strong>Dykstra alternating conservation + positivity projection</strong> and <strong>Helmholtz–Hodge Poisson projection</strong> (<code>&Pi;_FVM</code>), plots a 3-up diff heatmap, and signs a WebCrypto SHA-256 certificate.</p>
+
+        <div class="pn-presets" role="group" aria-label="Select neural PDE or PINN conservation preset">
+          <button type="button" class="is-active" data-pinn-preset="soft_pinn_leak">01 · Soft-PINN Thermal Leak</button>
+          <button type="button" data-pinn-preset="cryo_underflow">02 · Cryo Negative-Kelvin Underflow</button>
+          <button type="button" data-pinn-preset="mhd_div">03 · MHD Divergence Pollution</button>
+          <button type="button" data-pinn-preset="clean_fvm">04 · Certified Clean FVM</button>
+        </div>
+
+        <div class="pn-card">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65rem;margin-bottom:.7rem">
+            <span id="pinn-status-pill" class="of-pill is-warn" style="margin:0">SOFT-PINN VIOLATION CAUGHT -> PROJECTED BY Π_FVM</span>
+            <label style="font-family:var(--font-mono);font-size:.71rem;color:var(--ink-2)">
+              Upload 24×24 CSV/JSON: <input id="pinn-file" type="file" accept=".csv,.json,.txt" style="font-size:.7rem;color:#f4be57">
+            </label>
+          </div>
+          <p id="pinn-filename" style="font-family:var(--font-mono);font-size:.7rem;color:#6ee7b7;margin:0 0 .75rem">Preset: Soft-PINN Thermal Leak (24×24 Cold Plate)</p>
+
+          <dl class="pn-kpis">
+            <div><dt>Pre 1st-Law Leak</dt><dd id="pinn-out-pre-fl" style="color:#fca5a5">—</dd></div>
+            <div><dt>Post Π_FVM Leak</dt><dd id="pinn-out-post-fl" style="color:#6ee7b7">—</dd></div>
+            <div><dt>Pre MAC ||∇·u||∞</dt><dd id="pinn-out-pre-div" style="color:#fca5a5">—</dd></div>
+            <div><dt>Post MAC ||∇·u||∞</dt><dd id="pinn-out-post-div" style="color:#6ee7b7">—</dd></div>
+            <div><dt>Min Temp (Positivity)</dt><dd id="pinn-out-min">—</dd></div>
+            <div><dt>RMS Shift ||Δ||</dt><dd id="pinn-out-l2">—</dd></div>
+          </dl>
+
+          <div class="pn-cv-wrap">
+            <canvas id="pinn-cv" width="680" height="248" role="img" aria-label="Three-panel heatmap comparing unprojected Soft-PINN temperature field, hard-projected Pi_FVM field, and signed correction delta"></canvas>
+          </div>
+
+          <div id="pinn-sha" class="pn-sha">WebCrypto SHA-256 Certificate: computing...</div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="pinn-dl-json">Export Certified Field &amp; Receipt (.json)</button>
+            <a class="btn" href="../diligence.html#receipt-verifier">Verify Receipt in Diligence Room →</a>
+            <a class="btn" href="../lawbench.html">Open Periastra Guard &amp; LawBench →</a>
+            <a class="btn" href="../contact.html?preset=guard#inquire">Scope Guard Integration →</a>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/pinn-checker.html",
+        body,
+        title="Neural PDE / PINN Conservation & Divergence Inspector | Periastra Workbench",
+        description="Free air-gapped browser float64 PINN & Neural PDE conservation inspector computing exact First-Law enthalpy residuals, MAC divergence, Dykstra + Helmholtz-Hodge projection, and SHA-256 receipts.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_diligence():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "Periastra Labs 3-Minute Technical Due-Diligence & Receipt Verification Room",
+                "path": "diligence.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Single executive due-diligence room uniting Periastra CoolOps, PNN, RLVR, and Guard with verified software/test ledgers, in-browser WebCrypto SHA-256 receipt verifier, and direct NDA/pilot scoping.",
+                "languages": ["Python", "JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="assets/v3/diligence-verifier.js?v={v("assets/v3/diligence-verifier.js")}"></script>'
+        + """
+  <style>
+    .dd-hero { padding: 4.5rem 0 2rem; border-bottom: 1px solid rgba(212, 155, 84, .18); }
+    .dd-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .16em; text-transform: uppercase; color: #f4be57; margin: 0 0 .55rem; }
+    .dd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.4rem 0 1.8rem; }
+    @media (max-width: 820px) { .dd-grid { grid-template-columns: minmax(0, 1fr); } }
+    .dd-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.25rem; display: flex; flex-direction: column; justify-content: space-between; gap: .75rem; }
+    .dd-card h2 { font-size: 1.05rem; margin: .35rem 0 .3rem; color: #fbf5eb; }
+    .dd-card p { font-size: .86rem; color: var(--ink-2); line-height: 1.55; margin: 0; }
+    .dd-tag { font-family: var(--font-mono); font-size: .64rem; letter-spacing: .08em; text-transform: uppercase; color: #6ee7b7; }
+    .dd-meta { font-family: var(--font-mono); font-size: .71rem; color: #f4be57; padding-top: .55rem; border-top: 1px solid rgba(212, 155, 84, .14); }
+    .dd-ver { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .32); border-radius: 12px; padding: 1.25rem 1.3rem; }
+    .dd-ver textarea { width: 100%; min-height: 205px; background: #070605; color: #d8f5eb; border: 1px solid rgba(212, 155, 84, .28); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .74rem; line-height: 1.5; }
+    .of-pill { display: inline-flex; align-items: center; padding: .24rem .68rem; border-radius: 999px; font-family: var(--font-mono); font-size: .7rem; font-weight: 700; letter-spacing: .04em; margin: .65rem 0 .35rem; }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+  </style>"""
+    )
+
+    body = f"""
+    <section class="dd-hero">
+      <div class="wrap">
+        <p class="dd-kicker">PERIASTRA LABS · 3-MINUTE TECHNICAL DUE-DILIGENCE &amp; HIRING ROOM</p>
+        <h1 style="margin:0 0 .65rem">Everything Verified. One Executive URL.</h1>
+        <p class="lede" style="max-width:74ch">Curated for technical founders, VCs, data-center engineering leads, and frontier AI post-training teams evaluating <strong>Swapnil Kumar Singh</strong> (University of Florence · Founder, Periastra Labs). Every metric below maps directly to reproducible Apache-2.0 source code, unit tests, and live browser <code>float64</code> tools — with zero exaggerated hardware claims.</p>
+        <div class="actions" style="margin-top:1.1rem">
+          <a class="btn btn-primary" href="contact.html?preset=coolops#inquire">Request Mutual NDA / Scope Pilot →</a>
+          <a class="btn" href="studio.html">Open 60fps Periastra Studio IDE</a>
+          <a class="btn" href="workbench.html">All 7 Air-Gapped Tools</a>
+          <button type="button" class="btn" onclick="window.print()">Print / Save 1-Page PDF</button>
+        </div>
+      </div>
+    </section>
+
+    {engagement_trust_strip()}
+
+    <section style="padding:2.2rem 0 1.4rem">
+      <div class="wrap">
+        <h2 style="margin:0 0 .35rem">01 · Four Open-Source Deep-Tech Engines (Honest Verification Ledger)</h2>
+        <p style="color:var(--ink-2);margin:0">Zero fabricated claims: every software simulation and literature check is explicitly separated from physical hardware validation.</p>
+
+        <div class="dd-grid">
+          <article class="dd-card">
+            <div>
+              <span class="dd-tag">AI DATA-CENTER COOLING · PRE-HARDWARE (physical_facility_validated: false)</span>
+              <h2>Periastra CoolOps (v0.6.1 GitHub · v0.9.0 Stage 1–6 Engine)</h2>
+              <p>Zero-dependency liquid-cooling digital twin, 10-fault diagnosis, calibrated split-conformal CBF safety filter, read-only Modbus-TCP/Redfish adapters, zero-write Stage 3 <code>ShadowModeDaemon</code>, and 10/10 Stage 6 SIL failover drills. Stage 3 physical GPU/rig/site validation actively seeking design partners.</p>
+            </div>
+            <div>
+              <p class="dd-meta">30/30 tests · 97.5% safety-module cov · 0/10 faults healthy · 99.04% 180s trip survival (200 sim plants) · 60fps PhysicsX cockpit</p>
+              <div class="actions" style="margin-top:.6rem">
+                <a class="btn btn-primary" href="coolops.html#physicsx-cockpit">Live 60fps Cockpit</a>
+                <a class="btn" href="coolops.html#terminal-stage">7-Stage Roadmap</a>
+                <a class="btn" href="workbench/bms-auditor.html">BMS CSV Auditor</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="dd-card">
+            <div>
+              <span class="dd-tag">CERTIFIED SCIML · PYTORCH / JAX LAYER</span>
+              <h2>Periastra PNN — Conservation-Projected Neural PDEs</h2>
+              <p>Differentiable First-Law enthalpy projection (<code>&Pi;_FVM</code>) and split-conformal OOD escalation eliminating unphysical neural surrogate drift across cold plates, 32-Hi HBM4, EV 4C batteries, and HTS fusion quench.</p>
+            </div>
+            <div>
+              <p class="dd-meta">0/200 false clearances vs. 43/200 Soft-PINN · 7.60×10⁻¹⁵ discrete First-Law closure</p>
+              <div class="actions" style="margin-top:.6rem">
+                <a class="btn btn-primary" href="pnn.html">Open PNN Workbench</a>
+                <a class="btn" href="workbench/pinn-checker.html">PINN Inspector Tool</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="dd-card">
+            <div>
+              <span class="dd-tag">FRONTIER AI POST-TRAINING · PYPI LIVE (pip install periastra-rlvr)</span>
+              <h2>Periastra RLVR — Anti-Gaming Physics Verifiers</h2>
+              <p>9 parametrically infinite industrial &amp; physics RLVR environments with 5-gate AST + isolated <code>python -I</code> + Conservation Zero-Gate + Physical Isomorphic Perturbation Testing (IPT) adapters for TRL <code>GRPOTrainer</code> and Prime Intellect <code>verifiers.v1</code>.</p>
+            </div>
+            <div>
+              <p class="dd-meta">0/190 HackBench hack rate vs. 114/190 naive grader · 447.6 evals/s · 6/6 test suites passing</p>
+              <div class="actions" style="margin-top:.6rem">
+                <a class="btn btn-primary" href="rlvr.html">Open RLVR Studio</a>
+                <a class="btn" href="workbench/rlvr-auditor.html">8-Exploit Auditor &amp; GRPO Builder</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="dd-card">
+            <div>
+              <span class="dd-tag">CONSERVATION RUNTIME · 646 FVM RUNS AUDITED</span>
+              <h2>Periastra Guard &amp; LawBench</h2>
+              <p>Double-precision MAC/Yee curl divergence-free projectors, nonlinear Debye enthalpy Dykstra projection, Mahalanobis + physics-residual OOD escalation, and canonical SHA-256 cryptographic receipts.</p>
+            </div>
+            <div>
+              <p class="dd-meta">646 real FVM runs · 1.26×10⁻¹³% max thermal leak · 23/23 unit &amp; adversarial stress tests passing</p>
+              <div class="actions" style="margin-top:.6rem">
+                <a class="btn btn-primary" href="lawbench.html">Open LawBench &amp; Guard</a>
+                <a class="btn" href="impact.html">Commercial Case Matrix</a>
+              </div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="receipt-verifier" style="padding:1rem 0 3.5rem" data-diligence-verifier>
+      <div class="wrap">
+        <h2 style="margin:0 0 .35rem">02 · Live In-Browser WebCrypto SHA-256 Receipt Verifier</h2>
+        <p style="color:var(--ink-2);margin:0 0 1rem">Paste any JSON receipt emitted by <code>Periastra CoolOps</code>, <code>Periastra RLVR</code>, <code>Periastra Guard</code>, or the Workbench tools — or click <strong>Tamper 1 Bit</strong> to watch canonical SHA-256 verification fail closed instantaneously.</p>
+
+        <div class="dd-ver">
+          <div class="actions" style="margin-bottom:.75rem">
+            <button type="button" class="btn" data-dd-sample="coolops">Load CoolOps CBF Receipt</button>
+            <button type="button" class="btn" data-dd-sample="rlvr">Load RLVR Grade Receipt</button>
+            <button type="button" class="btn" data-dd-sample="guard">Load Guard Projection Receipt</button>
+            <button type="button" class="btn btn-primary" id="dd-tamper-btn">Tamper 1 Bit (Test Detection)</button>
+          </div>
+          <label for="dd-json-in" class="sr-only">Paste Periastra JSON certificate to verify SHA-256 signature</label>
+          <textarea id="dd-json-in" spellcheck="false"></textarea>
+          <div><span id="dd-ver-badge" class="of-pill is-ok">CRYPTOGRAPHICALLY VERIFIED</span></div>
+          <p id="dd-ver-detail" style="font-family:var(--font-mono);font-size:.72rem;color:var(--ink-2);margin:0;word-break:break-all"></p>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "diligence.html",
+        body,
+        title="3-Minute Technical Due-Diligence & Hiring Room | Periastra Labs",
+        description="Single executive URL uniting Periastra CoolOps, PNN, RLVR, and Guard with honest verification ledgers, live WebCrypto SHA-256 receipt verifier, and direct NDA/pilot scoping.",
         active="studio",
         og_image="assets/og-periastra.png",
         extra=extra,
