@@ -625,6 +625,30 @@
     });
   });
 
+  // Live interactive spatial hover probe across all 3 field diff canvases
+  const probeBar = $("#st-probe-bar");
+  ["#st-cv-cert", "#st-cv-base", "#st-cv-delta"].forEach((sel) => {
+    const cv = $(sel);
+    if (!cv || !probeBar) return;
+    cv.style.cursor = "crosshair";
+    cv.addEventListener("mousemove", (ev) => {
+      if (!lastRes || !lastRes.fCert) return;
+      const rect = cv.getBoundingClientRect();
+      const u = Math.max(0, Math.min(0.999, (ev.clientX - rect.left) / Math.max(1, rect.width)));
+      const v = Math.max(0, Math.min(0.999, (ev.clientY - rect.top) / Math.max(1, rect.height)));
+      const ix = Math.floor(u * lastRes.nx);
+      const iy = Math.floor((1 - v) * lastRes.ny);
+      const pr = PROBLEMS[activeId];
+      const cVal = lastRes.fCert[iy][ix];
+      const bVal = lastRes.fBase[iy][ix];
+      const dVal = lastRes.fDelta[iy][ix];
+      probeBar.textContent = `PROBE (${(u * 100).toFixed(0)}%, ${((1 - v) * 100).toFixed(0)}%) · Certified=${cVal.toFixed(2)}${pr.unit} · ${pr.baselineName}=${bVal.toFixed(2)}${pr.unit} · Δ=${dVal >= 0 ? "+" : ""}${dVal.toFixed(2)}${pr.unit}`;
+    });
+    cv.addEventListener("mouseleave", () => {
+      probeBar.textContent = "Hover any 2D field panel above to inspect local float64 Certified vs. Baseline values and signed Δ.";
+    });
+  });
+
   // Boot Studio
   loadProblem("gb200", true);
   appendLog("STUDIO BOOT", "Periastra Studio float64 kernel initialized locally. All computations & SHA-256 signing run in browser memory.", "ok");

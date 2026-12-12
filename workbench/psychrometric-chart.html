@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en" data-root-prefix="../" data-search-index="../assets/v3/search-index.json?v=ccd3be6a">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ASHRAE W1-W5 Psychrometric &amp; Free-Cooling Explorer | Periastra Workbench</title>
+  <meta name="description" content="Interactive browser float64 psychrometric chart with ASHRAE A1 envelope, W17-W45 dew-point floor, Alduchov-Eskridge saturation, Stull wet-bulb, and 6-hub climate free-cooling overlay.">
+  <meta name="author" content="Swapnil Kumar Singh">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#070606">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var t=localStorage.getItem("theme")||"dark";document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="canonical" href="https://www.swapnilsingh.co.in/workbench/psychrometric-chart.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Swapnil Kumar Singh">
+  <meta property="og:title" content="ASHRAE W1-W5 Psychrometric &amp; Free-Cooling Explorer | Periastra Workbench">
+  <meta property="og:description" content="Interactive browser float64 psychrometric chart with ASHRAE A1 envelope, W17-W45 dew-point floor, Alduchov-Eskridge saturation, Stull wet-bulb, and 6-hub climate free-cooling overlay.">
+  <meta property="og:url" content="https://www.swapnilsingh.co.in/workbench/psychrometric-chart.html">
+  <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="ASHRAE W1-W5 Psychrometric &amp; Free-Cooling Explorer | Periastra Workbench">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="ASHRAE W1-W5 Psychrometric &amp; Free-Cooling Explorer | Periastra Workbench">
+  <meta name="twitter:description" content="Interactive browser float64 psychrometric chart with ASHRAE A1 envelope, W17-W45 dew-point floor, Alduchov-Eskridge saturation, Stull wet-bulb, and 6-hub climate free-cooling overlay.">
+  <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
+  <link rel="me" href="https://inspirehep.net/authors/2052015">
+  <link rel="me" href="https://orcid.org/0000-0003-1317-4563">
+  <link rel="me" href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">
+  <link rel="me" href="https://github.com/swapnilsingh018">
+  <link rel="me" href="https://www.linkedin.com/in/swapnilsingh018">
+  <link rel="icon" href="../assets/favicon.svg?v=7ab48177" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=012c5be0">
+  <link rel="preload" href="../assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../assets/v3/site.css?v=f83d684c" as="style">
+  <link rel="preload" href="../assets/v3/cinema.css?v=c688b3c7" as="style">
+  <link rel="stylesheet" href="../assets/v3/site.css?v=f83d684c">
+  <link rel="stylesheet" href="../assets/v3/kinetics.css?v=de326d41">
+  <link rel="stylesheet" href="../assets/v3/upgrades.css?v=0f1e9ff9">
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=c688b3c7">
+  <script defer src="../assets/v3/site.js?v=e0a1c94a"></script>
+  <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
+  <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
+  <script defer src="../assets/v3/inspire.js?v=81a2a0b2"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/workbench/psychrometric-chart.html#software", "name": "ASHRAE W1-W5 Data-Center Psychrometric & Free-Cooling Envelope Explorer", "description": "Interactive browser float64 psychrometric chart with ASHRAE A1 recommended envelope, W17-W45 liquid-cooling dew-point safety floor, Alduchov-Eskridge saturation curves, Stull wet-bulb temperatures, and 6-hub annual free-cooling overlay.", "url": "https://www.swapnilsingh.co.in/workbench/psychrometric-chart.html", "applicationCategory": "EngineeringApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "1.0.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
+  <script defer src="../assets/v3/tool-psychrometric.js?v=fc7137b6"></script>
+  <style>
+    .psy-wrap { padding: 4.2rem 0 3.5rem; }
+    .psy-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .psy-grid { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-top: 1.15rem; }
+    @media (max-width: 920px) { .psy-grid { grid-template-columns: minmax(0, 1fr); } }
+    .psy-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .psy-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .62rem; }
+    .psy-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); }
+    .psy-fields input, .psy-fields select { background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem; color: #fbf5eb; font-family: var(--font-mono); font-size: .82rem; width: 100%; }
+    .of-pill { display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px; font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .85rem; }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .psy-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .psy-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .psy-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .psy-kpis dt { font-family: var(--font-mono); font-size: .6rem; color: var(--ink-3); text-transform: uppercase; }
+    .psy-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .85rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .psy-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .psy-cv-wrap canvas { width: 100%; display: block; cursor: crosshair; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html">Swapnil Kumar Singh</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i><span>Menu</span></button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul><li><a href="../research.html">Research</a></li><li><a href="../lab.html">Periastra Labs</a></li><li><a href="../studio.html" aria-current="page">Studio</a></li><li><a href="../about.html">About</a></li><li class="cmd-trigger-item nav-util-start"><button class="cmd-trigger" type="button" data-open-cmdk aria-label="Search site, papers, and solvers (Command K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><kbd>⌘K</kbd></button></li><li class="theme-item"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme"><svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg><svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button></li><li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="../contact.html">Contact</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="psy-wrap" data-psychro-tool>
+      <div class="wrap">
+        <p class="psy-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · ASHRAE TC 9.9 · W1–W5 LIQUID COOLING</p>
+        <h1 style="margin:0 0 .55rem">ASHRAE W1–W5 Psychrometric &amp; Free-Cooling Envelope Explorer</h1>
+        <p class="lede" style="max-width:76ch">Click anywhere on the psychrometric chart or adjust hall dry-bulb, relative humidity, barometric altitude, and coolant supply temperature <code>T_sup</code>. Computes exact Alduchov–Eskridge dew point, Stull wet bulb, humidity ratio <code>W</code>, moist-air enthalpy <code>h</code>, and overlays 365-day hourly climate clouds against the ASHRAE A1 polygon and live <code>T_dew + 2.0 °C</code> condensation barrier.</p>
+
+        <div class="psy-grid">
+          <div class="psy-card">
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Hall &amp; Coolant State</h2>
+            <div class="psy-fields">
+              <label>Hall Dry-Bulb T_db (°C)<input id="psy-tdb" type="number" step="0.5" min="0" max="48" value="25.0"></label>
+              <label>Hall Relative Humidity RH (%)<input id="psy-rh" type="number" step="1" min="5" max="100" value="50"></label>
+              <label>Coolant Supply T_sup (°C)<input id="psy-tsup" type="number" step="0.5" min="12" max="45" value="26.0"></label>
+              <label>Site Altitude (m ASL)<input id="psy-alt" type="number" step="50" min="0" max="3000" value="0"></label>
+              <label>365-Day Climate Hub Overlay
+                <select id="psy-hub">
+                  <option value="milan" selected>Milan, Italy</option>
+                  <option value="texas">West Texas, USA</option>
+                  <option value="ashburn">Ashburn, Virginia</option>
+                  <option value="dublin">Dublin, Ireland</option>
+                  <option value="frankfurt">Frankfurt, Germany</option>
+                  <option value="singapore">Singapore</option>
+                </select>
+              </label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="psy-dl-json">Export State JSON</button>
+              <a class="btn" href="dlc-sizer.html">Size Full AI Pod →</a>
+            </div>
+          </div>
+
+          <div class="psy-card">
+            <div id="psy-status-pill" class="of-pill is-ok">DEW-SAFE · W27</div>
+            <dl class="psy-kpis">
+              <div><dt>Dew Point T_dew</dt><dd id="psy-out-td" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Wet-Bulb T_wb</dt><dd id="psy-out-twb">—</dd></div>
+              <div><dt>Humidity Ratio W</dt><dd id="psy-out-w">—</dd></div>
+              <div><dt>Moist Enthalpy h</dt><dd id="psy-out-h">—</dd></div>
+              <div><dt>Min Safe T_sup (+2°C)</dt><dd id="psy-out-min" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Dry Free-Cool &amp; Class</dt><dd id="psy-out-free">—</dd></div>
+            </dl>
+            <div class="psy-cv-wrap">
+              <canvas id="psy-cv" width="680" height="350" role="img" aria-label="Interactive ASHRAE psychrometric chart plotting humidity ratio vs dry-bulb temperature with RH curves, ASHRAE A1 envelope, dew-point condensation floor, and 365-day climate scatter"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" id="contact">
+    <div class="wrap top">
+      <div class="footer-lead">
+        <h2>Swapnil Kumar Singh</h2>
+        <a class="email" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
+      </div>
+      <div><h3>Navigation</h3><ul><li><a href="../research.html">All Research & Publications</a></li><li><a href="../lab.html">Periastra Labs</a></li><li><a href="../essays.html">Technical Essays</a></li><li><a href="../about.html">About</a></li><li><a href="../contact.html">Contact & Advisory</a></li><li><a href="../private.html">PI & Client Dossier</a></li></ul></div>
+      <div><h3>Periastra Labs</h3><ul><li><a href="../studio.html">Periastra Studio (Live IDE)</a></li><li><a href="../workbench.html">Air-Gapped Workbench (17 Tools)</a></li><li><a href="../diligence.html">3-Min Due-Diligence Room</a></li><li><a href="../coolops.html">Periastra CoolOps AI-DC</a></li><li><a href="../lawbench.html">Periastra Guard &amp; LawBench</a></li><li><a href="../quantum-cfd-ml.html">Cryo-TPMS CFD × PC-UFNO</a></li><li><a href="../fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a></li><li><a href="../quantum-worlds.html">Quantum Worlds (QM → QG)</a></li></ul></div>
+      <div><h3>Profiles</h3><ul><li><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></li><li><a href="https://arxiv.org/search/?searchtype=author&amp;query=Singh%2C+Swapnil+Kumar">arXiv</a></li><li><a href="https://orcid.org/0000-0003-1317-4563">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">Google Scholar</a></li><li><a href="https://github.com/swapnilsingh018">GitHub</a></li><li><a href="https://www.linkedin.com/in/swapnilsingh018">LinkedIn</a></li></ul></div>
+    </div>
+    <div class="wrap bottom">
+      <span>© 2026 Swapnil Kumar Singh · Florence, Italy</span>
+      <span class="footer-small"><button type="button" class="pub-bib-btn" data-toggle-inspect>Inspect mode</button><a href="../privacy.html">Privacy</a></span>
+    </div>
+  </footer>
+</body>
+</html>

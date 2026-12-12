@@ -226,6 +226,7 @@ def build_studio():
                         <canvas id="st-cv-delta" width="220" height="152" aria-label="Signed spatial temperature discrepancy between unconstrained baseline and Periastra certified field"></canvas>
                       </div>
                     </div>
+                    <p id="st-probe-bar" style="font-family:var(--font-mono);font-size:.69rem;color:#6ee7b7;margin:.55rem 0 0" aria-live="polite">Hover any 2D field panel above to inspect local float64 Certified vs. Baseline values and signed &Delta;.</p>
                   </div>
                 </div>
 
@@ -440,6 +441,18 @@ def build_workbench():
         ("FUSION & CRYOGENICS", "20 T REBCO HTS Magnet Quench & Hot-Spot MIITS Simulator", "workbench/hts-quench.html",
          "Float64 RK4 cryogenic quench integrator with NIST copper resistivity ρ_Cu(T, RRR, B), Debye–Einstein specific heat, detection delay, and dump-resistor circuit — computes T_hot (K), MIITS, V_dump, and burnout margin.",
          "RK4 5ms · NIST ρ_Cu(T,B) · CSV & JSON Waveform Export"),
+        ("AUTOMOTIVE · EV BATTERY", "EV 21700 4C Fast-Charge & Arrhenius SEI Runaway Simulator", "workbench/ev-4c-runaway.html",
+         "Coupled ECM R0(T, SOC) + First-Law cell thermal balance + Hatchard/Kim Arrhenius SEI exothermic decomposition ODE — computes 10→80% charge time, peak T_cell, max dT/dt, thermal derating vs. runaway onset, and CSV/JSON exports.",
+         "ECM + Arrhenius SEI · Thermal Derating · CSV & JSON"),
+        ("AEROSPACE · ORBITAL", "Multi-Orbit Symplectic vs. Euler/RK4 Kepler Propagator", "workbench/kepler-symplectic.html",
+         "Live float64 comparison of Störmer–Verlet Symplectic vs. Explicit Euler & RK4 across 5–250 eccentric orbits — proves exact angular momentum conservation (< 1e-14) and zero secular energy drift on 2D trajectories.",
+         "Velocity Verlet vs RK4 · < 1e-14 |ΔL/L0| · JSON Audit"),
+        ("ASHRAE · PSYCHROMETRICS", "ASHRAE W1–W5 Psychrometric & Free-Cooling Envelope Explorer", "workbench/psychrometric-chart.html",
+         "Interactive browser float64 psychrometric chart with ASHRAE A1 recommended polygon, W17–W45 dew-point safety floor, Alduchov–Eskridge saturation curves, Stull wet-bulb isotherms, altitude correction, and 6-hub 365-day climate overlay.",
+         "Click-to-probe chart · 6 global climate hubs · JSON export"),
+        ("MULTIOBJECTIVE · PARETO", "Cold-Plate Thermal-Hydraulic Pareto Frontier Optimizer", "workbench/coldplate-pareto.html",
+         "Sweeps 288 microchannel geometries via exact Shah–London/Gnielinski Nu and fin efficiency η_f, extracts the strict non-dominated Pareto front (min R_th vs. min P_pump) subject to ΔP_max & T_max ≤ 85 °C, and highlights the optimal Knee Point.",
+         "288 geometries · Strict Pareto front · Clickable knee + CSV"),
         ("EXECUTIVE DILIGENCE", "3-Minute Technical Due-Diligence & Hiring Room", "diligence.html",
          "Single executive URL uniting CoolOps, PNN, RLVR, and Guard with honest verification ledgers, live in-browser WebCrypto SHA-256 receipt verifier, downloadable packs, and 1-click NDA / pilot / advisory scoping.",
          "4 Open-Source Engines · Live SHA-256 Verifier · 1-Page PDF"),
@@ -1624,7 +1637,7 @@ def build_diligence():
         <div class="actions" style="margin-top:1.1rem">
           <a class="btn btn-primary" href="contact.html?preset=coolops#inquire">Request Mutual NDA / Scope Pilot →</a>
           <a class="btn" href="studio.html">Open 60fps Periastra Studio IDE</a>
-          <a class="btn" href="workbench.html">All 15 Air-Gapped Tools</a>
+          <a class="btn" href="workbench.html">All 17 Air-Gapped Tools</a>
           <button type="button" class="btn" onclick="window.print()">Print / Save 1-Page PDF</button>
         </div>
       </div>
@@ -2127,6 +2140,427 @@ def build_tool_hts_quench():
         body,
         title="20 T REBCO HTS Magnet Quench & MIITS Simulator | Periastra Workbench",
         description="Free zero-upload float64 RK4 cryogenic HTS fusion magnet quench simulator with NIST copper magnetoresistance, Debye heat capacity, MIITS integral, and CSV/JSON waveform export.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_ev_4c():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "EV 21700 4C Fast-Charge ECM & Arrhenius SEI Thermal Runaway Simulator",
+                "path": "workbench/ev-4c-runaway.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Free zero-upload browser float64 EV 21700 fast-charge simulator coupling temperature-dependent internal resistance R0(T), First-Law heat balance, Hatchard/Kim Arrhenius SEI decomposition, thermal derating, and CSV/JSON waveform export.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-ev-4c-runaway.js?v={v("assets/v3/tool-ev-4c-runaway.js")}"></script>'
+        + """
+  <style>
+    .ev-wrap { padding: 4.2rem 0 3.5rem; }
+    .ev-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .ev-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .ev-presets button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .ev-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .ev-grid { display: grid; grid-template-columns: minmax(0, 345px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 920px) { .ev-grid { grid-template-columns: minmax(0, 1fr); } }
+    .ev-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .ev-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .62rem .72rem; }
+    .ev-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
+    .ev-fields input, .ev-fields select {
+      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
+      color: #fbf5eb; font-family: var(--font-mono); font-size: .8rem; width: 100%;
+    }
+    .ev-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .ev-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .ev-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .ev-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); text-transform: uppercase; }
+    .ev-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .ev-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .ev-cv-wrap canvas { width: 100%; display: block; }
+    .of-pill {
+      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .8rem;
+    }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+  </style>"""
+    )
+
+    body = """
+    <section class="ev-wrap" data-ev-tool>
+      <div class="wrap">
+        <p class="ev-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · AUTOMOTIVE EV · ECM + ARRHENIUS SEI</p>
+        <h1 style="margin:0 0 .55rem">EV 21700 4C Fast-Charge &amp; Arrhenius SEI Runaway Simulator</h1>
+        <p class="lede" style="max-width:74ch">Couples temperature-dependent cell impedance <code>R_0(T)</code>, First-Law lumped 21700 heat balance, and <strong>Hatchard/Kim Arrhenius SEI decomposition kinetics</strong> in browser <code>float64</code>. Compare Periastra closed-loop thermal derating against uncontrolled 5C charging or aged high-impedance cells approaching exothermic runaway.</p>
+
+        <div class="ev-presets" role="group" aria-label="Load EV 21700 fast-charge thermal presets">
+          <button type="button" class="is-active" data-ev-preset="fast_4c_liquid">4C Liquid-Cooled + Derate (Safe)</button>
+          <button type="button" data-ev-preset="uncontrolled_5c">5.2C Uncontrolled Hot Ambient</button>
+          <button type="button" data-ev-preset="aged_cell_hot">Aged Cell + Weak Cooling (Runaway)</button>
+          <button type="button" data-ev-preset="winter_2c">Winter 2C Cold-Impedance Charge</button>
+        </div>
+
+        <div class="ev-grid">
+          <div class="ev-card">
+            <h2 style="font-size:1rem;margin:0 0 .85rem;color:#fbf5eb">21700 Cell &amp; Cooling Inputs</h2>
+            <div class="ev-fields">
+              <label>Cell Capacity (Ah)<input id="ev-cap" type="number" step="0.1" min="1" max="10" value="5.0"></label>
+              <label>Charge C-Rate<input id="ev-crate" type="number" step="0.2" min="0.5" max="7" value="4.0"></label>
+              <label>Internal R_0 (m&Omega;)<input id="ev-r0" type="number" step="0.5" min="5" max="60" value="22.0"></label>
+              <label>Cooling HTC (W/m²K)<input id="ev-htc" type="number" step="5" min="5" max="400" value="95"></label>
+              <label>Ambient T_amb (°C)<input id="ev-tamb" type="number" step="1" min="-10" max="55" value="26"></label>
+              <label>Thermal Derating
+                <select id="ev-derate"><option value="1" selected>Active (Target &le; 56°C)</option><option value="0">Disabled (Constant C)</option></select>
+              </label>
+              <label>Start SOC (%)<input id="ev-soc0" type="number" step="5" min="0" max="70" value="10"></label>
+              <label>Target SOC (%)<input id="ev-soc1" type="number" step="5" min="30" max="100" value="80"></label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="ev-dl-csv">Export Waveform CSV</button>
+              <button type="button" class="btn" id="ev-dl-json">Export JSON Audit</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="../projects/battery-thermal-management.html">3P4S Battery CHT Study →</a>
+              <a class="btn" href="../rlvr.html">Periastra RLVR Battery Env →</a>
+            </div>
+          </div>
+
+          <div class="ev-card">
+            <div id="ev-badge" class="of-pill is-ok">THERMALLY SAFE FAST CHARGE</div>
+            <dl class="ev-kpis">
+              <div><dt>Peak Cell T_cell</dt><dd id="ev-out-peak">—</dd></div>
+              <div><dt>10→80% Charge Time</dt><dd id="ev-out-time">—</dd></div>
+              <div><dt>Max Heating dT/dt</dt><dd id="ev-out-rate">—</dd></div>
+              <div><dt>SEI Consumed</dt><dd id="ev-out-sei">—</dd></div>
+              <div><dt>Margin to 60°C Wall</dt><dd id="ev-out-margin">—</dd></div>
+              <div><dt>Final SOC Reached</dt><dd id="ev-out-soc">—</dd></div>
+            </dl>
+            <div class="ev-cv-wrap">
+              <canvas id="ev-cv" width="640" height="275" aria-label="EV 21700 fast-charge transient plotting cell temperature in degrees Celsius and state of charge percentage"></canvas>
+            </div>
+            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">PHYSICS · First-Law cylindrical 21700 energy balance (m = 69 g, c_p = 980 J/kg·K) with Arrhenius R_0(T) and Hatchard SEI exothermic decomposition.</p>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/ev-4c-runaway.html",
+        body,
+        title="EV 21700 4C Fast-Charge & Arrhenius SEI Runaway Simulator | Periastra Workbench",
+        description="Free browser float64 EV 21700 fast-charge simulator coupling R0(T), First-Law thermal balance, Hatchard Arrhenius SEI decomposition, closed-loop thermal derating, and CSV/JSON exports.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_kepler_symplectic():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "Multi-Orbit Symplectic vs. Euler/RK4 Kepler Orbital Propagator",
+                "path": "workbench/kepler-symplectic.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Free zero-upload browser float64 orbital mechanics verifier comparing Störmer–Verlet Symplectic vs. Explicit Euler and RK4 across eccentric Keplerian orbits with exact angular momentum and Hamiltonian energy-drift diagnostics.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-kepler-symplectic.js?v={v("assets/v3/tool-kepler-symplectic.js")}"></script>'
+        + """
+  <style>
+    .kp-wrap { padding: 4.2rem 0 3.5rem; }
+    .kp-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .kp-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .kp-presets button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .kp-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .kp-grid { display: grid; grid-template-columns: minmax(0, 325px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 920px) { .kp-grid { grid-template-columns: minmax(0, 1fr); } }
+    .kp-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .kp-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .62rem .72rem; }
+    .kp-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
+    .kp-fields input, .kp-fields select {
+      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
+      color: #fbf5eb; font-family: var(--font-mono); font-size: .8rem; width: 100%;
+    }
+    .kp-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .kp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .kp-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .kp-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); text-transform: uppercase; }
+    .kp-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .kp-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .kp-cv-wrap canvas { width: 100%; display: block; }
+  </style>"""
+    )
+
+    body = """
+    <section class="kp-wrap" data-kepler-tool>
+      <div class="wrap">
+        <p class="kp-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · AEROSPACE &amp; HAMILTONIAN MECHANICS · SYMPLECTIC VERIFIER</p>
+        <h1 style="margin:0 0 .55rem">Multi-Orbit Symplectic vs. Euler / RK4 Kepler Propagator</h1>
+        <p class="lede" style="max-width:74ch">Demonstrates why structure-preserving geometric integrators are mandatory for long-horizon astrodynamics and RLVR orbital environments. Compares <strong>St&ouml;rmer–Verlet Symplectic</strong> (exact <code>&lt; 10⁻¹⁴</code> angular momentum conservation &amp; zero secular energy drift) against Explicit Euler and classic RK4 across eccentric orbits live in browser <code>float64</code>.</p>
+
+        <div class="kp-presets" role="group" aria-label="Load Keplerian orbital propagation presets">
+          <button type="button" class="is-active" data-kep-preset="gto">GTO Transfer (e = 0.72 · vs Euler)</button>
+          <button type="button" data-kep-preset="molniya">Molniya Orbit (e = 0.74 · 80 Orbits vs RK4)</button>
+          <button type="button" data-kep-preset="leo_long">LEO 150-Orbit Endurance (e = 0.15)</button>
+          <button type="button" data-kep-preset="comet_extreme">High-Eccentricity Comet (e = 0.82)</button>
+        </div>
+
+        <div class="kp-grid">
+          <div class="kp-card">
+            <h2 style="font-size:1rem;margin:0 0 .85rem;color:#fbf5eb">Orbital &amp; Integrator Parameters</h2>
+            <div class="kp-fields">
+              <label>Eccentricity e<input id="kep-ecc" type="number" step="0.02" min="0" max="0.86" value="0.72"></label>
+              <label>Orbit Count<input id="kep-orbits" type="number" step="5" min="5" max="250" value="40"></label>
+              <label>Steps / Orbit<input id="kep-steps" type="number" step="20" min="40" max="500" value="120"></label>
+              <label>Baseline Integrator
+                <select id="kep-cmp"><option value="euler" selected>Explicit Euler</option><option value="rk4">Classic RK4</option></select>
+              </label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="kep-dl-json">Export Audit JSON</button>
+              <a class="btn" href="../rlvr.html">Periastra RLVR Orbital Env →</a>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="../projects/satellite-servicing.html">Satellite Servicing Study →</a>
+            </div>
+          </div>
+
+          <div class="kp-card">
+            <dl class="kp-kpis">
+              <div><dt>Symplectic Max |ΔE/E₀|</dt><dd id="kep-out-syme" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Symplectic Max |ΔL/L₀|</dt><dd id="kep-out-syml" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Baseline Max |ΔE/E₀|</dt><dd id="kep-out-basee" style="color:#fca5a5">—</dd></div>
+              <div><dt>Baseline Max |ΔL/L₀|</dt><dd id="kep-out-basel" style="color:#fca5a5">—</dd></div>
+              <div><dt>Drift Advantage</dt><dd id="kep-out-ratio">—</dd></div>
+              <div><dt>Executed Steps</dt><dd id="kep-out-steps">—</dd></div>
+            </dl>
+            <div class="kp-cv-wrap">
+              <canvas id="kep-cv" width="640" height="280" aria-label="Dual orbital mechanics chart comparing symplectic and non-symplectic 2D Kepler trajectories and log10 Hamiltonian energy drift"></canvas>
+            </div>
+            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">GEOMETRIC MECHANICS · Velocity Verlet preserves the symplectic 2-form dp ∧ dq and angular momentum L = r × p exactly up to floating-point rounding.</p>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/kepler-symplectic.html",
+        body,
+        title="Multi-Orbit Symplectic vs. Euler/RK4 Kepler Propagator | Periastra Workbench",
+        description="Free browser float64 orbital mechanics propagator proving exact symplectic angular momentum conservation (< 1e-14) and zero secular energy drift vs. Euler and RK4.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_psychrometric():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "ASHRAE W1-W5 Data-Center Psychrometric & Free-Cooling Envelope Explorer",
+                "path": "workbench/psychrometric-chart.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Interactive browser float64 psychrometric chart with ASHRAE A1 recommended envelope, W17-W45 liquid-cooling dew-point safety floor, Alduchov-Eskridge saturation curves, Stull wet-bulb temperatures, and 6-hub annual free-cooling overlay.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-psychrometric.js?v={v("assets/v3/tool-psychrometric.js")}"></script>'
+        + """
+  <style>
+    .psy-wrap { padding: 4.2rem 0 3.5rem; }
+    .psy-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .psy-grid { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-top: 1.15rem; }
+    @media (max-width: 920px) { .psy-grid { grid-template-columns: minmax(0, 1fr); } }
+    .psy-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .psy-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .62rem; }
+    .psy-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); }
+    .psy-fields input, .psy-fields select { background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem; color: #fbf5eb; font-family: var(--font-mono); font-size: .82rem; width: 100%; }
+    .of-pill { display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px; font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .85rem; }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .psy-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .psy-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .psy-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .psy-kpis dt { font-family: var(--font-mono); font-size: .6rem; color: var(--ink-3); text-transform: uppercase; }
+    .psy-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .85rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .psy-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .psy-cv-wrap canvas { width: 100%; display: block; cursor: crosshair; }
+  </style>"""
+    )
+
+    body = """
+    <section class="psy-wrap" data-psychro-tool>
+      <div class="wrap">
+        <p class="psy-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · ASHRAE TC 9.9 · W1–W5 LIQUID COOLING</p>
+        <h1 style="margin:0 0 .55rem">ASHRAE W1–W5 Psychrometric &amp; Free-Cooling Envelope Explorer</h1>
+        <p class="lede" style="max-width:76ch">Click anywhere on the psychrometric chart or adjust hall dry-bulb, relative humidity, barometric altitude, and coolant supply temperature <code>T_sup</code>. Computes exact Alduchov–Eskridge dew point, Stull wet bulb, humidity ratio <code>W</code>, moist-air enthalpy <code>h</code>, and overlays 365-day hourly climate clouds against the ASHRAE A1 polygon and live <code>T_dew + 2.0 °C</code> condensation barrier.</p>
+
+        <div class="psy-grid">
+          <div class="psy-card">
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Hall &amp; Coolant State</h2>
+            <div class="psy-fields">
+              <label>Hall Dry-Bulb T_db (°C)<input id="psy-tdb" type="number" step="0.5" min="0" max="48" value="25.0"></label>
+              <label>Hall Relative Humidity RH (%)<input id="psy-rh" type="number" step="1" min="5" max="100" value="50"></label>
+              <label>Coolant Supply T_sup (°C)<input id="psy-tsup" type="number" step="0.5" min="12" max="45" value="26.0"></label>
+              <label>Site Altitude (m ASL)<input id="psy-alt" type="number" step="50" min="0" max="3000" value="0"></label>
+              <label>365-Day Climate Hub Overlay
+                <select id="psy-hub">
+                  <option value="milan" selected>Milan, Italy</option>
+                  <option value="texas">West Texas, USA</option>
+                  <option value="ashburn">Ashburn, Virginia</option>
+                  <option value="dublin">Dublin, Ireland</option>
+                  <option value="frankfurt">Frankfurt, Germany</option>
+                  <option value="singapore">Singapore</option>
+                </select>
+              </label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="psy-dl-json">Export State JSON</button>
+              <a class="btn" href="dlc-sizer.html">Size Full AI Pod →</a>
+            </div>
+          </div>
+
+          <div class="psy-card">
+            <div id="psy-status-pill" class="of-pill is-ok">DEW-SAFE · W27</div>
+            <dl class="psy-kpis">
+              <div><dt>Dew Point T_dew</dt><dd id="psy-out-td" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Wet-Bulb T_wb</dt><dd id="psy-out-twb">—</dd></div>
+              <div><dt>Humidity Ratio W</dt><dd id="psy-out-w">—</dd></div>
+              <div><dt>Moist Enthalpy h</dt><dd id="psy-out-h">—</dd></div>
+              <div><dt>Min Safe T_sup (+2°C)</dt><dd id="psy-out-min" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Dry Free-Cool &amp; Class</dt><dd id="psy-out-free">—</dd></div>
+            </dl>
+            <div class="psy-cv-wrap">
+              <canvas id="psy-cv" width="680" height="350" role="img" aria-label="Interactive ASHRAE psychrometric chart plotting humidity ratio vs dry-bulb temperature with RH curves, ASHRAE A1 envelope, dew-point condensation floor, and 365-day climate scatter"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/psychrometric-chart.html",
+        body,
+        title="ASHRAE W1-W5 Psychrometric & Free-Cooling Explorer | Periastra Workbench",
+        description="Interactive browser float64 psychrometric chart with ASHRAE A1 envelope, W17-W45 dew-point floor, Alduchov-Eskridge saturation, Stull wet-bulb, and 6-hub climate free-cooling overlay.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_coldplate_pareto():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "Air-Gapped Cold-Plate Thermal-Hydraulic Pareto Frontier Optimizer",
+                "path": "workbench/coldplate-pareto.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Zero-upload browser float64 multi-objective Pareto optimizer sweeping 288 microchannel cold-plate geometries via Shah-London/Gnielinski Nu and fin efficiency eta_f to extract the strict R_th vs hydraulic pumping power frontier.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-coldplate-pareto.js?v={v("assets/v3/tool-coldplate-pareto.js")}"></script>'
+        + """
+  <style>
+    .par-wrap { padding: 4.2rem 0 3.5rem; }
+    .par-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .par-grid { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-top: 1.15rem; }
+    @media (max-width: 920px) { .par-grid { grid-template-columns: minmax(0, 1fr); } }
+    .par-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .par-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .62rem; }
+    .par-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); }
+    .par-fields input, .par-fields select { background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem; color: #fbf5eb; font-family: var(--font-mono); font-size: .82rem; width: 100%; }
+    .par-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    .par-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .par-kpis dt { font-family: var(--font-mono); font-size: .6rem; color: var(--ink-3); text-transform: uppercase; }
+    .par-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .par-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .par-cv-wrap canvas { width: 100%; display: block; cursor: pointer; }
+  </style>"""
+    )
+
+    body = """
+    <section class="par-wrap" data-pareto-tool>
+      <div class="wrap">
+        <p class="par-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · MULTI-OBJECTIVE OPTIMIZATION · PARETO FRONT</p>
+        <h1 style="margin:0 0 .55rem">Cold-Plate Thermal-Hydraulic Pareto Frontier Optimizer</h1>
+        <p class="lede" style="max-width:76ch">Evaluates <strong>288 microchannel cold-plate candidate geometries</strong> live in browser <code>float64</code> (exact Shah–London/Gnielinski <code>Nu</code>, Sieder–Tate viscosity correction, analytical fin efficiency <code>&eta;_f</code>), filters feasible designs against <code>&Delta;P_max</code> and <code>T_max &le; 85 °C</code>, extracts the strict non-dominated Pareto front trading off <code>R_th</code> vs. hydraulic pumping power <code>P_pump</code>, and highlights the optimal Knee Point.</p>
+
+        <div class="par-grid">
+          <div class="par-card">
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Constraints &amp; Boundary Conditions</h2>
+            <div class="par-fields">
+              <label>Die Heat Flux q″ (W/cm²)<input id="par-q" type="number" step="5" min="30" max="220" value="95"></label>
+              <label>Coolant Inlet T_in (°C)<input id="par-tin" type="number" step="0.5" min="15" max="42" value="24"></label>
+              <label>Max Allowable &Delta;P (kPa)<input id="par-dpmax" type="number" step="10" min="20" max="300" value="120"></label>
+              <label>Coolant
+                <select id="par-fluid">
+                  <option value="pg25" selected>PG25 (25% Glycol)</option>
+                  <option value="water">DI Water</option>
+                </select>
+              </label>
+              <label>Solid Substrate
+                <select id="par-mat">
+                  <option value="390" selected>Cu-11000 Copper (390 W/m·K)</option>
+                  <option value="167">Al-6061 Aluminum (167 W/m·K)</option>
+                  <option value="148">Silicon Microchannel (148 W/m·K)</option>
+                </select>
+              </label>
+            </div>
+            <p id="par-out-count" style="font-family:var(--font-mono);font-size:.71rem;color:#6ee7b7;margin:.85rem 0 0">—</p>
+            <div class="actions" style="margin-top:.95rem">
+              <button type="button" class="btn btn-primary" id="par-dl-csv">Export Pareto CSV</button>
+              <a class="btn" href="coldplate-designer.html">Inspect in 2D CAD →</a>
+            </div>
+          </div>
+
+          <div class="par-card">
+            <dl class="par-kpis">
+              <div style="grid-column:1 / -1"><dt>Selected Pareto Geometry (Click Any Gold Node)</dt><dd id="par-out-geom" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Unit Thermal Resistance R_th</dt><dd id="par-out-rth">—</dd></div>
+              <div><dt>Hydraulic Pump Power &amp; &Delta;P</dt><dd id="par-out-pump">—</dd></div>
+              <div><dt>Predicted Peak T_max</dt><dd id="par-out-tmax">—</dd></div>
+              <div><dt>Flow Regime &amp; Fin Efficiency</dt><dd id="par-out-re">—</dd></div>
+            </dl>
+            <div class="par-cv-wrap">
+              <canvas id="par-cv" width="680" height="310" role="img" aria-label="Multi-objective Pareto scatter plot of cold-plate unit thermal resistance R_th versus hydraulic pumping power P_pump across 288 microchannel geometries"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/coldplate-pareto.html",
+        body,
+        title="Cold-Plate Thermal-Hydraulic Pareto Optimizer | Periastra Workbench",
+        description="Free browser float64 multi-objective microchannel cold-plate Pareto frontier optimizer trading off unit thermal resistance R_th against hydraulic pumping power across 288 geometries.",
         active="studio",
         og_image="assets/og-periastra.png",
         extra=extra,
