@@ -12,18 +12,18 @@
 
   const PRESETS = {
     coolops: {
-      label: 'Periastra CoolOps OT & Cluster Twin',
+      label: 'CoolOps Stage 3 Lab Rig / Read-Only Shadow Site',
       type: 'Physics-Constrained Surrogate & Digital Twin (3–6 wks)',
-      stack: 'Periastra CoolOps v0.6.1, Modbus-TCP / Redfish, SQLite WAL, OpenFOAM CHT',
-      budget: 'Surrogate / Twin Build (€10k – €25k)',
+      stack: 'Periastra CoolOps v0.6.1 (Read-Only Shadow), Modbus-TCP / Redfish, OpenFOAM CHT',
+      budget: 'To scope on call',
       timeline: 'Immediate (within 2 weeks)',
       nda: 'Yes — before sharing technical files',
       summary:
-        'Scoping a Periastra CoolOps v0.6.1 Pilot / Cluster Liquid-Cooling Twin.\n\n' +
-        '1. Rack power density (kW), CDU / coolant loop topology (e.g., PG25), and BMS/Redfish protocol:\n' +
-        '2. Target junction / supply temperature limits and N+1 fault-containment SLA:\n' +
-        '3. Required qualification gates (Modbus-TCP HIL, HMAC RBAC, IPMVP switchback M&V):\n' +
-        '4. Cluster scale and target pilot timeline:'
+        'Scoping a Periastra CoolOps Stage 3 Hardware Validation or Read-Only Shadow Telemetry Partnership.\n\n' +
+        '1. Facility or lab rig type (e.g., cold-plate test loop, HPC cluster, colocation DLC hall):\n' +
+        '2. Available read-only telemetry channels (supply/return temps, flow, ΔP, GPU power/Tj):\n' +
+        '3. Target Stage 3/4 goal (GPU leakage curve, 20-point rig validation, or 30-day read-only shadow fault alerts):\n' +
+        '4. Data-sharing / NDA requirements and timeline:'
     },
     pnn: {
       label: 'Custom PNN Surrogate Sprint',

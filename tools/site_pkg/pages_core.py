@@ -243,16 +243,16 @@ def build_services():
             <tbody>
               <tr data-cats="thermal">
                 <td data-label="Track &amp; License">
-                  <span class="arch-kicker">v0.6.1 · Apache-2.0</span>
+                  <span class="arch-kicker">v0.6.1 · Pre-Hardware · Apache-2.0</span>
                   <strong><a href="coolops.html">Periastra CoolOps</a></strong>
                 </td>
-                <td data-label="Primary Buyer Problem">120–180 kW direct-liquid (PG25) AI cluster OT control &amp; PUE paradox resolution</td>
-                <td data-label="Verified Deliverables">Fin-efficiency CHT twin, STEP AP214 CAD (<code>149 + 120</code> solids), binary Modbus-TCP/TLS Redfish OT daemon, SQLite WAL &amp; IPMVP M&amp;V</td>
-                <td data-label="Verification Standard"><strong>14/14</strong> adversarial gates (<code>10,000</code> cases), <code>0</code> unsafe writes, <code>3.36 ms</code> P99 vs <code>250 ms</code> physical deadline</td>
-                <td data-label="Deployment &amp; Stack"><code>periastra-coolops qualify</code> CLI, on-prem Python OT daemon, Modbus-TCP/Redfish</td>
+                <td data-label="Primary Buyer Problem">120–180 kW direct-liquid (PG25) AI cluster thermal twin, fault monitoring &amp; Stage 3/4 design-partner validation</td>
+                <td data-label="Verified Deliverables">Read-only shadow telemetry twin, STEP AP214 CAD (<code>149 + 120</code> solids), SIL Modbus-TCP/TLS Redfish &amp; SQLite WAL stack (<code>physical_facility_validated: false</code>)</td>
+                <td data-label="Verification Standard"><strong>0 overheating hrs</strong> across <code>259</code> simulated facilities (<code>43,512</code> hottest-wk hrs), <code>0.02%</code> energy balance, <code>0/600</code> fuzz 5xx; Stage 1 P0 audit active</td>
+                <td data-label="Deployment &amp; Stack">Read-only shadow Python CLI, Modbus-TCP/Redfish ingest, OpenFOAM CHT</td>
                 <td data-label="Scope &amp; Action">
-                  <span class="arch-tier">1–4 Wk Pilot · €10k–€25k</span>
-                  <div class="actions"><a class="btn btn-primary" href="contact.html?preset=coolops#inquire">Scope CoolOps →</a><a class="btn" href="coolops.html">Open Suite</a></div>
+                  <span class="arch-tier">Stage 3/4 Design Partner · Read-Only</span>
+                  <div class="actions"><a class="btn btn-primary" href="contact.html?preset=coolops#inquire">Partner on Rig / Shadow →</a><a class="btn" href="coolops.html#terminal-stage">7-Stage Plan</a></div>
                 </td>
               </tr>
               <tr data-cats="sciml thermal">
@@ -1184,9 +1184,9 @@ def build_contact():
               <span class="brief-presets-lbl">1-Click Engagement Brief Templates</span>
               <div class="brief-presets" role="group" aria-label="1-click engagement brief templates">
                 <button type="button" class="brief-preset-card" data-brief-preset="coolops" aria-pressed="false">
-                  <span class="brief-preset-meta">1–4 Wk Pilot · €10k – €25k</span>
-                  <strong>Periastra CoolOps OT &amp; Cluster Twin</strong>
-                  <span class="brief-preset-desc">120–180 kW PG25 liquid cooling CHT twin, Modbus-TCP/Redfish &amp; IPMVP M&amp;V</span>
+                  <span class="brief-preset-meta">Stage 3/4 · Design Partner</span>
+                  <strong>CoolOps Rig / Shadow Telemetry</strong>
+                  <span class="brief-preset-desc">Read-only DLC shadow twin, cold-plate test rig or GPU leakage validation</span>
                 </button>
                 <button type="button" class="brief-preset-card" data-brief-preset="pnn" aria-pressed="false">
                   <span class="brief-preset-meta">3–6 Wks · €10k – €25k</span>
@@ -1407,11 +1407,11 @@ def build_404():
           <li>
             <a class="flagship-item" href="/coolops.html">
               <div>
-                <div class="flagship-meta">v0.6.1 · Apache-2.0</div>
+                <div class="flagship-meta">v0.6.1 · Pre-Hardware · Apache-2.0</div>
                 <div class="flagship-title-row"><strong>Periastra CoolOps</strong><span class="flagship-arrow" aria-hidden="true">→</span></div>
-                <p class="flagship-desc">120–180 kW PG25 AI cluster liquid-cooling twin, Modbus-TCP/Redfish OT stack &amp; IPMVP M&amp;V.</p>
+                <p class="flagship-desc">120–180 kW PG25 liquid-cooling simulation prototype, STEP CAD, SIL OT stack &amp; 7-stage terminal roadmap.</p>
               </div>
-              <div class="flagship-stat"><b>14/14</b> adversarial gates · <b>0</b> unsafe writes · <b>3.36 ms</b> P99</div>
+              <div class="flagship-stat"><b>0 overheat hrs</b> (259 sim facilities) · <b>0.02%</b> balance · <b>Stage 1</b> active</div>
             </a>
           </li>
           <li>

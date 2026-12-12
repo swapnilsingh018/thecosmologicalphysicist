@@ -169,8 +169,22 @@ def main() -> int:
             if not isinstance(parsed_ld, dict) or "@context" not in parsed_ld or ("@type" not in parsed_ld and "@graph" not in parsed_ld):
                 issues.append(f"{rel}: incomplete JSON-LD #{idx + 1} keys")
 
-        if rel == "coolops.html" and ("v0.6.1" not in html or "14/14" not in html):
-            issues.append("coolops.html: CoolOps v0.6.1 fidelity guard triggered")
+        if rel == "coolops.html":
+            for req in ("v0.6.1", "physical_facility_validated: false", 'id="terminal-stage"'):
+                if req not in html:
+                    issues.append(f"coolops.html: missing required CO-25 marker {req!r}")
+            for banned in (
+                "hardware-in-the-loop",
+                "PLC HIL",
+                "HIL GATES",
+                "Blind Chronological",
+                "6-Software Quantitative Benchmark",
+                "100% MC-1000",
+                "v0.5.1",
+                "v0.6.0",
+            ):
+                if banned.lower() in html.lower():
+                    issues.append(f"coolops.html: CO-25 banned overstated/stale claim found: {banned!r}")
 
     if issues:
         print("\n".join(issues), file=sys.stderr)

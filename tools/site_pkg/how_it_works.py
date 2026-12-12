@@ -94,9 +94,9 @@ def render_how_it_works(product_id: str) -> str:
                 <text x="136" y="74" fill="#6ee7b7" font-family="monospace" font-size="8.5" font-weight="700">CoolOps SAFE</text>
                 <text x="134" y="111" text-anchor="middle" fill="#9c8f7f" font-family="monospace" font-size="8.5">1-of-3 CDU Pump Trip (t = 0 → 180 s)</text>
                 """,
-                "3. Certified 180s Fault Gate",
-                "Before approving any setpoint, an exact RK2 transient ODE simulates an instantaneous 1-of-3 CDU pump failure. Any setpoint that breaches 85 °C HBM4 within 180 seconds is rejected.",
-                "0 / 140,160 N+1 fail hrs (vs 105,120 Warm-Water)",
+                "3. Simulated 180s Fault Gate",
+                "Before approving any candidate setpoint in simulation, an RK2 transient ODE evaluates an instantaneous 1-of-3 CDU pump trip. Stage 2 (CO-12) upgrades this to no-recovery failure modes with ≥3 °C margin.",
+                "0 / 43,512 hottest-wk overheat hrs (259 sim facilities)",
             ),
             _card(
                 "Step 04",
@@ -114,9 +114,9 @@ def render_how_it_works(product_id: str) -> str:
                 <text x="185" y="66" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="8">(T_sup*, Flow*, TES)</text>
                 <text x="185" y="80" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="8">SHA-256 SIGNED</text>
                 """,
-                "4. Production OT & Advisory-First Dispatch",
-                "Defaults strictly to READ_ONLY_ADVISORY (facility BMS/PLC stays authoritative) over binary Modbus-TCP, TLS Redfish, SQLite WAL hash-chained audit logs, HMAC RBAC & 13-mode fault lockouts.",
-                "READ_ONLY_ADVISORY · 13.29% ± 1.97% IPMVP savings",
+                "4. Read-Only Advisory First & SIL OT Stack",
+                "Defaults strictly to READ_ONLY_ADVISORY (facility BMS/PLC stays authoritative; physical_facility_validated: false) over binary Modbus-TCP, TLS Redfish, SQLite WAL hash-chained audit logs, and HMAC RBAC.",
+                "READ_ONLY_ADVISORY · Stage 1 active · 7-stage validation path",
             ),
         ]
 

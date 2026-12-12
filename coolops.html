@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en" data-root-prefix="" data-search-index="assets/v3/search-index.json?v=39cd4d20">
+<html lang="en" data-root-prefix="" data-search-index="assets/v3/search-index.json?v=54639912">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Periastra CoolOps v0.5.1 — Industrial Liquid-Cooling Digital Twin, OT Stack &amp; IPMVP M&amp;V | Swapnil Kumar Singh</title>
-  <meta name="description" content="Industrial AI data-center liquid-cooling digital twin with 0.64 C 3D CHT parity, watertight 3D CAD, MAC-grid NS-CFD, 100% MC-1000 N+1 survival, 13/13 safety modes, and zero-dependency OT stack (Modbus-TCP, Redfish, SQLite WAL, HMAC RBAC, auto-rollback &amp; OLS switchback IPMVP M&amp;V).">
+  <title>Periastra CoolOps v0.6.1 — Pre-Hardware Liquid-Cooling Digital Twin Prototype &amp; Terminal Roadmap | Swapnil Kumar Singh</title>
+  <meta name="description" content="Periastra CoolOps v0.6.1 pre-hardware simulation prototype (physical_facility_validated: false): 0 overheating hours across 259 simulated facilities, watertight 3D CAD, MAC-grid NS-CFD, SIL OT stack, and 7-stage path to terminal real-hardware validation.">
   <meta name="author" content="Swapnil Kumar Singh">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#070606">
@@ -13,17 +13,17 @@
   <link rel="canonical" href="https://www.swapnilsingh.co.in/coolops.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Swapnil Kumar Singh">
-  <meta property="og:title" content="Periastra CoolOps v0.5.1 — Industrial Liquid-Cooling Digital Twin, OT Stack &amp; IPMVP M&amp;V | Swapnil Kumar Singh">
-  <meta property="og:description" content="Industrial AI data-center liquid-cooling digital twin with 0.64 C 3D CHT parity, watertight 3D CAD, MAC-grid NS-CFD, 100% MC-1000 N+1 survival, 13/13 safety modes, and zero-dependency OT stack (Modbus-TCP, Redfish, SQLite WAL, HMAC RBAC, auto-rollback &amp; OLS switchback IPMVP M&amp;V).">
+  <meta property="og:title" content="Periastra CoolOps v0.6.1 — Pre-Hardware Liquid-Cooling Digital Twin Prototype &amp; Terminal Roadmap | Swapnil Kumar Singh">
+  <meta property="og:description" content="Periastra CoolOps v0.6.1 pre-hardware simulation prototype (physical_facility_validated: false): 0 overheating hours across 259 simulated facilities, watertight 3D CAD, MAC-grid NS-CFD, SIL OT stack, and 7-stage path to terminal real-hardware validation.">
   <meta property="og:url" content="https://www.swapnilsingh.co.in/coolops.html">
   <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Periastra CoolOps v0.5.1 — Industrial Liquid-Cooling Digital Twin, OT Stack &amp; IPMVP M&amp;V | Swapnil Kumar Singh">
+  <meta property="og:image:alt" content="Periastra CoolOps v0.6.1 — Pre-Hardware Liquid-Cooling Digital Twin Prototype &amp; Terminal Roadmap | Swapnil Kumar Singh">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Periastra CoolOps v0.5.1 — Industrial Liquid-Cooling Digital Twin, OT Stack &amp; IPMVP M&amp;V | Swapnil Kumar Singh">
-  <meta name="twitter:description" content="Industrial AI data-center liquid-cooling digital twin with 0.64 C 3D CHT parity, watertight 3D CAD, MAC-grid NS-CFD, 100% MC-1000 N+1 survival, 13/13 safety modes, and zero-dependency OT stack (Modbus-TCP, Redfish, SQLite WAL, HMAC RBAC, auto-rollback &amp; OLS switchback IPMVP M&amp;V).">
+  <meta name="twitter:title" content="Periastra CoolOps v0.6.1 — Pre-Hardware Liquid-Cooling Digital Twin Prototype &amp; Terminal Roadmap | Swapnil Kumar Singh">
+  <meta name="twitter:description" content="Periastra CoolOps v0.6.1 pre-hardware simulation prototype (physical_facility_validated: false): 0 overheating hours across 259 simulated facilities, watertight 3D CAD, MAC-grid NS-CFD, SIL OT stack, and 7-stage path to terminal real-hardware validation.">
   <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
   <link rel="me" href="https://inspirehep.net/authors/2052015">
   <link rel="me" href="https://orcid.org/0000-0003-1317-4563">
@@ -45,9 +45,9 @@
   <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=4b09a804">
   <link rel="stylesheet" href="assets/v3/rlvr.css?v=3e5d51fc">
   <script defer src="assets/v3/periastra-flow.js?v=c978d737"></script>
-  <script defer src="assets/v3/coolops.js?v=9a1b4d81"></script>
+  <script defer src="assets/v3/coolops.js?v=1d26f36a"></script>
   <script defer src="assets/v3/coolops-cad3d.js?v=2028b641"></script>
-  <script defer src="assets/v3/coolops-diligence.js?v=407f0747"></script>
+  <script defer src="assets/v3/coolops-diligence.js?v=15b449c1"></script>
     <style>
       .co-grid { display:grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap:1.5rem; align-items:start; }
       .co-grid > *, .co-ctrl, .co-stage > *, .co-card, .co-cert, .co-cad-grid > * { min-width:0; max-width:100%; }
@@ -147,9 +147,12 @@
       .co-dd-links { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.15rem; }
       .co-dd-links a { font-family:var(--font-mono); font-size:.73rem; padding:.38rem .72rem; border-radius:6px; border:1px solid rgba(212,155,84,.32); background:#0c0a08; color:#f4be57; text-decoration:none; transition:background .15s, border-color .15s; }
       .co-dd-links a:hover { background:rgba(212,155,84,.16); border-color:#f4be57; }
+      .co-pillars-grid { grid-template-columns:repeat(5,minmax(0,1fr)); margin-top:.65rem; }
+      @media (max-width: 960px) { .co-pillars-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+      @media (max-width: 560px) { .co-pillars-grid { grid-template-columns:minmax(0,1fr); } }
       .rlvr-sec { scroll-margin-top: 88px; }
     </style>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/coolops.html#software", "name": "Periastra CoolOps", "description": "Industrial AI data-center liquid-cooling digital twin with 3D CHT parity, watertight 3D CAD, MAC-grid NS-CFD, 14-gate qualification, and zero-dependency OT stack.", "url": "https://www.swapnilsingh.co.in/coolops.html", "applicationCategory": "ScientificApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "0.6.1", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["Python", "JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "sameAs": ["https://github.com/swapnilsingh018/periastra-coolops"], "downloadUrl": "https://github.com/swapnilsingh018/periastra-coolops"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/coolops.html#software", "name": "Periastra CoolOps", "description": "Pre-hardware liquid-cooling AI data-center digital twin prototype (physical_facility_validated: false) with watertight 3D CAD, MAC-grid NS-CFD, SIL Modbus-TCP/Redfish stack, and a 7-stage terminal validation roadmap.", "url": "https://www.swapnilsingh.co.in/coolops.html", "applicationCategory": "ScientificApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "0.6.1", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["Python", "JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "sameAs": ["https://github.com/swapnilsingh018/periastra-coolops"], "downloadUrl": "https://github.com/swapnilsingh018/periastra-coolops"}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -167,23 +170,23 @@
       <section class="rlvr-hero">
         <div class="wrap rlvr-hero-grid">
           <div>
-            <p class="rlvr-kicker">Periastra Labs · v0.6.1 · Adversarially Qualified AI Cooling Digital Twin &amp; Fail-Closed OT Runtime</p>
+            <p class="rlvr-kicker">Periastra Labs · v0.6.1 · Pre-Hardware Simulation Prototype · <code>physical_facility_validated: false</code> · Read-Only Default</p>
             <h1>Periastra CoolOps</h1>
-            <p class="lede">Solving the <strong>PUE Paradox</strong> on 120–180 kW direct-liquid-cooled (PG25) AI clusters with production OT readiness. Pairs fin-efficiency-damped microchannel CHT (<strong>0.64 °C MAE</strong>, <strong>R&sup2; = 0.9625</strong> vs. 3D CHT-FVM), watertight STEP AP214 CAD (<code>149 + 120</code> solids), MAC-grid Navier–Stokes CFD (<code>||&nabla;&middot;u|| = 3.6e-14</code>), 10,000-case adversarial qualification (<strong>14/14 gates · 0 unsafe writes · 3.36 ms P99</strong>), and a zero-dependency OT stack (<strong>binary Modbus-TCP/PLC HIL, TLS Redfish, persistent SQLite WAL audit logs, revocable HMAC-SHA256 RBAC, auto-rollback &amp; OLS switchback M&amp;V</strong>). Delivers <strong>13.29%</strong> IPMVP-normalized cooling savings (<code>95% CI [11.32%, 15.27%]</code>, <strong>$1.14M/yr</strong> net software-only profit after full TCO) vs. modern weather-reset DCIM.</p>
+            <p class="lede">Building a live, self-diagnosing, provably safe thermal layer for 120–180 kW direct-liquid-cooled (PG25) AI halls. <strong>Honest status (Dec 2026):</strong> CoolOps v0.6.1 is a fast, zero-dependency <em>pre-hardware simulation prototype</em> (<code>~1 s</code>/rack-yr, <code>0.02%</code> energy-balance agreement, <code>0</code> overheating hours across <code>259</code> simulated facilities and <code>43,512</code> hottest-week hours, <code>0.95</code> fouling correlation, <code>0</code> server errors across <code>600</code> fuzzed API requests), paired with watertight STEP AP214 CAD (<code>149 + 120</code> solids), MAC-grid NS-CFD (<code>||&nabla;&middot;u|| = 3.6e-14</code>), and a software-in-the-loop (SIL) Modbus-TCP / Redfish / SQLite WAL stack. <strong>No real data center or physical hardware test rig has validated it yet</strong>; modelled cooling savings (<code>13.29%</code> vs. simulated weather-reset, sensitive to unmeasured silicon leakage constants) are hypotheses gated on our <a href="#terminal-stage">7-stage validation roadmap</a>.</p>
             <div class="actions">
-              <a class="btn btn-primary" href="#diligence">v0.6.1 Qualification &amp; OT Suite</a>
+              <a class="btn btn-primary" href="#terminal-stage">7-Stage Path to Terminal Stage</a>
+              <a class="btn" href="#diligence">v0.6.1 Simulation &amp; SIL Suite</a>
               <a class="btn" href="#cad-cfd">3D CAD &amp; NS-CFD</a>
-              <a class="btn" href="#software-benchmark">6-Software</a>
               <a class="btn" href="#control-room">Control Room</a>
               <a class="btn" href="https://github.com/swapnilsingh018/periastra-coolops" target="_blank" rel="noopener">GitHub v0.6.1 (Apache-2.0)</a>
             </div>
           </div>
-          <aside class="rlvr-kpi-card" aria-label="v0.6.1 Adversarial Qualification, 3D Parity, Real-Time OT, HIL and IPMVP validation highlights">
+          <aside class="rlvr-kpi-card" aria-label="v0.6.1 Simulation Evidence, Honest Status, and Terminal Stage Gates">
             <dl>
-              <div><dt>Adversarial Qualification (10,000 Cases)</dt><dd class="gold">14/14 Gates · 0 Unsafe · 0.0% False Conf.</dd></div>
-              <div><dt>IPMVP Net (Weather-Reset) / Legacy Peak</dt><dd class="gold">13.29% ($1.14M/yr net) · $5.61M/yr</dd></div>
-              <div><dt>Fin-Damped 3D CHT &amp; 4-Tier UQ</dt><dd class="gold">0.64 °C MAE (R&sup2;=0.962) · 99.0% PI95 Cov.</dd></div>
-              <div><dt>Validation · Real-Time P99 · Investor Demos</dt><dd>18/18 Pillars · 3.4 ms P99 · 10/10 Demos A–J</dd></div>
+              <div><dt>Independent Plant Stress Test (Simulated)</dt><dd class="gold">0 Overheat Hrs · 259 Facilities · 43,512 Hottest-Wk Hrs</dd></div>
+              <div><dt>Physics Core &amp; API Robustness (Simulated)</dt><dd class="gold">0.02% Energy Balance · 0.95 Fouling r · 0/600 Fuzz 5xx</dd></div>
+              <div><dt>Physical Hardware Validation Status</dt><dd>physical_facility_validated: false · Read-Only Default</dd></div>
+              <div><dt>Active Engineering Gate (Dec 2026)</dt><dd class="gold">Stage 1 of 7: P0 Corrections &amp; Honest Claims (CO-01–CO-40)</dd></div>
             </dl>
           </aside>
         </div>
@@ -202,55 +205,173 @@
           <a class="qc-track-pill" href="gpu-datacenter-physics.html">DiffCool-3D HBM</a>
           <a class="qc-track-pill" href="quantum-worlds.html">Quantum Worlds</a>
         </div>
-        <ul class="qc-anchor-links"><li><a href="#diligence">v0.6.0 Qualification &amp; OT</a></li><li><a href="#cad-cfd">3D CAD &amp; Flow</a></li><li><a href="#software-benchmark">6-Software</a></li><li><a href="#how-it-works">How It Works</a></li><li><a href="#control-room">Control Room</a></li><li><a href="#matrix">140k-Hr Matrix</a></li></ul>
+        <ul class="qc-anchor-links"><li><a href="#terminal-stage">Path to Terminal Stage</a></li><li><a href="#diligence">v0.6.1 Sim &amp; SIL</a></li><li><a href="#cad-cfd">3D CAD &amp; Flow</a></li><li><a href="#software-benchmark">Policy Comparison</a></li><li><a href="#how-it-works">How It Works</a></li><li><a href="#control-room">Control Room</a></li><li><a href="#matrix">140k-Hr Matrix</a></li></ul>
       </div>
     </nav>
+
+      <section class="rlvr-sec" id="terminal-stage" aria-labelledby="h-terminal">
+        <div class="wrap">
+          <div class="rlvr-sec-head">
+            <h2 id="h-terminal">Path to the Terminal Stage: Honest Evidence Ledger, 7 Gated Stages &amp; 5 Breakthrough Pillars</h2>
+            <span class="rlvr-sec-tag">Audit Dec 12, 2026 · No Claim Outruns Evidence · Zero Partial Gate Passes</span>
+          </div>
+          <p class="rlvr-intro">The breakthrough problem is not claiming a few simulated percent of cooling energy—it is making AI compute and its liquid cooling one system that is <strong>live, self-diagnosing, and provably safe on real hardware</strong>. Every assumption below is converted into measured evidence through seven strict pass/fail gates.</p>
+
+          <div class="co-dd-grid" style="margin-bottom:1.35rem">
+            <div class="co-studio-card">
+              <div class="co-studio-head">
+                <h3>Verified in Simulation Today (v0.6.1 Strengths)</h3>
+                <span class="pnn-badge is-surr">SIMULATION BASELINE</span>
+              </div>
+              <ul style="margin:0;padding-left:1.1rem;font-size:.83rem;line-height:1.58;color:var(--ink-2)">
+                <li><strong>Normal-operation safety:</strong> <code>0</code> overheating hours across <code>259</code> random simulated facilities &amp; <code>43,512</code> hottest-week hours in Milan and Texas (peak <code>43.6 °C</code> outdoors; hottest memory <code>78.9 °C</code>).</li>
+                <li><strong>Physics &amp; speed:</strong> Energy balance agrees with independent recomputation to <code>0.02%</code>; fouling correlation <code>0.95</code> (median error <code>0.019</code>); full-year hourly optimization in <code>~1 s</code>/rack.</li>
+                <li><strong>Software &amp; honest defaults:</strong> <code>0</code> server errors across <code>600</code> fuzzed API requests; zero dependencies; <code>32</code> unit tests pass; ships with <code>physical_facility_validated: false</code> and read-only advisory default.</li>
+              </ul>
+            </div>
+
+            <div class="co-studio-card">
+              <div class="co-studio-head">
+                <h3>Open Stage 1 Defects &amp; Unproven Assumptions</h3>
+                <span class="pnn-badge is-fb">STAGE 1 ACTIVE WORK</span>
+              </div>
+              <ul style="margin:0;padding-left:1.1rem;font-size:.83rem;line-height:1.58;color:var(--ink-2)">
+                <li><strong>Diagnosis &amp; data bugs:</strong> <code>20%</code> flow loss, wrong pressure units &amp; stuck sensors rated <code>HEALTHY</code>; <code>24/65</code> heavily fouled plants rated healthy; missing readings crash calibration; °F / bar / Pa / <code>300 °C</code> inputs accepted.</li>
+                <li><strong>Safety, physics &amp; API gaps:</strong> Refusal gate blind to calibrated drift; constant dew-point limit; <code>314&times;/yr</code> &ge;5 °C setpoint jumps; missing chiller capacity / boiling / runaway limits; unauthenticated API DoS (<code>94.5 s</code>; <code>2.07 s</code> P99 at 20 clients); non-empty string write approval.</li>
+                <li><strong>Hardware &amp; market evidence:</strong> No physical test-rig loop, real datacenter telemetry, or paying pilots yet; <code>~89%</code> of modelled savings depends on an unmeasured silicon leakage constant.</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="rlvr-table-wrap">
+            <table class="rlvr-table">
+              <thead>
+                <tr>
+                  <th>Stage</th>
+                  <th>Status</th>
+                  <th>Objective</th>
+                  <th>Strict Numeric Exit Criteria (All Must Pass in One Run)</th>
+                  <th>Evidence Unlocked</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr class="co-row-win">
+                  <td><strong>Stage 1 · Correct</strong></td>
+                  <td class="rlvr-gold"><strong>ACTIVE</strong></td>
+                  <td>Eliminate every P0 review/stress defect &amp; align all claims</td>
+                  <td><code>0/10</code> injected faults rated healthy (flow loss &amp; stuck sensor named); ≤50% missing calibration; 100% rejection of °F/bar/Pa/300 °C; refusal gate ≥90% within 3&sigma; &amp; 100% after 5 °C bias; <code>401</code>/<code>413</code> &amp; P99 <code>&lt;200 ms</code> at 20 clients; <code>0</code> slew/dew-point breaches; cryptographic write + read-back; ≥90% branch coverage.</td>
+                  <td>Clean diligence baseline; honest README, PyPI &amp; website</td>
+                </tr>
+                <tr>
+                  <td><strong>Stage 2 · Prove Engine</strong></td>
+                  <td>Gated on S1</td>
+                  <td>Match independent references &amp; calibrate uncertainty</td>
+                  <td>Held-out OpenFOAM (≥30 untouched points + mesh study): MAE <code>&le;1.0 °C</code>, max <code>&le;2.5 °C</code>; Tuckerman–Pease &amp; Qu–Mudawar via product code ≤10% error; 95% conformal coverage <code>93–97%</code>; no-recovery pump-trip ≥99% with 3 °C margin; capacity/boiling/runaway flags; real PID/EnergyPlus/Modelica baselines.</td>
+                  <td>Validation report &amp; constant provenance for grants / pre-seed</td>
+                </tr>
+                <tr>
+                  <td><strong>Stage 3 · Real Hardware</strong></td>
+                  <td>Gated on S2</td>
+                  <td>Replace assumptions with real GPU, rig &amp; site measurements</td>
+                  <td>Leakage vs. T measured on ≥3 target-class GPUs; cold-plate test rig (≥20 points, MAE <code>&le;1.0 °C</code>, &Delta;P ≤10%); ≥30 consecutive days read-only shadow telemetry at ≥1 site (MAE <code>&le;1.0 °C</code>, P95 <code>&le;2.0 °C</code>, coverage <code>93–97%</code>); zero recommendations written.</td>
+                  <td>Signed site &amp; rig validation reports (seed foundation)</td>
+                </tr>
+                <tr>
+                  <td><strong>Stage 4 · Fault Alerts</strong></td>
+                  <td>Gated on S3</td>
+                  <td>Daily read-only fault &amp; leak alerts at 2+ design partners</td>
+                  <td>≥2 sites × ≥8 weeks at ≥99.5% availability; on-site fault injections recall <code>&ge;95%</code>, precision <code>&ge;90%</code>, <code>&lt;0.5</code> false alarms/100 racks/day; ≥1 real fault caught before staff; clean external pen-test; 2 named references.</td>
+                  <td>Partner case studies, alert logs &amp; pen-test report</td>
+                </tr>
+                <tr>
+                  <td><strong>Stage 5 · Measure Value</strong></td>
+                  <td>Gated on S4</td>
+                  <td>Prove metered savings or compute gain in advisory mode</td>
+                  <td>≥8-week randomized ON/OFF switchback test: ≥2% facility energy saving OR ≥0.5% useful compute gain (95% CI excluding 0, third-party reproducible); <code>0</code> limit/dew/pump-trip breaches; ≥70% operator acceptance; ≥1 paid contract.</td>
+                  <td>Metered switchback M&amp;V report &amp; first paid contract</td>
+                </tr>
+                <tr>
+                  <td><strong>Stage 6 · Supervised Control</strong></td>
+                  <td>Gated on S5</td>
+                  <td>Operator-approved writes under a provable safety filter</td>
+                  <td>≥1,000 approved writes with <code>0</code> limit violations &amp; 100% read-back; <code>10/10</code> failover drills returning to baseline within <code>10 s</code>; independent third-party safety case sign-off + repeat pen-test clean.</td>
+                  <td>Signed safety case, write ledger &amp; failover audit</td>
+                </tr>
+                <tr>
+                  <td><strong>Stage 7 · Scale (Terminal)</strong></td>
+                  <td>Gated on S6</td>
+                  <td>Multi-site fleet learning &amp; OEM embedded channel</td>
+                  <td>≥10 paying sites meeting every Section 3 live target; new site accurate within <code>14 days</code> of data; ≥1 OEM/CDU channel partner in the field; ≥70% software gross margin &amp; NRR &gt;100%.</td>
+                  <td>Category-defining, provably safe thermal layer</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="rlvr-sec-head" style="margin-top:1.35rem">
+            <h3 style="margin:0;font-size:1.02rem">Five Breakthrough Research Pillars (Running Alongside Stages 3 → 7)</h3>
+            <span class="rlvr-sec-tag">Claimed Only After External Real-Hardware Verification</span>
+          </div>
+          <dl class="co-cad-kpis co-pillars-grid">
+            <div><dt>Pillar A · Open Benchmark</dt><dd style="font-size:.76rem;font-weight:400;color:var(--ink-2)">≥3 sites &amp; ≥50 labelled faults with hidden test split</dd></div>
+            <div><dt>Pillar B · Fault Prediction</dt><dd style="font-size:.76rem;font-weight:400;color:var(--ink-2)">≥7-day RUL warning at ≥80% precision &amp; 93–97% CI</dd></div>
+            <div><dt>Pillar C · Compute Coupling</dt><dd style="font-size:.76rem;font-weight:400;color:var(--ink-2)">Slurm/K8s thermal headroom feed; ≥0.5% compute gain</dd></div>
+            <div><dt>Pillar D · Provable Safety</dt><dd style="font-size:.76rem;font-weight:400;color:var(--ink-2)">CBF/reachability filter; 0 violations / 10,000 writes</dd></div>
+            <div><dt>Pillar E · Fleet Learning</dt><dd style="font-size:.76rem;font-weight:400;color:var(--ink-2)">Federated opt-in pretraining; 14-day site adaptation</dd></div>
+          </dl>
+
+          <div class="actions" style="margin-top:1.1rem">
+            <a class="btn btn-primary" href="contact.html?preset=coolops#inquire">Partner on Stage 3 Lab Rig or Read-Only Shadow Telemetry →</a>
+            <a class="btn" href="services.html#architecture-matrix">Compare All Periastra Architectures</a>
+          </div>
+        </div>
+      </section>
 
       <section class="rlvr-sec" id="diligence" aria-labelledby="h-diligence">
         <div class="wrap">
           <div class="rlvr-sec-head">
-            <h2 id="h-diligence">v0.6.1 Adversarial Qualification, Production OT Stack, 1,000-Trial MC &amp; HIL Safety</h2>
-            <span class="rlvr-sec-tag">Release v0.6.1 · 14/14 Qualification Gates · 18/18 Pillars · 32/32 Tests · Reproducible via <code>periastra-coolops qualify</code></span>
+            <h2 id="h-diligence">v0.6.1 Simulation Qualification Suite, Software-in-the-Loop (SIL) OT Stack &amp; 1,000-Trial MC</h2>
+            <span class="rlvr-sec-tag">Release v0.6.1 · Simulated Pre-Hardware Suite · 14/14 Software/SIL Gates · 32/32 Unit Tests · <code>periastra-coolops qualify</code></span>
           </div>
-          <p class="rlvr-intro">Adversarially qualified across <code>10,000</code> operating-envelope scenarios (5,000 LHS + 2,800 7-tier boundary + 2,200 stratified) with <code>0</code> unsafe actuator writes, <code>0.0%</code> false-confidence rate, <code>99.0%</code> empirical 95% PI coverage, <code>16/16</code> combined multi-fault containment, <code>17/17</code> telemetry + <code>8/8</code> RBAC/WAL security checks, <code>10/10</code> fail-closed overload crashes (<code>3.36 ms</code> P99 vs. <code>250 ms</code> physical deadline), <code>8/8</code> authoritative Modbus-TCP/PLC HIL interlocks, and <code>10/10</code> executable Investor Demos (<code>Tests A&ndash;J</code>) after resolving all <code>13</code> discovered defects.</p>
+          <p class="rlvr-intro"><em>All results in this section are computational software simulations (<code>physical_facility_validated: false</code>; no physical PLC or data-center hardware attached).</em> Evaluated across <code>10,000</code> simulated operating-envelope scenarios (5,000 LHS + 2,800 7-tier boundary + 2,200 stratified) with <code>0</code> simulated unsafe actuator writes, <code>99.0%</code> simulated 95% PI coverage, <code>16/16</code> simulated multi-fault cases, <code>17/17</code> telemetry + <code>8/8</code> RBAC/WAL software checks, <code>10/10</code> fail-closed overload simulations (<code>3.36 ms</code> local P99), <code>8/8</code> software-in-the-loop (SIL) Modbus-TCP interlock checks, and <code>10/10</code> executable software demos (<code>Tests A&ndash;J</code>).</p>
 
           <div class="co-dyn-shell" data-coolops-diligence-studio>
             <div class="co-studio-head" style="margin-bottom:.75rem">
-              <h3>Interactive v0.6.1 Engineering &amp; Qualification Workbench (Live Float64 in Browser)</h3>
-              <span class="pnn-badge is-surr">5 LIVE LABORATORIES · ZERO-CDN FLOAT64 + WEBCRYPTO SHA-256</span>
+              <h3>Interactive v0.6.1 Simulation &amp; SIL Engineering Workbench (Live Float64 in Browser)</h3>
+              <span class="pnn-badge is-surr">5 LIVE SIMULATORS · ZERO-CDN FLOAT64 + WEBCRYPTO SHA-256</span>
             </div>
             <div class="co-dyn-tabs" role="tablist" aria-label="Interactive CoolOps v0.6.1 analysis labs">
-              <button type="button" role="tab" class="is-active" data-dd-tab="qual" aria-selected="true">01 · v0.6.1 14-Gate Qualification &amp; Tests A–J</button>
-              <button type="button" role="tab" data-dd-tab="ot" aria-selected="false">02 · Live OT Fault &amp; Modbus/SQLite Lab</button>
+              <button type="button" role="tab" class="is-active" data-dd-tab="qual" aria-selected="true">01 · v0.6.1 Simulated 14-Gate Suite &amp; Tests A–J</button>
+              <button type="button" role="tab" data-dd-tab="ot" aria-selected="false">02 · SIL OT Fault &amp; Modbus/SQLite Lab</button>
               <button type="button" role="tab" data-dd-tab="mc" aria-selected="false">03 · 1,000-Trial Monte Carlo N+1</button>
               <button type="button" role="tab" data-dd-tab="fin" aria-selected="false">04 · Fin-Efficiency CHT vs. 3D FVM</button>
-              <button type="button" role="tab" data-dd-tab="mv" aria-selected="false">05 · Live OLS Switchback IPMVP &amp; TCO</button>
+              <button type="button" role="tab" data-dd-tab="mv" aria-selected="false">05 · Simulated OLS Switchback M&amp;V &amp; TCO</button>
             </div>
 
-            <!-- LAB 0 (DEFAULT ACTIVE): v0.6.1 14-GATE ADVERSARIAL QUALIFICATION, LIVE TESTS A-J & 13-DEFECT FAILURE REGISTER -->
+            <!-- LAB 0 (DEFAULT ACTIVE): v0.6.1 14-GATE SIMULATION & SIL SUITE, TESTS A-J & FAILURE REGISTER -->
             <div data-dd-panel="qual" role="tabpanel">
               <div class="co-dyn-grid">
                 <div class="co-dyn-panel">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:.4rem;margin-bottom:.45rem">
-                    <strong style="font-family:var(--font-mono);font-size:.73rem;color:#f4be57">Qualification View</strong>
+                    <strong style="font-family:var(--font-mono);font-size:.73rem;color:#f4be57">Simulation Suite View</strong>
                     <div class="co-seg">
                       <button type="button" class="is-active" data-q-view="demos">Tests A–J</button>
                       <button type="button" data-q-view="register">13 Fixes</button>
                       <button type="button" data-q-view="adverse">Adverse ROI</button>
                     </div>
                   </div>
-                  <strong id="dd-q-picker-label" style="font-family:var(--font-mono);font-size:.72rem;color:var(--ink-3)">Inspect Executable Investor Demo (Tests A–J):</strong>
+                  <strong id="dd-q-picker-label" style="font-family:var(--font-mono);font-size:.72rem;color:var(--ink-3)">Inspect Executable Software Demo (Tests A–J):</strong>
                   <div id="dd-q-pills" class="co-fault-pills"></div>
                   <dl class="co-cad-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:.75rem">
-                    <div><dt>Qualification Gates</dt><dd class="rlvr-good">14/14 PASS</dd></div>
-                    <div><dt>10k Unsafe Writes</dt><dd class="rlvr-good">0 / 10,000</dd></div>
-                    <div><dt>PI95 Coverage</dt><dd class="rlvr-gold">99.0%</dd></div>
-                    <div><dt>Runtime P99 / Limit</dt><dd>3.36 / 250 ms</dd></div>
+                    <div><dt>Sim/SIL Gates</dt><dd class="rlvr-good">14/14 PASS</dd></div>
+                    <div><dt>10k Sim Unsafe</dt><dd class="rlvr-good">0 / 10,000</dd></div>
+                    <div><dt>Sim PI95 Cov.</dt><dd class="rlvr-gold">99.0%</dd></div>
+                    <div><dt>Local P99 / Limit</dt><dd>3.36 / 250 ms</dd></div>
                   </dl>
                 </div>
                 <div style="min-width:0">
                   <div class="pnn-banner" style="margin-bottom:.6rem;padding:.52rem .75rem">
-                    <span id="dd-q-badge" class="pnn-badge is-surr">14/14 COMPUTATIONAL &amp; HIL GATES PASSED · 13/13 DEFECTS RESOLVED</span>
+                    <span id="dd-q-badge" class="pnn-badge is-surr">14/14 SIMULATED SOFTWARE &amp; SIL GATES PASSED (PRE-HARDWARE)</span>
                   </div>
                   <div class="co-dyn-cvwrap">
                     <canvas id="dd-q-cv" width="680" height="225" aria-label="10,000-case adversarial operating envelope 4-tier confidence and 7-tier boundary distribution"></canvas>
@@ -311,7 +432,7 @@
                   <input id="dd-mc-sig" type="range" min="0.10" max="0.80" step="0.05" value="0.25">
                   <label for="dd-mc-mode"><span>Controller Safety Buffer</span></label>
                   <select id="dd-mc-mode">
-                    <option value="ucb95" selected>CoolOps UCB95-Buffered Margin (100% Target)</option>
+                    <option value="ucb95" selected>CoolOps UCB95-Buffered Margin (Simulated)</option>
                     <option value="unbuf">Unbuffered Nominal MPC</option>
                   </select>
                   <dl class="co-cad-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:.75rem">
@@ -346,13 +467,13 @@
                   <dl class="co-cad-kpis" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:.75rem">
                     <div><dt>Fin Efficiency &eta;<sub>f</sub></dt><dd id="dd-fin-eta" class="rlvr-good">—</dd></div>
                     <div><dt>Channel Re<sub>ch</sub></dt><dd id="dd-fin-re">—</dd></div>
-                    <div><dt>v0.5.1 Fin-Damped</dt><dd id="dd-fin-tj-new" class="rlvr-gold">—</dd></div>
-                    <div><dt>v0.5.0 Un-Finned</dt><dd id="dd-fin-tj-old" class="co-bad">—</dd></div>
+                    <div><dt>Fin-Damped CHT</dt><dd id="dd-fin-tj-new" class="rlvr-gold">—</dd></div>
+                    <div><dt>Un-Finned Baseline</dt><dd id="dd-fin-tj-old" class="co-bad">—</dd></div>
                   </dl>
                 </div>
                 <div style="min-width:0">
                   <div class="co-dyn-cvwrap">
-                    <canvas id="dd-fin-cv" width="680" height="240" aria-label="Interactive comparison of v0.5.1 fin-efficiency CHT curve vs legacy Re^0.8 and exact 3D CHT-FVM checkpoints"></canvas>
+                    <canvas id="dd-fin-cv" width="680" height="240" aria-label="Interactive comparison of fin-efficiency CHT curve vs legacy Re^0.8 and 3D CHT-FVM checkpoints"></canvas>
                   </div>
                   <p style="font-size:.77rem;color:var(--ink-2);margin:.55rem 0 0;line-height:1.48">Drag the flow cursor across <code>0.65&times;&ndash;1.30&times;</code> to see how analytical Cu-11000 fin efficiency <code>&eta;<sub>f</sub> = tanh(mH)/(mH)</code> closes the <code>+4.33 °C</code> low-flow error and aligns directly with the emerald 3D CHT-FVM checkpoints (<code>0.642 °C</code> MAE, <code>R&sup2; = 0.9625</code>).</p>
                 </div>
@@ -459,8 +580,8 @@
           </div>
 
           <div class="rlvr-sec-head" style="margin-top:1.4rem">
-            <h3 style="margin:0;font-size:1.02rem">IPMVP Option B/C Realistic-Baseline &amp; Full-TCO Economics (400&times; GB200 NVL72, ERCOT, 8,760 h — Modeled)</h3>
-            <span class="rlvr-sec-tag">Includes $18/kW-mo Demand · $3.35/m&sup3; Water+Chem · $900/rack-yr SaaS · $320/rack-yr Wear · $50k/yr Comm. · &plusmn;1.5% Meter Uncertainty</span>
+            <h3 style="margin:0;font-size:1.02rem">Simulated IPMVP Option B/C Economics &amp; TCO Sensitivity (400&times; GB200 NVL72, ERCOT, 8,760 h — Modelled)</h3>
+            <span class="rlvr-sec-tag">Modelled Planning Scenario (~89% Sensitive to Silicon Leakage Constant) · Awaiting Stage 3 GPU Measurements &amp; Stage 5 Switchback Meters</span>
           </div>
           <div class="rlvr-table-wrap" style="margin-top:.65rem">
             <table class="rlvr-table">
@@ -482,10 +603,10 @@
           <div class="co-dd-grid">
             <div class="co-studio-card">
               <div class="co-studio-head">
-                <h3>Blind Chronological Out-of-Sample Worst-Case Error</h3>
-                <span class="pnn-badge is-surr">0 / 72 DRIFTED N+1 BREACHES</span>
+                <h3>Chronological Synthetic Drift &amp; Self-Consistency Test (Internal Plant Model)</h3>
+                <span class="pnn-badge is-surr">0 / 72 SIMULATED DRIFT BREACHES</span>
               </div>
-              <p style="font-size:.82rem;color:var(--ink-2);margin:0 0 .75rem;line-height:1.5">Calibrated strictly on <code>72 h</code> of mild Spring telemetry (fouling <code>0.22</code>, TIM wear <code>+0.0018 K/W</code>), then tested blind on an <strong>unseen <code>72 h</code> July heatwave</strong> with unseen fouling growth (<code>+0.025</code>), unseen workload steps (<code>0.72&times;–1.00&times;</code>), and unmodeled structural bias. Wiring calibrated <code>r_cond_delta</code> + UCB95 margin into <code>optimize_single_hour()</code> eliminated all drifted N+1 breaches (<code>50 &rarr; 0</code>).</p>
+              <p style="font-size:.82rem;color:var(--ink-2);margin:0 0 .75rem;line-height:1.5"><em>Internal synthetic self-consistency test (not independent field telemetry; held-out OpenFOAM and real site data gate Stages 2–3).</em> Calibrated on <code>72 h</code> of synthetic Spring telemetry (fouling <code>0.22</code>, TIM wear <code>+0.0018 K/W</code>), then tested on a synthetic <code>72 h</code> July heatwave with added fouling growth (<code>+0.025</code>) and workload steps (<code>0.72&times;–1.00&times;</code>).</p>
               <div class="rlvr-table-wrap">
                 <table class="rlvr-table">
                   <thead>
@@ -641,10 +762,10 @@
       <section class="rlvr-sec" id="software-benchmark" aria-labelledby="h-sw-bench">
         <div class="wrap">
           <div class="rlvr-sec-head">
-            <h2 id="h-sw-bench">6-Software Quantitative Benchmark &amp; 3D CHT-FVM Parity</h2>
-            <span class="rlvr-sec-tag">8,760 Hours · 400&times; GB200 NVL72 (PG25, 15% Fouling) · ERCOT West Texas</span>
+            <h2 id="h-sw-bench">Simulated Control-Policy Paradigm Comparison &amp; Internal 3D CHT-FVM Parity</h2>
+            <span class="rlvr-sec-tag">Internal Plant Model · 8,760 Simulated Hours · No Third-Party Binaries Executed (Real Baselines Gate Stage 2 CO-24)</span>
           </div>
-          <p class="rlvr-intro">Apples-to-apples execution on the identical 3D-CAD-validated coupled silicon-HBM4-PG25 campus model. Uncoupled plant-only HVAC MPC (EnergyPlus/Modelica paradigm) reports a lower headline PUE (<code>1.1219</code>) while silently throttling GPUs during summer peaks (<code>$29.81M/yr</code> CapEx burn) and failing N+1 failover in all <code>8,760</code> hours. Offline 3D CFD suites (Ansys Fluent/Icepak, Cadence 6SigmaDCX, OpenFOAM) provide the mechanical design reference, whereas Periastra CoolOps matches 3D FVM within <strong>0.642 °C MAE</strong> at <strong>22,381&times;</strong> higher speed for real-time closed-loop control.</p>
+          <p class="rlvr-intro"><em>Transparency note (CO-25):</em> This table compares simplified control-policy archetypes simulated on CoolOps' internal coupled silicon-HBM4-PG25 plant model—it does <strong>not</strong> execute third-party commercial binaries (Ansys, Cadence, EnergyPlus, or Modelica). In Stage 2 (<code>CO-22</code> / <code>CO-24</code>), these archetypes are replaced by a frozen held-out OpenFOAM study, a pump-trip-safe PID baseline, a weather-reset policy, and a real EnergyPlus/Modelica Buildings plant model.</p>
 
           <div class="rlvr-table-wrap">
             <table class="rlvr-table">
@@ -676,7 +797,7 @@
                   <th>Closed-Loop Controller on Independent NS-CFD Plant</th><th class="num">Mean PUE</th><th class="num">Mean MFU</th><th class="num">Peak CFD T<sub>j</sub> / HBM4</th><th class="num">Wall Breaches</th><th class="num">Power Cost</th><th class="num">CapEx Burn</th><th class="num">Total Cost</th>
                 </tr>
               </thead>
-              <tbody><tr><td><strong>Legacy Static DCIM PID (22 °C)</strong></td><td class='num'>1.2366</td><td class='num'>100.00%</td><td class='num'>72.47 / 75.04 °C</td><td class='num rlvr-good'><strong>0 / 6</strong></td><td class='num'>$8,691/hr</td><td class='num'>$0/hr</td><td class='num rlvr-gold'><strong>$8,691/hr</strong></td></tr><tr><td><strong>Static ASHRAE Warm Rule (33 °C)</strong></td><td class='num'>1.1537</td><td class='num'>91.44%</td><td class='num'>87.38 / 90.09 °C</td><td class='num co-bad'><strong>1 / 6</strong></td><td class='num'>$8,472/hr</td><td class='num'>$3,258/hr</td><td class='num rlvr-gold'><strong>$11,730/hr</strong></td></tr><tr><td><strong>EnergyPlus / Modelica HVAC Plant-Only MPC</strong></td><td class='num'>1.1326</td><td class='num'>79.24%</td><td class='num'>94.44 / 97.24 °C</td><td class='num co-bad'><strong>3 / 6</strong></td><td class='num'>$8,378/hr</td><td class='num'>$7,900/hr</td><td class='num rlvr-gold'><strong>$16,277/hr</strong></td></tr><tr class='co-row-win'><td><strong>Periastra CoolOps v0.4.0 (Live System-ID + Bellman MPC + Redfish)</strong></td><td class='num'>1.2238</td><td class='num'>100.00%</td><td class='num'>78.33 / 80.95 °C</td><td class='num rlvr-good'><strong>0 / 6</strong></td><td class='num'>$8,609/hr</td><td class='num'>$0/hr</td><td class='num rlvr-gold'><strong>$8,609/hr</strong></td></tr></tbody>
+              <tbody><tr><td><strong>Legacy Static DCIM PID (22 °C)</strong></td><td class='num'>1.2366</td><td class='num'>100.00%</td><td class='num'>72.47 / 75.04 °C</td><td class='num rlvr-good'><strong>0 / 6</strong></td><td class='num'>$8,691/hr</td><td class='num'>$0/hr</td><td class='num rlvr-gold'><strong>$8,691/hr</strong></td></tr><tr><td><strong>Static ASHRAE Warm Rule (33 °C)</strong></td><td class='num'>1.1537</td><td class='num'>91.44%</td><td class='num'>87.38 / 90.09 °C</td><td class='num co-bad'><strong>1 / 6</strong></td><td class='num'>$8,472/hr</td><td class='num'>$3,258/hr</td><td class='num rlvr-gold'><strong>$11,730/hr</strong></td></tr><tr><td><strong>EnergyPlus / Modelica HVAC Plant-Only MPC</strong></td><td class='num'>1.1326</td><td class='num'>79.24%</td><td class='num'>94.44 / 97.24 °C</td><td class='num co-bad'><strong>3 / 6</strong></td><td class='num'>$8,378/hr</td><td class='num'>$7,900/hr</td><td class='num rlvr-gold'><strong>$16,277/hr</strong></td></tr><tr class='co-row-win'><td><strong>Periastra CoolOps v0.6.1 (Live System-ID + Bellman MPC, Simulated Plant)</strong></td><td class='num'>1.2238</td><td class='num'>100.00%</td><td class='num'>78.33 / 80.95 °C</td><td class='num rlvr-good'><strong>0 / 6</strong></td><td class='num'>$8,609/hr</td><td class='num'>$0/hr</td><td class='num rlvr-gold'><strong>$8,609/hr</strong></td></tr></tbody>
             </table>
           </div>
 
@@ -793,9 +914,9 @@
                 
           </svg>
         </div>
-        <h3>3. Certified 180s Fault Gate</h3>
-        <p>Before approving any setpoint, an exact RK2 transient ODE simulates an instantaneous 1-of-3 CDU pump failure. Any setpoint that breaches 85 °C HBM4 within 180 seconds is rejected.</p>
-        <div class="hiw-eq">0 / 140,160 N+1 fail hrs (vs 105,120 Warm-Water)</div>
+        <h3>3. Simulated 180s Fault Gate</h3>
+        <p>Before approving any candidate setpoint in simulation, an RK2 transient ODE evaluates an instantaneous 1-of-3 CDU pump trip. Stage 2 (CO-12) upgrades this to no-recovery failure modes with ≥3 °C margin.</p>
+        <div class="hiw-eq">0 / 43,512 hottest-wk overheat hrs (259 sim facilities)</div>
       </article>
       <article class="hiw-card">
         <div class="hiw-step-row">
@@ -824,9 +945,9 @@
                 
           </svg>
         </div>
-        <h3>4. Production OT & Advisory-First Dispatch</h3>
-        <p>Defaults strictly to READ_ONLY_ADVISORY (facility BMS/PLC stays authoritative) over binary Modbus-TCP, TLS Redfish, SQLite WAL hash-chained audit logs, HMAC RBAC & 13-mode fault lockouts.</p>
-        <div class="hiw-eq">READ_ONLY_ADVISORY · 13.29% ± 1.97% IPMVP savings</div>
+        <h3>4. Read-Only Advisory First & SIL OT Stack</h3>
+        <p>Defaults strictly to READ_ONLY_ADVISORY (facility BMS/PLC stays authoritative; physical_facility_validated: false) over binary Modbus-TCP, TLS Redfish, SQLite WAL hash-chained audit logs, and HMAC RBAC.</p>
+        <div class="hiw-eq">READ_ONLY_ADVISORY · Stage 1 active · 7-stage validation path</div>
       </article>
           </div>
         </div>
@@ -923,7 +1044,7 @@
 
             <div>
               <div class="pnn-banner">
-                <span id="co-badge" class="pnn-badge is-surr">N+1 CERTIFIED OPTIMUM</span>
+                <span id="co-badge" class="pnn-badge is-surr">SIMULATED N+1 SAFE OPTIMUM</span>
                 <span id="co-reason" style="font-size:.85rem;color:var(--ink-2)">Solving coupled Newton thermal-economic optimum...</span>
               </div>
 
@@ -1018,8 +1139,8 @@ assert verify_certificate(econ[&quot;certificate&quot;])[0]</code></pre>
           </div>
 
           <div class="actions" style="margin-top:1.2rem">
-            <a class="btn btn-primary" href="contact.html?area=Shadow-Mode%20Facility%20Validation%20Pilot&amp;summary=Interested%20in%20a%2014-day%20read-only%20shadow-mode%20digital-twin%20validation%20pilot%20on%20an%20instrumented%20DLC%20facility.#inquire">Propose a 14-Day Read-Only Facility Validation Pilot →</a>
-            <a class="btn" href="https://github.com/swapnilsingh018/periastra-coolops/blob/main/docs/INVESTOR_DUE_DILIGENCE_RESPONSE.md" target="_blank" rel="noopener">Read v0.5.0 Diligence Dossier</a>
+            <a class="btn btn-primary" href="contact.html?preset=coolops#inquire">Propose a Stage 3 Lab Rig or Read-Only Shadow Site →</a>
+            <a class="btn" href="https://github.com/swapnilsingh018/periastra-coolops/blob/main/docs/INVESTOR_DUE_DILIGENCE_RESPONSE.md" target="_blank" rel="noopener">Read CoolOps Technical Dossier (GitHub)</a>
             <a class="btn" href="https://github.com/swapnilsingh018/periastra-coolops" target="_blank" rel="noopener">Inspect periastra-coolops on GitHub</a>
           </div>
         </div>

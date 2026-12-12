@@ -1,4 +1,4 @@
-/* Periastra CoolOps v0.5.1 — Dynamical Interactive Analysis Studio
+/* Periastra CoolOps v0.6.1 — Dynamical Interactive Analysis Studio (Simulated Pre-Hardware)
  * 4 live float64 browser laboratories (zero external dependencies):
  *   1. Live 13-Mode OT Fault Injector + Binary Modbus-TCP Frame + WebCrypto SQLite WAL Chain
  *   2. Real-Time 1,000-Trial Joint Monte Carlo N+1 Survival Histogram & CDF
@@ -213,7 +213,7 @@
 
     ctx.fillStyle = "#6ee7b7";
     ctx.font = "600 10px ui-monospace, monospace";
-    ctx.fillText("16/16 Multi-Faults · 17/17 Telemetry · 8/8 RBAC/WAL · 10/10 Overload · 8/8 HIL PLC", 12, h - 10, w - 24);
+    ctx.fillText("16/16 Sim Multi-Faults · 17/17 Telemetry · 8/8 RBAC/WAL · 10/10 Overload · 8/8 SIL PLC", 12, h - 10, w - 24);
   }
 
   $$("[data-q-view]").forEach((btn) => {
@@ -729,9 +729,9 @@
     ctx.font = "10px ui-monospace, monospace";
     [0.70, 0.80, 0.90, 1.00, 1.15, 1.25].forEach((fl) => ctx.fillText(`${fl.toFixed(2)}×`, toX(fl) - 14, h - 10));
     ctx.fillStyle = "#f4be57";
-    ctx.fillText("— v0.5.1 Fin-Damped (0.64°C MAE)", x0 + 6, yTop + 10);
+    ctx.fillText("— Fin-Damped CHT (0.64°C Sim MAE)", x0 + 6, yTop + 10);
     ctx.fillStyle = "#fca5a5";
-    ctx.fillText("-- v0.5.0 Un-Finned Re^0.8", x0 + 6, yTop + 23);
+    ctx.fillText("-- Un-Finned Re^0.8 Baseline", x0 + 6, yTop + 23);
     if (coolant === "pg25" && foul < 0.01) {
       ctx.fillStyle = "#6ee7b7";
       ctx.fillText("◆ 3D CHT-FVM", x1 - 82, yTop + 10);

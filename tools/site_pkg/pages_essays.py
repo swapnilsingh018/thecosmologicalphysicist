@@ -229,9 +229,9 @@ def build_essays():
           <p>Co-optimizing graded cold-plate porosity <code>ε(x, y)</code> jointly with spatially targeted copper TSV bridges <code>φ_TSV(x, y)</code> drops 20-Hi peak memory temperature from <strong>156.2 °C to 71.8 °C</strong> and clears full <strong>32-Hi stacking (+300% capacity)</strong> on an 18.5 kPa warm-water loop without facility chillers.</p>
           {_essay_engine_bridge(
               "../",
-              "Production Hardware Stack · Periastra CoolOps v0.6.1 & DiffCool-3D",
-              "Apply Differentiable Thermal Co-Design & Fail-Closed Cluster Control",
-              "From package-level 32-Hi HBM adjoint co-design (156.2 °C → 71.8 °C at 20-Hi) to rack-scale 120–180 kW PG25 liquid cooling in Periastra CoolOps v0.6.1 (14/14 adversarial gates across 10,000 cases, 0 unsafe writes, 3.36 ms P99 latency).",
+              "Thermal Co-Design & Pre-Hardware Cluster Twin · Periastra CoolOps v0.6.1 & DiffCool-3D",
+              "Apply Differentiable Thermal Co-Design & Shadow-Mode Cooling Twins",
+              "From package-level 32-Hi HBM adjoint co-design (156.2 °C → 71.8 °C at 20-Hi) to rack-scale 120–180 kW PG25 liquid-cooling simulation in Periastra CoolOps v0.6.1 (0 overheating hours across 259 simulated facilities; pre-hardware prototype seeking Stage 3 rig & read-only shadow telemetry partners).",
               [("../coolops.html", "Periastra CoolOps Control Room →"), ("../gpu-datacenter-physics.html", "DiffCool-3D Monograph →"), ("../impact.html#case-matrix", "Commercial Impact Matrix →")],
               "Scope CoolOps / Thermal Sprint →",
               "../contact.html?preset=coolops#inquire",

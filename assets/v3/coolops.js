@@ -341,11 +341,11 @@
     elSave.textContent = `${annSaveUsd >= 0 ? "$" + Math.round(annSaveUsd).toLocaleString() : "-$" + Math.round(-annSaveUsd).toLocaleString()} / yr`;
     elPue.textContent = `${opt.st.pue.toFixed(3)} (vs ${legacy.pue.toFixed(3)} legacy)`;
     elMfu.textContent = `${(opt.st.thr * 100).toFixed(1)}% (vs ${(warm.thr * 100).toFixed(1)}% warm)`;
-    elN1.textContent = fPeri.survived ? `CERTIFIED SAFE (${fPeri.peakH.toFixed(1)} °C <= 85 °C)` : `ALERT (${fPeri.peakH.toFixed(1)} °C)`;
+    elN1.textContent = fPeri.survived ? `SIMULATED SAFE (${fPeri.peakH.toFixed(1)} °C <= 85 °C)` : `ALERT (${fPeri.peakH.toFixed(1)} °C)`;
     elN1.className = fPeri.survived ? "rlvr-good" : "rlvr-bad";
     elCons.textContent = `${opt.st.consErr.toExponential(2)} (Exact 1st-Law)`;
 
-    elBadge.textContent = fPeri.survived ? "N+1 CERTIFIED OPTIMUM" : "FAILSAFE OVERRIDE";
+    elBadge.textContent = fPeri.survived ? "SIMULATED N+1 SAFE OPTIMUM" : "FAILSAFE OVERRIDE";
     elBadge.className = "pnn-badge " + (fPeri.survived ? "is-surr" : "is-fb");
     elReason.textContent = `Optimal T_sup* = ${opt.st.tSup.toFixed(1)} °C, flow = ${opt.st.flowFrac.toFixed(2)}x -> ${Math.round(opt.st.freeFrac * 100)}% free cooling, 100% MFU, survives 180s pump trip (Warm-Water trips to ${fWarm.peakH.toFixed(1)} °C!).`;
 
@@ -421,7 +421,7 @@
       feedbackTarget: 1,
       feedbackLabel: "LIVE FOULING ESTIMATOR + TES STATE-OF-CHARGE FEEDBACK LOOP (EVERY 5 MIN)",
       statusText: {
-        auto: "Live Campus Loop -> Optimizing $/PFLOP-hr with certified 180s N+1 survival on every 5-minute cycle",
+        auto: "Simulated Campus Loop -> Optimizing modelled $/PFLOP-hr with 180s N+1 pump-trip simulation",
         nominal: "Injecting Nominal TOU Interval -> Clearing 180s N+1 Gate -> Signed BMS Setpoint Dispatch (05A)",
         fault: "Injecting 46 C Heatwave + Fouled Plate -> N+1 Wall Breach Caught -> Failsafe TES Override (05B)",
       },
@@ -462,9 +462,9 @@
           code: "05A",
           label: "Signed BMS Dispatch",
           sub: "SHA-256 Receipt",
-          title: "Stage 05A · Certified Setpoint Dispatch + Canonical SHA-256 Audit Receipt",
-          math: "route = N1_CERTIFIED_OPTIMUM   |   sha256(canonical_json(coolops_receipt))",
-          meta: "Dispatches optimal (T_sup*, flow*, TES) to Redfish / Modbus / BACnet while signing a hash-chained SHA-256 operational certificate ($1.87M-$5.61M/yr campus economic savings).",
+          title: "Stage 05A · Advisory Setpoint Dispatch + Canonical SHA-256 Audit Receipt",
+          math: "route = SIMULATED_N1_SAFE_OPTIMUM   |   sha256(canonical_json(coolops_receipt))",
+          meta: "Emits advisory (T_sup*, flow*, TES) in READ_ONLY_ADVISORY mode (or operator-approved bounded writes post-Stage 6) with tamper-evident SHA-256 audit logging.",
         },
         {
           code: "05B",
