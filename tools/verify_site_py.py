@@ -1,12 +1,78 @@
-"""Zero-dependency Python mirror of Check site CI (links, canonicals, metadata, sitemap, LF newlines)."""
+"""Zero-dependency Python mirror of Check site CI (links, canonicals, metadata, sitemap, A11y, actions, JSON-LD, CSS assets)."""
 
 from __future__ import annotations
 
+from html.parser import HTMLParser
+import json
 import pathlib
 import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+
+
+class _PageGateParser(HTMLParser):
+    """Collect canvas ARIA issues, <div class='actions'> button class issues, and JSON-LD payloads."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self._div_stack: list[bool] = []
+        self._in_actions_depth = 0
+        self._in_jsonld = False
+        self._jsonld_buf: list[str] = []
+        self.canvas_issues: list[str] = []
+        self.action_issues: list[str] = []
+        self.jsonld_blocks: list[str] = []
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attr_map = {k.lower(): (v or "") for k, v in attrs}
+        classes = set(attr_map.get("class", "").split())
+        if tag == "div":
+            is_actions = "actions" in classes
+            self._div_stack.append(is_actions)
+            if is_actions:
+                self._in_actions_depth += 1
+        elif tag in ("a", "button") and self._in_actions_depth > 0:
+            if "btn" not in classes:
+                href_or_type = attr_map.get("href") or attr_map.get("type") or ""
+                self.action_issues.append(f"<{tag} {href_or_type}> inside .actions missing .btn class")
+        elif tag == "canvas":
+            has_label = bool(attr_map.get("aria-label", "").strip())
+            is_hidden = attr_map.get("aria-hidden", "").strip().lower() == "true"
+            if not (has_label or is_hidden):
+                ident = attr_map.get("id") or attr_map.get("class") or "unnamed"
+                self.canvas_issues.append(f"<canvas {ident}> missing aria-label or aria-hidden='true'")
+        elif tag == "script" and attr_map.get("type", "").strip().lower() == "application/ld+json":
+            self._in_jsonld = True
+            self._jsonld_buf = []
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "div" and self._div_stack:
+            if self._div_stack.pop():
+                self._in_actions_depth = max(0, self._in_actions_depth - 1)
+        elif tag == "script" and self._in_jsonld:
+            self._in_jsonld = False
+            self.jsonld_blocks.append("".join(self._jsonld_buf))
+            self._jsonld_buf = []
+
+    def handle_data(self, data: str) -> None:
+        if self._in_jsonld:
+            self._jsonld_buf.append(data)
+
+
+def _check_css_assets(issues: list[str]) -> None:
+    """Verify non-data CSS url(...) references exist on disk."""
+    for css_path in sorted((ROOT / "assets").rglob("*.css")):
+        css = css_path.read_text("utf8", errors="ignore")
+        # Strip inline data: URIs so internal SVG filter url(%23id) refs do not false-positive
+        cleaned = re.sub(r'url\(["\']?data:[^)"\']*["\']?\)', "", css, flags=re.I)
+        for m in re.finditer(r'url\(["\']?([^)"\']+)["\']?\)', cleaned):
+            ref = m.group(1).strip()
+            if not ref or re.match(r"^(?:https?:|data:|#|%23)", ref, re.I):
+                continue
+            target = (css_path.parent / ref.split("?", 1)[0].split("#", 1)[0]).resolve()
+            if not str(target).startswith(str(ROOT.resolve())) or not target.exists():
+                issues.append(f"{css_path.relative_to(ROOT)}: missing CSS asset {ref}")
 
 
 def main() -> int:
@@ -32,6 +98,8 @@ def main() -> int:
             if any(m.search(src) for m in markers):
                 issues.append(f"{p.relative_to(ROOT)}: platform marker found")
 
+    _check_css_assets(issues)
+
     smap = (ROOT / "sitemap.xml").read_text("utf8")
     for f in html_files:
         rel = str(f.relative_to(ROOT)).replace("\\", "/")
@@ -54,6 +122,13 @@ def main() -> int:
             issues.append(f"{rel}: missing description")
         if not re.search(r'<meta[^>]*property="og:title"', html):
             issues.append(f"{rel}: missing OG title")
+        og_img = re.search(r'<meta[^>]*property=["\']og:image["\'][^>]*content=["\']([^"\']+)["\']', html)
+        if not og_img:
+            issues.append(f"{rel}: missing OG image")
+        elif og_img.group(1).startswith("https://www.swapnilsingh.co.in/"):
+            img_rel = og_img.group(1).split("https://www.swapnilsingh.co.in/", 1)[1].split("?", 1)[0]
+            if not (ROOT / img_rel).exists():
+                issues.append(f"{rel}: missing OG image asset {img_rel}")
         if re.search(r"will appear here|complete record will open here|This page will later", html, re.I):
             issues.append(f"{rel}: unfinished placeholder")
         for m in re.finditer(r'\b(?:href|src)=["\']([^"\']+)["\']', html):
@@ -78,10 +153,29 @@ def main() -> int:
             if f"https://www.swapnilsingh.co.in/{sm_pub}" not in smap:
                 issues.append(f"Sitemap missing {rel}")
 
+        parser = _PageGateParser()
+        parser.feed(html)
+        parser.close()
+        for msg in parser.canvas_issues:
+            issues.append(f"{rel}: {msg}")
+        for msg in parser.action_issues:
+            issues.append(f"{rel}: {msg}")
+        for idx, raw_ld in enumerate(parser.jsonld_blocks):
+            try:
+                parsed_ld = json.loads(raw_ld)
+            except json.JSONDecodeError as exc:
+                issues.append(f"{rel}: invalid JSON-LD #{idx + 1}: {exc}")
+                continue
+            if not isinstance(parsed_ld, dict) or "@context" not in parsed_ld or ("@type" not in parsed_ld and "@graph" not in parsed_ld):
+                issues.append(f"{rel}: incomplete JSON-LD #{idx + 1} keys")
+
+        if rel == "coolops.html" and ("v0.6.1" not in html or "14/14" not in html):
+            issues.append("coolops.html: CoolOps v0.6.1 fidelity guard triggered")
+
     if issues:
         print("\n".join(issues), file=sys.stderr)
         return 1
-    print(f"PASS: {len(html_files)} HTML files, canonicals, internal links/fragments, metadata, and sitemap.")
+    print(f"PASS: {len(html_files)} HTML files, canonicals, links, metadata, sitemap, canvas ARIA, .actions buttons, JSON-LD & CSS assets.")
     return 0
 
 

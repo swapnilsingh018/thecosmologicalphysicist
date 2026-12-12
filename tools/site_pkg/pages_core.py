@@ -710,7 +710,7 @@ def build_projects():
             {"@type": "ListItem", "position": 2, "name": "Work", "item": SITE + "work.html"},
             {"@type": "ListItem", "position": 3, "name": p["title"], "item": SITE + f"projects/{p['slug']}.html"}]}]
         if p.get("repo"):
-            graph_items.append({"@type": "SoftwareSourceCode", "name": p["title"], "description": p["question"],
+            graph_items.append({"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": p["title"], "description": p["question"],
                                 "codeRepository": p["repo"], "programmingLanguage": ["C++", "Python", "JavaScript"],
                                 "author": {"@id": SITE + "#person"}})
         crumbs = "".join('\n  <script type="application/ld+json">' + json.dumps(g, ensure_ascii=False) + "</script>" for g in graph_items)
