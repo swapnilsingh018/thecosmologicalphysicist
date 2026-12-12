@@ -139,8 +139,13 @@
     // Panel 1: 2D Orbital Phase-Space Trajectory
     ctx.strokeStyle = "rgba(212,155,84,0.16)";
     ctx.strokeRect(p1.x, p1.y, p1.w, p1.h);
-    var cx = p1.x + p1.w * 0.62, cy = p1.y + p1.h * 0.50;
-    var sc = Math.min(p1.w / 3.4, p1.h / 2.6);
+    var cx = p1.x + p1.w * 0.65, cy = p1.y + p1.h * 0.50;
+    var sc = Math.min(p1.w / 3.8, p1.h / 3.0);
+
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(p1.x + 1, p1.y + 1, p1.w - 2, p1.h - 2);
+    ctx.clip();
 
     // Baseline orbit (coral)
     ctx.strokeStyle = "rgba(248,113,113,0.62)";
@@ -165,6 +170,7 @@
     // Central primary body
     ctx.fillStyle = "#f4be57";
     ctx.beginPath(); ctx.arc(cx, cy, 4.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
 
     ctx.fillStyle = "#f4be57";
     ctx.font = "10px ui-monospace, monospace";
@@ -247,7 +253,8 @@
     $("#kep-out-syml").textContent = res.symMaxL < 1e-13 ? "< 1e-14 (EXACT)" : res.symMaxL.toExponential(2);
     $("#kep-out-basee").textContent = res.baseMaxE.toExponential(2);
     $("#kep-out-basel").textContent = res.baseMaxL.toExponential(2);
-    $("#kep-out-ratio").textContent = (res.baseMaxE / Math.max(1e-16, res.symMaxE)).toFixed(0) + "× lower drift";
+    var lAdv = res.baseMaxL / Math.max(1e-15, res.symMaxL);
+    $("#kep-out-ratio").textContent = lAdv >= 1e6 ? (lAdv.toExponential(1) + "× L-exact") : (lAdv.toFixed(0) + "× L-conservation");
     $("#kep-out-steps").textContent = res.totalSteps.toLocaleString() + " float64 steps";
 
     drawChart(p, res);
