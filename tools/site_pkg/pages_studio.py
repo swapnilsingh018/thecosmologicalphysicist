@@ -431,6 +431,9 @@ def build_workbench():
         ("SCIML · CONSERVATION", "Neural PDE / PINN Conservation & Divergence Inspector", "workbench/pinn-checker.html",
          "Drop a 2D field CSV/JSON (or inspect 4 Soft-PINN / Cryo-TPMS / MHD presets) to measure First-Law enthalpy leak and MAC divergence ||∇·u||_∞, apply exact Dykstra + Helmholtz–Hodge Π_FVM projection, and export a SHA-256 certified field.",
          "Exact Π_FVM Dykstra · MAC ||∇·u||_∞ · 3-Up Diff Heatmap"),
+        ("UNCERTAINTY · UQ", "Split-Conformal Uncertainty & OOD Coverage Calibrator", "workbench/conformal-calibrator.html",
+         "Drop a model residuals CSV (y_true, y_pred) to compute exact finite-sample split-conformal quantiles q_{1-α}, empirical vs. nominal coverage curve, Two-Sample KS distribution-shift OOD alerts, LaTeX booktabs table, and SHA-256 receipt.",
+         "Exact Vovk/Lei quantile · KS OOD shift · LaTeX & JSON"),
         ("EXECUTIVE DILIGENCE", "3-Minute Technical Due-Diligence & Hiring Room", "diligence.html",
          "Single executive URL uniting CoolOps, PNN, RLVR, and Guard with honest verification ledgers, live in-browser WebCrypto SHA-256 receipt verifier, downloadable packs, and 1-click NDA / pilot / advisory scoping.",
          "4 Open-Source Engines · Live SHA-256 Verifier · 1-Page PDF"),
@@ -1711,13 +1714,179 @@ def build_diligence():
           <p id="dd-ver-detail" style="font-family:var(--font-mono);font-size:.72rem;color:var(--ink-2);margin:0;word-break:break-all"></p>
         </div>
       </div>
+    </section>
+
+    <section id="stage3-pack" style="padding:0 0 3.5rem" data-stage3-pack>
+      <div class="wrap">
+        <h2 style="margin:0 0 .35rem">03 · CoolOps Stage 3 Design-Partner Onboarding Pack Generator</h2>
+        <p style="color:var(--ink-2);margin:0 0 1rem">Configure a zero-write, read-only Stage 3 hardware/shadow validation protocol for your data center or cold-plate lab rig. Signs the protocol JSON with WebCrypto SHA-256 for instant NDA &amp; engineering sign-off.</p>
+
+        <div class="dd-ver">
+          <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin-bottom:.9rem">
+            <label style="display:flex;flex-direction:column;gap:.2rem;font-family:var(--font-mono);font-size:.69rem;color:var(--ink-2)">Site / Lab Identifier
+              <input id="s3-site" type="text" value="Partner-Site-Alpha" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:#fbf5eb;font-family:var(--font-mono);font-size:.78rem">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:.2rem;font-family:var(--font-mono);font-size:.69rem;color:var(--ink-2)">Validation Track
+              <select id="s3-track" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:#fbf5eb;font-family:var(--font-mono);font-size:.78rem">
+                <option value="30day_readonly_shadow_telemetry" selected>30-Day Read-Only Shadow Telemetry</option>
+                <option value="coldplate_test_rig_20pt">Cold-Plate Test Rig (≥20 Points)</option>
+                <option value="gpu_leakage_vs_temp_bench">GPU Leakage-vs-T Bench (≥3 GPUs)</option>
+              </select>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:.2rem;font-family:var(--font-mono);font-size:.69rem;color:var(--ink-2)">Rack Class
+              <select id="s3-rack" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:#fbf5eb;font-family:var(--font-mono);font-size:.78rem">
+                <option value="gb200_nvl72_120kw" selected>NVIDIA GB200 NVL72 (120 kW)</option>
+                <option value="gb300_nvl72_140kw">NVIDIA GB300 NVL72 (140 kW)</option>
+                <option value="mi355x_130kw">AMD Instinct MI355X (130 kW)</option>
+                <option value="custom_dlc_rack">Custom Liquid-Cooled Rack</option>
+              </select>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:.2rem;font-family:var(--font-mono);font-size:.69rem;color:var(--ink-2)">Racks in Scope
+              <input id="s3-count" type="number" min="1" max="512" value="16" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:#fbf5eb;font-family:var(--font-mono);font-size:.78rem">
+            </label>
+            <label style="display:flex;flex-direction:column;gap:.2rem;font-family:var(--font-mono);font-size:.69rem;color:var(--ink-2)">Coolant
+              <select id="s3-fluid" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:#fbf5eb;font-family:var(--font-mono);font-size:.78rem">
+                <option value="PG25" selected>PG25 (25% Propylene Glycol)</option>
+                <option value="DI_WATER">Treated DI Water</option>
+              </select>
+            </label>
+            <label style="display:flex;flex-direction:column;gap:.2rem;font-family:var(--font-mono);font-size:.69rem;color:var(--ink-2)">Read-Only Interface
+              <select id="s3-iface" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:#fbf5eb;font-family:var(--font-mono);font-size:.78rem">
+                <option value="modbus_tcp_fc03_fc04_readonly" selected>Modbus-TCP FC03/FC04 (Read-Only)</option>
+                <option value="dmtf_redfish_readonly">DMTF Redfish Telemetry (Read-Only)</option>
+                <option value="airgapped_csv_export">Air-Gapped Daily CSV Export</option>
+              </select>
+            </label>
+          </div>
+          <pre id="s3-pack-pre" style="background:#070605;border:1px solid rgba(87,191,161,.28);border-radius:8px;padding:.8rem .9rem;font-family:var(--font-mono);font-size:.7rem;line-height:1.48;color:#d8f5eb;overflow-x:auto;max-height:260px;margin:0 0 .65rem"></pre>
+          <p id="s3-pack-sha" style="font-family:var(--font-mono);font-size:.69rem;color:#6ee7b7;margin:0 0 .8rem;word-break:break-all"></p>
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="s3-dl-json">Download Signed Protocol (.json)</button>
+            <button type="button" class="btn" id="s3-send-verifier">Verify Protocol Hash Above ↑</button>
+            <button type="button" class="btn" onclick="window.print()">Print / PDF Pack</button>
+            <a class="btn" href="contact.html?preset=coolops#inquire">Send to Periastra Under NDA →</a>
+          </div>
+        </div>
+      </div>
     </section>"""
 
     page(
         "diligence.html",
         body,
         title="3-Minute Technical Due-Diligence & Hiring Room | Periastra Labs",
-        description="Single executive URL uniting Periastra CoolOps, PNN, RLVR, and Guard with honest verification ledgers, live WebCrypto SHA-256 receipt verifier, and direct NDA/pilot scoping.",
+        description="Single executive URL uniting Periastra CoolOps, PNN, RLVR, and Guard with honest verification ledgers, live WebCrypto SHA-256 receipt verifier, Stage 3 partner pack generator, and direct NDA/pilot scoping.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_conformal_calibrator():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "Air-Gapped Split-Conformal Uncertainty & OOD Coverage Calibrator",
+                "path": "workbench/conformal-calibrator.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Zero-upload browser float64 finite-sample split-conformal calibration tool computing exact Vovk/Lei quantiles q_{1-alpha}, empirical coverage curves, Two-Sample KS OOD shift detection, LaTeX booktabs tables, and WebCrypto SHA-256 receipts.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-conformal-calibrator.js?v={v("assets/v3/tool-conformal-calibrator.js")}"></script>'
+        + """
+  <style>
+    .cc-wrap { padding: 4.2rem 0 3.5rem; }
+    .cc-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .cc-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .cc-presets button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .cc-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .cc-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .of-pill {
+      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
+    }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .cc-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .cc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .cc-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .cc-kpis dt { font-family: var(--font-mono); font-size: .6rem; color: var(--ink-3); text-transform: uppercase; }
+    .cc-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .85rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .cc-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .9rem; }
+    .cc-cv-wrap canvas { width: 100%; display: block; }
+    .cc-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .71rem; line-height: 1.5; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .cc-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+  </style>"""
+    )
+
+    body = """
+    <section class="cc-wrap" data-conformal-tool>
+      <div class="wrap">
+        <p class="cc-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · DISTRIBUTION-FREE UQ · SPLIT-CONFORMAL</p>
+        <h1 style="margin:0 0 .55rem">Air-Gapped Split-Conformal Uncertainty &amp; OOD Coverage Calibrator</h1>
+        <p class="lede" style="max-width:76ch">Drop any model residuals CSV (<code>split,y_true,y_pred</code>) or inspect 4 engineering presets to compute exact finite-sample split-conformal quantiles <code>q_{1-&alpha;} = s_{(&lceil;(n+1)(1-&alpha;)&rceil;)}</code>, empirical coverage across <code>&alpha; &isin; [0.01, 0.25]</code>, Two-Sample KS OOD distribution-shift alerts, publication-ready LaTeX <code>booktabs</code> tables, and WebCrypto SHA-256 receipts.</p>
+
+        <div class="cc-presets" role="group" aria-label="Load split-conformal calibration presets">
+          <button type="button" class="is-active" data-cc-preset="coolops_mismatch">CoolOps Mismatch Plant</button>
+          <button type="button" data-cc-preset="ood_shift">OOD +2.35°C Drift Collapse</button>
+          <button type="button" data-cc-preset="hetero">Heteroscedastic CFD Surrogate</button>
+          <button type="button" data-cc-preset="gaussian">Clean Gaussian Exchangeable</button>
+        </div>
+
+        <div class="cc-card">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.7rem">
+            <span id="cc-status-pill" class="of-pill is-ok" style="margin:0">EXCHANGEABLE &amp; CALIBRATED</span>
+            <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;font-family:var(--font-mono);font-size:.71rem;color:var(--ink-2)">
+              <label>Miscoverage &alpha;:
+                <select id="cc-alpha" style="background:#080706;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.32rem .48rem;color:#fbf5eb;font-family:var(--font-mono);font-size:.74rem">
+                  <option value="0.10">0.10 (90% PI)</option>
+                  <option value="0.05" selected>0.05 (95% PI)</option>
+                  <option value="0.01">0.01 (99% PI)</option>
+                </select>
+              </label>
+              <label>Upload CSV: <input id="cc-file" type="file" accept=".csv,.txt" style="font-size:.7rem;color:#f4be57"></label>
+            </div>
+          </div>
+          <p id="cc-filename" style="font-family:var(--font-mono);font-size:.7rem;color:#6ee7b7;margin:0 0 .75rem">Preset: CoolOps Independent-Plant Mismatch Residuals (240 rows)</p>
+
+          <dl class="cc-kpis">
+            <div><dt>Conformal Quantile q</dt><dd id="cc-out-q" style="color:#6ee7b7">—</dd></div>
+            <div><dt>Empirical Test Coverage</dt><dd id="cc-out-cov">—</dd></div>
+            <div><dt>Test Set MAE</dt><dd id="cc-out-mae">—</dd></div>
+            <div><dt>Mean Signed Bias</dt><dd id="cc-out-bias">—</dd></div>
+            <div><dt>Two-Sample KS Shift</dt><dd id="cc-out-ks">—</dd></div>
+            <div><dt>Split Sample Sizes</dt><dd id="cc-out-n">—</dd></div>
+          </dl>
+
+          <div class="cc-cv-wrap">
+            <canvas id="cc-cv" width="680" height="265" role="img" aria-label="Dual chart showing split-conformal empirical vs nominal coverage curve on the left and test-set prediction intervals with uncovered outliers on the right"></canvas>
+          </div>
+
+          <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Calibration Table (booktabs)</h2>
+          <pre id="cc-latex" class="cc-pre"></pre>
+          <div id="cc-sha" class="cc-sha">WebCrypto SHA-256 Receipt: computing...</div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="cc-copy-latex">Copy LaTeX Table</button>
+            <button type="button" class="btn" id="cc-dl-json">Export Receipt JSON</button>
+            <button type="button" class="btn" id="cc-dl-csv">Download Sample CSV</button>
+            <a class="btn" href="../diligence.html#receipt-verifier">Verify in Diligence Room →</a>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/conformal-calibrator.html",
+        body,
+        title="Split-Conformal Uncertainty & OOD Coverage Calibrator | Periastra Workbench",
+        description="Free air-gapped browser float64 split-conformal calibration tool computing exact Vovk/Lei finite-sample quantiles, empirical coverage curves, KS OOD shift alerts, and LaTeX tables.",
         active="studio",
         og_image="assets/og-periastra.png",
         extra=extra,

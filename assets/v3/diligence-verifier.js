@@ -127,4 +127,83 @@
     ta.value = JSON.stringify(obj, null, 2);
     verifyNow();
   });
+
+  // Stage 3 Design-Partner Onboarding Pack Generator (#28)
+  var packRoot = document.querySelector("[data-stage3-pack]");
+  if (packRoot) {
+    var outPre = document.getElementById("s3-pack-pre");
+    var outSha = document.getElementById("s3-pack-sha");
+    var lastSpec = null;
+
+    async function renderPack() {
+      var site = (document.getElementById("s3-site").value || "Partner-Site-Alpha").trim();
+      var rack = document.getElementById("s3-rack").value;
+      var count = Number(document.getElementById("s3-count").value) || 16;
+      var fluid = document.getElementById("s3-fluid").value;
+      var iface = document.getElementById("s3-iface").value;
+      var track = document.getElementById("s3-track").value;
+
+      var spec = {
+        schema: "periastra.coolops.stage3_partner_protocol.v1",
+        site_identifier: site,
+        validation_track: track,
+        rack_class: rack,
+        rack_count_in_scope: count,
+        coolant: fluid,
+        telemetry_interface: iface,
+        authority_mode: "READ_ONLY_ADVISORY",
+        physical_facility_validated: false,
+        structural_zero_write_guarantee: {
+          writes_issued_max: 0,
+          modbus_write_function_codes_blocked: ["FC05", "FC06", "FC15", "FC16", "FC22", "FC23"],
+          daemon_module: "periastra_coolops.shadow_runtime.ShadowModeDaemon"
+        },
+        required_telemetry_channels: [
+          "timestamp", "t_sup_c", "t_out_c", "flow_lpm", "dp_kpa",
+          "t_j_c", "t_hbm_c", "p_it_kw", "t_amb_c", "rh_pct"
+        ],
+        stage3_exit_criteria: {
+          shadow_duration_days_min: 30,
+          chronological_mae_c_max: 1.0,
+          chronological_p95_c_max: 2.0,
+          conformal_95_coverage_pct_range: [93.0, 97.5],
+          coldplate_rig_points_min: 20,
+          gpu_leakage_units_min: 3
+        }
+      };
+      spec.sha256 = await sha256Hex(canonicalStringify(spec));
+      lastSpec = spec;
+      if (outPre) outPre.textContent = JSON.stringify(spec, null, 2);
+      if (outSha) outSha.textContent = "Protocol SHA-256: " + spec.sha256;
+    }
+
+    packRoot.querySelectorAll("input, select").forEach(function (el) {
+      el.addEventListener("input", renderPack);
+      el.addEventListener("change", renderPack);
+    });
+
+    var dlBtn = document.getElementById("s3-dl-json");
+    if (dlBtn) {
+      dlBtn.addEventListener("click", function () {
+        if (!lastSpec) return;
+        var blob = new Blob([JSON.stringify(lastSpec, null, 2)], { type: "application/json" });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "periastra-coolops-stage3-onboarding-protocol.json";
+        a.click();
+      });
+    }
+
+    var verifyPackBtn = document.getElementById("s3-send-verifier");
+    if (verifyPackBtn) {
+      verifyPackBtn.addEventListener("click", function () {
+        if (!lastSpec) return;
+        ta.value = JSON.stringify(lastSpec, null, 2);
+        verifyNow();
+        document.getElementById("receipt-verifier").scrollIntoView({ behavior: "smooth" });
+      });
+    }
+
+    renderPack();
+  }
 })();

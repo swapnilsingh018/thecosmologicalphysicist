@@ -40,11 +40,21 @@ def build_home():
               <h2 id="flagship-h">Verified Scientific AI &amp; Conservation Infrastructure</h2>
             </div>
             <div class="actions" style="margin-top:0">
-              <a class="btn btn-primary" href="services.html#flagship-engines">Hire / Scope a Sprint →</a>
-              <a class="btn" href="services.html#roi-calc">ROI Estimator</a>
+              <a class="btn btn-primary" href="studio.html">Open Periastra Studio IDE →</a>
+              <a class="btn" href="workbench.html">14 Air-Gapped Tools</a>
+              <a class="btn" href="diligence.html">3-Min Due-Diligence Room</a>
+              <a class="btn" href="services.html#flagship-engines">Hire / Scope a Sprint</a>
             </div>
           </div>
           <ul class="flagship-grid">
+            <li>
+              <a class="flagship-item" href="coolops.html">
+                <span class="flagship-meta">AI Data-Center Cooling · 60fps Cockpit</span>
+                <span class="flagship-title-row"><strong>Periastra CoolOps</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
+                <span class="flagship-desc">Fail-closed liquid-cooling digital twin, 10-fault diagnosis, Modbus-TCP/Redfish adapters &amp; Stage 6 failover drills (pre-hardware).</span>
+                <span class="flagship-stat"><b>14 / 14</b> qual gates · <b>3.36 ms</b> P99 · <b>0 / 10k</b> unsafe writes</span>
+              </a>
+            </li>
             <li>
               <a class="flagship-item" href="pnn.html">
                 <span class="flagship-meta">Certified Hybrid PNN · Apache-2.0</span>

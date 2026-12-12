@@ -585,9 +585,9 @@ assert verify_certificate(econ["certificate"])[0]"""
           </dl>
 
           <div class="actions" style="margin-top:1.1rem">
-            <a class="btn btn-primary" href="contact.html?preset=coolops#inquire">Partner on Stage 3 Lab Rig or Read-Only Shadow Telemetry →</a>
+            <a class="btn btn-primary" href="diligence.html#stage3-pack">Generate Stage 3 Partner Onboarding Protocol →</a>
             <a class="btn" href="workbench/bms-auditor.html">Launch Air-Gapped BMS CSV Auditor →</a>
-            <a class="btn" href="services.html#architecture-matrix">Compare All Periastra Architectures</a>
+            <a class="btn" href="contact.html?preset=coolops#inquire">Partner Under NDA →</a>
           </div>
         </div>
       </section>
