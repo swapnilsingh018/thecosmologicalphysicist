@@ -40,6 +40,7 @@ def project_href(slug, prefix=""):
 # ---------------------------------------------------------------- shell
 NAV = [("research", "Research", "research.html"),
        ("lab", "Periastra Labs", "lab.html"),
+       ("studio", "Studio", "studio.html"),
        ("about", "About", "about.html")]
 
 
@@ -175,6 +176,8 @@ def head(*, title, description, path, prefix="", og_image=OG_DEFAULT, noindex=Fa
   <link rel="apple-touch-icon" href="{prefix}assets/apple-touch-icon.png{touch_ver}">
   <link rel="preload" href="{prefix}assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="{prefix}assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="{prefix}assets/v3/site.css?v={v('assets/v3/site.css')}" as="style">
+  <link rel="preload" href="{prefix}assets/v3/cinema.css?v={v('assets/v3/cinema.css')}" as="style">
   <link rel="stylesheet" href="{prefix}assets/v3/site.css?v={v('assets/v3/site.css')}">
   <link rel="stylesheet" href="{prefix}assets/v3/kinetics.css?v={v('assets/v3/kinetics.css')}">
   <link rel="stylesheet" href="{prefix}assets/v3/upgrades.css?v={v('assets/v3/upgrades.css')}">
@@ -223,13 +226,14 @@ def footer(prefix=""):
         ("PI & Client Dossier", "private.html"),
     ])
     lab_modules = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in [
+        ("Periastra Studio (Live IDE)", "studio.html"),
+        ("Air-Gapped Tools Workbench", "workbench.html"),
+        ("Roache 3-Grid CFD GCI Tool", "workbench/cfd-gci.html"),
+        ("Periastra CoolOps AI-DC", "coolops.html"),
         ("Periastra Guard &amp; LawBench", "lawbench.html"),
-        ("Cold-Plate Digital Twin", "projects/thermal-digital-twin.html"),
         ("Cryo-TPMS CFD × PC-UFNO", "quantum-cfd-ml.html"),
         ("HELIX-FCI Fusion MHD", "fusion-mhd-ml.html"),
-        ("DiffCool-3D · 32-Hi HBM", "gpu-datacenter-physics.html"),
         ("Quantum Worlds (QM → QG)", "quantum-worlds.html"),
-        ("Simulation ROI Estimator", "services.html#roi-calc"),
     ])
     return f"""
   <footer class="site-footer" id="contact">
@@ -301,6 +305,22 @@ def work_card(p, prefix=""):
       {takeaway}
       <p class="card-org">{e(p.get('institution') or p.get('role') or '')}</p>
     </a></li>"""
+
+
+def engagement_trust_strip(prefix=""):
+    return f"""
+    <aside class="trust-sla-strip" aria-label="Engagement SLA, confidentiality and IP ownership">
+      <div class="trust-sla-items">
+        <span><strong>Florence (CET / UTC+1)</strong> · EU &amp; US East overlap</span>
+        <span><strong>&lt;1 Working Day</strong> · Direct technical response</span>
+        <span><strong>Mutual NDA</strong> · Signed prior to CAD or telemetry</span>
+        <span><strong>100% Client IP</strong> · Full Git &amp; solver ownership</span>
+      </div>
+      <div class="actions" style="margin-top:0">
+        <a class="btn btn-primary" href="{prefix}services.html#architecture-matrix">Compare Stack &amp; Sprints →</a>
+        <a class="btn" href="{prefix}contact.html?preset=audit#inquire">Scope Brief</a>
+      </div>
+    </aside>"""
 
 
 def cta_band(title="Start a project", text="Simulation studies, Bayesian modelling, scientific machine learning and research collaborations.", prefix=""):
@@ -429,6 +449,9 @@ def constellation_block():
 
 def build_search_index():
     idx = [
+        {"group": "Periastra Labs", "title": "Periastra Studio — Live Float64 3-Pane Engineering IDE", "sub": "Zero-upload live multiphysics IDE with 3-up field diffs, fault injection & WebCrypto SHA-256 receipts (GB200, HBM4, HTS Quench, EV 4C)", "tag": "Studio", "href": "studio.html", "keywords": "periastra studio live ide multiphysics float64 diff field gb200 hbm4 quench ev battery physicsx"},
+        {"group": "Engineering Tools", "title": "Air-Gapped Engineering Tools Workbench", "sub": "Zero-upload browser-native float64 calculators & analyzers: Roache CFD GCI, OpenFOAM, BMS auditing & certified SciML", "tag": "Tools", "href": "workbench.html", "keywords": "workbench engineering tools calculators air gapped client side cfd openfoam bms"},
+        {"group": "Engineering Tools", "title": "Roache 3-Grid CFD GCI & ASME V&V 20 LaTeX Generator", "sub": "Exact nonlinear fixed-point GCI solver (r21 != r32), Richardson continuum extrapolation, plot & publication LaTeX table", "tag": "Tool", "href": "workbench/cfd-gci.html", "keywords": "roache gci cfd mesh independence asme vv20 richardson extrapolation latex celik calculator"},
         {"group": "Periastra Labs", "title": "Periastra CoolOps v0.6.1 — AI Cluster Liquid Cooling (Pre-Hardware)", "sub": "Pre-hardware simulation prototype (0 overheat hrs across 259 sim facilities), STEP CAD, SIL Modbus-TCP/Redfish & 7-stage terminal roadmap", "tag": "Flagship", "href": "coolops.html", "keywords": "periastra coolops v0.6.1 liquid cooling datacenter pg25 modbus redfish sil terminal stage roadmap shadow"},
         {"group": "Periastra Labs", "title": "Periastra PNN — Certified Physics-Neural Networks", "sub": "Differentiable First-Law projection & split-conformal bounds for CFD/FEA surrogates (0/200 false clearances · 7.60e-15 error)", "tag": "Flagship", "href": "pnn.html", "keywords": "periastra pnn certified physics neural network surrogate fvm conformal quench"},
         {"group": "Periastra Labs", "title": "Periastra RLVR — Anti-Gaming Physics Verifiers", "sub": "9 parametrically infinite industrial & physics RLVR environments for TRL GRPO & Prime Intellect (0/190 hack rate)", "tag": "Flagship", "href": "rlvr.html", "keywords": "periastra rlvr grpo trl prime intellect verifiers hackbench ipt reward hacking physics hbm4 battery kepler"},
@@ -841,6 +864,8 @@ def orgs_block(heading="Research and engineering with"):
 
 def _quantum_portal_bar(active_track, anchor_html=""):
     p_hub = ' aria-current="page"' if active_track == "hub" else ""
+    p_st = ' aria-current="page"' if active_track == "studio" else ""
+    p_wb = ' aria-current="page"' if active_track == "workbench" else ""
     p_co = ' aria-current="page"' if active_track == "coolops" else ""
     p_pnn = ' aria-current="page"' if active_track == "pnn" else ""
     p_rlvr = ' aria-current="page"' if active_track == "rlvr" else ""
@@ -854,6 +879,8 @@ def _quantum_portal_bar(active_track, anchor_html=""):
       <div class="wrap qc-portal-inner">
         <div class="qc-track-switch">
           <a class="qc-track-pill" href="lab.html"{p_hub}>← Periastra Labs</a>
+          <a class="qc-track-pill" href="studio.html"{p_st}>Studio IDE</a>
+          <a class="qc-track-pill" href="workbench.html"{p_wb}>Tools Hub</a>
           <a class="qc-track-pill" href="coolops.html"{p_co}>CoolOps AI-DC</a>
           <a class="qc-track-pill" href="pnn.html"{p_pnn}>PNN Workbench</a>
           <a class="qc-track-pill" href="rlvr.html"{p_rlvr}>RLVR Studio</a>
@@ -892,7 +919,7 @@ def build_redirects():
 
 
 def build_sitemap():
-    pri = {"index.html": ("weekly", "1.0"), "coolops.html": ("weekly", "0.99"), "pnn.html": ("weekly", "0.99"), "rlvr.html": ("weekly", "0.99"), "lawbench.html": ("weekly", "0.98"), "lab.html": ("weekly", "0.95"), "services.html": ("weekly", "0.95"), "impact.html": ("weekly", "0.95"),
+    pri = {"index.html": ("weekly", "1.0"), "studio.html": ("weekly", "0.99"), "workbench.html": ("weekly", "0.98"), "workbench/cfd-gci.html": ("weekly", "0.95"), "coolops.html": ("weekly", "0.99"), "pnn.html": ("weekly", "0.99"), "rlvr.html": ("weekly", "0.99"), "lawbench.html": ("weekly", "0.98"), "lab.html": ("weekly", "0.95"), "services.html": ("weekly", "0.95"), "impact.html": ("weekly", "0.95"),
            "quantum-lab.html": ("weekly", "0.95"), "gpu-datacenter-physics.html": ("weekly", "0.95"),
            "quantum-cfd-ml.html": ("weekly", "0.95"), "fusion-mhd-ml.html": ("weekly", "0.95"),
            "research.html": ("monthly", "0.9"), "quantum-worlds.html": ("monthly", "0.9"),

@@ -1,0 +1,69 @@
+"""Periastra CoolOps v0.7.0 — Stage 1 & Stage 2 Reference Engine.
+
+Pre-hardware, zero-dependency liquid-cooling thermal twin, strict telemetry
+validator, multi-channel fault diagnosis engine, calibrated conformal safety
+gate, slew/dew-point-bounded optimizer, cryptographic OT write path, and
+hardened multi-threaded API server.
+
+Honesty invariants (Non-Negotiable Guidelines #1–#19):
+- PHYSICAL_FACILITY_VALIDATED is strictly False until Stage 3 hardware & live
+  site telemetry validation gates pass and are signed off externally.
+- DEFAULT_AUTHORITY_MODE is strictly READ_ONLY_ADVISORY.
+"""
+
+from __future__ import annotations
+
+__version__ = "0.7.0"
+PHYSICAL_FACILITY_VALIDATED: bool = False
+DEFAULT_AUTHORITY_MODE: str = "READ_ONLY_ADVISORY"
+
+from .provenance import CONSTANT_REGISTRY, ConstantSpec, report_savings_range
+from .psychrometrics import dew_point_c, min_safe_supply_temp_c, wet_bulb_approx_c
+from .physics import (
+    CoolantProps,
+    FluidType,
+    MicrochannelGeometry,
+    RackModelSpec,
+    SteadyStateResult,
+    TransientResult,
+    coolant_properties,
+    microchannel_cht_solve,
+    simulate_pump_trip_transient,
+    solve_rack_steady_state,
+)
+from .validation import (
+    IngestionReport,
+    MissingChannelError,
+    REQUIRED_TELEMETRY_CHANNELS,
+    TelemetryValidationError,
+    validate_calibration_dataset,
+    validate_live_sample,
+)
+
+__all__ = [
+    "__version__",
+    "PHYSICAL_FACILITY_VALIDATED",
+    "DEFAULT_AUTHORITY_MODE",
+    "CONSTANT_REGISTRY",
+    "ConstantSpec",
+    "report_savings_range",
+    "dew_point_c",
+    "min_safe_supply_temp_c",
+    "wet_bulb_approx_c",
+    "CoolantProps",
+    "FluidType",
+    "MicrochannelGeometry",
+    "RackModelSpec",
+    "SteadyStateResult",
+    "TransientResult",
+    "coolant_properties",
+    "microchannel_cht_solve",
+    "simulate_pump_trip_transient",
+    "solve_rack_steady_state",
+    "IngestionReport",
+    "MissingChannelError",
+    "REQUIRED_TELEMETRY_CHANNELS",
+    "TelemetryValidationError",
+    "validate_calibration_dataset",
+    "validate_live_sample",
+]

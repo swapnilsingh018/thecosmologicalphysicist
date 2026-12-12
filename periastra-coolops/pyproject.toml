@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "periastra-coolops"
+version = "0.7.0"
+description = "Zero-dependency, fail-closed liquid-cooling digital twin, multi-channel fault diagnosis, CBF safety filter, and verified OT supervisory runtime for AI data centers."
+readme = "README.md"
+license = {text = "Apache-2.0"}
+requires-python = ">=3.10"
+authors = [{name = "Swapnil Kumar Singh", email = "swapnil@swapnilsingh.co.in"}]
+dependencies = []
+
+[project.scripts]
+periastra-coolops = "periastra_coolops.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["periastra_coolops*"]

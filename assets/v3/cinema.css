@@ -925,6 +925,38 @@ body::before {
   .lost-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* Executive Engagement SLA, NDA & IP Trust Strip (index, lab, impact) */
+.trust-sla-strip {
+  margin-top: 1.45rem;
+  padding: .95rem 1.15rem;
+  background: var(--surface);
+  border: 1px solid var(--rule-2);
+  border-left: 2px solid var(--disk);
+  border-radius: var(--r-sm);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .85rem 1.35rem;
+}
+.trust-sla-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem 1.25rem;
+  font: 400 .82rem/1.45 var(--sans);
+  color: var(--ink-2);
+}
+.trust-sla-items strong {
+  font: 500 .74rem/1.2 var(--mono);
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--disk);
+}
+.trust-sla-strip .actions .btn {
+  padding: .46rem .8rem;
+  font-size: .8rem;
+}
+
 
 /* ==========================================================================
    v2 Principal Physicist & Peer-Review Multiphysics Monograph Styles

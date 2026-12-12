@@ -70,6 +70,7 @@ def build_home():
               </a>
             </li>
           </ul>
+          {engagement_trust_strip()}
         </div>
       </div>
     </section>
@@ -1322,6 +1323,7 @@ def build_lab():
       <section class="pl-portals-sec" aria-label="Direct-entry animated solver and model portals">
         <div class="wrap">
           <ul class="pl-boxes">{"".join(portal_boxes)}</ul>
+          {engagement_trust_strip()}
         </div>
       </section>
     </div>

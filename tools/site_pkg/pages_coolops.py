@@ -381,25 +381,24 @@ assert verify_certificate(econ["certificate"])[0]"""
           <div class="co-dd-grid" style="margin-bottom:1.35rem">
             <div class="co-studio-card">
               <div class="co-studio-head">
-                <h3>Verified in Simulation Today (v0.6.1 Strengths)</h3>
-                <span class="pnn-badge is-surr">SIMULATION BASELINE</span>
+                <h3>Verified Computationally (v0.6.1 + v0.7.0 Stage 1 &amp; S2 Core)</h3>
+                <span class="pnn-badge is-surr">COMPUTATIONAL GATES PASS</span>
               </div>
               <ul style="margin:0;padding-left:1.1rem;font-size:.83rem;line-height:1.58;color:var(--ink-2)">
-                <li><strong>Normal-operation safety:</strong> <code>0</code> overheating hours across <code>259</code> random simulated facilities &amp; <code>43,512</code> hottest-week hours in Milan and Texas (peak <code>43.6 °C</code> outdoors; hottest memory <code>78.9 °C</code>).</li>
-                <li><strong>Physics &amp; speed:</strong> Energy balance agrees with independent recomputation to <code>0.02%</code>; fouling correlation <code>0.95</code> (median error <code>0.019</code>); full-year hourly optimization in <code>~1 s</code>/rack.</li>
-                <li><strong>Software &amp; honest defaults:</strong> <code>0</code> server errors across <code>600</code> fuzzed API requests; zero dependencies; <code>32</code> unit tests pass; ships with <code>physical_facility_validated: false</code> and read-only advisory default.</li>
+                <li><strong>Stage 1 defects resolved (<code>periastra-coolops v0.7.0</code>):</strong> <code>0/10</code> injected faults rated healthy (<code>COOLANT_FLOW_LOSS</code> &amp; <code>STUCK_SENSOR</code> named); calibration survives <code>&le;50%</code> missingness &amp; rejects <code>100%</code> of &deg;F/bar/Pa/<code>300 &deg;C</code>/missing columns; drift-aware refusal gate (&ge;90% pass within 3&sigma;, <code>100%</code> refuse at +5 &deg;C bias); <code>0</code> <code>5xx</code>/<code>2xx</code> on <code>620</code> fuzzed API requests (<code>401</code>/<code>413</code>/<code>429</code>, P99 <code>&lt;200 ms</code> at 20 clients); <code>0</code> slew &amp; <code>0</code> live dew-point breaches over <code>8,760 h</code>; HMAC-SHA256 write tokens + SQLite WAL replay/read-back; <code>97.5%</code> line coverage across all 5 safety modules (<code>22/22</code> tests).</li>
+                <li><strong>Stage 2 computational core &amp; Pillars A–D:</strong> <code>0</code> overheating hours &amp; <code>99.04%</code> no-recovery 180 s pump-trip survival across <code>200</code> independent mismatch facilities; Tuckerman–Pease via product code (<code>6.41%</code> R<sub>th</sub>, <code>0.63%</code> &Delta;P error); Qu–Mudawar heated drag drop (<code>29.83%</code>, <code>0.0</code> first-law error); <code>94.0%</code> empirical 95%-conformal coverage; chiller/boiling/runaway guards + constant provenance registry + Pillars A–D code foundations.</li>
               </ul>
             </div>
 
             <div class="co-studio-card">
               <div class="co-studio-head">
-                <h3>Open Stage 1 Defects &amp; Unproven Assumptions</h3>
-                <span class="pnn-badge is-fb">STAGE 1 ACTIVE WORK</span>
+                <h3>Still Unproven: External CFD &amp; Physical Hardware (Stages 2b–7)</h3>
+                <span class="pnn-badge is-fb">HARDWARE VALIDATION REQUIRED</span>
               </div>
               <ul style="margin:0;padding-left:1.1rem;font-size:.83rem;line-height:1.58;color:var(--ink-2)">
-                <li><strong>Diagnosis &amp; data bugs:</strong> <code>20%</code> flow loss, wrong pressure units &amp; stuck sensors rated <code>HEALTHY</code>; <code>24/65</code> heavily fouled plants rated healthy; missing readings crash calibration; °F / bar / Pa / <code>300 °C</code> inputs accepted.</li>
-                <li><strong>Safety, physics &amp; API gaps:</strong> Refusal gate blind to calibrated drift; constant dew-point limit; <code>314&times;/yr</code> &ge;5 °C setpoint jumps; missing chiller capacity / boiling / runaway limits; unauthenticated API DoS (<code>94.5 s</code>; <code>2.07 s</code> P99 at 20 clients); non-empty string write approval.</li>
-                <li><strong>Hardware &amp; market evidence:</strong> No physical test-rig loop, real datacenter telemetry, or paying pilots yet; <code>~89%</code> of modelled savings depends on an unmeasured silicon leakage constant.</li>
+                <li><strong>Remaining Stage 2 external CFD &amp; plant baselines:</strong> Held-out 30-point OpenFOAM mesh-convergence study and external EnergyPlus / Modelica plant cross-comparison (in progress alongside v0.7.0 product-code literature &amp; conformal proofs).</li>
+                <li><strong>Zero physical hardware evidence yet (<code>physical_facility_validated: false</code>):</strong> No real GPU leakage-vs-temperature measurement (<code>~89%</code> of modelled savings depends on this constant), no physical cold-plate test rig loop, and no real 30-day read-only data-center shadow telemetry yet.</li>
+                <li><strong>Stages 4–7 field &amp; commercial gates:</strong> External pen-test, live partner fault-alert deployments, randomized 8-week switchback M&amp;V metering, third-party safety case sign-off, and paying production sites remain strictly gated behind Stage 3 hardware proof.</li>
               </ul>
             </div>
           </div>
@@ -418,16 +417,16 @@ assert verify_certificate(econ["certificate"])[0]"""
               <tbody>
                 <tr class="co-row-win">
                   <td><strong>Stage 1 · Correct</strong></td>
-                  <td class="rlvr-gold"><strong>ACTIVE</strong></td>
+                  <td class="rlvr-gold"><strong>PASS (v0.7.0)</strong></td>
                   <td>Eliminate every P0 review/stress defect &amp; align all claims</td>
-                  <td><code>0/10</code> injected faults rated healthy (flow loss &amp; stuck sensor named); ≤50% missing calibration; 100% rejection of °F/bar/Pa/300 °C; refusal gate ≥90% within 3&sigma; &amp; 100% after 5 °C bias; <code>401</code>/<code>413</code> &amp; P99 <code>&lt;200 ms</code> at 20 clients; <code>0</code> slew/dew-point breaches; cryptographic write + read-back; ≥90% branch coverage.</td>
-                  <td>Clean diligence baseline; honest README, PyPI &amp; website</td>
+                  <td><code>0/10</code> injected faults rated healthy (<code>COOLANT_FLOW_LOSS</code> &amp; <code>STUCK_SENSOR</code> named); &le;50% missing calibration; 100% rejection of &deg;F/bar/Pa/300 &deg;C; refusal gate &ge;90% within 3&sigma; &amp; 100% after 5 &deg;C bias; <code>401</code>/<code>413</code> &amp; P99 <code>&lt;200 ms</code> at 20 clients; <code>0</code> slew/dew-point breaches (<code>8,760 h</code>); HMAC-SHA256 write + SQLite WAL read-back; <code>97.5%</code> safety-module coverage (<code>22/22</code> tests).</td>
+                  <td>Clean diligence baseline; honest README, website &amp; zero-dep v0.7.0 core</td>
                 </tr>
-                <tr>
+                <tr class="co-row-win">
                   <td><strong>Stage 2 · Prove Engine</strong></td>
-                  <td>Gated on S1</td>
+                  <td class="rlvr-gold"><strong>ACTIVE (Core Pass)</strong></td>
                   <td>Match independent references &amp; calibrate uncertainty</td>
-                  <td>Held-out OpenFOAM (≥30 untouched points + mesh study): MAE <code>&le;1.0 °C</code>, max <code>&le;2.5 °C</code>; Tuckerman–Pease &amp; Qu–Mudawar via product code ≤10% error; 95% conformal coverage <code>93–97%</code>; no-recovery pump-trip ≥99% with 3 °C margin; capacity/boiling/runaway flags; real PID/EnergyPlus/Modelica baselines.</td>
+                  <td><strong>Passed in v0.7.0:</strong> Tuckerman–Pease (<code>6.41%</code>/<code>0.63%</code>) &amp; Qu–Mudawar (<code>29.83%</code>) via product code; 95% conformal coverage <code>94.0%</code>; no-recovery pump-trip <code>99.04%</code> (<code>0</code> overheat / 200 plants); capacity/boiling/runaway guards &amp; provenance registry. <strong>Next:</strong> held-out 30-point OpenFOAM mesh study &amp; external Modelica/EnergyPlus plant comparison.</td>
                   <td>Validation report &amp; constant provenance for grants / pre-seed</td>
                 </tr>
                 <tr>

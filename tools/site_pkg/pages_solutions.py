@@ -560,6 +560,7 @@ def build_solutions():
           <div><strong>Mathematical Proof First</strong><span>Every claim backed by discrete residual bounds, credible intervals, or analytical verification checks.</span></div>
           <div><strong>Direct CET Execution</strong><span>Direct collaboration from Florence across EU &amp; US engineering overlap hours.</span></div>
         </div>
+        {engagement_trust_strip()}
       </section>
     </div>
     {cta_band("Want to measure where verified physics saves margin in your stack?", "Share your solver bottleneck, geometry, or noisy field dataset for a tailored technical assessment within one working day.")}"""

@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en" data-root-prefix="../" data-search-index="../assets/v3/search-index.json?v=e50f8cca">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roache 3-Grid CFD GCI &amp; LaTeX Calculator | Periastra Workbench</title>
+  <meta name="description" content="Free browser-native float64 ASME V&amp;V 20 / Roache (1998) 3-grid CFD mesh independence calculator with Richardson extrapolation, convergence plot, and LaTeX table generator.">
+  <meta name="author" content="Swapnil Kumar Singh">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#070606">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var t=localStorage.getItem("theme")||"dark";document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="canonical" href="https://www.swapnilsingh.co.in/workbench/cfd-gci.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Swapnil Kumar Singh">
+  <meta property="og:title" content="Roache 3-Grid CFD GCI &amp; LaTeX Calculator | Periastra Workbench">
+  <meta property="og:description" content="Free browser-native float64 ASME V&amp;V 20 / Roache (1998) 3-grid CFD mesh independence calculator with Richardson extrapolation, convergence plot, and LaTeX table generator.">
+  <meta property="og:url" content="https://www.swapnilsingh.co.in/workbench/cfd-gci.html">
+  <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Roache 3-Grid CFD GCI &amp; LaTeX Calculator | Periastra Workbench">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Roache 3-Grid CFD GCI &amp; LaTeX Calculator | Periastra Workbench">
+  <meta name="twitter:description" content="Free browser-native float64 ASME V&amp;V 20 / Roache (1998) 3-grid CFD mesh independence calculator with Richardson extrapolation, convergence plot, and LaTeX table generator.">
+  <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
+  <link rel="me" href="https://inspirehep.net/authors/2052015">
+  <link rel="me" href="https://orcid.org/0000-0003-1317-4563">
+  <link rel="me" href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">
+  <link rel="me" href="https://github.com/swapnilsingh018">
+  <link rel="me" href="https://www.linkedin.com/in/swapnilsingh018">
+  <link rel="icon" href="../assets/favicon.svg?v=7ab48177" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=012c5be0">
+  <link rel="preload" href="../assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../assets/v3/site.css?v=f83d684c" as="style">
+  <link rel="preload" href="../assets/v3/cinema.css?v=6c7365e1" as="style">
+  <link rel="stylesheet" href="../assets/v3/site.css?v=f83d684c">
+  <link rel="stylesheet" href="../assets/v3/kinetics.css?v=de326d41">
+  <link rel="stylesheet" href="../assets/v3/upgrades.css?v=0f1e9ff9">
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=6c7365e1">
+  <script defer src="../assets/v3/site.js?v=e0a1c94a"></script>
+  <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
+  <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
+  <script defer src="../assets/v3/inspire.js?v=81a2a0b2"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/workbench/cfd-gci.html#software", "name": "Roache 3-Grid CFD GCI & ASME V&V 20 Calculator", "description": "Exact pure-float64 Roache (1998) and Celik et al. (2008) ASME V&V 20 3-grid CFD mesh independence calculator with Richardson extrapolation, convergence plot, and publication-ready LaTeX table generator.", "url": "https://www.swapnilsingh.co.in/workbench/cfd-gci.html", "applicationCategory": "EngineeringApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "1.0.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
+  <script defer src="../assets/v3/tool-cfd-gci.js?v=3c392a31"></script>
+  <style>
+    .gci-wrap { padding: 4.2rem 0 3.5rem; }
+    .gci-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .gci-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.1rem 0 1.25rem; }
+    .gci-presets button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .gci-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .gci-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
+    @media (max-width: 900px) { .gci-grid { grid-template-columns: minmax(0, 1fr); } }
+    .gci-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.1rem 1.2rem; }
+    .gci-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem .75rem; }
+    .gci-fields label { display: flex; flex-direction: column; gap: .25rem; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); }
+    .gci-fields input, .gci-fields select {
+      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .44rem .55rem;
+      color: #fbf5eb; font-family: var(--font-mono); font-size: .82rem; width: 100%;
+    }
+    .gci-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-bottom: .9rem; }
+    @media (max-width: 640px) { .gci-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .gci-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .55rem .68rem; }
+    .gci-kpis dt { font-family: var(--font-mono); font-size: .64rem; color: var(--ink-3); text-transform: uppercase; }
+    .gci-kpis dd { margin: .2rem 0 0; font-family: var(--font-mono); font-size: .92rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .gci-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .95rem; }
+    .gci-cv-wrap canvas { width: 100%; display: block; }
+    .gci-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .3); border-radius: 8px; padding: .8rem .9rem; font-family: var(--font-mono); font-size: .73rem; line-height: 1.5; color: #d8f5eb; overflow-x: auto; margin: 0; }
+    .gci-err { background: rgba(248, 113, 113, .14); border: 1px solid rgba(248, 113, 113, .45); color: #fca5a5; border-radius: 8px; padding: .6rem .8rem; font-family: var(--font-mono); font-size: .76rem; margin-bottom: .8rem; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html">Swapnil Kumar Singh</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i><span>Menu</span></button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul><li><a href="../research.html">Research</a></li><li><a href="../lab.html">Periastra Labs</a></li><li><a href="../studio.html" aria-current="page">Studio</a></li><li><a href="../about.html">About</a></li><li class="cmd-trigger-item nav-util-start"><button class="cmd-trigger" type="button" data-open-cmdk aria-label="Search site, papers, and solvers (Command K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><kbd>⌘K</kbd></button></li><li class="theme-item"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme"><svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg><svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button></li><li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="../contact.html">Contact</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="gci-wrap" data-gci-tool>
+      <div class="wrap">
+        <p class="gci-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · ASME V&amp;V 20 · ROACHE (1998)</p>
+        <h1 style="margin:0 0 .55rem">Roache 3-Grid CFD GCI &amp; LaTeX Generator</h1>
+        <p class="lede" style="max-width:74ch">Solves the exact <strong>Celik et al. (2008) / Roache (1998)</strong> nonlinear fixed-point equation for general non-constant grid refinement ratios (<code>r21 &ne; r32</code>) in browser <code>float64</code>. Outputs observed order <code>p</code>, Richardson continuum limit <code>f_ext</code>, fine/medium GCI %, asymptotic range check, convergence plot, and a 1-click publication-ready LaTeX table.</p>
+
+        <div class="gci-presets" role="group" aria-label="Load verified CFD mesh independence presets">
+          <button type="button" class="is-active" data-gci-preset="gb200_cht">Periastra GB200 3D CHT</button>
+          <button type="button" data-gci-preset="asme_celik">ASME V&amp;V 20 / Celik (2008) Table 1</button>
+          <button type="button" data-gci-preset="ns_microchannel">MAC Navier–Stokes Cold Plate</button>
+          <button type="button" data-gci-preset="airfoil_cd">NACA 0012 RANS C_D</button>
+        </div>
+
+        <div id="gci-error" class="gci-err" hidden></div>
+
+        <div class="gci-grid">
+          <div class="gci-card">
+            <h2 style="font-size:1rem;margin:0 0 .85rem;color:#fbf5eb">Mesh &amp; Solution Inputs</h2>
+            <div class="gci-fields">
+              <label>Dimension (D)
+                <select id="gci-dim"><option value="3" selected>3D Mesh (N^(1/3))</option><option value="2">2D Mesh (N^(1/2))</option><option value="1">1D Mesh (N)</option></select>
+              </label>
+              <label>Safety Factor F_s
+                <input id="gci-fs" type="number" step="0.05" value="1.25">
+              </label>
+              <label>Coarse Cells (N3)
+                <input id="gci-n3" type="number" step="1" value="560">
+              </label>
+              <label>Coarse Solution (f3)
+                <input id="gci-f3" type="number" step="any" value="68.12">
+              </label>
+              <label>Medium Cells (N2)
+                <input id="gci-n2" type="number" step="1" value="1600">
+              </label>
+              <label>Medium Solution (f2)
+                <input id="gci-f2" type="number" step="any" value="67.51">
+              </label>
+              <label>Fine Cells (N1)
+                <input id="gci-n1" type="number" step="1" value="3696">
+              </label>
+              <label>Fine Solution (f1)
+                <input id="gci-f1" type="number" step="any" value="67.3303">
+              </label>
+              <label style="grid-column:1 / -1">Quantity Label (for LaTeX caption)
+                <input id="gci-qty" type="text" value="Peak Junction Temperature T_j,max">
+              </label>
+              <label style="grid-column:1 / -1">Unit (optional)
+                <input id="gci-unit" type="text" value=" °C">
+              </label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="gci-copy-latex">Copy LaTeX Table</button>
+              <button type="button" class="btn" id="gci-share-url">Copy Shareable URL</button>
+            </div>
+          </div>
+
+          <div class="gci-card">
+            <dl class="gci-kpis">
+              <div><dt>Refinement r21 / r32</dt><dd id="gci-out-r">—</dd></div>
+              <div><dt>Observed Order p</dt><dd id="gci-out-p" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Richardson f_ext (h→0)</dt><dd id="gci-out-ext">—</dd></div>
+              <div><dt>Fine-Grid GCI_fine</dt><dd id="gci-out-fine" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Medium-Grid GCI_med</dt><dd id="gci-out-med">—</dd></div>
+              <div><dt>Asymptotic Ratio (≈1)</dt><dd id="gci-out-asymp">—</dd></div>
+            </dl>
+            <p style="font-family:var(--font-mono);font-size:.72rem;color:var(--ink-2);margin:0 0 .65rem">Convergence Classification: <strong id="gci-out-type" style="color:#fbf5eb">—</strong></p>
+
+            <div class="gci-cv-wrap">
+              <canvas id="gci-cv" width="600" height="240" aria-label="Roache 3-grid CFD convergence plot with Richardson continuum extrapolation"></canvas>
+            </div>
+
+            <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .45rem">Publication-Ready LaTeX Table (booktabs)</h3>
+            <pre id="gci-latex" class="gci-pre"></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" id="contact">
+    <div class="wrap top">
+      <div class="footer-lead">
+        <h2>Swapnil Kumar Singh</h2>
+        <a class="email" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
+      </div>
+      <div><h3>Navigation</h3><ul><li><a href="../research.html">All Research & Publications</a></li><li><a href="../lab.html">Periastra Labs</a></li><li><a href="../essays.html">Technical Essays</a></li><li><a href="../about.html">About</a></li><li><a href="../contact.html">Contact & Advisory</a></li><li><a href="../private.html">PI & Client Dossier</a></li></ul></div>
+      <div><h3>Periastra Labs</h3><ul><li><a href="../studio.html">Periastra Studio (Live IDE)</a></li><li><a href="../workbench.html">Air-Gapped Tools Workbench</a></li><li><a href="../workbench/cfd-gci.html">Roache 3-Grid CFD GCI Tool</a></li><li><a href="../coolops.html">Periastra CoolOps AI-DC</a></li><li><a href="../lawbench.html">Periastra Guard &amp; LawBench</a></li><li><a href="../quantum-cfd-ml.html">Cryo-TPMS CFD × PC-UFNO</a></li><li><a href="../fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a></li><li><a href="../quantum-worlds.html">Quantum Worlds (QM → QG)</a></li></ul></div>
+      <div><h3>Profiles</h3><ul><li><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></li><li><a href="https://arxiv.org/search/?searchtype=author&amp;query=Singh%2C+Swapnil+Kumar">arXiv</a></li><li><a href="https://orcid.org/0000-0003-1317-4563">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">Google Scholar</a></li><li><a href="https://github.com/swapnilsingh018">GitHub</a></li><li><a href="https://www.linkedin.com/in/swapnilsingh018">LinkedIn</a></li></ul></div>
+    </div>
+    <div class="wrap bottom">
+      <span>© 2026 Swapnil Kumar Singh · Florence, Italy</span>
+      <span class="footer-small"><button type="button" class="pub-bib-btn" data-toggle-inspect>Inspect mode</button><a href="../privacy.html">Privacy</a></span>
+    </div>
+  </footer>
+</body>
+</html>
