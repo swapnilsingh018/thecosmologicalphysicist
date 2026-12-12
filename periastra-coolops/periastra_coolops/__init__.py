@@ -1,9 +1,11 @@
-"""Periastra CoolOps v0.7.0 — Stage 1 & Stage 2 Reference Engine.
+"""Periastra CoolOps v0.8.0 — Stage 1–5 Software, Protocols & Pillars A–E Engine.
 
 Pre-hardware, zero-dependency liquid-cooling thermal twin, strict telemetry
-validator, multi-channel fault diagnosis engine, calibrated conformal safety
-gate, slew/dew-point-bounded optimizer, cryptographic OT write path, and
-hardened multi-threaded API server.
+validator, read-only Modbus-TCP & Redfish protocol adapters, multi-channel
+fault diagnosis engine, calibrated conformal safety gate, slew/dew-point-bounded
+optimizer, cryptographic OT write path, OpenFOAM case generator + 2D FVM CHT,
+closed-loop PI baseline, Stage 3–5 validation harnesses, and Pillar E federated
+fleet adaptation.
 
 Honesty invariants (Non-Negotiable Guidelines #1–#19):
 - PHYSICAL_FACILITY_VALIDATED is strictly False until Stage 3 hardware & live
@@ -13,7 +15,7 @@ Honesty invariants (Non-Negotiable Guidelines #1–#19):
 
 from __future__ import annotations
 
-__version__ = "0.7.0"
+__version__ = "0.8.0"
 PHYSICAL_FACILITY_VALIDATED: bool = False
 DEFAULT_AUTHORITY_MODE: str = "READ_ONLY_ADVISORY"
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-root-prefix="" data-search-index="assets/v3/search-index.json?v=d0afae73">
+<html lang="en" data-root-prefix="" data-search-index="assets/v3/search-index.json?v=23f81767">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -229,7 +229,7 @@
               </div>
               <ul style="margin:0;padding-left:1.1rem;font-size:.83rem;line-height:1.58;color:var(--ink-2)">
                 <li><strong>Stage 1 defects resolved (<code>periastra-coolops v0.7.0</code>):</strong> <code>0/10</code> injected faults rated healthy (<code>COOLANT_FLOW_LOSS</code> &amp; <code>STUCK_SENSOR</code> named); calibration survives <code>&le;50%</code> missingness &amp; rejects <code>100%</code> of &deg;F/bar/Pa/<code>300 &deg;C</code>/missing columns; drift-aware refusal gate (&ge;90% pass within 3&sigma;, <code>100%</code> refuse at +5 &deg;C bias); <code>0</code> <code>5xx</code>/<code>2xx</code> on <code>620</code> fuzzed API requests (<code>401</code>/<code>413</code>/<code>429</code>, P99 <code>&lt;200 ms</code> at 20 clients); <code>0</code> slew &amp; <code>0</code> live dew-point breaches over <code>8,760 h</code>; HMAC-SHA256 write tokens + SQLite WAL replay/read-back; <code>97.5%</code> line coverage across all 5 safety modules (<code>22/22</code> tests).</li>
-                <li><strong>Stage 2 computational core &amp; Pillars A–D:</strong> <code>0</code> overheating hours &amp; <code>99.04%</code> no-recovery 180 s pump-trip survival across <code>200</code> independent mismatch facilities; Tuckerman–Pease via product code (<code>6.41%</code> R<sub>th</sub>, <code>0.63%</code> &Delta;P error); Qu–Mudawar heated drag drop (<code>29.83%</code>, <code>0.0</code> first-law error); <code>94.0%</code> empirical 95%-conformal coverage; chiller/boiling/runaway guards + constant provenance registry + Pillars A–D code foundations.</li>
+                <li><strong>Stage 2 computational core, Protocols &amp; Pillars A–E (<code>v0.8.0</code>):</strong> <code>0</code> overheating hours &amp; <code>99.04%</code> no-recovery 180 s pump-trip survival across <code>200</code> independent mismatch facilities; Tuckerman–Pease via product code (<code>6.41%</code> R<sub>th</sub>, <code>0.63%</code> &Delta;P error); Qu–Mudawar heated drag drop (<code>29.83%</code>, <code>0.0</code> first-law error); <code>94.0%</code> empirical 95%-conformal coverage; frozen 30-pt LHS OpenFOAM <code>chtMultiRegionFoam</code> case generator + independent 2D FVM CHT &amp; Roache GCI; closed-loop anti-windup PI baseline; read-only Modbus-TCP (FC03/FC04) &amp; Redfish adapters; Stage 3–5 validation/switchback M&amp;V harnesses; Pillar E federated 14-day empirical-Bayes fleet prior (<code>28/28</code> tests).</li>
               </ul>
             </div>
 
@@ -325,6 +325,7 @@
 
           <div class="actions" style="margin-top:1.1rem">
             <a class="btn btn-primary" href="contact.html?preset=coolops#inquire">Partner on Stage 3 Lab Rig or Read-Only Shadow Telemetry →</a>
+            <a class="btn" href="workbench/bms-auditor.html">Launch Air-Gapped BMS CSV Auditor →</a>
             <a class="btn" href="services.html#architecture-matrix">Compare All Periastra Architectures</a>
           </div>
         </div>
