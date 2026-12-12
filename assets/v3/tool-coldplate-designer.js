@@ -181,10 +181,10 @@
     const timPx = p.rtim > 0 ? 7 : 0;
     const diePx = 22;
 
-    const yBaseBot = 236 - diePx - timPx;
+    const yBaseBot = 240 - diePx - timPx;
     const yBaseTop = yBaseBot - basePx;
-    const yFinTop = Math.max(46, yBaseTop - finPx);
-    const actualFinPx = yBaseTop - yFinTop;
+    const yFinTop = Math.max(60, yBaseTop - finPx);
+    const actualFinPx = Math.max(26, yBaseTop - yFinTop);
 
     const fins = [];
     const chans = [];
@@ -216,8 +216,9 @@
         </linearGradient>
       </defs>
       <rect width="${W}" height="${H}" fill="#080706"/>
-      <text x="16" y="20" fill="#f4be57" font-family="monospace" font-size="11">PARAMETRIC MICROCHANNEL CROSS-SECTION · ${res.nCh} CHANNELS (${showN} SHOWN) · ${res.matName}</text>
-      <text x="${W - 16}" y="20" text-anchor="end" fill="${hotWarn}" font-family="monospace" font-size="11">T_j,max = ${res.tJmax.toFixed(1)} °C · η_f = ${(res.etaFin * 100).toFixed(1)}%</text>
+      <text x="16" y="18" fill="#f4be57" font-family="monospace" font-size="11">PARAMETRIC MICROCHANNEL CROSS-SECTION · ${res.nCh} CHANNELS (${showN} SHOWN)</text>
+      <text x="16" y="33" fill="#b5a694" font-family="monospace" font-size="10.5">${res.matName} · ${res.coolName}</text>
+      <text x="${W - 16}" y="33" text-anchor="end" fill="${hotWarn}" font-family="monospace" font-size="11">T_j,max = ${res.tJmax.toFixed(1)} °C · η_f = ${(res.etaFin * 100).toFixed(1)}%</text>
       <!-- Top Manifold Lid -->
       <rect x="${drawX0}" y="${yFinTop - 12}" width="${totalDrawW.toFixed(1)}" height="12" fill="#1d1a16" stroke="rgba(212,155,84,0.45)" stroke-width="1"/>
       <text x="${(drawX0 + totalDrawW / 2).toFixed(1)}" y="${yFinTop - 3}" text-anchor="middle" fill="#b5a694" font-family="monospace" font-size="9">TOP MANIFOLD COVER PLATE (${res.coolName} · ${p.lpm.toFixed(2)} L/min)</text>
@@ -258,18 +259,24 @@
     }).join("");
   }
 
+  function numOr(sel, def, minVal) {
+    const v = parseFloat($(sel).value);
+    if (!Number.isFinite(v)) return def;
+    return minVal !== undefined ? Math.max(minVal, v) : v;
+  }
+
   function readParams() {
     return {
-      wch: parseFloat($("#cp-wch").value) || 350,
-      tfin: parseFloat($("#cp-tfin").value) || 280,
-      hfin: parseFloat($("#cp-hfin").value) || 3.2,
-      tbase: parseFloat($("#cp-tbase").value) || 2.0,
-      L: parseFloat($("#cp-len").value) || 110,
-      W: parseFloat($("#cp-wid").value) || 90,
-      Q: parseFloat($("#cp-qw").value) || 2400,
-      lpm: parseFloat($("#cp-lpm").value) || 3.6,
-      tin: parseFloat($("#cp-tin").value) || 24,
-      rtim: parseFloat($("#cp-rtim").value) || 0.08,
+      wch: numOr("#cp-wch", 350, 10),
+      tfin: numOr("#cp-tfin", 280, 10),
+      hfin: numOr("#cp-hfin", 3.2, 0.1),
+      tbase: numOr("#cp-tbase", 2.0, 0.05),
+      L: numOr("#cp-len", 110, 4),
+      W: numOr("#cp-wid", 90, 4),
+      Q: numOr("#cp-qw", 2400, 10),
+      lpm: numOr("#cp-lpm", 3.6, 0.05),
+      tin: numOr("#cp-tin", 24, 5),
+      rtim: numOr("#cp-rtim", 0.08, 0),
       cool: $("#cp-cool").value || "pg25",
       mat: $("#cp-mat").value || "cu110",
     };

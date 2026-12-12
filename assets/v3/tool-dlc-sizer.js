@@ -166,31 +166,35 @@
     ctx.fillStyle = "#080706";
     ctx.fillRect(0, 0, W, H);
 
-    var midX = Math.floor(W * 0.50);
+    var stacked = W < 500;
     var months = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
+    var lX0 = 32, lW = stacked ? W - 48 : Math.floor(W * 0.50) - 48;
+    var lY0 = 26, lH = stacked ? 96 : H - 60;
+    var rX0 = stacked ? 34 : Math.floor(W * 0.50) + 36;
+    var rW = W - rX0 - 16;
+    var rY0 = stacked ? 164 : 26;
+    var rH = stacked ? 94 : H - 60;
 
-    // Left panel: Monthly free-cooling %
-    var lX0 = 34, lW = midX - 48, pY0 = 30, pH = H - 62;
+    // Panel 1: Monthly free-cooling %
     ctx.font = "10px monospace";
     ctx.fillStyle = "#f4be57";
-    ctx.fillText("MONTHLY FREE-COOLING (%)", lX0, 16);
+    ctx.fillText("MONTHLY FREE-COOLING (%)", lX0, lY0 - 10);
     var bw = lW / 12;
     for (var m = 0; m < 12; m++) {
       var frac = res.monthly_free_pct[m] / 100.0;
-      var bh = frac * pH;
+      var bh = frac * lH;
       var bx = lX0 + m * bw + 2;
       ctx.fillStyle = frac >= 0.7 ? "rgba(110,231,183,0.75)" : (frac >= 0.35 ? "rgba(244,190,87,0.75)" : "rgba(251,146,60,0.75)");
-      ctx.fillRect(bx, pY0 + pH - bh, Math.max(4, bw - 4), bh);
+      ctx.fillRect(bx, lY0 + lH - bh, Math.max(4, bw - 4), bh);
       ctx.fillStyle = "#9c9284";
-      ctx.fillText(months[m], bx + 2, H - 14);
+      ctx.fillText(months[m], bx + 2, lY0 + lH + 13);
     }
 
-    // Right panel: 180 s N+1 pump-trip GPU T_j transient
-    var rX0 = midX + 36, rW = W - rX0 - 16;
+    // Panel 2: 180 s N+1 pump-trip GPU T_j transient
     ctx.fillStyle = "#f4be57";
-    ctx.fillText("180s N+1 PUMP-TRIP T_j (°C)", rX0, 16);
+    ctx.fillText("180s N+1 PUMP-TRIP T_j (°C)", rX0, rY0 - 10);
     var tMin = 40, tMax = 95;
-    var mapY = function (t) { return pY0 + pH - ((Math.max(tMin, Math.min(tMax, t)) - tMin) / (tMax - tMin)) * pH; };
+    var mapY = function (t) { return rY0 + rH - ((Math.max(tMin, Math.min(tMax, t)) - tMin) / (tMax - tMin)) * rH; };
     var mapX = function (s) { return rX0 + (s / 180.0) * rW; };
 
     ctx.strokeStyle = "rgba(212,155,84,0.16)";
@@ -218,9 +222,9 @@
     ctx.stroke();
 
     ctx.fillStyle = "#9c9284";
-    ctx.fillText("0s", rX0, H - 14);
-    ctx.fillText("90s", rX0 + rW * 0.46, H - 14);
-    ctx.fillText("180s", rX0 + rW - 24, H - 14);
+    ctx.fillText("0s", rX0, rY0 + rH + 13);
+    ctx.fillText("90s", rX0 + rW * 0.46, rY0 + rH + 13);
+    ctx.fillText("180s", rX0 + rW - 24, rY0 + rH + 13);
   }
 
   var lastRes = null;
@@ -283,8 +287,8 @@
     var qs = new URLSearchParams();
     Object.keys(p).forEach(function (k) { qs.set(k, String(p[k])); });
     var url = window.location.origin + window.location.pathname + "?" + qs.toString();
-    if (window.PeriastraCopy) {
-      window.PeriastraCopy.copy(url, document.getElementById("dlc-share-url"), "Shareable URL Copied");
+    if (typeof window.PeriastraCopy === "function") {
+      window.PeriastraCopy(url, document.getElementById("dlc-share-url"), "Shareable URL Copied");
     } else if (navigator.clipboard) {
       navigator.clipboard.writeText(url);
     }
