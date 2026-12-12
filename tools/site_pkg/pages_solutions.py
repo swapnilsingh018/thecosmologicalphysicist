@@ -567,7 +567,7 @@ def build_solutions():
     page("impact.html", impact_body,
          title=f"Commercial Impact & Research Translation | {NAME}",
          description="How published research in exact conservation laws, perturbation stability walls, and Bayesian inversion translates into faster R&D throughput, seat independence, and hardware margin.",
-         active=None, transparent=True, og_image="assets/og-thermal-twin.png", extra=sol_assets)
+         active=None, transparent=True, og_image="assets/og-thermal-twin.png", extra=sol_assets + ld_graph(service=True, org=True))
 
 
 

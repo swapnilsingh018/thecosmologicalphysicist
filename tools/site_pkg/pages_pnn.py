@@ -384,6 +384,17 @@ def build_pnn():
         f'\n  <script defer src="assets/v3/pnn.js?v={v("assets/v3/pnn.js")}"></script>'
         f'\n  <script defer src="assets/v3/pnn-workflows.js?v={v("assets/v3/pnn-workflows.js")}"></script>'
         f'{extra_css}'
+        + ld_graph(
+            software=[{
+                "name": "Periastra PNN",
+                "path": "pnn.html",
+                "version": "0.1.0",
+                "description": "Certified Flux-Exact Hybrid Physics Neural Network combining differentiable Hard Conservation Projection (Pi_FVM) with split-conformal error certificates and automatic exact-FVM fallback.",
+                "languages": ["Python", "PyTorch"],
+                "sameAs": [gh_repo],
+                "downloadUrl": gh_repo,
+            }]
+        )
     )
 
     page(
@@ -392,6 +403,6 @@ def build_pnn():
         title=f"Periastra PNN — Certified Flux-Exact Hybrid Physics Neural Network | {NAME}",
         description="Certified Flux-Exact Hybrid Physics Neural Network with live runtime certification pipeline, animated HTS fusion magnet quench PDE simulator, 10-pillar stress-test evals, and production workflows.",
         active="lab",
-        og_image="assets/og-lab.png",
+        og_image="assets/og-periastra.png",
         extra=extra,
     )

@@ -339,7 +339,7 @@ def build_work():
     {cta_band()}
 """
     page("work.html", body, title=f"Work: case studies | {NAME}", description="Case studies in simulation, engineering analysis, Bayesian inference and theoretical physics.", active="work",
-         extra='\n  <script defer src="assets/v3/constellation.js?v=' + v("assets/v3/constellation.js") + '"></script>')
+         extra='\n  <script defer src="assets/v3/constellation.js?v=' + v("assets/v3/constellation.js") + '"></script>' + ld_graph(service=True))
 
 
 def thermal_twin_benchmarks():
@@ -1195,7 +1195,7 @@ def build_lab():
     page("lab.html", body, title=f"Periastra Labs | {NAME}",
          description="Periastra Labs — Quantum & Multiphysics Engineering by Swapnil Kumar Singh: interactive gold-and-obsidian neural research connectome and direct-entry portals across thermal, fusion, cryogenic, quantum, and cosmological solvers.",
          active="lab", og_image="assets/og-periastra.png",
-         extra='\n  <script defer src="assets/v3/periastra-lab.js?v=' + v("assets/v3/periastra-lab.js") + '"></script>')
+         extra='\n  <script defer src="assets/v3/periastra-lab.js?v=' + v("assets/v3/periastra-lab.js") + '"></script>' + ld_graph(website=True, service=True, org=True))
 
 
 

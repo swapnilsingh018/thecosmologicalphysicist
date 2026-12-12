@@ -499,5 +499,16 @@ assert res.certificate.verify()"""
             '\n  <link rel="stylesheet" href="assets/v3/rlvr.css?v=' + v("assets/v3/rlvr.css") + '">'
             '\n  <script defer src="assets/v3/periastra-flow.js?v=' + v("assets/v3/periastra-flow.js") + '"></script>'
             '\n  <script defer src="assets/v3/lawbench.js?v=' + v("assets/v3/lawbench.js") + '"></script>'
+            + ld_graph(
+                software=[{
+                    "name": "Periastra Guard",
+                    "path": "lawbench.html",
+                    "version": "0.2.0",
+                    "description": "Double-precision conservation-law projectors, split-conformal escalation gates, saddle-node bifurcation monitors, CLI/HTTP runtime, and SHA-256 verification receipts.",
+                    "languages": ["Python", "PyTorch"],
+                    "sameAs": [gh_pkg],
+                    "downloadUrl": gh_pkg,
+                }]
+            )
         ),
     )

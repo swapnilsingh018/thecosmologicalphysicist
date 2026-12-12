@@ -1049,6 +1049,17 @@ assert verify_certificate(econ["certificate"])[0]"""
         f'\n  <script defer src="assets/v3/coolops-cad3d.js?v={v("assets/v3/coolops-cad3d.js")}"></script>'
         f'\n  <script defer src="assets/v3/coolops-diligence.js?v={v("assets/v3/coolops-diligence.js")}"></script>'
         f'{extra_css}'
+        + ld_graph(
+            software=[{
+                "name": "Periastra CoolOps",
+                "path": "coolops.html",
+                "version": "0.6.1",
+                "description": "Industrial AI data-center liquid-cooling digital twin with 3D CHT parity, watertight 3D CAD, MAC-grid NS-CFD, 14-gate qualification, and zero-dependency OT stack.",
+                "languages": ["Python", "JavaScript"],
+                "sameAs": [gh_repo],
+                "downloadUrl": gh_repo,
+            }]
+        )
     )
 
     page(
@@ -1057,6 +1068,6 @@ assert verify_certificate(econ["certificate"])[0]"""
         title=f"Periastra CoolOps v0.5.1 — Industrial Liquid-Cooling Digital Twin, OT Stack & IPMVP M&V | {NAME}",
         description="Industrial AI data-center liquid-cooling digital twin with 0.64 C 3D CHT parity, watertight 3D CAD, MAC-grid NS-CFD, 100% MC-1000 N+1 survival, 13/13 safety modes, and zero-dependency OT stack (Modbus-TCP, Redfish, SQLite WAL, HMAC RBAC, auto-rollback & OLS switchback IPMVP M&V).",
         active="lab",
-        og_image="assets/og-lab.png",
+        og_image="assets/og-periastra.png",
         extra=extra,
     )

@@ -80,12 +80,49 @@ def _ld_article(a):
     return art
 
 
-def ld_graph(*, person=True, website=False, service=False, articles=()):
+def _ld_org():
+    return {
+        "@type": "Organization",
+        "@id": SITE + "lab.html#org",
+        "name": "Periastra Labs",
+        "url": SITE + "lab.html",
+        "founder": {"@id": SITE + "#person"},
+        "parentOrganization": {"@id": SITE + "#person"},
+        "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins.",
+    }
+
+
+def _ld_software(sw):
+    doc = {
+        "@type": "SoftwareApplication",
+        "@id": SITE + sw["path"] + "#software",
+        "name": sw["name"],
+        "description": sw["description"],
+        "url": SITE + sw["path"],
+        "applicationCategory": sw.get("category", "ScientificApplication"),
+        "operatingSystem": "Linux, macOS, Windows",
+        "softwareVersion": sw["version"],
+        "license": sw.get("license", "https://opensource.org/licenses/Apache-2.0"),
+        "programmingLanguage": sw.get("languages", ["Python"]),
+        "author": {"@id": SITE + "#person"},
+        "publisher": {"@id": SITE + "lab.html#org"},
+        "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"},
+    }
+    if sw.get("sameAs"):
+        doc["sameAs"] = sw["sameAs"]
+    if sw.get("downloadUrl"):
+        doc["downloadUrl"] = sw["downloadUrl"]
+    return doc
+
+
+def ld_graph(*, person=True, website=False, service=False, org=False, articles=(), software=()):
     g = []
     if person: g.append(_ld_person())
+    if org or software: g.append(_ld_org())
     if website: g.append({"@type": "WebSite", "@id": SITE + "#website", "url": SITE, "name": NAME, "publisher": {"@id": SITE + "#person"}, "inLanguage": "en"})
     if service: g.append(_ld_service())
     g += [_ld_article(a) for a in articles]
+    g += [_ld_software(sw) for sw in software]
     return '\n  <script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": g}, ensure_ascii=False) + "</script>"
 
 
@@ -845,7 +882,7 @@ def build_redirects():
 
 
 def build_sitemap():
-    pri = {"index.html": ("weekly", "1.0"), "coolops.html": ("weekly", "0.99"), "pnn.html": ("weekly", "0.99"), "rlvr.html": ("weekly", "0.99"), "lawbench.html": ("weekly", "0.98"), "services.html": ("monthly", "0.9"), "impact.html": ("monthly", "0.9"),
+    pri = {"index.html": ("weekly", "1.0"), "coolops.html": ("weekly", "0.99"), "pnn.html": ("weekly", "0.99"), "rlvr.html": ("weekly", "0.99"), "lawbench.html": ("weekly", "0.98"), "lab.html": ("weekly", "0.95"), "services.html": ("weekly", "0.95"), "impact.html": ("weekly", "0.95"),
            "quantum-lab.html": ("weekly", "0.95"), "gpu-datacenter-physics.html": ("weekly", "0.95"),
            "quantum-cfd-ml.html": ("weekly", "0.95"), "fusion-mhd-ml.html": ("weekly", "0.95"),
            "research.html": ("monthly", "0.9"), "quantum-worlds.html": ("monthly", "0.9"),
@@ -853,8 +890,8 @@ def build_sitemap():
            "essays/why-neural-pdes-fail-ood.html": ("monthly", "0.85"),
            "essays/32-hi-hbm-thermal-runaway.html": ("monthly", "0.85"),
            "essays/string-compactifications-numerical-stability.html": ("monthly", "0.85"),
-           "publications.html": ("weekly", "0.9"), "work.html": ("monthly", "0.8"),
-           "about.html": ("monthly", "0.8"), "lab.html": ("monthly", "0.8"), "contact.html": ("yearly", "0.6")}
+           "publications.html": ("weekly", "0.9"), "work.html": ("monthly", "0.85"),
+           "about.html": ("monthly", "0.85"), "contact.html": ("monthly", "0.85")}
     urls = list(pri)
     urls += [f"projects/{p['slug']}.html" for p in PROJECTS if not p.get("href")]
     urls.append("research/kahler-stability-wall/")
