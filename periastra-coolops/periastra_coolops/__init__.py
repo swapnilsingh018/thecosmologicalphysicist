@@ -15,7 +15,7 @@ Honesty invariants (Non-Negotiable Guidelines #1–#19):
 
 from __future__ import annotations
 
-__version__ = "0.8.0"
+__version__ = "0.9.0"
 PHYSICAL_FACILITY_VALIDATED: bool = False
 DEFAULT_AUTHORITY_MODE: str = "READ_ONLY_ADVISORY"
 

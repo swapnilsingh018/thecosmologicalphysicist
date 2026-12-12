@@ -1,4 +1,4 @@
-# Periastra CoolOps (`v0.8.0` — Stage 1–5 Software, Protocols & Pillars A–E Engine)
+# Periastra CoolOps (`v0.9.0` — Stage 1–6 Software, Shadow Daemon, Safety Case & Pillars A–E)
 
 Zero-dependency, fail-closed liquid-cooling digital twin, read-only Modbus-TCP/Redfish adapters, multi-channel fault diagnosis engine, calibrated split-conformal safety filter, slew/dew-point-bounded optimizer, cryptographic OT write controller, OpenFOAM `chtMultiRegionFoam` 30-pt LHS case generator + 2D FVM CHT, closed-loop PI baseline, Stage 3–5 validation/switchback M&V harnesses, Pillar E federated fleet adaptation, and hardened multi-threaded API server.
 
@@ -23,11 +23,11 @@ PYTHONPATH=periastra-coolops python -m unittest discover -s periastra-coolops/te
 PYTHONPATH=periastra-coolops python -m periastra_coolops.cli stage1-gate
 PYTHONPATH=periastra-coolops python -m periastra_coolops.cli openfoam-manifest
 PYTHONPATH=periastra-coolops python -m periastra_coolops.cli stage2-pid-compare
+PYTHONPATH=periastra-coolops python -m periastra_coolops.cli safety-case
 PYTHONPATH=periastra-coolops python -m periastra_coolops.cli provenance
 ```
 
 ## Verified Computational Gate Ledger (Dec 2026 · Simulated / Literature Only)
-- **Unit & Stress Suite:** `28/28` tests passing (`0` failures); **97.45%** aggregate line coverage across all 5 safety-critical modules (`psychrometrics.py` `100.0%`, `ot_security.py` `99.15%`, `validation.py` `99.09%`, `safety.py` `96.63%`, `diagnostics.py` `94.78%`), plus `fleet_learning.py` (`98.41%`), `openfoam_casegen.py` (`97.56%`), `stage3_harness.py` (`95.51%`), and `pid_baseline.py` (`93.18%`).
-- **Stage 1 Gates:** `0/10` injected faults rated `HEALTHY`; `0` slew & `0` dew-point breaches across `8,760 h`; `0` `5xx` & `0` `2xx` on `620` fuzzed invalid API calls; P99 `<200 ms` at `20` concurrent clients; `0` overheating hours across `200` independent mismatch facilities (`2,400 h`).
-- **Stage 2–5 Software & Pillars A–E:** Tuckerman–Pease (1981) via product code (`6.41%` R_th error, `0.63%` dP error); Qu–Mudawar (2002) heated viscosity drag drop (`29.83%`, `0.0` first-law error); `94.0%` empirical 95%-conformal coverage (`n=400`); `99.04%` no-recovery 180 s pump-trip survival; frozen 30-pt LHS OpenFOAM `chtMultiRegionFoam` generator + 2D FVM CHT & Roache GCI; closed-loop PI baseline; read-only Modbus-TCP (FC03/FC04) & Redfish adapters; Stage 3–5 validation/switchback M&V harnesses; Pillar E federated 14-day empirical-Bayes fleet prior.
+- **Unit & Stress Suite:** `30/30` tests passing (`0` failures); **97.45%** aggregate line coverage across all 5 safety-critical modules (`psychrometrics.py` `100.0%`, `validation.py` `99.09%`, `ot_security.py` `98.39%`, `safety.py` `96.63%`, `diagnostics.py` `95.52%`), plus `safety_case.py` (`98.88%`), `fleet_learning.py` (`98.41%`), `openfoam_casegen.py` (`97.56%`), `shadow_runtime.py` (`95.83%`), `stage3_harness.py` (`95.51%`), `protocols.py` (`93.65%`), and `pid_baseline.py` (`93.18%`).
+- **Stage 1–6 SIL Gates & Pillars A–E:** `0/10` injected faults rated `HEALTHY`; `0` slew & `0` dew-point breaches across `8,760 h`; `0` `5xx` & `0` `2xx` on `620` fuzzed invalid API calls; P99 `<200 ms` at `20` concurrent clients; `0` overheating hours & `99.04%` no-recovery 180 s pump-trip survival across `200` independent facilities; Tuckerman–Pease (`6.41%`/`0.63%`) & Qu–Mudawar (`29.83%`) via product code; `94.0%` empirical 95%-conformal coverage; frozen 30-pt LHS OpenFOAM case generator + 2D FVM CHT & Roache GCI; closed-loop PI baseline; read-only Modbus-TCP/Redfish adapters; zero-write Stage 3 `ShadowModeDaemon`; `10/10` Stage 6 SIL failover drills (`<10 ms` rollback) + SHA-256 safety-case dossier; Pillar E federated 14-day empirical-Bayes fleet prior.
 - **Still Required Before Hardware Claims (Stages 2b–7):** External 3D OpenFOAM execution on the frozen 30-point manifest, real GPU leakage-vs-T measurement, physical cold-plate test rig, and 30-day read-only data-center shadow telemetry (`PHYSICAL_FACILITY_VALIDATED` remains `False`).

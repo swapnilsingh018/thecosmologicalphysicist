@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "periastra-coolops"
-version = "0.8.0"
+version = "0.9.0"
 description = "Zero-dependency, fail-closed liquid-cooling digital twin, multi-channel fault diagnosis, CBF safety filter, and verified OT supervisory runtime for AI data centers."
 readme = "README.md"
 license = {text = "Apache-2.0"}

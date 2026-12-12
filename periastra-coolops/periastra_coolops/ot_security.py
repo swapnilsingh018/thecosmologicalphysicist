@@ -311,8 +311,23 @@ class SupervisoryWriteController:
             )
             return WriteOutcome(False, "REJECTED", str(exc), None, None, seq, h)
 
-        write_fn(valid.target_t_sup_c, valid.target_flow_frac)
-        rb_t, rb_f = readback_fn()
+        try:
+            write_fn(valid.target_t_sup_c, valid.target_flow_frac)
+            rb_t, rb_f = readback_fn()
+        except Exception as exc:
+            try:
+                write_fn(self.baseline_t_sup_c, self.baseline_flow_frac)
+            except Exception:
+                pass
+            seq, h = self.ledger.append(
+                "WRITE_ROLLED_BACK_ACTUATOR_ERROR",
+                self.site_id,
+                rack_id,
+                valid.operator_id,
+                {"error": str(exc), "reverted_to_t_sup_c": self.baseline_t_sup_c},
+                now_ts=now,
+            )
+            return WriteOutcome(False, "ROLLED_BACK_ON_ACTUATOR_ERROR", f"actuator_error: {exc}", None, None, seq, h)
         if abs(rb_t - valid.target_t_sup_c) > t_sup_tol_c or abs(rb_f - valid.target_flow_frac) > flow_tol:
             # Instant reversible handoff back to BMS baseline
             write_fn(self.baseline_t_sup_c, self.baseline_flow_frac)

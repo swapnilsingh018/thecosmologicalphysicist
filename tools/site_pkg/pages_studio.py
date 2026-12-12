@@ -419,6 +419,12 @@ def build_workbench():
         ("DATA CENTERS · AIR-GAPPED", "BMS / Liquid-Cooling Telemetry First-Law & Fouling Auditor", "workbench/bms-auditor.html",
          "Drop a local rack CSV (or load 5 CoolOps presets) to run PG25 First-Law closure, live Alduchov–Eskridge dew-point margin, swapped-RTD / stuck-sensor / flow-loss / °F-bar rejection, Theil–Sen Days-to-Thermal-Wall RUL, and WebCrypto SHA-256 signed JSON export.",
          "100% local FileReader · CoolOps v0.8.0 checks · SHA-256 JSON"),
+        ("THERMAL HARDWARE", "Microchannel Cold-Plate Designer + Parametric 2D CAD SVG", "workbench/coldplate-designer.html",
+         "Interactive Shah–London (1978) & Gnielinski solver with exact 1D fin efficiency η_f = tanh(mH)/(mH), Cu-11000 / Si / Al-6061 selection, Tuckerman–Pease benchmark preset, thermal-resistance breakdown, and live parametric 2D CAD SVG + CSV export.",
+         "Shah–London exact · Live 2D CAD SVG · Shareable URL"),
+        ("AI DATA CENTERS · SIZING", "AI Data-Center Liquid-Cooling & N+1 Sizer", "workbench/dlc-sizer.html",
+         "Select GB200/GB300/MI355X/H200 rack density, rack count, climate hub, coolant, and tariff — computes ASHRAE dew-point floor, CDU N+1 count, manifold ΔP, 180 s pump-trip junction transient, annual free-cooling hours, pPUE, and printable spec sheet.",
+         "ASHRAE dew-safe · 180s N+1 transient · Print / PDF"),
         ("AI DATA CENTERS", "CoolOps v0.6.1 3D WebGL CAD & 5-Lab OT Studio", "coolops.html",
          "Interactive 149-solid WebGL PBR cold plate, 10,000-case adversarial qualification explorer (Tests A–J), live Modbus-TCP/SQLite WAL fault lab, 1,000-trial Monte Carlo, and 5×5 OLS switchback IPMVP M&V.",
          "WebGL PBR · 14/14 Qualification Gates · 3.36 ms P99"),
@@ -428,8 +434,6 @@ def build_workbench():
     ]
 
     queued_tools = [
-        ("THERMAL HARDWARE", "Microchannel Cold-Plate Designer + Parametric 2D CAD SVG",
-         "Live Reynolds, Shah–London/Gnielinski Nu, Cu-11000 fin efficiency η_f, junction R_th, ΔP, and live parametric cross-section SVG export."),
         ("AI POST-TRAINING", "RLVR Reward-Hacking Stress-Tester & GRPO Verifier Builder",
          "Test scalar reward functions against 8 red-team exploits vs. Physical IPT and export drop-in Python GRPOTrainer / Prime Intellect verifiers."),
         ("SCIML · CONSERVATION", "Neural PDE / PINN Conservation & Divergence Inspector",
@@ -1019,6 +1023,296 @@ def build_tool_bms_auditor():
         body,
         title="BMS & Liquid-Cooling Telemetry First-Law & Fouling Auditor | Periastra Workbench",
         description="Free air-gapped browser float64 CSV auditor for liquid-cooled AI data centers: PG25 First-Law closure, live dew-point margins, swapped RTD / stuck sensor / flow-loss detection, biofouling RUL, and WebCrypto SHA-256 reports.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_coldplate_designer():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "Microchannel Cold-Plate Thermal & Hydraulic Designer + Parametric 2D CAD SVG",
+                "path": "workbench/coldplate-designer.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Free zero-upload browser float64 microchannel cold-plate designer solving Shah–London (1978) Po(α)/Nu(α), Gnielinski turbulent transition, exact 1D fin efficiency η_f, junction R_th, ΔP, and live parametric 2D CAD SVG + CSV exports.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-coldplate-designer.js?v={v("assets/v3/tool-coldplate-designer.js")}"></script>'
+        + """
+  <style>
+    .cp-wrap { padding: 4.2rem 0 3.5rem; }
+    .cp-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .cp-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .cp-presets button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .cp-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .cp-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 920px) { .cp-grid { grid-template-columns: minmax(0, 1fr); } }
+    .cp-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .cp-sliders { display: flex; flex-direction: column; gap: .55rem; margin-bottom: .9rem; }
+    .cp-sliders label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); }
+    .cp-sliders .cp-srow { display: flex; justify-content: space-between; }
+    .cp-sliders input[type=range] { width: 100%; accent-color: #d49b54; }
+    .cp-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem .72rem; }
+    .cp-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
+    .cp-fields input, .cp-fields select {
+      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
+      color: #fbf5eb; font-family: var(--font-mono); font-size: .8rem; width: 100%;
+    }
+    .cp-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .cp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .cp-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .52rem .65rem; }
+    .cp-kpis dt { font-family: var(--font-mono); font-size: .62rem; color: var(--ink-3); text-transform: uppercase; }
+    .cp-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .88rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .cp-svg-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .4rem; margin-bottom: .95rem; }
+    .cp-svg-wrap svg { width: 100%; height: auto; display: block; }
+    .cp-bars { display: flex; flex-direction: column; gap: .52rem; }
+    .cp-bar-head { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); margin-bottom: .22rem; }
+    .cp-bar-track { height: 7px; background: #171411; border-radius: 999px; overflow: hidden; }
+    .cp-bar-track i { display: block; height: 100%; border-radius: 999px; }
+  </style>"""
+    )
+
+    body = """
+    <section class="cp-wrap" data-cp-tool>
+      <div class="wrap">
+        <p class="cp-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · SHAH–LONDON (1978) · PARAMETRIC 2D CAD</p>
+        <h1 style="margin:0 0 .55rem">Microchannel Cold-Plate Designer + Parametric 2D CAD SVG</h1>
+        <p class="lede" style="max-width:74ch">Exact browser <code>float64</code> solver computing 2-pass self-consistent coolant properties, rectangular-duct Shah–London <code>Po(&alpha;)</code> &amp; <code>Nu(&alpha;)</code> (or Gnielinski turbulent transition), 1D copper/silicon fin efficiency <code>&eta;_f = tanh(mH)/(mH)</code>, junction thermal resistance breakdown, and hydraulic pressure drop — paired with a live scaled 2D CAD cross-section SVG.</p>
+
+        <div class="cp-presets" role="group" aria-label="Load verified microchannel cold-plate design presets">
+          <button type="button" class="is-active" data-cp-preset="gb200">GB200 NVL72 Skived Cu (2.4 kW)</button>
+          <button type="button" data-cp-preset="tuckerman">Tuckerman–Pease (1981) Si–Water (790 W/cm²)</button>
+          <button type="button" data-cp-preset="mi355x">High-Flux 3.2 kW Cu-10100</button>
+          <button type="button" data-cp-preset="lowdp">Low-&Delta;P PG25 Manifold</button>
+        </div>
+
+        <div class="cp-grid">
+          <div class="cp-card">
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Microchannel Geometry &amp; Flow</h2>
+            <div class="cp-sliders">
+              <label><span class="cp-srow"><span>Channel Width w_ch</span><strong id="cp-v-wch">350 μm</strong></span>
+                <input id="cp-wch" type="range" min="40" max="1200" step="10" value="350">
+              </label>
+              <label><span class="cp-srow"><span>Fin Thickness t_fin</span><strong id="cp-v-tfin">280 μm</strong></span>
+                <input id="cp-tfin" type="range" min="40" max="1000" step="10" value="280">
+              </label>
+              <label><span class="cp-srow"><span>Fin Height H_fin</span><strong id="cp-v-hfin">3.2 mm</strong></span>
+                <input id="cp-hfin" type="range" min="0.25" max="8.0" step="0.05" value="3.2">
+              </label>
+              <label><span class="cp-srow"><span>Total Flow V̇</span><strong id="cp-v-lpm">3.60 L/min</strong></span>
+                <input id="cp-lpm" type="range" min="0.3" max="12.0" step="0.05" value="3.6">
+              </label>
+            </div>
+
+            <div class="cp-fields">
+              <label>Plate Length L (mm)<input id="cp-len" type="number" step="1" min="8" max="200" value="110"></label>
+              <label>Plate Width W (mm)<input id="cp-wid" type="number" step="1" min="8" max="160" value="90"></label>
+              <label>Baseplate t_b (mm)<input id="cp-tbase" type="number" step="0.05" min="0.1" max="8" value="2.0"></label>
+              <label>Heat Load Q (W)<input id="cp-qw" type="number" step="20" min="50" max="5000" value="2400"></label>
+              <label>Inlet Temp T_in (°C)<input id="cp-tin" type="number" step="0.5" min="10" max="55" value="24"></label>
+              <label>TIM R″ (°C·cm²/W)<input id="cp-rtim" type="number" step="0.01" min="0" max="0.4" value="0.08"></label>
+              <label>Coolant
+                <select id="cp-cool">
+                  <option value="pg25" selected>PG25 (25% Glycol)</option>
+                  <option value="water">DI Water</option>
+                  <option value="pg50">PG50 (50% Glycol)</option>
+                </select>
+              </label>
+              <label>Solid Material
+                <select id="cp-mat">
+                  <option value="cu110" selected>Cu-11000 (388 W/m·K)</option>
+                  <option value="cu101">Cu-10100 OFHC (398)</option>
+                  <option value="al6061">Al-6061-T6 (167)</option>
+                  <option value="si">Silicon (148)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="cp-dl-svg">Download 2D CAD SVG</button>
+              <button type="button" class="btn" id="cp-dl-csv">Export Spec CSV</button>
+              <button type="button" class="btn" id="cp-share-url">Copy Shareable URL</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="openfoam-generator.html">Export 3D OpenFOAM Case →</a>
+              <a class="btn" href="dlc-sizer.html">Size Full Rack &amp; CDU Loop →</a>
+            </div>
+          </div>
+
+          <div class="cp-card">
+            <dl class="cp-kpis">
+              <div><dt>Area R_th″</dt><dd id="cp-out-rth">—</dd></div>
+              <div><dt>Peak Junction T_j</dt><dd id="cp-out-tj" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Pressure Drop &Delta;P</dt><dd id="cp-out-dp">—</dd></div>
+              <div><dt>Channel Re</dt><dd id="cp-out-re">—</dd></div>
+              <div><dt>Nu &amp; Fin &eta;_f</dt><dd id="cp-out-nu" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Pump Power &amp; N_ch</dt><dd id="cp-out-pump">—</dd></div>
+            </dl>
+
+            <div class="cp-svg-wrap">
+              <svg id="cp-svg" viewBox="0 0 680 290" role="img" aria-label="Parametric 2D cross-section CAD drawing of microchannel cold plate fins, coolant channels, baseplate, and die heat source"></svg>
+            </div>
+
+            <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .55rem">Thermal Resistance Waterfall (mK/W &amp; Share)</h3>
+            <div id="cp-r-bars" class="cp-bars"></div>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/coldplate-designer.html",
+        body,
+        title="Microchannel Cold-Plate Designer & 2D CAD SVG | Periastra Workbench",
+        description="Free zero-upload float64 microchannel cold-plate designer with Shah–London Nu/Po, fin efficiency η_f, Tuckerman–Pease benchmark, parametric 2D CAD SVG, and CSV export.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_dlc_sizer():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "AI Data-Center Liquid-Cooling & N+1 Sizer",
+                "path": "workbench/dlc-sizer.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Free shareable-URL browser float64 AI data-center liquid-cooling sizer computing ASHRAE dew-point floor, CDU N+1 count, manifold ΔP, 180 s pump-trip junction transient, annual free-cooling hours, pPUE, and printable engineering spec sheets.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-dlc-sizer.js?v={v("assets/v3/tool-dlc-sizer.js")}"></script>'
+        + """
+  <style>
+    .dlc-wrap { padding: 4.2rem 0 3.5rem; }
+    .dlc-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .dlc-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .dlc-presets button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .dlc-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .dlc-grid { display: grid; grid-template-columns: minmax(0, 355px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 920px) { .dlc-grid { grid-template-columns: minmax(0, 1fr); } }
+    .dlc-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .dlc-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem .75rem; }
+    .dlc-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
+    .dlc-fields input, .dlc-fields select {
+      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .44rem .54rem;
+      color: #fbf5eb; font-family: var(--font-mono); font-size: .81rem; width: 100%;
+    }
+    .dlc-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 720px) { .dlc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .dlc-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .52rem .62rem; }
+    .dlc-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); text-transform: uppercase; }
+    .dlc-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .dlc-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .dlc-cv-wrap canvas { width: 100%; display: block; }
+    .of-pill {
+      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .8rem;
+    }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+  </style>"""
+    )
+
+    body = """
+    <section class="dlc-wrap" data-dlc-tool>
+      <div class="wrap">
+        <p class="dlc-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · ASHRAE W3/W4 · N+1 TRANSIENT SIZER</p>
+        <h1 style="margin:0 0 .55rem">AI Data-Center Liquid-Cooling &amp; N+1 Sizer</h1>
+        <p class="lede" style="max-width:74ch">Configure an AI GPU pod (<code>GB200 NVL72</code>, <code>GB300</code>, <code>MI355X</code>, <code>H200</code>, or custom kW), climate hub, and electricity tariff. Computes exact First-Law CDU flow, N+1 CDU redundancy, live Alduchov–Eskridge dew-point floor, <strong>180 s N+1 pump-trip junction transient</strong>, annual free-cooling hours, pPUE, and cooling TCO — with shareable <code>?params</code> URLs and printable engineering spec sheets.</p>
+
+        <div class="dlc-presets" role="group" aria-label="Load GPU rack liquid-cooling presets">
+          <button type="button" class="is-active" data-dlc-preset="gb200">NVIDIA GB200 NVL72 (120 kW)</button>
+          <button type="button" data-dlc-preset="gb300">NVIDIA GB300 NVL72 (140 kW)</button>
+          <button type="button" data-dlc-preset="mi355x">AMD MI355X Cluster (125 kW)</button>
+          <button type="button" data-dlc-preset="h200">HGX H200 DLC (70 kW)</button>
+        </div>
+
+        <div class="dlc-grid">
+          <div class="dlc-card">
+            <h2 style="font-size:1rem;margin:0 0 .85rem;color:#fbf5eb">Cluster &amp; Facility Inputs</h2>
+            <div class="dlc-fields">
+              <label>Rack Count<input id="dlc-racks" type="number" step="1" min="1" max="500" value="32"></label>
+              <label>Rack IT Load (kW)<input id="dlc-kw" type="number" step="5" min="20" max="300" value="120"></label>
+              <label>Liquid Capture (%)<input id="dlc-liq" type="number" step="1" min="60" max="98" value="87"></label>
+              <label>Supply T_sup (°C)<input id="dlc-tsup" type="number" step="0.5" min="15" max="42" value="25"></label>
+              <label>Target Rack &Delta;T (°C)<input id="dlc-dt" type="number" step="0.5" min="5" max="16" value="10"></label>
+              <label>Tariff ($/kWh)<input id="dlc-tariff" type="number" step="0.01" min="0.03" max="0.45" value="0.11"></label>
+              <label>Room Dry-Bulb (°C)<input id="dlc-roomt" type="number" step="0.5" min="18" max="34" value="24"></label>
+              <label>Room RH (%)<input id="dlc-rh" type="number" step="1" min="20" max="85" value="55"></label>
+              <label>Secondary Coolant
+                <select id="dlc-cool">
+                  <option value="pg25" selected>PG25 (25% Glycol)</option>
+                  <option value="pg30">PG30 (30% Glycol)</option>
+                  <option value="water">DI Water (Treated)</option>
+                </select>
+              </label>
+              <label>Climate Hub
+                <select id="dlc-clim">
+                  <option value="ashburn" selected>US East (Ashburn, VA)</option>
+                  <option value="dublin">Northern Europe (Dublin)</option>
+                  <option value="milan">Southern Europe (Milan)</option>
+                  <option value="dallas">US South (Dallas, TX)</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="dlc-share-url">Copy Shareable Spec URL</button>
+              <button type="button" class="btn" id="dlc-export-json">Export JSON</button>
+              <button type="button" class="btn" id="dlc-print">Print / PDF Spec</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="bms-auditor.html">Audit Live Rack CSV →</a>
+              <a class="btn" href="../contact.html?preset=coolops#inquire">Scope CoolOps Pilot →</a>
+            </div>
+          </div>
+
+          <div class="dlc-card">
+            <div id="dlc-badge" class="of-pill is-ok">N+1 &amp; ASHRAE DEW-SAFE</div>
+
+            <dl class="dlc-kpis">
+              <div><dt>Total IT Power</dt><dd id="dlc-out-mw">—</dd></div>
+              <div><dt>CDU Flow Rate</dt><dd id="dlc-out-flow">—</dd></div>
+              <div><dt>N+1 CDU Fleet</dt><dd id="dlc-out-cdu">—</dd></div>
+              <div><dt>Manifold &Delta;P / Pump</dt><dd id="dlc-out-dp">—</dd></div>
+              <div><dt>Dew+2°C Floor</dt><dd id="dlc-out-dew" style="color:#6ee7b7">—</dd></div>
+              <div><dt>180s N+1 Peak T_j</dt><dd id="dlc-out-n1" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Partial pPUE / Free</dt><dd id="dlc-out-ppue">—</dd></div>
+              <div><dt>Est. Cooling OPEX</dt><dd id="dlc-out-cost">—</dd></div>
+            </dl>
+
+            <div class="dlc-cv-wrap">
+              <canvas id="dlc-cv" width="640" height="280" aria-label="Dual chart showing monthly free-cooling envelope against supply temperature and 180-second N+1 pump-trip GPU junction temperature transient"></canvas>
+            </div>
+
+            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0;line-height:1.5">ENGINEERING BASIS · First-Law enthalpy balance, Alduchov–Eskridge dew point + 2.0 °C condensation floor, 1.35 MW N+1 CDU blocks, 5.5 °C dry-cooler approach, and lumped rack thermal inertia (τ = 42 s) during N+1 pump failover. Planning estimator only; validate with site-specific CFD &amp; BMS audit.</p>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/dlc-sizer.html",
+        body,
+        title="AI Data-Center Liquid-Cooling & N+1 Sizer | Periastra Workbench",
+        description="Free shareable-URL browser float64 sizer for liquid-cooled AI GPU pods (GB200, GB300, MI355X, H200): CDU flow, ASHRAE dew point, 180 s N+1 pump-trip margin, free-cooling hours, and pPUE.",
         active="studio",
         og_image="assets/og-periastra.png",
         extra=extra,
