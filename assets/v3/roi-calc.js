@@ -5,9 +5,8 @@
   'use strict';
 
   const root = document.querySelector('[data-roi-calc]');
-  if (!root) return;
-
-  const DOMAINS = {
+  if (root) {
+    const DOMAINS = {
     thermal: {
       name: 'GPU / Datacenter Thermal & Cold Plates',
       arch: 'Coupled C++17 / OpenFOAM CHT + Conserved FVM-POD Surrogate + OOD Trust Gate',
@@ -112,4 +111,37 @@
     el?.addEventListener('change', recalc);
   });
   recalc();
+  }
+
+  /* Interactive Buyer Architecture Decision Matrix filter on services.html */
+  const archFilter = document.querySelector('[data-arch-filter]');
+  const archMatrix = document.querySelector('[data-arch-matrix]');
+  if (archFilter && archMatrix) {
+    const statusEl = document.querySelector('[data-arch-status]');
+    const rows = Array.from(archMatrix.querySelectorAll('tbody tr'));
+    const btns = Array.from(archFilter.querySelectorAll('[data-arch-cat]'));
+    const labels = {
+      all: 'production tracks & sprint scopes',
+      thermal: 'datacenter & thermal tracks',
+      sciml: 'SciML & conservation tracks',
+      rlvr: 'AI post-training RLVR track',
+      audit: 'CFD / FEA & Bayesian audit track'
+    };
+    btns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const cat = btn.dataset.archCat || 'all';
+        btns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        let shown = 0;
+        rows.forEach(row => {
+          const cats = (row.dataset.cats || '').split(/\s+/);
+          const match = cat === 'all' || cats.includes(cat);
+          row.hidden = !match;
+          if (match) shown += 1;
+        });
+        if (statusEl) {
+          statusEl.textContent = `Showing ${shown} of ${rows.length} ${labels[cat] || 'tracks'}`;
+        }
+      });
+    });
+  }
 })();

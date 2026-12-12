@@ -11,6 +11,20 @@
   form.querySelectorAll('button[type="submit"]').forEach(b => b.addEventListener('click', () => { via = b.dataset.via; clickedBtn = b; }));
 
   const PRESETS = {
+    coolops: {
+      label: 'Periastra CoolOps OT & Cluster Twin',
+      type: 'Physics-Constrained Surrogate & Digital Twin (3–6 wks)',
+      stack: 'Periastra CoolOps v0.6.1, Modbus-TCP / Redfish, SQLite WAL, OpenFOAM CHT',
+      budget: 'Surrogate / Twin Build (€10k – €25k)',
+      timeline: 'Immediate (within 2 weeks)',
+      nda: 'Yes — before sharing technical files',
+      summary:
+        'Scoping a Periastra CoolOps v0.6.1 Pilot / Cluster Liquid-Cooling Twin.\n\n' +
+        '1. Rack power density (kW), CDU / coolant loop topology (e.g., PG25), and BMS/Redfish protocol:\n' +
+        '2. Target junction / supply temperature limits and N+1 fault-containment SLA:\n' +
+        '3. Required qualification gates (Modbus-TCP HIL, HMAC RBAC, IPMVP switchback M&V):\n' +
+        '4. Cluster scale and target pilot timeline:'
+    },
     pnn: {
       label: 'Custom PNN Surrogate Sprint',
       type: 'Physics-Constrained Surrogate & Digital Twin (3–6 wks)',
@@ -24,6 +38,20 @@
         '2. Operating envelope & critical safety wall (e.g., T_max <= 90 C):\n' +
         '3. Required conservation laws & conformal error tolerance:\n' +
         '4. Existing reference solver / dataset size available:'
+    },
+    guard: {
+      label: 'Periastra Guard Conservation Runtime',
+      type: 'Physics-Constrained Surrogate & Digital Twin (3–6 wks)',
+      stack: 'Periastra Guard, PyTorch / JAX hook, CLI / OpenFOAM CI sidecar',
+      budget: 'Surrogate / Twin Build (€10k – €25k)',
+      timeline: '1–2 months',
+      nda: 'Yes — before sharing technical files',
+      summary:
+        'Scoping a Periastra Guard Conservation Runtime Integration.\n\n' +
+        '1. Existing neural operator / surrogate stack and PDE invariants (div u = 0, curl, enthalpy):\n' +
+        '2. Hard safety bounds / positivity walls and Mahalanobis OOD escalation thresholds:\n' +
+        '3. Cryptographic SHA-256 audit receipt & latency budget requirements:\n' +
+        '4. Production solver fallback & CI/CD environment:'
     },
     rlvr: {
       label: 'Frontier AI RLVR Verifier Suite',
@@ -75,7 +103,7 @@
       if (o.text === val || o.value === val) { sel.value = o.value || o.text; return true; }
     }
     const rules = [
-      [/surrogate|digital twin|scientific ml runtime|scientific machine learning|conservation-law|pnn/i, 'Physics-Constrained Surrogate & Digital Twin (3–6 wks)'],
+      [/coolops|surrogate|digital twin|scientific ml runtime|scientific machine learning|conservation-law|pnn|guard/i, 'Physics-Constrained Surrogate & Digital Twin (3–6 wks)'],
       [/rlvr|eval|benchmark/i, 'Scientific ML & Frontier Physics Evals'],
       [/simulation|cfd|thermal|structural|verification|audit|mesh/i, 'Solver, Mesh & Multiphysics Verification (1–2 wks)'],
       [/bayesian|uq|uncertainty|inference/i, 'Bayesian Inference / Uncertainty Quantification'],

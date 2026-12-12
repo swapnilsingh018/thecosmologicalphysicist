@@ -2172,3 +2172,161 @@ pre,
 @media (max-width: 960px) {
   .flagship-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Buyer Architecture Decision Matrix (services.html) & Advisory Head Links (contact.html) */
+.adv-head-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem 1.35rem;
+  align-items: center;
+}
+.arch-matrix-lede {
+  color: var(--ink-2);
+  max-width: 74ch;
+  margin: -.35rem 0 1.25rem;
+}
+.arch-matrix-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1.25rem;
+  margin-bottom: 1.15rem;
+}
+.arch-matrix-status {
+  margin: 0;
+  font: 400 .76rem/1.3 var(--mono);
+  color: var(--ink-3);
+  font-variant-numeric: tabular-nums;
+}
+.arch-matrix-wrap {
+  border: 1px solid var(--rule-2);
+  border-top: 2px solid var(--disk);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+  overflow: hidden;
+}
+.arch-matrix {
+  width: 100%;
+  border-collapse: collapse;
+  font: 400 .875rem/1.5 var(--sans);
+  color: var(--ink-2);
+}
+.arch-matrix th,
+.arch-matrix td {
+  text-align: left;
+  vertical-align: top;
+  padding: .95rem 1rem;
+  border-bottom: 1px solid var(--rule);
+  font-variant-numeric: lining-nums tabular-nums;
+}
+.arch-matrix thead th {
+  font: 500 .72rem/1.3 var(--mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  background: var(--surface-2);
+  border-bottom: 1px solid var(--rule-2);
+}
+.arch-matrix tbody tr:last-child td {
+  border-bottom: 0;
+}
+.arch-matrix tbody tr:hover {
+  background: rgba(212, 155, 84, .035);
+}
+.arch-kicker {
+  display: block;
+  font: 500 .68rem/1.25 var(--mono);
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--disk);
+  margin-bottom: .25rem;
+}
+.arch-matrix td strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+.arch-matrix td strong a {
+  color: var(--ink);
+  text-decoration: none;
+  border-bottom: 1px solid var(--rule-2);
+}
+.arch-matrix td strong a:hover {
+  color: var(--disk);
+  border-color: var(--disk);
+}
+.arch-matrix td code {
+  font: 400 .78rem/1.35 var(--mono);
+  color: var(--ink);
+  background: var(--tint);
+  padding: .08rem .3rem;
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
+}
+.arch-tier {
+  display: block;
+  font: 500 .74rem/1.35 var(--mono);
+  color: var(--disk);
+  margin-bottom: .55rem;
+}
+.arch-matrix td .actions {
+  margin-top: 0;
+  gap: .45rem;
+}
+.arch-matrix td .actions .btn {
+  padding: .44rem .72rem;
+  font-size: .78rem;
+  white-space: nowrap;
+}
+@media (max-width: 960px) {
+  .arch-matrix-wrap {
+    border: 0;
+    border-top: 0;
+    background: transparent;
+    overflow: visible;
+  }
+  .arch-matrix,
+  .arch-matrix tbody,
+  .arch-matrix tr,
+  .arch-matrix td {
+    display: block;
+    width: 100%;
+  }
+  .arch-matrix thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+  }
+  .arch-matrix tbody tr {
+    margin-bottom: 1rem;
+    padding: .9rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--rule-2);
+    border-top: 2px solid var(--disk);
+    border-radius: var(--r-sm);
+  }
+  .arch-matrix tbody tr[hidden] {
+    display: none;
+  }
+  .arch-matrix tbody td {
+    padding: .45rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .arch-matrix tbody td:last-child {
+    border-bottom: 0;
+    padding-top: .7rem;
+    padding-bottom: 0;
+  }
+  .arch-matrix tbody td::before {
+    content: attr(data-label);
+    display: block;
+    font: 500 .68rem/1.25 var(--mono);
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--ink-3);
+    margin-bottom: .2rem;
+  }
+}

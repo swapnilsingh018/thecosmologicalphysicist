@@ -165,6 +165,7 @@ def build_services():
       <p class="lede">{e(consulting["lede"])}</p>
       <div class="actions">
         <a class="btn btn-primary" href="#flagship-engines">Enterprise Software &amp; Adapters</a>
+        <a class="btn" href="#architecture-matrix">Architecture Comparison Matrix</a>
         <a class="btn" href="#roi-calc">Simulation ROI calculator</a>
         <a class="btn" href="impact.html">Research to profit impact</a>
         <button class="btn" type="button" onclick="window.print()">Print 2-page Capabilities Brief (PDF)</button>
@@ -210,6 +211,109 @@ def build_services():
             </div>
           </li>
         </ul>
+      </section>
+      <section class="section" id="architecture-matrix" aria-labelledby="h-matrix">
+        <div class="section-head">
+          <h2 class="section-title" id="h-matrix">Buyer Architecture Decision Matrix &amp; Sprint Scopes</h2>
+          <a class="text-link" href="contact.html#inquire">Open Scoping Intake →</a>
+        </div>
+        <p class="arch-matrix-lede">Compare open-source Periastra software stacks and fixed-scope engineering sprints by verification standard, deliverables, and deployment footprint—then launch a pre-filled scoping brief in one click.</p>
+        <div class="arch-matrix-bar">
+          <div class="chips" role="group" aria-label="Filter Periastra architecture and advisory tracks" data-arch-filter>
+            <button type="button" class="chip" data-arch-cat="all" aria-pressed="true">All Tracks (5)</button>
+            <button type="button" class="chip" data-arch-cat="thermal" aria-pressed="false">Datacenter &amp; Thermal</button>
+            <button type="button" class="chip" data-arch-cat="sciml" aria-pressed="false">SciML Surrogates</button>
+            <button type="button" class="chip" data-arch-cat="rlvr" aria-pressed="false">AI Post-Training RLVR</button>
+            <button type="button" class="chip" data-arch-cat="audit" aria-pressed="false">CFD / FEA &amp; Bayesian Audit</button>
+          </div>
+          <p class="arch-matrix-status" data-arch-status aria-live="polite">Showing all 5 production tracks &amp; sprint scopes</p>
+        </div>
+        <div class="arch-matrix-wrap">
+          <table class="arch-matrix" data-arch-matrix>
+            <thead>
+              <tr>
+                <th scope="col">Track &amp; License</th>
+                <th scope="col">Primary Buyer Problem</th>
+                <th scope="col">Verified Deliverables</th>
+                <th scope="col">Verification Standard</th>
+                <th scope="col">Deployment &amp; Stack</th>
+                <th scope="col">Scope &amp; Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr data-cats="thermal">
+                <td data-label="Track &amp; License">
+                  <span class="arch-kicker">v0.6.1 · Apache-2.0</span>
+                  <strong><a href="coolops.html">Periastra CoolOps</a></strong>
+                </td>
+                <td data-label="Primary Buyer Problem">120–180 kW direct-liquid (PG25) AI cluster OT control &amp; PUE paradox resolution</td>
+                <td data-label="Verified Deliverables">Fin-efficiency CHT twin, STEP AP214 CAD (<code>149 + 120</code> solids), binary Modbus-TCP/TLS Redfish OT daemon, SQLite WAL &amp; IPMVP M&amp;V</td>
+                <td data-label="Verification Standard"><strong>14/14</strong> adversarial gates (<code>10,000</code> cases), <code>0</code> unsafe writes, <code>3.36 ms</code> P99 vs <code>250 ms</code> physical deadline</td>
+                <td data-label="Deployment &amp; Stack"><code>periastra-coolops qualify</code> CLI, on-prem Python OT daemon, Modbus-TCP/Redfish</td>
+                <td data-label="Scope &amp; Action">
+                  <span class="arch-tier">1–4 Wk Pilot · €10k–€25k</span>
+                  <div class="actions"><a class="btn btn-primary" href="contact.html?preset=coolops#inquire">Scope CoolOps →</a><a class="btn" href="coolops.html">Open Suite</a></div>
+                </td>
+              </tr>
+              <tr data-cats="sciml thermal">
+                <td data-label="Track &amp; License">
+                  <span class="arch-kicker">Certified PNN · Apache-2.0</span>
+                  <strong><a href="pnn.html">Periastra PNN</a></strong>
+                </td>
+                <td data-label="Primary Buyer Problem">Slow 3D CFD/FEA/thermal queues replaced with conservation-guaranteed sub-ms surrogates</td>
+                <td data-label="Verified Deliverables">Custom OpenFOAM/ANSYS/C++17 adapter, differentiable First-Law projection (<code>&Pi;<sub>FVM</sub></code>), conformal error bands &amp; exact FVM fallback</td>
+                <td data-label="Verification Standard"><strong>0 / 200</strong> unsafe false clearances (vs 43 / 200 Soft-PINNs), <code>7.60&times;10<sup>&minus;15</sup></code> max conservation error</td>
+                <td data-label="Deployment &amp; Stack">PyTorch / JAX wrapper + on-prem solver bridge</td>
+                <td data-label="Scope &amp; Action">
+                  <span class="arch-tier">3–6 Wks · €10k–€25k</span>
+                  <div class="actions"><a class="btn btn-primary" href="contact.html?preset=pnn#inquire">Scope PNN →</a><a class="btn" href="pnn.html">Workbench</a></div>
+                </td>
+              </tr>
+              <tr data-cats="rlvr">
+                <td data-label="Track &amp; License">
+                  <span class="arch-kicker">PyPI Live · periastra-rlvr</span>
+                  <strong><a href="rlvr.html">Periastra RLVR</a></strong>
+                </td>
+                <td data-label="Primary Buyer Problem">Reward hacking, hardcoded returns &amp; physical drift in frontier AI post-training</td>
+                <td data-label="Verified Deliverables">Parametrically infinite physics environments + 5-gate verifier (<code>AST</code>, <code>python -I</code>, Conservation Zero, Physical IPT, SHA-256 receipt)</td>
+                <td data-label="Verification Standard"><strong>0 / 190 (0.0%)</strong> red-team cheat pass rate vs <code>114 / 190 (60.0%)</code> fooling naive graders</td>
+                <td data-label="Deployment &amp; Stack"><code>pip install periastra-rlvr</code>, TRL GRPO, Prime <code>verifiers.v1</code>, HTTP worker</td>
+                <td data-label="Scope &amp; Action">
+                  <span class="arch-tier">Milestone / Retainer · €25k+</span>
+                  <div class="actions"><a class="btn btn-primary" href="contact.html?preset=rlvr#inquire">Scope RLVR →</a><a class="btn" href="rlvr.html">Studio</a></div>
+                </td>
+              </tr>
+              <tr data-cats="sciml thermal">
+                <td data-label="Track &amp; License">
+                  <span class="arch-kicker">Runtime Guard · 646 Runs</span>
+                  <strong><a href="lawbench.html">Periastra Guard</a></strong>
+                </td>
+                <td data-label="Primary Buyer Problem">Production ML / neural operators drifting across continuity, curl, or energy conservation</td>
+                <td data-label="Verified Deliverables">Double-precision 2D/3D MAC curl &amp; Dykstra Debye enthalpy projectors + Mahalanobis OOD escalation gate + cryptographic receipts</td>
+                <td data-label="Verification Standard"><strong>646</strong> FVM runs audited, <code>2.7&times;10<sup>&minus;17</sup></code> MAC curl residual, <code>1.26&times;10<sup>&minus;13</sup>%</code> max thermal leak</td>
+                <td data-label="Deployment &amp; Stack">Zero-dep Python, PyTorch/JAX hook, CLI &amp; OpenFOAM CI sidecar</td>
+                <td data-label="Scope &amp; Action">
+                  <span class="arch-tier">2–4 Wks · €10k–€25k</span>
+                  <div class="actions"><a class="btn btn-primary" href="contact.html?preset=guard#inquire">Scope Guard →</a><a class="btn" href="lawbench.html">LawBench</a></div>
+                </td>
+              </tr>
+              <tr data-cats="audit thermal">
+                <td data-label="Track &amp; License">
+                  <span class="arch-kicker">Advisory · 100% Client IP</span>
+                  <strong><a href="work.html">CFD / FEA &amp; Bayesian Audit</a></strong>
+                </td>
+                <td data-label="Primary Buyer Problem">Solver divergence, unvalidated CHT/turbulence setups, or noisy test-rig sensor calibration</td>
+                <td data-label="Verified Deliverables">3-grid Richardson GCI proof, boundary/turbulence patches, PyMC/emcee/Cobaya MCMC pipeline &amp; engineering risk report</td>
+                <td data-label="Verification Standard">Cross-chain <strong>R-hat &le; 1.002</strong>, blind injection-recovery (<code>95%</code> credible coverage), analytical checks</td>
+                <td data-label="Deployment &amp; Stack">OpenFOAM, ANSYS Fluent/Mechanical, COMSOL, C++17, Python MCMC</td>
+                <td data-label="Scope &amp; Action">
+                  <span class="arch-tier">1–2 Wks · €3k–€8k</span>
+                  <div class="actions"><a class="btn btn-primary" href="contact.html?preset=audit#inquire">Scope Audit →</a><a class="btn" href="work.html">Case Studies</a></div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </section>
       <section class="section" id="roi-calc" aria-labelledby="h-roi">
         <div class="section-head"><h2 class="section-title" id="h-roi">Simulation ROI Estimator</h2><a class="text-link" href="impact.html#roi">12-month model</a></div>
@@ -1014,7 +1118,10 @@ def build_contact():
       <section class="tracks-sec" id="advisory" style="padding-top:2.75rem;padding-bottom:2.75rem;border-top:0" aria-labelledby="adv-h">
         <div class="section-head">
           <h2 class="section-title" id="adv-h">Engineering Advisory &amp; Technical Sprint Scopes</h2>
-          <a class="text-link" href="services.html#roi-calc">Simulation ROI Estimator →</a>
+          <div class="adv-head-links">
+            <a class="text-link" href="services.html#architecture-matrix">Compare Stack &amp; Sprints →</a>
+            <a class="text-link" href="services.html#roi-calc">Simulation ROI Estimator →</a>
+          </div>
         </div>
         <ul class="tracks-grid">
           <li class="track-col">
@@ -1059,15 +1166,25 @@ def build_contact():
             <div class="brief-presets-wrap">
               <span class="brief-presets-lbl">1-Click Engagement Brief Templates</span>
               <div class="brief-presets" role="group" aria-label="1-click engagement brief templates">
+                <button type="button" class="brief-preset-card" data-brief-preset="coolops" aria-pressed="false">
+                  <span class="brief-preset-meta">1–4 Wk Pilot · €10k – €25k</span>
+                  <strong>Periastra CoolOps OT &amp; Cluster Twin</strong>
+                  <span class="brief-preset-desc">120–180 kW PG25 liquid cooling CHT twin, Modbus-TCP/Redfish &amp; IPMVP M&amp;V</span>
+                </button>
                 <button type="button" class="brief-preset-card" data-brief-preset="pnn" aria-pressed="false">
                   <span class="brief-preset-meta">3–6 Wks · €10k – €25k</span>
                   <strong>Custom PNN Surrogate Sprint</strong>
-                  <span class="brief-preset-desc">Periastra PNN / Guard certified thermal, battery, or HTS surrogate</span>
+                  <span class="brief-preset-desc">Periastra PNN certified First-Law thermal, battery, or HTS surrogate</span>
                 </button>
                 <button type="button" class="brief-preset-card" data-brief-preset="rlvr" aria-pressed="false">
                   <span class="brief-preset-meta">Milestone / Retainer · €25k+</span>
                   <strong>Frontier AI RLVR Verifier Suite</strong>
                   <span class="brief-preset-desc">Anti-gaming 5-gate Physical IPT &amp; TRL GRPO / Prime environments</span>
+                </button>
+                <button type="button" class="brief-preset-card" data-brief-preset="guard" aria-pressed="false">
+                  <span class="brief-preset-meta">2–4 Wks · €10k – €25k</span>
+                  <strong>Periastra Guard Conservation Runtime</strong>
+                  <span class="brief-preset-desc">Drop-in MAC curl / enthalpy projectors &amp; OOD gate for existing ML</span>
                 </button>
                 <button type="button" class="brief-preset-card" data-brief-preset="audit" aria-pressed="false">
                   <span class="brief-preset-meta">1–2 Wks · €3k – €8k</span>
