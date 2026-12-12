@@ -63,7 +63,7 @@
     <div class="cmdk-dialog" role="dialog" aria-modal="true" aria-label="Search site, publications, solvers and actions">
       <div class="cmdk-head">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input class="cmdk-input" type="search" placeholder="Search 38+ pages, 33 papers, arXiv IDs, POD, MCMC, MHD, 32-Hi…" autocomplete="off" spellcheck="false">
+        <input class="cmdk-input" type="search" placeholder="Search 46 pages, CoolOps, PNN, RLVR, Guard, scope sprints, 33 papers, arXiv…" autocomplete="off" spellcheck="false">
         <button class="cmdk-esc" type="button" data-cmdk-close>ESC</button>
       </div>
       <ul class="cmdk-list" role="listbox"></ul>
@@ -78,6 +78,7 @@
   const list = backdrop.querySelector('.cmdk-list');
 
   const ACTIONS = [
+    { group: 'Quick actions', title: 'Scope a Sprint / Project Brief', sub: 'Open 1-click engagement templates (CoolOps, PNN, RLVR, Guard, CFD Audit)', tag: 'Hire', href: 'services.html#architecture-matrix' },
     { group: 'Quick actions', title: 'Toggle light / dark theme', sub: 'Switch between matte obsidian and warm paper theme', tag: 'Action', action: () => document.querySelector('[data-theme-toggle]')?.click() },
     { group: 'Quick actions', title: 'Toggle Physics Inspect Mode', sub: 'Live FPS, viewport, and interactive canvas telemetry HUD', tag: 'Shift+I', action: () => setInspect(!inspOn) },
     { group: 'Quick actions', title: 'Print / Save Executive Capabilities Brief (PDF)', sub: 'Open clean print-formatted briefing view', tag: 'PDF', action: () => { closePalette(); setTimeout(() => window.print(), 120); } },
@@ -113,11 +114,17 @@
   function renderList(q = '') {
     const tokens = q.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const pool = items || ACTIONS;
-    const scored = pool
-      .map(it => ({ it, s: scoreItem(it, tokens) }))
-      .filter(x => x.s > 0)
-      .sort((a, b) => b.s - a.s)
-      .slice(0, tokens.length ? 24 : 14);
+    const scored = tokens.length
+      ? pool
+          .map(it => ({ it, s: scoreItem(it, tokens) }))
+          .filter(x => x.s > 0)
+          .sort((a, b) => b.s - a.s)
+          .slice(0, 24)
+      : [
+          ...pool.filter(it => it.group === 'Periastra Labs' && it.tag === 'Flagship').slice(0, 4),
+          ...pool.filter(it => it.group === 'Core Pages').slice(0, 5),
+          ...ACTIONS,
+        ].map(it => ({ it, s: 1 }));
     const grouped = new Map();
     scored.forEach(({ it }) => {
       const gKey = it.group || '';
@@ -132,7 +139,7 @@
     if (!filtered.length) {
       const li = document.createElement('li');
       li.className = 'cmdk-empty';
-      li.textContent = `No matches for "${q}". Try "thermal", "Kähler", "MCMC", "MHD", "32-Hi", or "arXiv".`;
+      li.textContent = `No matches for "${q}". Try "CoolOps", "PNN", "RLVR", "Guard", "scope", "thermal", or "arXiv".`;
       list.appendChild(li);
       return;
     }
