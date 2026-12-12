@@ -258,11 +258,11 @@ def build_quantum_cfd_ml():
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
               <h3>Quantum Debye τ₉₀ Speedup (6.28×) &amp; Kapitza Jump (18–100 K)</h3>
-              <canvas data-q-sweep-chart width="560" height="260"></canvas>
+              <canvas data-q-sweep-chart width="560" height="260" role="img" aria-label="Chart of Quantum Debye tau-90 speedup and Kapitza temperature jump from 18 to 100 K"></canvas>
             </div>
             <div class="qc-chart-box">
               <h3>Reynolds–Nusselt Performance &amp; Wake Oscillation (St ≈ 0.85–0.92)</h3>
-              <canvas data-re-sweep-chart width="560" height="260"></canvas>
+              <canvas data-re-sweep-chart width="560" height="260" role="img" aria-label="Chart of Reynolds versus Nusselt heat-transfer performance and Strouhal wake oscillation"></canvas>
             </div>
           </div>
         </div>
@@ -281,11 +281,11 @@ def build_quantum_cfd_ml():
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
               <h3>Live Chiral Trailing Vortex Street Simulation</h3>
-              <canvas data-wake-street width="640" height="235"></canvas>
+              <canvas data-wake-street width="640" height="235" role="img" aria-label="Live chiral trailing vortex street flow simulation behind slotted cylinder"></canvas>
             </div>
             <div class="qc-chart-box">
               <h3>Downstream Probe Waveform &amp; Strouhal DFT Spectrum</h3>
-              <canvas data-wake-fft width="560" height="235"></canvas>
+              <canvas data-wake-fft width="560" height="235" role="img" aria-label="Downstream probe time waveform and Strouhal discrete Fourier transform spectrum"></canvas>
             </div>
           </div>
           <div class="qc-hud-bar" style="padding:0.55rem 1rem" data-wake-hud><span>Select Reynolds number to animate transient vortex shedding and Strouhal spectral power</span></div>
@@ -309,11 +309,11 @@ def build_quantum_cfd_ml():
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
               <h3>Live Phonon Reflection &amp; Discontinuous Kapitza Barrier</h3>
-              <canvas data-bridge-jump width="540" height="240"></canvas>
+              <canvas data-bridge-jump width="540" height="240" role="img" aria-label="Live phonon reflection and discontinuous Kapitza thermal boundary jump simulation"></canvas>
             </div>
             <div class="qc-chart-box">
               <h3>Live Debye Quantum vs Classical Step Transient</h3>
-              <canvas data-bridge-debye width="540" height="240"></canvas>
+              <canvas data-bridge-debye width="540" height="240" role="img" aria-label="Live Debye quantum versus classical Dulong-Petit step cooling transient"></canvas>
             </div>
           </div>
         </div>
@@ -362,11 +362,11 @@ def build_quantum_cfd_ml():
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
               <h3>Monotonic 3-Grid Convergence (96×32 → 192×64 → 384×128)</h3>
-              <canvas data-gci-chart width="560" height="260"></canvas>
+              <canvas data-gci-chart width="560" height="260" role="img" aria-label="Monotonic three-grid Richardson convergence index chart across 96x32, 192x64, and 384x128 meshes"></canvas>
             </div>
             <div class="qc-chart-box">
               <h3>Interactive 156-Run DoE Explorer (Hover Any Run)</h3>
-              <canvas data-doe-chart width="560" height="260"></canvas>
+              <canvas data-doe-chart width="560" height="260" role="img" aria-label="Interactive 156-run design-of-experiments scatter plot across Reynolds number, slot geometry, and Nusselt number"></canvas>
             </div>
           </div>
           <div class="qc-hud-bar" style="padding:0.55rem 1rem" data-doe-hud><span>Hover any of the 156 C++17 simulation runs to inspect geometry, thermal, and conservation residuals</span></div>
@@ -415,11 +415,11 @@ def build_quantum_cfd_ml():
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
               <h3>Predicted vs Reference Thermal Field T(x, y)</h3>
-              <canvas data-sciml-field width="560" height="215"></canvas>
+              <canvas data-sciml-field width="560" height="215" role="img" aria-label="Predicted versus reference two-dimensional thermal field T(x, y) heatmap"></canvas>
             </div>
             <div class="qc-chart-box">
               <h3>Spatial Absolute Error |T<sub>pred</sub> − T<sub>FVM</sub>|</h3>
-              <canvas data-sciml-err width="560" height="215"></canvas>
+              <canvas data-sciml-err width="560" height="215" role="img" aria-label="Spatial absolute error heatmap between surrogate prediction and FVM reference"></canvas>
             </div>
           </div>
           <div class="qc-panel">
@@ -448,19 +448,19 @@ def build_quantum_cfd_ml():
           <div class="qc-quad-grid">
             <div class="qc-quad-cell">
               <h3>Panel 1 · Ground-Truth C++17 Multigrid FVM</h3>
-              <canvas data-quad-true width="520" height="185"></canvas>
+              <canvas data-quad-true width="520" height="185" role="img" aria-label="Ground-truth C++17 multigrid FVM steady thermal field panel"></canvas>
             </div>
             <div class="qc-quad-cell">
               <h3 class="cyan">Panel 2 · Physics-Constrained PC-UFNO</h3>
-              <canvas data-quad-ufno width="520" height="185"></canvas>
+              <canvas data-quad-ufno width="520" height="185" role="img" aria-label="Physics-constrained PC-UFNO surrogate thermal field panel"></canvas>
             </div>
             <div class="qc-quad-cell">
               <h3 class="warn">Panel 3 · Data-Only Baseline-UNet</h3>
-              <canvas data-quad-unet width="520" height="185"></canvas>
+              <canvas data-quad-unet width="520" height="185" role="img" aria-label="Data-only baseline U-Net surrogate thermal field panel"></canvas>
             </div>
             <div class="qc-quad-cell">
               <h3>Panel 4 · Error Advantage (|e_UNet| − |e_PC-UFNO|)</h3>
-              <canvas data-quad-diff width="520" height="185"></canvas>
+              <canvas data-quad-diff width="520" height="185" role="img" aria-label="Spatial error advantage map comparing U-Net error minus PC-UFNO error"></canvas>
             </div>
           </div>
           <div class="qc-profile-strip">
@@ -472,11 +472,11 @@ def build_quantum_cfd_ml():
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
               <h3>Epoch Training Trajectory: First-Law Enthalpy Conservation</h3>
-              <canvas data-ml-train-chart width="560" height="235"></canvas>
+              <canvas data-ml-train-chart width="560" height="235" role="img" aria-label="Epoch training trajectory showing first-law enthalpy conservation convergence"></canvas>
             </div>
             <div class="qc-chart-box">
               <h3>Mahalanobis + Conservation OOD Escalation Gate (τ₉₅ = {og['tau_95']:.2f})</h3>
-              <canvas data-ml-gate-chart width="560" height="235"></canvas>
+              <canvas data-ml-gate-chart width="560" height="235" role="img" aria-label="Mahalanobis distance and conservation residual out-of-distribution escalation gate chart"></canvas>
             </div>
           </div>
           <div class="qc-wide-stage">
@@ -599,11 +599,11 @@ def build_quantum_cfd_ml():
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
               <h4>Cut-Wall Multigrid Poisson: 0.25·Σr Contraction vs Naive 1/w<sub>cnt</sub></h4>
-              <canvas data-mg-canvas width="540" height="250"></canvas>
+              <canvas data-mg-canvas width="540" height="250" role="img" aria-label="Cut-wall multigrid Poisson solver residual contraction chart"></canvas>
             </div>
             <div class="qc-chart-box">
               <h4>Conjugate Stiffness: Streamwise ILU(0)-BiCGSTAB vs Point RB-SOR</h4>
-              <canvas data-ilu-canvas width="540" height="250"></canvas>
+              <canvas data-ilu-canvas width="540" height="250" role="img" aria-label="Conjugate heat-transfer convergence comparison of streamwise ILU(0)-BiCGSTAB versus point RB-SOR"></canvas>
             </div>
           </div>
           <div class="qc-panel">

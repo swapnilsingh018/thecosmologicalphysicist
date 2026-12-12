@@ -805,7 +805,14 @@
       });
     });
     setTopo('graded_gyroid_tesla');
-    window.addEventListener('resize', drawPoroStrip);
+    let poroResizeRaf = 0;
+    window.addEventListener('resize', () => {
+      if (poroResizeRaf) return;
+      poroResizeRaf = window.requestAnimationFrame(() => {
+        poroResizeRaf = 0;
+        drawPoroStrip();
+      });
+    }, { passive: true });
 
     let t = 0;
     function frame() {
@@ -1399,7 +1406,14 @@
       }
     }
     draw();
-    window.addEventListener('resize', draw);
+    let doeResizeRaf = 0;
+    window.addEventListener('resize', () => {
+      if (doeResizeRaf) return;
+      doeResizeRaf = window.requestAnimationFrame(() => {
+        doeResizeRaf = 0;
+        draw();
+      });
+    }, { passive: true });
     window.addEventListener('themechange', draw);
   }
 
@@ -1486,7 +1500,14 @@
     });
 
     draw();
-    window.addEventListener('resize', draw);
+    let mlResizeRaf = 0;
+    window.addEventListener('resize', () => {
+      if (mlResizeRaf) return;
+      mlResizeRaf = window.requestAnimationFrame(() => {
+        mlResizeRaf = 0;
+        draw();
+      });
+    }, { passive: true });
   }
 
   // =========================================================================
@@ -1974,7 +1995,14 @@
     }
     drawQuad();
     requestAnimationFrame(frame);
-    window.addEventListener('resize', drawQuad);
+    let quadResizeRaf = 0;
+    window.addEventListener('resize', () => {
+      if (quadResizeRaf) return;
+      quadResizeRaf = window.requestAnimationFrame(() => {
+        quadResizeRaf = 0;
+        drawQuad();
+      });
+    }, { passive: true });
   }
 
   // =========================================================================

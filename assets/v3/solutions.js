@@ -1618,7 +1618,14 @@
   }
   requestAnimationFrame(loop);
 
-  window.addEventListener('resize', () => engines.forEach((e) => e.fn(0)), { passive: true });
+  let solResizeRaf = 0;
+  window.addEventListener('resize', () => {
+    if (solResizeRaf) return;
+    solResizeRaf = window.requestAnimationFrame(() => {
+      solResizeRaf = 0;
+      engines.forEach((e) => e.fn(0));
+    });
+  }, { passive: true });
   new MutationObserver(() => {
     cachedPal = readPal();
     engines.forEach((e) => e.fn(0));

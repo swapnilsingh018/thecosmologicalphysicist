@@ -1215,7 +1215,14 @@
     sB?.addEventListener('input', () => { autoSweep = false; curB = parseFloat(sB.value); draw(); });
     sDpa?.addEventListener('input', () => { autoSweep = false; curDpa = parseFloat(sDpa.value); draw(); });
     draw();
-    window.addEventListener('resize', draw);
+    let fmSweepResizeRaf = 0;
+    window.addEventListener('resize', () => {
+      if (fmSweepResizeRaf) return;
+      fmSweepResizeRaf = window.requestAnimationFrame(() => {
+        fmSweepResizeRaf = 0;
+        draw();
+      });
+    }, { passive: true });
     new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     requestAnimationFrame(stepAnim);
   }
@@ -1480,7 +1487,15 @@
     });
 
     new MutationObserver(draw).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
-    draw(); window.addEventListener('resize', draw);
+    draw();
+    let fmDoeResizeRaf = 0;
+    window.addEventListener('resize', () => {
+      if (fmDoeResizeRaf) return;
+      fmDoeResizeRaf = window.requestAnimationFrame(() => {
+        fmDoeResizeRaf = 0;
+        draw();
+      });
+    }, { passive: true });
   }
 
   // =========================================================================

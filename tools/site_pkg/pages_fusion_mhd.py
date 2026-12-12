@@ -306,11 +306,11 @@ def build_fusion_mhd_ml():
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
               <h3>Hartmann Pumping Pressure Drop (Bare Steel vs HELIX-FCI-3D)</h3>
-              <canvas data-fm-bsweep width="540" height="265"></canvas>
+              <canvas data-fm-bsweep width="540" height="265" role="img" aria-label="Hartmann pumping pressure drop comparison between bare steel wall and HELIX-FCI-3D across magnetic field B0"></canvas>
             </div>
             <div class="qc-chart-box">
               <h3>Radiation DPA Phonon Decay vs 500 MPa Eurofer97 Yield Limit</h3>
-              <canvas data-fm-dpasweep width="540" height="265"></canvas>
+              <canvas data-fm-dpasweep width="540" height="265" role="img" aria-label="Radiation DPA phonon thermal conductivity decay and peak Eurofer97 stress vs 500 MPa yield limit"></canvas>
             </div>
           </div>
           <div class="qc-wide-stage" style="padding:0.45rem 1rem">
@@ -416,11 +416,11 @@ def build_fusion_mhd_ml():
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
               <h3>Interactive Analytical Hartmann Velocity Profile Sweep</h3>
-              <canvas data-fm-hart-canvas width="540" height="265"></canvas>
+              <canvas data-fm-hart-canvas width="540" height="265" role="img" aria-label="Interactive analytical Hartmann plug velocity profile across Hartmann number Ha"></canvas>
             </div>
             <div class="qc-chart-box">
               <h3>Interactive 108-Case 9D DoE Manifold (Hover Any Simulation)</h3>
-              <canvas data-fm-doe-canvas width="540" height="265"></canvas>
+              <canvas data-fm-doe-canvas width="540" height="265" role="img" aria-label="Interactive 108-case 9D DoE scatter plot across train, ID test, and OOD test splits"></canvas>
             </div>
           </div>
           <div class="qc-hud-bar" style="padding:0.6rem 1rem" data-fm-doe-hud><span>Hover any point across 80 Train / 14 ID / 14 OOD runs to inspect exact MHD, stress, and conservation residuals</span></div>
@@ -478,19 +478,19 @@ def build_fusion_mhd_ml():
           <div class="qc-quad-grid">
             <div class="qc-quad-cell">
               <h3 class="cyan">Velocity Magnitude |u| + Live Advected Tracers</h3>
-              <canvas data-fm-ml-field width="540" height="220"></canvas>
+              <canvas data-fm-ml-field width="540" height="220" role="img" aria-label="GaugeCurl-FNO velocity magnitude field and live advected tracers"></canvas>
             </div>
             <div class="qc-quad-cell">
               <h3>Solenoidal Conservation &amp; 9D Mahalanobis Gate</h3>
-              <canvas data-fm-ml-cons width="540" height="220"></canvas>
+              <canvas data-fm-ml-cons width="540" height="220" role="img" aria-label="Solenoidal divergence conservation and 9D Mahalanobis OOD gate comparison"></canvas>
             </div>
             <div class="qc-quad-cell">
               <h3>Neutron-Heated Thermal Field T (K)</h3>
-              <canvas data-fm-ml-temp width="540" height="220"></canvas>
+              <canvas data-fm-ml-temp width="540" height="220" role="img" aria-label="Neutron-heated liquid-metal and blanket thermal field T in Kelvin"></canvas>
             </div>
             <div class="qc-quad-cell">
               <h3 class="warn">Structural Von Mises Stress σ<sub>vM</sub> (MPa)</h3>
-              <canvas data-fm-ml-stress width="540" height="220"></canvas>
+              <canvas data-fm-ml-stress width="540" height="220" role="img" aria-label="Structural von Mises thermal stress field in MPa"></canvas>
             </div>
           </div>
         </div>

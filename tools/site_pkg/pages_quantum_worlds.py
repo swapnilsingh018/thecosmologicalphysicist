@@ -775,11 +775,11 @@ def build_quantum_lab():
           <div class="qc-dual-canvas">
             <div class="qc-chart-box">
               <h3>Kapitza Boundary Jump ΔT<sub>K</sub> &amp; Phonon Transmission</h3>
-              <canvas data-bridge-jump width="540" height="260"></canvas>
+              <canvas data-bridge-jump width="540" height="260" role="img" aria-label="Kapitza boundary temperature jump and phonon transmission across cryogenic temperatures"></canvas>
             </div>
             <div class="qc-chart-box">
               <h3>Debye Quantum vs Classical Dulong–Petit Transient τ₉₀</h3>
-              <canvas data-bridge-debye width="540" height="260"></canvas>
+              <canvas data-bridge-debye width="540" height="260" role="img" aria-label="Debye quantum heat capacity versus classical Dulong-Petit transient response"></canvas>
             </div>
           </div>
           <div class="qc-panel">

@@ -1339,7 +1339,15 @@ class CryoManifoldEnv(BasePhysicsEnv):
     }
   }
 
-  window.addEventListener('resize', () => { drawPlot(latestPlot, animPhase); drawGrpo(); });
+  let rlvrResizeRaf = 0;
+  window.addEventListener('resize', () => {
+    if (rlvrResizeRaf) return;
+    rlvrResizeRaf = window.requestAnimationFrame(() => {
+      rlvrResizeRaf = 0;
+      drawPlot(latestPlot, animPhase);
+      drawGrpo();
+    });
+  }, { passive: true });
   renderArena();
   drawGrpo();
   requestAnimationFrame(tick);

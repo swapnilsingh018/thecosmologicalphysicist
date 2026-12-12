@@ -26,8 +26,8 @@
   --grad-spectrum: linear-gradient(90deg, #8c4014 0%, #d97e24 32%, #f4be57 68%, #fff1c9 100%);
   --page-grad: none;
   --ink: #f8f4ec;
-  --ink-2: #a89f92;
-  --ink-3: #6e675d;
+  --ink-2: #b5aca0;
+  --ink-3: #9c9284;
   --rule: rgba(247, 232, 200, .11);
   --rule-2: rgba(247, 232, 200, .21);
   --border: rgba(247, 232, 200, .11);
@@ -73,7 +73,7 @@
   --page-grad: none;
   --ink: #0a0a0a;
   --ink-2: #4a4845;
-  --ink-3: #78746e;
+  --ink-3: #5f5b55;
   --rule: #e6e4e0;
   --rule-2: #c9c5be;
   --border: #e6e4e0;
@@ -2034,6 +2034,27 @@ body::before {
 /* Clean Unnumbered Recognition Grid */
 .recog-list.unnumbered li {
   grid-template-columns: minmax(0, 1fr);
+}
+
+/* Global Keyboard Focus & Narrow-Viewport Overflow Safeguards (375px / 768px / 1366px) */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--disk);
+  outline-offset: 2px;
+}
+pre,
+.rlvr-sdk-pre,
+.lb-code {
+  max-width: 100%;
+  overflow-x: auto;
+}
+@media (max-width: 480px) {
+  .rlvr-controls-bar { padding: .75rem; }
+  .rlvr-select { max-width: 100%; }
 }
 
 /* Homepage Proof Band: Flagship Periastra Systems Strip & Enterprise Conversion */

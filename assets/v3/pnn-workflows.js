@@ -347,7 +347,14 @@
     evalRoot.querySelectorAll("[data-eval-tab]").forEach((btn) => {
       btn.addEventListener("click", () => renderEval(btn.getAttribute("data-eval-tab") || "shift"));
     });
-    window.addEventListener("resize", () => renderEval(activeKey));
+    let evalResizeRaf = 0;
+    window.addEventListener("resize", () => {
+      if (evalResizeRaf) return;
+      evalResizeRaf = window.requestAnimationFrame(() => {
+        evalResizeRaf = 0;
+        renderEval(activeKey);
+      });
+    }, { passive: true });
     renderEval("shift");
   }
 

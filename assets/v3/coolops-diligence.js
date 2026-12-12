@@ -898,11 +898,16 @@
   runSwitchbackMV();
   requestAnimationFrame(loop);
 
+  let cdResizeRaf = 0;
   window.addEventListener("resize", () => {
-    if (activeTab === "qual") drawQualCanvas();
-    if (activeTab === "ot") drawOTScope();
-    if (activeTab === "mc") runMonteCarlo();
-    if (activeTab === "fin") drawFinEfficiency();
-    if (activeTab === "mv") runSwitchbackMV();
-  });
+    if (cdResizeRaf) return;
+    cdResizeRaf = window.requestAnimationFrame(() => {
+      cdResizeRaf = 0;
+      if (activeTab === "qual") drawQualCanvas();
+      if (activeTab === "ot") drawOTScope();
+      if (activeTab === "mc") runMonteCarlo();
+      if (activeTab === "fin") drawFinEfficiency();
+      if (activeTab === "mv") runSwitchbackMV();
+    });
+  }, { passive: true });
 })();
