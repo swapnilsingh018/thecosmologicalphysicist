@@ -194,9 +194,10 @@
 
     ctx.fillStyle = "#f4be57";
     ctx.font = "700 10.5px monospace";
-    ctx.fillText("PARETO FRONTIER: UNIT R_th (°C·cm²/W) vs. HYDRAULIC PUMP POWER (W) · CLICK ANY GOLD NODE", padL, 15);
+    var hdrTxt = W < 440 ? "PARETO: R_th vs. PUMP POWER (CLICK NODE)" : "PARETO FRONTIER: UNIT R_th (°C·cm²/W) vs. HYDRAULIC PUMP POWER (W) · CLICK ANY GOLD NODE";
+    ctx.fillText(hdrTxt, padL, 15, W - padL - 8);
     ctx.fillStyle = "#9c9284";
-    ctx.fillText("Hydraulic Pumping Power P_pump (W) ->", padL + pW * 0.34, H - 2);
+    ctx.fillText("Hydraulic Pumping Power P_pump (W) ->", W < 440 ? padL : (padL + pW * 0.34), H - 2, pW);
   }
 
   function showSelected(pt) {

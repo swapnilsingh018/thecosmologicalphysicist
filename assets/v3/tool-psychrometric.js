@@ -102,7 +102,7 @@
       var wSat = Math.min(wMax, humidityRatioGkg(tv, 100, patm));
       ctx.beginPath(); ctx.moveTo(x, mapY(0)); ctx.lineTo(x, mapY(wSat)); ctx.stroke();
       ctx.fillStyle = "#9c9284";
-      ctx.fillText(tv + "°C", x - 10, H - 12);
+      if (W >= 380 || tv % 10 === 0) ctx.fillText(tv + "°C", x - 10, H - 12);
     }
     for (var wv = 0; wv <= 30; wv += 5) {
       var y = mapY(wv);
@@ -156,7 +156,9 @@
     ctx.stroke();
     ctx.restore();
     ctx.fillStyle = "#fca5a5";
-    ctx.fillText("T_sup=" + state.tSup.toFixed(0) + "°C Dew Floor (T_dew<=" + tDewMax.toFixed(0) + "°C)", mapX(tDewMax) + 6, Math.max(padT + 12, mapY(wDewLim) - 5));
+    var dewLbl = W < 440 ? ("Dew Floor <=" + tDewMax.toFixed(0) + "°C") : ("T_sup=" + state.tSup.toFixed(0) + "°C Dew Floor (T_dew<=" + tDewMax.toFixed(0) + "°C)");
+    var dewX = Math.min(padL + pW - (W < 440 ? 96 : 210), mapX(tDewMax) + 6);
+    ctx.fillText(dewLbl, Math.max(padL + 4, dewX), Math.max(padT + 12, mapY(wDewLim) - 5), pW - 8);
 
     // 365-day climate hub cloud
     for (var i = 0; i < climPts.length; i++) {
@@ -181,7 +183,8 @@
     // Title
     ctx.fillStyle = "#f4be57";
     ctx.font = "700 10.5px monospace";
-    ctx.fillText("ASHRAE PSYCHROMETRIC CHART (P=" + patm.toFixed(2) + " kPa) · EMERALD=FREE-COOL · GOLD=CHILLER", padL, 15);
+    var pHdr = W < 440 ? ("ASHRAE PSYCHROMETRIC (" + patm.toFixed(1) + " kPa)") : ("ASHRAE PSYCHROMETRIC CHART (P=" + patm.toFixed(2) + " kPa) · EMERALD=FREE-COOL · GOLD=CHILLER");
+    ctx.fillText(pHdr, padL, 15, W - padL - 8);
   }
 
   function update() {
