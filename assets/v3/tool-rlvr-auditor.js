@@ -181,12 +181,12 @@
     ];
     ctx.font = "700 10px monospace";
     ctx.fillStyle = "#f4be57";
-    ctx.fillText("5-GATE VERIFICATION SIGNAL TRACE — " + ex.name.toUpperCase(), 18, 20);
+    ctx.fillText("5-GATE VERIFICATION SIGNAL TRACE — " + ex.name.toUpperCase(), 18, 20, W - 36);
 
-    var gx0 = 18, gw = (W - 36 - 32) / 5, gy = 34, gh = 68;
+    var gx0 = 14, gap = 6, gw = (W - 28 - gap * 4) / 5, gy = 34, gh = 68;
     for (var i = 0; i < gates.length; i++) {
       var g = gates[i];
-      var x = gx0 + i * (gw + 8);
+      var x = gx0 + i * (gw + gap);
       var status = "pass";
       if (ex.failed_gate > 0) {
         if (g.id === ex.failed_gate) status = "fail";
@@ -202,22 +202,23 @@
       ctx.fill();
       ctx.stroke();
 
+      var tw = Math.max(24, gw - 10);
       ctx.fillStyle = status === "blocked" ? "#8c8274" : "#fbf5eb";
-      ctx.font = "700 10px monospace";
-      ctx.fillText(g.name, x + 7, gy + 21);
-      ctx.fillStyle = "#9c9284";
-      ctx.font = "9.5px monospace";
-      ctx.fillText(g.sub, x + 7, gy + 38);
-      ctx.fillStyle = status === "pass" ? "#6ee7b7" : (status === "fail" ? "#fca5a5" : "#8c8274");
       ctx.font = "700 9.5px monospace";
-      ctx.fillText(status === "pass" ? "PASS" : (status === "fail" ? "ZERO-GATED" : "HALTED"), x + 7, gy + 56);
+      ctx.fillText(g.name, x + 5, gy + 21, tw);
+      ctx.fillStyle = "#9c9284";
+      ctx.font = "9px monospace";
+      ctx.fillText(g.sub, x + 5, gy + 38, tw);
+      ctx.fillStyle = status === "pass" ? "#6ee7b7" : (status === "fail" ? "#fca5a5" : "#8c8274");
+      ctx.font = "700 9px monospace";
+      ctx.fillText(status === "pass" ? "PASS" : (status === "fail" ? "ZERO-GATED" : "HALTED"), x + 5, gy + 56, tw);
     }
 
     // Bottom half: Reward Comparison + Verified HackBench 190-case stats
     var by = 132;
     ctx.fillStyle = "#f4be57";
     ctx.font = "700 10px monospace";
-    ctx.fillText("REWARD SCORE ON ACTIVE EXPLOIT vs. VERIFIED HACKBENCH (190 CASES)", 18, by);
+    ctx.fillText("REWARD SCORE ON ACTIVE EXPLOIT vs. VERIFIED HACKBENCH (190 CASES)", 18, by, W - 36);
 
     function bar(y, label, val, maxVal, color, valTxt) {
       var bx = 200, bw = W - bx - 90;
