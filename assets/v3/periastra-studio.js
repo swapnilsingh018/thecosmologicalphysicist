@@ -455,7 +455,7 @@
     }
   }
 
-  function drawFieldCanvas(cvId, field, nx, ny, minV, maxV, isDelta) {
+  function drawFieldCanvas(cvId, field, nx, ny, minV, maxV, isDelta, flowPhase) {
     const p = prepCanvas($(cvId), 152);
     if (!p) return;
     const { ctx, w, h } = p;
@@ -478,6 +478,33 @@
         ctx.fillStyle = `rgb(${r},${g},${b})`;
         ctx.fillRect(padX + x * cw, padY + y * ch, Math.ceil(cw + 0.5), Math.ceil(ch + 0.5));
       }
+    }
+
+    // Subtle 60fps advected flow/flux tracer streamlines over physical fields
+    if (!isDelta && typeof flowPhase === "number") {
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(padX, padY, gw, gh);
+      ctx.clip();
+      ctx.lineWidth = 1.05;
+      for (let s = 0; s < 14; s++) {
+        const lane = (s + 0.5) / 14;
+        const speed = 0.65 + 0.45 * Math.sin(lane * Math.PI);
+        const uHead = (flowPhase * speed + s * 0.23) % 1.18 - 0.08;
+        const uTail = uHead - 0.14;
+        const x1 = padX + uTail * gw;
+        const x2 = padX + uHead * gw;
+        const y0 = padY + lane * gh + Math.sin((uHead * 5 + s) * 1.3) * 2.4;
+        const grad = ctx.createLinearGradient(x1, y0, x2, y0);
+        grad.addColorStop(0, "rgba(255,248,225,0)");
+        grad.addColorStop(1, "rgba(255,248,225,0.46)");
+        ctx.strokeStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(x1, y0);
+        ctx.lineTo(x2, y0);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     // Crisp 1px PhysicsX-inspired inspection border
@@ -649,9 +676,36 @@
     });
   });
 
+  // Live 60 FPS advected streamline overlay (respects prefers-reduced-motion)
+  let animOn = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  let flowPhase = 0;
+  let lastTs = 0;
+  const btnAnim = $("#st-act-anim");
+  if (btnAnim) {
+    btnAnim.textContent = animOn ? "Pause 60fps Flow" : "Play 60fps Flow";
+    btnAnim.addEventListener("click", () => {
+      animOn = !animOn;
+      btnAnim.textContent = animOn ? "Pause 60fps Flow" : "Play 60fps Flow";
+      if (animOn) { lastTs = 0; requestAnimationFrame(tickFlow); }
+    });
+  }
+  function tickFlow(ts) {
+    if (!animOn) return;
+    if (!lastTs) lastTs = ts;
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+    flowPhase = (flowPhase + dt * 0.42) % 1000;
+    if (lastRes && !document.hidden) {
+      drawFieldCanvas("#st-cv-cert", lastRes.fCert, lastRes.nx, lastRes.ny, lastRes.minT, lastRes.maxT, false, flowPhase);
+      drawFieldCanvas("#st-cv-base", lastRes.fBase, lastRes.nx, lastRes.ny, lastRes.minT, lastRes.maxT, false, flowPhase * 1.15);
+    }
+    requestAnimationFrame(tickFlow);
+  }
+
   // Boot Studio
   loadProblem("gb200", true);
   appendLog("STUDIO BOOT", "Periastra Studio float64 kernel initialized locally. All computations & SHA-256 signing run in browser memory.", "ok");
+  if (animOn) requestAnimationFrame(tickFlow);
 
   let rRaf = 0;
   window.addEventListener("resize", () => {

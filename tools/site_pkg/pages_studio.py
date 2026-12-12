@@ -211,7 +211,10 @@ def build_studio():
                   </div>
 
                   <div class="st-box">
-                    <h2 class="st-pane-h" style="margin-bottom:.45rem">3-Up Live Field Diff — Certified vs. Baseline vs. Signed Delta</h2>
+                    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.45rem;margin-bottom:.45rem">
+                      <h2 class="st-pane-h" style="margin:0">3-Up Live Field Diff — Certified vs. Baseline vs. Signed Delta</h2>
+                      <button type="button" id="st-act-anim" style="background:#14110d;border:1px solid rgba(212,155,84,.34);border-radius:6px;padding:.22rem .55rem;color:#f4be57;font-family:var(--font-mono);font-size:.65rem;cursor:pointer">Pause 60fps Flow</button>
+                    </div>
                     <div class="st-diff-grid">
                       <div class="st-diff-card">
                         <h4>Periastra Certified</h4>
@@ -376,11 +379,27 @@ def build_workbench():
                 "languages": ["JavaScript", "Python"],
             }],
         )
+        + f'\n  <script defer src="assets/v3/workbench-filter.js?v={v("assets/v3/workbench-filter.js")}"></script>'
         + """
   <style>
     .wb-hero { padding: 4.5rem 0 2.2rem; }
     .wb-kicker { font-family: var(--font-mono); font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; color: #f4be57; margin: 0 0 .6rem; }
-    .wb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; margin: 1.5rem 0 2.8rem; }
+    .wb-toolbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 1rem;
+      margin: 1.25rem 0 .65rem;
+    }
+    .wb-pills { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .wb-pills button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .4rem .72rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .71rem; cursor: pointer;
+    }
+    .wb-pills button.is-active { background: rgba(212, 155, 84, .22); border-color: #f4be57; color: #fff5dc; }
+    .wb-search {
+      background: #080706; border: 1px solid rgba(212, 155, 84, .32); border-radius: 8px; padding: .48rem .75rem;
+      color: #fbf5eb; font-family: var(--font-mono); font-size: .78rem; min-width: 240px; flex: 0 1 300px;
+    }
+    .wb-count { font-family: var(--font-mono); font-size: .72rem; color: #6ee7b7; margin: 0; }
+    .wb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; margin: 1.1rem 0 2.8rem; }
     @media (max-width: 820px) { .wb-grid { grid-template-columns: minmax(0, 1fr); } }
     .wb-card {
       background: #0d0b09; border: 1px solid rgba(212, 155, 84, .24); border-radius: 12px; padding: 1.25rem 1.35rem;
@@ -453,6 +472,9 @@ def build_workbench():
         ("MULTIOBJECTIVE · PARETO", "Cold-Plate Thermal-Hydraulic Pareto Frontier Optimizer", "workbench/coldplate-pareto.html",
          "Sweeps 288 microchannel geometries via exact Shah–London/Gnielinski Nu and fin efficiency η_f, extracts the strict non-dominated Pareto front (min R_th vs. min P_pump) subject to ΔP_max & T_max ≤ 85 °C, and highlights the optimal Knee Point.",
          "288 geometries · Strict Pareto front · Clickable knee + CSV"),
+        ("BAYESIAN · MCMC", "Bayesian MCMC Split-R̂ & Effective Sample Size Auditor", "workbench/mcmc-diagnostics.html",
+         "Drop multi-chain posterior CSVs (or inspect 4 cosmology & sampling failure presets) to compute exact Vehtari/Gelman split-R̂, Geyer initial-positive-sequence ESS, MCSE, 95% credible intervals, dual trace+ACF plots, LaTeX booktabs table, and SHA-256 receipt.",
+         "Vehtari Split-R̂ · Geyer IPS ESS · LaTeX & JSON"),
         ("EXECUTIVE DILIGENCE", "3-Minute Technical Due-Diligence & Hiring Room", "diligence.html",
          "Single executive URL uniting CoolOps, PNN, RLVR, and Guard with honest verification ledgers, live in-browser WebCrypto SHA-256 receipt verifier, downloadable packs, and 1-click NDA / pilot / advisory scoping.",
          "4 Open-Source Engines · Live SHA-256 Verifier · 1-Page PDF"),
@@ -466,8 +488,23 @@ def build_workbench():
 
     queued_tools = []
 
+    def _tool_cats(cat, href):
+        c = (cat + " " + href).lower()
+        tags = []
+        if any(k in c for k in ("data center", "thermal", "ashrae", "pareto", "hbm4", "coolops", "bms", "dlc", "coldplate")):
+            tags.append("thermal")
+        if any(k in c for k in ("cfd", "openfoam", "gci")):
+            tags.append("cfd")
+        if any(k in c for k in ("sciml", "pinn", "rlvr", "conformal", "uncertainty", "pnn")):
+            tags.append("sciml")
+        if any(k in c for k in ("fusion", "hts", "ev", "kepler", "aerospace", "automotive")):
+            tags.append("frontier")
+        if any(k in c for k in ("studio", "diligence")):
+            tags.append("exec")
+        return " ".join(tags) or "thermal"
+
     live_cards = "".join(
-        f"""<article class="wb-card is-live">
+        f"""<article class="wb-card is-live" data-wb-card data-wb-cats="{_tool_cats(cat, href)}" data-wb-text="{e(cat + ' ' + title + ' ' + desc + ' ' + spec)}">
           <div>
             <div class="wb-card-top"><span class="wb-cat">{e(cat)}</span><span class="wb-badge live">LIVE NOW</span></div>
             <h2 style="margin-top:.5rem"><a href="{href}" style="color:inherit;text-decoration:none">{e(title)}</a></h2>
@@ -505,18 +542,35 @@ def build_workbench():
 
     {_quantum_portal_bar("workbench", '<li><a href="#live-tools">Live Tools</a></li><li><a href="#autopilot-queue">Next Releases</a></li><li><a href="studio.html">Periastra Studio</a></li>')}
 
-    <section id="live-tools" style="padding:2.4rem 0 1rem">
+    <section id="live-tools" style="padding:2.4rem 0 1rem" data-wb-directory>
       <div class="wrap">
-        <h2 style="margin:0 0 .35rem">Live Production Tools &amp; Studios</h2>
-        <p style="color:var(--ink-2);margin:0">Ready to run right now in any desktop or mobile browser.</p>
+        <h2 style="margin:0 0 .35rem">Live Production Tools &amp; Studios ({len(live_tools)} Live)</h2>
+        <p style="color:var(--ink-2);margin:0">Filter by engineering discipline or search instantly (press <code>/</code>). Every tool runs 100% locally in browser <code>float64</code>.</p>
+        <div class="wb-toolbar">
+          <div class="wb-pills" role="group" aria-label="Filter workbench tools by discipline">
+            <button type="button" class="is-active" data-wb-cat="all" aria-pressed="true">All ({len(live_tools)})</button>
+            <button type="button" data-wb-cat="thermal" aria-pressed="false">AI Data Centers &amp; Thermal</button>
+            <button type="button" data-wb-cat="cfd" aria-pressed="false">CFD &amp; OpenFOAM</button>
+            <button type="button" data-wb-cat="sciml" aria-pressed="false">SciML, RLVR &amp; UQ</button>
+            <button type="button" data-wb-cat="frontier" aria-pressed="false">Fusion, EV &amp; Aerospace</button>
+            <button type="button" data-wb-cat="exec" aria-pressed="false">Studio IDE &amp; Diligence</button>
+          </div>
+          <label for="wb-search" class="sr-only">Filter workbench tools by keyword</label>
+          <input id="wb-search" class="wb-search" type="search" placeholder="Search OpenFOAM, HBM4, GCI, Pareto, HTS…">
+        </div>
+        <p id="wb-count" class="wb-count" aria-live="polite">Showing {len(live_tools)} of {len(live_tools)} live float64 tools &amp; studios</p>
         <div class="wb-grid">{live_cards}</div>
+        <div id="wb-empty" class="wb-card" hidden style="text-align:center;margin-bottom:2rem">
+          <p>No tools matched that filter.</p>
+          <div class="actions" style="justify-content:center"><button type="button" class="btn btn-primary" id="wb-reset">Reset Filter</button></div>
+        </div>
       </div>
     </section>
 
     <section id="autopilot-queue" style="padding:1rem 0 3.5rem">
       <div class="wrap">
         <h2 style="margin:0 0 .35rem">Custom Sovereign Tooling &amp; Technical Due Diligence</h2>
-        <p style="color:var(--ink-2);margin:0 0 1rem">All 7 air-gapped workbench tools are now live. Need a bespoke browser/Python verifier, CFD automation, or technical review for your engineering team?</p>
+        <p style="color:var(--ink-2);margin:0 0 1rem">All {len(live_tools)} air-gapped workbench tools &amp; studios are live right now. Need a bespoke browser/Python verifier, CFD automation, or technical review for your engineering team?</p>
         <div class="actions">
           <a class="btn btn-primary" href="diligence.html">Open 3-Min Technical Due-Diligence Room →</a>
           <a class="btn" href="contact.html?preset=audit#inquire">Request a Custom Engineering Tool or Audit</a>
@@ -1637,7 +1691,7 @@ def build_diligence():
         <div class="actions" style="margin-top:1.1rem">
           <a class="btn btn-primary" href="contact.html?preset=coolops#inquire">Request Mutual NDA / Scope Pilot →</a>
           <a class="btn" href="studio.html">Open 60fps Periastra Studio IDE</a>
-          <a class="btn" href="workbench.html">All 17 Air-Gapped Tools</a>
+          <a class="btn" href="workbench.html">All 19 Air-Gapped Tools</a>
           <button type="button" class="btn" onclick="window.print()">Print / Save 1-Page PDF</button>
         </div>
       </div>
@@ -2561,6 +2615,103 @@ def build_tool_coldplate_pareto():
         body,
         title="Cold-Plate Thermal-Hydraulic Pareto Optimizer | Periastra Workbench",
         description="Free browser float64 multi-objective microchannel cold-plate Pareto frontier optimizer trading off unit thermal resistance R_th against hydraulic pumping power across 288 geometries.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_mcmc_diagnostics():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "Air-Gapped Bayesian MCMC Gelman-Rubin Split-Rhat & ESS Auditor",
+                "path": "workbench/mcmc-diagnostics.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Zero-upload browser float64 Bayesian MCMC convergence auditor computing Vehtari/Gelman split-Rhat, Geyer initial-positive-sequence ESS, MCSE, 95% credible intervals, trace & ACF plots, and LaTeX booktabs tables.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-mcmc-diagnostics.js?v={v("assets/v3/tool-mcmc-diagnostics.js")}"></script>'
+        + """
+  <style>
+    .mc-wrap { padding: 4.2rem 0 3.5rem; }
+    .mc-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .mc-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .mc-presets button { background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem; color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer; }
+    .mc-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .mc-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .of-pill { display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px; font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem; }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .mc-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .mc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .mc-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .mc-kpis dt { font-family: var(--font-mono); font-size: .6rem; color: var(--ink-3); text-transform: uppercase; }
+    .mc-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .85rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .mc-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .9rem; }
+    .mc-cv-wrap canvas { width: 100%; display: block; }
+    .mc-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .71rem; line-height: 1.5; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .mc-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+  </style>"""
+    )
+
+    body = """
+    <section class="mc-wrap" data-mcmc-tool>
+      <div class="wrap">
+        <p class="mc-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · BAYESIAN INFERENCE · VEHTARI / GELMAN–RUBIN</p>
+        <h1 style="margin:0 0 .55rem">Bayesian MCMC Split-R&#770; &amp; Effective Sample Size Auditor</h1>
+        <p class="lede" style="max-width:76ch">Drop any multi-chain posterior CSV (<code>chain,iter,param</code>) or inspect 4 canonical cosmology &amp; MCMC diagnostics scenarios. Computes exact <strong>Vehtari–Gelman Split-R&#770;</strong> across <code>2M</code> split chains, <strong>Geyer Initial-Positive-Sequence ESS</strong>, Monte Carlo Standard Error (MCSE), 95% credible intervals, dual trace + lag-ACF plots, and a 1-click publication LaTeX <code>booktabs</code> table.</p>
+
+        <div class="mc-presets" role="group" aria-label="Load Bayesian MCMC convergence diagnostic presets">
+          <button type="button" class="is-active" data-mcmc-preset="converged">Converged H₀ Posterior</button>
+          <button type="button" data-mcmc-preset="drift">Non-Stationary Drift</button>
+          <button type="button" data-mcmc-preset="bimodal">Bimodal Stuck Chain</button>
+          <button type="button" data-mcmc-preset="autocorr">High-ACF Random Walk</button>
+        </div>
+
+        <div class="mc-card">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.7rem">
+            <span id="mcmc-status-pill" class="of-pill is-ok" style="margin:0">CONVERGED</span>
+            <label style="font-family:var(--font-mono);font-size:.71rem;color:var(--ink-2)">Upload Multi-Chain CSV: <input id="mcmc-file" type="file" accept=".csv,.txt" style="font-size:.7rem;color:#f4be57"></label>
+          </div>
+          <p id="mcmc-filename" style="font-family:var(--font-mono);font-size:.7rem;color:#6ee7b7;margin:0 0 .75rem">Preset: Converged 4-Chain Cosmology H0 Posterior (1,200 draws)</p>
+
+          <dl class="mc-kpis">
+            <div><dt>Gelman–Rubin Split-R&#770;</dt><dd id="mcmc-out-rhat" style="color:#6ee7b7">—</dd></div>
+            <div><dt>Effective Sample Size (ESS)</dt><dd id="mcmc-out-ess" style="color:#6ee7b7">—</dd></div>
+            <div><dt>Posterior Mean ± SD</dt><dd id="mcmc-out-mean">—</dd></div>
+            <div><dt>95% Credible Interval</dt><dd id="mcmc-out-ci">—</dd></div>
+            <div><dt>Monte Carlo SE (MCSE)</dt><dd id="mcmc-out-mcse">—</dd></div>
+            <div><dt>Chain Geometry</dt><dd id="mcmc-out-draws">—</dd></div>
+          </dl>
+
+          <div class="mc-cv-wrap">
+            <canvas id="mcmc-cv" width="680" height="275" role="img" aria-label="Dual Bayesian MCMC diagnostic chart showing multi-chain posterior traces on the left and lag 1 to 25 autocorrelation function bars on the right"></canvas>
+          </div>
+
+          <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Diagnostics Table (booktabs)</h2>
+          <pre id="mcmc-latex" class="mc-pre"></pre>
+          <div id="mcmc-sha" class="mc-sha">WebCrypto SHA-256 Receipt: computing...</div>
+
+          <div class="actions">
+            <button type="button" class="btn btn-primary" id="mcmc-copy-latex">Copy LaTeX Table</button>
+            <button type="button" class="btn" id="mcmc-dl-json">Export Receipt JSON</button>
+            <button type="button" class="btn" id="mcmc-dl-csv">Download Sample CSV</button>
+            <a class="btn" href="../contact.html?preset=audit#inquire">Scope Bayesian Audit →</a>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/mcmc-diagnostics.html",
+        body,
+        title="Bayesian MCMC Split-Rhat & ESS Diagnostics Auditor | Periastra Workbench",
+        description="Free air-gapped browser float64 Bayesian MCMC convergence auditor computing Vehtari/Gelman split-Rhat, Geyer initial-positive-sequence ESS, MCSE, trace & ACF plots, and LaTeX tables.",
         active="studio",
         og_image="assets/og-periastra.png",
         extra=extra,
