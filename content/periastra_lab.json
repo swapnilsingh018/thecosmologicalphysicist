@@ -7,8 +7,8 @@
       "wide": true,
       "tag": "Flagship · Adversarially Qualified AI Data-Center Cooling Digital Twin & OT Runtime",
       "anim": "coolops",
-      "title": "Periastra CoolOps v0.6.0 — 3D CAD, NS-CFD, Fail-Closed OT Runtime & 14-Gate Qualification",
-      "summary": "Adversarially qualified across 10,000 operating-envelope cases (0 unsafe writes, 0.0% false confidence, 99.0% PI95 coverage), 16 combined multi-faults, 17 telemetry + 8 RBAC/WAL attacks, 10 fail-closed overload crashes (42.0 ms P99), authoritative Modbus-TCP/PLC HIL, fin-damped 3D CHT (0.64 °C MAE, R² = 0.9625), watertight 149+120 STEP CAD, and 10/10 executable Investor Demos (Tests A–J).",
+      "title": "Periastra CoolOps v0.6.1 — 3D CAD, NS-CFD, Fail-Closed OT Runtime & 14-Gate Qualification",
+      "summary": "Adversarially qualified across 10,000 operating-envelope cases (0 unsafe writes, 0.0% false confidence, 99.0% PI95 coverage), 16 combined multi-faults, 17 telemetry + 8 RBAC/WAL attacks, 10 fail-closed overload crashes (3.36 ms P99), authoritative Modbus-TCP/PLC HIL, fin-damped 3D CHT (0.64 °C MAE, R² = 0.9625), watertight 149+120 STEP CAD, and 10/10 executable Investor Demos (Tests A–J).",
       "specs": [
         ["Qualification · 10k Cases", "14/14 Gates · 0 Unsafe Cmds"],
         ["3D CHT Parity · 4-Tier UQ", "0.64 °C MAE · 99.0% PI95"],

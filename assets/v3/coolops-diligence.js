@@ -80,7 +80,17 @@
     if (id === "mv") runSwitchbackMV();
     if (id === "ot") drawOTScope();
   }
-  tabBtns.forEach((b) => b.addEventListener("click", () => setTab(b.getAttribute("data-dd-tab"))));
+  tabBtns.forEach((b, idx) => {
+    b.addEventListener("click", () => setTab(b.getAttribute("data-dd-tab")));
+    b.addEventListener("keydown", (ev) => {
+      if (ev.key === "ArrowRight" || ev.key === "ArrowLeft") {
+        ev.preventDefault();
+        const next = tabBtns[(idx + (ev.key === "ArrowRight" ? 1 : -1) + tabBtns.length) % tabBtns.length];
+        next.focus();
+        setTab(next.getAttribute("data-dd-tab"));
+      }
+    });
+  });
 
   // =========================================================================
   // LAB 0: v0.6.0 14-GATE ADVERSARIAL QUALIFICATION, TESTS A-J & 12 FIXES

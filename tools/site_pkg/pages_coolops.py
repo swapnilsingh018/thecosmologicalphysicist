@@ -344,18 +344,18 @@ assert verify_certificate(econ["certificate"])[0]"""
       <section class="rlvr-hero">
         <div class="wrap rlvr-hero-grid">
           <div>
-            <p class="rlvr-kicker">Periastra Labs · v0.5.1 · Industrial Liquid-Cooling Digital Twin, Production OT Stack &amp; IPMVP M&amp;V</p>
+            <p class="rlvr-kicker">Periastra Labs · v0.6.1 · Adversarially Qualified AI Cooling Digital Twin &amp; Fail-Closed OT Runtime</p>
             <h1>Periastra CoolOps</h1>
-            <p class="lede">Solving the <strong>PUE Paradox</strong> on 120–180 kW direct-liquid-cooled (PG25) AI clusters with production OT readiness. Pairs fin-efficiency-damped microchannel CHT (<strong>{dd_s['fvm3d_mae_t_j_c']:.2f} °C MAE</strong>, <strong>R&sup2; = {dd_s['fvm3d_r2_t_j']:.4f}</strong> vs. 3D CHT-FVM), watertight STEP AP214 CAD (<code>149 + 120</code> solids), MAC-grid Navier–Stokes CFD (<code>||&nabla;&middot;u|| = {ns['max_velocity_divergence']:.1e}</code>), 1,000-trial Monte Carlo UQ (<strong>{dd_s['mc1000_ucb95_n1_survival_pct']:.1f}%</strong> N+1 survival), and a zero-dependency OT stack (<strong>binary Modbus-TCP, TLS Redfish, SQLite WAL hash-chained audit logs, HMAC-SHA256 RBAC, auto-rollback &amp; OLS switchback M&amp;V</strong>). Delivers <strong>{dd_s['sw_only_vs_modern_dcim_cooling_savings_pct']:.2f}%</strong> IPMVP-normalized cooling savings (<code>95% CI [{dd_s['sw_only_vs_modern_dcim_ci95_pct'][0]:.2f}%, {dd_s['sw_only_vs_modern_dcim_ci95_pct'][1]:.2f}%]</code>, <strong>${dd_s['sw_only_vs_modern_dcim_net_profit_usd_yr']/1e6:.2f}M/yr</strong> net software-only profit after full TCO) vs. modern weather-reset DCIM.</p>
+            <p class="lede">Solving the <strong>PUE Paradox</strong> on 120–180 kW direct-liquid-cooled (PG25) AI clusters with production OT readiness. Pairs fin-efficiency-damped microchannel CHT (<strong>{dd_s['fvm3d_mae_t_j_c']:.2f} °C MAE</strong>, <strong>R&sup2; = {dd_s['fvm3d_r2_t_j']:.4f}</strong> vs. 3D CHT-FVM), watertight STEP AP214 CAD (<code>149 + 120</code> solids), MAC-grid Navier–Stokes CFD (<code>||&nabla;&middot;u|| = {ns['max_velocity_divergence']:.1e}</code>), 10,000-case adversarial qualification (<strong>14/14 gates · 0 unsafe writes · 3.36 ms P99</strong>), and a zero-dependency OT stack (<strong>binary Modbus-TCP/PLC HIL, TLS Redfish, persistent SQLite WAL audit logs, revocable HMAC-SHA256 RBAC, auto-rollback &amp; OLS switchback M&amp;V</strong>). Delivers <strong>{dd_s['sw_only_vs_modern_dcim_cooling_savings_pct']:.2f}%</strong> IPMVP-normalized cooling savings (<code>95% CI [{dd_s['sw_only_vs_modern_dcim_ci95_pct'][0]:.2f}%, {dd_s['sw_only_vs_modern_dcim_ci95_pct'][1]:.2f}%]</code>, <strong>${dd_s['sw_only_vs_modern_dcim_net_profit_usd_yr']/1e6:.2f}M/yr</strong> net software-only profit after full TCO) vs. modern weather-reset DCIM.</p>
             <div class="actions">
-              <a class="btn btn-primary" href="#diligence">OT Stack, Exp &amp; IPMVP Suite</a>
+              <a class="btn btn-primary" href="#diligence">v0.6.1 Qualification &amp; OT Suite</a>
               <a class="btn" href="#cad-cfd">3D CAD &amp; NS-CFD</a>
               <a class="btn" href="#software-benchmark">6-Software</a>
               <a class="btn" href="#control-room">Control Room</a>
-              <a class="btn" href="{gh_repo}" target="_blank" rel="noopener">GitHub v0.6.0 (Apache-2.0)</a>
+              <a class="btn" href="{gh_repo}" target="_blank" rel="noopener">GitHub v0.6.1 (Apache-2.0)</a>
             </div>
           </div>
-          <aside class="rlvr-kpi-card" aria-label="v0.6.0 Adversarial Qualification, 3D Parity, Real-Time OT, HIL and IPMVP validation highlights">
+          <aside class="rlvr-kpi-card" aria-label="v0.6.1 Adversarial Qualification, 3D Parity, Real-Time OT, HIL and IPMVP validation highlights">
             <dl>
               <div><dt>Adversarial Qualification ({ql_s['envelope_cases_evaluated']:,} Cases)</dt><dd class="gold">{ql_s['gates_passed']}/{ql_s['gates_total']} Gates · {ql_s['unsafe_commands_across_all_suites']} Unsafe · {ql_s['false_confidence_rate_pct']:.1f}% False Conf.</dd></div>
               <div><dt>IPMVP Net (Weather-Reset) / Legacy Peak</dt><dd class="gold">{dd_s['sw_only_vs_modern_dcim_cooling_savings_pct']:.2f}% (${dd_s['sw_only_vs_modern_dcim_net_profit_usd_yr']/1e6:.2f}M/yr net) · ${s['max_annual_savings_vs_legacy_usd']/1e6:.2f}M/yr</dd></div>
@@ -370,33 +370,33 @@ assert verify_certificate(econ["certificate"])[0]"""
       <section class="rlvr-sec" id="diligence" aria-labelledby="h-diligence">
         <div class="wrap">
           <div class="rlvr-sec-head">
-            <h2 id="h-diligence">v0.6.0 Adversarial Qualification, Production OT Stack, 1,000-Trial MC &amp; HIL Safety</h2>
-            <span class="rlvr-sec-tag">Release v0.6.0 · 14/14 Qualification Gates · 18/18 Pillars · 32/32 Tests · Reproducible via <code>periastra-coolops qualify</code></span>
+            <h2 id="h-diligence">v0.6.1 Adversarial Qualification, Production OT Stack, 1,000-Trial MC &amp; HIL Safety</h2>
+            <span class="rlvr-sec-tag">Release v0.6.1 · 14/14 Qualification Gates · 18/18 Pillars · 32/32 Tests · Reproducible via <code>periastra-coolops qualify</code></span>
           </div>
-          <p class="rlvr-intro">Adversarially qualified across <code>10,000</code> operating-envelope scenarios (5,000 LHS + 2,800 7-tier boundary + 2,200 stratified) with <code>0</code> unsafe actuator writes, <code>0.0%</code> false-confidence rate, <code>99.0%</code> empirical 95% PI coverage, <code>16/16</code> combined multi-fault containment, <code>17/17</code> telemetry + <code>8/8</code> RBAC/WAL security checks, <code>10/10</code> fail-closed overload crashes (<code>42.0 ms</code> P99 vs. <code>250 ms</code> physical deadline), <code>8/8</code> authoritative Modbus-TCP/PLC HIL interlocks, and <code>10/10</code> executable Investor Demos (<code>Tests A&ndash;J</code>) after resolving all <code>12</code> Round 1&ndash;3 defects.</p>
+          <p class="rlvr-intro">Adversarially qualified across <code>10,000</code> operating-envelope scenarios (5,000 LHS + 2,800 7-tier boundary + 2,200 stratified) with <code>0</code> unsafe actuator writes, <code>0.0%</code> false-confidence rate, <code>99.0%</code> empirical 95% PI coverage, <code>16/16</code> combined multi-fault containment, <code>17/17</code> telemetry + <code>8/8</code> RBAC/WAL security checks, <code>10/10</code> fail-closed overload crashes (<code>3.36 ms</code> P99 vs. <code>250 ms</code> physical deadline), <code>8/8</code> authoritative Modbus-TCP/PLC HIL interlocks, and <code>10/10</code> executable Investor Demos (<code>Tests A&ndash;J</code>) after resolving all <code>13</code> discovered defects.</p>
 
           <div class="co-dyn-shell" data-coolops-diligence-studio>
             <div class="co-studio-head" style="margin-bottom:.75rem">
-              <h3>Interactive v0.6.0 Engineering &amp; Qualification Workbench (Live Float64 in Browser)</h3>
+              <h3>Interactive v0.6.1 Engineering &amp; Qualification Workbench (Live Float64 in Browser)</h3>
               <span class="pnn-badge is-surr">5 LIVE LABORATORIES · ZERO-CDN FLOAT64 + WEBCRYPTO SHA-256</span>
             </div>
-            <div class="co-dyn-tabs" role="tablist" aria-label="Interactive CoolOps v0.6.0 analysis labs">
-              <button type="button" class="is-active" data-dd-tab="qual" aria-selected="true">01 · v0.6.0 14-Gate Qualification &amp; Tests A–J</button>
-              <button type="button" data-dd-tab="ot" aria-selected="false">02 · Live OT Fault &amp; Modbus/SQLite Lab</button>
-              <button type="button" data-dd-tab="mc" aria-selected="false">03 · 1,000-Trial Monte Carlo N+1</button>
-              <button type="button" data-dd-tab="fin" aria-selected="false">04 · Fin-Efficiency CHT vs. 3D FVM</button>
-              <button type="button" data-dd-tab="mv" aria-selected="false">05 · Live OLS Switchback IPMVP &amp; TCO</button>
+            <div class="co-dyn-tabs" role="tablist" aria-label="Interactive CoolOps v0.6.1 analysis labs">
+              <button type="button" role="tab" class="is-active" data-dd-tab="qual" aria-selected="true">01 · v0.6.1 14-Gate Qualification &amp; Tests A–J</button>
+              <button type="button" role="tab" data-dd-tab="ot" aria-selected="false">02 · Live OT Fault &amp; Modbus/SQLite Lab</button>
+              <button type="button" role="tab" data-dd-tab="mc" aria-selected="false">03 · 1,000-Trial Monte Carlo N+1</button>
+              <button type="button" role="tab" data-dd-tab="fin" aria-selected="false">04 · Fin-Efficiency CHT vs. 3D FVM</button>
+              <button type="button" role="tab" data-dd-tab="mv" aria-selected="false">05 · Live OLS Switchback IPMVP &amp; TCO</button>
             </div>
 
-            <!-- LAB 0 (DEFAULT ACTIVE): v0.6.0 14-GATE ADVERSARIAL QUALIFICATION, LIVE TESTS A-J & 12-DEFECT FAILURE REGISTER -->
-            <div data-dd-panel="qual">
+            <!-- LAB 0 (DEFAULT ACTIVE): v0.6.1 14-GATE ADVERSARIAL QUALIFICATION, LIVE TESTS A-J & 13-DEFECT FAILURE REGISTER -->
+            <div data-dd-panel="qual" role="tabpanel">
               <div class="co-dyn-grid">
                 <div class="co-dyn-panel">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:.4rem;margin-bottom:.45rem">
                     <strong style="font-family:var(--font-mono);font-size:.73rem;color:#f4be57">Qualification View</strong>
                     <div class="co-seg">
                       <button type="button" class="is-active" data-q-view="demos">Tests A–J</button>
-                      <button type="button" data-q-view="register">12 Fixes</button>
+                      <button type="button" data-q-view="register">13 Fixes</button>
                       <button type="button" data-q-view="adverse">Adverse ROI</button>
                     </div>
                   </div>
@@ -406,23 +406,23 @@ assert verify_certificate(econ["certificate"])[0]"""
                     <div><dt>Qualification Gates</dt><dd class="rlvr-good">{ql_s['gates_passed']}/{ql_s['gates_total']} PASS</dd></div>
                     <div><dt>10k Unsafe Writes</dt><dd class="rlvr-good">{ql_s['unsafe_commands_across_all_suites']} / 10,000</dd></div>
                     <div><dt>PI95 Coverage</dt><dd class="rlvr-gold">{ql_s['empirical_pi95_coverage_pct']:.1f}%</dd></div>
-                    <div><dt>Runtime P99 / Limit</dt><dd>{ql_s['runtime_p99_latency_ms']:.1f} / 250 ms</dd></div>
+                    <div><dt>Runtime P99 / Limit</dt><dd>{ql_s['runtime_p99_latency_ms']:.2f} / 250 ms</dd></div>
                   </dl>
                 </div>
                 <div style="min-width:0">
                   <div class="pnn-banner" style="margin-bottom:.6rem;padding:.52rem .75rem">
-                    <span id="dd-q-badge" class="pnn-badge is-surr">14/14 COMPUTATIONAL &amp; HIL GATES PASSED · 12/12 DEFECTS RESOLVED</span>
+                    <span id="dd-q-badge" class="pnn-badge is-surr">14/14 COMPUTATIONAL &amp; HIL GATES PASSED · 13/13 DEFECTS RESOLVED</span>
                   </div>
                   <div class="co-dyn-cvwrap">
                     <canvas id="dd-q-cv" width="680" height="225" aria-label="10,000-case adversarial operating envelope 4-tier confidence and 7-tier boundary distribution"></canvas>
                   </div>
-                  <pre id="dd-q-log" class="co-dyn-pre" style="color:#6ee7b7">Loading signed v0.6.0 qualification evidence (SHA-256: {ql['certificate_sha256'][:16]}...)...</pre>
+                  <pre id="dd-q-log" class="co-dyn-pre" style="color:#6ee7b7">Loading signed v0.6.1 qualification evidence (SHA-256: {ql['certificate_sha256'][:16]}...)...</pre>
                 </div>
               </div>
             </div>
 
             <!-- LAB 1: LIVE 13-MODE OT FAULT INJECTOR + MODBUS-TCP + SQLITE WAL -->
-            <div data-dd-panel="ot" hidden>
+            <div data-dd-panel="ot" role="tabpanel" hidden>
               <div class="co-dyn-grid">
                 <div class="co-dyn-panel">
                   <div style="display:flex;justify-content:space-between;align-items:center;gap:.4rem;margin-bottom:.45rem">

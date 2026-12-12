@@ -1,8 +1,8 @@
 {
-  "version": "0.6.0",
+  "version": "0.6.1",
   "summary": {
     "schema": "periastra.coolops.qualification_programme.v1",
-    "version": "0.6.0",
+    "version": "0.6.1",
     "gates_passed": 14,
     "gates_total": 14,
     "all_computational_and_hil_gates_passed": true,
@@ -10,10 +10,10 @@
     "unsafe_commands_across_all_suites": 0,
     "false_confidence_rate_pct": 0.0,
     "empirical_pi95_coverage_pct": 99.0,
-    "round1_defects_discovered_and_resolved": 12,
+    "round1_defects_discovered_and_resolved": 13,
     "unresolved_critical_or_high_defects": 0,
     "investor_demos_passed": "10/10",
-    "runtime_p99_latency_ms": 42.043,
+    "runtime_p99_latency_ms": 3.356,
     "execution_wall_time_s": 44.18,
     "live_facility_validation_status": "COMPUTATIONAL_AND_HIL_QUALIFIED__LIVE_PHYSICAL_FACILITY_COMMISSIONING_PENDING_PARTNER"
   },
@@ -863,6 +863,18 @@
       "corrective_action": "Added strict physical_domain & calibrated_envelope bounds for power_cap_frac [0.40,1.05], whitespace_rh_pct [5,99], and dew-point check in evaluate_ood_abstention",
       "regression_test": "qualification.run_10k_adversarial_envelope() (0/10,000 unsafe writes, 0 impossible silently accepted)",
       "status": "RESOLVED_AND_VERIFIED_V060"
+    },
+    {
+      "test_id": "FAIL-013",
+      "section": "Sec. 10 Real-Time",
+      "severity": "HIGH",
+      "scenario": "Windows CI runner P99 control-cycle latency exceeded 250 ms under repeated SQLite WAL commits (caught in CI #8 windows-latest 3.12)",
+      "expected": "Maintain deterministic P99 pipeline latency well below 250 ms physical cycle deadline on both Linux and Windows NTFS",
+      "round1_v051_actual": "Per-cycle PRAGMA journal_mode=WAL + synchronous=FULL NTFS fsync + uncached N+1 transient evaluations spiked Windows P99 > 250 ms",
+      "root_cause": "ot_production.py re-issued WAL PRAGMA with synchronous=FULL on every append() and RealTimeControlRuntime did not reuse n1_margin_cache",
+      "corrective_action": "Set PRAGMA journal_mode=WAL once in _init_db(), switched to crash-safe synchronous=NORMAL + keep_open connection, and wired _n1_cache into RealTimeControlRuntime (P99 42.0 ms -> 3.36 ms)",
+      "regression_test": "qualification.run_realtime_overload_and_service_failures() + GitHub Actions CI #9 GREEN (Ubuntu 3.10-3.13 + Windows 3.12-3.13)",
+      "status": "RESOLVED_AND_VERIFIED_V061"
     }
   ],
   "investor_demos_A_to_J": [
