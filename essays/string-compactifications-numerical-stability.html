@@ -98,6 +98,17 @@
           <h2>2. The Schur complement warning every simulation engineer should know</h2>
           <p>When a fast/heavy degree of freedom is integrated out of a multi-physics system, the effective stiffness of the remaining slow variable receives a Schur-complement shift: <code>V″_eff = V_ϕϕ − V²_ϕχ / V_χχ</code>. As <code>V_χχ → 0</code> near a stability wall, that correction diverges as <code>μ^(−1/2)</code>.</p>
           <p>In industrial CFD and multiphysics, the exact same pathology appears when teams decouple conjugate thermal-electrical or fluid-structure solvers sequentially: segregated Picard loops oscillate wildly or converge to phantom states right where the true coupled Jacobian approaches a fold. Monitoring the Schur-complement conditioning—and switching to coupled implicit adjoints or Newton-Krylov steps—prevents silent numerical collapse before hardware ever reaches tape-out.</p>
+          
+          <aside class="case-engine-box" aria-label="Bring Stability-Wall Diagnostics &amp; Physical IPT Verifiers to Your Stack">
+            <span class="case-exec-kicker">Verifiable Solvers &amp; Anti-Gaming Evals · Periastra RLVR &amp; CFD Audit</span>
+            <h3>Bring Stability-Wall Diagnostics &amp; Physical IPT Verifiers to Your Stack</h3>
+            <p>The same conservation and invariance checks govern both stiff solver audits (Richardson GCI &amp; coupled adjoints) and Periastra RLVR—blocking 190 / 190 (0.0% hack rate) red-team exploits via AST, python -I, and Physical IPT gates.</p>
+            <div class="case-engine-links"><a href="../rlvr.html">Periastra RLVR Studio →</a><a href="../lawbench.html">Periastra Guard →</a><a href="../services.html#architecture-matrix">Compare All Sprints →</a></div>
+            <div class="actions" style="margin-top:0">
+              <a class="btn btn-primary" href="../contact.html?preset=rlvr#inquire">Scope Frontier RLVR Suite →</a>
+              <a class="btn" href="../contact.html?preset=audit#inquire">Scope Solver Audit</a>
+            </div>
+          </aside>
           <nav class="project-nav" aria-label="Essay navigation">
             <a href="32-hi-hbm-thermal-runaway.html"><span>Previous essay</span><strong>Inside a 32-Hi HBM Thermal Runaway</strong></a>
             <a class="next" href="../research/kahler-stability-wall/"><span>Interactive 3D Atlas</span><strong>Open The Kähler Stability Wall</strong></a>

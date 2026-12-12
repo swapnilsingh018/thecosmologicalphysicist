@@ -918,6 +918,23 @@ def build_research():
         <div class="archive-head"><h2 id="h-arc-notes">First-Principles Technical Notes</h2><span>Engineering &amp; Physics Essays</span></div>
         <ul class="archive-list">{essay_rows}</ul>
       </section>
+
+      <aside class="case-engine-box" aria-labelledby="h-research-bridge" style="margin-bottom:1.5rem">
+        <span class="case-exec-kicker">From Archive to Production · Periastra Labs &amp; Advisory</span>
+        <h3 id="h-research-bridge">Translate Verified Physics Theory into Production Systems</h3>
+        <p>The analytical derivations, FVM benchmarks, and Bayesian pipelines indexed above directly power Periastra CoolOps v0.6.1, Periastra PNN, Periastra RLVR, and Periastra Guard—available for custom enterprise deployment and fixed-scope R&amp;D sprints.</p>
+        <div class="case-engine-links">
+          <a href="coolops.html">Periastra CoolOps →</a>
+          <a href="pnn.html">Periastra PNN →</a>
+          <a href="rlvr.html">Periastra RLVR →</a>
+          <a href="lawbench.html">Periastra Guard →</a>
+          <a href="services.html#architecture-matrix">Compare Sprint Scopes →</a>
+        </div>
+        <div class="actions" style="margin-top:0">
+          <a class="btn btn-primary" href="contact.html?preset=audit#inquire">Scope Engineering Sprint →</a>
+          <a class="btn" href="contact.html?preset=research#inquire">Propose Research Collaboration</a>
+        </div>
+      </aside>
     </div>
     {cta_band("Research Collaborations, Frontier Evals & Technical Advisory", "Open to joint cosmology and multiphysics papers, academic exchanges, and fixed-scope CFD, surrogate, or RLVR verification sprints from Florence (CET).")}"""
     page("research.html", body, title=f"Research & Publications | {NAME}", description="Complete research archive of Swapnil Kumar Singh: 25 theoretical physics, observational cosmology, mechanical engineering, and multiphysics studies alongside 33 peer-reviewed articles, preprints, and talks.", active="research",

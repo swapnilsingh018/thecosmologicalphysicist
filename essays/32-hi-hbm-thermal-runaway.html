@@ -85,6 +85,17 @@
           <h2>2. Breaking the wall with O(1)-memory Implicit Adjoints</h2>
           <p>Cooling the bottom die harder does not rescue the 32nd memory tier if vertical silicon/bonding resistance chokes heat extraction. In <a href="../gpu-datacenter-physics.html">DiffCool-3D</a>, we differentiate directly through the coupled 3-tier Finite-Volume fixed point using the Implicit Function Theorem (IFT)—matching finite-difference gradients to <code>4.35 × 10⁻⁶</code> without storing solver unroll history.</p>
           <p>Co-optimizing graded cold-plate porosity <code>ε(x, y)</code> jointly with spatially targeted copper TSV bridges <code>φ_TSV(x, y)</code> drops 20-Hi peak memory temperature from <strong>156.2 °C to 71.8 °C</strong> and clears full <strong>32-Hi stacking (+300% capacity)</strong> on an 18.5 kPa warm-water loop without facility chillers.</p>
+          
+          <aside class="case-engine-box" aria-label="Apply Differentiable Thermal Co-Design &amp; Fail-Closed Cluster Control">
+            <span class="case-exec-kicker">Production Hardware Stack · Periastra CoolOps v0.6.1 &amp; DiffCool-3D</span>
+            <h3>Apply Differentiable Thermal Co-Design &amp; Fail-Closed Cluster Control</h3>
+            <p>From package-level 32-Hi HBM adjoint co-design (156.2 °C → 71.8 °C at 20-Hi) to rack-scale 120–180 kW PG25 liquid cooling in Periastra CoolOps v0.6.1 (14/14 adversarial gates across 10,000 cases, 0 unsafe writes, 3.36 ms P99 latency).</p>
+            <div class="case-engine-links"><a href="../coolops.html">Periastra CoolOps Control Room →</a><a href="../gpu-datacenter-physics.html">DiffCool-3D Monograph →</a><a href="../impact.html#case-matrix">Commercial Impact Matrix →</a></div>
+            <div class="actions" style="margin-top:0">
+              <a class="btn btn-primary" href="../contact.html?preset=coolops#inquire">Scope CoolOps / Thermal Sprint →</a>
+              <a class="btn" href="../contact.html?preset=audit#inquire">Scope CFD / FEA Audit</a>
+            </div>
+          </aside>
           <nav class="project-nav" aria-label="Essay navigation">
             <a href="why-neural-pdes-fail-ood.html"><span>Previous essay</span><strong>Why Pure Neural PDEs Fail OOD</strong></a>
             <a class="next" href="string-compactifications-numerical-stability.html"><span>Next essay</span><strong>String Compactifications &amp; Numerical Stability</strong></a>

@@ -33,6 +33,21 @@ ESSAYS = [
 ]
 
 
+def _essay_engine_bridge(prefix, kicker, title, desc, links, primary_lbl, primary_href, secondary_lbl, secondary_href):
+    links_html = "".join(f'<a href="{e(href)}">{e(lbl)}</a>' for href, lbl in links)
+    return f"""
+          <aside class="case-engine-box" aria-label="{e(title)}">
+            <span class="case-exec-kicker">{e(kicker)}</span>
+            <h3>{e(title)}</h3>
+            <p>{e(desc)}</p>
+            <div class="case-engine-links">{links_html}</div>
+            <div class="actions" style="margin-top:0">
+              <a class="btn btn-primary" href="{e(primary_href)}">{e(primary_lbl)}</a>
+              <a class="btn" href="{e(secondary_href)}">{e(secondary_lbl)}</a>
+            </div>
+          </aside>"""
+
+
 def ood_torture_block(prefix=""):
     return f"""
     <div class="ood-shell" data-ood-torture>
@@ -95,6 +110,19 @@ def build_essays():
       <p class="lede">Technical notes with interactive browser simulations examining how conservation laws, stability boundaries, and Bayesian uncertainty connect theoretical physics to engineering solvers.</p>
     </div></section>
     <div class="wrap">
+      <div class="work-engines-bar" aria-label="Periastra Labs production software">
+        <div class="work-engines-copy">
+          <strong>Periastra Labs · Production Engines Behind These Notes</strong>
+          <span>Every mathematical barrier examined below maps directly into our open-source engines and fixed-scope engineering sprints.</span>
+        </div>
+        <div class="work-engines-links">
+          <a href="pnn.html">Periastra PNN →</a>
+          <a href="coolops.html">Periastra CoolOps →</a>
+          <a href="lawbench.html">Periastra Guard →</a>
+          <a href="rlvr.html">Periastra RLVR →</a>
+          <a href="services.html#architecture-matrix">Architecture Matrix →</a>
+        </div>
+      </div>
       <section class="section" aria-label="Published technical essays">
         <ul class="essay-grid">{cards}</ul>
       </section>
@@ -131,6 +159,17 @@ def build_essays():
           <p>Instead, decompose the physical field into an <strong>exact analytical conservation baseline</strong> plus a learned reduced-order residual projected onto a zero-flux-leak subspace: <code>T(x, y) = T_cons(x, y; Q, V̇) + Σ c_k(p) φ_k(x, y)</code>. By construction, global bulk enthalpy closes to machine/quadrature tolerance (<code>0.057%</code> ID and <code>0.062%</code> severe OOD vs. <code>3.27% → 7.58%</code> for an identical-budget MLP).</p>
           <h2>3. Fail-closed epistemic governance</h2>
           <p>Even a conserved surrogate should never guess blindly in an uncharted regime. Pairing a 5-member ensemble spread (<code>σ_ens</code>) with regularized Mahalanobis distance in dimensionless feature space certifies <strong>94.7% of in-distribution queries</strong> and flags out-of-envelope extrapolation before inference, routing flagged queries back to the verified C++17 Finite-Volume solver.</p>
+          {_essay_engine_bridge(
+              "../",
+              "Production Implementation · Periastra PNN & Periastra Guard",
+              "Deploy This Conservation Barrier via Periastra PNN & Guard",
+              "The First-Law projection and regularized Mahalanobis trust gate above ship as Apache-2.0 software: Periastra PNN (0 / 200 unsafe clearances vs 43 / 200 for Soft-PINNs, 7.60×10⁻¹⁵ max error) and Periastra Guard (646 FVM runs audited, 1.26×10⁻¹³% max thermal leak).",
+              [("../pnn.html", "Periastra PNN Workbench →"), ("../lawbench.html", "Periastra Guard & LawBench →"), ("../services.html#architecture-matrix", "Buyer Architecture Matrix →")],
+              "Scope PNN Surrogate Sprint →",
+              "../contact.html?preset=pnn#inquire",
+              "Scope Guard Integration",
+              "../contact.html?preset=guard#inquire"
+          )}
           <nav class="project-nav" aria-label="Next essay">
             <a href="../essays.html"><span>All essays</span><strong>Back to Essays</strong></a>
             <a class="next" href="32-hi-hbm-thermal-runaway.html"><span>Next essay</span><strong>Inside a 32-Hi HBM Thermal Runaway</strong></a>
@@ -188,6 +227,17 @@ def build_essays():
           <h2>2. Breaking the wall with O(1)-memory Implicit Adjoints</h2>
           <p>Cooling the bottom die harder does not rescue the 32nd memory tier if vertical silicon/bonding resistance chokes heat extraction. In <a href="../gpu-datacenter-physics.html">DiffCool-3D</a>, we differentiate directly through the coupled 3-tier Finite-Volume fixed point using the Implicit Function Theorem (IFT)—matching finite-difference gradients to <code>4.35 × 10⁻⁶</code> without storing solver unroll history.</p>
           <p>Co-optimizing graded cold-plate porosity <code>ε(x, y)</code> jointly with spatially targeted copper TSV bridges <code>φ_TSV(x, y)</code> drops 20-Hi peak memory temperature from <strong>156.2 °C to 71.8 °C</strong> and clears full <strong>32-Hi stacking (+300% capacity)</strong> on an 18.5 kPa warm-water loop without facility chillers.</p>
+          {_essay_engine_bridge(
+              "../",
+              "Production Hardware Stack · Periastra CoolOps v0.6.1 & DiffCool-3D",
+              "Apply Differentiable Thermal Co-Design & Fail-Closed Cluster Control",
+              "From package-level 32-Hi HBM adjoint co-design (156.2 °C → 71.8 °C at 20-Hi) to rack-scale 120–180 kW PG25 liquid cooling in Periastra CoolOps v0.6.1 (14/14 adversarial gates across 10,000 cases, 0 unsafe writes, 3.36 ms P99 latency).",
+              [("../coolops.html", "Periastra CoolOps Control Room →"), ("../gpu-datacenter-physics.html", "DiffCool-3D Monograph →"), ("../impact.html#case-matrix", "Commercial Impact Matrix →")],
+              "Scope CoolOps / Thermal Sprint →",
+              "../contact.html?preset=coolops#inquire",
+              "Scope CFD / FEA Audit",
+              "../contact.html?preset=audit#inquire"
+          )}
           <nav class="project-nav" aria-label="Essay navigation">
             <a href="why-neural-pdes-fail-ood.html"><span>Previous essay</span><strong>Why Pure Neural PDEs Fail OOD</strong></a>
             <a class="next" href="string-compactifications-numerical-stability.html"><span>Next essay</span><strong>String Compactifications &amp; Numerical Stability</strong></a>
@@ -258,6 +308,17 @@ def build_essays():
           <h2>2. The Schur complement warning every simulation engineer should know</h2>
           <p>When a fast/heavy degree of freedom is integrated out of a multi-physics system, the effective stiffness of the remaining slow variable receives a Schur-complement shift: <code>V″_eff = V_ϕϕ − V²_ϕχ / V_χχ</code>. As <code>V_χχ → 0</code> near a stability wall, that correction diverges as <code>μ^(−1/2)</code>.</p>
           <p>In industrial CFD and multiphysics, the exact same pathology appears when teams decouple conjugate thermal-electrical or fluid-structure solvers sequentially: segregated Picard loops oscillate wildly or converge to phantom states right where the true coupled Jacobian approaches a fold. Monitoring the Schur-complement conditioning—and switching to coupled implicit adjoints or Newton-Krylov steps—prevents silent numerical collapse before hardware ever reaches tape-out.</p>
+          {_essay_engine_bridge(
+              "../",
+              "Verifiable Solvers & Anti-Gaming Evals · Periastra RLVR & CFD Audit",
+              "Bring Stability-Wall Diagnostics & Physical IPT Verifiers to Your Stack",
+              "The same conservation and invariance checks govern both stiff solver audits (Richardson GCI & coupled adjoints) and Periastra RLVR—blocking 190 / 190 (0.0% hack rate) red-team exploits via AST, python -I, and Physical IPT gates.",
+              [("../rlvr.html", "Periastra RLVR Studio →"), ("../lawbench.html", "Periastra Guard →"), ("../services.html#architecture-matrix", "Compare All Sprints →")],
+              "Scope Frontier RLVR Suite →",
+              "../contact.html?preset=rlvr#inquire",
+              "Scope Solver Audit",
+              "../contact.html?preset=audit#inquire"
+          )}
           <nav class="project-nav" aria-label="Essay navigation">
             <a href="32-hi-hbm-thermal-runaway.html"><span>Previous essay</span><strong>Inside a 32-Hi HBM Thermal Runaway</strong></a>
             <a class="next" href="../research/kahler-stability-wall/"><span>Interactive 3D Atlas</span><strong>Open The Kähler Stability Wall</strong></a>

@@ -116,6 +116,17 @@
           <p>Instead, decompose the physical field into an <strong>exact analytical conservation baseline</strong> plus a learned reduced-order residual projected onto a zero-flux-leak subspace: <code>T(x, y) = T_cons(x, y; Q, V̇) + Σ c_k(p) φ_k(x, y)</code>. By construction, global bulk enthalpy closes to machine/quadrature tolerance (<code>0.057%</code> ID and <code>0.062%</code> severe OOD vs. <code>3.27% → 7.58%</code> for an identical-budget MLP).</p>
           <h2>3. Fail-closed epistemic governance</h2>
           <p>Even a conserved surrogate should never guess blindly in an uncharted regime. Pairing a 5-member ensemble spread (<code>σ_ens</code>) with regularized Mahalanobis distance in dimensionless feature space certifies <strong>94.7% of in-distribution queries</strong> and flags out-of-envelope extrapolation before inference, routing flagged queries back to the verified C++17 Finite-Volume solver.</p>
+          
+          <aside class="case-engine-box" aria-label="Deploy This Conservation Barrier via Periastra PNN &amp; Guard">
+            <span class="case-exec-kicker">Production Implementation · Periastra PNN &amp; Periastra Guard</span>
+            <h3>Deploy This Conservation Barrier via Periastra PNN &amp; Guard</h3>
+            <p>The First-Law projection and regularized Mahalanobis trust gate above ship as Apache-2.0 software: Periastra PNN (0 / 200 unsafe clearances vs 43 / 200 for Soft-PINNs, 7.60×10⁻¹⁵ max error) and Periastra Guard (646 FVM runs audited, 1.26×10⁻¹³% max thermal leak).</p>
+            <div class="case-engine-links"><a href="../pnn.html">Periastra PNN Workbench →</a><a href="../lawbench.html">Periastra Guard &amp; LawBench →</a><a href="../services.html#architecture-matrix">Buyer Architecture Matrix →</a></div>
+            <div class="actions" style="margin-top:0">
+              <a class="btn btn-primary" href="../contact.html?preset=pnn#inquire">Scope PNN Surrogate Sprint →</a>
+              <a class="btn" href="../contact.html?preset=guard#inquire">Scope Guard Integration</a>
+            </div>
+          </aside>
           <nav class="project-nav" aria-label="Next essay">
             <a href="../essays.html"><span>All essays</span><strong>Back to Essays</strong></a>
             <a class="next" href="32-hi-hbm-thermal-runaway.html"><span>Next essay</span><strong>Inside a 32-Hi HBM Thermal Runaway</strong></a>
