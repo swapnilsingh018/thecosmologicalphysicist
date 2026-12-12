@@ -913,6 +913,18 @@ body::before {
   }
 }
 
+/* Custom 404 Engineering Recovery Grid */
+.lost-recovery {
+  margin-top: 2.5rem;
+  padding-bottom: 4rem;
+}
+.lost-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-width: 720px) {
+  .lost-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
 
 /* ==========================================================================
    v2 Principal Physicist & Peer-Review Multiphysics Monograph Styles
