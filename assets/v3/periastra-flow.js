@@ -808,10 +808,15 @@
     });
     if (btnCopy) {
       btnCopy.addEventListener("click", () => {
-        if (navigator.clipboard && elCode) navigator.clipboard.writeText(elCode.textContent || "");
-        const prev = btnCopy.textContent;
-        btnCopy.textContent = "Copied";
-        setTimeout(() => { btnCopy.textContent = prev; }, 1600);
+        const text = elCode ? (elCode.textContent || "") : "";
+        if (window.PeriastraCopy) {
+          window.PeriastraCopy.copyWithButtonFeedback(btnCopy, text, "Copied ✓", "Copied runnable workflow snippet to clipboard");
+        } else {
+          if (navigator.clipboard && elCode) navigator.clipboard.writeText(text);
+          if (!btnCopy.dataset.origLabel) btnCopy.dataset.origLabel = btnCopy.textContent;
+          btnCopy.textContent = "Copied ✓";
+          setTimeout(() => { btnCopy.textContent = btnCopy.dataset.origLabel || "Copy Snippet"; }, 1600);
+        }
       });
     }
     select(activeKey);

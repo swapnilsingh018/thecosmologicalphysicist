@@ -356,7 +356,7 @@ def build_pnn():
             <div class="pnn-wf-pane">
               <div class="pnn-wf-bar">
                 <span>Runnable Workflow</span>
-                <button type="button" class="btn" style="padding:.2rem .55rem;font-size:.7rem" data-wf-copy>Copy Snippet</button>
+                <button type="button" class="btn" style="padding:.2rem .55rem;font-size:.7rem" data-wf-copy aria-label="Copy PNN workflow code snippet to clipboard">Copy Snippet</button>
               </div>
               <pre><code id="pnn-wf-code" data-wf-code></code></pre>
             </div>

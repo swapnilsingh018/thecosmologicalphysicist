@@ -228,13 +228,70 @@
     try { localStorage.setItem('theme', next); } catch (e) {}
   }));
 
+  /* Global accessible clipboard helper with aria-live="polite" announcements */
+  const copyLive = (() => {
+    const el = document.createElement('div');
+    el.className = 'sr-only';
+    el.setAttribute('aria-live', 'polite');
+    el.setAttribute('aria-atomic', 'true');
+    document.body.appendChild(el);
+    return el;
+  })();
+
+  function announceCopy(msg) {
+    if (!copyLive) return;
+    copyLive.textContent = '';
+    window.setTimeout(() => { copyLive.textContent = msg; }, 20);
+  }
+
+  async function copyText(text) {
+    if (!text) return false;
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (_) {}
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0';
+      document.body.appendChild(ta);
+      ta.select();
+      const ok = document.execCommand('copy');
+      ta.remove();
+      return ok;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  async function copyWithButtonFeedback(btn, text, doneLabel = 'Copied ✓', liveMsg = 'Copied to clipboard') {
+    const ok = await copyText(text);
+    if (!btn) return ok;
+    if (!btn.dataset.origLabel) btn.dataset.origLabel = btn.textContent;
+    if (btn._copyTimer) window.clearTimeout(btn._copyTimer);
+    btn.textContent = ok ? doneLabel : 'Copy failed — select manually';
+    announceCopy(ok ? liveMsg : 'Clipboard access blocked; select text manually');
+    btn._copyTimer = window.setTimeout(() => {
+      btn.textContent = btn.dataset.origLabel || 'Copy';
+    }, 1800);
+    return ok;
+  }
+
+  window.PeriastraCopy = { copyText, announce: announceCopy, copyWithButtonFeedback };
+
+  /* Passive live announcement for product-specific copy buttons untouched elsewhere */
+  document.addEventListener('click', (ev) => {
+    const t = ev.target && ev.target.closest && ev.target.closest('[data-co-copy]');
+    if (t) announceCopy('Copied CoolOps SHA-256 receipt JSON to clipboard');
+  });
+
   /* Copy-to-clipboard buttons, e.g. the email address. */
   document.querySelectorAll('[data-copy]').forEach(btn => {
-    const label = btn.textContent;
-    btn.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(btn.dataset.copy); btn.textContent = 'Copied'; }
-      catch { btn.textContent = btn.dataset.copy; }
-      setTimeout(() => { btn.textContent = label; }, 1800);
+    btn.addEventListener('click', () => {
+      copyWithButtonFeedback(btn, btn.dataset.copy, 'Copied ✓', `Copied ${btn.dataset.copy} to clipboard`);
     });
   });
 })();

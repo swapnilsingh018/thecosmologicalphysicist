@@ -1017,11 +1017,16 @@
 
   exportBtn?.addEventListener('click', async () => {
     if (!latestTask) return;
-    try {
-      await navigator.clipboard.writeText(JSON.stringify(latestTask));
-      exportBtn.textContent = 'Copied JSONL Task';
-      setTimeout(() => { exportBtn.textContent = 'Copy TRL JSONL Task'; }, 1600);
-    } catch (_) {}
+    const jsonl = JSON.stringify(latestTask);
+    if (window.PeriastraCopy) {
+      await window.PeriastraCopy.copyWithButtonFeedback(exportBtn, jsonl, 'Copied JSONL ✓', 'Copied RLVR TRL JSONL task to clipboard');
+    } else {
+      try {
+        await navigator.clipboard.writeText(jsonl);
+        exportBtn.textContent = 'Copied JSONL ✓';
+        setTimeout(() => { exportBtn.textContent = 'Copy TRL JSONL Task'; }, 1600);
+      } catch (_) {}
+    }
   });
 
   // =========================================================================
@@ -1150,11 +1155,17 @@
     });
   });
   sdkCopyBtn?.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(sdkCodeEl?.textContent || '');
-      sdkCopyBtn.textContent = 'Copied Snippet';
-      setTimeout(() => { sdkCopyBtn.textContent = SDK_LABELS[activeSdk] || 'Copy Snippet'; }, 1600);
-    } catch (_) {}
+    const code = sdkCodeEl?.textContent || '';
+    if (window.PeriastraCopy) {
+      sdkCopyBtn.dataset.origLabel = SDK_LABELS[activeSdk] || 'Copy Snippet';
+      await window.PeriastraCopy.copyWithButtonFeedback(sdkCopyBtn, code, 'Copied Snippet ✓', 'Copied Periastra RLVR SDK snippet to clipboard');
+    } else {
+      try {
+        await navigator.clipboard.writeText(code);
+        sdkCopyBtn.textContent = 'Copied Snippet ✓';
+        setTimeout(() => { sdkCopyBtn.textContent = SDK_LABELS[activeSdk] || 'Copy Snippet'; }, 1600);
+      } catch (_) {}
+    }
   });
 
   // ---- Live Animated 5-Gate Anti-Hacking Signal-Flow Pipeline (#pipeline) ----

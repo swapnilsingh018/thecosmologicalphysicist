@@ -448,7 +448,7 @@ assert res.certificate.verify()"""
               <div class="wf-pane">
                 <div class="wf-bar">
                   <span>Runnable Integration Workflow</span>
-                  <button type="button" class="btn" style="padding:.2rem .55rem;font-size:.7rem" data-wf-copy>Copy Snippet</button>
+                  <button type="button" class="btn" style="padding:.2rem .55rem;font-size:.7rem" data-wf-copy aria-label="Copy Guard workflow code snippet to clipboard">Copy Snippet</button>
                 </div>
                 <pre><code data-wf-code>{e(sdk_code)}</code></pre>
               </div>
@@ -462,7 +462,7 @@ assert res.certificate.verify()"""
             </div>
           </div>
           <div class="actions" style="margin-top:1rem">
-            <a class="btn btn-primary" href="contact.html?preset=pnn&amp;area=Physics-Constrained%20Surrogate%20%26%20Digital%20Twin%20(3%E2%80%936%20wks)&amp;summary=Integrating%20Periastra%20Guard%20conservation%20projection%20and%20conformal%20escalation%20into%20our%20PyTorch%20%2F%20OpenFOAM%20pipeline.#inquire">Scope Custom Guard Integration</a>
+            <a class="btn btn-primary" href="contact.html?preset=guard&amp;area=Physics-Constrained%20Surrogate%20%26%20Digital%20Twin%20(3%E2%80%936%20wks)&amp;summary=Integrating%20Periastra%20Guard%20conservation%20projection%20and%20conformal%20escalation%20into%20our%20PyTorch%20%2F%20OpenFOAM%20pipeline.#inquire">Scope Custom Guard Integration</a>
             <a class="btn" href="{gh_pkg}">Inspect periastra-guard on GitHub</a>
             <a class="btn" href="pnn.html">Compare with Periastra PNN</a>
           </div>

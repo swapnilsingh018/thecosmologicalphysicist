@@ -824,8 +824,93 @@ body::before {
 .skills-note-box strong { color: var(--ink); }
 
 @media print {
+  @page { margin: 14mm 15mm; }
+  :root {
+    --bg: #ffffff;
+    --surface: #ffffff;
+    --surface-2: #faf7f2;
+    --stage-bg: #ffffff;
+    --band-bg: #faf7f2;
+    --ink: #111111;
+    --ink-2: #2d2924;
+    --ink-3: #554f47;
+    --rule: #d6cec0;
+    --rule-2: #b3a792;
+    --disk: #8a4b00;
+    --tint: #f6efe3;
+  }
+  html, body, .page-head, .band {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+  body::before,
+  body::after {
+    display: none !important;
+  }
   .reveal { opacity: 1 !important; transform: none !important; }
-  .site-header, .site-footer, .cta-band, .cmd-trigger, .theme-toggle { display: none !important; }
+  .site-header,
+  .site-footer,
+  .cta-band,
+  .cmd-trigger,
+  .theme-toggle,
+  .page-head .actions,
+  .toc,
+  .case-toc,
+  .filter-bar,
+  .chips[role="group"],
+  .arch-matrix-bar .chips,
+  .roi-inputs,
+  .arch-matrix td .actions,
+  .work-engines-links,
+  .sol-pkg .actions,
+  .case-engine-box .actions,
+  .project-nav {
+    display: none !important;
+  }
+  h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+  .arch-matrix-wrap,
+  .roi-shell,
+  .flagship-item,
+  .case-exec-box,
+  .case-engine-box,
+  .work-engines-bar,
+  .sol-pkg,
+  .sol-bridge-card,
+  .three-col > li,
+  .cases > li,
+  .skills-note-box,
+  .arch-matrix tbody tr,
+  figure {
+    background: #ffffff !important;
+    border-color: #d6cec0 !important;
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  .arch-matrix thead th {
+    background: #f6efe3 !important;
+    color: #2d2924 !important;
+  }
+  .arch-matrix th,
+  .arch-matrix td {
+    padding: 5pt 6pt;
+    font-size: 8.5pt;
+    line-height: 1.38;
+  }
+  .roi-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+  .roi-kpis dd,
+  .arch-kicker,
+  .arch-tier,
+  .case-exec-kicker {
+    color: #8a4b00 !important;
+  }
+  .main.prose a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 8pt;
+    color: #554f47;
+    word-break: break-all;
+  }
 }
 
 

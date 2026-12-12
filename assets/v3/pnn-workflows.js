@@ -465,9 +465,14 @@ torch_surrogate = export_to_torch_module(engine)`,
     });
     if (btnCopy) {
       btnCopy.addEventListener("click", () => {
-        navigator.clipboard && navigator.clipboard.writeText(elCode.textContent || "");
-        btnCopy.textContent = "Copied";
-        setTimeout(() => { btnCopy.textContent = "Copy Snippet"; }, 1600);
+        const text = elCode.textContent || "";
+        if (window.PeriastraCopy) {
+          window.PeriastraCopy.copyWithButtonFeedback(btnCopy, text, "Copied ✓", "Copied PNN workflow snippet to clipboard");
+        } else {
+          navigator.clipboard && navigator.clipboard.writeText(text);
+          btnCopy.textContent = "Copied ✓";
+          setTimeout(() => { btnCopy.textContent = "Copy Snippet"; }, 1600);
+        }
       });
     }
     selectWorkflow("sdk");

@@ -393,9 +393,14 @@
   const copyBtn = root.querySelector("[data-pnn-copy-cert]");
   if (copyBtn) {
     copyBtn.addEventListener("click", () => {
-      navigator.clipboard && navigator.clipboard.writeText(elCertJson.textContent || "");
-      copyBtn.textContent = "Copied SHA-256 JSON";
-      setTimeout(() => { copyBtn.textContent = "Copy Certificate JSON"; }, 1800);
+      const text = elCertJson.textContent || "";
+      if (window.PeriastraCopy) {
+        window.PeriastraCopy.copyWithButtonFeedback(copyBtn, text, "Copied SHA-256 ✓", "Copied Periastra PNN SHA-256 certificate JSON to clipboard");
+      } else {
+        navigator.clipboard && navigator.clipboard.writeText(text);
+        copyBtn.textContent = "Copied SHA-256 ✓";
+        setTimeout(() => { copyBtn.textContent = "Copy Certificate JSON"; }, 1800);
+      }
     });
   }
 

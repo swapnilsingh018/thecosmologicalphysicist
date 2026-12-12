@@ -1312,11 +1312,15 @@
 
   if (copyBtn) {
     copyBtn.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(latestCertJson);
-        copyBtn.textContent = 'Copied Receipt';
-        setTimeout(() => { copyBtn.textContent = 'Copy JSON Receipt'; }, 1800);
-      } catch (_) {}
+      if (window.PeriastraCopy) {
+        await window.PeriastraCopy.copyWithButtonFeedback(copyBtn, latestCertJson, 'Copied Receipt ✓', 'Copied LawBench SHA-256 receipt JSON to clipboard');
+      } else {
+        try {
+          await navigator.clipboard.writeText(latestCertJson);
+          copyBtn.textContent = 'Copied Receipt ✓';
+          setTimeout(() => { copyBtn.textContent = 'Copy JSON Receipt'; }, 1800);
+        } catch (_) {}
+      }
     });
   }
 
@@ -1375,11 +1379,16 @@
   if (copySdkBtn) {
     copySdkBtn.addEventListener('click', async () => {
       const code = root.querySelector('[data-lb-sdk]')?.textContent || '';
-      try {
-        await navigator.clipboard.writeText(code);
-        copySdkBtn.textContent = 'Copied Snippet';
-        setTimeout(() => { copySdkBtn.textContent = SDK_COPY_LABELS[activeSdkTab] || 'Copy Example'; }, 1800);
-      } catch (_) {}
+      if (window.PeriastraCopy) {
+        copySdkBtn.dataset.origLabel = SDK_COPY_LABELS[activeSdkTab] || 'Copy Example';
+        await window.PeriastraCopy.copyWithButtonFeedback(copySdkBtn, code, 'Copied Snippet ✓', 'Copied Periastra Guard integration snippet to clipboard');
+      } else {
+        try {
+          await navigator.clipboard.writeText(code);
+          copySdkBtn.textContent = 'Copied Snippet ✓';
+          setTimeout(() => { copySdkBtn.textContent = SDK_COPY_LABELS[activeSdkTab] || 'Copy Example'; }, 1800);
+        } catch (_) {}
+      }
     });
   }
 
