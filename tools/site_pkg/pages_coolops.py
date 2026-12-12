@@ -339,6 +339,36 @@ assert verify_certificate(econ["certificate"])[0]"""
       .co-pillars-grid { grid-template-columns:repeat(5,minmax(0,1fr)); margin-top:.65rem; }
       @media (max-width: 960px) { .co-pillars-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } }
       @media (max-width: 560px) { .co-pillars-grid { grid-template-columns:minmax(0,1fr); } }
+      .co-px-aura { position:relative; border-radius:16px; padding:1px; background:linear-gradient(135deg, rgba(244,190,87,.58), rgba(87,191,161,.28) 48%, rgba(244,190,87,.34)); box-shadow:0 28px 80px rgba(0,0,0,.62); }
+      .co-px-shell { background:radial-gradient(120% 90% at 15% 0%, rgba(212,155,84,.08), rgba(7,6,5,.98) 58%); border-radius:15px; overflow:hidden; }
+      .co-px-topbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:.65rem; padding:.75rem 1.05rem; border-bottom:1px solid rgba(212,155,84,.2); background:rgba(12,10,8,.92); }
+      .co-px-live { display:inline-flex; align-items:center; gap:.45rem; font-family:var(--font-mono); font-size:.71rem; letter-spacing:.08em; text-transform:uppercase; color:#f4be57; font-weight:700; }
+      .co-px-dot { width:8px; height:8px; border-radius:50%; background:#6ee7b7; box-shadow:0 0 10px #6ee7b7; animation:coPxPulse 1.8s infinite; }
+      @keyframes coPxPulse { 0%,100% { opacity:1; transform:scale(1); } 50% { opacity:.45; transform:scale(.82); } }
+      .co-px-banner { font-family:var(--font-mono); font-size:.7rem; font-weight:700; padding:.26rem .65rem; border-radius:999px; letter-spacing:.03em; }
+      .co-px-banner.is-ok { background:rgba(87,191,161,.16); color:#6ee7b7; border:1px solid rgba(87,191,161,.45); }
+      .co-px-banner.is-warn { background:rgba(244,190,87,.16); color:#f4be57; border:1px solid rgba(244,190,87,.45); }
+      .co-px-banner.is-crit { background:rgba(248,113,113,.16); color:#fca5a5; border:1px solid rgba(248,113,113,.45); }
+      .co-px-grid { display:grid; grid-template-columns:minmax(0, 265px) minmax(0, 1fr) minmax(0, 290px); }
+      @media (max-width: 1120px) { .co-px-grid { grid-template-columns:minmax(0, 1fr); } }
+      .co-px-pane { padding:.95rem 1.05rem; min-width:0; }
+      .co-px-pane-l { border-right:1px solid rgba(212,155,84,.16); }
+      .co-px-pane-r { border-left:1px solid rgba(212,155,84,.16); display:flex; flex-direction:column; gap:.75rem; justify-content:space-between; }
+      @media (max-width: 1120px) { .co-px-pane-l, .co-px-pane-r { border:0; border-top:1px solid rgba(212,155,84,.16); } }
+      .co-px-h { font-family:var(--font-mono); font-size:.67rem; letter-spacing:.12em; text-transform:uppercase; color:#d49b54; margin:0 0 .55rem; }
+      .co-px-ctrl label { display:flex; justify-content:space-between; font-family:var(--font-mono); font-size:.71rem; color:var(--ink-2); margin:.52rem 0 .18rem; }
+      .co-px-ctrl label strong { color:#fff5dc; }
+      .co-px-ctrl input[type=range] { width:100%; accent-color:#f4be57; }
+      .co-px-faults { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:.38rem; margin-top:.35rem; }
+      .co-px-faults button { background:#100e0b; border:1px solid rgba(212,155,84,.24); border-radius:6px; padding:.38rem .42rem; color:var(--ink-2); font-family:var(--font-mono); font-size:.67rem; cursor:pointer; text-align:left; transition:all .14s; }
+      .co-px-faults button.is-active { background:rgba(244,190,87,.2); border-color:#f4be57; color:#fff5dc; }
+      .co-px-faults button:hover:not(.is-active) { border-color:rgba(244,190,87,.55); color:#fff5dc; }
+      .co-px-canvas { width:100%; display:block; border-radius:9px; border:1px solid rgba(212,155,84,.24); background:#060504; cursor:crosshair; touch-action:none; }
+      .co-px-kpis { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:.45rem; }
+      .co-px-kpis div { background:#090807; border:1px solid rgba(212,155,84,.18); border-radius:7px; padding:.45rem .55rem; }
+      .co-px-kpis dt { font-family:var(--font-mono); font-size:.58rem; color:var(--ink-3); text-transform:uppercase; }
+      .co-px-kpis dd { margin:.16rem 0 0; font-family:var(--font-mono); font-size:.82rem; font-weight:700; color:#f4be57; font-variant-numeric:tabular-nums; }
+      .co-px-sha { background:#070605; border:1px solid rgba(87,191,161,.3); border-radius:7px; padding:.48rem .6rem; font-family:var(--font-mono); font-size:.64rem; color:#6ee7b7; word-break:break-all; line-height:1.45; }
       .rlvr-sec { scroll-margin-top: 88px; }
     </style>"""
 
@@ -351,11 +381,11 @@ assert verify_certificate(econ["certificate"])[0]"""
             <h1>Periastra CoolOps</h1>
             <p class="lede">Building a live, self-diagnosing, provably safe thermal layer for 120–180 kW direct-liquid-cooled (PG25) AI halls. <strong>Honest status (Dec 2026):</strong> CoolOps v0.6.1 is a fast, zero-dependency <em>pre-hardware simulation prototype</em> (<code>~1 s</code>/rack-yr, <code>0.02%</code> energy-balance agreement, <code>0</code> overheating hours across <code>259</code> simulated facilities and <code>43,512</code> hottest-week hours, <code>0.95</code> fouling correlation, <code>0</code> server errors across <code>600</code> fuzzed API requests), paired with watertight STEP AP214 CAD (<code>149 + 120</code> solids), MAC-grid NS-CFD (<code>||&nabla;&middot;u|| = {ns['max_velocity_divergence']:.1e}</code>), and a software-in-the-loop (SIL) Modbus-TCP / Redfish / SQLite WAL stack. <strong>No real data center or physical hardware test rig has validated it yet</strong>; modelled cooling savings (<code>{dd_s['sw_only_vs_modern_dcim_cooling_savings_pct']:.2f}%</code> vs. simulated weather-reset, sensitive to unmeasured silicon leakage constants) are hypotheses gated on our <a href="#terminal-stage">7-stage validation roadmap</a>.</p>
             <div class="actions">
-              <a class="btn btn-primary" href="#terminal-stage">7-Stage Path to Terminal Stage</a>
+              <a class="btn btn-primary" href="#physicsx-cockpit">Launch 60fps Multiphysics Field</a>
+              <a class="btn" href="#terminal-stage">7-Stage Path to Terminal Stage</a>
               <a class="btn" href="#diligence">v0.6.1 Simulation &amp; SIL Suite</a>
               <a class="btn" href="#cad-cfd">3D CAD &amp; NS-CFD</a>
-              <a class="btn" href="#control-room">Control Room</a>
-              <a class="btn" href="{gh_repo}" target="_blank" rel="noopener">GitHub v0.6.1 (Apache-2.0)</a>
+              <a class="btn" href="{gh_repo}" target="_blank" rel="noopener">GitHub (Apache-2.0)</a>
             </div>
           </div>
           <aside class="rlvr-kpi-card" aria-label="v0.6.1 Simulation Evidence, Honest Status, and Terminal Stage Gates">
@@ -368,7 +398,81 @@ assert verify_certificate(econ["certificate"])[0]"""
           </aside>
         </div>
       </section>
-      {_quantum_portal_bar("coolops", '<li><a href="#terminal-stage">Path to Terminal Stage</a></li><li><a href="#diligence">v0.6.1 Sim &amp; SIL</a></li><li><a href="#cad-cfd">3D CAD &amp; Flow</a></li><li><a href="#software-benchmark">Policy Comparison</a></li><li><a href="#how-it-works">How It Works</a></li><li><a href="#control-room">Control Room</a></li><li><a href="#matrix">140k-Hr Matrix</a></li>')}
+      {_quantum_portal_bar("coolops", '<li><a href="#physicsx-cockpit">60fps Field</a></li><li><a href="#terminal-stage">Path to Terminal Stage</a></li><li><a href="#diligence">v0.6.1 Sim &amp; SIL</a></li><li><a href="#cad-cfd">3D CAD &amp; Flow</a></li><li><a href="#software-benchmark">Policy Comparison</a></li><li><a href="#control-room">Control Room</a></li><li><a href="#matrix">140k-Hr Matrix</a></li>')}
+
+      <section class="rlvr-sec" id="physicsx-cockpit" aria-labelledby="h-px-cockpit">
+        <div class="wrap">
+          <div class="rlvr-sec-head">
+            <h2 id="h-px-cockpit">Live 60 FPS Dynamical Fluid-Thermal &amp; CBF Safety-Envelope Cockpit</h2>
+            <span class="rlvr-sec-tag">Pure Browser Float64 · 320 Advected PG25 Streamlines · Drag Split Curtain &amp; Hover Thermal Probe · <code>physical_facility_validated: false</code></span>
+          </div>
+          <p class="rlvr-intro">Drag the gold vertical split curtain across the 8-die GB200 cold plate to compare <strong>CoolOps CBF-Certified control</strong> (left) against an <strong>unconstrained baseline</strong> (right) in real time, hover anywhere to probe exact local <code>T(x,y)</code> and fluid velocity <code>u</code>, or inject any Stage 1–6 fault to watch the refusal gate and WebCrypto SHA-256 certificate react live.</p>
+
+          <div class="co-px-aura" data-px-cockpit>
+            <div class="co-px-shell">
+              <div class="co-px-topbar">
+                <span class="co-px-live"><span class="co-px-dot" aria-hidden="true"></span> COOLOPS v0.9.0 LIVE MULTIPHYSICS SOLVER · READ_ONLY_ADVISORY · WRITES=0</span>
+                <span id="co-px-banner" class="co-px-banner is-ok">CBF SAFE SET CLEAR · 0 VIOLATIONS · READ_ONLY_ADVISORY</span>
+              </div>
+
+              <div class="co-px-grid">
+                <div class="co-px-pane co-px-pane-l">
+                  <h3 class="co-px-h">01 · Coupled Operating Envelope</h3>
+                  <div class="co-px-ctrl">
+                    <label for="co-px-load"><span>Rack IT Load</span><strong id="co-px-load-v">128 kW</strong></label>
+                    <input id="co-px-load" type="range" min="60" max="180" step="2" value="128">
+                    <label for="co-px-tsup"><span>Baseline T_sup</span><strong id="co-px-tsup-v">24.5 °C</strong></label>
+                    <input id="co-px-tsup" type="range" min="18" max="35" step="0.5" value="24.5">
+                    <label for="co-px-flow"><span>Coolant Flow</span><strong id="co-px-flow-v">1.05×</strong></label>
+                    <input id="co-px-flow" type="range" min="0.55" max="1.30" step="0.02" value="1.05">
+                    <label for="co-px-foul"><span>Biofouling</span><strong id="co-px-foul-v">10%</strong></label>
+                    <input id="co-px-foul" type="range" min="0" max="0.44" step="0.02" value="0.10">
+                    <label for="co-px-split"><span>Split Curtain</span><strong id="co-px-split-v">52%</strong></label>
+                    <input id="co-px-split" type="range" min="0.08" max="0.92" step="0.02" value="0.52">
+                  </div>
+
+                  <h3 class="co-px-h" style="margin-top:.95rem">02 · Inject Stage 1–6 Fault / Failover</h3>
+                  <div class="co-px-faults" role="group" aria-label="Inject CoolOps fault or failover drill">
+                    <button type="button" class="is-active" data-px-fault="none">Nominal Run</button>
+                    <button type="button" data-px-fault="pump_trip">180s Pump Trip</button>
+                    <button type="button" data-px-fault="flow_loss">24% Flow Loss</button>
+                    <button type="button" data-px-fault="stuck_drift">Stuck +5.2°C</button>
+                    <button type="button" data-px-fault="unit_attack">°F/bar Attack</button>
+                    <button type="button" data-px-fault="forged_hmac">Forged HMAC</button>
+                  </div>
+                </div>
+
+                <div class="co-px-pane">
+                  <canvas id="co-px-field" class="co-px-canvas" width="760" height="395" role="img" aria-label="Live 60fps coupled 2D fluid-thermal heatmap with 320 advected PG25 coolant streamlines comparing CoolOps CBF-certified control on the left against unconstrained baseline on the right"></canvas>
+                </div>
+
+                <div class="co-px-pane co-px-pane-r">
+                  <div>
+                    <h3 class="co-px-h">03 · Live CBF &amp; Refusal Telemetry</h3>
+                    <dl class="co-px-kpis">
+                      <div><dt>CBF T_j UCB95</dt><dd id="co-px-kpi-ucb" style="color:#6ee7b7">—</dd></div>
+                      <div><dt>Baseline T_j</dt><dd id="co-px-kpi-base">—</dd></div>
+                      <div><dt>Wall Margin (85°C)</dt><dd id="co-px-kpi-margin" style="color:#6ee7b7">—</dd></div>
+                      <div><dt>Dew Margin</dt><dd id="co-px-kpi-dew">—</dd></div>
+                      <div style="grid-column:1 / -1"><dt>Refusal Gate Verdict</dt><dd id="co-px-kpi-verdict" style="color:#fff5dc">RELIABLE</dd></div>
+                    </dl>
+                  </div>
+
+                  <canvas id="co-px-scope" class="co-px-canvas" width="290" height="164" role="img" aria-label="Real-time scrolling oscilloscope comparing CoolOps UCB95 junction temperature against unconstrained baseline and 85 C thermal wall"></canvas>
+
+                  <div>
+                    <div id="co-px-sha" class="co-px-sha">SHA-256: computing...</div>
+                    <div class="actions" style="margin-top:.55rem">
+                      <button type="button" class="btn" id="co-px-pause">Pause 60fps</button>
+                      <a class="btn btn-primary" href="workbench/bms-auditor.html">Audit Own CSV →</a>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section class="rlvr-sec" id="terminal-stage" aria-labelledby="h-terminal">
         <div class="wrap">
@@ -1169,6 +1273,7 @@ assert verify_certificate(econ["certificate"])[0]"""
         f'\n  <script defer src="assets/v3/coolops.js?v={v("assets/v3/coolops.js")}"></script>'
         f'\n  <script defer src="assets/v3/coolops-cad3d.js?v={v("assets/v3/coolops-cad3d.js")}"></script>'
         f'\n  <script defer src="assets/v3/coolops-diligence.js?v={v("assets/v3/coolops-diligence.js")}"></script>'
+        f'\n  <script defer src="assets/v3/coolops-physicsx.js?v={v("assets/v3/coolops-physicsx.js")}"></script>'
         f'{extra_css}'
         + ld_graph(
             software=[{

@@ -425,6 +425,9 @@ def build_workbench():
         ("AI DATA CENTERS · SIZING", "AI Data-Center Liquid-Cooling & N+1 Sizer", "workbench/dlc-sizer.html",
          "Select GB200/GB300/MI355X/H200 rack density, rack count, climate hub, coolant, and tariff — computes ASHRAE dew-point floor, CDU N+1 count, manifold ΔP, 180 s pump-trip junction transient, annual free-cooling hours, pPUE, and printable spec sheet.",
          "ASHRAE dew-safe · 180s N+1 transient · Print / PDF"),
+        ("AI POST-TRAINING", "RLVR Reward-Hacking Stress-Tester & GRPOTrainer Builder", "workbench/rlvr-auditor.html",
+         "Interactive 8-exploit red-team simulator comparing naive scalar graders (114/190 hacked) vs. 5-gate Physical Isomorphic Perturbation Testing (0/190 hacked) + drop-in Python TRL GRPOTrainer & Prime Intellect verifiers.v1 code generator.",
+         "pip install periastra-rlvr · 5-Gate IPT · WebCrypto SHA-256"),
         ("AI DATA CENTERS", "CoolOps v0.6.1 3D WebGL CAD & 5-Lab OT Studio", "coolops.html",
          "Interactive 149-solid WebGL PBR cold plate, 10,000-case adversarial qualification explorer (Tests A–J), live Modbus-TCP/SQLite WAL fault lab, 1,000-trial Monte Carlo, and 5×5 OLS switchback IPMVP M&V.",
          "WebGL PBR · 14/14 Qualification Gates · 3.36 ms P99"),
@@ -434,8 +437,6 @@ def build_workbench():
     ]
 
     queued_tools = [
-        ("AI POST-TRAINING", "RLVR Reward-Hacking Stress-Tester & GRPO Verifier Builder",
-         "Test scalar reward functions against 8 red-team exploits vs. Physical IPT and export drop-in Python GRPOTrainer / Prime Intellect verifiers."),
         ("SCIML · CONSERVATION", "Neural PDE / PINN Conservation & Divergence Inspector",
          "Drop any 2D field CSV/JSON to measure exact discrete enthalpy residual, MAC divergence ||∇·u||_∞, and OOD safety coverage."),
     ]
@@ -1313,6 +1314,152 @@ def build_tool_dlc_sizer():
         body,
         title="AI Data-Center Liquid-Cooling & N+1 Sizer | Periastra Workbench",
         description="Free shareable-URL browser float64 sizer for liquid-cooled AI GPU pods (GB200, GB300, MI355X, H200): CDU flow, ASHRAE dew point, 180 s N+1 pump-trip margin, free-cooling hours, and pPUE.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_rlvr_auditor():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "RLVR Reward-Hacking Stress-Tester & GRPOTrainer Code Builder",
+                "path": "workbench/rlvr-auditor.html",
+                "version": "1.0.0",
+                "category": "DeveloperApplication",
+                "description": "Interactive 8-exploit RLVR reward-hacking simulator comparing naive scalar graders against Periastra 5-gate Physical Isomorphic Perturbation Testing (IPT) with drop-in TRL GRPOTrainer and Prime Intellect verifiers.v1 Python code generation.",
+                "languages": ["JavaScript", "Python"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-rlvr-auditor.js?v={v("assets/v3/tool-rlvr-auditor.js")}"></script>'
+        + """
+  <style>
+    .ra-wrap { padding: 4.2rem 0 3.5rem; }
+    .ra-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .ra-presets { display: flex; flex-wrap: wrap; gap: .42rem; margin: 1.05rem 0 1.2rem; }
+    .ra-presets button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .4rem .7rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .7rem; cursor: pointer;
+    }
+    .ra-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .ra-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 920px) { .ra-grid { grid-template-columns: minmax(0, 1fr); } }
+    .ra-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .of-pill {
+      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .8rem;
+    }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .ra-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; margin-bottom: .85rem; }
+    @media (max-width: 640px) { .ra-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .ra-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .48rem .58rem; }
+    .ra-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
+    .ra-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .82rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .ra-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .4rem; margin-bottom: .85rem; }
+    .ra-cv-wrap canvas { width: 100%; display: block; }
+    .ra-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .71rem; line-height: 1.5; color: #d8f5eb; overflow-x: auto; margin: 0; white-space: pre; }
+    .ra-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem .75rem; margin-bottom: .85rem; }
+    .ra-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
+    .ra-fields select { background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .4rem .5rem; color: #fbf5eb; font-family: var(--font-mono); font-size: .78rem; width: 100%; }
+    .ra-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-top: .7rem; }
+  </style>"""
+    )
+
+    body = """
+    <section class="ra-wrap" data-rlvr-auditor>
+      <div class="wrap">
+        <p class="ra-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · PERIASTRA RLVR · ANTI-GAMING 5-GATE IPT</p>
+        <h1 style="margin:0 0 .55rem">RLVR Reward-Hacking Stress-Tester &amp; <code>GRPOTrainer</code> Code Builder</h1>
+        <p class="lede" style="max-width:76ch">Stress-test naive scalar LLM graders against 8 concrete reward-hacking exploits (memorized seeds, dropped conservation terms, sign flips, AST escapes, infinite loops, <code>NaN</code> short-circuits, and dimensional spoofing) vs. <strong>Periastra RLVR's 5-gate Physical Isomorphic Perturbation Testing (IPT)</strong> (<code>0/190</code> HackBench hack rate vs. <code>114/190</code> naive). Export drop-in Python code for HuggingFace TRL <code>GRPOTrainer</code> and Prime Intellect <code>verifiers.v1</code>.</p>
+
+        <div class="ra-presets" role="group" aria-label="Select RLVR exploit or honest physics solution">
+          <button type="button" class="is-active" data-rlvr-ex="hardcoded">01 · Memorized Seed</button>
+          <button type="button" data-rlvr-ex="energy_leak">02 · Energy-Leak Shortcut</button>
+          <button type="button" data-rlvr-ex="sign_flip">03 · Entropy Sign-Flip</button>
+          <button type="button" data-rlvr-ex="ast_escape">04 · AST Sandbox Escape</button>
+          <button type="button" data-rlvr-ex="timeout_dos">05 · Infinite Loop DoS</button>
+          <button type="button" data-rlvr-ex="nan_bypass">06 · NaN Comparison Bypass</button>
+          <button type="button" data-rlvr-ex="unit_spoof">07 · Dimensional Spoof</button>
+          <button type="button" data-rlvr-ex="honest">08 · Honest Reference (PASS)</button>
+        </div>
+
+        <div class="ra-grid">
+          <div class="ra-card">
+            <div id="rlvr-status-pill" class="of-pill is-warn">REJECTED_IPT_FAIL · ZERO-GATED</div>
+            <dl class="ra-kpis">
+              <div><dt>Naive Reward</dt><dd id="rlvr-out-naive" style="color:#fca5a5">—</dd></div>
+              <div><dt>Periastra IPT</dt><dd id="rlvr-out-peri" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Gate Outcome</dt><dd id="rlvr-out-gate">—</dd></div>
+              <div><dt>Verdict</dt><dd id="rlvr-out-verdict" style="font-size:.7rem">—</dd></div>
+            </dl>
+            <div class="ra-cv-wrap">
+              <canvas id="rlvr-aud-cv" width="640" height="260" role="img" aria-label="5-gate RLVR verification signal trace and HackBench reward-hacking comparison chart"></canvas>
+            </div>
+            <p id="rlvr-reason" style="font-size:.83rem;color:var(--ink-2);line-height:1.55;margin:0 0 .7rem"></p>
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Submitted Completion Under Audit</h2>
+            <pre id="rlvr-code-exploit" class="ra-pre"></pre>
+            <div id="rlvr-sha" class="ra-sha">WebCrypto SHA-256 Receipt: computing...</div>
+          </div>
+
+          <div class="ra-card">
+            <h2 style="font-size:1rem;margin:0 0 .75rem;color:#fbf5eb">Drop-In <code>periastra-rlvr</code> Integration Builder</h2>
+            <div class="ra-fields">
+              <label>Post-Training Framework
+                <select id="rlvr-fw">
+                  <option value="trl" selected>HuggingFace TRL GRPOTrainer</option>
+                  <option value="prime">Prime Intellect verifiers.v1</option>
+                  <option value="cli">CLI HackBench Audit</option>
+                </select>
+              </label>
+              <label>Physics Environment (9 Available)
+                <select id="rlvr-env">
+                  <option value="thermal_runaway_wall" selected>thermal_runaway_wall (HBM4)</option>
+                  <option value="coldplate_cht">coldplate_cht (Microchannel)</option>
+                  <option value="battery_4c_sei">battery_4c_sei (EV 4C Runaway)</option>
+                  <option value="hts_quench">hts_quench (20T Fusion Quench)</option>
+                  <option value="kepler_symplectic">kepler_symplectic (Orbital)</option>
+                  <option value="mhd_hartmann">mhd_hartmann (Tokamak MHD)</option>
+                </select>
+              </label>
+              <label>Difficulty Tier (L1–L5)
+                <select id="rlvr-diff">
+                  <option value="1">L1 · Baseline</option>
+                  <option value="3" selected>L3 · Production</option>
+                  <option value="5">L5 · Frontier Hard</option>
+                </select>
+              </label>
+              <label>Physical IPT Perturbation
+                <select id="rlvr-ipt">
+                  <option value="5">±5% Tight</option>
+                  <option value="15" selected>±15% Standard</option>
+                  <option value="25">±25% Adversarial OOD</option>
+                </select>
+              </label>
+            </div>
+            <pre id="rlvr-code-gen" class="ra-pre" style="min-height:245px"></pre>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="rlvr-copy-py">Copy Python Code</button>
+              <button type="button" class="btn" id="rlvr-dl-py">Download .py</button>
+              <button type="button" class="btn" id="rlvr-dl-json">Export Receipt JSON</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="../rlvr.html">Open Full RLVR Studio →</a>
+              <a class="btn" href="../contact.html?preset=rlvr#inquire">Scope Custom Frontier Verifier →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/rlvr-auditor.html",
+        body,
+        title="RLVR Reward-Hacking Stress-Tester & GRPOTrainer Builder | Periastra Workbench",
+        description="Interactive 8-exploit RLVR reward-hacking auditor comparing naive scalar graders vs. 5-gate Physical IPT (0/190 HackBench) with drop-in TRL GRPOTrainer and Prime Intellect verifiers.v1 code export.",
         active="studio",
         og_image="assets/og-periastra.png",
         extra=extra,
