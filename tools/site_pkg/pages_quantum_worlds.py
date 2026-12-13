@@ -870,7 +870,7 @@ def build_quantum_lab():
           <h2 id="h-arch"><span class="num">IV.</span> Architectural Principles &amp; Numerical Guarantees</h2>
           <div class="qc-sec-meta">
             <span class="qc-lvl l3">Shared Solver Standard</span>
-            <span class="qc-badge">Structure-Preserving Stencils · IFT Adjoints · Honest OOD Gates</span>
+            <span class="qc-badge">Structure-Preserving Stencils · IFT Adjoints · Certified OOD Gates</span>
           </div>
         </div>
         <p class="lede" style="max-width:56rem">Every solver family and neural operator in Periastra Labs adheres to four non-negotiable engineering invariants.</p>

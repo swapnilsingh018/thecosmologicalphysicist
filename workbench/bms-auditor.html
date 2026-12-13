@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en" data-root-prefix="../" data-search-index="../assets/v3/search-index.json?v=6d446cf0">
+<html lang="en" data-root-prefix="../" data-search-index="../assets/v3/search-index.json?v=377c871b">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>BMS &amp; Liquid-Cooling Telemetry First-Law &amp; Fouling Auditor | Periastra Workbench</title>
+  <title>BMS &amp; Liquid-Cooling First-Law Conservation &amp; Fouling Diagnostics | Periastra Workbench</title>
   <meta name="description" content="Free air-gapped browser float64 CSV auditor for liquid-cooled AI data centers: PG25 First-Law closure, live dew-point margins, swapped RTD / stuck sensor / flow-loss detection, biofouling RUL, and WebCrypto SHA-256 reports.">
   <meta name="author" content="Swapnil Kumar Singh">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -13,16 +13,16 @@
   <link rel="canonical" href="https://www.swapnilsingh.co.in/workbench/bms-auditor.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Swapnil Kumar Singh">
-  <meta property="og:title" content="BMS &amp; Liquid-Cooling Telemetry First-Law &amp; Fouling Auditor | Periastra Workbench">
+  <meta property="og:title" content="BMS &amp; Liquid-Cooling First-Law Conservation &amp; Fouling Diagnostics | Periastra Workbench">
   <meta property="og:description" content="Free air-gapped browser float64 CSV auditor for liquid-cooled AI data centers: PG25 First-Law closure, live dew-point margins, swapped RTD / stuck sensor / flow-loss detection, biofouling RUL, and WebCrypto SHA-256 reports.">
   <meta property="og:url" content="https://www.swapnilsingh.co.in/workbench/bms-auditor.html">
   <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="BMS &amp; Liquid-Cooling Telemetry First-Law &amp; Fouling Auditor | Periastra Workbench">
+  <meta property="og:image:alt" content="BMS &amp; Liquid-Cooling First-Law Conservation &amp; Fouling Diagnostics | Periastra Workbench">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="BMS &amp; Liquid-Cooling Telemetry First-Law &amp; Fouling Auditor | Periastra Workbench">
+  <meta name="twitter:title" content="BMS &amp; Liquid-Cooling First-Law Conservation &amp; Fouling Diagnostics | Periastra Workbench">
   <meta name="twitter:description" content="Free air-gapped browser float64 CSV auditor for liquid-cooled AI data centers: PG25 First-Law closure, live dew-point margins, swapped RTD / stuck sensor / flow-loss detection, biofouling RUL, and WebCrypto SHA-256 reports.">
   <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
   <link rel="me" href="https://inspirehep.net/authors/2052015">
@@ -102,8 +102,8 @@
     <section class="bms-wrap" data-bms-auditor>
       <div class="wrap">
         <p class="bms-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · PERIASTRA COOLOPS v0.8.0 · READ-ONLY ADVISORY</p>
-        <h1 style="margin:0 0 .55rem">BMS / Liquid-Cooling Telemetry First-Law &amp; Fouling Auditor</h1>
-        <p class="lede" style="max-width:76ch">Drop a local direct-liquid-cooling rack CSV (or inspect 5 built-in <code>Periastra CoolOps</code> scenarios) to audit PG25 First-Law closure <code>Q_cool = &dot;m c_p &Delta;T</code> vs. <code>P_IT</code>, live Alduchov–Eskridge dew-point margins, swapped RTDs, frozen sensors, flow loss, &deg;F/bar unit corruption, and Theil–Sen <strong>Days-to-Thermal-Wall</strong> RUL. 100% browser-local <code>float64</code> — zero server upload; <code>physical_facility_validated: false</code>.</p>
+        <h1 style="margin:0 0 .55rem">BMS &amp; Liquid-Cooling First-Law Conservation &amp; Fouling Diagnostics</h1>
+        <p class="lede" style="max-width:76ch">Load a local direct-liquid-cooling rack CSV (or inspect 5 built-in <code>Periastra CoolOps</code> scenarios) to verify PG25 First-Law enthalpy closure <code>Q_cool = &dot;m c_p &Delta;T</code> vs. <code>P_IT</code>, live Alduchov–Eskridge dew-point margins, swapped RTDs, frozen sensors, flow loss, &deg;F/bar unit corruption, and Theil–Sen <strong>Days-to-Thermal-Wall</strong> RUL. 100% browser-local <code>float64</code> — zero server upload; <code>physical_facility_validated: false</code>.</p>
 
         <div class="bms-presets" role="group" aria-label="Load liquid-cooling telemetry audit presets">
           <button type="button" class="is-active" data-bms-preset="healthy">Healthy 120 kW GB200 Rack</button>
@@ -117,7 +117,7 @@
           <div class="bms-card">
             <h2 style="font-size:1rem;margin:0 0 .75rem;color:#fbf5eb">Local Rack Telemetry CSV (Air-Gapped)</h2>
             <div id="bms-drop" class="of-drop">
-              <p>Drag &amp; drop a rack telemetry CSV here, or select a local file.</p>
+              <p>Select a local rack telemetry CSV file for client-side evaluation.</p>
               <label for="bms-file" class="sr-only">Choose local rack CSV telemetry file</label>
               <input id="bms-file" type="file" accept=".csv,.txt">
               <p id="bms-filename" class="of-fname">Preset: Healthy 120 kW GB200 Rack (48 hourly rows)</p>
@@ -167,7 +167,7 @@
         <a class="email" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
       </div>
       <div><h3>Navigation</h3><ul><li><a href="../research.html">All Research & Publications</a></li><li><a href="../lab.html">Periastra Labs</a></li><li><a href="../essays.html">Technical Essays</a></li><li><a href="../about.html">About</a></li><li><a href="../contact.html">Contact & Advisory</a></li><li><a href="../private.html">PI & Client Dossier</a></li></ul></div>
-      <div><h3>Periastra Labs</h3><ul><li><a href="../studio.html">Periastra Studio (Live IDE)</a></li><li><a href="../workbench.html">Air-Gapped Workbench (23 Tools)</a></li><li><a href="../diligence.html">3-Min Due-Diligence Room</a></li><li><a href="../coolops.html">Periastra CoolOps AI-DC</a></li><li><a href="../lawbench.html">Periastra Guard &amp; LawBench</a></li><li><a href="../quantum-cfd-ml.html">Cryo-TPMS CFD × PC-UFNO</a></li><li><a href="../fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a></li><li><a href="../quantum-worlds.html">Quantum Worlds (QM → QG)</a></li></ul></div>
+      <div><h3>Periastra Labs</h3><ul><li><a href="../studio.html">Periastra Studio (Live IDE)</a></li><li><a href="../workbench.html">Air-Gapped Workbench (24 Tools)</a></li><li><a href="../diligence.html">Technical Verification Dossier</a></li><li><a href="../coolops.html">Periastra CoolOps AI-DC</a></li><li><a href="../lawbench.html">Periastra Guard &amp; LawBench</a></li><li><a href="../quantum-cfd-ml.html">Cryo-TPMS CFD × PC-UFNO</a></li><li><a href="../fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a></li><li><a href="../quantum-worlds.html">Quantum Worlds (QM → QG)</a></li></ul></div>
       <div><h3>Profiles</h3><ul><li><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></li><li><a href="https://arxiv.org/search/?searchtype=author&amp;query=Singh%2C+Swapnil+Kumar">arXiv</a></li><li><a href="https://orcid.org/0000-0003-1317-4563">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">Google Scholar</a></li><li><a href="https://github.com/swapnilsingh018">GitHub</a></li><li><a href="https://www.linkedin.com/in/swapnilsingh018">LinkedIn</a></li></ul></div>
     </div>
     <div class="wrap bottom">

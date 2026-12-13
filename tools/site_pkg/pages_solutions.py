@@ -19,7 +19,7 @@ def build_solutions():
     tracks = [
         ("Simulation Assurance", "Full verification report", "OpenFOAM &amp; FEA Convergence Assurance",
          "For thermal, structural, and hardware teams losing weeks to diverging meshes, suspect turbulence wall functions, or unphysical heat leakage.",
-         ["Full mesh-independence & Grid Convergence Index (GCI) proof", "Discrete energy & mass residual certification (< 10⁻⁶ / < 10⁻⁸)", "y+ boundary-layer & coupled CHT solver audit (RANS SST k-ω)", "Reproducible solver patches + automated regression suite"],
+         ["Full mesh-independence & Grid Convergence Index (GCI) proof", "Discrete energy & mass residual certification (< 10⁻⁶ / < 10⁻⁸)", "y+ boundary-layer & coupled CHT solver verification (RANS SST k-ω)", "Reproducible solver patches + automated regression suite"],
          "Impact: Prevents €50k–€250k+ hardware respins and removes weeks of pre-prototype solver debug.",
          "contact.html?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=Interested%20in%20OpenFOAM%20%2F%20FEA%20Verification%20and%20Convergence%20Assurance.#inquire"),
         ("Surrogate Systems", "Full codebase delivery", "Cold Plate & Battery Thermal Digital Twin + POD Surrogate",
@@ -33,9 +33,9 @@ def build_solutions():
          "Uptime protection: Recovers hidden degradation within 95% credible bounds across >90% of blind fault scenarios.",
          "contact.html?area=Bayesian%20modelling%20or%20data%20analysis&timeline=Within%202%20weeks&summary=Interested%20in%20Bayesian%20Calibration%20and%20Sensor%20Fault%20Inversion.#inquire"),
         ("AI Labs &amp; Frontier R&amp;D", "Deterministic graders", "Custom Scientific AI &amp; Frontier Physics Benchmark Suites",
-         "Designed for reasoning-model post-training teams and deep-tech R&amp;D requiring auditable derivations, symbolic verification, and executable C++/Python graders.",
+         "Designed for reasoning-model post-training teams and deep-tech R&amp;D requiring verifiable derivations, symbolic verification, and executable C++/Python graders.",
          ["Graduate PDE, QFT, GR, and cosmology verification tasks", "Arbitrary-precision symbolic cross-checks & CI-ready unit tests", "Nonlinear dispersive, acoustic, and coupled soliton benchmarks", "Adversarial rubric design catching silent gauge & sign drift"],
-         "Audit guarantee: Every analytical derivation and numerical residual is verified to machine precision.",
+         "Verification guarantee: Every analytical derivation and numerical residual is verified to machine precision.",
          "contact.html?area=AI%20evaluation%20and%20benchmark%20authoring&timeline=Within%202%20weeks&summary=Interested%20in%20Custom%20Physics%20SciML%20or%20Frontier%20Physics%20Benchmark%20work.#inquire"),
     ]
     pkg_html = ""
@@ -361,7 +361,7 @@ def build_solutions():
           <h2 id="h-matrix">Commercial Outcomes &amp; Quantified Client Case Matrix</h2>
           <span class="sol-sec-tag">Periastra PNN · Periastra RLVR · Periastra Guard</span>
         </div>
-        <p class="sol-intro">Measured failure elimination across hardware engineering, thermal-fluid simulation, and frontier AI post-training. Every figure below is audited in-repo against baseline MLPs, Soft-PINNs, and naive graders with reproducible test suites.</p>
+        <p class="sol-intro">Measured failure elimination across hardware engineering, thermal-fluid simulation, and frontier AI post-training. Every figure below is verified in-repository against baseline MLPs, Soft-PINNs, and naive graders with reproducible test suites.</p>
         <ul class="sol-matrix-grid">
           <li class="sol-matrix-card">
             <div>
@@ -389,7 +389,7 @@ def build_solutions():
               <dl class="sol-matrix-kpis">
                 <div><dt>RLVR Hack Bypass</dt><dd class="is-gold">0 / 190 (0.0%)</dd></div>
                 <div><dt>Naive Grader Fooled</dt><dd class="is-risk">114 / 190 (60.0%)</dd></div>
-                <div><dt>Honest Reference Pass</dt><dd class="is-gold">90 / 90 (100%)</dd></div>
+                <div><dt>Reference Solver Pass</dt><dd class="is-gold">90 / 90 (100%)</dd></div>
                 <div><dt>CPU Throughput</dt><dd>447.6 /s mean (1,236.6 /s peak)</dd></div>
               </dl>
               <p class="sol-matrix-outcome">Stops Goodhart reward-hacking collapse across 9 procedurally infinite physics &amp; engineering environments, protecting multi-node GPU post-training budgets with SHA-256 receipts.</p>
@@ -410,7 +410,7 @@ def build_solutions():
                 <div><dt>2D MAC Divergence</dt><dd class="is-gold">2.7&times;10<sup>&minus;17</sup></dd></div>
                 <div><dt>OOD Escalation Recall</dt><dd>100.0% (94.7% ID cert)</dd></div>
               </dl>
-              <p class="sol-matrix-outcome">Drop-in double-precision conservation projector and Mahalanobis/conformal firewall that wraps existing neural surrogates and emits cryptographic SHA-256 audit receipts.</p>
+              <p class="sol-matrix-outcome">Drop-in double-precision conservation projector and Mahalanobis/conformal firewall that wraps existing neural surrogates and emits cryptographic SHA-256 verification certificates.</p>
             </div>
             <div class="actions" style="margin-top:.25rem">
               <a class="btn btn-primary" href="contact.html?area=Scientific%20machine%20learning&amp;timeline=Within%202%20weeks&amp;summary=Integrating%20Periastra%20Guard%20conservation%20runtime%20into%20our%20production%20ML%20pipeline.#inquire">Scope Guard Runtime</a>
@@ -470,12 +470,12 @@ def build_solutions():
       <section class="section" aria-labelledby="h-pil">
         <div class="sol-sec-head">
           <h2 id="h-pil">Verified Physics vs. Unconstrained Surrogates</h2>
-          <span class="sol-sec-tag">Audited residuals, GCI bounds, and credible intervals</span>
+          <span class="sol-sec-tag">Verified residuals, GCI bounds, and credible intervals</span>
         </div>
         <ul class="sol-pillars">
           <li><div class="big-num">0.057%</div> <h3>Energy-Conserved AI</h3> <p>Global flux projection eliminates the 3.27%+ energy violation seen in standard black-box PyTorch/PINN surrogates on unseen extreme loads.</p></li>
           <li><div class="big-num">0.49%</div><h3>Verified Grid Convergence</h3><p>Every CFD &amp; FEA deliverable ships with multi-grid Richardson GCI bounds and strict residual budgets before any design decision relies on it.</p></li>
-          <li><div class="big-num">91.7%</div><h3>Calibrated Uncertainty</h3><p>Bayesian MCMC inversion quantifies TIM delamination and microchannel fouling within honest 95% credible intervals instead of deterministic guesses.</p></li>
+          <li><div class="big-num">91.7%</div><h3>Calibrated Uncertainty</h3><p>Bayesian MCMC inversion quantifies TIM delamination and microchannel fouling within calibrated 95% credible intervals instead of deterministic guesses.</p></li>
         </ul>
       </section>
 
@@ -516,7 +516,7 @@ def build_solutions():
         <ul class="sol-pillars">
           <li><div class="big-num">0 / 190</div><h3>Anti-Gaming 5-Gate RLVR</h3><p>AST sandboxing, isolated <code>python -I</code> subprocesses, conservation zero-gates, and Buckingham-Π Physical IPT reduce reward-hacking bypasses from 60.0% to 0.0% at 448/s CPU throughput.</p></li>
           <li><div class="big-num">Exact</div><h3>Symbolic-to-Numerical Verification</h3><p>Analytical closed forms cross-checked numerically to arbitrary precision alongside finite-difference / RK4 / FVM unit tests so graders run deterministically in CI.</p></li>
-          <li><div class="big-num">R-hat &le; 1.01</div><h3>Published Audit Discipline</h3><p>Full-stack execution across theoretical derivations, automated benchmark harnesses, and statistical convergence diagnostics aligned with peer-review standards.</p></li>
+          <li><div class="big-num">R-hat &le; 1.01</div><h3>Reproducible Verification Discipline</h3><p>Full-stack execution across theoretical derivations, automated benchmark harnesses, and statistical convergence diagnostics aligned with peer-review standards.</p></li>
         </ul>
         <div class="actions" style="margin-top:1.35rem">
           <a class="btn btn-primary" href="rlvr.html">Open Periastra RLVR Studio</a>
@@ -534,12 +534,12 @@ def build_solutions():
           <div class="sol-spec-head" role="tablist" aria-label="Deliverable verification specimens">
             <button class="sol-spec-tab" type="button" role="tab" aria-selected="true" data-spec-tab="gci">OpenFOAM GCI Gate</button>
             <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="pod">Conserved POD Layer</button>
-            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="mcmc">Bayesian Fault Audit</button>
+            <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="mcmc">Bayesian Fault Identification</button>
             <button class="sol-spec-tab" type="button" role="tab" aria-selected="false" data-spec-tab="grader">Symbolic AI Grader</button>
           </div>
           <div class="sol-spec-body" role="tabpanel">
             <div class="sol-spec-meta">
-              <h3 data-spec-title>Signed OpenFOAM / FVM Mesh Independence &amp; Energy Audit</h3>
+              <h3 data-spec-title>Signed OpenFOAM / FVM Mesh Independence &amp; Conservation Study</h3>
               <p data-spec-desc>Every CFD/CHT delivery includes multi-grid Richardson GCI bounds and discrete conservation certification so teams never rely on under-resolved meshes.</p>
               <ul class="sol-spec-checks" data-spec-checks>
                 <li>Three-grid refinement (48x48 -&gt; 96x96 -&gt; 192x192) with GCI &lt; 0.5%</li>

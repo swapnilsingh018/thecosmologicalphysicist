@@ -211,7 +211,7 @@ def build_gpu_datacenter_physics():
         </figure>
         <figure class="bench-fig" style="margin-top:1.5rem">
           <img src="assets/figures/dc-field-physics.png?v={v('assets/figures/dc-field-physics.png')}" width="2288" height="1672" loading="lazy" alt="Four-panel spatial comparison showing uniform memory thermal runaway at 156.2 C versus DiffCool-3D co-designed temperature field with coolant streamlines, carved porosity, and optimal copper TSV distribution">
-          <figcaption>Spatial physics audit (<code>40 × 40 mm</code> channel plane): adjoint optimization lowers downstream hot-spot impedance by channeling high-permeability flow lanes (Panel 3) into a convective impingement plume while raising copper TSV fill fraction up to ~34% directly under downstream memory hotspots (Panel 4).</figcaption>
+          <figcaption>Spatial conservation verification (<code>40 × 40 mm</code> channel plane): adjoint optimization lowers downstream hot-spot impedance by channeling high-permeability flow lanes (Panel 3) into a convective impingement plume while raising copper TSV fill fraction up to ~34% directly under downstream memory hotspots (Panel 4).</figcaption>
         </figure>
         <div class="qc-table-wrap">
           <table class="qc-table">
@@ -258,7 +258,7 @@ def build_gpu_datacenter_physics():
             <span class="qc-badge">T_mem GCI = {gci_m['gci_fine_pct']:.2f}% · Pump GCI = {gci_p['gci_fine_pct']:.2f}%</span>
           </div>
         </div>
-        <p class="lede" style="max-width:58rem">Every differential operator is audited against analytical and finite-difference references prior to design optimization: uniform Darcy pressure recovers exact <code>0.00</code> relative error (energy conservation residual <code>{ver['analytical_energy_rel_err']:.2e}</code>), 3-grid Richardson extrapolation confirms monotonic convergence with <strong>{gci_m['gci_fine_pct']:.2f}% fine GCI</strong>, and O(1)-memory Implicit Function Theorem (IFT) adjoints match central finite differences to <strong>{adj['max_rel_err_eps']:.2e}</strong> across porosity and <strong>{adj['max_rel_err_phi']:.2e}</strong> across 3D TSV density—computed in <strong>{adj['single_backward_ms']:.1f} ms</strong> vs an estimated <strong>{adj['full_fd_estimated_s']:.1f} s</strong> for naive finite differencing.</p>
+        <p class="lede" style="max-width:58rem">Every differential operator is verified against analytical and finite-difference references prior to design optimization: uniform Darcy pressure recovers exact <code>0.00</code> relative error (energy conservation residual <code>{ver['analytical_energy_rel_err']:.2e}</code>), 3-grid Richardson extrapolation confirms monotonic convergence with <strong>{gci_m['gci_fine_pct']:.2f}% fine GCI</strong>, and O(1)-memory Implicit Function Theorem (IFT) adjoints match central finite differences to <strong>{adj['max_rel_err_eps']:.2e}</strong> across porosity and <strong>{adj['max_rel_err_phi']:.2e}</strong> across 3D TSV density—computed in <strong>{adj['single_backward_ms']:.1f} ms</strong> vs an estimated <strong>{adj['full_fd_estimated_s']:.1f} s</strong> for naive finite differencing.</p>
         <div class="qc-dual-tables">
           <div class="qc-table-wrap">
             <table class="qc-table">
@@ -291,7 +291,7 @@ def build_gpu_datacenter_physics():
         <p class="lede" style="max-width:58rem">Trained on 60 coupled 32×32 FVM fields (tested across 16 unseen ID and 16 high-power starved-pump OOD regimes), our <code>PhysicsConstrainedDCNO</code> enforces global First-Law exit enthalpy balance to <strong>{dcno['id']['enthalpy_rel_err_pct']:.2e}%</strong> (over 10⁶× tighter than an unconstrained baseline CNN violating energy balance by {cnn['id']['enthalpy_rel_err_pct']:.1f}%) while accelerating inference {sci['speedup_vs_fvm']:.0f}× on single-node CPU tensors—with a fail-closed 5D Mahalanobis Trust Gate flagging 100.0% of severe thermal-runaway OOD inputs.</p>
         <figure class="bench-fig" style="margin-top:1.75rem">
           <img src="assets/figures/dc-sciml-verification.png?v={v('assets/figures/dc-sciml-verification.png')}" width="2288" height="902" loading="lazy" alt="Three-grid Roache mesh convergence and log-scale first-law enthalpy conservation error comparing PhysicsConstrainedDCNO vs Black-Box CNN">
-          <figcaption>Measured audit from <code>gpu-datacenter/data/verification.json</code> &amp; <code>sciml_benchmark.json</code>: sub-0.5% continuum discretization error alongside hard exit-enthalpy invariance (<code>5.4e-6%</code> ID, <code>7.4e-6%</code> OOD).</figcaption>
+          <figcaption>Empirical verification from <code>gpu-datacenter/data/verification.json</code> &amp; <code>sciml_benchmark.json</code>: sub-0.5% continuum discretization error alongside hard exit-enthalpy invariance (<code>5.4e-6%</code> ID, <code>7.4e-6%</code> OOD).</figcaption>
         </figure>
         <div class="qc-table-wrap">
           <table class="qc-table">
@@ -341,7 +341,7 @@ def build_gpu_datacenter_physics():
             <span class="qc-vault-tag">Co-Design Pareto &amp; 32-Hi Harness (.py)</span>
             <span class="qc-vault-tag">Adjoint vs FD &amp; Conservation Suite (.py)</span>
             <span class="qc-vault-tag">Architecture &amp; Reproduction Guide (.md)</span>
-            <span class="qc-vault-tag">Solved FVM Tensors &amp; Audits (4 × .json)</span>
+            <span class="qc-vault-tag">Solved FVM Tensors &amp; Verification Records (4 × .json)</span>
           </div>
           <form class="private-form" data-dc-vault-form autocomplete="off" style="margin-top:1.35rem">
             <label for="dc-pw">Access passphrase</label>

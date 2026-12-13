@@ -127,7 +127,7 @@ def build_essays():
         <ul class="essay-grid">{cards}</ul>
       </section>
     </div>
-    {cta_band("Want to discuss a solver architecture or physics problem?", "Available for principal R&D, physics-constrained neural operators, and verifiable engineering audits.")}"""
+    {cta_band("Want to discuss a solver architecture or physics problem?", "Available for principal R&D, physics-constrained neural operators, and verifiable numerical engineering studies.")}"""
 
     page(
         "essays.html",
@@ -163,7 +163,7 @@ def build_essays():
               "../",
               "Production Implementation · Periastra PNN & Periastra Guard",
               "Deploy This Conservation Barrier via Periastra PNN & Guard",
-              "The First-Law projection and regularized Mahalanobis trust gate above ship as Apache-2.0 software: Periastra PNN (0 / 200 unsafe clearances vs 43 / 200 for Soft-PINNs, 7.60×10⁻¹⁵ max error) and Periastra Guard (646 FVM runs audited, 1.26×10⁻¹³% max thermal leak).",
+              "The First-Law projection and regularized Mahalanobis trust gate above ship as Apache-2.0 software: Periastra PNN (0 / 200 unsafe clearances vs 43 / 200 for Soft-PINNs, 7.60×10⁻¹⁵ max error) and Periastra Guard (646 FVM runs verified, 1.26×10⁻¹³% max thermal leak).",
               [("../pnn.html", "Periastra PNN Workbench →"), ("../lawbench.html", "Periastra Guard & LawBench →"), ("../services.html#architecture-matrix", "Buyer Architecture Matrix →")],
               "Scope PNN Surrogate Sprint →",
               "../contact.html?preset=pnn#inquire",
@@ -235,7 +235,7 @@ def build_essays():
               [("../coolops.html", "Periastra CoolOps Control Room →"), ("../gpu-datacenter-physics.html", "DiffCool-3D Monograph →"), ("../impact.html#case-matrix", "Commercial Impact Matrix →")],
               "Scope CoolOps / Thermal Sprint →",
               "../contact.html?preset=coolops#inquire",
-              "Scope CFD / FEA Audit",
+              "Scope CFD / FEA Verification",
               "../contact.html?preset=audit#inquire"
           )}
           <nav class="project-nav" aria-label="Essay navigation">
@@ -310,13 +310,13 @@ def build_essays():
           <p>In industrial CFD and multiphysics, the exact same pathology appears when teams decouple conjugate thermal-electrical or fluid-structure solvers sequentially: segregated Picard loops oscillate wildly or converge to phantom states right where the true coupled Jacobian approaches a fold. Monitoring the Schur-complement conditioning—and switching to coupled implicit adjoints or Newton-Krylov steps—prevents silent numerical collapse before hardware ever reaches tape-out.</p>
           {_essay_engine_bridge(
               "../",
-              "Verifiable Solvers & Anti-Gaming Evals · Periastra RLVR & CFD Audit",
+              "Verifiable Solvers & Anti-Gaming Evals · Periastra RLVR & CFD Verification",
               "Bring Stability-Wall Diagnostics & Physical IPT Verifiers to Your Stack",
-              "The same conservation and invariance checks govern both stiff solver audits (Richardson GCI & coupled adjoints) and Periastra RLVR—blocking 190 / 190 (0.0% hack rate) red-team exploits via AST, python -I, and Physical IPT gates.",
+              "The same conservation and invariance checks govern both stiff solver verification studies (Richardson GCI & coupled adjoints) and Periastra RLVR—blocking 190 / 190 (0.0% hack rate) red-team exploits via AST, python -I, and Physical IPT gates.",
               [("../rlvr.html", "Periastra RLVR Studio →"), ("../lawbench.html", "Periastra Guard →"), ("../services.html#architecture-matrix", "Compare All Sprints →")],
               "Scope Frontier RLVR Suite →",
               "../contact.html?preset=rlvr#inquire",
-              "Scope Solver Audit",
+              "Scope Solver Verification",
               "../contact.html?preset=audit#inquire"
           )}
           <nav class="project-nav" aria-label="Essay navigation">

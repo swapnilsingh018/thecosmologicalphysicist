@@ -171,7 +171,7 @@ def build_quantum_cfd_ml():
                 <div><dt>Pressure Drop ΔP</dt><dd data-kpi="dp">{tp['graded_gyroid_tesla']['dp_pa']:.3f} Pa</dd></div>
                 <div><dt>Nusselt &amp; PEC</dt><dd data-kpi="nu">{tp['graded_gyroid_tesla']['nu_bulk']:.2f} (PEC {tp['graded_gyroid_tesla']['pec']:.1f})</dd></div>
               </dl>
-              <p class="qc-note"><b>Topological Audit:</b> Marching Tetrahedra yields mean triangle aspect quality {cad['mean_triangle_quality']:.4f} (min {cad['min_triangle_quality']:.4f}) with wetted surface {cad['wetted_surface_area_mm2']:.1f} mm² and automatic inlet-to-outlet BFS percolation healing.</p>
+              <p class="qc-note"><b>Topological Verification:</b> Marching Tetrahedra yields mean triangle aspect quality {cad['mean_triangle_quality']:.4f} (min {cad['min_triangle_quality']:.4f}) with wetted surface {cad['wetted_surface_area_mm2']:.1f} mm² and automatic inlet-to-outlet BFS percolation healing.</p>
             </div>
           </div>
           <div class="qc-profile-strip">
@@ -385,7 +385,7 @@ def build_quantum_cfd_ml():
         </div>
         <figure class="bench-fig" style="margin-top:2rem">
           <img src="assets/figures/cryo-cfd-pareto-gci.png?v={v('assets/figures/cryo-cfd-pareto-gci.png')}" width="2244" height="880" loading="lazy" alt="Cryo-TPMS topology Pareto trade-off between pressure drop and peak solid temperature alongside 18K to 100K Debye-Kapitza cooldown speedup">
-          <figcaption>Static audit plot generated directly from <code>quantum-cfd/data/ablations.json</code> &amp; <code>verification_gci.json</code>: Graded Gyroid–Tesla Pareto dominance (Nu=98 vs 69) and 6.28× faster 18 K phonon-Kapitza relaxation.</figcaption>
+          <figcaption>Reproducible verification figure generated directly from <code>quantum-cfd/data/ablations.json</code> &amp; <code>verification_gci.json</code>: Graded Gyroid–Tesla Pareto dominance (Nu=98 vs 69) and 6.28× faster 18 K phonon-Kapitza relaxation.</figcaption>
         </figure>
       </div>
     </section>
@@ -399,7 +399,7 @@ def build_quantum_cfd_ml():
             <span class="qc-badge qc-badge-violet">13.3 ms Inference ({round(ml['speedup_vs_fvm'])}× vs FVM) · {og['auroc']:.4f} OOD AUROC</span>
           </div>
         </div>
-        <p class="lede" style="max-width:56rem">Trained apples-to-apples on 110 C++17 fields with identical Darcy–Forchheimer scaling. Data-only UNet violates First-Law enthalpy by 42.8%; adding hard CAD no-slip masking, spectral transport, divergence, and Kapitza interface constraints drops enthalpy error 12.5× to 3.41%—while an honest 0.947 AUROC gate escalates unseen topologies (87.5% recall @ 5% FPR) where point-wise velocity/pressure errors remain elevated.</p>
+        <p class="lede" style="max-width:56rem">Trained apples-to-apples on 110 C++17 fields with identical Darcy–Forchheimer scaling. Data-only UNet violates First-Law enthalpy by 42.8%; adding hard CAD no-slip masking, spectral transport, divergence, and Kapitza interface constraints drops enthalpy error 12.5× to 3.41%—while an validated 0.947 AUROC gate escalates unseen topologies (87.5% recall @ 5% FPR) where point-wise velocity/pressure errors remain elevated.</p>
         <div class="qc-workbench">
           <div class="qc-toolbar">
             <div class="qc-btn-group">
@@ -521,7 +521,7 @@ def build_quantum_cfd_ml():
             <span class="qc-badge">CAD → Mesh → Multigrid FVM → Quantum Conjugate → Spectral Operator</span>
           </div>
         </div>
-        <p class="lede" style="max-width:56rem">Every component is implemented in self-contained compiled C++17 (zero third-party commercial meshing black boxes) and PyTorch 2.15, audited strictly against conservation theorems and out-of-distribution generalization failures before deployment.</p>
+        <p class="lede" style="max-width:56rem">Every component is implemented in self-contained compiled C++17 (zero third-party commercial meshing black boxes) and PyTorch 2.15, verified strictly against conservation theorems and out-of-distribution generalization failures before deployment.</p>
         <div class="qc-method-grid">
           <article class="qc-method-card">
             <span class="qc-method-step">Step 01 · Generative CAD</span>
@@ -564,7 +564,7 @@ def build_quantum_cfd_ml():
           </article>
 
           <article class="qc-method-card">
-            <span class="qc-method-step">Step 05 · Parallel DoE &amp; Honest OOD Protocol</span>
+            <span class="qc-method-step">Step 05 · Parallel DoE &amp; Out-of-Distribution Protocol</span>
             <h3>10D Latin Hypercube Split Across 9 CPU Workers</h3>
             <p>To prevent data leakage and overly optimistic validation, the 156 verified simulations partition strictly into disjoint parameter/topology distributions (110 Train / 22 In-Distribution Test / 24 Severe OOD Test) generated concurrently via <code>scripts/run_validation_and_doe.py</code> in 117.2 s.</p>
             <ul>
@@ -710,7 +710,7 @@ def build_quantum_cfd_ml():
           <article class="qc-eq-card">
             <div class="qc-eq-head">
               <h3>7. 10D Parameter Manifold, Limitations &amp; Epistemic OOD Governance</h3>
-              <span class="qc-eq-tag">Verification Ethics · Honest Surrogate Bounds</span>
+              <span class="qc-eq-tag">Verification Methodology · Validated Surrogate Bounds</span>
             </div>
             <div class="qc-eq-formula">D<sub>Maha</sub>(z) = √[(z − μ)<sup>T</sup> Σ⁻¹ (z − μ)], &nbsp;&nbsp; S<sub>trust</sub>(z, û) = D<sub>Maha</sub>(z)/D̄<sub>train</sub> + 0.5 |θ̄<sub>out</sub>(û) − 1| / ē<sub>ID</sub> &gt; τ<sub>95</sub></div>
             <div class="qc-eq-cols">

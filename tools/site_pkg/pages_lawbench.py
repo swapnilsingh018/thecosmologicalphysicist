@@ -38,7 +38,7 @@ runtime = PhysicsFirewall(
     regime="cold_plate_cht",
 )
 
-# 3. Execute projected inference and verify SHA-256 audit receipt
+# 3. Execute projected inference and verify SHA-256 verification certificate
 res = runtime.predict(query_x, constraint_b=b_enthalpy)
 assert res.certificate.verify()"""
 
@@ -189,7 +189,7 @@ assert res.certificate.verify()"""
           </dl>
 
           <details class="lb-cert-box">
-            <summary>Cryptographic Audit Receipt (SHA-256 JSON) &amp; Integrity Verification</summary>
+            <summary>Cryptographic Verification Certificate (SHA-256 JSON) &amp; Integrity Verification</summary>
             <div class="lb-cert-bar">
               <span class="lb-badge" data-lb-cert-verify-badge data-state="certified">SHA-256 VERIFIED</span>
             </div>
@@ -273,7 +273,7 @@ assert res.certificate.verify()"""
           <div class="lb-arena-head" style="border-bottom:0;padding-bottom:0">
             <div>
               <h2 class="section-title" id="sweep-h">Unseen Corpus Conformal Replay (84 Held-Out Cases)</h2>
-              <p class="lb-sub" style="margin-top:.4rem">Streams held-out in-distribution and out-of-envelope operating points from the Thermal CHT, 18 K Cryo-TPMS, and 10 T Fusion MHD corpora against the split-conformal threshold (<code>q̂ = 1.00</code>). Audit digest: <code>{audit['audit_sha256'][:16]}…</code></p>
+              <p class="lb-sub" style="margin-top:.4rem">Streams held-out in-distribution and out-of-envelope operating points from the Thermal CHT, 18 K Cryo-TPMS, and 10 T Fusion MHD corpora against the split-conformal threshold (<code>q̂ = 1.00</code>). Verification digest: <code>{audit['audit_sha256'][:16]}…</code></p>
             </div>
             <div class="actions" style="margin-top:0">
               <button type="button" class="btn btn-primary" data-lb-run-sweep>Evaluate 84-Case Corpus</button>
@@ -366,7 +366,7 @@ assert res.certificate.verify()"""
                 <tr>
                   <th>Verification Corpus</th>
                   <th>Unconstrained Baseline</th>
-                  <th>Periastra Guard (Audited)</th>
+                  <th>Periastra Guard (Verified)</th>
                   <th>Numerical Closure &amp; Latency</th>
                 </tr>
               </thead>
@@ -479,7 +479,7 @@ assert res.certificate.verify()"""
             </article>
             <article class="lb-track">
               <span class="lb-pane-kicker">Hardware, Datacenter &amp; Energy Engineering</span>
-              <h3>Conservation-Certified Surrogates &amp; Solver Audits</h3>
+              <h3>Conservation-Certified Surrogates &amp; Numerical Verification</h3>
               <p>Integrate Periastra Guard around existing OpenFOAM, ANSYS, or PyTorch workflows with automated fallback routing, custom C++/CUDA projection kernels, and ASME V&amp;V 20 verification receipts.</p>
               <a class="text-link" href="contact.html?preset=pnn&amp;area=Physics-Constrained%20Surrogate%20%26%20Digital%20Twin%20(3%E2%80%936%20wks)&amp;summary=Discussing%20a%20Periastra%20Guard%20pilot%20around%20our%20OpenFOAM%20%2F%20ANSYS%20%2F%20PyTorch%20workflow.#inquire">Discuss a Technical Pilot →</a>
             </article>
@@ -491,7 +491,7 @@ assert res.certificate.verify()"""
         "lawbench.html",
         body,
         title=f"Periastra Guard & LawBench | {NAME}",
-        description="Periastra Guard & LawBench: double-precision conservation-law projectors, split-conformal escalation gates, and verifiable multiphysics benchmarks audited across 646 FVM runs.",
+        description="Periastra Guard & LawBench: double-precision conservation-law projectors, split-conformal escalation gates, and verifiable multiphysics benchmarks verified across 646 FVM runs.",
         active="lab",
         og_image="assets/og-lawbench.png",
         extra=(

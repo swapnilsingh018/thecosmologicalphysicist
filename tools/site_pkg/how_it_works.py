@@ -115,7 +115,7 @@ def render_how_it_works(product_id: str) -> str:
                 <text x="185" y="80" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="8">SHA-256 SIGNED</text>
                 """,
                 "4. Read-Only Advisory First & SIL OT Stack",
-                "Defaults strictly to READ_ONLY_ADVISORY (facility BMS/PLC stays authoritative; physical_facility_validated: false) over binary Modbus-TCP, TLS Redfish, SQLite WAL hash-chained audit logs, and HMAC RBAC.",
+                "Defaults strictly to READ_ONLY_ADVISORY (facility BMS/PLC stays authoritative; physical_facility_validated: false) over binary Modbus-TCP, TLS Redfish, SQLite WAL hash-chained provenance logs, and HMAC RBAC.",
                 "READ_ONLY_ADVISORY · Stage 1 active · 7-stage validation path",
             ),
         ]
@@ -293,7 +293,7 @@ def render_how_it_works(product_id: str) -> str:
                 <text x="134" y="111" text-anchor="middle" fill="#9c8f7f" font-family="monospace" font-size="8.5">GRPO Post-Training Steps (0 → 200)</text>
                 """,
                 "4. Clean GRPO Convergence & Receipt",
-                "Because exploits get 0.0000 reward (negative group advantage), GRPO suppresses reward hacking to 0 / 190 bypasses while honest physics solvers earn SHA-256 signed receipts.",
+                "Because exploits get 0.0000 reward (negative group advantage), GRPO suppresses reward hacking to 0 / 190 bypasses while valid physical solvers earn SHA-256 signed receipts.",
                 "0 / 190 cheats bypass (vs 114 / 190 naive)",
             ),
         ]
@@ -304,7 +304,7 @@ def render_how_it_works(product_id: str) -> str:
         intro = (
             "Periastra Guard wraps any existing PyTorch, JAX, FNO, or POD neural surrogate without retraining it "
             "from scratch — enforcing double-precision conservation laws, gating out-of-envelope queries, and "
-            "signing auditable SHA-256 receipts."
+            "issuing verifiable SHA-256 certificates."
         )
         cards = [
             _card(
@@ -379,9 +379,9 @@ def render_how_it_works(product_id: str) -> str:
                 <text x="201" y="64" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="8">SHA-256</text>
                 <text x="201" y="79" text-anchor="middle" fill="#9c8f7f" font-family="monospace" font-size="7.3">CI Verified</text>
                 """,
-                "4. Automated Fallback & Audit Receipt",
+                "4. Automated Fallback & Verification Certificate",
                 "Safe in-envelope calls return up to 495× faster than FVM; excursions auto-escalate to C++/OpenFOAM, and every decision emits a canonical SHA-256 JSON receipt verifiable in CI.",
-                "646 FVM Runs Audited · 1-bit tamper caught",
+                "646 FVM Runs Verified · 1-bit tamper caught",
             ),
         ]
 

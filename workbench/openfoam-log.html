@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-root-prefix="../" data-search-index="../assets/v3/search-index.json?v=6d446cf0">
+<html lang="en" data-root-prefix="../" data-search-index="../assets/v3/search-index.json?v=377c871b">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -100,7 +100,7 @@
       <div class="wrap">
         <p class="of-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · OPENFOAM · ZERO-UPLOAD PARSER</p>
         <h1 style="margin:0 0 .55rem">OpenFOAM Residual &amp; Convergence Log Analyzer</h1>
-        <p class="lede" style="max-width:74ch">Drop any raw <code>log.simpleFoam</code>, <code>log.pimpleFoam</code>, or <code>log.chtMultiRegionFoam</code> file directly into your browser. Parses Initial/Final residuals and global continuity errors 100% locally via <code>FileReader</code>, detects pressure–velocity oscillations or stalled plateaus, recommends <code>fvSolution</code> fixes, and exports vector SVG + JSON audit logs.</p>
+        <p class="lede" style="max-width:74ch">Drop any raw <code>log.simpleFoam</code>, <code>log.pimpleFoam</code>, or <code>log.chtMultiRegionFoam</code> file directly into your browser. Parses Initial/Final residuals and global continuity errors 100% locally via <code>FileReader</code>, detects pressure–velocity oscillations or stalled plateaus, recommends <code>fvSolution</code> fixes, and exports vector SVG + JSON diagnostic records.</p>
 
         <div class="of-presets" role="group" aria-label="Load synthetic OpenFOAM solver log presets">
           <button type="button" class="is-active" data-of-preset="converged">Preset: Converged CHT (&lt; 1e-6)</button>
@@ -112,7 +112,7 @@
           <div class="of-card">
             <h2 style="font-size:1rem;margin:0 0 .75rem;color:#fbf5eb">Local Log Dropzone (Air-Gapped)</h2>
             <div id="of-drop" class="of-drop">
-              <p>Drag &amp; drop a raw OpenFOAM solver log here, or pick a local file.</p>
+              <p>Select a local OpenFOAM solver log file for client-side evaluation.</p>
               <label for="of-file" class="sr-only">Choose local OpenFOAM log file</label>
               <input id="of-file" type="file" accept=".log,.txt,*">
               <p id="of-filename" class="of-fname">Sample: Converged chtMultiRegionFoam (160 iters)</p>
@@ -125,7 +125,7 @@
 
             <div class="actions" style="margin-top:1.05rem">
               <button type="button" class="btn btn-primary" id="of-export-svg">Export SVG Plot</button>
-              <button type="button" class="btn" id="of-export-json">Export JSON Audit</button>
+              <button type="button" class="btn" id="of-export-json">Export Verification JSON</button>
             </div>
             <div class="actions" style="margin-top:.55rem">
               <a class="btn" href="openfoam-generator.html">OpenFOAM Case ZIP Generator →</a>
@@ -160,7 +160,7 @@
         <a class="email" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
       </div>
       <div><h3>Navigation</h3><ul><li><a href="../research.html">All Research & Publications</a></li><li><a href="../lab.html">Periastra Labs</a></li><li><a href="../essays.html">Technical Essays</a></li><li><a href="../about.html">About</a></li><li><a href="../contact.html">Contact & Advisory</a></li><li><a href="../private.html">PI & Client Dossier</a></li></ul></div>
-      <div><h3>Periastra Labs</h3><ul><li><a href="../studio.html">Periastra Studio (Live IDE)</a></li><li><a href="../workbench.html">Air-Gapped Workbench (23 Tools)</a></li><li><a href="../diligence.html">3-Min Due-Diligence Room</a></li><li><a href="../coolops.html">Periastra CoolOps AI-DC</a></li><li><a href="../lawbench.html">Periastra Guard &amp; LawBench</a></li><li><a href="../quantum-cfd-ml.html">Cryo-TPMS CFD × PC-UFNO</a></li><li><a href="../fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a></li><li><a href="../quantum-worlds.html">Quantum Worlds (QM → QG)</a></li></ul></div>
+      <div><h3>Periastra Labs</h3><ul><li><a href="../studio.html">Periastra Studio (Live IDE)</a></li><li><a href="../workbench.html">Air-Gapped Workbench (24 Tools)</a></li><li><a href="../diligence.html">Technical Verification Dossier</a></li><li><a href="../coolops.html">Periastra CoolOps AI-DC</a></li><li><a href="../lawbench.html">Periastra Guard &amp; LawBench</a></li><li><a href="../quantum-cfd-ml.html">Cryo-TPMS CFD × PC-UFNO</a></li><li><a href="../fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a></li><li><a href="../quantum-worlds.html">Quantum Worlds (QM → QG)</a></li></ul></div>
       <div><h3>Profiles</h3><ul><li><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></li><li><a href="https://arxiv.org/search/?searchtype=author&amp;query=Singh%2C+Swapnil+Kumar">arXiv</a></li><li><a href="https://orcid.org/0000-0003-1317-4563">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">Google Scholar</a></li><li><a href="https://github.com/swapnilsingh018">GitHub</a></li><li><a href="https://www.linkedin.com/in/swapnilsingh018">LinkedIn</a></li></ul></div>
     </div>
     <div class="wrap bottom">

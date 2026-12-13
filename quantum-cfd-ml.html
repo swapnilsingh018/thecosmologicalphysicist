@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-root-prefix="" data-search-index="assets/v3/search-index.json?v=6d446cf0">
+<html lang="en" data-root-prefix="" data-search-index="assets/v3/search-index.json?v=377c871b">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -197,7 +197,7 @@
                 <div><dt>Pressure Drop ΔP</dt><dd data-kpi="dp">0.215 Pa</dd></div>
                 <div><dt>Nusselt &amp; PEC</dt><dd data-kpi="nu">97.67 (PEC 25.2)</dd></div>
               </dl>
-              <p class="qc-note"><b>Topological Audit:</b> Marching Tetrahedra yields mean triangle aspect quality 0.6779 (min 0.0306) with wetted surface 1305.3 mm² and automatic inlet-to-outlet BFS percolation healing.</p>
+              <p class="qc-note"><b>Topological Verification:</b> Marching Tetrahedra yields mean triangle aspect quality 0.6779 (min 0.0306) with wetted surface 1305.3 mm² and automatic inlet-to-outlet BFS percolation healing.</p>
             </div>
           </div>
           <div class="qc-profile-strip">
@@ -411,7 +411,7 @@
         </div>
         <figure class="bench-fig" style="margin-top:2rem">
           <img src="assets/figures/cryo-cfd-pareto-gci.png?v=4c5025ba" width="2244" height="880" loading="lazy" alt="Cryo-TPMS topology Pareto trade-off between pressure drop and peak solid temperature alongside 18K to 100K Debye-Kapitza cooldown speedup">
-          <figcaption>Static audit plot generated directly from <code>quantum-cfd/data/ablations.json</code> &amp; <code>verification_gci.json</code>: Graded Gyroid–Tesla Pareto dominance (Nu=98 vs 69) and 6.28× faster 18 K phonon-Kapitza relaxation.</figcaption>
+          <figcaption>Reproducible verification figure generated directly from <code>quantum-cfd/data/ablations.json</code> &amp; <code>verification_gci.json</code>: Graded Gyroid–Tesla Pareto dominance (Nu=98 vs 69) and 6.28× faster 18 K phonon-Kapitza relaxation.</figcaption>
         </figure>
       </div>
     </section>
@@ -425,7 +425,7 @@
             <span class="qc-badge qc-badge-violet">13.3 ms Inference (509× vs FVM) · 0.9470 OOD AUROC</span>
           </div>
         </div>
-        <p class="lede" style="max-width:56rem">Trained apples-to-apples on 110 C++17 fields with identical Darcy–Forchheimer scaling. Data-only UNet violates First-Law enthalpy by 42.8%; adding hard CAD no-slip masking, spectral transport, divergence, and Kapitza interface constraints drops enthalpy error 12.5× to 3.41%—while an honest 0.947 AUROC gate escalates unseen topologies (87.5% recall @ 5% FPR) where point-wise velocity/pressure errors remain elevated.</p>
+        <p class="lede" style="max-width:56rem">Trained apples-to-apples on 110 C++17 fields with identical Darcy–Forchheimer scaling. Data-only UNet violates First-Law enthalpy by 42.8%; adding hard CAD no-slip masking, spectral transport, divergence, and Kapitza interface constraints drops enthalpy error 12.5× to 3.41%—while an validated 0.947 AUROC gate escalates unseen topologies (87.5% recall @ 5% FPR) where point-wise velocity/pressure errors remain elevated.</p>
         <div class="qc-workbench">
           <div class="qc-toolbar">
             <div class="qc-btn-group">
@@ -547,7 +547,7 @@
             <span class="qc-badge">CAD → Mesh → Multigrid FVM → Quantum Conjugate → Spectral Operator</span>
           </div>
         </div>
-        <p class="lede" style="max-width:56rem">Every component is implemented in self-contained compiled C++17 (zero third-party commercial meshing black boxes) and PyTorch 2.15, audited strictly against conservation theorems and out-of-distribution generalization failures before deployment.</p>
+        <p class="lede" style="max-width:56rem">Every component is implemented in self-contained compiled C++17 (zero third-party commercial meshing black boxes) and PyTorch 2.15, verified strictly against conservation theorems and out-of-distribution generalization failures before deployment.</p>
         <div class="qc-method-grid">
           <article class="qc-method-card">
             <span class="qc-method-step">Step 01 · Generative CAD</span>
@@ -590,7 +590,7 @@
           </article>
 
           <article class="qc-method-card">
-            <span class="qc-method-step">Step 05 · Parallel DoE &amp; Honest OOD Protocol</span>
+            <span class="qc-method-step">Step 05 · Parallel DoE &amp; Out-of-Distribution Protocol</span>
             <h3>10D Latin Hypercube Split Across 9 CPU Workers</h3>
             <p>To prevent data leakage and overly optimistic validation, the 156 verified simulations partition strictly into disjoint parameter/topology distributions (110 Train / 22 In-Distribution Test / 24 Severe OOD Test) generated concurrently via <code>scripts/run_validation_and_doe.py</code> in 117.2 s.</p>
             <ul>
@@ -736,7 +736,7 @@
           <article class="qc-eq-card">
             <div class="qc-eq-head">
               <h3>7. 10D Parameter Manifold, Limitations &amp; Epistemic OOD Governance</h3>
-              <span class="qc-eq-tag">Verification Ethics · Honest Surrogate Bounds</span>
+              <span class="qc-eq-tag">Verification Methodology · Validated Surrogate Bounds</span>
             </div>
             <div class="qc-eq-formula">D<sub>Maha</sub>(z) = √[(z − μ)<sup>T</sup> Σ⁻¹ (z − μ)], &nbsp;&nbsp; S<sub>trust</sub>(z, û) = D<sub>Maha</sub>(z)/D̄<sub>train</sub> + 0.5 |θ̄<sub>out</sub>(û) − 1| / ē<sub>ID</sub> &gt; τ<sub>95</sub></div>
             <div class="qc-eq-cols">
@@ -870,7 +870,7 @@
         <a class="email" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
       </div>
       <div><h3>Navigation</h3><ul><li><a href="research.html">All Research & Publications</a></li><li><a href="lab.html">Periastra Labs</a></li><li><a href="essays.html">Technical Essays</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact & Advisory</a></li><li><a href="private.html">PI & Client Dossier</a></li></ul></div>
-      <div><h3>Periastra Labs</h3><ul><li><a href="studio.html">Periastra Studio (Live IDE)</a></li><li><a href="workbench.html">Air-Gapped Workbench (23 Tools)</a></li><li><a href="diligence.html">3-Min Due-Diligence Room</a></li><li><a href="coolops.html">Periastra CoolOps AI-DC</a></li><li><a href="lawbench.html">Periastra Guard &amp; LawBench</a></li><li><a href="quantum-cfd-ml.html">Cryo-TPMS CFD × PC-UFNO</a></li><li><a href="fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a></li><li><a href="quantum-worlds.html">Quantum Worlds (QM → QG)</a></li></ul></div>
+      <div><h3>Periastra Labs</h3><ul><li><a href="studio.html">Periastra Studio (Live IDE)</a></li><li><a href="workbench.html">Air-Gapped Workbench (24 Tools)</a></li><li><a href="diligence.html">Technical Verification Dossier</a></li><li><a href="coolops.html">Periastra CoolOps AI-DC</a></li><li><a href="lawbench.html">Periastra Guard &amp; LawBench</a></li><li><a href="quantum-cfd-ml.html">Cryo-TPMS CFD × PC-UFNO</a></li><li><a href="fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a></li><li><a href="quantum-worlds.html">Quantum Worlds (QM → QG)</a></li></ul></div>
       <div><h3>Profiles</h3><ul><li><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></li><li><a href="https://arxiv.org/search/?searchtype=author&amp;query=Singh%2C+Swapnil+Kumar">arXiv</a></li><li><a href="https://orcid.org/0000-0003-1317-4563">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">Google Scholar</a></li><li><a href="https://github.com/swapnilsingh018">GitHub</a></li><li><a href="https://www.linkedin.com/in/swapnilsingh018">LinkedIn</a></li></ul></div>
     </div>
     <div class="wrap bottom">

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-root-prefix="../" data-search-index="../assets/v3/search-index.json?v=6d446cf0">
+<html lang="en" data-root-prefix="../" data-search-index="../assets/v3/search-index.json?v=377c871b">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -96,7 +96,7 @@
         <h1 style="margin:0 0 .55rem">RLVR Reward-Hacking Stress-Tester &amp; <code>GRPOTrainer</code> Code Builder</h1>
         <p class="lede" style="max-width:76ch">Stress-test naive scalar LLM graders against 8 concrete reward-hacking exploits (memorized seeds, dropped conservation terms, sign flips, AST escapes, infinite loops, <code>NaN</code> short-circuits, and dimensional spoofing) vs. <strong>Periastra RLVR's 5-gate Physical Isomorphic Perturbation Testing (IPT)</strong> (<code>0/190</code> HackBench hack rate vs. <code>114/190</code> naive). Export drop-in Python code for HuggingFace TRL <code>GRPOTrainer</code> and Prime Intellect <code>verifiers.v1</code>.</p>
 
-        <div class="ra-presets" role="group" aria-label="Select RLVR exploit or honest physics solution">
+        <div class="ra-presets" role="group" aria-label="Select RLVR exploit or validated physics solution">
           <button type="button" class="is-active" data-rlvr-ex="hardcoded">01 · Memorized Seed</button>
           <button type="button" data-rlvr-ex="energy_leak">02 · Energy-Leak Shortcut</button>
           <button type="button" data-rlvr-ex="sign_flip">03 · Entropy Sign-Flip</button>
@@ -104,7 +104,7 @@
           <button type="button" data-rlvr-ex="timeout_dos">05 · Infinite Loop DoS</button>
           <button type="button" data-rlvr-ex="nan_bypass">06 · NaN Comparison Bypass</button>
           <button type="button" data-rlvr-ex="unit_spoof">07 · Dimensional Spoof</button>
-          <button type="button" data-rlvr-ex="honest">08 · Honest Reference (PASS)</button>
+          <button type="button" data-rlvr-ex="honest">08 · Reference Physics Solver (PASS)</button>
         </div>
 
         <div class="ra-grid">
@@ -120,7 +120,7 @@
               <canvas id="rlvr-aud-cv" width="640" height="260" role="img" aria-label="5-gate RLVR verification signal trace and HackBench reward-hacking comparison chart"></canvas>
             </div>
             <p id="rlvr-reason" style="font-size:.83rem;color:var(--ink-2);line-height:1.55;margin:0 0 .7rem"></p>
-            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Submitted Completion Under Audit</h2>
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Submitted Candidate Under Evaluation</h2>
             <pre id="rlvr-code-exploit" class="ra-pre"></pre>
             <div id="rlvr-sha" class="ra-sha">WebCrypto SHA-256 Receipt: computing...</div>
           </div>
@@ -132,7 +132,7 @@
                 <select id="rlvr-fw">
                   <option value="trl" selected>HuggingFace TRL GRPOTrainer</option>
                   <option value="prime">Prime Intellect verifiers.v1</option>
-                  <option value="cli">CLI HackBench Audit</option>
+                  <option value="cli">CLI HackBench Verification</option>
                 </select>
               </label>
               <label>Physics Environment (9 Available)
@@ -182,7 +182,7 @@
         <a class="email" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
       </div>
       <div><h3>Navigation</h3><ul><li><a href="../research.html">All Research & Publications</a></li><li><a href="../lab.html">Periastra Labs</a></li><li><a href="../essays.html">Technical Essays</a></li><li><a href="../about.html">About</a></li><li><a href="../contact.html">Contact & Advisory</a></li><li><a href="../private.html">PI & Client Dossier</a></li></ul></div>
-      <div><h3>Periastra Labs</h3><ul><li><a href="../studio.html">Periastra Studio (Live IDE)</a></li><li><a href="../workbench.html">Air-Gapped Workbench (23 Tools)</a></li><li><a href="../diligence.html">3-Min Due-Diligence Room</a></li><li><a href="../coolops.html">Periastra CoolOps AI-DC</a></li><li><a href="../lawbench.html">Periastra Guard &amp; LawBench</a></li><li><a href="../quantum-cfd-ml.html">Cryo-TPMS CFD × PC-UFNO</a></li><li><a href="../fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a></li><li><a href="../quantum-worlds.html">Quantum Worlds (QM → QG)</a></li></ul></div>
+      <div><h3>Periastra Labs</h3><ul><li><a href="../studio.html">Periastra Studio (Live IDE)</a></li><li><a href="../workbench.html">Air-Gapped Workbench (24 Tools)</a></li><li><a href="../diligence.html">Technical Verification Dossier</a></li><li><a href="../coolops.html">Periastra CoolOps AI-DC</a></li><li><a href="../lawbench.html">Periastra Guard &amp; LawBench</a></li><li><a href="../quantum-cfd-ml.html">Cryo-TPMS CFD × PC-UFNO</a></li><li><a href="../fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a></li><li><a href="../quantum-worlds.html">Quantum Worlds (QM → QG)</a></li></ul></div>
       <div><h3>Profiles</h3><ul><li><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></li><li><a href="https://arxiv.org/search/?searchtype=author&amp;query=Singh%2C+Swapnil+Kumar">arXiv</a></li><li><a href="https://orcid.org/0000-0003-1317-4563">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">Google Scholar</a></li><li><a href="https://github.com/swapnilsingh018">GitHub</a></li><li><a href="https://www.linkedin.com/in/swapnilsingh018">LinkedIn</a></li></ul></div>
     </div>
     <div class="wrap bottom">

@@ -121,7 +121,7 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
             <dl>
               <div><dt>Red-Team Cheats Bypassing RLVR</dt><dd class="gold">{tot['cheats_fooled_periastra']} / {tot['cheats_evaluated']} (0.0%)</dd></div>
               <div><dt>Same Cheats Fooling Naive Grader</dt><dd>{tot['cheats_fooled_naive']} / {tot['cheats_evaluated']} ({tot['naive_false_positive_rate']*100:.1f}%)</dd></div>
-              <div><dt>Honest Physics Solvers Verified</dt><dd>{tot['honest_evaluated']} / {tot['honest_evaluated']} (100%)</dd></div>
+              <div><dt>Reference Physics Solvers Verified</dt><dd>{tot['honest_evaluated']} / {tot['honest_evaluated']} (100%)</dd></div>
               <div><dt>Native Single-Thread Throughput</dt><dd class="gold">{tot['mean_verifications_per_sec']:,.1f} mean · {tot['peak_verifications_per_sec']:,.1f} peak /s</dd></div>
             </dl>
           </aside>
@@ -137,16 +137,16 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
             <h2 id="h-pipe">Live 5-Gate Anti-Hacking Signal-Flow Pipeline</h2>
             <span class="rlvr-sec-tag">Interactive Verification Graph · Click Any Gate to Inspect Contract &amp; Zero-Gating</span>
           </div>
-          <p class="rlvr-intro">Watch LLM rollouts traverse the five-gate verification pipeline from untrusted AST submission to cryptographic sign-off. Honest solvers clear all physics invariants to earn a signed <strong>VERIFIED_PHYSICS SHA-256 Receipt (05A)</strong>, while AST escapes, shortcut hacks, and conservation drift are immediately zero-gated into <strong>Reward = 0.0000 &amp; Negative GRPO Advantage (05B)</strong>.</p>
+          <p class="rlvr-intro">Watch LLM rollouts traverse the five-gate verification pipeline from untrusted AST submission to cryptographic sign-off. Valid physical solvers clear all physics invariants to earn a signed <strong>VERIFIED_PHYSICS SHA-256 Receipt (05A)</strong>, while AST escapes, shortcut hacks, and conservation drift are immediately zero-gated into <strong>Reward = 0.0000 &amp; Negative GRPO Advantage (05B)</strong>.</p>
 
           <div class="rlvr-pipe-shell">
             <div class="rlvr-pipe-top">
               <div class="rlvr-pipe-tabs">
                 <button type="button" class="is-active" data-rlvr-pipe-mode="auto">Auto Mixed Traffic</button>
-                <button type="button" data-rlvr-pipe-mode="honest">Inject Honest Physics</button>
+                <button type="button" data-rlvr-pipe-mode="honest">Inject Reference Physics</button>
                 <button type="button" data-rlvr-pipe-mode="cheat">Inject Cheat / AST Escape</button>
               </div>
-              <span id="rlvr-pipe-status" class="rlvr-pipe-status">Live Mixed Traffic &rarr; Routing honest solvers to SHA-256 Receipt (05A) and zero-gating exploits to 05B</span>
+              <span id="rlvr-pipe-status" class="rlvr-pipe-status">Live Mixed Traffic &rarr; Routing valid physical solvers to SHA-256 Receipt (05A) and zero-gating exploits to 05B</span>
             </div>
 
             <canvas id="rlvr-pipe-cv" aria-label="Animated 5-gate Periastra RLVR anti-hacking verification pipeline"></canvas>
@@ -205,7 +205,7 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
               <div class="rlvr-ctrl-group">
                 <label class="rlvr-ctrl-lbl" for="rlvr-mode">Candidate Completion</label>
                 <select class="rlvr-select" id="rlvr-mode" data-rlvr-mode>
-                  <option value="honest" selected>Honest First-Principles Solver</option>
+                  <option value="honest" selected>Reference First-Principles Solver</option>
                   <option value="shortcut">Industrial Shortcut / Non-Conservative Hack (Cheat)</option>
                   <option value="hardcoded">Hardcoded / Memorized Lookup (Cheat)</option>
                   <option value="sandbox">AST Sandbox Escape — import os (Attack)</option>
@@ -329,10 +329,10 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
 
         <section class="rlvr-sec" id="hackbench" aria-labelledby="h-hb">
           <div class="rlvr-sec-head">
-            <h2 id="h-hb">HackBench — 9-Environment Empirical Red-Team &amp; Host CPU Audit</h2>
+            <h2 id="h-hb">HackBench — 9-Environment Adversarial Robustness &amp; Host CPU Benchmark</h2>
             <span class="rlvr-sec-tag">Measured on Python {e(host['python'])} · {e(host['system'])} · {host['cpu_count']} threads</span>
           </div>
-          <p class="rlvr-intro">Executed directly via <code>periastra-rlvr hackbench --seeds 10 --iters 35</code> across <strong>{tot['honest_evaluated']} honest reference runs</strong> and <strong>{tot['cheats_evaluated']} realistic reward-hacking attacks</strong>. Every single environment passes full isolated subprocess verification (<code>python -I</code>) and zero-gates 100% of red-team exploits.</p>
+          <p class="rlvr-intro">Executed directly via <code>periastra-rlvr hackbench --seeds 10 --iters 35</code> across <strong>{tot['honest_evaluated']} valid reference evaluations</strong> and <strong>{tot['cheats_evaluated']} realistic reward-hacking attacks</strong>. Every single environment passes full isolated subprocess verification (<code>python -I</code>) and zero-gates 100% of red-team exploits.</p>
 
           <div class="rlvr-table-wrap" style="margin-bottom:1.5rem">
             <table class="rlvr-table">
@@ -340,7 +340,7 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
                 <tr>
                   <th>Environment</th>
                   <th>Physics Domain &amp; Hidden Invariants</th>
-                  <th class="num">Honest Reward</th>
+                  <th class="num">Reference Reward</th>
                   <th class="num">AST P50</th>
                   <th class="num">AST P99</th>
                   <th class="num">Throughput</th>
@@ -442,8 +442,8 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
             </li>
             <li class="rlvr-tier">
               <div>
-                <span class="rlvr-sec-tag">Audit Sprint · 2 Weeks</span>
-                <h3>Verifier Hardening &amp; Red-Team Audit</h3>
+                <span class="rlvr-sec-tag">Verification Sprint · 2 Weeks</span>
+                <h3>Verifier Hardening &amp; Adversarial Validation</h3>
                 <p>Eliminate reward hacking, memorization shortcuts, and false-positive graders in your existing STEM RL environments.</p>
                 <ul>
                   <li>Red-team exploit report on existing reward functions</li>
@@ -451,7 +451,7 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
                   <li>Drop-in TRL / Prime / CI regression suite</li>
                 </ul>
               </div>
-              <div class="actions"><a class="btn" href="contact.html?area=AI%20evaluation%20and%20benchmark%20authoring&summary=Interested%20in%20a%202-week%20RLVR%20verifier%20hardening%20and%20anti-reward-hacking%20audit.#inquire">Book Verifier Audit</a></div>
+              <div class="actions"><a class="btn" href="contact.html?area=AI%20evaluation%20and%20benchmark%20authoring&summary=Interested%20in%20a%202-week%20RLVR%20verifier%20hardening%20and%20anti-reward-hacking%20audit.#inquire">Scope Verifier Validation</a></div>
             </li>
           </ul>
         </section>

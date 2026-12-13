@@ -42,7 +42,7 @@ def build_home():
             <div class="actions" style="margin-top:0">
               <a class="btn btn-primary" href="studio.html">Open Periastra Studio IDE →</a>
               <a class="btn" href="workbench.html">22 Air-Gapped Tools</a>
-              <a class="btn" href="diligence.html">3-Min Due-Diligence Room</a>
+              <a class="btn" href="diligence.html">Technical Verification Dossier</a>
               <a class="btn" href="services.html#flagship-engines">Hire / Scope a Sprint</a>
             </div>
           </div>
@@ -186,7 +186,7 @@ def build_services():
     <div class="wrap">
       <section class="section" id="flagship-engines" aria-labelledby="h-engines">
         <div class="section-head"><h2 class="section-title" id="h-engines">Periastra Labs Production Software &amp; Custom Enterprise Adapters</h2><a class="text-link" href="lab.html">Explore Periastra Labs →</a></div>
-        <p style="color:var(--ink-2);max-width:74ch;margin:-.35rem 0 1.35rem">Beyond standalone consulting, Periastra Labs ships open-source, zero-dependency verification and physics-neural engines. Hire me to wrap your proprietary OpenFOAM, ANSYS, COMSOL, or frontier AI post-training stack inside these certified architectures—fully on-premise with SHA-256 audit trails.</p>
+        <p style="color:var(--ink-2);max-width:74ch;margin:-.35rem 0 1.35rem">Beyond standalone consulting, Periastra Labs ships open-source, zero-dependency verification and physics-neural engines. Hire me to wrap your proprietary OpenFOAM, ANSYS, COMSOL, or frontier AI post-training stack inside these certified architectures—fully on-premise with SHA-256 provenance ledgers.</p>
         <ul class="three-col">
           <li style="display:flex;flex-direction:column;justify-content:space-between;gap:.85rem">
             <div>
@@ -235,7 +235,7 @@ def build_services():
             <button type="button" class="chip" data-arch-cat="thermal" aria-pressed="false">Datacenter &amp; Thermal</button>
             <button type="button" class="chip" data-arch-cat="sciml" aria-pressed="false">SciML Surrogates</button>
             <button type="button" class="chip" data-arch-cat="rlvr" aria-pressed="false">AI Post-Training RLVR</button>
-            <button type="button" class="chip" data-arch-cat="audit" aria-pressed="false">CFD / FEA &amp; Bayesian Audit</button>
+            <button type="button" class="chip" data-arch-cat="audit" aria-pressed="false">CFD, FEA &amp; Bayesian Verification</button>
           </div>
           <p class="arch-matrix-status" data-arch-status aria-live="polite">Showing all 5 production tracks &amp; sprint scopes</p>
         </div>
@@ -259,7 +259,7 @@ def build_services():
                 </td>
                 <td data-label="Primary Buyer Problem">120–180 kW direct-liquid (PG25) AI cluster thermal twin, fault monitoring &amp; Stage 3/4 design-partner validation</td>
                 <td data-label="Verified Deliverables">Read-only shadow telemetry twin, STEP AP214 CAD (<code>149 + 120</code> solids), SIL Modbus-TCP/TLS Redfish &amp; SQLite WAL stack (<code>physical_facility_validated: false</code>)</td>
-                <td data-label="Verification Standard"><strong>0 overheating hrs</strong> across <code>259</code> simulated facilities (<code>43,512</code> hottest-wk hrs), <code>0.02%</code> energy balance, <code>0/600</code> fuzz 5xx; Stage 1 P0 audit active</td>
+                <td data-label="Verification Standard"><strong>0 overheating hrs</strong> across <code>259</code> simulated facilities (<code>43,512</code> hottest-wk hrs), <code>0.02%</code> energy balance, <code>0/600</code> fuzz 5xx; Stage 1 computational verification active</td>
                 <td data-label="Deployment &amp; Stack">Read-only shadow Python CLI, Modbus-TCP/Redfish ingest, OpenFOAM CHT</td>
                 <td data-label="Scope &amp; Action">
                   <span class="arch-tier">Stage 3/4 Design Partner · Read-Only</span>
@@ -301,7 +301,7 @@ def build_services():
                 </td>
                 <td data-label="Primary Buyer Problem">Production ML / neural operators drifting across continuity, curl, or energy conservation</td>
                 <td data-label="Verified Deliverables">Double-precision 2D/3D MAC curl &amp; Dykstra Debye enthalpy projectors + Mahalanobis OOD escalation gate + cryptographic receipts</td>
-                <td data-label="Verification Standard"><strong>646</strong> FVM runs audited, <code>2.7&times;10<sup>&minus;17</sup></code> MAC curl residual, <code>1.26&times;10<sup>&minus;13</sup>%</code> max thermal leak</td>
+                <td data-label="Verification Standard"><strong>646</strong> FVM runs verified, <code>2.7&times;10<sup>&minus;17</sup></code> MAC curl residual, <code>1.26&times;10<sup>&minus;13</sup>%</code> max thermal leak</td>
                 <td data-label="Deployment &amp; Stack">Zero-dep Python, PyTorch/JAX hook, CLI &amp; OpenFOAM CI sidecar</td>
                 <td data-label="Scope &amp; Action">
                   <span class="arch-tier">2–4 Wks · €10k–€25k</span>
@@ -311,7 +311,7 @@ def build_services():
               <tr data-cats="audit thermal">
                 <td data-label="Track &amp; License">
                   <span class="arch-kicker">Advisory · 100% Client IP</span>
-                  <strong><a href="work.html">CFD / FEA &amp; Bayesian Audit</a></strong>
+                  <strong><a href="work.html">CFD, FEA &amp; Bayesian Verification</a></strong>
                 </td>
                 <td data-label="Primary Buyer Problem">Solver divergence, unvalidated CHT/turbulence setups, or noisy test-rig sensor calibration</td>
                 <td data-label="Verified Deliverables">3-grid Richardson GCI proof, boundary/turbulence patches, PyMC/emcee/Cobaya MCMC pipeline &amp; engineering risk report</td>
@@ -319,7 +319,7 @@ def build_services():
                 <td data-label="Deployment &amp; Stack">OpenFOAM, ANSYS Fluent/Mechanical, COMSOL, C++17, Python MCMC</td>
                 <td data-label="Scope &amp; Action">
                   <span class="arch-tier">1–2 Wks · €3k–€8k</span>
-                  <div class="actions"><a class="btn btn-primary" href="contact.html?preset=audit#inquire">Scope Audit →</a><a class="btn" href="work.html">Case Studies</a></div>
+                  <div class="actions"><a class="btn btn-primary" href="contact.html?preset=audit#inquire">Scope Verification →</a><a class="btn" href="work.html">Case Studies</a></div>
                 </td>
               </tr>
             </tbody>
@@ -597,7 +597,7 @@ def _project_engine_bridge(p):
                 ("../services.html#roi-calc", "Simulation ROI Estimator →"),
                 ("../lawbench.html", "Periastra Guard Runtime →"),
             ],
-            "cta_label": "Scope CFD / FEA Audit",
+            "cta_label": "Scope CFD / FEA Verification",
             "cta_href": "../contact.html?preset=audit&area=Solver%2C%20Mesh%20%26%20Multiphysics%20Verification%20(1%E2%80%932%20wks)&summary=Scoping%20a%201-2%20week%20CFD%2C%20thermal%2C%20or%20FEA%20verification%20audit.#inquire",
         }
     if kind == "data":
@@ -1063,8 +1063,8 @@ def build_about():
         <div class="about-grid">
           <figure class="portrait"><img src="assets/portrait-about.webp" width="1122" height="1402" alt="Portrait of {e(NAME)}"></figure>
           <div class="text">{bio}
-            <p>As Founder &amp; Principal Scientist at <a href="lab.html">Periastra Labs</a>, I translate that dual mathematical and hardware background into open-source and enterprise verification software: <a href="pnn.html">Periastra PNN</a> (0 / 200 unsafe thermal false clearances, 7.60&times;10⁻¹⁵ First-Law closure), <a href="rlvr.html">Periastra RLVR</a> (PyPI-live anti-gaming verifiers blocking 190 / 190 red-team exploits), and <a href="lawbench.html">Periastra Guard</a> (audited across 646 FVM runs).</p>
-            <p>Alongside my research in Florence, I partner directly with hardware, datacenter, energy, and AI post-training teams on fixed-scope freelance sprints and technical advisory—delivering GCI-verified OpenFOAM/ANSYS audits, 0.05 ms conserved surrogates, Bayesian MCMC fault diagnostics, and custom RLVR environments with 100% client IP ownership.</p>
+            <p>As Founder &amp; Principal Scientist at <a href="lab.html">Periastra Labs</a>, I translate that dual mathematical and hardware background into open-source and enterprise verification software: <a href="pnn.html">Periastra PNN</a> (0 / 200 unsafe thermal false clearances, 7.60&times;10⁻¹⁵ First-Law closure), <a href="rlvr.html">Periastra RLVR</a> (PyPI-live anti-gaming verifiers blocking 190 / 190 red-team exploits), and <a href="lawbench.html">Periastra Guard</a> (verified across 646 FVM runs).</p>
+            <p>Alongside my research in Florence, I collaborate directly with hardware, datacenter, energy, and AI post-training teams on fixed-scope engineering sprints and technical advisory—delivering GCI-verified OpenFOAM/ANSYS verification studies, 0.05 ms conserved surrogates, Bayesian MCMC fault diagnostics, and custom RLVR environments with full client IP ownership.</p>
             <div class="actions">
               <a class="btn btn-primary" href="contact.html?preset=audit#inquire">Hire / Scope a Sprint</a>
               <a class="btn" href="research.html">Research &amp; Papers</a>
@@ -1100,7 +1100,7 @@ def build_about():
         <ul class="three-col">
           <li><h3>Exact Conservation Laws</h3><p>Theoretical field-theory precision prevents silent unphysical drift common in unconstrained black-box neural networks — achieving 0.057% mean energy-balance residual across 1.0–2.5 kW liquid cooling.</p></li>
           <li><h3>Production Engineering CFD &amp; FEA</h3><p>Hands-on mastery of OpenFOAM, ANSYS, COMSOL, wind-tunnel aeroacoustics validation, and Dassault Systèmes fatigue optimisation grounded in real hardware constraints.</p></li>
-          <li><h3>Auditable Statistical Rigor</h3><p>Every inference study ships with cross-chain convergence diagnostics (R-hat &le; 1.002), arbitrary-precision analytical spot checks, or blind injection-recovery calibration.</p></li>
+          <li><h3>Reproducible Statistical Rigor</h3><p>Every inference study ships with cross-chain convergence diagnostics (R-hat &le; 1.002), arbitrary-precision analytical spot checks, or blind injection-recovery calibration.</p></li>
         </ul>
       </section>
 
@@ -1153,10 +1153,10 @@ def build_contact():
         </div>
         <ul class="tracks-grid">
           <li class="track-col">
-            <span class="track-num">1–2 Weeks · Audit</span>
+            <span class="track-num">1–2 Weeks · Verification</span>
             <h3>Solver, Mesh &amp; Multiphysics Verification</h3>
             <p class="track-best"><strong>Best for:</strong> Hardware and R&amp;D teams facing solver divergence, unvalidated turbulence setups, or coupled conjugate heat transfer bottlenecks.</p>
-            <p class="track-deliv"><strong>Deliverables:</strong> Independent mesh-convergence proof, boundary-condition and turbulence-model audit (OpenFOAM, ANSYS, COMSOL), analytical verification, and engineering risk report.</p>
+            <p class="track-deliv"><strong>Deliverables:</strong> Independent mesh-convergence proof, boundary-condition and turbulence-model verification (OpenFOAM, ANSYS, COMSOL), analytical verification, and engineering risk report.</p>
           </li>
           <li class="track-col">
             <span class="track-num">3–6 Weeks · Build</span>
@@ -1190,9 +1190,9 @@ def build_contact():
         <div>
           <form class="brief" id="inquire" data-brief data-to="{EMAIL}" data-endpoint="" aria-labelledby="brief-h" novalidate>
             <h2 class="subhead" id="brief-h">Technical Project &amp; Collaboration Intake</h2>
-            <p class="brief-note">Pick a 1-click scoping template below or fill in your parameters. Validates client-side, generates an immediate structured confirmation summary, and routes cleanly via Gmail, Outlook, email app, or clipboard copy.</p>
+            <p class="brief-note">Select a preconfigured scoping template below or fill in your parameters. Validates client-side, generates an immediate structured confirmation summary, and routes cleanly via Gmail, Outlook, email app, or clipboard copy.</p>
             <div class="brief-presets-wrap">
-              <span class="brief-presets-lbl">1-Click Engagement Brief Templates</span>
+              <span class="brief-presets-lbl">Preconfigured Technical Brief Templates</span>
               <div class="brief-presets" role="group" aria-label="1-click engagement brief templates">
                 <button type="button" class="brief-preset-card" data-brief-preset="coolops" aria-pressed="false">
                   <span class="brief-preset-meta">Stage 3/4 · Design Partner</span>
@@ -1216,7 +1216,7 @@ def build_contact():
                 </button>
                 <button type="button" class="brief-preset-card" data-brief-preset="audit" aria-pressed="false">
                   <span class="brief-preset-meta">1–2 Wks · €3k – €8k</span>
-                  <strong>CFD / Thermal / FEA Freelance Audit</strong>
+                  <strong>CFD, Thermal &amp; FEA Numerical Verification</strong>
                   <span class="brief-preset-desc">GCI mesh-independence proof, CHT convergence &amp; solver patches</span>
                 </button>
                 <button type="button" class="brief-preset-card" data-brief-preset="research" aria-pressed="false">
@@ -1241,7 +1241,7 @@ def build_contact():
               <label>Scope / Budget Tier<select name="budget">
                 <option value="">Select tier</option>
                 <option>Academic Joint Paper / Grant</option>
-                <option>Audit Sprint (€3k – €8k)</option>
+                <option>Verification Sprint (€3k – €8k)</option>
                 <option>Surrogate / Twin Build (€10k – €25k)</option>
                 <option>Multi-Month Retainer (€25k+)</option>
                 <option>To scope on call</option>
@@ -1274,7 +1274,7 @@ def build_contact():
       </div>
     </div>"""
     contact_ld = '\n  <script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "ContactPage", "name": f"Contact | {NAME}", "url": SITE + "contact.html", "mainEntity": {"@id": SITE + "#person"}}, ensure_ascii=False) + "</script>"
-    page("contact.html", body, title=f"Contact & Collaborate | {NAME}", description="Contact Swapnil Kumar Singh for academic research collaborations, solver verification audits, physics-constrained neural surrogates, and Bayesian UQ.", active="contact",
+    page("contact.html", body, title=f"Contact & Collaborate | {NAME}", description="Contact Swapnil Kumar Singh for academic research collaborations, solver numerical verification studies, physics-constrained neural surrogates, and Bayesian UQ.", active="contact",
          extra='\n  <script defer src="assets/v3/brief.js?v=' + v("assets/v3/brief.js") + '"></script>' + ld_graph() + contact_ld)
 
 def build_lab():
@@ -1416,7 +1416,7 @@ def build_lab():
                   <div><dt>Naive Grader Fooled</dt><dd>114 / 190</dd></div>
                   <div><dt>CPU Throughput</dt><dd>448–1,261 /s</dd></div>
                 </dl>
-                <div class="px-links"><a href="rlvr.html">Periastra RLVR →</a><a href="workbench/rlvr-auditor.html">8-Exploit Auditor →</a></div>
+                <div class="px-links"><a href="rlvr.html">Periastra RLVR →</a><a href="workbench/rlvr-auditor.html">RLVR Invariance Suite →</a></div>
               </div>
 
               <div class="px-layer" data-px-stack-panel="l4" role="tabpanel" hidden>
@@ -1427,7 +1427,7 @@ def build_lab():
                   <div><dt>10k Unsafe Writes</dt><dd>0 / 10,000</dd></div>
                   <div><dt>Stage 6 Drills</dt><dd>10 / 10 PASS</dd></div>
                 </dl>
-                <div class="px-links"><a href="coolops.html#physicsx-cockpit">CoolOps Cockpit →</a><a href="workbench/bms-auditor.html">BMS CSV Auditor →</a></div>
+                <div class="px-links"><a href="coolops.html#physicsx-cockpit">CoolOps Cockpit →</a><a href="workbench/bms-auditor.html">BMS Conservation Diagnostics →</a></div>
               </div>
 
               <div class="px-layer" data-px-stack-panel="l5" role="tabpanel" hidden>
@@ -1435,7 +1435,7 @@ def build_lab():
                 <p>Runs locally in browser RAM via WebCrypto SHA-256 or inside air-gapped OT Linux/Windows infrastructure with Apache-2.0 open core and 100% client IP ownership on custom sprints.</p>
                 <dl class="px-inline-stats">
                   <div><dt>Cloud Egress</dt><dd>0 bytes</dd></div>
-                  <div><dt>Audit Integrity</dt><dd>SHA-256 WAL</dd></div>
+                  <div><dt>Verification Integrity</dt><dd>SHA-256 WAL</dd></div>
                   <div><dt>Response SLA</dt><dd>&le; 24h CET</dd></div>
                 </dl>
                 <div class="px-links"><a href="diligence.html">Due-Diligence Room →</a><a href="workbench.html">All 22 Live Tools →</a></div>
@@ -1474,7 +1474,7 @@ def build_lab():
 
           <div class="px-vert-body" data-px-vert-panel="v4" role="tabpanel" hidden>
             <p class="px-vert-copy">Structure-preserving symplectic orbital propagators (<code>|&Delta;L/L_0| &lt; 10⁻¹⁴</code>), wind-tunnel aeroacoustics (−6 dB), Bayesian MCMC convergence diagnostics, and anti-gaming scientific RLVR.</p>
-            <div class="px-links"><a href="workbench/kepler-symplectic.html">Symplectic Kepler Verifier →</a><a href="workbench/rlvr-auditor.html">RLVR 8-Exploit Auditor →</a><a href="workbench/mcmc-diagnostics.html">MCMC Split-Rhat Tool →</a></div>
+            <div class="px-links"><a href="workbench/kepler-symplectic.html">Symplectic Kepler Verifier →</a><a href="workbench/rlvr-auditor.html">RLVR Invariance Stress-Suite →</a><a href="workbench/mcmc-diagnostics.html">MCMC Split-Rhat Tool →</a></div>
           </div>
         </div>
       </section>

@@ -53,7 +53,7 @@
       "tag": "Flagship · Conservation-Law Runtime",
       "anim": "firewall",
       "title": "Periastra Guard & LawBench",
-      "summary": "Verified across 646 C++ FVM and PyTorch cases: double-precision conservation projectors (2D MAC curl, Dykstra Debye enthalpy), split-conformal escalation gates, and SHA-256 audit receipts.",
+      "summary": "Verified across 646 C++ FVM and PyTorch cases: double-precision conservation projectors (2D MAC curl, Dykstra Debye enthalpy), split-conformal escalation gates, and SHA-256 verification certificates.",
       "specs": [
         ["Verification Corpus", "646 FVM Runs"],
         ["MAC Divergence", "2.7×10⁻¹⁷"],

@@ -17,7 +17,8 @@ from site_pkg.pages_rlvr import build_rlvr
 from site_pkg.pages_quantum_worlds import build_quantum_lab, build_quantum_worlds
 from site_pkg.pages_solutions import build_solutions
 from site_pkg.pages_studio import (
-    build_diligence, build_studio, build_tool_bms_auditor, build_tool_buffer_tank, build_tool_cfd_gci,
+    build_diligence, build_studio, build_tool_bms_auditor, build_tool_buffer_tank,
+    build_tool_cdu_hx_ntu, build_tool_cfd_gci,
     build_tool_coldplate_designer, build_tool_coldplate_pareto, build_tool_conformal_calibrator,
     build_tool_dlc_sizer, build_tool_ev_4c, build_tool_hbm4_thermal, build_tool_hts_quench,
     build_tool_kepler_symplectic, build_tool_mcmc_diagnostics, build_tool_openfoam_generator,
@@ -58,6 +59,7 @@ def main():
     build_tool_pipe_network()
     build_tool_pue_water_tco()
     build_tool_buffer_tank()
+    build_tool_cdu_hx_ntu()
     build_diligence()
     build_lawbench()
     build_coolops()

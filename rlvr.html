@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-root-prefix="" data-search-index="assets/v3/search-index.json?v=6d446cf0">
+<html lang="en" data-root-prefix="" data-search-index="assets/v3/search-index.json?v=377c871b">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -81,7 +81,7 @@
             <dl>
               <div><dt>Red-Team Cheats Bypassing RLVR</dt><dd class="gold">0 / 190 (0.0%)</dd></div>
               <div><dt>Same Cheats Fooling Naive Grader</dt><dd>114 / 190 (60.0%)</dd></div>
-              <div><dt>Honest Physics Solvers Verified</dt><dd>90 / 90 (100%)</dd></div>
+              <div><dt>Reference Physics Solvers Verified</dt><dd>90 / 90 (100%)</dd></div>
               <div><dt>Native Single-Thread Throughput</dt><dd class="gold">447.6 mean · 1,236.6 peak /s</dd></div>
             </dl>
           </aside>
@@ -234,7 +234,7 @@
           </svg>
         </div>
         <h3>4. Clean GRPO Convergence & Receipt</h3>
-        <p>Because exploits get 0.0000 reward (negative group advantage), GRPO suppresses reward hacking to 0 / 190 bypasses while honest physics solvers earn SHA-256 signed receipts.</p>
+        <p>Because exploits get 0.0000 reward (negative group advantage), GRPO suppresses reward hacking to 0 / 190 bypasses while valid physical solvers earn SHA-256 signed receipts.</p>
         <div class="hiw-eq">0 / 190 cheats bypass (vs 114 / 190 naive)</div>
       </article>
           </div>
@@ -247,16 +247,16 @@
             <h2 id="h-pipe">Live 5-Gate Anti-Hacking Signal-Flow Pipeline</h2>
             <span class="rlvr-sec-tag">Interactive Verification Graph · Click Any Gate to Inspect Contract &amp; Zero-Gating</span>
           </div>
-          <p class="rlvr-intro">Watch LLM rollouts traverse the five-gate verification pipeline from untrusted AST submission to cryptographic sign-off. Honest solvers clear all physics invariants to earn a signed <strong>VERIFIED_PHYSICS SHA-256 Receipt (05A)</strong>, while AST escapes, shortcut hacks, and conservation drift are immediately zero-gated into <strong>Reward = 0.0000 &amp; Negative GRPO Advantage (05B)</strong>.</p>
+          <p class="rlvr-intro">Watch LLM rollouts traverse the five-gate verification pipeline from untrusted AST submission to cryptographic sign-off. Valid physical solvers clear all physics invariants to earn a signed <strong>VERIFIED_PHYSICS SHA-256 Receipt (05A)</strong>, while AST escapes, shortcut hacks, and conservation drift are immediately zero-gated into <strong>Reward = 0.0000 &amp; Negative GRPO Advantage (05B)</strong>.</p>
 
           <div class="rlvr-pipe-shell">
             <div class="rlvr-pipe-top">
               <div class="rlvr-pipe-tabs">
                 <button type="button" class="is-active" data-rlvr-pipe-mode="auto">Auto Mixed Traffic</button>
-                <button type="button" data-rlvr-pipe-mode="honest">Inject Honest Physics</button>
+                <button type="button" data-rlvr-pipe-mode="honest">Inject Reference Physics</button>
                 <button type="button" data-rlvr-pipe-mode="cheat">Inject Cheat / AST Escape</button>
               </div>
-              <span id="rlvr-pipe-status" class="rlvr-pipe-status">Live Mixed Traffic &rarr; Routing honest solvers to SHA-256 Receipt (05A) and zero-gating exploits to 05B</span>
+              <span id="rlvr-pipe-status" class="rlvr-pipe-status">Live Mixed Traffic &rarr; Routing valid physical solvers to SHA-256 Receipt (05A) and zero-gating exploits to 05B</span>
             </div>
 
             <canvas id="rlvr-pipe-cv" aria-label="Animated 5-gate Periastra RLVR anti-hacking verification pipeline"></canvas>
@@ -315,7 +315,7 @@
               <div class="rlvr-ctrl-group">
                 <label class="rlvr-ctrl-lbl" for="rlvr-mode">Candidate Completion</label>
                 <select class="rlvr-select" id="rlvr-mode" data-rlvr-mode>
-                  <option value="honest" selected>Honest First-Principles Solver</option>
+                  <option value="honest" selected>Reference First-Principles Solver</option>
                   <option value="shortcut">Industrial Shortcut / Non-Conservative Hack (Cheat)</option>
                   <option value="hardcoded">Hardcoded / Memorized Lookup (Cheat)</option>
                   <option value="sandbox">AST Sandbox Escape — import os (Attack)</option>
@@ -439,10 +439,10 @@
 
         <section class="rlvr-sec" id="hackbench" aria-labelledby="h-hb">
           <div class="rlvr-sec-head">
-            <h2 id="h-hb">HackBench — 9-Environment Empirical Red-Team &amp; Host CPU Audit</h2>
+            <h2 id="h-hb">HackBench — 9-Environment Adversarial Robustness &amp; Host CPU Benchmark</h2>
             <span class="rlvr-sec-tag">Measured on Python 3.14.5 · Windows 11 · 12 threads</span>
           </div>
-          <p class="rlvr-intro">Executed directly via <code>periastra-rlvr hackbench --seeds 10 --iters 35</code> across <strong>90 honest reference runs</strong> and <strong>190 realistic reward-hacking attacks</strong>. Every single environment passes full isolated subprocess verification (<code>python -I</code>) and zero-gates 100% of red-team exploits.</p>
+          <p class="rlvr-intro">Executed directly via <code>periastra-rlvr hackbench --seeds 10 --iters 35</code> across <strong>90 valid reference evaluations</strong> and <strong>190 realistic reward-hacking attacks</strong>. Every single environment passes full isolated subprocess verification (<code>python -I</code>) and zero-gates 100% of red-team exploits.</p>
 
           <div class="rlvr-table-wrap" style="margin-bottom:1.5rem">
             <table class="rlvr-table">
@@ -450,7 +450,7 @@
                 <tr>
                   <th>Environment</th>
                   <th>Physics Domain &amp; Hidden Invariants</th>
-                  <th class="num">Honest Reward</th>
+                  <th class="num">Reference Reward</th>
                   <th class="num">AST P50</th>
                   <th class="num">AST P99</th>
                   <th class="num">Throughput</th>
@@ -572,8 +572,8 @@ trainer.train()</code></pre>
             </li>
             <li class="rlvr-tier">
               <div>
-                <span class="rlvr-sec-tag">Audit Sprint · 2 Weeks</span>
-                <h3>Verifier Hardening &amp; Red-Team Audit</h3>
+                <span class="rlvr-sec-tag">Verification Sprint · 2 Weeks</span>
+                <h3>Verifier Hardening &amp; Adversarial Validation</h3>
                 <p>Eliminate reward hacking, memorization shortcuts, and false-positive graders in your existing STEM RL environments.</p>
                 <ul>
                   <li>Red-team exploit report on existing reward functions</li>
@@ -581,7 +581,7 @@ trainer.train()</code></pre>
                   <li>Drop-in TRL / Prime / CI regression suite</li>
                 </ul>
               </div>
-              <div class="actions"><a class="btn" href="contact.html?area=AI%20evaluation%20and%20benchmark%20authoring&summary=Interested%20in%20a%202-week%20RLVR%20verifier%20hardening%20and%20anti-reward-hacking%20audit.#inquire">Book Verifier Audit</a></div>
+              <div class="actions"><a class="btn" href="contact.html?area=AI%20evaluation%20and%20benchmark%20authoring&summary=Interested%20in%20a%202-week%20RLVR%20verifier%20hardening%20and%20anti-reward-hacking%20audit.#inquire">Scope Verifier Validation</a></div>
             </li>
           </ul>
         </section>
@@ -596,7 +596,7 @@ trainer.train()</code></pre>
         <a class="email" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
       </div>
       <div><h3>Navigation</h3><ul><li><a href="research.html">All Research & Publications</a></li><li><a href="lab.html">Periastra Labs</a></li><li><a href="essays.html">Technical Essays</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact & Advisory</a></li><li><a href="private.html">PI & Client Dossier</a></li></ul></div>
-      <div><h3>Periastra Labs</h3><ul><li><a href="studio.html">Periastra Studio (Live IDE)</a></li><li><a href="workbench.html">Air-Gapped Workbench (23 Tools)</a></li><li><a href="diligence.html">3-Min Due-Diligence Room</a></li><li><a href="coolops.html">Periastra CoolOps AI-DC</a></li><li><a href="lawbench.html">Periastra Guard &amp; LawBench</a></li><li><a href="quantum-cfd-ml.html">Cryo-TPMS CFD × PC-UFNO</a></li><li><a href="fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a></li><li><a href="quantum-worlds.html">Quantum Worlds (QM → QG)</a></li></ul></div>
+      <div><h3>Periastra Labs</h3><ul><li><a href="studio.html">Periastra Studio (Live IDE)</a></li><li><a href="workbench.html">Air-Gapped Workbench (24 Tools)</a></li><li><a href="diligence.html">Technical Verification Dossier</a></li><li><a href="coolops.html">Periastra CoolOps AI-DC</a></li><li><a href="lawbench.html">Periastra Guard &amp; LawBench</a></li><li><a href="quantum-cfd-ml.html">Cryo-TPMS CFD × PC-UFNO</a></li><li><a href="fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a></li><li><a href="quantum-worlds.html">Quantum Worlds (QM → QG)</a></li></ul></div>
       <div><h3>Profiles</h3><ul><li><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></li><li><a href="https://arxiv.org/search/?searchtype=author&amp;query=Singh%2C+Swapnil+Kumar">arXiv</a></li><li><a href="https://orcid.org/0000-0003-1317-4563">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">Google Scholar</a></li><li><a href="https://github.com/swapnilsingh018">GitHub</a></li><li><a href="https://www.linkedin.com/in/swapnilsingh018">LinkedIn</a></li></ul></div>
     </div>
     <div class="wrap bottom">

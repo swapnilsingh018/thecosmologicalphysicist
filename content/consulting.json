@@ -197,8 +197,8 @@
  ],
  "engagements": [
   {
-   "title": "Rapid diagnostic review & verification audit",
-   "text": "Mesh, boundary-condition and turbulence-model audit, derivation or solver verification, and a written risk assessment preventing downstream prototype respins."
+   "title": "Rapid diagnostic review & numerical verification",
+   "text": "Mesh-convergence proof, boundary-condition and turbulence-model verification, analytical cross-checks, and a written technical risk assessment prior to hardware fabrication."
   },
   {
    "title": "OpenFOAM & coupled physics simulation delivery",

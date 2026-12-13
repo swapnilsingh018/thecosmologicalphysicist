@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-root-prefix="" data-search-index="assets/v3/search-index.json?v=6d446cf0">
+<html lang="en" data-root-prefix="" data-search-index="assets/v3/search-index.json?v=377c871b">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -228,7 +228,7 @@
         </figure>
         <figure class="bench-fig" style="margin-top:1.5rem">
           <img src="assets/figures/dc-field-physics.png?v=6acfd931" width="2288" height="1672" loading="lazy" alt="Four-panel spatial comparison showing uniform memory thermal runaway at 156.2 C versus DiffCool-3D co-designed temperature field with coolant streamlines, carved porosity, and optimal copper TSV distribution">
-          <figcaption>Spatial physics audit (<code>40 × 40 mm</code> channel plane): adjoint optimization lowers downstream hot-spot impedance by channeling high-permeability flow lanes (Panel 3) into a convective impingement plume while raising copper TSV fill fraction up to ~34% directly under downstream memory hotspots (Panel 4).</figcaption>
+          <figcaption>Spatial conservation verification (<code>40 × 40 mm</code> channel plane): adjoint optimization lowers downstream hot-spot impedance by channeling high-permeability flow lanes (Panel 3) into a convective impingement plume while raising copper TSV fill fraction up to ~34% directly under downstream memory hotspots (Panel 4).</figcaption>
         </figure>
         <div class="qc-table-wrap">
           <table class="qc-table">
@@ -275,7 +275,7 @@
             <span class="qc-badge">T_mem GCI = 0.41% · Pump GCI = 0.35%</span>
           </div>
         </div>
-        <p class="lede" style="max-width:58rem">Every differential operator is audited against analytical and finite-difference references prior to design optimization: uniform Darcy pressure recovers exact <code>0.00</code> relative error (energy conservation residual <code>2.71e-13</code>), 3-grid Richardson extrapolation confirms monotonic convergence with <strong>0.41% fine GCI</strong>, and O(1)-memory Implicit Function Theorem (IFT) adjoints match central finite differences to <strong>4.35e-06</strong> across porosity and <strong>5.39e-06</strong> across 3D TSV density—computed in <strong>156.1 ms</strong> vs an estimated <strong>20.8 s</strong> for naive finite differencing.</p>
+        <p class="lede" style="max-width:58rem">Every differential operator is verified against analytical and finite-difference references prior to design optimization: uniform Darcy pressure recovers exact <code>0.00</code> relative error (energy conservation residual <code>2.71e-13</code>), 3-grid Richardson extrapolation confirms monotonic convergence with <strong>0.41% fine GCI</strong>, and O(1)-memory Implicit Function Theorem (IFT) adjoints match central finite differences to <strong>4.35e-06</strong> across porosity and <strong>5.39e-06</strong> across 3D TSV density—computed in <strong>156.1 ms</strong> vs an estimated <strong>20.8 s</strong> for naive finite differencing.</p>
         <div class="qc-dual-tables">
           <div class="qc-table-wrap">
             <table class="qc-table">
@@ -308,7 +308,7 @@
         <p class="lede" style="max-width:58rem">Trained on 60 coupled 32×32 FVM fields (tested across 16 unseen ID and 16 high-power starved-pump OOD regimes), our <code>PhysicsConstrainedDCNO</code> enforces global First-Law exit enthalpy balance to <strong>5.42e-06%</strong> (over 10⁶× tighter than an unconstrained baseline CNN violating energy balance by 64.2%) while accelerating inference 14× on single-node CPU tensors—with a fail-closed 5D Mahalanobis Trust Gate flagging 100.0% of severe thermal-runaway OOD inputs.</p>
         <figure class="bench-fig" style="margin-top:1.75rem">
           <img src="assets/figures/dc-sciml-verification.png?v=8040a7e6" width="2288" height="902" loading="lazy" alt="Three-grid Roache mesh convergence and log-scale first-law enthalpy conservation error comparing PhysicsConstrainedDCNO vs Black-Box CNN">
-          <figcaption>Measured audit from <code>gpu-datacenter/data/verification.json</code> &amp; <code>sciml_benchmark.json</code>: sub-0.5% continuum discretization error alongside hard exit-enthalpy invariance (<code>5.4e-6%</code> ID, <code>7.4e-6%</code> OOD).</figcaption>
+          <figcaption>Empirical verification from <code>gpu-datacenter/data/verification.json</code> &amp; <code>sciml_benchmark.json</code>: sub-0.5% continuum discretization error alongside hard exit-enthalpy invariance (<code>5.4e-6%</code> ID, <code>7.4e-6%</code> OOD).</figcaption>
         </figure>
         <div class="qc-table-wrap">
           <table class="qc-table">
@@ -358,7 +358,7 @@
             <span class="qc-vault-tag">Co-Design Pareto &amp; 32-Hi Harness (.py)</span>
             <span class="qc-vault-tag">Adjoint vs FD &amp; Conservation Suite (.py)</span>
             <span class="qc-vault-tag">Architecture &amp; Reproduction Guide (.md)</span>
-            <span class="qc-vault-tag">Solved FVM Tensors &amp; Audits (4 × .json)</span>
+            <span class="qc-vault-tag">Solved FVM Tensors &amp; Verification Records (4 × .json)</span>
           </div>
           <form class="private-form" data-dc-vault-form autocomplete="off" style="margin-top:1.35rem">
             <label for="dc-pw">Access passphrase</label>
@@ -396,7 +396,7 @@
         <a class="email" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
       </div>
       <div><h3>Navigation</h3><ul><li><a href="research.html">All Research & Publications</a></li><li><a href="lab.html">Periastra Labs</a></li><li><a href="essays.html">Technical Essays</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact & Advisory</a></li><li><a href="private.html">PI & Client Dossier</a></li></ul></div>
-      <div><h3>Periastra Labs</h3><ul><li><a href="studio.html">Periastra Studio (Live IDE)</a></li><li><a href="workbench.html">Air-Gapped Workbench (23 Tools)</a></li><li><a href="diligence.html">3-Min Due-Diligence Room</a></li><li><a href="coolops.html">Periastra CoolOps AI-DC</a></li><li><a href="lawbench.html">Periastra Guard &amp; LawBench</a></li><li><a href="quantum-cfd-ml.html">Cryo-TPMS CFD × PC-UFNO</a></li><li><a href="fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a></li><li><a href="quantum-worlds.html">Quantum Worlds (QM → QG)</a></li></ul></div>
+      <div><h3>Periastra Labs</h3><ul><li><a href="studio.html">Periastra Studio (Live IDE)</a></li><li><a href="workbench.html">Air-Gapped Workbench (24 Tools)</a></li><li><a href="diligence.html">Technical Verification Dossier</a></li><li><a href="coolops.html">Periastra CoolOps AI-DC</a></li><li><a href="lawbench.html">Periastra Guard &amp; LawBench</a></li><li><a href="quantum-cfd-ml.html">Cryo-TPMS CFD × PC-UFNO</a></li><li><a href="fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a></li><li><a href="quantum-worlds.html">Quantum Worlds (QM → QG)</a></li></ul></div>
       <div><h3>Profiles</h3><ul><li><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></li><li><a href="https://arxiv.org/search/?searchtype=author&amp;query=Singh%2C+Swapnil+Kumar">arXiv</a></li><li><a href="https://orcid.org/0000-0003-1317-4563">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">Google Scholar</a></li><li><a href="https://github.com/swapnilsingh018">GitHub</a></li><li><a href="https://www.linkedin.com/in/swapnilsingh018">LinkedIn</a></li></ul></div>
     </div>
     <div class="wrap bottom">

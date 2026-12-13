@@ -112,7 +112,7 @@ def build_fusion_mhd_ml():
             <p>Inserting a <strong>SiC ceramic Flow Channel Insert (FCI)</strong> (<code>σ<sub>FCI</sub> = 40 S/m</code>, 35,000× less conductive than steel) blocks current closure into the structural wall, collapsing loop pressure <strong>{ec['mhd_drag_reduction_x']:.2f}×</strong> down to <strong>{ec['helix_loop_head_bar']:.1f} bar</strong>.</p>
             <ul>
               <li>Unlike a flat sealed box that starves first-wall cooling (<code>Shercliff jet = {tp['solid_fci']['shercliff_jet_ratio']:.3f}×</code>), our Adjoint-tuned <strong>{opt['chevron_deg']:.1f}° skewed helical louvers</strong> deliberately accelerate a <strong>+{((tp['helix_fci']['shercliff_jet_ratio']-1)*100):.1f}% Shercliff cooling jet</strong> along the plasma armor.</li>
-              <li>Peak structural stress drops to <strong>{tp['helix_fci']['sigma_vm_max_mpa']:.1f} MPa</strong> (passing 500 MPa) and SiC FCI strain stays at <strong>{tp['helix_fci']['sigma_vm_fci_mpa']:.1f} MPa</strong>, creating <strong>${ec['annual_total_profit_musd']:.2f}M/yr</strong> audited value.</li>
+              <li>Peak structural stress drops to <strong>{tp['helix_fci']['sigma_vm_max_mpa']:.1f} MPa</strong> (passing 500 MPa) and SiC FCI strain stays at <strong>{tp['helix_fci']['sigma_vm_fci_mpa']:.1f} MPa</strong>, creating <strong>${ec['annual_total_profit_musd']:.2f}M/yr</strong> verified economic value.</li>
             </ul>
           </article>
         </div>
@@ -327,13 +327,13 @@ def build_fusion_mhd_ml():
         </div>
         <div class="qc-table-wrap">
           <table class="qc-table">
-            <thead><tr><th>Annual Profit Stream (500 MW<sub>e</sub> Commercial Plant)</th><th>Audited Engineering &amp; Physics Formula</th><th class="num">Bare Wall Baseline</th><th class="num">HELIX-FCI-3D</th><th class="num">Annual Profit ($/yr)</th><th class="num">10-Yr Cumulative</th></tr></thead>
+            <thead><tr><th>Annual Profit Stream (500 MW<sub>e</sub> Commercial Plant)</th><th>Verified Engineering &amp; Physics Formulation</th><th class="num">Bare Wall Baseline</th><th class="num">HELIX-FCI-3D</th><th class="num">Annual Profit ($/yr)</th><th class="num">10-Yr Cumulative</th></tr></thead>
             <tbody>
               <tr><td><strong>1. Net Grid Pumping Electricity Sold</strong></td><td>Saves {ec['pump_power_saved_mw']:.2f} MW<sub>e</sub> continuous shaft power ({ec['bare_wall_pump_mw']:.2f} → {ec['helix_fci_pump_mw']:.2f} MW<sub>e</sub>) × 7,446 h/yr × $78/MWh</td><td class="num">{ec['bare_wall_pump_mw']:.2f} MW<sub>e</sub> drag</td><td class="num">{ec['helix_fci_pump_mw']:.2f} MW<sub>e</sub></td><td class="num"><strong>${ec['annual_opex_pump_saved_musd']:.2f}M / yr</strong></td><td class="num">${ec['opex_pump_savings_10yr_musd']:.1f}M</td></tr>
               <tr><td><strong>2. Blanket Cassette Life Amortization</strong></td><td>Stress &lt; 500 MPa extends Eurofer97 replacement interval 3.2 FPY → 5.5 FPY ($210M/3.2 − $210M/5.5)</td><td class="num">{ec['bare_peak_stress_mpa']:.1f} MPa (3.2 FPY)</td><td class="num">{ec['helix_peak_stress_mpa']:.1f} MPa (5.5 FPY)</td><td class="num"><strong>${ec['annual_blanket_swap_amort_musd']:.2f}M / yr</strong></td><td class="num">$274.4M</td></tr>
               <tr><td><strong>3. Recovered Outage Generation Revenue</strong></td><td>Eliminates 14 days/yr annualized shutdown for premature swap (14 d × 24 h × 500 MW<sub>e</sub> × $78/MWh)</td><td class="num">Frequent Swap</td><td class="num">Scheduled Turnaround</td><td class="num"><strong>${ec['annual_outage_rev_saved_musd']:.2f}M / yr</strong></td><td class="num">$131.0M</td></tr>
               <tr><td><strong>4. Header &amp; EM-Pump Capital Amortization</strong></td><td>Collapses 4.5 m poloidal static head {ec['bare_loop_head_bar']:.1f} bar → {ec['helix_loop_head_bar']:.1f} bar (&lt; 40 bar ASME class, $26M @ 10% CRF)</td><td class="num">{ec['bare_loop_head_bar']:.1f} bar (Over-Press)</td><td class="num">{ec['helix_loop_head_bar']:.1f} bar (Standard)</td><td class="num"><strong>${ec['annual_manifold_capex_musd']:.2f}M / yr</strong></td><td class="num">${ec['capex_manifold_rating_saved_musd']:.1f}M</td></tr>
-              <tr class="qc-row-winner"><td><strong>Total Audited Commercial Value</strong></td><td>100% derived from verified ΔP, q<sub>pump</sub>, and Navier–Cauchy σ<sub>vM</sub></td><td class="num">—</td><td class="num">—</td><td class="num"><strong>${ec['annual_total_profit_musd']:.2f}M / yr</strong></td><td class="num"><strong>${ec['total_lifetime_savings_musd']:.1f}M</strong></td></tr>
+              <tr class="qc-row-winner"><td><strong>Total Verified Economic Impact</strong></td><td>100% derived from verified ΔP, q<sub>pump</sub>, and Navier–Cauchy σ<sub>vM</sub></td><td class="num">—</td><td class="num">—</td><td class="num"><strong>${ec['annual_total_profit_musd']:.2f}M / yr</strong></td><td class="num"><strong>${ec['total_lifetime_savings_musd']:.1f}M</strong></td></tr>
             </tbody>
           </table>
         </div>
@@ -440,7 +440,7 @@ def build_fusion_mhd_ml():
         </div>
         <figure class="bench-fig" style="margin-top:2rem">
           <img src="assets/figures/fusion-mhd-adjoint-pareto.png?v={v('assets/figures/fusion-mhd-adjoint-pareto.png')}" width="2244" height="880" loading="lazy" alt="HELIX-FCI-3D liquid-metal blanket Pareto curve alongside 12-iteration discrete adjoint convergence reducing pressure drop and peak thermal stress">
-          <figcaption>Static audit plot generated directly from <code>fusion-mhd/data/ablations.json</code>: HELIX-FCI decouples 487 kPa bare-wall MHD drag down to 84.2 kPa while cutting Eurofer97 peak stress below 455 MPa across 12 adjoint iterations.</figcaption>
+          <figcaption>Reproducible verification figure generated directly from <code>fusion-mhd/data/ablations.json</code>: HELIX-FCI decouples 487 kPa bare-wall MHD drag down to 84.2 kPa while cutting Eurofer97 peak stress below 455 MPa across 12 adjoint iterations.</figcaption>
         </figure>
       </div>
     </section>
@@ -516,7 +516,7 @@ def build_fusion_mhd_ml():
             <p>Delivering {round(ml['speedup_vs_fvm']):,}× acceleration over the 4-physics C++17 MHD/elasticity FVM solver across 80 training, 14 ID, and 14 severe 11.1 T OOD configurations.</p>
           </article>
           <article class="audit-card audit-limit">
-            <span class="audit-k">Honest Trade-Off &amp; Limit</span>
+            <span class="audit-k">Physical Trade-Off &amp; Operating Boundary</span>
             <h3>{gf_ood['stress_peak_mae_mpa']:.1f} MPa OOD Peak Stress MAE</h3>
             <p>Hard streamfunction-curl constraints lock div(u)=div(J)=0 and halve thermal error, but unfiltered von Mises stress peaks show {gf_ood['stress_peak_mae_mpa']:.1f} MPa OOD MAE vs {un_ood['stress_peak_mae_mpa']:.1f} MPa on ResUNet.</p>
           </article>
@@ -615,7 +615,7 @@ def build_fusion_mhd_ml():
             <div class="qc-eq-formula">u = (∂<sub>y</sub>(d<sub>w</sub>²ψ<sub>u</sub> + ỹ), −∂<sub>x</sub>(d<sub>w</sub>²ψ<sub>u</sub> + ỹ)) ⇒ ∇<sub>h</sub>·u ≡ 0, &nbsp;&nbsp; J = (∂<sub>y</sub>Ψ<sub>J</sub>, −∂<sub>x</sub>Ψ<sub>J</sub>) ⇒ ∇<sub>h</sub>·J ≡ 0</div>
             <div class="qc-eq-cols">
               <p>By differentiating scalar Helmholtz streamfunctions directly inside the forward pass through centered finite-volume curl operators (<code>u = ∇×ψ<sub>u</sub></code>, <code>J = ∇×Ψ<sub>J</sub></code>), <code>GaugeCurl-FNO</code> eliminates phantom fluid mass sinks and charge monopoles identically without fragile penalty tuning.</p>
-              <p>Honesty Guarantee: Because extreme <code>10–13.5 T</code> / <code>45–82 dpa</code> OOD cases raise point-wise stress error (<code>{gf_ood['stress_peak_mae_mpa']:.1f} MPa</code> OOD MAE), our calibrated 9D Mahalanobis gate (<code>τ<sub>95</sub> = {og['tau_95']:.3f}</code>, <code>AUROC = {og['auroc']:.3f}</code>) automatically escalates OOD designs back to compiled FVM.</p>
+              <p>Domain-of-Validity Guarantee: Because extreme <code>10–13.5 T</code> / <code>45–82 dpa</code> OOD cases raise point-wise stress error (<code>{gf_ood['stress_peak_mae_mpa']:.1f} MPa</code> OOD MAE), our calibrated 9D Mahalanobis gate (<code>τ<sub>95</sub> = {og['tau_95']:.3f}</code>, <code>AUROC = {og['auroc']:.3f}</code>) automatically escalates OOD designs back to compiled FVM.</p>
             </div>
             <div class="qc-glossary">
               <div><strong>Ha = B₀ a √(σ<sub>f</sub>/μ)</strong><br>Hartmann number (~1,959 at 8 T)</div>

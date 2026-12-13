@@ -20,6 +20,8 @@ class _PageGateParser(HTMLParser):
         self._in_actions_depth = 0
         self._in_jsonld = False
         self._jsonld_buf: list[str] = []
+        self._skip_text_depth = 0
+        self.visible_text: list[str] = []
         self.canvas_issues: list[str] = []
         self.action_issues: list[str] = []
         self.jsonld_blocks: list[str] = []
@@ -45,8 +47,12 @@ class _PageGateParser(HTMLParser):
         elif tag == "script" and attr_map.get("type", "").strip().lower() == "application/ld+json":
             self._in_jsonld = True
             self._jsonld_buf = []
+        if tag in ("script", "style", "code", "pre"):
+            self._skip_text_depth += 1
 
     def handle_endtag(self, tag: str) -> None:
+        if tag in ("script", "style", "code", "pre") and self._skip_text_depth > 0:
+            self._skip_text_depth -= 1
         if tag == "div" and self._div_stack:
             if self._div_stack.pop():
                 self._in_actions_depth = max(0, self._in_actions_depth - 1)
@@ -58,6 +64,8 @@ class _PageGateParser(HTMLParser):
     def handle_data(self, data: str) -> None:
         if self._in_jsonld:
             self._jsonld_buf.append(data)
+        elif self._skip_text_depth == 0 and data.strip():
+            self.visible_text.append(data.strip())
 
 
 def _check_css_assets(issues: list[str]) -> None:
@@ -160,6 +168,14 @@ def main() -> int:
             issues.append(f"{rel}: {msg}")
         for msg in parser.action_issues:
             issues.append(f"{rel}: {msg}")
+        tone_pat = re.compile(
+            r"\b(honest\w*|audit\w*|1-click|zero-hype|hiring room|delve|unleash|game[- ]chang\w*|supercharge|no fluff)\b",
+            re.I,
+        )
+        for chunk in parser.visible_text:
+            m_tone = tone_pat.search(chunk)
+            if m_tone:
+                issues.append(f"{rel}: non-academic/informal phrasing {m_tone.group(0)!r} in visible text")
         for idx, raw_ld in enumerate(parser.jsonld_blocks):
             try:
                 parsed_ld = json.loads(raw_ld)
