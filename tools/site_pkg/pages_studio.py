@@ -475,6 +475,12 @@ def build_workbench():
         ("BAYESIAN · MCMC", "Bayesian MCMC Split-R̂ & Effective Sample Size Auditor", "workbench/mcmc-diagnostics.html",
          "Drop multi-chain posterior CSVs (or inspect 4 cosmology & sampling failure presets) to compute exact Vehtari/Gelman split-R̂, Geyer initial-positive-sequence ESS, MCSE, 95% credible intervals, dual trace+ACF plots, LaTeX booktabs table, and SHA-256 receipt.",
          "Vehtari Split-R̂ · Geyer IPS ESS · LaTeX & JSON"),
+        ("HYDRAULICS · MANIFOLDS", "Liquid-Cooling Manifold & Pipe Network Balancing Solver", "workbench/pipe-network-dp.html",
+         "Multi-branch parallel rack manifold Colebrook–White Darcy–Weisbach solver (U-type vs. Z-type headers) quantifying flow maldistribution %, starvation margin, header erosion velocity, orifice balancing trim, and rack-by-rack CSV export.",
+         "Colebrook–White exact · U vs Z headers · CSV export"),
+        ("GLOBAL TCO · CARBON", "Global AI Data-Center PUE, WUE & Carbon TCO Comparator", "workbench/pue-water-tco.html",
+         "Side-by-side 5-year TCO comparator for air-cooled chillers vs. direct liquid cooling across 8 global grid-carbon and tariff hubs — computes pPUE, WUE, Scope 2 CO₂ avoided, payback years, shareable URL & Print/PDF sheet.",
+         "8 Global Climate/Grid Hubs · 5-Yr TCO · Print / PDF"),
         ("EXECUTIVE DILIGENCE", "3-Minute Technical Due-Diligence & Hiring Room", "diligence.html",
          "Single executive URL uniting CoolOps, PNN, RLVR, and Guard with honest verification ledgers, live in-browser WebCrypto SHA-256 receipt verifier, downloadable packs, and 1-click NDA / pilot / advisory scoping.",
          "4 Open-Source Engines · Live SHA-256 Verifier · 1-Page PDF"),
@@ -2712,6 +2718,205 @@ def build_tool_mcmc_diagnostics():
         body,
         title="Bayesian MCMC Split-Rhat & ESS Diagnostics Auditor | Periastra Workbench",
         description="Free air-gapped browser float64 Bayesian MCMC convergence auditor computing Vehtari/Gelman split-Rhat, Geyer initial-positive-sequence ESS, MCSE, trace & ACF plots, and LaTeX tables.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_pipe_network():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "Air-Gapped Liquid-Cooling Manifold & Pipe Network Hydraulic Solver",
+                "path": "workbench/pipe-network-dp.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Zero-upload browser float64 parallel rack manifold hydraulic solver using Colebrook-White Darcy-Weisbach friction for U-type and Z-type headers with flow maldistribution and starvation diagnostics.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-pipe-network.js?v={v("assets/v3/tool-pipe-network.js")}"></script>'
+        + """
+  <style>
+    .pn2-wrap { padding: 4.2rem 0 3.5rem; }
+    .pn2-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .pn2-grid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-top: 1.15rem; }
+    @media (max-width: 920px) { .pn2-grid { grid-template-columns: minmax(0, 1fr); } }
+    .pn2-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .pn2-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .62rem .75rem; }
+    .pn2-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); }
+    .pn2-fields input, .pn2-fields select { background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem; color: #fbf5eb; font-family: var(--font-mono); font-size: .82rem; width: 100%; }
+    .of-pill { display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px; font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .85rem; }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .pn2-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    .pn2-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .pn2-kpis dt { font-family: var(--font-mono); font-size: .6rem; color: var(--ink-3); text-transform: uppercase; }
+    .pn2-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .pn2-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .pn2-cv-wrap canvas { width: 100%; display: block; }
+  </style>"""
+    )
+
+    body = """
+    <section class="pn2-wrap" data-pipe-tool>
+      <div class="wrap">
+        <p class="pn2-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · HYDRAULIC MANIFOLDS · COLEBROOK–WHITE</p>
+        <h1 style="margin:0 0 .55rem">Liquid-Cooling Manifold &amp; Pipe Network &Delta;P / Balancing Solver</h1>
+        <p class="lede" style="max-width:76ch">Solves the coupled nonlinear parallel-branch manifold hydraulic network across <code>4–48</code> liquid-cooled AI racks using exact Colebrook–White Darcy–Weisbach friction (comparing <strong>U-type</strong> vs. <strong>Z-type</strong> header plumbing and automatic balancing orifice trim).Flags end-rack starvation (<code>&lt;-10%</code> nominal flow) and header erosion velocities above <code>3.0 m/s</code>.</p>
+
+        <div class="pn2-grid">
+          <div class="pn2-card">
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Manifold &amp; Header Parameters</h2>
+            <div class="pn2-fields">
+              <label>Parallel Racks N<input id="pipe-nracks" type="number" step="1" min="4" max="48" value="16"></label>
+              <label>Nom Rack Flow (LPM)<input id="pipe-q" type="number" step="5" min="40" max="300" value="145"></label>
+              <label>Nom Rack &Delta;P (kPa)<input id="pipe-dprack" type="number" step="5" min="20" max="250" value="120"></label>
+              <label>Header ID (mm)<input id="pipe-dhdr" type="number" step="5" min="40" max="250" value="110"></label>
+              <label>Rack Pitch (m)<input id="pipe-pitch" type="number" step="0.1" min="0.4" max="2.5" value="0.8"></label>
+              <label>Coolant T (°C)<input id="pipe-t" type="number" step="1" min="10" max="50" value="26"></label>
+              <label>Coolant
+                <select id="pipe-fluid"><option value="pg25" selected>PG25</option><option value="water">DI Water</option></select>
+              </label>
+              <label>Header Topology
+                <select id="pipe-topo"><option value="U" selected>U-Type (Reverse Return)</option><option value="Z">Z-Type (Forward)</option></select>
+              </label>
+              <label style="grid-column:1 / -1">Auto-Balancing Valve Trim
+                <select id="pipe-bal"><option value="no" selected>Unbalanced (Raw Manifold)</option><option value="yes">Pressure-Independent Orifice Trim</option></select>
+              </label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="pipe-dl-csv">Export Rack Flow CSV</button>
+              <a class="btn" href="dlc-sizer.html">Size CDU Fleet →</a>
+            </div>
+          </div>
+
+          <div class="pn2-card">
+            <div id="pipe-status-pill" class="of-pill is-ok">HYDRAULICALLY BALANCED</div>
+            <dl class="pn2-kpis">
+              <div><dt>Flow Maldistribution &amp; Min</dt><dd id="pipe-out-mal">—</dd></div>
+              <div><dt>Max Header Velocity &amp; Re</dt><dd id="pipe-out-vel">—</dd></div>
+              <div><dt>Required CDU Head &amp; Pump</dt><dd id="pipe-out-cdp">—</dd></div>
+              <div><dt>Branch Flow Range</dt><dd id="pipe-out-rng" style="color:#6ee7b7">—</dd></div>
+            </dl>
+            <div class="pn2-cv-wrap">
+              <canvas id="pipe-cv" width="680" height="280" role="img" aria-label="Bar chart of coolant flow rate across parallel liquid-cooled racks showing nominal target and -10% starvation threshold"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/pipe-network-dp.html",
+        body,
+        title="Liquid-Cooling Manifold & Pipe Network Hydraulic Solver | Periastra Workbench",
+        description="Free browser float64 Colebrook-White parallel rack manifold hydraulic balancing solver for U-type vs Z-type headers with starvation alerts and CSV export.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_pue_water_tco():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "Global AI Data-Center PUE, WUE & Carbon TCO Comparator",
+                "path": "workbench/pue-water-tco.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Free shareable-URL browser float64 5-year TCO comparator for air-cooled chillers vs direct liquid cooling across 8 global grid-carbon and tariff hubs.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-pue-water-tco.js?v={v("assets/v3/tool-pue-water-tco.js")}"></script>'
+        + """
+  <style>
+    .tco-wrap { padding: 4.2rem 0 3.5rem; }
+    .tco-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .tco-grid { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-top: 1.15rem; }
+    @media (max-width: 920px) { .tco-grid { grid-template-columns: minmax(0, 1fr); } }
+    .tco-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .tco-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .62rem; }
+    .tco-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); }
+    .tco-fields input, .tco-fields select { background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem; color: #fbf5eb; font-family: var(--font-mono); font-size: .82rem; width: 100%; }
+    .tco-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .tco-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .tco-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .tco-kpis dt { font-family: var(--font-mono); font-size: .6rem; color: var(--ink-3); text-transform: uppercase; }
+    .tco-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .tco-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .tco-cv-wrap canvas { width: 100%; display: block; }
+  </style>"""
+    )
+
+    body = """
+    <section class="tco-wrap" data-tco-tool>
+      <div class="wrap">
+        <p class="tco-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · GLOBAL TCO, WUE &amp; CARBON · 8 CLIMATES</p>
+        <h1 style="margin:0 0 .55rem">Global AI Data-Center PUE, WUE &amp; Carbon TCO Comparator</h1>
+        <p class="lede" style="max-width:76ch">Compare 5-year total cost of ownership (CapEx + electricity + evaporative water + carbon price) for legacy air-cooled chillers vs. high-temperature direct liquid cooling across <strong>8 global climate &amp; grid-carbon hubs</strong>. Planning-level modelled comparator (<code>physical_facility_validated: false</code>).</p>
+
+        <div class="tco-grid">
+          <div class="tco-card">
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Cluster &amp; Economic Inputs</h2>
+            <div class="tco-fields">
+              <label>Region / Grid Hub
+                <select id="tco-hub">
+                  <option value="ashburn" selected>US East (Ashburn, VA)</option>
+                  <option value="texas">West Texas (ERCOT)</option>
+                  <option value="milan">Southern Europe (Milan)</option>
+                  <option value="frankfurt">Central Europe (Frankfurt)</option>
+                  <option value="dublin">Northern Europe (Dublin)</option>
+                  <option value="nordic">Nordics (Hydro/Wind)</option>
+                  <option value="singapore">Southeast Asia (Singapore)</option>
+                  <option value="tokyo">East Asia (Tokyo)</option>
+                </select>
+              </label>
+              <label>IT Cluster Capacity (MW)<input id="tco-mw" type="number" step="1" min="1" max="500" value="20"></label>
+              <label>Average Load Utilization (%)<input id="tco-util" type="number" step="5" min="25" max="100" value="85"></label>
+              <label>Electricity Tariff ($/kWh)<input id="tco-tariff" type="number" step="0.005" min="0.02" max="0.45" value="0.088"></label>
+              <label>Evap. Water Price ($/m³)<input id="tco-wcost" type="number" step="0.2" min="0.5" max="15" value="3.2"></label>
+              <label>Carbon Price ($/t CO₂)<input id="tco-ccost" type="number" step="5" min="0" max="200" value="65"></label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="tco-share-url">Copy Shareable URL</button>
+              <button type="button" class="btn" onclick="window.print()">Print / PDF Spec</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="../coolops.html#terminal-stage">CoolOps 7-Stage Validation →</a>
+              <a class="btn" href="../contact.html?preset=coolops#inquire">Scope Feasibility Study →</a>
+            </div>
+          </div>
+
+          <div class="tco-card">
+            <dl class="tco-kpis">
+              <div><dt>PUE (DLC vs Air)</dt><dd id="tco-out-pue" style="color:#6ee7b7">—</dd></div>
+              <div><dt>WUE (DLC vs Air)</dt><dd id="tco-out-wue">—</dd></div>
+              <div><dt>5-Yr Net TCO Advantage</dt><dd id="tco-out-sav" style="color:#6ee7b7">—</dd></div>
+              <div><dt>CapEx Premium Payback</dt><dd id="tco-out-payback">—</dd></div>
+              <div><dt>5-Yr Water Avoided</dt><dd id="tco-out-water">—</dd></div>
+              <div><dt>5-Yr Scope 2 CO₂ Avoided</dt><dd id="tco-out-co2">—</dd></div>
+            </dl>
+            <div class="tco-cv-wrap">
+              <canvas id="tco-cv" width="680" height="260" role="img" aria-label="Bar chart comparing 5-year net direct-liquid-cooling TCO savings in millions USD across 8 global climate and grid hubs"></canvas>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/pue-water-tco.html",
+        body,
+        title="Global AI Data-Center PUE, WUE & Carbon TCO Comparator | Periastra Workbench",
+        description="Free browser float64 5-year TCO comparator for air-cooled chillers vs direct liquid cooling across 8 global climate, tariff, water, and grid-carbon hubs.",
         active="studio",
         og_image="assets/og-periastra.png",
         extra=extra,
