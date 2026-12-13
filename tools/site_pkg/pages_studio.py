@@ -499,6 +499,9 @@ def build_workbench():
         ("CFD · FINITE VOLUME", "1D Convection–Diffusion FVM Peclet Number & TVD Limiter Laboratory", "workbench/fvm-upwind-peclet.html",
          "Exact Patankar analytical solution vs. Central-Differencing, First-Order Upwind, Hybrid, and TVD van-Leer/Minmod/Superbee MUSCL FVM schemes across grid Peclet numbers Pe_Δ, verifying Scarborough positivity and flux closure.",
          "Scarborough Bound · TVD MUSCL · LaTeX, CSV & SHA-256"),
+        ("PHASE CHANGE · MOVING BOUNDARY", "1D Neumann–Stefan Solid–Liquid Phase-Change PCM Solver", "workbench/stefan-phase-change.html",
+         "Exact two-phase Neumann–Stefan analytical moving-boundary error-function solver paired with a First-Law conservative FVM enthalpy integrator for paraffin, gallium, and ice thermal capacitors.",
+         "2-Phase Neumann λ · FVM Enthalpy · LaTeX & SHA-256"),
         ("EXECUTIVE DILIGENCE", "Technical Dossier & Cryptographic Verification Suite", "diligence.html",
          "Single executive URL uniting CoolOps, PNN, RLVR, and Guard with empirical verification ledgers, live in-browser WebCrypto SHA-256 receipt verifier, downloadable packs, and direct NDA, pilot, or advisory scoping.",
          "4 Open-Source Engines · Live SHA-256 Verifier · 1-Page PDF"),
@@ -3788,6 +3791,139 @@ def build_tool_fvm_peclet():
         body,
         title="1D Convection–Diffusion Finite-Volume Peclet Number & TVD Limiter Laboratory | Periastra Workbench",
         description="Client-side float64 finite-volume solver comparing Central Differencing, Upwind, Patankar Hybrid, and TVD MUSCL limiters across grid Peclet numbers with Scarborough positivity verification.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_stefan_pcm():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "1D Neumann–Stefan Solid–Liquid Phase-Change Moving-Boundary PCM Solver",
+                "path": "workbench/stefan-phase-change.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Client-side float64 two-phase Neumann-Stefan analytical moving-front solver paired with a fixed-grid conservative enthalpy-method FVM solver, computing melt trajectories, latent storage split, LaTeX tables, and SHA-256 certificates.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-stefan-phase-change.js?v={v("assets/v3/tool-stefan-phase-change.js")}"></script>'
+        + """
+  <style>
+    .stf-wrap { padding: 4.2rem 0 3.5rem; }
+    .stf-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .stf-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .stf-presets button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .stf-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .stf-grid { display: grid; grid-template-columns: minmax(0, 345px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 920px) { .stf-grid { grid-template-columns: minmax(0, 1fr); } }
+    .stf-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .stf-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+    .stf-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .66rem; color: var(--ink-2); }
+    .stf-fields input {
+      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
+      color: #fbf5eb; font-family: var(--font-mono); font-size: .78rem; width: 100%;
+    }
+    .of-pill {
+      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
+    }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .stf-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .stf-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .stf-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .stf-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
+    .stf-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .stf-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .stf-cv-wrap canvas { width: 100%; display: block; }
+    .stf-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .stf-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+  </style>"""
+    )
+
+    body = """
+    <section class="stf-wrap" data-stf-tool>
+      <div class="wrap">
+        <p class="stf-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; PHASE-CHANGE HEAT TRANSFER &middot; NEUMANN–STEFAN</p>
+        <h1 style="margin:0 0 .55rem">1D Neumann–Stefan Solid–Liquid Phase-Change Moving-Boundary PCM Solver</h1>
+        <p class="lede" style="max-width:76ch">Client-side <code>float64</code> moving-boundary phase-change solver pairing the exact two-phase Neumann–Stefan similarity solution (<code>s(t) = 2&lambda;&radic;(&alpha;<sub>l</sub>t)</code>) against a 96-cell conservative Enthalpy-Method Finite-Volume solver across Stefan numbers <code>Ste<sub>l</sub></code> &amp; <code>Ste<sub>s</sub></code>.</p>
+
+        <div class="stf-presets" role="group" aria-label="Load phase-change material presets">
+          <button type="button" class="is-active" data-stf-preset="paraffin_rt42">Paraffin Wax RT42 (AI PCM)</button>
+          <button type="button" data-stf-preset="gallium_shunt">Liquid Metal Gallium Shunt</button>
+          <button type="button" data-stf-preset="erythritol_pcm">Erythritol High-Latent PCM</button>
+          <button type="button" data-stf-preset="water_ice">Ice / Water Melting Benchmark</button>
+        </div>
+
+        <div class="stf-grid">
+          <div class="stf-card">
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">PCM Thermophysical Properties</h2>
+            <div class="stf-fields">
+              <label>Density &rho; (kg/m&sup3;)<input id="stf-rho" type="number" step="20" min="200" max="12000" value="780"></label>
+              <label>Latent Heat L<sub>f</sub> (kJ/kg)<input id="stf-lf_kj" type="number" step="5" min="10" max="600" value="165.0"></label>
+              <label>Liquid k<sub>l</sub> (W/mK)<input id="stf-kl" type="number" step="0.05" min="0.05" max="80" value="0.20"></label>
+              <label>Solid k<sub>s</sub> (W/mK)<input id="stf-ks" type="number" step="0.05" min="0.05" max="120" value="0.22"></label>
+              <label>Liquid c<sub>p,l</sub> (J/kgK)<input id="stf-cl" type="number" step="50" min="150" max="5000" value="2100"></label>
+              <label>Solid c<sub>p,s</sub> (J/kgK)<input id="stf-cs" type="number" step="50" min="150" max="5000" value="1950"></label>
+              <label>Melt Point T<sub>m</sub> (°C)<input id="stf-tm" type="number" step="1" min="-30" max="250" value="42.0"></label>
+              <label>Hot Wall T<sub>w</sub> (°C)<input id="stf-tw" type="number" step="1" min="-20" max="400" value="68.0"></label>
+              <label>Initial Solid T<sub>i</sub> (°C)<input id="stf-ti" type="number" step="1" min="-80" max="240" value="30.0"></label>
+              <label>Horizon t<sub>end</sub> (s)<input id="stf-t_end" type="number" step="10" min="1" max="1200" value="120.0"></label>
+              <label style="grid-column:1/-1">Finite Slab Thickness L<sub>slab</sub> (mm)<input id="stf-slab_mm" type="number" step="2" min="4" max="200" value="24.0"></label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="stf-share-url">Copy Shareable URL</button>
+              <button type="button" class="btn" onclick="window.print()">Print / PDF Spec</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="heat-equation-cn.html">Crank–Nicolson PDE &rarr;</a>
+              <a class="btn" href="buffer-tank-sizer.html">Buffer Tank Sizer &rarr;</a>
+            </div>
+          </div>
+
+          <div class="stf-card">
+            <span id="stf-status-pill" class="of-pill is-ok">SEMI-INFINITE STEFAN REGIME</span>
+            <dl class="stf-kpis">
+              <div><dt>Neumann &lambda; &amp; Liquid Ste<sub>l</sub></dt><dd id="stf-out-lam" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Melt Front s<sub>exact</sub> vs FVM</dt><dd id="stf-out-front">—</dd></div>
+              <div><dt>Front Difference &amp; Melt %</dt><dd id="stf-out-diff">—</dd></div>
+              <div><dt>Energy Stored &amp; Latent Share</dt><dd id="stf-out-eng" style="color:#6ee7b7">—</dd></div>
+              <div><dt>First-Law FVM Closure</dt><dd id="stf-out-law" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Phase Diffusivities (&alpha;<sub>l</sub>/&alpha;<sub>s</sub>)</dt><dd id="stf-out-alpha">—</dd></div>
+            </dl>
+
+            <div class="stf-cv-wrap">
+              <canvas id="stf-cv" width="680" height="290" role="img" aria-label="Dual phase-change verification plot comparing exact Neumann temperature distribution against enthalpy FVM on the left and melt front trajectory s(t) on the right"></canvas>
+            </div>
+
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Summary (booktabs)</h2>
+            <pre id="stf-latex" class="stf-pre"></pre>
+            <div id="stf-sha" class="stf-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
+
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="stf-copy-latex">Copy LaTeX Table</button>
+              <button type="button" class="btn" id="stf-dl-csv">Download Melt-Front CSV</button>
+              <button type="button" class="btn" id="stf-dl-json">Export Verification JSON</button>
+              <a class="btn" href="../diligence.html#receipt-verifier">Verify Certificate &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/stefan-phase-change.html",
+        body,
+        title="1D Neumann–Stefan Solid–Liquid Phase-Change Moving-Boundary PCM Solver | Periastra Workbench",
+        description="Client-side float64 two-phase Neumann–Stefan analytical moving-boundary solver paired with conservative FVM enthalpy integration, Stefan number scaling, LaTeX tables, and SHA-256 certificates.",
         active="studio",
         og_image="assets/og-periastra.png",
         extra=extra,
