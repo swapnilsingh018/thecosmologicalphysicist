@@ -335,7 +335,7 @@ def footer(prefix=""):
     ])
     lab_modules = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in [
         ("Periastra Studio (Live 3D IDE)", "studio.html"),
-        (f"Air-Gapped Workbench ({workbench_tool_count()} Tools)", "workbench.html"),
+        (f"Offline Workbench ({workbench_tool_count()} tools)", "workbench.html"),
         ("Technical Verification Dossier", "diligence.html"),
         ("Periastra CoolOps AI-DC", "coolops.html"),
         ("Periastra Guard &amp; LawBench", "lawbench.html"),
@@ -356,7 +356,7 @@ def footer(prefix=""):
     </div>
     <div class="wrap bottom">
       <span>© {YEAR} {e(NAME)} · Florence, Italy</span>
-      <span class="footer-small"><button type="button" class="pub-bib-btn" data-toggle-inspect>Inspect mode</button><a href="{prefix}privacy.html">Privacy</a></span>
+      <span class="footer-small"><a href="{prefix}privacy.html">Privacy</a></span>
     </div>
   </footer>
 </body>
@@ -811,10 +811,10 @@ def figure_block(key, prefix=""):
           <rect x="378" y="84" width="170" height="12" fill="rgba(212,77,39,0.35)" stroke="#d44d27" stroke-width="1"/>
           <rect x="92" y="54" width="170" height="30" fill="rgba(242,185,104,0.16)" stroke="#f2b968" stroke-width="1.2"/>
           <rect x="378" y="54" width="170" height="30" fill="rgba(242,185,104,0.16)" stroke="#f2b968" stroke-width="1.2"/>
-          <text x="177" y="73" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="#fff6e5">SILICON DIE 1 (q₁″)</text>
-          <text x="463" y="73" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="#fff6e5">SILICON DIE 2 (q₂″)</text>
-          <text x="320" y="34" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="#f2b968">SPLIT MANIFOLD INLET · T_in ∈ [25, 45] °C · 1.5–4.5 L/min</text>
-          <text x="320" y="156" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--ink-2)">COPPER BASEPLATE + GRADED MICROCHANNELS (k_s = 398 W/m·K) · ∮(ρ c_p T u − k∇T)·n dS = Q_die</text>
+          <text x="177" y="73" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="#fff6e5">Silicon die 1 (q₁″)</text>
+          <text x="463" y="73" text-anchor="middle" font-family="var(--mono)" font-size="11" fill="#fff6e5">Silicon die 2 (q₂″)</text>
+          <text x="320" y="34" text-anchor="middle" font-family="var(--mono)" font-size="10.5" fill="#f2b968">Split manifold inlet · T_in ∈ [25, 45] °C · 1.5–4.5 L/min</text>
+          <text x="320" y="156" text-anchor="middle" font-family="var(--mono)" font-size="10" fill="var(--ink-2)">Copper baseplate + graded microchannels (k_s = 398 W/m·K) · ∮(ρ c_p T u − k∇T)·n dS = Q_die</text>
         </svg>"""
         return f"""<div class="twin-shell" data-thermal-twin data-bundle="{prefix}assets/v3/thermal-twin-bundle.json?v={v('assets/v3/thermal-twin-bundle.json')}">
       <div class="twin-bar" role="tablist" aria-label="Cold-Plate Digital Twin views">
@@ -850,14 +850,15 @@ def figure_block(key, prefix=""):
               </div>
             </details>
             <dl class="twin-kpis">
-              <div><dt>Peak junction T<sub>j,max</sub> ± σ<sub>ens</sub></dt> <dd data-twin-out="tjmax">—</dd></div>
-              <div><dt>Thermal resistance R<sub>th</sub></dt> <dd data-twin-out="rth">—</dd></div>
-              <div><dt>Pressure drop Δp</dt> <dd data-twin-out="dp">—</dd></div>
-              <div><dt>Bulk outlet T<sub>out</sub></dt> <dd data-twin-out="tout">—</dd></div>
-              <div><dt>Mean energy-balance residual</dt> <dd data-twin-out="energy">—</dd></div>
-              <div><dt>Inference latency</dt> <dd data-twin-out="speed">—</dd></div>
+              <div><dt>Peak junction T<sub>j,max</sub> ± σ<sub>ens</sub></dt> <dd data-twin-out="tjmax">82.57 ± 0.23 °C</dd></div>
+              <div><dt>Thermal resistance R<sub>th</sub></dt> <dd data-twin-out="rth">28.10 mK/W</dd></div>
+              <div><dt>Pressure drop Δp</dt> <dd data-twin-out="dp">6.39 kPa</dd></div>
+              <div><dt>Bulk outlet T<sub>out</sub></dt> <dd data-twin-out="tout">40.12 °C</dd></div>
+              <div><dt>Mean energy-balance residual</dt> <dd data-twin-out="energy">0.057%</dd></div>
+              <div><dt>Inference latency</dt> <dd data-twin-out="speed">0.05 ms</dd></div>
             </dl>
-            <div class="twin-trust ok" data-twin-trust aria-live="polite">Loading POD-conserved neural ensemble…</div>
+            <noscript><p class="fig-note">Nominal precomputed operating point (1.8 kW, 3.2 L/min, 32 °C inlet): T<sub>j,max</sub> = 82.57 ± 0.23 °C, R<sub>th</sub> = 28.10 mK/W, Δp = 6.39 kPa, T<sub>out</sub> = 40.12 °C. Enable JavaScript for live parameter sweeps and Bayesian inversion.</p></noscript>
+            <div class="twin-trust ok" data-twin-trust aria-live="polite">Nominal operating point (1.8 kW, 3.2 L/min, 32 °C inlet): inside the calibrated envelope.</div>
             <div class="twin-export-bar">
               <button type="button" class="btn" data-twin-copy-json>Copy JSON Telemetry</button>
               <span class="twin-export-status" data-twin-json-status aria-live="polite">Exports active input vector, T<sub>j</sub>, Δp, residual, and Mahalanobis OOD score.</span>
@@ -871,11 +872,11 @@ def figure_block(key, prefix=""):
         <div class="chips" data-fault-presets aria-label="Fault scenarios"></div>
         <div class="actions" style="margin-top:1rem"><button class="btn btn-primary" type="button" data-run-mcmc>Sample noisy telemetry &amp; run MCMC</button></div>
         <dl class="twin-bayes-read">
-          <div><dt>Noisy sensor telemetry</dt> <dd data-bayes-out="telemetry">—</dd></div>
-          <div><dt>Sampler speed</dt> <dd data-bayes-out="runtime">—</dd></div>
-          <div><dt>Recovered TIM voiding δ<sub>TIM</sub> (95% CI)</dt> <dd data-bayes-out="tim">—</dd></div>
-          <div><dt>Recovered channel fouling β<sub>foul</sub> (95% CI)</dt> <dd data-bayes-out="foul">—</dd></div>
-          <div style="grid-column:1/-1"><dt>Posterior predictive peak T<sub>j,max</sub></dt> <dd data-bayes-out="tj">—</dd></div>
+          <div><dt>Noisy sensor telemetry</dt> <dd data-bayes-out="telemetry">Run MCMC to sample</dd></div>
+          <div><dt>Sampler speed</dt> <dd data-bayes-out="runtime">Run MCMC to measure</dd></div>
+          <div><dt>Recovered TIM voiding δ<sub>TIM</sub> (95% CI)</dt> <dd data-bayes-out="tim">Awaiting sample</dd></div>
+          <div><dt>Recovered channel fouling β<sub>foul</sub> (95% CI)</dt> <dd data-bayes-out="foul">Awaiting sample</dd></div>
+          <div style="grid-column:1/-1"><dt>Posterior predictive peak T<sub>j,max</sub></dt> <dd data-bayes-out="tj">Awaiting sample</dd></div>
         </dl>
         <div class="twin-bayes-grid">
           <svg data-post="tim" viewBox="0 0 400 175" role="img" aria-label="Posterior distribution of hidden TIM voiding fault"></svg>
@@ -900,7 +901,7 @@ def figure_block(key, prefix=""):
             {schematic_svg}
           </div>
         </div>
-        <h3 class="twin-bounds-h" style="margin-top:1.75rem">Mean vs. Worst-Case L<sub>∞</sub> Error — Conserved POD Ensemble vs. Unconstrained Black-Box MLP</h3>
+        <h3 class="twin-bounds-h" style="margin-top:1.75rem">Mean and worst-case error: conserved POD vs. MLP</h3>
         <div class="bench-wrap"><table class="bench-table">
           <thead><tr><th>Metric (1.0–2.5 kW Single-Phase Liquid Cooling)</th><th>Conserved POD Ensemble (Mean)</th><th>Conserved POD (Worst-Case L<sub>∞</sub>)</th><th>Unconstrained Black-Box MLP (Mean)</th><th>Black-Box MLP (Worst-Case L<sub>∞</sub>)</th></tr></thead>
           <tbody>

@@ -862,4 +862,6 @@ workbench.html: ALL-CAPS word 'DEPLOYMENT' in visible text
 workbench.html: ALL-CAPS word 'HELIX' in visible text
 workbench.html: <h2> has 13 words (>10): 'Live 60 FPS Adjoint Topology Optimizer for 1.4 kW AI Chip Cold Plates'
 STYLE_VIOLATIONS_TOTAL: 854
-```n
+```
+
+- 2026-12-13 | P2 | Cleared all P1 style violations on the 7 core pages (854 -> 624 site-wide), removed Inspect mode from footer, and added precomputed nominal values and noscript text to #cold-plate-twin.

@@ -6,7 +6,7 @@ ESSAYS = [
     {
         "slug": "why-neural-pdes-fail-ood",
         "tag": "Scientific Machine Learning · Conservation Laws",
-        "title": "Why Pure Neural PDEs Fail Out-of-Distribution — and How Exact Conservation Laws Fix Them",
+        "title": "Why Pure Neural PDEs Fail Out-of-Distribution",
         "dek": "How algebraic enthalpy projection cuts surrogate energy leak 57× and stops OOD hallucinations.",
         "read_time": "7 min read · Interactive OOD Torture Test",
         "date": "December 2026",
@@ -15,7 +15,7 @@ ESSAYS = [
     {
         "slug": "32-hi-hbm-thermal-runaway",
         "tag": "AI Hardware · Differentiable Multiphysics",
-        "title": "Inside a 32-Hi HBM Thermal Runaway: The Coupled Electro-Thermal Feedback AI Hardware Teams Miss",
+        "title": "Coupled Electro-Thermal Runaway in 32-Hi HBM Stacks",
         "dek": "Arrhenius leakage, DRAM refresh feedback, and O(1) IFT adjoints breaking the 8-Hi thermal wall.",
         "read_time": "6 min read · Interactive Runaway Simulator",
         "date": "December 2026",
@@ -24,7 +24,7 @@ ESSAYS = [
     {
         "slug": "string-compactifications-numerical-stability",
         "tag": "Theoretical Physics → Numerical Engineering",
-        "title": "What String Compactifications Taught Me About Numerical Stability in Engineering Solvers",
+        "title": "String Compactifications and Numerical Stability in Engineering Solvers",
         "dek": "How saddle-node Kähler walls and Schur-complement poles mirror stiff multiphysics solvers.",
         "read_time": "6 min read · Interactive Fold Explorer",
         "date": "December 2026",

@@ -41,7 +41,7 @@ def build_home():
             </div>
             <div class="actions" style="margin-top:0">
               <a class="btn btn-primary" href="studio.html">Open Periastra Studio IDE →</a>
-              <a class="btn" href="workbench.html">{workbench_tool_count()} Air-Gapped Tools</a>
+              <a class="btn" href="workbench.html">{workbench_tool_count()} Offline Tools</a>
               <a class="btn" href="diligence.html">Technical Verification Dossier</a>
               <a class="btn" href="services.html#flagship-engines">Hire / Scope a Sprint</a>
             </div>
@@ -49,7 +49,7 @@ def build_home():
           <ul class="flagship-grid is-4">
             <li>
               <a class="flagship-item" href="coolops.html">
-                <span class="flagship-meta">AI Data-Center Cooling · 60fps Cockpit</span>
+                <span class="flagship-meta">AI Data-Center Cooling · Thermal Twin</span>
                 <span class="flagship-title-row"><strong>Periastra CoolOps</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
                 <span class="flagship-desc">Fail-closed liquid-cooling digital twin, 10-fault diagnosis, Modbus-TCP/Redfish adapters &amp; Stage 6 failover drills (pre-hardware).</span>
                 <span class="flagship-stat"><b>14 / 14</b> qual gates · <b>3.36 ms</b> P99 · <b>0 / 10k</b> unsafe writes</span>
@@ -186,7 +186,7 @@ def build_services():
     <div class="wrap">
       <section class="section" id="flagship-engines" aria-labelledby="h-engines">
         <div class="section-head"><h2 class="section-title" id="h-engines">Periastra Labs Production Software &amp; Custom Enterprise Adapters</h2><a class="text-link" href="lab.html">Explore Periastra Labs →</a></div>
-        <p style="color:var(--ink-2);max-width:74ch;margin:-.35rem 0 1.35rem">Beyond standalone consulting, Periastra Labs ships open-source, zero-dependency verification and physics-neural engines. Hire me to wrap your proprietary OpenFOAM, ANSYS, COMSOL, or frontier AI post-training stack inside these certified architectures—fully on-premise with SHA-256 provenance ledgers.</p>
+        <p style="color:var(--ink-2);max-width:74ch;margin:-.35rem 0 1.35rem">Beyond standalone consulting, Periastra Labs ships open-source, zero-dependency verification and physics-neural engines. Hire me to wrap your proprietary OpenFOAM, ANSYS, COMSOL, or scientific AI post-training stack inside these conserved architectures—fully on-premise with SHA-256 provenance ledgers.</p>
         <ul class="three-col">
           <li style="display:flex;flex-direction:column;justify-content:space-between;gap:.85rem">
             <div>
@@ -285,7 +285,7 @@ def build_services():
                   <span class="arch-kicker">PyPI Live · periastra-rlvr</span>
                   <strong><a href="rlvr.html">Periastra RLVR</a></strong>
                 </td>
-                <td data-label="Primary Buyer Problem">Reward hacking, hardcoded returns &amp; physical drift in frontier AI post-training</td>
+                <td data-label="Primary Buyer Problem">Reward hacking, hardcoded returns &amp; physical drift in scientific AI post-training</td>
                 <td data-label="Verified Deliverables">Parametrically infinite physics environments + 5-gate verifier (<code>AST</code>, <code>python -I</code>, Conservation Zero, Physical IPT, SHA-256 receipt)</td>
                 <td data-label="Verification Standard"><strong>0 / 190 (0.0%)</strong> red-team cheat pass rate vs <code>114 / 190 (60.0%)</code> fooling naive graders</td>
                 <td data-label="Deployment &amp; Stack"><code>pip install periastra-rlvr</code>, TRL GRPO, Prime <code>verifiers.v1</code>, HTTP worker</td>
@@ -734,31 +734,31 @@ def build_research():
     n1 = len(arts)
 
     TIER_MAP = {
-        "inflation-act-desi": ("peer", "PEER-REVIEWED"),
-        "pbh-sigw-bounce": ("peer", "PEER-REVIEWED"),
-        "quantum-phase-space": ("peer", "PEER-REVIEWED"),
-        "emergent-ft-gravity": ("peer", "PEER-REVIEWED"),
-        "satellite-servicing": ("peer", "PEER-REVIEWED"),
-        "kahler-stability-wall": ("preprint", "ARXIV PREPRINT"),
-        "recollapse": ("preprint", "PREPRINT / MCMC"),
-        "spacetime-foundations": ("preprint", "THEORY NOTE"),
-        "running-hubble": ("data", "OBSERVATIONAL / DATA"),
-        "little-red-dots": ("data", "OBSERVATIONAL / ML"),
-        "wave-dark-matter": ("data", "OBSERVATIONAL / DATA"),
-        "frb-lensing": ("data", "OBSERVATIONAL / DATA"),
-        "superluminous-supernovae": ("data", "OBSERVATIONAL / DATA"),
-        "qatar-1b": ("data", "OBSERVATIONAL / DATA"),
-        "solar-radio-plasma": ("data", "OBSERVATIONAL / DATA"),
-        "asteroid-search": ("data", "OBSERVATIONAL / DATA"),
-        "bio-inspired-aeroacoustics": ("exp", "EXPERIMENTAL / LAB"),
-        "orthotic-systems": ("exp", "INDUSTRY / LAB"),
-        "battery-thermal-management": ("exp", "EXPERIMENTAL / LAB"),
-        "ammonia-hydrogen-combustion": ("exp", "ENGINEERING / CFD"),
-        "deep-space-power": ("exp", "ENGINEERING / SYS"),
-        "thermal-digital-twin": ("solver", "COMPUTATIONAL SOLVER"),
-        "quantum-cfd-ml": ("solver", "COMPUTATIONAL SOLVER"),
-        "fusion-mhd-ml": ("solver", "COMPUTATIONAL SOLVER"),
-        "gpu-datacenter-physics": ("solver", "COMPUTATIONAL SOLVER"),
+        "inflation-act-desi": ("peer", "Peer-reviewed"),
+        "pbh-sigw-bounce": ("peer", "Peer-reviewed"),
+        "quantum-phase-space": ("peer", "Peer-reviewed"),
+        "emergent-ft-gravity": ("peer", "Peer-reviewed"),
+        "satellite-servicing": ("peer", "Peer-reviewed"),
+        "kahler-stability-wall": ("preprint", "arXiv preprint"),
+        "recollapse": ("preprint", "Preprint / MCMC"),
+        "spacetime-foundations": ("preprint", "Theory note"),
+        "running-hubble": ("data", "Observational / data"),
+        "little-red-dots": ("data", "Observational / ML"),
+        "wave-dark-matter": ("data", "Observational / data"),
+        "frb-lensing": ("data", "Observational / data"),
+        "superluminous-supernovae": ("data", "Observational / data"),
+        "qatar-1b": ("data", "Observational / data"),
+        "solar-radio-plasma": ("data", "Observational / data"),
+        "asteroid-search": ("data", "Observational / data"),
+        "bio-inspired-aeroacoustics": ("exp", "Experimental / lab"),
+        "orthotic-systems": ("exp", "Industry / lab"),
+        "battery-thermal-management": ("exp", "Experimental / lab"),
+        "ammonia-hydrogen-combustion": ("exp", "Engineering / CFD"),
+        "deep-space-power": ("exp", "Engineering / sys"),
+        "thermal-digital-twin": ("solver", "Computational solver"),
+        "quantum-cfd-ml": ("solver", "Computational solver"),
+        "fusion-mhd-ml": ("solver", "Computational solver"),
+        "gpu-datacenter-physics": ("solver", "Computational solver"),
     }
 
     LAB_LINK_MAP = {
@@ -774,7 +774,7 @@ def build_research():
 
     def render_study_row(p):
         slug = p["slug"]
-        t_key, t_lbl = TIER_MAP.get(slug, ("data", "RESEARCH STUDY"))
+        t_key, t_lbl = TIER_MAP.get(slug, ("data", "Research study"))
         top = p["results"][0] if p.get("results") else None
         metric_html = f'<div class="archive-metric"><strong>{e(top[0])}</strong> <span>{e(top[1])}</span></div>' if top else '<div class="archive-metric"><span>—</span></div>'
         period = p.get("period") or "2025–2026"
@@ -824,7 +824,7 @@ def build_research():
         (f'<span><a href="{e(t["url"])}">Record</a></span>' if t.get("url") else "") + "</span></div></li>" for t in talks
     )
     essay_rows = "".join(
-        f'<li class="archive-item" data-archive-item data-tier="preprint"><div><span class="archive-year">Essay</span><br><span class="vtag tier-preprint">TECHNICAL NOTE</span></div>'
+        f'<li class="archive-item" data-archive-item data-tier="preprint"><div><span class="archive-year">Essay</span><br><span class="vtag tier-preprint">Technical note</span></div>'
         f'<div class="archive-body"><h3><a href="essays/{es["slug"]}.html">{e(es["title"])}</a></h3><p class="archive-q">{e(es["dek"])}</p>'
         f'<div class="archive-links"><a href="essays/{es["slug"]}.html">Read Technical Note →</a></div></div>'
         f'<div class="archive-metric"><span>{e(es["tag"])}</span></div></li>'
@@ -947,7 +947,7 @@ def build_research():
         </div>
       </aside>
     </div>
-    {cta_band("Research Collaborations, Frontier Evals & Technical Advisory", "Open to joint cosmology and multiphysics papers, academic exchanges, and fixed-scope CFD, surrogate, or RLVR verification sprints from Florence (CET).")}"""
+    {cta_band("Research Collaborations, Physics Evals & Technical Advisory", "Open to joint cosmology and multiphysics papers, academic exchanges, and fixed-scope CFD, surrogate, or RLVR verification sprints from Florence (CET).")}"""
     page("research.html", body, title=f"Research & Publications | {NAME}", description="Complete research archive of Swapnil Kumar Singh: 25 theoretical physics, observational cosmology, mechanical engineering, and multiphysics studies alongside 33 peer-reviewed articles, preprints, and talks.", active="research",
          extra=(
              '\n  <script defer src="assets/v3/research-archive.js?v=' + v("assets/v3/research-archive.js") + '"></script>'
@@ -1125,7 +1125,7 @@ def build_about():
         </div>
       </section>
     </div>
-    {cta_band("Working on complex thermal hardware, CFD verification, or frontier physics AI?", "Reach out from Florence (CET) with your simulation challenge, noisy dataset, or collaboration brief.")}"""
+    {cta_band("Thermal hardware, CFD verification, and scientific ML", "Reach out from Florence (CET) with your simulation challenge, noisy dataset, or collaboration brief.")}"""
     page("about.html", body, title=f"About | {NAME}", description=f"{NAME}, Computational Physicist & Multiphysics Engineer in Florence: NTHU TEEP Fellow, BMSCE Highest Research Distinction, FRSA, and D.S. Kothari Fellow.", active="about",
          extra=ld_graph())
 
@@ -1167,7 +1167,7 @@ def build_contact():
           <li class="track-col">
             <span class="track-num">Milestone / Retainer · Research</span>
             <h3>Scientific Machine Learning &amp; Physics Evals</h3>
-            <p class="track-best"><strong>Best for:</strong> Frontier AI laboratories and deep-tech research groups developing scientific reasoning benchmarks or domain-specific physical models.</p>
+            <p class="track-best"><strong>Best for:</strong> Scientific AI laboratories and research groups developing physical reasoning benchmarks or domain-specific physical models.</p>
             <p class="track-deliv"><strong>Deliverables:</strong> Graduate- and research-grade theoretical and computational physics problem suites (GR, fluids, statistical physics, quantum systems) with automated verification harnesses.</p>
           </li>
         </ul>
@@ -1193,7 +1193,7 @@ def build_contact():
             <p class="brief-note">Select a preconfigured scoping template below or fill in your parameters. Validates client-side, generates an immediate structured confirmation summary, and routes cleanly via Gmail, Outlook, email app, or clipboard copy.</p>
             <div class="brief-presets-wrap">
               <span class="brief-presets-lbl">Preconfigured Technical Brief Templates</span>
-              <div class="brief-presets" role="group" aria-label="1-click engagement brief templates">
+              <div class="brief-presets" role="group" aria-label="Preconfigured engagement brief templates">
                 <button type="button" class="brief-preset-card" data-brief-preset="coolops" aria-pressed="false">
                   <span class="brief-preset-meta">Stage 3/4 · Design Partner</span>
                   <strong>CoolOps Rig / Shadow Telemetry</strong>
@@ -1206,7 +1206,7 @@ def build_contact():
                 </button>
                 <button type="button" class="brief-preset-card" data-brief-preset="rlvr" aria-pressed="false">
                   <span class="brief-preset-meta">Milestone / Retainer · €25k+</span>
-                  <strong>Frontier AI RLVR Verifier Suite</strong>
+                  <strong>Physics RLVR Verifier Suite</strong>
                   <span class="brief-preset-desc">Anti-gaming 5-gate Physical IPT &amp; TRL GRPO / Prime environments</span>
                 </button>
                 <button type="button" class="brief-preset-card" data-brief-preset="guard" aria-pressed="false">
@@ -1234,7 +1234,7 @@ def build_contact():
                 <option>Academic Research Collaboration / Seminar</option>
                 <option>Solver, Mesh &amp; Multiphysics Verification (1–2 wks)</option>
                 <option>Physics-Constrained Surrogate &amp; Digital Twin (3–6 wks)</option>
-                <option>Scientific ML &amp; Frontier Physics Evals</option>
+                <option>Scientific ML &amp; Physics Evals</option>
                 <option>Bayesian Inference / Uncertainty Quantification</option>
               </select></label>
               <label>Current Solver / Stack<input name="stack" type="text" placeholder="OpenFOAM, ANSYS, COMSOL, PyTorch/JAX, C++"></label>

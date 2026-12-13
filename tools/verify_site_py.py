@@ -39,6 +39,8 @@ REAL_ACRONYMS = {
     "DMTF", "SLURM", "CUDNN", "PYPI", "WASM", "SIMD", "NVL72", "GB200",
     "GB300", "HBM3E", "MI355X", "COWOS", "NOON", "UFNO", "PINNS", "RLVR",
     "GRPO", "PANTHEON", "DESI", "PLANCK", "EUCLID", "EHT", "VLBI", "FLRW",
+    "HELIX", "SARSTEM", "PLUTO", "REBOUND", "AMUSE", "COSMOS", "CHIME",
+    "SAIFR", "UNESP", "REYES", "STARRS", "ASTRODEEP",
 }
 
 EMOJI_RE = re.compile(
