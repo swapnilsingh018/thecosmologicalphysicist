@@ -227,7 +227,7 @@ def footer(prefix=""):
     ])
     lab_modules = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in [
         ("Periastra Studio (Live IDE)", "studio.html"),
-        ("Air-Gapped Workbench (20 Tools)", "workbench.html"),
+        ("Air-Gapped Workbench (22 Tools)", "workbench.html"),
         ("3-Min Due-Diligence Room", "diligence.html"),
         ("Periastra CoolOps AI-DC", "coolops.html"),
         ("Periastra Guard &amp; LawBench", "lawbench.html"),

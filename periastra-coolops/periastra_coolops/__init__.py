@@ -1,4 +1,4 @@
-"""Periastra CoolOps v0.8.0 — Stage 1–5 Software, Protocols & Pillars A–E Engine.
+"""Periastra CoolOps v0.9.0 — Stage 1–6 Software, Protocols, Shadow Daemon & Pillars A–E Engine.
 
 Pre-hardware, zero-dependency liquid-cooling thermal twin, strict telemetry
 validator, read-only Modbus-TCP & Redfish protocol adapters, multi-channel

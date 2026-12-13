@@ -41,7 +41,7 @@ def build_home():
             </div>
             <div class="actions" style="margin-top:0">
               <a class="btn btn-primary" href="studio.html">Open Periastra Studio IDE →</a>
-              <a class="btn" href="workbench.html">20 Air-Gapped Tools</a>
+              <a class="btn" href="workbench.html">22 Air-Gapped Tools</a>
               <a class="btn" href="diligence.html">3-Min Due-Diligence Room</a>
               <a class="btn" href="services.html#flagship-engines">Hire / Scope a Sprint</a>
             </div>
@@ -1310,15 +1310,222 @@ def build_lab():
         )
 
     body = f"""
-    <div class="pl-shell">
-      <section class="pl-hero" aria-labelledby="lab-h">
-        <div class="wrap pl-hero-inner">
-          <h1 id="lab-h">{e(lab_cfg["brand"])}</h1>
-          <p class="pl-descriptor">{e(lab_cfg["descriptor"])}</p>
+    <div class="pl-shell" data-px-lab>
+      <section class="px-lab-hero" aria-labelledby="lab-h">
+        <div class="wrap">
+          <p class="px-kicker">PERIASTRA LABS · LIVE SOVEREIGN MULTIPHYSICS &amp; CONSERVATION AI</p>
+          <h1 id="lab-h" class="px-h1">Engineering Intelligence. <em>Certified by Conservation.</em></h1>
+          <p class="px-lede">Where legacy industrial AI shows static videos behind sales forms, <strong>Periastra Labs</strong> executes real coupled <code>float64</code> physics, hard conservation projection (<code>&Pi;<sub>FVM</sub></code>), and fail-closed safety interlocks live in your browser at 60 FPS — zero server upload, zero black boxes.</p>
+          <div class="actions" style="margin:0 0 1.4rem">
+            <a class="btn btn-primary" href="studio.html">Launch Periastra Studio IDE →</a>
+            <a class="btn" href="workbench.html">All 22 Air-Gapped Tools</a>
+            <a class="btn" href="diligence.html">3-Min Due-Diligence Room</a>
+            <a class="btn" href="contact.html?preset=coolops#inquire">Scope Sovereign Deployment</a>
+          </div>
+
+          <div class="px-stage-aura">
+            <div class="px-stage-shell">
+              <div class="px-stage-top">
+                <div class="px-mode-pills" role="group" aria-label="Switch live 60fps multiphysics regime">
+                  <button type="button" class="is-active" data-px-mode="coolops" aria-pressed="true">01 · AI Cluster CHT</button>
+                  <button type="button" data-px-mode="mhd" aria-pressed="false">02 · 20 T Fusion MHD</button>
+                  <button type="button" data-px-mode="cryo" aria-pressed="false">03 · 18 K Cryo-TPMS</button>
+                  <button type="button" data-px-mode="hbm4" aria-pressed="false">04 · 32-Hi HBM4 Fold</button>
+                </div>
+                <div class="px-stage-meta">
+                  <span id="px-fps-out" class="px-live-pill">60 FPS · FLOAT64</span>
+                  <button type="button" id="px-anim-toggle" class="px-mini-btn">Pause 60fps</button>
+                </div>
+              </div>
+
+              <div class="px-cv-wrap">
+                <canvas id="px-hero-cv" width="1040" height="370" role="img" aria-label="Interactive 60fps multiphysics field simulation comparing Periastra conservation-certified physics against unconstrained baseline with draggable split curtain and advected streamlines"></canvas>
+              </div>
+
+              <div class="px-hud-bar">
+                <dl class="px-hud-kpis">
+                  <div><dt>Active Engine</dt><dd id="px-hud-engine">Periastra CoolOps v0.9.0</dd></div>
+                  <div><dt>1st-Law Closure</dt><dd id="px-hud-closure" style="color:#6ee7b7">1.4×10⁻¹⁶</dd></div>
+                  <div><dt>Constraint Proof</dt><dd id="px-hud-div" style="color:#6ee7b7">3.6×10⁻¹⁴</dd></div>
+                  <div><dt>Certified Peak</dt><dd id="px-hud-cert" style="color:#6ee7b7">67.3 °C</dd></div>
+                  <div><dt>Unconstrained Baseline</dt><dd id="px-hud-base" style="color:#fca5a5">81.9 °C (+14.6°C)</dd></div>
+                </dl>
+                <div class="px-hud-foot">
+                  <p id="px-probe-out" class="px-probe" aria-live="polite">Hover field to probe Certified vs. Baseline · Drag gold curtain to compare</p>
+                  <div class="actions" style="margin:0"><a id="px-hud-link" class="btn btn-primary" href="coolops.html#physicsx-cockpit">Open Full CoolOps Cockpit →</a></div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
-      <section class="pl-tree-sec" aria-label="Periastra Labs neural research tree">
+      {_quantum_portal_bar("hub", '<li><a href="#platform">5-Layer Stack</a></li><li><a href="#industries">Industries</a></li><li><a href="#connectome">Neural Connectome</a></li><li><a href="#portals">All Solvers</a></li>')}
+
+      <section class="px-sec" id="platform" aria-labelledby="px-plat-h">
+        <div class="wrap">
+          <p class="px-kicker">01 · THE SOVEREIGN ENGINEERING STACK</p>
+          <h2 id="px-plat-h" class="px-h2">Five Certified Layers from First-Principles PDEs to Air-Gapped Production</h2>
+          <p class="px-sub">Click any layer to inspect the mathematical guarantee and open the corresponding Apache-2.0 engine.</p>
+
+          <div class="px-stack-bus">
+            <canvas id="px-stack-cv" width="680" height="96" role="img" aria-label="Animated 5-layer Periastra Labs sovereign engineering data bus showing real-time conservation verification pipeline"></canvas>
+          </div>
+
+          <div class="px-tabs" role="tablist" aria-label="Periastra 5-layer sovereign architecture">
+            <button type="button" role="tab" class="is-active" data-px-stack="l1" aria-selected="true">01 · Exact FVM &amp; STEP CAD</button>
+            <button type="button" role="tab" data-px-stack="l2" aria-selected="false">02 · Hard-Projected PNN</button>
+            <button type="button" role="tab" data-px-stack="l3" aria-selected="false">03 · Anti-Gaming RLVR</button>
+            <button type="button" role="tab" data-px-stack="l4" aria-selected="false">04 · Fail-Closed OT Control</button>
+            <button type="button" role="tab" data-px-stack="l5" aria-selected="false">05 · Air-Gapped Sovereign</button>
+          </div>
+
+          <div class="px-panel" data-px-stack-panel="l1" role="tabpanel">
+            <div>
+              <h3>Exact Continuum Conservation &amp; Watertight ISO 10303-21 CAD</h3>
+              <p>Coupled <code>float64</code> finite-volume CHT, staggered MAC Navier–Stokes (<code>||&nabla;&middot;u|| = 2.7&times;10⁻¹⁷</code>), exact Shah–London microchannel hydraulics, and native OpenFOAM <code>chtMultiRegionFoam</code> + STEP AP214 geometry export.</p>
+              <div class="actions" style="margin-top:.85rem"><a class="btn btn-primary" href="workbench/openfoam-generator.html">OpenFOAM Case ZIP Generator</a><a class="btn" href="workbench/cfd-gci.html">Roache 3-Grid GCI</a></div>
+            </div>
+            <div class="px-proof-box">
+              <span>VERIFIED GROUND TRUTH</span>
+              <ul><li>Tuckerman–Pease (1981) R_th parity: −1.1%</li><li>Roache 3-Grid Fine GCI: 0.037% (3D CHT)</li><li>MAC Helmholtz Divergence: 6.7&times;10⁻¹³</li><li>Zero external dependencies · Pure stdlib/C++17</li></ul>
+            </div>
+          </div>
+
+          <div class="px-panel" data-px-stack-panel="l2" role="tabpanel" hidden>
+            <div>
+              <h3>Differentiable Conservation Projection (&Pi;<sub>FVM</sub>) + Split-Conformal Escalation</h3>
+              <p>Neural operators accelerate design sweeps 500–20,000&times;, yet soft-penalty PINNs silently leak enthalpy and emit false clearances out-of-distribution. Periastra PNN enforces discrete conservation via Dykstra + Helmholtz–Hodge projection and escalates OOD regimes automatically.</p>
+              <div class="actions" style="margin-top:.85rem"><a class="btn btn-primary" href="pnn.html">Open Periastra PNN</a><a class="btn" href="workbench/pinn-checker.html">Live PINN Conservation Inspector</a></div>
+            </div>
+            <div class="px-proof-box">
+              <span>CERTIFIED SCIML GUARANTEES</span>
+              <ul><li>Unsafe False Clearances: 0 / 200 (0.0%)</li><li>Soft-PINN Unprojected Baseline: 43 / 200 (21.5%)</li><li>Max Discrete First-Law Residual: 7.60&times;10⁻¹⁵</li><li>Finite-Sample Vovk/Lei Split-Conformal PI95</li></ul>
+            </div>
+          </div>
+
+          <div class="px-panel" data-px-stack-panel="l3" role="tabpanel" hidden>
+            <div>
+              <h3>Physical Isomorphic Perturbation Testing (IPT) for AI Post-Training</h3>
+              <p>Eliminates reward hacking during HuggingFace TRL <code>GRPOTrainer</code> and Prime Intellect <code>verifiers.v1</code> post-training across 9 parametrically infinite physics environments with AST + <code>python -I</code> isolation, conservation zero-gating, and SHA-256 receipts.</p>
+              <div class="actions" style="margin-top:.85rem"><a class="btn btn-primary" href="rlvr.html">Open Periastra RLVR</a><a class="btn" href="workbench/rlvr-auditor.html">8-Exploit Auditor &amp; GRPO Builder</a></div>
+            </div>
+            <div class="px-proof-box">
+              <span>HACKBENCH VERIFIED (PYPI LIVE)</span>
+              <ul><li>Red-Team Exploits Bypassing: 0 / 190 (0.0%)</li><li>Naive Scalar Grader Fooled: 114 / 190 (60.0%)</li><li>CPU Throughput: 447.6 mean · 1,261 peak /s</li><li>Install: <code>pip install periastra-rlvr</code></li></ul>
+            </div>
+          </div>
+
+          <div class="px-panel" data-px-stack-panel="l4" role="tabpanel" hidden>
+            <div>
+              <h3>Fail-Closed Real-Time OT Control &amp; Authoritative PLC Interlocks</h3>
+              <p>Periastra CoolOps defaults strictly to <code>READ_ONLY_ADVISORY</code>, runs 10-fault diagnostics and 4-tier OOD refusal at <code>3.36 ms</code> P99 latency, enforces live Alduchov–Eskridge dew-point floors, and keeps hardware PLCs strictly authoritative (<code>physical_facility_validated: false</code>; Stage 3 shadow partners sought).</p>
+              <div class="actions" style="margin-top:.85rem"><a class="btn btn-primary" href="coolops.html#physicsx-cockpit">60fps CoolOps Cockpit</a><a class="btn" href="workbench/bms-auditor.html">Air-Gapped BMS CSV Auditor</a></div>
+            </div>
+            <div class="px-proof-box">
+              <span>SIL QUALIFICATION LEDGER</span>
+              <ul><li>Adversarial Qualification Gates: 14 / 14 PASS</li><li>10,000-Case Unsafe Writes: 0 / 10,000</li><li>Stage 6 Failover Drills: 10 / 10 PASS</li><li>SQLite WAL Hash-Chained Audit + HMAC RBAC</li></ul>
+            </div>
+          </div>
+
+          <div class="px-panel" data-px-stack-panel="l5" role="tabpanel" hidden>
+            <div>
+              <h3>Zero Cloud Telemetry · Zero External CDN · Cryptographically Verifiable</h3>
+              <p>Every browser tool executes in local RAM via WebCrypto SHA-256 and every Python engine deploys inside air-gapped OT networks or private HPC clusters with clean Apache-2.0 licensing and 100% client IP ownership on custom sprints.</p>
+              <div class="actions" style="margin-top:.85rem"><a class="btn btn-primary" href="diligence.html">3-Min Due-Diligence &amp; SHA-256 Room</a><a class="btn" href="workbench.html">Browse All 22 Air-Gapped Tools</a></div>
+            </div>
+            <div class="px-proof-box">
+              <span>ENTERPRISE DEPLOYMENT</span>
+              <ul><li>0 bytes uploaded to any remote server</li><li>Live in-browser WebCrypto SHA-256 verification</li><li>Mutual NDA signed prior to CAD / telemetry</li><li>Direct Florence CET engineering SLA (&le; 24h)</li></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="px-sec" id="industries" aria-labelledby="px-ind-h">
+        <div class="wrap">
+          <p class="px-kicker">02 · INDUSTRIAL VERTICALS &amp; LIVE WORKBENCH</p>
+          <h2 id="px-ind-h" class="px-h2">Built for Safety-Critical Physical Infrastructure</h2>
+          <div class="px-tabs" role="tablist" aria-label="Select industrial engineering vertical">
+            <button type="button" role="tab" class="is-active" data-px-vert="v1" aria-selected="true">AI Data Centers &amp; Silicon</button>
+            <button type="button" role="tab" data-px-vert="v2" aria-selected="false">Fusion &amp; Cryogenics</button>
+            <button type="button" role="tab" data-px-vert="v3" aria-selected="false">Automotive &amp; EV Energy</button>
+            <button type="button" role="tab" data-px-vert="v4" aria-selected="false">Aerospace &amp; Frontier AI</button>
+          </div>
+
+          <div class="px-panel" data-px-vert-panel="v1" role="tabpanel">
+            <div>
+              <h3>120–180 kW Direct-to-Chip Liquid Cooling &amp; 32-Hi HBM4 Thermal Co-Design</h3>
+              <p>From microchannel Pareto optimization and manifold hydraulic balancing to ASHRAE W1–W5 psychrometrics, 180 s N+1 pump-trip survival, and 3D-HBM4 Saddle-Node Thermal Runaway prevention.</p>
+              <div class="actions" style="margin-top:.85rem">
+                <a class="btn btn-primary" href="coolops.html">CoolOps Cockpit</a>
+                <a class="btn" href="workbench/coldplate-pareto.html">Cold-Plate Pareto</a>
+                <a class="btn" href="workbench/dlc-sizer.html">AI-DC N+1 Sizer</a>
+                <a class="btn" href="workbench/hbm4-thermal.html">HBM4 Fold Solver</a>
+              </div>
+            </div>
+            <div class="px-proof-box">
+              <span>VERTICAL TOOLKIT</span>
+              <ul><li>288-geometry Shah–London Pareto frontier</li><li>18-tray manifold maldistribution balancer</li><li>Global AI-DC PUE / WUE / Carbon TCO</li><li>Local rack CSV First-Law &amp; biofouling auditor</li></ul>
+            </div>
+          </div>
+
+          <div class="px-panel" data-px-vert-panel="v2" role="tabpanel" hidden>
+            <div>
+              <h3>20 T REBCO Magnet Quench Protection &amp; 18 K Cryogenic TPMS CFD</h3>
+              <p>Exact divergence-free poloidal liquid-metal MHD surrogates (<code>HELIX-FCI</code>), RK4 cryogenic copper magnetoresistance quench MIITS protection, and Debye–Casimir–Kapitza cryogenic gyroid heat exchangers.</p>
+              <div class="actions" style="margin-top:.85rem">
+                <a class="btn btn-primary" href="fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a>
+                <a class="btn" href="quantum-cfd-ml.html">Cryo-TPMS CFD</a>
+                <a class="btn" href="workbench/hts-quench.html">HTS Quench MIITS Tool</a>
+              </div>
+            </div>
+            <div class="px-proof-box">
+              <span>VERTICAL TOOLKIT</span>
+              <ul><li>GaugeCurl-FNO: ||∇·u|| = 2.7&times;10⁻¹⁷ exact</li><li>NIST ρ_Cu(T, RRR, B) + Debye specific heat</li><li>Dykstra positivity prevents negative-Kelvin PINNs</li><li>OpenFOAM log &amp; Roache GCI verification</li></ul>
+            </div>
+          </div>
+
+          <div class="px-panel" data-px-vert-panel="v3" role="tabpanel" hidden>
+            <div>
+              <h3>EV 4C Fast-Charge Thermal Safety &amp; Arrhenius SEI Runaway Envelopes</h3>
+              <p>Coupled Equivalent Circuit Model <code>R_0(T, SOC)</code> + First-Law cell heat balance + Hatchard/Kim Arrhenius SEI decomposition kinetics, anchored to validated 3P4S honeycomb liquid + PCM CHT engineering.</p>
+              <div class="actions" style="margin-top:.85rem">
+                <a class="btn btn-primary" href="workbench/ev-4c-runaway.html">EV 4C Runaway Simulator</a>
+                <a class="btn" href="projects/battery-thermal-management.html">3P4S Battery CHT Study</a>
+                <a class="btn" href="studio.html">Periastra Studio EV-4C</a>
+              </div>
+            </div>
+            <div class="px-proof-box">
+              <span>VERTICAL TOOLKIT</span>
+              <ul><li>Closed-loop thermal derating (&le; 60 °C wall)</li><li>Arrhenius SEI onset &amp; cascade diagnostics</li><li>Split-conformal OOD calibration tool</li><li>CSV transient waveform &amp; JSON audit export</li></ul>
+            </div>
+          </div>
+
+          <div class="px-panel" data-px-vert-panel="v4" role="tabpanel" hidden>
+            <div>
+              <h3>Symplectic Astrodynamics, Wind-Tunnel Aeroacoustics &amp; Frontier RLVR</h3>
+              <p>Structure-preserving geometric integrators (<code>|ΔL/L₀| &lt; 10⁻¹⁴</code>), wind-tunnel validated bio-inspired airfoil aeroacoustics (−6 dB), Bayesian MCMC split-Rhat diagnostics, and anti-gaming scientific RLVR post-training.</p>
+              <div class="actions" style="margin-top:.85rem">
+                <a class="btn btn-primary" href="workbench/kepler-symplectic.html">Symplectic Kepler Verifier</a>
+                <a class="btn" href="workbench/rlvr-auditor.html">RLVR 8-Exploit Auditor</a>
+                <a class="btn" href="workbench/mcmc-diagnostics.html">MCMC Split-Rhat Tool</a>
+              </div>
+            </div>
+            <div class="px-proof-box">
+              <span>VERTICAL TOOLKIT</span>
+              <ul><li>0 / 190 HackBench cheat rate (PyPI live)</li><li>&lt; 10⁻¹⁴ angular momentum conservation</li><li>Exact ASME V&amp;V 20 / Celik 3-Grid GCI</li><li>Direct TRL GRPO &amp; Prime Intellect codegen</li></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="pl-tree-sec" id="connectome" aria-label="Periastra Labs neural research tree">
+        <div class="wrap" style="margin-bottom:1rem">
+          <p class="px-kicker">03 · UNIFIED PHYSICS CONNECTOME</p>
+          <h2 class="px-h2" style="margin-bottom:.35rem">Cross-Domain Symmetry &amp; Solver Map</h2>
+          <p class="px-sub" style="margin-bottom:0">Hover or click any node in the gold connectome to jump directly into its solver, benchmark, or cosmological derivation.</p>
+        </div>
         <div class="pl-tree-wrap">
           <div class="pl-tree-stage" data-pl-tree-stage>
             <canvas width="1360" height="740" role="img" aria-label="Interactive glowing gold neural research tree mapping Periastra Labs domains, solvers, and cross-domain physical symmetries"></canvas>
@@ -1330,18 +1537,91 @@ def build_lab():
         </div>
       </section>
 
-      <section class="pl-portals-sec" aria-label="Direct-entry animated solver and model portals">
+      <section class="pl-portals-sec" id="portals" aria-label="Direct-entry animated solver and model portals">
         <div class="wrap">
+          <p class="px-kicker">04 · ALL DIRECT-ENTRY ANIMATED SOLVER PORTALS</p>
+          <h2 class="px-h2" style="margin-bottom:1.2rem">Deep-Dive Research &amp; Multiphysics Workbenches</h2>
           <ul class="pl-boxes">{"".join(portal_boxes)}</ul>
           {engagement_trust_strip()}
         </div>
       </section>
     </div>
     <script id="pl-tree-data" type="application/json">{tree_json}</script>"""
-    page("lab.html", body, title=f"Periastra Labs | {NAME}",
-         description="Periastra Labs — Quantum & Multiphysics Engineering by Swapnil Kumar Singh: interactive gold-and-obsidian neural research connectome and direct-entry portals across thermal, fusion, cryogenic, quantum, and cosmological solvers.",
+    lab_css = """
+  <style>
+    .px-lab-hero { padding: 4.5rem 0 2.4rem; }
+    .px-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .16em; text-transform: uppercase; color: #f4be57; margin: 0 0 .55rem; }
+    .px-h1 { font-size: clamp(2.35rem, 5vw, 3.95rem); line-height: 1.02; letter-spacing: -.028em; margin: 0 0 .85rem; color: #fbf5eb; }
+    .px-h1 em { font-style: normal; color: #f4be57; }
+    .px-h2 { font-size: clamp(1.45rem, 2.8vw, 2.15rem); line-height: 1.15; margin: 0 0 .5rem; color: #fbf5eb; }
+    .px-lede { max-width: 74ch; font-size: 1.03rem; line-height: 1.6; color: var(--ink-2); margin: 0 0 1.2rem; }
+    .px-sub { max-width: 72ch; font-size: .94rem; line-height: 1.55; color: var(--ink-2); margin: 0 0 1.15rem; }
+    .px-stage-aura {
+      padding: 1.05rem; border-radius: 18px;
+      background:
+        radial-gradient(ellipse 68% 52% at 15% 12%, rgba(44, 114, 224, .36), transparent 68%),
+        radial-gradient(ellipse 64% 56% at 86% 24%, rgba(232, 140, 58, .32), transparent 68%),
+        radial-gradient(ellipse 56% 46% at 50% 94%, rgba(87, 191, 161, .16), transparent 72%),
+        linear-gradient(180deg, rgba(16, 14, 12, .94), rgba(8, 7, 6, .98));
+      border: 1px solid rgba(212, 155, 84, .36);
+      box-shadow: 0 28px 74px rgba(0, 0, 0, .64);
+    }
+    .px-stage-shell { background: #090807; border: 1px solid rgba(212, 155, 84, .28); border-radius: 13px; overflow: hidden; }
+    .px-stage-top {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem;
+      padding: .68rem .95rem; background: #100e0b; border-bottom: 1px solid rgba(212, 155, 84, .18);
+    }
+    .px-mode-pills { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .px-mode-pills button, .px-tabs button {
+      background: #13100d; border: 1px solid rgba(212, 155, 84, .24); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .71rem; font-weight: 600; cursor: pointer;
+      transition: border-color .15s, background .15s, color .15s;
+    }
+    .px-mode-pills button.is-active, .px-tabs button.is-active { background: rgba(212, 155, 84, .22); border-color: #f4be57; color: #fff5dc; }
+    .px-mode-pills button:hover:not(.is-active), .px-tabs button:hover:not(.is-active) { border-color: rgba(244, 190, 87, .5); color: #fff5dc; }
+    .px-stage-meta { display: flex; align-items: center; gap: .5rem; }
+    .px-live-pill {
+      font-family: var(--font-mono); font-size: .67rem; font-weight: 700; color: #6ee7b7;
+      background: rgba(87, 191, 161, .14); border: 1px solid rgba(87, 191, 161, .42); border-radius: 999px; padding: .2rem .58rem;
+    }
+    .px-mini-btn {
+      background: #15120e; border: 1px solid rgba(212, 155, 84, .34); border-radius: 6px; padding: .24rem .6rem;
+      color: #f4be57; font-family: var(--font-mono); font-size: .67rem; cursor: pointer;
+    }
+    .px-cv-wrap { background: #070605; position: relative; cursor: ew-resize; }
+    .px-cv-wrap canvas { width: 100%; display: block; }
+    .px-hud-bar { padding: .85rem .95rem; background: #0c0a08; border-top: 1px solid rgba(212, 155, 84, .18); }
+    .px-hud-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .55rem; margin: 0 0 .75rem; }
+    @media (max-width: 860px) { .px-hud-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .px-hud-kpis div { background: #100e0b; border: 1px solid rgba(212, 155, 84, .16); border-radius: 8px; padding: .48rem .6rem; }
+    .px-hud-kpis dt { font-family: var(--font-mono); font-size: .6rem; text-transform: uppercase; color: var(--ink-3); }
+    .px-hud-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .82rem; font-weight: 700; color: #fbf5eb; font-variant-numeric: tabular-nums; }
+    .px-hud-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .65rem; }
+    .px-probe { font-family: var(--font-mono); font-size: .71rem; color: #6ee7b7; margin: 0; }
+    .px-sec { padding: 3.1rem 0; border-top: 1px solid rgba(212, 155, 84, .14); }
+    .px-stack-bus { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 10px; padding: .35rem; margin: 0 0 1rem; }
+    .px-stack-bus canvas { width: 100%; display: block; }
+    .px-tabs { display: flex; flex-wrap: wrap; gap: .45rem; margin: 0 0 1rem; }
+    .px-panel {
+      background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.35rem 1.45rem;
+      display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.25rem; align-items: start;
+    }
+    .px-panel[hidden] { display: none; }
+    @media (max-width: 840px) { .px-panel { grid-template-columns: minmax(0, 1fr); } }
+    .px-panel h3 { margin: 0 0 .5rem; font-size: 1.15rem; color: #fbf5eb; }
+    .px-panel p { margin: 0; font-size: .9rem; line-height: 1.58; color: var(--ink-2); }
+    .px-proof-box { background: #090807; border: 1px solid rgba(87, 191, 161, .28); border-radius: 9px; padding: .85rem 1rem; }
+    .px-proof-box span { display: block; font-family: var(--font-mono); font-size: .66rem; letter-spacing: .12em; color: #f4be57; margin-bottom: .45rem; }
+    .px-proof-box ul { margin: 0; padding-left: 1.1rem; font-family: var(--font-mono); font-size: .74rem; line-height: 1.72; color: #6ee7b7; }
+    .qc-anchor-links { list-style: none; display: flex; flex-wrap: wrap; gap: .65rem; margin: 0; padding: 0; }
+    .qc-anchor-links li { margin: 0; padding: 0; }
+    .qc-anchor-links a { font-family: var(--font-mono); font-size: .72rem; color: var(--ink-2); text-decoration: none; }
+    .qc-anchor-links a:hover { color: #f4be57; }
+  </style>"""
+    page("lab.html", body, title=f"Periastra Labs — Live Multiphysics & Conservation AI | {NAME}",
+         description="Periastra Labs by Swapnil Kumar Singh: live 60fps multiphysics field simulations, 5-layer sovereign engineering stack, 22 air-gapped float64 tools, gold neural connectome, and certified solvers across AI cooling, fusion MHD, cryogenics, and RLVR.",
          active="lab", og_image="assets/og-periastra.png",
-         extra='\n  <script defer src="assets/v3/periastra-lab.js?v=' + v("assets/v3/periastra-lab.js") + '"></script>' + ld_graph(website=True, service=True, org=True))
+         extra=lab_css + '\n  <script defer src="assets/v3/periastra-lab-dynamics.js?v=' + v("assets/v3/periastra-lab-dynamics.js") + '"></script>\n  <script defer src="assets/v3/periastra-lab.js?v=' + v("assets/v3/periastra-lab.js") + '"></script>' + ld_graph(website=True, service=True, org=True))
 
 
 

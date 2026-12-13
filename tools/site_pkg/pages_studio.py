@@ -1697,7 +1697,7 @@ def build_diligence():
         <div class="actions" style="margin-top:1.1rem">
           <a class="btn btn-primary" href="contact.html?preset=coolops#inquire">Request Mutual NDA / Scope Pilot →</a>
           <a class="btn" href="studio.html">Open 60fps Periastra Studio IDE</a>
-          <a class="btn" href="workbench.html">All 20 Air-Gapped Tools</a>
+          <a class="btn" href="workbench.html">All 22 Air-Gapped Tools</a>
           <button type="button" class="btn" onclick="window.print()">Print / Save 1-Page PDF</button>
         </div>
       </div>
