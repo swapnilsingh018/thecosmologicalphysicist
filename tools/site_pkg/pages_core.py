@@ -1344,7 +1344,7 @@ def build_lab():
             </div>
 
             <div class="px-cv-wrap">
-              <canvas id="px-hero-cv" width="1100" height="440" role="img" aria-label="Interactive 60fps multiphysics field simulation comparing Periastra conservation-certified physics against unconstrained baseline with draggable split curtain and advected streamlines"></canvas>
+              <canvas id="px-hero-cv" width="1160" height="510" role="img" aria-label="Interactive 60fps 3D hardware-coupled multiphysics simulation comparing Periastra conservation-certified physics against unconstrained baseline with draggable split curtain and glowing RK4 flow ribbons"></canvas>
             </div>
 
             <div class="px-telemetry">
@@ -1547,6 +1547,7 @@ def build_lab():
       transition: color .18s;
     }
     .px-mode-line button:hover { color: #fbf5eb; }
+    .px-mode-line button:focus:not(:focus-visible), .px-rail button:focus:not(:focus-visible), .px-underline-tabs button:focus:not(:focus-visible) { outline: none; }
     .px-mode-line button.is-active { color: #fbf5eb; }
     .px-mode-line button.is-active::after {
       content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1.5px; background: #f4be57;
