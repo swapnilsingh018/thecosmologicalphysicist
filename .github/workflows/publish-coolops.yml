@@ -66,19 +66,21 @@ jobs:
           fi
           VERSION="$(python3 -c "import sys; sys.path.insert(0, 'periastra-coolops'); import periastra_coolops as c; print(c.__version__)")"
           git clone "https://x-access-token:${COOLOPS_REPO_TOKEN}@github.com/swapnilsingh018/periastra-coolops.git" /tmp/coolops-mirror
-          rsync -a --delete --exclude='.git' --exclude='dist/' --exclude='__pycache__/' --exclude='*.pyc' periastra-coolops/ /tmp/coolops-mirror/
+          rsync -a --delete --exclude='.git' --exclude='.github/' --exclude='dist/' --exclude='__pycache__/' --exclude='*.pyc' periastra-coolops/ /tmp/coolops-mirror/
           cd /tmp/coolops-mirror
           git config user.name "Periastra Release Automation"
           git config user.email "swapnil@swapnilsingh.co.in"
           git add -A
           if ! git diff --cached --quiet; then
             git commit -m "Release Periastra CoolOps v${VERSION}"
+            git push origin HEAD:main
           fi
-          if ! git rev-parse "v${VERSION}" >/dev/null 2>&1; then
-            git tag -a "v${VERSION}" -m "Periastra CoolOps v${VERSION}"
+          if [ -z "$(git ls-remote --tags origin "refs/tags/v${VERSION}")" ]; then
+            if ! git rev-parse "v${VERSION}" >/dev/null 2>&1; then
+              git tag -a "v${VERSION}" -m "Periastra CoolOps v${VERSION}"
+            fi
+            git push origin "v${VERSION}"
           fi
-          git push origin HEAD:main
-          git push origin "v${VERSION}"
 
   publish-pypi:
     needs: test-and-build
@@ -96,15 +98,26 @@ jobs:
           name: periastra-coolops-dist
           path: dist/
 
+      - name: Detect PyPI publishing credentials
+        id: check_pypi
+        env:
+          PYPI_API_TOKEN: ${{ secrets.PYPI_API_TOKEN }}
+        run: |
+          if [ -n "${PYPI_API_TOKEN}" ]; then
+            echo "has_token=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_token=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publish to PyPI via API token (if PYPI_API_TOKEN is set)
-        if: ${{ secrets.PYPI_API_TOKEN != '' }}
+        if: steps.check_pypi.outputs.has_token == 'true'
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
           password: ${{ secrets.PYPI_API_TOKEN }}
           skip-existing: true
 
       - name: Publish to PyPI via Trusted Publisher OIDC (when no API token is set)
-        if: ${{ secrets.PYPI_API_TOKEN == '' && (startsWith(github.ref, 'refs/tags/coolops-v') || github.event_name == 'workflow_dispatch') }}
+        if: steps.check_pypi.outputs.has_token == 'false' && (startsWith(github.ref, 'refs/tags/coolops-v') || github.event_name == 'workflow_dispatch')
         continue-on-error: true
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
