@@ -93,8 +93,9 @@
   function ksStatistic(aSorted, bSorted) {
     var i = 0, j = 0, na = aSorted.length, nb = bSorted.length, maxD = 0;
     while (i < na && j < nb) {
-      if (aSorted[i] <= bSorted[j]) i++;
-      else j++;
+      var v = Math.min(aSorted[i], bSorted[j]);
+      while (i < na && aSorted[i] <= v) i++;
+      while (j < nb && bSorted[j] <= v) j++;
       var d = Math.abs(i / na - j / nb);
       if (d > maxD) maxD = d;
     }
@@ -120,7 +121,7 @@
     var lx0 = 42, lW = mid - 56;
     ctx.font = "700 10px monospace";
     ctx.fillStyle = "#f4be57";
-    ctx.fillText("EMPIRICAL vs. NOMINAL COVERAGE", lx0, 16);
+    ctx.fillText(W < 460 ? "COVERAGE CURVE" : "EMPIRICAL vs. NOMINAL COVERAGE", lx0, 16, lW);
 
     var mapCovX = function (nom) { return lx0 + ((nom - 0.75) / 0.25) * lW; };
     var mapCovY = function (emp) { return padT + pH - Math.max(0, Math.min(1, (emp - 0.40) / 0.60)) * pH; };
@@ -160,7 +161,7 @@
     // Right panel: Test Prediction Band y_pred +/- q and uncovered outliers
     var rx0 = mid + 34, rW = W - rx0 - 16;
     ctx.fillStyle = "#f4be57";
-    ctx.fillText("TEST SET BAND: y_pred ± q_" + Math.round((1 - alpha) * 100) + " (q=" + qVal.toFixed(3) + ")", rx0, 16);
+    ctx.fillText(W < 460 ? "BAND q=" + qVal.toFixed(2) : "TEST SET BAND: y_pred ± q_" + Math.round((1 - alpha) * 100) + " (q=" + qVal.toFixed(3) + ")", rx0, 16, rW);
 
     var showN = Math.min(testRows.length, 90);
     var mn = Infinity, mx = -Infinity;
@@ -195,7 +196,7 @@
       ctx.fill();
     }
     ctx.fillStyle = "#9c9284";
-    ctx.fillText("Inside band: emerald · Misses: crimson", rx0, H - 10);
+    ctx.fillText(W < 460 ? "Emerald: in · Miss: red" : "Inside band: emerald · Misses: crimson", rx0, H - 10, rW);
   }
 
   var lastCSV = "";
@@ -331,9 +332,13 @@
   }
 
   document.getElementById("cc-copy-latex").addEventListener("click", function () {
+    var btn = document.getElementById("cc-copy-latex");
     var txt = document.getElementById("cc-latex").textContent;
-    if (window.PeriastraCopy) window.PeriastraCopy.copy(txt, document.getElementById("cc-copy-latex"), "Copied LaTeX");
-    else if (navigator.clipboard) navigator.clipboard.writeText(txt);
+    if (window.PeriastraCopy && window.PeriastraCopy.copyWithButtonFeedback) {
+      window.PeriastraCopy.copyWithButtonFeedback(btn, txt, "Copied LaTeX");
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(txt);
+    }
   });
 
   document.getElementById("cc-dl-json").addEventListener("click", function () {
