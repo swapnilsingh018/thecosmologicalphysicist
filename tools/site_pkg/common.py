@@ -44,67 +44,105 @@ NAV = [("research", "Research", "research.html"),
        ("workbench", "Workbench", "workbench.html"),
        ("about", "About", "about.html")]
 
+_SEARCH_ITEMS = []
+
+_SHORT_TOOL_LABELS = {
+    "coolops.html": "CoolOps Control Room",
+    "pnn.html": "Periastra PNN (Π_FVM) Workbench",
+    "workbench/dlc-sizer.html": "AI-DC Liquid-Cooling & N+1 Sizer",
+    "workbench/pump-curve-vfd.html": "CDU Pump Curve, VFD & NPSH",
+    "workbench/cdu-hx-ntu.html": "CDU Brazed-Plate ε–NTU HX",
+    "workbench/buffer-tank-sizer.html": "180 s Surge & Buffer Tank Sizer",
+    "workbench/pipe-network-dp.html": "Manifold & Pipe Network ΔP",
+    "workbench/pue-water-tco.html": "Global PUE, WUE & Carbon TCO",
+    "workbench/psychrometric-chart.html": "ASHRAE W1–W5 Psychrometrics",
+    "workbench/bms-auditor.html": "BMS Conservation & Fouling Diagnostics",
+    "workbench/coldplate-designer.html": "Microchannel Cold-Plate CAD",
+    "workbench/coldplate-pareto.html": "Cold-Plate Pareto Optimizer",
+    "workbench/thermal-tim-stackup.html": "GPU 3D Laplace TIM Stack-Up",
+    "workbench/hbm4-thermal.html": "32-Hi HBM4 Saddle-Node Fold",
+    "workbench/stefan-phase-change.html": "Neumann–Stefan Phase-Change PCM",
+    "workbench/natural-convection-ra.html": "Churchill–Chu & Elenbaas Fins",
+    "workbench/openfoam-generator.html": "OpenFOAM chtMultiRegion ZIP Gen",
+    "workbench/openfoam-log.html": "OpenFOAM Residual Log Analyzer",
+    "workbench/cfd-gci.html": "Roache 3-Grid CFD GCI + LaTeX",
+    "workbench/lbm-poiseuille-d2q9.html": "Lattice-Boltzmann D2Q9 Poiseuille",
+    "workbench/fvm-upwind-peclet.html": "FVM Peclet & TVD Limiter Lab",
+    "workbench/heat-equation-cn.html": "Crank–Nicolson Spectral Stability",
+    "workbench/shock-tube-sod.html": "1D Euler Riemann & Sod Shock-Tube",
+    "workbench/schrodinger-splitstep.html": "1D Schrödinger FFT Tunneling",
+    "workbench/pinn-checker.html": "PINN Conservation & MAC Inspector",
+    "workbench/rlvr-auditor.html": "RLVR 5-Gate Invariance Suite",
+    "workbench/conformal-calibrator.html": "Split-Conformal OOD Calibrator",
+    "workbench/mcmc-diagnostics.html": "Bayesian MCMC Split-R̂ & ESS",
+    "workbench/hts-quench.html": "20 T REBCO HTS Quench MIITS",
+    "workbench/ev-4c-runaway.html": "EV 21700 4C Arrhenius Runaway",
+    "workbench/kepler-symplectic.html": "Symplectic vs. RK4 Kepler Orbit",
+}
+
+
+def _clean_tool_label(href, raw_title):
+    if href in _SHORT_TOOL_LABELS:
+        return _SHORT_TOOL_LABELS[href]
+    lbl = raw_title.replace("Auditor", "Suite").replace("Audit", "Diagnostics").strip()
+    return lbl if len(lbl) <= 44 else (lbl[:41].rstrip(" —–-:,") + "…")
+
+
+def _tool_directory_bucket(href, title, kw=""):
+    s = (href + " " + title + " " + kw).lower()
+    if any(k in s for k in ("coolops", "dlc-sizer", "pump-curve", "cdu-hx", "buffer-tank", "pipe-network", "pue-water", "psychrometric", "bms-auditor")):
+        return 0
+    if any(k in s for k in ("coldplate", "tim-stackup", "hbm4", "stefan", "natural-convection", "fin", "pcm", "conduction", "radiation")):
+        return 1
+    if any(k in s for k in ("openfoam", "cfd-gci", "lbm-", "fvm-", "heat-equation", "shock-tube", "euler", "riemann", "compressible", "navier", "advection", "burgers", "fem-")):
+        return 2
+    return 3
+
+
+def workbench_tool_count():
+    wb_items = [x for x in _SEARCH_ITEMS if x.get("href", "").startswith("workbench/")]
+    if wb_items:
+        return len(wb_items) + 4  # + Studio, Diligence, CoolOps, PNN
+    wb_dir = ROOT / "workbench"
+    return (len(list(wb_dir.glob("*.html"))) if wb_dir.exists() else 29) + 4
+
 
 def workbench_directory_band(section_id="all-tools"):
-    """Minimalist 4-column Swiss hairline directory exposing all live automated float64 tools."""
-    cols = [
-        ("AI Data Centers & Hydraulics", [
-            ("CoolOps Control Room", "coolops.html"),
-            ("AI-DC Liquid-Cooling & N+1 Sizer", "workbench/dlc-sizer.html"),
-            ("CDU Pump Curve, VFD & NPSH", "workbench/pump-curve-vfd.html"),
-            ("CDU Brazed-Plate ε–NTU HX", "workbench/cdu-hx-ntu.html"),
-            ("180 s Surge & Buffer Tank Sizer", "workbench/buffer-tank-sizer.html"),
-            ("Manifold & Pipe Network ΔP", "workbench/pipe-network-dp.html"),
-            ("Global PUE, WUE & Carbon TCO", "workbench/pue-water-tco.html"),
-            ("ASHRAE W1–W5 Psychrometrics", "workbench/psychrometric-chart.html"),
-            ("BMS Conservation & Fouling Diagnostics", "workbench/bms-auditor.html"),
-        ]),
-        ("Thermal Hardware & Packaging", [
-            ("Microchannel Cold-Plate CAD", "workbench/coldplate-designer.html"),
-            ("Cold-Plate Pareto Optimizer", "workbench/coldplate-pareto.html"),
-            ("GPU 3D Laplace TIM Stack-Up", "workbench/thermal-tim-stackup.html"),
-            ("32-Hi HBM4 Saddle-Node Fold", "workbench/hbm4-thermal.html"),
-            ("Neumann–Stefan Phase-Change PCM", "workbench/stefan-phase-change.html"),
-            ("Churchill–Chu & Elenbaas Fins", "workbench/natural-convection-ra.html"),
-        ]),
-        ("CFD, Kinetic & Numerical PDEs", [
-            ("OpenFOAM chtMultiRegion ZIP Gen", "workbench/openfoam-generator.html"),
-            ("OpenFOAM Residual Log Analyzer", "workbench/openfoam-log.html"),
-            ("Roache 3-Grid CFD GCI + LaTeX", "workbench/cfd-gci.html"),
-            ("Lattice-Boltzmann D2Q9 Poiseuille", "workbench/lbm-poiseuille-d2q9.html"),
-            ("FVM Peclet & TVD Limiter Lab", "workbench/fvm-upwind-peclet.html"),
-            ("Crank–Nicolson Spectral Stability", "workbench/heat-equation-cn.html"),
-        ]),
-        ("Quantum, SciML, UQ & Frontier", [
-            ("1D Schrödinger FFT Tunneling", "workbench/schrodinger-splitstep.html"),
-            ("Periastra PNN (Π_FVM) Workbench", "pnn.html"),
-            ("PINN Conservation & MAC Inspector", "workbench/pinn-checker.html"),
-            ("RLVR 5-Gate Invariance Suite", "workbench/rlvr-auditor.html"),
-            ("Split-Conformal OOD Calibrator", "workbench/conformal-calibrator.html"),
-            ("Bayesian MCMC Split-R̂ & ESS", "workbench/mcmc-diagnostics.html"),
-            ("20 T REBCO HTS Quench MIITS", "workbench/hts-quench.html"),
-            ("EV 21700 4C Arrhenius Runaway", "workbench/ev-4c-runaway.html"),
-            ("Symplectic vs. RK4 Kepler Orbit", "workbench/kepler-symplectic.html"),
-        ]),
+    """Dynamic 4-column Swiss hairline directory auto-synced with every live workbench solver."""
+    buckets = [
+        ("AI Data Centers & Hydraulics", [("CoolOps Control Room", "coolops.html")]),
+        ("Thermal Hardware & Packaging", []),
+        ("CFD, Gas Dynamics & Numerical PDEs", []),
+        ("Quantum, SciML, UQ & Frontier", [("Periastra PNN (Π_FVM) Workbench", "pnn.html")]),
     ]
+    seen = {"coolops.html", "pnn.html"}
+    for item in _SEARCH_ITEMS:
+        href = item.get("href", "")
+        if not href.startswith("workbench/") or href in seen:
+            continue
+        seen.add(href)
+        b_idx = _tool_directory_bucket(href, item.get("title", ""), item.get("keywords", ""))
+        buckets[b_idx][1].append((_clean_tool_label(href, item.get("title", href)), href))
+
+    n_total = workbench_tool_count()
     cols_html = "".join(
         '<div class="px-dir-col">'
         f'<h3>{e(heading)}</h3>'
         '<ul>' + "".join(f'<li><a href="{href}">{e(lbl)} <span>→</span></a></li>' for lbl, href in items) + '</ul>'
         '</div>'
-        for heading, items in cols
+        for heading, items in buckets
     )
     return f"""
       <section class="px-sec px-dir-sec" id="{section_id}" aria-labelledby="h-{section_id}">
         <div class="wrap">
           <div class="px-dir-head">
             <div>
-              <p class="px-kicker">AIR-GAPPED WORKBENCH · 32 LIVE SOLVERS</p>
+              <p class="px-kicker">AIR-GAPPED WORKBENCH · {n_total} LIVE SOLVERS</p>
               <h2 id="h-{section_id}" class="px-h2" style="margin-bottom:.4rem">Every automated solver, one click away.</h2>
-              <p class="px-dir-lede">All 32 client-side <code>float64</code> tools run locally in browser RAM with zero server upload and WebCrypto SHA-256 receipts.</p>
+              <p class="px-dir-lede">All {n_total} client-side <code>float64</code> tools run locally in browser RAM with zero server upload and WebCrypto SHA-256 receipts.</p>
             </div>
             <div class="actions" style="margin:0">
-              <a class="btn btn-primary" href="workbench.html">Filter &amp; Search All 32 Tools →</a>
+              <a class="btn btn-primary" href="workbench.html">Filter &amp; Search All {n_total} Tools →</a>
               <a class="btn" href="diligence.html">Due-Diligence Room</a>
             </div>
           </div>
@@ -295,8 +333,8 @@ def footer(prefix=""):
         ("PI & Client Dossier", "private.html"),
     ])
     lab_modules = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in [
-        ("Periastra Studio (Live IDE)", "studio.html"),
-        ("Air-Gapped Workbench (33 Tools)", "workbench.html"),
+        ("Periastra Studio (Live 3D IDE)", "studio.html"),
+        (f"Air-Gapped Workbench ({workbench_tool_count()} Tools)", "workbench.html"),
         ("Technical Verification Dossier", "diligence.html"),
         ("Periastra CoolOps AI-DC", "coolops.html"),
         ("Periastra Guard &amp; LawBench", "lawbench.html"),
@@ -518,7 +556,7 @@ def constellation_block():
 
 def build_search_index():
     idx = [
-        {"group": "Periastra Labs", "title": "Periastra Studio — Live Float64 3-Pane Engineering IDE", "sub": "Zero-upload live multiphysics IDE with 3-up field diffs, fault injection & WebCrypto SHA-256 receipts (GB200, HBM4, HTS Quench, EV 4C)", "tag": "Studio", "href": "studio.html", "keywords": "periastra studio live ide multiphysics float64 diff field gb200 hbm4 quench ev battery physicsx"},
+        {"group": "Periastra Labs", "title": "Periastra Studio — Live 3D Float64 Multiphysics IDE", "sub": "Zero-upload live 3D hardware-coupled multiphysics IDE with split-curtain comparison, fault injection & WebCrypto SHA-256 receipts (GB200, HBM4, HTS Quench, EV 4C)", "tag": "Studio", "href": "studio.html", "keywords": "periastra studio live 3d ide multiphysics float64 diff field gb200 hbm4 quench ev battery physicsx"},
         {"group": "Engineering Tools", "title": "Air-Gapped Engineering Tools Workbench", "sub": "Zero-upload browser-native float64 calculators & analyzers: Roache CFD GCI, OpenFOAM, BMS conservation diagnostics & certified SciML", "tag": "Tools", "href": "workbench.html", "keywords": "workbench engineering tools calculators air gapped client side cfd openfoam bms"},
         {"group": "Engineering Tools", "title": "Roache 3-Grid CFD GCI & ASME V&V 20 LaTeX Generator", "sub": "Exact nonlinear fixed-point GCI solver (r21 != r32), Richardson continuum extrapolation, plot & publication LaTeX table", "tag": "Tool", "href": "workbench/cfd-gci.html", "keywords": "roache gci cfd mesh independence asme vv20 richardson extrapolation latex celik calculator"},
         {"group": "Engineering Tools", "title": "OpenFOAM Residual & Convergence Log Analyzer", "sub": "Air-gapped browser parser for log.simpleFoam & chtMultiRegionFoam: residual plot, oscillation detector, fvSolution fixes & SVG/JSON export", "tag": "Tool", "href": "workbench/openfoam-log.html", "keywords": "openfoam log analyzer residual simplefoam pimplefoam chtmultiregionfoam fvsolution convergence svg json"},
@@ -601,6 +639,8 @@ def build_search_index():
             "href": href,
             "keywords": " ".join(p.get("authors", [])) + " " + (p.get("arxiv") or "") + " " + (p.get("venue") or ""),
         })
+    _SEARCH_ITEMS.clear()
+    _SEARCH_ITEMS.extend(idx)
     (ROOT / "assets/v3/search-index.json").write_text(json.dumps({"items": idx}, ensure_ascii=False, separators=(",", ":")), "utf8", newline="\n")
 
 def path_from(fn, x0, x1, X, Y, n=160):

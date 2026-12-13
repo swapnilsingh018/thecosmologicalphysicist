@@ -249,7 +249,7 @@ def build_studio():
             </div>
             <div class="st-hero-cta">
               <div class="actions" style="margin:0">
-                <a class="btn btn-primary" href="workbench.html">32 Live Tools</a>
+                <a class="btn btn-primary" href="workbench.html">{workbench_tool_count()} Live Tools</a>
                 <a class="btn" href="lab.html">Periastra Labs</a>
               </div>
               <a class="st-quiet-link" href="diligence.html">3-Minute Technical Due Diligence →</a>
@@ -345,7 +345,7 @@ def build_studio():
 
           <nav class="st-jump" aria-label="Periastra Studio sections">
             <a href="#workspace">Workspace</a>
-            <a href="#all-tools">32 Live Tools</a>
+            <a href="#all-tools">{workbench_tool_count()} Live Tools</a>
             <a href="#sovereign-stack">Architecture</a>
             <a href="#verticals">Industries</a>
             <a href="contact.html?preset=coolops#inquire">Deploy</a>
@@ -1627,7 +1627,7 @@ def build_tool_rlvr_auditor():
     .ra-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem .75rem; margin-bottom: .85rem; }
     .ra-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
     .ra-fields select { background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .4rem .5rem; color: var(--px-ink); font-family: var(--font-mono); font-size: .78rem; width: 100%; }
-    .ra-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-top: .7rem; }
+    .ra-sha { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-top: .7rem; }
   </style>"""
     )
 
@@ -1768,7 +1768,7 @@ def build_tool_pinn_checker():
     .pn-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
     .pn-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .9rem; }
     .pn-cv-wrap canvas { width: 100%; display: block; }
-    .pn-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .48rem .65rem; font-family: var(--font-mono); font-size: .67rem; color: var(--px-ok); word-break: break-all; margin-bottom: .9rem; }
+    .pn-sha { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .48rem .65rem; font-family: var(--font-mono); font-size: .67rem; color: var(--px-ok); word-break: break-all; margin-bottom: .9rem; }
   </style>"""
     )
 
@@ -1858,7 +1858,7 @@ def build_diligence():
     .dd-tag { font-family: var(--font-mono); font-size: .64rem; letter-spacing: .08em; text-transform: uppercase; color: var(--px-ok); }
     .dd-meta { font-family: var(--font-mono); font-size: .71rem; color: var(--px-accent); padding-top: .55rem; border-top: 1px solid var(--px-line); }
     .dd-ver { background: var(--px-card); border: 1px solid var(--px-line-strong); border-radius: 12px; padding: 1.25rem 1.3rem; }
-    .dd-ver textarea { width: 100%; min-height: 205px; background: #070605; color: var(--px-ink); border: 1px solid var(--px-line-strong); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .74rem; line-height: 1.5; }
+    .dd-ver textarea { width: 100%; min-height: 205px; background: var(--px-card-2); color: var(--px-ink); border: 1px solid var(--px-line-strong); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .74rem; line-height: 1.5; }
     .of-pill { display: inline-flex; align-items: center; padding: .24rem .68rem; border-radius: 999px; font-family: var(--font-mono); font-size: .7rem; font-weight: 700; letter-spacing: .04em; margin: .65rem 0 .35rem; }
     .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
     .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
@@ -1874,7 +1874,7 @@ def build_diligence():
         <div class="actions" style="margin-top:1.1rem">
           <a class="btn btn-primary" href="contact.html?preset=coolops#inquire">Request Mutual NDA / Scope Pilot →</a>
           <a class="btn" href="studio.html">Open 60fps Periastra Studio IDE</a>
-          <a class="btn" href="workbench.html">All 32 Air-Gapped Tools</a>
+          <a class="btn" href="workbench.html">All {workbench_tool_count()} Air-Gapped Tools</a>
           <button type="button" class="btn" onclick="window.print()">Print / Save 1-Page PDF</button>
         </div>
       </div>
@@ -2077,7 +2077,7 @@ def build_tool_conformal_calibrator():
     .cc-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .9rem; }
     .cc-cv-wrap canvas { width: 100%; display: block; }
     .cc-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .71rem; line-height: 1.5; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .cc-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
+    .cc-sha { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
@@ -2838,7 +2838,7 @@ def build_tool_mcmc_diagnostics():
     .mc-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .9rem; }
     .mc-cv-wrap canvas { width: 100%; display: block; }
     .mc-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .71rem; line-height: 1.5; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .mc-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
+    .mc-sha { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
@@ -3148,7 +3148,7 @@ def build_tool_buffer_tank():
     .buf-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .82rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
     .buf-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .8rem; }
     .buf-cv-wrap canvas { width: 100%; display: block; }
-    .buf-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
+    .buf-sha { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
@@ -3289,7 +3289,7 @@ def build_tool_cdu_hx_ntu():
     .hx-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .hx-cv-wrap canvas { width: 100%; display: block; }
     .hx-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .hx-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
+    .hx-sha { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
@@ -3435,7 +3435,7 @@ def build_tool_pump_curve_vfd():
     .pmp-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .pmp-cv-wrap canvas { width: 100%; display: block; }
     .pmp-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .pmp-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
+    .pmp-sha { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
@@ -3584,7 +3584,7 @@ def build_tool_thermal_tim():
     .tim-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .tim-cv-wrap canvas { width: 100%; display: block; }
     .tim-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .tim-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
+    .tim-sha { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
@@ -3733,7 +3733,7 @@ def build_tool_heat_equation_cn():
     .cn-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .cn-cv-wrap canvas { width: 100%; display: block; }
     .cn-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .cn-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
+    .cn-sha { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
@@ -3867,7 +3867,7 @@ def build_tool_fvm_peclet():
     .fvm-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .fvm-cv-wrap canvas { width: 100%; display: block; }
     .fvm-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .fvm-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
+    .fvm-sha { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
@@ -4001,7 +4001,7 @@ def build_tool_stefan_pcm():
     .stf-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .stf-cv-wrap canvas { width: 100%; display: block; }
     .stf-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .stf-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
+    .stf-sha { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
@@ -4134,7 +4134,7 @@ def build_tool_natural_convection():
     .nc-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .nc-cv-wrap canvas { width: 100%; display: block; }
     .nc-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .nc-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
+    .nc-sha { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
@@ -4272,7 +4272,7 @@ def build_tool_lbm_poiseuille():
     .lbm-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .lbm-cv-wrap canvas { width: 100%; display: block; }
     .lbm-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .lbm-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
+    .lbm-sha { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
@@ -4402,7 +4402,7 @@ def build_tool_schrodinger_splitstep():
     .qm-scrub-bar input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--px-accent); }
     .qm-scrub-bar span { font-family: var(--font-mono); font-size: .72rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
     .qm-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .qm-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
+    .qm-sha { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
@@ -4547,8 +4547,8 @@ def build_tool_shock_tube():
     .sod-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .78rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
     .sod-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .sod-cv-wrap canvas { width: 100%; display: block; }
-    .sod-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .sod-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
+    .sod-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .sod-sha { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
@@ -4570,16 +4570,16 @@ def build_tool_shock_tube():
           <div class="sod-card">
             <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Riemann Initial States (x<sub>d</sub> = 0.5)</h2>
             <div class="sod-fields">
-              <label>Left Density &rho;<sub>L</sub><input id="sod-rho_l" type="number" step="0.05" min="0.05" max="10.0" value="1.0"></label>
-              <label>Right Density &rho;<sub>R</sub><input id="sod-rho_r" type="number" step="0.05" min="0.05" max="10.0" value="0.125"></label>
-              <label>Left Velocity u<sub>L</sub><input id="sod-u_l" type="number" step="0.2" min="-5.0" max="5.0" value="0.0"></label>
-              <label>Right Velocity u<sub>R</sub><input id="sod-u_r" type="number" step="0.2" min="-5.0" max="5.0" value="0.0"></label>
-              <label>Left Pressure p<sub>L</sub><input id="sod-p_l" type="number" step="0.1" min="0.005" max="200.0" value="1.0"></label>
-              <label>Right Pressure p<sub>R</sub><input id="sod-p_r" type="number" step="0.05" min="0.005" max="200.0" value="0.1"></label>
-              <label>Adiabatic Index &gamma;<input id="sod-gamma" type="number" step="0.05" min="1.1" max="1.67" value="1.4"></label>
-              <label>Time Horizon t<sub>end</sub><input id="sod-t_end" type="number" step="0.01" min="0.01" max="0.45" value="0.20"></label>
-              <label>FVM Grid Cells N<sub>x</sub><input id="sod-nx" type="number" step="20" min="100" max="480" value="280"></label>
-              <label>Courant Number CFL<input id="sod-cfl" type="number" step="0.05" min="0.15" max="0.70" value="0.45"></label>
+              <label><span>Left Density &rho;<sub>L</sub></span><input id="sod-rho_l" type="number" step="0.05" min="0.05" max="10.0" value="1.0"></label>
+              <label><span>Right Density &rho;<sub>R</sub></span><input id="sod-rho_r" type="number" step="0.05" min="0.05" max="10.0" value="0.125"></label>
+              <label><span>Left Velocity u<sub>L</sub></span><input id="sod-u_l" type="number" step="0.2" min="-5.0" max="5.0" value="0.0"></label>
+              <label><span>Right Velocity u<sub>R</sub></span><input id="sod-u_r" type="number" step="0.2" min="-5.0" max="5.0" value="0.0"></label>
+              <label><span>Left Pressure p<sub>L</sub></span><input id="sod-p_l" type="number" step="0.1" min="0.005" max="200.0" value="1.0"></label>
+              <label><span>Right Pressure p<sub>R</sub></span><input id="sod-p_r" type="number" step="0.05" min="0.005" max="200.0" value="0.1"></label>
+              <label><span>Adiabatic Index &gamma;</span><input id="sod-gamma" type="number" step="0.05" min="1.1" max="1.67" value="1.4"></label>
+              <label><span>Time Horizon t<sub>end</sub></span><input id="sod-t_end" type="number" step="0.01" min="0.01" max="0.45" value="0.20"></label>
+              <label><span>FVM Grid Cells N<sub>x</sub></span><input id="sod-nx" type="number" step="20" min="100" max="480" value="280"></label>
+              <label><span>Courant Number CFL</span><input id="sod-cfl" type="number" step="0.05" min="0.15" max="0.70" value="0.45"></label>
             </div>
             <div class="actions" style="margin-top:1rem">
               <button type="button" class="btn btn-primary" id="sod-share-url">Copy Shareable URL</button>

@@ -41,7 +41,7 @@ def build_home():
             </div>
             <div class="actions" style="margin-top:0">
               <a class="btn btn-primary" href="studio.html">Open Periastra Studio IDE →</a>
-              <a class="btn" href="workbench.html">32 Air-Gapped Tools</a>
+              <a class="btn" href="workbench.html">{workbench_tool_count()} Air-Gapped Tools</a>
               <a class="btn" href="diligence.html">Technical Verification Dossier</a>
               <a class="btn" href="services.html#flagship-engines">Hire / Scope a Sprint</a>
             </div>
@@ -1322,7 +1322,7 @@ def build_lab():
             <div class="px-hero-cta">
               <div class="actions" style="margin:0">
                 <a class="btn btn-primary" href="studio.html">Launch Studio IDE</a>
-                <a class="btn" href="workbench.html">32 Live Tools</a>
+                <a class="btn" href="workbench.html">{workbench_tool_count()} Live Tools</a>
               </div>
               <a class="px-quiet-link" href="diligence.html">3-Minute Technical Due Diligence →</a>
             </div>
@@ -1364,7 +1364,7 @@ def build_lab():
           <nav class="px-jump" aria-label="Periastra Labs sections">
             <a href="#platform">Architecture</a>
             <a href="#industries">Industries</a>
-            <a href="#all-tools">32 Live Tools</a>
+            <a href="#all-tools">{workbench_tool_count()} Live Tools</a>
             <a href="#connectome">Connectome</a>
             <a href="#portals">Research Portals</a>
             <a href="contact.html?preset=coolops#inquire">Deploy</a>
@@ -1439,7 +1439,7 @@ def build_lab():
                   <div><dt>Verification Integrity</dt><dd>SHA-256 WAL</dd></div>
                   <div><dt>Response SLA</dt><dd>&le; 24h CET</dd></div>
                 </dl>
-                <div class="px-links"><a href="diligence.html">Due-Diligence Room →</a><a href="workbench.html">All 32 Live Tools →</a></div>
+                <div class="px-links"><a href="diligence.html">Due-Diligence Room →</a><a href="workbench.html">All {workbench_tool_count()} Live Tools →</a></div>
               </div>
             </div>
           </div>
@@ -1654,7 +1654,7 @@ def build_lab():
     .px-dir-col a:hover span { color: var(--px-accent); transform: translateX(3px); }
   </style>"""
     page("lab.html", body, title=f"Periastra Labs — Live Multiphysics & Conservation AI | {NAME}",
-         description="Periastra Labs by Swapnil Kumar Singh: live 60fps 3D multiphysics simulations, 5-layer sovereign engineering architecture, 32 air-gapped float64 tools, and certified solvers across AI data centers, fusion MHD, cryogenics, and RLVR.",
+         description=f"Periastra Labs by Swapnil Kumar Singh: live 60fps 3D multiphysics simulations, 5-layer sovereign engineering architecture, {workbench_tool_count()} air-gapped float64 tools, and certified solvers across AI data centers, fusion MHD, cryogenics, and RLVR.",
          active="lab", og_image="assets/og-periastra.png",
          extra=lab_css + '\n  <script defer src="assets/v3/periastra-lab-dynamics.js?v=' + v("assets/v3/periastra-lab-dynamics.js") + '"></script>\n  <script defer src="assets/v3/periastra-lab.js?v=' + v("assets/v3/periastra-lab.js") + '"></script>' + ld_graph(website=True, service=True, org=True))
 
