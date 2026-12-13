@@ -493,6 +493,9 @@ def build_workbench():
         ("ELECTRONICS PACKAGING · 3D CHT", "GPU Die-to-Coolant Thermal Resistance Stack-Up & 3D Laplace Spreading Solver", "workbench/thermal-tim-stackup.html",
          "Exact 3D rectangular Fourier-cosine Laplace spreading and TIM voiding stack-up solver (Si die, TIM1, Cu IHS lid, TIM2, cold-plate base, microchannel convection) with Halton quasi-Monte Carlo +/-3-sigma P95/P99 junctionbounds, thickness optimum, LaTeX & SHA-256.",
          "3D Laplace Spreading · QMC +/-3σ P95 · LaTeX & SHA-256"),
+        ("NUMERICAL PDEs · STABILITY", "Crank–Nicolson vs. Explicit FTCS Stability & Von Neumann Spectral Solver", "workbench/heat-equation-cn.html",
+         "Parabolic diffusion solver comparing Crank–Nicolson, Backward Euler, and Explicit FTCS against exact Fourier eigenseries across Fo ∈ [0.1, 2.5] — plots |G(κΔx)| amplification spectra, 2-grid convergence order p_obs, and LaTeX convergence tables.",
+         "Thomas Tridiagonal · Von Neumann |G(κΔx)| · LaTeX & SHA-256"),
         ("EXECUTIVE DILIGENCE", "Technical Dossier & Cryptographic Verification Suite", "diligence.html",
          "Single executive URL uniting CoolOps, PNN, RLVR, and Guard with empirical verification ledgers, live in-browser WebCrypto SHA-256 receipt verifier, downloadable packs, and direct NDA, pilot, or advisory scoping.",
          "4 Open-Source Engines · Live SHA-256 Verifier · 1-Page PDF"),
@@ -3514,6 +3517,140 @@ def build_tool_thermal_tim():
         body,
         title="GPU Die-to-Coolant Thermal Resistance Stack-Up & 3D Laplace Spreading Solver | Periastra Workbench",
         description="Client-side float64 3D Fourier-cosine Laplace spreading and TIM voiding stack-up solver with quasi-Monte Carlo P95/P99 uncertainty envelopes, LaTeX tables, and SHA-256 certificates.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_heat_equation_cn():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "Crank–Nicolson vs. Explicit FTCS Stability & Von Neumann Spectral Solver",
+                "path": "workbench/heat-equation-cn.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Client-side float64 parabolic diffusion solver comparing Crank–Nicolson, Backward Euler, and Explicit FTCS against exact Fourier series solutions with Von Neumann spectral amplification curves, refinement order checks, and LaTeX tables.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-heat-equation-cn.js?v={v("assets/v3/tool-heat-equation-cn.js")}"></script>'
+        + """
+  <style>
+    .cn-wrap { padding: 4.2rem 0 3.5rem; }
+    .cn-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .cn-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .cn-presets button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .cn-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .cn-grid { display: grid; grid-template-columns: minmax(0, 325px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 920px) { .cn-grid { grid-template-columns: minmax(0, 1fr); } }
+    .cn-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .cn-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; }
+    .cn-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .68rem; color: var(--ink-2); }
+    .cn-fields input, .cn-fields select {
+      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .4rem .5rem;
+      color: #fbf5eb; font-family: var(--font-mono); font-size: .8rem; width: 100%;
+    }
+    .of-pill {
+      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
+    }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .cn-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .cn-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .cn-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .cn-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
+    .cn-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .cn-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .cn-cv-wrap canvas { width: 100%; display: block; }
+    .cn-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .cn-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+  </style>"""
+    )
+
+    body = """
+    <section class="cn-wrap" data-cn-tool>
+      <div class="wrap">
+        <p class="cn-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; NUMERICAL PDEs &middot; VON NEUMANN STABILITY</p>
+        <h1 style="margin:0 0 .55rem">Crank–Nicolson vs. Explicit FTCS Stability &amp; Von Neumann Spectral Solver</h1>
+        <p class="lede" style="max-width:76ch">Client-side <code>float64</code> solver for <code>&part;T/&part;t = &alpha;&part;&sup2;T/&part;x&sup2;</code> comparing second-order Crank–Nicolson (<code>&theta;=0.5</code>), L<sub>0</sub>-stable Backward Euler (<code>&theta;=1.0</code>), and conditionally stable Explicit FTCS (<code>&theta;=0.0</code>) against exact analytical Fourier series across Fourier numbers <code>Fo &isin; [0.1, 2.5]</code>.</p>
+
+        <div class="cn-presets" role="group" aria-label="Load parabolic PDE stability presets">
+          <button type="button" data-cn-preset="stable_cn">Stable Sub-Critical (Fo = 0.42)</button>
+          <button type="button" class="is-active" data-cn-preset="ftcs_blowup">FTCS Nyquist Blow-Up (Fo = 0.65)</button>
+          <button type="button" data-cn-preset="step_ringing">Top-Hat Step Ringing (Fo = 1.80)</button>
+          <button type="button" data-cn-preset="gaussian_refine">Gaussian Pulse &amp; Order Check (Fo = 0.90)</button>
+        </div>
+
+        <div class="cn-grid">
+          <div class="cn-card">
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Discretization Parameters</h2>
+            <div class="cn-fields">
+              <label>Initial Condition T(x, 0)
+                <select id="cn-ic">
+                  <option value="sine_nyq" selected>Fundamental sin(&pi;x/L) + 1e-12 Nyquist</option>
+                  <option value="top_hat">Discontinuous Top-Hat Step [0.3L, 0.7L]</option>
+                  <option value="gaussian">Centered Gaussian Pulse</option>
+                </select>
+              </label>
+              <label>Grid Intervals N<sub>x</sub><input id="cn-nx" type="number" step="4" min="16" max="120" value="40"></label>
+              <label>Grid Fourier Number Fo = &alpha;&Delta;t/&Delta;x&sup2;<input id="cn-fo" type="number" step="0.05" min="0.10" max="2.50" value="0.65"></label>
+              <label>Thermal Diffusivity &alpha; (m&sup2;/s)<input id="cn-alpha" type="number" step="0.1" min="0.05" max="5.0" value="1.0"></label>
+              <label>Target Horizon t<sub>end</sub> (s)<input id="cn-t_end" type="number" step="0.005" min="0.002" max="0.50" value="0.05"></label>
+              <label>Domain Length L (m)<input id="cn-length_m" type="number" step="0.2" min="0.2" max="5.0" value="1.0"></label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="cn-share-url">Copy Shareable URL</button>
+              <button type="button" class="btn" onclick="window.print()">Print / PDF Spec</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="cfd-gci.html">Roache 3-Grid GCI &rarr;</a>
+              <a class="btn" href="pinn-checker.html">PINN Conservation Checker &rarr;</a>
+            </div>
+          </div>
+
+          <div class="cn-card">
+            <span id="cn-status-pill" class="of-pill is-warn">EXPLICIT FTCS UNSTABLE</span>
+            <dl class="cn-kpis">
+              <div><dt>Crank–Nicolson (L<sub>2</sub> / L<sub>&infin;</sub>)</dt><dd id="cn-out-cn" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Backward Euler (L<sub>2</sub> / L<sub>&infin;</sub>)</dt><dd id="cn-out-be">—</dd></div>
+              <div><dt>Explicit FTCS (L<sub>2</sub> / L<sub>&infin;</sub>)</dt><dd id="cn-out-ftcs">—</dd></div>
+              <div><dt>CN 2-Grid Observed Order</dt><dd id="cn-out-ord" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Nyquist Amplification (&kappa;&Delta;x=&pi;)</dt><dd id="cn-out-spec">—</dd></div>
+              <div><dt>Time Integration Grid</dt><dd id="cn-out-grid">—</dd></div>
+            </dl>
+
+            <div class="cn-cv-wrap">
+              <canvas id="cn-cv" width="680" height="290" role="img" aria-label="Dual numerical PDE verification plot comparing spatial temperature profiles T(x, t_end) on the left and Von Neumann spectral amplification curves |G(kappa dx)| against the |G|=1 stability ceiling on the right"></canvas>
+            </div>
+
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Convergence Table (booktabs)</h2>
+            <pre id="cn-latex" class="cn-pre"></pre>
+            <div id="cn-sha" class="cn-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
+
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="cn-copy-latex">Copy LaTeX Table</button>
+              <button type="button" class="btn" id="cn-dl-csv">Download Spatial Profile CSV</button>
+              <button type="button" class="btn" id="cn-dl-json">Export Verification JSON</button>
+              <a class="btn" href="../diligence.html#receipt-verifier">Verify Certificate &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/heat-equation-cn.html",
+        body,
+        title="Crank–Nicolson vs. Explicit FTCS Stability & Von Neumann Spectral Solver | Periastra Workbench",
+        description="Client-side float64 1D heat equation solver comparing Crank–Nicolson, Backward Euler, and Explicit FTCS against exact Fourier series with Von Neumann amplification spectra and LaTeX convergence tables.",
         active="studio",
         og_image="assets/og-periastra.png",
         extra=extra,
