@@ -481,6 +481,9 @@ def build_workbench():
         ("GLOBAL TCO · CARBON", "Global AI Data-Center PUE, WUE & Carbon TCO Comparator", "workbench/pue-water-tco.html",
          "Side-by-side 5-year TCO comparator for air-cooled chillers vs. direct liquid cooling across 8 global grid-carbon and tariff hubs — computes pPUE, WUE, Scope 2 CO₂ avoided, payback years, shareable URL & Print/PDF sheet.",
          "8 Global Climate/Grid Hubs · 5-Yr TCO · Print / PDF"),
+        ("HYDRAULICS · RIDE-THROUGH", "Cooling-Loop Surge Tank & 180 s Buffer Vessel Sizer", "workbench/buffer-tank-sizer.html",
+         "Transient enthalpy capacity & coast-down solver sizing insulated PG25/Water buffer vessels for 60–300 s chiller/CDU restart windows under N, N+1, and 2N topologies — computes ASME vessel dimensions, slab loading, bladder expansion volume, and 85 °C GPU trip margin.",
+         "Float64 Coast-Down ODE · N+1 / 2N Geometry · CSV & SHA-256"),
         ("EXECUTIVE DILIGENCE", "3-Minute Technical Due-Diligence & Hiring Room", "diligence.html",
          "Single executive URL uniting CoolOps, PNN, RLVR, and Guard with honest verification ledgers, live in-browser WebCrypto SHA-256 receipt verifier, downloadable packs, and 1-click NDA / pilot / advisory scoping.",
          "4 Open-Source Engines · Live SHA-256 Verifier · 1-Page PDF"),
@@ -2917,6 +2920,147 @@ def build_tool_pue_water_tco():
         body,
         title="Global AI Data-Center PUE, WUE & Carbon TCO Comparator | Periastra Workbench",
         description="Free browser float64 5-year TCO comparator for air-cooled chillers vs direct liquid cooling across 8 global climate, tariff, water, and grid-carbon hubs.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_buffer_tank():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "Air-Gapped Cooling-Loop Surge Tank & 180 s Buffer Vessel Sizer",
+                "path": "workbench/buffer-tank-sizer.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Zero-upload browser float64 transient enthalpy capacity sizer calculating insulated PG25/Water buffer tank volume, N+1/2N ASME vessel dimensions, slab loading, expansion volume, and 0-300 s GPU junction coast-down trajectories.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-buffer-tank.js?v={v("assets/v3/tool-buffer-tank.js")}"></script>'
+        + """
+  <style>
+    .buf-wrap { padding: 4.2rem 0 3.5rem; }
+    .buf-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .buf-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .buf-presets button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .buf-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .buf-grid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 920px) { .buf-grid { grid-template-columns: minmax(0, 1fr); } }
+    .buf-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .buf-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
+    .buf-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .68rem; color: var(--ink-2); }
+    .buf-fields label.span2 { grid-column: 1 / -1; }
+    .buf-fields input, .buf-fields select {
+      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .4rem .5rem;
+      color: #fbf5eb; font-family: var(--font-mono); font-size: .8rem; width: 100%;
+    }
+    .of-pill {
+      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
+    }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .buf-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .buf-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .buf-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .buf-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
+    .buf-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .82rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .buf-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .8rem; }
+    .buf-cv-wrap canvas { width: 100%; display: block; }
+    .buf-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+  </style>"""
+    )
+
+    body = """
+    <section class="buf-wrap" data-buf-tool>
+      <div class="wrap">
+        <p class="buf-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · LIQUID COOLING HYDRAULICS · CHILLER RIDE-THROUGH</p>
+        <h1 style="margin:0 0 .55rem">Cooling-Loop Surge Tank &amp; 180 s Buffer Vessel Sizer</h1>
+        <p class="lede" style="max-width:76ch">Size insulated chilled-water / PG25 thermal buffer tanks for 60–300 s generator transfer and chiller restart windows under <strong>N, N+1, and 2N</strong> topologies. Solves exact transient enthalpy capacity <code>V = Q·t / (&rho;·c<sub>p</sub>·&Delta;T·&eta;<sub>mix</sub>)</code>, ASME vessel dimensions &amp; slab loading, thermal expansion bladder sizing, and buffered vs. piping-only GPU junction coast-down trajectories locally in <code>float64</code>.</p>
+
+        <div class="buf-presets" role="group" aria-label="Load data-center buffer tank presets">
+          <button type="button" class="is-active" data-buf-preset="gb200_pod">2.4 MW GB200 Pod (180 s · N+1)</button>
+          <button type="button" data-buf-preset="gb300_hall">5.6 MW GB300 Hall (240 s · 2N)</button>
+          <button type="button" data-buf-preset="mi355x_fast">3.2 MW MI355X DI Water (120 s · 15% Cap)</button>
+          <button type="button" data-buf-preset="edge_cluster">960 kW Cold-Climate PG35 (180 s)</button>
+        </div>
+
+        <div class="buf-grid">
+          <div class="buf-card">
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Facility &amp; Ride-Through Inputs</h2>
+            <div class="buf-fields">
+              <label>IT Liquid Heat Load (MW)<input id="buf-q_mw" type="number" step="0.1" min="0.1" max="100" value="2.4"></label>
+              <label>Ride-Through Window (s)<input id="buf-t_ride" type="number" step="10" min="30" max="600" value="180"></label>
+              <label>Initial Supply T<sub>sup,0</sub> (°C)<input id="buf-t_sup0" type="number" step="0.5" min="12" max="42" value="25"></label>
+              <label>Allowable &Delta;T<sub>sup</sub> (°C)<input id="buf-dt_allow" type="number" step="0.5" min="2" max="25" value="10"></label>
+              <label class="span2">Coolant Fluid
+                <select id="buf-fluid">
+                  <option value="pg25" selected>PG25 (25% Propylene Glycol)</option>
+                  <option value="water">Treated DI Water</option>
+                  <option value="pg35">PG35 (35% Propylene Glycol)</option>
+                </select>
+              </label>
+              <label>Mixing Efficiency &eta;<sub>mix</sub><input id="buf-eta_mix" type="number" step="0.01" min="0.55" max="1.0" value="0.85"></label>
+              <label>Loop Piping Volume (L)<input id="buf-v_pipe" type="number" step="100" min="50" max="50000" value="1200"></label>
+              <label>Redundancy Topology
+                <select id="buf-topo">
+                  <option value="n">N (Single Vessel)</option>
+                  <option value="n1" selected>N+1 Redundant Vessels</option>
+                  <option value="2n">2N Dual A/B Trains</option>
+                </select>
+              </label>
+              <label>Outage GPU Cap (%)<input id="buf-throttle" type="number" step="5" min="0" max="75" value="0"></label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="buf-share-url">Copy Shareable URL</button>
+              <button type="button" class="btn" onclick="window.print()">Print / PDF Spec</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="dlc-sizer.html">Open DLC N+1 Sizer →</a>
+              <a class="btn" href="../contact.html?preset=coolops#inquire">Scope Thermal Study →</a>
+            </div>
+          </div>
+
+          <div class="buf-card">
+            <span id="buf-status-pill" class="of-pill is-ok">RIDE-THROUGH CERTIFIED</span>
+            <p id="buf-note" style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-2);margin:0 0 .8rem"></p>
+
+            <dl class="buf-kpis">
+              <div><dt>Net Active Tank Volume</dt><dd id="buf-out-net" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Installed Vessel Fleet</dt><dd id="buf-out-inst">—</dd></div>
+              <div><dt>Per-Vessel ASME Size (H/D=2.5)</dt><dd id="buf-out-geom">—</dd></div>
+              <div><dt>Wet Weight &amp; Slab Load</dt><dd id="buf-out-load">—</dd></div>
+              <div><dt>Time to 85°C GPU Trip</dt><dd id="buf-out-trip" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Expansion Bladder &amp; Drift</dt><dd id="buf-out-exp">—</dd></div>
+            </dl>
+
+            <div class="buf-cv-wrap">
+              <canvas id="buf-cv" width="680" height="265" role="img" aria-label="Transient chiller-outage coast-down curves comparing buffered supply and GPU junction temperatures against unbuffered piping-only loop and the 85 degree Celsius GPU trip limit"></canvas>
+            </div>
+
+            <div id="buf-sha" class="buf-sha">WebCrypto SHA-256 Spec Receipt: computing...</div>
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="buf-dl-csv">Download Coast-Down CSV</button>
+              <button type="button" class="btn" id="buf-dl-json">Export Signed Spec JSON</button>
+              <a class="btn" href="../coolops.html#physicsx-cockpit">Open CoolOps Cockpit →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/buffer-tank-sizer.html",
+        body,
+        title="Cooling-Loop Surge Tank & 180 s Buffer Vessel Sizer | Periastra Workbench",
+        description="Free air-gapped float64 cooling-loop buffer tank sizer calculating PG25/Water ride-through volume, N+1/2N ASME dimensions, slab load, expansion volume, and GPU coast-down trajectories.",
         active="studio",
         og_image="assets/og-periastra.png",
         extra=extra,
