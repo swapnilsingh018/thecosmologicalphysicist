@@ -64,8 +64,21 @@ jobs:
             echo "COOLOPS_REPO_TOKEN secret is not configured; skipping standalone repo mirror."
             exit 0
           fi
-          git subtree split --prefix=periastra-coolops -b coolops-release-branch
-          git push "https://x-access-token:${COOLOPS_REPO_TOKEN}@github.com/swapnilsingh018/periastra-coolops.git" coolops-release-branch:main
+          VERSION="$(python3 -c "import sys; sys.path.insert(0, 'periastra-coolops'); import periastra_coolops as c; print(c.__version__)")"
+          git clone "https://x-access-token:${COOLOPS_REPO_TOKEN}@github.com/swapnilsingh018/periastra-coolops.git" /tmp/coolops-mirror
+          rsync -a --delete --exclude='.git' --exclude='dist/' --exclude='__pycache__/' --exclude='*.pyc' periastra-coolops/ /tmp/coolops-mirror/
+          cd /tmp/coolops-mirror
+          git config user.name "Periastra Release Automation"
+          git config user.email "swapnil@swapnilsingh.co.in"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Release Periastra CoolOps v${VERSION}"
+          fi
+          if ! git rev-parse "v${VERSION}" >/dev/null 2>&1; then
+            git tag -a "v${VERSION}" -m "Periastra CoolOps v${VERSION}"
+          fi
+          git push origin HEAD:main
+          git push origin "v${VERSION}"
 
   publish-pypi:
     needs: test-and-build
