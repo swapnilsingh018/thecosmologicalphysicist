@@ -576,6 +576,9 @@ def build_workbench():
         ("GENERAL RELATIVITY · EHT INTERFEROMETRY", "Real-Time Kerr Black Hole Geodesic Raytracer, n=1 Subring & EHT Fringes", "workbench/kerr-shadow-raytracer.html",
          "Exact float64 RK4 Boyer–Lindquist Kerr null geodesic integrator (a/M ∈ [0, 0.998]) rendering relativistic Doppler-beamed Keplerian plasma, isolated n≥1 photon subrings, exact Bardeen (1973) critical curve overlay, and live 230 GHz Van Cittert–Zernike EHT visibility fringes.",
          "Exact Kerr RK4 · Bardeen Curve · EHT Space-VLBI & SHA-256"),
+        ("AI SILICON · BIFURCATION CONTINUATION", "Live 32-Hi HBM4 Saddle-Node Bifurcation & IFT Fold-Sensitivity Engine", "workbench/hbm4-bifurcation-lab.html",
+         "Keller bordered pseudo-arclength continuation tracing the full S-curve thermal-runaway manifold across 32-Hi HBM4 TSV stacks, computing exact Implicit Function Theorem fold sensitivities ∂Q_crit/∂R_TSV & ∂R_TIM (11.5× TSV dominance), 3D isometric stacked TSV thermal cutaway, and transient runaway blow-up ODEs.",
+         "Keller S-Curve · Exact Fold IFT · 3D TSV Tower & SHA-256"),
         ("CFD / ASME V&V 20", "Roache 3-Grid CFD GCI & LaTeX Table Generator", "workbench/cfd-gci.html",
          "Exact Celik (2008) / Roache (1998) nonlinear fixed-point solver for general refinement ratios (r21 ≠ r32): computes p, Richardson continuum limit f_ext, GCI_fine %, asymptotic ratio, plot, and direct LaTeX table export.",
          "ASME V&V 20 exact · Shareable URL · LaTeX export"),
@@ -5070,6 +5073,154 @@ def build_tool_kerr_raytracer():
         body,
         title="Real-Time Kerr Black Hole Geodesic Raytracer & EHT Fringe Interferometer | Periastra Workbench",
         description="Client-side float64 Boyer-Lindquist Kerr null geodesic RK4 raytracer rendering Doppler-beamed accretion disks, n=1 photon subrings, exact Bardeen critical shadow curves, and 230 GHz EHT visibility spectra.",
+        active="workbench",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_hbm4_bifurcation():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "Live 32-Hi HBM4 Saddle-Node Bifurcation & IFT Fold-Sensitivity Engine",
+                "path": "workbench/hbm4-bifurcation-lab.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Client-side float64 Keller bordered pseudo-arclength continuation solver tracing 32-Hi HBM4 electro-thermal S-curve manifolds through det(J)=0 with exact Implicit Function Theorem fold sensitivities and 3D TSV visualization.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-hbm4-bifurcation.js?v={v("assets/v3/tool-hbm4-bifurcation.js")}"></script>'
+        + """
+  <style>
+    .hbm2-wrap { padding: 4.2rem 0 3.5rem; }
+    .hbm2-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
+    .hbm2-presets, .hbm2-view-row { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .hbm2-view-row { margin: 0 0 .7rem; }
+    .hbm2-presets button, .hbm2-view-row button {
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .hbm2-presets button.is-active, .hbm2-view-row button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
+    .hbm2-grid { display: grid; grid-template-columns: minmax(0, 325px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 920px) { .hbm2-grid { grid-template-columns: minmax(0, 1fr); } }
+    .hbm2-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .hbm2-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .58rem; }
+    .hbm2-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .67rem; color: var(--ink-2); }
+    .hbm2-fields input {
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .78rem; width: 100%;
+    }
+    .of-pill {
+      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
+    }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .hbm2-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .hbm2-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .hbm2-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
+    .hbm2-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
+    .hbm2-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .78rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .hbm2-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .55rem; }
+    .hbm2-cv-wrap canvas { width: 100%; display: block; }
+    .hbm2-scrub-bar { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; flex-wrap: wrap; }
+    .hbm2-scrub-bar input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--px-accent); }
+    .hbm2-ift { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .32); border-radius: 7px; padding: .46rem .62rem; font-family: var(--font-mono); font-size: .67rem; color: var(--px-ok); margin-bottom: .75rem; font-variant-numeric: tabular-nums; }
+    .hbm2-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .hbm2-sha { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
+  </style>"""
+    )
+
+    body = """
+    <section class="hbm2-wrap" data-hbm2-tool>
+      <div class="wrap">
+        <p class="hbm2-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; NONLINEAR DYNAMICS &middot; KELLER BIFURCATION &amp; IFT</p>
+        <h1 style="margin:0 0 .55rem">Live 32-Hi HBM4 Saddle-Node Bifurcation &amp; Implicit Function Theorem Fold-Sensitivity Engine</h1>
+        <p class="lede" style="max-width:78ch">Real-time browser <code>float64</code> Keller bordered pseudo-arclength continuation engine tracing both stable and unstable equilibrium branches through the exact saddle-node thermal runaway fold (<code>det(J<sub>T</sub>) = 0</code>) under Arrhenius subthreshold leakage and JEDEC <code>2<sup>&Delta;T/10</sup></code> DRAM refresh, extracting exact Implicit Function Theorem fold sensitivities <code>&part;Q<sub>crit</sub>/&part;R<sub>TSV</sub></code> and <code>&part;Q<sub>crit</sub>/&part;R<sub>TIM</sub></code> with live 3D TSV visualization.</p>
+
+        <div class="hbm2-presets" role="group" aria-label="Load 3D-stacked HBM hardware configurations">
+          <button type="button" class="is-active" data-hbm2-preset="hbm4_32hi">32-Hi HBM4 Reference (R<sub>TSV</sub>=0.045)</button>
+          <button type="button" data-hbm2-preset="hbm3e_16hi">16-Hi HBM3E Reference Stack</button>
+          <button type="button" data-hbm2-preset="aged_tim">Degraded TIM1 Voiding (R<sub>TIM</sub>=0.38)</button>
+          <button type="button" data-hbm2-preset="hybrid_bond">Cu&ndash;Cu Hybrid Bond (R<sub>TSV</sub>=0.022)</button>
+        </div>
+
+        <div class="hbm2-grid">
+          <div class="hbm2-card">
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Electro-Thermal Stack Parameters</h2>
+            <div class="hbm2-fields">
+              <label><span>DRAM + Base Dies N</span><input id="hbm2-n_dies" type="number" step="4" min="8" max="36" value="32"></label>
+              <label><span>Base TIM1 R<sub>TIM</sub> (K/W)</span><input id="hbm2-r_tim" type="number" step="0.02" min="0.08" max="0.80" value="0.22"></label>
+              <label><span>Inter-Die R<sub>TSV</sub> (K/W)</span><input id="hbm2-r_tsv" type="number" step="0.005" min="0.01" max="0.12" value="0.045"></label>
+              <label><span>Top Path R<sub>top</sub> (K/W)</span><input id="hbm2-r_top" type="number" step="2" min="2" max="80" value="22"></label>
+              <label><span>Cold Plate T<sub>cool</sub> (&deg;C)</span><input id="hbm2-t_cool" type="number" step="2" min="15" max="55" value="32"></label>
+              <label><span>Base Logic Q<sub>base</sub> (W)</span><input id="hbm2-q_base" type="number" step="1" min="2" max="35" value="14"></label>
+              <label><span>85&deg;C Leak/Die q<sub>L0</sub> (W)</span><input id="hbm2-q_leak" type="number" step="0.05" min="0.05" max="1.2" value="0.45"></label>
+              <label><span>JEDEC Refresh q<sub>R0</sub> (W)</span><input id="hbm2-q_ref" type="number" step="0.02" min="0.02" max="0.8" value="0.22"></label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="hbm2-verify-ift">Verify IFT Sensitivities vs FD</button>
+              <button type="button" class="btn" id="hbm2-pause">Pause Manifold Sweep</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <button type="button" class="btn" id="hbm2-share-url">Copy Shareable URL</button>
+              <button type="button" class="btn" onclick="window.print()">Print / PDF Spec</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="hbm4-thermal.html">Static Tier Profile &rarr;</a>
+              <a class="btn" href="../gpu-datacenter-physics.html">DiffCool-3D Co-Design &rarr;</a>
+            </div>
+          </div>
+
+          <div class="hbm2-card">
+            <span id="hbm2-status-pill" class="of-pill is-ok">KELLER S-CURVE &amp; SADDLE-NODE IFT VERIFIED</span>
+            <dl class="hbm2-kpis">
+              <div><dt>Exact Fold Critical Q<sub>crit</sub></dt><dd id="hbm2-out-qcrit" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>Nullvector ||J<sub>T</sub>w||<sub>&infin;</sub></dt><dd id="hbm2-out-null" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>IFT &part;Q<sub>crit</sub> / &part;R<sub>TSV</sub></dt><dd id="hbm2-out-rtsv">—</dd></div>
+              <div><dt>IFT &part;Q<sub>crit</sub> / &part;R<sub>TIM</sub></dt><dd id="hbm2-out-rtim">—</dd></div>
+              <div><dt>IFT &part;Q<sub>crit</sub> / &part;T<sub>cool</sub></dt><dd id="hbm2-out-tcool">—</dd></div>
+              <div><dt>Active Manifold Point</dt><dd id="hbm2-out-state">—</dd></div>
+            </dl>
+
+            <div class="hbm2-view-row" role="group" aria-label="Select right-panel bifurcation view">
+              <button type="button" class="is-active" data-hbm2-view="manifold">S-Curve Manifold T<sub>max</sub>(Q)</button>
+              <button type="button" data-hbm2-view="ift">IFT Fold Sensitivities</button>
+              <button type="button" data-hbm2-view="transient">Runaway Blow-Up ODE T(t)</button>
+            </div>
+
+            <div class="hbm2-cv-wrap">
+              <canvas id="hbm2-cv" width="720" height="340" role="img" aria-label="Dual 32-Hi HBM4 bifurcation visualization showing live 3D isometric stacked TSV silicon dies over an animated liquid cold plate on the left and the Keller pseudo-arclength S-curve runaway manifold, IFT fold sensitivity bars, or transient runaway trajectory on the right"></canvas>
+            </div>
+            <div class="hbm2-scrub-bar">
+              <label for="hbm2-scrub" style="font-family:var(--font-mono);font-size:.68rem;color:var(--ink-2)">Arclength s</label>
+              <input id="hbm2-scrub" type="range" min="0" max="80" step="1" value="30">
+            </div>
+            <div id="hbm2-ift-readout" class="hbm2-ift">Exact IFT Fold Gradient active (click &ldquo;Verify IFT Sensitivities vs FD&rdquo; to verify analytical fold derivatives against full-continuation central finite differences).</div>
+
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Bifurcation Summary (booktabs)</h2>
+            <pre id="hbm2-latex" class="hbm2-pre"></pre>
+            <div id="hbm2-sha" class="hbm2-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
+
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="hbm2-copy-latex">Copy LaTeX Table</button>
+              <button type="button" class="btn" id="hbm2-dl-csv">Download S-Curve CSV</button>
+              <button type="button" class="btn" id="hbm2-dl-json">Export Verification JSON</button>
+              <a class="btn" href="../diligence.html#receipt-verifier">Verify Certificate &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/hbm4-bifurcation-lab.html",
+        body,
+        title="Live 32-Hi HBM4 Saddle-Node Bifurcation & IFT Fold-Sensitivity Engine | Periastra Workbench",
+        description="Client-side float64 Keller bordered continuation solver tracing 32-Hi HBM4 S-curve runaway manifolds through det(J)=0 with exact Implicit Function Theorem fold sensitivities and 3D TSV cutaway.",
         active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
