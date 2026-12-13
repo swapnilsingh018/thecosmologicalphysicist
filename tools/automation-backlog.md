@@ -28,7 +28,8 @@ Rules for the autopilot are in its prompt. This file is edited only by Swapnil. 
   - The monorepo's `periastra-rlvr` is 0.1.0 while PyPI has 0.4.0: log this for Swapnil and do not change versions.
   - Make every CoolOps version string on the site come from `periastra_coolops.__version__` at build time. Replace the hard-coded `v0.6.1` requirement in `verify_site_py.py` with a check that the page shows the package's current version.
   - Result (2026-12-13): Verified all 4 packages on PyPI (`periastra-rlvr` 0.4.0 live, `periastra-coolops` 0.9.0 live, `periastra-pnn` 404, `periastra-guard` 404), replaced `pip install periastra-pnn` on `pnn.html` with GitHub install URL, logged `periastra-rlvr` 0.1.0 vs 0.4.0 discrepancy in `tools/autopilot-log.md`, and wired `COOLOPS_VERSION` dynamically from `periastra_coolops.__version__` across builders and `tools/verify_site_py.py`.
-- [ ] **P8 CI coverage.** This item may edit `.github/workflows/static.yml`, and only to add two steps: `python3 tools/verify_site_py.py` and `python3 -m unittest discover -s tests/workbench`.
+- [x] **P8 CI coverage.** This item may edit `.github/workflows/static.yml`, and only to add two steps: `python3 tools/verify_site_py.py` and `python3 -m unittest discover -s tests/workbench`.
+  - Result (2026-12-13): Added `python3 tools/verify_site_py.py` and `python3 -m unittest discover -s tests/workbench -v` to `.github/workflows/static.yml`; all local Python gates pass.
 - [ ] **P9 Reference tests for existing tools.** One commit per tool: add `tests/workbench/test_<tool>.py` for each of the 32 existing workbench tools, checking one analytic limit and one invariant. Fix any tool that fails, in the same commit.
 
 ## Queue (after all priority fixes are ticked; alternate: upgrade an existing tool, then add a new one)
