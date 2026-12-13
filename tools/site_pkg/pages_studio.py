@@ -502,6 +502,9 @@ def build_workbench():
         ("PHASE CHANGE · MOVING BOUNDARY", "1D Neumann–Stefan Solid–Liquid Phase-Change PCM Solver", "workbench/stefan-phase-change.html",
          "Exact two-phase Neumann–Stefan analytical moving-boundary error-function solver paired with a First-Law conservative FVM enthalpy integrator for paraffin, gallium, and ice thermal capacitors.",
          "2-Phase Neumann λ · FVM Enthalpy · LaTeX & SHA-256"),
+        ("BUOYANCY & FIN ARRAYS", "Churchill–Chu & Elenbaas Natural Convection Cavity & Fin-Array Solver", "workbench/natural-convection-ra.html",
+         "Exact Rayleigh–Prandtl–Nusselt solver unifying Churchill–Chu vertical plates, Bar-Cohen–Rohsenow / Elenbaas fin-spacing optimization S_opt, and MacGregor–Emery enclosed fluid cavities across laminar-to-turbulent transition.",
+         "Churchill–Chu · Elenbaas S_opt · LaTeX & SHA-256"),
         ("EXECUTIVE DILIGENCE", "Technical Dossier & Cryptographic Verification Suite", "diligence.html",
          "Single executive URL uniting CoolOps, PNN, RLVR, and Guard with empirical verification ledgers, live in-browser WebCrypto SHA-256 receipt verifier, downloadable packs, and direct NDA, pilot, or advisory scoping.",
          "4 Open-Source Engines · Live SHA-256 Verifier · 1-Page PDF"),
@@ -3924,6 +3927,144 @@ def build_tool_stefan_pcm():
         body,
         title="1D Neumann–Stefan Solid–Liquid Phase-Change Moving-Boundary PCM Solver | Periastra Workbench",
         description="Client-side float64 two-phase Neumann–Stefan analytical moving-boundary solver paired with conservative FVM enthalpy integration, Stefan number scaling, LaTeX tables, and SHA-256 certificates.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_natural_convection():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "Churchill–Chu & Elenbaas Natural Convection Cavity & Fin-Array Solver",
+                "path": "workbench/natural-convection-ra.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Client-side float64 Rayleigh-Prandtl-Nusselt buoyancy solver combining Churchill-Chu vertical plates, Bar-Cohen-Rohsenow Elenbaas fin-spacing optimization, and MacGregor-Emery enclosed cavity heat transfer.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-natural-convection-ra.js?v={v("assets/v3/tool-natural-convection-ra.js")}"></script>'
+        + """
+  <style>
+    .nc-wrap { padding: 4.2rem 0 3.5rem; }
+    .nc-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .nc-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .nc-presets button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .nc-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .nc-grid { display: grid; grid-template-columns: minmax(0, 345px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 920px) { .nc-grid { grid-template-columns: minmax(0, 1fr); } }
+    .nc-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .nc-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+    .nc-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .66rem; color: var(--ink-2); }
+    .nc-fields input, .nc-fields select {
+      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
+      color: #fbf5eb; font-family: var(--font-mono); font-size: .78rem; width: 100%;
+    }
+    .of-pill {
+      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
+    }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .nc-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .nc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .nc-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .nc-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
+    .nc-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .nc-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .nc-cv-wrap canvas { width: 100%; display: block; }
+    .nc-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .nc-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+  </style>"""
+    )
+
+    body = """
+    <section class="nc-wrap" data-nc-tool>
+      <div class="wrap">
+        <p class="nc-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; BUOYANCY THERMOPHYSICS &middot; RAYLEIGH–NUSSELT</p>
+        <h1 style="margin:0 0 .55rem">Churchill–Chu &amp; Elenbaas Natural Convection Cavity &amp; Fin-Array Solver</h1>
+        <p class="lede" style="max-width:76ch">Client-side <code>float64</code> buoyancy solver unifying Churchill–Chu vertical isothermal plates across <code>Ra<sub>H</sub> &isin; [10&sup2;, 10&sup1;&sup2;]</code>, Bar-Cohen–Rohsenow / Elenbaas vertical fin-array channel optimization (pinpointing finite-thickness optimal spacing <code>S<sub>opt</sub></code>), and MacGregor–Emery enclosed fluid cavities.</p>
+
+        <div class="nc-presets" role="group" aria-label="Load natural convection benchmark presets">
+          <button type="button" class="is-active" data-nc-preset="edge_heatsink">Edge Al-6061 Fin Array (1 atm)</button>
+          <button type="button" data-nc-preset="high_alt_avionics">High-Altitude Avionics (0.35 bar)</button>
+          <button type="button" data-nc-preset="turbulent_cabinet">Turbulent 1.4 m Cabinet Wall</button>
+          <button type="button" data-nc-preset="dielectric_cavity">FC-77 Dielectric Bath Enclosure</button>
+        </div>
+
+        <div class="nc-grid">
+          <div class="nc-card">
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Fluid &amp; Geometric Inputs</h2>
+            <div class="nc-fields">
+              <label style="grid-column:1/-1">Buoyant Fluid Medium
+                <select id="nc-medium">
+                  <option value="air" selected>Dry Air (Ideal Gas + Sutherland)</option>
+                  <option value="fc77">Fluorinert FC-77 Dielectric Liquid</option>
+                </select>
+              </label>
+              <label>Ambient Pressure P (bar)<input id="nc-p_bar" type="number" step="0.05" min="0.15" max="10.0" value="1.01325"></label>
+              <label>Wall Temp T<sub>w</sub> (°C)<input id="nc-tw" type="number" step="2" min="0" max="350" value="75.0"></label>
+              <label>Ambient Temp T<sub>&infin;</sub> (°C)<input id="nc-tinf" type="number" step="2" min="-40" max="80" value="25.0"></label>
+              <label>Plate / Fin Height H (mm)<input id="nc-height_mm" type="number" step="10" min="20" max="3000" value="200"></label>
+              <label>Heat Sink Width W (mm)<input id="nc-width_mm" type="number" step="10" min="20" max="2000" value="120"></label>
+              <label>Fin Depth L<sub>f</sub> (mm)<input id="nc-fin_depth_mm" type="number" step="5" min="5" max="250" value="50"></label>
+              <label>Channel Gap S (mm)<input id="nc-fin_s_mm" type="number" step="0.5" min="1.0" max="50.0" value="8.0"></label>
+              <label>Fin Thickness t<sub>f</sub> (mm)<input id="nc-fin_t_mm" type="number" step="0.2" min="0.2" max="10.0" value="1.2"></label>
+              <label>Fin Metal k (W/mK)<input id="nc-k_fin" type="number" step="10" min="15" max="420" value="205"></label>
+              <label style="grid-column:1/-1">Enclosure Gap Width W<sub>cav</sub> (mm)<input id="nc-cav_w_mm" type="number" step="5" min="3" max="500" value="25.0"></label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="nc-share-url">Copy Shareable URL</button>
+              <button type="button" class="btn" onclick="window.print()">Print / PDF Spec</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="thermal-tim-stackup.html">GPU TIM Stack-Up &rarr;</a>
+              <a class="btn" href="coldplate-designer.html">Liquid Cold Plate &rarr;</a>
+            </div>
+          </div>
+
+          <div class="nc-card">
+            <span id="nc-status-pill" class="of-pill is-ok">LAMINAR BOUNDARY LAYER</span>
+            <dl class="nc-kpis">
+              <div><dt>Churchill–Chu Plate Nu / h</dt><dd id="nc-out-cc">—</dd></div>
+              <div><dt>Fin-Array Heat &amp; Resistance</dt><dd id="nc-out-qfin" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Optimal Spacing S<sub>opt</sub> vs BCR</dt><dd id="nc-out-sopt" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Fin Efficiency &eta;<sub>f</sub> &amp; Channels</dt><dd id="nc-out-eta">—</dd></div>
+              <div><dt>MacGregor–Emery Cavity</dt><dd id="nc-out-cav">—</dd></div>
+              <div><dt>Film Fluid State (T<sub>f</sub>)</dt><dd id="nc-out-fluid">—</dd></div>
+            </dl>
+
+            <div class="nc-cv-wrap">
+              <canvas id="nc-cv" width="680" height="290" role="img" aria-label="Dual natural convection chart showing log-log Nusselt versus Rayleigh regime map across the Ra = 1e9 transition on the left and Elenbaas fin-array heat dissipation versus channel spacing with optimal spacing markers on the right"></canvas>
+            </div>
+
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Summary (booktabs)</h2>
+            <pre id="nc-latex" class="nc-pre"></pre>
+            <div id="nc-sha" class="nc-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
+
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="nc-copy-latex">Copy LaTeX Table</button>
+              <button type="button" class="btn" id="nc-dl-csv">Download Fin-Spacing CSV</button>
+              <button type="button" class="btn" id="nc-dl-json">Export Verification JSON</button>
+              <a class="btn" href="../diligence.html#receipt-verifier">Verify Certificate &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/natural-convection-ra.html",
+        body,
+        title="Churchill–Chu & Elenbaas Natural Convection Cavity & Fin-Array Solver | Periastra Workbench",
+        description="Client-side float64 Rayleigh-Prandtl-Nusselt buoyancy solver combining Churchill-Chu vertical plates, Bar-Cohen-Rohsenow Elenbaas fin-spacing optimization, and MacGregor-Emery fluid cavities.",
         active="studio",
         og_image="assets/og-periastra.png",
         extra=extra,
