@@ -55,6 +55,10 @@ try {
         }
 
         Write-Host "[3b/4] Syncing v$Version to $CoolOpsRepoUrl (fast-forward, no --force)..." -ForegroundColor Cyan
+        $GitName = (git config user.name)
+        if (-not $GitName) { $GitName = "Swapnil Kumar Singh" }
+        $GitEmail = (git config user.email)
+        if (-not $GitEmail) { $GitEmail = "swapnil@swapnilsingh.co.in" }
         $TmpDir = Join-Path ([System.IO.Path]::GetTempPath()) ("coolops-gh-sync-" + [guid]::NewGuid().ToString("N"))
         git clone $CoolOpsRepoUrl $TmpDir
         Assert-Ok "git clone $CoolOpsRepoUrl (verify repo URL exists and git auth is signed in)"
@@ -80,6 +84,9 @@ try {
 
             # Ensure clean .gitignore inside standalone repo
             Set-Content -Path (Join-Path $TmpDir ".gitignore") -Value "__pycache__/`n*.pyc`ndist/`nbuild/`n*.egg-info/`n.venv/`n" -Encoding Ascii
+
+            git config user.name $GitName.Trim()
+            git config user.email $GitEmail.Trim()
 
             git add -A
             Assert-Ok "git add -A"
