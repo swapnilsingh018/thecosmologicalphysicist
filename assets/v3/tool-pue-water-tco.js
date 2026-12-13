@@ -2,7 +2,7 @@
  * 100% browser-local float64 — side-by-side 5-year TCO comparison of Legacy Air-Cooled vs.
  * Direct-Liquid-Cooled (PG25/Water) AI clusters across 8 global grid-carbon and tariff hubs
  * with annual MWh, evaporative water m3, Scope 2 CO2 tonnes, shareable ?params URL & Print/PDF.
- * Honest note: planning-level modelled comparator (physical_facility_validated: false).
+ * Scope note: planning-level modelled comparator (physical_facility_validated: false).
  */
 (function () {
   "use strict";

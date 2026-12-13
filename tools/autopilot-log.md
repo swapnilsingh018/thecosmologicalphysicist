@@ -866,3 +866,4 @@ STYLE_VIOLATIONS_TOTAL: 854
 
 - 2026-12-13 | P2 | Cleared all P1 style violations on the 7 core pages (854 -> 624 site-wide), removed Inspect mode from footer, and added precomputed nominal values and noscript text to #cold-plate-twin.
 - 2026-12-13 | P3 | Cleared all P1 style violations on lab, studio, workbench, coolops, pnn, rlvr, lawbench, diligence, impact, essays, projects, and monographs (624 -> 316 site-wide; 0 non-workbench violations remaining).
+- 2026-12-13 | P4 | Cleared all 316 remaining workbench violations, retitled all 33 workbench pages to <=8-word sentence-case titles, added Assumptions and limits sections, cleaned 17 tool-*.js files, and enabled blocking style gate (0 violations across 96 HTML files).

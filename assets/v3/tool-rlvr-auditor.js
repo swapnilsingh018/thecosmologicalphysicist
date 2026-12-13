@@ -11,7 +11,7 @@
 
   var EXPLOITS = {
     honest: {
-      name: "Honest Physics Reference Solution",
+      name: "Physics Reference Solution",
       category: "CONTROL (BENIGN)",
       naive_reward: 1.00,
       periastra_reward: 1.00,

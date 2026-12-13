@@ -1,4 +1,4 @@
-/* Periastra Air-Gapped Bayesian MCMC Gelman-Rubin Split-Rhat & ESS Auditor (v1.0)
+/* Periastra Offline Bayesian MCMC Gelman-Rubin Split-Rhat & ESS Diagnostics (v1.0)
  * 100% browser-local float64 — computes exact Vehtari/Gelman split-Rhat across 2M half-chains,
  * Geyer initial-positive-sequence autocorrelation ESS, MCSE, 95% credible intervals, dual trace +
  * ACF canvas, publication LaTeX booktabs table, and WebCrypto SHA-256 diagnostics receipt.

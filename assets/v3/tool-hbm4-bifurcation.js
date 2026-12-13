@@ -633,7 +633,7 @@
       }
       ctx.stroke(); ctx.setLineDash([]);
 
-      // Vertical Saddle-Node Fold asymptote line + gold marker
+      // Vertical Saddle-Node Fold asymptote line + amber marker
       var xf = pxQ(simManifold.fold.Q), yf = pyM(simManifold.fold.Tmax);
       ctx.setLineDash([3, 3]); ctx.strokeStyle = "rgba(244,190,87,0.55)";
       ctx.beginPath(); ctx.moveTo(xf, rY); ctx.lineTo(xf, rY + rH); ctx.stroke();

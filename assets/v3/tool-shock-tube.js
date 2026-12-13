@@ -464,7 +464,7 @@
       ctx.fillText("x=1", x0 + pW - 18, H - 14);
     }
 
-    plotPanel(38, sim.exact.rho, sim.hllc.rho, sim.rus.rho, "Density ρ(x) — Exact (gold) vs HLLC (teal) vs Rusanov");
+    plotPanel(38, sim.exact.rho, sim.hllc.rho, sim.rus.rho, "Density ρ(x) — Exact (amber) vs HLLC (teal) vs Rusanov");
     var labelMap = { p: "Pressure p(x)", u: "Velocity u(x)", M: "Mach Number M(x)" };
     plotPanel(p2X, sim.exact[rightVar], sim.hllc[rightVar], sim.rus[rightVar], (labelMap[rightVar] || "Pressure p(x)") + " at t=" + sim.params.t_end.toFixed(3));
   }

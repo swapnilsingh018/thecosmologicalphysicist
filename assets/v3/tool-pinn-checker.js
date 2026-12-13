@@ -1,4 +1,4 @@
-/* Periastra Workbench — Air-Gapped Neural PDE / PINN Conservation & Divergence Inspector (#24)
+/* Periastra Workbench — Offline Neural PDE / PINN Conservation & Divergence Inspector (#24)
  * 100% browser-local float64: measures discrete First-Law enthalpy leak & MAC divergence ||∇·u||_∞,
  * applies Dykstra alternating First-Law + positivity projection (T >= T_floor) and Helmholtz–Hodge
  * pressure-Poisson projection (Π_FVM), renders 3-up diff heatmap on #pinn-cv, and signs canonical

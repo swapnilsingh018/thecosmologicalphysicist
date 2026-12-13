@@ -1,4 +1,4 @@
-/* Periastra Air-Gapped Liquid-Cooling Manifold & Pipe Network Hydraulic dP / Balancing Solver (v1.0)
+/* Periastra Offline Liquid-Cooling Manifold & Pipe Network Hydraulic dP / Balancing Solver (v1.0)
  * 100% browser-local float64 — solves multi-branch parallel rack manifold flow distribution
  * (U-type vs Z-type header arrangements) with exact Colebrook-White Darcy-Weisbach friction,
  * branching tee losses, balancing orifice trimming, flow maldistribution %, Re, and CSV/SVG export.

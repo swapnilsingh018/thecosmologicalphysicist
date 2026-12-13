@@ -11,8 +11,8 @@ import sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 BANNED_FILE = ROOT / "tools" / "style_banned.txt"
 
-# P1 introduces the expanded style gate in report mode; P4 flips this to True (blocking).
-STYLE_GATE_BLOCKING = False
+# P4 flips the expanded style gate to blocking after clearing all baseline violations.
+STYLE_GATE_BLOCKING = True
 
 ACRONYM_ALLOWLIST = {
     "ASHRAE", "OPENFOAM", "REBCO", "MUSCL", "JEDEC", "MODBUS", "REDFISH",
@@ -41,7 +41,7 @@ REAL_ACRONYMS = {
     "GRPO", "PANTHEON", "DESI", "PLANCK", "EUCLID", "EHT", "VLBI", "FLRW",
     "HELIX", "SARSTEM", "PLUTO", "REBOUND", "AMUSE", "COSMOS", "CHIME",
     "SAIFR", "UNESP", "REYES", "STARRS", "ASTRODEEP", "AUROC", "IAPWS",
-    "ERCOT", "SCADA", "PFLOP", "RAFMS", "SUGRA", "JSONL", "PRIMER",
+    "ERCOT", "SCADA", "PFLOP", "RAFMS", "SUGRA", "JSONL", "PRIMER", "GRMHD",
 }
 
 EMOJI_RE = re.compile(

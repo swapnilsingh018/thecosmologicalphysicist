@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Crank–Nicolson vs. Explicit FTCS Stability &amp; Von Neumann Spectral Solver | Periastra Workbench</title>
+  <title>Crank-Nicolson vs. FTCS diffusion stability solver | Periastra Workbench</title>
   <meta name="description" content="Client-side float64 1D heat equation solver comparing Crank–Nicolson, Backward Euler, and Explicit FTCS against exact Fourier series with Von Neumann amplification spectra and LaTeX convergence tables.">
   <meta name="author" content="Swapnil Kumar Singh">
   <meta name="robots" content="index, follow, max-image-preview:large">
@@ -13,16 +13,16 @@
   <link rel="canonical" href="https://www.swapnilsingh.co.in/workbench/heat-equation-cn.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Swapnil Kumar Singh">
-  <meta property="og:title" content="Crank–Nicolson vs. Explicit FTCS Stability &amp; Von Neumann Spectral Solver | Periastra Workbench">
+  <meta property="og:title" content="Crank-Nicolson vs. FTCS diffusion stability solver | Periastra Workbench">
   <meta property="og:description" content="Client-side float64 1D heat equation solver comparing Crank–Nicolson, Backward Euler, and Explicit FTCS against exact Fourier series with Von Neumann amplification spectra and LaTeX convergence tables.">
   <meta property="og:url" content="https://www.swapnilsingh.co.in/workbench/heat-equation-cn.html">
   <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Crank–Nicolson vs. Explicit FTCS Stability &amp; Von Neumann Spectral Solver | Periastra Workbench">
+  <meta property="og:image:alt" content="Crank-Nicolson vs. FTCS diffusion stability solver | Periastra Workbench">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Crank–Nicolson vs. Explicit FTCS Stability &amp; Von Neumann Spectral Solver | Periastra Workbench">
+  <meta name="twitter:title" content="Crank-Nicolson vs. FTCS diffusion stability solver | Periastra Workbench">
   <meta name="twitter:description" content="Client-side float64 1D heat equation solver comparing Crank–Nicolson, Backward Euler, and Explicit FTCS against exact Fourier series with Von Neumann amplification spectra and LaTeX convergence tables.">
   <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
   <link rel="me" href="https://inspirehep.net/authors/2052015">
@@ -44,7 +44,7 @@
   <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
   <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
   <script defer src="../assets/v3/inspire.js?v=81a2a0b2"></script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/workbench/heat-equation-cn.html#software", "name": "Crank–Nicolson vs. Explicit FTCS Stability & Von Neumann Spectral Solver", "description": "Client-side float64 parabolic diffusion solver comparing Crank–Nicolson, Backward Euler, and Explicit FTCS against exact Fourier series solutions with Von Neumann spectral amplification curves, refinement order checks, and LaTeX tables.", "url": "https://www.swapnilsingh.co.in/workbench/heat-equation-cn.html", "applicationCategory": "EngineeringApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "1.0.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Crank-Nicolson vs. FTCS diffusion stability solver", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/workbench/heat-equation-cn.html#software", "name": "Crank–Nicolson vs. Explicit FTCS Stability & Von Neumann Spectral Solver", "description": "Client-side float64 parabolic diffusion solver comparing Crank–Nicolson, Backward Euler, and Explicit FTCS against exact Fourier series solutions with Von Neumann spectral amplification curves, refinement order checks, and LaTeX tables.", "url": "https://www.swapnilsingh.co.in/workbench/heat-equation-cn.html", "applicationCategory": "EngineeringApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "1.0.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
   <script defer src="../assets/v3/tool-heat-equation-cn.js?v=d41e7d73"></script>
   <style>
     .cn-wrap { padding: 4.2rem 0 3.5rem; }
@@ -95,8 +95,8 @@
   <main id="main">
     <section class="cn-wrap" data-cn-tool>
       <div class="wrap">
-        <p class="cn-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; NUMERICAL PDEs &middot; VON NEUMANN STABILITY</p>
-        <h1 style="margin:0 0 .55rem">Crank–Nicolson vs. Explicit FTCS Stability &amp; Von Neumann Spectral Solver</h1>
+        <p class="cn-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; Offline Workbench</a> &middot; numerical PDEs &middot; VON neumann stability</p>
+        <h1 style="margin:0 0 .55rem">Crank-Nicolson vs. FTCS diffusion stability solver</h1>
         <p class="lede" style="max-width:76ch">Client-side <code>float64</code> solver for <code>&part;T/&part;t = &alpha;&part;&sup2;T/&part;x&sup2;</code> comparing second-order Crank–Nicolson (<code>&theta;=0.5</code>), L<sub>0</sub>-stable Backward Euler (<code>&theta;=1.0</code>), and conditionally stable Explicit FTCS (<code>&theta;=0.0</code>) against exact analytical Fourier series across Fourier numbers <code>Fo &isin; [0.1, 2.5]</code>.</p>
 
         <div class="cn-presets" role="group" aria-label="Load parabolic PDE stability presets">
@@ -134,7 +134,7 @@
           </div>
 
           <div class="cn-card">
-            <span id="cn-status-pill" class="of-pill is-warn">EXPLICIT FTCS UNSTABLE</span>
+            <span id="cn-status-pill" class="of-pill is-warn">Explicit FTCS unstable</span>
             <dl class="cn-kpis">
               <div><dt>Crank–Nicolson (L<sub>2</sub> / L<sub>&infin;</sub>)</dt><dd id="cn-out-cn" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Backward Euler (L<sub>2</sub> / L<sub>&infin;</sub>)</dt><dd id="cn-out-be">—</dd></div>
@@ -162,6 +162,7 @@
         </div>
       </div>
     </section>
+    <section class="wrap" style="padding:0 0 2.5rem" aria-labelledby="assumptions-h"><div style="border-top:1px solid var(--px-line);padding-top:1.25rem;max-width:74ch"><h2 id="assumptions-h" style="font-size:1rem;margin:0 0 .45rem;color:var(--px-ink)">Assumptions and limits</h2><p style="font-size:.88rem;line-height:1.62;color:var(--ink-2);margin:0">Solves the 1D linear constant-diffusivity heat equation on a uniform grid with fixed Dirichlet boundary conditions. Nonlinear conductivity k(T), multi-dimensional coupling, and Neumann/Robin boundary layers are omitted.</p></div></section>
   </main>
   <footer class="site-footer" id="contact">
     <div class="wrap top">

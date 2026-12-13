@@ -183,7 +183,7 @@
     // Title
     ctx.fillStyle = "#f4be57";
     ctx.font = "700 10.5px monospace";
-    var pHdr = W < 440 ? ("ASHRAE PSYCHROMETRIC (" + patm.toFixed(1) + " kPa)") : ("ASHRAE PSYCHROMETRIC CHART (P=" + patm.toFixed(2) + " kPa) · EMERALD=FREE-COOL · GOLD=CHILLER");
+    var pHdr = W < 440 ? ("ASHRAE PSYCHROMETRIC (" + patm.toFixed(1) + " kPa)") : ("ASHRAE PSYCHROMETRIC CHART (P=" + patm.toFixed(2) + " kPa) · EMERALD=FREE-COOL · AMBER=CHILLER");
     ctx.fillText(pHdr, padL, 15, W - padL - 8);
   }
 

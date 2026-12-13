@@ -1,4 +1,4 @@
-/* Periastra Air-Gapped BMS / Liquid-Cooling Telemetry First-Law & Fouling Auditor (v1.0)
+/* Periastra Offline BMS / Liquid-Cooling Telemetry First-Law & Fouling Diagnostics (v1.0)
  * 100% browser-local float64 — matches Periastra CoolOps v0.8.0 physics, psychrometrics,
  * Stage 1 strict unit/plausibility rejection, 10-fault detector, Theil-Sen RUL, and WebCrypto SHA-256.
  * Zero server upload; physical_facility_validated: false; READ_ONLY_ADVISORY.
@@ -408,7 +408,7 @@
       lx += 74;
     });
 
-    // Bottom panel: Biofouling % (gold) & First-Law |error| % (emerald/red)
+    // Bottom panel: Biofouling % (amber) & First-Law |error| % (emerald/red)
     ctx.strokeStyle = "rgba(212,155,84,0.18)";
     ctx.strokeRect(padL, botY0, plotW, botH);
     ctx.fillStyle = "#9c9284";

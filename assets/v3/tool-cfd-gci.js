@@ -1,6 +1,6 @@
 /* Periastra Engineering Workbench — Roache (1998) / ASME V&V 20 3-Grid CFD GCI Calculator
  * Exact pure-float64 fixed-point solver for general non-constant refinement ratios (r21 != r32).
- * Zero external dependencies, URL-state shareable, 1-click publication LaTeX & JSON export.
+ * Zero external dependencies, URL-state shareable, direct publication LaTeX & JSON export.
  */
 (function () {
   "use strict";

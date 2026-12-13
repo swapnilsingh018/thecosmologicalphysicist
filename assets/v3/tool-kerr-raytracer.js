@@ -44,7 +44,7 @@
   var bufR2 = new Float32Array(NPIX), bufG2 = new Float32Array(NPIX);
   var bufHuErr = new Float32Array(NPIX);
 
-  // Offscreen pixel buffer for crisp 60 FPS shading
+  // Offscreen pixel buffer for interactive shading
   var offCv = document.createElement("canvas");
   offCv.width = RES;
   offCv.height = RES;
@@ -326,7 +326,7 @@
           if (bufCap[k] && gShow <= 0) {
             R = 5; G = 4; B = 4;
           } else if (gShow > 0) {
-            // Teal (blue-shifted g>1) vs Obsidian-Gold (g~1) vs Crimson (redshifted g<1)
+            // Teal (blue-shifted g>1) vs Amber (g~1) vs Crimson (redshifted g<1)
             var s = Math.max(-1, Math.min(1, (gShow - 1.0) * 1.8));
             if (s >= 0) {
               R = Math.round(212 * (1 - s) + 110 * s);
@@ -341,7 +341,7 @@
           }
         } else {
           var val = viewMode === "n0" ? i0 : (viewMode === "subring" ? iSub * 1.8 : iTot);
-          // Tone-mapped synchrotron obsidian -> crimson -> amber gold -> incandescent ivory
+          // Tone-mapped dark -> crimson -> amber -> ivory
           var tone = 1.0 - Math.exp(-val * 2.1);
           if (tone < 0.35) {
             var u1 = tone / 0.35;
@@ -502,7 +502,7 @@
 
       ctx.fillStyle = "#f4be57";
       ctx.font = "600 10.5px ui-monospace, monospace";
-      ctx.fillText("EHT Visibility log₁₀|V(b)| (E-W gold, n≥1 teal)", rX, 18);
+      ctx.fillText("EHT Visibility log₁₀|V(b)| (E-W amber, n≥1 teal)", rX, 18);
       ctx.fillStyle = "#b5aca0";
       ctx.font = "9.5px ui-monospace, monospace";
       ctx.fillText("10⁰", rX - 24, rY + 8);

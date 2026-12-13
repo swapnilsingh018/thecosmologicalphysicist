@@ -42,7 +42,7 @@
   var paintingNow = false;
   var hoverCell = null;
 
-  // Reusable flat typed buffers for zero-GC 60 FPS solves
+  // Reusable flat typed buffers for zero-GC iterative solves
   var bandBuf = new Float64Array(N * BANDW);
   var rhsBuf = new Float64Array(N);
   var qCell = new Float64Array(N);
@@ -626,7 +626,7 @@
     }
   }
 
-  // Obsidian-Gold-Crimson thermal colormap (zero generic AI blue)
+  // Dark-amber-crimson thermal colormap
   function thermalColor(tNorm) {
     var v = Math.max(0, Math.min(1, tNorm));
     var r, g, b;
@@ -699,7 +699,7 @@
 
         if (viewMode === "topology") {
           var gv = st.gamma[c];
-          // Burnished copper gold (0) to deep fluid obsidian-teal (1)
+          // Copper amber (0) to deep fluid teal (1)
           var rT = Math.round(212 * (1 - gv) + 20 * gv);
           var gT = Math.round(155 * (1 - gv) + 88 * gv);
           var bT = Math.round(84 * (1 - gv) + 78 * gv);
@@ -781,7 +781,7 @@
       }
     }
 
-    // Gold interactive Split-Curtain Divider
+    // Interactive split-curtain divider
     ctx.strokeStyle = "#f4be57";
     ctx.lineWidth = 2.0;
     ctx.beginPath(); ctx.moveTo(cutX, by); ctx.lineTo(cutX, by + size); ctx.stroke();
@@ -801,7 +801,7 @@
     ctx.fillText("Adjoint Organic (L) ▕ Parallel Fins (R)", bx, 18);
     ctx.fillStyle = "#b5aca0";
     ctx.font = "9.5px ui-monospace, monospace";
-    ctx.fillText("Inlet p=" + p.dp_kpa.toFixed(0) + " kPa → Outlet 0 kPa  (Drag gold curtain)", bx, by + size + 16);
+    ctx.fillText("Inlet p=" + p.dp_kpa.toFixed(0) + " kPa → Outlet 0 kPa  (Drag split curtain)", bx, by + size + 16);
 
     // Hover probe reticle
     if (hoverCell) {

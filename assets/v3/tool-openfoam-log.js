@@ -1,4 +1,4 @@
-/* Periastra Workbench — Air-Gapped OpenFOAM Residual & Convergence Log Analyzer
+/* Periastra Workbench — Offline OpenFOAM Residual & Convergence Log Analyzer
  * 100% browser-local parser for log.simpleFoam / log.pimpleFoam / log.chtMultiRegionFoam.
  * Zero server upload. Extracts Initial/Final residuals & continuity errors, detects
  * stalling or pressure-velocity oscillation, recommends fvSolution tuning & exports SVG/JSON.

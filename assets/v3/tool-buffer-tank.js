@@ -1,4 +1,4 @@
-/* Periastra Workbench — Air-Gapped Cooling-Loop Surge Tank & 180 s Buffer Vessel Sizer
+/* Periastra Workbench — Offline Cooling-Loop Surge Tank & 180 s Buffer Vessel Sizer
  * 100% browser-local float64 transient enthalpy balance (zero upload, zero CDN).
  * Computes insulated PG25/Water buffer tank volume, N+1/2N vessel geometry, slab loading,
  * ASME bladder expansion volume, 0-300 s chiller-outage coast-down trajectories,

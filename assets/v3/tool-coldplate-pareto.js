@@ -1,7 +1,7 @@
-/* Periastra Air-Gapped Cold-Plate Thermal-Hydraulic Pareto Optimizer (v1.0)
+/* Periastra Offline Cold-Plate Thermal-Hydraulic Pareto Optimiser (v1.0)
  * 100% browser-local float64 — sweeps 240 microchannel geometries using exact Shah-London/Gnielinski
  * Nu, Sieder-Tate wall-viscosity drag, and analytical Cu-11000/Si fin efficiency eta_f = tanh(mH)/(mH),
- * extracts the strict non-dominated Pareto frontier (min R_th vs. min P_pump) subject to dP_max &
+ * extracts the strict non-dominated Pareto front (min R_th vs. min P_pump) subject to dP_max &
  * T_max <= 85 C, highlights the optimal Knee Point, supports click-to-inspect + CSV/Designer export.
  */
 (function () {
@@ -194,7 +194,7 @@
 
     ctx.fillStyle = "#f4be57";
     ctx.font = "700 10.5px monospace";
-    var hdrTxt = W < 440 ? "PARETO: R_th vs. PUMP POWER (CLICK NODE)" : "PARETO FRONTIER: UNIT R_th (°C·cm²/W) vs. HYDRAULIC PUMP POWER (W) · CLICK ANY GOLD NODE";
+    var hdrTxt = W < 440 ? "PARETO: R_th vs. PUMP POWER (CLICK NODE)" : "PARETO FRONT: UNIT R_th (°C·cm²/W) vs. HYDRAULIC PUMP POWER (W) · CLICK ANY AMBER NODE";
     ctx.fillText(hdrTxt, padL, 15, W - padL - 8);
     ctx.fillStyle = "#9c9284";
     ctx.fillText("Hydraulic Pumping Power P_pump (W) ->", W < 440 ? padL : (padL + pW * 0.34), H - 2, pW);
@@ -276,7 +276,7 @@
     var blob = new Blob([lines.join("\n")], { type: "text/csv" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "periastra-coldplate-pareto-frontier.csv";
+    a.download = "periastra-coldplate-pareto-front.csv";
     a.click();
   });
 

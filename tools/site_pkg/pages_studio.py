@@ -785,6 +785,161 @@ def build_workbench():
     )
 
 
+
+WORKBENCH_TOOL_META = {
+    "workbench/cfd-gci.html": (
+        "Roache 3-grid CFD GCI calculator",
+        "Assumes monotonic convergence in the asymptotic range on three systematically refined grids (r21, r32 > 1.05). Oscillatory convergence, boundary-condition changes between grids, and non-uniform mesh stretching are outside the ASME V&V 20 fixed-point GCI formula.",
+    ),
+    "workbench/openfoam-log.html": (
+        "OpenFOAM residual and convergence log analyzer",
+        "Parses standard OpenFOAM text residual lines (Solving for <field>) in client memory. Residual drops alone do not prove mesh independence or physical accuracy; monitor integral quantities such as drag, pressure drop, and bulk heat balance alongside solver residuals.",
+    ),
+    "workbench/openfoam-generator.html": (
+        "OpenFOAM chtMultiRegionFoam ZIP case generator",
+        "Generates a single-phase, laminar-or-kOmegaSST conjugate heat transfer starter template with constant thermophysical properties evaluated at the mean fluid temperature. Geometry is a straight rectangular microchannel array without manifold headers, contact resistance layers, or boiling.",
+    ),
+    "workbench/bms-auditor.html": (
+        "BMS liquid-cooling conservation and fouling diagnostics",
+        "Checks steady-state bulk enthalpy balance (Q = m_dot * c_p * dT) using PG25 or water property fits and flags gross sensor faults, swapped RTDs, and fouling drift. Assumes single-phase flow, uniform mixing at bulk RTDs, and no unmeasured bypass branches.",
+    ),
+    "workbench/coldplate-designer.html": (
+        "Microchannel cold-plate designer and 2D CAD",
+        "Uses 1D fully developed Shah-London laminar or Gnielinski turbulent Nusselt correlations, 1D straight-fin efficiency, and Darcy-Weisbach friction with constant fluid properties at bulk mean temperature. Excludes 3D spreading, inlet/outlet plenum maldistribution, and two-phase boiling.",
+    ),
+    "workbench/dlc-sizer.html": (
+        "AI data-center liquid-cooling N+1 sizer",
+        "Uses lumped rack-level thermal balances, ASHRAE W-class dew-point bounds, and a 0D lumped-capacitance 180 s pump-trip coast-down ODE. Excludes pipe-network spatial transients, site-specific utility demand charges, and mechanical chiller surge curves.",
+    ),
+    "workbench/rlvr-auditor.html": (
+        "RLVR reward-hacking test bench",
+        "Simulates eight exploit patterns in the browser to illustrate how naive scalar graders fail compared with five-gate AST, conservation, and isomorphic perturbation checks. Production post-training runs require the isolated Python runtime in periastra-rlvr.",
+    ),
+    "workbench/pinn-checker.html": (
+        "Neural PDE conservation and divergence inspector",
+        "Operates on 2D structured grids in float64 using discrete divergence on a staggered MAC grid and global enthalpy projection. Projection restores discrete linear invariants but does not recover missing sub-grid physics or validate out-of-distribution boundary conditions.",
+    ),
+    "workbench/conformal-calibrator.html": (
+        "Split-conformal uncertainty and OOD calibrator",
+        "Finite-sample split-conformal coverage guarantees assume exchangeability between calibration and test residuals. Under covariate or concept shift, empirical coverage can drop below 1 - alpha even when the two-sample KS statistic has not yet crossed its threshold.",
+    ),
+    "workbench/hbm4-thermal.html": (
+        "HBM4 coupled electro-thermal runaway solver",
+        "Solves a 1D vertical lumped K-tier thermal resistance network with exponential Arrhenius leakage and JEDEC refresh scaling. Neglects lateral in-plane heat spreading, package warpage, and transient power-gating dynamics.",
+    ),
+    "workbench/hts-quench.html": (
+        "20 T REBCO HTS magnet quench simulator",
+        "Integrates a 0D adiabatic hot-spot energy balance with NIST copper magnetoresistance and Debye heat capacity during an L/R dump. Omits 1D/3D normal-zone propagation, helium cryogen boiling heat transfer, and inter-turn inductive coupling.",
+    ),
+    "workbench/ev-4c-runaway.html": (
+        "EV 21700 4C fast-charge thermal simulator",
+        "Uses a 0D lumped cylindrical cell model coupling an equivalent-circuit internal resistance R0(T, SOC) with single-step Hatchard/Kim Arrhenius SEI heat generation. Omits radial core-to-surface temperature gradients, lithium plating kinetics, and venting.",
+    ),
+    "workbench/kepler-symplectic.html": (
+        "Symplectic vs. RK4 Kepler orbit propagator",
+        "Solves the planar 2D Newtonian two-body point-mass problem in dimensionless units (GM = 1) with fixed time step dt. Omits J2 oblateness, atmospheric drag, third-body perturbations, and relativistic precession.",
+    ),
+    "workbench/psychrometric-chart.html": (
+        "ASHRAE psychrometric and free-cooling chart",
+        "Computes moist-air properties from the Alduchov-Eskridge saturation vapor pressure fit and the Stull wet-bulb approximation at fixed barometric pressure. Assumes ideal-gas dry air and water vapor; not a substitute for site-measured TMY3 hourly weather files.",
+    ),
+    "workbench/coldplate-pareto.html": (
+        "Cold-plate thermal-hydraulic Pareto optimiser",
+        "Sweeps a fixed 288-point discrete grid of straight microchannel widths, heights, and flow rates using 1D Shah-London/Gnielinski correlations and constant bulk fluid properties. Excludes 3D manifold losses, manufacturing tolerances, and two-phase dryout.",
+    ),
+    "workbench/mcmc-diagnostics.html": (
+        "Bayesian MCMC split-Rhat and ESS diagnostics",
+        "Computes split-Rhat, Geyer initial-positive-sequence ESS, and Monte Carlo standard error from user-supplied chain draws. Diagnostic convergence is necessary but not sufficient: multi-modal posteriors with unvisited modes can still report Rhat near 1.0.",
+    ),
+    "workbench/pipe-network-dp.html": (
+        "Liquid-cooling manifold hydraulic balancing solver",
+        "Solves steady incompressible isothermal flow through parallel rack branches using Colebrook-White Darcy-Weisbach friction and lumped header K-factors. Omits elevation head variations, valve cavitation, and dynamic water-hammer transients.",
+    ),
+    "workbench/pue-water-tco.html": (
+        "Data-center PUE, WUE, and TCO comparator",
+        "Planning-level annualised model comparing fixed reference air-cooled and direct-liquid architectures across eight representative climate and tariff hubs. Excludes site construction capex, utility demand-charge ratchets, and measured facility PUE telemetry.",
+    ),
+    "workbench/buffer-tank-sizer.html": (
+        "Cooling-loop surge tank and buffer sizer",
+        "Models the buffer vessel as a well-mixed 0D thermal mass (ideal stratification efficiency factor) during a constant-load chiller outage with constant PG25 or water specific heat. Omits thermal stratification plumes, piping inertia, and chiller ramp-back curves.",
+    ),
+    "workbench/cdu-hx-ntu.html": (
+        "Brazed-plate CDU heat exchanger e-NTU solver",
+        "Assumes steady-state 1D pure counter-flow, constant specific heats, uniform overall heat-transfer coefficient U, and negligible axial conduction or ambient heat loss. Maldistribution across plates and phase change are excluded.",
+    ),
+    "workbench/pump-curve-vfd.html": (
+        "Centrifugal CDU pump curve and NPSH solver",
+        "Uses a quadratic H-Q pump curve, Hydraulic Institute affinity laws (Q ~ N, H ~ N^2, P ~ N^3) at constant efficiency, and Magnus-Tetens water vapor pressure. Omits VFD inverter losses, motor slip, and suction-pipe transient pressure pulsations.",
+    ),
+    "workbench/thermal-tim-stackup.html": (
+        "GPU thermal stack-up and Laplace spreading solver",
+        "Combines 1D series stack-up resistances with a truncated 3D rectangular Fourier-cosine Laplace spreading solution assuming uniform isothermal convective sink and linear conductivity. Neglects solder reflow voids at edges and temperature-dependent silicon conductivity.",
+    ),
+    "workbench/heat-equation-cn.html": (
+        "Crank-Nicolson vs. FTCS diffusion stability solver",
+        "Solves the 1D linear constant-diffusivity heat equation on a uniform grid with fixed Dirichlet boundary conditions. Nonlinear conductivity k(T), multi-dimensional coupling, and Neumann/Robin boundary layers are omitted.",
+    ),
+    "workbench/fvm-upwind-peclet.html": (
+        "1D convection-diffusion FVM Peclet and TVD lab",
+        "Solves steady 1D constant-velocity, constant-diffusivity scalar transport on a uniform finite-volume mesh with fixed Dirichlet endpoints. Time-dependent advection, variable velocity fields, and multi-dimensional cross-wind diffusion are excluded.",
+    ),
+    "workbench/stefan-phase-change.html": (
+        "1D Neumann-Stefan phase-change PCM solver",
+        "Compares the 1D semi-infinite sharp-interface analytical Neumann-Stefan solution against a finite-domain 1D enthalpy FVM scheme with constant phase properties. Excludes melt natural convection, density-driven volume expansion, and mushy-zone subcooling.",
+    ),
+    "workbench/natural-convection-ra.html": (
+        "Natural convection cavity and fin-array solver",
+        "Applies empirical Nusselt correlations (Churchill-Chu, Bar-Cohen-Rohsenow Elenbaas, MacGregor-Emery) using air or fluid properties at film temperature under the Boussinesq approximation. Excludes thermal radiation, mixed-convection drafts, and 3D end effects.",
+    ),
+    "workbench/lbm-poiseuille-d2q9.html": (
+        "D2Q9 BGK/TRT Poiseuille and slip flow lab",
+        "Simulates 2D steady incompressible low-Mach (Ma << 1) channel flow on a small D2Q9 lattice using Guo body forcing and bounce-back/specular walls. Compressibility errors scale as O(Ma^2), and high-Knudsen rarefaction beyond first-order Maxwell slip is not captured.",
+    ),
+    "workbench/schrodinger-splitstep.html": (
+        "1D split-operator Fourier Schrodinger wavepacket lab",
+        "Integrates the 1D non-relativistic time-dependent Schrodinger equation on a periodic FFT domain (N = 256-512) with second-order Strang splitting. Wrap-around reflections occur if the wavepacket reaches the domain boundaries; spin and relativistic terms are omitted.",
+    ),
+    "workbench/shock-tube-sod.html": (
+        "1D Euler gas-dynamics Sod shock-tube solver",
+        "Solves the 1D inviscid ideal-gas Euler equations (constant gamma) on a uniform finite-volume grid with MUSCL-HLLC or Rusanov fluxes. Neglects physical viscosity, heat conduction, real-gas dissociation, and multi-dimensional shock-boundary-layer interaction.",
+    ),
+    "workbench/fem-euler-bernoulli.html": (
+        "1D Hermite FEM Euler-Bernoulli beam solver",
+        "Uses small-deflection linear Euler-Bernoulli beam theory with C1 cubic Hermite elements and consistent geometric stiffness for linear eigenvalue buckling. Neglects Timoshenko transverse shear deformation, rotary inertia, and post-buckling geometric nonlinearity.",
+    ),
+    "workbench/adjoint-coldplate-topo.html": (
+        "Adjoint topology optimisation of a cold plate",
+        "Solves a 2D steady Darcy-Brinkman porous-medium flow coupled to an upwind advection-diffusion thermal equation on a coarse 24x24 to 40x40 grid with constant fluid properties. Omits 3D out-of-plane conduction, turbulence, and manufacturing overhang constraints.",
+    ),
+    "workbench/kerr-shadow-raytracer.html": (
+        "Kerr black hole shadow raytracer",
+        "Integrates vacuum Boyer-Lindquist null geodesics in Mino time using fixed-step RK4 on a low-resolution browser pixel grid with a thin equatorial disk and an illustrative power-law emissivity profile. Omits full GRMHD radiative transfer, synchrotron polarization, and optically thick scattering.",
+    ),
+    "workbench/hbm4-bifurcation-lab.html": (
+        "HBM4 saddle-node thermal bifurcation solver",
+        "Applies Keller pseudo-arclength continuation to a 1D lumped vertical K-tier TSV thermal resistance network with exponential leakage and JEDEC refresh heating. Omits 3D lateral die hotspots, micro-bump spatial variation, and transient package capacitance during continuation.",
+    ),
+}
+
+
+def _wb_page(path, body, *, title, description, active="workbench", og_image="assets/og-periastra.png", extra=""):
+    import re as _re
+    short_title, assumptions = WORKBENCH_TOOL_META[path]
+    # Replace the first <h1>...</h1> with the concise sentence-case title (<= 8 words)
+    body = _re.sub(r"<h1([^>]*)>.*?</h1>", lambda m: f"<h1{m.group(1)}>{e(short_title)}</h1>", body, count=1, flags=_re.S)
+    assumptions_html = (
+        '\n    <section class="wrap" style="padding:0 0 2.5rem" aria-labelledby="assumptions-h">'
+        '<div style="border-top:1px solid var(--px-line);padding-top:1.25rem;max-width:74ch">'
+        '<h2 id="assumptions-h" style="font-size:1rem;margin:0 0 .45rem;color:var(--px-ink)">Assumptions and limits</h2>'
+        f'<p style="font-size:.88rem;line-height:1.62;color:var(--ink-2);margin:0">{e(assumptions)}</p>'
+        '</div></section>'
+    )
+    body = body + assumptions_html
+    # Also ensure JSON-LD software name matches short_title cleanly
+    extra = _re.sub(r'"name":\s*"[^"]+"', f'"name": "{short_title}"', extra, count=1)
+    return page(path, body, title=f"{short_title} | Periastra Workbench", description=description, active=active, og_image=og_image, extra=extra)
+
+
 def build_tool_cfd_gci():
     extra = (
         ld_graph(
@@ -834,7 +989,7 @@ def build_tool_cfd_gci():
     body = """
     <section class="gci-wrap" data-gci-tool>
       <div class="wrap">
-        <p class="gci-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · ASME V&amp;V 20 · ROACHE (1998)</p>
+        <p class="gci-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · ASME V&amp;V 20 · roache (1998)</p>
         <h1 style="margin:0 0 .55rem">Roache 3-Grid CFD GCI &amp; LaTeX Generator</h1>
         <p class="lede" style="max-width:74ch">Solves the exact <strong>Celik et al. (2008) / Roache (1998)</strong> nonlinear fixed-point equation for general non-constant grid refinement ratios (<code>r21 &ne; r32</code>) in browser <code>float64</code>. Outputs observed order <code>p</code>, Richardson continuum limit <code>f_ext</code>, fine/medium GCI %, asymptotic range check, convergence plot, and direct publication-ready LaTeX export.</p>
 
@@ -910,7 +1065,7 @@ def build_tool_cfd_gci():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/cfd-gci.html",
         body,
         title="Roache 3-Grid CFD GCI & LaTeX Calculator | Periastra Workbench",
@@ -927,7 +1082,7 @@ def build_tool_openfoam_log():
             website=True,
             org=True,
             software=[{
-                "name": "Air-Gapped OpenFOAM Residual & Convergence Log Analyzer",
+                "name": "Offline OpenFOAM Residual & Convergence Log Analyzer",
                 "path": "workbench/openfoam-log.html",
                 "version": "1.0.0",
                 "category": "EngineeringApplication",
@@ -979,7 +1134,7 @@ def build_tool_openfoam_log():
     body = """
     <section class="of-wrap" data-of-log-tool>
       <div class="wrap">
-        <p class="of-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · OPENFOAM · ZERO-UPLOAD PARSER</p>
+        <p class="of-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · OPENFOAM · ZERO-upload parser</p>
         <h1 style="margin:0 0 .55rem">OpenFOAM Residual &amp; Convergence Log Analyzer</h1>
         <p class="lede" style="max-width:74ch">Drop any raw <code>log.simpleFoam</code>, <code>log.pimpleFoam</code>, or <code>log.chtMultiRegionFoam</code> file directly into your browser. Parses Initial/Final residuals and global continuity errors 100% locally via <code>FileReader</code>, detects pressure–velocity oscillations or stalled plateaus, recommends <code>fvSolution</code> fixes, and exports vector SVG + JSON diagnostic records.</p>
 
@@ -991,7 +1146,7 @@ def build_tool_openfoam_log():
 
         <div class="of-grid">
           <div class="of-card">
-            <h2 style="font-size:1rem;margin:0 0 .75rem;color:var(--px-ink)">Local Log Dropzone (Air-Gapped)</h2>
+            <h2 style="font-size:1rem;margin:0 0 .75rem;color:var(--px-ink)">Local Log Dropzone (Offline)</h2>
             <div id="of-drop" class="of-drop">
               <p>Select a local OpenFOAM solver log file for client-side evaluation.</p>
               <label for="of-file" class="sr-only">Choose local OpenFOAM log file</label>
@@ -999,7 +1154,7 @@ def build_tool_openfoam_log():
               <p id="of-filename" class="of-fname">Sample: Converged chtMultiRegionFoam (160 iters)</p>
             </div>
 
-            <div id="of-status-badge" class="of-pill is-ok">CONVERGED · RESIDUALS &lt; 1e-4</div>
+            <div id="of-status-badge" class="of-pill is-ok">Converged · residuals &lt; 1e-4</div>
 
             <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:.4rem 0 .25rem">Diagnostic &amp; fvSolution Guidance</h3>
             <ul id="of-advice" class="of-advice"></ul>
@@ -1028,13 +1183,13 @@ def build_tool_openfoam_log():
             <div class="of-cv-wrap">
               <canvas id="of-cv" width="640" height="285" aria-label="Log-scale OpenFOAM initial residuals plotted against solver iteration or physical time"></canvas>
             </div>
-            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:0">AIR-GAPPED GUARANTEE · Parses <code>Solving for &lt;field&gt;, Initial residual = ...</code> and <code>time step continuity errors</code> strictly in client RAM. Nothing leaves your workstation.</p>
+            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:0">Local execution · Parses <code>Solving for &lt;field&gt;, Initial residual = ...</code> and <code>time step continuity errors</code> strictly in client RAM. Nothing leaves your workstation.</p>
           </div>
         </div>
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/openfoam-log.html",
         body,
         title="OpenFOAM Residual & Convergence Log Analyzer | Periastra Workbench",
@@ -1095,7 +1250,7 @@ def build_tool_openfoam_generator():
     body = """
     <section class="og-wrap" data-of-gen-tool>
       <div class="wrap">
-        <p class="og-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · OPENFOAM v2406 · PURE-JS PKZIP BUILDER</p>
+        <p class="og-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · OPENFOAM v2406 · PURE-JS PKZIP builder</p>
         <h1 style="margin:0 0 .55rem">Browser-Side OpenFOAM <code>chtMultiRegionFoam</code> ZIP Generator</h1>
         <p class="lede" style="max-width:74ch">Enter microchannel cold-plate dimensions, working coolant (<code>PG25</code> or <code>DI Water</code>), heat load, and flow rate. Computes live <code>float64</code> inlet velocity, hydraulic diameter Reynolds number, Shah–London rectangular-duct pressure drop, and bulk enthalpy rise <code>&Delta;T = Q / (&dot;m c_p)</code> — then builds an authentic CRC-32 PKZIP archive containing 9 ready-to-run OpenFOAM files directly in your browser.</p>
 
@@ -1156,13 +1311,13 @@ def build_tool_openfoam_generator():
             <h2 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .45rem">Inspect Generated Case Tree (9 Files)</h2>
             <div id="og-file-tabs" class="og-tabs" role="tablist" aria-label="Select generated OpenFOAM case file to inspect"></div>
             <pre id="og-code-preview" class="og-pre"></pre>
-            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">USAGE · Unzip locally and execute <code>chmod +x Allrun &amp;&amp; ./Allrun</code> inside any OpenFOAM v2212–v2412 shell. Zero server upload; PKZIP binary constructed client-side.</p>
+            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">Usage · Unzip locally and execute <code>chmod +x Allrun &amp;&amp; ./Allrun</code> inside any OpenFOAM v2212–v2412 shell. Zero server upload; PKZIP binary constructed client-side.</p>
           </div>
         </div>
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/openfoam-generator.html",
         body,
         title="OpenFOAM chtMultiRegionFoam ZIP Case Generator | Periastra Workbench",
@@ -1179,7 +1334,7 @@ def build_tool_bms_auditor():
             website=True,
             org=True,
             software=[{
-                "name": "Air-Gapped BMS & Liquid-Cooling Telemetry First-Law and Fouling Auditor",
+                "name": "Offline BMS & Liquid-Cooling Telemetry First-Law and Fouling Auditor",
                 "path": "workbench/bms-auditor.html",
                 "version": "1.0.0",
                 "category": "EngineeringApplication",
@@ -1234,7 +1389,7 @@ def build_tool_bms_auditor():
     body = """
     <section class="bms-wrap" data-bms-auditor>
       <div class="wrap">
-        <p class="bms-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · PERIASTRA COOLOPS v0.8.0 · READ-ONLY ADVISORY</p>
+        <p class="bms-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · periastra coolops v0.8.0 · READ-ONLY advisory</p>
         <h1 style="margin:0 0 .55rem">BMS &amp; Liquid-Cooling First-Law Conservation &amp; Fouling Diagnostics</h1>
         <p class="lede" style="max-width:76ch">Load a local direct-liquid-cooling rack CSV (or inspect 5 built-in <code>Periastra CoolOps</code> scenarios) to verify PG25 First-Law enthalpy closure <code>Q_cool = &dot;m c_p &Delta;T</code> vs. <code>P_IT</code>, live Alduchov–Eskridge dew-point margins, swapped RTDs, frozen sensors, flow loss, &deg;F/bar unit corruption, and Theil–Sen <strong>Days-to-Thermal-Wall</strong> RUL. 100% browser-local <code>float64</code> — zero server upload; <code>physical_facility_validated: false</code>.</p>
 
@@ -1248,7 +1403,7 @@ def build_tool_bms_auditor():
 
         <div class="bms-grid">
           <div class="bms-card">
-            <h2 style="font-size:1rem;margin:0 0 .75rem;color:var(--px-ink)">Local Rack Telemetry CSV (Air-Gapped)</h2>
+            <h2 style="font-size:1rem;margin:0 0 .75rem;color:var(--px-ink)">Local Rack Telemetry CSV (Offline)</h2>
             <div id="bms-drop" class="of-drop">
               <p>Select a local rack telemetry CSV file for client-side evaluation.</p>
               <label for="bms-file" class="sr-only">Choose local rack CSV telemetry file</label>
@@ -1256,7 +1411,7 @@ def build_tool_bms_auditor():
               <p id="bms-filename" class="of-fname">Preset: Healthy 120 kW GB200 Rack (48 hourly rows)</p>
             </div>
 
-            <div id="bms-status-badge" class="of-pill is-ok">HEALTHY · READ_ONLY_ADVISORY</div>
+            <div id="bms-status-badge" class="of-pill is-ok">Healthy · Read-only advisory</div>
 
             <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:.35rem 0 .25rem">CoolOps Stage 1 Fault &amp; Refusal Ledger</h3>
             <ul id="bms-fault-list" class="bms-faults" aria-live="polite"></ul>
@@ -1287,17 +1442,17 @@ def build_tool_bms_auditor():
               <canvas id="bms-cv" width="640" height="290" aria-label="Dual-panel liquid-cooling telemetry audit chart showing junction, HBM, supply, live dew-point temperatures, biofouling percentage, and First-Law error"></canvas>
             </div>
 
-            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:0;line-height:1.55">REQUIRED CSV HEADERS · <code>timestamp, t_sup_c, t_out_c, flow_lpm, dp_kpa, t_j_c, t_hbm_c, p_it_kw, t_amb_c, rh_pct</code>. Zero silent defaults: missing columns, &deg;F temperatures, bar/Pa pressures, swapped RTDs, and frozen flatline sensors are rejected loudly in browser RAM. Nothing leaves your workstation.</p>
+            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:0;line-height:1.55">Required CSV headers · <code>timestamp, t_sup_c, t_out_c, flow_lpm, dp_kpa, t_j_c, t_hbm_c, p_it_kw, t_amb_c, rh_pct</code>. Zero silent defaults: missing columns, &deg;F temperatures, bar/Pa pressures, swapped RTDs, and frozen flatline sensors are rejected loudly in browser RAM. Nothing leaves your workstation.</p>
           </div>
         </div>
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/bms-auditor.html",
         body,
         title="BMS & Liquid-Cooling First-Law Conservation & Fouling Diagnostics | Periastra Workbench",
-        description="Free air-gapped browser float64 CSV auditor for liquid-cooled AI data centers: PG25 First-Law closure, live dew-point margins, swapped RTD / stuck sensor / flow-loss detection, biofouling RUL, and WebCrypto SHA-256 reports.",
+        description="Free offline browser float64 CSV auditor for liquid-cooled AI data centers: PG25 First-Law closure, live dew-point margins, swapped RTD / stuck sensor / flow-loss detection, biofouling RUL, and WebCrypto SHA-256 reports.",
         active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
@@ -1359,7 +1514,7 @@ def build_tool_coldplate_designer():
     body = """
     <section class="cp-wrap" data-cp-tool>
       <div class="wrap">
-        <p class="cp-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · SHAH–LONDON (1978) · PARAMETRIC 2D CAD</p>
+        <p class="cp-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · SHAH–london (1978) · parametric 2D CAD</p>
         <h1 style="margin:0 0 .55rem">Microchannel Cold-Plate Designer + Parametric 2D CAD SVG</h1>
         <p class="lede" style="max-width:74ch">Exact browser <code>float64</code> solver computing 2-pass self-consistent coolant properties, rectangular-duct Shah–London <code>Po(&alpha;)</code> &amp; <code>Nu(&alpha;)</code> (or Gnielinski turbulent transition), 1D copper/silicon fin efficiency <code>&eta;_f = tanh(mH)/(mH)</code>, junction thermal resistance breakdown, and hydraulic pressure drop — paired with a live scaled 2D CAD cross-section SVG.</p>
 
@@ -1444,7 +1599,7 @@ def build_tool_coldplate_designer():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/coldplate-designer.html",
         body,
         title="Microchannel Cold-Plate Designer & 2D CAD SVG | Periastra Workbench",
@@ -1508,7 +1663,7 @@ def build_tool_dlc_sizer():
     body = """
     <section class="dlc-wrap" data-dlc-tool>
       <div class="wrap">
-        <p class="dlc-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · ASHRAE W3/W4 · N+1 TRANSIENT SIZER</p>
+        <p class="dlc-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · ASHRAE W3/W4 · N+1 transient sizer</p>
         <h1 style="margin:0 0 .55rem">AI Data-Center Liquid-Cooling &amp; N+1 Sizer</h1>
         <p class="lede" style="max-width:74ch">Configure an AI GPU pod (<code>GB200 NVL72</code>, <code>GB300</code>, <code>MI355X</code>, <code>H200</code>, or custom kW), climate hub, and electricity tariff. Computes exact First-Law CDU flow, N+1 CDU redundancy, live Alduchov–Eskridge dew-point floor, <strong>180 s N+1 pump-trip junction transient</strong>, annual free-cooling hours, pPUE, and cooling TCO — with shareable <code>?params</code> URLs and printable engineering spec sheets.</p>
 
@@ -1577,13 +1732,13 @@ def build_tool_dlc_sizer():
               <canvas id="dlc-cv" width="640" height="280" aria-label="Dual chart showing monthly free-cooling envelope against supply temperature and 180-second N+1 pump-trip GPU junction temperature transient"></canvas>
             </div>
 
-            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0;line-height:1.5">ENGINEERING BASIS · First-Law enthalpy balance, Alduchov–Eskridge dew point + 2.0 °C condensation floor, 1.35 MW N+1 CDU blocks, 5.5 °C dry-cooler approach, and lumped rack thermal inertia (τ = 42 s) during N+1 pump failover. Planning estimator only; verify against site-specific CFD &amp; BMS telemetry.</p>
+            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0;line-height:1.5">Engineering basis · First-Law enthalpy balance, Alduchov–Eskridge dew point + 2.0 °C condensation floor, 1.35 MW N+1 CDU blocks, 5.5 °C dry-cooler approach, and lumped rack thermal inertia (τ = 42 s) during N+1 pump failover. Planning estimator only; verify against site-specific CFD &amp; BMS telemetry.</p>
           </div>
         </div>
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/dlc-sizer.html",
         body,
         title="AI Data-Center Liquid-Cooling & N+1 Sizer | Periastra Workbench",
@@ -1646,7 +1801,7 @@ def build_tool_rlvr_auditor():
     body = """
     <section class="ra-wrap" data-rlvr-auditor>
       <div class="wrap">
-        <p class="ra-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · PERIASTRA RLVR · ANTI-GAMING 5-GATE IPT</p>
+        <p class="ra-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · periastra RLVR · ANTI-gaming 5-GATE IPT</p>
         <h1 style="margin:0 0 .55rem">RLVR Reward-Hacking Stress-Tester &amp; <code>GRPOTrainer</code> Code Builder</h1>
         <p class="lede" style="max-width:76ch">Stress-test naive scalar LLM graders against 8 concrete reward-hacking exploits (memorized seeds, dropped conservation terms, sign flips, AST escapes, infinite loops, <code>NaN</code> short-circuits, and dimensional spoofing) vs. <strong>Periastra RLVR's 5-gate Physical Isomorphic Perturbation Testing (IPT)</strong> (<code>0/190</code> HackBench hack rate vs. <code>114/190</code> naive). Export drop-in Python code for HuggingFace TRL <code>GRPOTrainer</code> and Prime Intellect <code>verifiers.v1</code>.</p>
 
@@ -1663,7 +1818,7 @@ def build_tool_rlvr_auditor():
 
         <div class="ra-grid">
           <div class="ra-card">
-            <div id="rlvr-status-pill" class="of-pill is-warn">REJECTED_IPT_FAIL · ZERO-GATED</div>
+            <div id="rlvr-status-pill" class="of-pill is-warn">Rejected (IPT fail) · ZERO-gated</div>
             <dl class="ra-kpis">
               <div><dt>Naive Reward</dt><dd id="rlvr-out-naive" style="color:var(--px-warn)">—</dd></div>
               <div><dt>Periastra IPT</dt><dd id="rlvr-out-peri" style="color:var(--px-ok)">—</dd></div>
@@ -1703,7 +1858,7 @@ def build_tool_rlvr_auditor():
                 <select id="rlvr-diff">
                   <option value="1">L1 · Baseline</option>
                   <option value="3" selected>L3 · Production</option>
-                  <option value="5">L5 · Frontier Hard</option>
+                  <option value="5">L5 · Hard Wall</option>
                 </select>
               </label>
               <label>Physical IPT Perturbation
@@ -1722,14 +1877,14 @@ def build_tool_rlvr_auditor():
             </div>
             <div class="actions" style="margin-top:.55rem">
               <a class="btn" href="../rlvr.html">Open Full RLVR Studio →</a>
-              <a class="btn" href="../contact.html?preset=rlvr#inquire">Scope Custom Frontier Verifier →</a>
+              <a class="btn" href="../contact.html?preset=rlvr#inquire">Scope Custom Physics Verifier →</a>
             </div>
           </div>
         </div>
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/rlvr-auditor.html",
         body,
         title="RLVR Reward-Hacking Stress-Tester & GRPOTrainer Builder | Periastra Workbench",
@@ -1746,7 +1901,7 @@ def build_tool_pinn_checker():
             website=True,
             org=True,
             software=[{
-                "name": "Air-Gapped Neural PDE / PINN Conservation & Divergence Inspector",
+                "name": "Offline Neural PDE / PINN Conservation & Divergence Inspector",
                 "path": "workbench/pinn-checker.html",
                 "version": "1.0.0",
                 "category": "EngineeringApplication",
@@ -1787,8 +1942,8 @@ def build_tool_pinn_checker():
     body = """
     <section class="pn-wrap" data-pinn-checker>
       <div class="wrap">
-        <p class="pn-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · PERIASTRA GUARD &amp; PNN · EXACT Π_FVM PROJECTION</p>
-        <h1 style="margin:0 0 .55rem">Air-Gapped Neural PDE / PINN Conservation &amp; Divergence Inspector</h1>
+        <p class="pn-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · periastra guard &amp; PNN · exact Π_FVM projection</p>
+        <h1 style="margin:0 0 .55rem">Offline Neural PDE / PINN Conservation &amp; Divergence Inspector</h1>
         <p class="lede" style="max-width:76ch">Evaluate 2D neural surrogate or PINN fields locally in browser <code>float64</code>: measures exact discrete First-Law enthalpy leak and staggered MAC velocity divergence <code>||&nabla;&middot;u||_&infin;</code>, applies <strong>Dykstra alternating conservation + positivity projection</strong> and <strong>Helmholtz–Hodge Poisson projection</strong> (<code>&Pi;_FVM</code>), plots a 3-up diff heatmap, and signs a WebCrypto SHA-256 certificate.</p>
 
         <div class="pn-presets" role="group" aria-label="Select neural PDE or PINN conservation preset">
@@ -1800,7 +1955,7 @@ def build_tool_pinn_checker():
 
         <div class="pn-card">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65rem;margin-bottom:.7rem">
-            <span id="pinn-status-pill" class="of-pill is-warn" style="margin:0">SOFT-PINN VIOLATION CAUGHT -> PROJECTED BY Π_FVM</span>
+            <span id="pinn-status-pill" class="of-pill is-warn" style="margin:0">SOFT-PINN violation caught -> projected BY Π_FVM</span>
             <label style="font-family:var(--font-mono);font-size:.71rem;color:var(--ink-2)">
               Upload 24×24 CSV/JSON: <input id="pinn-file" type="file" accept=".csv,.json,.txt" style="font-size:.7rem;color:var(--px-accent)">
             </label>
@@ -1832,11 +1987,11 @@ def build_tool_pinn_checker():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/pinn-checker.html",
         body,
         title="Neural PDE / PINN Conservation & Divergence Inspector | Periastra Workbench",
-        description="Free air-gapped browser float64 PINN & Neural PDE conservation inspector computing exact First-Law enthalpy residuals, MAC divergence, Dykstra + Helmholtz-Hodge projection, and SHA-256 receipts.",
+        description="Free offline browser float64 PINN & Neural PDE conservation inspector computing exact First-Law enthalpy residuals, MAC divergence, Dykstra + Helmholtz-Hodge projection, and SHA-256 receipts.",
         active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
@@ -2055,7 +2210,7 @@ def build_tool_conformal_calibrator():
             website=True,
             org=True,
             software=[{
-                "name": "Air-Gapped Split-Conformal Uncertainty & OOD Coverage Calibrator",
+                "name": "Offline Split-Conformal Uncertainty & OOD Coverage Calibrator",
                 "path": "workbench/conformal-calibrator.html",
                 "version": "1.0.0",
                 "category": "EngineeringApplication",
@@ -2096,8 +2251,8 @@ def build_tool_conformal_calibrator():
     body = """
     <section class="cc-wrap" data-conformal-tool>
       <div class="wrap">
-        <p class="cc-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · DISTRIBUTION-FREE UQ · SPLIT-CONFORMAL</p>
-        <h1 style="margin:0 0 .55rem">Air-Gapped Split-Conformal Uncertainty &amp; OOD Coverage Calibrator</h1>
+        <p class="cc-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · distribution-FREE UQ · split-conformal</p>
+        <h1 style="margin:0 0 .55rem">Offline Split-Conformal Uncertainty &amp; OOD Coverage Calibrator</h1>
         <p class="lede" style="max-width:76ch">Load a local model residuals CSV (<code>split,y_true,y_pred</code>) or inspect 4 engineering presets to compute exact finite-sample split-conformal quantiles <code>q_{1-&alpha;} = s_{(&lceil;(n+1)(1-&alpha;)&rceil;)}</code>, empirical coverage across <code>&alpha; &isin; [0.01, 0.25]</code>, Two-Sample KS OOD distribution-shift alerts, publication-ready LaTeX <code>booktabs</code> tables, and WebCrypto SHA-256 receipts.</p>
 
         <div class="cc-presets" role="group" aria-label="Load split-conformal calibration presets">
@@ -2109,7 +2264,7 @@ def build_tool_conformal_calibrator():
 
         <div class="cc-card">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.7rem">
-            <span id="cc-status-pill" class="of-pill is-ok" style="margin:0">EXCHANGEABLE &amp; CALIBRATED</span>
+            <span id="cc-status-pill" class="of-pill is-ok" style="margin:0">Exchangeable &amp; calibrated</span>
             <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;font-family:var(--font-mono);font-size:.71rem;color:var(--ink-2)">
               <label>Miscoverage &alpha;:
                 <select id="cc-alpha" style="background:var(--px-card-2);border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.32rem .48rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.74rem">
@@ -2150,11 +2305,11 @@ def build_tool_conformal_calibrator():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/conformal-calibrator.html",
         body,
         title="Split-Conformal Uncertainty & OOD Coverage Calibrator | Periastra Workbench",
-        description="Free air-gapped browser float64 split-conformal calibration tool computing exact Vovk/Lei finite-sample quantiles, empirical coverage curves, KS OOD shift alerts, and LaTeX tables.",
+        description="Free offline browser float64 split-conformal calibration tool computing exact Vovk/Lei finite-sample quantiles, empirical coverage curves, KS OOD shift alerts, and LaTeX tables.",
         active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
@@ -2214,13 +2369,13 @@ def build_tool_hbm4_thermal():
     body = """
     <section class="hm-wrap" data-hbm4-tool>
       <div class="wrap">
-        <p class="hm-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · DIFFCOOL-3D · SADDLE-NODE BIFURCATION</p>
+        <p class="hm-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · diffcool-3D · saddle-NODE bifurcation</p>
         <h1 style="margin:0 0 .55rem">16-Hi / 32-Hi HBM4 Coupled Thermal Runaway Solver</h1>
         <p class="lede" style="max-width:74ch">Solves the coupled nonlinear K-tier 3D-HBM vertical thermal network in browser <code>float64</code> — uniting <strong>Arrhenius leakage</strong> <code>exp[(E_a/k_B)(1/T_ref &minus; 1/T)]</code> and <strong>JEDEC <code>2<sup>(&Delta;T/10)</sup></code> refresh self-heating</strong>. Sweeps continuation equilibrium to pinpoint the exact Saddle-Node Thermal Runaway Fold <code>Q_crit</code> where no steady-state cooling solution exists.</p>
 
         <div class="hm-presets" role="group" aria-label="Select 3D HBM thermal stack preset">
           <button type="button" class="is-active" data-hbm-preset="hbm4_16hi">16-Hi HBM4 Nominal (56 W)</button>
-          <button type="button" data-hbm-preset="hbm4_32hi">32-Hi Next-Gen HBM (72 W)</button>
+          <button type="button" data-hbm-preset="hbm4_32hi">32-Hi 32-Hi HBM (72 W)</button>
           <button type="button" data-hbm-preset="hbm3e_12hi">12-Hi HBM3E Production</button>
           <button type="button" data-hbm-preset="edge_runaway">24-Hi Past Fold Wall (Runaway Test)</button>
         </div>
@@ -2249,7 +2404,7 @@ def build_tool_hbm4_thermal():
           </div>
 
           <div class="hm-card">
-            <div id="hbm-badge" class="of-pill is-ok">THERMALLY STABLE</div>
+            <div id="hbm-badge" class="of-pill is-ok">Thermally stable</div>
             <dl class="hm-kpis">
               <div><dt>Peak Base-Die T_max</dt><dd id="hbm-out-peak">—</dd></div>
               <div><dt>Top Tier T_top</dt><dd id="hbm-out-top">—</dd></div>
@@ -2261,13 +2416,13 @@ def build_tool_hbm4_thermal():
             <div class="hm-cv-wrap">
               <canvas id="hbm-cv" width="640" height="275" aria-label="Dual chart showing HBM4 saddle-node thermal runaway continuation fold curve and vertical K-tier temperature profile"></canvas>
             </div>
-            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">PHYSICS · Exact bottom-up vertical heat-flux closure with Arrhenius leakage + JEDEC refresh multiplier above 85 °C; binary-refined saddle-node fold boundary in browser RAM.</p>
+            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">Physics · Exact bottom-up vertical heat-flux closure with Arrhenius leakage + JEDEC refresh multiplier above 85 °C; binary-refined saddle-node fold boundary in browser RAM.</p>
           </div>
         </div>
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/hbm4-thermal.html",
         body,
         title="16-Hi / 32-Hi HBM4 Coupled Thermal Runaway Solver | Periastra Workbench",
@@ -2331,7 +2486,7 @@ def build_tool_hts_quench():
     body = """
     <section class="hq-wrap" data-hts-tool>
       <div class="wrap">
-        <p class="hq-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · FUSION MAGNETICS · CRYOGENIC QUENCH RK4</p>
+        <p class="hq-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · fusion magnetics · cryogenic quench RK4</p>
         <h1 style="margin:0 0 .55rem">20 T REBCO HTS Fusion Magnet Quench &amp; MIITS Simulator</h1>
         <p class="lede" style="max-width:74ch">4th-order Runge–Kutta (<code>dt = 5 ms</code>) adiabatic hot-spot integrator for copper-stabilized REBCO high-field fusion coils. Couples <strong>Bloch–Gr&uuml;neisen + Kohler magnetoresistance <code>&rho;_Cu(T, RRR, B)</code></strong> with Debye–Einstein cryogenic heat capacity, detection/breaker delay <code>t_det</code>, and external dump resistor <code>R_dump</code> to certify hot-spot temperature and MIITS.</p>
 
@@ -2366,7 +2521,7 @@ def build_tool_hts_quench():
           </div>
 
           <div class="hq-card">
-            <div id="hts-badge" class="of-pill is-ok">SAFE MAGNET DUMP</div>
+            <div id="hts-badge" class="of-pill is-ok">SAFE magnet DUMP</div>
             <dl class="hq-kpis">
               <div><dt>Peak Hot-Spot T_hot</dt><dd id="hts-out-thot">—</dd></div>
               <div><dt>Quench Load (MIITS)</dt><dd id="hts-out-miits">—</dd></div>
@@ -2378,13 +2533,13 @@ def build_tool_hts_quench():
             <div class="hq-cv-wrap">
               <canvas id="hts-cv" width="640" height="275" aria-label="HTS fusion magnet quench transient plotting hot-spot temperature in Kelvin and coil current decay in kiloamperes"></canvas>
             </div>
-            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">PHYSICS · Adiabatic worst-case hot-spot integral C_v(T) dT/dt = J_Cu(t)² ρ_Cu(T, RRR, B) integrated via 4th-order Runge–Kutta in browser float64.</p>
+            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">Physics · Adiabatic worst-case hot-spot integral C_v(T) dT/dt = J_Cu(t)² ρ_Cu(T, RRR, B) integrated via 4th-order Runge–Kutta in browser float64.</p>
           </div>
         </div>
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/hts-quench.html",
         body,
         title="20 T REBCO HTS Magnet Quench & MIITS Simulator | Periastra Workbench",
@@ -2448,7 +2603,7 @@ def build_tool_ev_4c():
     body = """
     <section class="ev-wrap" data-ev-tool>
       <div class="wrap">
-        <p class="ev-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · AUTOMOTIVE EV · ECM + ARRHENIUS SEI</p>
+        <p class="ev-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · automotive EV · ECM + arrhenius SEI</p>
         <h1 style="margin:0 0 .55rem">EV 21700 4C Fast-Charge &amp; Arrhenius SEI Runaway Simulator</h1>
         <p class="lede" style="max-width:74ch">Couples temperature-dependent cell impedance <code>R_0(T)</code>, First-Law lumped 21700 heat balance, and <strong>Hatchard/Kim Arrhenius SEI decomposition kinetics</strong> in browser <code>float64</code>. Compare Periastra closed-loop thermal derating against uncontrolled 5C charging or aged high-impedance cells approaching exothermic runaway.</p>
 
@@ -2485,7 +2640,7 @@ def build_tool_ev_4c():
           </div>
 
           <div class="ev-card">
-            <div id="ev-badge" class="of-pill is-ok">THERMALLY SAFE FAST CHARGE</div>
+            <div id="ev-badge" class="of-pill is-ok">Thermally SAFE FAST charge</div>
             <dl class="ev-kpis">
               <div><dt>Peak Cell T_cell</dt><dd id="ev-out-peak">—</dd></div>
               <div><dt>10→80% Charge Time</dt><dd id="ev-out-time">—</dd></div>
@@ -2497,13 +2652,13 @@ def build_tool_ev_4c():
             <div class="ev-cv-wrap">
               <canvas id="ev-cv" width="640" height="275" aria-label="EV 21700 fast-charge transient plotting cell temperature in degrees Celsius and state of charge percentage"></canvas>
             </div>
-            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">PHYSICS · First-Law cylindrical 21700 energy balance (m = 69 g, c_p = 980 J/kg·K) with Arrhenius R_0(T) and Hatchard SEI exothermic decomposition.</p>
+            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">Physics · First-Law cylindrical 21700 energy balance (m = 69 g, c_p = 980 J/kg·K) with Arrhenius R_0(T) and Hatchard SEI exothermic decomposition.</p>
           </div>
         </div>
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/ev-4c-runaway.html",
         body,
         title="EV 21700 4C Fast-Charge & Arrhenius SEI Runaway Simulator | Periastra Workbench",
@@ -2561,7 +2716,7 @@ def build_tool_kepler_symplectic():
     body = """
     <section class="kp-wrap" data-kepler-tool>
       <div class="wrap">
-        <p class="kp-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · AEROSPACE &amp; HAMILTONIAN MECHANICS · SYMPLECTIC VERIFIER</p>
+        <p class="kp-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · aerospace &amp; hamiltonian mechanics · symplectic verifier</p>
         <h1 style="margin:0 0 .55rem">Multi-Orbit Symplectic vs. Euler / RK4 Kepler Propagator</h1>
         <p class="lede" style="max-width:74ch">Demonstrates why structure-preserving geometric integrators are mandatory for long-horizon astrodynamics and RLVR orbital environments. Compares <strong>St&ouml;rmer–Verlet Symplectic</strong> (exact <code>&lt; 10⁻¹⁴</code> angular momentum conservation &amp; zero secular energy drift) against Explicit Euler and classic RK4 across eccentric orbits live in browser <code>float64</code>.</p>
 
@@ -2604,13 +2759,13 @@ def build_tool_kepler_symplectic():
             <div class="kp-cv-wrap">
               <canvas id="kep-cv" width="640" height="280" aria-label="Dual orbital mechanics chart comparing symplectic and non-symplectic 2D Kepler trajectories and log10 Hamiltonian energy drift"></canvas>
             </div>
-            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">GEOMETRIC MECHANICS · Velocity Verlet preserves the symplectic 2-form dp ∧ dq and angular momentum L = r × p exactly up to floating-point rounding.</p>
+            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">Geometric mechanics · Velocity Verlet preserves the symplectic 2-form dp ∧ dq and angular momentum L = r × p exactly up to floating-point rounding.</p>
           </div>
         </div>
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/kepler-symplectic.html",
         body,
         title="Multi-Orbit Symplectic vs. Euler/RK4 Kepler Propagator | Periastra Workbench",
@@ -2662,7 +2817,7 @@ def build_tool_psychrometric():
     body = """
     <section class="psy-wrap" data-psychro-tool>
       <div class="wrap">
-        <p class="psy-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · ASHRAE TC 9.9 · W1–W5 LIQUID COOLING</p>
+        <p class="psy-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · ASHRAE TC 9.9 · W1–W5 liquid cooling</p>
         <h1 style="margin:0 0 .55rem">ASHRAE W1–W5 Psychrometric &amp; Free-Cooling Envelope Explorer</h1>
         <p class="lede" style="max-width:76ch">Click anywhere on the psychrometric chart or adjust hall dry-bulb, relative humidity, barometric altitude, and coolant supply temperature <code>T_sup</code>. Computes exact Alduchov–Eskridge dew point, Stull wet bulb, humidity ratio <code>W</code>, moist-air enthalpy <code>h</code>, and overlays 365-day hourly climate clouds against the ASHRAE A1 polygon and live <code>T_dew + 2.0 °C</code> condensation barrier.</p>
 
@@ -2709,7 +2864,7 @@ def build_tool_psychrometric():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/psychrometric-chart.html",
         body,
         title="ASHRAE W1-W5 Psychrometric & Free-Cooling Explorer | Periastra Workbench",
@@ -2726,11 +2881,11 @@ def build_tool_coldplate_pareto():
             website=True,
             org=True,
             software=[{
-                "name": "Air-Gapped Cold-Plate Thermal-Hydraulic Pareto Frontier Optimizer",
+                "name": "Offline Cold-Plate Thermal-Hydraulic Pareto optimiser",
                 "path": "workbench/coldplate-pareto.html",
                 "version": "1.0.0",
                 "category": "EngineeringApplication",
-                "description": "Zero-upload browser float64 multi-objective Pareto optimizer sweeping 288 microchannel cold-plate geometries via Shah-London/Gnielinski Nu and fin efficiency eta_f to extract the strict R_th vs hydraulic pumping power frontier.",
+                "description": "Zero-upload browser float64 multi-objective Pareto optimiser sweeping 288 microchannel cold-plate geometries via Shah-London/Gnielinski Nu and fin efficiency eta_f to extract the R_th vs hydraulic pumping power trade-off front.",
                 "languages": ["JavaScript"],
             }],
         )
@@ -2757,8 +2912,8 @@ def build_tool_coldplate_pareto():
     body = """
     <section class="par-wrap" data-pareto-tool>
       <div class="wrap">
-        <p class="par-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · MULTI-OBJECTIVE OPTIMIZATION · PARETO FRONT</p>
-        <h1 style="margin:0 0 .55rem">Cold-Plate Thermal-Hydraulic Pareto Frontier Optimizer</h1>
+        <p class="par-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · multi-objective optimization · pareto front</p>
+        <h1 style="margin:0 0 .55rem">Cold-Plate Thermal-Hydraulic Pareto optimiser</h1>
         <p class="lede" style="max-width:76ch">Evaluates <strong>288 microchannel cold-plate candidate geometries</strong> live in browser <code>float64</code> (exact Shah–London/Gnielinski <code>Nu</code>, Sieder–Tate viscosity correction, analytical fin efficiency <code>&eta;_f</code>), filters feasible designs against <code>&Delta;P_max</code> and <code>T_max &le; 85 °C</code>, extracts the strict non-dominated Pareto front trading off <code>R_th</code> vs. hydraulic pumping power <code>P_pump</code>, and highlights the optimal Knee Point.</p>
 
         <div class="par-grid">
@@ -2791,7 +2946,7 @@ def build_tool_coldplate_pareto():
 
           <div class="par-card">
             <dl class="par-kpis">
-              <div style="grid-column:1 / -1"><dt>Selected Pareto Geometry (Click Any Gold Node)</dt><dd id="par-out-geom" style="color:var(--px-ok)">—</dd></div>
+              <div style="grid-column:1 / -1"><dt>Selected Pareto Geometry (Click any highlighted node)</dt><dd id="par-out-geom" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Unit Thermal Resistance R_th</dt><dd id="par-out-rth">—</dd></div>
               <div><dt>Hydraulic Pump Power &amp; &Delta;P</dt><dd id="par-out-pump">—</dd></div>
               <div><dt>Predicted Peak T_max</dt><dd id="par-out-tmax">—</dd></div>
@@ -2805,11 +2960,11 @@ def build_tool_coldplate_pareto():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/coldplate-pareto.html",
         body,
         title="Cold-Plate Thermal-Hydraulic Pareto Optimizer | Periastra Workbench",
-        description="Free browser float64 multi-objective microchannel cold-plate Pareto frontier optimizer trading off unit thermal resistance R_th against hydraulic pumping power across 288 geometries.",
+        description="Free browser float64 multi-objective microchannel cold-plate Pareto optimiser trading off unit thermal resistance R_th against hydraulic pumping power across 288 geometries.",
         active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
@@ -2822,7 +2977,7 @@ def build_tool_mcmc_diagnostics():
             website=True,
             org=True,
             software=[{
-                "name": "Air-Gapped Bayesian MCMC Gelman-Rubin Split-Rhat & ESS Auditor",
+                "name": "Offline Bayesian MCMC Gelman-Rubin Split-Rhat & ESS Auditor",
                 "path": "workbench/mcmc-diagnostics.html",
                 "version": "1.0.0",
                 "category": "EngineeringApplication",
@@ -2857,7 +3012,7 @@ def build_tool_mcmc_diagnostics():
     body = """
     <section class="mc-wrap" data-mcmc-tool>
       <div class="wrap">
-        <p class="mc-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · BAYESIAN INFERENCE · VEHTARI / GELMAN–RUBIN</p>
+        <p class="mc-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · bayesian inference · vehtari / gelman–rubin</p>
         <h1 style="margin:0 0 .55rem">Bayesian MCMC Split-R&#770; &amp; Effective Sample Size Diagnostics</h1>
         <p class="lede" style="max-width:76ch">Drop any multi-chain posterior CSV (<code>chain,iter,param</code>) or inspect 4 canonical cosmology &amp; MCMC diagnostics scenarios. Computes exact <strong>Vehtari–Gelman Split-R&#770;</strong> across <code>2M</code> split chains, <strong>Geyer Initial-Positive-Sequence ESS</strong>, Monte Carlo Standard Error (MCSE), 95% credible intervals, dual trace + lag-ACF plots, and direct publication LaTeX <code>booktabs</code> table.</p>
 
@@ -2870,7 +3025,7 @@ def build_tool_mcmc_diagnostics():
 
         <div class="mc-card">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.7rem">
-            <span id="mcmc-status-pill" class="of-pill is-ok" style="margin:0">CONVERGED</span>
+            <span id="mcmc-status-pill" class="of-pill is-ok" style="margin:0">Converged</span>
             <label style="font-family:var(--font-mono);font-size:.71rem;color:var(--ink-2)">Upload Multi-Chain CSV: <input id="mcmc-file" type="file" accept=".csv,.txt" style="font-size:.7rem;color:var(--px-accent)"></label>
           </div>
           <p id="mcmc-filename" style="font-family:var(--font-mono);font-size:.7rem;color:var(--px-ok);margin:0 0 .75rem">Preset: Converged 4-Chain Cosmology H0 Posterior (1,200 draws)</p>
@@ -2902,11 +3057,11 @@ def build_tool_mcmc_diagnostics():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/mcmc-diagnostics.html",
         body,
         title="Bayesian MCMC Split-Rhat & Effective Sample Size Diagnostics | Periastra Workbench",
-        description="Free air-gapped browser float64 Bayesian MCMC convergence auditor computing Vehtari/Gelman split-Rhat, Geyer initial-positive-sequence ESS, MCSE, trace & ACF plots, and LaTeX tables.",
+        description="Free offline browser float64 Bayesian MCMC convergence auditor computing Vehtari/Gelman split-Rhat, Geyer initial-positive-sequence ESS, MCSE, trace & ACF plots, and LaTeX tables.",
         active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
@@ -2919,7 +3074,7 @@ def build_tool_pipe_network():
             website=True,
             org=True,
             software=[{
-                "name": "Air-Gapped Liquid-Cooling Manifold & Pipe Network Hydraulic Solver",
+                "name": "Offline Liquid-Cooling Manifold & Pipe Network Hydraulic Solver",
                 "path": "workbench/pipe-network-dp.html",
                 "version": "1.0.0",
                 "category": "EngineeringApplication",
@@ -2953,7 +3108,7 @@ def build_tool_pipe_network():
     body = """
     <section class="pn2-wrap" data-pipe-tool>
       <div class="wrap">
-        <p class="pn2-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · HYDRAULIC MANIFOLDS · COLEBROOK–WHITE</p>
+        <p class="pn2-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · hydraulic manifolds · colebrook–white</p>
         <h1 style="margin:0 0 .55rem">Liquid-Cooling Manifold &amp; Pipe Network &Delta;P / Balancing Solver</h1>
         <p class="lede" style="max-width:76ch">Solves the coupled nonlinear parallel-branch manifold hydraulic network across <code>4–48</code> liquid-cooled AI racks using exact Colebrook–White Darcy–Weisbach friction (comparing <strong>U-type</strong> vs. <strong>Z-type</strong> header plumbing and automatic balancing orifice trim).Flags end-rack starvation (<code>&lt;-10%</code> nominal flow) and header erosion velocities above <code>3.0 m/s</code>.</p>
 
@@ -2984,7 +3139,7 @@ def build_tool_pipe_network():
           </div>
 
           <div class="pn2-card">
-            <div id="pipe-status-pill" class="of-pill is-ok">HYDRAULICALLY BALANCED</div>
+            <div id="pipe-status-pill" class="of-pill is-ok">Hydraulically balanced</div>
             <dl class="pn2-kpis">
               <div><dt>Flow Maldistribution &amp; Min</dt><dd id="pipe-out-mal">—</dd></div>
               <div><dt>Max Header Velocity &amp; Re</dt><dd id="pipe-out-vel">—</dd></div>
@@ -2999,7 +3154,7 @@ def build_tool_pipe_network():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/pipe-network-dp.html",
         body,
         title="Liquid-Cooling Manifold & Pipe Network Hydraulic Solver | Periastra Workbench",
@@ -3048,7 +3203,7 @@ def build_tool_pue_water_tco():
     body = """
     <section class="tco-wrap" data-tco-tool>
       <div class="wrap">
-        <p class="tco-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · GLOBAL TCO, WUE &amp; CARBON · 8 CLIMATES</p>
+        <p class="tco-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · global TCO, WUE &amp; carbon · 8 climates</p>
         <h1 style="margin:0 0 .55rem">Global AI Data-Center PUE, WUE &amp; Carbon TCO Comparator</h1>
         <p class="lede" style="max-width:76ch">Compare 5-year total cost of ownership (CapEx + electricity + evaporative water + carbon price) for legacy air-cooled chillers vs. high-temperature direct liquid cooling across <strong>8 global climate &amp; grid-carbon hubs</strong>. Planning-level modelled comparator (<code>physical_facility_validated: false</code>).</p>
 
@@ -3101,7 +3256,7 @@ def build_tool_pue_water_tco():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/pue-water-tco.html",
         body,
         title="Global AI Data-Center PUE, WUE & Carbon TCO Comparator | Periastra Workbench",
@@ -3118,7 +3273,7 @@ def build_tool_buffer_tank():
             website=True,
             org=True,
             software=[{
-                "name": "Air-Gapped Cooling-Loop Surge Tank & 180 s Buffer Vessel Sizer",
+                "name": "Offline Cooling-Loop Surge Tank & 180 s Buffer Vessel Sizer",
                 "path": "workbench/buffer-tank-sizer.html",
                 "version": "1.0.0",
                 "category": "EngineeringApplication",
@@ -3167,7 +3322,7 @@ def build_tool_buffer_tank():
     body = """
     <section class="buf-wrap" data-buf-tool>
       <div class="wrap">
-        <p class="buf-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · LIQUID COOLING HYDRAULICS · CHILLER RIDE-THROUGH</p>
+        <p class="buf-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · liquid cooling hydraulics · chiller RIDE-through</p>
         <h1 style="margin:0 0 .55rem">Cooling-Loop Surge Tank &amp; 180 s Buffer Vessel Sizer</h1>
         <p class="lede" style="max-width:76ch">Size insulated chilled-water / PG25 thermal buffer tanks for 60–300 s generator transfer and chiller restart windows under <strong>N, N+1, and 2N</strong> topologies. Solves exact transient enthalpy capacity <code>V = Q·t / (&rho;·c<sub>p</sub>·&Delta;T·&eta;<sub>mix</sub>)</code>, ASME vessel dimensions &amp; slab loading, thermal expansion bladder sizing, and buffered vs. piping-only GPU junction coast-down trajectories locally in <code>float64</code>.</p>
 
@@ -3215,7 +3370,7 @@ def build_tool_buffer_tank():
           </div>
 
           <div class="buf-card">
-            <span id="buf-status-pill" class="of-pill is-ok">RIDE-THROUGH CERTIFIED</span>
+            <span id="buf-status-pill" class="of-pill is-ok">RIDE-through certified</span>
             <p id="buf-note" style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-2);margin:0 0 .8rem"></p>
 
             <dl class="buf-kpis">
@@ -3242,11 +3397,11 @@ def build_tool_buffer_tank():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/buffer-tank-sizer.html",
         body,
         title="Cooling-Loop Surge Tank & 180 s Buffer Vessel Sizer | Periastra Workbench",
-        description="Free air-gapped float64 cooling-loop buffer tank sizer calculating PG25/Water ride-through volume, N+1/2N ASME dimensions, slab load, expansion volume, and GPU coast-down trajectories.",
+        description="Free offline float64 cooling-loop buffer tank sizer calculating PG25/Water ride-through volume, N+1/2N ASME dimensions, slab load, expansion volume, and GPU coast-down trajectories.",
         active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
@@ -3308,7 +3463,7 @@ def build_tool_cdu_hx_ntu():
     body = """
     <section class="hx-wrap" data-hx-tool>
       <div class="wrap">
-        <p class="hx-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← COMPUTATIONAL WORKBENCH</a> · HEAT TRANSFER · COUNTER-FLOW &varepsilon;–NTU</p>
+        <p class="hx-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · HEAT transfer · counter-FLOW &varepsilon;–NTU</p>
         <h1 style="margin:0 0 .55rem">Brazed-Plate CDU Heat Exchanger &varepsilon;–NTU &amp; Fouling Margin Solver</h1>
         <p class="lede" style="max-width:76ch">Analytical counter-flow Kays–London <code>&varepsilon;(NTU, C<sub>r</sub>)</code> and LMTD formulation for secondary-to-facility liquid-cooling brazed-plate heat exchangers. Evaluates exact axial temperature distributions <code>T<sub>h</sub>(x/L)</code> and <code>T<sub>c</sub>(x/L)</code>, thermal fouling resistance degradation <code>R<sub>f</sub></code> across AISI 316L plates, approach-temperature margins, and machine-precision First-Law closure locally in <code>float64</code>.</p>
 
@@ -3359,7 +3514,7 @@ def build_tool_cdu_hx_ntu():
           </div>
 
           <div class="hx-card">
-            <span id="hx-status-pill" class="of-pill is-ok">THERMAL ENVELOPE SATISFIED</span>
+            <span id="hx-status-pill" class="of-pill is-ok">Thermal envelope satisfied</span>
             <dl class="hx-kpis">
               <div><dt>Transferred Thermal Duty</dt><dd id="hx-out-q" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Effectiveness &varepsilon; &amp; NTU</dt><dd id="hx-out-eps">—</dd></div>
@@ -3388,7 +3543,7 @@ def build_tool_cdu_hx_ntu():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/cdu-hx-ntu.html",
         body,
         title="Brazed-Plate CDU Heat Exchanger ε–NTU & Fouling Solver | Periastra Workbench",
@@ -3454,7 +3609,7 @@ def build_tool_pump_curve_vfd():
     body = """
     <section class="pmp-wrap" data-pump-tool>
       <div class="wrap">
-        <p class="pmp-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; TURBOMACHINERY &middot; AFFINITY LAWS &amp; CAVITATION</p>
+        <p class="pmp-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; Offline Workbench</a> &middot; turbomachinery &middot; affinity LAWS &amp; cavitation</p>
         <h1 style="margin:0 0 .55rem">Centrifugal CDU Pump Curve, Affinity-Law VFD &amp; Cavitation NPSH Solver</h1>
         <p class="lede" style="max-width:76ch">Analytical parallel-pump and parabolic system-resistance intersection solver applying Hydraulic Institute affinity laws (<code>Q &prop; N</code>, <code>H &prop; N&sup2;</code>, <code>P &prop; N&sup3;</code>). Quantifies VFD wire-to-water power reduction relative to constant-speed discharge throttling, Magnus–Tetens coolant vapor pressure, and Thoma <code>NPSH<sub>a</sub> &minus; NPSH<sub>r</sub></code> cavitation margins locally in <code>float64</code>.</p>
 
@@ -3508,7 +3663,7 @@ def build_tool_pump_curve_vfd():
           </div>
 
           <div class="pmp-card">
-            <span id="pmp-status-pill" class="of-pill is-ok">HYDRAULIC &amp; NPSH MARGIN CERTIFIED</span>
+            <span id="pmp-status-pill" class="of-pill is-ok">Hydraulic &amp; NPSH margin certified</span>
             <dl class="pmp-kpis">
               <div><dt>Operating Point (Q, H)</dt><dd id="pmp-out-op" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Wire Power (VFD vs Valve)</dt><dd id="pmp-out-pwr">—</dd></div>
@@ -3537,7 +3692,7 @@ def build_tool_pump_curve_vfd():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/pump-curve-vfd.html",
         body,
         title="Centrifugal CDU Pump Curve, Affinity-Law VFD & Cavitation NPSH Solver | Periastra Workbench",
@@ -3603,7 +3758,7 @@ def build_tool_thermal_tim():
     body = """
     <section class="tim-wrap" data-tim-tool>
       <div class="wrap">
-        <p class="tim-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; PACKAGING THERMOPHYSICS &middot; 3D LAPLACE SPREADING</p>
+        <p class="tim-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; Offline Workbench</a> &middot; packaging thermophysics &middot; 3D laplace spreading</p>
         <h1 style="margin:0 0 .55rem">GPU Die-to-Coolant Thermal Resistance Stack-Up &amp; 3D Laplace Spreading Solver</h1>
         <p class="lede" style="max-width:76ch">Analytical 3D rectangular Fourier-cosine separation-of-variables Laplace spreading solver (recovering exact <code>1/(h&middot;A<sub>s</sub>)</code> zero-thickness limit and Muzychka–Culham–Yovanovich continuum spreading) coupled with TIM1/TIM2 bond-line voiding, microchannel convection, and 240-sample Halton quasi-Monte Carlo <code>P<sub>50</sub>/P<sub>95</sub>/P<sub>99</sub></code> junction tolerance envelopes locally in <code>float64</code>.</p>
 
@@ -3657,7 +3812,7 @@ def build_tool_thermal_tim():
           </div>
 
           <div class="tim-card">
-            <span id="tim-status-pill" class="of-pill is-ok">STACK-UP ENVELOPE CERTIFIED</span>
+            <span id="tim-status-pill" class="of-pill is-ok">Stack-UP envelope certified</span>
             <dl class="tim-kpis">
               <div><dt>Total R<sub>j-c</sub> &amp; Nominal T<sub>j</sub></dt><dd id="tim-out-rtot" style="color:var(--px-ok)">—</dd></div>
               <div><dt>TIM2 Resistance Share</dt><dd id="tim-out-tim2">—</dd></div>
@@ -3686,7 +3841,7 @@ def build_tool_thermal_tim():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/thermal-tim-stackup.html",
         body,
         title="GPU Die-to-Coolant Thermal Resistance Stack-Up & 3D Laplace Spreading Solver | Periastra Workbench",
@@ -3752,7 +3907,7 @@ def build_tool_heat_equation_cn():
     body = """
     <section class="cn-wrap" data-cn-tool>
       <div class="wrap">
-        <p class="cn-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; NUMERICAL PDEs &middot; VON NEUMANN STABILITY</p>
+        <p class="cn-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; Offline Workbench</a> &middot; numerical PDEs &middot; VON neumann stability</p>
         <h1 style="margin:0 0 .55rem">Crank–Nicolson vs. Explicit FTCS Stability &amp; Von Neumann Spectral Solver</h1>
         <p class="lede" style="max-width:76ch">Client-side <code>float64</code> solver for <code>&part;T/&part;t = &alpha;&part;&sup2;T/&part;x&sup2;</code> comparing second-order Crank–Nicolson (<code>&theta;=0.5</code>), L<sub>0</sub>-stable Backward Euler (<code>&theta;=1.0</code>), and conditionally stable Explicit FTCS (<code>&theta;=0.0</code>) against exact analytical Fourier series across Fourier numbers <code>Fo &isin; [0.1, 2.5]</code>.</p>
 
@@ -3791,7 +3946,7 @@ def build_tool_heat_equation_cn():
           </div>
 
           <div class="cn-card">
-            <span id="cn-status-pill" class="of-pill is-warn">EXPLICIT FTCS UNSTABLE</span>
+            <span id="cn-status-pill" class="of-pill is-warn">Explicit FTCS unstable</span>
             <dl class="cn-kpis">
               <div><dt>Crank–Nicolson (L<sub>2</sub> / L<sub>&infin;</sub>)</dt><dd id="cn-out-cn" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Backward Euler (L<sub>2</sub> / L<sub>&infin;</sub>)</dt><dd id="cn-out-be">—</dd></div>
@@ -3820,7 +3975,7 @@ def build_tool_heat_equation_cn():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/heat-equation-cn.html",
         body,
         title="Crank–Nicolson vs. Explicit FTCS Stability & Von Neumann Spectral Solver | Periastra Workbench",
@@ -3886,7 +4041,7 @@ def build_tool_fvm_peclet():
     body = """
     <section class="fvm-wrap" data-fvm-tool>
       <div class="wrap">
-        <p class="fvm-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; FINITE-VOLUME CFD &middot; SCARBOROUGH &amp; TVD SCHEMES</p>
+        <p class="fvm-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; Offline Workbench</a> &middot; finite-volume CFD &middot; scarborough &amp; TVD schemes</p>
         <h1 style="margin:0 0 .55rem">1D Convection–Diffusion Finite-Volume Peclet Number &amp; TVD Limiter Laboratory</h1>
         <p class="lede" style="max-width:76ch">Client-side <code>float64</code> finite-volume solver for steady 1D convection–diffusion comparing Central Differencing (CDS), First-Order Upwind (UDS), Patankar Hybrid, and deferred-correction TVD MUSCL limiters against the exact exponential solution across grid Peclet numbers <code>Pe<sub>&Delta;</sub> = F/D</code>.</p>
 
@@ -3925,7 +4080,7 @@ def build_tool_fvm_peclet():
           </div>
 
           <div class="fvm-card">
-            <span id="fvm-status-pill" class="of-pill is-warn">|Pe_Δ| &gt; 2.0 · CDS POSITIVITY VIOLATED</span>
+            <span id="fvm-status-pill" class="of-pill is-warn">|Pe_Δ| &gt; 2.0 · CDS positivity violated</span>
             <dl class="fvm-kpis">
               <div><dt>Grid &amp; Global Peclet</dt><dd id="fvm-out-pe">—</dd></div>
               <div><dt>Central Differencing L<sub>2</sub></dt><dd id="fvm-out-cds">—</dd></div>
@@ -3954,7 +4109,7 @@ def build_tool_fvm_peclet():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/fvm-upwind-peclet.html",
         body,
         title="1D Convection–Diffusion Finite-Volume Peclet Number & TVD Limiter Laboratory | Periastra Workbench",
@@ -4020,7 +4175,7 @@ def build_tool_stefan_pcm():
     body = """
     <section class="stf-wrap" data-stf-tool>
       <div class="wrap">
-        <p class="stf-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; PHASE-CHANGE HEAT TRANSFER &middot; NEUMANN–STEFAN</p>
+        <p class="stf-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; Offline Workbench</a> &middot; phase-change HEAT transfer &middot; neumann–stefan</p>
         <h1 style="margin:0 0 .55rem">1D Neumann–Stefan Solid–Liquid Phase-Change Moving-Boundary PCM Solver</h1>
         <p class="lede" style="max-width:76ch">Client-side <code>float64</code> moving-boundary phase-change solver pairing the exact two-phase Neumann–Stefan similarity solution (<code>s(t) = 2&lambda;&radic;(&alpha;<sub>l</sub>t)</code>) against a 96-cell conservative Enthalpy-Method Finite-Volume solver across Stefan numbers <code>Ste<sub>l</sub></code> &amp; <code>Ste<sub>s</sub></code>.</p>
 
@@ -4058,7 +4213,7 @@ def build_tool_stefan_pcm():
           </div>
 
           <div class="stf-card">
-            <span id="stf-status-pill" class="of-pill is-ok">SEMI-INFINITE STEFAN REGIME</span>
+            <span id="stf-status-pill" class="of-pill is-ok">SEMI-infinite stefan regime</span>
             <dl class="stf-kpis">
               <div><dt>Neumann &lambda; &amp; Liquid Ste<sub>l</sub></dt><dd id="stf-out-lam" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Melt Front s<sub>exact</sub> vs FVM</dt><dd id="stf-out-front">—</dd></div>
@@ -4087,7 +4242,7 @@ def build_tool_stefan_pcm():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/stefan-phase-change.html",
         body,
         title="1D Neumann–Stefan Solid–Liquid Phase-Change Moving-Boundary PCM Solver | Periastra Workbench",
@@ -4153,7 +4308,7 @@ def build_tool_natural_convection():
     body = """
     <section class="nc-wrap" data-nc-tool>
       <div class="wrap">
-        <p class="nc-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; BUOYANCY THERMOPHYSICS &middot; RAYLEIGH–NUSSELT</p>
+        <p class="nc-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; Offline Workbench</a> &middot; buoyancy thermophysics &middot; rayleigh–nusselt</p>
         <h1 style="margin:0 0 .55rem">Churchill–Chu &amp; Elenbaas Natural Convection Cavity &amp; Fin-Array Solver</h1>
         <p class="lede" style="max-width:76ch">Client-side <code>float64</code> buoyancy solver unifying Churchill–Chu vertical isothermal plates across <code>Ra<sub>H</sub> &isin; [10&sup2;, 10&sup1;&sup2;]</code>, Bar-Cohen–Rohsenow / Elenbaas vertical fin-array channel optimization (pinpointing finite-thickness optimal spacing <code>S<sub>opt</sub></code>), and MacGregor–Emery enclosed fluid cavities.</p>
 
@@ -4196,7 +4351,7 @@ def build_tool_natural_convection():
           </div>
 
           <div class="nc-card">
-            <span id="nc-status-pill" class="of-pill is-ok">LAMINAR BOUNDARY LAYER</span>
+            <span id="nc-status-pill" class="of-pill is-ok">Laminar boundary layer</span>
             <dl class="nc-kpis">
               <div><dt>Churchill–Chu Plate Nu / h</dt><dd id="nc-out-cc">—</dd></div>
               <div><dt>Fin-Array Heat &amp; Resistance</dt><dd id="nc-out-qfin" style="color:var(--px-ok)">—</dd></div>
@@ -4225,7 +4380,7 @@ def build_tool_natural_convection():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/natural-convection-ra.html",
         body,
         title="Churchill–Chu & Elenbaas Natural Convection Cavity & Fin-Array Solver | Periastra Workbench",
@@ -4291,7 +4446,7 @@ def build_tool_lbm_poiseuille():
     body = """
     <section class="lbm-wrap" data-lbm-tool>
       <div class="wrap">
-        <p class="lbm-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; KINETIC CFD &middot; LATTICE BOLTZMANN D2Q9</p>
+        <p class="lbm-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; Offline Workbench</a> &middot; kinetic CFD &middot; lattice boltzmann D2Q9</p>
         <h1 style="margin:0 0 .55rem">Incompressible Lattice-Boltzmann D2Q9 BGK/TRT Poiseuille &amp; Knudsen Slip Laboratory</h1>
         <p class="lede" style="max-width:76ch">Client-side <code>float64</code> D2Q9 Guo-forced microchannel solver executing both Single-Relaxation BGK and Ginzburg Two-Relaxation-Time TRT (<code>&Lambda; = 3/16</code>) with halfway bounce-back and Maxwell specular slip against exact continuum Poiseuille flow (<code>C<sub>f</sub>&middot;Re = 24</code>).</p>
 
@@ -4323,7 +4478,7 @@ def build_tool_lbm_poiseuille():
           </div>
 
           <div class="lbm-card">
-            <span id="lbm-status-pill" class="of-pill is-ok">INCOMPRESSIBLE POISEUILLE VERIFIED</span>
+            <span id="lbm-status-pill" class="of-pill is-ok">Incompressible poiseuille verified</span>
             <dl class="lbm-kpis">
               <div><dt>D2Q9 TRT L<sub>2</sub> Error (&Lambda;=3/16)</dt><dd id="lbm-out-trt" style="color:var(--px-ok)">—</dd></div>
               <div><dt>D2Q9 BGK L<sub>2</sub> Error</dt><dd id="lbm-out-bgk">—</dd></div>
@@ -4352,7 +4507,7 @@ def build_tool_lbm_poiseuille():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/lbm-poiseuille-d2q9.html",
         body,
         title="Incompressible Lattice-Boltzmann D2Q9 BGK/TRT Poiseuille & Slip Lab | Periastra Workbench",
@@ -4421,7 +4576,7 @@ def build_tool_schrodinger_splitstep():
     body = """
     <section class="qm-wrap" data-qm-tool>
       <div class="wrap">
-        <p class="qm-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; QUANTUM DYNAMICS &middot; SPLIT-OPERATOR FOURIER PROPAGATOR</p>
+        <p class="qm-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; Offline Workbench</a> &middot; quantum dynamics &middot; split-operator fourier propagator</p>
         <h1 style="margin:0 0 .55rem">1D Time-Dependent Split-Operator Fourier Schr&ouml;dinger Wavepacket &amp; Tunneling Laboratory</h1>
         <p class="lede" style="max-width:76ch">Client-side <code>float64</code> unitary Strang-split FFT quantum propagator (<code>&#8463; = m = 1</code>) resolving Gaussian wavepacket barrier tunneling, Fabry&ndash;P&eacute;rot double-barrier resonance, exact Landau&ndash;Lifshitz Eckart scattering, and coherent Glauber harmonic oscillator dynamics with unitarity <code>|&#8214;&psi;&#8214;&sup2; &minus; 1| &lt; 10⁻&sup1;&sup3;</code>.</p>
 
@@ -4466,7 +4621,7 @@ def build_tool_schrodinger_splitstep():
           </div>
 
           <div class="qm-card">
-            <span id="qm-status-pill" class="of-pill is-ok">UNITARY SPLIT-OPERATOR SCATTERING VERIFIED</span>
+            <span id="qm-status-pill" class="of-pill is-ok">Unitary split-operator scattering verified</span>
             <dl class="qm-kpis">
               <div><dt>Max Unitarity Error |&#8214;&psi;&#8214;&sup2;&minus;1|</dt><dd id="qm-out-norm" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Transmission vs Analytical</dt><dd id="qm-out-trans" style="color:var(--px-ok)">—</dd></div>
@@ -4500,7 +4655,7 @@ def build_tool_schrodinger_splitstep():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/schrodinger-splitstep.html",
         body,
         title="1D Time-Dependent Split-Operator Fourier Schrödinger Wavepacket & Tunneling Lab | Periastra Workbench",
@@ -4567,7 +4722,7 @@ def build_tool_shock_tube():
     body = """
     <section class="sod-wrap" data-sod-tool>
       <div class="wrap">
-        <p class="sod-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; COMPRESSIBLE CFD &middot; EULER RIEMANN SOLVER</p>
+        <p class="sod-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; Offline Workbench</a> &middot; compressible CFD &middot; euler riemann solver</p>
         <h1 style="margin:0 0 .55rem">1D Euler Compressible Gas Dynamics Riemann &amp; Sod Shock-Tube Solver</h1>
         <p class="lede" style="max-width:76ch">Client-side <code>float64</code> Newton&ndash;Raphson Rankine&ndash;Hugoniot exact Riemann solver paired with second-order MUSCL&ndash;Hancock HLLC (van Leer TVD) and first-order Rusanov conservative finite-volume Euler integrators resolving shocks, contacts, and Prandtl&ndash;Meyer rarefaction fans.</p>
 
@@ -4604,7 +4759,7 @@ def build_tool_shock_tube():
           </div>
 
           <div class="sod-card">
-            <span id="sod-status-pill" class="of-pill is-ok">CONSERVATIVE RIEMANN SHOCK-TUBE VERIFIED</span>
+            <span id="sod-status-pill" class="of-pill is-ok">Conservative riemann shock-TUBE verified</span>
             <dl class="sod-kpis">
               <div><dt>Exact Star State (p*, u*)</dt><dd id="sod-out-star" style="color:var(--px-ok)">—</dd></div>
               <div><dt>MUSCL-HLLC Rel. L<sub>1</sub>(&rho;)</dt><dd id="sod-out-hllc" style="color:var(--px-ok)">—</dd></div>
@@ -4639,7 +4794,7 @@ def build_tool_shock_tube():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/shock-tube-sod.html",
         body,
         title="1D Euler Compressible Gas Dynamics Riemann & Sod Shock-Tube Solver | Periastra Workbench",
@@ -4706,7 +4861,7 @@ def build_tool_fem_beam():
     body = """
     <section class="fem-wrap" data-fem-tool>
       <div class="wrap">
-        <p class="fem-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; STRUCTURAL MECHANICS &middot; HERMITE C&sup1; FEM</p>
+        <p class="fem-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; Offline Workbench</a> &middot; structural mechanics &middot; hermite C&sup1; FEM</p>
         <h1 style="margin:0 0 .55rem">1D Fourth-Order Hermite Finite-Element Euler&ndash;Bernoulli Beam &amp; Buckling Solver</h1>
         <p class="lede" style="max-width:76ch">Client-side <code>float64</code> structural finite-element solver assembling exact Hermitian cubic stiffness <code>K<sub>e</sub></code> and consistent geometric stiffness <code>K<sub>g,e</sub></code> across uniform and stepped spans, solving <code>Ku = f</code> via Cholesky decomposition and <code>K&phi; = P<sub>cr</sub>K<sub>g</sub>&phi;</code> via symmetric Jacobi eigendecomposition.</p>
 
@@ -4747,7 +4902,7 @@ def build_tool_fem_beam():
           </div>
 
           <div class="fem-card">
-            <span id="fem-status-pill" class="of-pill is-ok">HERMITE C&sup1; FEM &amp; EULER BUCKLING VERIFIED</span>
+            <span id="fem-status-pill" class="of-pill is-ok">Hermite C&sup1; FEM &amp; euler buckling verified</span>
             <dl class="fem-kpis">
               <div><dt>Max Static Deflection w<sub>max</sub></dt><dd id="fem-out-w" style="color:var(--px-ok)">—</dd></div>
               <div><dt>1st Buckling Load P<sub>cr,1</sub></dt><dd id="fem-out-pcr" style="color:var(--px-ok)">—</dd></div>
@@ -4782,7 +4937,7 @@ def build_tool_fem_beam():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/fem-euler-bernoulli.html",
         body,
         title="1D Fourth-Order Hermite Finite-Element Euler-Bernoulli Beam & Buckling Solver | Periastra Workbench",
@@ -4799,11 +4954,11 @@ def build_tool_adjoint_coldplate():
             website=True,
             org=True,
             software=[{
-                "name": "Live 60 FPS Differentiable Adjoint Topology Optimizer for AI Chip Cold Plates",
+                "name": "Differentiable Adjoint Topology Optimizer for AI Chip Cold Plates",
                 "path": "workbench/adjoint-coldplate-topo.html",
                 "version": "1.0.0",
                 "category": "EngineeringApplication",
-                "description": "Client-side float64 coupled 2D Darcy-Brinkman fluid-thermal FVM solver with exact reverse-mode discrete adjoint gradients evolving organic microchannel cooling topologies live at 60 FPS with RK4 streamlines and split-curtain parallel-fin comparison.",
+                "description": "Client-side float64 coupled 2D Darcy-Brinkman fluid-thermal FVM solver with exact reverse-mode discrete adjoint gradients evolving organic microchannel cooling topologies live in real time with RK4 streamlines and split-curtain parallel-fin comparison.",
                 "languages": ["JavaScript"],
             }],
         )
@@ -4851,7 +5006,7 @@ def build_tool_adjoint_coldplate():
     body = """
     <section class="adj-wrap" data-adj-tool>
       <div class="wrap">
-        <p class="adj-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; DIFFERENTIABLE MULTIPHYSICS &middot; DISCRETE REVERSE-MODE ADJOINT CHT</p>
+        <p class="adj-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; Offline Workbench</a> &middot; differentiable multiphysics &middot; discrete reverse-MODE adjoint CHT</p>
         <h1 style="margin:0 0 .55rem">Live Differentiable Adjoint Topology Optimizer for 1.4 kW AI Chip Cold Plates</h1>
         <p class="lede" style="max-width:78ch">Real-time browser <code>float64</code> coupled 2D Darcy&ndash;Brinkman fluid flow and upwind advection&ndash;diffusion conjugate heat transfer (<code>22&times;22</code> exact banded-LU FVM) differentiated via <strong>exact reverse-mode discrete adjoints</strong> (<code>&nabla;<sub>&gamma;</sub>J = &minus;&lambda;<sub>T</sub><sup>T</sup>&part;R<sub>T</sub>/&part;&gamma; &minus; &lambda;<sub>p</sub><sup>T</sup>&part;R<sub>p</sub>/&part;&gamma;</code>) to evolve branching cooling manifolds against straight parallel microchannels at identical <code>&Delta;P</code> and copper budget.</p>
 
@@ -4892,7 +5047,7 @@ def build_tool_adjoint_coldplate():
           </div>
 
           <div class="adj-card">
-            <span id="adj-status-pill" class="of-pill is-ok">LIVE ADJOINT OPTIMIZATION RUNNING</span>
+            <span id="adj-status-pill" class="of-pill is-ok">LIVE adjoint optimization running</span>
             <dl class="adj-kpis">
               <div><dt>Adjoint Peak T<sub>j,max</sub></dt><dd id="adj-out-topt" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Parallel-Fin Baseline T<sub>j,max</sub></dt><dd id="adj-out-tpar">—</dd></div>
@@ -4909,7 +5064,7 @@ def build_tool_adjoint_coldplate():
             </div>
 
             <div class="adj-cv-wrap">
-              <canvas id="adj-cv" width="720" height="330" role="img" aria-label="Interactive 60 FPS differentiable adjoint cold-plate topology optimizer with draggable gold split-curtain comparing adjoint-optimized organic cooling channels and RK4 streamlines on the left against straight parallel microchannels on the right, plus live convergence curve"></canvas>
+              <canvas id="adj-cv" width="720" height="330" role="img" aria-label="Interactive differentiable adjoint cold-plate topology optimiser with draggable split-curtain comparing adjoint-optimized cooling channels and RK4 flow paths on the left against straight parallel microchannels on the right, plus convergence curve"></canvas>
             </div>
             <div id="adj-probe" class="adj-probe">Hover over the cold plate to probe local porosity &gamma;, T<sub>opt</sub> vs. T<sub>par</sub>, pressure p, velocity |u|, and exact adjoint sensitivity &part;J/&part;&gamma;.</div>
             <div id="adj-fd-readout" class="adj-fd">Exact Reverse-Mode Discrete Adjoint active (click &ldquo;Verify Adjoint vs FD&rdquo; to execute live in-browser central finite-difference parity check).</div>
@@ -4929,11 +5084,11 @@ def build_tool_adjoint_coldplate():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/adjoint-coldplate-topo.html",
         body,
-        title="Live 60 FPS Differentiable Adjoint Cold-Plate Topology Optimizer | Periastra Workbench",
-        description="Browser-native float64 coupled Darcy-Brinkman fluid-thermal FVM solver with exact reverse-mode discrete adjoint gradients evolving organic AI chip microchannels live at 60 FPS.",
+        title="Differentiable Adjoint Cold-Plate Topology Optimizer | Periastra Workbench",
+        description="Browser-native float64 coupled Darcy-Brinkman fluid-thermal FVM solver with exact reverse-mode discrete adjoint gradients evolving organic AI chip microchannels live in real time.",
         active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
@@ -4996,7 +5151,7 @@ def build_tool_kerr_raytracer():
     body = """
     <section class="kerr-wrap" data-kerr-tool>
       <div class="wrap">
-        <p class="kerr-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; GENERAL RELATIVITY &middot; BOYER&ndash;LINDQUIST KERR GEODESIC RAYTRACER</p>
+        <p class="kerr-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; Offline Workbench</a> &middot; general relativity &middot; boyer&ndash;lindquist KERR geodesic raytracer</p>
         <h1 style="margin:0 0 .55rem">Real-Time Kerr Black Hole Geodesic Raytracer, n=1 Photon Subring &amp; EHT Interferometer</h1>
         <p class="lede" style="max-width:78ch">Client-side <code>float64</code> Mino-time RK4 null geodesic integrator (<code>24,336</code> rays per solve, <code>G = c = M = 1</code>) rendering relativistic Cunningham Doppler-beamed Keplerian plasma, isolated <code>n &ge; 1</code> demagnified photon subrings, exact Bardeen (1973) analytical critical shadow curves, and live 230 GHz Event Horizon Telescope Van Cittert&ndash;Zernike visibility fringes.</p>
 
@@ -5031,7 +5186,7 @@ def build_tool_kerr_raytracer():
           </div>
 
           <div class="kerr-card">
-            <span id="kerr-status-pill" class="of-pill is-ok">BOYER&ndash;LINDQUIST NULL GEODESICS &amp; BARDEEN CURVE VERIFIED</span>
+            <span id="kerr-status-pill" class="of-pill is-ok">Boyer&ndash;lindquist NULL geodesics &amp; bardeen curve verified</span>
             <dl class="kerr-kpis">
               <div><dt>Horizon r<sub>+</sub> / Prograde r<sub>ISCO</sub></dt><dd id="kerr-out-horiz" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Bardeen Shadow [&alpha;<sub>min</sub>, &alpha;<sub>max</sub>]</dt><dd id="kerr-out-shadow" style="color:var(--px-ok)">—</dd></div>
@@ -5068,7 +5223,7 @@ def build_tool_kerr_raytracer():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/kerr-shadow-raytracer.html",
         body,
         title="Real-Time Kerr Black Hole Geodesic Raytracer & EHT Fringe Interferometer | Periastra Workbench",
@@ -5137,7 +5292,7 @@ def build_tool_hbm4_bifurcation():
     body = """
     <section class="hbm2-wrap" data-hbm2-tool>
       <div class="wrap">
-        <p class="hbm2-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; NONLINEAR DYNAMICS &middot; KELLER BIFURCATION &amp; IFT</p>
+        <p class="hbm2-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; Offline Workbench</a> &middot; nonlinear dynamics &middot; keller bifurcation &amp; IFT</p>
         <h1 style="margin:0 0 .55rem">Live 32-Hi HBM4 Saddle-Node Bifurcation &amp; Implicit Function Theorem Fold-Sensitivity Engine</h1>
         <p class="lede" style="max-width:78ch">Real-time browser <code>float64</code> Keller bordered pseudo-arclength continuation engine tracing both stable and unstable equilibrium branches through the exact saddle-node thermal runaway fold (<code>det(J<sub>T</sub>) = 0</code>) under Arrhenius subthreshold leakage and JEDEC <code>2<sup>&Delta;T/10</sup></code> DRAM refresh, extracting exact Implicit Function Theorem fold sensitivities <code>&part;Q<sub>crit</sub>/&part;R<sub>TSV</sub></code> and <code>&part;Q<sub>crit</sub>/&part;R<sub>TIM</sub></code> with live 3D TSV visualization.</p>
 
@@ -5176,7 +5331,7 @@ def build_tool_hbm4_bifurcation():
           </div>
 
           <div class="hbm2-card">
-            <span id="hbm2-status-pill" class="of-pill is-ok">KELLER S-CURVE &amp; SADDLE-NODE IFT VERIFIED</span>
+            <span id="hbm2-status-pill" class="of-pill is-ok">Keller S-curve &amp; saddle-NODE IFT verified</span>
             <dl class="hbm2-kpis">
               <div><dt>Exact Fold Critical Q<sub>crit</sub></dt><dd id="hbm2-out-qcrit" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Nullvector ||J<sub>T</sub>w||<sub>&infin;</sub></dt><dd id="hbm2-out-null" style="color:var(--px-ok)">—</dd></div>
@@ -5216,7 +5371,7 @@ def build_tool_hbm4_bifurcation():
       </div>
     </section>"""
 
-    page(
+    _wb_page(
         "workbench/hbm4-bifurcation-lab.html",
         body,
         title="Live 32-Hi HBM4 Saddle-Node Bifurcation & IFT Fold-Sensitivity Engine | Periastra Workbench",

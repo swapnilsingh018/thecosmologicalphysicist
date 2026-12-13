@@ -1,4 +1,4 @@
-/* Periastra Air-Gapped Split-Conformal Uncertainty & OOD Coverage Calibrator (v1.0)
+/* Periastra Offline Split-Conformal Uncertainty & OOD Coverage Calibrator (v1.0)
  * 100% browser-local float64 — computes exact finite-sample split-conformal quantiles
  * q_{1-alpha} = s_{(ceil((n_cal + 1)*(1 - alpha)))}, empirical coverage curve across
  * alpha in [0.01, 0.25], Two-Sample KS & residual-shift OOD alerts, LaTeX booktabs table,

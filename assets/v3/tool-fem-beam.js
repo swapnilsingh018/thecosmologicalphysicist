@@ -469,7 +469,7 @@
 
     ctx.fillStyle = "#f4be57";
     ctx.font = "600 10.5px ui-monospace, monospace";
-    ctx.fillText("Deflection w(x) [teal] & Mode φ₁ [gold]", 40, 18);
+    ctx.fillText("Deflection w(x) [teal] & Mode φ₁ [amber]", 40, 18);
     ctx.fillStyle = "#b5aca0";
     ctx.font = "10px ui-monospace, monospace";
     ctx.fillText("x=0", 40, H - 14);
@@ -497,7 +497,7 @@
       xs.forEach(function (x, i) { if (i === 0) ctx.moveTo(px2(x), pyM(sim.phi2Arr[i])); else ctx.lineTo(px2(x), pyM(sim.phi2Arr[i])); });
       ctx.stroke(); ctx.setLineDash([]);
       ctx.fillStyle = "#f4be57"; ctx.font = "600 10.5px ui-monospace, monospace";
-      ctx.fillText("Buckling Eigenmodes φ₁ (gold) & φ₂ (teal)", p2X, 18);
+      ctx.fillText("Buckling Eigenmodes φ₁ (amber) & φ₂ (teal)", p2X, 18);
     } else {
       var arr = rightPlot === "shear" ? sim.vArr : sim.mArr;
       var peak = 1e-6;

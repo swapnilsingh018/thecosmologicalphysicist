@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Cooling-Loop Surge Tank &amp; 180 s Buffer Vessel Sizer | Periastra Workbench</title>
-  <meta name="description" content="Free air-gapped float64 cooling-loop buffer tank sizer calculating PG25/Water ride-through volume, N+1/2N ASME dimensions, slab load, expansion volume, and GPU coast-down trajectories.">
+  <title>Cooling-loop surge tank and buffer sizer | Periastra Workbench</title>
+  <meta name="description" content="Free offline float64 cooling-loop buffer tank sizer calculating PG25/Water ride-through volume, N+1/2N ASME dimensions, slab load, expansion volume, and GPU coast-down trajectories.">
   <meta name="author" content="Swapnil Kumar Singh">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#070606">
@@ -13,17 +13,17 @@
   <link rel="canonical" href="https://www.swapnilsingh.co.in/workbench/buffer-tank-sizer.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Swapnil Kumar Singh">
-  <meta property="og:title" content="Cooling-Loop Surge Tank &amp; 180 s Buffer Vessel Sizer | Periastra Workbench">
-  <meta property="og:description" content="Free air-gapped float64 cooling-loop buffer tank sizer calculating PG25/Water ride-through volume, N+1/2N ASME dimensions, slab load, expansion volume, and GPU coast-down trajectories.">
+  <meta property="og:title" content="Cooling-loop surge tank and buffer sizer | Periastra Workbench">
+  <meta property="og:description" content="Free offline float64 cooling-loop buffer tank sizer calculating PG25/Water ride-through volume, N+1/2N ASME dimensions, slab load, expansion volume, and GPU coast-down trajectories.">
   <meta property="og:url" content="https://www.swapnilsingh.co.in/workbench/buffer-tank-sizer.html">
   <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Cooling-Loop Surge Tank &amp; 180 s Buffer Vessel Sizer | Periastra Workbench">
+  <meta property="og:image:alt" content="Cooling-loop surge tank and buffer sizer | Periastra Workbench">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Cooling-Loop Surge Tank &amp; 180 s Buffer Vessel Sizer | Periastra Workbench">
-  <meta name="twitter:description" content="Free air-gapped float64 cooling-loop buffer tank sizer calculating PG25/Water ride-through volume, N+1/2N ASME dimensions, slab load, expansion volume, and GPU coast-down trajectories.">
+  <meta name="twitter:title" content="Cooling-loop surge tank and buffer sizer | Periastra Workbench">
+  <meta name="twitter:description" content="Free offline float64 cooling-loop buffer tank sizer calculating PG25/Water ride-through volume, N+1/2N ASME dimensions, slab load, expansion volume, and GPU coast-down trajectories.">
   <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
   <link rel="me" href="https://inspirehep.net/authors/2052015">
   <link rel="me" href="https://orcid.org/0000-0003-1317-4563">
@@ -44,8 +44,8 @@
   <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
   <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
   <script defer src="../assets/v3/inspire.js?v=81a2a0b2"></script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/workbench/buffer-tank-sizer.html#software", "name": "Air-Gapped Cooling-Loop Surge Tank & 180 s Buffer Vessel Sizer", "description": "Zero-upload browser float64 transient enthalpy capacity sizer calculating insulated PG25/Water buffer tank volume, N+1/2N ASME vessel dimensions, slab loading, expansion volume, and 0-300 s GPU junction coast-down trajectories.", "url": "https://www.swapnilsingh.co.in/workbench/buffer-tank-sizer.html", "applicationCategory": "EngineeringApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "1.0.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
-  <script defer src="../assets/v3/tool-buffer-tank.js?v=ed67afe7"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Cooling-loop surge tank and buffer sizer", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/workbench/buffer-tank-sizer.html#software", "name": "Offline Cooling-Loop Surge Tank & 180 s Buffer Vessel Sizer", "description": "Zero-upload browser float64 transient enthalpy capacity sizer calculating insulated PG25/Water buffer tank volume, N+1/2N ASME vessel dimensions, slab loading, expansion volume, and 0-300 s GPU junction coast-down trajectories.", "url": "https://www.swapnilsingh.co.in/workbench/buffer-tank-sizer.html", "applicationCategory": "EngineeringApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "1.0.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
+  <script defer src="../assets/v3/tool-buffer-tank.js?v=91b43a4c"></script>
   <style>
     .buf-wrap { padding: 4.2rem 0 3.5rem; }
     .buf-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
@@ -95,8 +95,8 @@
   <main id="main">
     <section class="buf-wrap" data-buf-tool>
       <div class="wrap">
-        <p class="buf-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · LIQUID COOLING HYDRAULICS · CHILLER RIDE-THROUGH</p>
-        <h1 style="margin:0 0 .55rem">Cooling-Loop Surge Tank &amp; 180 s Buffer Vessel Sizer</h1>
+        <p class="buf-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · liquid cooling hydraulics · chiller RIDE-through</p>
+        <h1 style="margin:0 0 .55rem">Cooling-loop surge tank and buffer sizer</h1>
         <p class="lede" style="max-width:76ch">Size insulated chilled-water / PG25 thermal buffer tanks for 60–300 s generator transfer and chiller restart windows under <strong>N, N+1, and 2N</strong> topologies. Solves exact transient enthalpy capacity <code>V = Q·t / (&rho;·c<sub>p</sub>·&Delta;T·&eta;<sub>mix</sub>)</code>, ASME vessel dimensions &amp; slab loading, thermal expansion bladder sizing, and buffered vs. piping-only GPU junction coast-down trajectories locally in <code>float64</code>.</p>
 
         <div class="buf-presets" role="group" aria-label="Load data-center buffer tank presets">
@@ -143,7 +143,7 @@
           </div>
 
           <div class="buf-card">
-            <span id="buf-status-pill" class="of-pill is-ok">RIDE-THROUGH CERTIFIED</span>
+            <span id="buf-status-pill" class="of-pill is-ok">RIDE-through certified</span>
             <p id="buf-note" style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-2);margin:0 0 .8rem"></p>
 
             <dl class="buf-kpis">
@@ -169,6 +169,7 @@
         </div>
       </div>
     </section>
+    <section class="wrap" style="padding:0 0 2.5rem" aria-labelledby="assumptions-h"><div style="border-top:1px solid var(--px-line);padding-top:1.25rem;max-width:74ch"><h2 id="assumptions-h" style="font-size:1rem;margin:0 0 .45rem;color:var(--px-ink)">Assumptions and limits</h2><p style="font-size:.88rem;line-height:1.62;color:var(--ink-2);margin:0">Models the buffer vessel as a well-mixed 0D thermal mass (ideal stratification efficiency factor) during a constant-load chiller outage with constant PG25 or water specific heat. Omits thermal stratification plumes, piping inertia, and chiller ramp-back curves.</p></div></section>
   </main>
   <footer class="site-footer" id="contact">
     <div class="wrap top">
