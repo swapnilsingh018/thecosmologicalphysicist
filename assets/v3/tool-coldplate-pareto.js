@@ -202,7 +202,15 @@
 
   function showSelected(pt) {
     selectedPt = pt;
-    if (!pt) return;
+    if (!pt) {
+      document.getElementById("par-out-geom").textContent = "None (no feasible design under constraints)";
+      document.getElementById("par-out-rth").textContent = "N/A";
+      document.getElementById("par-out-pump").textContent = "N/A";
+      document.getElementById("par-out-tmax").textContent = "> 85 °C or > ΔP_max";
+      document.getElementById("par-out-re").textContent = "N/A";
+      drawScatter();
+      return;
+    }
     document.getElementById("par-out-geom").textContent = "w=" + pt.wUm + "µm · t_w=" + pt.twUm + "µm · H=" + pt.hMm.toFixed(1) + "mm (" + pt.nCh + " ch)";
     document.getElementById("par-out-rth").textContent = pt.rTh.toFixed(4) + " °C·cm²/W";
     document.getElementById("par-out-pump").textContent = pt.pPump.toFixed(2) + " W (" + pt.dpKpa.toFixed(1) + " kPa)";
