@@ -206,12 +206,13 @@
           m += (h / 6.0) * (k1m + 2.0 * k2m + 2.0 * k3m + k4m);
           dm += (h / 6.0) * (k1dm + 2.0 * k2dm + 2.0 * k3dm + k4dm);
 
-          // Midpoint azimuthal integration d(phi)/d(tau) = u^2 * [lam/(1-m^2) + a*(2/u - a*lam)/(1/u^2 - 2/u + a^2)]
+          // Midpoint azimuthal integration in Mino time:
+          // d(phi)/d(tau) = lam/(1-m^2) + a*(2*r - a*lam)/Delta = lam/(1-m^2) + a*(2*u - a*lam*u^2)/(1 - 2*u + a^2*u^2)
           var um = 0.5 * (uPrev + u);
           var mm = 0.5 * (mPrev + m);
           var sin2m = Math.max(1e-4, 1.0 - mm * mm);
           var delU = Math.max(1e-4, 1.0 - 2.0 * um + a2 * um * um);
-          var dphi = um * um * (lam / sin2m + (a * (2.0 * um - a * lam * um * um)) / delU);
+          var dphi = lam / sin2m + (a * (2.0 * um - a * lam * um * um)) / delU;
           phi += h * dphi;
 
           if (step > 0 && mPrev * m <= 0.0) {
@@ -271,7 +272,7 @@
   function diskEmissivity(r, phi, t, rIsco, rOut, a) {
     if (r <= 0.0 || r > rOut) return 0.0;
     var x = r / rIsco;
-    // Smooth Page-Thorne / EHT 230 GHz optically-thin synchrotron profile peaking near 1.35 * r_ISCO
+    // Illustrative emissivity profile peaking near 1.35 * r_ISCO (not exact Page-Thorne 1974)
     var innerTaper = 1.0 / (1.0 + Math.exp(-(r - rIsco * 1.03) / (0.14 * rIsco)));
     var outerTaper = Math.exp(-Math.pow(Math.max(0.0, (r - rOut * 0.72) / (rOut * 0.25)), 2));
     var radial = Math.pow(Math.max(0.4, x), -2.25) * innerTaper * outerTaper;
