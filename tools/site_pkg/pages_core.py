@@ -254,7 +254,7 @@ def build_services():
             <tbody>
               <tr data-cats="thermal">
                 <td data-label="Track &amp; License">
-                  <span class="arch-kicker">v0.6.1 · Pre-Hardware · Apache-2.0</span>
+                  <span class="arch-kicker">{COOLOPS_VER} · Pre-Hardware · Apache-2.0</span>
                   <strong><a href="coolops.html">Periastra CoolOps</a></strong>
                 </td>
                 <td data-label="Primary Buyer Problem">120–180 kW direct-liquid (PG25) AI cluster thermal twin, fault monitoring &amp; Stage 3/4 design-partner validation</td>
@@ -933,7 +933,7 @@ def build_research():
       <aside class="case-engine-box" aria-labelledby="h-research-bridge" style="margin-bottom:1.5rem">
         <span class="case-exec-kicker">From Archive to Production · Periastra Labs &amp; Advisory</span>
         <h3 id="h-research-bridge">Translate Verified Physics Theory into Production Systems</h3>
-        <p>The analytical derivations, FVM benchmarks, and Bayesian pipelines indexed above directly power Periastra CoolOps v0.6.1, Periastra PNN, Periastra RLVR, and Periastra Guard—available for custom enterprise deployment and fixed-scope R&amp;D sprints.</p>
+        <p>The analytical derivations, FVM benchmarks, and Bayesian pipelines indexed above directly power Periastra CoolOps {COOLOPS_VER}, Periastra PNN, Periastra RLVR, and Periastra Guard—available for custom enterprise deployment and fixed-scope R&amp;D sprints.</p>
         <div class="case-engine-links">
           <a href="coolops.html">Periastra CoolOps →</a>
           <a href="pnn.html">Periastra PNN →</a>
@@ -1278,7 +1278,7 @@ def build_contact():
          extra='\n  <script defer src="assets/v3/brief.js?v=' + v("assets/v3/brief.js") + '"></script>' + ld_graph() + contact_ld)
 
 def build_lab():
-    lab_cfg = json.loads((ROOT / "content/periastra_lab.json").read_text("utf8"))
+    lab_cfg = json.loads((ROOT / "content/periastra_lab.json").read_text("utf8").replace("{COOLOPS_VER}", COOLOPS_VER))
     tree_json = json.dumps(lab_cfg["tree"], ensure_ascii=False, separators=(",", ":"))
 
     tree_filters = '<button type="button" class="pl-tree-btn" data-pl-tree-filter="all" aria-pressed="true">Full Connectome</button>' + "".join(
@@ -1349,7 +1349,7 @@ def build_lab():
 
             <div class="px-telemetry">
               <dl class="px-telem-cols">
-                <div><dt>Engine</dt><dd id="px-hud-engine">Periastra CoolOps v0.9.0</dd></div>
+                <div><dt>Engine</dt><dd id="px-hud-engine">Periastra CoolOps {COOLOPS_VER}</dd></div>
                 <div><dt>1st-Law Closure</dt><dd id="px-hud-closure" style="color:#6ee7b7">1.4×10⁻¹⁶</dd></div>
                 <div><dt>Certified</dt><dd id="px-hud-cert" style="color:#6ee7b7">67.3 °C · PUE 1.07</dd></div>
                 <div><dt>Baseline</dt><dd id="px-hud-base" style="color:#fca5a5">81.9 °C · PUE 1.19</dd></div>
@@ -1710,7 +1710,7 @@ def build_privacy():
 
 
 def build_404():
-    body = """
+    body = f"""
     <div class="wrap lost">
       <p class="code" aria-hidden="true">404</p>
       <h1>There is nothing at this address.</h1>
@@ -1734,7 +1734,7 @@ def build_404():
           <li>
             <a class="flagship-item" href="/coolops.html">
               <div>
-                <div class="flagship-meta">v0.6.1 · Pre-Hardware · Apache-2.0</div>
+                <div class="flagship-meta">{COOLOPS_VER} · Pre-Hardware · Apache-2.0</div>
                 <div class="flagship-title-row"><strong>Periastra CoolOps</strong><span class="flagship-arrow" aria-hidden="true">→</span></div>
                 <p class="flagship-desc">120–180 kW PG25 liquid-cooling simulation prototype, STEP CAD, SIL OT stack &amp; 7-stage terminal roadmap.</p>
               </div>

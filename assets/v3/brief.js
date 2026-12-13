@@ -14,7 +14,7 @@
     coolops: {
       label: 'CoolOps Stage 3 Lab Rig / Read-Only Shadow Site',
       type: 'Physics-Constrained Surrogate & Digital Twin (3–6 wks)',
-      stack: 'Periastra CoolOps v0.6.1 (Read-Only Shadow), Modbus-TCP / Redfish, OpenFOAM CHT',
+      stack: 'Periastra CoolOps (Read-Only Shadow), Modbus-TCP / Redfish, OpenFOAM CHT',
       budget: 'To scope on call',
       timeline: 'Immediate (within 2 weeks)',
       nda: 'Yes — before sharing technical files',

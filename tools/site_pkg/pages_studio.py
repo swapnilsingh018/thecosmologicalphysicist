@@ -288,7 +288,7 @@ def build_studio():
                   </dl>
                   <div class="st-telem-foot">
                     <p id="st-probe-bar" class="st-probe" aria-live="polite">Hover 3D field to probe Projected vs. Baseline · Drag split curtain to compare</p>
-                    <span id="st-active-engine" class="st-engine-tag">Periastra CoolOps v0.9.0 · 120 kW PG25 CHT</span>
+                    <span id="st-active-engine" class="st-engine-tag">Periastra CoolOps {COOLOPS_VER} · 120 kW PG25 CHT</span>
                   </div>
                 </div>
 
@@ -1386,10 +1386,10 @@ def build_tool_bms_auditor():
   </style>"""
     )
 
-    body = """
+    body = f"""
     <section class="bms-wrap" data-bms-auditor>
       <div class="wrap">
-        <p class="bms-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · periastra coolops v0.8.0 · READ-ONLY advisory</p>
+        <p class="bms-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · periastra coolops {COOLOPS_VER} · READ-ONLY advisory</p>
         <h1 style="margin:0 0 .55rem">BMS &amp; Liquid-Cooling First-Law Conservation &amp; Fouling Diagnostics</h1>
         <p class="lede" style="max-width:76ch">Load a local direct-liquid-cooling rack CSV (or inspect 5 built-in <code>Periastra CoolOps</code> scenarios) to verify PG25 First-Law enthalpy closure <code>Q_cool = &dot;m c_p &Delta;T</code> vs. <code>P_IT</code>, live Alduchov–Eskridge dew-point margins, swapped RTDs, frozen sensors, flow loss, &deg;F/bar unit corruption, and Theil–Sen <strong>Days-to-Thermal-Wall</strong> RUL. 100% browser-local <code>float64</code> — zero server upload; <code>physical_facility_validated: false</code>.</p>
 
@@ -2058,7 +2058,7 @@ def build_diligence():
           <article class="dd-card">
             <div>
               <span class="dd-tag">AI data-center cooling · Pre-hardware (physical_facility_validated: false)</span>
-              <h2>Periastra CoolOps (v0.6.1 GitHub · v0.9.0 Stage 1–6 Engine)</h2>
+              <h2>Periastra CoolOps ({COOLOPS_VER} Stage 1–6 Engine)</h2>
               <p>Zero-dependency liquid-cooling digital twin, 10-fault diagnosis, calibrated split-conformal CBF safety filter, read-only Modbus-TCP/Redfish adapters, zero-write Stage 3 <code>ShadowModeDaemon</code>, and 10/10 Stage 6 SIL failover drills. Stage 3 physical GPU/rig/site validation actively seeking design partners.</p>
             </div>
             <div>

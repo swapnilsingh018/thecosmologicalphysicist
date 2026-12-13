@@ -385,7 +385,18 @@ def main() -> int:
         style_issues.extend(_check_style_on_page(rel, parser, jsonld_strings, banned_pat))
 
         if rel == "coolops.html":
-            for req in ("v0.6.1", "physical_facility_validated: false", 'id="terminal-stage"'):
+            coolops_ver = "0.9.0"
+            pkg_dir = ROOT / "periastra-coolops"
+            if pkg_dir.exists():
+                if str(pkg_dir) not in sys.path:
+                    sys.path.insert(0, str(pkg_dir))
+                try:
+                    import periastra_coolops  # type: ignore
+                    coolops_ver = str(periastra_coolops.__version__)
+                except Exception:
+                    pass
+            expected_ver = f"v{coolops_ver}"
+            for req in (expected_ver, "physical_facility_validated: false", 'id="terminal-stage"'):
                 if req not in html:
                     issues.append(f"coolops.html: missing required CO-25 marker {req!r}")
             for banned in (
@@ -400,6 +411,8 @@ def main() -> int:
             ):
                 if banned.lower() in html.lower():
                     issues.append(f"coolops.html: CO-25 banned overstated/stale claim found: {banned!r}")
+        if "pip install periastra-pnn" in html.lower():
+            issues.append(f"{rel}: nonexistent PyPI install command 'pip install periastra-pnn'")
 
     if report_style:
         for line in style_issues:

@@ -339,7 +339,7 @@ def build_pnn():
         <div class="wrap">
           <div class="rlvr-sec-head">
             <h2 id="h-wf">Engineering Workflows: Python SDK to On-Premise HPC</h2>
-            <span class="rlvr-sec-tag">pip install periastra-pnn · Zero Dependencies · Optional PyTorch GPU Adapter</span>
+            <span class="rlvr-sec-tag">pip install git+https://github.com/swapnilsingh018/periastra-pnn.git · Zero Dependencies · Optional PyTorch GPU Adapter</span>
           </div>
           <p class="rlvr-intro">Choose how Periastra PNN plugs into your simulation stack — interactive Python design sweeps, localhost offline REST microservices, continuous active-learning loops, or custom OpenFOAM / ANSYS / PyTorch adapters.</p>
 

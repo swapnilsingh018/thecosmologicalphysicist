@@ -5,12 +5,30 @@ Usage:  python3 tools/build.py
 Writes every page into the repository root (and projects/), plus sitemap.xml.
 Edit the JSON in content/, then run this again. Standard library only.
 """
-import json, math, html, os
+import json, math, html, os, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 SITE = "https://www.swapnilsingh.co.in/"
 YEAR = "2026"
+
+
+def _load_coolops_version() -> str:
+    pkg_dir = ROOT / "periastra-coolops"
+    if pkg_dir.exists():
+        p_str = str(pkg_dir)
+        if p_str not in sys.path:
+            sys.path.insert(0, p_str)
+        try:
+            import periastra_coolops  # type: ignore
+            return str(periastra_coolops.__version__)
+        except Exception:
+            pass
+    return "0.9.0"
+
+
+COOLOPS_VERSION = _load_coolops_version()
+COOLOPS_VER = f"v{COOLOPS_VERSION}"
 
 profile = json.loads((ROOT / "content/profile.json").read_text("utf8"))
 pubs = json.loads((ROOT / "content/publications.json").read_text("utf8"))
@@ -593,7 +611,7 @@ def build_search_index():
         {"group": "Engineering Tools", "title": "EV 21700 4C Fast-Charge & Arrhenius SEI Runaway Simulator", "sub": "Coupled ECM R0(T) + First-Law cell heat balance + Hatchard Arrhenius SEI decomposition ODE with thermal derating & CSV export", "tag": "Tool", "href": "workbench/ev-4c-runaway.html", "keywords": "ev battery 21700 4c fast charge ecm arrhenius sei thermal runaway derating lithium ion"},
         {"group": "Engineering Tools", "title": "Multi-Orbit Symplectic vs. Euler / RK4 Kepler Propagator", "sub": "Störmer–Verlet Symplectic vs. Explicit Euler & RK4 across eccentric orbits: exact < 1e-14 angular momentum & bounded energy", "tag": "Tool", "href": "workbench/kepler-symplectic.html", "keywords": "kepler symplectic orbital propagator verlet rk4 euler hamiltonian energy drift angular momentum aerospace"},
         {"group": "Core Pages", "title": "Technical Dossier & Cryptographic Verification Suite", "sub": "Single executive URL uniting CoolOps, PNN, RLVR & Guard with live WebCrypto SHA-256 receipt verifier and direct NDA or pilot initiation", "tag": "Executive", "href": "diligence.html", "keywords": "due diligence investor executive verifier sha256 receipt coolops pnn rlvr guard nda"},
-        {"group": "Periastra Labs", "title": "Periastra CoolOps v0.6.1 — AI Cluster Liquid Cooling (Pre-Hardware)", "sub": "Pre-hardware simulation prototype (0 overheat hrs across 259 sim facilities), STEP CAD, SIL Modbus-TCP/Redfish & 7-stage terminal roadmap", "tag": "Flagship", "href": "coolops.html", "keywords": "periastra coolops v0.6.1 liquid cooling datacenter pg25 modbus redfish sil terminal stage roadmap shadow"},
+        {"group": "Periastra Labs", "title": f"Periastra CoolOps {COOLOPS_VER} — AI Cluster Liquid Cooling (Pre-Hardware)", "sub": "Pre-hardware simulation prototype (0 overheat hrs across 259 sim facilities), STEP CAD, SIL Modbus-TCP/Redfish & 7-stage terminal roadmap", "tag": "Flagship", "href": "coolops.html", "keywords": f"periastra coolops {COOLOPS_VER} liquid cooling datacenter pg25 modbus redfish sil terminal stage roadmap shadow"},
         {"group": "Periastra Labs", "title": "Periastra PNN — Certified Physics-Neural Networks", "sub": "Differentiable First-Law projection & split-conformal bounds for CFD/FEA surrogates (0/200 false clearances · 7.60e-15 error)", "tag": "Flagship", "href": "pnn.html", "keywords": "periastra pnn certified physics neural network surrogate fvm conformal quench"},
         {"group": "Periastra Labs", "title": "Periastra RLVR — Anti-Gaming Physics Verifiers", "sub": "9 parametrically infinite industrial & physics RLVR environments for TRL GRPO & Prime Intellect (0/190 hack rate)", "tag": "Flagship", "href": "rlvr.html", "keywords": "periastra rlvr grpo trl prime intellect verifiers hackbench ipt reward hacking physics hbm4 battery kepler"},
         {"group": "Periastra Labs", "title": "Periastra Guard & LawBench — Conservation-Law Runtime", "sub": "Double-precision conservation projectors, split-conformal escalation, client CPU timing suite & BYOD verifier (646 FVM runs)", "tag": "Flagship", "href": "lawbench.html", "keywords": "periastra guard lawbench conservation projector ood conformal rlvr physics certificate sha256 byod cpu benchmark"},

@@ -200,7 +200,7 @@ def build_coolops():
         ("legacy_dcim", "Legacy Static DCIM PID (22 °C)"),
         ("ashrae_warm", "Static ASHRAE Warm Rule (33 °C)"),
         ("hvac_plant_mpc", "EnergyPlus / Modelica HVAC Plant-Only MPC"),
-        ("periastra_coolops", "Periastra CoolOps v0.6.1 (Live System-ID + Bellman MPC, Simulated Plant)"),
+        ("periastra_coolops", f"Periastra CoolOps {COOLOPS_VER} (Live System-ID + Bellman MPC, Simulated Plant)"),
     ]
     cl_rows_html = []
     for key, label in cl_labels:
@@ -377,18 +377,18 @@ assert verify_certificate(econ["certificate"])[0]"""
       <section class="rlvr-hero">
         <div class="wrap rlvr-hero-grid">
           <div>
-            <p class="rlvr-kicker">Periastra Labs · v0.6.1 · Pre-Hardware Simulation Prototype · <code>physical_facility_validated: false</code> · Read-Only Default</p>
+            <p class="rlvr-kicker">Periastra Labs · {COOLOPS_VER} · Pre-Hardware Simulation Prototype · <code>physical_facility_validated: false</code> · Read-Only Default</p>
             <h1>Periastra CoolOps</h1>
-            <p class="lede">Building a live, self-diagnosing, provably safe thermal layer for 120–180 kW direct-liquid-cooled (PG25) AI halls. <strong>Validation status (Dec 2026):</strong> CoolOps v0.6.1 is a fast, zero-dependency <em>pre-hardware simulation prototype</em> (<code>~1 s</code>/rack-yr, <code>0.02%</code> energy-balance agreement, <code>0</code> overheating hours across <code>259</code> simulated facilities and <code>43,512</code> hottest-week hours, <code>0.95</code> fouling correlation, <code>0</code> server errors across <code>600</code> fuzzed API requests), paired with watertight STEP AP214 CAD (<code>149 + 120</code> solids), MAC-grid NS-CFD (<code>||&nabla;&middot;u|| = {ns['max_velocity_divergence']:.1e}</code>), and a software-in-the-loop (SIL) Modbus-TCP / Redfish / SQLite WAL stack. <strong>No real data center or physical hardware test rig has validated it yet</strong>; modelled cooling savings (<code>{dd_s['sw_only_vs_modern_dcim_cooling_savings_pct']:.2f}%</code> vs. simulated weather-reset, sensitive to unmeasured silicon leakage constants) are hypotheses gated on our <a href="#terminal-stage">7-stage validation roadmap</a>.</p>
+            <p class="lede">Building a live, self-diagnosing, provably safe thermal layer for 120–180 kW direct-liquid-cooled (PG25) AI halls. <strong>Validation status (Dec 2026):</strong> CoolOps {COOLOPS_VER} is a fast, zero-dependency <em>pre-hardware simulation prototype</em> (<code>~1 s</code>/rack-yr, <code>0.02%</code> energy-balance agreement, <code>0</code> overheating hours across <code>259</code> simulated facilities and <code>43,512</code> hottest-week hours, <code>0.95</code> fouling correlation, <code>0</code> server errors across <code>600</code> fuzzed API requests), paired with watertight STEP AP214 CAD (<code>149 + 120</code> solids), MAC-grid NS-CFD (<code>||&nabla;&middot;u|| = {ns['max_velocity_divergence']:.1e}</code>), and a software-in-the-loop (SIL) Modbus-TCP / Redfish / SQLite WAL stack. <strong>No real data center or physical hardware test rig has validated it yet</strong>; modelled cooling savings (<code>{dd_s['sw_only_vs_modern_dcim_cooling_savings_pct']:.2f}%</code> vs. simulated weather-reset, sensitive to unmeasured silicon leakage constants) are hypotheses gated on our <a href="#terminal-stage">7-stage validation roadmap</a>.</p>
             <div class="actions">
               <a class="btn btn-primary" href="#physicsx-cockpit">Launch Multiphysics Field</a>
               <a class="btn" href="#terminal-stage">7-Stage Path to Terminal Stage</a>
-              <a class="btn" href="#diligence">v0.6.1 Simulation &amp; SIL Suite</a>
+              <a class="btn" href="#diligence">{COOLOPS_VER} Simulation &amp; SIL Suite</a>
               <a class="btn" href="#cad-cfd">3D CAD &amp; NS-CFD</a>
               <a class="btn" href="{gh_repo}" target="_blank" rel="noopener">GitHub (Apache-2.0)</a>
             </div>
           </div>
-          <aside class="rlvr-kpi-card" aria-label="v0.6.1 Simulation Evidence, Validation Scope, and Terminal Stage Gates">
+          <aside class="rlvr-kpi-card" aria-label="{COOLOPS_VER} Simulation Evidence, Validation Scope, and Terminal Stage Gates">
             <dl>
               <div><dt>Independent Plant Stress Test (Simulated)</dt><dd class="gold">0 Overheat Hrs · 259 Facilities · 43,512 Hottest-Wk Hrs</dd></div>
               <div><dt>Physics Core &amp; API Robustness (Simulated)</dt><dd class="gold">0.02% Energy Balance · 0.95 Fouling r · 0/600 Fuzz 5xx</dd></div>
@@ -398,7 +398,7 @@ assert verify_certificate(econ["certificate"])[0]"""
           </aside>
         </div>
       </section>
-      {_quantum_portal_bar("coolops", '<li><a href="#physicsx-cockpit">Fluid Field</a></li><li><a href="#terminal-stage">Path to Terminal Stage</a></li><li><a href="#diligence">v0.6.1 Sim &amp; SIL</a></li><li><a href="#cad-cfd">3D CAD &amp; Flow</a></li><li><a href="#software-benchmark">Policy Comparison</a></li><li><a href="#control-room">Control Room</a></li><li><a href="#matrix">140k-Hr Matrix</a></li>')}
+      {_quantum_portal_bar("coolops", f'<li><a href="#physicsx-cockpit">Fluid Field</a></li><li><a href="#terminal-stage">Path to Terminal Stage</a></li><li><a href="#diligence">{COOLOPS_VER} Sim &amp; SIL</a></li><li><a href="#cad-cfd">3D CAD &amp; Flow</a></li><li><a href="#software-benchmark">Policy Comparison</a></li><li><a href="#control-room">Control Room</a></li><li><a href="#matrix">140k-Hr Matrix</a></li>')}
 
       <section class="rlvr-sec" id="physicsx-cockpit" aria-labelledby="h-px-cockpit">
         <div class="wrap">
@@ -411,7 +411,7 @@ assert verify_certificate(econ["certificate"])[0]"""
           <div class="co-px-aura" data-px-cockpit>
             <div class="co-px-shell">
               <div class="co-px-topbar">
-                <span class="co-px-live"><span class="co-px-dot" aria-hidden="true"></span> CoolOps v0.9.0 live solver · Read-only advisory · Writes=0</span>
+                <span class="co-px-live"><span class="co-px-dot" aria-hidden="true"></span> CoolOps {COOLOPS_VER} live solver · Read-only advisory · Writes=0</span>
                 <span id="co-px-banner" class="co-px-banner is-ok">CBF safe set clear · 0 violations · Read-only advisory</span>
               </div>
 
@@ -485,12 +485,12 @@ assert verify_certificate(econ["certificate"])[0]"""
           <div class="co-dd-grid" style="margin-bottom:1.35rem">
             <div class="co-studio-card">
               <div class="co-studio-head">
-                <h3>Verified Computationally (v0.6.1 + v0.7.0 Stage 1 &amp; S2 Core)</h3>
+                <h3>Verified Computationally ({COOLOPS_VER} Stage 1 &amp; S2 Core)</h3>
                 <span class="pnn-badge is-surr">Computational gates pass</span>
               </div>
               <ul style="margin:0;padding-left:1.1rem;font-size:.83rem;line-height:1.58;color:var(--ink-2)">
                 <li><strong>Stage 1 defects resolved (<code>periastra-coolops v0.7.0</code>):</strong> <code>0/10</code> injected faults rated healthy (<code>COOLANT_FLOW_LOSS</code> &amp; <code>STUCK_SENSOR</code> named); calibration survives <code>&le;50%</code> missingness &amp; rejects <code>100%</code> of &deg;F/bar/Pa/<code>300 &deg;C</code>/missing columns; drift-aware refusal gate (&ge;90% pass within 3&sigma;, <code>100%</code> refuse at +5 &deg;C bias); <code>0</code> <code>5xx</code>/<code>2xx</code> on <code>620</code> fuzzed API requests (<code>401</code>/<code>413</code>/<code>429</code>, P99 <code>&lt;200 ms</code> at 20 clients); <code>0</code> slew &amp; <code>0</code> live dew-point breaches over <code>8,760 h</code>; HMAC-SHA256 write tokens + SQLite WAL replay/read-back; <code>97.5%</code> line coverage across all 5 safety modules (<code>22/22</code> tests).</li>
-                <li><strong>Stage 2–6 Software, Protocols &amp; Pillars A–E (<code>v0.9.0</code>):</strong> <code>0</code> overheating hours &amp; <code>99.04%</code> no-recovery 180 s pump-trip survival across <code>200</code> independent mismatch facilities; Tuckerman–Pease via product code (<code>6.41%</code> R<sub>th</sub>, <code>0.63%</code> &Delta;P error); Qu–Mudawar heated drag drop (<code>29.83%</code>, <code>0.0</code> first-law error); <code>94.0%</code> empirical 95%-conformal coverage; frozen 30-pt LHS OpenFOAM <code>chtMultiRegionFoam</code> case generator + 2D FVM CHT &amp; Roache GCI; closed-loop anti-windup PI baseline; read-only Modbus-TCP (FC03/FC04) &amp; Redfish adapters; zero-write Stage 3 <code>ShadowModeDaemon</code>; <code>10/10</code> Stage 6 SIL failover drills (&lt;10 ms rollback) + SHA-256 safety-case dossier; Pillar E federated 14-day empirical-Bayes fleet prior (<code>30/30</code> tests, <code>92%–100%</code> module coverage).</li>
+                <li><strong>Stage 2–6 Software, Protocols &amp; Pillars A–E (<code>{COOLOPS_VER}</code>):</strong> <code>0</code> overheating hours &amp; <code>99.04%</code> no-recovery 180 s pump-trip survival across <code>200</code> independent mismatch facilities; Tuckerman–Pease via product code (<code>6.41%</code> R<sub>th</sub>, <code>0.63%</code> &Delta;P error); Qu–Mudawar heated drag drop (<code>29.83%</code>, <code>0.0</code> first-law error); <code>94.0%</code> empirical 95%-conformal coverage; frozen 30-pt LHS OpenFOAM <code>chtMultiRegionFoam</code> case generator + 2D FVM CHT &amp; Roache GCI; closed-loop anti-windup PI baseline; read-only Modbus-TCP (FC03/FC04) &amp; Redfish adapters; zero-write Stage 3 <code>ShadowModeDaemon</code>; <code>10/10</code> Stage 6 SIL failover drills (&lt;10 ms rollback) + SHA-256 safety-case dossier; Pillar E federated 14-day empirical-Bayes fleet prior (<code>30/30</code> tests, <code>92%–100%</code> module coverage).</li>
               </ul>
             </div>
 
@@ -595,18 +595,18 @@ assert verify_certificate(econ["certificate"])[0]"""
       <section class="rlvr-sec" id="diligence" aria-labelledby="h-diligence">
         <div class="wrap">
           <div class="rlvr-sec-head">
-            <h2 id="h-diligence">v0.6.1 Simulation Qualification Suite, Software-in-the-Loop (SIL) OT Stack &amp; 1,000-Trial MC</h2>
-            <span class="rlvr-sec-tag">Release v0.6.1 · Simulated Pre-Hardware Suite · 14/14 Software/SIL Gates · 32/32 Unit Tests · <code>periastra-coolops qualify</code></span>
+            <h2 id="h-diligence">{COOLOPS_VER} Simulation Qualification Suite, SIL OT Stack &amp; Monte Carlo</h2>
+            <span class="rlvr-sec-tag">Release {COOLOPS_VER} · Simulated Pre-Hardware Suite · 14/14 Software/SIL Gates · 34/34 Unit Tests · <code>periastra-coolops qualify</code></span>
           </div>
           <p class="rlvr-intro"><em>All results in this section are computational software simulations (<code>physical_facility_validated: false</code>; no physical PLC or data-center hardware attached).</em> Evaluated across <code>10,000</code> simulated operating-envelope scenarios (5,000 LHS + 2,800 7-tier boundary + 2,200 stratified) with <code>0</code> simulated unsafe actuator writes, <code>99.0%</code> simulated 95% PI coverage, <code>16/16</code> simulated multi-fault cases, <code>17/17</code> telemetry + <code>8/8</code> RBAC/WAL software checks, <code>10/10</code> fail-closed overload simulations (<code>3.36 ms</code> local P99), <code>8/8</code> software-in-the-loop (SIL) Modbus-TCP interlock checks, and <code>10/10</code> executable software demos (<code>Tests A&ndash;J</code>).</p>
 
           <div class="co-dyn-shell" data-coolops-diligence-studio>
             <div class="co-studio-head" style="margin-bottom:.75rem">
-              <h3>Interactive v0.6.1 Simulation &amp; SIL Engineering Workbench (Live Float64 in Browser)</h3>
+              <h3>Interactive {COOLOPS_VER} Simulation &amp; SIL Engineering Workbench (Float64 in Browser)</h3>
               <span class="pnn-badge is-surr">5 live simulators · Zero-CDN float64 + WebCrypto SHA-256</span>
             </div>
-            <div class="co-dyn-tabs" role="tablist" aria-label="Interactive CoolOps v0.6.1 analysis labs">
-              <button type="button" role="tab" class="is-active" data-dd-tab="qual" aria-selected="true">01 · v0.6.1 Simulated 14-Gate Suite &amp; Tests A–J</button>
+            <div class="co-dyn-tabs" role="tablist" aria-label="Interactive CoolOps {COOLOPS_VER} analysis labs">
+              <button type="button" role="tab" class="is-active" data-dd-tab="qual" aria-selected="true">01 · {COOLOPS_VER} Simulated 14-Gate Suite &amp; Tests A–J</button>
               <button type="button" role="tab" data-dd-tab="ot" aria-selected="false">02 · SIL OT Fault &amp; Modbus/SQLite Lab</button>
               <button type="button" role="tab" data-dd-tab="mc" aria-selected="false">03 · 1,000-Trial Monte Carlo N+1</button>
               <button type="button" role="tab" data-dd-tab="fin" aria-selected="false">04 · Fin-Efficiency CHT vs. 3D FVM</button>
@@ -641,7 +641,7 @@ assert verify_certificate(econ["certificate"])[0]"""
                   <div class="co-dyn-cvwrap">
                     <canvas id="dd-q-cv" width="680" height="225" aria-label="10,000-case adversarial operating envelope 4-tier confidence and 7-tier boundary distribution"></canvas>
                   </div>
-                  <pre id="dd-q-log" class="co-dyn-pre" style="color:#6ee7b7">Loading signed v0.6.1 qualification evidence (SHA-256: {ql['certificate_sha256'][:16]}...)...</pre>
+                  <pre id="dd-q-log" class="co-dyn-pre" style="color:#6ee7b7">Loading signed {COOLOPS_VER} qualification evidence (SHA-256: {ql['certificate_sha256'][:16]}...)...</pre>
                 </div>
               </div>
             </div>
@@ -1279,7 +1279,7 @@ assert verify_certificate(econ["certificate"])[0]"""
             software=[{
                 "name": "Periastra CoolOps",
                 "path": "coolops.html",
-                "version": "0.6.1",
+                "version": COOLOPS_VERSION,
                 "description": "Pre-hardware liquid-cooling AI data-center digital twin prototype (physical_facility_validated: false) with watertight 3D CAD, MAC-grid NS-CFD, SIL Modbus-TCP/Redfish stack, and a 7-stage terminal validation roadmap.",
                 "languages": ["Python", "JavaScript"],
                 "sameAs": [gh_repo],
@@ -1291,8 +1291,8 @@ assert verify_certificate(econ["certificate"])[0]"""
     page(
         "coolops.html",
         body,
-        title=f"Periastra CoolOps v0.6.1 — Pre-Hardware Liquid-Cooling Digital Twin Prototype & Terminal Roadmap | {NAME}",
-        description="Periastra CoolOps v0.6.1 pre-hardware simulation prototype (physical_facility_validated: false): 0 overheating hours across 259 simulated facilities, watertight 3D CAD, MAC-grid NS-CFD, SIL OT stack, and 7-stage path to terminal real-hardware validation.",
+        title=f"Periastra CoolOps {COOLOPS_VER} — Pre-Hardware Liquid-Cooling Digital Twin Prototype & Terminal Roadmap | {NAME}",
+        description=f"Periastra CoolOps {COOLOPS_VER} pre-hardware simulation prototype (physical_facility_validated: false): 0 overheating hours across 259 simulated facilities, watertight 3D CAD, MAC-grid NS-CFD, SIL OT stack, and 7-stage path to terminal real-hardware validation.",
         active="lab",
         og_image="assets/og-periastra.png",
         extra=extra,
