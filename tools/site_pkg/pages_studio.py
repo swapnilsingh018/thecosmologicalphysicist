@@ -508,6 +508,9 @@ def build_workbench():
         ("KINETIC CFD · LATTICE BOLTZMANN", "Incompressible D2Q9 BGK/TRT Poiseuille & Knudsen Slip Laboratory", "workbench/lbm-poiseuille-d2q9.html",
          "Client-side float64 D2Q9 Lattice-Boltzmann microchannel solver comparing single-relaxation BGK against Ginzburg TRT (Λ=3/16) and Maxwell specular slip against exact Navier–Stokes Poiseuille flow (Cf·Re = 24).",
          "D2Q9 Guo Forcing · TRT Λ=3/16 · LaTeX & SHA-256"),
+        ("QUANTUM DYNAMICS · SPECTRAL", "1D Time-Dependent Split-Operator Fourier Schrödinger Wavepacket & Tunneling Laboratory", "workbench/schrodinger-splitstep.html",
+         "Pure browser float64 unitary Strang-split FFT propagator evaluating Gaussian wavepacket tunneling across rectangular, resonant double-barrier, and Eckart potentials alongside coherent harmonic oscillator Ehrenfest trajectories.",
+         "Unitary FFT |‖ψ‖²−1|<1e-13 · T(E) Analytical · LaTeX & SHA-256"),
         ("EXECUTIVE DILIGENCE", "Technical Dossier & Cryptographic Verification Suite", "diligence.html",
          "Single executive URL uniting CoolOps, PNN, RLVR, and Guard with empirical verification ledgers, live in-browser WebCrypto SHA-256 receipt verifier, downloadable packs, and direct NDA, pilot, or advisory scoping.",
          "4 Open-Source Engines · Live SHA-256 Verifier · 1-Page PDF"),
@@ -528,9 +531,9 @@ def build_workbench():
             tags.append("thermal")
         if any(k in c for k in ("cfd", "openfoam", "gci", "fvm", "finite volume", "peclet")):
             tags.append("cfd")
-        if any(k in c for k in ("sciml", "pinn", "rlvr", "conformal", "uncertainty", "pnn", "numerical pde", "crank")):
+        if any(k in c for k in ("sciml", "pinn", "rlvr", "conformal", "uncertainty", "pnn", "numerical pde", "crank", "spectral")):
             tags.append("sciml")
-        if any(k in c for k in ("fusion", "hts", "ev", "kepler", "aerospace", "automotive")):
+        if any(k in c for k in ("fusion", "hts", "ev", "kepler", "aerospace", "automotive", "quantum", "schrodinger")):
             tags.append("frontier")
         if any(k in c for k in ("studio", "diligence")):
             tags.append("exec")
@@ -4195,6 +4198,154 @@ def build_tool_lbm_poiseuille():
         body,
         title="Incompressible Lattice-Boltzmann D2Q9 BGK/TRT Poiseuille & Slip Lab | Periastra Workbench",
         description="Client-side float64 D2Q9 Lattice-Boltzmann solver comparing single-relaxation BGK and Ginzburg TRT collision operators with Maxwell specular slip against exact Navier-Stokes Poiseuille flow.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_schrodinger_splitstep():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "1D Time-Dependent Split-Operator Fourier Schrödinger Wavepacket & Tunneling Laboratory",
+                "path": "workbench/schrodinger-splitstep.html",
+                "version": "1.0.0",
+                "category": "ScientificApplication",
+                "description": "Client-side float64 unitary Strang-split FFT quantum propagator evaluating Gaussian wavepacket tunneling across rectangular, double-barrier Fabry-Perot, and Eckart potentials alongside coherent harmonic Ehrenfest dynamics.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-schrodinger-splitstep.js?v={v("assets/v3/tool-schrodinger-splitstep.js")}"></script>'
+        + """
+  <style>
+    .qm-wrap { padding: 4.2rem 0 3.5rem; }
+    .qm-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .qm-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .qm-presets button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .qm-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .qm-grid { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 920px) { .qm-grid { grid-template-columns: minmax(0, 1fr); } }
+    .qm-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .qm-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .58rem; }
+    .qm-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .67rem; color: var(--ink-2); }
+    .qm-fields input, .qm-fields select {
+      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
+      color: #fbf5eb; font-family: var(--font-mono); font-size: .78rem; width: 100%;
+    }
+    .of-pill {
+      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
+    }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .qm-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .qm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .qm-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .qm-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
+    .qm-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .78rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .qm-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .65rem; }
+    .qm-cv-wrap canvas { width: 100%; display: block; }
+    .qm-scrub-bar { display: flex; align-items: center; gap: .75rem; margin-bottom: .85rem; flex-wrap: wrap; }
+    .qm-scrub-bar input[type="range"] { flex: 1; min-width: 140px; accent-color: #f4be57; }
+    .qm-scrub-bar span { font-family: var(--font-mono); font-size: .72rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
+    .qm-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .qm-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+  </style>"""
+    )
+
+    body = """
+    <section class="qm-wrap" data-qm-tool>
+      <div class="wrap">
+        <p class="qm-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; QUANTUM DYNAMICS &middot; SPLIT-OPERATOR FOURIER PROPAGATOR</p>
+        <h1 style="margin:0 0 .55rem">1D Time-Dependent Split-Operator Fourier Schr&ouml;dinger Wavepacket &amp; Tunneling Laboratory</h1>
+        <p class="lede" style="max-width:76ch">Client-side <code>float64</code> unitary Strang-split FFT quantum propagator (<code>&#8463; = m = 1</code>) resolving Gaussian wavepacket barrier tunneling, Fabry&ndash;P&eacute;rot double-barrier resonance, exact Landau&ndash;Lifshitz Eckart scattering, and coherent Glauber harmonic oscillator dynamics with unitarity <code>|&#8214;&psi;&#8214;&sup2; &minus; 1| &lt; 10⁻&sup1;&sup3;</code>.</p>
+
+        <div class="qm-presets" role="group" aria-label="Load quantum wavepacket scattering presets">
+          <button type="button" class="is-active" data-qm-preset="rect_tunnel">Rectangular Tunneling Barrier</button>
+          <button type="button" data-qm-preset="double_res">Resonant Double Barrier (Fabry&ndash;P&eacute;rot)</button>
+          <button type="button" data-qm-preset="eckart_sech">Smooth Eckart sech&sup2; Barrier</button>
+          <button type="button" data-qm-preset="harmonic_glauber">Harmonic Oscillator Coherent State</button>
+        </div>
+
+        <div class="qm-grid">
+          <div class="qm-card">
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Hamiltonian &amp; Wavepacket Parameters (a.u.)</h2>
+            <div class="qm-fields">
+              <label style="grid-column:1/-1">Potential Profile V(x)
+                <select id="qm-kind">
+                  <option value="rect" selected>Rectangular Barrier V&#8320;</option>
+                  <option value="double">Symmetric Double Barrier (Well Gap)</option>
+                  <option value="eckart">Smooth Eckart V&#8320; sech&sup2;(x/w)</option>
+                  <option value="harmonic">Harmonic Well &frac12;&omega;&sup2;x&sup2;</option>
+                </select>
+              </label>
+              <label id="qm-wrap-v0">Barrier Height V&#8320; (Ha)<input id="qm-v0" type="number" step="0.5" min="0.5" max="25.0" value="7.5"></label>
+              <label id="qm-wrap-width">Barrier Width a / w<input id="qm-width" type="number" step="0.1" min="0.3" max="6.0" value="1.5"></label>
+              <label id="qm-wrap-gap" style="display:none">Inner Well Gap d<input id="qm-gap" type="number" step="0.1" min="0.5" max="6.0" value="1.8"></label>
+              <label id="qm-wrap-omega" style="display:none">Oscillator &omega;<input id="qm-omega" type="number" step="0.05" min="0.15" max="1.5" value="0.5"></label>
+              <label>Initial Momentum k&#8320;<input id="qm-k0" type="number" step="0.15" min="0.0" max="7.0" value="3.5"></label>
+              <label>Packet Width &sigma;&#8320;<input id="qm-sig0" type="number" step="0.1" min="0.6" max="5.0" value="2.4"></label>
+              <label>Initial Center x&#8320;<input id="qm-x0" type="number" step="1.0" min="-35.0" max="-4.0" value="-16.0"></label>
+              <label>Evolution Duration t<sub>end</sub><input id="qm-t_end" type="number" step="0.5" min="2.0" max="20.0" value="9.0"></label>
+              <label style="grid-column:1/-1">Time Step &Delta;t (Strang Split)<input id="qm-dt" type="number" step="0.001" min="0.002" max="0.04" value="0.005"></label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="qm-play">Play Time Evolution</button>
+              <button type="button" class="btn" id="qm-share-url">Copy Shareable URL</button>
+              <button type="button" class="btn" onclick="window.print()">Print / PDF Spec</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="../quantum-worlds.html">Quantum Worlds Monograph &rarr;</a>
+              <a class="btn" href="heat-equation-cn.html">Spectral Stability Lab &rarr;</a>
+            </div>
+          </div>
+
+          <div class="qm-card">
+            <span id="qm-status-pill" class="of-pill is-ok">UNITARY SPLIT-OPERATOR SCATTERING VERIFIED</span>
+            <dl class="qm-kpis">
+              <div><dt>Max Unitarity Error |&#8214;&psi;&#8214;&sup2;&minus;1|</dt><dd id="qm-out-norm" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Transmission vs Analytical</dt><dd id="qm-out-trans" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Reflected / Well Trapped</dt><dd id="qm-out-refl">—</dd></div>
+              <div><dt>Total Energy &#x27E8;H&#x27E9; &amp; Drift</dt><dd id="qm-out-energy">—</dd></div>
+              <div><dt>Active Frame Centroid &#x27E8;x&#x27E9;</dt><dd id="qm-out-pos">—</dd></div>
+              <div><dt>Spectral FFT Discretization</dt><dd id="qm-out-grid">—</dd></div>
+            </dl>
+
+            <div class="qm-cv-wrap">
+              <canvas id="qm-cv" width="680" height="290" role="img" aria-label="Dual quantum split-operator plot showing probability density |psi(x,t)|^2 with potential barrier V(x) on the left and analytical transmission spectrum T(E) or Ehrenfest trajectory on the right"></canvas>
+            </div>
+            <div class="qm-scrub-bar">
+              <label for="qm-scrub" style="font-family:var(--font-mono);font-size:.68rem;color:var(--ink-2)">Time Scrub</label>
+              <input id="qm-scrub" type="range" min="0" max="100" step="1" value="100">
+              <span id="qm-scrub-read">t = 0.00</span>
+            </div>
+
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Observable Summary (booktabs)</h2>
+            <pre id="qm-latex" class="qm-pre"></pre>
+            <div id="qm-sha" class="qm-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
+
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="qm-copy-latex">Copy LaTeX Table</button>
+              <button type="button" class="btn" id="qm-dl-csv">Download Wavefunction CSV</button>
+              <button type="button" class="btn" id="qm-dl-json">Export Verification JSON</button>
+              <a class="btn" href="../diligence.html#receipt-verifier">Verify Certificate &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/schrodinger-splitstep.html",
+        body,
+        title="1D Time-Dependent Split-Operator Fourier Schrödinger Wavepacket & Tunneling Lab | Periastra Workbench",
+        description="Client-side float64 unitary Strang-split FFT quantum propagator verifying Gaussian wavepacket barrier tunneling, double-barrier resonance, Eckart scattering, and coherent oscillator Ehrenfest dynamics.",
         active="studio",
         og_image="assets/og-periastra.png",
         extra=extra,
