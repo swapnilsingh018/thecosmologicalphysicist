@@ -1,0 +1,98 @@
+# Banned words and phrases for swapnilsingh.co.in (Section 5 of tools/autopilot-prompt.md)
+# One word or phrase per line, matched case-insensitively on word boundaries.
+# Lines starting with # are comments. Edit freely.
+
+delve
+tapestry
+testament
+realm
+landscape
+navigate
+journey
+embark
+unlock
+unleash
+harness
+empower
+elevate
+supercharge
+revolutionize
+revolutionary
+game-changing
+groundbreaking
+breakthrough
+cutting-edge
+state-of-the-art
+next-generation
+next-gen
+world-class
+best-in-class
+unrivaled
+unrivalled
+unparalleled
+unprecedented
+billion-dollar
+enterprise-grade
+production-grade
+cinema-grade
+gallery
+luxury
+obsidian
+seamless
+seamlessly
+effortless
+powerful
+blazing
+lightning-fast
+magic
+magical
+stunning
+comprehensive
+holistic
+synergy
+leverage
+utilize
+cornerstone
+pivotal
+paramount
+crucial
+vital
+meticulous
+meticulously
+intricate
+nuanced
+foster
+bolster
+streamline
+spearhead
+showcase
+dive into
+deep dive
+in today's
+in the world of
+it's worth noting
+it's important to note
+notably
+furthermore
+moreover
+in conclusion
+at its core
+more than just
+whether you're
+look no further
+rest assured
+honest
+zero-hype
+no fluff
+1-click
+one-click
+hiring room
+air-gapped
+instant
+PhysicsX
+robust
+elegant
+frontier
+gold
+60 fps
+60fps

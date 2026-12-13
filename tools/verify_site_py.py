@@ -1,4 +1,4 @@
-"""Zero-dependency Python mirror of Check site CI (links, canonicals, metadata, sitemap, A11y, actions, JSON-LD, CSS assets)."""
+"""Zero-dependency Python mirror of Check site CI (links, canonicals, metadata, sitemap, A11y, actions, JSON-LD, CSS assets, style gate)."""
 
 from __future__ import annotations
 
@@ -9,10 +9,97 @@ import re
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
+BANNED_FILE = ROOT / "tools" / "style_banned.txt"
+
+# P1 introduces the expanded style gate in report mode; P4 flips this to True (blocking).
+STYLE_GATE_BLOCKING = False
+
+ACRONYM_ALLOWLIST = {
+    "ASHRAE", "OPENFOAM", "REBCO", "MUSCL", "JEDEC", "MODBUS", "REDFISH",
+    "PYTORCH", "COMSOL", "ANSYS", "MATLAB", "PYTHON", "GITHUB", "ARXIV",
+    "ORCID", "INSPIRE", "SQLITE", "MIITS", "BMSCE", "EXOTIC", "CAPEX",
+    "IPMVP", "HTTPS", "ASCII", "LIGHTGBM", "WENO5", "SSPRK", "CHORIN",
+    "SPARC", "UNIFI", "MNRAS", "SCIML", "NVIDIA", "INTEL", "LINUX",
+    "MACOS", "WINDOWS", "DOCKER", "AP214", "EMAIL", "PHONE", "LATEX",
+    "PHOTON", "BLACK", "SCHWARZSCHILD", "WEBGL", "PKZIP", "HTML5",
+    "BYTES", "BENCH", "TRUST", "STAGE", "COOLOPS", "LAWBENCH", "HELIX",
+    "PERIASTRA", "FLORENCE", "ITALY", "INDIA", "TOKYO", "PARIS", "MILAN",
+    "WARSAW", "TAIWAN", "GITHUB", "VERCEL", "CLOUDFLARE",
+}
+
+# Tight allowlist strictly for genuine acronyms / proper technical identifiers (5+ uppercase letters)
+REAL_ACRONYMS = {
+    "ASHRAE", "OPENFOAM", "REBCO", "MUSCL", "JEDEC", "MODBUS", "REDFISH",
+    "PYTORCH", "COMSOL", "ANSYS", "MATLAB", "GITHUB", "ARXIV", "ORCID",
+    "INSPIRE", "SQLITE", "MIITS", "BMSCE", "EXOTIC", "CAPEX", "IPMVP",
+    "HTTPS", "ASCII", "LIGHTGBM", "SPARC", "MNRAS", "SCIML", "NVIDIA",
+    "INTEL", "LINUX", "MACOS", "WINDOWS", "DOCKER", "AP214", "LATEX",
+    "WEBGL", "PKZIP", "SSPRK", "ENEA", "NAOJ", "NTHU", "FRSA", "TEEP",
+    "CERN", "ITER", "JWST", "DESI", "NASA", "NIST", "IEEE", "ASME",
+    "DMTF", "SLURM", "CUDNN", "PYPI", "WASM", "SIMD", "NVL72", "GB200",
+    "GB300", "HBM3E", "MI355X", "COWOS", "NOON", "UFNO", "PINNS", "RLVR",
+    "GRPO", "PANTHEON", "DESI", "PLANCK", "EUCLID", "EHT", "VLBI", "FLRW",
+}
+
+EMOJI_RE = re.compile(
+    "["
+    "\U0001F300-\U0001F5FF"
+    "\U0001F600-\U0001F64F"
+    "\U0001F680-\U0001F6FF"
+    "\U0001F700-\U0001F77F"
+    "\U0001F780-\U0001F7FF"
+    "\U0001F800-\U0001F8FF"
+    "\U0001F900-\U0001F9FF"
+    "\U0001FA00-\U0001FAFF"
+    "\U00002600-\U000026FF"
+    "\U00002700-\U000027BF"
+    "]+",
+    flags=re.UNICODE,
+)
+
+ALLCAPS_RE = re.compile(r"\b[A-Z]{5,}\b")
+EXCLAM_RE = re.compile(r"(?<![!])!(?!=)")
+ADDITIONALLY_RE = re.compile(r"(?:^|[.?!]\s+)Additionally\b")
+NOT_JUST_BUT_RE = re.compile(r"\bnot\s+just\b[^.!?]{1,80}\bbut\b", re.I)
+
+
+def load_banned_terms() -> list[str]:
+    if not BANNED_FILE.exists():
+        return []
+    terms: list[str] = []
+    for raw in BANNED_FILE.read_text("utf8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        terms.append(line)
+    return terms
+
+
+def compile_banned_pattern(terms: list[str]) -> re.Pattern[str] | None:
+    if not terms:
+        return None
+    parts = [re.escape(t) for t in sorted(terms, key=len, reverse=True)]
+    return re.compile(r"\b(?:" + "|".join(parts) + r")\b", re.I)
+
+
+def _extract_jsonld_strings(obj, out: list[str], key: str = "") -> None:
+    skip_keys = {"@context", "@id", "@type", "url", "sameAs", "downloadUrl", "license", "image", "email", "inLanguage", "datePublished"}
+    if key in skip_keys:
+        return
+    if isinstance(obj, str):
+        s = obj.strip()
+        if s and not re.match(r"^(?:https?:|mailto:|tel:)", s, re.I):
+            out.append(s)
+    elif isinstance(obj, list):
+        for item in obj:
+            _extract_jsonld_strings(item, out, key)
+    elif isinstance(obj, dict):
+        for k, v in obj.items():
+            _extract_jsonld_strings(v, out, k)
 
 
 class _PageGateParser(HTMLParser):
-    """Collect canvas ARIA issues, <div class='actions'> button class issues, and JSON-LD payloads."""
+    """Collect canvas ARIA issues, .actions button issues, JSON-LD payloads, headings, attrs, and visible text."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
@@ -20,8 +107,15 @@ class _PageGateParser(HTMLParser):
         self._in_actions_depth = 0
         self._in_jsonld = False
         self._jsonld_buf: list[str] = []
+        self._in_title = False
+        self._title_buf: list[str] = []
+        self._heading_tag: str | None = None
+        self._heading_buf: list[str] = []
         self._skip_text_depth = 0
         self.visible_text: list[str] = []
+        self.attr_texts: list[tuple[str, str]] = []
+        self.title_text: str = ""
+        self.headings: list[tuple[str, str]] = []
         self.canvas_issues: list[str] = []
         self.action_issues: list[str] = []
         self.jsonld_blocks: list[str] = []
@@ -47,6 +141,24 @@ class _PageGateParser(HTMLParser):
         elif tag == "script" and attr_map.get("type", "").strip().lower() == "application/ld+json":
             self._in_jsonld = True
             self._jsonld_buf = []
+        elif tag == "title":
+            self._in_title = True
+            self._title_buf = []
+        elif tag in ("h1", "h2", "h3", "h4", "h5", "h6"):
+            self._heading_tag = tag
+            self._heading_buf = []
+        elif tag == "meta":
+            mname = attr_map.get("name", "").lower()
+            mprop = attr_map.get("property", "").lower()
+            content = attr_map.get("content", "").strip()
+            if content and (mname in ("description", "twitter:title", "twitter:description") or mprop in ("og:title", "og:description")):
+                self.attr_texts.append((f"meta[{mname or mprop}]", content))
+
+        for ak in ("alt", "aria-label"):
+            av = attr_map.get(ak, "").strip()
+            if av:
+                self.attr_texts.append((f"{tag}[{ak}]", av))
+
         if tag in ("script", "style", "code", "pre"):
             self._skip_text_depth += 1
 
@@ -60,19 +172,33 @@ class _PageGateParser(HTMLParser):
             self._in_jsonld = False
             self.jsonld_blocks.append("".join(self._jsonld_buf))
             self._jsonld_buf = []
+        elif tag == "title" and self._in_title:
+            self._in_title = False
+            self.title_text = "".join(self._title_buf).strip()
+            self._title_buf = []
+        elif self._heading_tag == tag:
+            htxt = " ".join("".join(self._heading_buf).split())
+            if htxt:
+                self.headings.append((tag, htxt))
+            self._heading_tag = None
+            self._heading_buf = []
 
     def handle_data(self, data: str) -> None:
         if self._in_jsonld:
             self._jsonld_buf.append(data)
-        elif self._skip_text_depth == 0 and data.strip():
-            self.visible_text.append(data.strip())
+        elif self._in_title:
+            self._title_buf.append(data)
+        else:
+            if self._heading_tag is not None:
+                self._heading_buf.append(data)
+            if self._skip_text_depth == 0 and data.strip():
+                self.visible_text.append(data.strip())
 
 
 def _check_css_assets(issues: list[str]) -> None:
     """Verify non-data CSS url(...) references exist on disk."""
     for css_path in sorted((ROOT / "assets").rglob("*.css")):
         css = css_path.read_text("utf8", errors="ignore")
-        # Strip inline data: URIs so internal SVG filter url(%23id) refs do not false-positive
         cleaned = re.sub(r'url\(["\']?data:[^)"\']*["\']?\)', "", css, flags=re.I)
         for m in re.finditer(r'url\(["\']?([^)"\']+)["\']?\)', cleaned):
             ref = m.group(1).strip()
@@ -83,8 +209,65 @@ def _check_css_assets(issues: list[str]) -> None:
                 issues.append(f"{css_path.relative_to(ROOT)}: missing CSS asset {ref}")
 
 
+def _check_style_on_page(
+    rel: str,
+    parser: _PageGateParser,
+    jsonld_strings: list[str],
+    banned_pat: re.Pattern[str] | None,
+) -> list[str]:
+    v: list[str] = []
+
+    def scan_text(where: str, text: str) -> None:
+        if banned_pat:
+            for m in banned_pat.finditer(text):
+                v.append(f"{rel}: banned term {m.group(0)!r} in {where}")
+        if EMOJI_RE.search(text):
+            v.append(f"{rel}: emoji in {where}")
+        if ADDITIONALLY_RE.search(text):
+            v.append(f"{rel}: sentence-opening 'Additionally' in {where}")
+        if NOT_JUST_BUT_RE.search(text):
+            v.append(f"{rel}: 'not just ... but' pattern in {where}")
+
+    if parser.title_text:
+        scan_text("title", parser.title_text)
+    for where, text in parser.attr_texts:
+        scan_text(where, text)
+    for text in jsonld_strings:
+        scan_text("json-ld", text)
+
+    visible_joined = " ".join(parser.visible_text)
+    scan_text("visible text", visible_joined)
+
+    # Exclamation marks in visible text
+    if EXCLAM_RE.search(visible_joined):
+        v.append(f"{rel}: exclamation mark in visible text")
+
+    # ALL-CAPS words of 5+ letters in visible text (excluding real acronyms)
+    seen_caps: set[str] = set()
+    for m in ALLCAPS_RE.finditer(visible_joined):
+        w = m.group(0)
+        if w in REAL_ACRONYMS or w in seen_caps:
+            continue
+        seen_caps.add(w)
+        v.append(f"{rel}: ALL-CAPS word {w!r} in visible text")
+
+    # Headings longer than 10 words
+    for htag, htxt in parser.headings:
+        words = [tok for tok in re.split(r"\s+", htxt) if tok and tok not in ("—", "–", "-", "·", "/", "|", "&", "×", "→", "←")]
+        if len(words) > 10:
+            v.append(f"{rel}: <{htag}> has {len(words)} words (>10): {htxt!r}")
+
+    return v
+
+
 def main() -> int:
+    report_style = "--style-report" in sys.argv
     issues: list[str] = []
+    style_issues: list[str] = []
+
+    banned_terms = load_banned_terms()
+    banned_pat = compile_banned_pattern(banned_terms)
+
     markers = [
         re.compile(pat, re.I)
         for pat in (
@@ -97,7 +280,7 @@ def main() -> int:
     ]
     html_files: list[pathlib.Path] = []
     for p in ROOT.rglob("*"):
-        if not p.is_file() or any(part.startswith(".") or part == "tools" for part in p.parts):
+        if not p.is_file() or any(part.startswith(".") or part == "tools" or part == "tests" for part in p.parts):
             continue
         if p.suffix.lower() == ".html":
             html_files.append(p)
@@ -108,8 +291,13 @@ def main() -> int:
 
     _check_css_assets(issues)
 
+    legacy_tone_pat = re.compile(
+        r"\b(honest\w*|audit\w*|1-click|zero-hype|hiring room|delve|unleash|game[- ]chang\w*|supercharge|no fluff)\b",
+        re.I,
+    )
+
     smap = (ROOT / "sitemap.xml").read_text("utf8")
-    for f in html_files:
+    for f in sorted(html_files):
         rel = str(f.relative_to(ROOT)).replace("\\", "/")
         html = f.read_text("utf8")
         is_redir = 'http-equiv="refresh"' in html
@@ -120,6 +308,11 @@ def main() -> int:
                 m = re.search(r'content="0; url=([^"#]+)', html)
                 if not m or not (f.parent / m.group(1)).exists():
                     issues.append(f"{rel}: redirect target missing")
+            if rel == "404.html":
+                p404 = _PageGateParser()
+                p404.feed(html)
+                p404.close()
+                style_issues.extend(_check_style_on_page(rel, p404, [], banned_pat))
             continue
         pub = "/" if rel == "index.html" else ("/" + rel[:-10] if rel.endswith("/index.html") else "/" + rel)
         target_url = "https://www.swapnilsingh.co.in" + pub
@@ -168,14 +361,12 @@ def main() -> int:
             issues.append(f"{rel}: {msg}")
         for msg in parser.action_issues:
             issues.append(f"{rel}: {msg}")
-        tone_pat = re.compile(
-            r"\b(honest\w*|audit\w*|1-click|zero-hype|hiring room|delve|unleash|game[- ]chang\w*|supercharge|no fluff)\b",
-            re.I,
-        )
         for chunk in parser.visible_text:
-            m_tone = tone_pat.search(chunk)
+            m_tone = legacy_tone_pat.search(chunk)
             if m_tone:
                 issues.append(f"{rel}: non-academic/informal phrasing {m_tone.group(0)!r} in visible text")
+
+        jsonld_strings: list[str] = []
         for idx, raw_ld in enumerate(parser.jsonld_blocks):
             try:
                 parsed_ld = json.loads(raw_ld)
@@ -184,6 +375,10 @@ def main() -> int:
                 continue
             if not isinstance(parsed_ld, dict) or "@context" not in parsed_ld or ("@type" not in parsed_ld and "@graph" not in parsed_ld):
                 issues.append(f"{rel}: incomplete JSON-LD #{idx + 1} keys")
+            else:
+                _extract_jsonld_strings(parsed_ld, jsonld_strings)
+
+        style_issues.extend(_check_style_on_page(rel, parser, jsonld_strings, banned_pat))
 
         if rel == "coolops.html":
             for req in ("v0.6.1", "physical_facility_validated: false", 'id="terminal-stage"'):
@@ -202,10 +397,19 @@ def main() -> int:
                 if banned.lower() in html.lower():
                     issues.append(f"coolops.html: CO-25 banned overstated/stale claim found: {banned!r}")
 
+    if report_style:
+        for line in style_issues:
+            print(line)
+        print(f"STYLE_VIOLATIONS_TOTAL: {len(style_issues)}")
+        return 0
+
+    if STYLE_GATE_BLOCKING and style_issues:
+        issues.extend(style_issues)
+
     if issues:
         print("\n".join(issues), file=sys.stderr)
         return 1
-    print(f"PASS: {len(html_files)} HTML files, canonicals, links, metadata, sitemap, canvas ARIA, .actions buttons, JSON-LD & CSS assets.")
+    print(f"PASS: {len(html_files)} HTML files, canonicals, links, metadata, sitemap, canvas ARIA, .actions buttons, JSON-LD & CSS assets (style violations: {len(style_issues)}, blocking={STYLE_GATE_BLOCKING}).")
     return 0
 
 

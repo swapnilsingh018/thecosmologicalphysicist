@@ -1,0 +1,865 @@
+# Autopilot log
+
+Format: `date | item | result (shipped / skipped / failed) | tests run | one-line reason`
+
+2026-12-13 | P1 | shipped | verify_site_py.py (96 HTML files) | Added tools/style_banned.txt and extended verify_site_py.py style gate (854 violations recorded, report mode).
+
+## P1 Style Gate Violation Report (2026-12-13)
+
+```text
+404.html: banned term 'Air-Gapped' in visible text
+404.html: ALL-CAPS word 'HELIX' in visible text
+about.html: banned term 'frontier' in visible text
+about.html: banned term 'Air-Gapped' in visible text
+about.html: ALL-CAPS word 'SARSTEM' in visible text
+about.html: ALL-CAPS word 'PLUTO' in visible text
+about.html: ALL-CAPS word 'REBOUND' in visible text
+about.html: ALL-CAPS word 'AMUSE' in visible text
+about.html: ALL-CAPS word 'COSMOS' in visible text
+about.html: ALL-CAPS word 'CHIME' in visible text
+about.html: ALL-CAPS word 'SAIFR' in visible text
+about.html: ALL-CAPS word 'UNESP' in visible text
+about.html: ALL-CAPS word 'REYES' in visible text
+about.html: ALL-CAPS word 'STARRS' in visible text
+about.html: ALL-CAPS word 'HELIX' in visible text
+about.html: <h2> has 11 words (>10): 'Working on complex thermal hardware, CFD verification, or frontier physics AI?'
+contact.html: banned term '1-click' in div[aria-label]
+contact.html: banned term 'Frontier' in visible text
+contact.html: banned term 'Frontier' in visible text
+contact.html: banned term 'Frontier' in visible text
+contact.html: banned term 'Air-Gapped' in visible text
+contact.html: ALL-CAPS word 'HELIX' in visible text
+coolops.html: banned term '60fps' in canvas[aria-label]
+coolops.html: banned term '60fps' in visible text
+coolops.html: banned term '60fps' in visible text
+coolops.html: banned term '60 FPS' in visible text
+coolops.html: banned term 'gold' in visible text
+coolops.html: banned term '60fps' in visible text
+coolops.html: banned term 'breakthrough' in visible text
+coolops.html: banned term 'Breakthrough' in visible text
+coolops.html: banned term 'Frontier' in visible text
+coolops.html: banned term 'Frontier' in visible text
+coolops.html: banned term 'Air-Gapped' in visible text
+coolops.html: banned term 'Air-Gapped' in visible text
+coolops.html: ALL-CAPS word 'COOLOPS' in visible text
+coolops.html: ALL-CAPS word 'MULTIPHYSICS' in visible text
+coolops.html: ALL-CAPS word 'SOLVER' in visible text
+coolops.html: ALL-CAPS word 'WRITES' in visible text
+coolops.html: ALL-CAPS word 'CLEAR' in visible text
+coolops.html: ALL-CAPS word 'VIOLATIONS' in visible text
+coolops.html: ALL-CAPS word 'RELIABLE' in visible text
+coolops.html: ALL-CAPS word 'COMPUTATIONAL' in visible text
+coolops.html: ALL-CAPS word 'GATES' in visible text
+coolops.html: ALL-CAPS word 'HARDWARE' in visible text
+coolops.html: ALL-CAPS word 'VALIDATION' in visible text
+coolops.html: ALL-CAPS word 'REQUIRED' in visible text
+coolops.html: ALL-CAPS word 'ACTIVE' in visible text
+coolops.html: ALL-CAPS word 'SIMULATORS' in visible text
+coolops.html: ALL-CAPS word 'WEBCRYPTO' in visible text
+coolops.html: ALL-CAPS word 'SIMULATED' in visible text
+coolops.html: ALL-CAPS word 'SOFTWARE' in visible text
+coolops.html: ALL-CAPS word 'PASSED' in visible text
+coolops.html: ALL-CAPS word 'WRITE' in visible text
+coolops.html: ALL-CAPS word 'BLOCKED' in visible text
+coolops.html: ALL-CAPS word 'IAPWS' in visible text
+coolops.html: ALL-CAPS word 'PILLAR' in visible text
+coolops.html: ALL-CAPS word 'SUBSYSTEMS' in visible text
+coolops.html: ALL-CAPS word 'VERIFIED' in visible text
+coolops.html: ALL-CAPS word 'VIEWER' in visible text
+coolops.html: ALL-CAPS word 'OPERATOR' in visible text
+coolops.html: ALL-CAPS word 'ADMIN' in visible text
+coolops.html: ALL-CAPS word 'SURVIVAL' in visible text
+coolops.html: ALL-CAPS word 'STAGING' in visible text
+coolops.html: ALL-CAPS word 'ERCOT' in visible text
+coolops.html: ALL-CAPS word 'DRIFT' in visible text
+coolops.html: ALL-CAPS word 'BREACHES' in visible text
+coolops.html: ALL-CAPS word 'DEFAULT' in visible text
+coolops.html: ALL-CAPS word 'THERMAL' in visible text
+coolops.html: ALL-CAPS word 'ENVELOPE' in visible text
+coolops.html: ALL-CAPS word 'WATER' in visible text
+coolops.html: ALL-CAPS word 'PFLOP' in visible text
+coolops.html: ALL-CAPS word 'SETPOINT' in visible text
+coolops.html: ALL-CAPS word 'SIGNED' in visible text
+coolops.html: ALL-CAPS word 'OPTIMUM' in visible text
+coolops.html: ALL-CAPS word 'SCADA' in visible text
+coolops.html: ALL-CAPS word 'HELIX' in visible text
+coolops.html: <h2> has 14 words (>10): 'Path to the Terminal Stage: Empirical Evidence Ledger, Seven Gated Stages & Five Architectural Pillars'
+coolops.html: <h3> has 14 words (>10): 'Simulated IPMVP Option B/C Economics & TCO Sensitivity (400× GB200 NVL72, ERCOT, 8,760 h — Modelled)'
+coolops.html: <h2> has 11 words (>10): 'Simulated 140,160-Hour Global Sensitivity Matrix (Legacy 22 °C Retrofit Upper-Bound Reference)'
+coolops.html: <h2> has 12 words (>10): 'Production Engineering Workflows: From 3D CAD & 8,760-Hr Evaluation to Supervisory BMS Control'
+diligence.html: banned term 'frontier' in visible text
+diligence.html: banned term '60fps' in visible text
+diligence.html: banned term 'Air-Gapped' in visible text
+diligence.html: banned term '60fps' in visible text
+diligence.html: banned term 'PhysicsX' in visible text
+diligence.html: banned term '60fps' in visible text
+diligence.html: banned term 'FRONTIER' in visible text
+diligence.html: banned term 'instant' in visible text
+diligence.html: banned term 'Air-Gapped' in visible text
+diligence.html: banned term 'Air-Gapped' in visible text
+diligence.html: ALL-CAPS word 'PERIASTRA' in visible text
+diligence.html: ALL-CAPS word 'TECHNICAL' in visible text
+diligence.html: ALL-CAPS word 'DOSSIER' in visible text
+diligence.html: ALL-CAPS word 'CRYPTOGRAPHIC' in visible text
+diligence.html: ALL-CAPS word 'VERIFICATION' in visible text
+diligence.html: ALL-CAPS word 'SUITE' in visible text
+diligence.html: ALL-CAPS word 'CENTER' in visible text
+diligence.html: ALL-CAPS word 'COOLING' in visible text
+diligence.html: ALL-CAPS word 'HARDWARE' in visible text
+diligence.html: ALL-CAPS word 'CERTIFIED' in visible text
+diligence.html: ALL-CAPS word 'LAYER' in visible text
+diligence.html: ALL-CAPS word 'FRONTIER' in visible text
+diligence.html: ALL-CAPS word 'TRAINING' in visible text
+diligence.html: ALL-CAPS word 'CONSERVATION' in visible text
+diligence.html: ALL-CAPS word 'RUNTIME' in visible text
+diligence.html: ALL-CAPS word 'VERIFIED' in visible text
+diligence.html: ALL-CAPS word 'CRYPTOGRAPHICALLY' in visible text
+diligence.html: ALL-CAPS word 'HELIX' in visible text
+essays/32-hi-hbm-thermal-runaway.html: banned term 'Air-Gapped' in visible text
+essays/32-hi-hbm-thermal-runaway.html: ALL-CAPS word 'RUNAWAY' in visible text
+essays/32-hi-hbm-thermal-runaway.html: ALL-CAPS word 'HELIX' in visible text
+essays/32-hi-hbm-thermal-runaway.html: <h1> has 14 words (>10): 'Inside a 32-Hi HBM Thermal Runaway: The Coupled Electro-Thermal Feedback AI Hardware Teams Miss'
+essays/string-compactifications-numerical-stability.html: banned term 'Frontier' in visible text
+essays/string-compactifications-numerical-stability.html: banned term 'Air-Gapped' in visible text
+essays/string-compactifications-numerical-stability.html: ALL-CAPS word 'HELIX' in visible text
+essays/string-compactifications-numerical-stability.html: <h1> has 11 words (>10): 'What String Compactifications Taught Me About Numerical Stability in Engineering Solvers'
+essays/why-neural-pdes-fail-ood.html: banned term 'Air-Gapped' in visible text
+essays/why-neural-pdes-fail-ood.html: ALL-CAPS word 'ENERGY' in visible text
+essays/why-neural-pdes-fail-ood.html: ALL-CAPS word 'VIOLATION' in visible text
+essays/why-neural-pdes-fail-ood.html: ALL-CAPS word 'CERTIFIED' in visible text
+essays/why-neural-pdes-fail-ood.html: ALL-CAPS word 'EXACT' in visible text
+essays/why-neural-pdes-fail-ood.html: ALL-CAPS word 'HELIX' in visible text
+essays/why-neural-pdes-fail-ood.html: <h1> has 13 words (>10): 'Why Pure Neural PDEs Fail Out-of-Distribution — and How Exact Conservation Laws Fix Them'
+essays.html: banned term 'Air-Gapped' in visible text
+essays.html: ALL-CAPS word 'HELIX' in visible text
+essays.html: <h3> has 13 words (>10): 'Why Pure Neural PDEs Fail Out-of-Distribution — and How Exact Conservation Laws Fix Them'
+essays.html: <h3> has 14 words (>10): 'Inside a 32-Hi HBM Thermal Runaway: The Coupled Electro-Thermal Feedback AI Hardware Teams Miss'
+essays.html: <h3> has 11 words (>10): 'What String Compactifications Taught Me About Numerical Stability in Engineering Solvers'
+fusion-mhd-ml.html: banned term '60 FPS' in visible text
+fusion-mhd-ml.html: banned term 'Air-Gapped' in visible text
+fusion-mhd-ml.html: emoji in visible text
+fusion-mhd-ml.html: exclamation mark in visible text
+fusion-mhd-ml.html: ALL-CAPS word 'HELIX' in visible text
+fusion-mhd-ml.html: ALL-CAPS word 'RAFMS' in visible text
+fusion-mhd-ml.html: ALL-CAPS word 'AUROC' in visible text
+fusion-mhd-ml.html: <h2> has 11 words (>10): '0. From First Principles: Why Magnetic Fields Break Classical Liquid-Metal Cooling'
+fusion-mhd-ml.html: <h2> has 11 words (>10): 'IV. Real-World Commercial Plant Case Study: $49.2M / yr Annual Net Profit'
+gpu-datacenter-physics.html: banned term 'Harness' in visible text
+gpu-datacenter-physics.html: banned term 'Air-Gapped' in visible text
+gpu-datacenter-physics.html: ALL-CAPS word 'AUROC' in visible text
+gpu-datacenter-physics.html: ALL-CAPS word 'HELIX' in visible text
+gpu-datacenter-physics.html: <h2> has 11 words (>10): 'I. Why Stacked AI Memory & Storage Hit a Coupled Electro-Thermal Wall'
+gpu-datacenter-physics.html: <h2> has 11 words (>10): 'V. Rigorous Verification: Analytical Darcy Check, Exact Adjoints & 3-Grid Roache GCI'
+impact.html: banned term 'Frontier' in visible text
+impact.html: banned term 'Frontier' in visible text
+impact.html: banned term 'Frontier' in visible text
+impact.html: banned term 'Frontier' in visible text
+impact.html: banned term 'frontier' in visible text
+impact.html: banned term 'Frontier' in visible text
+impact.html: banned term 'Frontier' in visible text
+impact.html: banned term 'Frontier' in visible text
+impact.html: banned term 'Frontier' in visible text
+impact.html: banned term 'frontier' in visible text
+impact.html: banned term 'Air-Gapped' in visible text
+impact.html: ALL-CAPS word 'HELIX' in visible text
+impact.html: <h2> has 11 words (>10): 'Want to measure where verified physics saves margin in your stack?'
+index.html: banned term 'Air-Gapped' in visible text
+index.html: banned term '60fps' in visible text
+index.html: banned term 'Air-Gapped' in visible text
+index.html: ALL-CAPS word 'HELIX' in visible text
+index.html: ALL-CAPS word 'SILICON' in visible text
+index.html: ALL-CAPS word 'SPLIT' in visible text
+index.html: ALL-CAPS word 'MANIFOLD' in visible text
+index.html: ALL-CAPS word 'INLET' in visible text
+index.html: ALL-CAPS word 'COPPER' in visible text
+index.html: ALL-CAPS word 'BASEPLATE' in visible text
+index.html: ALL-CAPS word 'GRADED' in visible text
+index.html: ALL-CAPS word 'MICROCHANNELS' in visible text
+index.html: <h3> has 12 words (>10): 'Mean vs. Worst-Case L∞ Error — Conserved POD Ensemble vs. Unconstrained Black-Box MLP'
+lab.html: banned term '60fps' in meta[description]
+lab.html: banned term 'air-gapped' in meta[description]
+lab.html: banned term '60fps' in meta[og:description]
+lab.html: banned term 'air-gapped' in meta[og:description]
+lab.html: banned term '60fps' in meta[twitter:description]
+lab.html: banned term 'air-gapped' in meta[twitter:description]
+lab.html: banned term '60fps' in div[aria-label]
+lab.html: banned term '60fps' in canvas[aria-label]
+lab.html: banned term 'gold' in canvas[aria-label]
+lab.html: banned term '60 FPS' in visible text
+lab.html: banned term 'Air-Gapped' in visible text
+lab.html: banned term 'air-gapped' in visible text
+lab.html: banned term 'Frontier' in visible text
+lab.html: banned term 'AIR-GAPPED' in visible text
+lab.html: banned term '60 FPS' in visible text
+lab.html: banned term 'Frontier' in visible text
+lab.html: banned term 'Frontier' in visible text
+lab.html: banned term 'Air-Gapped' in visible text
+lab.html: ALL-CAPS word 'PERIASTRA' in visible text
+lab.html: ALL-CAPS word 'ARCHITECTURE' in visible text
+lab.html: ALL-CAPS word 'INDUSTRIES' in visible text
+lab.html: ALL-CAPS word 'HELIX' in visible text
+lab.html: ALL-CAPS word 'GAPPED' in visible text
+lab.html: ALL-CAPS word 'WORKBENCH' in visible text
+lab.html: ALL-CAPS word 'SOLVERS' in visible text
+lab.html: ALL-CAPS word 'CONNECTOME' in visible text
+lab.html: ALL-CAPS word 'PORTALS' in visible text
+lab.html: ALL-CAPS word 'SUGRA' in visible text
+lab.html: ALL-CAPS word 'PRIMER' in visible text
+lab.html: <h2> has 11 words (>10): 'Periastra CoolOps v0.6.1 — Liquid-Cooling Digital Twin, 3D CAD, NS-CFD & Terminal Roadmap'
+lawbench.html: banned term 'streamline' in canvas[aria-label]
+lawbench.html: banned term 'streamline' in canvas[aria-label]
+lawbench.html: banned term 'Harness' in visible text
+lawbench.html: banned term 'air-gapped' in visible text
+lawbench.html: banned term 'Frontier' in visible text
+lawbench.html: banned term 'Air-Gapped' in visible text
+lawbench.html: ALL-CAPS word 'EXACT' in visible text
+lawbench.html: ALL-CAPS word 'CERTIFIED' in visible text
+lawbench.html: ALL-CAPS word 'ESCALATE' in visible text
+lawbench.html: ALL-CAPS word 'VERIFIED' in visible text
+lawbench.html: ALL-CAPS word 'ESCALATED' in visible text
+lawbench.html: ALL-CAPS word 'SWEEP' in visible text
+lawbench.html: ALL-CAPS word 'FORECAST' in visible text
+lawbench.html: ALL-CAPS word 'AWAITING' in visible text
+lawbench.html: ALL-CAPS word 'RECEIPT' in visible text
+lawbench.html: ALL-CAPS word 'AUROC' in visible text
+lawbench.html: ALL-CAPS word 'HELIX' in visible text
+pnn.html: banned term 'Air-Gapped' in visible text
+pnn.html: banned term 'air-gapped' in visible text
+pnn.html: banned term 'Air-Gapped' in visible text
+pnn.html: ALL-CAPS word 'HELIX' in visible text
+pnn.html: <h2> has 12 words (>10): 'Live Animated Dynamical PDE: Coupled HTS Fusion Magnet Quench & Leidenfrost Boiling Cliff'
+pnn.html: <h2> has 12 words (>10): 'Live Interactive Workbench: 2D AI Liquid Cold Plate + SHA-256 Sign-Off Receipts'
+privacy.html: banned term 'Air-Gapped' in visible text
+privacy.html: ALL-CAPS word 'HELIX' in visible text
+private.html: banned term 'Air-Gapped' in visible text
+private.html: ALL-CAPS word 'HELIX' in visible text
+projects/ammonia-hydrogen-combustion.html: banned term 'Air-Gapped' in visible text
+projects/ammonia-hydrogen-combustion.html: ALL-CAPS word 'HELIX' in visible text
+projects/asteroid-search.html: banned term 'Air-Gapped' in visible text
+projects/asteroid-search.html: ALL-CAPS word 'STARRS' in visible text
+projects/asteroid-search.html: ALL-CAPS word 'HELIX' in visible text
+projects/battery-thermal-management.html: banned term 'Air-Gapped' in visible text
+projects/battery-thermal-management.html: ALL-CAPS word 'HELIX' in visible text
+projects/bio-inspired-aeroacoustics.html: banned term 'Air-Gapped' in visible text
+projects/bio-inspired-aeroacoustics.html: ALL-CAPS word 'HELIX' in visible text
+projects/deep-space-power.html: banned term 'Air-Gapped' in visible text
+projects/deep-space-power.html: ALL-CAPS word 'HELIX' in visible text
+projects/emergent-ft-gravity.html: banned term 'Frontier' in visible text
+projects/emergent-ft-gravity.html: banned term 'Frontier' in visible text
+projects/emergent-ft-gravity.html: banned term 'Frontier' in visible text
+projects/emergent-ft-gravity.html: banned term 'Air-Gapped' in visible text
+projects/emergent-ft-gravity.html: ALL-CAPS word 'HELIX' in visible text
+projects/frb-lensing.html: banned term 'Air-Gapped' in visible text
+projects/frb-lensing.html: ALL-CAPS word 'COSMOS' in visible text
+projects/frb-lensing.html: ALL-CAPS word 'HELIX' in visible text
+projects/inflation-act-desi.html: banned term 'Frontier' in visible text
+projects/inflation-act-desi.html: banned term 'Frontier' in visible text
+projects/inflation-act-desi.html: banned term 'Frontier' in visible text
+projects/inflation-act-desi.html: banned term 'Air-Gapped' in visible text
+projects/inflation-act-desi.html: ALL-CAPS word 'HELIX' in visible text
+projects/little-red-dots.html: banned term 'Air-Gapped' in visible text
+projects/little-red-dots.html: ALL-CAPS word 'ASTRODEEP' in visible text
+projects/little-red-dots.html: ALL-CAPS word 'HELIX' in visible text
+projects/orthotic-systems.html: banned term 'Air-Gapped' in visible text
+projects/orthotic-systems.html: ALL-CAPS word 'HELIX' in visible text
+projects/pbh-sigw-bounce.html: banned term 'Frontier' in visible text
+projects/pbh-sigw-bounce.html: banned term 'Frontier' in visible text
+projects/pbh-sigw-bounce.html: banned term 'Frontier' in visible text
+projects/pbh-sigw-bounce.html: banned term 'Air-Gapped' in visible text
+projects/pbh-sigw-bounce.html: ALL-CAPS word 'HELIX' in visible text
+projects/qatar-1b.html: banned term 'Air-Gapped' in visible text
+projects/qatar-1b.html: ALL-CAPS word 'HELIX' in visible text
+projects/quantum-phase-space.html: banned term 'Frontier' in visible text
+projects/quantum-phase-space.html: banned term 'Frontier' in visible text
+projects/quantum-phase-space.html: banned term 'Frontier' in visible text
+projects/quantum-phase-space.html: banned term 'Air-Gapped' in visible text
+projects/quantum-phase-space.html: ALL-CAPS word 'HELIX' in visible text
+projects/recollapse.html: banned term 'Frontier' in visible text
+projects/recollapse.html: banned term 'Frontier' in visible text
+projects/recollapse.html: banned term 'Frontier' in visible text
+projects/recollapse.html: banned term 'Air-Gapped' in visible text
+projects/recollapse.html: ALL-CAPS word 'HELIX' in visible text
+projects/running-hubble.html: banned term 'Air-Gapped' in visible text
+projects/running-hubble.html: ALL-CAPS word 'HELIX' in visible text
+projects/satellite-servicing.html: banned term 'Air-Gapped' in visible text
+projects/satellite-servicing.html: ALL-CAPS word 'HELIX' in visible text
+projects/solar-radio-plasma.html: banned term 'Air-Gapped' in visible text
+projects/solar-radio-plasma.html: ALL-CAPS word 'HELIX' in visible text
+projects/spacetime-foundations.html: banned term 'Frontier' in visible text
+projects/spacetime-foundations.html: banned term 'Frontier' in visible text
+projects/spacetime-foundations.html: banned term 'Frontier' in visible text
+projects/spacetime-foundations.html: banned term 'Air-Gapped' in visible text
+projects/spacetime-foundations.html: ALL-CAPS word 'HELIX' in visible text
+projects/superluminous-supernovae.html: banned term 'Air-Gapped' in visible text
+projects/superluminous-supernovae.html: ALL-CAPS word 'HELIX' in visible text
+projects/thermal-digital-twin.html: banned term 'Air-Gapped' in visible text
+projects/thermal-digital-twin.html: ALL-CAPS word 'SILICON' in visible text
+projects/thermal-digital-twin.html: ALL-CAPS word 'SPLIT' in visible text
+projects/thermal-digital-twin.html: ALL-CAPS word 'MANIFOLD' in visible text
+projects/thermal-digital-twin.html: ALL-CAPS word 'INLET' in visible text
+projects/thermal-digital-twin.html: ALL-CAPS word 'COPPER' in visible text
+projects/thermal-digital-twin.html: ALL-CAPS word 'BASEPLATE' in visible text
+projects/thermal-digital-twin.html: ALL-CAPS word 'GRADED' in visible text
+projects/thermal-digital-twin.html: ALL-CAPS word 'MICROCHANNELS' in visible text
+projects/thermal-digital-twin.html: ALL-CAPS word 'HELIX' in visible text
+projects/thermal-digital-twin.html: <h3> has 12 words (>10): 'Mean vs. Worst-Case L∞ Error — Conserved POD Ensemble vs. Unconstrained Black-Box MLP'
+projects/wave-dark-matter.html: banned term 'Air-Gapped' in visible text
+projects/wave-dark-matter.html: emoji in visible text
+projects/wave-dark-matter.html: ALL-CAPS word 'HELIX' in visible text
+projects/wave-dark-matter.html: <h1> has 12 words (>10): 'Wave dark matter at cosmic dawn: what JWST galaxy counts can reveal'
+publications.html: banned term 'Air-Gapped' in visible text
+publications.html: ALL-CAPS word 'HELIX' in visible text
+quantum-cfd-ml.html: banned term 'Air-Gapped' in visible text
+quantum-cfd-ml.html: ALL-CAPS word 'AUROC' in visible text
+quantum-cfd-ml.html: ALL-CAPS word 'HELIX' in visible text
+quantum-lab.html: banned term 'Air-Gapped' in visible text
+quantum-lab.html: ALL-CAPS word 'HELIX' in visible text
+quantum-lab.html: ALL-CAPS word 'AUROC' in visible text
+quantum-lab.html: ALL-CAPS word 'ENERGY' in visible text
+quantum-lab.html: ALL-CAPS word 'VIOLATION' in visible text
+quantum-lab.html: ALL-CAPS word 'CERTIFIED' in visible text
+quantum-lab.html: ALL-CAPS word 'EXACT' in visible text
+quantum-worlds.html: banned term 'journey' in meta[description]
+quantum-worlds.html: banned term 'journey' in meta[og:description]
+quantum-worlds.html: banned term 'journey' in meta[twitter:description]
+quantum-worlds.html: banned term 'Frontier' in visible text
+quantum-worlds.html: banned term 'Frontier' in visible text
+quantum-worlds.html: banned term 'instant' in visible text
+quantum-worlds.html: banned term 'Frontier' in visible text
+quantum-worlds.html: banned term 'Frontier' in visible text
+quantum-worlds.html: banned term 'Frontier' in visible text
+quantum-worlds.html: banned term 'Air-Gapped' in visible text
+quantum-worlds.html: emoji in visible text
+quantum-worlds.html: ALL-CAPS word 'HELIX' in visible text
+research/kahler-stability-wall/index.html: emoji in visible text
+research/kahler-stability-wall/index.html: exclamation mark in visible text
+research/kahler-stability-wall/index.html: ALL-CAPS word 'BRANCH' in visible text
+research/kahler-stability-wall/index.html: ALL-CAPS word 'COORDINATE' in visible text
+research/kahler-stability-wall/index.html: ALL-CAPS word 'NORMALIZED' in visible text
+research/kahler-stability-wall/index.html: ALL-CAPS word 'SELECTED' in visible text
+research/kahler-stability-wall/index.html: ALL-CAPS word 'STRING' in visible text
+research/kahler-stability-wall/index.html: ALL-CAPS word 'COUPLING' in visible text
+research/kahler-stability-wall/index.html: ALL-CAPS word 'MINIMUM' in visible text
+research/kahler-stability-wall/index.html: ALL-CAPS word 'EXPONENT' in visible text
+research.html: banned term 'Frontier' in visible text
+research.html: banned term 'Air-Gapped' in visible text
+research.html: ALL-CAPS word 'PREPRINT' in visible text
+research.html: ALL-CAPS word 'REVIEWED' in visible text
+research.html: ALL-CAPS word 'THEORY' in visible text
+research.html: ALL-CAPS word 'OBSERVATIONAL' in visible text
+research.html: ALL-CAPS word 'ASTRODEEP' in visible text
+research.html: ALL-CAPS word 'COSMOS' in visible text
+research.html: ALL-CAPS word 'ENGINEERING' in visible text
+research.html: ALL-CAPS word 'EXPERIMENTAL' in visible text
+research.html: ALL-CAPS word 'INDUSTRY' in visible text
+research.html: ALL-CAPS word 'COMPUTATIONAL' in visible text
+research.html: ALL-CAPS word 'SOLVER' in visible text
+research.html: ALL-CAPS word 'HELIX' in visible text
+research.html: ALL-CAPS word 'TECHNICAL' in visible text
+research.html: <h3> has 12 words (>10): 'Wave dark matter at cosmic dawn: what JWST galaxy counts can reveal'
+research.html: <h3> has 13 words (>10): 'Why Pure Neural PDEs Fail Out-of-Distribution — and How Exact Conservation Laws Fix Them'
+research.html: <h3> has 14 words (>10): 'Inside a 32-Hi HBM Thermal Runaway: The Coupled Electro-Thermal Feedback AI Hardware Teams Miss'
+research.html: <h3> has 11 words (>10): 'What String Compactifications Taught Me About Numerical Stability in Engineering Solvers'
+rlvr.html: banned term 'Frontier' in visible text
+rlvr.html: banned term 'Frontier' in visible text
+rlvr.html: banned term 'Frontier' in visible text
+rlvr.html: banned term 'Frontier' in visible text
+rlvr.html: banned term 'Air-Gapped' in visible text
+rlvr.html: ALL-CAPS word 'VERIFIED' in visible text
+rlvr.html: ALL-CAPS word 'JSONL' in visible text
+rlvr.html: ALL-CAPS word 'HELIX' in visible text
+services.html: banned term 'frontier' in visible text
+services.html: banned term 'frontier' in visible text
+services.html: banned term 'Air-Gapped' in visible text
+services.html: ALL-CAPS word 'HELIX' in visible text
+studio.html: banned term '60fps' in canvas[aria-label]
+studio.html: banned term '60 FPS' in visible text
+studio.html: banned term 'gold' in visible text
+studio.html: banned term 'air-gapped' in visible text
+studio.html: banned term 'Air-Gapped' in visible text
+studio.html: banned term 'air-gapped' in visible text
+studio.html: banned term 'Air-Gapped' in visible text
+studio.html: banned term 'Frontier' in visible text
+studio.html: banned term 'AIR-GAPPED' in visible text
+studio.html: banned term '60 FPS' in visible text
+studio.html: banned term 'Frontier' in visible text
+studio.html: banned term 'Air-Gapped' in visible text
+studio.html: ALL-CAPS word 'PERIASTRA' in visible text
+studio.html: ALL-CAPS word 'STUDIO' in visible text
+studio.html: ALL-CAPS word 'ARCHITECTURE' in visible text
+studio.html: ALL-CAPS word 'INDUSTRIES' in visible text
+studio.html: ALL-CAPS word 'GAPPED' in visible text
+studio.html: ALL-CAPS word 'WORKBENCH' in visible text
+studio.html: ALL-CAPS word 'SOLVERS' in visible text
+studio.html: ALL-CAPS word 'HELIX' in visible text
+work.html: banned term 'Air-Gapped' in visible text
+work.html: ALL-CAPS word 'AUROC' in visible text
+work.html: ALL-CAPS word 'HELIX' in visible text
+work.html: <h3> has 12 words (>10): 'Wave dark matter at cosmic dawn: what JWST galaxy counts can reveal'
+workbench/adjoint-coldplate-topo.html: banned term '60 FPS' in title
+workbench/adjoint-coldplate-topo.html: banned term '60 FPS' in meta[description]
+workbench/adjoint-coldplate-topo.html: banned term '60 FPS' in meta[og:title]
+workbench/adjoint-coldplate-topo.html: banned term '60 FPS' in meta[og:description]
+workbench/adjoint-coldplate-topo.html: banned term '60 FPS' in meta[twitter:title]
+workbench/adjoint-coldplate-topo.html: banned term '60 FPS' in meta[twitter:description]
+workbench/adjoint-coldplate-topo.html: banned term '60 FPS' in canvas[aria-label]
+workbench/adjoint-coldplate-topo.html: banned term 'gold' in canvas[aria-label]
+workbench/adjoint-coldplate-topo.html: banned term '60 FPS' in json-ld
+workbench/adjoint-coldplate-topo.html: banned term '60 FPS' in json-ld
+workbench/adjoint-coldplate-topo.html: banned term 'Air-Gapped' in visible text
+workbench/adjoint-coldplate-topo.html: ALL-CAPS word 'COMPUTATIONAL' in visible text
+workbench/adjoint-coldplate-topo.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/adjoint-coldplate-topo.html: ALL-CAPS word 'DIFFERENTIABLE' in visible text
+workbench/adjoint-coldplate-topo.html: ALL-CAPS word 'MULTIPHYSICS' in visible text
+workbench/adjoint-coldplate-topo.html: ALL-CAPS word 'DISCRETE' in visible text
+workbench/adjoint-coldplate-topo.html: ALL-CAPS word 'REVERSE' in visible text
+workbench/adjoint-coldplate-topo.html: ALL-CAPS word 'ADJOINT' in visible text
+workbench/adjoint-coldplate-topo.html: ALL-CAPS word 'OPTIMIZATION' in visible text
+workbench/adjoint-coldplate-topo.html: ALL-CAPS word 'RUNNING' in visible text
+workbench/adjoint-coldplate-topo.html: ALL-CAPS word 'HELIX' in visible text
+workbench/adjoint-coldplate-topo.html: <h1> has 12 words (>10): 'Live Differentiable Adjoint Topology Optimizer for 1.4 kW AI Chip Cold Plates'
+workbench/bms-auditor.html: banned term 'air-gapped' in meta[description]
+workbench/bms-auditor.html: banned term 'air-gapped' in meta[og:description]
+workbench/bms-auditor.html: banned term 'air-gapped' in meta[twitter:description]
+workbench/bms-auditor.html: banned term 'Air-Gapped' in json-ld
+workbench/bms-auditor.html: banned term 'AIR-GAPPED' in visible text
+workbench/bms-auditor.html: banned term 'Air-Gapped' in visible text
+workbench/bms-auditor.html: banned term 'Air-Gapped' in visible text
+workbench/bms-auditor.html: ALL-CAPS word 'GAPPED' in visible text
+workbench/bms-auditor.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/bms-auditor.html: ALL-CAPS word 'PERIASTRA' in visible text
+workbench/bms-auditor.html: ALL-CAPS word 'COOLOPS' in visible text
+workbench/bms-auditor.html: ALL-CAPS word 'ADVISORY' in visible text
+workbench/bms-auditor.html: ALL-CAPS word 'HEALTHY' in visible text
+workbench/bms-auditor.html: ALL-CAPS word 'REQUIRED' in visible text
+workbench/bms-auditor.html: ALL-CAPS word 'HEADERS' in visible text
+workbench/bms-auditor.html: ALL-CAPS word 'HELIX' in visible text
+workbench/buffer-tank-sizer.html: banned term 'air-gapped' in meta[description]
+workbench/buffer-tank-sizer.html: banned term 'air-gapped' in meta[og:description]
+workbench/buffer-tank-sizer.html: banned term 'air-gapped' in meta[twitter:description]
+workbench/buffer-tank-sizer.html: banned term 'Air-Gapped' in json-ld
+workbench/buffer-tank-sizer.html: banned term 'AIR-GAPPED' in visible text
+workbench/buffer-tank-sizer.html: banned term 'Air-Gapped' in visible text
+workbench/buffer-tank-sizer.html: ALL-CAPS word 'GAPPED' in visible text
+workbench/buffer-tank-sizer.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/buffer-tank-sizer.html: ALL-CAPS word 'LIQUID' in visible text
+workbench/buffer-tank-sizer.html: ALL-CAPS word 'COOLING' in visible text
+workbench/buffer-tank-sizer.html: ALL-CAPS word 'HYDRAULICS' in visible text
+workbench/buffer-tank-sizer.html: ALL-CAPS word 'CHILLER' in visible text
+workbench/buffer-tank-sizer.html: ALL-CAPS word 'THROUGH' in visible text
+workbench/buffer-tank-sizer.html: ALL-CAPS word 'CERTIFIED' in visible text
+workbench/buffer-tank-sizer.html: ALL-CAPS word 'HELIX' in visible text
+workbench/cdu-hx-ntu.html: banned term 'Air-Gapped' in visible text
+workbench/cdu-hx-ntu.html: ALL-CAPS word 'COMPUTATIONAL' in visible text
+workbench/cdu-hx-ntu.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/cdu-hx-ntu.html: ALL-CAPS word 'TRANSFER' in visible text
+workbench/cdu-hx-ntu.html: ALL-CAPS word 'COUNTER' in visible text
+workbench/cdu-hx-ntu.html: ALL-CAPS word 'THERMAL' in visible text
+workbench/cdu-hx-ntu.html: ALL-CAPS word 'ENVELOPE' in visible text
+workbench/cdu-hx-ntu.html: ALL-CAPS word 'SATISFIED' in visible text
+workbench/cdu-hx-ntu.html: ALL-CAPS word 'HELIX' in visible text
+workbench/cfd-gci.html: banned term 'AIR-GAPPED' in visible text
+workbench/cfd-gci.html: banned term 'Air-Gapped' in visible text
+workbench/cfd-gci.html: ALL-CAPS word 'GAPPED' in visible text
+workbench/cfd-gci.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/cfd-gci.html: ALL-CAPS word 'ROACHE' in visible text
+workbench/cfd-gci.html: ALL-CAPS word 'HELIX' in visible text
+workbench/coldplate-designer.html: banned term 'AIR-GAPPED' in visible text
+workbench/coldplate-designer.html: banned term 'Air-Gapped' in visible text
+workbench/coldplate-designer.html: ALL-CAPS word 'GAPPED' in visible text
+workbench/coldplate-designer.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/coldplate-designer.html: ALL-CAPS word 'LONDON' in visible text
+workbench/coldplate-designer.html: ALL-CAPS word 'PARAMETRIC' in visible text
+workbench/coldplate-designer.html: ALL-CAPS word 'HELIX' in visible text
+workbench/coldplate-pareto.html: banned term 'frontier' in meta[description]
+workbench/coldplate-pareto.html: banned term 'frontier' in meta[og:description]
+workbench/coldplate-pareto.html: banned term 'frontier' in meta[twitter:description]
+workbench/coldplate-pareto.html: banned term 'Air-Gapped' in json-ld
+workbench/coldplate-pareto.html: banned term 'Frontier' in json-ld
+workbench/coldplate-pareto.html: banned term 'frontier' in json-ld
+workbench/coldplate-pareto.html: banned term 'AIR-GAPPED' in visible text
+workbench/coldplate-pareto.html: banned term 'Frontier' in visible text
+workbench/coldplate-pareto.html: banned term 'Gold' in visible text
+workbench/coldplate-pareto.html: banned term 'Air-Gapped' in visible text
+workbench/coldplate-pareto.html: ALL-CAPS word 'GAPPED' in visible text
+workbench/coldplate-pareto.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/coldplate-pareto.html: ALL-CAPS word 'MULTI' in visible text
+workbench/coldplate-pareto.html: ALL-CAPS word 'OBJECTIVE' in visible text
+workbench/coldplate-pareto.html: ALL-CAPS word 'OPTIMIZATION' in visible text
+workbench/coldplate-pareto.html: ALL-CAPS word 'PARETO' in visible text
+workbench/coldplate-pareto.html: ALL-CAPS word 'FRONT' in visible text
+workbench/coldplate-pareto.html: ALL-CAPS word 'HELIX' in visible text
+workbench/conformal-calibrator.html: banned term 'air-gapped' in meta[description]
+workbench/conformal-calibrator.html: banned term 'air-gapped' in meta[og:description]
+workbench/conformal-calibrator.html: banned term 'air-gapped' in meta[twitter:description]
+workbench/conformal-calibrator.html: banned term 'Air-Gapped' in json-ld
+workbench/conformal-calibrator.html: banned term 'AIR-GAPPED' in visible text
+workbench/conformal-calibrator.html: banned term 'Air-Gapped' in visible text
+workbench/conformal-calibrator.html: banned term 'Air-Gapped' in visible text
+workbench/conformal-calibrator.html: ALL-CAPS word 'GAPPED' in visible text
+workbench/conformal-calibrator.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/conformal-calibrator.html: ALL-CAPS word 'DISTRIBUTION' in visible text
+workbench/conformal-calibrator.html: ALL-CAPS word 'SPLIT' in visible text
+workbench/conformal-calibrator.html: ALL-CAPS word 'CONFORMAL' in visible text
+workbench/conformal-calibrator.html: ALL-CAPS word 'EXCHANGEABLE' in visible text
+workbench/conformal-calibrator.html: ALL-CAPS word 'CALIBRATED' in visible text
+workbench/conformal-calibrator.html: ALL-CAPS word 'HELIX' in visible text
+workbench/dlc-sizer.html: banned term 'AIR-GAPPED' in visible text
+workbench/dlc-sizer.html: banned term 'Air-Gapped' in visible text
+workbench/dlc-sizer.html: ALL-CAPS word 'GAPPED' in visible text
+workbench/dlc-sizer.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/dlc-sizer.html: ALL-CAPS word 'TRANSIENT' in visible text
+workbench/dlc-sizer.html: ALL-CAPS word 'SIZER' in visible text
+workbench/dlc-sizer.html: ALL-CAPS word 'ENGINEERING' in visible text
+workbench/dlc-sizer.html: ALL-CAPS word 'BASIS' in visible text
+workbench/dlc-sizer.html: ALL-CAPS word 'HELIX' in visible text
+workbench/ev-4c-runaway.html: banned term 'AIR-GAPPED' in visible text
+workbench/ev-4c-runaway.html: banned term 'Air-Gapped' in visible text
+workbench/ev-4c-runaway.html: ALL-CAPS word 'GAPPED' in visible text
+workbench/ev-4c-runaway.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/ev-4c-runaway.html: ALL-CAPS word 'AUTOMOTIVE' in visible text
+workbench/ev-4c-runaway.html: ALL-CAPS word 'ARRHENIUS' in visible text
+workbench/ev-4c-runaway.html: ALL-CAPS word 'THERMALLY' in visible text
+workbench/ev-4c-runaway.html: ALL-CAPS word 'CHARGE' in visible text
+workbench/ev-4c-runaway.html: ALL-CAPS word 'PHYSICS' in visible text
+workbench/ev-4c-runaway.html: ALL-CAPS word 'HELIX' in visible text
+workbench/fem-euler-bernoulli.html: banned term 'Air-Gapped' in visible text
+workbench/fem-euler-bernoulli.html: ALL-CAPS word 'COMPUTATIONAL' in visible text
+workbench/fem-euler-bernoulli.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/fem-euler-bernoulli.html: ALL-CAPS word 'STRUCTURAL' in visible text
+workbench/fem-euler-bernoulli.html: ALL-CAPS word 'MECHANICS' in visible text
+workbench/fem-euler-bernoulli.html: ALL-CAPS word 'HERMITE' in visible text
+workbench/fem-euler-bernoulli.html: ALL-CAPS word 'EULER' in visible text
+workbench/fem-euler-bernoulli.html: ALL-CAPS word 'BUCKLING' in visible text
+workbench/fem-euler-bernoulli.html: ALL-CAPS word 'VERIFIED' in visible text
+workbench/fem-euler-bernoulli.html: ALL-CAPS word 'HELIX' in visible text
+workbench/fvm-upwind-peclet.html: banned term 'Air-Gapped' in visible text
+workbench/fvm-upwind-peclet.html: ALL-CAPS word 'COMPUTATIONAL' in visible text
+workbench/fvm-upwind-peclet.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/fvm-upwind-peclet.html: ALL-CAPS word 'FINITE' in visible text
+workbench/fvm-upwind-peclet.html: ALL-CAPS word 'VOLUME' in visible text
+workbench/fvm-upwind-peclet.html: ALL-CAPS word 'SCARBOROUGH' in visible text
+workbench/fvm-upwind-peclet.html: ALL-CAPS word 'SCHEMES' in visible text
+workbench/fvm-upwind-peclet.html: ALL-CAPS word 'POSITIVITY' in visible text
+workbench/fvm-upwind-peclet.html: ALL-CAPS word 'VIOLATED' in visible text
+workbench/fvm-upwind-peclet.html: ALL-CAPS word 'HELIX' in visible text
+workbench/hbm4-bifurcation-lab.html: banned term 'Air-Gapped' in visible text
+workbench/hbm4-bifurcation-lab.html: ALL-CAPS word 'COMPUTATIONAL' in visible text
+workbench/hbm4-bifurcation-lab.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/hbm4-bifurcation-lab.html: ALL-CAPS word 'NONLINEAR' in visible text
+workbench/hbm4-bifurcation-lab.html: ALL-CAPS word 'DYNAMICS' in visible text
+workbench/hbm4-bifurcation-lab.html: ALL-CAPS word 'KELLER' in visible text
+workbench/hbm4-bifurcation-lab.html: ALL-CAPS word 'BIFURCATION' in visible text
+workbench/hbm4-bifurcation-lab.html: ALL-CAPS word 'CURVE' in visible text
+workbench/hbm4-bifurcation-lab.html: ALL-CAPS word 'SADDLE' in visible text
+workbench/hbm4-bifurcation-lab.html: ALL-CAPS word 'VERIFIED' in visible text
+workbench/hbm4-bifurcation-lab.html: ALL-CAPS word 'HELIX' in visible text
+workbench/hbm4-thermal.html: banned term 'AIR-GAPPED' in visible text
+workbench/hbm4-thermal.html: banned term 'Next-Gen' in visible text
+workbench/hbm4-thermal.html: banned term 'Air-Gapped' in visible text
+workbench/hbm4-thermal.html: ALL-CAPS word 'GAPPED' in visible text
+workbench/hbm4-thermal.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/hbm4-thermal.html: ALL-CAPS word 'DIFFCOOL' in visible text
+workbench/hbm4-thermal.html: ALL-CAPS word 'SADDLE' in visible text
+workbench/hbm4-thermal.html: ALL-CAPS word 'BIFURCATION' in visible text
+workbench/hbm4-thermal.html: ALL-CAPS word 'THERMALLY' in visible text
+workbench/hbm4-thermal.html: ALL-CAPS word 'STABLE' in visible text
+workbench/hbm4-thermal.html: ALL-CAPS word 'PHYSICS' in visible text
+workbench/hbm4-thermal.html: ALL-CAPS word 'HELIX' in visible text
+workbench/heat-equation-cn.html: banned term 'Air-Gapped' in visible text
+workbench/heat-equation-cn.html: ALL-CAPS word 'COMPUTATIONAL' in visible text
+workbench/heat-equation-cn.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/heat-equation-cn.html: ALL-CAPS word 'NUMERICAL' in visible text
+workbench/heat-equation-cn.html: ALL-CAPS word 'NEUMANN' in visible text
+workbench/heat-equation-cn.html: ALL-CAPS word 'STABILITY' in visible text
+workbench/heat-equation-cn.html: ALL-CAPS word 'EXPLICIT' in visible text
+workbench/heat-equation-cn.html: ALL-CAPS word 'UNSTABLE' in visible text
+workbench/heat-equation-cn.html: ALL-CAPS word 'HELIX' in visible text
+workbench/hts-quench.html: banned term 'AIR-GAPPED' in visible text
+workbench/hts-quench.html: banned term 'Air-Gapped' in visible text
+workbench/hts-quench.html: ALL-CAPS word 'GAPPED' in visible text
+workbench/hts-quench.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/hts-quench.html: ALL-CAPS word 'FUSION' in visible text
+workbench/hts-quench.html: ALL-CAPS word 'MAGNETICS' in visible text
+workbench/hts-quench.html: ALL-CAPS word 'CRYOGENIC' in visible text
+workbench/hts-quench.html: ALL-CAPS word 'QUENCH' in visible text
+workbench/hts-quench.html: ALL-CAPS word 'HELIX' in visible text
+workbench/hts-quench.html: ALL-CAPS word 'MAGNET' in visible text
+workbench/hts-quench.html: ALL-CAPS word 'PHYSICS' in visible text
+workbench/kepler-symplectic.html: banned term 'AIR-GAPPED' in visible text
+workbench/kepler-symplectic.html: banned term 'Air-Gapped' in visible text
+workbench/kepler-symplectic.html: ALL-CAPS word 'GAPPED' in visible text
+workbench/kepler-symplectic.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/kepler-symplectic.html: ALL-CAPS word 'AEROSPACE' in visible text
+workbench/kepler-symplectic.html: ALL-CAPS word 'HAMILTONIAN' in visible text
+workbench/kepler-symplectic.html: ALL-CAPS word 'MECHANICS' in visible text
+workbench/kepler-symplectic.html: ALL-CAPS word 'SYMPLECTIC' in visible text
+workbench/kepler-symplectic.html: ALL-CAPS word 'VERIFIER' in visible text
+workbench/kepler-symplectic.html: ALL-CAPS word 'GEOMETRIC' in visible text
+workbench/kepler-symplectic.html: ALL-CAPS word 'HELIX' in visible text
+workbench/kerr-shadow-raytracer.html: banned term 'Air-Gapped' in visible text
+workbench/kerr-shadow-raytracer.html: ALL-CAPS word 'COMPUTATIONAL' in visible text
+workbench/kerr-shadow-raytracer.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/kerr-shadow-raytracer.html: ALL-CAPS word 'GENERAL' in visible text
+workbench/kerr-shadow-raytracer.html: ALL-CAPS word 'RELATIVITY' in visible text
+workbench/kerr-shadow-raytracer.html: ALL-CAPS word 'BOYER' in visible text
+workbench/kerr-shadow-raytracer.html: ALL-CAPS word 'LINDQUIST' in visible text
+workbench/kerr-shadow-raytracer.html: ALL-CAPS word 'GEODESIC' in visible text
+workbench/kerr-shadow-raytracer.html: ALL-CAPS word 'RAYTRACER' in visible text
+workbench/kerr-shadow-raytracer.html: ALL-CAPS word 'GEODESICS' in visible text
+workbench/kerr-shadow-raytracer.html: ALL-CAPS word 'BARDEEN' in visible text
+workbench/kerr-shadow-raytracer.html: ALL-CAPS word 'CURVE' in visible text
+workbench/kerr-shadow-raytracer.html: ALL-CAPS word 'VERIFIED' in visible text
+workbench/kerr-shadow-raytracer.html: ALL-CAPS word 'HELIX' in visible text
+workbench/kerr-shadow-raytracer.html: <h1> has 11 words (>10): 'Real-Time Kerr Black Hole Geodesic Raytracer, n=1 Photon Subring & EHT Interferometer'
+workbench/lbm-poiseuille-d2q9.html: banned term 'Air-Gapped' in visible text
+workbench/lbm-poiseuille-d2q9.html: ALL-CAPS word 'COMPUTATIONAL' in visible text
+workbench/lbm-poiseuille-d2q9.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/lbm-poiseuille-d2q9.html: ALL-CAPS word 'KINETIC' in visible text
+workbench/lbm-poiseuille-d2q9.html: ALL-CAPS word 'LATTICE' in visible text
+workbench/lbm-poiseuille-d2q9.html: ALL-CAPS word 'BOLTZMANN' in visible text
+workbench/lbm-poiseuille-d2q9.html: ALL-CAPS word 'INCOMPRESSIBLE' in visible text
+workbench/lbm-poiseuille-d2q9.html: ALL-CAPS word 'POISEUILLE' in visible text
+workbench/lbm-poiseuille-d2q9.html: ALL-CAPS word 'VERIFIED' in visible text
+workbench/lbm-poiseuille-d2q9.html: ALL-CAPS word 'HELIX' in visible text
+workbench/mcmc-diagnostics.html: banned term 'air-gapped' in meta[description]
+workbench/mcmc-diagnostics.html: banned term 'air-gapped' in meta[og:description]
+workbench/mcmc-diagnostics.html: banned term 'air-gapped' in meta[twitter:description]
+workbench/mcmc-diagnostics.html: banned term 'Air-Gapped' in json-ld
+workbench/mcmc-diagnostics.html: banned term 'AIR-GAPPED' in visible text
+workbench/mcmc-diagnostics.html: banned term 'Air-Gapped' in visible text
+workbench/mcmc-diagnostics.html: ALL-CAPS word 'GAPPED' in visible text
+workbench/mcmc-diagnostics.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/mcmc-diagnostics.html: ALL-CAPS word 'BAYESIAN' in visible text
+workbench/mcmc-diagnostics.html: ALL-CAPS word 'INFERENCE' in visible text
+workbench/mcmc-diagnostics.html: ALL-CAPS word 'VEHTARI' in visible text
+workbench/mcmc-diagnostics.html: ALL-CAPS word 'GELMAN' in visible text
+workbench/mcmc-diagnostics.html: ALL-CAPS word 'RUBIN' in visible text
+workbench/mcmc-diagnostics.html: ALL-CAPS word 'CONVERGED' in visible text
+workbench/mcmc-diagnostics.html: ALL-CAPS word 'HELIX' in visible text
+workbench/natural-convection-ra.html: banned term 'Air-Gapped' in visible text
+workbench/natural-convection-ra.html: ALL-CAPS word 'COMPUTATIONAL' in visible text
+workbench/natural-convection-ra.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/natural-convection-ra.html: ALL-CAPS word 'BUOYANCY' in visible text
+workbench/natural-convection-ra.html: ALL-CAPS word 'THERMOPHYSICS' in visible text
+workbench/natural-convection-ra.html: ALL-CAPS word 'RAYLEIGH' in visible text
+workbench/natural-convection-ra.html: ALL-CAPS word 'NUSSELT' in visible text
+workbench/natural-convection-ra.html: ALL-CAPS word 'LAMINAR' in visible text
+workbench/natural-convection-ra.html: ALL-CAPS word 'BOUNDARY' in visible text
+workbench/natural-convection-ra.html: ALL-CAPS word 'LAYER' in visible text
+workbench/natural-convection-ra.html: ALL-CAPS word 'HELIX' in visible text
+workbench/openfoam-generator.html: banned term 'AIR-GAPPED' in visible text
+workbench/openfoam-generator.html: banned term 'Air-Gapped' in visible text
+workbench/openfoam-generator.html: ALL-CAPS word 'GAPPED' in visible text
+workbench/openfoam-generator.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/openfoam-generator.html: ALL-CAPS word 'BUILDER' in visible text
+workbench/openfoam-generator.html: ALL-CAPS word 'USAGE' in visible text
+workbench/openfoam-generator.html: ALL-CAPS word 'HELIX' in visible text
+workbench/openfoam-log.html: banned term 'Air-Gapped' in json-ld
+workbench/openfoam-log.html: banned term 'AIR-GAPPED' in visible text
+workbench/openfoam-log.html: banned term 'Air-Gapped' in visible text
+workbench/openfoam-log.html: banned term 'AIR-GAPPED' in visible text
+workbench/openfoam-log.html: banned term 'Air-Gapped' in visible text
+workbench/openfoam-log.html: ALL-CAPS word 'GAPPED' in visible text
+workbench/openfoam-log.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/openfoam-log.html: ALL-CAPS word 'UPLOAD' in visible text
+workbench/openfoam-log.html: ALL-CAPS word 'PARSER' in visible text
+workbench/openfoam-log.html: ALL-CAPS word 'CONVERGED' in visible text
+workbench/openfoam-log.html: ALL-CAPS word 'RESIDUALS' in visible text
+workbench/openfoam-log.html: ALL-CAPS word 'GUARANTEE' in visible text
+workbench/openfoam-log.html: ALL-CAPS word 'HELIX' in visible text
+workbench/pinn-checker.html: banned term 'air-gapped' in meta[description]
+workbench/pinn-checker.html: banned term 'air-gapped' in meta[og:description]
+workbench/pinn-checker.html: banned term 'air-gapped' in meta[twitter:description]
+workbench/pinn-checker.html: banned term 'Air-Gapped' in json-ld
+workbench/pinn-checker.html: banned term 'AIR-GAPPED' in visible text
+workbench/pinn-checker.html: banned term 'Air-Gapped' in visible text
+workbench/pinn-checker.html: banned term 'Air-Gapped' in visible text
+workbench/pinn-checker.html: ALL-CAPS word 'GAPPED' in visible text
+workbench/pinn-checker.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/pinn-checker.html: ALL-CAPS word 'PERIASTRA' in visible text
+workbench/pinn-checker.html: ALL-CAPS word 'GUARD' in visible text
+workbench/pinn-checker.html: ALL-CAPS word 'EXACT' in visible text
+workbench/pinn-checker.html: ALL-CAPS word 'PROJECTION' in visible text
+workbench/pinn-checker.html: ALL-CAPS word 'VIOLATION' in visible text
+workbench/pinn-checker.html: ALL-CAPS word 'CAUGHT' in visible text
+workbench/pinn-checker.html: ALL-CAPS word 'PROJECTED' in visible text
+workbench/pinn-checker.html: ALL-CAPS word 'HELIX' in visible text
+workbench/pipe-network-dp.html: banned term 'Air-Gapped' in json-ld
+workbench/pipe-network-dp.html: banned term 'AIR-GAPPED' in visible text
+workbench/pipe-network-dp.html: banned term 'Air-Gapped' in visible text
+workbench/pipe-network-dp.html: ALL-CAPS word 'GAPPED' in visible text
+workbench/pipe-network-dp.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/pipe-network-dp.html: ALL-CAPS word 'HYDRAULIC' in visible text
+workbench/pipe-network-dp.html: ALL-CAPS word 'MANIFOLDS' in visible text
+workbench/pipe-network-dp.html: ALL-CAPS word 'COLEBROOK' in visible text
+workbench/pipe-network-dp.html: ALL-CAPS word 'WHITE' in visible text
+workbench/pipe-network-dp.html: ALL-CAPS word 'HYDRAULICALLY' in visible text
+workbench/pipe-network-dp.html: ALL-CAPS word 'BALANCED' in visible text
+workbench/pipe-network-dp.html: ALL-CAPS word 'HELIX' in visible text
+workbench/psychrometric-chart.html: banned term 'AIR-GAPPED' in visible text
+workbench/psychrometric-chart.html: banned term 'Air-Gapped' in visible text
+workbench/psychrometric-chart.html: ALL-CAPS word 'GAPPED' in visible text
+workbench/psychrometric-chart.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/psychrometric-chart.html: ALL-CAPS word 'LIQUID' in visible text
+workbench/psychrometric-chart.html: ALL-CAPS word 'COOLING' in visible text
+workbench/psychrometric-chart.html: ALL-CAPS word 'HELIX' in visible text
+workbench/pue-water-tco.html: banned term 'AIR-GAPPED' in visible text
+workbench/pue-water-tco.html: banned term 'Air-Gapped' in visible text
+workbench/pue-water-tco.html: ALL-CAPS word 'GAPPED' in visible text
+workbench/pue-water-tco.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/pue-water-tco.html: ALL-CAPS word 'GLOBAL' in visible text
+workbench/pue-water-tco.html: ALL-CAPS word 'CARBON' in visible text
+workbench/pue-water-tco.html: ALL-CAPS word 'CLIMATES' in visible text
+workbench/pue-water-tco.html: ALL-CAPS word 'ERCOT' in visible text
+workbench/pue-water-tco.html: ALL-CAPS word 'HELIX' in visible text
+workbench/pump-curve-vfd.html: banned term 'Air-Gapped' in visible text
+workbench/pump-curve-vfd.html: ALL-CAPS word 'COMPUTATIONAL' in visible text
+workbench/pump-curve-vfd.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/pump-curve-vfd.html: ALL-CAPS word 'TURBOMACHINERY' in visible text
+workbench/pump-curve-vfd.html: ALL-CAPS word 'AFFINITY' in visible text
+workbench/pump-curve-vfd.html: ALL-CAPS word 'CAVITATION' in visible text
+workbench/pump-curve-vfd.html: ALL-CAPS word 'HYDRAULIC' in visible text
+workbench/pump-curve-vfd.html: ALL-CAPS word 'MARGIN' in visible text
+workbench/pump-curve-vfd.html: ALL-CAPS word 'CERTIFIED' in visible text
+workbench/pump-curve-vfd.html: ALL-CAPS word 'HELIX' in visible text
+workbench/rlvr-auditor.html: banned term 'AIR-GAPPED' in visible text
+workbench/rlvr-auditor.html: banned term 'Frontier' in visible text
+workbench/rlvr-auditor.html: banned term 'Frontier' in visible text
+workbench/rlvr-auditor.html: banned term 'Air-Gapped' in visible text
+workbench/rlvr-auditor.html: ALL-CAPS word 'GAPPED' in visible text
+workbench/rlvr-auditor.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/rlvr-auditor.html: ALL-CAPS word 'PERIASTRA' in visible text
+workbench/rlvr-auditor.html: ALL-CAPS word 'GAMING' in visible text
+workbench/rlvr-auditor.html: ALL-CAPS word 'GATED' in visible text
+workbench/rlvr-auditor.html: ALL-CAPS word 'HELIX' in visible text
+workbench/schrodinger-splitstep.html: banned term 'Air-Gapped' in visible text
+workbench/schrodinger-splitstep.html: ALL-CAPS word 'COMPUTATIONAL' in visible text
+workbench/schrodinger-splitstep.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/schrodinger-splitstep.html: ALL-CAPS word 'QUANTUM' in visible text
+workbench/schrodinger-splitstep.html: ALL-CAPS word 'DYNAMICS' in visible text
+workbench/schrodinger-splitstep.html: ALL-CAPS word 'SPLIT' in visible text
+workbench/schrodinger-splitstep.html: ALL-CAPS word 'OPERATOR' in visible text
+workbench/schrodinger-splitstep.html: ALL-CAPS word 'FOURIER' in visible text
+workbench/schrodinger-splitstep.html: ALL-CAPS word 'PROPAGATOR' in visible text
+workbench/schrodinger-splitstep.html: ALL-CAPS word 'UNITARY' in visible text
+workbench/schrodinger-splitstep.html: ALL-CAPS word 'SCATTERING' in visible text
+workbench/schrodinger-splitstep.html: ALL-CAPS word 'VERIFIED' in visible text
+workbench/schrodinger-splitstep.html: ALL-CAPS word 'HELIX' in visible text
+workbench/shock-tube-sod.html: banned term 'Air-Gapped' in visible text
+workbench/shock-tube-sod.html: ALL-CAPS word 'COMPUTATIONAL' in visible text
+workbench/shock-tube-sod.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/shock-tube-sod.html: ALL-CAPS word 'COMPRESSIBLE' in visible text
+workbench/shock-tube-sod.html: ALL-CAPS word 'EULER' in visible text
+workbench/shock-tube-sod.html: ALL-CAPS word 'RIEMANN' in visible text
+workbench/shock-tube-sod.html: ALL-CAPS word 'SOLVER' in visible text
+workbench/shock-tube-sod.html: ALL-CAPS word 'CONSERVATIVE' in visible text
+workbench/shock-tube-sod.html: ALL-CAPS word 'SHOCK' in visible text
+workbench/shock-tube-sod.html: ALL-CAPS word 'VERIFIED' in visible text
+workbench/shock-tube-sod.html: ALL-CAPS word 'HELIX' in visible text
+workbench/stefan-phase-change.html: banned term 'Air-Gapped' in visible text
+workbench/stefan-phase-change.html: ALL-CAPS word 'COMPUTATIONAL' in visible text
+workbench/stefan-phase-change.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/stefan-phase-change.html: ALL-CAPS word 'PHASE' in visible text
+workbench/stefan-phase-change.html: ALL-CAPS word 'CHANGE' in visible text
+workbench/stefan-phase-change.html: ALL-CAPS word 'TRANSFER' in visible text
+workbench/stefan-phase-change.html: ALL-CAPS word 'NEUMANN' in visible text
+workbench/stefan-phase-change.html: ALL-CAPS word 'STEFAN' in visible text
+workbench/stefan-phase-change.html: ALL-CAPS word 'INFINITE' in visible text
+workbench/stefan-phase-change.html: ALL-CAPS word 'REGIME' in visible text
+workbench/stefan-phase-change.html: ALL-CAPS word 'HELIX' in visible text
+workbench/thermal-tim-stackup.html: banned term 'Air-Gapped' in visible text
+workbench/thermal-tim-stackup.html: ALL-CAPS word 'COMPUTATIONAL' in visible text
+workbench/thermal-tim-stackup.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench/thermal-tim-stackup.html: ALL-CAPS word 'PACKAGING' in visible text
+workbench/thermal-tim-stackup.html: ALL-CAPS word 'THERMOPHYSICS' in visible text
+workbench/thermal-tim-stackup.html: ALL-CAPS word 'LAPLACE' in visible text
+workbench/thermal-tim-stackup.html: ALL-CAPS word 'SPREADING' in visible text
+workbench/thermal-tim-stackup.html: ALL-CAPS word 'STACK' in visible text
+workbench/thermal-tim-stackup.html: ALL-CAPS word 'ENVELOPE' in visible text
+workbench/thermal-tim-stackup.html: ALL-CAPS word 'CERTIFIED' in visible text
+workbench/thermal-tim-stackup.html: ALL-CAPS word 'HELIX' in visible text
+workbench.html: banned term 'Air-Gapped' in title
+workbench.html: banned term 'Air-Gapped' in meta[og:title]
+workbench.html: banned term 'Air-Gapped' in meta[twitter:title]
+workbench.html: banned term 'Air-Gapped' in json-ld
+workbench.html: banned term 'AIR-GAPPED' in visible text
+workbench.html: banned term '60 FPS' in visible text
+workbench.html: banned term '60 FPS' in visible text
+workbench.html: banned term '60 FPS' in visible text
+workbench.html: banned term '60 FPS' in visible text
+workbench.html: banned term 'AIR-GAPPED' in visible text
+workbench.html: banned term 'AIR-GAPPED' in visible text
+workbench.html: banned term 'Frontier' in visible text
+workbench.html: banned term 'air-gapped' in visible text
+workbench.html: banned term 'Air-Gapped' in visible text
+workbench.html: ALL-CAPS word 'PERIASTRA' in visible text
+workbench.html: ALL-CAPS word 'WORKBENCH' in visible text
+workbench.html: ALL-CAPS word 'GAPPED' in visible text
+workbench.html: ALL-CAPS word 'GUARANTEE' in visible text
+workbench.html: ALL-CAPS word 'DIFFERENTIABLE' in visible text
+workbench.html: ALL-CAPS word 'ADJOINT' in visible text
+workbench.html: ALL-CAPS word 'TOPOLOGY' in visible text
+workbench.html: ALL-CAPS word 'GENERAL' in visible text
+workbench.html: ALL-CAPS word 'RELATIVITY' in visible text
+workbench.html: ALL-CAPS word 'INTERFEROMETRY' in visible text
+workbench.html: ALL-CAPS word 'SILICON' in visible text
+workbench.html: ALL-CAPS word 'BIFURCATION' in visible text
+workbench.html: ALL-CAPS word 'CONTINUATION' in visible text
+workbench.html: ALL-CAPS word 'GENERATOR' in visible text
+workbench.html: ALL-CAPS word 'CENTERS' in visible text
+workbench.html: ALL-CAPS word 'THERMAL' in visible text
+workbench.html: ALL-CAPS word 'HARDWARE' in visible text
+workbench.html: ALL-CAPS word 'SIZING' in visible text
+workbench.html: ALL-CAPS word 'TRAINING' in visible text
+workbench.html: ALL-CAPS word 'CONSERVATION' in visible text
+workbench.html: ALL-CAPS word 'UNCERTAINTY' in visible text
+workbench.html: ALL-CAPS word 'MEMORY' in visible text
+workbench.html: ALL-CAPS word 'FUSION' in visible text
+workbench.html: ALL-CAPS word 'CRYOGENICS' in visible text
+workbench.html: ALL-CAPS word 'AUTOMOTIVE' in visible text
+workbench.html: ALL-CAPS word 'BATTERY' in visible text
+workbench.html: ALL-CAPS word 'AEROSPACE' in visible text
+workbench.html: ALL-CAPS word 'ORBITAL' in visible text
+workbench.html: ALL-CAPS word 'PSYCHROMETRICS' in visible text
+workbench.html: ALL-CAPS word 'MULTIOBJECTIVE' in visible text
+workbench.html: ALL-CAPS word 'PARETO' in visible text
+workbench.html: ALL-CAPS word 'BAYESIAN' in visible text
+workbench.html: ALL-CAPS word 'HYDRAULICS' in visible text
+workbench.html: ALL-CAPS word 'MANIFOLDS' in visible text
+workbench.html: ALL-CAPS word 'GLOBAL' in visible text
+workbench.html: ALL-CAPS word 'CARBON' in visible text
+workbench.html: ALL-CAPS word 'THROUGH' in visible text
+workbench.html: ALL-CAPS word 'TRANSFER' in visible text
+workbench.html: ALL-CAPS word 'TURBOMACHINERY' in visible text
+workbench.html: ALL-CAPS word 'ELECTRONICS' in visible text
+workbench.html: ALL-CAPS word 'PACKAGING' in visible text
+workbench.html: ALL-CAPS word 'NUMERICAL' in visible text
+workbench.html: ALL-CAPS word 'STABILITY' in visible text
+workbench.html: ALL-CAPS word 'FINITE' in visible text
+workbench.html: ALL-CAPS word 'VOLUME' in visible text
+workbench.html: ALL-CAPS word 'PHASE' in visible text
+workbench.html: ALL-CAPS word 'CHANGE' in visible text
+workbench.html: ALL-CAPS word 'MOVING' in visible text
+workbench.html: ALL-CAPS word 'BOUNDARY' in visible text
+workbench.html: ALL-CAPS word 'BUOYANCY' in visible text
+workbench.html: ALL-CAPS word 'ARRAYS' in visible text
+workbench.html: ALL-CAPS word 'KINETIC' in visible text
+workbench.html: ALL-CAPS word 'LATTICE' in visible text
+workbench.html: ALL-CAPS word 'BOLTZMANN' in visible text
+workbench.html: ALL-CAPS word 'QUANTUM' in visible text
+workbench.html: ALL-CAPS word 'DYNAMICS' in visible text
+workbench.html: ALL-CAPS word 'SPECTRAL' in visible text
+workbench.html: ALL-CAPS word 'RIEMANN' in visible text
+workbench.html: ALL-CAPS word 'EULER' in visible text
+workbench.html: ALL-CAPS word 'STRUCTURAL' in visible text
+workbench.html: ALL-CAPS word 'MECHANICS' in visible text
+workbench.html: ALL-CAPS word 'EXECUTIVE' in visible text
+workbench.html: ALL-CAPS word 'DILIGENCE' in visible text
+workbench.html: ALL-CAPS word 'CERTIFIED' in visible text
+workbench.html: ALL-CAPS word 'SOVEREIGN' in visible text
+workbench.html: ALL-CAPS word 'DEPLOYMENT' in visible text
+workbench.html: ALL-CAPS word 'HELIX' in visible text
+workbench.html: <h2> has 13 words (>10): 'Live 60 FPS Adjoint Topology Optimizer for 1.4 kW AI Chip Cold Plates'
+STYLE_VIOLATIONS_TOTAL: 854
+```n
