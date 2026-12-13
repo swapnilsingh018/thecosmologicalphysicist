@@ -614,16 +614,16 @@ def _project_engine_bridge(p):
             "cta_href": "../contact.html?preset=research&area=Bayesian%20Inference%20%2F%20Uncertainty%20Quantification&summary=Scoping%20Bayesian%20inference%2C%20uncertainty%20quantification%2C%20or%20out-of-field%20ML%20validation.#inquire",
         }
     return {
-        "kicker": "Related Periastra Systems · Frontier Physics & RLVR Evals",
-        "title": "Analytical Derivation Rigor & Frontier AI Physics Verifiers",
-        "desc": "Exact stability-wall analysis, arbitrary-precision checks, and covariant perturbation pipelines inform Periastra RLVR verifiers and Quantum Worlds interactive monographs.",
+        "kicker": "Related Periastra Systems · Theoretical Physics & RLVR Evals",
+        "title": "Analytical Derivation Rigor & Physics AI Verifiers",
+        "desc": "Stability-wall analysis, arbitrary-precision checks, and covariant perturbation pipelines inform Periastra RLVR verifiers and Quantum Worlds interactive monographs.",
         "links": [
             ("../rlvr.html", "Periastra RLVR Studio →"),
             ("../quantum-worlds.html", "Quantum Worlds Monograph →"),
-            ("../impact.html#frontier-evals", "Frontier AI Physics Evals →"),
+            ("../impact.html#frontier-evals", "Scientific AI Physics Evals →"),
         ],
         "cta_label": "Propose Research / Eval Suite",
-        "cta_href": "../contact.html?preset=research&area=Academic%20Research%20Collaboration%20%2F%20Seminar&summary=Proposing%20a%20theoretical%20physics%20collaboration%20or%20frontier%20AI%20evaluation%20suite.#inquire",
+        "cta_href": "../contact.html?preset=research&area=Academic%20Research%20Collaboration%20%2F%20Seminar&summary=Proposing%20a%20theoretical%20physics%20collaboration%20or%20physics%20AI%20evaluation%20suite.#inquire",
     }
 
 
@@ -1315,7 +1315,7 @@ def build_lab():
         <div class="wrap">
           <div class="px-hero-head">
             <div>
-              <p class="px-kicker">PERIASTRA LABS</p>
+              <p class="px-kicker">Periastra Labs</p>
               <h1 id="lab-h" class="px-h1">Physics, <em>Certified.</em></h1>
               <p class="px-lede">Real-time <code>float64</code> multiphysics and conservation-projected AI — running live in your browser with zero cloud upload.</p>
             </div>
@@ -1330,7 +1330,7 @@ def build_lab():
 
           <div class="px-stage-wrap">
             <div class="px-stage-bar">
-              <div class="px-mode-line" role="group" aria-label="Switch live 60fps multiphysics regime">
+              <div class="px-mode-line" role="group" aria-label="Switch live multiphysics regime">
                 <button type="button" class="is-active" data-px-mode="coolops" aria-pressed="true">AI Data Center</button>
                 <button type="button" data-px-mode="mhd" aria-pressed="false">Fusion MHD</button>
                 <button type="button" data-px-mode="cryo" aria-pressed="false">Cryo-TPMS</button>
@@ -1338,13 +1338,13 @@ def build_lab():
               </div>
               <div class="px-stage-meta">
                 <span class="px-dot" aria-hidden="true"></span>
-                <span id="px-fps-out" class="px-fps">60 FPS</span>
+                <span id="px-fps-out" class="px-fps">Live</span>
                 <button type="button" id="px-anim-toggle" class="px-ghost-btn">Pause</button>
               </div>
             </div>
 
             <div class="px-cv-wrap">
-              <canvas id="px-hero-cv" width="1160" height="510" role="img" aria-label="Interactive 60fps 3D hardware-coupled multiphysics simulation comparing Periastra conservation-certified physics against unconstrained baseline with draggable split curtain and glowing RK4 flow ribbons"></canvas>
+              <canvas id="px-hero-cv" width="1160" height="510" role="img" aria-label="Interactive 3D hardware-coupled multiphysics simulation comparing Periastra conservation-projected physics against unconstrained baseline with draggable split curtain and RK4 flow ribbons"></canvas>
             </div>
 
             <div class="px-telemetry">
@@ -1374,7 +1374,7 @@ def build_lab():
 
       <section class="px-sec" id="platform" aria-labelledby="px-plat-h">
         <div class="wrap">
-          <p class="px-kicker">ARCHITECTURE</p>
+          <p class="px-kicker">Architecture</p>
           <h2 id="px-plat-h" class="px-h2">Five layers from exact PDEs to sovereign deployment.</h2>
 
           <div class="px-split">
@@ -1383,7 +1383,7 @@ def build_lab():
               <button type="button" role="tab" data-px-stack="l2" aria-selected="false"><span>02</span><span style="font:inherit;color:inherit">Hard-Projected PNN (&Pi;<sub>FVM</sub>)</span></button>
               <button type="button" role="tab" data-px-stack="l3" aria-selected="false"><span>03</span>Anti-Gaming RLVR</button>
               <button type="button" role="tab" data-px-stack="l4" aria-selected="false"><span>04</span>Fail-Closed OT Control</button>
-              <button type="button" role="tab" data-px-stack="l5" aria-selected="false"><span>05</span>Air-Gapped Sovereign Stack</button>
+              <button type="button" role="tab" data-px-stack="l5" aria-selected="false"><span>05</span>Offline On-Premise Stack</button>
             </div>
 
             <div class="px-stage-copy">
@@ -1433,7 +1433,7 @@ def build_lab():
 
               <div class="px-layer" data-px-stack-panel="l5" role="tabpanel" hidden>
                 <h3>Zero external dependencies, zero data egress, cryptographic receipts.</h3>
-                <p>Runs locally in browser RAM via WebCrypto SHA-256 or inside air-gapped OT Linux/Windows infrastructure with Apache-2.0 open core and 100% client IP ownership on custom sprints.</p>
+                <p>Runs locally in browser RAM via WebCrypto SHA-256 or inside offline OT Linux/Windows infrastructure with Apache-2.0 open core and 100% client IP ownership on custom sprints.</p>
                 <dl class="px-inline-stats">
                   <div><dt>Cloud Egress</dt><dd>0 bytes</dd></div>
                   <div><dt>Verification Integrity</dt><dd>SHA-256 WAL</dd></div>
@@ -1448,14 +1448,14 @@ def build_lab():
 
       <section class="px-sec" id="industries" aria-labelledby="px-ind-h">
         <div class="wrap">
-          <p class="px-kicker">INDUSTRIES</p>
+          <p class="px-kicker">Industries</p>
           <h2 id="px-ind-h" class="px-h2">Built for safety-critical physical systems.</h2>
 
           <div class="px-underline-tabs" role="tablist" aria-label="Select industrial vertical">
             <button type="button" role="tab" class="is-active" data-px-vert="v1" aria-selected="true">AI Data Centers &amp; Silicon</button>
             <button type="button" role="tab" data-px-vert="v2" aria-selected="false">Fusion &amp; Cryogenics</button>
             <button type="button" role="tab" data-px-vert="v3" aria-selected="false">Automotive &amp; EV Energy</button>
-            <button type="button" role="tab" data-px-vert="v4" aria-selected="false">Aerospace &amp; Frontier AI</button>
+            <button type="button" role="tab" data-px-vert="v4" aria-selected="false">Aerospace &amp; Scientific AI</button>
           </div>
 
           <div class="px-vert-body" data-px-vert-panel="v1" role="tabpanel">
@@ -1484,12 +1484,12 @@ def build_lab():
 
       <section class="pl-tree-sec" id="connectome" aria-label="Periastra Labs neural research tree">
         <div class="wrap" style="margin-bottom:1.25rem">
-          <p class="px-kicker">CONNECTOME</p>
+          <p class="px-kicker">Connectome</p>
           <h2 class="px-h2" style="margin-bottom:0">Cross-domain physics &amp; symmetry map.</h2>
         </div>
         <div class="pl-tree-wrap">
           <div class="pl-tree-stage" data-pl-tree-stage>
-            <canvas width="1360" height="740" role="img" aria-label="Interactive glowing gold neural research tree mapping Periastra Labs domains, solvers, and cross-domain physical symmetries"></canvas>
+            <canvas width="1360" height="740" role="img" aria-label="Interactive neural research tree mapping Periastra Labs domains, solvers, and cross-domain physical symmetries"></canvas>
             <div class="pl-tree-tip" data-pl-tree-tip hidden></div>
           </div>
           <div class="pl-tree-bar">
@@ -1500,7 +1500,7 @@ def build_lab():
 
       <section class="pl-portals-sec" id="portals" aria-label="Direct-entry animated solver and model portals">
         <div class="wrap">
-          <p class="px-kicker">PORTALS</p>
+          <p class="px-kicker">Portals</p>
           <h2 class="px-h2" style="margin-bottom:1.6rem">Interactive solvers &amp; research engines.</h2>
           <ul class="pl-boxes">{"".join(portal_boxes)}</ul>
           {engagement_trust_strip()}
@@ -1654,7 +1654,7 @@ def build_lab():
     .px-dir-col a:hover span { color: var(--px-accent); transform: translateX(3px); }
   </style>"""
     page("lab.html", body, title=f"Periastra Labs — Live Multiphysics & Conservation AI | {NAME}",
-         description=f"Periastra Labs by Swapnil Kumar Singh: live 60fps 3D multiphysics simulations, 5-layer sovereign engineering architecture, {workbench_tool_count()} air-gapped float64 tools, and certified solvers across AI data centers, fusion MHD, cryogenics, and RLVR.",
+         description=f"Periastra Labs by Swapnil Kumar Singh: interactive 3D multiphysics simulations, 5-layer conservation architecture, {workbench_tool_count()} offline float64 tools, and solvers across AI data centers, fusion MHD, cryogenics, and RLVR.",
          active="lab", og_image="assets/og-periastra.png",
          extra=lab_css + '\n  <script defer src="assets/v3/periastra-lab-dynamics.js?v=' + v("assets/v3/periastra-lab-dynamics.js") + '"></script>\n  <script defer src="assets/v3/periastra-lab.js?v=' + v("assets/v3/periastra-lab.js") + '"></script>' + ld_graph(website=True, service=True, org=True))
 

@@ -143,7 +143,7 @@
               <div class="stage-top-right"><span>Drag to orbit <span aria-hidden="true">↔</span></span><span>Arrow keys also work</span></div>
             </div>
             <div id="wallFlash" class="wall-flash" aria-hidden="true"></div>
-            <div class="chamber-stage-bottom"><span class="camera-label"><span class="camera-cross">✣</span> Parameter-space view · not physical 3D space</span><button type="button" id="cameraReset" class="camera-reset">Reset camera</button></div>
+            <div class="chamber-stage-bottom"><span class="camera-label"><span class="camera-cross">+</span> Parameter-space view · not physical 3D space</span><button type="button" id="cameraReset" class="camera-reset">Reset camera</button></div>
             <div class="chamber-phase-rail" aria-hidden="true"><span class="phase-rail-label">Uplift</span><span class="phase-track"><span id="chamberJourneyProgress"></span></span><span>Wall <strong>1.000</strong></span></div>
           </div>
           <aside class="chamber-tower">
@@ -258,7 +258,7 @@
           <div class="wall-interactive">
             <div class="chart-title"><span>The positive-tension branch</span><span>0 &lt; y &lt; 1</span></div>
             <div class="canvas-wrap branch-wrap"><canvas id="branchCanvas" role="img" aria-label="Critical tension and theta along the uniformized y branch"></canvas></div>
-            <div class="slider-number wall-slider-number"><span>BRANCH COORDINATE y</span><output id="branchY">0.319</output></div>
+            <div class="slider-number wall-slider-number"><span>Branch coordinate y</span><output id="branchY">0.319</output></div>
             <input type="range" id="branchSlider" min="0.05" max="0.99" step="0.001" value="0.319" aria-label="Uniformized branch coordinate y">
             <div class="wall-readouts">
               <div><span>θ</span><strong id="branchTheta">0.550</strong></div><div><span>σ<sub>c</sub></span><strong id="branchSigma">460.6</strong></div><div><span>a<sub>c</sub></span><strong id="branchAc">1.346e−7</strong></div><div><span>Ξ</span><strong id="branchXi">3.724</strong></div>
@@ -275,7 +275,7 @@
         <div class="break-head"><h2 id="breakTitle" class="display-title">Critical scaling <br><em>near the wall</em></h2><p>Near the wall define μ = a<sub>c</sub> − a &gt; 0. The minimum–barrier separation, Kähler mass squared and barrier height vanish with universal saddle-node powers. The Schur-complement correction has the opposite exponent when inflaton–volume mixing persists.</p></div>
         <div class="break-grid">
           <div class="scaling-plot">
-            <div class="chart-title"><span>Critical exponents</span><span>LOG–LOG · NORMALIZED TO μ/a<sub>c</sub></span></div>
+            <div class="chart-title"><span>Critical exponents</span><span>Log–log · normalized to μ/a<sub>c</sub></span></div>
             <div class="canvas-wrap scaling-wrap"><canvas id="scalingCanvas" role="img" aria-label="Four power laws as the stability wall is approached: square-root canonical separation, square-root mass squared, three-halves barrier height and inverse-square-root Schur correction"></canvas></div>
             <div class="scaling-legend"><span class="s-blue">● Δχ</span><span class="s-gold">● m²<sub>χ</sub></span><span class="s-orange">● ΔV<sub>B</sub></span><span class="s-rose">● |ΔV″<sub>eff</sub>|</span></div>
           </div>
@@ -316,15 +316,15 @@
             <div class="flux-legend">
               <span><i class="legend-square tadpole"></i> Tadpole</span><span><i class="legend-square conifold"></i> Conifold</span><span><i class="legend-square warp"></i> Warping</span><span><i class="legend-square volume"></i> Bulk</span><span><i class="legend-square allowed"></i> Passes</span>
             </div>
-            <div class="flux-point" aria-live="polite"><span id="fluxPointText">SELECTED (M, K) = (16, 12) · ρ = 7.854 · KM = 192 · passes displayed filters</span><button id="fluxReset" class="micro-button ghost">Benchmark point</button></div>
+            <div class="flux-point" aria-live="polite"><span id="fluxPointText">Selected (M, K) = (16, 12) · ρ = 7.854 · KM = 192 · passes displayed filters</span><button id="fluxReset" class="micro-button ghost">Benchmark point</button></div>
           </div>
           <aside class="flux-controls">
             <div class="controls-label">Live flux filter settings <span>Benchmark default</span></div>
-            <label for="gsSlider" class="slider-number compact"><span>STRING COUPLING g<sub>s</sub></span><output id="gsValue">0.20</output></label>
+            <label for="gsSlider" class="slider-number compact"><span>String coupling g<sub>s</sub></span><output id="gsValue">0.20</output></label>
             <input type="range" id="gsSlider" min="0.10" max="0.40" step="0.01" value="0.20">
             <label for="budgetSlider" class="slider-number compact"><span>Throat tadpole budget L<sub>eff</sub></span><output id="budgetValue">320</output></label>
             <input type="range" id="budgetSlider" min="120" max="650" step="10" value="320">
-            <label for="rhoSlider" class="slider-number compact"><span>MINIMUM WARP EXPONENT ρ<sub>min</sub></span><output id="rhoValue">7.653</output></label>
+            <label for="rhoSlider" class="slider-number compact"><span>Minimum warp exponent ρ<sub>min</sub></span><output id="rhoValue">7.653</output></label>
             <input type="range" id="rhoSlider" min="4" max="12" step="0.001" value="7.653">
             <label for="cfSlider" class="slider-number compact"><span>Conifold bound C<sub>cf</sub></span><output id="cfValue">46</output></label>
             <input type="range" id="cfSlider" min="20" max="85" step="1" value="46">
@@ -335,10 +335,10 @@
             <div class="flux-count-row"><span>Insufficient warping</span><strong id="countWarp">474</strong></div>
             <div class="flux-count-row"><span>Bulk-volume excluded</span><strong id="countBulk">0</strong></div>
             <div class="flux-count-row standout"><span>Pass displayed filters</span><strong id="countAllowed">24</strong></div>
-            <p class="small-note">Classification follows the first failed test: KM ≤ L<sub>eff</sub>; g<sub>s</sub>M² ≥ C<sub>cf</sub> and g<sub>s</sub>M &gt; 1; ρ = 2πK/(3g<sub>s</sub>M) &gt; ρ<sub>min</sub>; then 𝒱<sub>★</sub> ≥ 1.1 KM. Here 𝒱<sub>★</sub> is held at the paper's σ<sub>c</sub><sup>3/2</sup> benchmark value for illustration.</p>
+            <p class="small-note">Classification follows the first failed test: KM ≤ L<sub>eff</sub>; g<sub>s</sub>M² ≥ C<sub>cf</sub> and g<sub>s</sub>M &gt; 1; ρ = 2πK/(3g<sub>s</sub>M) &gt; ρ<sub>min</sub>; then 𝒱<sub>*</sub> ≥ 1.1 KM. Here 𝒱<sub>*</sub> is held at the paper's σ<sub>c</sub><sup>3/2</sup> benchmark value for illustration.</p>
           </aside>
         </div>
-        <div class="insight-band light-insight"><span class="insight-icon">!</span><p><strong>A survivor is not a compact vacuum.</strong> Every green point still needs global flux equations, full moduli stabilization, Wilsonian control, scalar normalization and the complete Kähler-sector mass check. The paper uses the filter to exclude impossible local configurations, not to assert a realized compact solution.</p></div>
+        <div class="insight-band light-insight"><span class="insight-icon">Note</span><p><strong>A survivor is not a compact vacuum.</strong> Every green point still needs global flux equations, full moduli stabilization, Wilsonian control, scalar normalization and the complete Kähler-sector mass check. The paper uses the filter to exclude impossible local configurations, not to assert a realized compact solution.</p></div>
       </div>
     </section>
 

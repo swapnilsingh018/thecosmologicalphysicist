@@ -67,7 +67,7 @@ def build_quantum_worlds():
     app_items = [
         ("industry", "Near-Term Industry · 1–5 yrs", "Thermal & Semiconductor Systems",
          "AI Data-Center Cold Plates & EV Battery Runaway Certification",
-         "Conservation-exact physics surrogates deliver instant junction-temperature and pressure-drop maps (~0.06 ms, >10⁵× faster than 3D CFD) paired with Schur-complement / fold-bifurcation limits adapted from moduli stability walls.",
+         "Conservation-enforced physics surrogates deliver sub-millisecond junction-temperature and pressure-drop maps (~0.06 ms, >10⁵× faster than 3D CFD) paired with Schur-complement / fold-bifurcation limits adapted from moduli stability walls.",
          "Transfer: FVM flux projection + critical-fold warning guarantees",
          [("Thermal Digital Twin", "projects/thermal-digital-twin.html"), ("Battery Thermal", "projects/battery-thermal-management.html")]),
         ("industry", "Near-Term Industry · 1–5 yrs", "Quantum Photonics & Devices",
@@ -80,17 +80,17 @@ def build_quantum_worlds():
          "Stiff chemical-kinetics ODE/PDE reduction paired with sound-cone acoustic propagation modelling predicts flame-blowout boundaries and cuts trailing-edge tonal noise across propulsion and turbomachinery.",
          "Transfer: Multiscale stiff kinetics + Hessian acoustic metric transport",
          [("H₂/NH₃ Combustion", "projects/ammonia-hydrogen-combustion.html"), ("Bio-Aeroacoustics", "projects/bio-inspired-aeroacoustics.html")]),
-        ("frontier", "Frontier R&D · 5–15 yrs", "Quantum Error Correction",
+        ("frontier", "Long-Horizon R&D · 5–15 yrs", "Quantum Error Correction",
          "Holographic Tensor-Network & qLDPC Fault-Tolerant Architecture",
          "The AdS bulk-boundary Ryu–Takayanagi correspondence maps geometrically onto erasure-resilient quantum codes (HaPPY / MERA lattices), guiding logical qubit encoding, stabilizer placement, and syndrome decoding.",
          "Transfer: S(A) = Area(γ<sub>A</sub>)/(4G<sub>N</sub>ħ) entanglement-wedge code capacity",
          [("Interactive RT Wedge", "#regime-4"), ("Lab Workbench", "lab.html")]),
-        ("frontier", "Frontier R&D · 5–15 yrs", "Precision Quantum Metrology",
+        ("frontier", "Long-Horizon R&D · 5–15 yrs", "Precision Quantum Metrology",
          "Cold-Atom Interferometers & Optomechanical Planck-Scale Bounds",
          "Covariant Hamiltonian phase-space deformations generate measurable anharmonic phase shifts and minimal-length dispersion tails testable inside cryogenic high-Q cavities and atom-interferometric gravimeters.",
          "Transfer: {x, p} = 1 + βp² symplectic shifts → phase-noise floor",
          [("Covariant Phase Space", "projects/quantum-phase-space.html"), ("Ann. Phys. 495", "https://doi.org/10.1016/j.aop.2026.170708")]),
-        ("frontier", "Frontier R&D · 5–15 yrs", "Space Observatories & GW",
+        ("frontier", "Long-Horizon R&D · 5–15 yrs", "Space Observatories & GW",
          "Gravitational-Wave Horizon Echoes & Primordial Compact-Object Templates",
          "Horizonless 5D topological star solitons and bounce-generated primordial black holes shift quasinormal ringdown modes and stochastic nanohertz backgrounds targeted by LISA, pulsar timing arrays, and 3G interferometers.",
          "Transfer: Compactified cap metrics g<sub>yy</sub>(r) = 1 − r<sub>B</sub>/r → GW templates",
@@ -541,14 +541,14 @@ def build_quantum_worlds():
       <section class="qw-section" id="applications" aria-labelledby="h-apps">
         <div class="qw-header-row">
           <h2 id="h-apps"><span class="n">VII.</span> Industry &amp; Far-Future Technological Applications</h2>
-          <span class="qw-regime-tag">Near-term engineering transfer · Frontier quantum hardware · Deep-space horizons</span>
+          <span class="qw-regime-tag">Near-term engineering transfer · Advanced quantum hardware · Deep-space horizons</span>
         </div>
         <p class="qw-intro">How first-principles quantum theory, stability-wall geometry, and symplectic PDE solvers translate into immediate industrial advantage today and shape long-horizon quantum, photonic, and aerospace architectures.</p>
         <div class="qw-atlas-controls" data-filter-group>
           <div class="chips" role="group" aria-label="Filter technological applications by horizon">
             <button type="button" class="chip" data-filter-val="all" aria-pressed="true">All horizons (8)</button>
             <button type="button" class="chip" data-filter-val="industry" aria-pressed="false">Near-Term Industry (1–5 yrs)</button>
-            <button type="button" class="chip" data-filter-val="frontier" aria-pressed="false">Frontier R&amp;D (5–15 yrs)</button>
+            <button type="button" class="chip" data-filter-val="frontier" aria-pressed="false">Long-Horizon R&amp;D (5–15 yrs)</button>
             <button type="button" class="chip" data-filter-val="future" aria-pressed="false">Far-Future Horizon (15+ yrs)</button>
           </div>
           <ul class="qw-apps-grid">{apps_html}</ul>
@@ -570,7 +570,7 @@ def build_quantum_worlds():
         "quantum-worlds.html",
         body,
         title=f"Quantum Worlds: From Quantum Mechanics to Quantum Gravity | {NAME}",
-        description="Interactive mathematical and numerical journey from unitary quantum mechanics and renormalization group flow to black hole horizons, Page curves, deformed phase space, industrial workflows, and future quantum technologies.",
+        description="Interactive mathematical and numerical guide from unitary quantum mechanics and renormalization group flow to black hole horizons, Page curves, deformed phase space, industrial workflows, and future quantum technologies.",
         active="quantum",
         transparent=True,
         og_image="assets/og-quantum-worlds.png",

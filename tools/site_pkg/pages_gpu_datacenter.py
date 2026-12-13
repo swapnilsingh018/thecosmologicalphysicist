@@ -103,7 +103,7 @@ def build_gpu_datacenter_physics():
     <section class="qc-sec" id="thesis" aria-labelledby="h-dcthesis">
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-dcthesis"><span class="num">I.</span> Why Stacked AI Memory &amp; Storage Hit a Coupled Electro-Thermal Wall</h2>
+          <h2 id="h-dcthesis"><span class="num">I.</span> Coupled Electro-Thermal Limits in Stacked AI Memory</h2>
           <div class="qc-sec-meta">
             <span class="qc-lvl l1">First Principles · Electro-Thermal-Storage</span>
             <span class="qc-badge">ASHRAE W30 (30 °C) · 18.5 kPa Fixed Loop</span>
@@ -252,7 +252,7 @@ def build_gpu_datacenter_physics():
     <section class="qc-sec" id="verification" aria-labelledby="h-dcverif">
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-dcverif"><span class="num">V.</span> Rigorous Verification: Analytical Darcy Check, Exact Adjoints &amp; 3-Grid Roache GCI</h2>
+          <h2 id="h-dcverif"><span class="num">V.</span> Verification: Darcy Check, Adjoints &amp; 3-Grid Roache GCI</h2>
           <div class="qc-sec-meta">
             <span class="qc-lvl l3">V&amp;V · Sub-0.5% GCI</span>
             <span class="qc-badge">T_mem GCI = {gci_m['gci_fine_pct']:.2f}% · Pump GCI = {gci_p['gci_fine_pct']:.2f}%</span>
@@ -338,7 +338,7 @@ def build_gpu_datacenter_physics():
           </div>
           <div class="qc-vault-manifest" aria-label="Contents packaged in archive">
             <span class="qc-vault-tag">PyTorch 3-Tier FVM + IFT Adjoint (.py)</span>
-            <span class="qc-vault-tag">Co-Design Pareto &amp; 32-Hi Harness (.py)</span>
+            <span class="qc-vault-tag">Co-Design Pareto &amp; 32-Hi Suite (.py)</span>
             <span class="qc-vault-tag">Adjoint vs FD &amp; Conservation Suite (.py)</span>
             <span class="qc-vault-tag">Architecture &amp; Reproduction Guide (.md)</span>
             <span class="qc-vault-tag">Solved FVM Tensors &amp; Verification Records (4 × .json)</span>

@@ -32,7 +32,7 @@ def build_solutions():
          ["Hierarchical PyMC / emcee / Cobaya MCMC posterior pipeline", "Cross-chain convergence proof (R-hat ≤ 1.01) + posterior predictive checks", "Blind injection-recovery calibration (95% credible coverage tested)", "Automated diagnostic pipeline flagging TIM delamination & fouling"],
          "Uptime protection: Recovers hidden degradation within 95% credible bounds across >90% of blind fault scenarios.",
          "contact.html?area=Bayesian%20modelling%20or%20data%20analysis&timeline=Within%202%20weeks&summary=Interested%20in%20Bayesian%20Calibration%20and%20Sensor%20Fault%20Inversion.#inquire"),
-        ("AI Labs &amp; Frontier R&amp;D", "Deterministic graders", "Custom Scientific AI &amp; Frontier Physics Benchmark Suites",
+        ("AI Labs &amp; Scientific R&amp;D", "Deterministic graders", "Custom Scientific AI &amp; Physics Benchmark Suites",
          "Designed for reasoning-model post-training teams and deep-tech R&amp;D requiring verifiable derivations, symbolic verification, and executable C++/Python graders.",
          ["Graduate PDE, QFT, GR, and cosmology verification tasks", "Arbitrary-precision symbolic cross-checks & CI-ready unit tests", "Nonlinear dispersive, acoustic, and coupled soliton benchmarks", "Adversarial rubric design catching silent gauge & sign drift"],
          "Verification guarantee: Every analytical derivation and numerical residual is verified to machine precision.",
@@ -66,7 +66,7 @@ def build_solutions():
         ("JWST Out-of-Field ML · Multi-Chain MCMC", "Blind Distribution-Shift Generalization → Field Uptime &amp; Sensor Margin",
          "Tested non-Gaussian anomaly classification (0.984 AUC across held-out fields) and hierarchical MCMC inversion verified to R-hat &le; 1.002.",
          "Detects early TIM delamination, microchannel fouling, and manufacturing drift within 95% credible intervals (91.7% recovery) before throttling."),
-        ("Annals of Physics 495 &amp; 496", "Covariant Phase-Space &amp; Symbolic PDE Pipelines → Verifiable Frontier AI",
+        ("Annals of Physics 495 &amp; 496", "Covariant Phase-Space &amp; Symbolic PDE Pipelines → Verifiable Scientific AI",
          "Closed-form relativistic dispersion relations, gauge-invariant perturbation operators, and automated SymPy-to-numerical cross-verification.",
          "Equips reasoning-model post-training and defense/deep-tech teams with deterministic physics evaluation suites free of subtle hallucinated signs."),
     ]
@@ -135,7 +135,7 @@ def build_solutions():
         <a href="#case-matrix">Periastra Case Matrix</a>
         <a href="#roi">12-Month Margin Model</a>
         <a href="#tracks">Engagement Tracks</a>
-        <a href="#frontier-evals">Frontier AI Evals</a>
+        <a href="#frontier-evals">Physics AI Evals</a>
         <a href="#specimens">Verification Artifacts</a>
       </div>
     </nav>
@@ -153,7 +153,7 @@ def build_solutions():
             <button class="sol-lens-btn" type="button" role="tab" aria-selected="false" data-lens="licenses">License Overhead &amp; CFD Queues</button>
             <button class="sol-lens-btn" type="button" role="tab" aria-selected="false" data-lens="sciml">Unverified Neural Surrogates</button>
             <button class="sol-lens-btn" type="button" role="tab" aria-selected="false" data-lens="telemetry">Noisy Rig &amp; Field Degradation</button>
-            <button class="sol-lens-btn" type="button" role="tab" aria-selected="false" data-lens="benchmarks">Frontier AI Reasoning Evals</button>
+            <button class="sol-lens-btn" type="button" role="tab" aria-selected="false" data-lens="benchmarks">Scientific AI Reasoning Evals</button>
           </div>
           <div class="sol-lens-card" role="tabpanel">
             <div class="sol-lens-grid">
@@ -242,7 +242,7 @@ def build_solutions():
         <div class="sol-workbench" data-sol-stress>
           <div class="sol-wb-bar">
             <span class="sol-wb-title">Conservation Leakage Under Operating Load Stretch</span>
-            <a class="text-link" href="#frontier-evals">Frontier SciML &amp; AI eval standards</a>
+            <a class="text-link" href="#frontier-evals">Scientific ML &amp; AI eval standards</a>
           </div>
           <div class="sol-wb-grid">
             <div class="sol-canvas-card">
@@ -361,7 +361,7 @@ def build_solutions():
           <h2 id="h-matrix">Commercial Outcomes &amp; Quantified Client Case Matrix</h2>
           <span class="sol-sec-tag">Periastra PNN · Periastra RLVR · Periastra Guard</span>
         </div>
-        <p class="sol-intro">Measured failure elimination across hardware engineering, thermal-fluid simulation, and frontier AI post-training. Every figure below is verified in-repository against baseline MLPs, Soft-PINNs, and naive graders with reproducible test suites.</p>
+        <p class="sol-intro">Measured failure elimination across hardware engineering, thermal-fluid simulation, and scientific AI post-training. Every figure below is verified in-repository against baseline MLPs, Soft-PINNs, and naive graders with reproducible test suites.</p>
         <ul class="sol-matrix-grid">
           <li class="sol-matrix-card">
             <div>
@@ -385,7 +385,7 @@ def build_solutions():
             <div>
               <span class="sol-sec-tag">PyPI Live · pip install periastra-rlvr</span>
               <h3>Periastra RLVR</h3>
-              <p class="sol-matrix-domain">Frontier AI Post-Training · TRL GRPO · Prime Intellect Verifiers</p>
+              <p class="sol-matrix-domain">Scientific AI Post-Training · TRL GRPO · Prime Intellect Verifiers</p>
               <dl class="sol-matrix-kpis">
                 <div><dt>RLVR Hack Bypass</dt><dd class="is-gold">0 / 190 (0.0%)</dd></div>
                 <div><dt>Naive Grader Fooled</dt><dd class="is-risk">114 / 190 (60.0%)</dd></div>
@@ -509,7 +509,7 @@ def build_solutions():
 
       <section class="sol-section" id="frontier-evals" aria-labelledby="h-evals">
         <div class="sol-sec-head">
-          <h2 id="h-evals">Frontier AI Labs: Verifiable Physics Benchmark Standard</h2>
+          <h2 id="h-evals">AI Labs: Verifiable Physics Benchmark Standard</h2>
           <span class="sol-sec-tag">For reasoning-model post-training, evals &amp; scientific coding tracks</span>
         </div>
         <p class="sol-intro">Modern reasoning models stall on problems that demand simultaneous symbolic field-theory manipulation, gauge/regularization discipline, and executable numerical convergence tests — or exploit naive scalar graders via shortcuts. Powered by <a href="rlvr.html">Periastra RLVR</a> (<code>0 / 190</code> red-team bypasses vs. <code>114 / 190</code> fooling naive graders), every benchmark task ships with 5-gate Physical IPT and deterministic ground-truth checks.</p>
@@ -556,14 +556,14 @@ def build_solutions():
         </div>
         <div class="sol-assurance" aria-label="Engagement assurance">
           <div><strong>Full Code Ownership</strong><span>Open-source Git, Docker &amp; PyTorch/OpenFOAM handoff with zero recurring runtime fees.</span></div>
-          <div><strong>NDA &amp; IP Ready</strong><span>Standard confidentiality workflows suited for pre-tape-out hardware and frontier R&amp;D.</span></div>
+          <div><strong>NDA &amp; IP Ready</strong><span>Standard confidentiality workflows suited for pre-tape-out hardware and industrial R&amp;D.</span></div>
           <div><strong>Mathematical Proof First</strong><span>Every claim backed by discrete residual bounds, credible intervals, or analytical verification checks.</span></div>
           <div><strong>Direct CET Execution</strong><span>Direct collaboration from Florence across EU &amp; US engineering overlap hours.</span></div>
         </div>
         {engagement_trust_strip()}
       </section>
     </div>
-    {cta_band("Want to measure where verified physics saves margin in your stack?", "Share your solver bottleneck, geometry, or noisy field dataset for a tailored technical assessment within one working day.")}"""
+    {cta_band("Measure where verified physics saves margin", "Share your solver bottleneck, geometry, or noisy field dataset for a tailored technical assessment within one working day.")}"""
 
     page("impact.html", impact_body,
          title=f"Commercial Impact & Research Translation | {NAME}",

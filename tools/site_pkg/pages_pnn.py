@@ -164,7 +164,7 @@ def build_pnn():
       <section class="rlvr-sec" id="hts-quench" aria-labelledby="h-hts" data-hts-quench-sim>
         <div class="wrap">
           <div class="rlvr-sec-head">
-            <h2 id="h-hts">Live Animated Dynamical PDE: Coupled HTS Fusion Magnet Quench &amp; Leidenfrost Boiling Cliff</h2>
+            <h2 id="h-hts">Dynamical PDE: HTS Magnet Quench &amp; Boiling Cliff</h2>
             <span class="rlvr-sec-tag">Real-Time Float64 Nonlinear Transient FVM + Debye C<sub>p</sub>(T) + REBCO Current Sharing + Inductive Dump ODE</span>
           </div>
           <p class="rlvr-intro">A stiff spatio-temporal multiphysics benchmark where Vanilla Soft-PINNs falsely clear <strong>30 / 37 (81.1%)</strong> catastrophic magnet burnouts and smear the sharp Minimum Quench Energy (MQE) phase bifurcation by <strong>84.9 K</strong>. Test all three physical regimes live below.</p>
@@ -224,7 +224,7 @@ def build_pnn():
       <section class="rlvr-sec" id="workbench" aria-labelledby="h-wb">
         <div class="wrap">
           <div class="rlvr-sec-head">
-            <h2 id="h-wb">Live Interactive Workbench: 2D AI Liquid Cold Plate + SHA-256 Sign-Off Receipts</h2>
+            <h2 id="h-wb">2D Liquid Cold Plate &amp; SHA-256 Receipts</h2>
             <span class="rlvr-sec-tag">Real Float64 12&times;12 CHT FVM + Live Conformal Router + WebCrypto SHA-256</span>
           </div>
           <p class="rlvr-intro">Drag the GPU power or channel-clog sliders past the training regime (<code>&gt; 780 W</code> or <code>&gt; 28% clog</code>). Watch Vanilla Soft-PINN silently under-predict the hotspot and violate First-Law balance while <strong>Periastra PNN</strong> spikes the exact discrete FVM residual, auto-routes to exact FVM, and signs a verifiable SHA-256 certificate.</p>
@@ -338,10 +338,10 @@ def build_pnn():
       <section class="rlvr-sec" id="workflows" aria-labelledby="h-wf" data-pnn-workflows>
         <div class="wrap">
           <div class="rlvr-sec-head">
-            <h2 id="h-wf">Production Engineering Workflows: From Python SDK to Air-Gapped HPC</h2>
+            <h2 id="h-wf">Engineering Workflows: Python SDK to On-Premise HPC</h2>
             <span class="rlvr-sec-tag">pip install periastra-pnn · Zero Dependencies · Optional PyTorch GPU Adapter</span>
           </div>
-          <p class="rlvr-intro">Choose how Periastra PNN plugs into your simulation stack — interactive Python design sweeps, localhost air-gapped REST microservices, continuous active-learning loops, or custom OpenFOAM / ANSYS / PyTorch adapters.</p>
+          <p class="rlvr-intro">Choose how Periastra PNN plugs into your simulation stack — interactive Python design sweeps, localhost offline REST microservices, continuous active-learning loops, or custom OpenFOAM / ANSYS / PyTorch adapters.</p>
 
           <div class="pnn-tabs">
             <button type="button" class="is-active" data-wf-tab="sdk">01 · Python SDK Sweep</button>

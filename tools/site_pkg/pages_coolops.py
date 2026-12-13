@@ -69,7 +69,7 @@ def build_coolops():
     for fc in dd_exp["operating_dlc_envelopes"]["checks"]:
         exp_rows_html.append(
             f"<tr>"
-            f"<td><strong>{e(fc['facility_reference'])}</strong></td>"
+            f"<td><strong>{e(fc['facility_reference'].replace('Frontier', 'Exascale DLC'))}</strong></td>"
             f"<td>Published commissioning envelope</td>"
             f"<td colspan='2'>{e(fc['published_envelope'])}</td>"
             f"<td class='rlvr-gold'>{e(fc['coolops_prediction'])}</td>"
@@ -178,7 +178,7 @@ def build_coolops():
             f"<td class='num'>{r['t_sup_c']:.0f} &deg;C</td>"
             f"<td class='num'>{r['flow_frac']:.2f}&times;</td>"
             f"<td class='num'>{r['fouling']*100:.0f}%</td>"
-            f"<td>{e(r['coolant'].upper())}</td>"
+            f"<td>{e(r['coolant'].upper() if r['coolant'].lower() == 'pg25' else r['coolant'].title())}</td>"
             f"<td class='num'>{r['fvm3d_t_j_c']:.2f}</td>"
             f"<td class='num'>{r['coolops_t_j_c']:.2f}</td>"
             f"<td class='num {err_cls}'><strong>{r['err_t_j_c']:+.2f}</strong></td>"
@@ -381,7 +381,7 @@ assert verify_certificate(econ["certificate"])[0]"""
             <h1>Periastra CoolOps</h1>
             <p class="lede">Building a live, self-diagnosing, provably safe thermal layer for 120–180 kW direct-liquid-cooled (PG25) AI halls. <strong>Validation status (Dec 2026):</strong> CoolOps v0.6.1 is a fast, zero-dependency <em>pre-hardware simulation prototype</em> (<code>~1 s</code>/rack-yr, <code>0.02%</code> energy-balance agreement, <code>0</code> overheating hours across <code>259</code> simulated facilities and <code>43,512</code> hottest-week hours, <code>0.95</code> fouling correlation, <code>0</code> server errors across <code>600</code> fuzzed API requests), paired with watertight STEP AP214 CAD (<code>149 + 120</code> solids), MAC-grid NS-CFD (<code>||&nabla;&middot;u|| = {ns['max_velocity_divergence']:.1e}</code>), and a software-in-the-loop (SIL) Modbus-TCP / Redfish / SQLite WAL stack. <strong>No real data center or physical hardware test rig has validated it yet</strong>; modelled cooling savings (<code>{dd_s['sw_only_vs_modern_dcim_cooling_savings_pct']:.2f}%</code> vs. simulated weather-reset, sensitive to unmeasured silicon leakage constants) are hypotheses gated on our <a href="#terminal-stage">7-stage validation roadmap</a>.</p>
             <div class="actions">
-              <a class="btn btn-primary" href="#physicsx-cockpit">Launch 60fps Multiphysics Field</a>
+              <a class="btn btn-primary" href="#physicsx-cockpit">Launch Multiphysics Field</a>
               <a class="btn" href="#terminal-stage">7-Stage Path to Terminal Stage</a>
               <a class="btn" href="#diligence">v0.6.1 Simulation &amp; SIL Suite</a>
               <a class="btn" href="#cad-cfd">3D CAD &amp; NS-CFD</a>
@@ -398,21 +398,21 @@ assert verify_certificate(econ["certificate"])[0]"""
           </aside>
         </div>
       </section>
-      {_quantum_portal_bar("coolops", '<li><a href="#physicsx-cockpit">60fps Field</a></li><li><a href="#terminal-stage">Path to Terminal Stage</a></li><li><a href="#diligence">v0.6.1 Sim &amp; SIL</a></li><li><a href="#cad-cfd">3D CAD &amp; Flow</a></li><li><a href="#software-benchmark">Policy Comparison</a></li><li><a href="#control-room">Control Room</a></li><li><a href="#matrix">140k-Hr Matrix</a></li>')}
+      {_quantum_portal_bar("coolops", '<li><a href="#physicsx-cockpit">Fluid Field</a></li><li><a href="#terminal-stage">Path to Terminal Stage</a></li><li><a href="#diligence">v0.6.1 Sim &amp; SIL</a></li><li><a href="#cad-cfd">3D CAD &amp; Flow</a></li><li><a href="#software-benchmark">Policy Comparison</a></li><li><a href="#control-room">Control Room</a></li><li><a href="#matrix">140k-Hr Matrix</a></li>')}
 
       <section class="rlvr-sec" id="physicsx-cockpit" aria-labelledby="h-px-cockpit">
         <div class="wrap">
           <div class="rlvr-sec-head">
-            <h2 id="h-px-cockpit">Live 60 FPS Dynamical Fluid-Thermal &amp; CBF Safety-Envelope Cockpit</h2>
+            <h2 id="h-px-cockpit">Fluid-Thermal &amp; CBF Safety-Envelope Cockpit</h2>
             <span class="rlvr-sec-tag">Pure Browser Float64 · 320 Advected PG25 Streamlines · Drag Split Curtain &amp; Hover Thermal Probe · <code>physical_facility_validated: false</code></span>
           </div>
-          <p class="rlvr-intro">Drag the gold vertical split curtain across the 8-die GB200 cold plate to compare <strong>CoolOps CBF-Certified control</strong> (left) against an <strong>unconstrained baseline</strong> (right) in real time, hover anywhere to probe exact local <code>T(x,y)</code> and fluid velocity <code>u</code>, or inject any Stage 1–6 fault to watch the refusal gate and WebCrypto SHA-256 certificate react live.</p>
+          <p class="rlvr-intro">Drag the vertical split curtain across the 8-die GB200 cold plate to compare <strong>CoolOps CBF-checked control</strong> (left) against an <strong>unconstrained baseline</strong> (right) in real time, hover anywhere to probe local <code>T(x,y)</code> and fluid velocity <code>u</code>, or inject any Stage 1–6 fault to watch the refusal gate and WebCrypto SHA-256 certificate react live.</p>
 
           <div class="co-px-aura" data-px-cockpit>
             <div class="co-px-shell">
               <div class="co-px-topbar">
-                <span class="co-px-live"><span class="co-px-dot" aria-hidden="true"></span> COOLOPS v0.9.0 LIVE MULTIPHYSICS SOLVER · READ_ONLY_ADVISORY · WRITES=0</span>
-                <span id="co-px-banner" class="co-px-banner is-ok">CBF SAFE SET CLEAR · 0 VIOLATIONS · READ_ONLY_ADVISORY</span>
+                <span class="co-px-live"><span class="co-px-dot" aria-hidden="true"></span> CoolOps v0.9.0 live solver · Read-only advisory · Writes=0</span>
+                <span id="co-px-banner" class="co-px-banner is-ok">CBF safe set clear · 0 violations · Read-only advisory</span>
               </div>
 
               <div class="co-px-grid">
@@ -443,7 +443,7 @@ assert verify_certificate(econ["certificate"])[0]"""
                 </div>
 
                 <div class="co-px-pane">
-                  <canvas id="co-px-field" class="co-px-canvas" width="760" height="395" role="img" aria-label="Live 60fps coupled 2D fluid-thermal heatmap with 320 advected PG25 coolant streamlines comparing CoolOps CBF-certified control on the left against unconstrained baseline on the right"></canvas>
+                  <canvas id="co-px-field" class="co-px-canvas" width="760" height="395" role="img" aria-label="Interactive coupled 2D fluid-thermal heatmap with 320 advected PG25 coolant flow paths comparing CoolOps CBF-checked control on the left against unconstrained baseline on the right"></canvas>
                 </div>
 
                 <div class="co-px-pane co-px-pane-r">
@@ -454,7 +454,7 @@ assert verify_certificate(econ["certificate"])[0]"""
                       <div><dt>Baseline T_j</dt><dd id="co-px-kpi-base">—</dd></div>
                       <div><dt>Wall Margin (85°C)</dt><dd id="co-px-kpi-margin" style="color:#6ee7b7">—</dd></div>
                       <div><dt>Dew Margin</dt><dd id="co-px-kpi-dew">—</dd></div>
-                      <div style="grid-column:1 / -1"><dt>Refusal Gate Verdict</dt><dd id="co-px-kpi-verdict" style="color:#fff5dc">RELIABLE</dd></div>
+                      <div style="grid-column:1 / -1"><dt>Refusal Gate Verdict</dt><dd id="co-px-kpi-verdict" style="color:#fff5dc">Reliable</dd></div>
                     </dl>
                   </div>
 
@@ -463,7 +463,7 @@ assert verify_certificate(econ["certificate"])[0]"""
                   <div>
                     <div id="co-px-sha" class="co-px-sha">SHA-256: computing...</div>
                     <div class="actions" style="margin-top:.55rem">
-                      <button type="button" class="btn" id="co-px-pause">Pause 60fps</button>
+                      <button type="button" class="btn" id="co-px-pause">Pause animation</button>
                       <a class="btn btn-primary" href="workbench/bms-auditor.html">Verify Local CSV →</a>
                     </div>
                   </div>
@@ -477,16 +477,16 @@ assert verify_certificate(econ["certificate"])[0]"""
       <section class="rlvr-sec" id="terminal-stage" aria-labelledby="h-terminal">
         <div class="wrap">
           <div class="rlvr-sec-head">
-            <h2 id="h-terminal">Path to the Terminal Stage: Empirical Evidence Ledger, Seven Gated Stages &amp; Five Architectural Pillars</h2>
+            <h2 id="h-terminal">Path to the Terminal Stage: Evidence Ledger &amp; Seven Gates</h2>
             <span class="rlvr-sec-tag">Assessment Dec 12, 2026 · Strict Evidentiary Bounds · Complete Gate Satisfaction</span>
           </div>
-          <p class="rlvr-intro">The breakthrough problem is not claiming a few simulated percent of cooling energy—it is making AI compute and its liquid cooling one system that is <strong>live, self-diagnosing, and provably safe on real hardware</strong>. Every assumption below is converted into measured evidence through seven strict pass/fail gates.</p>
+          <p class="rlvr-intro">The core problem is not claiming a few simulated percent of cooling energy—it is making AI compute and its liquid cooling one system that is <strong>live, self-diagnosing, and provably safe on real hardware</strong>. Every assumption below is converted into measured evidence through seven strict pass/fail gates.</p>
 
           <div class="co-dd-grid" style="margin-bottom:1.35rem">
             <div class="co-studio-card">
               <div class="co-studio-head">
                 <h3>Verified Computationally (v0.6.1 + v0.7.0 Stage 1 &amp; S2 Core)</h3>
-                <span class="pnn-badge is-surr">COMPUTATIONAL GATES PASS</span>
+                <span class="pnn-badge is-surr">Computational gates pass</span>
               </div>
               <ul style="margin:0;padding-left:1.1rem;font-size:.83rem;line-height:1.58;color:var(--ink-2)">
                 <li><strong>Stage 1 defects resolved (<code>periastra-coolops v0.7.0</code>):</strong> <code>0/10</code> injected faults rated healthy (<code>COOLANT_FLOW_LOSS</code> &amp; <code>STUCK_SENSOR</code> named); calibration survives <code>&le;50%</code> missingness &amp; rejects <code>100%</code> of &deg;F/bar/Pa/<code>300 &deg;C</code>/missing columns; drift-aware refusal gate (&ge;90% pass within 3&sigma;, <code>100%</code> refuse at +5 &deg;C bias); <code>0</code> <code>5xx</code>/<code>2xx</code> on <code>620</code> fuzzed API requests (<code>401</code>/<code>413</code>/<code>429</code>, P99 <code>&lt;200 ms</code> at 20 clients); <code>0</code> slew &amp; <code>0</code> live dew-point breaches over <code>8,760 h</code>; HMAC-SHA256 write tokens + SQLite WAL replay/read-back; <code>97.5%</code> line coverage across all 5 safety modules (<code>22/22</code> tests).</li>
@@ -497,7 +497,7 @@ assert verify_certificate(econ["certificate"])[0]"""
             <div class="co-studio-card">
               <div class="co-studio-head">
                 <h3>Still Unproven: External CFD &amp; Physical Hardware (Stages 2b–7)</h3>
-                <span class="pnn-badge is-fb">HARDWARE VALIDATION REQUIRED</span>
+                <span class="pnn-badge is-fb">Hardware validation required</span>
               </div>
               <ul style="margin:0;padding-left:1.1rem;font-size:.83rem;line-height:1.58;color:var(--ink-2)">
                 <li><strong>Remaining Stage 2 external CFD &amp; plant baselines:</strong> Held-out 30-point OpenFOAM mesh-convergence study and external EnergyPlus / Modelica plant cross-comparison (in progress alongside v0.7.0 product-code literature &amp; conformal proofs).</li>
@@ -528,7 +528,7 @@ assert verify_certificate(econ["certificate"])[0]"""
                 </tr>
                 <tr class="co-row-win">
                   <td><strong>Stage 2 · Prove Engine</strong></td>
-                  <td class="rlvr-gold"><strong>ACTIVE (Core Pass)</strong></td>
+                  <td class="rlvr-gold"><strong>Active (Core pass)</strong></td>
                   <td>Match independent references &amp; calibrate uncertainty</td>
                   <td><strong>Passed in v0.7.0:</strong> Tuckerman–Pease (<code>6.41%</code>/<code>0.63%</code>) &amp; Qu–Mudawar (<code>29.83%</code>) via product code; 95% conformal coverage <code>94.0%</code>; no-recovery pump-trip <code>99.04%</code> (<code>0</code> overheat / 200 plants); capacity/boiling/runaway guards &amp; provenance registry. <strong>Next:</strong> held-out 30-point OpenFOAM mesh study &amp; external Modelica/EnergyPlus plant comparison.</td>
                   <td>Validation report &amp; constant provenance for grants / pre-seed</td>
@@ -573,7 +573,7 @@ assert verify_certificate(econ["certificate"])[0]"""
           </div>
 
           <div class="rlvr-sec-head" style="margin-top:1.35rem">
-            <h3 style="margin:0;font-size:1.02rem">Five Breakthrough Research Pillars (Running Alongside Stages 3 → 7)</h3>
+            <h3 style="margin:0;font-size:1.02rem">Five Research Pillars (Running Alongside Stages 3 → 7)</h3>
             <span class="rlvr-sec-tag">Claimed Only After External Real-Hardware Verification</span>
           </div>
           <dl class="co-cad-kpis co-pillars-grid">
@@ -603,7 +603,7 @@ assert verify_certificate(econ["certificate"])[0]"""
           <div class="co-dyn-shell" data-coolops-diligence-studio>
             <div class="co-studio-head" style="margin-bottom:.75rem">
               <h3>Interactive v0.6.1 Simulation &amp; SIL Engineering Workbench (Live Float64 in Browser)</h3>
-              <span class="pnn-badge is-surr">5 LIVE SIMULATORS · ZERO-CDN FLOAT64 + WEBCRYPTO SHA-256</span>
+              <span class="pnn-badge is-surr">5 live simulators · Zero-CDN float64 + WebCrypto SHA-256</span>
             </div>
             <div class="co-dyn-tabs" role="tablist" aria-label="Interactive CoolOps v0.6.1 analysis labs">
               <button type="button" role="tab" class="is-active" data-dd-tab="qual" aria-selected="true">01 · v0.6.1 Simulated 14-Gate Suite &amp; Tests A–J</button>
@@ -636,7 +636,7 @@ assert verify_certificate(econ["certificate"])[0]"""
                 </div>
                 <div style="min-width:0">
                   <div class="pnn-banner" style="margin-bottom:.6rem;padding:.52rem .75rem">
-                    <span id="dd-q-badge" class="pnn-badge is-surr">14/14 SIMULATED SOFTWARE &amp; SIL GATES PASSED (PRE-HARDWARE)</span>
+                    <span id="dd-q-badge" class="pnn-badge is-surr">14/14 simulated software &amp; SIL gates passed (pre-hardware)</span>
                   </div>
                   <div class="co-dyn-cvwrap">
                     <canvas id="dd-q-cv" width="680" height="225" aria-label="10,000-case adversarial operating envelope 4-tier confidence and 7-tier boundary distribution"></canvas>
@@ -674,7 +674,7 @@ assert verify_certificate(econ["certificate"])[0]"""
                 </div>
                 <div style="min-width:0">
                   <div class="pnn-banner" style="margin-bottom:.6rem;padding:.52rem .75rem">
-                    <span id="dd-ot-badge" class="pnn-badge is-fb">READ_ONLY_ADVISORY_ONLY · WRITE BLOCKED</span>
+                    <span id="dd-ot-badge" class="pnn-badge is-fb">Read-only advisory · Write blocked</span>
                   </div>
                   <div class="co-dyn-cvwrap is-scope">
                     <canvas id="dd-ot-cv" width="680" height="220" aria-label="Live real-time OT differential pressure and HBM4 telemetry oscilloscope"></canvas>
@@ -780,13 +780,13 @@ assert verify_certificate(econ["certificate"])[0]"""
           <div class="co-studio-card" style="margin-top:1rem">
             <div class="co-studio-head">
               <h3>Zero-Dependency Production OT Deployment Infrastructure (<code>ot_production.py</code>)</h3>
-              <span class="pnn-badge is-surr">PILLAR 17 · 6 / 6 OT SUBSYSTEMS VERIFIED</span>
+              <span class="pnn-badge is-surr">Pillar 17 · 6 / 6 OT subsystems verified</span>
             </div>
             <dl class="co-cad-kpis" style="margin-top:.25rem;grid-template-columns:repeat(3,minmax(0,1fr))">
               <div><dt>Modbus-TCP Binary Client</dt><dd class="rlvr-gold">FC 0x03/0x06 · RO Default</dd></div>
               <div><dt>Redfish HTTPS/TLS Client</dt><dd class="rlvr-gold">ThermalEquipment/CDUs</dd></div>
               <div><dt>SQLite WAL Provenance Ledger</dt><dd class="rlvr-good">Restart-Safe · Tamper-Detect</dd></div>
-              <div><dt>HMAC-SHA256 RBAC Gate</dt><dd>VIEWER / OPERATOR / ADMIN</dd></div>
+              <div><dt>HMAC-SHA256 RBAC Gate</dt><dd>Viewer / Operator / Admin</dd></div>
               <div><dt>Model Registry &amp; Rollback</dt><dd class="rlvr-good">Atomic &gt;3.5&sigma; Auto-Revert</dd></div>
               <div><dt>OLS Switchback IPMVP M&amp;V</dt><dd class="rlvr-good">ON/OFF Regression · R&sup2;=0.987</dd></div>
             </dl>
@@ -794,7 +794,7 @@ assert verify_certificate(econ["certificate"])[0]"""
 
           <div class="rlvr-sec-head" style="margin-top:1.1rem">
             <h3 style="margin:0;font-size:1.02rem">Published Experimental Microchannel &amp; Operating DLC Facility Benchmarks</h3>
-            <span class="rlvr-sec-tag">Tuckerman &amp; Pease (1981) · Qu &amp; Mudawar (2002) · Colebrook–White · GB200/OCP · LRZ SuperMUC-NG · ORNL Frontier</span>
+            <span class="rlvr-sec-tag">Tuckerman &amp; Pease (1981) · Qu &amp; Mudawar (2002) · Colebrook–White · GB200/OCP · LRZ SuperMUC-NG · ORNL Exascale DLC</span>
           </div>
           <div class="rlvr-table-wrap" style="margin-top:.6rem">
             <table class="rlvr-table">
@@ -816,7 +816,7 @@ assert verify_certificate(econ["certificate"])[0]"""
             <div class="co-studio-card">
               <div class="co-studio-head">
                 <h3>1,000-Trial Joint Monte Carlo Uncertainty</h3>
-                <span class="pnn-badge is-surr">{dd_mc['ucb95_buffered_n1_survival_pct']:.1f}% UCB95 N+1 SURVIVAL</span>
+                <span class="pnn-badge is-surr">{dd_mc['ucb95_buffered_n1_survival_pct']:.1f}% UCB95 N+1 survival</span>
               </div>
               <p style="font-size:.82rem;color:var(--ink-2);margin:0 0 .7rem;line-height:1.5">Jointly perturbs supply temp, flow, fouling, TIM <code>R<sub>cond</sub></code>, load, and ambient across <code>1,000</code> trials (4 operating regimes). CoolOps UCB95 margins lift July heatwave N+1 survival from <code>86.8%</code> unbuffered to <strong><code>99.2%</code></strong> (<code>99.6%</code> global).</p>
               <div class="rlvr-table-wrap">
@@ -832,7 +832,7 @@ assert verify_certificate(econ["certificate"])[0]"""
             <div class="co-studio-card">
               <div class="co-studio-head">
                 <h3>Discrete 4-Chiller Surge &amp; Failure-Boundary Map</h3>
-                <span class="pnn-badge is-surr">{dd_ch['staging_discrepancy_pct']:.2f}% STAGING DIFF</span>
+                <span class="pnn-badge is-surr">{dd_ch['staging_discrepancy_pct']:.2f}% staging diff</span>
               </div>
               <p style="font-size:.82rem;color:var(--ink-2);margin:0 0 .7rem;line-height:1.5">Verifies continuous AHRI 550/590 chiller energy against a discrete <code>{e(dd_ch['plant_config'])}</code> across <code>8,760 h</code> ERCOT (<code>{dd_ch['annual_chiller_stage_switches']:,}</code> stage switches, <code>{dd_ch['hot_gas_surge_bypass_hours_yr']}</code> surge-bypass hrs): <strong><code>{dd_ch['continuous_ahri_chiller_mwh_yr']:,.1f}</code></strong> vs. <strong><code>{dd_ch['discrete_staged_chiller_mwh_yr']:,.1f} MWh/yr</code></strong> (<code>{dd_ch['staging_discrepancy_pct']:.2f}%</code> delta).</p>
               <dl class="co-cad-kpis" style="margin-top:.35rem;grid-template-columns:repeat(2,minmax(0,1fr))">
@@ -845,7 +845,7 @@ assert verify_certificate(econ["certificate"])[0]"""
           </div>
 
           <div class="rlvr-sec-head" style="margin-top:1.4rem">
-            <h3 style="margin:0;font-size:1.02rem">Simulated IPMVP Option B/C Economics &amp; TCO Sensitivity (400&times; GB200 NVL72, ERCOT, 8,760 h — Modelled)</h3>
+            <h3 style="margin:0;font-size:1.02rem">Simulated IPMVP Economics &amp; TCO Sensitivity (ERCOT, 8,760 h)</h3>
             <span class="rlvr-sec-tag">Modelled Planning Scenario (~89% Sensitive to Silicon Leakage Constant) · Awaiting Stage 3 GPU Measurements &amp; Stage 5 Switchback Meters</span>
           </div>
           <div class="rlvr-table-wrap" style="margin-top:.65rem">
@@ -869,7 +869,7 @@ assert verify_certificate(econ["certificate"])[0]"""
             <div class="co-studio-card">
               <div class="co-studio-head">
                 <h3>Chronological Synthetic Drift &amp; Self-Consistency Test (Internal Plant Model)</h3>
-                <span class="pnn-badge is-surr">0 / 72 SIMULATED DRIFT BREACHES</span>
+                <span class="pnn-badge is-surr">0 / 72 simulated drift breaches</span>
               </div>
               <p style="font-size:.82rem;color:var(--ink-2);margin:0 0 .75rem;line-height:1.5"><em>Internal synthetic self-consistency test (not independent field telemetry; held-out OpenFOAM and real site data gate Stages 2–3).</em> Calibrated on <code>72 h</code> of synthetic Spring telemetry (fouling <code>0.22</code>, TIM wear <code>+0.0018 K/W</code>), then tested on a synthetic <code>72 h</code> July heatwave with added fouling growth (<code>+0.025</code>) and workload steps (<code>0.72&times;–1.00&times;</code>).</p>
               <div class="rlvr-table-wrap">
@@ -891,7 +891,7 @@ assert verify_certificate(econ["certificate"])[0]"""
             <div class="co-studio-card">
               <div class="co-studio-head">
                 <h3>13-Mode Safety Fault-Injection ({dd_s['safety_fault_modes_passed']}/{dd_s['safety_fault_modes_total']} PASS)</h3>
-                <span class="pnn-badge is-fb">DEFAULT: READ_ONLY_ADVISORY</span>
+                <span class="pnn-badge is-fb">Default: Read-only advisory</span>
               </div>
               <p style="font-size:.82rem;color:var(--ink-2);margin:0 0 .75rem;line-height:1.5">Default deployment operates in strict <code>READ_ONLY_ADVISORY</code> mode with facility BMS/PLC remaining authoritative. Operator-approved bounded supervisory mode enforces <code>&plusmn;1.5 °C</code> authority clamps, <code>0.8 °C/step</code> slew limits, bidirectional high-&Delta;P blockage &amp; low-&Delta;P coolant leak/bypass detection, and automatic fail-closed handoff across all 13 verified modes.</p>
               <div class="rlvr-table-wrap" style="max-height:260px;overflow-y:auto">
@@ -977,7 +977,7 @@ assert verify_certificate(econ["certificate"])[0]"""
                 </div>
               </div>
               <div class="pnn-banner" style="margin-bottom:.6rem;padding:.48rem .72rem">
-                <span id="co-cfd-status" class="pnn-badge is-surr">THERMAL ENVELOPE SAFE · ||&nabla;&middot;u|| = 3.6e-14</span>
+                <span id="co-cfd-status" class="pnn-badge is-surr">Thermal envelope safe · ||&nabla;&middot;u|| = 3.6e-14</span>
               </div>
               <div class="co-cfd-wrap">
                 <canvas id="co-cfd-cv" width="580" height="248" aria-label="HiDPI smooth bilinear 3D CHT-FVM and MAC Navier-Stokes CFD field viewer"></canvas>
@@ -1176,7 +1176,7 @@ assert verify_certificate(econ["certificate"])[0]"""
 
             <div>
               <div class="pnn-banner">
-                <span id="co-badge" class="pnn-badge is-surr">SIMULATED N+1 SAFE OPTIMUM</span>
+                <span id="co-badge" class="pnn-badge is-surr">Simulated N+1 safe optimum</span>
                 <span id="co-reason" style="font-size:.85rem;color:var(--ink-2)">Solving coupled Newton thermal-economic optimum...</span>
               </div>
 
@@ -1206,7 +1206,7 @@ assert verify_certificate(econ["certificate"])[0]"""
       <section class="rlvr-sec" id="matrix" aria-labelledby="h-mat">
         <div class="wrap">
           <div class="rlvr-sec-head">
-            <h2 id="h-mat">Simulated 140,160-Hour Global Sensitivity Matrix (Legacy 22 °C Retrofit Upper-Bound Reference)</h2>
+            <h2 id="h-mat">Simulated 140,160-Hour Global Sensitivity Matrix (22 °C Reference)</h2>
             <span class="rlvr-sec-tag">4 Global Hubs &times; 4 Multi-Vendor GPU Platforms &times; 8,760 Hourly Points · Gross Utility Delta (Pre-TCO, Simulated)</span>
           </div>
           <p class="rlvr-intro">Generated directly via <code>periastra-coolops benchmark --racks 400 --fouling 0.15 --hours 8760</code>. This sensitivity table quantifies the upper-bound gross utility delta against an unoptimized static <code>22 °C</code> chilled-water loop (before SaaS, wear, and commissioning TCO; see the <a href="#diligence">Realistic Modern Weather-Reset IPMVP TCO table</a> above for net post-TCO customer economics).</p>
@@ -1226,8 +1226,8 @@ assert verify_certificate(econ["certificate"])[0]"""
       <section class="rlvr-sec" id="workflows" aria-labelledby="h-wf" data-co-workflows>
         <div class="wrap">
           <div class="rlvr-sec-head">
-            <h2 id="h-wf">Production Engineering Workflows: From 3D CAD &amp; 8,760-Hr Evaluation to Supervisory BMS Control</h2>
-            <span class="rlvr-sec-tag">pip install periastra-coolops · Zero Dependencies · Air-Gapped On-Prem Ready</span>
+            <h2 id="h-wf">Engineering Workflows: CAD, Simulation &amp; Supervisory BMS</h2>
+            <span class="rlvr-sec-tag">pip install periastra-coolops · Zero Dependencies · Offline On-Prem Ready</span>
           </div>
           <p class="rlvr-intro">Deploy Periastra CoolOps to export watertight STEP/STL/OpenFOAM CAD, run a read-only Shadow-Mode BMS pilot, execute an annual thermoeconomic evaluation, or run an on-premises Redfish / Modbus + Prometheus supervisory sidecar.</p>
 

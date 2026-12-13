@@ -64,7 +64,7 @@ def ood_torture_block(prefix=""):
         <div class="ood-pane">
           <div class="ood-pane-head">
             <h3>Black-Box Neural Net (MLP / UNet)</h3>
-            <span class="ood-pill bad" data-ood-pill="blackbox">3.27% ENERGY VIOLATION</span>
+            <span class="ood-pill bad" data-ood-pill="blackbox">3.27% energy violation</span>
           </div>
           <canvas data-ood-canvas="blackbox" width="420" height="230" role="img" aria-label="Unconstrained black-box neural network thermal prediction showing out-of-distribution hallucinations"></canvas>
           <div class="ood-meter-row">
@@ -76,7 +76,7 @@ def ood_torture_block(prefix=""):
         <div class="ood-pane">
           <div class="ood-pane-head">
             <h3>Conserved FVM + POD + Trust Gate</h3>
-            <span class="ood-pill good" data-ood-pill="physics">CERTIFIED · 0.057% EXACT</span>
+            <span class="ood-pill good" data-ood-pill="physics">Conserved · 0.057% residual</span>
           </div>
           <canvas data-ood-canvas="physics" width="420" height="230" role="img" aria-label="Physics-constrained conserved POD thermal surrogate preserving energy balance and escalating out-of-distribution queries"></canvas>
           <div class="ood-meter-row">
@@ -221,7 +221,7 @@ def build_essays():
             <dl class="roi-kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
               <div><dt>Peak Memory Temp</dt><dd data-hbm-temp>156.2 °C</dd></div>
               <div><dt>Leak + Refresh Overhead</dt><dd data-hbm-leak>+41%</dd></div>
-              <div><dt>85 °C JEDEC Status</dt><dd data-hbm-status>RUNAWAY</dd></div>
+              <div><dt>85 °C JEDEC Status</dt><dd data-hbm-status>Runaway</dd></div>
             </dl>
           </div>
           <h2>2. Breaking the wall with O(1)-memory Implicit Adjoints</h2>
@@ -314,7 +314,7 @@ def build_essays():
               "Bring Stability-Wall Diagnostics & Physical IPT Verifiers to Your Stack",
               "The same conservation and invariance checks govern both stiff solver verification studies (Richardson GCI & coupled adjoints) and Periastra RLVR—blocking 190 / 190 (0.0% hack rate) red-team exploits via AST, python -I, and Physical IPT gates.",
               [("../rlvr.html", "Periastra RLVR Studio →"), ("../lawbench.html", "Periastra Guard →"), ("../services.html#architecture-matrix", "Compare All Sprints →")],
-              "Scope Frontier RLVR Suite →",
+              "Scope Physics RLVR Suite →",
               "../contact.html?preset=rlvr#inquire",
               "Scope Solver Verification",
               "../contact.html?preset=audit#inquire"

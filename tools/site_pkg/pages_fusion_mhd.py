@@ -80,7 +80,7 @@ def build_fusion_mhd_ml():
     <section class="qc-sec" id="basics" aria-labelledby="h-fmbasics">
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-fmbasics"><span class="num">0.</span> From First Principles: Why Magnetic Fields Break Classical Liquid-Metal Cooling</h2>
+          <h2 id="h-fmbasics"><span class="num">0.</span> Why Magnetic Fields Break Classical Liquid-Metal Cooling</h2>
           <div class="qc-sec-meta">
             <span class="qc-lvl l1">Background · MHD Drag</span>
             <span class="qc-badge qc-badge-emerald">Faraday Law → Hartmann Braking → Eurofer97 Yield</span>
@@ -94,7 +94,7 @@ def build_fusion_mhd_ml():
             <p>Liquid PbLi has high electrical conductivity (<code>σ<sub>f</sub> = 7.7×10⁵ S/m</code>). Pumping it at velocity <strong>u</strong> across magnetic field <strong>B</strong> induces an electromotive force <code>u × B</code> that drives electric current density <strong>J</strong> = <code>σ(−∇φ + u × B)</code> throughout the duct.</p>
             <ul>
               <li>Dimensionless ratio of magnetic to viscous forces: <strong>Hartmann Number</strong> <code>Ha = B a √(σ<sub>f</sub>/μ) ≈ 1,959</code> at 8.0 T.</li>
-              <li>Magnetic forces overwhelm fluid viscosity by a factor of <strong>Ha² ≈ 3.84 million</strong>!</li>
+              <li>Magnetic forces overwhelm fluid viscosity by a factor of <strong>Ha² ≈ 3.84 million</strong>.</li>
             </ul>
           </article>
           <article class="qc-method-card">
@@ -102,7 +102,7 @@ def build_fusion_mhd_ml():
             <h3>Short-Circuited Loops &amp; 183 bar Head</h3>
             <p>When liquid PbLi touches bare structural Eurofer97 steel walls (<code>σ<sub>w</sub> = 1.4×10⁶ S/m</code>, wall conductance ratio <code>c<sub>w</sub> = 0.333</code>), induced currents close cleanly through the conductive steel shell—producing a massive opposing <strong>Lorentz body force</strong> <code>J × B</code>.</p>
             <ul>
-              <li>Pressure drop spikes to <strong>487,345 Pa</strong> per 0.12 m cell → <strong>{ec['bare_loop_head_bar']:.1f} bar (18.3 MPa)</strong> over a 4.5 m blanket module!</li>
+              <li>Pressure drop spikes to <strong>487,345 Pa</strong> per 0.12 m cell → <strong>{ec['bare_loop_head_bar']:.1f} bar (18.3 MPa)</strong> over a 4.5 m blanket module.</li>
               <li>Core coolant flattens while the plasma wall heats to <code>{tp['bare_wall']['t_max_wall_k']:.1f} K</code>, driving Von Mises stress to <strong>{tp['bare_wall']['sigma_vm_max_mpa']:.1f} MPa</strong> (above the 500 MPa Eurofer97 creep-fatigue limit).</li>
             </ul>
           </article>
@@ -205,7 +205,7 @@ def build_fusion_mhd_ml():
           <table class="qc-table">
             <thead><tr><th>Blanket Concept (B<sub>0</sub> = 8.0 T, Ha = 1,959, 25 dpa)</th><th class="num">ΔP<sub>MHD</sub> (Pa)</th><th class="num">4.5 m Loop Head</th><th class="num">Pump Power (Plant)</th><th class="num">Wall Nu</th><th class="num">T<sub>max,wall</sub></th><th class="num">σ<sub>vM,wall</sub> (MPa)</th><th class="num">Shercliff Jet</th><th class="num">div(u) RMS</th></tr></thead>
             <tbody>
-              <tr><td>Bare Conducting RAFMS Wall</td><td class="num">{tp['bare_wall']['dp_mhd_pa']:,.0f}</td><td class="num"><strong>{ec['bare_loop_head_bar']:.1f} bar</strong></td><td class="num">{ec['bare_wall_pump_mw']:.2f} MW</td><td class="num">{tp['bare_wall']['nu_wall']:.2f}</td><td class="num">{tp['bare_wall']['t_max_wall_k']:.1f} K</td><td class="num"><strong>{tp['bare_wall']['sigma_vm_max_mpa']:.1f}</strong> (Over 500!)</td><td class="num">{tp['bare_wall']['shercliff_jet_ratio']:.3f}×</td><td class="num">{tp['bare_wall']['div_u_rms']:.2e}</td></tr>
+              <tr><td>Bare Conducting RAFMS Wall</td><td class="num">{tp['bare_wall']['dp_mhd_pa']:,.0f}</td><td class="num"><strong>{ec['bare_loop_head_bar']:.1f} bar</strong></td><td class="num">{ec['bare_wall_pump_mw']:.2f} MW</td><td class="num">{tp['bare_wall']['nu_wall']:.2f}</td><td class="num">{tp['bare_wall']['t_max_wall_k']:.1f} K</td><td class="num"><strong>{tp['bare_wall']['sigma_vm_max_mpa']:.1f}</strong> (above 500)</td><td class="num">{tp['bare_wall']['shercliff_jet_ratio']:.3f}×</td><td class="num">{tp['bare_wall']['div_u_rms']:.2e}</td></tr>
               <tr><td>Rigid Solid FCI Slab (Unslotted)</td><td class="num">{tp['solid_fci']['dp_mhd_pa']:,.0f}</td><td class="num">{tp['solid_fci']['dp_mhd_pa']*37.5e-5:.1f} bar</td><td class="num">{ec['solid_fci_pump_mw']:.2f} MW</td><td class="num">{tp['solid_fci']['nu_wall']:.2f}</td><td class="num">{tp['solid_fci']['t_max_wall_k']:.1f} K</td><td class="num">{tp['solid_fci']['sigma_vm_max_mpa']:.1f}</td><td class="num">{tp['solid_fci']['shercliff_jet_ratio']:.3f}×</td><td class="num">{tp['solid_fci']['div_u_rms']:.2e}</td></tr>
               <tr class="qc-row-winner"><td><strong>HELIX-FCI-3D (Adjoint)</strong> <span class="qc-pill-win">Optimal</span></td><td class="num"><strong>{tp['helix_fci']['dp_mhd_pa']:,.0f}</strong> ({ec['mhd_drag_reduction_x']:.2f}× ↓)</td><td class="num"><strong>{ec['helix_loop_head_bar']:.1f} bar</strong> (&lt; 40)</td><td class="num"><strong>{ec['helix_fci_pump_mw']:.2f} MW</strong></td><td class="num"><strong>{tp['helix_fci']['nu_wall']:.2f}</strong></td><td class="num"><strong>{tp['helix_fci']['t_max_wall_k']:.1f} K</strong></td><td class="num"><strong>{tp['helix_fci']['sigma_vm_max_mpa']:.1f}</strong> (Safe &lt; 500)</td><td class="num"><strong>{tp['helix_fci']['shercliff_jet_ratio']:.3f}×</strong></td><td class="num">{tp['helix_fci']['div_u_rms']:.2e}</td></tr>
             </tbody>
@@ -273,7 +273,7 @@ def build_fusion_mhd_ml():
     <section class="qc-sec" id="sweeps" aria-labelledby="h-fmsweeps" data-fm-sweeps>
       <div class="wrap">
         <div class="qc-sec-head">
-          <h2 id="h-fmsweeps"><span class="num">IV.</span> Real-World Commercial Plant Case Study: ${ec['annual_total_profit_musd']:.1f}M / yr Annual Net Profit</h2>
+          <h2 id="h-fmsweeps"><span class="num">IV.</span> Commercial Plant Case Study: ${ec['annual_total_profit_musd']:.1f}M / yr Net Profit</h2>
           <div class="qc-sec-meta">
             <span class="qc-lvl l1">Plant Economics · 500 MWe</span>
             <span class="qc-badge qc-badge-amber">500 MW<sub>e</sub> / 1.5 GW<sub>th</sub> D–T Pilot Plant · 240 Modules (4.5 m) · 85% CF (7,446 h/yr)</span>
@@ -353,7 +353,7 @@ def build_fusion_mhd_ml():
         <div class="qc-workbench">
           <div class="qc-toolbar">
             <div class="qc-btn-group">
-              <button type="button" class="qc-chip" data-fm-adj-play aria-pressed="true">❚❚ Pause Replay</button>
+              <button type="button" class="qc-chip" data-fm-adj-play aria-pressed="true">Pause Replay</button>
             </div>
             <div class="qc-slider-box" style="min-width:260px;flex:1">
               <label class="qc-slider">
@@ -549,7 +549,7 @@ def build_fusion_mhd_ml():
             <h3>Synchronized Marching Tetrahedra STL</h3>
             <p>Both the C++17 implicit CAD kernel and the finite-volume grid evaluate the exact same analytical Schwarz–Gyroid chiral level-set <code>φ<sub>FCI</sub>(x,y,z)</code>, guaranteeing zero discrepancy between physical CAD geometry and CFD computational boundaries.</p>
             <ul>
-              <li>Emits both a <code>574,364</code>-triangle manufacturing-grade STL (<code>helix_fci_core.stl</code>) and a coherent <code>4,924</code>-triangle surface mesh for 60 FPS shaded web rendering.</li>
+              <li>Emits both a <code>574,364</code>-triangle manufacturing-grade STL (<code>helix_fci_core.stl</code>) and a coherent <code>4,924</code>-triangle surface mesh for interactive shaded web rendering.</li>
               <li>Breadth-first percolation sweep detects and seals any sub-cell dead-end pockets disconnected from inlet-to-outlet mass continuity.</li>
             </ul>
           </article>

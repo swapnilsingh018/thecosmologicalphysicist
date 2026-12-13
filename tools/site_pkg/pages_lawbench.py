@@ -142,7 +142,7 @@ assert res.certificate.verify()"""
               <h2 id="arena-h">Coupled Field Residual &amp; Projection Workbench</h2>
               <p class="lb-sub">Evaluates trained 5-member PyTorch POD weights, 96×32 cryogenic FVM fields, 192×64 fusion MHD fields, and 20×20 stacked-HBM solutions in client-side double precision. Hover over either field to probe local coordinates and projected residuals.</p>
             </div>
-            <span class="lb-badge" data-lb-out="status-badge" data-state="escalate">ESCALATE_TO_SOLVER</span>
+            <span class="lb-badge" data-lb-out="status-badge" data-state="escalate">Escalate to solver</span>
           </div>
 
           <div class="lb-tabs" role="tablist" aria-label="Select verification regime">
@@ -164,7 +164,7 @@ assert res.certificate.verify()"""
                 <span class="lb-pane-kicker">Unconstrained Surrogate</span>
                 <strong data-lb-out="raw-metric">—</strong>
               </div>
-              <canvas data-lb-canvas="raw" width="540" height="295" role="img" aria-label="Two-dimensional contour and streamline field for unconstrained neural surrogate"></canvas>
+              <canvas data-lb-canvas="raw" width="540" height="295" role="img" aria-label="Two-dimensional contour and flow-line field for unconstrained neural surrogate"></canvas>
               <p class="lb-pane-foot" data-lb-out="raw-summary">—</p>
             </div>
 
@@ -173,7 +173,7 @@ assert res.certificate.verify()"""
                 <span class="lb-pane-kicker">Projected &amp; Gated Runtime (Periastra Guard)</span>
                 <strong data-lb-out="guard-metric">—</strong>
               </div>
-              <canvas data-lb-canvas="guard" width="540" height="295" role="img" aria-label="Two-dimensional contour and streamline field for conservation-projected runtime"></canvas>
+              <canvas data-lb-canvas="guard" width="540" height="295" role="img" aria-label="Two-dimensional contour and flow-line field for conservation-projected runtime"></canvas>
               <p class="lb-pane-foot" data-lb-out="guard-summary">—</p>
             </div>
           </div>
@@ -191,7 +191,7 @@ assert res.certificate.verify()"""
           <details class="lb-cert-box">
             <summary>Cryptographic Verification Certificate (SHA-256 JSON) &amp; Integrity Verification</summary>
             <div class="lb-cert-bar">
-              <span class="lb-badge" data-lb-cert-verify-badge data-state="certified">SHA-256 VERIFIED</span>
+              <span class="lb-badge" data-lb-cert-verify-badge data-state="certified">SHA-256 verified</span>
             </div>
             <pre class="lb-code" data-lb-cert>Computing SHA-256 digest…</pre>
             <div class="actions" style="margin-top:.85rem">
@@ -205,7 +205,7 @@ assert res.certificate.verify()"""
         <section class="lb-sec" id="cpu-bench" aria-labelledby="cpu-h">
           <div class="lb-arena-head" style="border-bottom:0;padding-bottom:0">
             <div>
-              <h2 class="section-title" id="cpu-h">Client Hardware Timing Harness</h2>
+              <h2 class="section-title" id="cpu-h">Client Hardware Timing Suite</h2>
               <p class="lb-sub" style="margin-top:.4rem">Times six double-precision kernels directly on this machine using adaptive auto-batch calibration to avoid browser timer quantization. Separates full surrogate speedup from conservation-projection overhead.</p>
               <p class="lb-hw-line">Detected Client Environment: <strong data-lb-cpu-out="hw">Detecting hardware…</strong></p>
             </div>
@@ -292,10 +292,10 @@ assert res.certificate.verify()"""
             </div>
             <ul class="lb-sweep-log" data-lb-sweep-log aria-live="polite">
               <li data-state="certified"><span>Thermal CHT</span><span>ID</span><span>30/30 trained PyTorch passes</span><strong>100% PASS · 1.26×10⁻¹³%</strong></li>
-              <li data-state="escalate"><span>Thermal CHT</span><span>OOD</span><span>29/30 out-of-envelope runs</span><strong>96.7% ESCALATED</strong></li>
+              <li data-state="escalate"><span>Thermal CHT</span><span>OOD</span><span>29/30 out-of-envelope runs</span><strong>96.7% escalated</strong></li>
               <li data-state="certified"><span>Cryo-TPMS 18K</span><span>OOD</span><span>96×32 U-Net field projected</span><strong>RMSE 22.4 K → 16.0 K</strong></li>
-              <li data-state="escalate"><span>10T Fusion MHD</span><span>OOD</span><span>14/14 held-out MHD cases</span><strong>14/14 ESCALATED · 2.7×10⁻¹⁷</strong></li>
-              <li data-state="escalate"><span>32-Hi HBM Wall</span><span>SWEEP</span><span>Probed on 8–20 Hi subset</span><strong>FOLD FORECAST 21.2-Hi</strong></li>
+              <li data-state="escalate"><span>10T Fusion MHD</span><span>OOD</span><span>14/14 held-out MHD cases</span><strong>14/14 escalated · 2.7×10⁻¹⁷</strong></li>
+              <li data-state="escalate"><span>32-Hi HBM Wall</span><span>Sweep</span><span>Probed on 8–20 Hi subset</span><strong>Fold forecast 21.2-Hi</strong></li>
             </ul>
           </div>
         </section>
@@ -350,7 +350,7 @@ assert res.certificate.verify()"""
               <button type="button" class="btn" data-byod-verify-fill>Load Latest Receipt</button>
             </div>
             <div class="lb-cert-bar">
-              <span class="lb-badge" data-byod-verify-badge data-state="certified">AWAITING RECEIPT</span>
+              <span class="lb-badge" data-byod-verify-badge data-state="certified">Awaiting receipt</span>
             </div>
           </div>
         </section>
@@ -425,7 +425,7 @@ assert res.certificate.verify()"""
             <h2 class="section-title" id="sdk-h">Production Package, GPU Layers &amp; CLI (periastra-guard v0.2.0)</h2>
             <a class="text-link" href="{gh_pkg}">Source &amp; 23/23 Verification Tests</a>
           </div>
-          <p class="lb-sub">Zero mandatory external dependencies (pure <code>float64</code> standard-library core + CLI + localhost HTTP microservice; optional differentiable PyTorch GPU/CPU &amp; vectorized NumPy adapters; air-gapped on-premises deployment). Verify all 23 tests locally via <code>python3 -m unittest discover -s periastra-guard/tests -v</code>.</p>
+          <p class="lb-sub">Zero mandatory external dependencies (pure <code>float64</code> standard-library core + CLI + localhost HTTP microservice; optional differentiable PyTorch GPU/CPU &amp; vectorized NumPy adapters; offline on-premises deployment). Verify all 23 tests locally via <code>python3 -m unittest discover -s periastra-guard/tests -v</code>.</p>
           <ul class="lb-stress-grid" aria-label="Failure-mode verification suite">
             <li><strong>NaN / Inf Fail-Closed</strong><span>IEEE-754 bypass prevented; automatic escalation to fallback solver</span></li>
             <li><strong>Sub-4 K Cryo Underflow</strong><span>Clamped &ge; 4 K with &lt; 10⁻¹³ global Debye enthalpy closure</span></li>
@@ -472,7 +472,7 @@ assert res.certificate.verify()"""
           <h2 class="section-title" id="biz-h">Deployment &amp; Licensing Engagements</h2>
           <div class="lb-two-col">
             <article class="lb-track">
-              <span class="lb-pane-kicker">Scientific &amp; Frontier Model Evaluation</span>
+              <span class="lb-pane-kicker">Scientific &amp; Physics Model Evaluation</span>
               <h3>Deterministic Multiphysics Verification Suites</h3>
               <p>Reproducible continuum and quantum physics sandboxes (CFD, cryogenic heat transfer, fusion MHD, stacked-silicon thermal design) scoring automated solvers strictly on conservation closure, mesh convergence, and bifurcation stability.</p>
               <a class="text-link" href="contact.html?preset=rlvr&amp;area=Scientific%20ML%20%26%20Frontier%20Physics%20Evals&amp;summary=Scoping%20a%20deterministic%20multiphysics%20evaluation%20%26%20LawBench%20verification%20suite.#inquire">Scope an Evaluation Suite →</a>

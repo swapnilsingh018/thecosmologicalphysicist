@@ -110,9 +110,9 @@ def render_how_it_works(product_id: str) -> str:
                 <text x="50" y="92" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="8">Discharge</text>
                 <path d="M 85 40 L 122 58 M 85 82 L 122 64" stroke="#f4be57" stroke-width="1.8" class="hiw-flow-anim"/>
                 <rect x="124" y="32" width="122" height="58" rx="6" fill="#0d1a16" stroke="#6ee7b7" stroke-width="1.7"/>
-                <text x="185" y="52" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="9" font-weight="700">BMS SETPOINT</text>
+                <text x="185" y="52" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="9" font-weight="700">BMS setpoint</text>
                 <text x="185" y="66" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="8">(T_sup*, Flow*, TES)</text>
-                <text x="185" y="80" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="8">SHA-256 SIGNED</text>
+                <text x="185" y="80" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="8">SHA-256 signed</text>
                 """,
                 "4. Read-Only Advisory First & SIL OT Stack",
                 "Defaults strictly to READ_ONLY_ADVISORY (facility BMS/PLC stays authoritative; physical_facility_validated: false) over binary Modbus-TCP, TLS Redfish, SQLite WAL hash-chained provenance logs, and HMAC RBAC.",
@@ -337,7 +337,7 @@ def render_how_it_works(product_id: str) -> str:
                 <text x="68" y="91" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="7.5">div_h(u,v) == 0</text>
                 <path d="M 123 39 L 154 55 M 123 81 L 154 65" stroke="#f4be57" stroke-width="1.7" class="hiw-flow-anim"/>
                 <rect x="156" y="34" width="90" height="52" rx="5" fill="#0d1a16" stroke="#f4be57" stroke-width="1.6"/>
-                <text x="201" y="54" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="8.4" font-weight="700">EXACT LAW</text>
+                <text x="201" y="54" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="8.4" font-weight="700">Exact law</text>
                 <text x="201" y="69" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="8">2.7×10⁻¹⁷ div</text>
                 """,
                 "2. Double-Precision Conservation Kernels",
@@ -368,10 +368,10 @@ def render_how_it_works(product_id: str) -> str:
                 "Fallback + SHA-256",
                 """
                 <rect x="16" y="22" width="106" height="34" rx="4" fill="#0d1a16" stroke="#6ee7b7" stroke-width="1.5"/>
-                <text x="69" y="37" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="8.2" font-weight="700">CERTIFIED</text>
+                <text x="69" y="37" text-anchor="middle" fill="#6ee7b7" font-family="monospace" font-size="8.2" font-weight="700">Certified</text>
                 <text x="69" y="49" text-anchor="middle" fill="#d7efe5" font-family="monospace" font-size="7.5">495× Surrogate</text>
                 <rect x="16" y="64" width="106" height="34" rx="4" fill="#21180e" stroke="#f4be57" stroke-width="1.5"/>
-                <text x="69" y="79" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="8.2" font-weight="700">ESCALATE</text>
+                <text x="69" y="79" text-anchor="middle" fill="#f4be57" font-family="monospace" font-size="8.2" font-weight="700">Escalate</text>
                 <text x="69" y="91" text-anchor="middle" fill="#f5efe6" font-family="monospace" font-size="7.5">C++17 / OpenFOAM</text>
                 <path d="M 123 39 L 154 55 M 123 81 L 154 65" stroke="#f4be57" stroke-width="1.7" class="hiw-flow-anim"/>
                 <rect x="156" y="28" width="90" height="64" rx="5" fill="#16120d" stroke="#d49b54" stroke-width="1.5"/>

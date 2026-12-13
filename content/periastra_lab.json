@@ -7,7 +7,7 @@
       "wide": true,
       "tag": "Flagship · Pre-Hardware Simulation Prototype · 7-Stage Terminal Roadmap",
       "anim": "coolops",
-      "title": "Periastra CoolOps v0.6.1 — Liquid-Cooling Digital Twin, 3D CAD, NS-CFD & Terminal Roadmap",
+      "title": "Periastra CoolOps v0.6.1 — Liquid-Cooling Twin, CAD & Roadmap",
       "summary": "Pre-hardware simulation prototype (physical_facility_validated: false; read-only default) with 0 overheating hours across 259 simulated facilities (43,512 hottest-week hours), 0.02% energy balance agreement, 0.95 fouling correlation, 0 server errors in 600 fuzzed API requests, watertight 149+120 STEP CAD, SIL Modbus-TCP/Redfish stack, and a 7-stage path to real-hardware validation.",
       "specs": [
         ["Simulated Stress Test", "0 Overheat Hrs · 259 Facilities"],
@@ -37,7 +37,7 @@
       "wide": true,
       "tag": "Flagship · Anti-Gaming Physics RLVR",
       "anim": "rlvr",
-      "title": "Periastra RLVR — Frontier AI Physics Verifiers",
+      "title": "Periastra RLVR — Scientific AI Physics Verifiers",
       "summary": "9 parametrically infinite industrial & physics RLVR environments (3D-HBM4, EV 4C batteries, LEO Kepler orbits, CHT FVM, MAC MHD, Bayesian UQ) for TRL GRPO and Prime Intellect verifiers with 5-gate Physical IPT and SHA-256 receipts.",
       "specs": [
         ["Red-Team Hack Rate", "0 / 190 (0.0%)"],
@@ -374,7 +374,7 @@
           {
             "id": "b-rlvr",
             "label": "Periastra RLVR",
-            "fullLabel": "Periastra RLVR — Frontier AI Physics Verifiers",
+            "fullLabel": "Periastra RLVR — Scientific AI Physics Verifiers",
             "metric": "9 Envs · 0/190 Hack",
             "href": "rlvr.html",
             "leaves": [
