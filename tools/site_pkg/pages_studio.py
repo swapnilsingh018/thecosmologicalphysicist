@@ -909,7 +909,7 @@ WORKBENCH_TOOL_META = {
     ),
     "workbench/adjoint-coldplate-topo.html": (
         "Adjoint topology optimisation of a cold plate",
-        "Solves a 2D steady Darcy-Brinkman porous-medium flow coupled to an upwind advection-diffusion thermal equation on a coarse 24x24 to 40x40 grid with constant fluid properties. Omits 3D out-of-plane conduction, turbulence, and manufacturing overhang constraints.",
+        "Solves a 2D steady Darcy-Brinkman porous-medium flow coupled to an upwind advection-diffusion thermal equation on a 22x22 grid with constant fluid properties. Omits 3D out-of-plane conduction, turbulence, and manufacturing overhang constraints.",
     ),
     "workbench/kerr-shadow-raytracer.html": (
         "Kerr black hole shadow raytracer",

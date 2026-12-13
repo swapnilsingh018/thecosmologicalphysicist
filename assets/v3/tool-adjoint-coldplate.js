@@ -529,19 +529,49 @@
     scheduleSha();
   }
 
+  function selectInteriorFdCells(gVec, eps, maxCount) {
+    var margin = Math.max(1e-4, 10.0 * eps);
+    var preferred = [];
+    var fallback = [];
+    for (var k = 0; k < gVec.length; k++) {
+      var gv = gVec[k];
+      if (gv >= 0.05 && gv <= 0.95) preferred.push(k);
+      else if (gv > margin && gv < 1.0 - margin) fallback.push(k);
+    }
+    var pool = preferred.length > 0 ? preferred : fallback;
+    if (pool.length === 0) return [];
+    if (pool.length <= maxCount) return pool;
+    var picked = [];
+    for (var m = 0; m < maxCount; m++) {
+      var pos = Math.floor(((m + 0.5) * pool.length) / maxCount);
+      picked.push(pool[pos]);
+    }
+    return picked;
+  }
+
   function runLiveFdCheck() {
     if (!stateOpt) return;
     var params = readParams();
     var eps = 1e-6;
-    var testCells = [idx(0, 4), idx(6, 6), idx(11, 11), idx(15, 16), idx(NX - 1, NY - 1)];
+    var FD_TOL = 1e-5;
+    var gBase = stateOpt.gamma;
+    var testCells = selectInteriorFdCells(gBase, eps, 5);
+    var el = $("#adj-fd-readout");
+    if (testCells.length === 0) {
+      lastFdCheck = { status: "no_interior_cell", maxRel: null, tested: 0, tol: FD_TOL, rows: [] };
+      if (el) {
+        el.textContent = "Central-FD check skipped: no interior cell away from γ bounds (0 or 1); reset or step before saturation.";
+      }
+      updateUI();
+      scheduleSha();
+      return;
+    }
     var maxRel = 0.0;
     var rows = [];
-    var gBase = stateOpt.gamma;
     testCells.forEach(function (ci) {
-      var gp = new Float64Array(gBase); gp[ci] = Math.min(1.0, gp[ci] + eps);
-      var gm = new Float64Array(gBase); gm[ci] = Math.max(0.0, gm[ci] - eps);
+      var gp = new Float64Array(gBase); gp[ci] = gp[ci] + eps;
+      var gm = new Float64Array(gBase); gm[ci] = gm[ci] - eps;
       var hSpan = gp[ci] - gm[ci];
-      if (hSpan < 1e-9) return;
       var jp = evaluatePhysics(gp, params, false).J;
       var jm = evaluatePhysics(gm, params, false).J;
       var fd = (jp - jm) / hSpan;
@@ -550,12 +580,14 @@
       if (rel > maxRel) maxRel = rel;
       rows.push({ ci: ci, adj: adj, fd: fd, rel: rel });
     });
-    lastFdCheck = { maxRel: maxRel, rows: rows };
-    var el = $("#adj-fd-readout");
+    var passed = isFinite(maxRel) && maxRel < FD_TOL;
+    var verdict = passed ? "PASS" : "FAIL";
+    lastFdCheck = { status: verdict, maxRel: maxRel, tested: rows.length, tol: FD_TOL, rows: rows };
     if (el) {
-      el.textContent = "Live Central-FD Adjoint Parity (5 cells, ε=1e-6): max rel. error = " + maxRel.toExponential(2) + " — EXACT REVERSE-MODE ADJOINT VERIFIED";
+      el.textContent = "Central-FD adjoint check (" + rows.length + " interior cells, ε=1e-6, tol=" + FD_TOL.toExponential(0) + "): max rel. error = " + maxRel.toExponential(2) + " — " + verdict;
     }
     updateUI();
+    scheduleSha();
   }
 
   function updateUI() {
@@ -592,7 +624,13 @@
       "$p$-Norm Thermal Objective $J_p$ (K) & $" + statePar.J.toFixed(3) + "$ & $" + stateOpt.J.toFixed(3) + "$ & $" + (stateOpt.J - statePar.J).toFixed(3) + "$ \\\\",
       "Coolant Flow / Pumping Power & $" + statePar.flowLpm.toFixed(2) + "$ L/min & $" + stateOpt.flowLpm.toFixed(2) + "$ L/min & $" + (-pumpPct).toFixed(1) + "\\%$ $W_{\\mathrm{pump}}$ \\\\",
       "First-Law Enthalpy Closure & \\texttt{" + statePar.firstLawErr.toExponential(2) + "} & \\texttt{" + stateOpt.firstLawErr.toExponential(2) + "} & Exact FVM \\\\",
-      "Adjoint-FD Gradient Parity & --- & " + (lastFdCheck ? "\\texttt{" + lastFdCheck.maxRel.toExponential(2) + "}" : "\\texttt{< 1.1e-7} (verified)") + " & Central FD \\\\",
+      "Adjoint-FD Gradient Parity & --- & " + (
+        !lastFdCheck
+          ? "not run"
+          : (lastFdCheck.status === "no_interior_cell"
+              ? "no interior cell"
+              : "\\texttt{" + lastFdCheck.maxRel.toExponential(2) + "} (" + lastFdCheck.status + ")")
+      ) + " & Central FD \\\\",
       "\\bottomrule",
       "\\end{tabular}"
     ];
@@ -614,7 +652,8 @@
       flow_adjoint_lpm: Number(stateOpt.flowLpm.toFixed(4)),
       first_law_closure: Number(stateOpt.firstLawErr.toExponential(4)),
       mass_residual: Number(stateOpt.massRes.toExponential(4)),
-      live_fd_max_rel_err: lastFdCheck ? Number(lastFdCheck.maxRel.toExponential(4)) : null
+      live_fd_status: lastFdCheck ? lastFdCheck.status : "not run",
+      live_fd_max_rel_err: (lastFdCheck && lastFdCheck.maxRel !== null) ? Number(lastFdCheck.maxRel.toExponential(4)) : "not run"
     };
     if (window.crypto && window.crypto.subtle) {
       window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(payload))).then(function (buf) {
