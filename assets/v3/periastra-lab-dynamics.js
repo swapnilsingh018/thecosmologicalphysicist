@@ -15,23 +15,23 @@
   var $ = function (s) { return root.querySelector(s); };
   var $$ = function (s) { return Array.from(root.querySelectorAll(s)); };
 
-  // ---------- PhysicsX/Periastra Cobalt-Obsidian-Gold-Ember Colormap ----------
+  // ---------- Cinema-Minimalist Midnight-Sapphire-Gold-Ember Colormap ----------
   function thermalRGB(t) {
     var x = Math.max(0, Math.min(1, t));
-    if (x < 0.24) {
-      var u = x / 0.24;
-      return [Math.round(10 + u * 22), Math.round(28 + u * 78), Math.round(78 + u * 114)];
+    if (x < 0.28) {
+      var u = x / 0.28;
+      return [Math.round(6 + u * 16), Math.round(14 + u * 48), Math.round(34 + u * 96)];
     }
-    if (x < 0.56) {
-      var u2 = (x - 0.24) / 0.32;
-      return [Math.round(32 + u2 * 170), Math.round(106 + u2 * 76), Math.round(192 - u2 * 116)];
+    if (x < 0.58) {
+      var u2 = (x - 0.28) / 0.30;
+      return [Math.round(22 + u2 * 148), Math.round(62 + u2 * 82), Math.round(130 - u2 * 64)];
     }
-    if (x < 0.84) {
-      var u3 = (x - 0.56) / 0.28;
-      return [Math.round(202 + u3 * 48), Math.round(182 - u3 * 68), Math.round(76 - u3 * 44)];
+    if (x < 0.85) {
+      var u3 = (x - 0.58) / 0.27;
+      return [Math.round(170 + u3 * 72), Math.round(144 + u3 * 22), Math.round(66 - u3 * 30)];
     }
-    var u4 = (x - 0.84) / 0.16;
-    return [Math.round(250 - u4 * 12), Math.round(114 - u4 * 64), Math.round(32 + u4 * 26)];
+    var u4 = (x - 0.85) / 0.15;
+    return [Math.round(242 + u4 * 12), Math.round(166 - u4 * 62), Math.round(36 + u4 * 24)];
   }
 
   var MODES = {
@@ -201,8 +201,8 @@
     if (!cv) return;
     var m = MODES[activeMode];
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var W = Math.max(280, Math.floor(cv.clientWidth || 1040));
-    var H = W < 560 ? 250 : 370;
+    var W = Math.max(280, Math.floor(cv.clientWidth || 1100));
+    var H = W < 560 ? 270 : 440;
     if (cv.width !== Math.floor(W * dpr) || cv.height !== Math.floor(H * dpr)) {
       cv.width = Math.floor(W * dpr);
       cv.height = Math.floor(H * dpr);
@@ -231,25 +231,14 @@
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(offCv, 0, 0, W, H);
 
-    // Subtle dark vignette + engineering coordinate grid
-    var vig = ctx.createRadialGradient(W * 0.5, H * 0.5, W * 0.18, W * 0.5, H * 0.5, W * 0.65);
-    vig.addColorStop(0, "rgba(8,7,6,0.02)");
-    vig.addColorStop(1, "rgba(8,7,6,0.52)");
+    // Subtle deep cinema vignette (no boxy coordinate grid clutter)
+    var vig = ctx.createRadialGradient(W * 0.5, H * 0.5, W * 0.16, W * 0.5, H * 0.5, W * 0.68);
+    vig.addColorStop(0, "rgba(6,5,5,0.0)");
+    vig.addColorStop(1, "rgba(6,5,5,0.62)");
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, W, H);
 
-    ctx.strokeStyle = "rgba(255,245,220,0.06)";
-    ctx.lineWidth = 1;
-    for (var gx = 1; gx < 8; gx++) {
-      var x = (gx / 8) * W;
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-    }
-    for (var gy = 1; gy < 4; gy++) {
-      var y = (gy / 4) * H;
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-    }
-
-    // 2. Advect & draw 220 luminous streamlines
+    // 2. Advect & draw delicate luminous silk streamlines
     ctx.lineCap = "round";
     for (var pIdx = 0; pIdx < N_PART; pIdx++) {
       var pt = parts[pIdx];
@@ -258,17 +247,17 @@
       var vel = m.vel(pt.u, pt.v, simT);
       pt.u += vel[0] * dt;
       pt.v += vel[1] * dt;
-      pt.life += dt * 0.45;
+      pt.life += dt * 0.42;
       if (pt.u > 1.02 || pt.u < -0.02 || pt.v > 1.02 || pt.v < -0.02 || pt.life > 1.0) {
-        pt.u = activeMode === "hbm4" ? Math.random() : (Math.random() * 0.15);
-        pt.v = activeMode === "hbm4" ? (0.85 + Math.random() * 0.14) : Math.random();
+        pt.u = activeMode === "hbm4" ? Math.random() : (Math.random() * 0.14);
+        pt.v = activeMode === "hbm4" ? (0.86 + Math.random() * 0.13) : Math.random();
         pt.pu = pt.u;
         pt.pv = pt.v;
         pt.life = 0;
       } else {
-        var alpha = Math.sin(pt.life * Math.PI) * 0.52;
-        ctx.strokeStyle = pt.u <= splitFrac ? ("rgba(255,248,225," + alpha.toFixed(2) + ")") : ("rgba(252,165,165," + (alpha * 0.85).toFixed(2) + ")");
-        ctx.lineWidth = 1.25;
+        var alpha = Math.sin(pt.life * Math.PI) * 0.44;
+        ctx.strokeStyle = pt.u <= splitFrac ? ("rgba(255,248,228," + alpha.toFixed(2) + ")") : ("rgba(252,175,165," + (alpha * 0.72).toFixed(2) + ")");
+        ctx.lineWidth = 0.95;
         ctx.beginPath();
         ctx.moveTo(pt.pu * W, pt.pv * H);
         ctx.lineTo(pt.u * W, pt.v * H);
@@ -276,38 +265,37 @@
       }
     }
 
-    // 3. Split-curtain divider (Certified Left vs. Unconstrained Right)
+    // 3. Razor-thin gold split-curtain filament + minimalist glass orb
     var sx = Math.round(splitFrac * W);
-    ctx.strokeStyle = "#f4be57";
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = "rgba(244,190,87,0.72)";
+    ctx.lineWidth = 1;
     ctx.beginPath(); ctx.moveTo(sx + 0.5, 0); ctx.lineTo(sx + 0.5, H); ctx.stroke();
 
-    // Drag handle pill
-    ctx.fillStyle = "#0b0907";
-    ctx.strokeStyle = "#f4be57";
-    ctx.lineWidth = 1.4;
+    ctx.fillStyle = "rgba(10,9,8,0.82)";
+    ctx.strokeStyle = "rgba(244,190,87,0.8)";
+    ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.roundRect(sx - 15, H * 0.5 - 14, 30, 28, 14);
+    ctx.arc(sx, H * 0.5, 13, 0, Math.PI * 2);
     ctx.fill();
     ctx.stroke();
     ctx.fillStyle = "#f4be57";
-    ctx.font = "700 11px ui-monospace, monospace";
-    ctx.fillText("↔", sx - 6, H * 0.5 + 4);
+    ctx.font = "600 10px ui-monospace, monospace";
+    ctx.fillText("↔", sx - 5.5, H * 0.5 + 3.5);
 
-    // Side labels
-    ctx.font = "700 10px ui-monospace, monospace";
-    ctx.fillStyle = "rgba(9,8,7,0.78)";
-    ctx.fillRect(12, 10, Math.min(250, sx - 24), 22);
-    ctx.fillStyle = "#6ee7b7";
-    ctx.fillText(m.leftLabel, 20, 24, Math.max(40, sx - 36));
-
+    // Whisper-clean typography overlays (no dark box rectangles)
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.85)";
+    ctx.shadowBlur = 8;
+    ctx.font = "600 10px ui-monospace, monospace";
+    ctx.fillStyle = "rgba(110,231,183,0.92)";
+    ctx.fillText(m.leftLabel, 18, 24, Math.max(40, sx - 36));
     if (W - sx > 95) {
-      var rw = Math.min(220, W - sx - 24);
-      ctx.fillStyle = "rgba(9,8,7,0.78)";
-      ctx.fillRect(W - rw - 12, 10, rw, 22);
-      ctx.fillStyle = "#fca5a5";
-      ctx.fillText(m.rightLabel, W - rw - 4, 24, rw - 12);
+      ctx.textAlign = "right";
+      ctx.fillStyle = "rgba(252,165,165,0.88)";
+      ctx.fillText(m.rightLabel, W - 18, 24, Math.max(40, W - sx - 36));
+      ctx.textAlign = "left";
     }
+    ctx.restore();
 
     // Cursor live thermal probe crosshair
     if (mouseU >= 0 && mouseV >= 0) {
@@ -445,10 +433,10 @@
   // Play / Pause 60fps toggle
   var btnToggle = $("#px-anim-toggle");
   if (btnToggle) {
-    btnToggle.textContent = animRunning ? "Pause 60fps" : "Play 60fps";
+    btnToggle.textContent = animRunning ? "Pause" : "Play";
     btnToggle.addEventListener("click", function () {
       animRunning = !animRunning;
-      btnToggle.textContent = animRunning ? "Pause 60fps" : "Play 60fps";
+      btnToggle.textContent = animRunning ? "Pause" : "Play";
     });
   }
 
