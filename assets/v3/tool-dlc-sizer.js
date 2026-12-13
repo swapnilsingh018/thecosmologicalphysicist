@@ -283,12 +283,13 @@
   });
 
   document.getElementById("dlc-share-url").addEventListener("click", function () {
+    var btn = document.getElementById("dlc-share-url");
     var p = readParams();
     var qs = new URLSearchParams();
     Object.keys(p).forEach(function (k) { qs.set(k, String(p[k])); });
     var url = window.location.origin + window.location.pathname + "?" + qs.toString();
-    if (typeof window.PeriastraCopy === "function") {
-      window.PeriastraCopy(url, document.getElementById("dlc-share-url"), "Shareable URL Copied");
+    if (window.PeriastraCopy && window.PeriastraCopy.copyWithButtonFeedback) {
+      window.PeriastraCopy.copyWithButtonFeedback(btn, url, "Shareable URL Copied");
     } else if (navigator.clipboard) {
       navigator.clipboard.writeText(url);
     }
