@@ -71,10 +71,10 @@ try {
             if (-not $Branch) { $Branch = "main" }
             $Branch = $Branch.Trim()
 
-            # Remove old files except .git, then copy clean v0.9.0 package sources
+            # Remove old files except .git, then copy clean package sources including standalone .github workflows
             Get-ChildItem -Force $TmpDir | Where-Object { $_.Name -ne ".git" } | Remove-Item -Recurse -Force -ErrorAction Stop
             $Src = Join-Path $RepoRoot "periastra-coolops"
-            foreach ($Item in @("periastra_coolops", "tests", "README.md", "pyproject.toml", "build_dist.py")) {
+            foreach ($Item in @("periastra_coolops", "tests", ".github", "README.md", "pyproject.toml", "build_dist.py")) {
                 $SrcPath = Join-Path $Src $Item
                 if (Test-Path $SrcPath) {
                     Copy-Item -Path $SrcPath -Destination (Join-Path $TmpDir $Item) -Recurse -Force -ErrorAction Stop

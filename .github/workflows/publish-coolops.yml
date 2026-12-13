@@ -66,7 +66,7 @@ jobs:
           fi
           VERSION="$(python3 -c "import sys; sys.path.insert(0, 'periastra-coolops'); import periastra_coolops as c; print(c.__version__)")"
           git clone "https://x-access-token:${COOLOPS_REPO_TOKEN}@github.com/swapnilsingh018/periastra-coolops.git" /tmp/coolops-mirror
-          rsync -a --delete --exclude='.git' --exclude='.github/' --exclude='dist/' --exclude='__pycache__/' --exclude='*.pyc' periastra-coolops/ /tmp/coolops-mirror/
+          rsync -a --delete --exclude='.git' --exclude='dist/' --exclude='__pycache__/' --exclude='*.pyc' periastra-coolops/ /tmp/coolops-mirror/
           cd /tmp/coolops-mirror
           git config user.name "Periastra Release Automation"
           git config user.email "swapnil@swapnilsingh.co.in"
