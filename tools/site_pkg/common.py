@@ -70,6 +70,7 @@ _SHORT_TOOL_LABELS = {
     "workbench/fvm-upwind-peclet.html": "FVM Peclet & TVD Limiter Lab",
     "workbench/heat-equation-cn.html": "Crank–Nicolson Spectral Stability",
     "workbench/shock-tube-sod.html": "1D Euler Riemann & Sod Shock-Tube",
+    "workbench/fem-euler-bernoulli.html": "1D Hermite FEM Beam & Buckling",
     "workbench/schrodinger-splitstep.html": "1D Schrödinger FFT Tunneling",
     "workbench/pinn-checker.html": "PINN Conservation & MAC Inspector",
     "workbench/rlvr-auditor.html": "RLVR 5-Gate Invariance Suite",

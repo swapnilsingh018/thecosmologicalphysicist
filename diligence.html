@@ -201,17 +201,17 @@
         <div class="dd-ver">
           <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin-bottom:.9rem">
             <label style="display:flex;flex-direction:column;gap:.2rem;font-family:var(--font-mono);font-size:.69rem;color:var(--ink-2)">Site / Lab Identifier
-              <input id="s3-site" type="text" value="Partner-Site-Alpha" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.78rem">
+              <input id="s3-site" type="text" value="Partner-Site-Alpha" style="background:var(--px-input);border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.78rem">
             </label>
             <label style="display:flex;flex-direction:column;gap:.2rem;font-family:var(--font-mono);font-size:.69rem;color:var(--ink-2)">Validation Track
-              <select id="s3-track" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.78rem">
+              <select id="s3-track" style="background:var(--px-input);border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.78rem">
                 <option value="30day_readonly_shadow_telemetry" selected>30-Day Read-Only Shadow Telemetry</option>
                 <option value="coldplate_test_rig_20pt">Cold-Plate Test Rig (≥20 Points)</option>
                 <option value="gpu_leakage_vs_temp_bench">GPU Leakage-vs-T Bench (≥3 GPUs)</option>
               </select>
             </label>
             <label style="display:flex;flex-direction:column;gap:.2rem;font-family:var(--font-mono);font-size:.69rem;color:var(--ink-2)">Rack Class
-              <select id="s3-rack" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.78rem">
+              <select id="s3-rack" style="background:var(--px-input);border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.78rem">
                 <option value="gb200_nvl72_120kw" selected>NVIDIA GB200 NVL72 (120 kW)</option>
                 <option value="gb300_nvl72_140kw">NVIDIA GB300 NVL72 (140 kW)</option>
                 <option value="mi355x_130kw">AMD Instinct MI355X (130 kW)</option>
@@ -219,23 +219,23 @@
               </select>
             </label>
             <label style="display:flex;flex-direction:column;gap:.2rem;font-family:var(--font-mono);font-size:.69rem;color:var(--ink-2)">Racks in Scope
-              <input id="s3-count" type="number" min="1" max="512" value="16" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.78rem">
+              <input id="s3-count" type="number" min="1" max="512" value="16" style="background:var(--px-input);border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.78rem">
             </label>
             <label style="display:flex;flex-direction:column;gap:.2rem;font-family:var(--font-mono);font-size:.69rem;color:var(--ink-2)">Coolant
-              <select id="s3-fluid" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.78rem">
+              <select id="s3-fluid" style="background:var(--px-input);border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.78rem">
                 <option value="PG25" selected>PG25 (25% Propylene Glycol)</option>
                 <option value="DI_WATER">Treated DI Water</option>
               </select>
             </label>
             <label style="display:flex;flex-direction:column;gap:.2rem;font-family:var(--font-mono);font-size:.69rem;color:var(--ink-2)">Read-Only Interface
-              <select id="s3-iface" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.78rem">
+              <select id="s3-iface" style="background:var(--px-input);border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.78rem">
                 <option value="modbus_tcp_fc03_fc04_readonly" selected>Modbus-TCP FC03/FC04 (Read-Only)</option>
                 <option value="dmtf_redfish_readonly">DMTF Redfish Telemetry (Read-Only)</option>
                 <option value="airgapped_csv_export">Air-Gapped Daily CSV Export</option>
               </select>
             </label>
           </div>
-          <pre id="s3-pack-pre" style="background:#070605;border:1px solid rgba(87,191,161,.28);border-radius:8px;padding:.8rem .9rem;font-family:var(--font-mono);font-size:.7rem;line-height:1.48;color:var(--px-ink);overflow-x:auto;max-height:260px;margin:0 0 .65rem"></pre>
+          <pre id="s3-pack-pre" style="background:var(--px-input);border:1px solid rgba(87,191,161,.28);border-radius:8px;padding:.8rem .9rem;font-family:var(--font-mono);font-size:.7rem;line-height:1.48;color:var(--px-ink);overflow-x:auto;max-height:260px;margin:0 0 .65rem"></pre>
           <p id="s3-pack-sha" style="font-family:var(--font-mono);font-size:.69rem;color:var(--px-ok);margin:0 0 .8rem;word-break:break-all"></p>
           <div class="actions">
             <button type="button" class="btn btn-primary" id="s3-dl-json">Download Signed Protocol (.json)</button>
