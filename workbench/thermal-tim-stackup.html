@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en" data-root-prefix="../" data-search-index="../assets/v3/search-index.json?v=91711ce5">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GPU Die-to-Coolant Thermal Resistance Stack-Up &amp; 3D Laplace Spreading Solver | Periastra Workbench</title>
+  <meta name="description" content="Client-side float64 3D Fourier-cosine Laplace spreading and TIM voiding stack-up solver with quasi-Monte Carlo P95/P99 uncertainty envelopes, LaTeX tables, and SHA-256 certificates.">
+  <meta name="author" content="Swapnil Kumar Singh">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#070606">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var t=localStorage.getItem("theme")||"dark";document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="canonical" href="https://www.swapnilsingh.co.in/workbench/thermal-tim-stackup.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Swapnil Kumar Singh">
+  <meta property="og:title" content="GPU Die-to-Coolant Thermal Resistance Stack-Up &amp; 3D Laplace Spreading Solver | Periastra Workbench">
+  <meta property="og:description" content="Client-side float64 3D Fourier-cosine Laplace spreading and TIM voiding stack-up solver with quasi-Monte Carlo P95/P99 uncertainty envelopes, LaTeX tables, and SHA-256 certificates.">
+  <meta property="og:url" content="https://www.swapnilsingh.co.in/workbench/thermal-tim-stackup.html">
+  <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="GPU Die-to-Coolant Thermal Resistance Stack-Up &amp; 3D Laplace Spreading Solver | Periastra Workbench">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GPU Die-to-Coolant Thermal Resistance Stack-Up &amp; 3D Laplace Spreading Solver | Periastra Workbench">
+  <meta name="twitter:description" content="Client-side float64 3D Fourier-cosine Laplace spreading and TIM voiding stack-up solver with quasi-Monte Carlo P95/P99 uncertainty envelopes, LaTeX tables, and SHA-256 certificates.">
+  <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
+  <link rel="me" href="https://inspirehep.net/authors/2052015">
+  <link rel="me" href="https://orcid.org/0000-0003-1317-4563">
+  <link rel="me" href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">
+  <link rel="me" href="https://github.com/swapnilsingh018">
+  <link rel="me" href="https://www.linkedin.com/in/swapnilsingh018">
+  <link rel="icon" href="../assets/favicon.svg?v=7ab48177" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=012c5be0">
+  <link rel="preload" href="../assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../assets/v3/site.css?v=f83d684c" as="style">
+  <link rel="preload" href="../assets/v3/cinema.css?v=c688b3c7" as="style">
+  <link rel="stylesheet" href="../assets/v3/site.css?v=f83d684c">
+  <link rel="stylesheet" href="../assets/v3/kinetics.css?v=de326d41">
+  <link rel="stylesheet" href="../assets/v3/upgrades.css?v=0f1e9ff9">
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=c688b3c7">
+  <script defer src="../assets/v3/site.js?v=e0a1c94a"></script>
+  <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
+  <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
+  <script defer src="../assets/v3/inspire.js?v=81a2a0b2"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/workbench/thermal-tim-stackup.html#software", "name": "GPU Die-to-Coolant Thermal Resistance Stack-Up & 3D Laplace Spreading Solver", "description": "Client-side float64 3D rectangular Fourier-cosine separation-of-variables Laplace spreading and TIM voiding stack-up solver with quasi-Monte Carlo P95/P99 junction temperature uncertainty quantification, LaTeX tables, and SHA-256 certificates.", "url": "https://www.swapnilsingh.co.in/workbench/thermal-tim-stackup.html", "applicationCategory": "EngineeringApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "1.0.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
+  <script defer src="../assets/v3/tool-thermal-tim-stackup.js?v=ab65dd97"></script>
+  <style>
+    .tim-wrap { padding: 4.2rem 0 3.5rem; }
+    .tim-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .tim-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .tim-presets button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .tim-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .tim-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 920px) { .tim-grid { grid-template-columns: minmax(0, 1fr); } }
+    .tim-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .tim-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .52rem; }
+    .tim-fields label { display: flex; flex-direction: column; gap: .18rem; font-family: var(--font-mono); font-size: .64rem; color: var(--ink-2); }
+    .tim-fields input, .tim-fields select {
+      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .35rem .44rem;
+      color: #fbf5eb; font-family: var(--font-mono); font-size: .76rem; width: 100%;
+    }
+    .of-pill {
+      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
+    }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .tim-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .tim-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .tim-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .tim-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
+    .tim-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .tim-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .tim-cv-wrap canvas { width: 100%; display: block; }
+    .tim-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .tim-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html">Swapnil Kumar Singh</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i><span>Menu</span></button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul><li><a href="../research.html">Research</a></li><li><a href="../lab.html">Periastra Labs</a></li><li><a href="../studio.html" aria-current="page">Studio</a></li><li><a href="../about.html">About</a></li><li class="cmd-trigger-item nav-util-start"><button class="cmd-trigger" type="button" data-open-cmdk aria-label="Search site, papers, and solvers (Command K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><kbd>⌘K</kbd></button></li><li class="theme-item"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme"><svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg><svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button></li><li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="../contact.html">Contact</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="tim-wrap" data-tim-tool>
+      <div class="wrap">
+        <p class="tim-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; PACKAGING THERMOPHYSICS &middot; 3D LAPLACE SPREADING</p>
+        <h1 style="margin:0 0 .55rem">GPU Die-to-Coolant Thermal Resistance Stack-Up &amp; 3D Laplace Spreading Solver</h1>
+        <p class="lede" style="max-width:76ch">Analytical 3D rectangular Fourier-cosine separation-of-variables Laplace spreading solver (recovering exact <code>1/(h&middot;A<sub>s</sub>)</code> zero-thickness limit and Muzychka–Culham–Yovanovich continuum spreading) coupled with TIM1/TIM2 bond-line voiding, microchannel convection, and 240-sample Halton quasi-Monte Carlo <code>P<sub>50</sub>/P<sub>95</sub>/P<sub>99</sub></code> junction tolerance envelopes locally in <code>float64</code>.</p>
+
+        <div class="tim-presets" role="group" aria-label="Load GPU thermal packaging presets">
+          <button type="button" class="is-active" data-tim-preset="b200_lidded">1000 W Lidded GPU (TIM1 + Cu IHS + TIM2)</button>
+          <button type="button" data-tim-preset="direct_die_indium">1200 W Direct-Die Indium Cold Plate</button>
+          <button type="button" data-tim-preset="degraded_ptm_voiding">22% TIM2 Pump-Out &amp; Voiding Fault</button>
+          <button type="button" data-tim-preset="micro_hotspot">1400 W High-Flux Concentric Die</button>
+        </div>
+
+        <div class="tim-grid">
+          <div class="tim-card">
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Package, TIM &amp; Cold-Plate Stack</h2>
+            <div class="tim-fields">
+              <label>Package Architecture
+                <select id="tim-pkg_mode">
+                  <option value="lidded" selected>Lidded IHS (TIM1 + Lid + TIM2)</option>
+                  <option value="direct_die">Direct-Die Lidless</option>
+                </select>
+              </label>
+              <label>Die Power Q (W)<input id="tim-q_w" type="number" step="50" min="100" max="3000" value="1000"></label>
+              <label>Coolant T<sub>bulk</sub> (°C)<input id="tim-t_coolant" type="number" step="1" min="10" max="60" value="32.0"></label>
+              <label>T<sub>j,max</sub> Limit (°C)<input id="tim-tj_limit" type="number" step="1" min="60" max="110" value="85.0"></label>
+              <label>Die Length L<sub>s</sub> (mm)<input id="tim-die_l_mm" type="number" step="1" min="5" max="80" value="26.0"></label>
+              <label>Die Width W<sub>s</sub> (mm)<input id="tim-die_w_mm" type="number" step="1" min="5" max="80" value="33.0"></label>
+              <label>IHS Lid L (mm)<input id="tim-lid_l_mm" type="number" step="1" min="10" max="100" value="42.0"></label>
+              <label>IHS Lid W (mm)<input id="tim-lid_w_mm" type="number" step="1" min="10" max="100" value="42.0"></label>
+              <label>Plate Active L (mm)<input id="tim-cp_l_mm" type="number" step="1" min="15" max="140" value="55.0"></label>
+              <label>Plate Active W (mm)<input id="tim-cp_w_mm" type="number" step="1" min="15" max="140" value="55.0"></label>
+              <label>Si Die t<sub>Si</sub> (mm)<input id="tim-t_si_mm" type="number" step="0.05" min="0.1" max="2.0" value="0.75"></label>
+              <label>Si k<sub>Si</sub> (W/mK)<input id="tim-k_si" type="number" step="5" min="60" max="200" value="130"></label>
+              <label>TIM1 BLT (&mu;m)<input id="tim-blt1_um" type="number" step="5" min="10" max="400" value="80"></label>
+              <label>TIM1 k (W/mK)<input id="tim-k_tim1" type="number" step="1" min="1" max="150" value="65.0"></label>
+              <label>TIM1 Void (%)<input id="tim-void1_pct" type="number" step="1" min="0" max="45" value="4.0"></label>
+              <label>IHS Lid t (mm)<input id="tim-t_lid_mm" type="number" step="0.1" min="0.3" max="5.0" value="1.5"></label>
+              <label>TIM2 BLT (&mu;m)<input id="tim-blt2_um" type="number" step="5" min="10" max="500" value="110"></label>
+              <label>TIM2 k (W/mK)<input id="tim-k_tim2" type="number" step="0.5" min="1" max="150" value="8.5"></label>
+              <label>TIM2 Void (%)<input id="tim-void2_pct" type="number" step="1" min="0" max="45" value="6.0"></label>
+              <label>Baseplate t (mm)<input id="tim-t_base_mm" type="number" step="0.2" min="0.2" max="12.0" value="2.0"></label>
+              <label>Cu Base k (W/mK)<input id="tim-k_cu" type="number" step="10" min="120" max="450" value="390"></label>
+              <label>Convection h (W/m&sup2;K)<input id="tim-h_conv" type="number" step="1000" min="5000" max="150000" value="48000"></label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="tim-share-url">Copy Shareable URL</button>
+              <button type="button" class="btn" onclick="window.print()">Print / PDF Spec</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="coldplate-designer.html">Cold-Plate CAD &rarr;</a>
+              <a class="btn" href="hbm4-thermal.html">HBM4 Runaway Solver &rarr;</a>
+            </div>
+          </div>
+
+          <div class="tim-card">
+            <span id="tim-status-pill" class="of-pill is-ok">STACK-UP ENVELOPE CERTIFIED</span>
+            <dl class="tim-kpis">
+              <div><dt>Total R<sub>j-c</sub> &amp; Nominal T<sub>j</sub></dt><dd id="tim-out-rtot" style="color:#6ee7b7">—</dd></div>
+              <div><dt>TIM2 Resistance Share</dt><dd id="tim-out-tim2">—</dd></div>
+              <div><dt>Total 3D Spreading (Lid+Base)</dt><dd id="tim-out-spread">—</dd></div>
+              <div><dt>QMC P<sub>50</sub> / P<sub>95</sub> / P<sub>99</sub> T<sub>j</sub></dt><dd id="tim-out-mc" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Optimal Baseplate Thickness</dt><dd id="tim-out-opt">—</dd></div>
+              <div><dt>Die Flux &amp; Nominal Margin</dt><dd id="tim-out-flux">—</dd></div>
+            </dl>
+
+            <div class="tim-cv-wrap">
+              <canvas id="tim-cv" width="680" height="285" role="img" aria-label="Dual engineering chart showing layer-by-layer junction-to-coolant thermal resistance breakdown on the left and exact 3D Laplace spreading junction temperature versus baseplate thickness with P95 uncertainty band on the right"></canvas>
+            </div>
+
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Summary (booktabs)</h2>
+            <pre id="tim-latex" class="tim-pre"></pre>
+            <div id="tim-sha" class="tim-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
+
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="tim-copy-latex">Copy LaTeX Table</button>
+              <button type="button" class="btn" id="tim-dl-csv">Download Layer CSV</button>
+              <button type="button" class="btn" id="tim-dl-json">Export Verification JSON</button>
+              <a class="btn" href="../diligence.html#receipt-verifier">Verify Certificate &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" id="contact">
+    <div class="wrap top">
+      <div class="footer-lead">
+        <h2>Swapnil Kumar Singh</h2>
+        <a class="email" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
+      </div>
+      <div><h3>Navigation</h3><ul><li><a href="../research.html">All Research & Publications</a></li><li><a href="../lab.html">Periastra Labs</a></li><li><a href="../essays.html">Technical Essays</a></li><li><a href="../about.html">About</a></li><li><a href="../contact.html">Contact & Advisory</a></li><li><a href="../private.html">PI & Client Dossier</a></li></ul></div>
+      <div><h3>Periastra Labs</h3><ul><li><a href="../studio.html">Periastra Studio (Live IDE)</a></li><li><a href="../workbench.html">Air-Gapped Workbench (26 Tools)</a></li><li><a href="../diligence.html">Technical Verification Dossier</a></li><li><a href="../coolops.html">Periastra CoolOps AI-DC</a></li><li><a href="../lawbench.html">Periastra Guard &amp; LawBench</a></li><li><a href="../quantum-cfd-ml.html">Cryo-TPMS CFD × PC-UFNO</a></li><li><a href="../fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a></li><li><a href="../quantum-worlds.html">Quantum Worlds (QM → QG)</a></li></ul></div>
+      <div><h3>Profiles</h3><ul><li><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></li><li><a href="https://arxiv.org/search/?searchtype=author&amp;query=Singh%2C+Swapnil+Kumar">arXiv</a></li><li><a href="https://orcid.org/0000-0003-1317-4563">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">Google Scholar</a></li><li><a href="https://github.com/swapnilsingh018">GitHub</a></li><li><a href="https://www.linkedin.com/in/swapnilsingh018">LinkedIn</a></li></ul></div>
+    </div>
+    <div class="wrap bottom">
+      <span>© 2026 Swapnil Kumar Singh · Florence, Italy</span>
+      <span class="footer-small"><button type="button" class="pub-bib-btn" data-toggle-inspect>Inspect mode</button><a href="../privacy.html">Privacy</a></span>
+    </div>
+  </footer>
+</body>
+</html>
