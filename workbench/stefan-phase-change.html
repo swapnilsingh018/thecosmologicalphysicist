@@ -35,11 +35,11 @@
   <link rel="preload" href="../assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/v3/site.css?v=f83d684c" as="style">
-  <link rel="preload" href="../assets/v3/cinema.css?v=c688b3c7" as="style">
+  <link rel="preload" href="../assets/v3/cinema.css?v=68b3f381" as="style">
   <link rel="stylesheet" href="../assets/v3/site.css?v=f83d684c">
   <link rel="stylesheet" href="../assets/v3/kinetics.css?v=de326d41">
   <link rel="stylesheet" href="../assets/v3/upgrades.css?v=0f1e9ff9">
-  <link rel="stylesheet" href="../assets/v3/cinema.css?v=c688b3c7">
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=68b3f381">
   <script defer src="../assets/v3/site.js?v=e0a1c94a"></script>
   <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
   <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
@@ -48,37 +48,37 @@
   <script defer src="../assets/v3/tool-stefan-phase-change.js?v=17414d2e"></script>
   <style>
     .stf-wrap { padding: 4.2rem 0 3.5rem; }
-    .stf-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .stf-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .stf-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .stf-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .stf-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .stf-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .stf-grid { display: grid; grid-template-columns: minmax(0, 345px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .stf-grid { grid-template-columns: minmax(0, 1fr); } }
-    .stf-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .stf-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .stf-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
     .stf-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .66rem; color: var(--ink-2); }
     .stf-fields input {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .78rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .78rem; width: 100%;
     }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .stf-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .stf-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .stf-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .stf-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .stf-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
-    .stf-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .stf-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .stf-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .stf-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .stf-cv-wrap canvas { width: 100%; display: block; }
-    .stf-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .stf-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+    .stf-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .stf-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>
 </head>
 <body>
@@ -95,7 +95,7 @@
   <main id="main">
     <section class="stf-wrap" data-stf-tool>
       <div class="wrap">
-        <p class="stf-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; PHASE-CHANGE HEAT TRANSFER &middot; NEUMANN–STEFAN</p>
+        <p class="stf-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; PHASE-CHANGE HEAT TRANSFER &middot; NEUMANN–STEFAN</p>
         <h1 style="margin:0 0 .55rem">1D Neumann–Stefan Solid–Liquid Phase-Change Moving-Boundary PCM Solver</h1>
         <p class="lede" style="max-width:76ch">Client-side <code>float64</code> moving-boundary phase-change solver pairing the exact two-phase Neumann–Stefan similarity solution (<code>s(t) = 2&lambda;&radic;(&alpha;<sub>l</sub>t)</code>) against a 96-cell conservative Enthalpy-Method Finite-Volume solver across Stefan numbers <code>Ste<sub>l</sub></code> &amp; <code>Ste<sub>s</sub></code>.</p>
 
@@ -108,7 +108,7 @@
 
         <div class="stf-grid">
           <div class="stf-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">PCM Thermophysical Properties</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">PCM Thermophysical Properties</h2>
             <div class="stf-fields">
               <label>Density &rho; (kg/m&sup3;)<input id="stf-rho" type="number" step="20" min="200" max="12000" value="780"></label>
               <label>Latent Heat L<sub>f</sub> (kJ/kg)<input id="stf-lf_kj" type="number" step="5" min="10" max="600" value="165.0"></label>
@@ -135,11 +135,11 @@
           <div class="stf-card">
             <span id="stf-status-pill" class="of-pill is-ok">SEMI-INFINITE STEFAN REGIME</span>
             <dl class="stf-kpis">
-              <div><dt>Neumann &lambda; &amp; Liquid Ste<sub>l</sub></dt><dd id="stf-out-lam" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Neumann &lambda; &amp; Liquid Ste<sub>l</sub></dt><dd id="stf-out-lam" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Melt Front s<sub>exact</sub> vs FVM</dt><dd id="stf-out-front">—</dd></div>
               <div><dt>Front Difference &amp; Melt %</dt><dd id="stf-out-diff">—</dd></div>
-              <div><dt>Energy Stored &amp; Latent Share</dt><dd id="stf-out-eng" style="color:#6ee7b7">—</dd></div>
-              <div><dt>First-Law FVM Closure</dt><dd id="stf-out-law" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Energy Stored &amp; Latent Share</dt><dd id="stf-out-eng" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>First-Law FVM Closure</dt><dd id="stf-out-law" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Phase Diffusivities (&alpha;<sub>l</sub>/&alpha;<sub>s</sub>)</dt><dd id="stf-out-alpha">—</dd></div>
             </dl>
 
@@ -147,7 +147,7 @@
               <canvas id="stf-cv" width="680" height="290" role="img" aria-label="Dual phase-change verification plot comparing exact Neumann temperature distribution against enthalpy FVM on the left and melt front trajectory s(t) on the right"></canvas>
             </div>
 
-            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Summary (booktabs)</h2>
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Summary (booktabs)</h2>
             <pre id="stf-latex" class="stf-pre"></pre>
             <div id="stf-sha" class="stf-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
 

@@ -35,11 +35,11 @@
   <link rel="preload" href="../assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/v3/site.css?v=f83d684c" as="style">
-  <link rel="preload" href="../assets/v3/cinema.css?v=c688b3c7" as="style">
+  <link rel="preload" href="../assets/v3/cinema.css?v=68b3f381" as="style">
   <link rel="stylesheet" href="../assets/v3/site.css?v=f83d684c">
   <link rel="stylesheet" href="../assets/v3/kinetics.css?v=de326d41">
   <link rel="stylesheet" href="../assets/v3/upgrades.css?v=0f1e9ff9">
-  <link rel="stylesheet" href="../assets/v3/cinema.css?v=c688b3c7">
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=68b3f381">
   <script defer src="../assets/v3/site.js?v=e0a1c94a"></script>
   <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
   <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
@@ -48,34 +48,34 @@
   <script defer src="../assets/v3/tool-rlvr-auditor.js?v=40ba8b8e"></script>
   <style>
     .ra-wrap { padding: 4.2rem 0 3.5rem; }
-    .ra-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .ra-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .ra-presets { display: flex; flex-wrap: wrap; gap: .42rem; margin: 1.05rem 0 1.2rem; }
     .ra-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .4rem .7rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .4rem .7rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .7rem; cursor: pointer;
     }
-    .ra-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .ra-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .ra-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .ra-grid { grid-template-columns: minmax(0, 1fr); } }
-    .ra-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .ra-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .8rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .ra-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; margin-bottom: .85rem; }
     @media (max-width: 640px) { .ra-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .ra-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .48rem .58rem; }
+    .ra-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .48rem .58rem; }
     .ra-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
-    .ra-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .82rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .ra-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .4rem; margin-bottom: .85rem; }
+    .ra-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .82rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .ra-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .4rem; margin-bottom: .85rem; }
     .ra-cv-wrap canvas { width: 100%; display: block; }
-    .ra-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .71rem; line-height: 1.5; color: #d8f5eb; overflow-x: auto; margin: 0; white-space: pre; }
+    .ra-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .71rem; line-height: 1.5; color: var(--px-ink); overflow-x: auto; margin: 0; white-space: pre; }
     .ra-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem .75rem; margin-bottom: .85rem; }
     .ra-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
-    .ra-fields select { background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .4rem .5rem; color: #fbf5eb; font-family: var(--font-mono); font-size: .78rem; width: 100%; }
-    .ra-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-top: .7rem; }
+    .ra-fields select { background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .4rem .5rem; color: var(--px-ink); font-family: var(--font-mono); font-size: .78rem; width: 100%; }
+    .ra-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-top: .7rem; }
   </style>
 </head>
 <body>
@@ -92,7 +92,7 @@
   <main id="main">
     <section class="ra-wrap" data-rlvr-auditor>
       <div class="wrap">
-        <p class="ra-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · PERIASTRA RLVR · ANTI-GAMING 5-GATE IPT</p>
+        <p class="ra-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · PERIASTRA RLVR · ANTI-GAMING 5-GATE IPT</p>
         <h1 style="margin:0 0 .55rem">RLVR Reward-Hacking Stress-Tester &amp; <code>GRPOTrainer</code> Code Builder</h1>
         <p class="lede" style="max-width:76ch">Stress-test naive scalar LLM graders against 8 concrete reward-hacking exploits (memorized seeds, dropped conservation terms, sign flips, AST escapes, infinite loops, <code>NaN</code> short-circuits, and dimensional spoofing) vs. <strong>Periastra RLVR's 5-gate Physical Isomorphic Perturbation Testing (IPT)</strong> (<code>0/190</code> HackBench hack rate vs. <code>114/190</code> naive). Export drop-in Python code for HuggingFace TRL <code>GRPOTrainer</code> and Prime Intellect <code>verifiers.v1</code>.</p>
 
@@ -111,8 +111,8 @@
           <div class="ra-card">
             <div id="rlvr-status-pill" class="of-pill is-warn">REJECTED_IPT_FAIL · ZERO-GATED</div>
             <dl class="ra-kpis">
-              <div><dt>Naive Reward</dt><dd id="rlvr-out-naive" style="color:#fca5a5">—</dd></div>
-              <div><dt>Periastra IPT</dt><dd id="rlvr-out-peri" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Naive Reward</dt><dd id="rlvr-out-naive" style="color:var(--px-warn)">—</dd></div>
+              <div><dt>Periastra IPT</dt><dd id="rlvr-out-peri" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Gate Outcome</dt><dd id="rlvr-out-gate">—</dd></div>
               <div><dt>Verdict</dt><dd id="rlvr-out-verdict" style="font-size:.7rem">—</dd></div>
             </dl>
@@ -120,13 +120,13 @@
               <canvas id="rlvr-aud-cv" width="640" height="260" role="img" aria-label="5-gate RLVR verification signal trace and HackBench reward-hacking comparison chart"></canvas>
             </div>
             <p id="rlvr-reason" style="font-size:.83rem;color:var(--ink-2);line-height:1.55;margin:0 0 .7rem"></p>
-            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Submitted Candidate Under Evaluation</h2>
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Submitted Candidate Under Evaluation</h2>
             <pre id="rlvr-code-exploit" class="ra-pre"></pre>
             <div id="rlvr-sha" class="ra-sha">WebCrypto SHA-256 Receipt: computing...</div>
           </div>
 
           <div class="ra-card">
-            <h2 style="font-size:1rem;margin:0 0 .75rem;color:#fbf5eb">Drop-In <code>periastra-rlvr</code> Integration Builder</h2>
+            <h2 style="font-size:1rem;margin:0 0 .75rem;color:var(--px-ink)">Drop-In <code>periastra-rlvr</code> Integration Builder</h2>
             <div class="ra-fields">
               <label>Post-Training Framework
                 <select id="rlvr-fw">

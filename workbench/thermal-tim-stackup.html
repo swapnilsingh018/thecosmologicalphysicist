@@ -35,11 +35,11 @@
   <link rel="preload" href="../assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/v3/site.css?v=f83d684c" as="style">
-  <link rel="preload" href="../assets/v3/cinema.css?v=c688b3c7" as="style">
+  <link rel="preload" href="../assets/v3/cinema.css?v=68b3f381" as="style">
   <link rel="stylesheet" href="../assets/v3/site.css?v=f83d684c">
   <link rel="stylesheet" href="../assets/v3/kinetics.css?v=de326d41">
   <link rel="stylesheet" href="../assets/v3/upgrades.css?v=0f1e9ff9">
-  <link rel="stylesheet" href="../assets/v3/cinema.css?v=c688b3c7">
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=68b3f381">
   <script defer src="../assets/v3/site.js?v=e0a1c94a"></script>
   <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
   <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
@@ -48,37 +48,37 @@
   <script defer src="../assets/v3/tool-thermal-tim-stackup.js?v=ab65dd97"></script>
   <style>
     .tim-wrap { padding: 4.2rem 0 3.5rem; }
-    .tim-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .tim-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .tim-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .tim-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .tim-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .tim-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .tim-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .tim-grid { grid-template-columns: minmax(0, 1fr); } }
-    .tim-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .tim-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .tim-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .52rem; }
     .tim-fields label { display: flex; flex-direction: column; gap: .18rem; font-family: var(--font-mono); font-size: .64rem; color: var(--ink-2); }
     .tim-fields input, .tim-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .35rem .44rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .76rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .35rem .44rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .76rem; width: 100%;
     }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .tim-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .tim-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .tim-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .tim-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .tim-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
-    .tim-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .tim-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .tim-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .tim-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .tim-cv-wrap canvas { width: 100%; display: block; }
-    .tim-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .tim-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+    .tim-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .tim-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>
 </head>
 <body>
@@ -95,7 +95,7 @@
   <main id="main">
     <section class="tim-wrap" data-tim-tool>
       <div class="wrap">
-        <p class="tim-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; PACKAGING THERMOPHYSICS &middot; 3D LAPLACE SPREADING</p>
+        <p class="tim-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; PACKAGING THERMOPHYSICS &middot; 3D LAPLACE SPREADING</p>
         <h1 style="margin:0 0 .55rem">GPU Die-to-Coolant Thermal Resistance Stack-Up &amp; 3D Laplace Spreading Solver</h1>
         <p class="lede" style="max-width:76ch">Analytical 3D rectangular Fourier-cosine separation-of-variables Laplace spreading solver (recovering exact <code>1/(h&middot;A<sub>s</sub>)</code> zero-thickness limit and Muzychka–Culham–Yovanovich continuum spreading) coupled with TIM1/TIM2 bond-line voiding, microchannel convection, and 240-sample Halton quasi-Monte Carlo <code>P<sub>50</sub>/P<sub>95</sub>/P<sub>99</sub></code> junction tolerance envelopes locally in <code>float64</code>.</p>
 
@@ -108,7 +108,7 @@
 
         <div class="tim-grid">
           <div class="tim-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Package, TIM &amp; Cold-Plate Stack</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Package, TIM &amp; Cold-Plate Stack</h2>
             <div class="tim-fields">
               <label>Package Architecture
                 <select id="tim-pkg_mode">
@@ -151,10 +151,10 @@
           <div class="tim-card">
             <span id="tim-status-pill" class="of-pill is-ok">STACK-UP ENVELOPE CERTIFIED</span>
             <dl class="tim-kpis">
-              <div><dt>Total R<sub>j-c</sub> &amp; Nominal T<sub>j</sub></dt><dd id="tim-out-rtot" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Total R<sub>j-c</sub> &amp; Nominal T<sub>j</sub></dt><dd id="tim-out-rtot" style="color:var(--px-ok)">—</dd></div>
               <div><dt>TIM2 Resistance Share</dt><dd id="tim-out-tim2">—</dd></div>
               <div><dt>Total 3D Spreading (Lid+Base)</dt><dd id="tim-out-spread">—</dd></div>
-              <div><dt>QMC P<sub>50</sub> / P<sub>95</sub> / P<sub>99</sub> T<sub>j</sub></dt><dd id="tim-out-mc" style="color:#6ee7b7">—</dd></div>
+              <div><dt>QMC P<sub>50</sub> / P<sub>95</sub> / P<sub>99</sub> T<sub>j</sub></dt><dd id="tim-out-mc" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Optimal Baseplate Thickness</dt><dd id="tim-out-opt">—</dd></div>
               <div><dt>Die Flux &amp; Nominal Margin</dt><dd id="tim-out-flux">—</dd></div>
             </dl>
@@ -163,7 +163,7 @@
               <canvas id="tim-cv" width="680" height="285" role="img" aria-label="Dual engineering chart showing layer-by-layer junction-to-coolant thermal resistance breakdown on the left and exact 3D Laplace spreading junction temperature versus baseplate thickness with P95 uncertainty band on the right"></canvas>
             </div>
 
-            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Summary (booktabs)</h2>
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Summary (booktabs)</h2>
             <pre id="tim-latex" class="tim-pre"></pre>
             <div id="tim-sha" class="tim-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
 

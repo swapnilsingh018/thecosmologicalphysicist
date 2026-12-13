@@ -35,11 +35,11 @@
   <link rel="preload" href="../assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/v3/site.css?v=f83d684c" as="style">
-  <link rel="preload" href="../assets/v3/cinema.css?v=c688b3c7" as="style">
+  <link rel="preload" href="../assets/v3/cinema.css?v=68b3f381" as="style">
   <link rel="stylesheet" href="../assets/v3/site.css?v=f83d684c">
   <link rel="stylesheet" href="../assets/v3/kinetics.css?v=de326d41">
   <link rel="stylesheet" href="../assets/v3/upgrades.css?v=0f1e9ff9">
-  <link rel="stylesheet" href="../assets/v3/cinema.css?v=c688b3c7">
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=68b3f381">
   <script defer src="../assets/v3/site.js?v=e0a1c94a"></script>
   <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
   <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
@@ -48,23 +48,23 @@
   <script defer src="../assets/v3/tool-mcmc-diagnostics.js?v=4347a4f4"></script>
   <style>
     .mc-wrap { padding: 4.2rem 0 3.5rem; }
-    .mc-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .mc-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .mc-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
-    .mc-presets button { background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem; color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer; }
-    .mc-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
-    .mc-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .mc-presets button { background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem; color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer; }
+    .mc-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
+    .mc-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .of-pill { display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px; font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem; }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .mc-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .mc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .mc-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .mc-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .mc-kpis dt { font-family: var(--font-mono); font-size: .6rem; color: var(--ink-3); text-transform: uppercase; }
-    .mc-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .85rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .mc-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .9rem; }
+    .mc-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .85rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .mc-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .9rem; }
     .mc-cv-wrap canvas { width: 100%; display: block; }
-    .mc-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .71rem; line-height: 1.5; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .mc-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+    .mc-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .71rem; line-height: 1.5; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .mc-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>
 </head>
 <body>
@@ -81,7 +81,7 @@
   <main id="main">
     <section class="mc-wrap" data-mcmc-tool>
       <div class="wrap">
-        <p class="mc-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · BAYESIAN INFERENCE · VEHTARI / GELMAN–RUBIN</p>
+        <p class="mc-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · BAYESIAN INFERENCE · VEHTARI / GELMAN–RUBIN</p>
         <h1 style="margin:0 0 .55rem">Bayesian MCMC Split-R&#770; &amp; Effective Sample Size Diagnostics</h1>
         <p class="lede" style="max-width:76ch">Drop any multi-chain posterior CSV (<code>chain,iter,param</code>) or inspect 4 canonical cosmology &amp; MCMC diagnostics scenarios. Computes exact <strong>Vehtari–Gelman Split-R&#770;</strong> across <code>2M</code> split chains, <strong>Geyer Initial-Positive-Sequence ESS</strong>, Monte Carlo Standard Error (MCSE), 95% credible intervals, dual trace + lag-ACF plots, and direct publication LaTeX <code>booktabs</code> table.</p>
 
@@ -95,13 +95,13 @@
         <div class="mc-card">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.7rem">
             <span id="mcmc-status-pill" class="of-pill is-ok" style="margin:0">CONVERGED</span>
-            <label style="font-family:var(--font-mono);font-size:.71rem;color:var(--ink-2)">Upload Multi-Chain CSV: <input id="mcmc-file" type="file" accept=".csv,.txt" style="font-size:.7rem;color:#f4be57"></label>
+            <label style="font-family:var(--font-mono);font-size:.71rem;color:var(--ink-2)">Upload Multi-Chain CSV: <input id="mcmc-file" type="file" accept=".csv,.txt" style="font-size:.7rem;color:var(--px-accent)"></label>
           </div>
-          <p id="mcmc-filename" style="font-family:var(--font-mono);font-size:.7rem;color:#6ee7b7;margin:0 0 .75rem">Preset: Converged 4-Chain Cosmology H0 Posterior (1,200 draws)</p>
+          <p id="mcmc-filename" style="font-family:var(--font-mono);font-size:.7rem;color:var(--px-ok);margin:0 0 .75rem">Preset: Converged 4-Chain Cosmology H0 Posterior (1,200 draws)</p>
 
           <dl class="mc-kpis">
-            <div><dt>Gelman–Rubin Split-R&#770;</dt><dd id="mcmc-out-rhat" style="color:#6ee7b7">—</dd></div>
-            <div><dt>Effective Sample Size (ESS)</dt><dd id="mcmc-out-ess" style="color:#6ee7b7">—</dd></div>
+            <div><dt>Gelman–Rubin Split-R&#770;</dt><dd id="mcmc-out-rhat" style="color:var(--px-ok)">—</dd></div>
+            <div><dt>Effective Sample Size (ESS)</dt><dd id="mcmc-out-ess" style="color:var(--px-ok)">—</dd></div>
             <div><dt>Posterior Mean ± SD</dt><dd id="mcmc-out-mean">—</dd></div>
             <div><dt>95% Credible Interval</dt><dd id="mcmc-out-ci">—</dd></div>
             <div><dt>Monte Carlo SE (MCSE)</dt><dd id="mcmc-out-mcse">—</dd></div>
@@ -112,7 +112,7 @@
             <canvas id="mcmc-cv" width="680" height="275" role="img" aria-label="Dual Bayesian MCMC diagnostic chart showing multi-chain posterior traces on the left and lag 1 to 25 autocorrelation function bars on the right"></canvas>
           </div>
 
-          <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Diagnostics Table (booktabs)</h2>
+          <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Diagnostics Table (booktabs)</h2>
           <pre id="mcmc-latex" class="mc-pre"></pre>
           <div id="mcmc-sha" class="mc-sha">WebCrypto SHA-256 Receipt: computing...</div>
 

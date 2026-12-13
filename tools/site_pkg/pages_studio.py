@@ -25,18 +25,18 @@ def build_studio():
         + """
   <style>
     .st-hero { padding: 5.5rem 0 2.5rem; }
-    .st-kicker { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: #d49b54; margin: 0 0 .8rem; }
+    .st-kicker { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--px-accent-soft); margin: 0 0 .8rem; }
     .st-hero-head {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.5rem 2.5rem;
       margin-bottom: 2.3rem;
     }
-    .st-h1 { font-size: clamp(2.85rem, 6vw, 4.6rem); font-weight: 400; line-height: .98; letter-spacing: -.032em; margin: 0 0 .85rem; color: #fbf5eb; }
-    .st-h1 em { font-style: italic; color: #f4be57; }
-    .st-h2 { font-size: clamp(1.65rem, 3.1vw, 2.45rem); font-weight: 400; line-height: 1.12; letter-spacing: -.022em; margin: 0 0 2rem; color: #fbf5eb; max-width: 24ch; }
+    .st-h1 { font-size: clamp(2.85rem, 6vw, 4.6rem); font-weight: 400; line-height: .98; letter-spacing: -.032em; margin: 0 0 .85rem; color: var(--px-ink); }
+    .st-h1 em { font-style: italic; color: var(--px-accent); }
+    .st-h2 { font-size: clamp(1.65rem, 3.1vw, 2.45rem); font-weight: 400; line-height: 1.12; letter-spacing: -.022em; margin: 0 0 2rem; color: var(--px-ink); max-width: 24ch; }
     .st-lede { max-width: 56ch; font-size: 1.05rem; line-height: 1.58; color: var(--ink-2); margin: 0; }
     .st-hero-cta { display: flex; flex-direction: column; align-items: flex-end; gap: .75rem; }
     @media (max-width: 820px) { .st-hero-cta { align-items: flex-start; } }
-    .st-quiet-link { font-family: var(--font-mono); font-size: .74rem; color: #f4be57; text-decoration: none; letter-spacing: .02em; transition: opacity .15s; }
+    .st-quiet-link { font-family: var(--font-mono); font-size: .74rem; color: var(--px-accent); text-decoration: none; letter-spacing: .02em; transition: opacity .15s; }
     .st-quiet-link:hover { opacity: .78; text-decoration: underline; text-underline-offset: 4px; }
 
     /* Frameless Ambient-Halo Studio Shell (matching lab.html gallery luxury) */
@@ -162,78 +162,78 @@ def build_studio():
     /* Whisper-quiet section index */
     .st-jump {
       display: flex; flex-wrap: wrap; gap: 1.8rem; justify-content: center;
-      margin-top: 2.2rem; padding-top: 1.4rem; border-top: 1px solid rgba(255, 245, 225, .06);
+      margin-top: 2.2rem; padding-top: 1.4rem; border-top: 1px solid var(--px-line-soft);
     }
     .st-jump a { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); text-decoration: none; }
-    .st-jump a:hover { color: #f4be57; }
+    .st-jump a:hover { color: var(--px-accent); }
 
     /* Spacious Gallery Sections (identical restraint to lab.html) */
-    .st-sec { padding: 5.5rem 0; border-top: 1px solid rgba(255, 245, 225, .07); }
+    .st-sec { padding: 5.5rem 0; border-top: 1px solid var(--px-line); }
     .st-split { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 3.5rem; align-items: start; }
     @media (max-width: 860px) { .st-split { grid-template-columns: minmax(0, 1fr); gap: 2rem; } }
     .st-rail { display: flex; flex-direction: column; }
     .st-rail button {
       display: flex; align-items: baseline; gap: .9rem; text-align: left;
-      background: none; border: 0; border-bottom: 1px solid rgba(255, 245, 225, .07);
+      background: none; border: 0; border-bottom: 1px solid var(--px-line);
       padding: 1rem .4rem; color: var(--ink-3); font-size: .95rem; cursor: pointer;
       transition: color .18s, border-color .18s;
     }
     .st-rail button span { font-family: var(--font-mono); font-size: .68rem; color: var(--ink-3); }
-    .st-rail button:hover { color: #fbf5eb; }
-    .st-rail button.is-active { color: #fbf5eb; border-bottom-color: #f4be57; }
-    .st-rail button.is-active span { color: #f4be57; }
+    .st-rail button:hover { color: var(--px-ink); }
+    .st-rail button.is-active { color: var(--px-ink); border-bottom-color: var(--px-accent); }
+    .st-rail button.is-active span { color: var(--px-accent); }
     .st-layer[hidden], .st-vert-body[hidden] { display: none; }
-    .st-layer h3 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); font-weight: 400; line-height: 1.24; color: #fbf5eb; margin: 0 0 .9rem; }
+    .st-layer h3 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); font-weight: 400; line-height: 1.24; color: var(--px-ink); margin: 0 0 .9rem; }
     .st-layer p { font-size: 1rem; line-height: 1.66; color: var(--ink-2); max-width: 60ch; margin: 0 0 1.8rem; }
     .st-inline-stats {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem;
       padding: 1.25rem 0; margin: 0 0 1.5rem;
-      border-top: 1px solid rgba(255, 245, 225, .08); border-bottom: 1px solid rgba(255, 245, 225, .08);
+      border-top: 1px solid var(--px-line); border-bottom: 1px solid var(--px-line);
     }
     @media (max-width: 600px) { .st-inline-stats { grid-template-columns: minmax(0, 1fr); } }
     .st-inline-stats dt { font-family: var(--font-mono); font-size: .64rem; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); }
-    .st-inline-stats dd { margin: .25rem 0 0; font-family: var(--font-mono); font-size: 1.05rem; color: #6ee7b7; }
+    .st-inline-stats dd { margin: .25rem 0 0; font-family: var(--font-mono); font-size: 1.05rem; color: var(--px-ok); }
     .st-links { display: flex; flex-wrap: wrap; gap: 1.5rem; }
-    .st-links a { font-family: var(--font-mono); font-size: .78rem; color: #f4be57; text-decoration: none; }
+    .st-links a { font-family: var(--font-mono); font-size: .78rem; color: var(--px-accent); text-decoration: none; }
     .st-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
 
     .st-underline-tabs {
       display: flex; flex-wrap: wrap; gap: 1.8rem;
-      border-bottom: 1px solid rgba(255, 245, 225, .08); margin-bottom: 2rem;
+      border-bottom: 1px solid var(--px-line); margin-bottom: 2rem;
     }
     .st-underline-tabs button {
       background: none; border: 0; padding: 0 0 .9rem; position: relative;
       color: var(--ink-3); font-family: var(--font-mono); font-size: .78rem; cursor: pointer;
     }
-    .st-underline-tabs button:hover { color: #fbf5eb; }
-    .st-underline-tabs button.is-active { color: #fbf5eb; }
+    .st-underline-tabs button:hover { color: var(--px-ink); }
+    .st-underline-tabs button.is-active { color: var(--px-ink); }
     .st-underline-tabs button.is-active::after {
-      content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #f4be57;
+      content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--px-accent);
     }
     .st-vert-copy { font-size: 1.12rem; line-height: 1.66; color: var(--ink-2); max-width: 66ch; margin: 0 0 1.5rem; }
 
     /* Shared Minimalist 4-Column Hairline Live Tools Directory (matching lab.html) */
-    .px-sec { padding: 5.5rem 0; border-top: 1px solid rgba(255, 245, 225, .07); }
-    .px-kicker { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: #d49b54; margin: 0 0 .8rem; }
-    .px-h2 { font-size: clamp(1.65rem, 3.1vw, 2.45rem); font-weight: 400; line-height: 1.12; letter-spacing: -.022em; margin: 0 0 2rem; color: #fbf5eb; max-width: 24ch; }
+    .px-sec { padding: 5.5rem 0; border-top: 1px solid var(--px-line); }
+    .px-kicker { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--px-accent-soft); margin: 0 0 .8rem; }
+    .px-h2 { font-size: clamp(1.65rem, 3.1vw, 2.45rem); font-weight: 400; line-height: 1.12; letter-spacing: -.022em; margin: 0 0 2rem; color: var(--px-ink); max-width: 24ch; }
     .px-dir-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.5rem 2rem; margin-bottom: 2.5rem; }
     .px-dir-lede { font-size: .98rem; color: var(--ink-2); margin: 0; max-width: 58ch; }
     .px-dir-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 2.25rem; }
     @media (max-width: 1080px) { .px-dir-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 620px) { .px-dir-grid { grid-template-columns: minmax(0, 1fr); } }
     .px-dir-col h3 {
-      font-family: var(--font-mono); font-size: .66rem; text-transform: uppercase; letter-spacing: .14em; color: #d49b54;
-      margin: 0 0 .85rem; padding-bottom: .65rem; border-bottom: 1px solid rgba(255, 245, 225, .10);
+      font-family: var(--font-mono); font-size: .66rem; text-transform: uppercase; letter-spacing: .14em; color: var(--px-accent-soft);
+      margin: 0 0 .85rem; padding-bottom: .65rem; border-bottom: 1px solid var(--px-line);
     }
     .px-dir-col ul { list-style: none; margin: 0; padding: 0; }
-    .px-dir-col li { border-bottom: 1px solid rgba(255, 245, 225, .05); }
+    .px-dir-col li { border-bottom: 1px solid var(--px-line-soft); }
     .px-dir-col a {
       display: flex; justify-content: space-between; align-items: center; gap: .6rem;
       padding: .62rem 0; font-size: .88rem; color: var(--ink-2); text-decoration: none; transition: color .15s;
     }
     .px-dir-col a span { font-family: var(--font-mono); font-size: .74rem; color: var(--ink-3); transition: transform .15s, color .15s; }
-    .px-dir-col a:hover { color: #fbf5eb; }
-    .px-dir-col a:hover span { color: #f4be57; transform: translateX(3px); }
+    .px-dir-col a:hover { color: var(--px-ink); }
+    .px-dir-col a:hover span { color: var(--px-accent); transform: translateX(3px); }
   </style>"""
     )
 
@@ -487,31 +487,31 @@ def build_workbench():
         + """
   <style>
     .wb-hero { padding: 5.5rem 0 2.5rem; }
-    .wb-kicker { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: #d49b54; margin: 0 0 .8rem; }
+    .wb-kicker { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--px-accent-soft); margin: 0 0 .8rem; }
     .wb-hero-head {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.5rem 2.5rem;
       margin-bottom: 2.2rem;
     }
-    .wb-h1 { font-size: clamp(2.85rem, 6vw, 4.6rem); font-weight: 400; line-height: .98; letter-spacing: -.032em; margin: 0 0 .85rem; color: #fbf5eb; }
-    .wb-h1 em { font-style: italic; color: #f4be57; }
+    .wb-h1 { font-size: clamp(2.85rem, 6vw, 4.6rem); font-weight: 400; line-height: .98; letter-spacing: -.032em; margin: 0 0 .85rem; color: var(--px-ink); }
+    .wb-h1 em { font-style: italic; color: var(--px-accent); }
     .wb-lede { max-width: 58ch; font-size: 1.05rem; line-height: 1.58; color: var(--ink-2); margin: 0; }
     .wb-hero-cta { display: flex; flex-direction: column; align-items: flex-end; gap: .75rem; }
     @media (max-width: 820px) { .wb-hero-cta { align-items: flex-start; } }
-    .wb-quiet-link { font-family: var(--font-mono); font-size: .74rem; color: #f4be57; text-decoration: none; letter-spacing: .02em; transition: opacity .15s; }
+    .wb-quiet-link { font-family: var(--font-mono); font-size: .74rem; color: var(--px-accent); text-decoration: none; letter-spacing: .02em; transition: opacity .15s; }
     .wb-quiet-link:hover { opacity: .78; text-decoration: underline; text-underline-offset: 4px; }
 
     .wb-guarantee {
       display: flex; flex-wrap: wrap; gap: .8rem 2.2rem; align-items: center;
       padding: 1rem 0;
-      border-top: 1px solid rgba(255, 245, 225, .08);
-      border-bottom: 1px solid rgba(255, 245, 225, .08);
-      font-family: var(--font-mono); font-size: .71rem; color: #6ee7b7; letter-spacing: .05em;
+      border-top: 1px solid var(--px-line);
+      border-bottom: 1px solid var(--px-line);
+      font-family: var(--font-mono); font-size: .71rem; color: var(--px-ok); letter-spacing: .05em;
     }
     .wb-guarantee span { color: var(--ink-3); }
 
     .wb-toolbar {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem 1.5rem;
-      border-bottom: 1px solid rgba(255, 245, 225, .08);
+      border-bottom: 1px solid var(--px-line);
       padding-bottom: .9rem;
       margin: 2rem 0 1.25rem;
     }
@@ -521,47 +521,48 @@ def build_workbench():
       color: var(--ink-3); font-family: var(--font-mono); font-size: .74rem; letter-spacing: .02em; cursor: pointer;
       transition: color .18s;
     }
-    .wb-pills button:hover { color: #fbf5eb; }
+    .wb-pills button:hover { color: var(--px-ink); }
     .wb-pills button:focus { outline: none; box-shadow: none; }
-    .wb-pills button:focus-visible { outline: 1.5px solid #f4be57; outline-offset: 4px; }
-    .wb-pills button.is-active { color: #fbf5eb; }
+    .wb-pills button:focus-visible { outline: 1.5px solid var(--px-accent); outline-offset: 4px; }
+    .wb-pills button.is-active { color: var(--px-ink); }
     .wb-pills button.is-active::after {
-      content: ""; position: absolute; left: 0; right: 0; bottom: -15px; height: 2px; background: #f4be57;
+      content: ""; position: absolute; left: 0; right: 0; bottom: -15px; height: 2px; background: var(--px-accent);
     }
     .wb-search {
-      background: #08090c; border: 1px solid rgba(255, 245, 225, .14); border-radius: 8px; padding: .48rem .78rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .76rem; min-width: 240px; flex: 0 1 300px;
+      background: var(--px-input); border: 1px solid var(--px-line-strong); border-radius: 8px; padding: .48rem .78rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .76rem; min-width: 240px; flex: 0 1 300px;
       transition: border-color .15s;
     }
-    .wb-search:focus { outline: none; border-color: #f4be57; }
+    .wb-search::placeholder { color: var(--ink-3); }
+    .wb-search:focus { outline: none; border-color: var(--px-accent); }
     .wb-count { font-family: var(--font-mono); font-size: .71rem; color: var(--ink-3); margin: 0 0 1.4rem; }
 
     .wb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; margin: 0 0 3.5rem; }
     @media (max-width: 820px) { .wb-grid { grid-template-columns: minmax(0, 1fr); } }
     .wb-card {
-      background: #08090c; border: 1px solid rgba(255, 245, 225, .09); border-radius: 12px; padding: 1.4rem 1.5rem;
+      background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.4rem 1.5rem;
       display: flex; flex-direction: column; justify-content: space-between; gap: .9rem;
-      transition: border-color .18s, transform .18s, background .18s;
+      transition: border-color .18s, transform .18s, background .18s, box-shadow .18s;
     }
-    .wb-card.is-live:hover { border-color: rgba(244, 190, 87, .55); background: #0b0c10; transform: translateY(-2px); }
+    .wb-card.is-live:hover { border-color: var(--px-accent-line); background: var(--px-card-hover); transform: translateY(-2px); }
     .wb-card-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-    .wb-cat { font-family: var(--font-mono); font-size: .65rem; color: #d49b54; text-transform: uppercase; letter-spacing: .12em; }
-    .wb-dot-live { display: inline-flex; align-items: center; gap: .38rem; font-family: var(--font-mono); font-size: .62rem; color: #6ee7b7; letter-spacing: .06em; }
-    .wb-dot-live i { width: 5px; height: 5px; border-radius: 50%; background: #6ee7b7; box-shadow: 0 0 6px #6ee7b7; display: inline-block; }
-    .wb-card h2 { margin: .45rem 0 .45rem; font-size: 1.16rem; font-weight: 500; line-height: 1.28; color: #fbf5eb; }
+    .wb-cat { font-family: var(--font-mono); font-size: .65rem; color: var(--px-accent-soft); text-transform: uppercase; letter-spacing: .12em; }
+    .wb-dot-live { display: inline-flex; align-items: center; gap: .38rem; font-family: var(--font-mono); font-size: .62rem; color: var(--px-ok); letter-spacing: .06em; }
+    .wb-dot-live i { width: 5px; height: 5px; border-radius: 50%; background: var(--px-ok); box-shadow: 0 0 6px var(--px-ok); display: inline-block; }
+    .wb-card h2 { margin: .45rem 0 .45rem; font-size: 1.16rem; font-weight: 500; line-height: 1.28; color: var(--px-ink); }
     .wb-card h2 a { color: inherit; text-decoration: none; }
-    .wb-card h2 a:hover { color: #f4be57; }
+    .wb-card h2 a:hover { color: var(--px-accent); }
     .wb-card p { margin: 0; font-size: .88rem; line-height: 1.58; color: var(--ink-2); }
     .wb-card-foot {
       display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem;
-      padding-top: .8rem; border-top: 1px solid rgba(255, 245, 225, .06);
+      padding-top: .8rem; border-top: 1px solid var(--px-line-soft);
     }
     .wb-specs { font-family: var(--font-mono); font-size: .69rem; color: var(--ink-3); margin: 0; }
-    .wb-launch { font-family: var(--font-mono); font-size: .74rem; color: #f4be57; text-decoration: none; white-space: nowrap; }
+    .wb-launch { font-family: var(--font-mono); font-size: .74rem; color: var(--px-accent); text-decoration: none; white-space: nowrap; }
     .wb-launch:hover { text-decoration: underline; text-underline-offset: 4px; }
 
-    .wb-foot-sec { padding: 4.5rem 0; border-top: 1px solid rgba(255, 245, 225, .07); }
-    .wb-foot-sec h2 { font-size: clamp(1.5rem, 2.8vw, 2.15rem); font-weight: 400; color: #fbf5eb; margin: 0 0 .65rem; }
+    .wb-foot-sec { padding: 4.5rem 0; border-top: 1px solid var(--px-line); }
+    .wb-foot-sec h2 { font-size: clamp(1.5rem, 2.8vw, 2.15rem); font-weight: 400; color: var(--px-ink); margin: 0 0 .65rem; }
   </style>"""
     )
 
@@ -653,6 +654,9 @@ def build_workbench():
         ("QUANTUM DYNAMICS · SPECTRAL", "1D Time-Dependent Split-Operator Fourier Schrödinger Wavepacket & Tunneling Laboratory", "workbench/schrodinger-splitstep.html",
          "Pure browser float64 unitary Strang-split FFT propagator evaluating Gaussian wavepacket tunneling across rectangular, resonant double-barrier, and Eckart potentials alongside coherent harmonic oscillator Ehrenfest trajectories.",
          "Unitary FFT |‖ψ‖²−1|<1e-13 · T(E) Analytical · LaTeX & SHA-256"),
+        ("GAS DYNAMICS · RIEMANN EULER", "1D Euler Compressible Gas Dynamics Riemann & Sod Shock-Tube Solver", "workbench/shock-tube-sod.html",
+         "Exact Newton–Raphson Rankine–Hugoniot Riemann solver paired with 2nd-order MUSCL-HLLC (van Leer) and Rusanov conservative FVM Euler integrators resolving shocks, contacts, and rarefaction fans.",
+         "Exact Riemann · MUSCL-HLLC · LaTeX, CSV & SHA-256"),
         ("EXECUTIVE DILIGENCE", "Technical Dossier & Cryptographic Verification Suite", "diligence.html",
          "Single executive URL uniting CoolOps, PNN, RLVR, and Guard with empirical verification ledgers, live in-browser WebCrypto SHA-256 receipt verifier, downloadable packs, and direct NDA, pilot, or advisory scoping.",
          "4 Open-Source Engines · Live SHA-256 Verifier · 1-Page PDF"),
@@ -671,7 +675,7 @@ def build_workbench():
         tags = []
         if any(k in c for k in ("data center", "thermal", "ashrae", "pareto", "hbm4", "coolops", "bms", "dlc", "coldplate", "hydraulics", "heat transfer", "tco", "phase change", "buoyancy", "packaging", "pump", "buffer", "pipe", "cdu", "stefan", "natural")):
             tags.append("thermal")
-        if any(k in c for k in ("cfd", "openfoam", "gci", "fvm", "finite volume", "peclet", "lbm", "lattice", "kinetic")):
+        if any(k in c for k in ("cfd", "openfoam", "gci", "fvm", "finite volume", "peclet", "lbm", "lattice", "kinetic", "euler", "shock", "riemann", "gas dynamics")):
             tags.append("cfd")
         if any(k in c for k in ("sciml", "pinn", "rlvr", "conformal", "uncertainty", "pnn", "numerical pde", "crank", "spectral", "bayesian", "mcmc")):
             tags.append("sciml")
@@ -787,38 +791,38 @@ def build_tool_cfd_gci():
         + """
   <style>
     .gci-wrap { padding: 4.2rem 0 3.5rem; }
-    .gci-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .gci-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .gci-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.1rem 0 1.25rem; }
     .gci-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .gci-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .gci-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .gci-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
     @media (max-width: 900px) { .gci-grid { grid-template-columns: minmax(0, 1fr); } }
-    .gci-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.1rem 1.2rem; }
+    .gci-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.1rem 1.2rem; }
     .gci-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem .75rem; }
     .gci-fields label { display: flex; flex-direction: column; gap: .25rem; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); }
     .gci-fields input, .gci-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .44rem .55rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .82rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .44rem .55rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .82rem; width: 100%;
     }
     .gci-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-bottom: .9rem; }
     @media (max-width: 640px) { .gci-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .gci-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .55rem .68rem; }
+    .gci-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .55rem .68rem; }
     .gci-kpis dt { font-family: var(--font-mono); font-size: .64rem; color: var(--ink-3); text-transform: uppercase; }
-    .gci-kpis dd { margin: .2rem 0 0; font-family: var(--font-mono); font-size: .92rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .gci-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .95rem; }
+    .gci-kpis dd { margin: .2rem 0 0; font-family: var(--font-mono); font-size: .92rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .gci-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .95rem; }
     .gci-cv-wrap canvas { width: 100%; display: block; }
-    .gci-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .3); border-radius: 8px; padding: .8rem .9rem; font-family: var(--font-mono); font-size: .73rem; line-height: 1.5; color: #d8f5eb; overflow-x: auto; margin: 0; }
-    .gci-err { background: rgba(248, 113, 113, .14); border: 1px solid rgba(248, 113, 113, .45); color: #fca5a5; border-radius: 8px; padding: .6rem .8rem; font-family: var(--font-mono); font-size: .76rem; margin-bottom: .8rem; }
+    .gci-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .3); border-radius: 8px; padding: .8rem .9rem; font-family: var(--font-mono); font-size: .73rem; line-height: 1.5; color: var(--px-ink); overflow-x: auto; margin: 0; }
+    .gci-err { background: rgba(248, 113, 113, .14); border: 1px solid rgba(248, 113, 113, .45); color: var(--px-warn); border-radius: 8px; padding: .6rem .8rem; font-family: var(--font-mono); font-size: .76rem; margin-bottom: .8rem; }
   </style>"""
     )
 
     body = """
     <section class="gci-wrap" data-gci-tool>
       <div class="wrap">
-        <p class="gci-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · ASME V&amp;V 20 · ROACHE (1998)</p>
+        <p class="gci-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · ASME V&amp;V 20 · ROACHE (1998)</p>
         <h1 style="margin:0 0 .55rem">Roache 3-Grid CFD GCI &amp; LaTeX Generator</h1>
         <p class="lede" style="max-width:74ch">Solves the exact <strong>Celik et al. (2008) / Roache (1998)</strong> nonlinear fixed-point equation for general non-constant grid refinement ratios (<code>r21 &ne; r32</code>) in browser <code>float64</code>. Outputs observed order <code>p</code>, Richardson continuum limit <code>f_ext</code>, fine/medium GCI %, asymptotic range check, convergence plot, and direct publication-ready LaTeX export.</p>
 
@@ -833,7 +837,7 @@ def build_tool_cfd_gci():
 
         <div class="gci-grid">
           <div class="gci-card">
-            <h2 style="font-size:1rem;margin:0 0 .85rem;color:#fbf5eb">Mesh &amp; Solution Inputs</h2>
+            <h2 style="font-size:1rem;margin:0 0 .85rem;color:var(--px-ink)">Mesh &amp; Solution Inputs</h2>
             <div class="gci-fields">
               <label>Dimension (D)
                 <select id="gci-dim"><option value="3" selected>3D Mesh (N^(1/3))</option><option value="2">2D Mesh (N^(1/2))</option><option value="1">1D Mesh (N)</option></select>
@@ -875,19 +879,19 @@ def build_tool_cfd_gci():
           <div class="gci-card">
             <dl class="gci-kpis">
               <div><dt>Refinement r21 / r32</dt><dd id="gci-out-r">—</dd></div>
-              <div><dt>Observed Order p</dt><dd id="gci-out-p" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Observed Order p</dt><dd id="gci-out-p" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Richardson f_ext (h→0)</dt><dd id="gci-out-ext">—</dd></div>
-              <div><dt>Fine-Grid GCI_fine</dt><dd id="gci-out-fine" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Fine-Grid GCI_fine</dt><dd id="gci-out-fine" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Medium-Grid GCI_med</dt><dd id="gci-out-med">—</dd></div>
               <div><dt>Asymptotic Ratio (≈1)</dt><dd id="gci-out-asymp">—</dd></div>
             </dl>
-            <p style="font-family:var(--font-mono);font-size:.72rem;color:var(--ink-2);margin:0 0 .65rem">Convergence Classification: <strong id="gci-out-type" style="color:#fbf5eb">—</strong></p>
+            <p style="font-family:var(--font-mono);font-size:.72rem;color:var(--ink-2);margin:0 0 .65rem">Convergence Classification: <strong id="gci-out-type" style="color:var(--px-ink)">—</strong></p>
 
             <div class="gci-cv-wrap">
               <canvas id="gci-cv" width="600" height="240" aria-label="Roache 3-grid CFD convergence plot with Richardson continuum extrapolation"></canvas>
             </div>
 
-            <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .45rem">Publication-Ready LaTeX Table (booktabs)</h3>
+            <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .45rem">Publication-Ready LaTeX Table (booktabs)</h3>
             <pre id="gci-latex" class="gci-pre"></pre>
           </div>
         </div>
@@ -923,37 +927,37 @@ def build_tool_openfoam_log():
         + """
   <style>
     .of-wrap { padding: 4.2rem 0 3.5rem; }
-    .of-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .of-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .of-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .of-presets button, .of-pills button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .of-presets button.is-active, .of-pills button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .of-presets button.is-active, .of-pills button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .of-grid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 900px) { .of-grid { grid-template-columns: minmax(0, 1fr); } }
-    .of-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.1rem 1.2rem; min-width: 0; }
+    .of-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.1rem 1.2rem; min-width: 0; }
     .of-drop {
-      border: 1.5px dashed rgba(212, 155, 84, .42); border-radius: 10px; padding: 1.2rem 1rem; text-align: center;
-      background: #090807; transition: border-color .16s, background .16s; margin-bottom: .9rem;
+      border: 1.5px dashed var(--px-line-strong); border-radius: 10px; padding: 1.2rem 1rem; text-align: center;
+      background: var(--px-input); transition: border-color .16s, background .16s; margin-bottom: .9rem;
     }
-    .of-drop.is-drag { border-color: #6ee7b7; background: rgba(87, 191, 161, .09); }
+    .of-drop.is-drag { border-color: var(--px-ok); background: rgba(87, 191, 161, .09); }
     .of-drop p { margin: 0 0 .55rem; font-size: .84rem; color: var(--ink-2); }
     .of-drop input[type=file] { max-width: 100%; font-family: var(--font-mono); font-size: .72rem; color: var(--ink-2); }
-    .of-fname { font-family: var(--font-mono); font-size: .7rem; color: #6ee7b7; margin: .45rem 0 0; word-break: break-word; }
+    .of-fname { font-family: var(--font-mono); font-size: .7rem; color: var(--px-ok); margin: .45rem 0 0; word-break: break-word; }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .8rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .of-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .of-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .of-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .52rem .65rem; }
+    .of-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .52rem .65rem; }
     .of-kpis dt { font-family: var(--font-mono); font-size: .63rem; color: var(--ink-3); text-transform: uppercase; }
-    .of-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .9rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .of-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .9rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
     .of-pills { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .75rem; }
-    .of-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .95rem; }
+    .of-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .95rem; }
     .of-cv-wrap canvas { width: 100%; display: block; }
     .of-advice { margin: .45rem 0 0; padding-left: 1.15rem; color: var(--ink-2); font-size: .85rem; line-height: 1.55; }
     .of-advice li { margin-bottom: .4rem; }
@@ -963,7 +967,7 @@ def build_tool_openfoam_log():
     body = """
     <section class="of-wrap" data-of-log-tool>
       <div class="wrap">
-        <p class="of-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · OPENFOAM · ZERO-UPLOAD PARSER</p>
+        <p class="of-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · OPENFOAM · ZERO-UPLOAD PARSER</p>
         <h1 style="margin:0 0 .55rem">OpenFOAM Residual &amp; Convergence Log Analyzer</h1>
         <p class="lede" style="max-width:74ch">Drop any raw <code>log.simpleFoam</code>, <code>log.pimpleFoam</code>, or <code>log.chtMultiRegionFoam</code> file directly into your browser. Parses Initial/Final residuals and global continuity errors 100% locally via <code>FileReader</code>, detects pressure–velocity oscillations or stalled plateaus, recommends <code>fvSolution</code> fixes, and exports vector SVG + JSON diagnostic records.</p>
 
@@ -975,7 +979,7 @@ def build_tool_openfoam_log():
 
         <div class="of-grid">
           <div class="of-card">
-            <h2 style="font-size:1rem;margin:0 0 .75rem;color:#fbf5eb">Local Log Dropzone (Air-Gapped)</h2>
+            <h2 style="font-size:1rem;margin:0 0 .75rem;color:var(--px-ink)">Local Log Dropzone (Air-Gapped)</h2>
             <div id="of-drop" class="of-drop">
               <p>Select a local OpenFOAM solver log file for client-side evaluation.</p>
               <label for="of-file" class="sr-only">Choose local OpenFOAM log file</label>
@@ -985,7 +989,7 @@ def build_tool_openfoam_log():
 
             <div id="of-status-badge" class="of-pill is-ok">CONVERGED · RESIDUALS &lt; 1e-4</div>
 
-            <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:.4rem 0 .25rem">Diagnostic &amp; fvSolution Guidance</h3>
+            <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:.4rem 0 .25rem">Diagnostic &amp; fvSolution Guidance</h3>
             <ul id="of-advice" class="of-advice"></ul>
 
             <div class="actions" style="margin-top:1.05rem">
@@ -1002,11 +1006,11 @@ def build_tool_openfoam_log():
             <dl class="of-kpis">
               <div><dt>Solved Fields</dt><dd id="of-out-fields">—</dd></div>
               <div><dt>Parsed Lines</dt><dd id="of-out-lines">—</dd></div>
-              <div><dt>Worst Final Init</dt><dd id="of-out-worst" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Worst Final Init</dt><dd id="of-out-worst" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Max Global Cont.</dt><dd id="of-out-cont">—</dd></div>
             </dl>
 
-            <h2 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .45rem">Toggle Plotted Fields</h2>
+            <h2 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .45rem">Toggle Plotted Fields</h2>
             <div id="of-field-pills" class="of-pills" role="group" aria-label="Toggle solved fields on residual chart"></div>
 
             <div class="of-cv-wrap">
@@ -1047,30 +1051,30 @@ def build_tool_openfoam_generator():
         + """
   <style>
     .og-wrap { padding: 4.2rem 0 3.5rem; }
-    .og-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .og-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .og-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 1.25rem; align-items: start; margin-top: 1.25rem; }
     @media (max-width: 920px) { .og-grid { grid-template-columns: minmax(0, 1fr); } }
-    .og-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .og-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .og-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem .75rem; }
     .og-fields label { display: flex; flex-direction: column; gap: .24rem; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); }
     .og-fields input, .og-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .44rem .55rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .82rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .44rem .55rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .82rem; width: 100%;
     }
     .og-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; margin-bottom: .95rem; }
     @media (max-width: 780px) { .og-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .og-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .6rem; }
+    .og-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .6rem; }
     .og-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); text-transform: uppercase; }
-    .og-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .og-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
     .og-tabs { display: flex; flex-wrap: wrap; gap: .38rem; margin-bottom: .75rem; }
     .og-tabs button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .24); border-radius: 6px; padding: .35rem .6rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 6px; padding: .35rem .6rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .68rem; cursor: pointer;
     }
-    .og-tabs button.is-active { background: rgba(212, 155, 84, .22); border-color: #f4be57; color: #fff5dc; }
+    .og-tabs button.is-active { background: var(--px-line); border-color: var(--px-accent); color: var(--px-ink); }
     .og-pre {
-      background: #080706; border: 1px solid rgba(87, 191, 161, .3); border-radius: 8px; padding: .85rem .95rem;
-      font-family: var(--font-mono); font-size: .74rem; line-height: 1.52; color: #d8f5eb; overflow-x: auto; margin: 0;
+      background: var(--px-input); border: 1px solid rgba(87, 191, 161, .3); border-radius: 8px; padding: .85rem .95rem;
+      font-family: var(--font-mono); font-size: .74rem; line-height: 1.52; color: var(--px-ink); overflow-x: auto; margin: 0;
       min-height: 290px; white-space: pre;
     }
   </style>"""
@@ -1079,13 +1083,13 @@ def build_tool_openfoam_generator():
     body = """
     <section class="og-wrap" data-of-gen-tool>
       <div class="wrap">
-        <p class="og-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · OPENFOAM v2406 · PURE-JS PKZIP BUILDER</p>
+        <p class="og-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · OPENFOAM v2406 · PURE-JS PKZIP BUILDER</p>
         <h1 style="margin:0 0 .55rem">Browser-Side OpenFOAM <code>chtMultiRegionFoam</code> ZIP Generator</h1>
         <p class="lede" style="max-width:74ch">Enter microchannel cold-plate dimensions, working coolant (<code>PG25</code> or <code>DI Water</code>), heat load, and flow rate. Computes live <code>float64</code> inlet velocity, hydraulic diameter Reynolds number, Shah–London rectangular-duct pressure drop, and bulk enthalpy rise <code>&Delta;T = Q / (&dot;m c_p)</code> — then builds an authentic CRC-32 PKZIP archive containing 9 ready-to-run OpenFOAM files directly in your browser.</p>
 
         <div class="og-grid">
           <div class="og-card">
-            <h2 style="font-size:1rem;margin:0 0 .85rem;color:#fbf5eb">Cold-Plate &amp; Boundary Parameters</h2>
+            <h2 style="font-size:1rem;margin:0 0 .85rem;color:var(--px-ink)">Cold-Plate &amp; Boundary Parameters</h2>
             <div class="og-fields">
               <label>Plate Length L (mm)
                 <input id="og-len" type="number" step="1" min="20" max="400" value="140">
@@ -1131,13 +1135,13 @@ def build_tool_openfoam_generator():
           <div class="og-card">
             <dl class="og-kpis">
               <div><dt>Inlet u_in</dt><dd id="og-out-uin">—</dd></div>
-              <div><dt>Channel Re</dt><dd id="og-out-re" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Channel Re</dt><dd id="og-out-re" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Bulk &Delta;T</dt><dd id="og-out-dt">—</dd></div>
               <div><dt>Channel &Delta;P</dt><dd id="og-out-dp">—</dd></div>
               <div><dt>Base Flux q″</dt><dd id="og-out-qflux">—</dd></div>
             </dl>
 
-            <h2 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .45rem">Inspect Generated Case Tree (9 Files)</h2>
+            <h2 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .45rem">Inspect Generated Case Tree (9 Files)</h2>
             <div id="og-file-tabs" class="og-tabs" role="tablist" aria-label="Select generated OpenFOAM case file to inspect"></div>
             <pre id="og-code-preview" class="og-pre"></pre>
             <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">USAGE · Unzip locally and execute <code>chmod +x Allrun &amp;&amp; ./Allrun</code> inside any OpenFOAM v2212–v2412 shell. Zero server upload; PKZIP binary constructed client-side.</p>
@@ -1175,42 +1179,42 @@ def build_tool_bms_auditor():
         + """
   <style>
     .bms-wrap { padding: 4.2rem 0 3.5rem; }
-    .bms-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .bms-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .bms-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .bms-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .bms-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .bms-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .bms-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .bms-grid { grid-template-columns: minmax(0, 1fr); } }
-    .bms-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .bms-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .of-drop {
-      border: 1.5px dashed rgba(212, 155, 84, .42); border-radius: 10px; padding: 1.15rem 1rem; text-align: center;
-      background: #090807; transition: border-color .16s, background .16s; margin-bottom: .9rem;
+      border: 1.5px dashed var(--px-line-strong); border-radius: 10px; padding: 1.15rem 1rem; text-align: center;
+      background: var(--px-input); transition: border-color .16s, background .16s; margin-bottom: .9rem;
     }
-    .of-drop.is-drag { border-color: #6ee7b7; background: rgba(87, 191, 161, .09); }
+    .of-drop.is-drag { border-color: var(--px-ok); background: rgba(87, 191, 161, .09); }
     .of-drop p { margin: 0 0 .5rem; font-size: .84rem; color: var(--ink-2); }
     .of-drop input[type=file] { max-width: 100%; font-family: var(--font-mono); font-size: .72rem; color: var(--ink-2); }
-    .of-fname { font-family: var(--font-mono); font-size: .7rem; color: #6ee7b7; margin: .45rem 0 0; word-break: break-word; }
+    .of-fname { font-family: var(--font-mono); font-size: .7rem; color: var(--px-ok); margin: .45rem 0 0; word-break: break-word; }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .8rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .bms-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; margin-bottom: .9rem; }
     @media (max-width: 780px) { .bms-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .bms-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .6rem; }
+    .bms-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .6rem; }
     .bms-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); text-transform: uppercase; }
-    .bms-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .88rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .bms-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .bms-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .88rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .bms-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .bms-cv-wrap canvas { width: 100%; display: block; }
     .bms-faults { margin: .4rem 0 0; padding-left: 1.1rem; color: var(--ink-2); font-size: .83rem; line-height: 1.55; }
     .bms-faults li { margin-bottom: .4rem; }
     .bms-sha {
-      background: #080706; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .52rem .68rem;
-      font-family: var(--font-mono); font-size: .68rem; color: #6ee7b7; word-break: break-all; margin-top: .75rem;
+      background: var(--px-input); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .52rem .68rem;
+      font-family: var(--font-mono); font-size: .68rem; color: var(--px-ok); word-break: break-all; margin-top: .75rem;
     }
   </style>"""
     )
@@ -1218,7 +1222,7 @@ def build_tool_bms_auditor():
     body = """
     <section class="bms-wrap" data-bms-auditor>
       <div class="wrap">
-        <p class="bms-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · PERIASTRA COOLOPS v0.8.0 · READ-ONLY ADVISORY</p>
+        <p class="bms-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · PERIASTRA COOLOPS v0.8.0 · READ-ONLY ADVISORY</p>
         <h1 style="margin:0 0 .55rem">BMS &amp; Liquid-Cooling First-Law Conservation &amp; Fouling Diagnostics</h1>
         <p class="lede" style="max-width:76ch">Load a local direct-liquid-cooling rack CSV (or inspect 5 built-in <code>Periastra CoolOps</code> scenarios) to verify PG25 First-Law enthalpy closure <code>Q_cool = &dot;m c_p &Delta;T</code> vs. <code>P_IT</code>, live Alduchov–Eskridge dew-point margins, swapped RTDs, frozen sensors, flow loss, &deg;F/bar unit corruption, and Theil–Sen <strong>Days-to-Thermal-Wall</strong> RUL. 100% browser-local <code>float64</code> — zero server upload; <code>physical_facility_validated: false</code>.</p>
 
@@ -1232,7 +1236,7 @@ def build_tool_bms_auditor():
 
         <div class="bms-grid">
           <div class="bms-card">
-            <h2 style="font-size:1rem;margin:0 0 .75rem;color:#fbf5eb">Local Rack Telemetry CSV (Air-Gapped)</h2>
+            <h2 style="font-size:1rem;margin:0 0 .75rem;color:var(--px-ink)">Local Rack Telemetry CSV (Air-Gapped)</h2>
             <div id="bms-drop" class="of-drop">
               <p>Select a local rack telemetry CSV file for client-side evaluation.</p>
               <label for="bms-file" class="sr-only">Choose local rack CSV telemetry file</label>
@@ -1242,7 +1246,7 @@ def build_tool_bms_auditor():
 
             <div id="bms-status-badge" class="of-pill is-ok">HEALTHY · READ_ONLY_ADVISORY</div>
 
-            <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:.35rem 0 .25rem">CoolOps Stage 1 Fault &amp; Refusal Ledger</h3>
+            <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:.35rem 0 .25rem">CoolOps Stage 1 Fault &amp; Refusal Ledger</h3>
             <ul id="bms-fault-list" class="bms-faults" aria-live="polite"></ul>
 
             <div id="bms-sha" class="bms-sha">WebCrypto SHA-256: computing...</div>
@@ -1263,8 +1267,8 @@ def build_tool_bms_auditor():
               <div><dt>Mean 1st-Law |Err|</dt><dd id="bms-out-fl">—</dd></div>
               <div><dt>Peak Silicon</dt><dd id="bms-out-tj">—</dd></div>
               <div><dt>Est. Fouling</dt><dd id="bms-out-foul">—</dd></div>
-              <div><dt>Wall RUL (85°C)</dt><dd id="bms-out-rul" style="color:#6ee7b7">—</dd></div>
-              <div><dt>Min Dew Margin</dt><dd id="bms-out-dew" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Wall RUL (85°C)</dt><dd id="bms-out-rul" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>Min Dew Margin</dt><dd id="bms-out-dew" style="color:var(--px-ok)">—</dd></div>
             </dl>
 
             <div class="bms-cv-wrap">
@@ -1306,32 +1310,32 @@ def build_tool_coldplate_designer():
         + """
   <style>
     .cp-wrap { padding: 4.2rem 0 3.5rem; }
-    .cp-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .cp-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .cp-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .cp-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .cp-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .cp-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .cp-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .cp-grid { grid-template-columns: minmax(0, 1fr); } }
-    .cp-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .cp-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .cp-sliders { display: flex; flex-direction: column; gap: .55rem; margin-bottom: .9rem; }
     .cp-sliders label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); }
     .cp-sliders .cp-srow { display: flex; justify-content: space-between; }
-    .cp-sliders input[type=range] { width: 100%; accent-color: #d49b54; }
+    .cp-sliders input[type=range] { width: 100%; accent-color: var(--px-accent-soft); }
     .cp-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem .72rem; }
     .cp-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
     .cp-fields input, .cp-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .8rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .8rem; width: 100%;
     }
     .cp-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .cp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .cp-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .52rem .65rem; }
+    .cp-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .52rem .65rem; }
     .cp-kpis dt { font-family: var(--font-mono); font-size: .62rem; color: var(--ink-3); text-transform: uppercase; }
-    .cp-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .88rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .cp-svg-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .4rem; margin-bottom: .95rem; }
+    .cp-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .88rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .cp-svg-wrap { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 9px; padding: .4rem; margin-bottom: .95rem; }
     .cp-svg-wrap svg { width: 100%; height: auto; display: block; }
     .cp-bars { display: flex; flex-direction: column; gap: .52rem; }
     .cp-bar-head { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); margin-bottom: .22rem; }
@@ -1343,7 +1347,7 @@ def build_tool_coldplate_designer():
     body = """
     <section class="cp-wrap" data-cp-tool>
       <div class="wrap">
-        <p class="cp-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · SHAH–LONDON (1978) · PARAMETRIC 2D CAD</p>
+        <p class="cp-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · SHAH–LONDON (1978) · PARAMETRIC 2D CAD</p>
         <h1 style="margin:0 0 .55rem">Microchannel Cold-Plate Designer + Parametric 2D CAD SVG</h1>
         <p class="lede" style="max-width:74ch">Exact browser <code>float64</code> solver computing 2-pass self-consistent coolant properties, rectangular-duct Shah–London <code>Po(&alpha;)</code> &amp; <code>Nu(&alpha;)</code> (or Gnielinski turbulent transition), 1D copper/silicon fin efficiency <code>&eta;_f = tanh(mH)/(mH)</code>, junction thermal resistance breakdown, and hydraulic pressure drop — paired with a live scaled 2D CAD cross-section SVG.</p>
 
@@ -1356,7 +1360,7 @@ def build_tool_coldplate_designer():
 
         <div class="cp-grid">
           <div class="cp-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Microchannel Geometry &amp; Flow</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Microchannel Geometry &amp; Flow</h2>
             <div class="cp-sliders">
               <label><span class="cp-srow"><span>Channel Width w_ch</span><strong id="cp-v-wch">350 μm</strong></span>
                 <input id="cp-wch" type="range" min="40" max="1200" step="10" value="350">
@@ -1410,10 +1414,10 @@ def build_tool_coldplate_designer():
           <div class="cp-card">
             <dl class="cp-kpis">
               <div><dt>Area R_th″</dt><dd id="cp-out-rth">—</dd></div>
-              <div><dt>Peak Junction T_j</dt><dd id="cp-out-tj" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Peak Junction T_j</dt><dd id="cp-out-tj" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Pressure Drop &Delta;P</dt><dd id="cp-out-dp">—</dd></div>
               <div><dt>Channel Re</dt><dd id="cp-out-re">—</dd></div>
-              <div><dt>Nu &amp; Fin &eta;_f</dt><dd id="cp-out-nu" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Nu &amp; Fin &eta;_f</dt><dd id="cp-out-nu" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Pump Power &amp; N_ch</dt><dd id="cp-out-pump">—</dd></div>
             </dl>
 
@@ -1421,7 +1425,7 @@ def build_tool_coldplate_designer():
               <svg id="cp-svg" viewBox="0 0 680 290" role="img" aria-label="Parametric 2D cross-section CAD drawing of microchannel cold plate fins, coolant channels, baseplate, and die heat source"></svg>
             </div>
 
-            <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .55rem">Thermal Resistance Waterfall (mK/W &amp; Share)</h3>
+            <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .55rem">Thermal Resistance Waterfall (mK/W &amp; Share)</h3>
             <div id="cp-r-bars" class="cp-bars"></div>
           </div>
         </div>
@@ -1457,42 +1461,42 @@ def build_tool_dlc_sizer():
         + """
   <style>
     .dlc-wrap { padding: 4.2rem 0 3.5rem; }
-    .dlc-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .dlc-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .dlc-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .dlc-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .dlc-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .dlc-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .dlc-grid { display: grid; grid-template-columns: minmax(0, 355px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .dlc-grid { grid-template-columns: minmax(0, 1fr); } }
-    .dlc-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .dlc-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .dlc-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem .75rem; }
     .dlc-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
     .dlc-fields input, .dlc-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .44rem .54rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .81rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .44rem .54rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .81rem; width: 100%;
     }
     .dlc-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 720px) { .dlc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .dlc-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .52rem .62rem; }
+    .dlc-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .52rem .62rem; }
     .dlc-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); text-transform: uppercase; }
-    .dlc-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .dlc-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .dlc-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .dlc-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; }
     .dlc-cv-wrap canvas { width: 100%; display: block; }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .8rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
   </style>"""
     )
 
     body = """
     <section class="dlc-wrap" data-dlc-tool>
       <div class="wrap">
-        <p class="dlc-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · ASHRAE W3/W4 · N+1 TRANSIENT SIZER</p>
+        <p class="dlc-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · ASHRAE W3/W4 · N+1 TRANSIENT SIZER</p>
         <h1 style="margin:0 0 .55rem">AI Data-Center Liquid-Cooling &amp; N+1 Sizer</h1>
         <p class="lede" style="max-width:74ch">Configure an AI GPU pod (<code>GB200 NVL72</code>, <code>GB300</code>, <code>MI355X</code>, <code>H200</code>, or custom kW), climate hub, and electricity tariff. Computes exact First-Law CDU flow, N+1 CDU redundancy, live Alduchov–Eskridge dew-point floor, <strong>180 s N+1 pump-trip junction transient</strong>, annual free-cooling hours, pPUE, and cooling TCO — with shareable <code>?params</code> URLs and printable engineering spec sheets.</p>
 
@@ -1505,7 +1509,7 @@ def build_tool_dlc_sizer():
 
         <div class="dlc-grid">
           <div class="dlc-card">
-            <h2 style="font-size:1rem;margin:0 0 .85rem;color:#fbf5eb">Cluster &amp; Facility Inputs</h2>
+            <h2 style="font-size:1rem;margin:0 0 .85rem;color:var(--px-ink)">Cluster &amp; Facility Inputs</h2>
             <div class="dlc-fields">
               <label>Rack Count<input id="dlc-racks" type="number" step="1" min="1" max="500" value="32"></label>
               <label>Rack IT Load (kW)<input id="dlc-kw" type="number" step="5" min="20" max="300" value="120"></label>
@@ -1551,8 +1555,8 @@ def build_tool_dlc_sizer():
               <div><dt>CDU Flow Rate</dt><dd id="dlc-out-flow">—</dd></div>
               <div><dt>N+1 CDU Fleet</dt><dd id="dlc-out-cdu">—</dd></div>
               <div><dt>Manifold &Delta;P / Pump</dt><dd id="dlc-out-dp">—</dd></div>
-              <div><dt>Dew+2°C Floor</dt><dd id="dlc-out-dew" style="color:#6ee7b7">—</dd></div>
-              <div><dt>180s N+1 Peak T_j</dt><dd id="dlc-out-n1" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Dew+2°C Floor</dt><dd id="dlc-out-dew" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>180s N+1 Peak T_j</dt><dd id="dlc-out-n1" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Partial pPUE / Free</dt><dd id="dlc-out-ppue">—</dd></div>
               <div><dt>Est. Cooling OPEX</dt><dd id="dlc-out-cost">—</dd></div>
             </dl>
@@ -1596,41 +1600,41 @@ def build_tool_rlvr_auditor():
         + """
   <style>
     .ra-wrap { padding: 4.2rem 0 3.5rem; }
-    .ra-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .ra-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .ra-presets { display: flex; flex-wrap: wrap; gap: .42rem; margin: 1.05rem 0 1.2rem; }
     .ra-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .4rem .7rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .4rem .7rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .7rem; cursor: pointer;
     }
-    .ra-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .ra-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .ra-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .ra-grid { grid-template-columns: minmax(0, 1fr); } }
-    .ra-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .ra-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .8rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .ra-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; margin-bottom: .85rem; }
     @media (max-width: 640px) { .ra-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .ra-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .48rem .58rem; }
+    .ra-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .48rem .58rem; }
     .ra-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
-    .ra-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .82rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .ra-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .4rem; margin-bottom: .85rem; }
+    .ra-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .82rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .ra-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .4rem; margin-bottom: .85rem; }
     .ra-cv-wrap canvas { width: 100%; display: block; }
-    .ra-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .71rem; line-height: 1.5; color: #d8f5eb; overflow-x: auto; margin: 0; white-space: pre; }
+    .ra-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .71rem; line-height: 1.5; color: var(--px-ink); overflow-x: auto; margin: 0; white-space: pre; }
     .ra-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem .75rem; margin-bottom: .85rem; }
     .ra-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
-    .ra-fields select { background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .4rem .5rem; color: #fbf5eb; font-family: var(--font-mono); font-size: .78rem; width: 100%; }
-    .ra-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-top: .7rem; }
+    .ra-fields select { background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .4rem .5rem; color: var(--px-ink); font-family: var(--font-mono); font-size: .78rem; width: 100%; }
+    .ra-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-top: .7rem; }
   </style>"""
     )
 
     body = """
     <section class="ra-wrap" data-rlvr-auditor>
       <div class="wrap">
-        <p class="ra-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · PERIASTRA RLVR · ANTI-GAMING 5-GATE IPT</p>
+        <p class="ra-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · PERIASTRA RLVR · ANTI-GAMING 5-GATE IPT</p>
         <h1 style="margin:0 0 .55rem">RLVR Reward-Hacking Stress-Tester &amp; <code>GRPOTrainer</code> Code Builder</h1>
         <p class="lede" style="max-width:76ch">Stress-test naive scalar LLM graders against 8 concrete reward-hacking exploits (memorized seeds, dropped conservation terms, sign flips, AST escapes, infinite loops, <code>NaN</code> short-circuits, and dimensional spoofing) vs. <strong>Periastra RLVR's 5-gate Physical Isomorphic Perturbation Testing (IPT)</strong> (<code>0/190</code> HackBench hack rate vs. <code>114/190</code> naive). Export drop-in Python code for HuggingFace TRL <code>GRPOTrainer</code> and Prime Intellect <code>verifiers.v1</code>.</p>
 
@@ -1649,8 +1653,8 @@ def build_tool_rlvr_auditor():
           <div class="ra-card">
             <div id="rlvr-status-pill" class="of-pill is-warn">REJECTED_IPT_FAIL · ZERO-GATED</div>
             <dl class="ra-kpis">
-              <div><dt>Naive Reward</dt><dd id="rlvr-out-naive" style="color:#fca5a5">—</dd></div>
-              <div><dt>Periastra IPT</dt><dd id="rlvr-out-peri" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Naive Reward</dt><dd id="rlvr-out-naive" style="color:var(--px-warn)">—</dd></div>
+              <div><dt>Periastra IPT</dt><dd id="rlvr-out-peri" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Gate Outcome</dt><dd id="rlvr-out-gate">—</dd></div>
               <div><dt>Verdict</dt><dd id="rlvr-out-verdict" style="font-size:.7rem">—</dd></div>
             </dl>
@@ -1658,13 +1662,13 @@ def build_tool_rlvr_auditor():
               <canvas id="rlvr-aud-cv" width="640" height="260" role="img" aria-label="5-gate RLVR verification signal trace and HackBench reward-hacking comparison chart"></canvas>
             </div>
             <p id="rlvr-reason" style="font-size:.83rem;color:var(--ink-2);line-height:1.55;margin:0 0 .7rem"></p>
-            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Submitted Candidate Under Evaluation</h2>
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Submitted Candidate Under Evaluation</h2>
             <pre id="rlvr-code-exploit" class="ra-pre"></pre>
             <div id="rlvr-sha" class="ra-sha">WebCrypto SHA-256 Receipt: computing...</div>
           </div>
 
           <div class="ra-card">
-            <h2 style="font-size:1rem;margin:0 0 .75rem;color:#fbf5eb">Drop-In <code>periastra-rlvr</code> Integration Builder</h2>
+            <h2 style="font-size:1rem;margin:0 0 .75rem;color:var(--px-ink)">Drop-In <code>periastra-rlvr</code> Integration Builder</h2>
             <div class="ra-fields">
               <label>Post-Training Framework
                 <select id="rlvr-fw">
@@ -1742,36 +1746,36 @@ def build_tool_pinn_checker():
         + """
   <style>
     .pn-wrap { padding: 4.2rem 0 3.5rem; }
-    .pn-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .pn-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .pn-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .pn-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .pn-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
-    .pn-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .pn-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
+    .pn-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .85rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .pn-kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .5rem; margin-bottom: .9rem; }
     @media (max-width: 900px) { .pn-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
     @media (max-width: 540px) { .pn-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .pn-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .6rem; }
+    .pn-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .6rem; }
     .pn-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
-    .pn-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .pn-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .9rem; }
+    .pn-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .pn-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .9rem; }
     .pn-cv-wrap canvas { width: 100%; display: block; }
-    .pn-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .48rem .65rem; font-family: var(--font-mono); font-size: .67rem; color: #6ee7b7; word-break: break-all; margin-bottom: .9rem; }
+    .pn-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .48rem .65rem; font-family: var(--font-mono); font-size: .67rem; color: var(--px-ok); word-break: break-all; margin-bottom: .9rem; }
   </style>"""
     )
 
     body = """
     <section class="pn-wrap" data-pinn-checker>
       <div class="wrap">
-        <p class="pn-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · PERIASTRA GUARD &amp; PNN · EXACT Π_FVM PROJECTION</p>
+        <p class="pn-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · PERIASTRA GUARD &amp; PNN · EXACT Π_FVM PROJECTION</p>
         <h1 style="margin:0 0 .55rem">Air-Gapped Neural PDE / PINN Conservation &amp; Divergence Inspector</h1>
         <p class="lede" style="max-width:76ch">Evaluate 2D neural surrogate or PINN fields locally in browser <code>float64</code>: measures exact discrete First-Law enthalpy leak and staggered MAC velocity divergence <code>||&nabla;&middot;u||_&infin;</code>, applies <strong>Dykstra alternating conservation + positivity projection</strong> and <strong>Helmholtz–Hodge Poisson projection</strong> (<code>&Pi;_FVM</code>), plots a 3-up diff heatmap, and signs a WebCrypto SHA-256 certificate.</p>
 
@@ -1786,16 +1790,16 @@ def build_tool_pinn_checker():
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.65rem;margin-bottom:.7rem">
             <span id="pinn-status-pill" class="of-pill is-warn" style="margin:0">SOFT-PINN VIOLATION CAUGHT -> PROJECTED BY Π_FVM</span>
             <label style="font-family:var(--font-mono);font-size:.71rem;color:var(--ink-2)">
-              Upload 24×24 CSV/JSON: <input id="pinn-file" type="file" accept=".csv,.json,.txt" style="font-size:.7rem;color:#f4be57">
+              Upload 24×24 CSV/JSON: <input id="pinn-file" type="file" accept=".csv,.json,.txt" style="font-size:.7rem;color:var(--px-accent)">
             </label>
           </div>
-          <p id="pinn-filename" style="font-family:var(--font-mono);font-size:.7rem;color:#6ee7b7;margin:0 0 .75rem">Preset: Soft-PINN Thermal Leak (24×24 Cold Plate)</p>
+          <p id="pinn-filename" style="font-family:var(--font-mono);font-size:.7rem;color:var(--px-ok);margin:0 0 .75rem">Preset: Soft-PINN Thermal Leak (24×24 Cold Plate)</p>
 
           <dl class="pn-kpis">
-            <div><dt>Pre 1st-Law Leak</dt><dd id="pinn-out-pre-fl" style="color:#fca5a5">—</dd></div>
-            <div><dt>Post Π_FVM Leak</dt><dd id="pinn-out-post-fl" style="color:#6ee7b7">—</dd></div>
-            <div><dt>Pre MAC ||∇·u||∞</dt><dd id="pinn-out-pre-div" style="color:#fca5a5">—</dd></div>
-            <div><dt>Post MAC ||∇·u||∞</dt><dd id="pinn-out-post-div" style="color:#6ee7b7">—</dd></div>
+            <div><dt>Pre 1st-Law Leak</dt><dd id="pinn-out-pre-fl" style="color:var(--px-warn)">—</dd></div>
+            <div><dt>Post Π_FVM Leak</dt><dd id="pinn-out-post-fl" style="color:var(--px-ok)">—</dd></div>
+            <div><dt>Pre MAC ||∇·u||∞</dt><dd id="pinn-out-pre-div" style="color:var(--px-warn)">—</dd></div>
+            <div><dt>Post MAC ||∇·u||∞</dt><dd id="pinn-out-post-div" style="color:var(--px-ok)">—</dd></div>
             <div><dt>Min Temp (Positivity)</dt><dd id="pinn-out-min">—</dd></div>
             <div><dt>RMS Shift ||Δ||</dt><dd id="pinn-out-l2">—</dd></div>
           </dl>
@@ -1844,20 +1848,20 @@ def build_diligence():
         + f'\n  <script defer src="assets/v3/diligence-verifier.js?v={v("assets/v3/diligence-verifier.js")}"></script>'
         + """
   <style>
-    .dd-hero { padding: 4.5rem 0 2rem; border-bottom: 1px solid rgba(212, 155, 84, .18); }
-    .dd-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .16em; text-transform: uppercase; color: #f4be57; margin: 0 0 .55rem; }
+    .dd-hero { padding: 4.5rem 0 2rem; border-bottom: 1px solid var(--px-line); }
+    .dd-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .16em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .55rem; }
     .dd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.4rem 0 1.8rem; }
     @media (max-width: 820px) { .dd-grid { grid-template-columns: minmax(0, 1fr); } }
-    .dd-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.25rem; display: flex; flex-direction: column; justify-content: space-between; gap: .75rem; }
-    .dd-card h2 { font-size: 1.05rem; margin: .35rem 0 .3rem; color: #fbf5eb; }
+    .dd-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.25rem; display: flex; flex-direction: column; justify-content: space-between; gap: .75rem; }
+    .dd-card h2 { font-size: 1.05rem; margin: .35rem 0 .3rem; color: var(--px-ink); }
     .dd-card p { font-size: .86rem; color: var(--ink-2); line-height: 1.55; margin: 0; }
-    .dd-tag { font-family: var(--font-mono); font-size: .64rem; letter-spacing: .08em; text-transform: uppercase; color: #6ee7b7; }
-    .dd-meta { font-family: var(--font-mono); font-size: .71rem; color: #f4be57; padding-top: .55rem; border-top: 1px solid rgba(212, 155, 84, .14); }
-    .dd-ver { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .32); border-radius: 12px; padding: 1.25rem 1.3rem; }
-    .dd-ver textarea { width: 100%; min-height: 205px; background: #070605; color: #d8f5eb; border: 1px solid rgba(212, 155, 84, .28); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .74rem; line-height: 1.5; }
+    .dd-tag { font-family: var(--font-mono); font-size: .64rem; letter-spacing: .08em; text-transform: uppercase; color: var(--px-ok); }
+    .dd-meta { font-family: var(--font-mono); font-size: .71rem; color: var(--px-accent); padding-top: .55rem; border-top: 1px solid var(--px-line); }
+    .dd-ver { background: var(--px-card); border: 1px solid var(--px-line-strong); border-radius: 12px; padding: 1.25rem 1.3rem; }
+    .dd-ver textarea { width: 100%; min-height: 205px; background: #070605; color: var(--px-ink); border: 1px solid var(--px-line-strong); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .74rem; line-height: 1.5; }
     .of-pill { display: inline-flex; align-items: center; padding: .24rem .68rem; border-radius: 999px; font-family: var(--font-mono); font-size: .7rem; font-weight: 700; letter-spacing: .04em; margin: .65rem 0 .35rem; }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
   </style>"""
     )
 
@@ -1976,17 +1980,17 @@ def build_diligence():
         <div class="dd-ver">
           <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem;margin-bottom:.9rem">
             <label style="display:flex;flex-direction:column;gap:.2rem;font-family:var(--font-mono);font-size:.69rem;color:var(--ink-2)">Site / Lab Identifier
-              <input id="s3-site" type="text" value="Partner-Site-Alpha" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:#fbf5eb;font-family:var(--font-mono);font-size:.78rem">
+              <input id="s3-site" type="text" value="Partner-Site-Alpha" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.78rem">
             </label>
             <label style="display:flex;flex-direction:column;gap:.2rem;font-family:var(--font-mono);font-size:.69rem;color:var(--ink-2)">Validation Track
-              <select id="s3-track" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:#fbf5eb;font-family:var(--font-mono);font-size:.78rem">
+              <select id="s3-track" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.78rem">
                 <option value="30day_readonly_shadow_telemetry" selected>30-Day Read-Only Shadow Telemetry</option>
                 <option value="coldplate_test_rig_20pt">Cold-Plate Test Rig (≥20 Points)</option>
                 <option value="gpu_leakage_vs_temp_bench">GPU Leakage-vs-T Bench (≥3 GPUs)</option>
               </select>
             </label>
             <label style="display:flex;flex-direction:column;gap:.2rem;font-family:var(--font-mono);font-size:.69rem;color:var(--ink-2)">Rack Class
-              <select id="s3-rack" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:#fbf5eb;font-family:var(--font-mono);font-size:.78rem">
+              <select id="s3-rack" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.78rem">
                 <option value="gb200_nvl72_120kw" selected>NVIDIA GB200 NVL72 (120 kW)</option>
                 <option value="gb300_nvl72_140kw">NVIDIA GB300 NVL72 (140 kW)</option>
                 <option value="mi355x_130kw">AMD Instinct MI355X (130 kW)</option>
@@ -1994,24 +1998,24 @@ def build_diligence():
               </select>
             </label>
             <label style="display:flex;flex-direction:column;gap:.2rem;font-family:var(--font-mono);font-size:.69rem;color:var(--ink-2)">Racks in Scope
-              <input id="s3-count" type="number" min="1" max="512" value="16" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:#fbf5eb;font-family:var(--font-mono);font-size:.78rem">
+              <input id="s3-count" type="number" min="1" max="512" value="16" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.78rem">
             </label>
             <label style="display:flex;flex-direction:column;gap:.2rem;font-family:var(--font-mono);font-size:.69rem;color:var(--ink-2)">Coolant
-              <select id="s3-fluid" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:#fbf5eb;font-family:var(--font-mono);font-size:.78rem">
+              <select id="s3-fluid" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.78rem">
                 <option value="PG25" selected>PG25 (25% Propylene Glycol)</option>
                 <option value="DI_WATER">Treated DI Water</option>
               </select>
             </label>
             <label style="display:flex;flex-direction:column;gap:.2rem;font-family:var(--font-mono);font-size:.69rem;color:var(--ink-2)">Read-Only Interface
-              <select id="s3-iface" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:#fbf5eb;font-family:var(--font-mono);font-size:.78rem">
+              <select id="s3-iface" style="background:#070605;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.4rem .5rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.78rem">
                 <option value="modbus_tcp_fc03_fc04_readonly" selected>Modbus-TCP FC03/FC04 (Read-Only)</option>
                 <option value="dmtf_redfish_readonly">DMTF Redfish Telemetry (Read-Only)</option>
                 <option value="airgapped_csv_export">Air-Gapped Daily CSV Export</option>
               </select>
             </label>
           </div>
-          <pre id="s3-pack-pre" style="background:#070605;border:1px solid rgba(87,191,161,.28);border-radius:8px;padding:.8rem .9rem;font-family:var(--font-mono);font-size:.7rem;line-height:1.48;color:#d8f5eb;overflow-x:auto;max-height:260px;margin:0 0 .65rem"></pre>
-          <p id="s3-pack-sha" style="font-family:var(--font-mono);font-size:.69rem;color:#6ee7b7;margin:0 0 .8rem;word-break:break-all"></p>
+          <pre id="s3-pack-pre" style="background:#070605;border:1px solid rgba(87,191,161,.28);border-radius:8px;padding:.8rem .9rem;font-family:var(--font-mono);font-size:.7rem;line-height:1.48;color:var(--px-ink);overflow-x:auto;max-height:260px;margin:0 0 .65rem"></pre>
+          <p id="s3-pack-sha" style="font-family:var(--font-mono);font-size:.69rem;color:var(--px-ok);margin:0 0 .8rem;word-break:break-all"></p>
           <div class="actions">
             <button type="button" class="btn btn-primary" id="s3-dl-json">Download Signed Protocol (.json)</button>
             <button type="button" class="btn" id="s3-send-verifier">Verify Protocol Hash Above ↑</button>
@@ -2051,36 +2055,36 @@ def build_tool_conformal_calibrator():
         + """
   <style>
     .cc-wrap { padding: 4.2rem 0 3.5rem; }
-    .cc-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .cc-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .cc-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .cc-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .cc-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
-    .cc-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .cc-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
+    .cc-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .cc-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .cc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .cc-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .cc-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .cc-kpis dt { font-family: var(--font-mono); font-size: .6rem; color: var(--ink-3); text-transform: uppercase; }
-    .cc-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .85rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .cc-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .9rem; }
+    .cc-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .85rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .cc-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .9rem; }
     .cc-cv-wrap canvas { width: 100%; display: block; }
-    .cc-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .71rem; line-height: 1.5; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .cc-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+    .cc-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .71rem; line-height: 1.5; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .cc-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
     body = """
     <section class="cc-wrap" data-conformal-tool>
       <div class="wrap">
-        <p class="cc-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · DISTRIBUTION-FREE UQ · SPLIT-CONFORMAL</p>
+        <p class="cc-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · DISTRIBUTION-FREE UQ · SPLIT-CONFORMAL</p>
         <h1 style="margin:0 0 .55rem">Air-Gapped Split-Conformal Uncertainty &amp; OOD Coverage Calibrator</h1>
         <p class="lede" style="max-width:76ch">Load a local model residuals CSV (<code>split,y_true,y_pred</code>) or inspect 4 engineering presets to compute exact finite-sample split-conformal quantiles <code>q_{1-&alpha;} = s_{(&lceil;(n+1)(1-&alpha;)&rceil;)}</code>, empirical coverage across <code>&alpha; &isin; [0.01, 0.25]</code>, Two-Sample KS OOD distribution-shift alerts, publication-ready LaTeX <code>booktabs</code> tables, and WebCrypto SHA-256 receipts.</p>
 
@@ -2096,19 +2100,19 @@ def build_tool_conformal_calibrator():
             <span id="cc-status-pill" class="of-pill is-ok" style="margin:0">EXCHANGEABLE &amp; CALIBRATED</span>
             <div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;font-family:var(--font-mono);font-size:.71rem;color:var(--ink-2)">
               <label>Miscoverage &alpha;:
-                <select id="cc-alpha" style="background:#080706;border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.32rem .48rem;color:#fbf5eb;font-family:var(--font-mono);font-size:.74rem">
+                <select id="cc-alpha" style="background:var(--px-card-2);border:1px solid rgba(212,155,84,.3);border-radius:6px;padding:.32rem .48rem;color:var(--px-ink);font-family:var(--font-mono);font-size:.74rem">
                   <option value="0.10">0.10 (90% PI)</option>
                   <option value="0.05" selected>0.05 (95% PI)</option>
                   <option value="0.01">0.01 (99% PI)</option>
                 </select>
               </label>
-              <label>Upload CSV: <input id="cc-file" type="file" accept=".csv,.txt" style="font-size:.7rem;color:#f4be57"></label>
+              <label>Upload CSV: <input id="cc-file" type="file" accept=".csv,.txt" style="font-size:.7rem;color:var(--px-accent)"></label>
             </div>
           </div>
-          <p id="cc-filename" style="font-family:var(--font-mono);font-size:.7rem;color:#6ee7b7;margin:0 0 .75rem">Preset: CoolOps Independent-Plant Mismatch Residuals (240 rows)</p>
+          <p id="cc-filename" style="font-family:var(--font-mono);font-size:.7rem;color:var(--px-ok);margin:0 0 .75rem">Preset: CoolOps Independent-Plant Mismatch Residuals (240 rows)</p>
 
           <dl class="cc-kpis">
-            <div><dt>Conformal Quantile q</dt><dd id="cc-out-q" style="color:#6ee7b7">—</dd></div>
+            <div><dt>Conformal Quantile q</dt><dd id="cc-out-q" style="color:var(--px-ok)">—</dd></div>
             <div><dt>Empirical Test Coverage</dt><dd id="cc-out-cov">—</dd></div>
             <div><dt>Test Set MAE</dt><dd id="cc-out-mae">—</dd></div>
             <div><dt>Mean Signed Bias</dt><dd id="cc-out-bias">—</dd></div>
@@ -2120,7 +2124,7 @@ def build_tool_conformal_calibrator():
             <canvas id="cc-cv" width="680" height="265" role="img" aria-label="Dual chart showing split-conformal empirical vs nominal coverage curve on the left and test-set prediction intervals with uncovered outliers on the right"></canvas>
           </div>
 
-          <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Calibration Table (booktabs)</h2>
+          <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Calibration Table (booktabs)</h2>
           <pre id="cc-latex" class="cc-pre"></pre>
           <div id="cc-sha" class="cc-sha">WebCrypto SHA-256 Receipt: computing...</div>
 
@@ -2163,42 +2167,42 @@ def build_tool_hbm4_thermal():
         + """
   <style>
     .hm-wrap { padding: 4.2rem 0 3.5rem; }
-    .hm-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .hm-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .hm-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .hm-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .hm-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .hm-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .hm-grid { display: grid; grid-template-columns: minmax(0, 345px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .hm-grid { grid-template-columns: minmax(0, 1fr); } }
-    .hm-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .hm-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .hm-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .62rem .72rem; }
     .hm-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
     .hm-fields input {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .8rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .8rem; width: 100%;
     }
     .hm-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .hm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .hm-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .hm-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .hm-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); text-transform: uppercase; }
-    .hm-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .hm-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .hm-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .hm-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; }
     .hm-cv-wrap canvas { width: 100%; display: block; }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .8rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
   </style>"""
     )
 
     body = """
     <section class="hm-wrap" data-hbm4-tool>
       <div class="wrap">
-        <p class="hm-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · DIFFCOOL-3D · SADDLE-NODE BIFURCATION</p>
+        <p class="hm-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · DIFFCOOL-3D · SADDLE-NODE BIFURCATION</p>
         <h1 style="margin:0 0 .55rem">16-Hi / 32-Hi HBM4 Coupled Thermal Runaway Solver</h1>
         <p class="lede" style="max-width:74ch">Solves the coupled nonlinear K-tier 3D-HBM vertical thermal network in browser <code>float64</code> — uniting <strong>Arrhenius leakage</strong> <code>exp[(E_a/k_B)(1/T_ref &minus; 1/T)]</code> and <strong>JEDEC <code>2<sup>(&Delta;T/10)</sup></code> refresh self-heating</strong>. Sweeps continuation equilibrium to pinpoint the exact Saddle-Node Thermal Runaway Fold <code>Q_crit</code> where no steady-state cooling solution exists.</p>
 
@@ -2211,7 +2215,7 @@ def build_tool_hbm4_thermal():
 
         <div class="hm-grid">
           <div class="hm-card">
-            <h2 style="font-size:1rem;margin:0 0 .85rem;color:#fbf5eb">Stack &amp; Packaging Parameters</h2>
+            <h2 style="font-size:1rem;margin:0 0 .85rem;color:var(--px-ink)">Stack &amp; Packaging Parameters</h2>
             <div class="hm-fields">
               <label>DRAM Tiers (K-Hi)<input id="hbm-tiers" type="number" step="4" min="4" max="36" value="16"></label>
               <label>DRAM Stack Q (W)<input id="hbm-qstack" type="number" step="2" min="5" max="150" value="42"></label>
@@ -2280,42 +2284,42 @@ def build_tool_hts_quench():
         + """
   <style>
     .hq-wrap { padding: 4.2rem 0 3.5rem; }
-    .hq-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .hq-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .hq-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .hq-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .hq-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .hq-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .hq-grid { display: grid; grid-template-columns: minmax(0, 345px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .hq-grid { grid-template-columns: minmax(0, 1fr); } }
-    .hq-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .hq-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .hq-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .62rem .72rem; }
     .hq-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
     .hq-fields input {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .8rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .8rem; width: 100%;
     }
     .hq-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .hq-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .hq-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .hq-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .hq-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); text-transform: uppercase; }
-    .hq-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .hq-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .hq-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .hq-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; }
     .hq-cv-wrap canvas { width: 100%; display: block; }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .8rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
   </style>"""
     )
 
     body = """
     <section class="hq-wrap" data-hts-tool>
       <div class="wrap">
-        <p class="hq-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · FUSION MAGNETICS · CRYOGENIC QUENCH RK4</p>
+        <p class="hq-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · FUSION MAGNETICS · CRYOGENIC QUENCH RK4</p>
         <h1 style="margin:0 0 .55rem">20 T REBCO HTS Fusion Magnet Quench &amp; MIITS Simulator</h1>
         <p class="lede" style="max-width:74ch">4th-order Runge–Kutta (<code>dt = 5 ms</code>) adiabatic hot-spot integrator for copper-stabilized REBCO high-field fusion coils. Couples <strong>Bloch–Gr&uuml;neisen + Kohler magnetoresistance <code>&rho;_Cu(T, RRR, B)</code></strong> with Debye–Einstein cryogenic heat capacity, detection/breaker delay <code>t_det</code>, and external dump resistor <code>R_dump</code> to certify hot-spot temperature and MIITS.</p>
 
@@ -2328,7 +2332,7 @@ def build_tool_hts_quench():
 
         <div class="hq-grid">
           <div class="hq-card">
-            <h2 style="font-size:1rem;margin:0 0 .85rem;color:#fbf5eb">Coil &amp; Dump-Circuit Parameters</h2>
+            <h2 style="font-size:1rem;margin:0 0 .85rem;color:var(--px-ink)">Coil &amp; Dump-Circuit Parameters</h2>
             <div class="hq-fields">
               <label>Operating I_0 (A)<input id="hts-i0" type="number" step="500" min="1000" max="80000" value="24000"></label>
               <label>Cu Stabilizer A_Cu (mm²)<input id="hts-acu" type="number" step="5" min="20" max="800" value="260"></label>
@@ -2397,42 +2401,42 @@ def build_tool_ev_4c():
         + """
   <style>
     .ev-wrap { padding: 4.2rem 0 3.5rem; }
-    .ev-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .ev-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .ev-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .ev-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .ev-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .ev-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .ev-grid { display: grid; grid-template-columns: minmax(0, 345px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .ev-grid { grid-template-columns: minmax(0, 1fr); } }
-    .ev-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .ev-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .ev-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .62rem .72rem; }
     .ev-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
     .ev-fields input, .ev-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .8rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .8rem; width: 100%;
     }
     .ev-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .ev-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .ev-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .ev-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .ev-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); text-transform: uppercase; }
-    .ev-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .ev-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .ev-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .ev-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; }
     .ev-cv-wrap canvas { width: 100%; display: block; }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .8rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
   </style>"""
     )
 
     body = """
     <section class="ev-wrap" data-ev-tool>
       <div class="wrap">
-        <p class="ev-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · AUTOMOTIVE EV · ECM + ARRHENIUS SEI</p>
+        <p class="ev-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · AUTOMOTIVE EV · ECM + ARRHENIUS SEI</p>
         <h1 style="margin:0 0 .55rem">EV 21700 4C Fast-Charge &amp; Arrhenius SEI Runaway Simulator</h1>
         <p class="lede" style="max-width:74ch">Couples temperature-dependent cell impedance <code>R_0(T)</code>, First-Law lumped 21700 heat balance, and <strong>Hatchard/Kim Arrhenius SEI decomposition kinetics</strong> in browser <code>float64</code>. Compare Periastra closed-loop thermal derating against uncontrolled 5C charging or aged high-impedance cells approaching exothermic runaway.</p>
 
@@ -2445,7 +2449,7 @@ def build_tool_ev_4c():
 
         <div class="ev-grid">
           <div class="ev-card">
-            <h2 style="font-size:1rem;margin:0 0 .85rem;color:#fbf5eb">21700 Cell &amp; Cooling Inputs</h2>
+            <h2 style="font-size:1rem;margin:0 0 .85rem;color:var(--px-ink)">21700 Cell &amp; Cooling Inputs</h2>
             <div class="ev-fields">
               <label>Cell Capacity (Ah)<input id="ev-cap" type="number" step="0.1" min="1" max="10" value="5.0"></label>
               <label>Charge C-Rate<input id="ev-crate" type="number" step="0.2" min="0.5" max="7" value="4.0"></label>
@@ -2516,28 +2520,28 @@ def build_tool_kepler_symplectic():
         + """
   <style>
     .kp-wrap { padding: 4.2rem 0 3.5rem; }
-    .kp-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .kp-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .kp-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .kp-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .kp-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .kp-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .kp-grid { display: grid; grid-template-columns: minmax(0, 325px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .kp-grid { grid-template-columns: minmax(0, 1fr); } }
-    .kp-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .kp-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .kp-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .62rem .72rem; }
     .kp-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
     .kp-fields input, .kp-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .8rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .8rem; width: 100%;
     }
     .kp-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .kp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .kp-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .kp-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .kp-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); text-transform: uppercase; }
-    .kp-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .kp-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .kp-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .kp-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; }
     .kp-cv-wrap canvas { width: 100%; display: block; }
   </style>"""
     )
@@ -2545,7 +2549,7 @@ def build_tool_kepler_symplectic():
     body = """
     <section class="kp-wrap" data-kepler-tool>
       <div class="wrap">
-        <p class="kp-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · AEROSPACE &amp; HAMILTONIAN MECHANICS · SYMPLECTIC VERIFIER</p>
+        <p class="kp-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · AEROSPACE &amp; HAMILTONIAN MECHANICS · SYMPLECTIC VERIFIER</p>
         <h1 style="margin:0 0 .55rem">Multi-Orbit Symplectic vs. Euler / RK4 Kepler Propagator</h1>
         <p class="lede" style="max-width:74ch">Demonstrates why structure-preserving geometric integrators are mandatory for long-horizon astrodynamics and RLVR orbital environments. Compares <strong>St&ouml;rmer–Verlet Symplectic</strong> (exact <code>&lt; 10⁻¹⁴</code> angular momentum conservation &amp; zero secular energy drift) against Explicit Euler and classic RK4 across eccentric orbits live in browser <code>float64</code>.</p>
 
@@ -2558,7 +2562,7 @@ def build_tool_kepler_symplectic():
 
         <div class="kp-grid">
           <div class="kp-card">
-            <h2 style="font-size:1rem;margin:0 0 .85rem;color:#fbf5eb">Orbital &amp; Integrator Parameters</h2>
+            <h2 style="font-size:1rem;margin:0 0 .85rem;color:var(--px-ink)">Orbital &amp; Integrator Parameters</h2>
             <div class="kp-fields">
               <label>Eccentricity e<input id="kep-ecc" type="number" step="0.02" min="0" max="0.86" value="0.72"></label>
               <label>Orbit Count<input id="kep-orbits" type="number" step="5" min="5" max="250" value="40"></label>
@@ -2578,10 +2582,10 @@ def build_tool_kepler_symplectic():
 
           <div class="kp-card">
             <dl class="kp-kpis">
-              <div><dt>Symplectic Max |ΔE/E₀|</dt><dd id="kep-out-syme" style="color:#6ee7b7">—</dd></div>
-              <div><dt>Symplectic Max |ΔL/L₀|</dt><dd id="kep-out-syml" style="color:#6ee7b7">—</dd></div>
-              <div><dt>Baseline Max |ΔE/E₀|</dt><dd id="kep-out-basee" style="color:#fca5a5">—</dd></div>
-              <div><dt>Baseline Max |ΔL/L₀|</dt><dd id="kep-out-basel" style="color:#fca5a5">—</dd></div>
+              <div><dt>Symplectic Max |ΔE/E₀|</dt><dd id="kep-out-syme" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>Symplectic Max |ΔL/L₀|</dt><dd id="kep-out-syml" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>Baseline Max |ΔE/E₀|</dt><dd id="kep-out-basee" style="color:var(--px-warn)">—</dd></div>
+              <div><dt>Baseline Max |ΔL/L₀|</dt><dd id="kep-out-basel" style="color:var(--px-warn)">—</dd></div>
               <div><dt>Drift Advantage</dt><dd id="kep-out-ratio">—</dd></div>
               <div><dt>Executed Steps</dt><dd id="kep-out-steps">—</dd></div>
             </dl>
@@ -2623,22 +2627,22 @@ def build_tool_psychrometric():
         + """
   <style>
     .psy-wrap { padding: 4.2rem 0 3.5rem; }
-    .psy-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .psy-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .psy-grid { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-top: 1.15rem; }
     @media (max-width: 920px) { .psy-grid { grid-template-columns: minmax(0, 1fr); } }
-    .psy-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .psy-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .psy-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .62rem; }
     .psy-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); }
-    .psy-fields input, .psy-fields select { background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem; color: #fbf5eb; font-family: var(--font-mono); font-size: .82rem; width: 100%; }
+    .psy-fields input, .psy-fields select { background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem; color: var(--px-ink); font-family: var(--font-mono); font-size: .82rem; width: 100%; }
     .of-pill { display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px; font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .85rem; }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .psy-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .psy-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .psy-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .psy-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .psy-kpis dt { font-family: var(--font-mono); font-size: .6rem; color: var(--ink-3); text-transform: uppercase; }
-    .psy-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .85rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .psy-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .psy-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .85rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .psy-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; }
     .psy-cv-wrap canvas { width: 100%; display: block; cursor: crosshair; }
   </style>"""
     )
@@ -2646,13 +2650,13 @@ def build_tool_psychrometric():
     body = """
     <section class="psy-wrap" data-psychro-tool>
       <div class="wrap">
-        <p class="psy-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · ASHRAE TC 9.9 · W1–W5 LIQUID COOLING</p>
+        <p class="psy-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · ASHRAE TC 9.9 · W1–W5 LIQUID COOLING</p>
         <h1 style="margin:0 0 .55rem">ASHRAE W1–W5 Psychrometric &amp; Free-Cooling Envelope Explorer</h1>
         <p class="lede" style="max-width:76ch">Click anywhere on the psychrometric chart or adjust hall dry-bulb, relative humidity, barometric altitude, and coolant supply temperature <code>T_sup</code>. Computes exact Alduchov–Eskridge dew point, Stull wet bulb, humidity ratio <code>W</code>, moist-air enthalpy <code>h</code>, and overlays 365-day hourly climate clouds against the ASHRAE A1 polygon and live <code>T_dew + 2.0 °C</code> condensation barrier.</p>
 
         <div class="psy-grid">
           <div class="psy-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Hall &amp; Coolant State</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Hall &amp; Coolant State</h2>
             <div class="psy-fields">
               <label>Hall Dry-Bulb T_db (°C)<input id="psy-tdb" type="number" step="0.5" min="0" max="48" value="25.0"></label>
               <label>Hall Relative Humidity RH (%)<input id="psy-rh" type="number" step="1" min="5" max="100" value="50"></label>
@@ -2678,11 +2682,11 @@ def build_tool_psychrometric():
           <div class="psy-card">
             <div id="psy-status-pill" class="of-pill is-ok">DEW-SAFE · W27</div>
             <dl class="psy-kpis">
-              <div><dt>Dew Point T_dew</dt><dd id="psy-out-td" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Dew Point T_dew</dt><dd id="psy-out-td" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Wet-Bulb T_wb</dt><dd id="psy-out-twb">—</dd></div>
               <div><dt>Humidity Ratio W</dt><dd id="psy-out-w">—</dd></div>
               <div><dt>Moist Enthalpy h</dt><dd id="psy-out-h">—</dd></div>
-              <div><dt>Min Safe T_sup (+2°C)</dt><dd id="psy-out-min" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Min Safe T_sup (+2°C)</dt><dd id="psy-out-min" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Dry Free-Cool &amp; Class</dt><dd id="psy-out-free">—</dd></div>
             </dl>
             <div class="psy-cv-wrap">
@@ -2722,18 +2726,18 @@ def build_tool_coldplate_pareto():
         + """
   <style>
     .par-wrap { padding: 4.2rem 0 3.5rem; }
-    .par-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .par-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .par-grid { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-top: 1.15rem; }
     @media (max-width: 920px) { .par-grid { grid-template-columns: minmax(0, 1fr); } }
-    .par-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .par-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .par-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .62rem; }
     .par-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); }
-    .par-fields input, .par-fields select { background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem; color: #fbf5eb; font-family: var(--font-mono); font-size: .82rem; width: 100%; }
+    .par-fields input, .par-fields select { background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem; color: var(--px-ink); font-family: var(--font-mono); font-size: .82rem; width: 100%; }
     .par-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
-    .par-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .par-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .par-kpis dt { font-family: var(--font-mono); font-size: .6rem; color: var(--ink-3); text-transform: uppercase; }
-    .par-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .par-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .par-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .par-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; }
     .par-cv-wrap canvas { width: 100%; display: block; cursor: pointer; }
   </style>"""
     )
@@ -2741,13 +2745,13 @@ def build_tool_coldplate_pareto():
     body = """
     <section class="par-wrap" data-pareto-tool>
       <div class="wrap">
-        <p class="par-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · MULTI-OBJECTIVE OPTIMIZATION · PARETO FRONT</p>
+        <p class="par-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · MULTI-OBJECTIVE OPTIMIZATION · PARETO FRONT</p>
         <h1 style="margin:0 0 .55rem">Cold-Plate Thermal-Hydraulic Pareto Frontier Optimizer</h1>
         <p class="lede" style="max-width:76ch">Evaluates <strong>288 microchannel cold-plate candidate geometries</strong> live in browser <code>float64</code> (exact Shah–London/Gnielinski <code>Nu</code>, Sieder–Tate viscosity correction, analytical fin efficiency <code>&eta;_f</code>), filters feasible designs against <code>&Delta;P_max</code> and <code>T_max &le; 85 °C</code>, extracts the strict non-dominated Pareto front trading off <code>R_th</code> vs. hydraulic pumping power <code>P_pump</code>, and highlights the optimal Knee Point.</p>
 
         <div class="par-grid">
           <div class="par-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Constraints &amp; Boundary Conditions</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Constraints &amp; Boundary Conditions</h2>
             <div class="par-fields">
               <label>Die Heat Flux q″ (W/cm²)<input id="par-q" type="number" step="5" min="30" max="220" value="95"></label>
               <label>Coolant Inlet T_in (°C)<input id="par-tin" type="number" step="0.5" min="15" max="42" value="24"></label>
@@ -2766,7 +2770,7 @@ def build_tool_coldplate_pareto():
                 </select>
               </label>
             </div>
-            <p id="par-out-count" style="font-family:var(--font-mono);font-size:.71rem;color:#6ee7b7;margin:.85rem 0 0">—</p>
+            <p id="par-out-count" style="font-family:var(--font-mono);font-size:.71rem;color:var(--px-ok);margin:.85rem 0 0">—</p>
             <div class="actions" style="margin-top:.95rem">
               <button type="button" class="btn btn-primary" id="par-dl-csv">Export Pareto CSV</button>
               <a class="btn" href="coldplate-designer.html">Inspect in 2D CAD →</a>
@@ -2775,7 +2779,7 @@ def build_tool_coldplate_pareto():
 
           <div class="par-card">
             <dl class="par-kpis">
-              <div style="grid-column:1 / -1"><dt>Selected Pareto Geometry (Click Any Gold Node)</dt><dd id="par-out-geom" style="color:#6ee7b7">—</dd></div>
+              <div style="grid-column:1 / -1"><dt>Selected Pareto Geometry (Click Any Gold Node)</dt><dd id="par-out-geom" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Unit Thermal Resistance R_th</dt><dd id="par-out-rth">—</dd></div>
               <div><dt>Hydraulic Pump Power &amp; &Delta;P</dt><dd id="par-out-pump">—</dd></div>
               <div><dt>Predicted Peak T_max</dt><dd id="par-out-tmax">—</dd></div>
@@ -2818,30 +2822,30 @@ def build_tool_mcmc_diagnostics():
         + """
   <style>
     .mc-wrap { padding: 4.2rem 0 3.5rem; }
-    .mc-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .mc-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .mc-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
-    .mc-presets button { background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem; color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer; }
-    .mc-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
-    .mc-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .mc-presets button { background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem; color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer; }
+    .mc-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
+    .mc-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .of-pill { display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px; font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem; }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .mc-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .mc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .mc-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .mc-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .mc-kpis dt { font-family: var(--font-mono); font-size: .6rem; color: var(--ink-3); text-transform: uppercase; }
-    .mc-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .85rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .mc-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .9rem; }
+    .mc-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .85rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .mc-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .9rem; }
     .mc-cv-wrap canvas { width: 100%; display: block; }
-    .mc-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .71rem; line-height: 1.5; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .mc-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+    .mc-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .75rem .85rem; font-family: var(--font-mono); font-size: .71rem; line-height: 1.5; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .mc-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
     body = """
     <section class="mc-wrap" data-mcmc-tool>
       <div class="wrap">
-        <p class="mc-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · BAYESIAN INFERENCE · VEHTARI / GELMAN–RUBIN</p>
+        <p class="mc-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · BAYESIAN INFERENCE · VEHTARI / GELMAN–RUBIN</p>
         <h1 style="margin:0 0 .55rem">Bayesian MCMC Split-R&#770; &amp; Effective Sample Size Diagnostics</h1>
         <p class="lede" style="max-width:76ch">Drop any multi-chain posterior CSV (<code>chain,iter,param</code>) or inspect 4 canonical cosmology &amp; MCMC diagnostics scenarios. Computes exact <strong>Vehtari–Gelman Split-R&#770;</strong> across <code>2M</code> split chains, <strong>Geyer Initial-Positive-Sequence ESS</strong>, Monte Carlo Standard Error (MCSE), 95% credible intervals, dual trace + lag-ACF plots, and direct publication LaTeX <code>booktabs</code> table.</p>
 
@@ -2855,13 +2859,13 @@ def build_tool_mcmc_diagnostics():
         <div class="mc-card">
           <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:.75rem;margin-bottom:.7rem">
             <span id="mcmc-status-pill" class="of-pill is-ok" style="margin:0">CONVERGED</span>
-            <label style="font-family:var(--font-mono);font-size:.71rem;color:var(--ink-2)">Upload Multi-Chain CSV: <input id="mcmc-file" type="file" accept=".csv,.txt" style="font-size:.7rem;color:#f4be57"></label>
+            <label style="font-family:var(--font-mono);font-size:.71rem;color:var(--ink-2)">Upload Multi-Chain CSV: <input id="mcmc-file" type="file" accept=".csv,.txt" style="font-size:.7rem;color:var(--px-accent)"></label>
           </div>
-          <p id="mcmc-filename" style="font-family:var(--font-mono);font-size:.7rem;color:#6ee7b7;margin:0 0 .75rem">Preset: Converged 4-Chain Cosmology H0 Posterior (1,200 draws)</p>
+          <p id="mcmc-filename" style="font-family:var(--font-mono);font-size:.7rem;color:var(--px-ok);margin:0 0 .75rem">Preset: Converged 4-Chain Cosmology H0 Posterior (1,200 draws)</p>
 
           <dl class="mc-kpis">
-            <div><dt>Gelman–Rubin Split-R&#770;</dt><dd id="mcmc-out-rhat" style="color:#6ee7b7">—</dd></div>
-            <div><dt>Effective Sample Size (ESS)</dt><dd id="mcmc-out-ess" style="color:#6ee7b7">—</dd></div>
+            <div><dt>Gelman–Rubin Split-R&#770;</dt><dd id="mcmc-out-rhat" style="color:var(--px-ok)">—</dd></div>
+            <div><dt>Effective Sample Size (ESS)</dt><dd id="mcmc-out-ess" style="color:var(--px-ok)">—</dd></div>
             <div><dt>Posterior Mean ± SD</dt><dd id="mcmc-out-mean">—</dd></div>
             <div><dt>95% Credible Interval</dt><dd id="mcmc-out-ci">—</dd></div>
             <div><dt>Monte Carlo SE (MCSE)</dt><dd id="mcmc-out-mcse">—</dd></div>
@@ -2872,7 +2876,7 @@ def build_tool_mcmc_diagnostics():
             <canvas id="mcmc-cv" width="680" height="275" role="img" aria-label="Dual Bayesian MCMC diagnostic chart showing multi-chain posterior traces on the left and lag 1 to 25 autocorrelation function bars on the right"></canvas>
           </div>
 
-          <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Diagnostics Table (booktabs)</h2>
+          <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Diagnostics Table (booktabs)</h2>
           <pre id="mcmc-latex" class="mc-pre"></pre>
           <div id="mcmc-sha" class="mc-sha">WebCrypto SHA-256 Receipt: computing...</div>
 
@@ -2915,21 +2919,21 @@ def build_tool_pipe_network():
         + """
   <style>
     .pn2-wrap { padding: 4.2rem 0 3.5rem; }
-    .pn2-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .pn2-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .pn2-grid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-top: 1.15rem; }
     @media (max-width: 920px) { .pn2-grid { grid-template-columns: minmax(0, 1fr); } }
-    .pn2-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .pn2-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .pn2-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .62rem .75rem; }
     .pn2-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); }
-    .pn2-fields input, .pn2-fields select { background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem; color: #fbf5eb; font-family: var(--font-mono); font-size: .82rem; width: 100%; }
+    .pn2-fields input, .pn2-fields select { background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem; color: var(--px-ink); font-family: var(--font-mono); font-size: .82rem; width: 100%; }
     .of-pill { display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px; font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .85rem; }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .pn2-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
-    .pn2-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .pn2-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .pn2-kpis dt { font-family: var(--font-mono); font-size: .6rem; color: var(--ink-3); text-transform: uppercase; }
-    .pn2-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .pn2-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .pn2-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .pn2-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; }
     .pn2-cv-wrap canvas { width: 100%; display: block; }
   </style>"""
     )
@@ -2937,13 +2941,13 @@ def build_tool_pipe_network():
     body = """
     <section class="pn2-wrap" data-pipe-tool>
       <div class="wrap">
-        <p class="pn2-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · HYDRAULIC MANIFOLDS · COLEBROOK–WHITE</p>
+        <p class="pn2-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · HYDRAULIC MANIFOLDS · COLEBROOK–WHITE</p>
         <h1 style="margin:0 0 .55rem">Liquid-Cooling Manifold &amp; Pipe Network &Delta;P / Balancing Solver</h1>
         <p class="lede" style="max-width:76ch">Solves the coupled nonlinear parallel-branch manifold hydraulic network across <code>4–48</code> liquid-cooled AI racks using exact Colebrook–White Darcy–Weisbach friction (comparing <strong>U-type</strong> vs. <strong>Z-type</strong> header plumbing and automatic balancing orifice trim).Flags end-rack starvation (<code>&lt;-10%</code> nominal flow) and header erosion velocities above <code>3.0 m/s</code>.</p>
 
         <div class="pn2-grid">
           <div class="pn2-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Manifold &amp; Header Parameters</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Manifold &amp; Header Parameters</h2>
             <div class="pn2-fields">
               <label>Parallel Racks N<input id="pipe-nracks" type="number" step="1" min="4" max="48" value="16"></label>
               <label>Nom Rack Flow (LPM)<input id="pipe-q" type="number" step="5" min="40" max="300" value="145"></label>
@@ -2973,7 +2977,7 @@ def build_tool_pipe_network():
               <div><dt>Flow Maldistribution &amp; Min</dt><dd id="pipe-out-mal">—</dd></div>
               <div><dt>Max Header Velocity &amp; Re</dt><dd id="pipe-out-vel">—</dd></div>
               <div><dt>Required CDU Head &amp; Pump</dt><dd id="pipe-out-cdp">—</dd></div>
-              <div><dt>Branch Flow Range</dt><dd id="pipe-out-rng" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Branch Flow Range</dt><dd id="pipe-out-rng" style="color:var(--px-ok)">—</dd></div>
             </dl>
             <div class="pn2-cv-wrap">
               <canvas id="pipe-cv" width="680" height="280" role="img" aria-label="Bar chart of coolant flow rate across parallel liquid-cooled racks showing nominal target and -10% starvation threshold"></canvas>
@@ -3012,19 +3016,19 @@ def build_tool_pue_water_tco():
         + """
   <style>
     .tco-wrap { padding: 4.2rem 0 3.5rem; }
-    .tco-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .tco-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .tco-grid { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-top: 1.15rem; }
     @media (max-width: 920px) { .tco-grid { grid-template-columns: minmax(0, 1fr); } }
-    .tco-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .tco-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .tco-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .62rem; }
     .tco-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); }
-    .tco-fields input, .tco-fields select { background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem; color: #fbf5eb; font-family: var(--font-mono); font-size: .82rem; width: 100%; }
+    .tco-fields input, .tco-fields select { background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem; color: var(--px-ink); font-family: var(--font-mono); font-size: .82rem; width: 100%; }
     .tco-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .tco-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .tco-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .tco-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .tco-kpis dt { font-family: var(--font-mono); font-size: .6rem; color: var(--ink-3); text-transform: uppercase; }
-    .tco-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .tco-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .tco-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .tco-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; }
     .tco-cv-wrap canvas { width: 100%; display: block; }
   </style>"""
     )
@@ -3032,13 +3036,13 @@ def build_tool_pue_water_tco():
     body = """
     <section class="tco-wrap" data-tco-tool>
       <div class="wrap">
-        <p class="tco-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · GLOBAL TCO, WUE &amp; CARBON · 8 CLIMATES</p>
+        <p class="tco-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · GLOBAL TCO, WUE &amp; CARBON · 8 CLIMATES</p>
         <h1 style="margin:0 0 .55rem">Global AI Data-Center PUE, WUE &amp; Carbon TCO Comparator</h1>
         <p class="lede" style="max-width:76ch">Compare 5-year total cost of ownership (CapEx + electricity + evaporative water + carbon price) for legacy air-cooled chillers vs. high-temperature direct liquid cooling across <strong>8 global climate &amp; grid-carbon hubs</strong>. Planning-level modelled comparator (<code>physical_facility_validated: false</code>).</p>
 
         <div class="tco-grid">
           <div class="tco-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Cluster &amp; Economic Inputs</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Cluster &amp; Economic Inputs</h2>
             <div class="tco-fields">
               <label>Region / Grid Hub
                 <select id="tco-hub">
@@ -3070,9 +3074,9 @@ def build_tool_pue_water_tco():
 
           <div class="tco-card">
             <dl class="tco-kpis">
-              <div><dt>PUE (DLC vs Air)</dt><dd id="tco-out-pue" style="color:#6ee7b7">—</dd></div>
+              <div><dt>PUE (DLC vs Air)</dt><dd id="tco-out-pue" style="color:var(--px-ok)">—</dd></div>
               <div><dt>WUE (DLC vs Air)</dt><dd id="tco-out-wue">—</dd></div>
-              <div><dt>5-Yr Net TCO Advantage</dt><dd id="tco-out-sav" style="color:#6ee7b7">—</dd></div>
+              <div><dt>5-Yr Net TCO Advantage</dt><dd id="tco-out-sav" style="color:var(--px-ok)">—</dd></div>
               <div><dt>CapEx Premium Payback</dt><dd id="tco-out-payback">—</dd></div>
               <div><dt>5-Yr Water Avoided</dt><dd id="tco-out-water">—</dd></div>
               <div><dt>5-Yr Scope 2 CO₂ Avoided</dt><dd id="tco-out-co2">—</dd></div>
@@ -3114,44 +3118,44 @@ def build_tool_buffer_tank():
         + """
   <style>
     .buf-wrap { padding: 4.2rem 0 3.5rem; }
-    .buf-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .buf-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .buf-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .buf-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .buf-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .buf-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .buf-grid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .buf-grid { grid-template-columns: minmax(0, 1fr); } }
-    .buf-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .buf-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .buf-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; }
     .buf-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .68rem; color: var(--ink-2); }
     .buf-fields label.span2 { grid-column: 1 / -1; }
     .buf-fields input, .buf-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .4rem .5rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .8rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .4rem .5rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .8rem; width: 100%;
     }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .buf-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .buf-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .buf-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .buf-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .buf-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
-    .buf-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .82rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .buf-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .8rem; }
+    .buf-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .82rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .buf-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .8rem; }
     .buf-cv-wrap canvas { width: 100%; display: block; }
-    .buf-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+    .buf-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
     body = """
     <section class="buf-wrap" data-buf-tool>
       <div class="wrap">
-        <p class="buf-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · LIQUID COOLING HYDRAULICS · CHILLER RIDE-THROUGH</p>
+        <p class="buf-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · LIQUID COOLING HYDRAULICS · CHILLER RIDE-THROUGH</p>
         <h1 style="margin:0 0 .55rem">Cooling-Loop Surge Tank &amp; 180 s Buffer Vessel Sizer</h1>
         <p class="lede" style="max-width:76ch">Size insulated chilled-water / PG25 thermal buffer tanks for 60–300 s generator transfer and chiller restart windows under <strong>N, N+1, and 2N</strong> topologies. Solves exact transient enthalpy capacity <code>V = Q·t / (&rho;·c<sub>p</sub>·&Delta;T·&eta;<sub>mix</sub>)</code>, ASME vessel dimensions &amp; slab loading, thermal expansion bladder sizing, and buffered vs. piping-only GPU junction coast-down trajectories locally in <code>float64</code>.</p>
 
@@ -3164,7 +3168,7 @@ def build_tool_buffer_tank():
 
         <div class="buf-grid">
           <div class="buf-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Facility &amp; Ride-Through Inputs</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Facility &amp; Ride-Through Inputs</h2>
             <div class="buf-fields">
               <label>IT Liquid Heat Load (MW)<input id="buf-q_mw" type="number" step="0.1" min="0.1" max="100" value="2.4"></label>
               <label>Ride-Through Window (s)<input id="buf-t_ride" type="number" step="10" min="30" max="600" value="180"></label>
@@ -3203,11 +3207,11 @@ def build_tool_buffer_tank():
             <p id="buf-note" style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-2);margin:0 0 .8rem"></p>
 
             <dl class="buf-kpis">
-              <div><dt>Net Active Tank Volume</dt><dd id="buf-out-net" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Net Active Tank Volume</dt><dd id="buf-out-net" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Installed Vessel Fleet</dt><dd id="buf-out-inst">—</dd></div>
               <div><dt>Per-Vessel ASME Size (H/D=2.5)</dt><dd id="buf-out-geom">—</dd></div>
               <div><dt>Wet Weight &amp; Slab Load</dt><dd id="buf-out-load">—</dd></div>
-              <div><dt>Time to 85°C GPU Trip</dt><dd id="buf-out-trip" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Time to 85°C GPU Trip</dt><dd id="buf-out-trip" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Expansion Bladder &amp; Drift</dt><dd id="buf-out-exp">—</dd></div>
             </dl>
 
@@ -3255,44 +3259,44 @@ def build_tool_cdu_hx_ntu():
         + """
   <style>
     .hx-wrap { padding: 4.2rem 0 3.5rem; }
-    .hx-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .hx-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .hx-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .hx-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .hx-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .hx-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .hx-grid { display: grid; grid-template-columns: minmax(0, 345px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .hx-grid { grid-template-columns: minmax(0, 1fr); } }
-    .hx-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .hx-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .hx-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .58rem; }
     .hx-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .67rem; color: var(--ink-2); }
     .hx-fields input, .hx-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .48rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .79rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .48rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .79rem; width: 100%;
     }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .hx-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .hx-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .hx-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .hx-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .hx-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
-    .hx-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .81rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .hx-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .hx-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .81rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .hx-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .hx-cv-wrap canvas { width: 100%; display: block; }
-    .hx-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .hx-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+    .hx-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .hx-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
     body = """
     <section class="hx-wrap" data-hx-tool>
       <div class="wrap">
-        <p class="hx-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← COMPUTATIONAL WORKBENCH</a> · HEAT TRANSFER · COUNTER-FLOW &varepsilon;–NTU</p>
+        <p class="hx-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← COMPUTATIONAL WORKBENCH</a> · HEAT TRANSFER · COUNTER-FLOW &varepsilon;–NTU</p>
         <h1 style="margin:0 0 .55rem">Brazed-Plate CDU Heat Exchanger &varepsilon;–NTU &amp; Fouling Margin Solver</h1>
         <p class="lede" style="max-width:76ch">Analytical counter-flow Kays–London <code>&varepsilon;(NTU, C<sub>r</sub>)</code> and LMTD formulation for secondary-to-facility liquid-cooling brazed-plate heat exchangers. Evaluates exact axial temperature distributions <code>T<sub>h</sub>(x/L)</code> and <code>T<sub>c</sub>(x/L)</code>, thermal fouling resistance degradation <code>R<sub>f</sub></code> across AISI 316L plates, approach-temperature margins, and machine-precision First-Law closure locally in <code>float64</code>.</p>
 
@@ -3305,7 +3309,7 @@ def build_tool_cdu_hx_ntu():
 
         <div class="hx-grid">
           <div class="hx-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Stream &amp; Plate Parameters</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Stream &amp; Plate Parameters</h2>
             <div class="hx-fields">
               <label>Secondary Fluid (Hot)
                 <select id="hx-fluid_h">
@@ -3345,9 +3349,9 @@ def build_tool_cdu_hx_ntu():
           <div class="hx-card">
             <span id="hx-status-pill" class="of-pill is-ok">THERMAL ENVELOPE SATISFIED</span>
             <dl class="hx-kpis">
-              <div><dt>Transferred Thermal Duty</dt><dd id="hx-out-q" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Transferred Thermal Duty</dt><dd id="hx-out-q" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Effectiveness &varepsilon; &amp; NTU</dt><dd id="hx-out-eps">—</dd></div>
-              <div><dt>Secondary Supply T<sub>h,out</sub></dt><dd id="hx-out-thout" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Secondary Supply T<sub>h,out</sub></dt><dd id="hx-out-thout" style="color:var(--px-ok)">—</dd></div>
               <div><dt>U<sub>foul</sub> / U<sub>clean</sub></dt><dd id="hx-out-u">—</dd></div>
               <div><dt>Counter-Flow LMTD &amp; C<sub>r</sub></dt><dd id="hx-out-lmtd">—</dd></div>
               <div><dt>LMTD Closure &amp; Fouling Penalty</dt><dd id="hx-out-err">—</dd></div>
@@ -3357,7 +3361,7 @@ def build_tool_cdu_hx_ntu():
               <canvas id="hx-cv" width="680" height="275" role="img" aria-label="Dual chart showing counter-flow axial hot and cold temperature distributions on the left and fouling-resistance degradation of secondary supply temperature on the right"></canvas>
             </div>
 
-            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Summary (booktabs)</h2>
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Summary (booktabs)</h2>
             <pre id="hx-latex" class="hx-pre"></pre>
             <div id="hx-sha" class="hx-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
 
@@ -3401,44 +3405,44 @@ def build_tool_pump_curve_vfd():
         + """
   <style>
     .pmp-wrap { padding: 4.2rem 0 3.5rem; }
-    .pmp-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .pmp-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .pmp-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .pmp-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .pmp-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .pmp-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .pmp-grid { display: grid; grid-template-columns: minmax(0, 355px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .pmp-grid { grid-template-columns: minmax(0, 1fr); } }
-    .pmp-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .pmp-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .pmp-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .58rem; }
     .pmp-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .66rem; color: var(--ink-2); }
     .pmp-fields input, .pmp-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .78rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .78rem; width: 100%;
     }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .pmp-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .pmp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .pmp-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .pmp-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .pmp-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
-    .pmp-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .pmp-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .pmp-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .pmp-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .pmp-cv-wrap canvas { width: 100%; display: block; }
-    .pmp-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .pmp-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+    .pmp-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .pmp-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
     body = """
     <section class="pmp-wrap" data-pump-tool>
       <div class="wrap">
-        <p class="pmp-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; TURBOMACHINERY &middot; AFFINITY LAWS &amp; CAVITATION</p>
+        <p class="pmp-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; TURBOMACHINERY &middot; AFFINITY LAWS &amp; CAVITATION</p>
         <h1 style="margin:0 0 .55rem">Centrifugal CDU Pump Curve, Affinity-Law VFD &amp; Cavitation NPSH Solver</h1>
         <p class="lede" style="max-width:76ch">Analytical parallel-pump and parabolic system-resistance intersection solver applying Hydraulic Institute affinity laws (<code>Q &prop; N</code>, <code>H &prop; N&sup2;</code>, <code>P &prop; N&sup3;</code>). Quantifies VFD wire-to-water power reduction relative to constant-speed discharge throttling, Magnus–Tetens coolant vapor pressure, and Thoma <code>NPSH<sub>a</sub> &minus; NPSH<sub>r</sub></code> cavitation margins locally in <code>float64</code>.</p>
 
@@ -3451,7 +3455,7 @@ def build_tool_pump_curve_vfd():
 
         <div class="pmp-grid">
           <div class="pmp-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Pump, Loop &amp; Suction Inputs</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Pump, Loop &amp; Suction Inputs</h2>
             <div class="pmp-fields">
               <label>Coolant Fluid
                 <select id="pmp-fluid">
@@ -3494,9 +3498,9 @@ def build_tool_pump_curve_vfd():
           <div class="pmp-card">
             <span id="pmp-status-pill" class="of-pill is-ok">HYDRAULIC &amp; NPSH MARGIN CERTIFIED</span>
             <dl class="pmp-kpis">
-              <div><dt>Operating Point (Q, H)</dt><dd id="pmp-out-op" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Operating Point (Q, H)</dt><dd id="pmp-out-op" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Wire Power (VFD vs Valve)</dt><dd id="pmp-out-pwr">—</dd></div>
-              <div><dt>VFD Power &amp; Annual Energy Saved</dt><dd id="pmp-out-sav" style="color:#6ee7b7">—</dd></div>
+              <div><dt>VFD Power &amp; Annual Energy Saved</dt><dd id="pmp-out-sav" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Pump &eta;<sub>p</sub> &amp; BEP Proximity</dt><dd id="pmp-out-eta">—</dd></div>
               <div><dt>NPSH<sub>a</sub> / NPSH<sub>r</sub> (Margin)</dt><dd id="pmp-out-npsh">—</dd></div>
               <div><dt>Intersection Residual &amp; p<sub>vap</sub></dt><dd id="pmp-out-err">—</dd></div>
@@ -3506,7 +3510,7 @@ def build_tool_pump_curve_vfd():
               <canvas id="pmp-cv" width="680" height="285" role="img" aria-label="Dual engineering chart displaying centrifugal pump head-flow operating curves on the left and VFD versus throttling valve wire power and NPSH cavitation margin versus speed ratio on the right"></canvas>
             </div>
 
-            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Summary (booktabs)</h2>
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Summary (booktabs)</h2>
             <pre id="pmp-latex" class="pmp-pre"></pre>
             <div id="pmp-sha" class="pmp-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
 
@@ -3550,44 +3554,44 @@ def build_tool_thermal_tim():
         + """
   <style>
     .tim-wrap { padding: 4.2rem 0 3.5rem; }
-    .tim-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .tim-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .tim-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .tim-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .tim-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .tim-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .tim-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .tim-grid { grid-template-columns: minmax(0, 1fr); } }
-    .tim-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .tim-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .tim-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .52rem; }
     .tim-fields label { display: flex; flex-direction: column; gap: .18rem; font-family: var(--font-mono); font-size: .64rem; color: var(--ink-2); }
     .tim-fields input, .tim-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .35rem .44rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .76rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .35rem .44rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .76rem; width: 100%;
     }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .tim-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .tim-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .tim-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .tim-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .tim-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
-    .tim-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .tim-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .tim-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .tim-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .tim-cv-wrap canvas { width: 100%; display: block; }
-    .tim-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .tim-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+    .tim-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .tim-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
     body = """
     <section class="tim-wrap" data-tim-tool>
       <div class="wrap">
-        <p class="tim-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; PACKAGING THERMOPHYSICS &middot; 3D LAPLACE SPREADING</p>
+        <p class="tim-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; PACKAGING THERMOPHYSICS &middot; 3D LAPLACE SPREADING</p>
         <h1 style="margin:0 0 .55rem">GPU Die-to-Coolant Thermal Resistance Stack-Up &amp; 3D Laplace Spreading Solver</h1>
         <p class="lede" style="max-width:76ch">Analytical 3D rectangular Fourier-cosine separation-of-variables Laplace spreading solver (recovering exact <code>1/(h&middot;A<sub>s</sub>)</code> zero-thickness limit and Muzychka–Culham–Yovanovich continuum spreading) coupled with TIM1/TIM2 bond-line voiding, microchannel convection, and 240-sample Halton quasi-Monte Carlo <code>P<sub>50</sub>/P<sub>95</sub>/P<sub>99</sub></code> junction tolerance envelopes locally in <code>float64</code>.</p>
 
@@ -3600,7 +3604,7 @@ def build_tool_thermal_tim():
 
         <div class="tim-grid">
           <div class="tim-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Package, TIM &amp; Cold-Plate Stack</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Package, TIM &amp; Cold-Plate Stack</h2>
             <div class="tim-fields">
               <label>Package Architecture
                 <select id="tim-pkg_mode">
@@ -3643,10 +3647,10 @@ def build_tool_thermal_tim():
           <div class="tim-card">
             <span id="tim-status-pill" class="of-pill is-ok">STACK-UP ENVELOPE CERTIFIED</span>
             <dl class="tim-kpis">
-              <div><dt>Total R<sub>j-c</sub> &amp; Nominal T<sub>j</sub></dt><dd id="tim-out-rtot" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Total R<sub>j-c</sub> &amp; Nominal T<sub>j</sub></dt><dd id="tim-out-rtot" style="color:var(--px-ok)">—</dd></div>
               <div><dt>TIM2 Resistance Share</dt><dd id="tim-out-tim2">—</dd></div>
               <div><dt>Total 3D Spreading (Lid+Base)</dt><dd id="tim-out-spread">—</dd></div>
-              <div><dt>QMC P<sub>50</sub> / P<sub>95</sub> / P<sub>99</sub> T<sub>j</sub></dt><dd id="tim-out-mc" style="color:#6ee7b7">—</dd></div>
+              <div><dt>QMC P<sub>50</sub> / P<sub>95</sub> / P<sub>99</sub> T<sub>j</sub></dt><dd id="tim-out-mc" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Optimal Baseplate Thickness</dt><dd id="tim-out-opt">—</dd></div>
               <div><dt>Die Flux &amp; Nominal Margin</dt><dd id="tim-out-flux">—</dd></div>
             </dl>
@@ -3655,7 +3659,7 @@ def build_tool_thermal_tim():
               <canvas id="tim-cv" width="680" height="285" role="img" aria-label="Dual engineering chart showing layer-by-layer junction-to-coolant thermal resistance breakdown on the left and exact 3D Laplace spreading junction temperature versus baseplate thickness with P95 uncertainty band on the right"></canvas>
             </div>
 
-            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Summary (booktabs)</h2>
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Summary (booktabs)</h2>
             <pre id="tim-latex" class="tim-pre"></pre>
             <div id="tim-sha" class="tim-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
 
@@ -3699,44 +3703,44 @@ def build_tool_heat_equation_cn():
         + """
   <style>
     .cn-wrap { padding: 4.2rem 0 3.5rem; }
-    .cn-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .cn-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .cn-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .cn-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .cn-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .cn-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .cn-grid { display: grid; grid-template-columns: minmax(0, 325px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .cn-grid { grid-template-columns: minmax(0, 1fr); } }
-    .cn-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .cn-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .cn-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; }
     .cn-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .68rem; color: var(--ink-2); }
     .cn-fields input, .cn-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .4rem .5rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .8rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .4rem .5rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .8rem; width: 100%;
     }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .cn-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .cn-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .cn-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .cn-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .cn-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
-    .cn-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .cn-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .cn-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .cn-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .cn-cv-wrap canvas { width: 100%; display: block; }
-    .cn-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .cn-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+    .cn-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .cn-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
     body = """
     <section class="cn-wrap" data-cn-tool>
       <div class="wrap">
-        <p class="cn-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; NUMERICAL PDEs &middot; VON NEUMANN STABILITY</p>
+        <p class="cn-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; NUMERICAL PDEs &middot; VON NEUMANN STABILITY</p>
         <h1 style="margin:0 0 .55rem">Crank–Nicolson vs. Explicit FTCS Stability &amp; Von Neumann Spectral Solver</h1>
         <p class="lede" style="max-width:76ch">Client-side <code>float64</code> solver for <code>&part;T/&part;t = &alpha;&part;&sup2;T/&part;x&sup2;</code> comparing second-order Crank–Nicolson (<code>&theta;=0.5</code>), L<sub>0</sub>-stable Backward Euler (<code>&theta;=1.0</code>), and conditionally stable Explicit FTCS (<code>&theta;=0.0</code>) against exact analytical Fourier series across Fourier numbers <code>Fo &isin; [0.1, 2.5]</code>.</p>
 
@@ -3749,7 +3753,7 @@ def build_tool_heat_equation_cn():
 
         <div class="cn-grid">
           <div class="cn-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Discretization Parameters</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Discretization Parameters</h2>
             <div class="cn-fields">
               <label>Initial Condition T(x, 0)
                 <select id="cn-ic">
@@ -3777,10 +3781,10 @@ def build_tool_heat_equation_cn():
           <div class="cn-card">
             <span id="cn-status-pill" class="of-pill is-warn">EXPLICIT FTCS UNSTABLE</span>
             <dl class="cn-kpis">
-              <div><dt>Crank–Nicolson (L<sub>2</sub> / L<sub>&infin;</sub>)</dt><dd id="cn-out-cn" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Crank–Nicolson (L<sub>2</sub> / L<sub>&infin;</sub>)</dt><dd id="cn-out-cn" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Backward Euler (L<sub>2</sub> / L<sub>&infin;</sub>)</dt><dd id="cn-out-be">—</dd></div>
               <div><dt>Explicit FTCS (L<sub>2</sub> / L<sub>&infin;</sub>)</dt><dd id="cn-out-ftcs">—</dd></div>
-              <div><dt>CN 2-Grid Observed Order</dt><dd id="cn-out-ord" style="color:#6ee7b7">—</dd></div>
+              <div><dt>CN 2-Grid Observed Order</dt><dd id="cn-out-ord" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Nyquist Amplification (&kappa;&Delta;x=&pi;)</dt><dd id="cn-out-spec">—</dd></div>
               <div><dt>Time Integration Grid</dt><dd id="cn-out-grid">—</dd></div>
             </dl>
@@ -3789,7 +3793,7 @@ def build_tool_heat_equation_cn():
               <canvas id="cn-cv" width="680" height="290" role="img" aria-label="Dual numerical PDE verification plot comparing spatial temperature profiles T(x, t_end) on the left and Von Neumann spectral amplification curves |G(kappa dx)| against the |G|=1 stability ceiling on the right"></canvas>
             </div>
 
-            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Convergence Table (booktabs)</h2>
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Convergence Table (booktabs)</h2>
             <pre id="cn-latex" class="cn-pre"></pre>
             <div id="cn-sha" class="cn-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
 
@@ -3833,44 +3837,44 @@ def build_tool_fvm_peclet():
         + """
   <style>
     .fvm-wrap { padding: 4.2rem 0 3.5rem; }
-    .fvm-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .fvm-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .fvm-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .fvm-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .fvm-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .fvm-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .fvm-grid { display: grid; grid-template-columns: minmax(0, 325px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .fvm-grid { grid-template-columns: minmax(0, 1fr); } }
-    .fvm-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .fvm-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .fvm-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; }
     .fvm-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .68rem; color: var(--ink-2); }
     .fvm-fields input, .fvm-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .4rem .5rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .8rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .4rem .5rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .8rem; width: 100%;
     }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .fvm-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .fvm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .fvm-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .fvm-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .fvm-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
-    .fvm-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .fvm-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .fvm-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .fvm-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .fvm-cv-wrap canvas { width: 100%; display: block; }
-    .fvm-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .fvm-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+    .fvm-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .fvm-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
     body = """
     <section class="fvm-wrap" data-fvm-tool>
       <div class="wrap">
-        <p class="fvm-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; FINITE-VOLUME CFD &middot; SCARBOROUGH &amp; TVD SCHEMES</p>
+        <p class="fvm-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; FINITE-VOLUME CFD &middot; SCARBOROUGH &amp; TVD SCHEMES</p>
         <h1 style="margin:0 0 .55rem">1D Convection–Diffusion Finite-Volume Peclet Number &amp; TVD Limiter Laboratory</h1>
         <p class="lede" style="max-width:76ch">Client-side <code>float64</code> finite-volume solver for steady 1D convection–diffusion comparing Central Differencing (CDS), First-Order Upwind (UDS), Patankar Hybrid, and deferred-correction TVD MUSCL limiters against the exact exponential solution across grid Peclet numbers <code>Pe<sub>&Delta;</sub> = F/D</code>.</p>
 
@@ -3883,7 +3887,7 @@ def build_tool_fvm_peclet():
 
         <div class="fvm-grid">
           <div class="fvm-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">FVM Mesh &amp; Advection Inputs</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">FVM Mesh &amp; Advection Inputs</h2>
             <div class="fvm-fields">
               <label>TVD Flux Limiter
                 <select id="fvm-limiter">
@@ -3914,8 +3918,8 @@ def build_tool_fvm_peclet():
               <div><dt>Grid &amp; Global Peclet</dt><dd id="fvm-out-pe">—</dd></div>
               <div><dt>Central Differencing L<sub>2</sub></dt><dd id="fvm-out-cds">—</dd></div>
               <div><dt>First-Order Upwind L<sub>2</sub></dt><dd id="fvm-out-uds">—</dd></div>
-              <div><dt>TVD MUSCL L<sub>2</sub></dt><dd id="fvm-out-tvd" style="color:#6ee7b7">—</dd></div>
-              <div><dt>TVD 2-Grid Order &amp; Gain</dt><dd id="fvm-out-ord" style="color:#6ee7b7">—</dd></div>
+              <div><dt>TVD MUSCL L<sub>2</sub></dt><dd id="fvm-out-tvd" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>TVD 2-Grid Order &amp; Gain</dt><dd id="fvm-out-ord" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Discrete Flux Closure</dt><dd id="fvm-out-flux">—</dd></div>
             </dl>
 
@@ -3923,7 +3927,7 @@ def build_tool_fvm_peclet():
               <canvas id="fvm-cv" width="680" height="290" role="img" aria-label="Dual finite-volume verification chart comparing exact exponential convection-diffusion profile with CDS, UDS, and TVD schemes on the left and L2 error versus cell Peclet number across the Pe=2 Scarborough limit on the right"></canvas>
             </div>
 
-            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Comparison Table (booktabs)</h2>
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Comparison Table (booktabs)</h2>
             <pre id="fvm-latex" class="fvm-pre"></pre>
             <div id="fvm-sha" class="fvm-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
 
@@ -3967,44 +3971,44 @@ def build_tool_stefan_pcm():
         + """
   <style>
     .stf-wrap { padding: 4.2rem 0 3.5rem; }
-    .stf-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .stf-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .stf-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .stf-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .stf-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .stf-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .stf-grid { display: grid; grid-template-columns: minmax(0, 345px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .stf-grid { grid-template-columns: minmax(0, 1fr); } }
-    .stf-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .stf-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .stf-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
     .stf-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .66rem; color: var(--ink-2); }
     .stf-fields input {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .78rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .78rem; width: 100%;
     }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .stf-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .stf-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .stf-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .stf-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .stf-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
-    .stf-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .stf-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .stf-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .stf-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .stf-cv-wrap canvas { width: 100%; display: block; }
-    .stf-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .stf-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+    .stf-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .stf-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
     body = """
     <section class="stf-wrap" data-stf-tool>
       <div class="wrap">
-        <p class="stf-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; PHASE-CHANGE HEAT TRANSFER &middot; NEUMANN–STEFAN</p>
+        <p class="stf-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; PHASE-CHANGE HEAT TRANSFER &middot; NEUMANN–STEFAN</p>
         <h1 style="margin:0 0 .55rem">1D Neumann–Stefan Solid–Liquid Phase-Change Moving-Boundary PCM Solver</h1>
         <p class="lede" style="max-width:76ch">Client-side <code>float64</code> moving-boundary phase-change solver pairing the exact two-phase Neumann–Stefan similarity solution (<code>s(t) = 2&lambda;&radic;(&alpha;<sub>l</sub>t)</code>) against a 96-cell conservative Enthalpy-Method Finite-Volume solver across Stefan numbers <code>Ste<sub>l</sub></code> &amp; <code>Ste<sub>s</sub></code>.</p>
 
@@ -4017,7 +4021,7 @@ def build_tool_stefan_pcm():
 
         <div class="stf-grid">
           <div class="stf-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">PCM Thermophysical Properties</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">PCM Thermophysical Properties</h2>
             <div class="stf-fields">
               <label>Density &rho; (kg/m&sup3;)<input id="stf-rho" type="number" step="20" min="200" max="12000" value="780"></label>
               <label>Latent Heat L<sub>f</sub> (kJ/kg)<input id="stf-lf_kj" type="number" step="5" min="10" max="600" value="165.0"></label>
@@ -4044,11 +4048,11 @@ def build_tool_stefan_pcm():
           <div class="stf-card">
             <span id="stf-status-pill" class="of-pill is-ok">SEMI-INFINITE STEFAN REGIME</span>
             <dl class="stf-kpis">
-              <div><dt>Neumann &lambda; &amp; Liquid Ste<sub>l</sub></dt><dd id="stf-out-lam" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Neumann &lambda; &amp; Liquid Ste<sub>l</sub></dt><dd id="stf-out-lam" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Melt Front s<sub>exact</sub> vs FVM</dt><dd id="stf-out-front">—</dd></div>
               <div><dt>Front Difference &amp; Melt %</dt><dd id="stf-out-diff">—</dd></div>
-              <div><dt>Energy Stored &amp; Latent Share</dt><dd id="stf-out-eng" style="color:#6ee7b7">—</dd></div>
-              <div><dt>First-Law FVM Closure</dt><dd id="stf-out-law" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Energy Stored &amp; Latent Share</dt><dd id="stf-out-eng" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>First-Law FVM Closure</dt><dd id="stf-out-law" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Phase Diffusivities (&alpha;<sub>l</sub>/&alpha;<sub>s</sub>)</dt><dd id="stf-out-alpha">—</dd></div>
             </dl>
 
@@ -4056,7 +4060,7 @@ def build_tool_stefan_pcm():
               <canvas id="stf-cv" width="680" height="290" role="img" aria-label="Dual phase-change verification plot comparing exact Neumann temperature distribution against enthalpy FVM on the left and melt front trajectory s(t) on the right"></canvas>
             </div>
 
-            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Summary (booktabs)</h2>
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Summary (booktabs)</h2>
             <pre id="stf-latex" class="stf-pre"></pre>
             <div id="stf-sha" class="stf-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
 
@@ -4100,44 +4104,44 @@ def build_tool_natural_convection():
         + """
   <style>
     .nc-wrap { padding: 4.2rem 0 3.5rem; }
-    .nc-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .nc-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .nc-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .nc-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .nc-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .nc-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .nc-grid { display: grid; grid-template-columns: minmax(0, 345px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .nc-grid { grid-template-columns: minmax(0, 1fr); } }
-    .nc-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .nc-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .nc-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
     .nc-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .66rem; color: var(--ink-2); }
     .nc-fields input, .nc-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .78rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .78rem; width: 100%;
     }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .nc-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .nc-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .nc-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .nc-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .nc-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
-    .nc-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .nc-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .nc-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .nc-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .nc-cv-wrap canvas { width: 100%; display: block; }
-    .nc-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .nc-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+    .nc-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .nc-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
     body = """
     <section class="nc-wrap" data-nc-tool>
       <div class="wrap">
-        <p class="nc-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; BUOYANCY THERMOPHYSICS &middot; RAYLEIGH–NUSSELT</p>
+        <p class="nc-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; BUOYANCY THERMOPHYSICS &middot; RAYLEIGH–NUSSELT</p>
         <h1 style="margin:0 0 .55rem">Churchill–Chu &amp; Elenbaas Natural Convection Cavity &amp; Fin-Array Solver</h1>
         <p class="lede" style="max-width:76ch">Client-side <code>float64</code> buoyancy solver unifying Churchill–Chu vertical isothermal plates across <code>Ra<sub>H</sub> &isin; [10&sup2;, 10&sup1;&sup2;]</code>, Bar-Cohen–Rohsenow / Elenbaas vertical fin-array channel optimization (pinpointing finite-thickness optimal spacing <code>S<sub>opt</sub></code>), and MacGregor–Emery enclosed fluid cavities.</p>
 
@@ -4150,7 +4154,7 @@ def build_tool_natural_convection():
 
         <div class="nc-grid">
           <div class="nc-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Fluid &amp; Geometric Inputs</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Fluid &amp; Geometric Inputs</h2>
             <div class="nc-fields">
               <label style="grid-column:1/-1">Buoyant Fluid Medium
                 <select id="nc-medium">
@@ -4183,8 +4187,8 @@ def build_tool_natural_convection():
             <span id="nc-status-pill" class="of-pill is-ok">LAMINAR BOUNDARY LAYER</span>
             <dl class="nc-kpis">
               <div><dt>Churchill–Chu Plate Nu / h</dt><dd id="nc-out-cc">—</dd></div>
-              <div><dt>Fin-Array Heat &amp; Resistance</dt><dd id="nc-out-qfin" style="color:#6ee7b7">—</dd></div>
-              <div><dt>Optimal Spacing S<sub>opt</sub> vs BCR</dt><dd id="nc-out-sopt" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Fin-Array Heat &amp; Resistance</dt><dd id="nc-out-qfin" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>Optimal Spacing S<sub>opt</sub> vs BCR</dt><dd id="nc-out-sopt" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Fin Efficiency &eta;<sub>f</sub> &amp; Channels</dt><dd id="nc-out-eta">—</dd></div>
               <div><dt>MacGregor–Emery Cavity</dt><dd id="nc-out-cav">—</dd></div>
               <div><dt>Film Fluid State (T<sub>f</sub>)</dt><dd id="nc-out-fluid">—</dd></div>
@@ -4194,7 +4198,7 @@ def build_tool_natural_convection():
               <canvas id="nc-cv" width="680" height="290" role="img" aria-label="Dual natural convection chart showing log-log Nusselt versus Rayleigh regime map across the Ra = 1e9 transition on the left and Elenbaas fin-array heat dissipation versus channel spacing with optimal spacing markers on the right"></canvas>
             </div>
 
-            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Summary (booktabs)</h2>
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Summary (booktabs)</h2>
             <pre id="nc-latex" class="nc-pre"></pre>
             <div id="nc-sha" class="nc-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
 
@@ -4238,44 +4242,44 @@ def build_tool_lbm_poiseuille():
         + """
   <style>
     .lbm-wrap { padding: 4.2rem 0 3.5rem; }
-    .lbm-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .lbm-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .lbm-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .lbm-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .lbm-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .lbm-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .lbm-grid { display: grid; grid-template-columns: minmax(0, 325px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .lbm-grid { grid-template-columns: minmax(0, 1fr); } }
-    .lbm-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .lbm-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .lbm-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; }
     .lbm-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .68rem; color: var(--ink-2); }
     .lbm-fields input {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .4rem .5rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .8rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .4rem .5rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .8rem; width: 100%;
     }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .lbm-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .lbm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .lbm-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .lbm-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .lbm-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
-    .lbm-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .lbm-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .lbm-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .lbm-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .lbm-cv-wrap canvas { width: 100%; display: block; }
-    .lbm-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .lbm-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+    .lbm-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .lbm-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
     body = """
     <section class="lbm-wrap" data-lbm-tool>
       <div class="wrap">
-        <p class="lbm-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; KINETIC CFD &middot; LATTICE BOLTZMANN D2Q9</p>
+        <p class="lbm-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; KINETIC CFD &middot; LATTICE BOLTZMANN D2Q9</p>
         <h1 style="margin:0 0 .55rem">Incompressible Lattice-Boltzmann D2Q9 BGK/TRT Poiseuille &amp; Knudsen Slip Laboratory</h1>
         <p class="lede" style="max-width:76ch">Client-side <code>float64</code> D2Q9 Guo-forced microchannel solver executing both Single-Relaxation BGK and Ginzburg Two-Relaxation-Time TRT (<code>&Lambda; = 3/16</code>) with halfway bounce-back and Maxwell specular slip against exact continuum Poiseuille flow (<code>C<sub>f</sub>&middot;Re = 24</code>).</p>
 
@@ -4288,7 +4292,7 @@ def build_tool_lbm_poiseuille():
 
         <div class="lbm-grid">
           <div class="lbm-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Lattice Parameters (lu)</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Lattice Parameters (lu)</h2>
             <div class="lbm-fields">
               <label>Channel Height N<sub>y</sub> (lu)<input id="lbm-ny" type="number" step="2" min="12" max="48" value="24"></label>
               <label>Symmetric Relaxation &tau;<sub>+</sub><input id="lbm-tau" type="number" step="0.05" min="0.56" max="1.80" value="1.10"></label>
@@ -4309,11 +4313,11 @@ def build_tool_lbm_poiseuille():
           <div class="lbm-card">
             <span id="lbm-status-pill" class="of-pill is-ok">INCOMPRESSIBLE POISEUILLE VERIFIED</span>
             <dl class="lbm-kpis">
-              <div><dt>D2Q9 TRT L<sub>2</sub> Error (&Lambda;=3/16)</dt><dd id="lbm-out-trt" style="color:#6ee7b7">—</dd></div>
+              <div><dt>D2Q9 TRT L<sub>2</sub> Error (&Lambda;=3/16)</dt><dd id="lbm-out-trt" style="color:var(--px-ok)">—</dd></div>
               <div><dt>D2Q9 BGK L<sub>2</sub> Error</dt><dd id="lbm-out-bgk">—</dd></div>
-              <div><dt>Fanning C<sub>f</sub>&middot;Re (Exact 24)</dt><dd id="lbm-out-cf" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Fanning C<sub>f</sub>&middot;Re (Exact 24)</dt><dd id="lbm-out-cf" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Channel Re<sub>Dh</sub> &amp; Mach</dt><dd id="lbm-out-re">—</dd></div>
-              <div><dt>Mass Conservation &amp; &nu;</dt><dd id="lbm-out-mass" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Mass Conservation &amp; &nu;</dt><dd id="lbm-out-mass" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Centerline Peak u<sub>max</sub></dt><dd id="lbm-out-umax">—</dd></div>
             </dl>
 
@@ -4321,7 +4325,7 @@ def build_tool_lbm_poiseuille():
               <canvas id="lbm-cv" width="680" height="290" role="img" aria-label="Dual Lattice-Boltzmann plot displaying normalized cross-channel Poiseuille velocity profiles comparing exact theory, TRT, and BGK on the left and log10 residual convergence on the right"></canvas>
             </div>
 
-            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Benchmark Table (booktabs)</h2>
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Benchmark Table (booktabs)</h2>
             <pre id="lbm-latex" class="lbm-pre"></pre>
             <div id="lbm-sha" class="lbm-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
 
@@ -4365,47 +4369,47 @@ def build_tool_schrodinger_splitstep():
         + """
   <style>
     .qm-wrap { padding: 4.2rem 0 3.5rem; }
-    .qm-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .qm-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .qm-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .qm-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .qm-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .qm-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .qm-grid { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .qm-grid { grid-template-columns: minmax(0, 1fr); } }
-    .qm-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .qm-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .qm-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .58rem; }
     .qm-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .67rem; color: var(--ink-2); }
     .qm-fields input, .qm-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .78rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .78rem; width: 100%;
     }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .qm-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .qm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .qm-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .qm-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .qm-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
-    .qm-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .78rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .qm-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .65rem; }
+    .qm-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .78rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .qm-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .65rem; }
     .qm-cv-wrap canvas { width: 100%; display: block; }
     .qm-scrub-bar { display: flex; align-items: center; gap: .75rem; margin-bottom: .85rem; flex-wrap: wrap; }
-    .qm-scrub-bar input[type="range"] { flex: 1; min-width: 140px; accent-color: #f4be57; }
+    .qm-scrub-bar input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--px-accent); }
     .qm-scrub-bar span { font-family: var(--font-mono); font-size: .72rem; color: var(--ink-2); font-variant-numeric: tabular-nums; }
-    .qm-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .qm-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+    .qm-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .qm-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>"""
     )
 
     body = """
     <section class="qm-wrap" data-qm-tool>
       <div class="wrap">
-        <p class="qm-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; QUANTUM DYNAMICS &middot; SPLIT-OPERATOR FOURIER PROPAGATOR</p>
+        <p class="qm-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; QUANTUM DYNAMICS &middot; SPLIT-OPERATOR FOURIER PROPAGATOR</p>
         <h1 style="margin:0 0 .55rem">1D Time-Dependent Split-Operator Fourier Schr&ouml;dinger Wavepacket &amp; Tunneling Laboratory</h1>
         <p class="lede" style="max-width:76ch">Client-side <code>float64</code> unitary Strang-split FFT quantum propagator (<code>&#8463; = m = 1</code>) resolving Gaussian wavepacket barrier tunneling, Fabry&ndash;P&eacute;rot double-barrier resonance, exact Landau&ndash;Lifshitz Eckart scattering, and coherent Glauber harmonic oscillator dynamics with unitarity <code>|&#8214;&psi;&#8214;&sup2; &minus; 1| &lt; 10⁻&sup1;&sup3;</code>.</p>
 
@@ -4418,7 +4422,7 @@ def build_tool_schrodinger_splitstep():
 
         <div class="qm-grid">
           <div class="qm-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Hamiltonian &amp; Wavepacket Parameters (a.u.)</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Hamiltonian &amp; Wavepacket Parameters (a.u.)</h2>
             <div class="qm-fields">
               <label style="grid-column:1/-1">Potential Profile V(x)
                 <select id="qm-kind">
@@ -4452,8 +4456,8 @@ def build_tool_schrodinger_splitstep():
           <div class="qm-card">
             <span id="qm-status-pill" class="of-pill is-ok">UNITARY SPLIT-OPERATOR SCATTERING VERIFIED</span>
             <dl class="qm-kpis">
-              <div><dt>Max Unitarity Error |&#8214;&psi;&#8214;&sup2;&minus;1|</dt><dd id="qm-out-norm" style="color:#6ee7b7">—</dd></div>
-              <div><dt>Transmission vs Analytical</dt><dd id="qm-out-trans" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Max Unitarity Error |&#8214;&psi;&#8214;&sup2;&minus;1|</dt><dd id="qm-out-norm" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>Transmission vs Analytical</dt><dd id="qm-out-trans" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Reflected / Well Trapped</dt><dd id="qm-out-refl">—</dd></div>
               <div><dt>Total Energy &#x27E8;H&#x27E9; &amp; Drift</dt><dd id="qm-out-energy">—</dd></div>
               <div><dt>Active Frame Centroid &#x27E8;x&#x27E9;</dt><dd id="qm-out-pos">—</dd></div>
@@ -4469,7 +4473,7 @@ def build_tool_schrodinger_splitstep():
               <span id="qm-scrub-read">t = 0.00</span>
             </div>
 
-            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Observable Summary (booktabs)</h2>
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Observable Summary (booktabs)</h2>
             <pre id="qm-latex" class="qm-pre"></pre>
             <div id="qm-sha" class="qm-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
 
@@ -4489,6 +4493,145 @@ def build_tool_schrodinger_splitstep():
         body,
         title="1D Time-Dependent Split-Operator Fourier Schrödinger Wavepacket & Tunneling Lab | Periastra Workbench",
         description="Client-side float64 unitary Strang-split FFT quantum propagator verifying Gaussian wavepacket barrier tunneling, double-barrier resonance, Eckart scattering, and coherent oscillator Ehrenfest dynamics.",
+        active="workbench",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_shock_tube():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "1D Euler Compressible Gas Dynamics Riemann & Sod Shock-Tube Solver",
+                "path": "workbench/shock-tube-sod.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Client-side float64 exact Rankine-Hugoniot Riemann solver paired with MUSCL-HLLC (van Leer) and Rusanov finite-volume Euler integrators resolving shock waves, contact discontinuities, and rarefaction fans.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-shock-tube.js?v={v("assets/v3/tool-shock-tube.js")}"></script>'
+        + """
+  <style>
+    .sod-wrap { padding: 4.2rem 0 3.5rem; }
+    .sod-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
+    .sod-presets, .sod-var-row { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .sod-var-row { margin: 0 0 .75rem; }
+    .sod-presets button, .sod-var-row button {
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .sod-presets button.is-active, .sod-var-row button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
+    .sod-grid { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 920px) { .sod-grid { grid-template-columns: minmax(0, 1fr); } }
+    .sod-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .sod-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .58rem; }
+    .sod-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .67rem; color: var(--ink-2); }
+    .sod-fields input {
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .78rem; width: 100%;
+    }
+    .of-pill {
+      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
+    }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
+    .sod-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .sod-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .sod-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
+    .sod-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
+    .sod-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .78rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .sod-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .sod-cv-wrap canvas { width: 100%; display: block; }
+    .sod-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .sod-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
+  </style>"""
+    )
+
+    body = """
+    <section class="sod-wrap" data-sod-tool>
+      <div class="wrap">
+        <p class="sod-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; COMPRESSIBLE CFD &middot; EULER RIEMANN SOLVER</p>
+        <h1 style="margin:0 0 .55rem">1D Euler Compressible Gas Dynamics Riemann &amp; Sod Shock-Tube Solver</h1>
+        <p class="lede" style="max-width:76ch">Client-side <code>float64</code> Newton&ndash;Raphson Rankine&ndash;Hugoniot exact Riemann solver paired with second-order MUSCL&ndash;Hancock HLLC (van Leer TVD) and first-order Rusanov conservative finite-volume Euler integrators resolving shocks, contacts, and Prandtl&ndash;Meyer rarefaction fans.</p>
+
+        <div class="sod-presets" role="group" aria-label="Load Riemann shock-tube presets">
+          <button type="button" class="is-active" data-sod-preset="sod">Sod Standard Tube (1978)</button>
+          <button type="button" data-sod-preset="lax">Lax Strong Shock (1954)</button>
+          <button type="button" data-sod-preset="toro_123">Toro Test 2 (Double Rarefaction)</button>
+          <button type="button" data-sod-preset="blast_strong">Toro Blast (100 : 0.01 Ratio)</button>
+        </div>
+
+        <div class="sod-grid">
+          <div class="sod-card">
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Riemann Initial States (x<sub>d</sub> = 0.5)</h2>
+            <div class="sod-fields">
+              <label>Left Density &rho;<sub>L</sub><input id="sod-rho_l" type="number" step="0.05" min="0.05" max="10.0" value="1.0"></label>
+              <label>Right Density &rho;<sub>R</sub><input id="sod-rho_r" type="number" step="0.05" min="0.05" max="10.0" value="0.125"></label>
+              <label>Left Velocity u<sub>L</sub><input id="sod-u_l" type="number" step="0.2" min="-5.0" max="5.0" value="0.0"></label>
+              <label>Right Velocity u<sub>R</sub><input id="sod-u_r" type="number" step="0.2" min="-5.0" max="5.0" value="0.0"></label>
+              <label>Left Pressure p<sub>L</sub><input id="sod-p_l" type="number" step="0.1" min="0.005" max="200.0" value="1.0"></label>
+              <label>Right Pressure p<sub>R</sub><input id="sod-p_r" type="number" step="0.05" min="0.005" max="200.0" value="0.1"></label>
+              <label>Adiabatic Index &gamma;<input id="sod-gamma" type="number" step="0.05" min="1.1" max="1.67" value="1.4"></label>
+              <label>Time Horizon t<sub>end</sub><input id="sod-t_end" type="number" step="0.01" min="0.01" max="0.45" value="0.20"></label>
+              <label>FVM Grid Cells N<sub>x</sub><input id="sod-nx" type="number" step="20" min="100" max="480" value="280"></label>
+              <label>Courant Number CFL<input id="sod-cfl" type="number" step="0.05" min="0.15" max="0.70" value="0.45"></label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="sod-share-url">Copy Shareable URL</button>
+              <button type="button" class="btn" onclick="window.print()">Print / PDF Spec</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="fvm-upwind-peclet.html">FVM Peclet Lab &rarr;</a>
+              <a class="btn" href="cfd-gci.html">Roache 3-Grid GCI &rarr;</a>
+            </div>
+          </div>
+
+          <div class="sod-card">
+            <span id="sod-status-pill" class="of-pill is-ok">CONSERVATIVE RIEMANN SHOCK-TUBE VERIFIED</span>
+            <dl class="sod-kpis">
+              <div><dt>Exact Star State (p*, u*)</dt><dd id="sod-out-star" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>MUSCL-HLLC Rel. L<sub>1</sub>(&rho;)</dt><dd id="sod-out-hllc" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>Rusanov Rel. L<sub>1</sub>(&rho;)</dt><dd id="sod-out-rus">—</dd></div>
+              <div><dt>Max Flux Conservation Residual</dt><dd id="sod-out-cons" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>Outer Wave Speeds (S<sub>L</sub>, S<sub>R</sub>)</dt><dd id="sod-out-waves">—</dd></div>
+              <div><dt>Contact Densities (&rho;*<sub>L</sub> / &rho;*<sub>R</sub>)</dt><dd id="sod-out-rho">—</dd></div>
+            </dl>
+
+            <div class="sod-var-row" role="group" aria-label="Select secondary field for right plot">
+              <button type="button" class="is-active" data-sod-var="p">Right Plot: Pressure p(x)</button>
+              <button type="button" data-sod-var="u">Right Plot: Velocity u(x)</button>
+              <button type="button" data-sod-var="M">Right Plot: Mach M(x)</button>
+            </div>
+
+            <div class="sod-cv-wrap">
+              <canvas id="sod-cv" width="680" height="290" role="img" aria-label="Dual compressible Euler shock-tube plot displaying density rho(x) comparing exact Riemann, MUSCL-HLLC, and Rusanov solutions on the left and pressure, velocity, or Mach number on the right"></canvas>
+            </div>
+
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Benchmark Table (booktabs)</h2>
+            <pre id="sod-latex" class="sod-pre"></pre>
+            <div id="sod-sha" class="sod-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
+
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="sod-copy-latex">Copy LaTeX Table</button>
+              <button type="button" class="btn" id="sod-dl-csv">Download Shock-Tube CSV</button>
+              <button type="button" class="btn" id="sod-dl-json">Export Verification JSON</button>
+              <a class="btn" href="../diligence.html#receipt-verifier">Verify Certificate &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/shock-tube-sod.html",
+        body,
+        title="1D Euler Compressible Gas Dynamics Riemann & Sod Shock-Tube Solver | Periastra Workbench",
+        description="Client-side float64 exact Rankine-Hugoniot Riemann solver paired with MUSCL-HLLC (van Leer) and Rusanov conservative Euler integrators resolving shocks, contacts, and rarefaction waves.",
         active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,

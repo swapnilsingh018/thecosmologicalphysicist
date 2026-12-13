@@ -35,11 +35,11 @@
   <link rel="preload" href="../assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/v3/site.css?v=f83d684c" as="style">
-  <link rel="preload" href="../assets/v3/cinema.css?v=c688b3c7" as="style">
+  <link rel="preload" href="../assets/v3/cinema.css?v=68b3f381" as="style">
   <link rel="stylesheet" href="../assets/v3/site.css?v=f83d684c">
   <link rel="stylesheet" href="../assets/v3/kinetics.css?v=de326d41">
   <link rel="stylesheet" href="../assets/v3/upgrades.css?v=0f1e9ff9">
-  <link rel="stylesheet" href="../assets/v3/cinema.css?v=c688b3c7">
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=68b3f381">
   <script defer src="../assets/v3/site.js?v=e0a1c94a"></script>
   <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
   <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
@@ -48,35 +48,35 @@
   <script defer src="../assets/v3/tool-ev-4c-runaway.js?v=5c05b626"></script>
   <style>
     .ev-wrap { padding: 4.2rem 0 3.5rem; }
-    .ev-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .ev-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .ev-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .ev-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .ev-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .ev-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .ev-grid { display: grid; grid-template-columns: minmax(0, 345px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .ev-grid { grid-template-columns: minmax(0, 1fr); } }
-    .ev-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .ev-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .ev-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .62rem .72rem; }
     .ev-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
     .ev-fields input, .ev-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .8rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .8rem; width: 100%;
     }
     .ev-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .ev-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .ev-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .ev-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .ev-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); text-transform: uppercase; }
-    .ev-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .ev-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .ev-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .ev-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; }
     .ev-cv-wrap canvas { width: 100%; display: block; }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .8rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
   </style>
 </head>
 <body>
@@ -93,7 +93,7 @@
   <main id="main">
     <section class="ev-wrap" data-ev-tool>
       <div class="wrap">
-        <p class="ev-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · AUTOMOTIVE EV · ECM + ARRHENIUS SEI</p>
+        <p class="ev-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · AUTOMOTIVE EV · ECM + ARRHENIUS SEI</p>
         <h1 style="margin:0 0 .55rem">EV 21700 4C Fast-Charge &amp; Arrhenius SEI Runaway Simulator</h1>
         <p class="lede" style="max-width:74ch">Couples temperature-dependent cell impedance <code>R_0(T)</code>, First-Law lumped 21700 heat balance, and <strong>Hatchard/Kim Arrhenius SEI decomposition kinetics</strong> in browser <code>float64</code>. Compare Periastra closed-loop thermal derating against uncontrolled 5C charging or aged high-impedance cells approaching exothermic runaway.</p>
 
@@ -106,7 +106,7 @@
 
         <div class="ev-grid">
           <div class="ev-card">
-            <h2 style="font-size:1rem;margin:0 0 .85rem;color:#fbf5eb">21700 Cell &amp; Cooling Inputs</h2>
+            <h2 style="font-size:1rem;margin:0 0 .85rem;color:var(--px-ink)">21700 Cell &amp; Cooling Inputs</h2>
             <div class="ev-fields">
               <label>Cell Capacity (Ah)<input id="ev-cap" type="number" step="0.1" min="1" max="10" value="5.0"></label>
               <label>Charge C-Rate<input id="ev-crate" type="number" step="0.2" min="0.5" max="7" value="4.0"></label>

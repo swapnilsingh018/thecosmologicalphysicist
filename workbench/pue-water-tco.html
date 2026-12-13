@@ -35,11 +35,11 @@
   <link rel="preload" href="../assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/v3/site.css?v=f83d684c" as="style">
-  <link rel="preload" href="../assets/v3/cinema.css?v=c688b3c7" as="style">
+  <link rel="preload" href="../assets/v3/cinema.css?v=68b3f381" as="style">
   <link rel="stylesheet" href="../assets/v3/site.css?v=f83d684c">
   <link rel="stylesheet" href="../assets/v3/kinetics.css?v=de326d41">
   <link rel="stylesheet" href="../assets/v3/upgrades.css?v=0f1e9ff9">
-  <link rel="stylesheet" href="../assets/v3/cinema.css?v=c688b3c7">
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=68b3f381">
   <script defer src="../assets/v3/site.js?v=e0a1c94a"></script>
   <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
   <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
@@ -48,19 +48,19 @@
   <script defer src="../assets/v3/tool-pue-water-tco.js?v=bde9fed5"></script>
   <style>
     .tco-wrap { padding: 4.2rem 0 3.5rem; }
-    .tco-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .tco-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .tco-grid { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-top: 1.15rem; }
     @media (max-width: 920px) { .tco-grid { grid-template-columns: minmax(0, 1fr); } }
-    .tco-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .tco-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .tco-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .62rem; }
     .tco-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); }
-    .tco-fields input, .tco-fields select { background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem; color: #fbf5eb; font-family: var(--font-mono); font-size: .82rem; width: 100%; }
+    .tco-fields input, .tco-fields select { background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem; color: var(--px-ink); font-family: var(--font-mono); font-size: .82rem; width: 100%; }
     .tco-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .tco-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .tco-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .tco-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .tco-kpis dt { font-family: var(--font-mono); font-size: .6rem; color: var(--ink-3); text-transform: uppercase; }
-    .tco-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .tco-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .tco-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .tco-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; }
     .tco-cv-wrap canvas { width: 100%; display: block; }
   </style>
 </head>
@@ -78,13 +78,13 @@
   <main id="main">
     <section class="tco-wrap" data-tco-tool>
       <div class="wrap">
-        <p class="tco-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · GLOBAL TCO, WUE &amp; CARBON · 8 CLIMATES</p>
+        <p class="tco-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · GLOBAL TCO, WUE &amp; CARBON · 8 CLIMATES</p>
         <h1 style="margin:0 0 .55rem">Global AI Data-Center PUE, WUE &amp; Carbon TCO Comparator</h1>
         <p class="lede" style="max-width:76ch">Compare 5-year total cost of ownership (CapEx + electricity + evaporative water + carbon price) for legacy air-cooled chillers vs. high-temperature direct liquid cooling across <strong>8 global climate &amp; grid-carbon hubs</strong>. Planning-level modelled comparator (<code>physical_facility_validated: false</code>).</p>
 
         <div class="tco-grid">
           <div class="tco-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Cluster &amp; Economic Inputs</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Cluster &amp; Economic Inputs</h2>
             <div class="tco-fields">
               <label>Region / Grid Hub
                 <select id="tco-hub">
@@ -116,9 +116,9 @@
 
           <div class="tco-card">
             <dl class="tco-kpis">
-              <div><dt>PUE (DLC vs Air)</dt><dd id="tco-out-pue" style="color:#6ee7b7">—</dd></div>
+              <div><dt>PUE (DLC vs Air)</dt><dd id="tco-out-pue" style="color:var(--px-ok)">—</dd></div>
               <div><dt>WUE (DLC vs Air)</dt><dd id="tco-out-wue">—</dd></div>
-              <div><dt>5-Yr Net TCO Advantage</dt><dd id="tco-out-sav" style="color:#6ee7b7">—</dd></div>
+              <div><dt>5-Yr Net TCO Advantage</dt><dd id="tco-out-sav" style="color:var(--px-ok)">—</dd></div>
               <div><dt>CapEx Premium Payback</dt><dd id="tco-out-payback">—</dd></div>
               <div><dt>5-Yr Water Avoided</dt><dd id="tco-out-water">—</dd></div>
               <div><dt>5-Yr Scope 2 CO₂ Avoided</dt><dd id="tco-out-co2">—</dd></div>

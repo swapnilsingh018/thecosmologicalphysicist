@@ -35,11 +35,11 @@
   <link rel="preload" href="../assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/v3/site.css?v=f83d684c" as="style">
-  <link rel="preload" href="../assets/v3/cinema.css?v=c688b3c7" as="style">
+  <link rel="preload" href="../assets/v3/cinema.css?v=68b3f381" as="style">
   <link rel="stylesheet" href="../assets/v3/site.css?v=f83d684c">
   <link rel="stylesheet" href="../assets/v3/kinetics.css?v=de326d41">
   <link rel="stylesheet" href="../assets/v3/upgrades.css?v=0f1e9ff9">
-  <link rel="stylesheet" href="../assets/v3/cinema.css?v=c688b3c7">
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=68b3f381">
   <script defer src="../assets/v3/site.js?v=e0a1c94a"></script>
   <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
   <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
@@ -48,28 +48,28 @@
   <script defer src="../assets/v3/tool-kepler-symplectic.js?v=a828c90a"></script>
   <style>
     .kp-wrap { padding: 4.2rem 0 3.5rem; }
-    .kp-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .kp-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .kp-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .kp-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .kp-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .kp-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .kp-grid { display: grid; grid-template-columns: minmax(0, 325px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .kp-grid { grid-template-columns: minmax(0, 1fr); } }
-    .kp-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .kp-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .kp-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .62rem .72rem; }
     .kp-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
     .kp-fields input, .kp-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .8rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .8rem; width: 100%;
     }
     .kp-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .kp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .kp-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .kp-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .kp-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); text-transform: uppercase; }
-    .kp-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .kp-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; }
+    .kp-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .kp-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; }
     .kp-cv-wrap canvas { width: 100%; display: block; }
   </style>
 </head>
@@ -87,7 +87,7 @@
   <main id="main">
     <section class="kp-wrap" data-kepler-tool>
       <div class="wrap">
-        <p class="kp-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · AEROSPACE &amp; HAMILTONIAN MECHANICS · SYMPLECTIC VERIFIER</p>
+        <p class="kp-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · AEROSPACE &amp; HAMILTONIAN MECHANICS · SYMPLECTIC VERIFIER</p>
         <h1 style="margin:0 0 .55rem">Multi-Orbit Symplectic vs. Euler / RK4 Kepler Propagator</h1>
         <p class="lede" style="max-width:74ch">Demonstrates why structure-preserving geometric integrators are mandatory for long-horizon astrodynamics and RLVR orbital environments. Compares <strong>St&ouml;rmer–Verlet Symplectic</strong> (exact <code>&lt; 10⁻¹⁴</code> angular momentum conservation &amp; zero secular energy drift) against Explicit Euler and classic RK4 across eccentric orbits live in browser <code>float64</code>.</p>
 
@@ -100,7 +100,7 @@
 
         <div class="kp-grid">
           <div class="kp-card">
-            <h2 style="font-size:1rem;margin:0 0 .85rem;color:#fbf5eb">Orbital &amp; Integrator Parameters</h2>
+            <h2 style="font-size:1rem;margin:0 0 .85rem;color:var(--px-ink)">Orbital &amp; Integrator Parameters</h2>
             <div class="kp-fields">
               <label>Eccentricity e<input id="kep-ecc" type="number" step="0.02" min="0" max="0.86" value="0.72"></label>
               <label>Orbit Count<input id="kep-orbits" type="number" step="5" min="5" max="250" value="40"></label>
@@ -120,10 +120,10 @@
 
           <div class="kp-card">
             <dl class="kp-kpis">
-              <div><dt>Symplectic Max |ΔE/E₀|</dt><dd id="kep-out-syme" style="color:#6ee7b7">—</dd></div>
-              <div><dt>Symplectic Max |ΔL/L₀|</dt><dd id="kep-out-syml" style="color:#6ee7b7">—</dd></div>
-              <div><dt>Baseline Max |ΔE/E₀|</dt><dd id="kep-out-basee" style="color:#fca5a5">—</dd></div>
-              <div><dt>Baseline Max |ΔL/L₀|</dt><dd id="kep-out-basel" style="color:#fca5a5">—</dd></div>
+              <div><dt>Symplectic Max |ΔE/E₀|</dt><dd id="kep-out-syme" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>Symplectic Max |ΔL/L₀|</dt><dd id="kep-out-syml" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>Baseline Max |ΔE/E₀|</dt><dd id="kep-out-basee" style="color:var(--px-warn)">—</dd></div>
+              <div><dt>Baseline Max |ΔL/L₀|</dt><dd id="kep-out-basel" style="color:var(--px-warn)">—</dd></div>
               <div><dt>Drift Advantage</dt><dd id="kep-out-ratio">—</dd></div>
               <div><dt>Executed Steps</dt><dd id="kep-out-steps">—</dd></div>
             </dl>

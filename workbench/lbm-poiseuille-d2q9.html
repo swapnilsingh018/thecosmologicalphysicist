@@ -35,11 +35,11 @@
   <link rel="preload" href="../assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/v3/site.css?v=f83d684c" as="style">
-  <link rel="preload" href="../assets/v3/cinema.css?v=c688b3c7" as="style">
+  <link rel="preload" href="../assets/v3/cinema.css?v=68b3f381" as="style">
   <link rel="stylesheet" href="../assets/v3/site.css?v=f83d684c">
   <link rel="stylesheet" href="../assets/v3/kinetics.css?v=de326d41">
   <link rel="stylesheet" href="../assets/v3/upgrades.css?v=0f1e9ff9">
-  <link rel="stylesheet" href="../assets/v3/cinema.css?v=c688b3c7">
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=68b3f381">
   <script defer src="../assets/v3/site.js?v=e0a1c94a"></script>
   <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
   <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
@@ -48,37 +48,37 @@
   <script defer src="../assets/v3/tool-lbm-poiseuille.js?v=01f989cd"></script>
   <style>
     .lbm-wrap { padding: 4.2rem 0 3.5rem; }
-    .lbm-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .lbm-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .lbm-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .lbm-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .lbm-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .lbm-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .lbm-grid { display: grid; grid-template-columns: minmax(0, 325px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .lbm-grid { grid-template-columns: minmax(0, 1fr); } }
-    .lbm-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .lbm-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .lbm-fields { display: grid; grid-template-columns: minmax(0, 1fr); gap: .6rem; }
     .lbm-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .68rem; color: var(--ink-2); }
     .lbm-fields input {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .4rem .5rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .8rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .4rem .5rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .8rem; width: 100%;
     }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .lbm-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .lbm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .lbm-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .lbm-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .lbm-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
-    .lbm-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .lbm-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .lbm-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .lbm-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
     .lbm-cv-wrap canvas { width: 100%; display: block; }
-    .lbm-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .lbm-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+    .lbm-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .lbm-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
   </style>
 </head>
 <body>
@@ -95,7 +95,7 @@
   <main id="main">
     <section class="lbm-wrap" data-lbm-tool>
       <div class="wrap">
-        <p class="lbm-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; KINETIC CFD &middot; LATTICE BOLTZMANN D2Q9</p>
+        <p class="lbm-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; KINETIC CFD &middot; LATTICE BOLTZMANN D2Q9</p>
         <h1 style="margin:0 0 .55rem">Incompressible Lattice-Boltzmann D2Q9 BGK/TRT Poiseuille &amp; Knudsen Slip Laboratory</h1>
         <p class="lede" style="max-width:76ch">Client-side <code>float64</code> D2Q9 Guo-forced microchannel solver executing both Single-Relaxation BGK and Ginzburg Two-Relaxation-Time TRT (<code>&Lambda; = 3/16</code>) with halfway bounce-back and Maxwell specular slip against exact continuum Poiseuille flow (<code>C<sub>f</sub>&middot;Re = 24</code>).</p>
 
@@ -108,7 +108,7 @@
 
         <div class="lbm-grid">
           <div class="lbm-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Lattice Parameters (lu)</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Lattice Parameters (lu)</h2>
             <div class="lbm-fields">
               <label>Channel Height N<sub>y</sub> (lu)<input id="lbm-ny" type="number" step="2" min="12" max="48" value="24"></label>
               <label>Symmetric Relaxation &tau;<sub>+</sub><input id="lbm-tau" type="number" step="0.05" min="0.56" max="1.80" value="1.10"></label>
@@ -129,11 +129,11 @@
           <div class="lbm-card">
             <span id="lbm-status-pill" class="of-pill is-ok">INCOMPRESSIBLE POISEUILLE VERIFIED</span>
             <dl class="lbm-kpis">
-              <div><dt>D2Q9 TRT L<sub>2</sub> Error (&Lambda;=3/16)</dt><dd id="lbm-out-trt" style="color:#6ee7b7">—</dd></div>
+              <div><dt>D2Q9 TRT L<sub>2</sub> Error (&Lambda;=3/16)</dt><dd id="lbm-out-trt" style="color:var(--px-ok)">—</dd></div>
               <div><dt>D2Q9 BGK L<sub>2</sub> Error</dt><dd id="lbm-out-bgk">—</dd></div>
-              <div><dt>Fanning C<sub>f</sub>&middot;Re (Exact 24)</dt><dd id="lbm-out-cf" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Fanning C<sub>f</sub>&middot;Re (Exact 24)</dt><dd id="lbm-out-cf" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Channel Re<sub>Dh</sub> &amp; Mach</dt><dd id="lbm-out-re">—</dd></div>
-              <div><dt>Mass Conservation &amp; &nu;</dt><dd id="lbm-out-mass" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Mass Conservation &amp; &nu;</dt><dd id="lbm-out-mass" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Centerline Peak u<sub>max</sub></dt><dd id="lbm-out-umax">—</dd></div>
             </dl>
 
@@ -141,7 +141,7 @@
               <canvas id="lbm-cv" width="680" height="290" role="img" aria-label="Dual Lattice-Boltzmann plot displaying normalized cross-channel Poiseuille velocity profiles comparing exact theory, TRT, and BGK on the left and log10 residual convergence on the right"></canvas>
             </div>
 
-            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Benchmark Table (booktabs)</h2>
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Benchmark Table (booktabs)</h2>
             <pre id="lbm-latex" class="lbm-pre"></pre>
             <div id="lbm-sha" class="lbm-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
 

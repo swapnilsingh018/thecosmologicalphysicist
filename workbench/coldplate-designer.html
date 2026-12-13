@@ -35,11 +35,11 @@
   <link rel="preload" href="../assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/v3/site.css?v=f83d684c" as="style">
-  <link rel="preload" href="../assets/v3/cinema.css?v=c688b3c7" as="style">
+  <link rel="preload" href="../assets/v3/cinema.css?v=68b3f381" as="style">
   <link rel="stylesheet" href="../assets/v3/site.css?v=f83d684c">
   <link rel="stylesheet" href="../assets/v3/kinetics.css?v=de326d41">
   <link rel="stylesheet" href="../assets/v3/upgrades.css?v=0f1e9ff9">
-  <link rel="stylesheet" href="../assets/v3/cinema.css?v=c688b3c7">
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=68b3f381">
   <script defer src="../assets/v3/site.js?v=e0a1c94a"></script>
   <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
   <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
@@ -48,32 +48,32 @@
   <script defer src="../assets/v3/tool-coldplate-designer.js?v=b49a97fc"></script>
   <style>
     .cp-wrap { padding: 4.2rem 0 3.5rem; }
-    .cp-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .cp-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .cp-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .cp-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .cp-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .cp-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .cp-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .cp-grid { grid-template-columns: minmax(0, 1fr); } }
-    .cp-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .cp-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .cp-sliders { display: flex; flex-direction: column; gap: .55rem; margin-bottom: .9rem; }
     .cp-sliders label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); }
     .cp-sliders .cp-srow { display: flex; justify-content: space-between; }
-    .cp-sliders input[type=range] { width: 100%; accent-color: #d49b54; }
+    .cp-sliders input[type=range] { width: 100%; accent-color: var(--px-accent-soft); }
     .cp-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem .72rem; }
     .cp-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
     .cp-fields input, .cp-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .8rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .8rem; width: 100%;
     }
     .cp-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .cp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .cp-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .52rem .65rem; }
+    .cp-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .52rem .65rem; }
     .cp-kpis dt { font-family: var(--font-mono); font-size: .62rem; color: var(--ink-3); text-transform: uppercase; }
-    .cp-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .88rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .cp-svg-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .4rem; margin-bottom: .95rem; }
+    .cp-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .88rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .cp-svg-wrap { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 9px; padding: .4rem; margin-bottom: .95rem; }
     .cp-svg-wrap svg { width: 100%; height: auto; display: block; }
     .cp-bars { display: flex; flex-direction: column; gap: .52rem; }
     .cp-bar-head { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); margin-bottom: .22rem; }
@@ -95,7 +95,7 @@
   <main id="main">
     <section class="cp-wrap" data-cp-tool>
       <div class="wrap">
-        <p class="cp-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · SHAH–LONDON (1978) · PARAMETRIC 2D CAD</p>
+        <p class="cp-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · SHAH–LONDON (1978) · PARAMETRIC 2D CAD</p>
         <h1 style="margin:0 0 .55rem">Microchannel Cold-Plate Designer + Parametric 2D CAD SVG</h1>
         <p class="lede" style="max-width:74ch">Exact browser <code>float64</code> solver computing 2-pass self-consistent coolant properties, rectangular-duct Shah–London <code>Po(&alpha;)</code> &amp; <code>Nu(&alpha;)</code> (or Gnielinski turbulent transition), 1D copper/silicon fin efficiency <code>&eta;_f = tanh(mH)/(mH)</code>, junction thermal resistance breakdown, and hydraulic pressure drop — paired with a live scaled 2D CAD cross-section SVG.</p>
 
@@ -108,7 +108,7 @@
 
         <div class="cp-grid">
           <div class="cp-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Microchannel Geometry &amp; Flow</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Microchannel Geometry &amp; Flow</h2>
             <div class="cp-sliders">
               <label><span class="cp-srow"><span>Channel Width w_ch</span><strong id="cp-v-wch">350 μm</strong></span>
                 <input id="cp-wch" type="range" min="40" max="1200" step="10" value="350">
@@ -162,10 +162,10 @@
           <div class="cp-card">
             <dl class="cp-kpis">
               <div><dt>Area R_th″</dt><dd id="cp-out-rth">—</dd></div>
-              <div><dt>Peak Junction T_j</dt><dd id="cp-out-tj" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Peak Junction T_j</dt><dd id="cp-out-tj" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Pressure Drop &Delta;P</dt><dd id="cp-out-dp">—</dd></div>
               <div><dt>Channel Re</dt><dd id="cp-out-re">—</dd></div>
-              <div><dt>Nu &amp; Fin &eta;_f</dt><dd id="cp-out-nu" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Nu &amp; Fin &eta;_f</dt><dd id="cp-out-nu" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Pump Power &amp; N_ch</dt><dd id="cp-out-pump">—</dd></div>
             </dl>
 
@@ -173,7 +173,7 @@
               <svg id="cp-svg" viewBox="0 0 680 290" role="img" aria-label="Parametric 2D cross-section CAD drawing of microchannel cold plate fins, coolant channels, baseplate, and die heat source"></svg>
             </div>
 
-            <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .55rem">Thermal Resistance Waterfall (mK/W &amp; Share)</h3>
+            <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .55rem">Thermal Resistance Waterfall (mK/W &amp; Share)</h3>
             <div id="cp-r-bars" class="cp-bars"></div>
           </div>
         </div>

@@ -35,11 +35,11 @@
   <link rel="preload" href="../assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/v3/site.css?v=f83d684c" as="style">
-  <link rel="preload" href="../assets/v3/cinema.css?v=c688b3c7" as="style">
+  <link rel="preload" href="../assets/v3/cinema.css?v=68b3f381" as="style">
   <link rel="stylesheet" href="../assets/v3/site.css?v=f83d684c">
   <link rel="stylesheet" href="../assets/v3/kinetics.css?v=de326d41">
   <link rel="stylesheet" href="../assets/v3/upgrades.css?v=0f1e9ff9">
-  <link rel="stylesheet" href="../assets/v3/cinema.css?v=c688b3c7">
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=68b3f381">
   <script defer src="../assets/v3/site.js?v=e0a1c94a"></script>
   <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
   <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
@@ -48,37 +48,37 @@
   <script defer src="../assets/v3/tool-openfoam-log.js?v=0876c02b"></script>
   <style>
     .of-wrap { padding: 4.2rem 0 3.5rem; }
-    .of-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .of-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .of-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
     .of-presets button, .of-pills button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .of-presets button.is-active, .of-pills button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .of-presets button.is-active, .of-pills button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .of-grid { display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 900px) { .of-grid { grid-template-columns: minmax(0, 1fr); } }
-    .of-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.1rem 1.2rem; min-width: 0; }
+    .of-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.1rem 1.2rem; min-width: 0; }
     .of-drop {
-      border: 1.5px dashed rgba(212, 155, 84, .42); border-radius: 10px; padding: 1.2rem 1rem; text-align: center;
-      background: #090807; transition: border-color .16s, background .16s; margin-bottom: .9rem;
+      border: 1.5px dashed var(--px-line-strong); border-radius: 10px; padding: 1.2rem 1rem; text-align: center;
+      background: var(--px-input); transition: border-color .16s, background .16s; margin-bottom: .9rem;
     }
-    .of-drop.is-drag { border-color: #6ee7b7; background: rgba(87, 191, 161, .09); }
+    .of-drop.is-drag { border-color: var(--px-ok); background: rgba(87, 191, 161, .09); }
     .of-drop p { margin: 0 0 .55rem; font-size: .84rem; color: var(--ink-2); }
     .of-drop input[type=file] { max-width: 100%; font-family: var(--font-mono); font-size: .72rem; color: var(--ink-2); }
-    .of-fname { font-family: var(--font-mono); font-size: .7rem; color: #6ee7b7; margin: .45rem 0 0; word-break: break-word; }
+    .of-fname { font-family: var(--font-mono); font-size: .7rem; color: var(--px-ok); margin: .45rem 0 0; word-break: break-word; }
     .of-pill {
       display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .8rem;
     }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
     .of-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .of-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .of-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .52rem .65rem; }
+    .of-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .52rem .65rem; }
     .of-kpis dt { font-family: var(--font-mono); font-size: .63rem; color: var(--ink-3); text-transform: uppercase; }
-    .of-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .9rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .of-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .9rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
     .of-pills { display: flex; flex-wrap: wrap; gap: .4rem; margin-bottom: .75rem; }
-    .of-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .95rem; }
+    .of-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .95rem; }
     .of-cv-wrap canvas { width: 100%; display: block; }
     .of-advice { margin: .45rem 0 0; padding-left: 1.15rem; color: var(--ink-2); font-size: .85rem; line-height: 1.55; }
     .of-advice li { margin-bottom: .4rem; }
@@ -98,7 +98,7 @@
   <main id="main">
     <section class="of-wrap" data-of-log-tool>
       <div class="wrap">
-        <p class="of-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · OPENFOAM · ZERO-UPLOAD PARSER</p>
+        <p class="of-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · OPENFOAM · ZERO-UPLOAD PARSER</p>
         <h1 style="margin:0 0 .55rem">OpenFOAM Residual &amp; Convergence Log Analyzer</h1>
         <p class="lede" style="max-width:74ch">Drop any raw <code>log.simpleFoam</code>, <code>log.pimpleFoam</code>, or <code>log.chtMultiRegionFoam</code> file directly into your browser. Parses Initial/Final residuals and global continuity errors 100% locally via <code>FileReader</code>, detects pressure–velocity oscillations or stalled plateaus, recommends <code>fvSolution</code> fixes, and exports vector SVG + JSON diagnostic records.</p>
 
@@ -110,7 +110,7 @@
 
         <div class="of-grid">
           <div class="of-card">
-            <h2 style="font-size:1rem;margin:0 0 .75rem;color:#fbf5eb">Local Log Dropzone (Air-Gapped)</h2>
+            <h2 style="font-size:1rem;margin:0 0 .75rem;color:var(--px-ink)">Local Log Dropzone (Air-Gapped)</h2>
             <div id="of-drop" class="of-drop">
               <p>Select a local OpenFOAM solver log file for client-side evaluation.</p>
               <label for="of-file" class="sr-only">Choose local OpenFOAM log file</label>
@@ -120,7 +120,7 @@
 
             <div id="of-status-badge" class="of-pill is-ok">CONVERGED · RESIDUALS &lt; 1e-4</div>
 
-            <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:.4rem 0 .25rem">Diagnostic &amp; fvSolution Guidance</h3>
+            <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:.4rem 0 .25rem">Diagnostic &amp; fvSolution Guidance</h3>
             <ul id="of-advice" class="of-advice"></ul>
 
             <div class="actions" style="margin-top:1.05rem">
@@ -137,11 +137,11 @@
             <dl class="of-kpis">
               <div><dt>Solved Fields</dt><dd id="of-out-fields">—</dd></div>
               <div><dt>Parsed Lines</dt><dd id="of-out-lines">—</dd></div>
-              <div><dt>Worst Final Init</dt><dd id="of-out-worst" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Worst Final Init</dt><dd id="of-out-worst" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Max Global Cont.</dt><dd id="of-out-cont">—</dd></div>
             </dl>
 
-            <h2 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .45rem">Toggle Plotted Fields</h2>
+            <h2 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .45rem">Toggle Plotted Fields</h2>
             <div id="of-field-pills" class="of-pills" role="group" aria-label="Toggle solved fields on residual chart"></div>
 
             <div class="of-cv-wrap">

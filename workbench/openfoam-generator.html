@@ -35,11 +35,11 @@
   <link rel="preload" href="../assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/v3/site.css?v=f83d684c" as="style">
-  <link rel="preload" href="../assets/v3/cinema.css?v=c688b3c7" as="style">
+  <link rel="preload" href="../assets/v3/cinema.css?v=68b3f381" as="style">
   <link rel="stylesheet" href="../assets/v3/site.css?v=f83d684c">
   <link rel="stylesheet" href="../assets/v3/kinetics.css?v=de326d41">
   <link rel="stylesheet" href="../assets/v3/upgrades.css?v=0f1e9ff9">
-  <link rel="stylesheet" href="../assets/v3/cinema.css?v=c688b3c7">
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=68b3f381">
   <script defer src="../assets/v3/site.js?v=e0a1c94a"></script>
   <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
   <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
@@ -48,30 +48,30 @@
   <script defer src="../assets/v3/tool-openfoam-gen.js?v=e9ce320c"></script>
   <style>
     .og-wrap { padding: 4.2rem 0 3.5rem; }
-    .og-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .og-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .og-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 1.25rem; align-items: start; margin-top: 1.25rem; }
     @media (max-width: 920px) { .og-grid { grid-template-columns: minmax(0, 1fr); } }
-    .og-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .og-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .og-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem .75rem; }
     .og-fields label { display: flex; flex-direction: column; gap: .24rem; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); }
     .og-fields input, .og-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .44rem .55rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .82rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .44rem .55rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .82rem; width: 100%;
     }
     .og-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .5rem; margin-bottom: .95rem; }
     @media (max-width: 780px) { .og-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .og-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .6rem; }
+    .og-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .6rem; }
     .og-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); text-transform: uppercase; }
-    .og-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .og-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
     .og-tabs { display: flex; flex-wrap: wrap; gap: .38rem; margin-bottom: .75rem; }
     .og-tabs button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .24); border-radius: 6px; padding: .35rem .6rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 6px; padding: .35rem .6rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .68rem; cursor: pointer;
     }
-    .og-tabs button.is-active { background: rgba(212, 155, 84, .22); border-color: #f4be57; color: #fff5dc; }
+    .og-tabs button.is-active { background: var(--px-line); border-color: var(--px-accent); color: var(--px-ink); }
     .og-pre {
-      background: #080706; border: 1px solid rgba(87, 191, 161, .3); border-radius: 8px; padding: .85rem .95rem;
-      font-family: var(--font-mono); font-size: .74rem; line-height: 1.52; color: #d8f5eb; overflow-x: auto; margin: 0;
+      background: var(--px-input); border: 1px solid rgba(87, 191, 161, .3); border-radius: 8px; padding: .85rem .95rem;
+      font-family: var(--font-mono); font-size: .74rem; line-height: 1.52; color: var(--px-ink); overflow-x: auto; margin: 0;
       min-height: 290px; white-space: pre;
     }
   </style>
@@ -90,13 +90,13 @@
   <main id="main">
     <section class="og-wrap" data-of-gen-tool>
       <div class="wrap">
-        <p class="og-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · OPENFOAM v2406 · PURE-JS PKZIP BUILDER</p>
+        <p class="og-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · OPENFOAM v2406 · PURE-JS PKZIP BUILDER</p>
         <h1 style="margin:0 0 .55rem">Browser-Side OpenFOAM <code>chtMultiRegionFoam</code> ZIP Generator</h1>
         <p class="lede" style="max-width:74ch">Enter microchannel cold-plate dimensions, working coolant (<code>PG25</code> or <code>DI Water</code>), heat load, and flow rate. Computes live <code>float64</code> inlet velocity, hydraulic diameter Reynolds number, Shah–London rectangular-duct pressure drop, and bulk enthalpy rise <code>&Delta;T = Q / (&dot;m c_p)</code> — then builds an authentic CRC-32 PKZIP archive containing 9 ready-to-run OpenFOAM files directly in your browser.</p>
 
         <div class="og-grid">
           <div class="og-card">
-            <h2 style="font-size:1rem;margin:0 0 .85rem;color:#fbf5eb">Cold-Plate &amp; Boundary Parameters</h2>
+            <h2 style="font-size:1rem;margin:0 0 .85rem;color:var(--px-ink)">Cold-Plate &amp; Boundary Parameters</h2>
             <div class="og-fields">
               <label>Plate Length L (mm)
                 <input id="og-len" type="number" step="1" min="20" max="400" value="140">
@@ -142,13 +142,13 @@
           <div class="og-card">
             <dl class="og-kpis">
               <div><dt>Inlet u_in</dt><dd id="og-out-uin">—</dd></div>
-              <div><dt>Channel Re</dt><dd id="og-out-re" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Channel Re</dt><dd id="og-out-re" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Bulk &Delta;T</dt><dd id="og-out-dt">—</dd></div>
               <div><dt>Channel &Delta;P</dt><dd id="og-out-dp">—</dd></div>
               <div><dt>Base Flux q″</dt><dd id="og-out-qflux">—</dd></div>
             </dl>
 
-            <h2 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .45rem">Inspect Generated Case Tree (9 Files)</h2>
+            <h2 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .45rem">Inspect Generated Case Tree (9 Files)</h2>
             <div id="og-file-tabs" class="og-tabs" role="tablist" aria-label="Select generated OpenFOAM case file to inspect"></div>
             <pre id="og-code-preview" class="og-pre"></pre>
             <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">USAGE · Unzip locally and execute <code>chmod +x Allrun &amp;&amp; ./Allrun</code> inside any OpenFOAM v2212–v2412 shell. Zero server upload; PKZIP binary constructed client-side.</p>

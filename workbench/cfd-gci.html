@@ -35,11 +35,11 @@
   <link rel="preload" href="../assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="../assets/v3/site.css?v=f83d684c" as="style">
-  <link rel="preload" href="../assets/v3/cinema.css?v=c688b3c7" as="style">
+  <link rel="preload" href="../assets/v3/cinema.css?v=68b3f381" as="style">
   <link rel="stylesheet" href="../assets/v3/site.css?v=f83d684c">
   <link rel="stylesheet" href="../assets/v3/kinetics.css?v=de326d41">
   <link rel="stylesheet" href="../assets/v3/upgrades.css?v=0f1e9ff9">
-  <link rel="stylesheet" href="../assets/v3/cinema.css?v=c688b3c7">
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=68b3f381">
   <script defer src="../assets/v3/site.js?v=e0a1c94a"></script>
   <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
   <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
@@ -48,31 +48,31 @@
   <script defer src="../assets/v3/tool-cfd-gci.js?v=3c392a31"></script>
   <style>
     .gci-wrap { padding: 4.2rem 0 3.5rem; }
-    .gci-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .gci-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
     .gci-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.1rem 0 1.25rem; }
     .gci-presets button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
-    .gci-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .gci-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
     .gci-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 1.25rem; align-items: start; }
     @media (max-width: 900px) { .gci-grid { grid-template-columns: minmax(0, 1fr); } }
-    .gci-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.1rem 1.2rem; }
+    .gci-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.1rem 1.2rem; }
     .gci-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem .75rem; }
     .gci-fields label { display: flex; flex-direction: column; gap: .25rem; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); }
     .gci-fields input, .gci-fields select {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .44rem .55rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .82rem; width: 100%;
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .44rem .55rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .82rem; width: 100%;
     }
     .gci-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; margin-bottom: .9rem; }
     @media (max-width: 640px) { .gci-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .gci-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .55rem .68rem; }
+    .gci-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .55rem .68rem; }
     .gci-kpis dt { font-family: var(--font-mono); font-size: .64rem; color: var(--ink-3); text-transform: uppercase; }
-    .gci-kpis dd { margin: .2rem 0 0; font-family: var(--font-mono); font-size: .92rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
-    .gci-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .95rem; }
+    .gci-kpis dd { margin: .2rem 0 0; font-family: var(--font-mono); font-size: .92rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .gci-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .95rem; }
     .gci-cv-wrap canvas { width: 100%; display: block; }
-    .gci-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .3); border-radius: 8px; padding: .8rem .9rem; font-family: var(--font-mono); font-size: .73rem; line-height: 1.5; color: #d8f5eb; overflow-x: auto; margin: 0; }
-    .gci-err { background: rgba(248, 113, 113, .14); border: 1px solid rgba(248, 113, 113, .45); color: #fca5a5; border-radius: 8px; padding: .6rem .8rem; font-family: var(--font-mono); font-size: .76rem; margin-bottom: .8rem; }
+    .gci-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .3); border-radius: 8px; padding: .8rem .9rem; font-family: var(--font-mono); font-size: .73rem; line-height: 1.5; color: var(--px-ink); overflow-x: auto; margin: 0; }
+    .gci-err { background: rgba(248, 113, 113, .14); border: 1px solid rgba(248, 113, 113, .45); color: var(--px-warn); border-radius: 8px; padding: .6rem .8rem; font-family: var(--font-mono); font-size: .76rem; margin-bottom: .8rem; }
   </style>
 </head>
 <body>
@@ -89,7 +89,7 @@
   <main id="main">
     <section class="gci-wrap" data-gci-tool>
       <div class="wrap">
-        <p class="gci-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">← AIR-GAPPED WORKBENCH</a> · ASME V&amp;V 20 · ROACHE (1998)</p>
+        <p class="gci-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← AIR-GAPPED WORKBENCH</a> · ASME V&amp;V 20 · ROACHE (1998)</p>
         <h1 style="margin:0 0 .55rem">Roache 3-Grid CFD GCI &amp; LaTeX Generator</h1>
         <p class="lede" style="max-width:74ch">Solves the exact <strong>Celik et al. (2008) / Roache (1998)</strong> nonlinear fixed-point equation for general non-constant grid refinement ratios (<code>r21 &ne; r32</code>) in browser <code>float64</code>. Outputs observed order <code>p</code>, Richardson continuum limit <code>f_ext</code>, fine/medium GCI %, asymptotic range check, convergence plot, and direct publication-ready LaTeX export.</p>
 
@@ -104,7 +104,7 @@
 
         <div class="gci-grid">
           <div class="gci-card">
-            <h2 style="font-size:1rem;margin:0 0 .85rem;color:#fbf5eb">Mesh &amp; Solution Inputs</h2>
+            <h2 style="font-size:1rem;margin:0 0 .85rem;color:var(--px-ink)">Mesh &amp; Solution Inputs</h2>
             <div class="gci-fields">
               <label>Dimension (D)
                 <select id="gci-dim"><option value="3" selected>3D Mesh (N^(1/3))</option><option value="2">2D Mesh (N^(1/2))</option><option value="1">1D Mesh (N)</option></select>
@@ -146,19 +146,19 @@
           <div class="gci-card">
             <dl class="gci-kpis">
               <div><dt>Refinement r21 / r32</dt><dd id="gci-out-r">—</dd></div>
-              <div><dt>Observed Order p</dt><dd id="gci-out-p" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Observed Order p</dt><dd id="gci-out-p" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Richardson f_ext (h→0)</dt><dd id="gci-out-ext">—</dd></div>
-              <div><dt>Fine-Grid GCI_fine</dt><dd id="gci-out-fine" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Fine-Grid GCI_fine</dt><dd id="gci-out-fine" style="color:var(--px-ok)">—</dd></div>
               <div><dt>Medium-Grid GCI_med</dt><dd id="gci-out-med">—</dd></div>
               <div><dt>Asymptotic Ratio (≈1)</dt><dd id="gci-out-asymp">—</dd></div>
             </dl>
-            <p style="font-family:var(--font-mono);font-size:.72rem;color:var(--ink-2);margin:0 0 .65rem">Convergence Classification: <strong id="gci-out-type" style="color:#fbf5eb">—</strong></p>
+            <p style="font-family:var(--font-mono);font-size:.72rem;color:var(--ink-2);margin:0 0 .65rem">Convergence Classification: <strong id="gci-out-type" style="color:var(--px-ink)">—</strong></p>
 
             <div class="gci-cv-wrap">
               <canvas id="gci-cv" width="600" height="240" aria-label="Roache 3-grid CFD convergence plot with Richardson continuum extrapolation"></canvas>
             </div>
 
-            <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .45rem">Publication-Ready LaTeX Table (booktabs)</h3>
+            <h3 style="font-family:var(--font-mono);font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .45rem">Publication-Ready LaTeX Table (booktabs)</h3>
             <pre id="gci-latex" class="gci-pre"></pre>
           </div>
         </div>
