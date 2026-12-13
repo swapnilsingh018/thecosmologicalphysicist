@@ -45,123 +45,195 @@
   <script defer src="assets/v3/command-palette.js?v=b2dcfa54"></script>
   <script defer src="assets/v3/inspire.js?v=81a2a0b2"></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/studio.html#software", "name": "Periastra Studio — Live Float64 Multiphysics Engineering IDE", "description": "Zero-upload, client-side float64 multiphysics engineering IDE solving coupled CHT, HBM4 hard-projected surrogates, HTS magnet quench, and EV 4C battery thermal safety in real time with WebCrypto SHA-256 receipts.", "url": "https://www.swapnilsingh.co.in/studio.html", "applicationCategory": "EngineeringApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "1.0.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["JavaScript", "Python"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
-  <script defer src="assets/v3/periastra-studio.js?v=07789697"></script>
+  <script defer src="assets/v3/periastra-studio.js?v=5e927073"></script>
   <style>
-    .st-hero { padding: 4.5rem 0 2.2rem; position: relative; }
-    .st-kicker { font-family: var(--font-mono); font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; color: #f4be57; margin: 0 0 .65rem; }
-    .st-hero h1 { font-size: clamp(2.35rem, 5vw, 3.85rem); line-height: 1.03; letter-spacing: -.025em; margin: 0 0 .9rem; }
-    .st-hero h1 em { font-style: normal; color: #f4be57; }
-    .st-lede { max-width: 72ch; font-size: 1.04rem; line-height: 1.58; color: var(--ink-2); margin: 0 0 1.25rem; }
-    .st-aura {
-      position: relative;
-      padding: 1.15rem;
-      border-radius: 18px;
-      background:
-        radial-gradient(ellipse 68% 48% at 18% 12%, rgba(52, 114, 214, .34), transparent 68%),
-        radial-gradient(ellipse 64% 52% at 84% 22%, rgba(232, 140, 58, .30), transparent 68%),
-        radial-gradient(ellipse 58% 46% at 50% 92%, rgba(87, 191, 161, .16), transparent 72%),
-        linear-gradient(180deg, rgba(16, 14, 12, .92), rgba(9, 8, 7, .98));
-      border: 1px solid rgba(212, 155, 84, .34);
-      box-shadow: 0 28px 72px rgba(0, 0, 0, .62);
+    .st-hero { padding: 5.5rem 0 2.5rem; }
+    .st-kicker { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: #d49b54; margin: 0 0 .8rem; }
+    .st-hero-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.5rem 2.5rem;
+      margin-bottom: 2.3rem;
     }
-    .st-ide {
-      background: #090807;
-      border: 1px solid rgba(212, 155, 84, .28);
-      border-radius: 13px;
+    .st-h1 { font-size: clamp(2.85rem, 6vw, 4.6rem); font-weight: 400; line-height: .98; letter-spacing: -.032em; margin: 0 0 .85rem; color: #fbf5eb; }
+    .st-h1 em { font-style: italic; color: #f4be57; }
+    .st-h2 { font-size: clamp(1.65rem, 3.1vw, 2.45rem); font-weight: 400; line-height: 1.12; letter-spacing: -.022em; margin: 0 0 2rem; color: #fbf5eb; max-width: 24ch; }
+    .st-lede { max-width: 56ch; font-size: 1.05rem; line-height: 1.58; color: var(--ink-2); margin: 0; }
+    .st-hero-cta { display: flex; flex-direction: column; align-items: flex-end; gap: .75rem; }
+    @media (max-width: 820px) { .st-hero-cta { align-items: flex-start; } }
+    .st-quiet-link { font-family: var(--font-mono); font-size: .74rem; color: #f4be57; text-decoration: none; letter-spacing: .02em; transition: opacity .15s; }
+    .st-quiet-link:hover { opacity: .78; text-decoration: underline; text-underline-offset: 4px; }
+
+    /* Frameless Ambient-Halo Studio Shell (matching lab.html gallery luxury) */
+    .st-shell {
+      position: relative;
+      border-radius: 16px;
+      border: 1px solid rgba(255, 245, 225, .10);
+      background: #07080b;
       overflow: hidden;
+      box-shadow:
+        -40px -20px 110px -40px rgba(46, 118, 228, .22),
+        40px 20px 110px -40px rgba(232, 148, 60, .20),
+        0 32px 80px rgba(0, 0, 0, .74);
     }
     .st-topbar {
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem 1rem;
-      padding: .68rem 1rem;
-      background: #100e0b;
-      border-bottom: 1px solid rgba(212, 155, 84, .18);
-      font-family: var(--font-mono); font-size: .72rem;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1.25rem;
+      padding: .85rem 1.25rem;
+      background: rgba(11, 12, 16, .92);
+      border-bottom: 1px solid rgba(255, 245, 225, .07);
     }
-    .st-topbar-left { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
-    .st-file { color: #fbf5eb; font-weight: 700; }
-    .st-engine { color: var(--ink-3); }
-    .st-pill {
-      display: inline-flex; align-items: center; padding: .2rem .58rem; border-radius: 999px;
-      font-family: var(--font-mono); font-size: .67rem; font-weight: 700; letter-spacing: .04em;
+    .st-prob-tabs { display: flex; flex-wrap: wrap; gap: 1.35rem; }
+    .st-prob-tabs button {
+      background: none; border: 0; padding: .2rem 0; position: relative;
+      color: var(--ink-3); font-family: var(--font-mono); font-size: .73rem; letter-spacing: .02em; cursor: pointer;
+      transition: color .18s;
     }
-    .st-pill.is-ok { background: rgba(87, 191, 161, .15); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .st-pill.is-warn { background: rgba(248, 113, 113, .15); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
-    .st-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 250px) minmax(0, 1fr) minmax(0, 290px);
-      min-height: 560px;
+    .st-prob-tabs button:hover { color: #fbf5eb; }
+    .st-prob-tabs button:focus, .st-rail button:focus, .st-underline-tabs button:focus { outline: none; box-shadow: none; }
+    .st-prob-tabs button:focus-visible, .st-rail button:focus-visible, .st-underline-tabs button:focus-visible { outline: 1.5px solid #f4be57; outline-offset: 4px; }
+    .st-prob-tabs button.is-active { color: #fbf5eb; }
+    .st-prob-tabs button.is-active::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -5px; height: 1.5px; background: #f4be57;
     }
-    @media (max-width: 1120px) { .st-grid { grid-template-columns: minmax(0, 240px) minmax(0, 1fr); } .st-pane-right { grid-column: 1 / -1; border-left: 0 !important; border-top: 1px solid rgba(212, 155, 84, .16); } }
-    @media (max-width: 760px) { .st-grid { grid-template-columns: minmax(0, 1fr); } .st-pane-left { border-right: 0 !important; border-bottom: 1px solid rgba(212, 155, 84, .16); } }
-    .st-pane { padding: .9rem; min-width: 0; }
-    .st-pane-left { background: #0c0a08; border-right: 1px solid rgba(212, 155, 84, .16); }
-    .st-pane-center { background: #080706; display: flex; flex-direction: column; gap: .8rem; }
-    .st-pane-right { background: #0c0a08; border-left: 1px solid rgba(212, 155, 84, .16); display: flex; flex-direction: column; justify-content: space-between; gap: .75rem; }
-    .st-pane-h { font-family: var(--font-mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .12em; color: #d49b54; margin: 0 0 .55rem; }
-    .st-tree { display: flex; flex-direction: column; gap: .38rem; margin-bottom: .95rem; }
-    .st-tree button {
-      text-align: left; background: #110e0b; border: 1px solid rgba(212, 155, 84, .18); border-radius: 7px;
-      padding: .5rem .62rem; color: var(--ink-2); cursor: pointer; font-family: var(--font-mono); font-size: .72rem;
-      transition: border-color .15s, background .15s, color .15s;
-    }
-    .st-tree button small { display: block; color: var(--ink-3); font-size: .64rem; margin-top: .16rem; }
-    .st-tree button.is-active { background: rgba(212, 155, 84, .18); border-color: #f4be57; color: #fff5dc; }
-    .st-tree button:hover:not(.is-active) { border-color: rgba(244, 190, 87, .48); color: #fff5dc; }
-    .st-ctrl label { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: .7rem; color: var(--ink-2); margin: .55rem 0 .18rem; }
-    .st-ctrl input[type=range] { width: 100%; accent-color: #d49b54; }
-    .st-faults { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .35rem; margin-top: .65rem; }
-    .st-faults button {
-      background: #120f0c; border: 1px solid rgba(212, 155, 84, .2); border-radius: 6px; padding: .38rem .42rem;
+    .st-topbar-right { display: flex; flex-wrap: wrap; align-items: center; gap: .7rem; font-family: var(--font-mono); font-size: .69rem; }
+    .st-dot { width: 6px; height: 6px; border-radius: 50%; background: #6ee7b7; box-shadow: 0 0 8px #6ee7b7; }
+    .st-fps { color: #6ee7b7; font-variant-numeric: tabular-nums; }
+    .st-ghost-btn {
+      background: none; border: 1px solid rgba(255, 245, 225, .14); border-radius: 999px; padding: .16rem .62rem;
       color: var(--ink-2); font-family: var(--font-mono); font-size: .66rem; cursor: pointer;
     }
-    .st-faults button.is-active { background: rgba(244, 190, 87, .2); border-color: #f4be57; color: #fff5dc; }
-    .st-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; }
-    @media (max-width: 640px) { .st-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .st-kpis div { background: #100e0b; border: 1px solid rgba(212, 155, 84, .16); border-radius: 7px; padding: .48rem .58rem; }
-    .st-kpis dt { font-family: var(--font-mono); font-size: .62rem; text-transform: uppercase; color: var(--ink-3); }
-    .st-kpis dd { margin: .15rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: #fbf5eb; font-variant-numeric: tabular-nums; }
-    .st-box { background: #0e0c0a; border: 1px solid rgba(212, 155, 84, .18); border-radius: 9px; padding: .62rem .72rem; }
-    .st-box canvas { width: 100%; display: block; border-radius: 5px; }
-    .st-diff-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; }
-    @media (max-width: 680px) { .st-diff-grid { grid-template-columns: minmax(0, 1fr); } }
-    .st-diff-card { background: #0c0a08; border: 1px solid rgba(212, 155, 84, .18); border-radius: 7px; padding: .45rem .5rem; }
-    .st-diff-card h4 { font-family: var(--font-mono); font-size: .66rem; color: var(--ink-2); margin: 0 0 .35rem; text-transform: uppercase; letter-spacing: .04em; }
-    .st-log { display: flex; flex-direction: column; gap: .45rem; max-height: 365px; overflow-y: auto; padding-right: .15rem; }
-    .st-log-item { background: #120f0c; border: 1px solid rgba(212, 155, 84, .16); border-left: 3px solid #d49b54; border-radius: 6px; padding: .45rem .55rem; font-size: .72rem; line-height: 1.42; color: var(--ink-2); }
-    .st-log-item.is-ok { border-left-color: #57bfa1; }
-    .st-log-item.is-warn { border-left-color: #f87171; }
-    .st-log-meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: .62rem; color: #f4be57; margin-bottom: .18rem; }
-    .st-log-item.is-ok .st-log-meta { color: #6ee7b7; }
-    .st-log-item.is-warn .st-log-meta { color: #fca5a5; }
+    .st-ghost-btn:hover { border-color: #f4be57; color: #f4be57; }
+    .st-pill {
+      display: inline-flex; align-items: center; padding: .18rem .58rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .63rem; font-weight: 600; letter-spacing: .04em;
+    }
+    .st-pill.is-ok { background: rgba(87, 191, 161, .12); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .35); }
+    .st-pill.is-warn { background: rgba(248, 113, 113, .14); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .42); }
+
+    /* Wide 2-Column Asymmetric Workstation: Massive 3D Stage + Quiet Inspector Rail */
+    .st-work {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 315px);
+    }
+    @media (max-width: 1020px) {
+      .st-work { grid-template-columns: minmax(0, 1fr); }
+      .st-insp { border-left: 0 !important; border-top: 1px solid rgba(255, 245, 225, .07); }
+    }
+    .st-main { min-width: 0; display: flex; flex-direction: column; background: #050608; }
+    .st-3d-wrap { cursor: ew-resize; background: #040507; border-bottom: 1px solid rgba(255, 245, 225, .07); }
+    .st-3d-wrap canvas { width: 100%; display: block; }
+
+    /* Swiss-editorial hairline telemetry strip (zero boxes) */
+    .st-telem { padding: 1rem 1.25rem .9rem; border-bottom: 1px solid rgba(255, 245, 225, .07); background: #08090c; }
+    .st-telem-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .85rem 1.25rem; margin: 0 0 .8rem; }
+    @media (max-width: 640px) { .st-telem-cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .st-telem-cols dt { font-family: var(--font-mono); font-size: .61rem; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); }
+    .st-telem-cols dd { margin: .2rem 0 0; font-family: var(--font-mono); font-size: .92rem; color: #fbf5eb; font-variant-numeric: tabular-nums; }
+    .st-telem-foot {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem;
+      padding-top: .7rem; border-top: 1px solid rgba(255, 245, 225, .06);
+      font-family: var(--font-mono); font-size: .69rem;
+    }
+    .st-probe { color: var(--ink-3); margin: 0; }
+    .st-engine-tag { color: #d49b54; }
+
+    /* Clean Live Trajectory Section */
+    .st-conv-wrap { padding: .95rem 1.25rem 1.05rem; background: #06070a; }
+    .st-sub-h { font-family: var(--font-mono); font-size: .63rem; text-transform: uppercase; letter-spacing: .14em; color: var(--ink-3); margin: 0 0 .5rem; }
+    .st-conv-wrap canvas { width: 100%; display: block; }
+
+    /* Quiet Hairline Right Inspector Rail */
+    .st-insp {
+      min-width: 0;
+      background: #090a0e;
+      border-left: 1px solid rgba(255, 245, 225, .07);
+      display: flex; flex-direction: column;
+    }
+    .st-insp-sec { padding: 1rem 1.15rem; border-bottom: 1px solid rgba(255, 245, 225, .06); }
+    .st-insp-sec:last-child { border-bottom: 0; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: .75rem; }
+    .st-insp-h { font-family: var(--font-mono); font-size: .62rem; text-transform: uppercase; letter-spacing: .15em; color: #d49b54; margin: 0 0 .65rem; }
+
+    .st-ctrl label { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); margin: .55rem 0 .2rem; }
+    .st-ctrl label:first-of-type { margin-top: 0; }
+    .st-ctrl label strong { color: #fbf5eb; font-weight: 500; font-variant-numeric: tabular-nums; }
+    .st-ctrl input[type=range] { width: 100%; accent-color: #f4be57; cursor: pointer; }
+
+    .st-faults { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
+    .st-faults button {
+      background: rgba(255, 245, 225, .025); border: 1px solid rgba(255, 245, 225, .10); border-radius: 6px;
+      padding: .42rem .48rem; color: var(--ink-3); font-family: var(--font-mono); font-size: .65rem; cursor: pointer;
+      transition: border-color .15s, color .15s, background .15s;
+    }
+    .st-faults button:hover { color: #fbf5eb; border-color: rgba(244, 190, 87, .38); }
+    .st-faults button.is-active { background: rgba(244, 190, 87, .14); border-color: #f4be57; color: #fff5dc; }
+
     .st-agent-btns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .4rem; }
     .st-agent-btns button {
-      background: #14110d; border: 1px solid rgba(212, 155, 84, .32); border-radius: 7px; padding: .46rem .5rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .68rem; font-weight: 600; cursor: pointer;
+      background: none; border: 1px solid rgba(255, 245, 225, .14); border-radius: 6px;
+      padding: .44rem .48rem; color: #fbf5eb; font-family: var(--font-mono); font-size: .66rem; cursor: pointer;
+      transition: border-color .15s, color .15s, background .15s;
     }
-    .st-agent-btns button:hover { background: rgba(212, 155, 84, .2); border-color: #f4be57; }
-    .st-sha { font-family: var(--font-mono); font-size: .65rem; color: #6ee7b7; background: #090807; border: 1px solid rgba(87, 191, 161, .26); border-radius: 6px; padding: .38rem .5rem; word-break: break-all; }
-    .st-stack-sec { padding: 3.2rem 0; border-top: 1px solid rgba(212, 155, 84, .14); }
-    .st-stack-tabs { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.1rem 0 1rem; }
-    .st-stack-tabs button {
-      background: #0e0c09; border: 1px solid rgba(212, 155, 84, .24); border-radius: 7px; padding: .5rem .85rem;
-      color: var(--ink-2); font-family: var(--font-mono); font-size: .74rem; font-weight: 600; cursor: pointer;
+    .st-agent-btns button:hover { border-color: #f4be57; color: #f4be57; background: rgba(244, 190, 87, .06); }
+
+    .st-log { display: flex; flex-direction: column; gap: .45rem; max-height: 220px; overflow-y: auto; padding-right: .15rem; }
+    .st-log-item { padding: .35rem 0 .45rem .65rem; border-left: 1.5px solid rgba(212, 155, 84, .5); font-size: .7rem; line-height: 1.44; color: var(--ink-2); }
+    .st-log-item.is-ok { border-left-color: #6ee7b7; }
+    .st-log-item.is-warn { border-left-color: #f87171; }
+    .st-log-meta { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: .6rem; color: #d49b54; margin-bottom: .12rem; }
+    .st-log-item.is-ok .st-log-meta { color: #6ee7b7; }
+    .st-log-item.is-warn .st-log-meta { color: #fca5a5; }
+    .st-sha { font-family: var(--font-mono); font-size: .63rem; color: #6ee7b7; padding-top: .55rem; border-top: 1px solid rgba(255, 245, 225, .07); word-break: break-all; }
+
+    /* Whisper-quiet section index */
+    .st-jump {
+      display: flex; flex-wrap: wrap; gap: 1.8rem; justify-content: center;
+      margin-top: 2.2rem; padding-top: 1.4rem; border-top: 1px solid rgba(255, 245, 225, .06);
     }
-    .st-stack-tabs button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
-    .st-stack-card {
-      background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.35rem 1.45rem;
-      display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 1.25rem;
+    .st-jump a { font-family: var(--font-mono); font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-3); text-decoration: none; }
+    .st-jump a:hover { color: #f4be57; }
+
+    /* Spacious Gallery Sections (identical restraint to lab.html) */
+    .st-sec { padding: 5.5rem 0; border-top: 1px solid rgba(255, 245, 225, .07); }
+    .st-split { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 3.5rem; align-items: start; }
+    @media (max-width: 860px) { .st-split { grid-template-columns: minmax(0, 1fr); gap: 2rem; } }
+    .st-rail { display: flex; flex-direction: column; }
+    .st-rail button {
+      display: flex; align-items: baseline; gap: .9rem; text-align: left;
+      background: none; border: 0; border-bottom: 1px solid rgba(255, 245, 225, .07);
+      padding: 1rem .4rem; color: var(--ink-3); font-size: .95rem; cursor: pointer;
+      transition: color .18s, border-color .18s;
     }
-    @media (max-width: 820px) { .st-stack-card { grid-template-columns: minmax(0, 1fr); } }
-    .st-vert-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.2rem; }
-    @media (max-width: 920px) { .st-vert-grid { grid-template-columns: minmax(0, 1fr); } }
-    .st-vert { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .22); border-radius: 11px; padding: 1.1rem 1.15rem; }
-    .st-vert h3 { margin: .35rem 0 .45rem; font-size: 1.05rem; color: #fbf5eb; }
-    .st-vert p { font-size: .85rem; line-height: 1.52; color: var(--ink-2); margin: 0 0 .7rem; }
-    .st-vert .st-tag { font-family: var(--font-mono); font-size: .66rem; color: #f4be57; text-transform: uppercase; letter-spacing: .1em; }
-    .qc-anchor-links { list-style: none; display: flex; flex-wrap: wrap; gap: .65rem; margin: 0; padding: 0; }
-    .qc-anchor-links li { margin: 0; padding: 0; }
-    .qc-anchor-links a { font-family: var(--font-mono); font-size: .72rem; color: var(--ink-2); text-decoration: none; }
-    .qc-anchor-links a:hover { color: #f4be57; }
+    .st-rail button span { font-family: var(--font-mono); font-size: .68rem; color: var(--ink-3); }
+    .st-rail button:hover { color: #fbf5eb; }
+    .st-rail button.is-active { color: #fbf5eb; border-bottom-color: #f4be57; }
+    .st-rail button.is-active span { color: #f4be57; }
+    .st-layer[hidden], .st-vert-body[hidden] { display: none; }
+    .st-layer h3 { font-size: clamp(1.35rem, 2.2vw, 1.75rem); font-weight: 400; line-height: 1.24; color: #fbf5eb; margin: 0 0 .9rem; }
+    .st-layer p { font-size: 1rem; line-height: 1.66; color: var(--ink-2); max-width: 60ch; margin: 0 0 1.8rem; }
+    .st-inline-stats {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem;
+      padding: 1.25rem 0; margin: 0 0 1.5rem;
+      border-top: 1px solid rgba(255, 245, 225, .08); border-bottom: 1px solid rgba(255, 245, 225, .08);
+    }
+    @media (max-width: 600px) { .st-inline-stats { grid-template-columns: minmax(0, 1fr); } }
+    .st-inline-stats dt { font-family: var(--font-mono); font-size: .64rem; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); }
+    .st-inline-stats dd { margin: .25rem 0 0; font-family: var(--font-mono); font-size: 1.05rem; color: #6ee7b7; }
+    .st-links { display: flex; flex-wrap: wrap; gap: 1.5rem; }
+    .st-links a { font-family: var(--font-mono); font-size: .78rem; color: #f4be57; text-decoration: none; }
+    .st-links a:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+    .st-underline-tabs {
+      display: flex; flex-wrap: wrap; gap: 1.8rem;
+      border-bottom: 1px solid rgba(255, 245, 225, .08); margin-bottom: 2rem;
+    }
+    .st-underline-tabs button {
+      background: none; border: 0; padding: 0 0 .9rem; position: relative;
+      color: var(--ink-3); font-family: var(--font-mono); font-size: .78rem; cursor: pointer;
+    }
+    .st-underline-tabs button:hover { color: #fbf5eb; }
+    .st-underline-tabs button.is-active { color: #fbf5eb; }
+    .st-underline-tabs button.is-active::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #f4be57;
+    }
+    .st-vert-copy { font-size: 1.12rem; line-height: 1.66; color: var(--ink-2); max-width: 66ch; margin: 0 0 1.5rem; }
   </style>
 </head>
 <body>
@@ -177,40 +249,69 @@
   </header>
   <main id="main">
     <div data-periastra-studio>
-      <section class="st-hero">
+      <section class="st-hero" id="workspace">
         <div class="wrap">
-          <p class="st-kicker">PERIASTRA STUDIO · ZERO-UPLOAD LIVE FLOAT64 ENGINEERING IDE</p>
-          <h1>Physics. <em>Certified in Real Time.</em></h1>
-          <p class="st-lede">Every pane below solves coupled <code>float64</code> conservation equations directly in your browser — comparing certified Periastra solvers against unconstrained neural/HVAC baselines with live 3-up field diffs, fail-closed safety interlocks, and WebCrypto SHA-256 receipts. No video mockups. No cloud upload.</p>
-          <div class="actions" style="margin-bottom:1.65rem">
-            <a class="btn btn-primary" href="workbench.html">Open Air-Gapped Tools Hub</a>
-            <a class="btn" href="workbench/cfd-gci.html">Roache 3-Grid CFD GCI Tool</a>
-            <a class="btn" href="coolops.html">CoolOps v0.6.1 Control Room</a>
-            <a class="btn" href="contact.html?preset=coolops#inquire">Scope Sovereign Deployment</a>
+          <div class="st-hero-head">
+            <div>
+              <p class="st-kicker">PERIASTRA STUDIO</p>
+              <h1 class="st-h1">Simulate. <em>Verify.</em></h1>
+              <p class="st-lede">Zero-upload <code>float64</code> multiphysics IDE with live 3D hardware telemetry, adversarial fault injection, and local WebCrypto SHA-256 receipts.</p>
+            </div>
+            <div class="st-hero-cta">
+              <div class="actions" style="margin:0">
+                <a class="btn btn-primary" href="workbench.html">Air-Gapped Workbench</a>
+                <a class="btn" href="lab.html">Periastra Labs</a>
+              </div>
+              <a class="st-quiet-link" href="diligence.html">3-Minute Technical Due Diligence →</a>
+            </div>
           </div>
 
-          <div class="st-aura">
-            <div class="st-ide">
-              <div class="st-topbar">
-                <div class="st-topbar-left">
-                  <span id="st-active-file" class="st-file">GB200-ColdPlate.step</span>
-                  <span id="st-active-engine" class="st-engine">Periastra CoolOps v0.6.1 · 120 kW PG25 Skived-Fin CHT</span>
-                </div>
+          <div class="st-shell">
+            <div class="st-topbar">
+              <div class="st-prob-tabs" role="group" aria-label="Select 3D multiphysics engineering problem">
+                <button type="button" class="is-active" data-st-prob="gb200" aria-pressed="true">GB200-ColdPlate.step</button>
+                <button type="button" data-st-prob="hbm4" aria-pressed="false">HBM4-16Hi-Stack.fvm</button>
+                <button type="button" data-st-prob="hts" aria-pressed="false">HTS-REBCO-Quench.pde</button>
+                <button type="button" data-st-prob="ev4c" aria-pressed="false">EV-21700-4C-SEI.ode</button>
+              </div>
+              <div class="st-topbar-right">
+                <span class="st-dot" aria-hidden="true"></span>
+                <span id="st-fps-out" class="st-fps">60 FPS</span>
+                <button type="button" id="st-act-anim" class="st-ghost-btn">Pause</button>
                 <span id="st-interlock-badge" class="st-pill is-ok">ALL_14_QUALIFICATION_GATES_CLEAR</span>
               </div>
+            </div>
 
-              <div class="st-grid">
-                <!-- LEFT PANE: PROBLEM TREE, CONSTRAINTS & FAULT INJECTION -->
-                <div class="st-pane st-pane-left">
-                  <h2 class="st-pane-h">01 · Problem Vault</h2>
-                  <div class="st-tree" role="group" aria-label="Select engineering problem">
-                    <button type="button" class="is-active" data-st-prob="gb200" aria-pressed="true">GB200-ColdPlate.step<small>CoolOps · 120 kW PG25 CHT + N+1</small></button>
-                    <button type="button" data-st-prob="hbm4" aria-pressed="false">HBM4-16Hi-Stack.fvm<small>PNN · Π_FVM vs Soft-PINN</small></button>
-                    <button type="button" data-st-prob="hts" aria-pressed="false">HTS-REBCO-Quench.pde<small>Fusion · 20 T Quench PDE</small></button>
-                    <button type="button" data-st-prob="ev4c" aria-pressed="false">EV-21700-4C-SEI.ode<small>RLVR · 4C Battery Runaway</small></button>
+            <div class="st-work">
+              <!-- MAIN STAGE: 3D HARDWARE SPLIT VIEWPORT + SWISS TELEMETRY + TRAJECTORY -->
+              <div class="st-main">
+                <div class="st-3d-wrap">
+                  <canvas id="st-3d-cv" width="840" height="410" role="img" aria-label="Live 60fps 3D hardware-coupled multiphysics simulation with draggable split curtain comparing Periastra conservation-certified physics against unconstrained baseline"></canvas>
+                </div>
+
+                <div class="st-telem">
+                  <dl class="st-telem-cols">
+                    <div><dt>Certified Peak</dt><dd id="st-kpi-peak">—</dd></div>
+                    <div><dt>Margin to Wall</dt><dd id="st-kpi-margin">—</dd></div>
+                    <div><dt>1st-Law Closure</dt><dd id="st-kpi-closure" style="color:#6ee7b7">1.4e-16</dd></div>
+                    <div><dt>Browser Solve</dt><dd id="st-kpi-latency" style="color:#f4be57">—</dd></div>
+                  </dl>
+                  <div class="st-telem-foot">
+                    <p id="st-probe-bar" class="st-probe" aria-live="polite">Hover 3D field to probe Certified vs. Baseline · Drag gold curtain to compare</p>
+                    <span id="st-active-engine" class="st-engine-tag">Periastra CoolOps v0.9.0 · 120 kW PG25 CHT</span>
                   </div>
+                </div>
 
-                  <h2 class="st-pane-h">02 · Live Parameters</h2>
+                <div class="st-conv-wrap">
+                  <h2 class="st-sub-h">Live Float64 Convergence &amp; Safety-Wall Trajectory</h2>
+                  <canvas id="st-conv-cv" width="800" height="186" aria-label="Live float64 convergence trajectory comparing Periastra certified solver against unconstrained baseline and hard safety wall"></canvas>
+                </div>
+              </div>
+
+              <!-- QUIET HAIRLINE INSPECTOR RAIL -->
+              <aside class="st-insp" aria-label="Live simulation controls, fault injection, and provenance ledger">
+                <div class="st-insp-sec">
+                  <h2 class="st-insp-h">01 · Parameters</h2>
                   <div class="st-ctrl">
                     <label for="st-p1"><span id="st-p1-lbl">Supply T_sup</span><strong id="st-p1-val">24.5°C</strong></label>
                     <input id="st-p1" type="range" min="18" max="36" step="0.5" value="24.5">
@@ -219,187 +320,147 @@
                     <label for="st-p3"><span id="st-p3-lbl">Biofouling</span><strong id="st-p3-val">0.14</strong></label>
                     <input id="st-p3" type="range" min="0" max="0.45" step="0.02" value="0.14">
                   </div>
+                </div>
 
-                  <h2 class="st-pane-h" style="margin-top:.95rem">03 · Adversarial Disturbance</h2>
+                <div class="st-insp-sec">
+                  <h2 class="st-insp-h">02 · Disturbance</h2>
                   <div class="st-faults">
                     <button type="button" class="is-active" data-st-fault="none">Nominal</button>
-                    <button type="button" data-st-fault="trip">Pump Trip / Shock</button>
-                    <button type="button" data-st-fault="ood">OOD Extrapolation</button>
-                    <button type="button" data-st-fault="drift">+4.8°C Sensor Drift</button>
+                    <button type="button" data-st-fault="trip">Pump Trip</button>
+                    <button type="button" data-st-fault="ood">OOD Shift</button>
+                    <button type="button" data-st-fault="drift">+4.8°C Drift</button>
                   </div>
                 </div>
 
-                <!-- CENTER PANE: CONVERGENCE PLOT + 3-UP FIELD DIFF -->
-                <div class="st-pane st-pane-center">
-                  <dl class="st-kpis">
-                    <div><dt>Certified Peak</dt><dd id="st-kpi-peak">—</dd></div>
-                    <div><dt>Margin to Wall</dt><dd id="st-kpi-margin">—</dd></div>
-                    <div><dt>1st-Law Closure</dt><dd id="st-kpi-closure" style="color:#6ee7b7">1.4e-16</dd></div>
-                    <div><dt>Browser Solve</dt><dd id="st-kpi-latency" style="color:#f4be57">—</dd></div>
-                  </dl>
-
-                  <div class="st-box">
-                    <h2 class="st-pane-h" style="margin-bottom:.35rem">Live Float64 Convergence &amp; Safety-Wall Trajectory</h2>
-                    <canvas id="st-conv-cv" width="600" height="186" aria-label="Live float64 convergence trajectory comparing Periastra certified solver against unconstrained baseline"></canvas>
-                  </div>
-
-                  <div class="st-box">
-                    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:.45rem;margin-bottom:.45rem">
-                      <h2 class="st-pane-h" style="margin:0">3-Up Live Field Diff — Certified vs. Baseline vs. Signed Delta</h2>
-                      <button type="button" id="st-act-anim" style="background:#14110d;border:1px solid rgba(212,155,84,.34);border-radius:6px;padding:.22rem .55rem;color:#f4be57;font-family:var(--font-mono);font-size:.65rem;cursor:pointer">Pause 60fps Flow</button>
-                    </div>
-                    <div class="st-diff-grid">
-                      <div class="st-diff-card">
-                        <h4>Periastra Certified</h4>
-                        <canvas id="st-cv-cert" width="220" height="152" aria-label="Periastra conservation-certified 2D spatial temperature field"></canvas>
-                      </div>
-                      <div class="st-diff-card">
-                        <h4 id="st-diff-base-title">Uncoupled Baseline</h4>
-                        <canvas id="st-cv-base" width="220" height="152" aria-label="Unconstrained baseline or soft-PINN 2D spatial temperature field"></canvas>
-                      </div>
-                      <div class="st-diff-card">
-                        <h4>Signed Delta (&Delta;)</h4>
-                        <canvas id="st-cv-delta" width="220" height="152" aria-label="Signed spatial temperature discrepancy between unconstrained baseline and Periastra certified field"></canvas>
-                      </div>
-                    </div>
-                    <p id="st-probe-bar" style="font-family:var(--font-mono);font-size:.69rem;color:#6ee7b7;margin:.55rem 0 0" aria-live="polite">Hover any 2D field panel above to inspect local float64 Certified vs. Baseline values and signed &Delta;.</p>
+                <div class="st-insp-sec">
+                  <h2 class="st-insp-h">03 · Governed Actions</h2>
+                  <div class="st-agent-btns">
+                    <button type="button" id="st-act-opt">Optimize</button>
+                    <button type="button" id="st-act-rollback">Trip &amp; Rollback</button>
+                    <button type="button" id="st-act-verify">Verify SHA-256</button>
+                    <button type="button" id="st-act-export">Export JSON</button>
                   </div>
                 </div>
 
-                <!-- RIGHT PANE: GOVERNED AGENT & LIVE SHA-256 LEDGER -->
-                <div class="st-pane st-pane-right">
+                <div class="st-insp-sec">
                   <div>
-                    <h2 class="st-pane-h">04 · Governed Execution &amp; Provenance Trace</h2>
+                    <h2 class="st-insp-h">04 · Provenance Trace</h2>
                     <div id="st-agent-log" class="st-log" aria-live="polite"></div>
                   </div>
-                  <div style="display:flex;flex-direction:column;gap:.5rem">
-                    <div id="st-sha-out" class="st-sha">SHA-256: computing...</div>
-                    <div class="st-agent-btns">
-                      <button type="button" id="st-act-opt">Optimize Setpoint</button>
-                      <button type="button" id="st-act-rollback">Inject &amp; Rollback</button>
-                      <button type="button" id="st-act-verify">Verify SHA-256</button>
-                      <button type="button" id="st-act-export">Export JSON</button>
-                    </div>
-                  </div>
+                  <div id="st-sha-out" class="st-sha">SHA-256 · computing…</div>
                 </div>
+              </aside>
+            </div>
+          </div>
+
+          <nav class="st-jump" aria-label="Periastra Studio sections">
+            <a href="#workspace">Workspace</a>
+            <a href="#sovereign-stack">Architecture</a>
+            <a href="#verticals">Industries</a>
+            <a href="workbench.html">Workbench</a>
+            <a href="contact.html?preset=coolops#inquire">Deploy</a>
+          </nav>
+        </div>
+      </section>
+
+      <section class="st-sec" id="sovereign-stack" aria-labelledby="h-stack">
+        <div class="wrap">
+          <p class="st-kicker">ARCHITECTURE</p>
+          <h2 id="h-stack" class="st-h2">Five layers from exact physics to air-gapped deployment.</h2>
+
+          <div class="st-split">
+            <div class="st-rail" role="tablist" aria-label="Periastra 5-layer engineering stack">
+              <button type="button" role="tab" class="is-active" data-stack-tab="s1" aria-selected="true"><span>01</span>Exact Physics &amp; CAD</button>
+              <button type="button" role="tab" data-stack-tab="s2" aria-selected="false"><span>02</span><span style="font:inherit;color:inherit">Certified Surrogates (&Pi;<sub>FVM</sub>)</span></button>
+              <button type="button" role="tab" data-stack-tab="s3" aria-selected="false"><span>03</span>Anti-Hacking RLVR</button>
+              <button type="button" role="tab" data-stack-tab="s4" aria-selected="false"><span>04</span>Fail-Closed OT Control</button>
+              <button type="button" role="tab" data-stack-tab="s5" aria-selected="false"><span>05</span>Air-Gapped Sovereign Stack</button>
+            </div>
+
+            <div>
+              <div class="st-layer" data-stack-panel="s1" role="tabpanel">
+                <h3>First-principles conservation and watertight ISO 10303-21 CAD.</h3>
+                <p>Coupled <code>float64</code> finite-volume CHT, staggered MAC Navier–Stokes (<code>||&nabla;&middot;u|| = 2.7&times;10⁻¹⁷</code>), exact Shah–London hydraulics, and native OpenFOAM + STEP AP214 geometry export.</p>
+                <dl class="st-inline-stats">
+                  <div><dt>First-Law Closure</dt><dd>&le; 1.0&times;10⁻¹⁴</dd></div>
+                  <div><dt>Roache 3-Grid GCI</dt><dd>0.037%</dd></div>
+                  <div><dt>Tuckerman–Pease R_th</dt><dd>−1.1% parity</dd></div>
+                </dl>
+                <div class="st-links"><a href="workbench/openfoam-generator.html">OpenFOAM ZIP Generator →</a><a href="workbench/cfd-gci.html">Roache GCI Calculator →</a></div>
+              </div>
+
+              <div class="st-layer" data-stack-panel="s2" role="tabpanel" hidden>
+                <h3>Differentiable conservation projection with split-conformal escalation.</h3>
+                <p>Accelerates design sweeps 500–20,000&times; while Dykstra + Helmholtz–Hodge projection eliminates silent energy leaks and escalates uncertain out-of-distribution states back to exact FVM.</p>
+                <dl class="st-inline-stats">
+                  <div><dt>Unsafe False Clears</dt><dd>0 / 200</dd></div>
+                  <div><dt>Soft-PINN Baseline</dt><dd>43 / 200</dd></div>
+                  <div><dt>Max First-Law Residual</dt><dd>7.6&times;10⁻¹⁵</dd></div>
+                </dl>
+                <div class="st-links"><a href="pnn.html">Periastra PNN →</a><a href="workbench/pinn-checker.html">Live PINN Inspector →</a></div>
+              </div>
+
+              <div class="st-layer" data-stack-panel="s3" role="tabpanel" hidden>
+                <h3>Physical Isomorphic Perturbation Testing for scientific RLVR.</h3>
+                <p>Eliminates reward hacking during HuggingFace TRL <code>GRPOTrainer</code> and Prime Intellect post-training across 9 parametrically infinite continuous-physics environments.</p>
+                <dl class="st-inline-stats">
+                  <div><dt>Red-Team Bypass</dt><dd>0 / 190</dd></div>
+                  <div><dt>Naive Grader Fooled</dt><dd>114 / 190</dd></div>
+                  <div><dt>CPU Throughput</dt><dd>448–1,261 /s</dd></div>
+                </dl>
+                <div class="st-links"><a href="rlvr.html">Periastra RLVR →</a><a href="workbench/rlvr-auditor.html">RLVR Invariance Suite →</a></div>
+              </div>
+
+              <div class="st-layer" data-stack-panel="s4" role="tabpanel" hidden>
+                <h3>Fail-closed OT advisory control with authoritative PLC interlocks.</h3>
+                <p>Periastra CoolOps defaults strictly to <code>READ_ONLY_ADVISORY</code>, enforces 4-tier uncertainty abstention (<code>0.0%</code> false confidence across 10,000 adversarial cases) at <code>3.36 ms</code> P99, and keeps hardware PLC limits strictly authoritative.</p>
+                <dl class="st-inline-stats">
+                  <div><dt>Qualification Gates</dt><dd>14 / 14 PASS</dd></div>
+                  <div><dt>10k Unsafe Writes</dt><dd>0 / 10,000</dd></div>
+                  <div><dt>Real-Time P99</dt><dd>3.36 ms</dd></div>
+                </dl>
+                <div class="st-links"><a href="coolops.html#physicsx-cockpit">CoolOps Cockpit →</a><a href="workbench/bms-auditor.html">BMS Conservation Diagnostics →</a></div>
+              </div>
+
+              <div class="st-layer" data-stack-panel="s5" role="tabpanel" hidden>
+                <h3>Zero external dependencies, zero data egress, cryptographic receipts.</h3>
+                <p>Runs locally in browser RAM via WebCrypto SHA-256 or inside air-gapped OT Linux/Windows infrastructure with SQLite WAL hash-chained ledgers and native Modbus-TCP / DMTF Redfish connectors.</p>
+                <dl class="st-inline-stats">
+                  <div><dt>Cloud Egress</dt><dd>0 bytes</dd></div>
+                  <div><dt>Provenance Ledger</dt><dd>SHA-256 WAL</dd></div>
+                  <div><dt>Open Core License</dt><dd>Apache-2.0</dd></div>
+                </dl>
+                <div class="st-links"><a href="diligence.html">Due-Diligence Room →</a><a href="workbench.html">Air-Gapped Workbench →</a></div>
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      
-    <nav class="qc-portal-bar monograph-subbar" aria-label="Periastra Labs module switcher">
-      <div class="wrap qc-portal-inner">
-        <div class="qc-track-switch">
-          <a class="qc-track-pill" href="lab.html">← Periastra Labs</a>
-          <a class="qc-track-pill" href="studio.html" aria-current="page">Studio IDE</a>
-          <a class="qc-track-pill" href="workbench.html">Tools Hub</a>
-          <a class="qc-track-pill" href="coolops.html">CoolOps AI-DC</a>
-          <a class="qc-track-pill" href="pnn.html">PNN Workbench</a>
-          <a class="qc-track-pill" href="rlvr.html">RLVR Studio</a>
-          <a class="qc-track-pill" href="lawbench.html">LawBench</a>
-          <a class="qc-track-pill" href="quantum-cfd-ml.html">Cryo-TPMS CFD</a>
-          <a class="qc-track-pill" href="fusion-mhd-ml.html">Fusion MHD</a>
-          <a class="qc-track-pill" href="gpu-datacenter-physics.html">DiffCool-3D HBM</a>
-          <a class="qc-track-pill" href="quantum-worlds.html">Quantum Worlds</a>
-        </div>
-        <ul class="qc-anchor-links"><li><a href="#sovereign-stack">5-Layer Stack</a></li><li><a href="#verticals">Industries</a></li><li><a href="workbench.html">All Air-Gapped Tools</a></li></ul>
-      </div>
-    </nav>
-
-      <section class="st-stack-sec" id="sovereign-stack" aria-labelledby="h-stack">
+      <section class="st-sec" id="verticals" aria-labelledby="h-vert">
         <div class="wrap">
-          <p class="st-kicker">SOVEREIGN PLATFORM ARCHITECTURE</p>
-          <h2 id="h-stack">Five Layers from Exact Physics to Air-Gapped Deployment</h2>
-          <div class="st-stack-tabs" role="tablist" aria-label="Periastra 5-layer engineering stack">
-            <button type="button" role="tab" class="is-active" data-stack-tab="s1" aria-selected="true">01 · Exact Physics &amp; CAD</button>
-            <button type="button" role="tab" data-stack-tab="s2" aria-selected="false">02 · Certified Surrogates (PNN)</button>
-            <button type="button" role="tab" data-stack-tab="s3" aria-selected="false">03 · Anti-Hacking RLVR</button>
-            <button type="button" role="tab" data-stack-tab="s4" aria-selected="false">04 · Fail-Closed OT Control</button>
-            <button type="button" role="tab" data-stack-tab="s5" aria-selected="false">05 · Air-Gapped Deployment</button>
+          <p class="st-kicker">INDUSTRIES</p>
+          <h2 id="h-vert" class="st-h2">Built for safety-critical physical infrastructure.</h2>
+
+          <div class="st-underline-tabs" role="tablist" aria-label="Select industrial vertical">
+            <button type="button" role="tab" class="is-active" data-st-vert="v1" aria-selected="true">AI Data Centers &amp; Silicon</button>
+            <button type="button" role="tab" data-st-vert="v2" aria-selected="false">Fusion, Cryogenics &amp; EV Energy</button>
+            <button type="button" role="tab" data-st-vert="v3" aria-selected="false">Frontier AI Post-Training</button>
           </div>
 
-          <div class="st-stack-card" data-stack-panel="s1" role="tabpanel">
-            <div>
-              <h3 style="margin:0 0 .5rem;color:#fbf5eb">First-Principles Conservation &amp; Watertight STEP AP214 CAD</h3>
-              <p style="color:var(--ink-2);line-height:1.58">Coupled <code>float64</code> finite-volume CHT, MAC-grid Navier–Stokes (<code>||&nabla;&middot;u|| = 3.6&times;10⁻¹⁴</code>), exact 18-tray hydraulic networks, and standards-compliant ISO 10303-21 STEP B-Rep geometry + OpenFOAM case generation. No black-box extrapolation without physical ground truth.</p>
-            </div>
-            <div class="st-box">
-              <div class="st-pane-h">Verified Guarantees</div>
-              <p style="font-family:var(--font-mono);font-size:.76rem;color:#6ee7b7;margin:0;line-height:1.7">• First-Law Closure: &le; 1.0&times;10⁻¹⁴<br>• Roache 3-Grid GCI: 0.037% (3D CHT)<br>• Experimental Tuckerman–Pease: 8.67% R_th<br>• OpenFOAM &amp; STEP AP214 native exports</p>
-            </div>
+          <div class="st-vert-body" data-st-vert-panel="v1" role="tabpanel">
+            <p class="st-vert-copy">120–180 kW direct-to-chip PG25 liquid-cooled clusters, GB200/GB300 skived cold-plate CHT, 32-Hi HBM4 refresh fold prevention, 180 s N+1 pump failover certification, and IPMVP switchback M&amp;V.</p>
+            <div class="st-links"><a href="coolops.html">CoolOps Control Room →</a><a href="workbench/coldplate-designer.html">Cold-Plate Designer →</a><a href="workbench/hbm4-thermal.html">HBM4 Fold Solver →</a></div>
           </div>
 
-          <div class="st-stack-card" data-stack-panel="s2" role="tabpanel" hidden>
-            <div>
-              <h3 style="margin:0 0 .5rem;color:#fbf5eb">Hard Conservation Projection (&Pi;<sub>FVM</sub>) + Split-Conformal Escalation</h3>
-              <p style="color:var(--ink-2);line-height:1.58">Neural surrogates accelerate design sweeps 500–20,000&times;, but unconstrained PINNs fail silently out-of-distribution. Periastra PNN enforces discrete conservation via differentiable projection and automatically escalates uncertain OOD regimes back to exact FVM.</p>
-            </div>
-            <div class="st-box">
-              <div class="st-pane-h">Verified Guarantees</div>
-              <p style="font-family:var(--font-mono);font-size:.76rem;color:#6ee7b7;margin:0;line-height:1.7">• Unsafe False Clears: 0 / 200 (0.0%)<br>• Soft-PINN Baseline: 43 / 200 (21.5%)<br>• Max First-Law Residual: 7.60&times;10⁻¹⁵<br>• Standalone PyPI: periastra-pnn</p>
-            </div>
+          <div class="st-vert-body" data-st-vert-panel="v2" role="tabpanel" hidden>
+            <p class="st-vert-copy">Hard-projected neural PDEs for 18–20 K cryogenic gyroid TPMS heat exchangers, 20 T REBCO HTS fusion magnet quench MIITS protection, and EV 21700 4C Arrhenius SEI runaway envelopes.</p>
+            <div class="st-links"><a href="pnn.html">Periastra PNN →</a><a href="workbench/hts-quench.html">HTS Quench Simulator →</a><a href="workbench/ev-4c-runaway.html">EV 4C Runaway Simulator →</a></div>
           </div>
 
-          <div class="st-stack-card" data-stack-panel="s3" role="tabpanel" hidden>
-            <div>
-              <h3 style="margin:0 0 .5rem;color:#fbf5eb">Physical Isomorphic Perturbation Testing (IPT) for AI Post-Training</h3>
-              <p style="color:var(--ink-2);line-height:1.58">Stops LLM and agentic reward hacking during TRL GRPO and Prime Intellect post-training across 9 parametrically infinite continuous-physics environments with AST sandboxing, conservation zero-gating, and canonical SHA-256 receipts.</p>
-            </div>
-            <div class="st-box">
-              <div class="st-pane-h">Verified Guarantees</div>
-              <p style="font-family:var(--font-mono);font-size:.76rem;color:#6ee7b7;margin:0;line-height:1.7">• Red-Team Exploits Bypassing: 0 / 190<br>• Naive Grader Fooled: 114 / 190 (60%)<br>• Throughput: 447–1,261 verifications/s<br>• Standalone PyPI: periastra-rlvr</p>
-            </div>
-          </div>
-
-          <div class="st-stack-card" data-stack-panel="s4" role="tabpanel" hidden>
-            <div>
-              <h3 style="margin:0 0 .5rem;color:#fbf5eb">Fail-Closed Real-Time OT Control &amp; Authoritative PLC Interlocks</h3>
-              <p style="color:var(--ink-2);line-height:1.58">Periastra CoolOps <code>v0.6.1</code> defaults strictly to <code>READ_ONLY_ADVISORY</code>, enforces 4-tier uncertainty abstention (<code>0.0%</code> false confidence across 10,000 adversarial cases), runs at <code>3.36 ms</code> P99 against a <code>250 ms</code> physical cycle deadline, and keeps hardware PLC limits strictly authoritative.</p>
-            </div>
-            <div class="st-box">
-              <div class="st-pane-h">Verified Guarantees</div>
-              <p style="font-family:var(--font-mono);font-size:.76rem;color:#6ee7b7;margin:0;line-height:1.7">• Qualification Gates: 14 / 14 PASS<br>• 10,000-Case Unsafe Writes: 0 / 10,000<br>• Real-Time P99 Latency: 3.36 ms<br>• Standalone PyPI: periastra-coolops</p>
-            </div>
-          </div>
-
-          <div class="st-stack-card" data-stack-panel="s5" role="tabpanel" hidden>
-            <div>
-              <h3 style="margin:0 0 .5rem;color:#fbf5eb">Zero External Dependencies · Air-Gapped · Zero Data Egress</h3>
-              <p style="color:var(--ink-2);line-height:1.58">Runs in pure Python <code>stdlib float64</code> or client-side browser JS with zero cloud telemetry, disk-backed SQLite WAL hash-chained provenance ledgers, revocable HMAC-SHA256 RBAC, and native Modbus-TCP / DMTF Redfish connectors.</p>
-            </div>
-            <div class="st-box">
-              <div class="st-pane-h">Deployment Modes</div>
-              <p style="font-family:var(--font-mono);font-size:.76rem;color:#6ee7b7;margin:0;line-height:1.7">• Air-gapped OT Linux/Windows appliance<br>• Private VPC / on-prem HPC cluster<br>• Zero-upload browser engineering tools<br>• Apache-2.0 open core + enterprise SLA</p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section class="st-stack-sec" id="verticals" aria-labelledby="h-vert">
-        <div class="wrap">
-          <p class="st-kicker">INDUSTRIAL VERTICALS</p>
-          <h2 id="h-vert">Built for Safety-Critical Physical Infrastructure</h2>
-          <div class="st-vert-grid">
-            <article class="st-vert">
-              <span class="st-tag">01 · AI Data Centers &amp; Silicon</span>
-              <h3>120–180 kW Liquid-Cooled Clusters</h3>
-              <p>GB200/GB300 NVL72 &amp; MI355X skived cold-plate CHT, HBM4 refresh coupling, 180 s N+1 pump failover certification, and IPMVP switchback M&amp;V.</p>
-              <a href="coolops.html">Open CoolOps v0.6.1 →</a>
-            </article>
-            <article class="st-vert">
-              <span class="st-tag">02 · Fusion, Cryogenics &amp; EV Energy</span>
-              <h3>HTS Magnet Quench &amp; 4C Battery Safety</h3>
-              <p>Hard-projected neural PDEs for 18–20 K cryogenic TPMS heat exchangers, REBCO quench propagation, and EV fast-charge Arrhenius runaway envelopes.</p>
-              <a href="pnn.html">Open Periastra PNN →</a>
-            </article>
-            <article class="st-vert">
-              <span class="st-tag">03 · Frontier AI Post-Training</span>
-              <h3>Anti-Gaming Scientific RLVR</h3>
-              <p>Parametrically infinite float64 verification environments for TRL GRPO &amp; Prime Intellect eliminating scalar reward hacking across physics &amp; engineering.</p>
-              <a href="rlvr.html">Open Periastra RLVR →</a>
-            </article>
+          <div class="st-vert-body" data-st-vert-panel="v3" role="tabpanel" hidden>
+            <p class="st-vert-copy">Parametrically infinite float64 verification environments for HuggingFace TRL GRPO and Prime Intellect post-training, eliminating scalar reward hacking across continuous physics and industrial engineering.</p>
+            <div class="st-links"><a href="rlvr.html">Periastra RLVR →</a><a href="workbench/rlvr-auditor.html">RLVR Invariance Stress-Suite →</a><a href="contact.html?preset=rlvr#inquire">Scope Custom RLVR Suite →</a></div>
           </div>
         </div>
       </section>
