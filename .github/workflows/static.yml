@@ -29,3 +29,5 @@ jobs:
         run: PYTHONPATH=periastra-guard python3 -m unittest discover -s periastra-guard/tests -v
       - name: Periastra RLVR anti-gaming & IPT invariants
         run: PYTHONPATH=periastra-rlvr python3 -m unittest discover -s periastra-rlvr/tests -v
+      - name: Periastra CoolOps computational & safety invariants
+        run: PYTHONPATH=periastra-coolops python3 -m unittest discover -s periastra-coolops/tests -v

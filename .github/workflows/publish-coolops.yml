@@ -1,0 +1,98 @@
+name: Publish Periastra CoolOps (GitHub Mirror & PyPI)
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "periastra-coolops/**"
+      - ".github/workflows/publish-coolops.yml"
+    tags:
+      - "coolops-v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run full Periastra CoolOps verification suite
+        run: PYTHONPATH=periastra-coolops python3 -m unittest discover -s periastra-coolops/tests -v
+
+      - name: Build PEP 427 wheel and PEP 625 sdist
+        run: |
+          python3 periastra-coolops/build_dist.py
+          ls -lh periastra-coolops/dist/
+
+      - name: Verify built wheel installation and invariants
+        run: |
+          python3 -m pip install --no-deps periastra-coolops/dist/*.whl
+          python3 -c "import periastra_coolops as c; assert c.PHYSICAL_FACILITY_VALIDATED is False; assert c.DEFAULT_AUTHORITY_MODE == 'READ_ONLY_ADVISORY'; print('Verified wheel version:', c.__version__)"
+
+      - name: Upload distribution artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: periastra-coolops-dist
+          path: periastra-coolops/dist/*
+
+  sync-coolops-repo:
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+    steps:
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Mirror periastra-coolops/ to standalone GitHub repository
+        env:
+          COOLOPS_REPO_TOKEN: ${{ secrets.COOLOPS_REPO_TOKEN }}
+        run: |
+          if [ -z "${COOLOPS_REPO_TOKEN}" ]; then
+            echo "COOLOPS_REPO_TOKEN secret is not configured; skipping standalone repo mirror."
+            exit 0
+          fi
+          git subtree split --prefix=periastra-coolops -b coolops-release-branch
+          git push "https://x-access-token:${COOLOPS_REPO_TOKEN}@github.com/swapnilsingh018/periastra-coolops.git" coolops-release-branch:main
+
+  publish-pypi:
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/periastra-coolops
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - name: Download built wheel and sdist
+        uses: actions/download-artifact@v4
+        with:
+          name: periastra-coolops-dist
+          path: dist/
+
+      - name: Publish to PyPI via API token (if PYPI_API_TOKEN is set)
+        if: ${{ secrets.PYPI_API_TOKEN != '' }}
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          skip-existing: true
+
+      - name: Publish to PyPI via Trusted Publisher OIDC (when no API token is set)
+        if: ${{ secrets.PYPI_API_TOKEN == '' && (startsWith(github.ref, 'refs/tags/coolops-v') || github.event_name == 'workflow_dispatch') }}
+        continue-on-error: true
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
