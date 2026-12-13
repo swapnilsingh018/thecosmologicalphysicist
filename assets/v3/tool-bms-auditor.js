@@ -481,7 +481,7 @@
     document.getElementById("bms-out-tj").textContent = audit.peak_silicon_c !== null ? audit.peak_silicon_c.toFixed(1) + " °C" : "—";
     document.getElementById("bms-out-foul").textContent = audit.trailing_fouling_pct.toFixed(1) + "%";
     document.getElementById("bms-out-rul").textContent = audit.rul_days_to_thermal_wall !== null ? audit.rul_days_to_thermal_wall.toFixed(1) + " days" : "Stable (>60d)";
-    document.getElementById("bms-out-dew").textContent = audit.min_dew_margin_c !== null ? "+" + audit.min_dew_margin_c.toFixed(2) + " °C" : "—";
+    document.getElementById("bms-out-dew").textContent = audit.min_dew_margin_c !== null ? (audit.min_dew_margin_c >= 0 ? "+" : "") + audit.min_dew_margin_c.toFixed(2) + " °C" : "—";
 
     if (audit.status === "HEALTHY_ADVISORY_OK") {
       badge.className = "of-pill is-ok";
