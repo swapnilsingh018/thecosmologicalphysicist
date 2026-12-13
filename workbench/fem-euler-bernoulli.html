@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en" data-root-prefix="../" data-search-index="../assets/v3/search-index.json?v=f02d434e">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1D Fourth-Order Hermite Finite-Element Euler-Bernoulli Beam &amp; Buckling Solver | Periastra Workbench</title>
+  <meta name="description" content="Client-side float64 Hermite C1 finite-element structural stiffness and buckling eigensolver computing static deflection, bending moment, shear force, and critical Euler buckling loads.">
+  <meta name="author" content="Swapnil Kumar Singh">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#070606">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var t=localStorage.getItem("theme")||"dark";document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="canonical" href="https://www.swapnilsingh.co.in/workbench/fem-euler-bernoulli.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Swapnil Kumar Singh">
+  <meta property="og:title" content="1D Fourth-Order Hermite Finite-Element Euler-Bernoulli Beam &amp; Buckling Solver | Periastra Workbench">
+  <meta property="og:description" content="Client-side float64 Hermite C1 finite-element structural stiffness and buckling eigensolver computing static deflection, bending moment, shear force, and critical Euler buckling loads.">
+  <meta property="og:url" content="https://www.swapnilsingh.co.in/workbench/fem-euler-bernoulli.html">
+  <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="1D Fourth-Order Hermite Finite-Element Euler-Bernoulli Beam &amp; Buckling Solver | Periastra Workbench">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="1D Fourth-Order Hermite Finite-Element Euler-Bernoulli Beam &amp; Buckling Solver | Periastra Workbench">
+  <meta name="twitter:description" content="Client-side float64 Hermite C1 finite-element structural stiffness and buckling eigensolver computing static deflection, bending moment, shear force, and critical Euler buckling loads.">
+  <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
+  <link rel="me" href="https://inspirehep.net/authors/2052015">
+  <link rel="me" href="https://orcid.org/0000-0003-1317-4563">
+  <link rel="me" href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">
+  <link rel="me" href="https://github.com/swapnilsingh018">
+  <link rel="me" href="https://www.linkedin.com/in/swapnilsingh018">
+  <link rel="icon" href="../assets/favicon.svg?v=7ab48177" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=012c5be0">
+  <link rel="preload" href="../assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../assets/v3/site.css?v=f83d684c" as="style">
+  <link rel="preload" href="../assets/v3/cinema.css?v=68b3f381" as="style">
+  <link rel="stylesheet" href="../assets/v3/site.css?v=f83d684c">
+  <link rel="stylesheet" href="../assets/v3/kinetics.css?v=de326d41">
+  <link rel="stylesheet" href="../assets/v3/upgrades.css?v=0f1e9ff9">
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=68b3f381">
+  <script defer src="../assets/v3/site.js?v=e0a1c94a"></script>
+  <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
+  <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
+  <script defer src="../assets/v3/inspire.js?v=81a2a0b2"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/workbench/fem-euler-bernoulli.html#software", "name": "1D Fourth-Order Hermite Finite-Element Euler-Bernoulli Beam & Buckling Eigenmode Solver", "description": "Client-side float64 Hermitian cubic C1 finite-element structural stiffness and consistent geometric-stiffness buckling eigensolver for static deflection, moment, shear, and critical buckling loads.", "url": "https://www.swapnilsingh.co.in/workbench/fem-euler-bernoulli.html", "applicationCategory": "EngineeringApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "1.0.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
+  <script defer src="../assets/v3/tool-fem-beam.js?v=e2db94ca"></script>
+  <style>
+    .fem-wrap { padding: 4.2rem 0 3.5rem; }
+    .fem-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
+    .fem-presets, .fem-var-row { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .fem-var-row { margin: 0 0 .75rem; }
+    .fem-presets button, .fem-var-row button {
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .fem-presets button.is-active, .fem-var-row button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
+    .fem-grid { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 920px) { .fem-grid { grid-template-columns: minmax(0, 1fr); } }
+    .fem-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .fem-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .58rem; }
+    .fem-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .67rem; color: var(--ink-2); }
+    .fem-fields input, .fem-fields select {
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .78rem; width: 100%;
+    }
+    .of-pill {
+      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
+    }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
+    .fem-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .fem-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .fem-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
+    .fem-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
+    .fem-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .78rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .fem-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .fem-cv-wrap canvas { width: 100%; display: block; }
+    .fem-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .fem-sha { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html">Swapnil Kumar Singh</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i><span>Menu</span></button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul><li><a href="../research.html">Research</a></li><li><a href="../lab.html">Periastra Labs</a></li><li><a href="../studio.html">Studio</a></li><li><a href="../workbench.html" aria-current="page">Workbench</a></li><li><a href="../about.html">About</a></li><li class="cmd-trigger-item nav-util-start"><button class="cmd-trigger" type="button" data-open-cmdk aria-label="Search site, papers, and solvers (Command K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><kbd>⌘K</kbd></button></li><li class="theme-item"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme"><svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg><svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button></li><li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="../contact.html">Contact</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="fem-wrap" data-fem-tool>
+      <div class="wrap">
+        <p class="fem-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; STRUCTURAL MECHANICS &middot; HERMITE C&sup1; FEM</p>
+        <h1 style="margin:0 0 .55rem">1D Fourth-Order Hermite Finite-Element Euler&ndash;Bernoulli Beam &amp; Buckling Solver</h1>
+        <p class="lede" style="max-width:76ch">Client-side <code>float64</code> structural finite-element solver assembling exact Hermitian cubic stiffness <code>K<sub>e</sub></code> and consistent geometric stiffness <code>K<sub>g,e</sub></code> across uniform and stepped spans, solving <code>Ku = f</code> via Cholesky decomposition and <code>K&phi; = P<sub>cr</sub>K<sub>g</sub>&phi;</code> via symmetric Jacobi eigendecomposition.</p>
+
+        <div class="fem-presets" role="group" aria-label="Load structural beam presets">
+          <button type="button" class="is-active" data-fem-preset="cantilever_udl">Cantilever Steel (K=2.0)</button>
+          <button type="button" data-fem-preset="simply_supported">Pinned&ndash;Pinned Span (K=1.0)</button>
+          <button type="button" data-fem-preset="clamped_clamped">Fixed&ndash;Fixed Al-6061 (K=0.5)</button>
+          <button type="button" data-fem-preset="stepped_propped">Stepped Propped Span (&beta;=0.5)</button>
+        </div>
+
+        <div class="fem-grid">
+          <div class="fem-card">
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Section, Material &amp; Load Inputs</h2>
+            <div class="fem-fields">
+              <label style="grid-column:1/-1"><span>Support Boundary Conditions</span>
+                <select id="fem-bc">
+                  <option value="cantilever" selected>Cantilever (Fixed at x=0, Free at x=L)</option>
+                  <option value="pinned">Simply Supported (Pinned at x=0, L)</option>
+                  <option value="clamped">Clamped&ndash;Clamped (Fixed at x=0, L)</option>
+                  <option value="propped">Propped Cantilever (Fixed x=0, Pinned L)</option>
+                </select>
+              </label>
+              <label><span>Beam Span L (m)</span><input id="fem-span_m" type="number" step="0.2" min="0.4" max="15.0" value="2.4"></label>
+              <label><span>Young&rsquo;s Modulus E (GPa)</span><input id="fem-e_gpa" type="number" step="5" min="2" max="450" value="200"></label>
+              <label><span>Inertia I&#8321; (cm&#8308;)</span><input id="fem-i_cm4" type="number" step="20" min="5" max="25000" value="400"></label>
+              <label><span>Step Ratio I&#8322;/I&#8321; (x&ge;L/2)</span><input id="fem-step_ratio" type="number" step="0.05" min="0.25" max="2.0" value="1.0"></label>
+              <label><span>Uniform Load q (kN/m)</span><input id="fem-q_knm" type="number" step="0.5" min="-50" max="100" value="3.0"></label>
+              <label><span>Point Load P<sub>tip/mid</sub> (kN)</span><input id="fem-p_kn" type="number" step="0.5" min="-100" max="200" value="1.2"></label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="fem-share-url">Copy Shareable URL</button>
+              <button type="button" class="btn" onclick="window.print()">Print / PDF Spec</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="heat-equation-cn.html">Spectral Stability Lab &rarr;</a>
+              <a class="btn" href="cfd-gci.html">Roache 3-Grid GCI &rarr;</a>
+            </div>
+          </div>
+
+          <div class="fem-card">
+            <span id="fem-status-pill" class="of-pill is-ok">HERMITE C&sup1; FEM &amp; EULER BUCKLING VERIFIED</span>
+            <dl class="fem-kpis">
+              <div><dt>Max Static Deflection w<sub>max</sub></dt><dd id="fem-out-w" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>1st Buckling Load P<sub>cr,1</sub></dt><dd id="fem-out-pcr" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>Higher Modes (P<sub>cr,2</sub> / P<sub>cr,3</sub>)</dt><dd id="fem-out-modes">—</dd></div>
+              <div><dt>Peak Moment |M| / Shear |V|</dt><dd id="fem-out-m">—</dd></div>
+              <div><dt>Equilibrium ||Ku&minus;f||<sub>&infin;</sub></dt><dd id="fem-out-res" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>Hermite Discretization</dt><dd id="fem-out-mesh">—</dd></div>
+            </dl>
+
+            <div class="fem-var-row" role="group" aria-label="Select secondary field for right plot">
+              <button type="button" class="is-active" data-fem-var="moment">Right Plot: Bending Moment M(x)</button>
+              <button type="button" data-fem-var="shear">Right Plot: Shear Force V(x)</button>
+              <button type="button" data-fem-var="modes">Right Plot: Buckling Modes &phi;&#8321;, &phi;&#8322;</button>
+            </div>
+
+            <div class="fem-cv-wrap">
+              <canvas id="fem-cv" width="680" height="290" role="img" aria-label="Dual structural finite-element diagram showing static Euler-Bernoulli beam deflection and fundamental buckling eigenmode on the left and bending moment, shear force, or buckling mode shapes on the right"></canvas>
+            </div>
+
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Benchmark Table (booktabs)</h2>
+            <pre id="fem-latex" class="fem-pre"></pre>
+            <div id="fem-sha" class="fem-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
+
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="fem-copy-latex">Copy LaTeX Table</button>
+              <button type="button" class="btn" id="fem-dl-csv">Download Structural CSV</button>
+              <button type="button" class="btn" id="fem-dl-json">Export Verification JSON</button>
+              <a class="btn" href="../diligence.html#receipt-verifier">Verify Certificate &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" id="contact">
+    <div class="wrap top">
+      <div class="footer-lead">
+        <h2>Swapnil Kumar Singh</h2>
+        <a class="email" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
+      </div>
+      <div><h3>Navigation</h3><ul><li><a href="../research.html">All Research & Publications</a></li><li><a href="../lab.html">Periastra Labs</a></li><li><a href="../essays.html">Technical Essays</a></li><li><a href="../about.html">About</a></li><li><a href="../contact.html">Contact & Advisory</a></li><li><a href="../private.html">PI & Client Dossier</a></li></ul></div>
+      <div><h3>Periastra Labs</h3><ul><li><a href="../studio.html">Periastra Studio (Live 3D IDE)</a></li><li><a href="../workbench.html">Air-Gapped Workbench (34 Tools)</a></li><li><a href="../diligence.html">Technical Verification Dossier</a></li><li><a href="../coolops.html">Periastra CoolOps AI-DC</a></li><li><a href="../lawbench.html">Periastra Guard &amp; LawBench</a></li><li><a href="../quantum-cfd-ml.html">Cryo-TPMS CFD × PC-UFNO</a></li><li><a href="../fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a></li><li><a href="../quantum-worlds.html">Quantum Worlds (QM → QG)</a></li></ul></div>
+      <div><h3>Profiles</h3><ul><li><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></li><li><a href="https://arxiv.org/search/?searchtype=author&amp;query=Singh%2C+Swapnil+Kumar">arXiv</a></li><li><a href="https://orcid.org/0000-0003-1317-4563">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">Google Scholar</a></li><li><a href="https://github.com/swapnilsingh018">GitHub</a></li><li><a href="https://www.linkedin.com/in/swapnilsingh018">LinkedIn</a></li></ul></div>
+    </div>
+    <div class="wrap bottom">
+      <span>© 2026 Swapnil Kumar Singh · Florence, Italy</span>
+      <span class="footer-small"><button type="button" class="pub-bib-btn" data-toggle-inspect>Inspect mode</button><a href="../privacy.html">Privacy</a></span>
+    </div>
+  </footer>
+</body>
+</html>

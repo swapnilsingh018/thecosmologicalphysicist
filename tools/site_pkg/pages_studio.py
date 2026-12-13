@@ -657,6 +657,9 @@ def build_workbench():
         ("GAS DYNAMICS · RIEMANN EULER", "1D Euler Compressible Gas Dynamics Riemann & Sod Shock-Tube Solver", "workbench/shock-tube-sod.html",
          "Exact Newton–Raphson Rankine–Hugoniot Riemann solver paired with 2nd-order MUSCL-HLLC (van Leer) and Rusanov conservative FVM Euler integrators resolving shocks, contacts, and rarefaction fans.",
          "Exact Riemann · MUSCL-HLLC · LaTeX, CSV & SHA-256"),
+        ("STRUCTURAL FEM · MECHANICS", "1D Fourth-Order Hermite Finite-Element Euler–Bernoulli Beam & Buckling Solver", "workbench/fem-euler-bernoulli.html",
+         "C¹ cubic Hermite finite-element stiffness and consistent geometric-stiffness solver computing static deflection, bending moment, shear force, and Euler critical buckling eigenmodes across cantilever, clamped, and stepped beams.",
+         "Cholesky + Jacobi Eigen · ~1e-13 Static · LaTeX & SHA-256"),
         ("EXECUTIVE DILIGENCE", "Technical Dossier & Cryptographic Verification Suite", "diligence.html",
          "Single executive URL uniting CoolOps, PNN, RLVR, and Guard with empirical verification ledgers, live in-browser WebCrypto SHA-256 receipt verifier, downloadable packs, and direct NDA, pilot, or advisory scoping.",
          "4 Open-Source Engines · Live SHA-256 Verifier · 1-Page PDF"),
@@ -679,7 +682,7 @@ def build_workbench():
             tags.append("cfd")
         if any(k in c for k in ("sciml", "pinn", "rlvr", "conformal", "uncertainty", "pnn", "numerical pde", "crank", "spectral", "bayesian", "mcmc")):
             tags.append("sciml")
-        if any(k in c for k in ("fusion", "hts", "ev", "kepler", "aerospace", "automotive", "quantum", "schrodinger")):
+        if any(k in c for k in ("fusion", "hts", "ev", "kepler", "aerospace", "automotive", "quantum", "schrodinger", "structural", "fem", "beam")):
             tags.append("frontier")
         if any(k in c for k in ("studio", "diligence")):
             tags.append("exec")
@@ -4632,6 +4635,149 @@ def build_tool_shock_tube():
         body,
         title="1D Euler Compressible Gas Dynamics Riemann & Sod Shock-Tube Solver | Periastra Workbench",
         description="Client-side float64 exact Rankine-Hugoniot Riemann solver paired with MUSCL-HLLC (van Leer) and Rusanov conservative Euler integrators resolving shocks, contacts, and rarefaction waves.",
+        active="workbench",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_fem_beam():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "1D Fourth-Order Hermite Finite-Element Euler-Bernoulli Beam & Buckling Eigenmode Solver",
+                "path": "workbench/fem-euler-bernoulli.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Client-side float64 Hermitian cubic C1 finite-element structural stiffness and consistent geometric-stiffness buckling eigensolver for static deflection, moment, shear, and critical buckling loads.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-fem-beam.js?v={v("assets/v3/tool-fem-beam.js")}"></script>'
+        + """
+  <style>
+    .fem-wrap { padding: 4.2rem 0 3.5rem; }
+    .fem-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
+    .fem-presets, .fem-var-row { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .fem-var-row { margin: 0 0 .75rem; }
+    .fem-presets button, .fem-var-row button {
+      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .fem-presets button.is-active, .fem-var-row button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
+    .fem-grid { display: grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 920px) { .fem-grid { grid-template-columns: minmax(0, 1fr); } }
+    .fem-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .fem-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .58rem; }
+    .fem-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .67rem; color: var(--ink-2); }
+    .fem-fields input, .fem-fields select {
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .78rem; width: 100%;
+    }
+    .of-pill {
+      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
+    }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
+    .fem-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .fem-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .fem-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
+    .fem-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
+    .fem-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .78rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .fem-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .fem-cv-wrap canvas { width: 100%; display: block; }
+    .fem-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .fem-sha { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
+  </style>"""
+    )
+
+    body = """
+    <section class="fem-wrap" data-fem-tool>
+      <div class="wrap">
+        <p class="fem-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; STRUCTURAL MECHANICS &middot; HERMITE C&sup1; FEM</p>
+        <h1 style="margin:0 0 .55rem">1D Fourth-Order Hermite Finite-Element Euler&ndash;Bernoulli Beam &amp; Buckling Solver</h1>
+        <p class="lede" style="max-width:76ch">Client-side <code>float64</code> structural finite-element solver assembling exact Hermitian cubic stiffness <code>K<sub>e</sub></code> and consistent geometric stiffness <code>K<sub>g,e</sub></code> across uniform and stepped spans, solving <code>Ku = f</code> via Cholesky decomposition and <code>K&phi; = P<sub>cr</sub>K<sub>g</sub>&phi;</code> via symmetric Jacobi eigendecomposition.</p>
+
+        <div class="fem-presets" role="group" aria-label="Load structural beam presets">
+          <button type="button" class="is-active" data-fem-preset="cantilever_udl">Cantilever Steel (K=2.0)</button>
+          <button type="button" data-fem-preset="simply_supported">Pinned&ndash;Pinned Span (K=1.0)</button>
+          <button type="button" data-fem-preset="clamped_clamped">Fixed&ndash;Fixed Al-6061 (K=0.5)</button>
+          <button type="button" data-fem-preset="stepped_propped">Stepped Propped Span (&beta;=0.5)</button>
+        </div>
+
+        <div class="fem-grid">
+          <div class="fem-card">
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Section, Material &amp; Load Inputs</h2>
+            <div class="fem-fields">
+              <label style="grid-column:1/-1"><span>Support Boundary Conditions</span>
+                <select id="fem-bc">
+                  <option value="cantilever" selected>Cantilever (Fixed at x=0, Free at x=L)</option>
+                  <option value="pinned">Simply Supported (Pinned at x=0, L)</option>
+                  <option value="clamped">Clamped&ndash;Clamped (Fixed at x=0, L)</option>
+                  <option value="propped">Propped Cantilever (Fixed x=0, Pinned L)</option>
+                </select>
+              </label>
+              <label><span>Beam Span L (m)</span><input id="fem-span_m" type="number" step="0.2" min="0.4" max="15.0" value="2.4"></label>
+              <label><span>Young&rsquo;s Modulus E (GPa)</span><input id="fem-e_gpa" type="number" step="5" min="2" max="450" value="200"></label>
+              <label><span>Inertia I&#8321; (cm&#8308;)</span><input id="fem-i_cm4" type="number" step="20" min="5" max="25000" value="400"></label>
+              <label><span>Step Ratio I&#8322;/I&#8321; (x&ge;L/2)</span><input id="fem-step_ratio" type="number" step="0.05" min="0.25" max="2.0" value="1.0"></label>
+              <label><span>Uniform Load q (kN/m)</span><input id="fem-q_knm" type="number" step="0.5" min="-50" max="100" value="3.0"></label>
+              <label><span>Point Load P<sub>tip/mid</sub> (kN)</span><input id="fem-p_kn" type="number" step="0.5" min="-100" max="200" value="1.2"></label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="fem-share-url">Copy Shareable URL</button>
+              <button type="button" class="btn" onclick="window.print()">Print / PDF Spec</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="heat-equation-cn.html">Spectral Stability Lab &rarr;</a>
+              <a class="btn" href="cfd-gci.html">Roache 3-Grid GCI &rarr;</a>
+            </div>
+          </div>
+
+          <div class="fem-card">
+            <span id="fem-status-pill" class="of-pill is-ok">HERMITE C&sup1; FEM &amp; EULER BUCKLING VERIFIED</span>
+            <dl class="fem-kpis">
+              <div><dt>Max Static Deflection w<sub>max</sub></dt><dd id="fem-out-w" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>1st Buckling Load P<sub>cr,1</sub></dt><dd id="fem-out-pcr" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>Higher Modes (P<sub>cr,2</sub> / P<sub>cr,3</sub>)</dt><dd id="fem-out-modes">—</dd></div>
+              <div><dt>Peak Moment |M| / Shear |V|</dt><dd id="fem-out-m">—</dd></div>
+              <div><dt>Equilibrium ||Ku&minus;f||<sub>&infin;</sub></dt><dd id="fem-out-res" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>Hermite Discretization</dt><dd id="fem-out-mesh">—</dd></div>
+            </dl>
+
+            <div class="fem-var-row" role="group" aria-label="Select secondary field for right plot">
+              <button type="button" class="is-active" data-fem-var="moment">Right Plot: Bending Moment M(x)</button>
+              <button type="button" data-fem-var="shear">Right Plot: Shear Force V(x)</button>
+              <button type="button" data-fem-var="modes">Right Plot: Buckling Modes &phi;&#8321;, &phi;&#8322;</button>
+            </div>
+
+            <div class="fem-cv-wrap">
+              <canvas id="fem-cv" width="680" height="290" role="img" aria-label="Dual structural finite-element diagram showing static Euler-Bernoulli beam deflection and fundamental buckling eigenmode on the left and bending moment, shear force, or buckling mode shapes on the right"></canvas>
+            </div>
+
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Benchmark Table (booktabs)</h2>
+            <pre id="fem-latex" class="fem-pre"></pre>
+            <div id="fem-sha" class="fem-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
+
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="fem-copy-latex">Copy LaTeX Table</button>
+              <button type="button" class="btn" id="fem-dl-csv">Download Structural CSV</button>
+              <button type="button" class="btn" id="fem-dl-json">Export Verification JSON</button>
+              <a class="btn" href="../diligence.html#receipt-verifier">Verify Certificate &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/fem-euler-bernoulli.html",
+        body,
+        title="1D Fourth-Order Hermite Finite-Element Euler-Bernoulli Beam & Buckling Solver | Periastra Workbench",
+        description="Client-side float64 Hermite C1 finite-element structural stiffness and buckling eigensolver computing static deflection, bending moment, shear force, and critical Euler buckling loads.",
         active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
