@@ -487,6 +487,9 @@ def build_workbench():
         ("HEAT TRANSFER · ε–NTU", "Brazed-Plate CDU Heat Exchanger ε–NTU & Fouling Solver", "workbench/cdu-hx-ntu.html",
          "Exact counter-flow Kays–London ε–NTU & LMTD solver for 1–2 MW secondary-to-facility brazed-plate heat exchangers — resolves axial temperature distributions T(x/L), fouling-resistance degradation R_f, approach-temperature margin, and LaTeX booktabs summary.",
          "Exact ε–NTU / LMTD · Axial Profile · LaTeX & SHA-256"),
+        ("HYDRAULICS · TURBOMACHINERY", "Centrifugal CDU Pump Curve, Affinity-Law VFD & Cavitation NPSH Solver", "workbench/pump-curve-vfd.html",
+         "Exact parallel-pump vs. parabolic system intersection solver applying Hydraulic Institute affinity laws (Q ∝ N, H ∝ N², P ∝ N³), comparing VFD power against discharge-valve throttling, and computing Magnus–Tetens vapor pressure & Thoma NPSH_a − NPSH_r cavitation margin.",
+         "Affinity Laws · VFD vs. Valve · LaTeX, CSV & SHA-256"),
         ("EXECUTIVE DILIGENCE", "Technical Dossier & Cryptographic Verification Suite", "diligence.html",
          "Single executive URL uniting CoolOps, PNN, RLVR, and Guard with empirical verification ledgers, live in-browser WebCrypto SHA-256 receipt verifier, downloadable packs, and direct NDA, pilot, or advisory scoping.",
          "4 Open-Source Engines · Live SHA-256 Verifier · 1-Page PDF"),
@@ -3210,6 +3213,155 @@ def build_tool_cdu_hx_ntu():
         body,
         title="Brazed-Plate CDU Heat Exchanger ε–NTU & Fouling Solver | Periastra Workbench",
         description="Client-side float64 counter-flow brazed-plate heat exchanger ε–NTU and LMTD solver computing axial temperature profiles, fouling resistance degradation, LaTeX tables, and SHA-256 certificates.",
+        active="studio",
+        og_image="assets/og-periastra.png",
+        extra=extra,
+    )
+
+
+def build_tool_pump_curve_vfd():
+    extra = (
+        ld_graph(
+            website=True,
+            org=True,
+            software=[{
+                "name": "Centrifugal CDU Pump Curve, Affinity-Law VFD & Cavitation NPSH Solver",
+                "path": "workbench/pump-curve-vfd.html",
+                "version": "1.0.0",
+                "category": "EngineeringApplication",
+                "description": "Client-side float64 Hydraulic Institute affinity-law pump-system intersection solver computing VFD wire-to-water power savings, valve throttling losses, NPSH_a versus NPSH_r cavitation margins, LaTeX booktabs summaries, and SHA-256 certificates.",
+                "languages": ["JavaScript"],
+            }],
+        )
+        + f'\n  <script defer src="../assets/v3/tool-pump-curve-vfd.js?v={v("assets/v3/tool-pump-curve-vfd.js")}"></script>'
+        + """
+  <style>
+    .pmp-wrap { padding: 4.2rem 0 3.5rem; }
+    .pmp-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: #f4be57; margin: 0 0 .5rem; }
+    .pmp-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
+    .pmp-presets button {
+      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .42rem .75rem;
+      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
+    }
+    .pmp-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: #f4be57; color: #fff5dc; }
+    .pmp-grid { display: grid; grid-template-columns: minmax(0, 355px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 920px) { .pmp-grid { grid-template-columns: minmax(0, 1fr); } }
+    .pmp-card { background: #0d0b09; border: 1px solid rgba(212, 155, 84, .26); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .pmp-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .58rem; }
+    .pmp-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .66rem; color: var(--ink-2); }
+    .pmp-fields input, .pmp-fields select {
+      background: #080706; border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
+      color: #fbf5eb; font-family: var(--font-mono); font-size: .78rem; width: 100%;
+    }
+    .of-pill {
+      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
+      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
+    }
+    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: #fca5a5; border: 1px solid rgba(248, 113, 113, .45); }
+    .pmp-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    @media (max-width: 680px) { .pmp-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .pmp-kpis div { background: #090807; border: 1px solid rgba(212, 155, 84, .18); border-radius: 8px; padding: .5rem .62rem; }
+    .pmp-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
+    .pmp-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .8rem; font-weight: 700; color: #f4be57; font-variant-numeric: tabular-nums; }
+    .pmp-cv-wrap { background: #080706; border: 1px solid rgba(212, 155, 84, .22); border-radius: 9px; padding: .45rem; margin-bottom: .85rem; }
+    .pmp-cv-wrap canvas { width: 100%; display: block; }
+    .pmp-pre { background: #080706; border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: #d8f5eb; overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
+    .pmp-sha { background: #070605; border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: #6ee7b7; word-break: break-all; margin-bottom: .85rem; }
+  </style>"""
+    )
+
+    body = """
+    <section class="pmp-wrap" data-pump-tool>
+      <div class="wrap">
+        <p class="pmp-kicker"><a href="../workbench.html" style="color:#f4be57;text-decoration:none">&larr; COMPUTATIONAL WORKBENCH</a> &middot; TURBOMACHINERY &middot; AFFINITY LAWS &amp; CAVITATION</p>
+        <h1 style="margin:0 0 .55rem">Centrifugal CDU Pump Curve, Affinity-Law VFD &amp; Cavitation NPSH Solver</h1>
+        <p class="lede" style="max-width:76ch">Analytical parallel-pump and parabolic system-resistance intersection solver applying Hydraulic Institute affinity laws (<code>Q &prop; N</code>, <code>H &prop; N&sup2;</code>, <code>P &prop; N&sup3;</code>). Quantifies VFD wire-to-water power reduction relative to constant-speed discharge throttling, Magnus–Tetens coolant vapor pressure, and Thoma <code>NPSH<sub>a</sub> &minus; NPSH<sub>r</sub></code> cavitation margins locally in <code>float64</code>.</p>
+
+        <div class="pmp-presets" role="group" aria-label="Load centrifugal CDU pump operating presets">
+          <button type="button" class="is-active" data-pump-preset="cdu_1350_vfd">2&times; Parallel CDU @ 82% VFD</button>
+          <button type="button" data-pump-preset="cdu_partload_65">Night Part-Load @ 65% VFD</button>
+          <button type="button" data-pump-preset="n1_failover_single">N+1 Single-Pump Failover (100%)</button>
+          <button type="button" data-pump-preset="cavitation_warning">Low-Suction Cavitation Regime</button>
+        </div>
+
+        <div class="pmp-grid">
+          <div class="pmp-card">
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:#fbf5eb">Pump, Loop &amp; Suction Inputs</h2>
+            <div class="pmp-fields">
+              <label>Coolant Fluid
+                <select id="pmp-fluid">
+                  <option value="pg25" selected>PG25</option>
+                  <option value="water">DI Water</option>
+                  <option value="pg35">PG35</option>
+                </select>
+              </label>
+              <label>Active Parallel Pumps
+                <select id="pmp-n_pumps">
+                  <option value="1">1 Pump Active</option>
+                  <option value="2" selected>2 Pumps Parallel</option>
+                  <option value="3">3 Pumps Parallel</option>
+                  <option value="4">4 Pumps Parallel</option>
+                </select>
+              </label>
+              <label>Shutoff Head H<sub>0</sub> (m)<input id="pmp-h0" type="number" step="1" min="10" max="120" value="46.0"></label>
+              <label>Single-Pump BEP q (LPM)<input id="pmp-q_bep" type="number" step="25" min="100" max="5000" value="950"></label>
+              <label>Single-Pump BEP H (m)<input id="pmp-h_bep" type="number" step="1" min="5" max="110" value="32.0"></label>
+              <label>Peak Efficiency &eta;<sub>BEP</sub> (%)<input id="pmp-eta_bep" type="number" step="1" min="40" max="92" value="78"></label>
+              <label>VFD Speed Ratio N (%)<input id="pmp-speed_pct" type="number" step="1" min="35" max="110" value="82"></label>
+              <label>System Design Q<sub>des</sub> (LPM)<input id="pmp-q_des" type="number" step="50" min="150" max="15000" value="1800"></label>
+              <label>System Design H<sub>des</sub> (m)<input id="pmp-h_des" type="number" step="1" min="4" max="120" value="31.5"></label>
+              <label>Static Lift H<sub>stat</sub> (m)<input id="pmp-h_stat" type="number" step="0.5" min="0" max="40" value="0.0"></label>
+              <label>Suction Temp T<sub>suc</sub> (°C)<input id="pmp-t_suc" type="number" step="1" min="10" max="75" value="38.0"></label>
+              <label>Tank Pressure p<sub>suc</sub> (kPa abs)<input id="pmp-p_tank" type="number" step="5" min="80" max="500" value="150.0"></label>
+              <label>Rated NPSH<sub>r,BEP</sub> (m)<input id="pmp-npshr_bep" type="number" step="0.2" min="0.5" max="12" value="2.8"></label>
+              <label>Suction Loss h<sub>f,suc</sub> (m)<input id="pmp-hf_suc" type="number" step="0.2" min="0" max="10" value="0.9"></label>
+            </div>
+            <div class="actions" style="margin-top:1rem">
+              <button type="button" class="btn btn-primary" id="pmp-share-url">Copy Shareable URL</button>
+              <button type="button" class="btn" onclick="window.print()">Print / PDF Spec</button>
+            </div>
+            <div class="actions" style="margin-top:.55rem">
+              <a class="btn" href="pipe-network-dp.html">Manifold Network Solver &rarr;</a>
+              <a class="btn" href="cdu-hx-ntu.html">CDU &varepsilon;–NTU HX Solver &rarr;</a>
+            </div>
+          </div>
+
+          <div class="pmp-card">
+            <span id="pmp-status-pill" class="of-pill is-ok">HYDRAULIC &amp; NPSH MARGIN CERTIFIED</span>
+            <dl class="pmp-kpis">
+              <div><dt>Operating Point (Q, H)</dt><dd id="pmp-out-op" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Wire Power (VFD vs Valve)</dt><dd id="pmp-out-pwr">—</dd></div>
+              <div><dt>VFD Power &amp; Annual Energy Saved</dt><dd id="pmp-out-sav" style="color:#6ee7b7">—</dd></div>
+              <div><dt>Pump &eta;<sub>p</sub> &amp; BEP Proximity</dt><dd id="pmp-out-eta">—</dd></div>
+              <div><dt>NPSH<sub>a</sub> / NPSH<sub>r</sub> (Margin)</dt><dd id="pmp-out-npsh">—</dd></div>
+              <div><dt>Intersection Residual &amp; p<sub>vap</sub></dt><dd id="pmp-out-err">—</dd></div>
+            </dl>
+
+            <div class="pmp-cv-wrap">
+              <canvas id="pmp-cv" width="680" height="285" role="img" aria-label="Dual engineering chart displaying centrifugal pump head-flow operating curves on the left and VFD versus throttling valve wire power and NPSH cavitation margin versus speed ratio on the right"></canvas>
+            </div>
+
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:#d49b54;margin:0 0 .4rem">Publication-Ready LaTeX Summary (booktabs)</h2>
+            <pre id="pmp-latex" class="pmp-pre"></pre>
+            <div id="pmp-sha" class="pmp-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
+
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="pmp-copy-latex">Copy LaTeX Table</button>
+              <button type="button" class="btn" id="pmp-dl-csv">Download Speed Sweep CSV</button>
+              <button type="button" class="btn" id="pmp-dl-json">Export Verification JSON</button>
+              <a class="btn" href="../diligence.html#receipt-verifier">Verify Certificate &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>"""
+
+    page(
+        "workbench/pump-curve-vfd.html",
+        body,
+        title="Centrifugal CDU Pump Curve, Affinity-Law VFD & Cavitation NPSH Solver | Periastra Workbench",
+        description="Client-side float64 centrifugal CDU pump-system intersection solver computing VFD affinity-law wire-to-water power savings, valve throttling losses, NPSH cavitation margins, LaTeX tables, and SHA-256 certificates.",
         active="studio",
         og_image="assets/og-periastra.png",
         extra=extra,
