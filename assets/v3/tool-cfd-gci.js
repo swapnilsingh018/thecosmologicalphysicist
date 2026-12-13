@@ -15,7 +15,7 @@
     asme_celik: {
       name: "ASME V&V 20 / Celik (2008) Table 1 (2D)",
       dim: 2, n3: 4500, n2: 8000, n1: 18000,
-      f3: 6.0042, f2: 6.0637, f1: 6.063,
+      f3: 5.863, f2: 5.972, f1: 6.063,
       qty: "Reattachment Length x_r/H", unit: "",
     },
     gb200_cht: {
