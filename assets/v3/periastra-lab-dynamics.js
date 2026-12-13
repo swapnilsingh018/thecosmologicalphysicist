@@ -3,7 +3,7 @@
  * Zero external CDN, zero pre-rendered video.
  *
  * 4 Bespoke Hardware-Coupled Real-Physics Regimes on #px-hero-cv:
- *   1. AI Cooling  — 3D Isometric GB200 120 kW Skived-Fin Microchannel Cold Plate + 2D/3D CHT + RK4 coolant ribbons
+ *   1. AI Cooling  — 3D Isometric AI Data-Center White-Space Hall (8× NVL72 Racks + 1.4 MW CDU + Dry-Cooler Plant Loop)
  *   2. Fusion MHD  — 3D Toroidal Tokamak D-Shaped Miller Grad-Shafranov Equilibrium + 20 T TF Coils + Hartmann Blanket
  *   3. Cryo-TPMS   — 3D Phong-Lit Implicit Schoen Gyroid Core + Dual 18 K / 62 K Counter-Flow Ribbons + 0 K Violation Map
  *   4. 32-Hi HBM4  — 3D Stacked Silicon TSV Tower + Coupled JEDEC 2^(dT/10) Saddle-Node Bifurcation Curve
@@ -74,14 +74,14 @@
   // ---------- Mode Metadata ----------
   var MODES = {
     coolops: {
-      title: "AI Cluster Liquid Cooling · GB200 120 kW Skived-Fin CHT",
+      title: "AI Data Center Liquid Cooling · 8× NVL72 Cluster + 1.4 MW CDU Plant",
       engine: "Periastra CoolOps v0.9.0",
       closure: "1.4×10⁻¹⁶",
       div: "3.6×10⁻¹⁴",
-      peakCert: "67.3 °C",
-      peakBase: "81.9 °C (+14.6°C)",
-      leftLabel: "PERIASTRA COOLOPS CERTIFIED",
-      rightLabel: "UNCOUPLED HVAC BASELINE",
+      peakCert: "67.3 °C · PUE 1.07",
+      peakBase: "81.9 °C · PUE 1.19",
+      leftLabel: "PERIASTRA COOLOPS CERTIFIED · PUE 1.07",
+      rightLabel: "UNCOUPLED HVAC BASELINE · PUE 1.19",
       href: "coolops.html#physicsx-cockpit",
       cta: "Open Full CoolOps Cockpit →",
       unit: "°C",
@@ -236,233 +236,210 @@
   }
 
   // ============================================================================
-  // REGIME 01: AI COOLING — 3D ISOMETRIC GB200 SKIVED-FIN MICROCHANNEL CHT
+  // REGIME 01: AI DATA CENTER — 3D ISOMETRIC 8× NVL72 HALL + 1.4 MW CDU + PLANT LOOP
   // ============================================================================
-  var chtField = {
-    // Analytic + real axial Shah-London conjugate temperature solution on [0,1]x[0,1]
+  var dcField = {
+    // Per-rack thermal load & hydraulic maldistribution along row (u in [0,1])
     tempNorm: function (u, v, t, isBase) {
-      // Inlet at u=0 (28 C), outlet at u=1; 2 compute dies at (0.35, 0.5) & (0.68, 0.5) + 8 HBM3e
-      var d1 = Math.exp(-Math.pow((u - 0.34) / 0.12, 2) - Math.pow((v - 0.50) / 0.24, 2));
-      var d2 = Math.exp(-Math.pow((u - 0.67) / 0.12, 2) - Math.pow((v - 0.50) / 0.24, 2));
-      var hbm = 0.58 * (
-        Math.exp(-Math.pow((u - 0.34) / 0.15, 2) - Math.pow((Math.abs(v - 0.50) - 0.33) / 0.085, 2)) +
-        Math.exp(-Math.pow((u - 0.67) / 0.15, 2) - Math.pow((Math.abs(v - 0.50) - 0.33) / 0.085, 2))
-      );
-      var axial = 0.22 * Math.pow(u, 0.85);
-      // Maldistribution in uncoupled HVAC baseline starves outer/rear channels
-      var maldist = isBase ? (0.24 * Math.pow(u, 1.1) + 0.18 * d2 + 0.12 * Math.pow(Math.abs(v - 0.5) * 2, 1.6) * u + 0.03 * Math.sin(u * 14 - t * 2.1)) : 0;
-      var microWave = 0.015 * Math.sin(u * 16 - t * 2.5) * Math.sin(v * Math.PI);
-      return Math.max(0, Math.min(1, 0.05 + axial + 0.44 * Math.max(d1, d2) + 0.28 * hbm + maldist + microWave));
+      // Supply enters from CDU at u=0 (left), traverses 8 racks -> return header
+      var rowWarm = 0.24 * Math.pow(u, 0.92);
+      var aisleCore = 0.36 * Math.exp(-Math.pow((v - 0.5) / 0.36, 2));
+      // Uncoupled HVAC baseline suffers end-of-row hydraulic starvation + hot-aisle recirculation
+      var starve = isBase ? (0.34 * Math.pow(u, 1.35) + 0.14 * Math.exp(-Math.pow((u - 0.78) / 0.18, 2)) + 0.03 * Math.sin(u * 12 - t * 2.2)) : 0;
+      var wave = 0.015 * Math.sin(u * 10 - t * 2.0);
+      return Math.max(0.06, Math.min(1.0, 0.14 + rowWarm + aisleCore + starve + wave));
     }
   };
 
-  function drawCoolOpsHalf(ctx, W, H, t, isBase, proj) {
-    // 1. Zero-cost radial studio ambient glow under the 3D PCB + Cold Plate assembly (60 FPS locked)
-    var cGlow = proj(0, 0, -0.20);
-    var amb = ctx.createRadialGradient(cGlow[0], cGlow[1], 16, cGlow[0], cGlow[1], Math.min(W, H) * 0.56);
-    amb.addColorStop(0, isBase ? "rgba(255,78,62,0.18)" : "rgba(38,176,222,0.18)");
-    amb.addColorStop(1, "rgba(0,0,0,0)");
-    ctx.fillStyle = amb;
-    ctx.fillRect(0, 0, W, H);
-
-    // 2. Dark matte Server PCB Substrate
-    drawIsoBox(ctx, proj, -1.16, 1.16, -0.74, 0.74, -0.22, -0.15,
-      "#13171e", "#0c0f14", "#090b10", "rgba(255,245,225,0.14)");
-
-    // Subtle gold PCB micro-traces
-    ctx.strokeStyle = "rgba(212,155,84,0.18)";
-    ctx.lineWidth = 0.7;
-    for (var tr = -0.62; tr <= 0.62; tr += 0.18) {
-      var tp0 = proj(-1.12, tr, -0.148), tp1 = proj(1.12, tr, -0.148);
-      ctx.beginPath(); ctx.moveTo(tp0[0], tp0[1]); ctx.lineTo(tp1[0], tp1[1]); ctx.stroke();
-    }
-
-    // 3. Dual B200 Compute Dies + 8 Surrounding HBM3e Stacks (thermally colored by real CHT solution)
-    var dies = [
-      { x0: -0.58, x1: -0.10, y0: -0.24, y1: 0.24, label: "B200-A" },
-      { x0:  0.10, x1:  0.58, y0: -0.24, y1: 0.24, label: "B200-B" }
-    ];
-    for (var di = 0; di < dies.length; di++) {
-      var d = dies[di];
-      var uMid = (0.5 * (d.x0 + d.x1) + 1.0) * 0.5;
-      var tv = chtField.tempNorm(uMid, 0.5, t, isBase);
-      drawIsoBox(ctx, proj, d.x0, d.x1, d.y0, d.y1, -0.15, -0.07,
-        lutColor(LUT_THERMAL, tv, 0.92), lutColor(LUT_THERMAL, tv * 0.72, 0.92), lutColor(LUT_THERMAL, tv * 0.55, 0.92),
-        "rgba(255,245,225,0.35)");
-    }
-    var hbmXs = [-0.52, -0.24, 0.18, 0.46];
-    for (var hi = 0; hi < hbmXs.length; hi++) {
-      var hx = hbmXs[hi];
-      for (var side = -1; side <= 1; side += 2) {
-        var hy0 = side < 0 ? -0.52 : 0.30;
-        var hy1 = side < 0 ? -0.30 : 0.52;
-        var uH = (hx + 1.08) * 0.5, vH = side < 0 ? 0.18 : 0.82;
-        var th = chtField.tempNorm(uH, vH, t, isBase);
-        drawIsoBox(ctx, proj, hx - 0.08, hx + 0.08, hy0, hy1, -0.15, -0.08,
-          lutColor(LUT_THERMAL, th, 0.85), lutColor(LUT_THERMAL, th * 0.65, 0.85), lutColor(LUT_THERMAL, th * 0.5, 0.85),
-          "rgba(255,245,225,0.22)");
-      }
-    }
-
-    // 4. Machined Cu-11000 Cold-Plate Baseplate Rim (raised slightly above silicon to expose die thermal glow)
-    drawIsoBox(ctx, proj, -1.04, 1.04, -0.64, 0.64, -0.03, 0.02,
-      "rgba(164,102,58,0.34)", "rgba(138,82,42,0.78)", "rgba(102,58,28,0.82)", "rgba(244,190,122,0.38)");
-
-    // 5. High-Resolution Coupled Surface Thermal Mesh directly inside the Cold Plate Cavity (34 x 20 quad mesh!)
-    var nx = 34, ny = 20;
-    var xMin = -0.92, xMax = 0.92, yMin = -0.56, yMax = 0.56;
-    for (var iy = 0; iy < ny; iy++) {
-      var v0 = iy / ny, v1 = (iy + 1) / ny;
-      var yy0 = yMin + v0 * (yMax - yMin), yy1 = yMin + v1 * (yMax - yMin);
-      for (var ix = 0; ix < nx; ix++) {
-        var u0 = ix / nx, u1 = (ix + 1) / nx;
-        var xx0 = xMin + u0 * (xMax - xMin), xx1 = xMin + u1 * (xMax - xMin);
-        var tc = chtField.tempNorm(0.5 * (u0 + u1), 0.5 * (v0 + v1), t, isBase);
-        var q0 = proj(xx0, yy0, 0.022), q1 = proj(xx1, yy0, 0.022);
-        var q2 = proj(xx1, yy1, 0.022), q3 = proj(xx0, yy1, 0.022);
-        poly(ctx, [q0, q1, q2, q3], lutColor(LUT_THERMAL, tc, 0.78));
-      }
-    }
-
-    // 6. 22 Precision 3D Skived Copper Microchannel Fins (Cutaway view — depth sorted back-to-front)
-    var nFins = 22;
-    for (var fi = 0; fi < nFins; fi++) {
-      var fy = yMin + ((fi + 0.5) / nFins) * (yMax - yMin);
-      var vf = (fi + 0.5) / nFins;
-      // Split each fin into 8 axial thermal segments so copper temperature glows realistically
-      for (var seg = 0; seg < 8; seg++) {
-        var su0 = seg / 8, su1 = (seg + 1) / 8;
-        var fx0 = -0.78 + su0 * 1.56, fx1 = -0.78 + su1 * 1.56;
-        var tf = chtField.tempNorm(0.5 * (su0 + su1), vf, t, isBase);
-        var finTop = proj(fx0, fy, 0.135), finTop2 = proj(fx1, fy, 0.135);
-        var finBot = proj(fx0, fy, 0.022), finBot2 = proj(fx1, fy, 0.022);
-        // Fin side wall
-        poly(ctx, [finBot, finBot2, finTop2, finTop], lutColor(LUT_THERMAL, tf, 0.36));
-        // Crisp metallic skived fin crest highlight
-        ctx.strokeStyle = lutColor(LUT_THERMAL, Math.min(1, tf + 0.12), 0.85);
-        ctx.lineWidth = 1.05;
-        ctx.beginPath(); ctx.moveTo(finTop[0], finTop[1]); ctx.lineTo(finTop2[0], finTop2[1]); ctx.stroke();
-      }
-    }
-
-    // 7. Continuous Multi-Segment Glowing RK4 Coolant Flow Ribbons threading through the microchannels!
-    ctx.save();
-    ctx.globalCompositeOperation = "lighter";
-    var nRibbons = 21;
-    for (var ri = 0; ri < nRibbons; ri++) {
-      var rv = (ri + 0.5) / nRibbons;
-      var ryBase = yMin + rv * (yMax - yMin);
-      // 2 staggered glowing pulses per channel
-      for (var ph = 0; ph < 2; ph++) {
-        var speed = isBase ? (0.28 + 0.12 * Math.sin(rv * Math.PI) - 0.10 * Math.pow(Math.abs(rv - 0.5) * 2, 1.5)) : (0.36 + 0.04 * Math.sin(rv * Math.PI));
-        var headU = ((t * speed + ri * 0.173 + ph * 0.5) % 1.18) - 0.08;
-        var tailLen = isBase ? 0.22 : 0.30;
-        var steps = 16;
-        for (var s = 0; s < steps; s++) {
-          var f0 = s / steps, f1 = (s + 1) / steps;
-          var uu0 = headU - (1 - f0) * tailLen;
-          var uu1 = headU - (1 - f1) * tailLen;
-          if (uu1 < 0 || uu0 > 1) continue;
-          uu0 = Math.max(0, Math.min(1, uu0));
-          uu1 = Math.max(0, Math.min(1, uu1));
-          // Baseline shows slight vortex flutter at outlet; certified is laminar laser-straight
-          var wob0 = isBase ? 0.022 * Math.sin(uu0 * 18 - t * 5 + ri) * uu0 : 0.004 * Math.sin(uu0 * 10 - t * 2);
-          var wob1 = isBase ? 0.022 * Math.sin(uu1 * 18 - t * 5 + ri) * uu1 : 0.004 * Math.sin(uu1 * 10 - t * 2);
-          var p0 = proj(xMin + uu0 * (xMax - xMin), ryBase + wob0, 0.085);
-          var p1 = proj(xMin + uu1 * (xMax - xMin), ryBase + wob1, 0.085);
-          var tLoc = chtField.tempNorm(uu1, rv, t, isBase);
-          var a = Math.pow(f1, 1.6) * Math.sin(uu1 * Math.PI) * 0.72;
-          if (a < 0.02) continue;
-          ctx.strokeStyle = lutColor(LUT_THERMAL, Math.min(1, tLoc + 0.16), a.toFixed(3));
-          ctx.lineWidth = 0.8 + 1.45 * f1;
-          ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
-        }
-      }
-    }
-    ctx.restore();
-
-    // 8. Inlet & Outlet Machined UQD Manifold Headers + 6 Stainless M4 Mounting Bosses
-    // Inlet plenum (left, cool sapphire-cyan)
-    drawIsoBox(ctx, proj, -1.04, -0.84, -0.58, 0.58, 0.02, 0.17,
-      "rgba(42,158,204,0.45)", "rgba(24,84,124,0.72)", "rgba(18,62,96,0.78)", "rgba(128,224,255,0.52)");
-    // Outlet plenum (right, warm gold / crimson if baseline)
-    drawIsoBox(ctx, proj, 0.84, 1.04, -0.58, 0.58, 0.02, 0.17,
-      isBase ? "rgba(240,86,74,0.55)" : "rgba(228,166,76,0.48)",
-      isBase ? "rgba(176,48,42,0.78)" : "rgba(154,104,42,0.75)",
-      isBase ? "rgba(130,32,28,0.82)" : "rgba(116,74,28,0.78)",
-      isBase ? "rgba(255,152,140,0.58)" : "rgba(248,208,132,0.55)");
-
-    // Translucent glass-like wireframe top cover outline (shows watertight 3D assembly enclosure)
-    var c0 = proj(-1.04, -0.64, 0.18), c1 = proj(1.04, -0.64, 0.18);
-    var c2 = proj(1.04, 0.64, 0.18),   c3 = proj(-1.04, 0.64, 0.18);
-    poly(ctx, [c0, c1, c2, c3], "rgba(255,248,236,0.025)", "rgba(255,245,225,0.22)", 0.8);
-
-    // 6 Stainless M4 corner/mid bolts
-    var bolts = [[-0.98,-0.59],[0,-0.59],[0.98,-0.59],[-0.98,0.59],[0,0.59],[0.98,0.59]];
-    for (var bi = 0; bi < bolts.length; bi++) {
-      var bp = proj(bolts[bi][0], bolts[bi][1], 0.185);
-      ctx.fillStyle = "#c8cfd8";
-      ctx.strokeStyle = "#2b303a";
-      ctx.lineWidth = 0.8;
-      ctx.beginPath(); ctx.arc(bp[0], bp[1], 3.1, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-    }
-
-    // Machined UQD 90-degree quick-disconnect inlet & outlet cylindrical ports on top of manifolds
-    var pInPort = proj(-0.94, -0.34, 0.24), pInBase = proj(-0.94, -0.34, 0.17);
-    ctx.strokeStyle = "rgba(148,228,255,0.72)";
-    ctx.lineWidth = 6;
+  function drawPipeSeg(ctx, proj, a, b, col, lw) {
+    var p0 = proj(a[0], a[1], a[2]), p1 = proj(b[0], b[1], b[2]);
+    ctx.strokeStyle = col;
+    ctx.lineWidth = lw;
     ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(pInBase[0], pInBase[1]); ctx.lineTo(pInPort[0], pInPort[1]); ctx.stroke();
-    ctx.strokeStyle = "#174868"; ctx.lineWidth = 3.2;
-    ctx.beginPath(); ctx.moveTo(pInBase[0], pInBase[1]); ctx.lineTo(pInPort[0], pInPort[1]); ctx.stroke();
-
-    var pOutPort = proj(0.94, 0.34, 0.24), pOutBase = proj(0.94, 0.34, 0.17);
-    ctx.strokeStyle = isBase ? "rgba(255,152,140,0.78)" : "rgba(248,208,132,0.74)";
-    ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.moveTo(pOutBase[0], pOutBase[1]); ctx.lineTo(pOutPort[0], pOutPort[1]); ctx.stroke();
-    ctx.strokeStyle = isBase ? "#8a2824" : "#7e541c"; ctx.lineWidth = 3.2;
-    ctx.beginPath(); ctx.moveTo(pOutBase[0], pOutBase[1]); ctx.lineTo(pOutPort[0], pOutPort[1]); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
     ctx.lineCap = "butt";
+  }
 
-    // 9. Whisper-clean CAD annotation callouts strictly in dark negative space (zero overlap)
+  function drawPipePulse(ctx, proj, a, b, phase, col, lw) {
+    var f0 = Math.max(0, phase - 0.28), f1 = Math.min(1, phase);
+    if (f1 <= f0) return;
+    var p0 = proj(a[0] + (b[0] - a[0]) * f0, a[1] + (b[1] - a[1]) * f0, a[2] + (b[2] - a[2]) * f0);
+    var p1 = proj(a[0] + (b[0] - a[0]) * f1, a[1] + (b[1] - a[1]) * f1, a[2] + (b[2] - a[2]) * f1);
+    var g = ctx.createLinearGradient(p0[0], p0[1], p1[0], p1[1]);
+    g.addColorStop(0, "rgba(0,0,0,0)");
+    g.addColorStop(1, col);
+    ctx.strokeStyle = g;
+    ctx.lineWidth = lw;
+    ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+  }
+
+  function drawCoolOpsHalf(ctx, W, H, t, isBase, proj) {
+    // 1. Studio ambient floor glow
+    var cGlow = proj(0, 0, -0.15);
+    var amb = ctx.createRadialGradient(cGlow[0], cGlow[1], 18, cGlow[0], cGlow[1], Math.min(W, H) * 0.62);
+    amb.addColorStop(0, isBase ? "rgba(255,74,60,0.18)" : "rgba(34,174,218,0.16)");
+    amb.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = amb; ctx.fillRect(0, 0, W, H);
+
+    // 2. Raised Data-Center White-Space Floor Deck + Crisp Perforated Tile Grid
+    drawIsoBox(ctx, proj, -1.52, 1.52, -0.84, 0.84, -0.16, -0.08,
+      "#11151d", "#0b0e14", "#080a0f", "rgba(255,245,225,0.14)");
+
+    ctx.strokeStyle = "rgba(255,245,225,0.055)";
+    ctx.lineWidth = 0.7;
+    for (var gx = -1.35; gx <= 1.36; gx += 0.27) {
+      var a = proj(gx, -0.82, -0.078), b = proj(gx, 0.82, -0.078);
+      ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+    }
+    for (var gy = -0.64; gy <= 0.65; gy += 0.32) {
+      var c = proj(-1.50, gy, -0.078), d = proj(1.50, gy, -0.078);
+      ctx.beginPath(); ctx.moveTo(c[0], c[1]); ctx.lineTo(d[0], d[1]); ctx.stroke();
+    }
+
+    // Subtle thermal aisle floor plume between the two rack rows
+    for (var fi = 0; fi < 16; fi++) {
+      var u0 = fi / 16, u1 = (fi + 1) / 16;
+      var x0 = -0.84 + u0 * 1.76, x1 = -0.84 + u1 * 1.76;
+      var tf = dcField.tempNorm(0.5 * (u0 + u1), 0.5, t, isBase);
+      poly(ctx, [proj(x0, -0.22, -0.076), proj(x1, -0.22, -0.076), proj(x1, 0.22, -0.076), proj(x0, 0.22, -0.076)],
+        lutColor(LUT_THERMAL, tf, isBase ? 0.34 : 0.22));
+    }
+
+    // 3. Left End: 1.4 MW Stainless Coolant Distribution Unit (CDU N+1) + Dual VFD Pump Rings
+    drawIsoBox(ctx, proj, -1.42, -1.04, -0.58, 0.58, -0.08, 0.62,
+      "#232c3a", "#17202c", "#111822", "rgba(128,224,255,0.42)");
+    // Brazed-plate heat-exchanger core window inside CDU
+    drawIsoBox(ctx, proj, -1.36, -1.10, -0.46, 0.46, 0.08, 0.50,
+      "rgba(46,184,218,0.34)", "rgba(28,118,162,0.52)", "rgba(22,86,124,0.58)", "rgba(128,224,255,0.55)");
+    // Rotating VFD Pump Impeller Indicators on CDU front face
+    [-0.22, 0.22].forEach(function (py, pIdx) {
+      var pc = proj(-1.03, py, 0.26);
+      ctx.strokeStyle = "#6ee7b7";
+      ctx.lineWidth = 1.25;
+      ctx.beginPath(); ctx.arc(pc[0], pc[1], 7.5, 0, Math.PI * 2); ctx.stroke();
+      var ang = t * (isBase ? 2.4 : 4.2) + pIdx * 1.6;
+      ctx.beginPath();
+      ctx.moveTo(pc[0] - Math.cos(ang) * 5, pc[1] - Math.sin(ang) * 5);
+      ctx.lineTo(pc[0] + Math.cos(ang) * 5, pc[1] + Math.sin(ang) * 5);
+      ctx.stroke();
+    });
+
+    // 4. Back Row of 4 Liquid-Cooled 120 kW NVL72 GPU Server Racks (y in [-0.66, -0.24])
+    var rackXs = [-0.74, -0.26, 0.22, 0.70];
+    function drawRack(rx, y0, y1, uPos, rowIdx) {
+      var tv = dcField.tempNorm(uPos, rowIdx === 0 ? 0.30 : 0.72, t, isBase);
+      // Dark anodized server cabinet chassis
+      drawIsoBox(ctx, proj, rx - 0.17, rx + 0.17, y0, y1, -0.08, 0.72,
+        "#1b202b", "#131720", "#0e1118", "rgba(255,245,225,0.22)");
+      // 7 Luminous Liquid-Cooled NVL72 Compute Trays visible on front rack face (colored by real thermal state!)
+      var faceY = rowIdx === 0 ? y1 : y1;
+      for (var tr = 0; tr < 7; tr++) {
+        var tz = 0.02 + tr * 0.095;
+        var trayT = Math.max(0.08, Math.min(1, tv + (tr - 3) * 0.032));
+        var a0 = proj(rx - 0.135, faceY + 0.004, tz), a1 = proj(rx + 0.135, faceY + 0.004, tz);
+        ctx.strokeStyle = lutColor(LUT_THERMAL, trayT, 0.90);
+        ctx.lineWidth = 2.6;
+        ctx.beginPath(); ctx.moveTo(a0[0], a0[1]); ctx.lineTo(a1[0], a1[1]); ctx.stroke();
+      }
+      // Top rack thermal beacon strip
+      poly(ctx, [proj(rx - 0.14, y0 + 0.04, 0.724), proj(rx + 0.14, y0 + 0.04, 0.724), proj(rx + 0.14, y1 - 0.04, 0.724), proj(rx - 0.14, y1 - 0.04, 0.724)],
+        lutColor(LUT_THERMAL, tv, 0.65));
+
+      // Vertical rack supply (cyan) & return (warm/crimson) quick-disconnect manifold risers
+      var dropY = rowIdx === 0 ? y0 - 0.03 : y1 + 0.03;
+      drawPipeSeg(ctx, proj, [rx - 0.06, dropY, 0.72], [rx - 0.06, dropY, 0.88], "rgba(64,204,238,0.68)", 1.6);
+      drawPipeSeg(ctx, proj, [rx + 0.06, dropY, 0.72], [rx + 0.06, dropY, 0.96], lutColor(LUT_THERMAL, Math.min(1, tv + 0.15), 0.75), 1.6);
+    }
+
+    // Back row racks (drawn first for strict painter's depth sorting)
+    for (var r = 0; r < 4; r++) drawRack(rackXs[r], -0.66, -0.24, (r + 0.5) / 4, 0);
+
+    // 5. Right End: External Dry-Cooler / Adiabatic Chiller Plant Module
+    var chT = isBase ? 0.88 : 0.58;
+    drawIsoBox(ctx, proj, 1.06, 1.44, -0.58, 0.58, -0.08, 0.56,
+      isBase ? "rgba(182,58,50,0.48)" : "rgba(44,124,148,0.42)",
+      isBase ? "#2b1618" : "#151e28",
+      isBase ? "#1f1012" : "#0e151d",
+      isBase ? "rgba(255,132,120,0.45)" : "rgba(244,190,87,0.38)");
+    // Dual Chiller Condenser Fan Rings on top deck
+    [-0.24, 0.24].forEach(function (fy, fIdx) {
+      var fc = proj(1.25, fy, 0.57);
+      ctx.strokeStyle = isBase ? "rgba(255,148,136,0.72)" : "rgba(244,202,118,0.68)";
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.ellipse(fc[0], fc[1], 14, 7.5, 0, 0, Math.PI * 2); ctx.stroke();
+      for (var bl = 0; bl < 3; bl++) {
+        var ba = t * (isBase ? 2.5 : 4.5) + fIdx + (bl * Math.PI * 2) / 3;
+        ctx.beginPath();
+        ctx.moveTo(fc[0], fc[1]);
+        ctx.lineTo(fc[0] + Math.cos(ba) * 12, fc[1] + Math.sin(ba) * 6.2);
+        ctx.stroke();
+      }
+    });
+
+    // 6. Front Row of 4 Liquid-Cooled 120 kW NVL72 GPU Server Racks (y in [0.24, 0.66])
+    for (var rf = 0; rf < 4; rf++) drawRack(rackXs[rf], 0.24, 0.66, (rf + 0.5) / 4, 1);
+
+    // 7. Overhead Primary/Secondary PG25 Coolant Distribution Headers + Glowing 60 FPS Flow Ribbons!
+    var pipeYs = [-0.69, 0.69];
+    pipeYs.forEach(function (py, pRow) {
+      // Cold Supply Bus (CDU -> Racks, z = 0.88)
+      drawPipeSeg(ctx, proj, [-1.22, py * 0.72, 0.62], [-1.22, py, 0.88], "rgba(64,204,238,0.62)", 2.4);
+      drawPipeSeg(ctx, proj, [-1.22, py, 0.88], [0.84, py, 0.88], "rgba(64,204,238,0.58)", 2.6);
+      // Warm Return Bus (Racks -> Chiller/CDU, z = 0.96)
+      var retCol = isBase ? "rgba(255,98,92,0.72)" : "rgba(244,190,87,0.68)";
+      drawPipeSeg(ctx, proj, [-1.14, py, 0.96], [1.24, py, 0.96], retCol, 2.6);
+      drawPipeSeg(ctx, proj, [1.24, py, 0.96], [1.24, py * 0.72, 0.56], retCol, 2.4);
+
+      ctx.save();
+      ctx.globalCompositeOperation = "lighter";
+      var spd = isBase ? 0.30 : 0.48;
+      for (var k = 0; k < 3; k++) {
+        var phS = (t * spd + k * 0.33 + pRow * 0.16) % 1.25;
+        drawPipePulse(ctx, proj, [-1.22, py, 0.88], [0.84, py, 0.88], phS, "rgba(128,238,255,0.95)", 3.0);
+        var phR = (t * spd + k * 0.33 + 0.18 + pRow * 0.16) % 1.25;
+        drawPipePulse(ctx, proj, [-0.74, py, 0.96], [1.24, py, 0.96], phR, isBase ? "rgba(255,112,102,0.95)" : "rgba(255,214,118,0.92)", 3.0);
+      }
+      ctx.restore();
+    });
+
+    // 8. Whisper-Clean Engineering Callouts strictly in Dark Negative Space
     if (W >= 620) {
       ctx.save();
       ctx.shadowColor = "rgba(0,0,0,0.95)";
-      ctx.shadowBlur = 8;
+      ctx.shadowBlur = 9;
       ctx.font = "500 9.5px ui-monospace, monospace";
-      ctx.fillStyle = "rgba(182,232,250,0.88)";
-      var pIn = proj(-0.94, -0.34, 0.25);
-      var inLx = pIn[0] - 132, inLy = pIn[1] - 32;
-      ctx.fillText("PG25 INLET · 28.0 °C", inLx, inLy);
+
+      var pCdu = proj(-1.24, 0.35, 0.34);
+      var cduLx = 20, cduLy = pCdu[1] + 54;
+      ctx.fillStyle = "rgba(148,230,255,0.92)";
+      ctx.fillText("1.4 MW CDU (N+1) · 28.0 °C", cduLx, cduLy);
       ctx.strokeStyle = "rgba(128,224,255,0.48)";
       ctx.lineWidth = 0.75;
-      ctx.beginPath(); ctx.moveTo(inLx + 96, inLy + 5); ctx.lineTo(pIn[0] - 8, inLy + 5); ctx.lineTo(pIn[0], pIn[1]); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(cduLx + 158, cduLy - 4); ctx.lineTo(pCdu[0] - 12, cduLy - 4); ctx.lineTo(pCdu[0], pCdu[1]); ctx.stroke();
 
-      var pOut = proj(0.94, -0.18, 0.18);
-      var outLx = Math.min(W - 196, pOut[0] + 34), outLy = pOut[1] - 58;
-      ctx.fillStyle = isBase ? "rgba(255,158,150,0.94)" : "rgba(244,202,118,0.90)";
-      ctx.fillText(isBase ? "HOTSPOT · 81.9 °C (+14.6°)" : "CERTIFIED · 67.3 °C PEAK", outLx, outLy);
+      var pCh = proj(1.24, -0.25, 0.62);
+      var chLx = Math.min(W - 210, pCh[0] + 22), chLy = pCh[1] - 58;
+      ctx.fillStyle = isBase ? "rgba(255,158,150,0.94)" : "rgba(244,202,118,0.92)";
+      ctx.fillText(isBase ? "HOTSPOT RACKS · 81.9 °C (+14.6°)" : "CERTIFIED HALL · 67.3 °C MAX", chLx, chLy);
       ctx.strokeStyle = isBase ? "rgba(255,112,102,0.58)" : "rgba(244,190,87,0.52)";
-      ctx.beginPath(); ctx.moveTo(outLx, outLy + 5); ctx.lineTo(pOut[0] + 12, outLy + 5); ctx.lineTo(pOut[0], pOut[1]); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(chLx, chLy + 5); ctx.lineTo(pCh[0] + 10, chLy + 5); ctx.lineTo(pCh[0], pCh[1]); ctx.stroke();
 
-      ctx.fillStyle = "rgba(185,178,166,0.52)";
+      ctx.fillStyle = "rgba(185,178,166,0.54)";
       ctx.font = "500 8.5px ui-monospace, monospace";
-      ctx.fillText("Cu-11000 · 22 SKIVED MICROCHANNELS · 2×B200 + 8×HBM3e", 18, H - 16);
+      ctx.fillText("960 kW LIQUID-COOLED HALL · 8× NVL72 RACKS · OVERHEAD PG25 BUS · ADIABATIC DRY COOLER", 18, H - 16);
       ctx.restore();
     }
   }
 
   function renderCoolOps(ctx, W, H, t, sx) {
-    var scale = Math.min(W * 0.275, H * 0.56);
-    var proj = makeIso(W * 0.49, H * 0.54, scale, 0.03 * Math.sin(t * 0.35));
+    var scale = Math.min(W * 0.195, H * 0.415);
+    var proj = makeIso(W * 0.49, H * 0.625, scale, 0.025 * Math.sin(t * 0.32));
 
-    // Left clip: Certified Periastra CoolOps
     ctx.save();
     ctx.beginPath(); ctx.rect(0, 0, sx, H); ctx.clip();
     drawCoolOpsHalf(ctx, W, H, t, false, proj);
     ctx.restore();
 
-    // Right clip: Uncoupled HVAC Baseline
     ctx.save();
     ctx.beginPath(); ctx.rect(sx, 0, W - sx, H); ctx.clip();
     drawCoolOpsHalf(ctx, W, H, t, true, proj);
@@ -1008,7 +985,7 @@
 
   // ---------- Probe Sampler for All 4 Regimes ----------
   function sampleProbe(mode, u, v, t, isBase) {
-    if (mode === "coolops") return chtField.tempNorm(u, v, t, isBase);
+    if (mode === "coolops") return dcField.tempNorm(u, v, t, isBase);
     if (mode === "mhd") {
       var wj = Math.exp(-Math.pow((v - 0.14) / 0.08, 2)) + Math.exp(-Math.pow((v - 0.86) / 0.08, 2));
       return Math.max(0, Math.min(1, 0.35 * Math.sin(Math.PI * v) + 0.55 * wj + (isBase ? 0.18 * Math.sin(u * 14 - t * 2) : 0)));

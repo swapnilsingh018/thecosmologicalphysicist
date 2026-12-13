@@ -41,7 +41,76 @@ def project_href(slug, prefix=""):
 NAV = [("research", "Research", "research.html"),
        ("lab", "Periastra Labs", "lab.html"),
        ("studio", "Studio", "studio.html"),
+       ("workbench", "Workbench", "workbench.html"),
        ("about", "About", "about.html")]
+
+
+def workbench_directory_band(section_id="all-tools"):
+    """Minimalist 4-column Swiss hairline directory exposing all live automated float64 tools."""
+    cols = [
+        ("AI Data Centers & Hydraulics", [
+            ("CoolOps Control Room", "coolops.html"),
+            ("AI-DC Liquid-Cooling & N+1 Sizer", "workbench/dlc-sizer.html"),
+            ("CDU Pump Curve, VFD & NPSH", "workbench/pump-curve-vfd.html"),
+            ("CDU Brazed-Plate ε–NTU HX", "workbench/cdu-hx-ntu.html"),
+            ("180 s Surge & Buffer Tank Sizer", "workbench/buffer-tank-sizer.html"),
+            ("Manifold & Pipe Network ΔP", "workbench/pipe-network-dp.html"),
+            ("Global PUE, WUE & Carbon TCO", "workbench/pue-water-tco.html"),
+            ("ASHRAE W1–W5 Psychrometrics", "workbench/psychrometric-chart.html"),
+            ("BMS Conservation & Fouling Diagnostics", "workbench/bms-auditor.html"),
+        ]),
+        ("Thermal Hardware & Packaging", [
+            ("Microchannel Cold-Plate CAD", "workbench/coldplate-designer.html"),
+            ("Cold-Plate Pareto Optimizer", "workbench/coldplate-pareto.html"),
+            ("GPU 3D Laplace TIM Stack-Up", "workbench/thermal-tim-stackup.html"),
+            ("32-Hi HBM4 Saddle-Node Fold", "workbench/hbm4-thermal.html"),
+            ("Neumann–Stefan Phase-Change PCM", "workbench/stefan-phase-change.html"),
+            ("Churchill–Chu & Elenbaas Fins", "workbench/natural-convection-ra.html"),
+        ]),
+        ("CFD, Kinetic & Numerical PDEs", [
+            ("OpenFOAM chtMultiRegion ZIP Gen", "workbench/openfoam-generator.html"),
+            ("OpenFOAM Residual Log Analyzer", "workbench/openfoam-log.html"),
+            ("Roache 3-Grid CFD GCI + LaTeX", "workbench/cfd-gci.html"),
+            ("Lattice-Boltzmann D2Q9 Poiseuille", "workbench/lbm-poiseuille-d2q9.html"),
+            ("FVM Peclet & TVD Limiter Lab", "workbench/fvm-upwind-peclet.html"),
+            ("Crank–Nicolson Spectral Stability", "workbench/heat-equation-cn.html"),
+        ]),
+        ("Quantum, SciML, UQ & Frontier", [
+            ("1D Schrödinger FFT Tunneling", "workbench/schrodinger-splitstep.html"),
+            ("Periastra PNN (Π_FVM) Workbench", "pnn.html"),
+            ("PINN Conservation & MAC Inspector", "workbench/pinn-checker.html"),
+            ("RLVR 5-Gate Invariance Suite", "workbench/rlvr-auditor.html"),
+            ("Split-Conformal OOD Calibrator", "workbench/conformal-calibrator.html"),
+            ("Bayesian MCMC Split-R̂ & ESS", "workbench/mcmc-diagnostics.html"),
+            ("20 T REBCO HTS Quench MIITS", "workbench/hts-quench.html"),
+            ("EV 21700 4C Arrhenius Runaway", "workbench/ev-4c-runaway.html"),
+            ("Symplectic vs. RK4 Kepler Orbit", "workbench/kepler-symplectic.html"),
+        ]),
+    ]
+    cols_html = "".join(
+        '<div class="px-dir-col">'
+        f'<h3>{e(heading)}</h3>'
+        '<ul>' + "".join(f'<li><a href="{href}">{e(lbl)} <span>→</span></a></li>' for lbl, href in items) + '</ul>'
+        '</div>'
+        for heading, items in cols
+    )
+    return f"""
+      <section class="px-sec px-dir-sec" id="{section_id}" aria-labelledby="h-{section_id}">
+        <div class="wrap">
+          <div class="px-dir-head">
+            <div>
+              <p class="px-kicker">AIR-GAPPED WORKBENCH · 32 LIVE SOLVERS</p>
+              <h2 id="h-{section_id}" class="px-h2" style="margin-bottom:.4rem">Every automated solver, one click away.</h2>
+              <p class="px-dir-lede">All 32 client-side <code>float64</code> tools run locally in browser RAM with zero server upload and WebCrypto SHA-256 receipts.</p>
+            </div>
+            <div class="actions" style="margin:0">
+              <a class="btn btn-primary" href="workbench.html">Filter &amp; Search All 32 Tools →</a>
+              <a class="btn" href="diligence.html">Due-Diligence Room</a>
+            </div>
+          </div>
+          <div class="px-dir-grid">{cols_html}</div>
+        </div>
+      </section>"""
 
 
 # ---------- Structured data: one connected @graph ----------

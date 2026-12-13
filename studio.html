@@ -234,6 +234,29 @@
       content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #f4be57;
     }
     .st-vert-copy { font-size: 1.12rem; line-height: 1.66; color: var(--ink-2); max-width: 66ch; margin: 0 0 1.5rem; }
+
+    /* Shared Minimalist 4-Column Hairline Live Tools Directory (matching lab.html) */
+    .px-sec { padding: 5.5rem 0; border-top: 1px solid rgba(255, 245, 225, .07); }
+    .px-kicker { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: #d49b54; margin: 0 0 .8rem; }
+    .px-h2 { font-size: clamp(1.65rem, 3.1vw, 2.45rem); font-weight: 400; line-height: 1.12; letter-spacing: -.022em; margin: 0 0 2rem; color: #fbf5eb; max-width: 24ch; }
+    .px-dir-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.5rem 2rem; margin-bottom: 2.5rem; }
+    .px-dir-lede { font-size: .98rem; color: var(--ink-2); margin: 0; max-width: 58ch; }
+    .px-dir-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 2.25rem; }
+    @media (max-width: 1080px) { .px-dir-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 620px) { .px-dir-grid { grid-template-columns: minmax(0, 1fr); } }
+    .px-dir-col h3 {
+      font-family: var(--font-mono); font-size: .66rem; text-transform: uppercase; letter-spacing: .14em; color: #d49b54;
+      margin: 0 0 .85rem; padding-bottom: .65rem; border-bottom: 1px solid rgba(255, 245, 225, .10);
+    }
+    .px-dir-col ul { list-style: none; margin: 0; padding: 0; }
+    .px-dir-col li { border-bottom: 1px solid rgba(255, 245, 225, .05); }
+    .px-dir-col a {
+      display: flex; justify-content: space-between; align-items: center; gap: .6rem;
+      padding: .62rem 0; font-size: .88rem; color: var(--ink-2); text-decoration: none; transition: color .15s;
+    }
+    .px-dir-col a span { font-family: var(--font-mono); font-size: .74rem; color: var(--ink-3); transition: transform .15s, color .15s; }
+    .px-dir-col a:hover { color: #fbf5eb; }
+    .px-dir-col a:hover span { color: #f4be57; transform: translateX(3px); }
   </style>
 </head>
 <body>
@@ -243,7 +266,7 @@
       <a class="site-name" href="index.html">Swapnil Kumar Singh</a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i><span>Menu</span></button>
       <nav class="site-nav" id="site-nav" aria-label="Main">
-        <ul><li><a href="research.html">Research</a></li><li><a href="lab.html">Periastra Labs</a></li><li><a href="studio.html" aria-current="page">Studio</a></li><li><a href="about.html">About</a></li><li class="cmd-trigger-item nav-util-start"><button class="cmd-trigger" type="button" data-open-cmdk aria-label="Search site, papers, and solvers (Command K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><kbd>⌘K</kbd></button></li><li class="theme-item"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme"><svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg><svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button></li><li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="contact.html">Contact</a></li></ul>
+        <ul><li><a href="research.html">Research</a></li><li><a href="lab.html">Periastra Labs</a></li><li><a href="studio.html" aria-current="page">Studio</a></li><li><a href="workbench.html">Workbench</a></li><li><a href="about.html">About</a></li><li class="cmd-trigger-item nav-util-start"><button class="cmd-trigger" type="button" data-open-cmdk aria-label="Search site, papers, and solvers (Command K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><kbd>⌘K</kbd></button></li><li class="theme-item"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme"><svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg><svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button></li><li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="contact.html">Contact</a></li></ul>
       </nav>
     </div>
   </header>
@@ -259,7 +282,7 @@
             </div>
             <div class="st-hero-cta">
               <div class="actions" style="margin:0">
-                <a class="btn btn-primary" href="workbench.html">Air-Gapped Workbench</a>
+                <a class="btn btn-primary" href="workbench.html">32 Live Tools</a>
                 <a class="btn" href="lab.html">Periastra Labs</a>
               </div>
               <a class="st-quiet-link" href="diligence.html">3-Minute Technical Due Diligence →</a>
@@ -355,9 +378,9 @@
 
           <nav class="st-jump" aria-label="Periastra Studio sections">
             <a href="#workspace">Workspace</a>
+            <a href="#all-tools">32 Live Tools</a>
             <a href="#sovereign-stack">Architecture</a>
             <a href="#verticals">Industries</a>
-            <a href="workbench.html">Workbench</a>
             <a href="contact.html?preset=coolops#inquire">Deploy</a>
           </nav>
         </div>
@@ -462,6 +485,24 @@
             <p class="st-vert-copy">Parametrically infinite float64 verification environments for HuggingFace TRL GRPO and Prime Intellect post-training, eliminating scalar reward hacking across continuous physics and industrial engineering.</p>
             <div class="st-links"><a href="rlvr.html">Periastra RLVR →</a><a href="workbench/rlvr-auditor.html">RLVR Invariance Stress-Suite →</a><a href="contact.html?preset=rlvr#inquire">Scope Custom RLVR Suite →</a></div>
           </div>
+        </div>
+      </section>
+
+      
+      <section class="px-sec px-dir-sec" id="all-tools" aria-labelledby="h-all-tools">
+        <div class="wrap">
+          <div class="px-dir-head">
+            <div>
+              <p class="px-kicker">AIR-GAPPED WORKBENCH · 32 LIVE SOLVERS</p>
+              <h2 id="h-all-tools" class="px-h2" style="margin-bottom:.4rem">Every automated solver, one click away.</h2>
+              <p class="px-dir-lede">All 32 client-side <code>float64</code> tools run locally in browser RAM with zero server upload and WebCrypto SHA-256 receipts.</p>
+            </div>
+            <div class="actions" style="margin:0">
+              <a class="btn btn-primary" href="workbench.html">Filter &amp; Search All 32 Tools →</a>
+              <a class="btn" href="diligence.html">Due-Diligence Room</a>
+            </div>
+          </div>
+          <div class="px-dir-grid"><div class="px-dir-col"><h3>AI Data Centers &amp; Hydraulics</h3><ul><li><a href="coolops.html">CoolOps Control Room <span>→</span></a></li><li><a href="workbench/dlc-sizer.html">AI-DC Liquid-Cooling &amp; N+1 Sizer <span>→</span></a></li><li><a href="workbench/pump-curve-vfd.html">CDU Pump Curve, VFD &amp; NPSH <span>→</span></a></li><li><a href="workbench/cdu-hx-ntu.html">CDU Brazed-Plate ε–NTU HX <span>→</span></a></li><li><a href="workbench/buffer-tank-sizer.html">180 s Surge &amp; Buffer Tank Sizer <span>→</span></a></li><li><a href="workbench/pipe-network-dp.html">Manifold &amp; Pipe Network ΔP <span>→</span></a></li><li><a href="workbench/pue-water-tco.html">Global PUE, WUE &amp; Carbon TCO <span>→</span></a></li><li><a href="workbench/psychrometric-chart.html">ASHRAE W1–W5 Psychrometrics <span>→</span></a></li><li><a href="workbench/bms-auditor.html">BMS Conservation &amp; Fouling Diagnostics <span>→</span></a></li></ul></div><div class="px-dir-col"><h3>Thermal Hardware &amp; Packaging</h3><ul><li><a href="workbench/coldplate-designer.html">Microchannel Cold-Plate CAD <span>→</span></a></li><li><a href="workbench/coldplate-pareto.html">Cold-Plate Pareto Optimizer <span>→</span></a></li><li><a href="workbench/thermal-tim-stackup.html">GPU 3D Laplace TIM Stack-Up <span>→</span></a></li><li><a href="workbench/hbm4-thermal.html">32-Hi HBM4 Saddle-Node Fold <span>→</span></a></li><li><a href="workbench/stefan-phase-change.html">Neumann–Stefan Phase-Change PCM <span>→</span></a></li><li><a href="workbench/natural-convection-ra.html">Churchill–Chu &amp; Elenbaas Fins <span>→</span></a></li></ul></div><div class="px-dir-col"><h3>CFD, Kinetic &amp; Numerical PDEs</h3><ul><li><a href="workbench/openfoam-generator.html">OpenFOAM chtMultiRegion ZIP Gen <span>→</span></a></li><li><a href="workbench/openfoam-log.html">OpenFOAM Residual Log Analyzer <span>→</span></a></li><li><a href="workbench/cfd-gci.html">Roache 3-Grid CFD GCI + LaTeX <span>→</span></a></li><li><a href="workbench/lbm-poiseuille-d2q9.html">Lattice-Boltzmann D2Q9 Poiseuille <span>→</span></a></li><li><a href="workbench/fvm-upwind-peclet.html">FVM Peclet &amp; TVD Limiter Lab <span>→</span></a></li><li><a href="workbench/heat-equation-cn.html">Crank–Nicolson Spectral Stability <span>→</span></a></li></ul></div><div class="px-dir-col"><h3>Quantum, SciML, UQ &amp; Frontier</h3><ul><li><a href="workbench/schrodinger-splitstep.html">1D Schrödinger FFT Tunneling <span>→</span></a></li><li><a href="pnn.html">Periastra PNN (Π_FVM) Workbench <span>→</span></a></li><li><a href="workbench/pinn-checker.html">PINN Conservation &amp; MAC Inspector <span>→</span></a></li><li><a href="workbench/rlvr-auditor.html">RLVR 5-Gate Invariance Suite <span>→</span></a></li><li><a href="workbench/conformal-calibrator.html">Split-Conformal OOD Calibrator <span>→</span></a></li><li><a href="workbench/mcmc-diagnostics.html">Bayesian MCMC Split-R̂ &amp; ESS <span>→</span></a></li><li><a href="workbench/hts-quench.html">20 T REBCO HTS Quench MIITS <span>→</span></a></li><li><a href="workbench/ev-4c-runaway.html">EV 21700 4C Arrhenius Runaway <span>→</span></a></li><li><a href="workbench/kepler-symplectic.html">Symplectic vs. RK4 Kepler Orbit <span>→</span></a></li></ul></div></div>
         </div>
       </section>
     </div>

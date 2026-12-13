@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Periastra Labs — Live Multiphysics &amp; Conservation AI | Swapnil Kumar Singh</title>
-  <meta name="description" content="Periastra Labs by Swapnil Kumar Singh: live 60fps multiphysics field simulations, 5-layer sovereign engineering architecture, 22 air-gapped float64 tools, and certified solvers across AI cooling, fusion MHD, cryogenics, and RLVR.">
+  <meta name="description" content="Periastra Labs by Swapnil Kumar Singh: live 60fps 3D multiphysics simulations, 5-layer sovereign engineering architecture, 32 air-gapped float64 tools, and certified solvers across AI data centers, fusion MHD, cryogenics, and RLVR.">
   <meta name="author" content="Swapnil Kumar Singh">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#070606">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Swapnil Kumar Singh">
   <meta property="og:title" content="Periastra Labs — Live Multiphysics &amp; Conservation AI | Swapnil Kumar Singh">
-  <meta property="og:description" content="Periastra Labs by Swapnil Kumar Singh: live 60fps multiphysics field simulations, 5-layer sovereign engineering architecture, 22 air-gapped float64 tools, and certified solvers across AI cooling, fusion MHD, cryogenics, and RLVR.">
+  <meta property="og:description" content="Periastra Labs by Swapnil Kumar Singh: live 60fps 3D multiphysics simulations, 5-layer sovereign engineering architecture, 32 air-gapped float64 tools, and certified solvers across AI data centers, fusion MHD, cryogenics, and RLVR.">
   <meta property="og:url" content="https://www.swapnilsingh.co.in/lab.html">
   <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
   <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Periastra Labs — Live Multiphysics &amp; Conservation AI | Swapnil Kumar Singh">
-  <meta name="twitter:description" content="Periastra Labs by Swapnil Kumar Singh: live 60fps multiphysics field simulations, 5-layer sovereign engineering architecture, 22 air-gapped float64 tools, and certified solvers across AI cooling, fusion MHD, cryogenics, and RLVR.">
+  <meta name="twitter:description" content="Periastra Labs by Swapnil Kumar Singh: live 60fps 3D multiphysics simulations, 5-layer sovereign engineering architecture, 32 air-gapped float64 tools, and certified solvers across AI data centers, fusion MHD, cryogenics, and RLVR.">
   <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
   <link rel="me" href="https://inspirehep.net/authors/2052015">
   <link rel="me" href="https://orcid.org/0000-0003-1317-4563">
@@ -85,7 +85,8 @@
       transition: color .18s;
     }
     .px-mode-line button:hover { color: #fbf5eb; }
-    .px-mode-line button:focus:not(:focus-visible), .px-rail button:focus:not(:focus-visible), .px-underline-tabs button:focus:not(:focus-visible) { outline: none; }
+    .px-mode-line button:focus, .px-rail button:focus, .px-underline-tabs button:focus { outline: none; box-shadow: none; }
+    .px-mode-line button:focus-visible, .px-rail button:focus-visible, .px-underline-tabs button:focus-visible { outline: 1.5px solid #f4be57; outline-offset: 4px; }
     .px-mode-line button.is-active { color: #fbf5eb; }
     .px-mode-line button.is-active::after {
       content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1.5px; background: #f4be57;
@@ -166,8 +167,28 @@
       content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #f4be57;
     }
     .px-vert-copy { font-size: 1.12rem; line-height: 1.66; color: var(--ink-2); max-width: 66ch; margin: 0 0 1.5rem; }
+
+    /* Minimalist 4-Column Hairline Live Tools Directory (shared design across Lab & Studio) */
+    .px-dir-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.5rem 2rem; margin-bottom: 2.5rem; }
+    .px-dir-lede { font-size: .98rem; color: var(--ink-2); margin: 0; max-width: 58ch; }
+    .px-dir-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 2.25rem; }
+    @media (max-width: 1080px) { .px-dir-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 620px) { .px-dir-grid { grid-template-columns: minmax(0, 1fr); } }
+    .px-dir-col h3 {
+      font-family: var(--font-mono); font-size: .66rem; text-transform: uppercase; letter-spacing: .14em; color: #d49b54;
+      margin: 0 0 .85rem; padding-bottom: .65rem; border-bottom: 1px solid rgba(255, 245, 225, .10);
+    }
+    .px-dir-col ul { list-style: none; margin: 0; padding: 0; }
+    .px-dir-col li { border-bottom: 1px solid rgba(255, 245, 225, .05); }
+    .px-dir-col a {
+      display: flex; justify-content: space-between; align-items: center; gap: .6rem;
+      padding: .62rem 0; font-size: .88rem; color: var(--ink-2); text-decoration: none; transition: color .15s;
+    }
+    .px-dir-col a span { font-family: var(--font-mono); font-size: .74rem; color: var(--ink-3); transition: transform .15s, color .15s; }
+    .px-dir-col a:hover { color: #fbf5eb; }
+    .px-dir-col a:hover span { color: #f4be57; transform: translateX(3px); }
   </style>
-  <script defer src="assets/v3/periastra-lab-dynamics.js?v=6a487eff"></script>
+  <script defer src="assets/v3/periastra-lab-dynamics.js?v=8417f5ae"></script>
   <script defer src="assets/v3/periastra-lab.js?v=2fdc3076"></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "ProfessionalService", "@id": "https://www.swapnilsingh.co.in/#consulting", "name": "Swapnil Kumar Singh: computational physics, simulation and Bayesian inference", "url": "https://www.swapnilsingh.co.in/services.html", "email": "mailto:swapnilsingh.ph@gmail.com", "areaServed": "Worldwide", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Services", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "High-fidelity simulation", "description": "Multiphysics and CFD models with convergence studies and validation against measurements."}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Thermal and flow engineering", "description": "Heat transfer, cooling design, reacting flows and emissions."}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Structural analysis and design optimisation", "description": "Stress and fatigue analysis, and topology optimisation for lighter parts."}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Statistical inference", "description": "Bayesian estimation, MCMC and uncertainty quantification for correlated data."}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Machine learning for scientific and engineering data", "description": "Classification and regression validated on data the model has never seen."}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Physics review and problem design", "description": "Graduate-level physics problems written, solved and verified for AI, education and research teams."}}]}}]}</script>
 </head>
@@ -178,7 +199,7 @@
       <a class="site-name" href="index.html">Swapnil Kumar Singh</a>
       <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i><span>Menu</span></button>
       <nav class="site-nav" id="site-nav" aria-label="Main">
-        <ul><li><a href="research.html">Research</a></li><li><a href="lab.html" aria-current="page">Periastra Labs</a></li><li><a href="studio.html">Studio</a></li><li><a href="about.html">About</a></li><li class="cmd-trigger-item nav-util-start"><button class="cmd-trigger" type="button" data-open-cmdk aria-label="Search site, papers, and solvers (Command K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><kbd>⌘K</kbd></button></li><li class="theme-item"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme"><svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg><svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button></li><li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="contact.html">Contact</a></li></ul>
+        <ul><li><a href="research.html">Research</a></li><li><a href="lab.html" aria-current="page">Periastra Labs</a></li><li><a href="studio.html">Studio</a></li><li><a href="workbench.html">Workbench</a></li><li><a href="about.html">About</a></li><li class="cmd-trigger-item nav-util-start"><button class="cmd-trigger" type="button" data-open-cmdk aria-label="Search site, papers, and solvers (Command K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><kbd>⌘K</kbd></button></li><li class="theme-item"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme"><svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg><svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button></li><li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="contact.html">Contact</a></li></ul>
       </nav>
     </div>
   </header>
@@ -195,7 +216,7 @@
             <div class="px-hero-cta">
               <div class="actions" style="margin:0">
                 <a class="btn btn-primary" href="studio.html">Launch Studio IDE</a>
-                <a class="btn" href="workbench.html">22 Live Tools</a>
+                <a class="btn" href="workbench.html">32 Live Tools</a>
               </div>
               <a class="px-quiet-link" href="diligence.html">3-Minute Technical Due Diligence →</a>
             </div>
@@ -204,7 +225,7 @@
           <div class="px-stage-wrap">
             <div class="px-stage-bar">
               <div class="px-mode-line" role="group" aria-label="Switch live 60fps multiphysics regime">
-                <button type="button" class="is-active" data-px-mode="coolops" aria-pressed="true">AI Cooling</button>
+                <button type="button" class="is-active" data-px-mode="coolops" aria-pressed="true">AI Data Center</button>
                 <button type="button" data-px-mode="mhd" aria-pressed="false">Fusion MHD</button>
                 <button type="button" data-px-mode="cryo" aria-pressed="false">Cryo-TPMS</button>
                 <button type="button" data-px-mode="hbm4" aria-pressed="false">32-Hi HBM4</button>
@@ -224,8 +245,8 @@
               <dl class="px-telem-cols">
                 <div><dt>Engine</dt><dd id="px-hud-engine">Periastra CoolOps v0.9.0</dd></div>
                 <div><dt>1st-Law Closure</dt><dd id="px-hud-closure" style="color:#6ee7b7">1.4×10⁻¹⁶</dd></div>
-                <div><dt>Certified</dt><dd id="px-hud-cert" style="color:#6ee7b7">67.3 °C</dd></div>
-                <div><dt>Baseline</dt><dd id="px-hud-base" style="color:#fca5a5">81.9 °C (+14.6°C)</dd></div>
+                <div><dt>Certified</dt><dd id="px-hud-cert" style="color:#6ee7b7">67.3 °C · PUE 1.07</dd></div>
+                <div><dt>Baseline</dt><dd id="px-hud-base" style="color:#fca5a5">81.9 °C · PUE 1.19</dd></div>
               </dl>
               <div class="px-telem-foot">
                 <p id="px-probe-out" class="px-probe" aria-live="polite">Hover to probe field · Drag curtain to compare</p>
@@ -237,8 +258,9 @@
           <nav class="px-jump" aria-label="Periastra Labs sections">
             <a href="#platform">Architecture</a>
             <a href="#industries">Industries</a>
+            <a href="#all-tools">32 Live Tools</a>
             <a href="#connectome">Connectome</a>
-            <a href="#portals">All Solvers</a>
+            <a href="#portals">Research Portals</a>
             <a href="contact.html?preset=coolops#inquire">Deploy</a>
           </nav>
         </div>
@@ -311,7 +333,7 @@
                   <div><dt>Verification Integrity</dt><dd>SHA-256 WAL</dd></div>
                   <div><dt>Response SLA</dt><dd>&le; 24h CET</dd></div>
                 </dl>
-                <div class="px-links"><a href="diligence.html">Due-Diligence Room →</a><a href="workbench.html">All 22 Live Tools →</a></div>
+                <div class="px-links"><a href="diligence.html">Due-Diligence Room →</a><a href="workbench.html">All 32 Live Tools →</a></div>
               </div>
             </div>
           </div>
@@ -349,6 +371,24 @@
             <p class="px-vert-copy">Structure-preserving symplectic orbital propagators (<code>|&Delta;L/L_0| &lt; 10⁻¹⁴</code>), wind-tunnel aeroacoustics (−6 dB), Bayesian MCMC convergence diagnostics, and anti-gaming scientific RLVR.</p>
             <div class="px-links"><a href="workbench/kepler-symplectic.html">Symplectic Kepler Verifier →</a><a href="workbench/rlvr-auditor.html">RLVR Invariance Stress-Suite →</a><a href="workbench/mcmc-diagnostics.html">MCMC Split-Rhat Tool →</a></div>
           </div>
+        </div>
+      </section>
+
+      
+      <section class="px-sec px-dir-sec" id="all-tools" aria-labelledby="h-all-tools">
+        <div class="wrap">
+          <div class="px-dir-head">
+            <div>
+              <p class="px-kicker">AIR-GAPPED WORKBENCH · 32 LIVE SOLVERS</p>
+              <h2 id="h-all-tools" class="px-h2" style="margin-bottom:.4rem">Every automated solver, one click away.</h2>
+              <p class="px-dir-lede">All 32 client-side <code>float64</code> tools run locally in browser RAM with zero server upload and WebCrypto SHA-256 receipts.</p>
+            </div>
+            <div class="actions" style="margin:0">
+              <a class="btn btn-primary" href="workbench.html">Filter &amp; Search All 32 Tools →</a>
+              <a class="btn" href="diligence.html">Due-Diligence Room</a>
+            </div>
+          </div>
+          <div class="px-dir-grid"><div class="px-dir-col"><h3>AI Data Centers &amp; Hydraulics</h3><ul><li><a href="coolops.html">CoolOps Control Room <span>→</span></a></li><li><a href="workbench/dlc-sizer.html">AI-DC Liquid-Cooling &amp; N+1 Sizer <span>→</span></a></li><li><a href="workbench/pump-curve-vfd.html">CDU Pump Curve, VFD &amp; NPSH <span>→</span></a></li><li><a href="workbench/cdu-hx-ntu.html">CDU Brazed-Plate ε–NTU HX <span>→</span></a></li><li><a href="workbench/buffer-tank-sizer.html">180 s Surge &amp; Buffer Tank Sizer <span>→</span></a></li><li><a href="workbench/pipe-network-dp.html">Manifold &amp; Pipe Network ΔP <span>→</span></a></li><li><a href="workbench/pue-water-tco.html">Global PUE, WUE &amp; Carbon TCO <span>→</span></a></li><li><a href="workbench/psychrometric-chart.html">ASHRAE W1–W5 Psychrometrics <span>→</span></a></li><li><a href="workbench/bms-auditor.html">BMS Conservation &amp; Fouling Diagnostics <span>→</span></a></li></ul></div><div class="px-dir-col"><h3>Thermal Hardware &amp; Packaging</h3><ul><li><a href="workbench/coldplate-designer.html">Microchannel Cold-Plate CAD <span>→</span></a></li><li><a href="workbench/coldplate-pareto.html">Cold-Plate Pareto Optimizer <span>→</span></a></li><li><a href="workbench/thermal-tim-stackup.html">GPU 3D Laplace TIM Stack-Up <span>→</span></a></li><li><a href="workbench/hbm4-thermal.html">32-Hi HBM4 Saddle-Node Fold <span>→</span></a></li><li><a href="workbench/stefan-phase-change.html">Neumann–Stefan Phase-Change PCM <span>→</span></a></li><li><a href="workbench/natural-convection-ra.html">Churchill–Chu &amp; Elenbaas Fins <span>→</span></a></li></ul></div><div class="px-dir-col"><h3>CFD, Kinetic &amp; Numerical PDEs</h3><ul><li><a href="workbench/openfoam-generator.html">OpenFOAM chtMultiRegion ZIP Gen <span>→</span></a></li><li><a href="workbench/openfoam-log.html">OpenFOAM Residual Log Analyzer <span>→</span></a></li><li><a href="workbench/cfd-gci.html">Roache 3-Grid CFD GCI + LaTeX <span>→</span></a></li><li><a href="workbench/lbm-poiseuille-d2q9.html">Lattice-Boltzmann D2Q9 Poiseuille <span>→</span></a></li><li><a href="workbench/fvm-upwind-peclet.html">FVM Peclet &amp; TVD Limiter Lab <span>→</span></a></li><li><a href="workbench/heat-equation-cn.html">Crank–Nicolson Spectral Stability <span>→</span></a></li></ul></div><div class="px-dir-col"><h3>Quantum, SciML, UQ &amp; Frontier</h3><ul><li><a href="workbench/schrodinger-splitstep.html">1D Schrödinger FFT Tunneling <span>→</span></a></li><li><a href="pnn.html">Periastra PNN (Π_FVM) Workbench <span>→</span></a></li><li><a href="workbench/pinn-checker.html">PINN Conservation &amp; MAC Inspector <span>→</span></a></li><li><a href="workbench/rlvr-auditor.html">RLVR 5-Gate Invariance Suite <span>→</span></a></li><li><a href="workbench/conformal-calibrator.html">Split-Conformal OOD Calibrator <span>→</span></a></li><li><a href="workbench/mcmc-diagnostics.html">Bayesian MCMC Split-R̂ &amp; ESS <span>→</span></a></li><li><a href="workbench/hts-quench.html">20 T REBCO HTS Quench MIITS <span>→</span></a></li><li><a href="workbench/ev-4c-runaway.html">EV 21700 4C Arrhenius Runaway <span>→</span></a></li><li><a href="workbench/kepler-symplectic.html">Symplectic vs. RK4 Kepler Orbit <span>→</span></a></li></ul></div></div>
         </div>
       </section>
 

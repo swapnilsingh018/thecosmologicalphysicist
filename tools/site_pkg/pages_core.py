@@ -41,7 +41,7 @@ def build_home():
             </div>
             <div class="actions" style="margin-top:0">
               <a class="btn btn-primary" href="studio.html">Open Periastra Studio IDE →</a>
-              <a class="btn" href="workbench.html">22 Air-Gapped Tools</a>
+              <a class="btn" href="workbench.html">32 Air-Gapped Tools</a>
               <a class="btn" href="diligence.html">Technical Verification Dossier</a>
               <a class="btn" href="services.html#flagship-engines">Hire / Scope a Sprint</a>
             </div>
@@ -1322,7 +1322,7 @@ def build_lab():
             <div class="px-hero-cta">
               <div class="actions" style="margin:0">
                 <a class="btn btn-primary" href="studio.html">Launch Studio IDE</a>
-                <a class="btn" href="workbench.html">22 Live Tools</a>
+                <a class="btn" href="workbench.html">32 Live Tools</a>
               </div>
               <a class="px-quiet-link" href="diligence.html">3-Minute Technical Due Diligence →</a>
             </div>
@@ -1331,7 +1331,7 @@ def build_lab():
           <div class="px-stage-wrap">
             <div class="px-stage-bar">
               <div class="px-mode-line" role="group" aria-label="Switch live 60fps multiphysics regime">
-                <button type="button" class="is-active" data-px-mode="coolops" aria-pressed="true">AI Cooling</button>
+                <button type="button" class="is-active" data-px-mode="coolops" aria-pressed="true">AI Data Center</button>
                 <button type="button" data-px-mode="mhd" aria-pressed="false">Fusion MHD</button>
                 <button type="button" data-px-mode="cryo" aria-pressed="false">Cryo-TPMS</button>
                 <button type="button" data-px-mode="hbm4" aria-pressed="false">32-Hi HBM4</button>
@@ -1351,8 +1351,8 @@ def build_lab():
               <dl class="px-telem-cols">
                 <div><dt>Engine</dt><dd id="px-hud-engine">Periastra CoolOps v0.9.0</dd></div>
                 <div><dt>1st-Law Closure</dt><dd id="px-hud-closure" style="color:#6ee7b7">1.4×10⁻¹⁶</dd></div>
-                <div><dt>Certified</dt><dd id="px-hud-cert" style="color:#6ee7b7">67.3 °C</dd></div>
-                <div><dt>Baseline</dt><dd id="px-hud-base" style="color:#fca5a5">81.9 °C (+14.6°C)</dd></div>
+                <div><dt>Certified</dt><dd id="px-hud-cert" style="color:#6ee7b7">67.3 °C · PUE 1.07</dd></div>
+                <div><dt>Baseline</dt><dd id="px-hud-base" style="color:#fca5a5">81.9 °C · PUE 1.19</dd></div>
               </dl>
               <div class="px-telem-foot">
                 <p id="px-probe-out" class="px-probe" aria-live="polite">Hover to probe field · Drag curtain to compare</p>
@@ -1364,8 +1364,9 @@ def build_lab():
           <nav class="px-jump" aria-label="Periastra Labs sections">
             <a href="#platform">Architecture</a>
             <a href="#industries">Industries</a>
+            <a href="#all-tools">32 Live Tools</a>
             <a href="#connectome">Connectome</a>
-            <a href="#portals">All Solvers</a>
+            <a href="#portals">Research Portals</a>
             <a href="contact.html?preset=coolops#inquire">Deploy</a>
           </nav>
         </div>
@@ -1438,7 +1439,7 @@ def build_lab():
                   <div><dt>Verification Integrity</dt><dd>SHA-256 WAL</dd></div>
                   <div><dt>Response SLA</dt><dd>&le; 24h CET</dd></div>
                 </dl>
-                <div class="px-links"><a href="diligence.html">Due-Diligence Room →</a><a href="workbench.html">All 22 Live Tools →</a></div>
+                <div class="px-links"><a href="diligence.html">Due-Diligence Room →</a><a href="workbench.html">All 32 Live Tools →</a></div>
               </div>
             </div>
           </div>
@@ -1478,6 +1479,8 @@ def build_lab():
           </div>
         </div>
       </section>
+
+      {workbench_directory_band("all-tools")}
 
       <section class="pl-tree-sec" id="connectome" aria-label="Periastra Labs neural research tree">
         <div class="wrap" style="margin-bottom:1.25rem">
@@ -1547,7 +1550,8 @@ def build_lab():
       transition: color .18s;
     }
     .px-mode-line button:hover { color: #fbf5eb; }
-    .px-mode-line button:focus:not(:focus-visible), .px-rail button:focus:not(:focus-visible), .px-underline-tabs button:focus:not(:focus-visible) { outline: none; }
+    .px-mode-line button:focus, .px-rail button:focus, .px-underline-tabs button:focus { outline: none; box-shadow: none; }
+    .px-mode-line button:focus-visible, .px-rail button:focus-visible, .px-underline-tabs button:focus-visible { outline: 1.5px solid #f4be57; outline-offset: 4px; }
     .px-mode-line button.is-active { color: #fbf5eb; }
     .px-mode-line button.is-active::after {
       content: ""; position: absolute; left: 0; right: 0; bottom: -4px; height: 1.5px; background: #f4be57;
@@ -1628,9 +1632,29 @@ def build_lab():
       content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #f4be57;
     }
     .px-vert-copy { font-size: 1.12rem; line-height: 1.66; color: var(--ink-2); max-width: 66ch; margin: 0 0 1.5rem; }
+
+    /* Minimalist 4-Column Hairline Live Tools Directory (shared design across Lab & Studio) */
+    .px-dir-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.5rem 2rem; margin-bottom: 2.5rem; }
+    .px-dir-lede { font-size: .98rem; color: var(--ink-2); margin: 0; max-width: 58ch; }
+    .px-dir-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 2.25rem; }
+    @media (max-width: 1080px) { .px-dir-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 620px) { .px-dir-grid { grid-template-columns: minmax(0, 1fr); } }
+    .px-dir-col h3 {
+      font-family: var(--font-mono); font-size: .66rem; text-transform: uppercase; letter-spacing: .14em; color: #d49b54;
+      margin: 0 0 .85rem; padding-bottom: .65rem; border-bottom: 1px solid rgba(255, 245, 225, .10);
+    }
+    .px-dir-col ul { list-style: none; margin: 0; padding: 0; }
+    .px-dir-col li { border-bottom: 1px solid rgba(255, 245, 225, .05); }
+    .px-dir-col a {
+      display: flex; justify-content: space-between; align-items: center; gap: .6rem;
+      padding: .62rem 0; font-size: .88rem; color: var(--ink-2); text-decoration: none; transition: color .15s;
+    }
+    .px-dir-col a span { font-family: var(--font-mono); font-size: .74rem; color: var(--ink-3); transition: transform .15s, color .15s; }
+    .px-dir-col a:hover { color: #fbf5eb; }
+    .px-dir-col a:hover span { color: #f4be57; transform: translateX(3px); }
   </style>"""
     page("lab.html", body, title=f"Periastra Labs — Live Multiphysics & Conservation AI | {NAME}",
-         description="Periastra Labs by Swapnil Kumar Singh: live 60fps multiphysics field simulations, 5-layer sovereign engineering architecture, 22 air-gapped float64 tools, and certified solvers across AI cooling, fusion MHD, cryogenics, and RLVR.",
+         description="Periastra Labs by Swapnil Kumar Singh: live 60fps 3D multiphysics simulations, 5-layer sovereign engineering architecture, 32 air-gapped float64 tools, and certified solvers across AI data centers, fusion MHD, cryogenics, and RLVR.",
          active="lab", og_image="assets/og-periastra.png",
          extra=lab_css + '\n  <script defer src="assets/v3/periastra-lab-dynamics.js?v=' + v("assets/v3/periastra-lab-dynamics.js") + '"></script>\n  <script defer src="assets/v3/periastra-lab.js?v=' + v("assets/v3/periastra-lab.js") + '"></script>' + ld_graph(website=True, service=True, org=True))
 

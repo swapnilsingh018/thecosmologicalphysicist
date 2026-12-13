@@ -211,6 +211,29 @@ def build_studio():
       content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: #f4be57;
     }
     .st-vert-copy { font-size: 1.12rem; line-height: 1.66; color: var(--ink-2); max-width: 66ch; margin: 0 0 1.5rem; }
+
+    /* Shared Minimalist 4-Column Hairline Live Tools Directory (matching lab.html) */
+    .px-sec { padding: 5.5rem 0; border-top: 1px solid rgba(255, 245, 225, .07); }
+    .px-kicker { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: #d49b54; margin: 0 0 .8rem; }
+    .px-h2 { font-size: clamp(1.65rem, 3.1vw, 2.45rem); font-weight: 400; line-height: 1.12; letter-spacing: -.022em; margin: 0 0 2rem; color: #fbf5eb; max-width: 24ch; }
+    .px-dir-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.5rem 2rem; margin-bottom: 2.5rem; }
+    .px-dir-lede { font-size: .98rem; color: var(--ink-2); margin: 0; max-width: 58ch; }
+    .px-dir-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 2.25rem; }
+    @media (max-width: 1080px) { .px-dir-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 620px) { .px-dir-grid { grid-template-columns: minmax(0, 1fr); } }
+    .px-dir-col h3 {
+      font-family: var(--font-mono); font-size: .66rem; text-transform: uppercase; letter-spacing: .14em; color: #d49b54;
+      margin: 0 0 .85rem; padding-bottom: .65rem; border-bottom: 1px solid rgba(255, 245, 225, .10);
+    }
+    .px-dir-col ul { list-style: none; margin: 0; padding: 0; }
+    .px-dir-col li { border-bottom: 1px solid rgba(255, 245, 225, .05); }
+    .px-dir-col a {
+      display: flex; justify-content: space-between; align-items: center; gap: .6rem;
+      padding: .62rem 0; font-size: .88rem; color: var(--ink-2); text-decoration: none; transition: color .15s;
+    }
+    .px-dir-col a span { font-family: var(--font-mono); font-size: .74rem; color: var(--ink-3); transition: transform .15s, color .15s; }
+    .px-dir-col a:hover { color: #fbf5eb; }
+    .px-dir-col a:hover span { color: #f4be57; transform: translateX(3px); }
   </style>"""
     )
 
@@ -226,7 +249,7 @@ def build_studio():
             </div>
             <div class="st-hero-cta">
               <div class="actions" style="margin:0">
-                <a class="btn btn-primary" href="workbench.html">Air-Gapped Workbench</a>
+                <a class="btn btn-primary" href="workbench.html">32 Live Tools</a>
                 <a class="btn" href="lab.html">Periastra Labs</a>
               </div>
               <a class="st-quiet-link" href="diligence.html">3-Minute Technical Due Diligence →</a>
@@ -322,9 +345,9 @@ def build_studio():
 
           <nav class="st-jump" aria-label="Periastra Studio sections">
             <a href="#workspace">Workspace</a>
+            <a href="#all-tools">32 Live Tools</a>
             <a href="#sovereign-stack">Architecture</a>
             <a href="#verticals">Industries</a>
-            <a href="workbench.html">Workbench</a>
             <a href="contact.html?preset=coolops#inquire">Deploy</a>
           </nav>
         </div>
@@ -431,6 +454,8 @@ def build_studio():
           </div>
         </div>
       </section>
+
+      {workbench_directory_band("all-tools")}
     </div>"""
 
     page(
@@ -461,51 +486,89 @@ def build_workbench():
         + f'\n  <script defer src="assets/v3/workbench-filter.js?v={v("assets/v3/workbench-filter.js")}"></script>'
         + """
   <style>
-    .wb-hero { padding: 4.5rem 0 2.2rem; }
-    .wb-kicker { font-family: var(--font-mono); font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; color: #f4be57; margin: 0 0 .6rem; }
+    .wb-hero { padding: 5.5rem 0 2.5rem; }
+    .wb-kicker { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: #d49b54; margin: 0 0 .8rem; }
+    .wb-hero-head {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1.5rem 2.5rem;
+      margin-bottom: 2.2rem;
+    }
+    .wb-h1 { font-size: clamp(2.85rem, 6vw, 4.6rem); font-weight: 400; line-height: .98; letter-spacing: -.032em; margin: 0 0 .85rem; color: #fbf5eb; }
+    .wb-h1 em { font-style: italic; color: #f4be57; }
+    .wb-lede { max-width: 58ch; font-size: 1.05rem; line-height: 1.58; color: var(--ink-2); margin: 0; }
+    .wb-hero-cta { display: flex; flex-direction: column; align-items: flex-end; gap: .75rem; }
+    @media (max-width: 820px) { .wb-hero-cta { align-items: flex-start; } }
+    .wb-quiet-link { font-family: var(--font-mono); font-size: .74rem; color: #f4be57; text-decoration: none; letter-spacing: .02em; transition: opacity .15s; }
+    .wb-quiet-link:hover { opacity: .78; text-decoration: underline; text-underline-offset: 4px; }
+
+    .wb-guarantee {
+      display: flex; flex-wrap: wrap; gap: .8rem 2.2rem; align-items: center;
+      padding: 1rem 0;
+      border-top: 1px solid rgba(255, 245, 225, .08);
+      border-bottom: 1px solid rgba(255, 245, 225, .08);
+      font-family: var(--font-mono); font-size: .71rem; color: #6ee7b7; letter-spacing: .05em;
+    }
+    .wb-guarantee span { color: var(--ink-3); }
+
     .wb-toolbar {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .75rem 1rem;
-      margin: 1.25rem 0 .65rem;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 1rem 1.5rem;
+      border-bottom: 1px solid rgba(255, 245, 225, .08);
+      padding-bottom: .9rem;
+      margin: 2rem 0 1.25rem;
     }
-    .wb-pills { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .wb-pills { display: flex; flex-wrap: wrap; gap: 1.45rem; }
     .wb-pills button {
-      background: #100e0b; border: 1px solid rgba(212, 155, 84, .26); border-radius: 7px; padding: .4rem .72rem;
-      color: var(--ink-2); font-family: var(--font-mono); font-size: .71rem; cursor: pointer;
+      background: none; border: 0; padding: .2rem 0; position: relative;
+      color: var(--ink-3); font-family: var(--font-mono); font-size: .74rem; letter-spacing: .02em; cursor: pointer;
+      transition: color .18s;
     }
-    .wb-pills button.is-active { background: rgba(212, 155, 84, .22); border-color: #f4be57; color: #fff5dc; }
+    .wb-pills button:hover { color: #fbf5eb; }
+    .wb-pills button:focus { outline: none; box-shadow: none; }
+    .wb-pills button:focus-visible { outline: 1.5px solid #f4be57; outline-offset: 4px; }
+    .wb-pills button.is-active { color: #fbf5eb; }
+    .wb-pills button.is-active::after {
+      content: ""; position: absolute; left: 0; right: 0; bottom: -15px; height: 2px; background: #f4be57;
+    }
     .wb-search {
-      background: #080706; border: 1px solid rgba(212, 155, 84, .32); border-radius: 8px; padding: .48rem .75rem;
-      color: #fbf5eb; font-family: var(--font-mono); font-size: .78rem; min-width: 240px; flex: 0 1 300px;
+      background: #08090c; border: 1px solid rgba(255, 245, 225, .14); border-radius: 8px; padding: .48rem .78rem;
+      color: #fbf5eb; font-family: var(--font-mono); font-size: .76rem; min-width: 240px; flex: 0 1 300px;
+      transition: border-color .15s;
     }
-    .wb-count { font-family: var(--font-mono); font-size: .72rem; color: #6ee7b7; margin: 0; }
-    .wb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.1rem; margin: 1.1rem 0 2.8rem; }
+    .wb-search:focus { outline: none; border-color: #f4be57; }
+    .wb-count { font-family: var(--font-mono); font-size: .71rem; color: var(--ink-3); margin: 0 0 1.4rem; }
+
+    .wb-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem; margin: 0 0 3.5rem; }
     @media (max-width: 820px) { .wb-grid { grid-template-columns: minmax(0, 1fr); } }
     .wb-card {
-      background: #0d0b09; border: 1px solid rgba(212, 155, 84, .24); border-radius: 12px; padding: 1.25rem 1.35rem;
-      display: flex; flex-direction: column; justify-content: space-between; gap: .75rem;
-      transition: border-color .18s, transform .18s;
+      background: #08090c; border: 1px solid rgba(255, 245, 225, .09); border-radius: 12px; padding: 1.4rem 1.5rem;
+      display: flex; flex-direction: column; justify-content: space-between; gap: .9rem;
+      transition: border-color .18s, transform .18s, background .18s;
     }
-    .wb-card.is-live:hover { border-color: #f4be57; transform: translateY(-2px); }
+    .wb-card.is-live:hover { border-color: rgba(244, 190, 87, .55); background: #0b0c10; transform: translateY(-2px); }
     .wb-card-top { display: flex; justify-content: space-between; align-items: center; gap: .5rem; }
-    .wb-cat { font-family: var(--font-mono); font-size: .68rem; color: #d49b54; text-transform: uppercase; letter-spacing: .1em; }
-    .wb-badge { font-family: var(--font-mono); font-size: .65rem; font-weight: 700; padding: .18rem .52rem; border-radius: 999px; }
-    .wb-badge.live { background: rgba(87, 191, 161, .16); color: #6ee7b7; border: 1px solid rgba(87, 191, 161, .45); }
-    .wb-badge.queue { background: rgba(212, 155, 84, .12); color: #f4be57; border: 1px solid rgba(212, 155, 84, .32); }
-    .wb-card h2 { margin: 0; font-size: 1.18rem; color: #fbf5eb; }
-    .wb-card p { margin: 0; font-size: .88rem; line-height: 1.54; color: var(--ink-2); }
-    .wb-specs { font-family: var(--font-mono); font-size: .72rem; color: var(--ink-3); }
-    .wb-trust { background: #100e0b; border: 1px solid rgba(87, 191, 161, .32); border-radius: 10px; padding: .9rem 1.1rem; font-family: var(--font-mono); font-size: .76rem; color: #6ee7b7; margin-top: 1.1rem; }
-    .qc-anchor-links { list-style: none; display: flex; flex-wrap: wrap; gap: .65rem; margin: 0; padding: 0; }
-    .qc-anchor-links li { margin: 0; padding: 0; }
-    .qc-anchor-links a { font-family: var(--font-mono); font-size: .72rem; color: var(--ink-2); text-decoration: none; }
-    .qc-anchor-links a:hover { color: #f4be57; }
+    .wb-cat { font-family: var(--font-mono); font-size: .65rem; color: #d49b54; text-transform: uppercase; letter-spacing: .12em; }
+    .wb-dot-live { display: inline-flex; align-items: center; gap: .38rem; font-family: var(--font-mono); font-size: .62rem; color: #6ee7b7; letter-spacing: .06em; }
+    .wb-dot-live i { width: 5px; height: 5px; border-radius: 50%; background: #6ee7b7; box-shadow: 0 0 6px #6ee7b7; display: inline-block; }
+    .wb-card h2 { margin: .45rem 0 .45rem; font-size: 1.16rem; font-weight: 500; line-height: 1.28; color: #fbf5eb; }
+    .wb-card h2 a { color: inherit; text-decoration: none; }
+    .wb-card h2 a:hover { color: #f4be57; }
+    .wb-card p { margin: 0; font-size: .88rem; line-height: 1.58; color: var(--ink-2); }
+    .wb-card-foot {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .6rem;
+      padding-top: .8rem; border-top: 1px solid rgba(255, 245, 225, .06);
+    }
+    .wb-specs { font-family: var(--font-mono); font-size: .69rem; color: var(--ink-3); margin: 0; }
+    .wb-launch { font-family: var(--font-mono); font-size: .74rem; color: #f4be57; text-decoration: none; white-space: nowrap; }
+    .wb-launch:hover { text-decoration: underline; text-underline-offset: 4px; }
+
+    .wb-foot-sec { padding: 4.5rem 0; border-top: 1px solid rgba(255, 245, 225, .07); }
+    .wb-foot-sec h2 { font-size: clamp(1.5rem, 2.8vw, 2.15rem); font-weight: 400; color: #fbf5eb; margin: 0 0 .65rem; }
   </style>"""
     )
 
     live_tools = [
-        ("LIVE IDE", "Periastra Studio — 3-Pane Live Multiphysics IDE", "studio.html",
-         "Interactive 3-pane float64 IDE with live 3-up field diffs (Certified vs. Baseline vs. Delta), fault injection, and WebCrypto SHA-256 receipts across GB200 CHT, 16-Hi HBM4, HTS Quench, and EV 4C.",
-         "Pure JS float64 · WebCrypto SHA-256 · JSON export"),
+        ("LIVE 3D IDE", "Periastra Studio — Live 3D Float64 Multiphysics IDE", "studio.html",
+         "Interactive zero-upload float64 IDE with live 3D hardware-coupled split-curtain simulations, adversarial fault injection, and WebCrypto SHA-256 receipts across GB200 CHT, 16-Hi HBM4, 20 T HTS Quench, and EV 21700 4C.",
+         "60 FPS 3D Hardware · WebCrypto SHA-256 · JSON export"),
         ("CFD / ASME V&V 20", "Roache 3-Grid CFD GCI & LaTeX Table Generator", "workbench/cfd-gci.html",
          "Exact Celik (2008) / Roache (1998) nonlinear fixed-point solver for general refinement ratios (r21 ≠ r32): computes p, Richardson continuum limit f_ext, GCI_fine %, asymptotic ratio, plot, and direct LaTeX table export.",
          "ASME V&V 20 exact · Shareable URL · LaTeX export"),
@@ -606,11 +669,11 @@ def build_workbench():
     def _tool_cats(cat, href):
         c = (cat + " " + href).lower()
         tags = []
-        if any(k in c for k in ("data center", "thermal", "ashrae", "pareto", "hbm4", "coolops", "bms", "dlc", "coldplate")):
+        if any(k in c for k in ("data center", "thermal", "ashrae", "pareto", "hbm4", "coolops", "bms", "dlc", "coldplate", "hydraulics", "heat transfer", "tco", "phase change", "buoyancy", "packaging", "pump", "buffer", "pipe", "cdu", "stefan", "natural")):
             tags.append("thermal")
-        if any(k in c for k in ("cfd", "openfoam", "gci", "fvm", "finite volume", "peclet")):
+        if any(k in c for k in ("cfd", "openfoam", "gci", "fvm", "finite volume", "peclet", "lbm", "lattice", "kinetic")):
             tags.append("cfd")
-        if any(k in c for k in ("sciml", "pinn", "rlvr", "conformal", "uncertainty", "pnn", "numerical pde", "crank", "spectral")):
+        if any(k in c for k in ("sciml", "pinn", "rlvr", "conformal", "uncertainty", "pnn", "numerical pde", "crank", "spectral", "bayesian", "mcmc")):
             tags.append("sciml")
         if any(k in c for k in ("fusion", "hts", "ev", "kepler", "aerospace", "automotive", "quantum", "schrodinger")):
             tags.append("frontier")
@@ -621,57 +684,57 @@ def build_workbench():
     live_cards = "".join(
         f"""<article class="wb-card is-live" data-wb-card data-wb-cats="{_tool_cats(cat, href)}" data-wb-text="{e(cat + ' ' + title + ' ' + desc + ' ' + spec)}">
           <div>
-            <div class="wb-card-top"><span class="wb-cat">{e(cat)}</span><span class="wb-badge live">LIVE NOW</span></div>
-            <h2 style="margin-top:.5rem"><a href="{href}" style="color:inherit;text-decoration:none">{e(title)}</a></h2>
-            <p style="margin-top:.45rem">{e(desc)}</p>
+            <div class="wb-card-top"><span class="wb-cat">{e(cat)}</span><span class="wb-dot-live"><i aria-hidden="true"></i>LIVE</span></div>
+            <h2><a href="{href}">{e(title)}</a></h2>
+            <p>{e(desc)}</p>
           </div>
-          <div>
+          <div class="wb-card-foot">
             <p class="wb-specs">{e(spec)}</p>
-            <div class="actions" style="margin-top:.65rem"><a class="btn btn-primary" href="{href}">Launch Tool →</a></div>
+            <a class="wb-launch" href="{href}">Launch →</a>
           </div>
         </article>"""
         for cat, title, href, desc, spec in live_tools
     )
 
-    q_cards = "".join(
-        f"""<article class="wb-card">
-          <div>
-            <div class="wb-card-top"><span class="wb-cat">{e(cat)}</span><span class="wb-badge queue">AUTOPILOT QUEUE</span></div>
-            <h2 style="margin-top:.5rem">{e(title)}</h2>
-            <p style="margin-top:.45rem">{e(desc)}</p>
-          </div>
-          <p class="wb-specs">100% browser-local float64 · Analytical verification gate before publish</p>
-        </article>"""
-        for cat, title, desc in queued_tools
-    )
-
     body = f"""
     <section class="wb-hero">
       <div class="wrap">
-        <p class="wb-kicker">PERIASTRA ENGINEERING WORKBENCH · ZERO-UPLOAD CLIENT-SIDE TOOLS</p>
-        <h1>Air-Gapped Engineering Tools</h1>
-        <p class="lede" style="max-width:70ch">Free, zero-login, pure-<code>float64</code> calculators, analyzers, and live multiphysics studios built for CFD, thermal, hardware, and SciML engineers. Every computation runs locally in browser memory — your files and parameters never leave your machine.</p>
-        <div class="wb-trust">AIR-GAPPED GUARANTEE · ZERO SERVER UPLOAD · ZERO EXTERNAL CDN · SHAREABLE URL STATE &amp; LATEX/JSON EXPORTS</div>
+        <div class="wb-hero-head">
+          <div>
+            <p class="wb-kicker">PERIASTRA WORKBENCH</p>
+            <h1 class="wb-h1">{len(live_tools)} Solvers. <em>Zero Upload.</em></h1>
+            <p class="wb-lede">Pure client-side <code>float64</code> calculators, CFD &amp; OpenFOAM diagnostics, hydraulic sizers, and scientific AI verifiers running locally in browser memory.</p>
+          </div>
+          <div class="wb-hero-cta">
+            <div class="actions" style="margin:0">
+              <a class="btn btn-primary" href="studio.html">Launch Studio IDE</a>
+              <a class="btn" href="lab.html">Periastra Labs</a>
+            </div>
+            <a class="wb-quiet-link" href="diligence.html">3-Minute Technical Due Diligence →</a>
+          </div>
+        </div>
+        <div class="wb-guarantee">
+          <strong>AIR-GAPPED GUARANTEE</strong>
+          <span>Zero server upload</span>
+          <span>Zero external CDN</span>
+          <span>WebCrypto SHA-256 &amp; LaTeX exports</span>
+        </div>
       </div>
     </section>
 
-    {_quantum_portal_bar("workbench", '<li><a href="#live-tools">Live Tools</a></li><li><a href="#autopilot-queue">Next Releases</a></li><li><a href="studio.html">Periastra Studio</a></li>')}
-
-    <section id="live-tools" style="padding:2.4rem 0 1rem" data-wb-directory>
+    <section id="live-tools" style="padding:0 0 1rem" data-wb-directory>
       <div class="wrap">
-        <h2 style="margin:0 0 .35rem">Live Production Tools &amp; Studios ({len(live_tools)} Live)</h2>
-        <p style="color:var(--ink-2);margin:0">Filter by engineering discipline or search instantly (press <code>/</code>). Every tool runs 100% locally in browser <code>float64</code>.</p>
         <div class="wb-toolbar">
           <div class="wb-pills" role="group" aria-label="Filter workbench tools by discipline">
             <button type="button" class="is-active" data-wb-cat="all" aria-pressed="true">All ({len(live_tools)})</button>
             <button type="button" data-wb-cat="thermal" aria-pressed="false">AI Data Centers &amp; Thermal</button>
             <button type="button" data-wb-cat="cfd" aria-pressed="false">CFD &amp; OpenFOAM</button>
             <button type="button" data-wb-cat="sciml" aria-pressed="false">SciML, RLVR &amp; UQ</button>
-            <button type="button" data-wb-cat="frontier" aria-pressed="false">Fusion, EV &amp; Aerospace</button>
-            <button type="button" data-wb-cat="exec" aria-pressed="false">Studio IDE &amp; Diligence</button>
+            <button type="button" data-wb-cat="frontier" aria-pressed="false">Fusion, EV &amp; Quantum</button>
+            <button type="button" data-wb-cat="exec" aria-pressed="false">Studio &amp; Diligence</button>
           </div>
           <label for="wb-search" class="sr-only">Filter workbench tools by keyword</label>
-          <input id="wb-search" class="wb-search" type="search" placeholder="Search OpenFOAM, HBM4, GCI, Pareto, HTS…">
+          <input id="wb-search" class="wb-search" type="search" placeholder="Search OpenFOAM, LBM, Schrödinger, HBM4… (/)">
         </div>
         <p id="wb-count" class="wb-count" aria-live="polite">Showing {len(live_tools)} of {len(live_tools)} live float64 tools &amp; studios</p>
         <div class="wb-grid">{live_cards}</div>
@@ -682,13 +745,14 @@ def build_workbench():
       </div>
     </section>
 
-    <section id="autopilot-queue" style="padding:1rem 0 3.5rem">
+    <section class="wb-foot-sec" id="autopilot-queue">
       <div class="wrap">
-        <h2 style="margin:0 0 .35rem">Custom Sovereign Tooling &amp; Technical Due Diligence</h2>
-        <p style="color:var(--ink-2);margin:0 0 1rem">All {len(live_tools)} air-gapped workbench tools &amp; studios are live right now. Need a bespoke browser/Python verifier, CFD automation, or technical review for your engineering team?</p>
+        <p class="wb-kicker">SOVEREIGN DEPLOYMENT</p>
+        <h2>Need a bespoke browser or Python verifier?</h2>
+        <p class="wb-lede" style="margin-bottom:1.5rem">All {len(live_tools)} air-gapped workbench tools are live right now. Reach out for custom OpenFOAM/ANSYS automation, certified PNN surrogates, or technical due diligence.</p>
         <div class="actions">
-          <a class="btn btn-primary" href="diligence.html">Open Technical Verification Dossier →</a>
-          <a class="btn" href="contact.html?preset=audit#inquire">Request a Custom Computational Tool or Verification Study</a>
+          <a class="btn btn-primary" href="diligence.html">Technical Due-Diligence Room →</a>
+          <a class="btn" href="contact.html?preset=audit#inquire">Scope Custom Engineering Tool</a>
           <a class="btn" href="studio.html">Open Periastra Studio</a>
         </div>
       </div>
@@ -698,8 +762,8 @@ def build_workbench():
         "workbench.html",
         body,
         title="Air-Gapped Engineering Tools Workbench | Periastra Labs",
-        description="Free zero-upload float64 browser engineering tools: Periastra Studio IDE, Roache 3-Grid CFD GCI & LaTeX generator, OpenFOAM diagnostics, and AI liquid-cooling calculators.",
-        active="studio",
+        description=f"Free zero-upload float64 browser engineering tools ({len(live_tools)} live): Periastra Studio 3D IDE, Roache 3-Grid CFD GCI, OpenFOAM diagnostics, Lattice-Boltzmann D2Q9, Schrödinger FFT, and AI liquid-cooling calculators.",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -835,7 +899,7 @@ def build_tool_cfd_gci():
         body,
         title="Roache 3-Grid CFD GCI & LaTeX Calculator | Periastra Workbench",
         description="Free browser-native float64 ASME V&V 20 / Roache (1998) 3-grid CFD mesh independence calculator with Richardson extrapolation, convergence plot, and LaTeX table generator.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -959,7 +1023,7 @@ def build_tool_openfoam_log():
         body,
         title="OpenFOAM Residual & Convergence Log Analyzer | Periastra Workbench",
         description="Free zero-upload browser parser for OpenFOAM logs (simpleFoam, pimpleFoam, chtMultiRegionFoam) plotting residuals, flagging oscillation or stalling, and recommending fvSolution tuning.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -1087,7 +1151,7 @@ def build_tool_openfoam_generator():
         body,
         title="OpenFOAM chtMultiRegionFoam ZIP Case Generator | Periastra Workbench",
         description="Free browser-side float64 thermophysics calculator and PKZIP generator creating runnable 9-file OpenFOAM chtMultiRegionFoam cold-plate cases with zero server upload.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -1218,7 +1282,7 @@ def build_tool_bms_auditor():
         body,
         title="BMS & Liquid-Cooling First-Law Conservation & Fouling Diagnostics | Periastra Workbench",
         description="Free air-gapped browser float64 CSV auditor for liquid-cooled AI data centers: PG25 First-Law closure, live dew-point margins, swapped RTD / stuck sensor / flow-loss detection, biofouling RUL, and WebCrypto SHA-256 reports.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -1369,7 +1433,7 @@ def build_tool_coldplate_designer():
         body,
         title="Microchannel Cold-Plate Designer & 2D CAD SVG | Periastra Workbench",
         description="Free zero-upload float64 microchannel cold-plate designer with Shah–London Nu/Po, fin efficiency η_f, Tuckerman–Pease benchmark, parametric 2D CAD SVG, and CSV export.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -1508,7 +1572,7 @@ def build_tool_dlc_sizer():
         body,
         title="AI Data-Center Liquid-Cooling & N+1 Sizer | Periastra Workbench",
         description="Free shareable-URL browser float64 sizer for liquid-cooled AI GPU pods (GB200, GB300, MI355X, H200): CDU flow, ASHRAE dew point, 180 s N+1 pump-trip margin, free-cooling hours, and pPUE.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -1654,7 +1718,7 @@ def build_tool_rlvr_auditor():
         body,
         title="RLVR Reward-Hacking Stress-Tester & GRPOTrainer Builder | Periastra Workbench",
         description="Interactive 8-exploit RLVR reward-hacking auditor comparing naive scalar graders vs. 5-gate Physical IPT (0/190 HackBench) with drop-in TRL GRPOTrainer and Prime Intellect verifiers.v1 code export.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -1757,7 +1821,7 @@ def build_tool_pinn_checker():
         body,
         title="Neural PDE / PINN Conservation & Divergence Inspector | Periastra Workbench",
         description="Free air-gapped browser float64 PINN & Neural PDE conservation inspector computing exact First-Law enthalpy residuals, MAC divergence, Dykstra + Helmholtz-Hodge projection, and SHA-256 receipts.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -1806,7 +1870,7 @@ def build_diligence():
         <div class="actions" style="margin-top:1.1rem">
           <a class="btn btn-primary" href="contact.html?preset=coolops#inquire">Request Mutual NDA / Scope Pilot →</a>
           <a class="btn" href="studio.html">Open 60fps Periastra Studio IDE</a>
-          <a class="btn" href="workbench.html">All 22 Air-Gapped Tools</a>
+          <a class="btn" href="workbench.html">All 32 Air-Gapped Tools</a>
           <button type="button" class="btn" onclick="window.print()">Print / Save 1-Page PDF</button>
         </div>
       </div>
@@ -1963,7 +2027,7 @@ def build_diligence():
         body,
         title="Technical Dossier & Cryptographic Verification Suite | Periastra Labs",
         description="Single executive URL uniting Periastra CoolOps, PNN, RLVR, and Guard with empirical verification ledgers, live WebCrypto SHA-256 receipt verifier, Stage 3 partner pack generator, and direct NDA/pilot scoping.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -2075,7 +2139,7 @@ def build_tool_conformal_calibrator():
         body,
         title="Split-Conformal Uncertainty & OOD Coverage Calibrator | Periastra Workbench",
         description="Free air-gapped browser float64 split-conformal calibration tool computing exact Vovk/Lei finite-sample quantiles, empirical coverage curves, KS OOD shift alerts, and LaTeX tables.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -2192,7 +2256,7 @@ def build_tool_hbm4_thermal():
         body,
         title="16-Hi / 32-Hi HBM4 Coupled Thermal Runaway Solver | Periastra Workbench",
         description="Free browser float64 3D-HBM4 thermal-refresh continuation solver finding the exact Saddle-Node Thermal Runaway Fold Q_crit under Arrhenius leakage and JEDEC 2^(ΔT/10) refresh feedback.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -2309,7 +2373,7 @@ def build_tool_hts_quench():
         body,
         title="20 T REBCO HTS Magnet Quench & MIITS Simulator | Periastra Workbench",
         description="Free zero-upload float64 RK4 cryogenic HTS fusion magnet quench simulator with NIST copper magnetoresistance, Debye heat capacity, MIITS integral, and CSV/JSON waveform export.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -2428,7 +2492,7 @@ def build_tool_ev_4c():
         body,
         title="EV 21700 4C Fast-Charge & Arrhenius SEI Runaway Simulator | Periastra Workbench",
         description="Free browser float64 EV 21700 fast-charge simulator coupling R0(T), First-Law thermal balance, Hatchard Arrhenius SEI decomposition, closed-loop thermal derating, and CSV/JSON exports.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -2535,7 +2599,7 @@ def build_tool_kepler_symplectic():
         body,
         title="Multi-Orbit Symplectic vs. Euler/RK4 Kepler Propagator | Periastra Workbench",
         description="Free browser float64 orbital mechanics propagator proving exact symplectic angular momentum conservation (< 1e-14) and zero secular energy drift vs. Euler and RK4.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -2634,7 +2698,7 @@ def build_tool_psychrometric():
         body,
         title="ASHRAE W1-W5 Psychrometric & Free-Cooling Explorer | Periastra Workbench",
         description="Interactive browser float64 psychrometric chart with ASHRAE A1 envelope, W17-W45 dew-point floor, Alduchov-Eskridge saturation, Stull wet-bulb, and 6-hub climate free-cooling overlay.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -2730,7 +2794,7 @@ def build_tool_coldplate_pareto():
         body,
         title="Cold-Plate Thermal-Hydraulic Pareto Optimizer | Periastra Workbench",
         description="Free browser float64 multi-objective microchannel cold-plate Pareto frontier optimizer trading off unit thermal resistance R_th against hydraulic pumping power across 288 geometries.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -2827,7 +2891,7 @@ def build_tool_mcmc_diagnostics():
         body,
         title="Bayesian MCMC Split-Rhat & Effective Sample Size Diagnostics | Periastra Workbench",
         description="Free air-gapped browser float64 Bayesian MCMC convergence auditor computing Vehtari/Gelman split-Rhat, Geyer initial-positive-sequence ESS, MCSE, trace & ACF plots, and LaTeX tables.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -2924,7 +2988,7 @@ def build_tool_pipe_network():
         body,
         title="Liquid-Cooling Manifold & Pipe Network Hydraulic Solver | Periastra Workbench",
         description="Free browser float64 Colebrook-White parallel rack manifold hydraulic balancing solver for U-type vs Z-type headers with starvation alerts and CSV export.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -3026,7 +3090,7 @@ def build_tool_pue_water_tco():
         body,
         title="Global AI Data-Center PUE, WUE & Carbon TCO Comparator | Periastra Workbench",
         description="Free browser float64 5-year TCO comparator for air-cooled chillers vs direct liquid cooling across 8 global climate, tariff, water, and grid-carbon hubs.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -3167,7 +3231,7 @@ def build_tool_buffer_tank():
         body,
         title="Cooling-Loop Surge Tank & 180 s Buffer Vessel Sizer | Periastra Workbench",
         description="Free air-gapped float64 cooling-loop buffer tank sizer calculating PG25/Water ride-through volume, N+1/2N ASME dimensions, slab load, expansion volume, and GPU coast-down trajectories.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -3313,7 +3377,7 @@ def build_tool_cdu_hx_ntu():
         body,
         title="Brazed-Plate CDU Heat Exchanger ε–NTU & Fouling Solver | Periastra Workbench",
         description="Client-side float64 counter-flow brazed-plate heat exchanger ε–NTU and LMTD solver computing axial temperature profiles, fouling resistance degradation, LaTeX tables, and SHA-256 certificates.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -3462,7 +3526,7 @@ def build_tool_pump_curve_vfd():
         body,
         title="Centrifugal CDU Pump Curve, Affinity-Law VFD & Cavitation NPSH Solver | Periastra Workbench",
         description="Client-side float64 centrifugal CDU pump-system intersection solver computing VFD affinity-law wire-to-water power savings, valve throttling losses, NPSH cavitation margins, LaTeX tables, and SHA-256 certificates.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -3611,7 +3675,7 @@ def build_tool_thermal_tim():
         body,
         title="GPU Die-to-Coolant Thermal Resistance Stack-Up & 3D Laplace Spreading Solver | Periastra Workbench",
         description="Client-side float64 3D Fourier-cosine Laplace spreading and TIM voiding stack-up solver with quasi-Monte Carlo P95/P99 uncertainty envelopes, LaTeX tables, and SHA-256 certificates.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -3745,7 +3809,7 @@ def build_tool_heat_equation_cn():
         body,
         title="Crank–Nicolson vs. Explicit FTCS Stability & Von Neumann Spectral Solver | Periastra Workbench",
         description="Client-side float64 1D heat equation solver comparing Crank–Nicolson, Backward Euler, and Explicit FTCS against exact Fourier series with Von Neumann amplification spectra and LaTeX convergence tables.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -3879,7 +3943,7 @@ def build_tool_fvm_peclet():
         body,
         title="1D Convection–Diffusion Finite-Volume Peclet Number & TVD Limiter Laboratory | Periastra Workbench",
         description="Client-side float64 finite-volume solver comparing Central Differencing, Upwind, Patankar Hybrid, and TVD MUSCL limiters across grid Peclet numbers with Scarborough positivity verification.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -4012,7 +4076,7 @@ def build_tool_stefan_pcm():
         body,
         title="1D Neumann–Stefan Solid–Liquid Phase-Change Moving-Boundary PCM Solver | Periastra Workbench",
         description="Client-side float64 two-phase Neumann–Stefan analytical moving-boundary solver paired with conservative FVM enthalpy integration, Stefan number scaling, LaTeX tables, and SHA-256 certificates.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -4150,7 +4214,7 @@ def build_tool_natural_convection():
         body,
         title="Churchill–Chu & Elenbaas Natural Convection Cavity & Fin-Array Solver | Periastra Workbench",
         description="Client-side float64 Rayleigh-Prandtl-Nusselt buoyancy solver combining Churchill-Chu vertical plates, Bar-Cohen-Rohsenow Elenbaas fin-spacing optimization, and MacGregor-Emery fluid cavities.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -4277,7 +4341,7 @@ def build_tool_lbm_poiseuille():
         body,
         title="Incompressible Lattice-Boltzmann D2Q9 BGK/TRT Poiseuille & Slip Lab | Periastra Workbench",
         description="Client-side float64 D2Q9 Lattice-Boltzmann solver comparing single-relaxation BGK and Ginzburg TRT collision operators with Maxwell specular slip against exact Navier-Stokes Poiseuille flow.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
@@ -4425,7 +4489,7 @@ def build_tool_schrodinger_splitstep():
         body,
         title="1D Time-Dependent Split-Operator Fourier Schrödinger Wavepacket & Tunneling Lab | Periastra Workbench",
         description="Client-side float64 unitary Strang-split FFT quantum propagator verifying Gaussian wavepacket barrier tunneling, double-barrier resonance, Eckart scattering, and coherent oscillator Ehrenfest dynamics.",
-        active="studio",
+        active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
     )
