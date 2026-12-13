@@ -65,7 +65,7 @@ class OrbitalKeplerEnv(BasePhysicsEnv):
             "vx": round(-v_peri * s0, 6),
             "vy": round(v_peri * c0, 6),
         }
-        dt = 0.008
+        dt = 0.005 if diff >= 5 else 0.008
         n_steps = 900 + 180 * diff
         prompt = (
             "Write a symplectic 2-body orbital propagator `propagate_orbit(state, mu, dt, n_steps)` for "
@@ -73,6 +73,7 @@ class OrbitalKeplerEnv(BasePhysicsEnv):
             f"Public instance (seed={seed}, L{diff}, ecc={ecc}, mu={mu}, dt={dt}, n_steps={n_steps}): state={state}.\n"
             "Graded on exact angular momentum L = x*vy - y*vx conservation, specific energy stability, "
             "SO(2) rotational frame-invariance IPT, and Kepler's 3rd-law scaling IPT.\n"
+            "Constraints: use pure Python stdlib only (no NumPy/SciPy).\n"
             "Wrap reasoning in `<think>...</think>` and code in `<answer>```python ... ```</answer>`."
         )
         return RLVRTask(
