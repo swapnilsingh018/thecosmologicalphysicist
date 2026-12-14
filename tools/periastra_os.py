@@ -33,20 +33,20 @@ CLUSTERS: list[dict[str, Any]] = [
         "name": "SIGNAL RADAR",
         "short": "Signal Radar",
         "color": "#ebb568",
-        "description": "Opportunity discovery across AI RLVR labs, OpenFOAM/multiphysics RFPs, GitHub bottlenecks, and EU HPC sites.",
+        "description": "True freelance & startup contract discovery across 30+ live marketplaces, 20 startup ATS boards, and global remote contract feeds (zero academic papers, zero Mercor).",
         "agents": [
-            ("ai-rlvr-contract-scout", "AI RLVR Contract Scout", 1, "active", "Daily 08:30 CET", ["Free LLM", "DDGS", "ATS APIs"], False,
-             "Monitor Mercor, OpenTrain AI, Surge AI, HirexLabs, Prime Intellect, and AI lab boards for scientific physics verifier and post-training contractor openings ($90-$250/hr tier)."),
-            ("cfd-thermal-rfp-scout", "CFD & Thermal RFP Scout", 1, "active", "Daily 08:30 CET", ["Free LLM", "DDGS", "Gmail"], False,
-             "Scan Kolabtree, Malt (EU), Cad Crowd, and filtered Upwork listings for OpenFOAM, ANSYS, COMSOL, CHT, battery thermal, FEA, and Bayesian UQ projects. Reject sub-$75/hr commodity bids."),
-            ("github-pain-scout", "GitHub Issue Pain Scout", 2, "active", "Tue/Fri 09:00 CET", ["Free LLM", "GitHub API", "MX"], False,
-             "Identify engineering teams posting unresolved OpenFOAM convergence, TRL GRPO reward-hacking, or neural-PDE conservation bottlenecks."),
-            ("eu-hpc-coolops-scout", "EU HPC & CoolOps Scout", 2, "active", "Weekly Mon", ["Free LLM", "EU Grants", "OpenAlex"], False,
-             "Track European liquid-cooled HPC facilities (CINECA Bologna, EuroHPC, EU neoclouds) and CDU/cold-plate test labs for zero-write CoolOps Stage 3 shadow telemetry partnerships."),
-            ("industry-paper-scout", "Industry arXiv Scout", 2, "active", "Weekly Mon", ["Free LLM", "arXiv .tar.gz", "MX"], False,
-             "Scan physics.flu-dyn, physics.comp-ph, and cs.LG for industry-affiliated authors publishing on thermal twins, HBM cooling, or PDE surrogates."),
-            ("fit-and-tier-scorer", "Fit & Tier Scorer", 1, "active", "Per opportunity", ["Free LLM", "SQLite"], False,
-             "Score every incoming opportunity 0-100 against profile.json capabilities, expected rate tier, and Florence weekly hour budget. Auto-archive scores below 70."),
+            ("ai-rlvr-contract-scout", "AI & Physics Contractor Scout", 1, "active", "Thrice Daily (Wave 1)", ["Free LLM", "Himalayas API", "micro1"], False,
+             "Monitor Himalayas Contractors, micro1, OpenTrain AI, Mindrift, Alignerr, Surge AI, and Prime Intellect for Worldwide/EU scientific physics & ML contractor roles ($60-$250/hr; Mercor excluded)."),
+            ("cfd-thermal-rfp-scout", "Paid Freelance CFD & Thermal Scout", 1, "active", "Thrice Daily (Wave 1)", ["Free LLM", "Freelancer API", "Gmail"], False,
+             "Scan Freelancer.com Active Paid Projects API (CFD, ANSYS, FEA, COMSOL, OpenFOAM, Thermal, Simulation, PyTorch) and Gmail marketplace alerts (Kolabtree, Malt EU, Upwork). Reject sub-$120 micro-tasks."),
+            ("github-pain-scout", "Global Remote & EU Contract Boards", 2, "active", "Thrice Daily (Wave 3)", ["Free LLM", "WWR/RemoteOK", "Arbeitnow"], False,
+             "Scan WeWorkRemotely RSS, Jobscollider, RemoteOK, Jobicy, WorkingNomads, Remotive, and Arbeitnow EU for Worldwide/European remote and freelance engineering roles."),
+            ("eu-hpc-coolops-scout", "20-Startup ATS & EU Deep-Tech Scout", 2, "active", "Thrice Daily (Wave 2)", ["Free LLM", "Ashby/GH/Lever", "HN"], False,
+             "Scan 20 live deep-tech & AI startup ATS boards (BeyondMath, Neural Concept, Normal Computing, SimScale, Nebius, CoreWeave, Crusoe, Cohere, Baseten, Anyscale, Anthropic, Databricks, Scale AI, Rigetti) strictly for Remote/EU/Contract roles."),
+            ("industry-paper-scout", "HN Founder Freelance Buyer Scout", 2, "active", "Thrice Daily (Wave 1)", ["Free LLM", "HN Algolia", "MX"], False,
+             "Scan live Ask HN Seeking-Freelancer threads strictly for hiring founders and CTOs seeking computational, ML, or simulation contractors (zero arXiv papers)."),
+            ("fit-and-tier-scorer", "Fit, Geo & Anti-Noise Scorer", 1, "active", "Per opportunity", ["Free LLM", "SQLite"], False,
+             "Score every incoming opportunity 0-100, normalize into 4 freelance/startup buckets, and automatically prune Mercor, country-locked non-EU ads, and non-freelance noise."),
         ],
     },
     {
@@ -229,7 +229,7 @@ Use **at most one** matching proof URL per outreach note.
 Pricing is always scoped privately after reviewing the client's governing equations, geometry, solver stack, and compute requirements.
 
 ## 2026 Market Reference Bands (Internal Anchors)
-- **Async Scientific AI / Physics Task Evaluation:** $90 - $140 / hr (Mercor, OpenTrain AI, Surge, HirexLabs).
+- **Async Scientific AI / Physics Task Evaluation:** $60 - $150 / hr (micro1 $440/task, OpenTrain AI, Mindrift, Alignerr, Surge AI — Mercor strictly excluded).
 - **Programmatic RLVR Verifier & Multiphysics Architecture:** $150 - $250 / hr (custom GRPO/PDE verifiers, custom C++ OpenFOAM solvers, neural surrogates).
 - **Fixed-Scope Technical Diagnostics (1-2 wks):** $2,500 - $8,000 (mesh-independence GCI proof, solver debugging, Bayesian calibration pipeline).
 - **Fixed-Scope Surrogate / Multiphysics Build (3-6 wks):** $10,000 - $25,000+ (custom OpenFOAM/ANSYS pipeline + conservation-enforced surrogate + Docker handover).

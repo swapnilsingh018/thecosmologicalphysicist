@@ -407,20 +407,20 @@ def _rank_and_ingest(
 
 
 # =====================================================================
-# 01 SIGNAL RADAR (6 Employees — Live Free Public APIs + Auto-Ingest)
+# 01 SIGNAL RADAR (6 Employees — v6 True Freelance & Startup Contracts)
 # =====================================================================
 def _emp_ai_rlvr_scout(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     out = ops_dir / "radar" / "ai_rlvr_targets.md"
     channels = [
-        ("Prime Intellect", "verifiers.v1 Physics Environments", "Milestone / Retainer", "https://www.primeintellect.ai"),
-        ("Normal Computing", "Physics-Based AI & Probabilistic Computing", "Contract / Staff", "https://www.normalcomputing.com"),
-        ("Mindrift / Alignerr", "Physics & STEM Reasoning Contracts", "$60-$150/hr", "https://mindrift.ai"),
-        ("Scale AI", "STEM / Physics Reasoning & Eval", "$90-$150/hr", "https://scale.com"),
-        ("OpenTrain AI / Surge AI", "Graduate Physics & Verifiable Reasoning", "$90-$150/hr", "https://www.surgehq.ai"),
+        ("micro1", "Computational Physics & ML Engineering Tasks", "$60-$150/hr ($440/task)", "https://www.micro1.ai/jobs"),
+        ("Himalayas Contractors", "Global Remote AI Trainers & Physics Contractors", "$60-$150/hr", "https://himalayas.app"),
+        ("Prime Intellect / Scale AI", "verifiers.v1 & Frontier STEM Evaluation", "Contract / Milestone", "https://www.primeintellect.ai"),
+        ("OpenTrain AI / Mindrift", "Graduate Physics & Verifiable Reasoning", "$60-$120/hr", "https://www.opentrain.ai/jobs/"),
+        ("Alignerr / Surge AI", "Scientific Reasoning & Physics RLVR", "$75-$150/hr", "https://www.surgehq.ai"),
     ]
     lines = [
-        "# AI RLVR & Scientific Post-Training Live Radar",
-        f"Updated: {dt.date.today().isoformat()} · Mode: {'live_free_apis' if allow_network else 'offline_cache'}",
+        "# AI RLVR & Contractor Platform Live Radar (v6 · Mercor Excluded)",
+        f"Updated: {dt.date.today().isoformat()} · Mode: {'live_v6_freelance_apis' if allow_network else 'offline_cache'}",
         "",
         "| Channel | Focus | 2026 Market Band | Proof Asset |",
         "| :--- | :--- | :--- | :--- |",
@@ -429,312 +429,192 @@ def _emp_ai_rlvr_scout(ops_dir: pathlib.Path, params: dict[str, Any], allow_netw
         lines.append(f"| [{name}]({url}) | {focus} | {band} | `periastra-rlvr` (PyPI 0.4.0, 0/950 cheat pass) |")
 
     if allow_network:
-        cands: list[dict[str, str]] = []
-        cands.extend(_fetch_ashby_jobs("primeintellect", "Prime Intellect", ops_dir=ops_dir))
-        cands.extend(_fetch_ashby_jobs("normalcomputing", "Normal Computing", ops_dir=ops_dir))
-        cands.extend(_fetch_ashby_jobs("modal", "Modal", ops_dir=ops_dir))
-        cands.extend(_fetch_greenhouse_jobs("scaleai", "Scale AI", ops_dir=ops_dir))
-        cands.extend(_fetch_hn_algolia("RLVR physics", limit=6, ops_dir=ops_dir))
-        rem = _fetch_json("https://remotive.com/api/remote-jobs?search=physics&limit=10", ops_dir=ops_dir, source_key="Remotive:physics")
-        if isinstance(rem, dict):
-            for j in rem.get("jobs", []):
-                cands.append(
-                    {
-                        "source": "Remotive",
-                        "org": str(j.get("company_name", "")),
-                        "title": str(j.get("title", "")),
-                        "location": str(j.get("candidate_required_location", "Remote")),
-                        "url": str(j.get("url", "")),
-                        "summary": f"{j.get('category', '')} {j.get('job_type', '')}: {j.get('title', '')} at {j.get('company_name', '')}",
-                    }
-                )
-        # Real DDGS live web search for physics RLVR / reasoning verifier contracts
-        try:
-            import periastra_engines
-            ddg_hits = periastra_engines.web_search_live(
-                '"physics" ("RLVR" OR "verifiable rewards" OR "post-training") contract OR freelance OR remote', max_results=4
-            )
-            for h in ddg_hits:
-                cands.append(
-                    {
-                        "source": "DDGS:RLVR",
-                        "org": urllib.parse.urlparse(h.get("href", "")).netloc.replace("www.", "") or "Web RLVR",
-                        "title": h.get("title", "Physics RLVR Contract"),
-                        "location": "Remote",
-                        "url": h.get("href", ""),
-                        "opportunity_kind": "contract",
-                        "summary": h.get("body", h.get("title", "")),
-                    }
-                )
-        except Exception:
-            pass
-        scored, ingested = _rank_and_ingest(ops_dir, cands, min_score=60, max_ingest=5)
-        lines.extend(["", f"## Live Matches Scanned ({len(cands)} raw -> {len(scored)} high-fit, {ingested} newly queued)", ""])
+        import periastra_radars
+
+        cands = periastra_radars.scan_himalayas_contractors(allow_network=True)
+        scored, ingested, _ids = periastra_radars._ingest_ranked_candidates(ops_dir, cands, min_score=38, max_ingest=8, max_per_source=6)
+        lines.extend(["", f"## Live Worldwide/EU AI & Physics Contractor Gigs ({len(cands)} scanned -> {len(scored)} qualified, {ingested} newly queued)", ""])
         for sc, c in scored[:12]:
             lines.append(f"- **[{sc}/100]** [{c['title']}]({c['url']}) — {c['org']} ({c['source']})")
         _write_text(out, "\n".join(lines) + "\n")
         status = "waiting_for_you" if ingested > 0 else "done"
-        return status, f"Live RLVR radar: {len(cands)} scanned across 6 free APIs, {len(scored)} fit >=60, {ingested} queued to pipeline", str(out)
+        return status, f"Live v6 RLVR/Contractor radar: {len(cands)} Worldwide/EU gigs scanned, {len(scored)} qualified, {ingested} queued", str(out)
 
     _write_text(out, "\n".join(lines) + "\n")
-    return "done", f"Maintained {len(channels)} AI RLVR channels (enable Live APIs to scan live boards)", str(out)
+    return "done", f"Maintained {len(channels)} verified AI/RLVR contractor channels (Mercor excluded)", str(out)
 
 
 def _emp_cfd_thermal_scout(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     out = ops_dir / "radar" / "cfd_thermal_rfps.md"
     lines = [
-        "# CFD, Thermal & Multiphysics Live Radar",
-        f"Updated: {dt.date.today().isoformat()} · Mode: {'live_free_apis' if allow_network else 'offline_cache'}",
+        "# Live Paid Freelance CFD, FEA, Thermal & Simulation Projects (v6)",
+        f"Updated: {dt.date.today().isoformat()} · Mode: {'live_v6_freelance_apis' if allow_network else 'offline_cache'}",
         "",
-        "## Primary High-Bar Channels (Reject < $75/hr commodity bids)",
-        "- **Live ATS APIs:** PhysicsX, BeyondMath, Neural Concept, Proxima Fusion, SimScale, Arbeitnow EU.",
-        "- **Email Alert Ingestion (via connected Gmail):** Kolabtree, Malt EU, Upwork Specialist, LinkedIn.",
-        "- **HN Algolia:** Direct founder/CTO threads mentioning OpenFOAM or CFD simulation.",
+        "## Primary Paid Freelance Sources (Budget-Filtered >= $120 fixed / $15/hr)",
+        "- **Freelancer.com Live Active Projects API:** CFD, ANSYS, FEA, COMSOL, OpenFOAM, Thermal, Simulation, PyTorch, MATLAB.",
+        "- **Direct Marketplace Alerts (Gmail):** Kolabtree, Malt EU, Upwork Specialist, micro1, OpenTrain.",
     ]
 
     if allow_network:
-        cands: list[dict[str, str]] = []
-        cands.extend(_fetch_greenhouse_jobs("physicsx", "PhysicsX", ops_dir=ops_dir))
-        cands.extend(_fetch_greenhouse_jobs("simscale", "SimScale", ops_dir=ops_dir))
-        cands.extend(_fetch_ashby_jobs("beyondmath", "BeyondMath", ops_dir=ops_dir))
-        cands.extend(_fetch_ashby_jobs("neuralconcept", "Neural Concept", ops_dir=ops_dir))
-        cands.extend(_fetch_ashby_jobs("proxima-fusion", "Proxima Fusion", ops_dir=ops_dir))
-        cands.extend(_fetch_hn_algolia("OpenFOAM", limit=6, ops_dir=ops_dir))
-        cands.extend(_fetch_hn_algolia("CFD simulation", limit=6, ops_dir=ops_dir))
-        arb = _fetch_json("https://www.arbeitnow.com/api/job-board-api", ops_dir=ops_dir, source_key="Arbeitnow:EU")
-        if isinstance(arb, dict):
-            for j in arb.get("data", [])[:120]:
-                t = str(j.get("title", ""))
-                tags = " ".join(j.get("tags", []) if isinstance(j.get("tags"), list) else [])
-                blob = f"{t} {tags}".lower()
-                if any(k in blob for k in ("physics", "cfd", "thermal", "simulation", "openfoam", "finite element", "hpc", "cuda")):
-                    cands.append(
-                        {
-                            "source": "Arbeitnow:EU",
-                            "org": str(j.get("company_name", "")),
-                            "title": t,
-                            "location": str(j.get("location", "Europe")),
-                            "url": str(j.get("url", "")),
-                            "summary": f"EU {j.get('location', '')} ({tags}): {t}",
-                        }
-                    )
-        # Also ingest freelance alert emails already synced via Gmail (with clean contact extraction)
+        import periastra_radars
+
+        cands = periastra_radars.scan_freelancer_com_projects(allow_network=True)
+        # Also pick up live Gmail freelance alerts/replies
         msgs, _src = _load_inbox_messages(ops_dir, allow_network=False)
         for m in msgs:
             raw_from = str(m.get("from", ""))
             subj = str(m.get("subject", ""))
             snip = str(m.get("snippet", ""))
             blob = f"{raw_from} {subj} {snip}".lower()
-            if any(k in blob for k in ("kolabtree", "malt", "upwork", "opentrain", "micro1", "mindrift", "surge", "alignerr", "cfd", "openfoam", "thermal", "propulsor", "aeroacoustics")):
+            if "mercor" in blob:
+                continue
+            if any(k in blob for k in ("kolabtree", "malt", "upwork", "opentrain", "micro1", "mindrift", "cfd", "openfoam", "thermal", "propulsor", "aeroacoustics")):
                 em_m = re.search(r"([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})", raw_from)
                 c_email = em_m.group(1) if em_m else ""
                 c_name = re.sub(r"<[^>]*>", "", raw_from).strip().strip('"')
                 org_guess = c_email.split("@")[1].split(".")[0].title() if "@" in c_email else (c_name or "Gmail Alert")
                 clean_subj = re.sub(r"^(?:Automatic reply:\s*)+", "", subj, flags=re.IGNORECASE).strip()
-                cands.append(
-                    {
-                        "source": "Gmail:Alert",
-                        "org": org_guess,
-                        "title": clean_subj or "Inbound technical brief",
-                        "subject": f"Re: {clean_subj}" if clean_subj and not clean_subj.lower().startswith("re:") else (clean_subj or "Following up"),
-                        "contact_name": c_name,
-                        "contact_email": c_email,
-                        "contact_role": "Direct Contact (Gmail)" if c_email else "Inbound Alert",
-                        "gmail_message_id": str(m.get("id", "")),
-                        "location": "Email",
-                        "url": f"https://mail.google.com/mail/u/0/#inbox/{m.get('id', '')}",
-                        "opportunity_kind": "consulting",
-                        "est_value_eur": 9500,
-                        "summary": snip or clean_subj,
-                    }
-                )
-        # Real DDGS live web search for physics RLVR / reasoning verifier contracts
-        try:
-            import periastra_engines
-            ddg_hits = periastra_engines.web_search_live(
-                '"physics" ("RLVR" OR "verifiable rewards" OR "post-training") contract OR freelance OR remote', max_results=4
-            )
-            for h in ddg_hits:
-                cands.append(
-                    {
-                        "source": "DDGS:RLVR",
-                        "org": urllib.parse.urlparse(h.get("href", "")).netloc.replace("www.", "") or "Web RLVR",
-                        "title": h.get("title", "Physics RLVR Contract"),
-                        "location": "Remote",
-                        "url": h.get("href", ""),
-                        "opportunity_kind": "contract",
-                        "summary": h.get("body", h.get("title", "")),
-                    }
-                )
-        except Exception:
-            pass
-        scored, ingested = _rank_and_ingest(ops_dir, cands, min_score=60, max_ingest=5)
-        lines.extend(["", f"## Live Matches Scanned ({len(cands)} raw -> {len(scored)} high-fit, {ingested} newly queued)", ""])
+                mid = str(m.get("id", ""))
+                if mid:
+                    cands.append(
+                        {
+                            "source": "Gmail:Alert",
+                            "org": org_guess,
+                            "title": clean_subj or "Inbound technical brief",
+                            "subject": f"Re: {clean_subj}" if clean_subj and not clean_subj.lower().startswith("re:") else (clean_subj or "Following up"),
+                            "contact_name": c_name,
+                            "contact_email": c_email,
+                            "contact_role": "Direct Contact (Gmail)" if c_email else "Inbound Alert",
+                            "gmail_message_id": mid,
+                            "url": f"https://mail.google.com/mail/u/0/#inbox/{mid}",
+                            "opportunity_kind": "direct_client",
+                            "est_value_eur": 9500,
+                            "summary": snip or clean_subj,
+                        }
+                    )
+        scored, ingested, _ids = periastra_radars._ingest_ranked_candidates(ops_dir, cands, min_score=38, max_ingest=8, max_per_source=6)
+        lines.extend(["", f"## Live Paid Engineering Projects ({len(cands)} scanned -> {len(scored)} qualified, {ingested} newly queued)", ""])
         for sc, c in scored[:12]:
             lines.append(f"- **[{sc}/100]** [{c['title']}]({c['url']}) — {c['org']} ({c['source']})")
         _write_text(out, "\n".join(lines) + "\n")
         status = "waiting_for_you" if ingested > 0 else "done"
-        return status, f"Live CFD/thermal radar: {len(cands)} scanned across 8 free feeds, {len(scored)} fit >=60, {ingested} queued to pipeline", str(out)
+        return status, f"Live v6 Freelancer.com + Gmail CFD/thermal radar: {len(cands)} paid gigs scanned, {len(scored)} qualified, {ingested} queued", str(out)
 
     _write_text(out, "\n".join(lines) + "\n")
-    return "done", "Updated CFD/thermal RFP sourcing matrix (enable Live APIs to scan live boards)", str(out)
+    return "done", "Updated v6 CFD/FEA/thermal paid freelance sourcing matrix", str(out)
 
 
 def _emp_github_pain_scout(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
-    out = ops_dir / "radar" / "github_pain_signals.md"
+    """v6 Remote & Contract Job Board Radar (WeWorkRemotely, Jobscollider, RemoteOK, Jobicy, WorkingNomads, Remotive — zero random GitHub issues)."""
+    out = ops_dir / "radar" / "remote_contract_boards.md"
     if allow_network:
-        q = urllib.parse.quote("(chtMultiRegionFoam OR OpenFOAM OR neuraloperator OR GRPOTrainer) is:issue is:open")
-        url = f"https://api.github.com/search/issues?q={q}&sort=updated&per_page=8"
-        raw = _fetch_json(url, ops_dir=ops_dir, source_key="GitHub:Issues") or {}
-        items = raw.get("items", [])
-        cands: list[dict[str, Any]] = []
-        lines = [f"# GitHub Technical Pain Signals ({dt.date.today().isoformat()})", ""]
-        for it in items:
-            repo = str(it.get("repository_url", "")).split("/")[-1]
-            title = str(it.get("title", "Issue")).strip()
-            hurl = str(it.get("html_url", ""))
-            body = str(it.get("body") or "")[:320]
-            login = str((it.get("user") or {}).get("login") or "")
-            cname, cemail, ccompany = login, "", repo or "GitHub"
-            if login and len(cands) < 4:
-                prof = _fetch_json(f"https://api.github.com/users/{urllib.parse.quote(login)}", ops_dir=ops_dir, source_key="GitHub:Profiles")
-                if isinstance(prof, dict):
-                    cname = str(prof.get("name") or login).strip()
-                    cemail = str(prof.get("email") or "").strip()
-                    ccompany = str(prof.get("company") or repo or "GitHub").lstrip("@").strip()
-            lines.append(f"- [{title}]({hurl}) (`{repo}` · {cname}{(' <' + cemail + '>') if cemail else ''})")
-            cands.append(
-                {
-                    "source": "GitHub:Issues",
-                    "org": ccompany,
-                    "title": f"[{repo}] {title}",
-                    "contact_name": cname,
-                    "contact_email": cemail,
-                    "contact_role": f"GitHub Engineer (@{login})",
-                    "location": "Open Source",
-                    "url": hurl,
-                    "opportunity_kind": "consulting",
-                    "summary": f"Open GitHub issue in {repo} by {cname} ({ccompany}): {title}. {body}",
-                }
-            )
-        scored, ingested = _rank_and_ingest(ops_dir, cands, min_score=55, max_ingest=3)
-        _write_text(out, "\n".join(lines) + "\n")
-        status = "waiting_for_you" if ingested > 0 else "done"
-        return status, f"GitHub live pain radar: {len(items)} open issues, {len(scored)} fit >=55, {ingested} queued", str(out)
+        import periastra_radars
+
+        res = periastra_radars.scan_wave_3_deeptech_and_labs(ops_dir, allow_network=True, max_ingest=8)
+        srcs = ", ".join(f"{k}={v}" for k, v in (res.get("sources") or {}).items())
+        _write_text(
+            out,
+            f"# Global Remote & European Contract Boards ({dt.date.today().isoformat()})\n\n"
+            f"- Scanned: {res.get('scanned', 0)} | Qualified: {res.get('matched', 0)} | Newly Queued: {res.get('ingested', 0)}\n"
+            f"- Sources: {srcs}\n"
+            f"- Full wave log: `{res.get('artifact', '')}`\n",
+        )
+        status = "waiting_for_you" if int(res.get("ingested", 0)) > 0 else "done"
+        return status, f"Global remote/contract boards (WWR/Jobscollider/RemoteOK/Arbeitnow): {res.get('scanned', 0)} matched, {res.get('ingested', 0)} queued", str(out)
     _write_text(
         out,
-        f"# GitHub Technical Pain Signals ({dt.date.today().isoformat()})\n\n"
-        "Enable Live APIs to query GitHub Search API for OpenFOAM CHT, TRL GRPO, and PINN conservation issues.\n",
+        f"# Global Remote & European Contract Boards ({dt.date.today().isoformat()})\n\n"
+        "Scans WeWorkRemotely, Jobscollider, RemoteOK, Jobicy, WorkingNomads, Remotive & Arbeitnow EU (strictly Remote/Contract).\n",
     )
-    return "done", "Prepared offline GitHub signal queries (enable Live APIs to fetch)", str(out)
+    return "done", "Prepared global remote & European contract board scanner (Wave 3)", str(out)
 
 
 def _emp_eu_hpc_scout(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
+    """v6 20-Startup Deep-Tech & AI ATS Radar (Ashby/Greenhouse/Lever — strictly Remote/Contract/Europe)."""
     out = ops_dir / "radar" / "eu_hpc_coolops_targets.md"
     targets = [
         ("CINECA / Leonardo (Bologna, ~1h from Florence)", "Direct liquid-cooled EuroHPC AI cluster", "Stage 3 read-only shadow telemetry"),
-        ("CSC / LUMI (Finland)", "EuroHPC liquid-cooled pre-exascale cluster", "Stage 3 shadow thermal audit"),
-        ("BSC / MareNostrum 5 (Barcelona)", "EuroHPC DLC partitions", "Stage 3 shadow / OpenFOAM CHT collaboration"),
-        ("JSC / JUPITER (Juelich)", "EuroHPC exascale DLC facility", "Stage 3 shadow telemetry"),
+        ("European Physics/AI Startups (BeyondMath, Neural Concept, SimScale, Proxima)", "Multiphysics, CFD & fusion engineering", "Fixed-scope verification & surrogate sprints"),
         ("European Neoclouds (Nebius, CoreWeave, Crusoe)", "120-140 kW DLC GPU pods", "30-day zero-write Modbus/Redfish pilot"),
+        ("Frontier AI Infra (Baseten, Cohere, Anyscale, Anthropic, Databricks, Rigetti)", "Remote/EU ML, post-training & quantum", "Contract / Remote engineering roles"),
     ]
     lines = [
-        "# European HPC & Liquid-Cooling Stage 3 Targets",
+        "# Startup ATS & European Deep-Tech Radar (20 Live Boards · Remote/Contract/EU)",
         f"Updated: {dt.date.today().isoformat()} · Policy: PHYSICAL_FACILITY_VALIDATED = False",
         "",
-        "| Facility / Org | Cooling Profile | Pitch Track |",
+        "| Facility / Startup Group | Focus | Track |",
         "| :--- | :--- | :--- |",
     ]
     for org, prof, track in targets:
         lines.append(f"| {org} | {prof} | {track} |")
 
     if allow_network:
-        cands: list[dict[str, str]] = []
-        for j in (
-            _fetch_greenhouse_jobs("nebius", "Nebius", ops_dir=ops_dir)
-            + _fetch_greenhouse_jobs("coreweave", "CoreWeave", ops_dir=ops_dir)
-            + _fetch_ashby_jobs("crusoe", "Crusoe", ops_dir=ops_dir)
-        ):
-            blob = f"{j['title']} {j['summary']}".lower()
-            if any(k in blob for k in ("thermal", "cooling", "liquid", "cfd", "datacenter", "data center", "hpc", "reliability", "mechanical")):
-                cands.append(j)
-        scored, ingested = _rank_and_ingest(ops_dir, cands, min_score=60, max_ingest=3)
-        lines.extend(["", f"## Live Cooling / HPC Infra Signals ({len(cands)} matched -> {ingested} newly queued)", ""])
-        for sc, c in scored[:10]:
-            lines.append(f"- **[{sc}/100]** [{c['title']}]({c['url']}) — {c['org']} ({c['location']})")
+        import periastra_radars
+
+        res = periastra_radars.scan_wave_2_freelance_and_rfps(ops_dir, allow_network=True, max_ingest=10)
+        srcs = ", ".join(f"{k}={v}" for k, v in (res.get("sources") or {}).items())
+        lines.extend(["", f"## Live 20-Startup ATS & HN Scan: {res.get('scanned', 0)} matched -> {res.get('ingested', 0)} newly queued ({srcs})"])
         _write_text(out, "\n".join(lines) + "\n")
-        status = "waiting_for_you" if ingested > 0 else "done"
-        return status, f"Live EU HPC/DLC radar: {len(cands)} cooling/HPC leads across Nebius/CoreWeave/Crusoe, {ingested} queued", str(out)
+        status = "waiting_for_you" if int(res.get("ingested", 0)) > 0 else "done"
+        return status, f"Live 20-Startup ATS radar (Ashby/GH/Lever + HN): {res.get('scanned', 0)} matched, {res.get('ingested', 0)} queued", str(out)
 
     _write_text(out, "\n".join(lines) + "\n")
-    return "done", f"Maintained {len(targets)} EU HPC/neocloud CoolOps Stage 3 targets", str(out)
+    return "done", f"Maintained 20 live startup ATS boards & {len(targets)} EU deep-tech target tracks", str(out)
 
 
 def _emp_industry_paper_scout(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
-    out = ops_dir / "radar" / "arxiv_industry_papers.md"
+    """v6 Ask HN Founder/CTO Seeking-Freelancer Buyer Radar (replaces academic arXiv paper ingestion)."""
+    out = ops_dir / "radar" / "hn_founder_freelance_buyers.md"
     if allow_network:
-        q = urllib.parse.quote('all:"cold plate" OR all:"neural operator" OR all:"RLVR"')
-        url = f"https://export.arxiv.org/api/query?search_query={q}&sortBy=submittedDate&sortOrder=descending&max_results=10"
-        xml_txt = _fetch_text(url, ops_dir=ops_dir, source_key="arXiv:Atom")
-        ns = {"a": "http://www.w3.org/2005/Atom"}
-        tree = ET.fromstring(xml_txt)
-        entries = tree.findall("a:entry", ns)
-        lines = [f"# Recent arXiv Industry & Lab Signals ({dt.date.today().isoformat()})", ""]
-        cands: list[dict[str, Any]] = []
-        for e in entries:
-            title = " ".join((e.findtext("a:title", "", ns)).split())
-            abstract = " ".join((e.findtext("a:summary", "", ns)).split())[:280]
-            link = e.findtext("a:id", "", ns)
-            authors = [a.findtext("a:name", "", ns) for a in e.findall("a:author", ns)[:3]]
-            lead_author = authors[0] if authors else "Research Author"
-            lines.append(f"- [{title}]({link}) — {', '.join(authors)}")
-            cands.append(
-                {
-                    "source": "arXiv:Author",
-                    "org": f"arXiv Research ({lead_author})",
-                    "title": title,
-                    "contact_name": lead_author,
-                    "contact_role": "Lead Paper Author",
-                    "url": link,
-                    "opportunity_kind": "research_collab",
-                    "summary": f"New arXiv preprint by {', '.join(authors)}: {abstract}",
-                }
-            )
-        scored, ingested = _rank_and_ingest(ops_dir, cands, min_score=60, max_ingest=2)
-        mx_note = ""
-        if ingested > 0:
-            try:
-                import periastra_engines
-                enr = periastra_engines.enrich_missing_contacts(ops_dir, allow_network=True, limit=3)
-                mx_note = f", {enr['found_new_emails']} author emails extracted via arXiv/ORCID ({enr['mx_verified']} MX✓)"
-            except Exception:
-                pass
-        _write_text(out, "\n".join(lines) + "\n")
-        return "done", f"Scanned {len(entries)} live arXiv preprints ({ingested} peer author leads queued{mx_note})", str(out)
+        import periastra_radars
+
+        res = periastra_radars.scan_hn_freelancer_ctos(ops_dir, allow_network=True, max_ingest=6)
+        _write_text(
+            out,
+            f"# Ask HN Seeking-Freelancer Founder & CTO Buyers ({dt.date.today().isoformat()})\n\n"
+            f"- Comments Scanned: {res.get('scanned', 0)} | Qualified Buyer Posts: {res.get('matched', 0)} | Newly Queued: {res.get('ingested', 0)}\n"
+            "- Academic arXiv papers strictly excluded in v6.\n",
+        )
+        status = "waiting_for_you" if int(res.get("ingested", 0)) > 0 else "done"
+        return status, f"Ask HN Seeking-Freelancer buyer radar: {res.get('scanned', 0)} scanned, {res.get('matched', 0)} buyers, {res.get('ingested', 0)} queued", str(out)
     _write_text(
         out,
-        f"# Recent arXiv Signals ({dt.date.today().isoformat()})\n\nEnable Live APIs to query arXiv Atom API.\n",
+        f"# Ask HN Seeking-Freelancer Founder & CTO Buyers ({dt.date.today().isoformat()})\n\n"
+        "Scans monthly Ask HN Seeking-Freelancer threads strictly for hiring founders/CTOs (zero arXiv papers).\n",
     )
-    return "done", "Prepared offline arXiv radar (enable Live APIs to fetch)", str(out)
+    return "done", "Prepared Ask HN Seeking-Freelancer buyer radar (zero arXiv papers)", str(out)
 
 
 def _emp_fit_scorer(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     conn = ops_workflow.init_db(ops_dir)
-    rows = conn.execute("SELECT id, title, summary, status FROM opportunities").fetchall()
+    rows = conn.execute("SELECT id, source, org, title, summary, url, status, opportunity_kind FROM opportunities").fetchall()
     updated = 0
+    pruned = 0
     for r in rows:
-        score, domains = ops_workflow.score_opportunity(r["title"], r["summary"])
+        src = str(r["source"] or "")
+        org = str(r["org"] or "")
+        title = str(r["title"] or "")
+        summary = str(r["summary"] or "")
+        url = str(r["url"] or "")
+        # Auto-purge Mercor or academic paper leaks from pipeline.db
+        if "mercor" in f"{src} {org} {title} {url}".lower() or src.lower().startswith(("arxiv:", "eu:", "github:")):
+            conn.execute("DELETE FROM opportunities WHERE id = ?", (r["id"],))
+            pruned += 1
+            continue
+        score, domains = ops_workflow.score_opportunity(title, summary)
+        norm_kind = ops_workflow.classify_opportunity_kind(src, title, summary, explicit_kind=str(r["opportunity_kind"] or ""))
         new_status = r["status"]
         if new_status not in {"approved", "rejected"}:
-            new_status = "needs_review" if score >= 60 else "low_fit"
+            new_status = "needs_review" if score >= 50 else "low_fit"
         conn.execute(
-            "UPDATE opportunities SET fit_score = ?, matched_domains = ?, status = ? WHERE id = ?",
-            (score, ",".join(domains), new_status, r["id"]),
+            "UPDATE opportunities SET fit_score = ?, matched_domains = ?, status = ?, opportunity_kind = ? WHERE id = ?",
+            (score, ",".join(domains), new_status, norm_kind, r["id"]),
         )
         updated += 1
     conn.commit()
     conn.close()
-    return "done", f"Re-scored {updated} opportunities in pipeline.db", str(ops_dir / "pipeline.db")
+    extra = f" (pruned {pruned} blocked/non-freelance rows)" if pruned else ""
+    return "done", f"Re-scored & normalized {updated} live freelance/startup deals in pipeline.db{extra}", str(ops_dir / "pipeline.db")
 
 
 # =====================================================================
@@ -743,12 +623,36 @@ def _emp_fit_scorer(ops_dir: pathlib.Path, params: dict[str, Any], allow_network
 def _emp_proof_matcher(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     conn = ops_workflow.init_db(ops_dir)
     rows = conn.execute("SELECT id, title, summary FROM opportunities").fetchall()
+    rag_hits = 0
+    try:
+        import periastra_memory
+
+        mem_db = ops_dir / "periastra_memory.db"
+        if not mem_db.exists():
+            periastra_memory.index_portfolio_and_hooks(ops_dir, allow_network=False)
+        use_rag = mem_db.exists()
+    except Exception:
+        use_rag = False
+
     for r in rows:
         pt, pu, _ = ops_workflow.select_proof(r["title"], r["summary"])
+        if use_rag:
+            try:
+                hits = [
+                    h
+                    for h in periastra_memory.retrieve_relevant_proofs(ops_dir, f"{r['title']} {r['summary'][:200]}", top_k=3, allow_network=False)
+                    if h.get("kind") != "winning_hook" and str(h.get("url") or "").startswith("https://")
+                ]
+                if hits and float(hits[0].get("score") or 0) >= 0.45:
+                    pt = str(hits[0].get("title") or pt)
+                    pu = str(hits[0].get("url") or pu)
+                    rag_hits += 1
+            except Exception:
+                pass
         conn.execute("UPDATE opportunities SET proof_title = ?, proof_url = ? WHERE id = ?", (pt, pu, r["id"]))
     conn.commit()
     conn.close()
-    return "done", f"Verified proof URL matching across {len(rows)} opportunities", str(ops_dir / "pipeline.db")
+    return "done", f"Matched verified proof URLs across {len(rows)} deals ({rag_hits} sqlite-vec semantic RAG matches)", str(ops_dir / "pipeline.db")
 
 
 def _emp_micro_demo_generator(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
@@ -788,21 +692,28 @@ def _emp_peer_note_drafter(ops_dir: pathlib.Path, params: dict[str, Any], allow_
     for r in rows:
         dp = pathlib.Path(r["draft_path"]) if r["draft_path"] else None
         txt = dp.read_text(encoding="utf-8") if (dp and dp.exists()) else ""
-        if llm_ready and rewritten < 3 and "llm_provider:" not in txt:
+        if llm_ready and rewritten < 2 and "llm_provider:" not in txt:
             try:
-                periastra_llm.llm_rewrite_opportunity_draft(ops_dir, int(r["id"]))
+                import periastra_engines
+
+                periastra_engines.run_langgraph_prospect_agent(ops_dir, int(r["id"]), tone="short", allow_network=True)
                 rewritten += 1
                 if dp and dp.exists():
                     txt = dp.read_text(encoding="utf-8")
             except Exception:
-                pass
-        # Lint only the outgoing draft message body, not the quoted external job summary
+                try:
+                    periastra_llm.llm_rewrite_opportunity_draft(ops_dir, int(r["id"]))
+                    rewritten += 1
+                    if dp and dp.exists():
+                        txt = dp.read_text(encoding="utf-8")
+                except Exception:
+                    pass
         body_match = re.search(r"##\s*Draft message[^\n]*\n+([\s\S]*)$", txt, re.IGNORECASE)
         body_to_lint = body_match.group(1) if body_match else txt
         if ops_workflow.lint_text(body_to_lint):
             bad += 1
     status = "waiting_for_you" if rows else "done"
-    mode = f"LLM-crafted {rewritten} bespoke notes" if rewritten else ("add free Gemini/Groq key for LLM notes" if not llm_ready else "all drafts LLM-crafted")
+    mode = f"LangGraph 6-node drafted {rewritten} bespoke notes" if rewritten else ("add free Gemini/Groq key for LLM notes" if not llm_ready else "all top drafts LangGraph-verified")
     return status, f"Audited {len(rows)} pending outreach drafts ({bad} body warnings · {mode})", str(ops_dir / "applications")
 
 
@@ -884,19 +795,27 @@ def _emp_loom_scripter(ops_dir: pathlib.Path, params: dict[str, Any], allow_netw
 
 def _emp_followup_cadence(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     conn = ops_workflow.init_db(ops_dir)
-    cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=7)).isoformat(timespec="seconds")
+    cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=4)).isoformat(timespec="seconds")
     due = conn.execute(
-        "SELECT id, title, org FROM opportunities WHERE status = 'approved' AND created_at <= ?",
+        "SELECT id, title, org FROM opportunities WHERE (status = 'approved' OR crm_stage = 'sent') AND created_at <= ?",
         (cutoff,),
     ).fetchall()
     conn.close()
+    cadence_queued = 0
+    try:
+        import periastra_gmail
+
+        cad = periastra_gmail.check_followup_cadence(ops_dir)
+        cadence_queued = int(cad.get("due_count", 0))
+    except Exception:
+        pass
     msgs, _src = _load_inbox_messages(ops_dir, allow_network=False)
     ooo = [m for m in msgs if m.get("category") == "out_of_office"]
-    if not due and not ooo:
-        return "done", "0 sent opportunities or OOO threads due for follow-up", ""
+    if not due and not ooo and cadence_queued == 0:
+        return "done", "0 sent deals (Day-4/Day-10) or OOO threads due for follow-up", ""
     out = ops_dir / "applications" / f"followups_{dt.date.today().isoformat()}.md"
     ctx = "\n".join(
-        [*(f"- Day-7 Deal #{r['id']}: {r['title']} ({r['org']})" for r in due), *(f"- OOO Return: {m.get('from')} | {m.get('subject')} | {m.get('snippet', '')[:140]}" for m in ooo)]
+        [*(f"- Day-4/10 Deal #{r['id']}: {r['title']} ({r['org']})" for r in due), *(f"- OOO Return: {m.get('from')} | {m.get('subject')} | {m.get('snippet', '')[:140]}" for m in ooo)]
     )
     llm_txt, llm_tag = _llm_cached_text(
         ops_dir,
@@ -907,7 +826,7 @@ def _emp_followup_cadence(ops_dir: pathlib.Path, params: dict[str, Any], allow_n
     )
     if llm_txt:
         _write_text(out, f"# Follow-Up Drafts ({dt.date.today().isoformat()})\n_Engine: `{llm_tag}`_\n\n{llm_txt}\n")
-        return "waiting_for_you", f"Drafted {len(due)} Day-7 and {len(ooo)} OOO follow-ups ({llm_tag})", str(out)
+        return "waiting_for_you", f"Drafted {len(due) + cadence_queued} Day-4/10 and {len(ooo)} OOO follow-ups ({llm_tag})", str(out)
     lines = [f"# Follow-Up Drafts ({dt.date.today().isoformat()})", ""]
     for r in due:
         lines.append(f"## #{r['id']} {r['title']} ({r['org'] or 'Prospect'})")
@@ -916,7 +835,7 @@ def _emp_followup_cadence(ops_dir: pathlib.Path, params: dict[str, Any], allow_n
         lines.append(f"## OOO Return Follow-Up: {m.get('subject', '')} ({m.get('from', '')})")
         lines.append("Hope you had a good break. Re-surfacing my brief note below in case this technical topic is still relevant this week.\n")
     _write_text(out, "\n".join(lines))
-    return "waiting_for_you", f"Drafted {len(due)} Day-7 and {len(ooo)} OOO-return follow-up notes for review", str(out)
+    return "waiting_for_you", f"Drafted {len(due) + cadence_queued} Day-4/10 and {len(ooo)} OOO-return follow-up notes for review", str(out)
 
 
 def _parse_gmail_search_table(text: str) -> list[dict[str, str]]:
@@ -1284,9 +1203,27 @@ def _emp_cet_booker(ops_dir: pathlib.Path, params: dict[str, Any], allow_network
 def _emp_precall_dossier(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     conn = ops_workflow.init_db(ops_dir)
     leads = conn.execute("SELECT id, name, dossier_path FROM leads").fetchall()
+    top_opps = conn.execute(
+        "SELECT id, org, title, source, url, proof_url, fit_score, est_value_eur, summary FROM opportunities "
+        "WHERE crm_stage != 'archived' AND status != 'rejected' ORDER BY (CASE WHEN source LIKE 'Gmail:%' THEN 1 ELSE 0 END) DESC, fit_score DESC LIMIT 3"
+    ).fetchall()
     conn.close()
     ready = sum(1 for l in leads if l["dossier_path"] and pathlib.Path(l["dossier_path"]).exists())
-    return "done", f"Verified pre-call technical dossiers ({ready}/{len(leads)} leads covered)", str(ops_dir / "dossiers")
+    out = ops_dir / "dossiers" / f"precall_briefs_{dt.date.today().isoformat()}.md"
+    lines = [f"# Pre-Call Technical Dossiers ({dt.date.today().isoformat()})", ""]
+    for o in top_opps:
+        lines.extend(
+            [
+                f"## #{o['id']} — {o['org'] or 'Client'} ({o['source']} · Fit {o['fit_score']}/100 · EUR {int(o['est_value_eur'] or 0):,})",
+                f"- **Opportunity:** {o['title']} ({o['url'] or 'n/a'})",
+                f"- **Live Solver to Screen-Share:** {o['proof_url']}",
+                f"- **Context:** {str(o['summary'] or '')[:220]}",
+                "- **15-Min CET Call Agenda:** (1) Confirm boundary conditions, mesh/data format & failure criteria (5m); (2) Screen-share matched verified solver (4m); (3) Scope fixed-deliverable Phase-1 verification sprint under NDA (6m).",
+                "",
+            ]
+        )
+    _write_text(out, "\n".join(lines) + "\n")
+    return "done", f"Prepared pre-call technical dossiers for top {len(top_opps)} priority deals ({ready}/{len(leads)} promoted leads)", str(out)
 
 
 def _emp_value_estimator(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
@@ -1326,21 +1263,25 @@ def _emp_value_estimator(ops_dir: pathlib.Path, params: dict[str, Any], allow_ne
 def _emp_sow_builder(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     conn = ops_workflow.init_db(ops_dir)
     leads = conn.execute("SELECT id, name, org, domain, summary, sow_path FROM leads").fetchall()
-    top_opp = conn.execute("SELECT org, title, matched_domains FROM opportunities ORDER BY fit_score DESC LIMIT 1").fetchone()
+    top_opps = conn.execute(
+        "SELECT id, org, title, matched_domains FROM opportunities WHERE crm_stage != 'archived' AND status != 'rejected' "
+        "ORDER BY (CASE WHEN source LIKE 'Gmail:%' THEN 1 ELSE 0 END) DESC, fit_score DESC LIMIT 2"
+    ).fetchall()
     conn.close()
     built = sum(1 for l in leads if l["sow_path"] and pathlib.Path(l["sow_path"]).exists())
-    if top_opp:
-        bp_out = ops_dir / "sows" / "pov_sow_blueprint.md"
-        llm_txt, llm_tag = _llm_cached_text(
-            ops_dir,
-            "sow-and-nda-generator",
-            f"Draft a reusable 1-page Paid Proof-of-Value SOW blueprint tailored to a target like {top_opp['org']} ({top_opp['title']}, {top_opp['matched_domains']}): include Phase 1 deliverables, quantitative verification gates (GCI < 2%, First-Law residual < 0.1%, or 0/950 RLVR cheat pass), cloud compute pass-through, 50/50 payment milestones, and 100% custom project IP transfer.",
-            allow_network=allow_network,
-            max_tokens=560,
-        )
-        if llm_txt:
-            _write_text(bp_out, f"# Deep-Tech Proof-of-Value SOW Blueprint ({dt.date.today().isoformat()})\n_Engine: `{llm_tag}`_\n\n{llm_txt}\n")
-            return "done", f"SOW builder ready ({built} active leads + bespoke PoV blueprint · {llm_tag})", str(bp_out)
+    pov_built = 0
+    latest_pov = ""
+    try:
+        import periastra_proposals
+
+        for opp in top_opps:
+            res = periastra_proposals.generate_pov_brief(ops_dir, int(opp["id"]), allow_network=False)
+            pov_built += 1
+            latest_pov = res.get("pov_path", "")
+    except Exception:
+        pass
+    if pov_built:
+        return "done", f"Generated {pov_built} printable 1-page PoV Technical Tear-Down & Paid SOWs ({built} lead SOWs)", latest_pov or str(ops_dir / "sows")
     return "done", f"SOW & NDA builder ready ({built} active SOW drafts in ops/sows/)", str(ops_dir / "sows")
 
 
@@ -1514,12 +1455,32 @@ def _emp_publishing_scheduler(ops_dir: pathlib.Path, params: dict[str, Any], all
 def _emp_kickoff_vault(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     clients_dir = ops_dir / "clients"
     clients_dir.mkdir(parents=True, exist_ok=True)
-    tpl = clients_dir / "_kickoff_checklist.md"
-    _write_text(
-        tpl,
-        "# Client Kickoff Checklist\n\n- Mutual NDA countersigned and archived\n- Dedicated private Git repo created\n- Cloud HPC compute billing owner confirmed\n- Acceptance tolerances (GCI, conservation residual, R-hat) recorded\n",
-    )
-    return "done", "Verified client kickoff vault & NDA/compute checklist", str(tpl)
+    board = clients_dir / "active_kickoff_board.md"
+    active_projs: list[dict[str, Any]] = []
+    try:
+        import periastra_finance
+
+        snap = periastra_finance.build_finance_snapshot(ops_dir)
+        active_projs = [p for p in snap.get("projects", []) if p.get("status") in ("active", "pending")]
+    except Exception:
+        pass
+    lines = [
+        f"# Active Client Kickoff & Milestone Vault ({dt.date.today().isoformat()})",
+        "",
+        "## Standard Onboarding Gates",
+        "- Mutual NDA countersigned and archived",
+        "- Dedicated private Git repo + reproducible Docker/venv created",
+        "- Cloud HPC compute billing owner confirmed (client pass-through)",
+        "- Acceptance tolerances (GCI < 2%, First-Law < 0.1%, or 0/950 RLVR gate) signed off",
+        "",
+        f"## Tracked Live & Pending Engagements ({len(active_projs)})",
+    ]
+    for p in active_projs:
+        lines.append(
+            f"- **{p['name']}** (`{p['status']}`) · Paid `${float(p.get('paid_usd', 0)):,.0f}` / Contract `${float(p.get('total_contract_usd', 0)):,.0f}` · Weekly run-rate `${float(p.get('weekly_runrate_usd', 0)):,.0f}`"
+        )
+    _write_text(board, "\n".join(lines) + "\n")
+    return "done", f"Synced client kickoff vault across {len(active_projs)} active/pending engagements", str(board)
 
 
 def _emp_openfoam_gci(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
@@ -1625,12 +1586,33 @@ def _emp_friday_memo(ops_dir: pathlib.Path, params: dict[str, Any], allow_networ
 
 
 def _emp_ip_handover(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
-    out = ops_dir / "delivery" / "ip_handover_checklist.md"
-    _write_text(
-        out,
-        "# Client IP Handover Checklist\n\n- Reproducible Git repository and Dockerfile packaged\n- Convergence proof (GCI / conservation residual / R-hat) attached\n- Assumptions and operating limits documented\n- 100% custom project IP transferred on final milestone payment\n",
-    )
-    return "done", "Verified client IP handover packager checklist", str(out)
+    out_md = ops_dir / "delivery" / "ip_handover_checklist.md"
+    out_json = ops_dir / "delivery" / "ip_handover_manifest.json"
+    receipt_files = [
+        ops_dir / "demos" / "adjoint_fd_micro_proof.json",
+        ops_dir / "delivery" / "openfoam_gci_readiness.json",
+        ops_dir / "delivery" / "guard_certifier_status.json",
+        ops_dir / "delivery" / "rlvr_factory_status.json",
+    ]
+    manifest: list[dict[str, Any]] = []
+    for rf in receipt_files:
+        if rf.exists():
+            raw = rf.read_bytes()
+            manifest.append({"file": rf.name, "bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()})
+    _write_json(out_json, {"generated_on": dt.date.today().isoformat(), "verified_artifacts": manifest})
+    lines = [
+        f"# Client IP Handover & SHA-256 Receipt Bundle ({dt.date.today().isoformat()})",
+        "",
+        "- Reproducible Git repository and Dockerfile packaged",
+        "- Convergence proof (GCI / conservation residual / R-hat) attached",
+        "- Assumptions and operating limits documented (`PHYSICAL_FACILITY_VALIDATED = False` where applicable)",
+        "- 100% custom project IP transferred on final milestone payment (open-core Periastra libraries retained)",
+        "",
+        f"## Cryptographically Hashed Engine Receipts ({len(manifest)}/4)",
+        *(f"- `{m['file']}` ({m['bytes']} B) · `sha256:{m['sha256'][:16]}...`" for m in manifest),
+    ]
+    _write_text(out_md, "\n".join(lines) + "\n")
+    return "done", f"Packaged IP handover manifest with {len(manifest)}/4 SHA-256 engine receipts", str(out_json)
 
 
 def _emp_case_study_referral(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
@@ -1722,44 +1704,86 @@ def _emp_visa_guard(ops_dir: pathlib.Path, params: dict[str, Any], allow_network
 def _emp_invoice_vies(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     out_md = ops_dir / "finance" / "invoice_vies_template.md"
     out_html = ops_dir / "finance" / "invoice_template.html"
+    active_rows = ""
+    active_count = 0
+    try:
+        import periastra_finance
+
+        snap = periastra_finance.build_finance_snapshot(ops_dir)
+        for p in snap.get("projects", []):
+            if p.get("status") == "active":
+                rem = max(0.0, float(p.get("total_contract_usd", 0)) - float(p.get("paid_usd", 0)))
+                amt_lbl = f"${rem:,.0f} remaining milestone(s)" if rem > 0 else f"${float(p.get('weekly_runrate_usd', 0)):,.0f}/wk active tasks"
+                active_rows += f"<tr><td>{p['name']}</td><td>Active Deliverable</td><td>{amt_lbl}</td></tr>"
+                active_count += 1
+    except Exception:
+        pass
+    if not active_rows:
+        active_rows = "<tr><td>50% Kickoff</td><td>Verified baseline model &amp; repo</td><td>Scoped per SOW</td></tr>"
     _write_text(
         out_md,
-        "# B2B Milestone Invoice Template (0-Cost SEPA / Wise + EU VIES)\n\n"
+        f"# B2B Milestone Invoice Kit ({dt.date.today().isoformat()} · Zero-Fee SEPA / Wise + EU VIES)\n\n"
         "- **Issuer:** Swapnil Kumar Singh (Florence, Italy)\n"
         "- **EU B2B Reverse Charge / VIES:** Confirm VAT / Regime Forfettario clause with Florence commercialista before issuing.\n"
-        "- **Non-EU B2B:** Fuori campo IVA (confirm statutory clause).\n"
-        "- **Payment Rails (Zero SaaS Fee):** Direct SEPA IBAN (EUR) or Wise multi-currency wire (USD/GBP/CHF).\n"
-        "- **Milestone Split:** 50% kickoff / 50% verified handover.\n",
+        "- **Non-EU B2B:** Fuori campo IVA ex art. 7-ter DPR 633/72 (confirm statutory clause).\n"
+        "- **Payment Rails:** Direct SEPA IBAN (EUR) or Wise multi-currency wire (USD/GBP/CHF).\n"
+        f"- **Active Billed Engagements Synced:** {active_count}\n",
     )
     _write_text(
         out_html,
-        "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Periastra B2B Invoice Template</title>"
-        "<style>body{font-family:system-ui,sans-serif;max-width:740px;margin:40px auto;color:#111;line-height:1.5}"
+        "<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Periastra B2B Invoice Kit</title>"
+        "<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:40px auto;color:#111;line-height:1.5}"
         "h1{margin:0 0 6px}table{width:100%;border-collapse:collapse;margin:20px 0}th,td{border:1px solid #ddd;padding:8px;text-align:left}</style></head>"
-        "<body><h1>Invoice — Swapnil Kumar Singh</h1><p>Florence, Italy · Computational Physics &amp; Multiphysics Engineering</p>"
-        "<table><tr><th>Milestone</th><th>Deliverable</th><th>Amount</th></tr><tr><td>50% Kickoff</td><td>Verified baseline model &amp; repo</td><td>Scoped per SOW</td></tr></table>"
-        "<p><strong>Tax note:</strong> Confirm exact Regime Forfettario / EU VIES / Non-EU clause with commercialista.</p></body></html>\n",
+        "<body><h1>Invoice Kit — Swapnil Kumar Singh</h1><p>Florence, Italy · Computational Physics &amp; Multiphysics Engineering</p>"
+        f"<table><tr><th>Engagement</th><th>Deliverable</th><th>Amount</th></tr>{active_rows}</table>"
+        "<p><strong>Tax note:</strong> Confirm exact Regime Forfettario / EU VIES / Non-EU clause with Florence commercialista.</p></body></html>\n",
     )
-    return "done", "Maintained zero-fee SEPA/Wise EU & Non-EU B2B Markdown + printable HTML invoice kit", str(out_md)
+    return "done", f"Synced zero-fee SEPA/Wise B2B invoice kit ({active_count} active engagements loaded)", str(out_html)
 
 
 def _emp_compute_splitter(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     out = ops_dir / "finance" / "compute_expenses.json"
-    if not out.exists():
-        _write_json(out, {"client_reimbursed_eur": 0.0, "internal_overhead_eur": 0.0, "entries": []})
-    data = json.loads(out.read_text(encoding="utf-8"))
-    return "done", f"Compute ledger: €{data.get('client_reimbursed_eur', 0):.2f} client-billed, €{data.get('internal_overhead_eur', 0):.2f} internal", str(out)
+    llm_st = periastra_llm.get_provider_status(ops_dir)
+    providers = [p for p in (llm_st.get("active_chain") or []) if p != "ollama"]
+    data = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {"client_reimbursed_eur": 0.0, "internal_overhead_eur": 0.0, "entries": []}
+    data["free_llm_providers_active"] = providers
+    data["monthly_ai_saas_cost_eur"] = 0.0
+    data["updated_on"] = dt.date.today().isoformat()
+    _write_json(out, data)
+    return (
+        "done",
+        f"Compute ledger: €{data.get('client_reimbursed_eur', 0):.2f} client-billed, €0.00 AI SaaS spend ({len(providers)} free LLM tiers online: {'/'.join(providers) or 'offline'})",
+        str(out),
+    )
 
 
 def _emp_collections(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     inv_path = ops_dir / "finance" / "invoices.json"
+    rec_md = ops_dir / "finance" / "receivables_tracker.md"
     if not inv_path.exists():
         _write_json(inv_path, {"invoices": []})
     invoices = json.loads(inv_path.read_text(encoding="utf-8")).get("invoices", [])
     overdue = [i for i in invoices if i.get("status") == "overdue"]
-    if not overdue:
-        return "done", "0 overdue invoices", str(inv_path)
-    return "waiting_for_you", f"{len(overdue)} overdue invoice(s) require polite follow-up approval", str(inv_path)
+    unpaid_milestones_usd = 0.0
+    lines = [f"# Receivables & Milestone Tracker ({dt.date.today().isoformat()})", ""]
+    try:
+        import periastra_finance
+
+        snap = periastra_finance.build_finance_snapshot(ops_dir)
+        for p in snap.get("projects", []):
+            if p.get("status") in ("active", "pending"):
+                rem = max(0.0, float(p.get("total_contract_usd", 0)) - float(p.get("paid_usd", 0)))
+                if p.get("status") == "active":
+                    unpaid_milestones_usd += rem
+                lines.append(
+                    f"- **{p['name']}** [{p['status']}]: Paid `${float(p.get('paid_usd', 0)):,.2f}` · Unbilled/Remaining `${rem:,.0f}` · Weekly `${float(p.get('weekly_runrate_usd', 0)):,.0f}`"
+                )
+    except Exception:
+        pass
+    _write_text(rec_md, "\n".join(lines) + "\n")
+    if overdue:
+        return "waiting_for_you", f"{len(overdue)} overdue invoice(s) + ${unpaid_milestones_usd:,.0f} active remaining milestones", str(rec_md)
+    return "done", f"0 overdue invoices · ${unpaid_milestones_usd:,.0f} active unbilled milestone balance tracked", str(rec_md)
 
 
 def _emp_inbox_triage(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
@@ -1804,13 +1828,32 @@ def _emp_inbox_triage(ops_dir: pathlib.Path, params: dict[str, Any], allow_netwo
 
 def _emp_forfettario_ledger(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     out = ops_dir / "finance" / "forfettario_ledger.json"
-    if not out.exists():
-        _write_json(out, {"year": dt.date.today().year, "gross_eur": 0.0, "forfettario_cap_eur": 85000.0, "occasional_cap_eur": 5000.0, "entries": []})
-    data = json.loads(out.read_text(encoding="utf-8"))
-    gross = float(data.get("gross_eur", 0.0))
-    cap = float(data.get("forfettario_cap_eur", 85000.0))
-    pct = round((gross / cap) * 100.0, 1) if cap > 0 else 0.0
-    return "done", f"Annual revenue ledger: €{gross:,.2f} / €{cap:,.0f} ({pct}% of Forfettario ceiling)", str(out)
+    import periastra_finance
+
+    if allow_network:
+        try:
+            periastra_finance.sync_finance_from_gmail(ops_dir, allow_network=True)
+        except Exception:
+            pass
+    snap = periastra_finance.build_finance_snapshot(ops_dir)
+    fs = snap.get("summary") or {}
+    payload = {
+        "year": dt.date.today().year,
+        "updated_on": dt.date.today().isoformat(),
+        "dec_confirmed_usd": float(fs.get("dec_confirmed_usd", 0)),
+        "total_confirmed_eur": float(fs.get("total_confirmed_eur", 0)),
+        "yr1_gross_eur": float(fs.get("yr1_gross_eur", 0)),
+        "yr1_net_eur": float(fs.get("yr1_net_eur", 0)),
+        "forfettario_cap_eur": 85000.0,
+        "forfettario_cap_pct": float(fs.get("forfettario_cap_pct", 0)),
+        "five_yr_cum_net_p50_usd": float(fs.get("five_yr_cum_net_p50_usd", 0)),
+    }
+    _write_json(out, payload)
+    return (
+        "done",
+        f"Live Forfettario ledger: ${payload['dec_confirmed_usd']:,.2f} Dec confirmed · EUR {payload['yr1_net_eur']:,.0f} Yr1 net ({payload['forfettario_cap_pct']}% of €85k cap) · 5-Yr P50 ${payload['five_yr_cum_net_p50_usd']:,.0f}",
+        str(out),
+    )
 
 
 AGENT_REGISTRY: dict[str, HandlerFn] = {
