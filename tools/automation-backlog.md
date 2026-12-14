@@ -30,7 +30,8 @@ Rules for the autopilot are in its prompt. This file is edited only by Swapnil. 
   - Result (2026-12-13): Verified all 4 packages on PyPI (`periastra-rlvr` 0.4.0 live, `periastra-coolops` 0.9.0 live, `periastra-pnn` 404, `periastra-guard` 404), replaced `pip install periastra-pnn` on `pnn.html` with GitHub install URL, logged `periastra-rlvr` 0.1.0 vs 0.4.0 discrepancy in `tools/autopilot-log.md`, and wired `COOLOPS_VERSION` dynamically from `periastra_coolops.__version__` across builders and `tools/verify_site_py.py`.
 - [x] **P8 CI coverage.** This item may edit `.github/workflows/static.yml`, and only to add two steps: `python3 tools/verify_site_py.py` and `python3 -m unittest discover -s tests/workbench`.
   - Result (2026-12-13): Added `python3 tools/verify_site_py.py` and `python3 -m unittest discover -s tests/workbench -v` to `.github/workflows/static.yml`; all local Python gates pass.
-- [ ] **P9 Reference tests for existing tools.** One commit per tool: add `tests/workbench/test_<tool>.py` for each of the 32 existing workbench tools, checking one analytic limit and one invariant. Fix any tool that fails, in the same commit.
+- [x] **P9 Reference tests for existing tools.** One commit per tool: add `tests/workbench/test_<tool>.py` for each of the 32 existing workbench tools, checking one analytic limit and one invariant. Fix any tool that fails, in the same commit.
+  - Result (2026-12-14): Completed independent reference tests for all 33 existing workbench tools (120/120 passing) in individual commits, fixing real bugs in FVM boundary flux closure, HTS RK4 current step alignment, Kepler angular momentum readout, OpenFOAM log 1e-4 threshold, and Z-type manifold header pressure drop.
 
 ## Queue (after all priority fixes are ticked; alternate: upgrade an existing tool, then add a new one)
 
