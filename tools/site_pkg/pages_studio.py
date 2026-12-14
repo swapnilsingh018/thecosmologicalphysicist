@@ -574,8 +574,8 @@ def build_workbench():
          "Interactive 2D Darcy–Brinkman + Advection–Diffusion CHT PDE with reverse-mode discrete adjoint gradients evolving branching cooling channels with RK4 flow paths, split-curtain comparison vs. straight fins, and interactive hotspot painting.",
          "Discrete Adjoint · RK4 Flow · SVG, CSV & SHA-256"),
         ("General Relativity · VLBI", "Kerr black hole shadow raytracer", "workbench/kerr-shadow-raytracer.html",
-         "Float64 RK4 Boyer–Lindquist Kerr null geodesic integrator (a/M ∈ [0, 0.998]) rendering relativistic Doppler-beamed Keplerian plasma, isolated n≥1 photon subrings, Bardeen (1973) critical curve overlay, and 230 GHz Van Cittert–Zernike EHT visibility fringes.",
-         "Kerr RK4 · Bardeen Curve · EHT Space-VLBI & SHA-256"),
+         "Float64 RK4 Boyer–Lindquist Kerr null geodesic integrator (a/M ∈ [0, 0.998]) rendering closed-form Page–Thorne (1974) thin-disk flux with Cunningham redshift g, isolated n≥1 photon subrings, Bardeen (1973) critical curve overlay, and 230 GHz Van Cittert–Zernike EHT visibility fringes.",
+         "Page–Thorne 1974 · Bardeen Curve · EHT Space-VLBI"),
         ("Silicon · Bifurcation", "HBM4 saddle-node thermal bifurcation solver", "workbench/hbm4-bifurcation-lab.html",
          "Keller bordered pseudo-arclength continuation tracing the full S-curve thermal-runaway manifold across 32-Hi HBM4 TSV stacks, computing Implicit Function Theorem fold sensitivities ∂Q_crit/∂R_TSV & ∂R_TIM, 3D isometric stacked TSV thermal cutaway, and transient runaway ODEs.",
          "Keller S-Curve · Fold IFT · 3D TSV Tower & SHA-256"),
@@ -916,10 +916,6 @@ WORKBENCH_TOOL_META = {
     "workbench/adjoint-coldplate-topo.html": (
         "Adjoint topology optimisation of a cold plate",
         "Solves a 2D steady Darcy-Brinkman porous-medium flow coupled to an upwind advection-diffusion thermal equation on a 22x22 grid with constant fluid properties. Omits 3D out-of-plane conduction, turbulence, and manufacturing overhang constraints.",
-    ),
-    "workbench/kerr-shadow-raytracer.html": (
-        "Kerr black hole shadow raytracer",
-        "Integrates vacuum Boyer-Lindquist null geodesics in Mino time using fixed-step RK4 on a low-resolution browser pixel grid with a thin equatorial disk and an illustrative power-law emissivity profile. Omits full GRMHD radiative transfer, synchrotron polarization, and optically thick scattering.",
     ),
     "workbench/hbm4-bifurcation-lab.html": (
         "HBM4 saddle-node thermal bifurcation solver",
@@ -4715,145 +4711,6 @@ def build_tool_adjoint_coldplate():
         body,
         title="Differentiable Adjoint Cold-Plate Topology Optimizer | Periastra Workbench",
         description="Browser-native float64 coupled Darcy-Brinkman fluid-thermal FVM solver with exact reverse-mode discrete adjoint gradients evolving organic AI chip microchannels live in real time.",
-        active="workbench",
-        og_image="assets/og-periastra.png",
-        extra=extra,
-    )
-
-
-def build_tool_kerr_raytracer():
-    extra = (
-        ld_graph(
-            website=True,
-            org=True,
-            software=[{
-                "name": "Real-Time Kerr Black Hole Geodesic Raytracer, n=1 Photon Subring & EHT Interferometer",
-                "path": "workbench/kerr-shadow-raytracer.html",
-                "version": "1.0.0",
-                "category": "ScientificApplication",
-                "description": "Client-side float64 Boyer-Lindquist Kerr null geodesic RK4 raytracer verifying Bardeen (1973) critical shadow curves, Cunningham Doppler beaming, isolated n>=1 photon subrings, and 230 GHz EHT interferometric visibility fringes.",
-                "languages": ["JavaScript"],
-            }],
-        )
-        + f'\n  <script defer src="../assets/v3/tool-kerr-raytracer.js?v={v("assets/v3/tool-kerr-raytracer.js")}"></script>'
-        + """
-  <style>
-    .kerr-wrap { padding: 4.2rem 0 3.5rem; }
-    .kerr-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
-    .kerr-presets, .kerr-view-row { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
-    .kerr-view-row { margin: 0 0 .7rem; }
-    .kerr-presets button, .kerr-view-row button {
-      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
-      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
-    }
-    .kerr-presets button.is-active, .kerr-view-row button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
-    .kerr-grid { display: grid; grid-template-columns: minmax(0, 325px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
-    @media (max-width: 920px) { .kerr-grid { grid-template-columns: minmax(0, 1fr); } }
-    .kerr-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
-    .kerr-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .58rem; }
-    .kerr-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .67rem; color: var(--ink-2); }
-    .kerr-fields input {
-      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
-      color: var(--px-ink); font-family: var(--font-mono); font-size: .78rem; width: 100%;
-    }
-    .of-pill {
-      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
-      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
-    }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
-    .kerr-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
-    @media (max-width: 680px) { .kerr-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .kerr-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
-    .kerr-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
-    .kerr-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .78rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
-    .kerr-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .55rem; }
-    .kerr-cv-wrap canvas { width: 100%; display: block; cursor: crosshair; }
-    .kerr-probe { background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .45rem .62rem; font-family: var(--font-mono); font-size: .67rem; color: var(--ink-2); margin-bottom: .75rem; font-variant-numeric: tabular-nums; }
-    .kerr-pre { background: var(--px-input); border: 1px solid rgba(87, 191, 161, .28); border-radius: 8px; padding: .72rem .82rem; font-family: var(--font-mono); font-size: .7rem; line-height: 1.48; color: var(--px-ink); overflow-x: auto; margin: 0 0 .75rem; white-space: pre; }
-    .kerr-sha { background: var(--px-card-2); border: 1px solid rgba(87, 191, 161, .3); border-radius: 7px; padding: .46rem .6rem; font-family: var(--font-mono); font-size: .66rem; color: var(--px-ok); word-break: break-all; margin-bottom: .85rem; }
-  </style>"""
-    )
-
-    body = """
-    <section class="kerr-wrap" data-kerr-tool>
-      <div class="wrap">
-        <p class="kerr-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; Offline Workbench</a> &middot; general relativity &middot; boyer&ndash;lindquist KERR geodesic raytracer</p>
-        <h1 style="margin:0 0 .55rem">Real-Time Kerr Black Hole Geodesic Raytracer, n=1 Photon Subring &amp; EHT Interferometer</h1>
-        <p class="lede" style="max-width:78ch">Client-side <code>float64</code> Mino-time RK4 null geodesic integrator (<code>24,336</code> rays per solve, <code>G = c = M = 1</code>) rendering relativistic Cunningham Doppler-beamed Keplerian plasma, isolated <code>n &ge; 1</code> demagnified photon subrings, exact Bardeen (1973) analytical critical shadow curves, and live 230 GHz Event Horizon Telescope Van Cittert&ndash;Zernike visibility fringes.</p>
-
-        <div class="kerr-presets" role="group" aria-label="Load astrophysical black hole presets">
-          <button type="button" class="is-active" data-kerr-preset="m87">M87* (a=0.90, &theta;&#8320;=17&deg;)</button>
-          <button type="button" data-kerr-preset="sgra">Sagittarius A* (a=0.94, &theta;&#8320;=52&deg;)</button>
-          <button type="button" data-kerr-preset="thorne_edge">Thorne Maximal Spin (a=0.998, 85&deg;)</button>
-          <button type="button" data-kerr-preset="schwarzschild">Schwarzschild Exact (a=0, 78&deg;)</button>
-        </div>
-
-        <div class="kerr-grid">
-          <div class="kerr-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Spacetime &amp; Observer Parameters</h2>
-            <div class="kerr-fields">
-              <label><span>Dimensionless Spin a/M</span><input id="kerr-spin" type="number" step="0.02" min="0.0" max="0.998" value="0.90"></label>
-              <label><span>Inclination &theta;&#8320; (deg)</span><input id="kerr-inc_deg" type="number" step="2" min="4" max="89" value="17"></label>
-              <label><span>Disk Outer Radius r<sub>out</sub> (M)</span><input id="kerr-r_out" type="number" step="1" min="8" max="22" value="14"></label>
-              <label><span>Angular Scale &theta;<sub>g</sub> (&mu;as)</span><input id="kerr-theta_g" type="number" step="0.1" min="1.0" max="12.0" value="3.83"></label>
-            </div>
-            <div class="actions" style="margin-top:1rem">
-              <button type="button" class="btn btn-primary" id="kerr-bardeen-toggle">Bardeen Curve: ON</button>
-              <button type="button" class="btn" id="kerr-pause">Pause Plasma Orbit</button>
-            </div>
-            <div class="actions" style="margin-top:.55rem">
-              <button type="button" class="btn" id="kerr-share-url">Copy Shareable URL</button>
-              <button type="button" class="btn" onclick="window.print()">Print / PDF Spec</button>
-            </div>
-            <div class="actions" style="margin-top:.55rem">
-              <a class="btn" href="../quantum-worlds.html">Quantum Worlds Monograph &rarr;</a>
-              <a class="btn" href="kepler-symplectic.html">Symplectic Orbit Lab &rarr;</a>
-            </div>
-          </div>
-
-          <div class="kerr-card">
-            <span id="kerr-status-pill" class="of-pill is-ok">Boyer&ndash;lindquist NULL geodesics &amp; bardeen curve verified</span>
-            <dl class="kerr-kpis">
-              <div><dt>Horizon r<sub>+</sub> / Prograde r<sub>ISCO</sub></dt><dd id="kerr-out-horiz" style="color:var(--px-ok)">—</dd></div>
-              <div><dt>Bardeen Shadow [&alpha;<sub>min</sub>, &alpha;<sub>max</sub>]</dt><dd id="kerr-out-shadow" style="color:var(--px-ok)">—</dd></div>
-              <div><dt>EHT Shadow Diameter &amp; Shift</dt><dd id="kerr-out-uas">—</dd></div>
-              <div><dt>Doppler Redshift (g<sub>max</sub> / g<sub>min</sub>)</dt><dd id="kerr-out-doppler">—</dd></div>
-              <div><dt>Photon Subring (n &ge; 1) Flux</dt><dd id="kerr-out-ring" style="color:var(--px-ok)">—</dd></div>
-              <div><dt>Max Null Invariant |H<sub>u</sub>|</dt><dd id="kerr-out-inv" style="color:var(--px-ok)">—</dd></div>
-            </dl>
-
-            <div class="kerr-view-row" role="group" aria-label="Select relativistic raytrace decomposition">
-              <button type="button" class="is-active" data-kerr-view="full">Full GR Image (n=0+1+2)</button>
-              <button type="button" data-kerr-view="n0">Direct Disk Only (n=0)</button>
-              <button type="button" data-kerr-view="subring">Isolate Photon Ring (n &ge; 1)</button>
-              <button type="button" data-kerr-view="gfactor">Redshift g-Factor Map</button>
-            </div>
-
-            <div class="kerr-cv-wrap">
-              <canvas id="kerr-cv" width="720" height="335" role="img" aria-label="Dual relativistic black hole visualization showing RK4 Kerr null geodesic raytraced accretion disk with Bardeen analytical shadow curve overlay on the left and 230 GHz Event Horizon Telescope interferometric visibility amplitude |V(b)| across Earth and space-VLBI baselines on the right"></canvas>
-            </div>
-            <div id="kerr-probe" class="kerr-probe">Hover over the black hole image to inspect screen coordinates (&alpha;, &beta;), Carter constants (&lambda;, &eta;), equatorial crossings n, hit radius r/M, Doppler factor g, and null invariant |H<sub>u</sub>|.</div>
-
-            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Relativistic Summary (booktabs)</h2>
-            <pre id="kerr-latex" class="kerr-pre"></pre>
-            <div id="kerr-sha" class="kerr-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
-
-            <div class="actions">
-              <button type="button" class="btn btn-primary" id="kerr-copy-latex">Copy LaTeX Table</button>
-              <button type="button" class="btn" id="kerr-dl-csv">Download EHT Visibility CSV</button>
-              <button type="button" class="btn" id="kerr-dl-json">Export Verification JSON</button>
-              <a class="btn" href="../diligence.html#receipt-verifier">Verify Certificate &rarr;</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>"""
-
-    _wb_page(
-        "workbench/kerr-shadow-raytracer.html",
-        body,
-        title="Real-Time Kerr Black Hole Geodesic Raytracer & EHT Fringe Interferometer | Periastra Workbench",
-        description="Client-side float64 Boyer-Lindquist Kerr null geodesic RK4 raytracer rendering Doppler-beamed accretion disks, n=1 photon subrings, exact Bardeen critical shadow curves, and 230 GHz EHT visibility spectra.",
         active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,

@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en" data-root-prefix="../" data-search-index="../assets/v3/search-index.json?v=1c144de0">
+<html lang="en" data-root-prefix="../" data-search-index="../assets/v3/search-index.json?v=4f9d5db9">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Kerr black hole shadow raytracer | Periastra Workbench</title>
-  <meta name="description" content="Client-side float64 Boyer-Lindquist Kerr null geodesic RK4 raytracer rendering Doppler-beamed accretion disks, n=1 photon subrings, exact Bardeen critical shadow curves, and 230 GHz EHT visibility spectra.">
+  <meta name="description" content="Client-side float64 Boyer-Lindquist Kerr null geodesic RK4 raytracer implementing Page-Thorne (1974) thin-disk emission, Cunningham redshift g, n &gt;= 1 photon subrings, Bardeen critical curves, and 230 GHz EHT visibility spectra.">
   <meta name="author" content="Swapnil Kumar Singh">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#070606">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Swapnil Kumar Singh">
   <meta property="og:title" content="Kerr black hole shadow raytracer | Periastra Workbench">
-  <meta property="og:description" content="Client-side float64 Boyer-Lindquist Kerr null geodesic RK4 raytracer rendering Doppler-beamed accretion disks, n=1 photon subrings, exact Bardeen critical shadow curves, and 230 GHz EHT visibility spectra.">
+  <meta property="og:description" content="Client-side float64 Boyer-Lindquist Kerr null geodesic RK4 raytracer implementing Page-Thorne (1974) thin-disk emission, Cunningham redshift g, n &gt;= 1 photon subrings, Bardeen critical curves, and 230 GHz EHT visibility spectra.">
   <meta property="og:url" content="https://www.swapnilsingh.co.in/workbench/kerr-shadow-raytracer.html">
   <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
   <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Kerr black hole shadow raytracer | Periastra Workbench">
-  <meta name="twitter:description" content="Client-side float64 Boyer-Lindquist Kerr null geodesic RK4 raytracer rendering Doppler-beamed accretion disks, n=1 photon subrings, exact Bardeen critical shadow curves, and 230 GHz EHT visibility spectra.">
+  <meta name="twitter:description" content="Client-side float64 Boyer-Lindquist Kerr null geodesic RK4 raytracer implementing Page-Thorne (1974) thin-disk emission, Cunningham redshift g, n &gt;= 1 photon subrings, Bardeen critical curves, and 230 GHz EHT visibility spectra.">
   <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
   <link rel="me" href="https://inspirehep.net/authors/2052015">
   <link rel="me" href="https://orcid.org/0000-0003-1317-4563">
@@ -44,8 +44,8 @@
   <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
   <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
   <script defer src="../assets/v3/inspire.js?v=81a2a0b2"></script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Kerr black hole shadow raytracer", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/workbench/kerr-shadow-raytracer.html#software", "name": "Real-Time Kerr Black Hole Geodesic Raytracer, n=1 Photon Subring & EHT Interferometer", "description": "Client-side float64 Boyer-Lindquist Kerr null geodesic RK4 raytracer verifying Bardeen (1973) critical shadow curves, Cunningham Doppler beaming, isolated n>=1 photon subrings, and 230 GHz EHT interferometric visibility fringes.", "url": "https://www.swapnilsingh.co.in/workbench/kerr-shadow-raytracer.html", "applicationCategory": "ScientificApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "1.0.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
-  <script defer src="../assets/v3/tool-kerr-raytracer.js?v=804f11bb"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Kerr black hole shadow raytracer", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/workbench/kerr-shadow-raytracer.html#software", "name": "Kerr black hole shadow raytracer", "description": "Browser float64 Boyer-Lindquist Kerr null geodesic RK4 raytracer implementing Page-Thorne (1974) thin-disk flux with zero-torque ISCO boundary condition, Cunningham (1975) relativistic redshift g, Bardeen (1973) shadow curves, isolated n >= 1 photon subrings, and 230 GHz EHT interferometric visibilities.", "url": "https://www.swapnilsingh.co.in/workbench/kerr-shadow-raytracer.html", "applicationCategory": "ScientificApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "2.0.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
+  <script defer src="../assets/v3/tool-kerr-raytracer.js?v=1e2d00de"></script>
   <style>
     .kerr-wrap { padding: 4.2rem 0 3.5rem; }
     .kerr-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
@@ -70,11 +70,13 @@
       font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .75rem;
     }
     .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
-    .kerr-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
+    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
+    .kerr-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .7rem; }
     @media (max-width: 680px) { .kerr-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .kerr-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
     .kerr-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
     .kerr-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .78rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .kerr-pt-bar { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .62rem; font-family: var(--font-mono); font-size: .68rem; color: var(--ink-2); margin-bottom: .7rem; font-variant-numeric: tabular-nums; }
     .kerr-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .55rem; }
     .kerr-cv-wrap canvas { width: 100%; display: block; cursor: crosshair; }
     .kerr-probe { background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .45rem .62rem; font-family: var(--font-mono); font-size: .67rem; color: var(--ink-2); margin-bottom: .75rem; font-variant-numeric: tabular-nums; }
@@ -96,20 +98,20 @@
   <main id="main">
     <section class="kerr-wrap" data-kerr-tool>
       <div class="wrap">
-        <p class="kerr-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; Offline Workbench</a> &middot; general relativity &middot; boyer&ndash;lindquist KERR geodesic raytracer</p>
+        <p class="kerr-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; Offline Workbench</a> &middot; general relativity &middot; Kerr geodesic raytracer</p>
         <h1 style="margin:0 0 .55rem">Kerr black hole shadow raytracer</h1>
-        <p class="lede" style="max-width:78ch">Client-side <code>float64</code> Mino-time RK4 null geodesic integrator (<code>24,336</code> rays per solve, <code>G = c = M = 1</code>) rendering relativistic Cunningham Doppler-beamed Keplerian plasma, isolated <code>n &ge; 1</code> demagnified photon subrings, exact Bardeen (1973) analytical critical shadow curves, and live 230 GHz Event Horizon Telescope Van Cittert&ndash;Zernike visibility fringes.</p>
+        <p class="lede" style="max-width:78ch">Integrates <code>24,336</code> Boyer&ndash;Lindquist null geodesics in Mino time using browser <code>float64</code> RK4 (<code>G = c = M = 1</code>). Shades equatorial Keplerian emission using the closed-form Page&ndash;Thorne (1974) thin-disk flux vanishing at <code>r_ISCO(a)</code>, Cunningham (1975) gravitational and Doppler redshift <code>g</code>, isolated <code>n &ge; 1</code> photon subrings, Bardeen (1973) critical shadow curves, and 230 GHz EHT visibility fringes.</p>
 
         <div class="kerr-presets" role="group" aria-label="Load astrophysical black hole presets">
-          <button type="button" class="is-active" data-kerr-preset="m87">M87* (a=0.90, &theta;&#8320;=17&deg;)</button>
-          <button type="button" data-kerr-preset="sgra">Sagittarius A* (a=0.94, &theta;&#8320;=52&deg;)</button>
-          <button type="button" data-kerr-preset="thorne_edge">Thorne Maximal Spin (a=0.998, 85&deg;)</button>
-          <button type="button" data-kerr-preset="schwarzschild">Schwarzschild Exact (a=0, 78&deg;)</button>
+          <button type="button" class="is-active" data-kerr-preset="m87">M87* (a = 0.90, &theta;&#8320; = 17&deg;)</button>
+          <button type="button" data-kerr-preset="sgra">Sagittarius A* (a = 0.94, &theta;&#8320; = 52&deg;)</button>
+          <button type="button" data-kerr-preset="thorne_edge">Thorne spin bound (a = 0.998, 85&deg;)</button>
+          <button type="button" data-kerr-preset="schwarzschild">Schwarzschild limit (a = 0, 78&deg;)</button>
         </div>
 
         <div class="kerr-grid">
           <div class="kerr-card">
-            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Spacetime &amp; Observer Parameters</h2>
+            <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Spacetime and observer parameters</h2>
             <div class="kerr-fields">
               <label><span>Dimensionless Spin a/M</span><input id="kerr-spin" type="number" step="0.02" min="0.0" max="0.998" value="0.90"></label>
               <label><span>Inclination &theta;&#8320; (deg)</span><input id="kerr-inc_deg" type="number" step="2" min="4" max="89" value="17"></label>
@@ -117,12 +119,12 @@
               <label><span>Angular Scale &theta;<sub>g</sub> (&mu;as)</span><input id="kerr-theta_g" type="number" step="0.1" min="1.0" max="12.0" value="3.83"></label>
             </div>
             <div class="actions" style="margin-top:1rem">
-              <button type="button" class="btn btn-primary" id="kerr-bardeen-toggle">Bardeen Curve: ON</button>
-              <button type="button" class="btn" id="kerr-pause">Pause Plasma Orbit</button>
+              <button type="button" class="btn btn-primary" id="kerr-bardeen-toggle">Bardeen Curve: on</button>
+              <button type="button" class="btn" id="kerr-right-toggle">Right Plot: EHT |V(b)|</button>
             </div>
             <div class="actions" style="margin-top:.55rem">
+              <button type="button" class="btn" id="kerr-pause">Pause Plasma Orbit</button>
               <button type="button" class="btn" id="kerr-share-url">Copy Shareable URL</button>
-              <button type="button" class="btn" onclick="window.print()">Print / PDF Spec</button>
             </div>
             <div class="actions" style="margin-top:.55rem">
               <a class="btn" href="../quantum-worlds.html">Quantum Worlds Monograph &rarr;</a>
@@ -131,15 +133,16 @@
           </div>
 
           <div class="kerr-card">
-            <span id="kerr-status-pill" class="of-pill is-ok">Boyer&ndash;lindquist NULL geodesics &amp; bardeen curve verified</span>
+            <span id="kerr-status-pill" class="of-pill is-ok">Computing RK4 null geodesics...</span>
             <dl class="kerr-kpis">
-              <div><dt>Horizon r<sub>+</sub> / Prograde r<sub>ISCO</sub></dt><dd id="kerr-out-horiz" style="color:var(--px-ok)">—</dd></div>
-              <div><dt>Bardeen Shadow [&alpha;<sub>min</sub>, &alpha;<sub>max</sub>]</dt><dd id="kerr-out-shadow" style="color:var(--px-ok)">—</dd></div>
-              <div><dt>EHT Shadow Diameter &amp; Shift</dt><dd id="kerr-out-uas">—</dd></div>
-              <div><dt>Doppler Redshift (g<sub>max</sub> / g<sub>min</sub>)</dt><dd id="kerr-out-doppler">—</dd></div>
-              <div><dt>Photon Subring (n &ge; 1) Flux</dt><dd id="kerr-out-ring" style="color:var(--px-ok)">—</dd></div>
-              <div><dt>Max Null Invariant |H<sub>u</sub>|</dt><dd id="kerr-out-inv" style="color:var(--px-ok)">—</dd></div>
+              <div><dt>Horizon r<sub>+</sub> / Prograde r<sub>ISCO</sub></dt><dd id="kerr-out-horiz">1.4359 M / 2.3209 M</dd></div>
+              <div><dt>Bardeen Shadow [&alpha;<sub>min</sub>, &alpha;<sub>max</sub>]</dt><dd id="kerr-out-shadow">[-6.663, +3.720] M</dd></div>
+              <div><dt>EHT Shadow Diameter &amp; Shift</dt><dd id="kerr-out-uas">39.77 &mu;as</dd></div>
+              <div><dt>Redshift g<sub>max</sub> / g<sub>min</sub></dt><dd id="kerr-out-doppler">0.946 / 0.654</dd></div>
+              <div><dt>Photon Subring (n &ge; 1) Flux</dt><dd id="kerr-out-ring">0.0% flux</dd></div>
+              <div><dt>Max Null Invariant |H<sub>u</sub>|</dt><dd id="kerr-out-inv">0.00e+00</dd></div>
             </dl>
+            <div id="kerr-pt-bar" class="kerr-pt-bar">Page&ndash;Thorne (1974): F_PT(r_ISCO) = 0.0000 &middot; &eta;_NT = 15.58% &middot; r_peak = 3.441 M</div>
 
             <div class="kerr-view-row" role="group" aria-label="Select relativistic raytrace decomposition">
               <button type="button" class="is-active" data-kerr-view="full">Full GR Image (n=0+1+2)</button>
@@ -149,25 +152,25 @@
             </div>
 
             <div class="kerr-cv-wrap">
-              <canvas id="kerr-cv" width="720" height="335" role="img" aria-label="Dual relativistic black hole visualization showing RK4 Kerr null geodesic raytraced accretion disk with Bardeen analytical shadow curve overlay on the left and 230 GHz Event Horizon Telescope interferometric visibility amplitude |V(b)| across Earth and space-VLBI baselines on the right"></canvas>
+              <canvas id="kerr-cv" width="720" height="335" role="img" aria-label="Dual relativistic black hole figure showing RK4 Kerr null geodesic raytraced Page-Thorne accretion disk with Bardeen critical curve on the left and 230 GHz EHT visibility or radial Page-Thorne flux on the right"></canvas>
             </div>
-            <div id="kerr-probe" class="kerr-probe">Hover over the black hole image to inspect screen coordinates (&alpha;, &beta;), Carter constants (&lambda;, &eta;), equatorial crossings n, hit radius r/M, Doppler factor g, and null invariant |H<sub>u</sub>|.</div>
+            <div id="kerr-probe" class="kerr-probe">Hover over the black hole image to inspect screen coordinates (&alpha;, &beta;), Carter constants (&lambda;, &eta;), equatorial crossings n, hit radius r/M, redshift factor g, Page&ndash;Thorne flux F_PT, and null invariant |H_u|.</div>
 
-            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">Publication-Ready LaTeX Relativistic Summary (booktabs)</h2>
-            <pre id="kerr-latex" class="kerr-pre"></pre>
-            <div id="kerr-sha" class="kerr-sha">WebCrypto SHA-256 Verification Certificate: computing...</div>
+            <h2 style="font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--px-accent-soft);margin:0 0 .4rem">LaTeX relativistic observables summary</h2>
+            <pre id="kerr-latex" class="kerr-pre">Computes in browser...</pre>
+            <div id="kerr-sha" class="kerr-sha">WebCrypto SHA-256 checksum digest: awaiting calculation...</div>
 
             <div class="actions">
               <button type="button" class="btn btn-primary" id="kerr-copy-latex">Copy LaTeX Table</button>
-              <button type="button" class="btn" id="kerr-dl-csv">Download EHT Visibility CSV</button>
-              <button type="button" class="btn" id="kerr-dl-json">Export Verification JSON</button>
-              <a class="btn" href="../diligence.html#receipt-verifier">Verify Certificate &rarr;</a>
+              <button type="button" class="btn" id="kerr-dl-csv">Download Visibility CSV</button>
+              <button type="button" class="btn" id="kerr-dl-json">Export Summary JSON</button>
+              <a class="btn" href="../diligence.html#receipt-verifier">Check Digest Receipt &rarr;</a>
             </div>
           </div>
         </div>
       </div>
     </section>
-    <section class="wrap" style="padding:0 0 2.5rem" aria-labelledby="assumptions-h"><div style="border-top:1px solid var(--px-line);padding-top:1.25rem;max-width:74ch"><h2 id="assumptions-h" style="font-size:1rem;margin:0 0 .45rem;color:var(--px-ink)">Assumptions and limits</h2><p style="font-size:.88rem;line-height:1.62;color:var(--ink-2);margin:0">Integrates vacuum Boyer-Lindquist null geodesics in Mino time using fixed-step RK4 on a low-resolution browser pixel grid with a thin equatorial disk and an illustrative power-law emissivity profile. Omits full GRMHD radiative transfer, synchrotron polarization, and optically thick scattering.</p></div></section>
+    <section class="wrap" style="padding:0 0 2.5rem" aria-labelledby="assumptions-h"><div style="border-top:1px solid var(--px-line);padding-top:1.25rem;max-width:74ch"><h2 id="assumptions-h" style="font-size:1rem;margin:0 0 .45rem;color:var(--px-ink)">Assumptions and limits</h2><p style="font-size:.88rem;line-height:1.62;color:var(--ink-2);margin:0">Integrates vacuum Boyer–Lindquist null geodesics in Mino time using fixed-step RK4 on a 156 x 156 browser grid (24,336 rays, G = c = M = 1) with an optically thin equatorial Keplerian disk outside the Bardeen–Press–Teukolsky ISCO radius r_ISCO(a). Uses the closed-form Page–Thorne (1974) radiative flux F_PT(r) with zero torque at r_ISCO, Cunningham (1975) gravitational and Doppler redshift g = 1 / [u^t (1 - lambda Omega_K)], and bolometric Liouville beaming I_obs proportional to g^4 F_PT(r). Omits emission from the plunging region r &lt; r_ISCO, non-thermal electrons, optical-depth self-absorption, magnetic turbulence, and synchrotron polarization.</p></div></section>
   </main>
   <footer class="site-footer" id="contact">
     <div class="wrap top">
