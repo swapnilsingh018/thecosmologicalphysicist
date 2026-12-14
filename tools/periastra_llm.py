@@ -47,18 +47,25 @@ SECRET_KEYS = (
 )
 
 DEFAULT_MODELS = {
-    "gemini": "gemini-2.5-flash",
+    "gemini": "gemini-3.5-flash-lite",
     "groq": "llama-3.3-70b-versatile",
     "openrouter": "meta-llama/llama-3.3-70b-instruct:free",
     "ollama": "qwen2.5:7b",
 }
 
+GEMINI_FALLBACK_MODELS = (
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-flash-latest",
+)
+
 PROVIDER_CATALOG: list[dict[str, str]] = [
     {
         "id": "gemini",
-        "name": "Google AI Studio (Gemini 2.5 Flash)",
+        "name": "Google AI Studio (Gemini 3.5 Flash-Lite)",
         "secret_key": "GEMINI_API_KEY",
-        "free_tier": "No card · ~500 req/day · 1M context · EEA/Italy non-training",
+        "free_tier": "No card · Free tier · 1M context · EEA/Italy non-training",
         "signup_url": "https://aistudio.google.com/apikey",
         "kind": "llm",
     },
@@ -259,19 +266,27 @@ def _http_post_json(url: str, payload: dict[str, Any], headers: dict[str, str], 
 
 
 def _call_gemini(api_key: str, system_prompt: str, user_prompt: str, model: str, max_tokens: int) -> str:
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(model)}:generateContent?key={urllib.parse.quote(api_key)}"
-    payload = {
-        "system_instruction": {"parts": [{"text": system_prompt}]},
-        "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
-        "generationConfig": {"temperature": 0.35, "maxOutputTokens": max_tokens},
-    }
-    data = _http_post_json(url, payload, headers={})
-    cands = data.get("candidates") or []
-    parts = ((cands[0].get("content") or {}).get("parts") or []) if cands else []
-    text = "".join(str(p.get("text", "")) for p in parts).strip()
-    if not text:
-        raise RuntimeError(f"Empty Gemini response: {str(data)[:180]}")
-    return text
+    models_to_try = [model] + [m for m in GEMINI_FALLBACK_MODELS if m != model]
+    last_exc: Exception | None = None
+    for m in models_to_try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(m)}:generateContent?key={urllib.parse.quote(api_key)}"
+        payload = {
+            "system_instruction": {"parts": [{"text": system_prompt}]},
+            "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
+            "generationConfig": {"temperature": 0.35, "maxOutputTokens": max_tokens},
+        }
+        try:
+            data = _http_post_json(url, payload, headers={})
+            cands = data.get("candidates") or []
+            parts = ((cands[0].get("content") or {}).get("parts") or []) if cands else []
+            text = "".join(str(p.get("text", "")) for p in parts if not p.get("thought")).strip()
+            if not text:
+                raise RuntimeError(f"Empty Gemini response on {m}: {str(data)[:180]}")
+            return text
+        except Exception as exc:
+            last_exc = exc
+            continue
+    raise last_exc if last_exc else RuntimeError("All Gemini fallback models failed")
 
 
 def _call_openai_compat(base_url: str, api_key: str, system_prompt: str, user_prompt: str, model: str, max_tokens: int, extra_headers: dict[str, str] | None = None) -> str:
@@ -438,7 +453,7 @@ DEEP_TECH_SYSTEM_PROMPT = (
     "- Focus on high-value Paid Technical Feasibility Studies / Proofs of Value (€5k-€45k) or high-rate Scientific RLVR engagements ($100-$250/hr), NEVER begging for a job.\n"
     "- Cite concrete equations, conservation residuals, GCI tolerances, or HackBench numbers from Swapnil's verified proof catalog.\n"
     "- Strictly NO exclamation marks, NO emojis, NO marketing hype words (revolutionary, cutting-edge, seamless, leverage, robust, world-class, unlock, frontier).\n"
-    "- Always uphold CoolOps honesty: PHYSICAL_FACILITY_VALIDATED = False, READ_ONLY_ADVISORY default.\n"
+    "- ONLY when discussing Periastra CoolOps, note in plain prose that it is pre-hardware read-only advisory (not yet facility-validated); never print raw boolean flags in unrelated emails.\n"
 )
 
 
