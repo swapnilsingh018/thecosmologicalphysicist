@@ -610,7 +610,7 @@ def render_dashboard_html(state: dict[str, Any]) -> str:
         btn.type = 'button';
         btn.className = 'agent-btn';
         btn.innerHTML = `<span>${{a.title}}</span><span class="status-tag st-${{a.status}}">${{a.status}}</span>`;
-        btn.onclick = () => openModal(a.file, a.content, `Wave ${{a.wave}} · Trigger: ${{a.trigger}} · Sign-off: ${{a.approval_required ? 'Required' : 'Auto-log'}}`);
+        btn.onclick = () => openModal(a.file, a.content, `Node: ${{a.runs_on || 'Laptop A'}} · Wave ${{a.wave}} · Trigger: ${{a.trigger}} · Sign-off: ${{a.approval_required ? 'Required' : 'Auto-log'}}`);
         list.appendChild(btn);
       }}
       return el;
@@ -703,8 +703,8 @@ def render_dashboard_html(state: dict[str, Any]) -> str:
             fill: item.status === 'active' ? hub.color : '#1b2234',
             stroke: hub.color, 'stroke-width': 1.3
           }}));
-          lg.addEventListener('mouseenter', () => {{ $('svg-hover').textContent = `${{item.file}} — ${{item.title}} (${{item.status}})`; }});
-          lg.addEventListener('click', () => openModal(item.file, item.content, `Cluster: ${{item.cluster}} · Status: ${{item.status}} · Trigger: ${{item.trigger}}`));
+          lg.addEventListener('mouseenter', () => {{ $('svg-hover').textContent = `${{item.file}} — ${{item.title}} [${{item.runs_on || 'Shared'}} · ${{item.status}}]`; }});
+          lg.addEventListener('click', () => openModal(item.file, item.content, `Node: ${{item.runs_on || 'Shared KB'}} · Cluster: ${{item.cluster}} · Status: ${{item.status}} · Trigger: ${{item.trigger}}`));
           svg.appendChild(lg);
         }});
 
@@ -759,7 +759,7 @@ def render_dashboard_html(state: dict[str, Any]) -> str:
     $('log-list').innerHTML = STATE.agent_log.map(l => `
       <div class="log-row">
         <span class="log-ts">${{(l.timestamp || '').slice(11, 19)}}</span>
-        <span class="log-agent">${{l.agent_id}}</span>
+        <span class="log-agent">${{l.agent_id}}${{l.node ? ' · ' + l.node.replace('laptop_', '') : ''}}</span>
         <span class="log-msg">${{l.summary}}</span>
         <span class="status-tag st-${{l.status}}">${{l.status.replace(/_/g, ' ')}}</span>
       </div>

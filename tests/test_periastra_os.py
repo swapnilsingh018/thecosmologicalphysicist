@@ -61,6 +61,19 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             self.assertEqual(logs[0]["agent_id"], "visa-hour-cap-guard")
             self.assertEqual(logs[0]["status"], "waiting_for_you")
 
+    def test_per_node_logs_merge_without_conflicts_and_assign_nodes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.append_agent_log(ops_dir, "peer-note-drafter", "02-peer-outreach", "Drafted note", node_id="laptop_a_win")
+            periastra_os.append_agent_log(ops_dir, "openfoam-gci-automator", "05-delivery-ops", "Ran GCI", node_id="laptop_b_macos")
+            merged = periastra_os.read_agent_log(ops_dir, limit=10)
+            self.assertEqual(len(merged), 2)
+            nodes = {m["node"] for m in merged}
+            self.assertEqual(nodes, {"laptop_a_win", "laptop_b_macos"})
+            self.assertEqual(periastra_os.resolve_agent_node("06-proof-engine", "hourly-website-autopilot"), "Laptop B (macOS)")
+            self.assertEqual(periastra_os.resolve_agent_node("01-signal-radar", "fit-and-tier-scorer"), "Laptop A (Windows)")
+            self.assertEqual(periastra_os.resolve_agent_node("06-proof-engine", "weekly-inspire-arxiv-sync"), "GitHub Cloud")
+
 
 if __name__ == "__main__":
     unittest.main()

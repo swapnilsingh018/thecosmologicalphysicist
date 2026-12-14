@@ -281,9 +281,41 @@ def _default_hours_state() -> dict[str, Any]:
     }
 
 
+NODE_ASSIGNMENTS: dict[str, str] = {
+    "01-signal-radar": "Laptop A (Windows)",
+    "02-peer-outreach": "Laptop A (Windows)",
+    "03-scoping-deals": "Laptop A (Windows)",
+    "04-technical-authority": "Laptop A (Windows)",
+    "05-delivery-ops": "Laptop B (macOS)",
+    "06-proof-engine": "Laptop B (macOS) + GitHub CI",
+    "07-back-office-compliance": "Laptop A (Windows)",
+    "knowledge": "Both Laptops (Synced KB)",
+}
+
+AGENT_NODE_OVERRIDES: dict[str, str] = {
+    "micro-demo-generator": "Laptop B (macOS)",
+    "intake-webhook-triage": "Cloudflare -> Laptop A",
+    "publishing-scheduler": "Zapier Cloud",
+    "friday-status-memo": "Laptop A + B",
+    "case-study-and-referral": "Laptop A (Windows)",
+    "hourly-website-autopilot": "Laptop B (macOS)",
+    "weekly-inspire-arxiv-sync": "GitHub Cloud",
+    "pypi-drift-sentinel": "GitHub Cloud / Laptop A",
+    "cv-auto-exporter": "Laptop A (Windows)",
+    "ci-verification-guard": "GitHub Cloud",
+    "compute-expense-splitter": "Laptop A + B",
+}
+
+
+def resolve_agent_node(cluster_id: str, agent_id: str) -> str:
+    return AGENT_NODE_OVERRIDES.get(agent_id, NODE_ASSIGNMENTS.get(cluster_id, "Laptop A (Windows)"))
+
+
 def _default_connections() -> list[dict[str, Any]]:
     return [
-        {"id": "github", "name": "GitHub CI & Pages", "category": "Code & Proof", "status": "connected", "detail": "Hourly autopilot + weekly-sync.yml live"},
+        {"id": "laptop_a", "name": "Laptop A (Windows · Command)", "category": "Node", "status": "connected", "detail": "GTM, Scoping, Branding, Back-Office & Human Sign-Off"},
+        {"id": "laptop_b", "name": "Laptop B (macOS · Compute)", "category": "Node", "status": "plugin_ready", "detail": "Run tools/node_kit/setup_laptop_b_macos.sh + Tailscale SSH"},
+        {"id": "github", "name": "GitHub CI & Pages", "category": "Code & Proof", "status": "connected", "detail": "static.yml (211 tests) + weekly-sync.yml live"},
         {"id": "pypi", "name": "PyPI Registry", "category": "Packages", "status": "connected", "detail": "periastra-rlvr & periastra-coolops live"},
         {"id": "inspire", "name": "INSPIRE-HEP API", "category": "Research", "status": "connected", "detail": "Author 2052015 citation & paper sync"},
         {"id": "sqlite", "name": "Local Ops DB & Style Gate", "category": "Core OS", "status": "connected", "detail": "ops/pipeline.db + style_banned.txt"},
@@ -296,6 +328,10 @@ def _default_connections() -> list[dict[str, Any]]:
     ]
 
 
+def detect_node_id() -> str:
+    return "laptop_b_macos" if sys.platform == "darwin" else "laptop_a_win"
+
+
 def append_agent_log(
     ops_dir: pathlib.Path,
     agent_id: str,
@@ -303,11 +339,14 @@ def append_agent_log(
     summary: str,
     status: str = "done",
     artifact_path: str = "",
+    node_id: str | None = None,
 ) -> dict[str, Any]:
     ops_dir.mkdir(parents=True, exist_ok=True)
-    log_file = ops_dir / "agent_log.jsonl"
+    nid = node_id or detect_node_id()
+    log_file = ops_dir / f"agent_log_{nid}.jsonl"
     entry = {
         "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "node": nid,
         "agent_id": agent_id,
         "cluster": cluster,
         "summary": summary,
@@ -320,18 +359,20 @@ def append_agent_log(
 
 
 def read_agent_log(ops_dir: pathlib.Path, limit: int = 40) -> list[dict[str, Any]]:
-    log_file = ops_dir / "agent_log.jsonl"
-    if not log_file.exists():
-        return []
+    files = sorted(ops_dir.glob("agent_log*.jsonl"))
     rows: list[dict[str, Any]] = []
-    for line in log_file.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
-        if not line:
+    for log_file in files:
+        if not log_file.exists():
             continue
-        try:
-            rows.append(json.loads(line))
-        except json.JSONDecodeError:
-            continue
+        for line in log_file.read_text(encoding="utf-8").splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            try:
+                rows.append(json.loads(line))
+            except json.JSONDecodeError:
+                continue
+    rows.sort(key=lambda r: r.get("timestamp", ""))
     return list(reversed(rows[-limit:]))
 
 
@@ -398,12 +439,14 @@ def compute_hours_summary(data: dict[str, Any], today: dt.date | None = None) ->
 def _render_agent_markdown(cluster: dict[str, Any], agent: tuple[Any, ...]) -> str:
     aid, title, wave, status, trigger, tools, needs_yes, mission = agent
     tools_yaml = ", ".join(tools)
+    node = resolve_agent_node(cluster["id"], aid)
     return "\n".join(
         [
             "---",
             f"id: {aid}",
             f"title: {title}",
             f"cluster: {cluster['id']}",
+            f"runs_on: {node}",
             f"wave: {wave}",
             f"status: {status}",
             f"trigger: {trigger}",
@@ -413,6 +456,8 @@ def _render_agent_markdown(cluster: dict[str, Any], agent: tuple[Any, ...]) -> s
             "---",
             "",
             f"# {title}",
+            "",
+            f"**Assigned Node:** `{node}`",
             "",
             "## Mission",
             mission,
@@ -424,7 +469,7 @@ def _render_agent_markdown(cluster: dict[str, Any], agent: tuple[Any, ...]) -> s
             f"- Human sign-off required before external action: **{'Yes (queues into Needs Your Yes)' if needs_yes else 'No (logs directly to Agent Log)'}**.",
             "",
             "## Outputs",
-            "- Appends structured run receipt to `ops/agent_log.jsonl`.",
+            "- Appends structured run receipt to per-node `ops/agent_log_<node>.jsonl` (conflict-free across Laptop A and Laptop B).",
             "- Updates `ops/pipeline.db` and refreshes `ops/dashboard.html`.",
             "",
         ]
@@ -613,6 +658,7 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
                 "file": f"{c['id']}/{aid}.md",
                 "title": title,
                 "cluster": c["id"],
+                "runs_on": resolve_agent_node(c["id"], aid),
                 "wave": wave,
                 "status": status,
                 "trigger": trigger,
