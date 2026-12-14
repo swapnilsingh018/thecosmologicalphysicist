@@ -69,7 +69,8 @@
       if (step % stride === 0) series.push({ t: t, T: T, I: I });
       if (step === nSteps) break;
 
-      var iNext = t < tDetS ? p.i0 : p.i0 * Math.exp(-(t - tDetS) / tauDump);
+      var tNext = t + dt;
+      var iNext = tNext < tDetS ? p.i0 : p.i0 * Math.exp(-(tNext - tDetS) / tauDump);
       var iMid = (t + 0.5 * dt) < tDetS ? p.i0 : p.i0 * Math.exp(-(t + 0.5 * dt - tDetS) / tauDump);
 
       // RK4 on hot-spot adiabatic temperature
