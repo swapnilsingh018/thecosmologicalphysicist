@@ -25,6 +25,7 @@ from site_pkg.pages_studio import (
     build_tool_openfoam_log, build_tool_pinn_checker, build_tool_pipe_network, build_tool_psychrometric, build_tool_pue_water_tco,
     build_tool_pump_curve_vfd, build_tool_rlvr_auditor, build_tool_schrodinger_splitstep, build_tool_shock_tube, build_tool_stefan_pcm, build_tool_thermal_tim, build_workbench,
 )
+from site_pkg.tools.cosmo_tensions import build_tool_cosmo_tensions
 from site_pkg.tools.hbm4_thermal import build_tool_hbm4_thermal
 from site_pkg.tools.hts_quench import build_tool_hts_quench
 from site_pkg.tools.neural_pde_ood import build_tool_neural_pde_ood
@@ -77,6 +78,7 @@ def main():
     build_tool_kerr_raytracer()
     build_tool_hbm4_bifurcation()
     build_tool_neural_pde_ood()
+    build_tool_cosmo_tensions()
     build_diligence()
     build_lawbench()
     build_coolops()
