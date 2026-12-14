@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>20 T REBCO HTS magnet quench simulator | Periastra Workbench</title>
-  <meta name="description" content="Free zero-upload float64 RK4 cryogenic HTS fusion magnet quench simulator with NIST copper magnetoresistance, Debye heat capacity, MIITS integral, and CSV/JSON waveform export.">
+  <meta name="description" content="Free float64 1D nonlinear HTS quench PDE solver computing normal-zone propagation velocity against the Wilson adiabatic formula, hot-spot temperature, and MIITS.">
   <meta name="author" content="Swapnil Kumar Singh">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#070606">
@@ -14,7 +14,7 @@
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Swapnil Kumar Singh">
   <meta property="og:title" content="20 T REBCO HTS magnet quench simulator | Periastra Workbench">
-  <meta property="og:description" content="Free zero-upload float64 RK4 cryogenic HTS fusion magnet quench simulator with NIST copper magnetoresistance, Debye heat capacity, MIITS integral, and CSV/JSON waveform export.">
+  <meta property="og:description" content="Free float64 1D nonlinear HTS quench PDE solver computing normal-zone propagation velocity against the Wilson adiabatic formula, hot-spot temperature, and MIITS.">
   <meta property="og:url" content="https://www.swapnilsingh.co.in/workbench/hts-quench.html">
   <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
   <meta property="og:image:width" content="1200">
@@ -23,7 +23,7 @@
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="20 T REBCO HTS magnet quench simulator | Periastra Workbench">
-  <meta name="twitter:description" content="Free zero-upload float64 RK4 cryogenic HTS fusion magnet quench simulator with NIST copper magnetoresistance, Debye heat capacity, MIITS integral, and CSV/JSON waveform export.">
+  <meta name="twitter:description" content="Free float64 1D nonlinear HTS quench PDE solver computing normal-zone propagation velocity against the Wilson adiabatic formula, hot-spot temperature, and MIITS.">
   <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
   <link rel="me" href="https://inspirehep.net/authors/2052015">
   <link rel="me" href="https://orcid.org/0000-0003-1317-4563">
@@ -44,8 +44,8 @@
   <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
   <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
   <script defer src="../assets/v3/inspire.js?v=81a2a0b2"></script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "20 T REBCO HTS magnet quench simulator", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/workbench/hts-quench.html#software", "name": "20 T REBCO HTS Fusion Magnet Quench & Hot-Spot MIITS Simulator", "description": "Free browser float64 RK4 cryogenic quench simulator with NIST copper resistivity ρ_Cu(T, RRR, B), Debye-Einstein heat capacity, dump-resistor circuit, MIITS integral, and CSV/JSON export.", "url": "https://www.swapnilsingh.co.in/workbench/hts-quench.html", "applicationCategory": "EngineeringApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "1.0.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
-  <script defer src="../assets/v3/tool-hts-quench.js?v=2a3fda61"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "20 T REBCO HTS magnet quench simulator", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/workbench/hts-quench.html#software", "name": "20 T REBCO HTS magnet quench simulator", "description": "Browser float64 1D nonlinear HTS quench PDE solver computing normal-zone propagation velocity against the Wilson adiabatic NZP formula, hot-spot temperature, MIITS, and discrete enthalpy closure.", "url": "https://www.swapnilsingh.co.in/workbench/hts-quench.html", "applicationCategory": "EngineeringApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "2.0.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
+  <script defer src="../assets/v3/tool-hts-quench.js?v=5818e3f5"></script>
   <style>
     .hq-wrap { padding: 4.2rem 0 3.5rem; }
     .hq-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
@@ -55,7 +55,7 @@
       color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
     }
     .hq-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
-    .hq-grid { display: grid; grid-template-columns: minmax(0, 345px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    .hq-grid { display: grid; grid-template-columns: minmax(0, 355px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
     @media (max-width: 920px) { .hq-grid { grid-template-columns: minmax(0, 1fr); } }
     .hq-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .hq-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .62rem .72rem; }
@@ -93,9 +93,9 @@
   <main id="main">
     <section class="hq-wrap" data-hts-tool>
       <div class="wrap">
-        <p class="hq-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · fusion magnetics · cryogenic quench RK4</p>
+        <p class="hq-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · fusion magnetics · 1D nonlinear quench PDE</p>
         <h1 style="margin:0 0 .55rem">20 T REBCO HTS magnet quench simulator</h1>
-        <p class="lede" style="max-width:74ch">4th-order Runge–Kutta (<code>dt = 5 ms</code>) adiabatic hot-spot integrator for copper-stabilized REBCO high-field fusion coils. Couples <strong>Bloch–Gr&uuml;neisen + Kohler magnetoresistance <code>&rho;_Cu(T, RRR, B)</code></strong> with Debye–Einstein cryogenic heat capacity, detection/breaker delay <code>t_det</code>, and external dump resistor <code>R_dump</code> to certify hot-spot temperature and MIITS.</p>
+        <p class="lede" style="max-width:74ch">Implicit finite-volume 1D nonlinear quench PDE solver coupling <strong>Bloch–Gr&uuml;neisen + Kohler resistivity <code>&rho;_Cu(T, RRR, B)</code></strong>, Wiedemann–Franz conductivity <code>k_Cu(T)</code>, Debye heat capacity <code>C_v(T)</code>, and linear current sharing across <code>[T_cs, T_c]</code>. Tracks the propagating normal zone <code>x_nz(t)</code> and compares numerical <code>v_NZP</code> against Wilson's adiabatic formula alongside the 0D MIITS limit.</p>
 
         <div class="hq-presets" role="group" aria-label="Load HTS fusion magnet quench design presets">
           <button type="button" class="is-active" data-hts-preset="compact_tf">20 T Compact Tokamak TF (24 kA)</button>
@@ -106,13 +106,15 @@
 
         <div class="hq-grid">
           <div class="hq-card">
-            <h2 style="font-size:1rem;margin:0 0 .85rem;color:var(--px-ink)">Coil &amp; Dump-Circuit Parameters</h2>
+            <h2 style="font-size:1rem;margin:0 0 .85rem;color:var(--px-ink)">Coil, conductor, and dump parameters</h2>
             <div class="hq-fields">
               <label>Operating I_0 (A)<input id="hts-i0" type="number" step="500" min="1000" max="80000" value="24000"></label>
               <label>Cu Stabilizer A_Cu (mm²)<input id="hts-acu" type="number" step="5" min="20" max="800" value="260"></label>
               <label>Copper RRR<input id="hts-rrr" type="number" step="10" min="20" max="400" value="100"></label>
               <label>Peak Field B (T)<input id="hts-b" type="number" step="1" min="0" max="30" value="20"></label>
               <label>Bath Temp T_op (K)<input id="hts-top" type="number" step="1" min="4.2" max="50" value="20"></label>
+              <label>Current-Sharing T_cs (K)<input id="hts-tcs" type="number" step="1" min="10" max="75" value="32"></label>
+              <label>Critical Temp T_c (K)<input id="hts-tc" type="number" step="1" min="18" max="92" value="50"></label>
               <label>Inductance L (H)<input id="hts-l" type="number" step="0.02" min="0.02" max="5" value="0.28"></label>
               <label>Dump Resistor R_d (&Omega;)<input id="hts-rdump" type="number" step="0.005" min="0.005" max="0.5" value="0.12"></label>
               <label>Detection Delay t_det (ms)<input id="hts-tdet" type="number" step="10" min="5" max="600" value="100"></label>
@@ -128,24 +130,24 @@
           </div>
 
           <div class="hq-card">
-            <div id="hts-badge" class="of-pill is-ok">SAFE magnet DUMP</div>
+            <div id="hts-badge" class="of-pill is-ok">Safe magnet dump</div>
             <dl class="hq-kpis">
-              <div><dt>Peak Hot-Spot T_hot</dt><dd id="hts-out-thot">—</dd></div>
-              <div><dt>Quench Load (MIITS)</dt><dd id="hts-out-miits">—</dd></div>
-              <div><dt>Peak Dump Voltage</dt><dd id="hts-out-vdump">—</dd></div>
-              <div><dt>Stored Energy E_mag</dt><dd id="hts-out-energy">—</dd></div>
-              <div><dt>Dump Constant &tau; = L/R</dt><dd id="hts-out-tau">—</dd></div>
-              <div><dt>Cu Current Density J</dt><dd id="hts-out-jcu">—</dd></div>
+              <div><dt>Peak Hot-Spot T_hot (1D / 0D)</dt><dd id="hts-out-thot">—</dd></div>
+              <div><dt>Measured NZP Speed v_NZP</dt><dd id="hts-out-vnzp">—</dd></div>
+              <div><dt>Wilson Adiabatic v_ad</dt><dd id="hts-out-vad">—</dd></div>
+              <div><dt>Normal Zone 2·x_nz / V_nz</dt><dd id="hts-out-nz">—</dd></div>
+              <div><dt>Quench Load / Dump V</dt><dd id="hts-out-miits">—</dd></div>
+              <div><dt>1D Enthalpy Residual</dt><dd id="hts-out-cons">—</dd></div>
             </dl>
             <div class="hq-cv-wrap">
-              <canvas id="hts-cv" width="640" height="275" aria-label="HTS fusion magnet quench transient plotting hot-spot temperature in Kelvin and coil current decay in kiloamperes"></canvas>
+              <canvas id="hts-cv" width="640" height="300" aria-label="1D HTS quench spatial temperature profiles T(x,t) and normal-zone propagation front trajectory x_nz(t)"></canvas>
             </div>
-            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">Physics · Adiabatic worst-case hot-spot integral C_v(T) dT/dt = J_Cu(t)² ρ_Cu(T, RRR, B) integrated via 4th-order Runge–Kutta in browser float64.</p>
+            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">PDE · C_v(T) ∂T/∂t = ∂/∂x(k_Cu(T) ∂T/∂x) + J(t)² ρ_Cu(T, RRR, B) f_n(T) solved via implicit harmonic-conductivity FVM (Thomas tridiagonal) with Wiedemann–Franz L_0 = 2.443×10⁻⁸ W·Ω/K².</p>
           </div>
         </div>
       </div>
     </section>
-    <section class="wrap" style="padding:0 0 2.5rem" aria-labelledby="assumptions-h"><div style="border-top:1px solid var(--px-line);padding-top:1.25rem;max-width:74ch"><h2 id="assumptions-h" style="font-size:1rem;margin:0 0 .45rem;color:var(--px-ink)">Assumptions and limits</h2><p style="font-size:.88rem;line-height:1.62;color:var(--ink-2);margin:0">Integrates a 0D adiabatic hot-spot energy balance with NIST copper magnetoresistance and Debye heat capacity during an L/R dump. Omits 1D/3D normal-zone propagation, helium cryogen boiling heat transfer, and inter-turn inductive coupling.</p></div></section>
+    <section class="wrap" style="padding:0 0 2.5rem" aria-labelledby="assumptions-h"><div style="border-top:1px solid var(--px-line);padding-top:1.25rem;max-width:74ch"><h2 id="assumptions-h" style="font-size:1rem;margin:0 0 .45rem;color:var(--px-ink)">Assumptions and limits</h2><p style="font-size:.88rem;line-height:1.62;color:var(--ink-2);margin:0">Solves a 1D adiabatic nonlinear heat equation along a copper-stabilized REBCO tape with Bloch-Gruneisen/Kohler copper resistivity, Wiedemann-Franz thermal conductivity, Debye heat capacity, and linear current sharing between T_cs and T_c during an L/R dump. Omits radial turn-to-turn thermal diffusion, helium cryogen boiling heat transfer, and inductive coupling between pancake coils.</p></div></section>
   </main>
   <footer class="site-footer" id="contact">
     <div class="wrap top">

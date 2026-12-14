@@ -35,7 +35,8 @@ Rules for the autopilot are in its prompt. This file is edited only by Swapnil. 
 
 ## Queue (after all priority fixes are ticked; alternate: upgrade an existing tool, then add a new one)
 
-- [ ] **#54** HTS quench v2: 1D nonlinear quench equation with normal-zone propagation velocity. Reference: the adiabatic NZP formula.
+- [x] **#54** HTS quench v2: 1D nonlinear quench equation with normal-zone propagation velocity. Reference: the adiabatic NZP formula.
+  - Result (2026-12-14): Moved builder into `tools/site_pkg/tools/hts_quench.py`, upgraded `assets/v3/tool-hts-quench.js` to an implicit harmonic-conductivity FVM 1D nonlinear quench PDE with Wiedemann–Franz conductivity and Wilson adiabatic NZP comparison, and verified traveling-wave speed within 0.63% of exact Wilson `v_ad` and 1D enthalpy closure < 1e-3 in `tests/workbench/test_hts_quench.py`.
 - [ ] **#49** HBM4 stack thermal runaway: pseudo-arclength continuation of the fold. Reference: an analytic fold of a lumped model.
 - [ ] **#50** Neural PDE surrogates out of distribution, with and without a finite-volume conservation projection.
 - [ ] **#51** Cosmological tensions (H₀, S₈, w₀–wₐ): FLRW distances and a Metropolis–Hastings posterior. Reference: ΛCDM distances against astropy-style closed forms.

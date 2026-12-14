@@ -610,8 +610,8 @@ def build_workbench():
          "Solves the coupled vertical K-tier HBM4 thermal network with Arrhenius leakage + JEDEC 2^(ΔT/10) refresh feedback, locates the Saddle-Node Thermal Runaway Fold Q_crit via continuation, and plots vertical tier profiles.",
          "Saddle-Node Fold Q_crit · JEDEC 2^(ΔT/10) · Shareable URL"),
         ("Fusion & cryogenics", "20 T REBCO HTS magnet quench simulator", "workbench/hts-quench.html",
-         "Float64 RK4 cryogenic quench integrator with NIST copper resistivity ρ_Cu(T, RRR, B), Debye–Einstein specific heat, detection delay, and dump-resistor circuit — computes T_hot (K), MIITS, V_dump, and burnout margin.",
-         "RK4 5ms · NIST ρ_Cu(T,B) · CSV & JSON Waveform Export"),
+         "1D nonlinear quench PDE solver coupling Bloch–Grüneisen/Kohler resistivity, Wiedemann–Franz conductivity, Debye heat capacity, and linear current sharing to track normal-zone propagation velocity v_NZP against Wilson's adiabatic formula.",
+         "1D Quench PDE · Wilson v_NZP · CSV & JSON Export"),
         ("Automotive · EV battery", "EV 21700 4C fast-charge thermal simulator", "workbench/ev-4c-runaway.html",
          "Coupled ECM R0(T, SOC) + First-Law cell thermal balance + Hatchard/Kim Arrhenius SEI exothermic decomposition ODE — computes 10→80% charge time, peak T_cell, max dT/dt, thermal derating vs. runaway onset, and CSV/JSON exports.",
          "ECM + Arrhenius SEI · Thermal Derating · CSV & JSON"),
@@ -2427,123 +2427,6 @@ def build_tool_hbm4_thermal():
         body,
         title="16-Hi / 32-Hi HBM4 Coupled Thermal Runaway Solver | Periastra Workbench",
         description="Free browser float64 3D-HBM4 thermal-refresh continuation solver finding the exact Saddle-Node Thermal Runaway Fold Q_crit under Arrhenius leakage and JEDEC 2^(ΔT/10) refresh feedback.",
-        active="workbench",
-        og_image="assets/og-periastra.png",
-        extra=extra,
-    )
-
-
-def build_tool_hts_quench():
-    extra = (
-        ld_graph(
-            website=True,
-            org=True,
-            software=[{
-                "name": "20 T REBCO HTS Fusion Magnet Quench & Hot-Spot MIITS Simulator",
-                "path": "workbench/hts-quench.html",
-                "version": "1.0.0",
-                "category": "EngineeringApplication",
-                "description": "Free browser float64 RK4 cryogenic quench simulator with NIST copper resistivity ρ_Cu(T, RRR, B), Debye-Einstein heat capacity, dump-resistor circuit, MIITS integral, and CSV/JSON export.",
-                "languages": ["JavaScript"],
-            }],
-        )
-        + f'\n  <script defer src="../assets/v3/tool-hts-quench.js?v={v("assets/v3/tool-hts-quench.js")}"></script>'
-        + """
-  <style>
-    .hq-wrap { padding: 4.2rem 0 3.5rem; }
-    .hq-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
-    .hq-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
-    .hq-presets button {
-      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
-      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
-    }
-    .hq-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
-    .hq-grid { display: grid; grid-template-columns: minmax(0, 345px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
-    @media (max-width: 920px) { .hq-grid { grid-template-columns: minmax(0, 1fr); } }
-    .hq-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
-    .hq-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .62rem .72rem; }
-    .hq-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
-    .hq-fields input {
-      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
-      color: var(--px-ink); font-family: var(--font-mono); font-size: .8rem; width: 100%;
-    }
-    .hq-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
-    @media (max-width: 680px) { .hq-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .hq-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
-    .hq-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); text-transform: uppercase; }
-    .hq-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
-    .hq-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; }
-    .hq-cv-wrap canvas { width: 100%; display: block; }
-    .of-pill {
-      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
-      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .8rem;
-    }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
-  </style>"""
-    )
-
-    body = """
-    <section class="hq-wrap" data-hts-tool>
-      <div class="wrap">
-        <p class="hq-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · fusion magnetics · cryogenic quench RK4</p>
-        <h1 style="margin:0 0 .55rem">20 T REBCO HTS Fusion Magnet Quench &amp; MIITS Simulator</h1>
-        <p class="lede" style="max-width:74ch">4th-order Runge–Kutta (<code>dt = 5 ms</code>) adiabatic hot-spot integrator for copper-stabilized REBCO high-field fusion coils. Couples <strong>Bloch–Gr&uuml;neisen + Kohler magnetoresistance <code>&rho;_Cu(T, RRR, B)</code></strong> with Debye–Einstein cryogenic heat capacity, detection/breaker delay <code>t_det</code>, and external dump resistor <code>R_dump</code> to certify hot-spot temperature and MIITS.</p>
-
-        <div class="hq-presets" role="group" aria-label="Load HTS fusion magnet quench design presets">
-          <button type="button" class="is-active" data-hts-preset="compact_tf">20 T Compact Tokamak TF (24 kA)</button>
-          <button type="button" data-hts-preset="fast_dump">Fast-Dump Protected (50 ms)</button>
-          <button type="button" data-hts-preset="delayed_burnout">Delayed Detection Burnout (&gt; 300 K)</button>
-          <button type="button" data-hts-preset="high_margin">14 T High-Margin Coil (18 kA)</button>
-        </div>
-
-        <div class="hq-grid">
-          <div class="hq-card">
-            <h2 style="font-size:1rem;margin:0 0 .85rem;color:var(--px-ink)">Coil &amp; Dump-Circuit Parameters</h2>
-            <div class="hq-fields">
-              <label>Operating I_0 (A)<input id="hts-i0" type="number" step="500" min="1000" max="80000" value="24000"></label>
-              <label>Cu Stabilizer A_Cu (mm²)<input id="hts-acu" type="number" step="5" min="20" max="800" value="260"></label>
-              <label>Copper RRR<input id="hts-rrr" type="number" step="10" min="20" max="400" value="100"></label>
-              <label>Peak Field B (T)<input id="hts-b" type="number" step="1" min="0" max="30" value="20"></label>
-              <label>Bath Temp T_op (K)<input id="hts-top" type="number" step="1" min="4.2" max="50" value="20"></label>
-              <label>Inductance L (H)<input id="hts-l" type="number" step="0.02" min="0.02" max="5" value="0.28"></label>
-              <label>Dump Resistor R_d (&Omega;)<input id="hts-rdump" type="number" step="0.005" min="0.005" max="0.5" value="0.12"></label>
-              <label>Detection Delay t_det (ms)<input id="hts-tdet" type="number" step="10" min="5" max="600" value="100"></label>
-            </div>
-            <div class="actions" style="margin-top:1rem">
-              <button type="button" class="btn btn-primary" id="hts-dl-csv">Export Waveform CSV</button>
-              <button type="button" class="btn" id="hts-dl-json">Export Verification JSON</button>
-            </div>
-            <div class="actions" style="margin-top:.55rem">
-              <a class="btn" href="../fusion-mhd-ml.html">HELIX-FCI Fusion MHD →</a>
-              <a class="btn" href="../pnn.html">Periastra PNN Quench Surrogate →</a>
-            </div>
-          </div>
-
-          <div class="hq-card">
-            <div id="hts-badge" class="of-pill is-ok">SAFE magnet DUMP</div>
-            <dl class="hq-kpis">
-              <div><dt>Peak Hot-Spot T_hot</dt><dd id="hts-out-thot">—</dd></div>
-              <div><dt>Quench Load (MIITS)</dt><dd id="hts-out-miits">—</dd></div>
-              <div><dt>Peak Dump Voltage</dt><dd id="hts-out-vdump">—</dd></div>
-              <div><dt>Stored Energy E_mag</dt><dd id="hts-out-energy">—</dd></div>
-              <div><dt>Dump Constant &tau; = L/R</dt><dd id="hts-out-tau">—</dd></div>
-              <div><dt>Cu Current Density J</dt><dd id="hts-out-jcu">—</dd></div>
-            </dl>
-            <div class="hq-cv-wrap">
-              <canvas id="hts-cv" width="640" height="275" aria-label="HTS fusion magnet quench transient plotting hot-spot temperature in Kelvin and coil current decay in kiloamperes"></canvas>
-            </div>
-            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">Physics · Adiabatic worst-case hot-spot integral C_v(T) dT/dt = J_Cu(t)² ρ_Cu(T, RRR, B) integrated via 4th-order Runge–Kutta in browser float64.</p>
-          </div>
-        </div>
-      </div>
-    </section>"""
-
-    _wb_page(
-        "workbench/hts-quench.html",
-        body,
-        title="20 T REBCO HTS Magnet Quench & MIITS Simulator | Periastra Workbench",
-        description="Free zero-upload float64 RK4 cryogenic HTS fusion magnet quench simulator with NIST copper magnetoresistance, Debye heat capacity, MIITS integral, and CSV/JSON waveform export.",
         active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
