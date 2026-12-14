@@ -480,17 +480,12 @@ def execute_tool(ops_dir: pathlib.Path, name: str, args: dict[str, Any], allow_n
         body = ops_workflow.sanitize_plain_text(str(args.get("proposal_body") or "").strip())
         if opp_id <= 0 or len(body) < 40:
             return {"ok": False, "error": "Valid opp_id and proposal_body (>=40 chars) required."}
-        core_body = body.replace(ops_workflow.LOCKED_EMAIL_SIGNATURE, "").replace("Best regards,", "").strip()
-        if core_body and core_body[-1] not in ".?)":
-            return {
-                "ok": False,
-                "needs_fix": True,
-                "violations": ["proposal_body appears truncated mid-sentence"],
-                "instruction": "Rewrite the full complete proposal ending cleanly with a period or question mark and call stage_tailored_application again.",
-            }
         if ops_workflow.LOCKED_EMAIL_SIGNATURE not in body:
             body = body.rstrip() + "\n\nBest regards,\n" + ops_workflow.LOCKED_EMAIL_SIGNATURE
         violations = ops_workflow.lint_text(f"{subject}\n{body}")
+        core_body = body.replace(ops_workflow.LOCKED_EMAIL_SIGNATURE, "").replace("Best regards,", "").strip()
+        if core_body and core_body[-1] not in ".?!)":
+            violations.append("proposal_body appears truncated mid-sentence")
         if re.search(r"\b(?:2[1-9]|[3-6]\d)\s*(?:h|hr|hrs|hours?)\s*(?:/|\s*per\s*|\s*)?(?:w|wk|week)", body, flags=re.IGNORECASE):
             violations.append("exceeds Italy 20 hrs/week student permit cap")
         if violations:
