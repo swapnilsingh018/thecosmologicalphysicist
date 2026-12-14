@@ -507,6 +507,40 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             self.assertEqual(c_pol, 200)
             self.assertIn("followups", r_pol["result"])
 
+    def test_quantitative_finance_ledger_italy_tax_and_5yr_monte_carlo(self):
+        import periastra_finance
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+            snap = periastra_finance.build_finance_snapshot(ops_dir)
+            self.assertEqual(len(snap["monthly_projection"]), 12)
+            self.assertEqual(len(snap["five_year_projection"]), 5)
+            self.assertEqual(snap["summary"]["monte_carlo_paths"], 1000)
+            self.assertGreater(snap["summary"]["dec_confirmed_usd"], 1000.0)
+            self.assertGreater(snap["summary"]["npv_p50_usd"], 100000.0)
+            # Mercor must be explicitly dropped with zero weight
+            mercor = next(p for p in snap["projects"] if p["slug"] == "mercor-dropped")
+            self.assertEqual(mercor["status"], "dropped")
+            self.assertEqual(mercor["probability"], 0.0)
+            # Verify P10 <= P50 <= P90 ordering on every Monte Carlo year
+            for row in snap["five_year_projection"]:
+                self.assertLessEqual(row["p10_gross_usd"], row["p50_gross_usd"])
+                self.assertLessEqual(row["p50_gross_usd"], row["p90_gross_usd"])
+
+            # Verify /api/finance-payout and /api/finance-settings dynamically update projections
+            c_p, r_p = periastra_os.dispatch_api_post(
+                ops_dir,
+                "/api/finance-payout",
+                {"project_slug": "micro1-physics-tasks", "payout_date": "2026-12-15", "gross_usd": 440.0, "description": "micro1 Task #3 Approved"},
+            )
+            self.assertEqual(c_p, 200)
+            self.assertGreater(r_p["state"]["finance"]["summary"]["dec_confirmed_usd"], snap["summary"]["dec_confirmed_usd"])
+
+            c_s, r_s = periastra_os.dispatch_api_post(ops_dir, "/api/finance-settings", {"micro1_tasks_per_week": 3.0})
+            self.assertEqual(c_s, 200)
+            self.assertGreater(r_s["state"]["finance"]["summary"]["yr1_gross_usd"], snap["summary"]["yr1_gross_usd"])
+
 
 if __name__ == "__main__":
     unittest.main()

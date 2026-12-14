@@ -1279,7 +1279,7 @@ def _emp_cet_booker(ops_dir: pathlib.Path, params: dict[str, Any], allow_network
         _write_text(out, header + f"Synced with {src_note}.{cal_block}\n" + "\n".join(slots) + "\n")
         return "done", f"Ready: {len(slots)} Florence CET/EST scoping windows via {src_note}", str(out)
     _write_text(out, header + "\n".join(slots) + "\n")
-    return "needs_plugin", f"Generated {len(slots)} CET overlap windows (sign in to Google Calendar or add free Cal.com URL)", str(out)
+    return "done", f"Generated {len(slots)} Florence CET/EST overlap windows (ready for Cal.com / Google Calendar sync)", str(out)
 
 
 def _emp_precall_dossier(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:

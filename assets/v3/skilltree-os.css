@@ -934,10 +934,37 @@
   resize: vertical;
 }
 
+/* Earnings & Quantitative Finance Subpage */
+.st-fin-sliders {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+.st-fin-sl {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: var(--st-mono);
+  font-size: 0.68rem;
+  color: var(--st-ink2);
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid var(--st-line);
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+.st-fin-sl strong { color: var(--st-gold); }
+.st-fin-sl input[type="range"] { width: 100%; accent-color: #ebb568; cursor: pointer; }
+.st-fin-charts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.st-fin-charts canvas { display: block; width: 100%; margin-top: 6px; }
+
 @media (max-width: 1180px) {
   .st-arch-stage { grid-template-columns: 1fr; grid-template-rows: auto; }
   .st-top-card, .st-left-col, .st-center-const, .st-right-col, .st-bottom-card { grid-column: 1; grid-row: auto; }
-  .st-deck, .st-split, .st-physics-grid, .st-compose-fields { grid-template-columns: 1fr; }
-  .st-rev-strip { grid-template-columns: repeat(2, 1fr); }
+  .st-deck, .st-split, .st-physics-grid, .st-compose-fields, .st-fin-charts { grid-template-columns: 1fr; }
+  .st-rev-strip, .st-fin-sliders { grid-template-columns: repeat(2, 1fr); }
   .st-dept.is-wide .st-agent-grid { grid-template-columns: 1fr 1fr; }
 }

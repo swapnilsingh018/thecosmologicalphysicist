@@ -261,6 +261,7 @@
                   <button type="button" class="st-tab ${activeTab === 'brief' ? 'is-active' : ''}" data-tab="brief" role="tab">Daily Brief (${STATE.pending_approvals.length})<span class="st-kbd">2</span></button>
                   <button type="button" class="st-tab ${activeTab === 'pipeline' ? 'is-active' : ''}" data-tab="pipeline" role="tab">Live Pipeline (${(STATE.opportunities || []).length})<span class="st-kbd">3</span></button>
                   <button type="button" class="st-tab ${activeTab === 'playbooks' ? 'is-active' : ''}" data-tab="playbooks" role="tab">Playbooks (${STATE.workflows.length})<span class="st-kbd">4</span></button>
+                  <button type="button" class="st-tab ${activeTab === 'finance' ? 'is-active' : ''}" data-tab="finance" role="tab">Earnings &amp; Finance<span class="st-kbd">5</span></button>
                   ${onLock ? '<button type="button" class="st-tab" data-st-lock>Lock Session</button>' : ''}
                 </div>
               </div>
@@ -436,6 +437,10 @@
                   <div class="st-reader" data-pb-reader></div>
                 </div>
               </div>
+            </div>
+
+            <div class="st-view" data-view="finance" ${activeTab !== 'finance' ? 'hidden' : ''}>
+              <div data-fin-root></div>
             </div>
           </div>
         </div>
@@ -656,6 +661,7 @@
         if (name === 'brief') renderBriefView();
         if (name === 'pipeline') renderPipelineView();
         if (name === 'playbooks') renderPlaybooksView(q('[data-pb-search]').value);
+        if (name === 'finance') renderFinanceView();
       }
 
       q('[data-st-tabs]').addEventListener('click', e => {
@@ -1558,6 +1564,487 @@
         }
       }
 
+      function drawMonthlyChart(canvas, rows) {
+        if (!canvas || !rows || !rows.length) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const W = Math.max(560, canvas.parentElement.clientWidth - 24);
+        const H = 290;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, W, H);
+
+        const padL = 56, padR = 62, padT = 26, padB = 34;
+        const cW = W - padL - padR;
+        const cH = H - padT - padB;
+        const maxBar = Math.max(4000, ...rows.map(r => r.gross_usd)) * 1.16;
+        const maxCum = Math.max(10000, ...rows.map(r => r.cumulative_net_usd)) * 1.12;
+
+        // Horizontal grid
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+        ctx.fillStyle = '#8b92a1';
+        ctx.font = '10px "JetBrains Mono", monospace';
+        for (let i = 0; i <= 4; i++) {
+          const y = padT + cH - (cH * i) / 4;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+          const v = (maxBar * i) / 4;
+          ctx.textAlign = 'right';
+          ctx.fillText('$' + (v >= 1000 ? (v / 1000).toFixed(1) + 'k' : Math.round(v)), padL - 8, y + 3);
+          const vc = (maxCum * i) / 4;
+          ctx.textAlign = 'left';
+          ctx.fillStyle = '#54ba91';
+          ctx.fillText('$' + (vc >= 1000 ? (vc / 1000).toFixed(0) + 'k' : Math.round(vc)), W - padR + 8, y + 3);
+          ctx.fillStyle = '#8b92a1';
+        }
+
+        const slot = cW / rows.length;
+        const bw = Math.max(14, Math.min(34, slot * 0.56));
+        const ptsCum = [];
+        rows.forEach((r, i) => {
+          const cx = padL + slot * (i + 0.5);
+          const x = cx - bw / 2;
+          let baseY = padT + cH;
+          const segs = [
+            [r.confirmed_usd, '#54ba91'],
+            [r.active_runrate_usd, '#ebb568'],
+            [r.weighted_pipeline_usd, 'rgba(224,109,91,0.72)']
+          ];
+          segs.forEach(([val, col]) => {
+            if (!val || val <= 0) return;
+            const h = (val / maxBar) * cH;
+            ctx.fillStyle = col;
+            ctx.fillRect(x, baseY - h, bw, h);
+            baseY -= h;
+          });
+          // Top gross label
+          ctx.fillStyle = '#d8d2c6';
+          ctx.textAlign = 'center';
+          ctx.fillText('$' + (r.gross_usd / 1000).toFixed(1) + 'k', cx, baseY - 5);
+          // Month x-label
+          ctx.fillStyle = '#9aa1b0';
+          ctx.fillText(r.label, cx, padT + cH + 16);
+
+          const cy = padT + cH - (r.cumulative_net_usd / maxCum) * cH;
+          ptsCum.push([cx, cy]);
+        });
+
+        // Glowing Cumulative Net Line
+        ctx.save();
+        ctx.strokeStyle = '#54ba91';
+        ctx.lineWidth = 2.4;
+        ctx.shadowColor = 'rgba(84,186,145,0.55)';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        ptsCum.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+        ctx.stroke();
+        ctx.restore();
+        ptsCum.forEach(([x, y]) => {
+          ctx.fillStyle = '#0b0d12';
+          ctx.strokeStyle = '#54ba91';
+          ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(x, y, 3.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        });
+      }
+
+      function drawFiveYearFanChart(canvas, rows) {
+        if (!canvas || !rows || !rows.length) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const W = Math.max(520, canvas.parentElement.clientWidth - 24);
+        const H = 290;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, W, H);
+
+        const padL = 62, padR = 26, padT = 26, padB = 34;
+        const cW = W - padL - padR;
+        const cH = H - padT - padB;
+        const maxV = Math.max(100000, ...rows.map(r => r.p90_gross_usd)) * 1.12;
+        const fmtK = v => v >= 1e6 ? '$' + (v / 1e6).toFixed(2) + 'M' : '$' + Math.round(v / 1000) + 'k';
+        const xOf = i => padL + (rows.length > 1 ? (cW * i) / (rows.length - 1) : cW / 2);
+        const yOf = v => padT + cH - (v / maxV) * cH;
+
+        ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+        ctx.fillStyle = '#8b92a1';
+        ctx.font = '10px "JetBrains Mono", monospace';
+        for (let i = 0; i <= 4; i++) {
+          const y = padT + cH - (cH * i) / 4;
+          ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W - padR, y); ctx.stroke();
+          ctx.textAlign = 'right';
+          ctx.fillText(fmtK((maxV * i) / 4), padL - 8, y + 3);
+        }
+
+        // Outer P10-P90 Monte Carlo cone
+        ctx.fillStyle = 'rgba(235,181,104,0.12)';
+        ctx.beginPath();
+        rows.forEach((r, i) => (i === 0 ? ctx.moveTo(xOf(i), yOf(r.p90_gross_usd)) : ctx.lineTo(xOf(i), yOf(r.p90_gross_usd))));
+        for (let i = rows.length - 1; i >= 0; i--) ctx.lineTo(xOf(i), yOf(rows[i].p10_gross_usd));
+        ctx.closePath(); ctx.fill();
+
+        // Inner P25-P75 interquartile band
+        ctx.fillStyle = 'rgba(235,181,104,0.22)';
+        ctx.beginPath();
+        rows.forEach((r, i) => (i === 0 ? ctx.moveTo(xOf(i), yOf(r.p75_gross_usd)) : ctx.lineTo(xOf(i), yOf(r.p75_gross_usd))));
+        for (let i = rows.length - 1; i >= 0; i--) ctx.lineTo(xOf(i), yOf(rows[i].p25_gross_usd));
+        ctx.closePath(); ctx.fill();
+
+        // P90 dashed bull line
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = 'rgba(235,181,104,0.65)';
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        rows.forEach((r, i) => (i === 0 ? ctx.moveTo(xOf(i), yOf(r.p90_gross_usd)) : ctx.lineTo(xOf(i), yOf(r.p90_gross_usd))));
+        ctx.stroke();
+        ctx.restore();
+
+        // P50 Gross median line
+        ctx.save();
+        ctx.strokeStyle = '#ebb568';
+        ctx.lineWidth = 2.6;
+        ctx.shadowColor = 'rgba(235,181,104,0.5)';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+        rows.forEach((r, i) => (i === 0 ? ctx.moveTo(xOf(i), yOf(r.p50_gross_usd)) : ctx.lineTo(xOf(i), yOf(r.p50_gross_usd))));
+        ctx.stroke();
+        ctx.restore();
+
+        // P50 Net Take-Home line
+        ctx.strokeStyle = '#54ba91';
+        ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        rows.forEach((r, i) => (i === 0 ? ctx.moveTo(xOf(i), yOf(r.p50_net_usd)) : ctx.lineTo(xOf(i), yOf(r.p50_net_usd))));
+        ctx.stroke();
+
+        rows.forEach((r, i) => {
+          const x = xOf(i), y50 = yOf(r.p50_gross_usd), yNet = yOf(r.p50_net_usd);
+          ctx.fillStyle = '#0b0d12'; ctx.strokeStyle = '#ebb568'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(x, y50, 4, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.strokeStyle = '#54ba91';
+          ctx.beginPath(); ctx.arc(x, yNet, 3.2, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.fillStyle = '#f5f2ec'; ctx.textAlign = 'center';
+          ctx.fillText(fmtK(r.p50_gross_usd), x, y50 - 9);
+          ctx.fillStyle = '#9aa1b0';
+          ctx.fillText(String(r.year), x, padT + cH + 17);
+        });
+      }
+
+      function drawTaxMixChart(canvas, tax, mix) {
+        if (!canvas || !tax) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const W = Math.max(420, canvas.parentElement.clientWidth - 24);
+        const H = 220;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        const ctx = canvas.getContext('2d');
+        ctx.scale(dpr, dpr);
+        ctx.clearRect(0, 0, W, H);
+
+        // Left: Donut of Year-1 Revenue Mix
+        const cx = 104, cy = 108, R = 64, rIn = 38;
+        const totMix = Math.max(1, (mix || []).reduce((a, b) => a + Math.max(0, b.usd || 0), 0));
+        let ang = -Math.PI / 2;
+        (mix || []).forEach(seg => {
+          const val = Math.max(0, seg.usd || 0);
+          const sweep = (val / totMix) * Math.PI * 2;
+          ctx.fillStyle = seg.color || '#ebb568';
+          ctx.beginPath();
+          ctx.arc(cx, cy, R, ang, ang + sweep);
+          ctx.arc(cx, cy, rIn, ang + sweep, ang, true);
+          ctx.closePath(); ctx.fill();
+          ang += sweep;
+        });
+        ctx.fillStyle = '#f5f2ec'; ctx.font = 'bold 12px "JetBrains Mono", monospace'; ctx.textAlign = 'center';
+        ctx.fillText('€' + Math.round((tax.net_eur || 0) / 1000) + 'k', cx, cy - 2);
+        ctx.fillStyle = '#8b92a1'; ctx.font = '10px "JetBrains Mono", monospace';
+        ctx.fillText('Yr1 Net', cx, cy + 13);
+
+        // Right: Horizontal Italy Gross-to-Net Waterfall bars
+        const bx = 205, bW = Math.max(140, W - bx - 22);
+        const bars = [
+          ['Year-1 Gross (€)', tax.gross_eur || 0, '#ebb568'],
+          ['Platform Fees', tax.fees_eur || 0, '#9aa1b0'],
+          ['INPS (26.07% on 78%)', tax.inps_eur || 0, '#e06d5b'],
+          ['Forfettario Tax (5%)', tax.income_tax_eur || 0, '#c97b84'],
+          ['Net Take-Home (€)', tax.net_eur || 0, '#54ba91']
+        ];
+        const maxB = Math.max(1, tax.gross_eur || 1);
+        bars.forEach(([lbl, val, col], i) => {
+          const y = 26 + i * 36;
+          ctx.fillStyle = '#c9c4ba'; ctx.font = '10.5px "JetBrains Mono", monospace'; ctx.textAlign = 'left';
+          ctx.fillText(lbl, bx, y);
+          ctx.textAlign = 'right'; ctx.fillStyle = '#f5f2ec';
+          ctx.fillText('€' + Math.round(val).toLocaleString(), bx + bW, y);
+          ctx.fillStyle = 'rgba(255,255,255,0.06)';
+          ctx.fillRect(bx, y + 5, bW, 9);
+          ctx.fillStyle = col;
+          ctx.fillRect(bx, y + 5, Math.max(2, (val / maxB) * bW), 9);
+        });
+      }
+
+      function renderFinanceView() {
+        const container = q('[data-fin-root]');
+        if (!container) return;
+        const fin = STATE.finance || {};
+        const s = fin.summary || {};
+        const cfg = fin.settings || {};
+        const tax = s.yr1_tax_breakdown || {};
+        const projects = fin.projects || [];
+        const payouts = fin.payouts || [];
+        const monthly = fin.monthly_projection || [];
+        const fiveYr = fin.five_year_projection || [];
+        const fmtUsd = v => '$' + Math.round(Number(v || 0)).toLocaleString();
+        const fmtEur = v => '€' + Math.round(Number(v || 0)).toLocaleString();
+
+        container.innerHTML = `
+          <div class="st-rev-strip">
+            <div class="st-kpi"><span class="st-kpi-lbl">Dec Earned + Approved</span><div class="st-kpi-val" style="color:#54ba91">${fmtUsd(s.dec_confirmed_usd)}</div><div class="st-kpi-sub">Dec proj: ${fmtUsd(s.dec_projected_gross_usd)} gross / ${fmtUsd(s.dec_projected_net_usd)} net</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">Year-1 Net Take-Home</span><div class="st-kpi-val">${fmtEur(s.yr1_net_eur)}</div><div class="st-kpi-sub">${fmtUsd(s.yr1_net_usd)} · ${tax.effective_deduction_pct || 0}% total fees+tax</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">Weighted Email/CRM Pipe</span><div class="st-kpi-val">${fmtUsd(s.weighted_pipeline_usd)}</div><div class="st-kpi-sub">${s.warm_gmail_replies || 0} warm replies · ${s.verified_contacts || 0} MX ✓ contacts</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">5-Yr Cumulative Net (P50)</span><div class="st-kpi-val" style="color:#ebb568">${fmtUsd(s.five_yr_cum_net_p50_usd)}</div><div class="st-kpi-sub">P10 ${fmtUsd(s.five_yr_cum_net_p10_usd)} .. P90 ${fmtUsd(s.five_yr_cum_net_p90_usd)}</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">Risk-Adjusted NPV (${Math.round((cfg.wacc_discount_rate || 0.1) * 100)}%)</span><div class="st-kpi-val">${fmtUsd(s.npv_p50_usd)}</div><div class="st-kpi-sub">5-Yr CAGR: ${s.cagr_5yr_pct || 0}% · 1,000 GBM paths</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">Implied Y5 Periastra EV</span><div class="st-kpi-val">${fmtUsd(s.implied_y5_ev_usd)}</div><div class="st-kpi-sub">6x Y5 recurring ARR · Skill idx ${s.skill_signal_index || 1}x</div></div>
+          </div>
+
+          <section class="st-panel" style="margin-bottom:14px">
+            <div class="st-panel-head">
+              <div>
+                <h3 class="st-panel-title">Live Quantitative Controls &amp; Florence Italy Forfettario Cap (${s.forfettario_cap_pct || 0}% of €85,000)</h3>
+                <span class="st-panel-meta">Coupled dynamically to your real Gmail payouts, Upwork/Singularity/micro1 projects, and CRM reply rate (Mercor excluded)</span>
+              </div>
+              <div style="display:flex;gap:7px;flex-wrap:wrap">
+                ${liveApi ? '<button type="button" class="st-sm-btn is-primary" data-fin-sync>Sync From Gmail</button>' : ''}
+                ${liveApi ? '<button type="button" class="st-sm-btn" data-fin-add-pay>+ Log Task / Payout</button>' : ''}
+                ${liveApi ? '<button type="button" class="st-sm-btn" data-fin-add-proj>+ Add Project</button>' : ''}
+                ${liveApi ? '<button type="button" class="st-sm-btn" data-fin-cfo>Ask Free LLM CFO</button>' : ''}
+              </div>
+            </div>
+            <div class="st-gauge" style="margin-bottom:12px"><div class="st-gauge-fill" style="width:${Math.min(100, s.forfettario_cap_pct || 0)}%"></div></div>
+            <div class="st-fin-sliders">
+              <label class="st-fin-sl"><span>micro1 Tasks / Wk: <strong data-lbl-tpw>${cfg.micro1_tasks_per_week || 2}</strong> ($440 ea)</span><input type="range" min="0" max="5" step="0.5" value="${cfg.micro1_tasks_per_week || 2}" data-sl="micro1_tasks_per_week" ${liveApi ? '' : 'disabled'}></label>
+              <label class="st-fin-sl"><span>Weekly Billable Hrs: <strong data-lbl-hrs>${cfg.weekly_hours || 18}h</strong></span><input type="range" min="8" max="40" step="1" value="${cfg.weekly_hours || 18}" data-sl="weekly_hours" ${liveApi ? '' : 'disabled'}></label>
+              <label class="st-fin-sl"><span>Skill &amp; Proof Growth: <strong data-lbl-sk>${Number(cfg.skill_growth_mult || 1.15).toFixed(2)}x</strong></span><input type="range" min="0.7" max="1.8" step="0.05" value="${cfg.skill_growth_mult || 1.15}" data-sl="skill_growth_mult" ${liveApi ? '' : 'disabled'}></label>
+              <label class="st-fin-sl"><span>Reply-to-Close Rate: <strong data-lbl-cr>${Math.round((cfg.reply_conv_rate || 0.28) * 100)}%</strong></span><input type="range" min="0.10" max="0.55" step="0.02" value="${cfg.reply_conv_rate || 0.28}" data-sl="reply_conv_rate" ${liveApi ? '' : 'disabled'}></label>
+              <label class="st-fin-sl"><span>Discount Rate (WACC): <strong data-lbl-wa>${Math.round((cfg.wacc_discount_rate || 0.10) * 100)}%</strong></span><input type="range" min="0.06" max="0.18" step="0.01" value="${cfg.wacc_discount_rate || 0.10}" data-sl="wacc_discount_rate" ${liveApi ? '' : 'disabled'}></label>
+            </div>
+          </section>
+
+          <div class="st-fin-charts">
+            <section class="st-panel">
+              <div class="st-panel-head">
+                <h3 class="st-panel-title">12-Month Cash-Flow &amp; End-of-Month Cumulative Net (Dec 26 → Nov 27)</h3>
+                <span class="st-panel-meta"><span style="color:#54ba91">■ Confirmed</span> · <span style="color:#ebb568">■ Active Milestones/micro1</span> · <span style="color:#e06d5b">■ Weighted Pipe</span> · <span style="color:#54ba91">— Cum Net</span></span>
+              </div>
+              <canvas data-fin-c-monthly></canvas>
+            </section>
+            <section class="st-panel">
+              <div class="st-panel-head">
+                <h3 class="st-panel-title">5-Year Stochastic Monte Carlo Fan (2027 → 2031 · 1,000 GBM + Jump Paths)</h3>
+                <span class="st-panel-meta"><span style="color:#ebb568">— P50 Gross</span> · <span style="color:#54ba91">— P50 Net</span> · Shaded P10–P90 Cone</span>
+              </div>
+              <canvas data-fin-c-5yr></canvas>
+            </section>
+          </div>
+
+          <div class="st-fin-charts" style="margin-top:14px">
+            <section class="st-panel">
+              <div class="st-panel-head">
+                <h3 class="st-panel-title">Italy Net-Tax Waterfall (${esc(tax.regime || 'Forfettario 5%')}) &amp; Revenue Mix</h3>
+                <span class="st-panel-meta">ATECO 78% base · INPS 26.07% · Flat 5% under €85k</span>
+              </div>
+              <canvas data-fin-c-tax></canvas>
+            </section>
+            <section class="st-panel">
+              <div class="st-panel-head">
+                <h3 class="st-panel-title">5-Year Quantitative Valuation &amp; Phase Trajectory</h3>
+                <span class="st-panel-meta">P10 Bear / P50 Base / P90 Bull (USD)</span>
+              </div>
+              <div class="st-opp-table-wrap">
+                <table class="st-opp-table">
+                  <thead><tr><th>Year &amp; Stage</th><th>P10 Bear</th><th>P50 Gross</th><th>P90 Bull</th><th>P50 Net</th><th>Cum Net (P50)</th></tr></thead>
+                  <tbody>
+                    ${fiveYr.map(y => `
+                      <tr>
+                        <td><strong>${y.year}</strong><div class="st-health-meta">${esc(y.phase)} · ${y.recurring_pct}% recurring</div></td>
+                        <td style="font-family:var(--st-mono)">${fmtUsd(y.p10_gross_usd)}</td>
+                        <td style="font-family:var(--st-mono);color:#ebb568;font-weight:600">${fmtUsd(y.p50_gross_usd)}</td>
+                        <td style="font-family:var(--st-mono)">${fmtUsd(y.p90_gross_usd)}</td>
+                        <td style="font-family:var(--st-mono);color:#54ba91">${fmtUsd(y.p50_net_usd)}</td>
+                        <td style="font-family:var(--st-mono)">${fmtUsd(y.p50_cum_net_usd)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+
+          <section class="st-panel" style="margin-top:14px">
+            <div class="st-panel-head">
+              <h3 class="st-panel-title">Live Projects, Milestones &amp; Pending Platform Offers</h3>
+              <span class="st-panel-meta">${projects.filter(p => p.status === 'active').length} active · ${projects.filter(p => p.status === 'pending').length} pending · ${projects.filter(p => p.status === 'dropped').length} dropped</span>
+            </div>
+            <div class="st-opp-table-wrap">
+              <table class="st-opp-table">
+                <thead><tr><th>Project &amp; Gmail Evidence</th><th>Status</th><th>Contract / Wk</th><th>Paid / Appr</th><th>Prob</th><th>Fee</th></tr></thead>
+                <tbody>
+                  ${projects.map(p => `
+                    <tr style="${p.status === 'dropped' ? 'opacity:0.48' : ''}">
+                      <td>
+                        <div style="font-weight:500">${esc(p.name)}</div>
+                        <div class="st-health-meta">${esc(p.client)} · ${esc(p.platform)} · ${esc(p.notes)}</div>
+                      </td>
+                      <td>
+                        ${liveApi
+                          ? `<select class="st-stage-sel" data-fp-st="${p.id}">${['active', 'pending', 'completed', 'dropped'].map(st => `<option value="${st}" ${p.status === st ? 'selected' : ''}>${st}</option>`).join('')}</select>`
+                          : `<span class="st-badge st-b-${p.status === 'active' ? 'done' : 'planned'}">${esc(p.status)}</span>`}
+                      </td>
+                      <td style="font-family:var(--st-mono);white-space:nowrap">${p.total_contract_usd > 0 ? fmtUsd(p.total_contract_usd) : (p.weekly_runrate_usd > 0 ? fmtUsd(p.weekly_runrate_usd) + '/wk' : '$0')}</td>
+                      <td style="font-family:var(--st-mono);color:#54ba91">${fmtUsd(p.paid_usd)}</td>
+                      <td style="font-family:var(--st-mono)">${Math.round(Number(p.probability || 0) * 100)}%</td>
+                      <td style="font-family:var(--st-mono)">${Number(p.fee_pct || 0).toFixed(1)}%</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <div class="st-fin-charts" style="margin-top:14px">
+            <section class="st-panel">
+              <div class="st-panel-head">
+                <h3 class="st-panel-title">Month-by-Month End-of-Month Earnings Ledger</h3>
+                <span class="st-panel-meta">Year-1 Total: ${fmtUsd(s.yr1_gross_usd)} gross → ${fmtUsd(s.yr1_net_usd)} net</span>
+              </div>
+              <div class="st-opp-table-wrap">
+                <table class="st-opp-table">
+                  <thead><tr><th>Month</th><th>Confirmed</th><th>Active</th><th>Wtd Pipe</th><th>Gross ($)</th><th>Net ($)</th><th>EOM Cum Net</th></tr></thead>
+                  <tbody>
+                    ${monthly.map(m => `
+                      <tr>
+                        <td style="font-family:var(--st-mono);font-weight:600">${esc(m.label)}</td>
+                        <td style="font-family:var(--st-mono);color:#54ba91">${fmtUsd(m.confirmed_usd)}</td>
+                        <td style="font-family:var(--st-mono);color:#ebb568">${fmtUsd(m.active_runrate_usd)}</td>
+                        <td style="font-family:var(--st-mono)">${fmtUsd(m.weighted_pipeline_usd)}</td>
+                        <td style="font-family:var(--st-mono);font-weight:600">${fmtUsd(m.gross_usd)}</td>
+                        <td style="font-family:var(--st-mono);color:#54ba91">${fmtUsd(m.net_usd)}</td>
+                        <td style="font-family:var(--st-mono);font-weight:600">${fmtUsd(m.cumulative_net_usd)}</td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+            <section class="st-panel">
+              <div class="st-panel-head">
+                <h3 class="st-panel-title">Verified Payouts &amp; Approved Tasks Ledger</h3>
+                <span class="st-panel-meta">${payouts.length} logged entries · Total ${fmtUsd(s.total_confirmed_usd)}</span>
+              </div>
+              <div class="st-opp-table-wrap">
+                <table class="st-opp-table">
+                  <thead><tr><th>Date</th><th>Description</th><th>Gross</th><th>Fee</th><th>Net</th><th>Status</th></tr></thead>
+                  <tbody>
+                    ${payouts.map(p => `
+                      <tr>
+                        <td style="font-family:var(--st-mono);white-space:nowrap">${esc(p.payout_date)}</td>
+                        <td>${esc(p.description)}<div class="st-health-meta">${esc(p.project_slug)}${p.original_currency === 'EUR' ? ' · €' + Number(p.original_gross).toFixed(2) : ''}</div></td>
+                        <td style="font-family:var(--st-mono)">$${Number(p.gross_usd).toFixed(2)}</td>
+                        <td style="font-family:var(--st-mono);color:#e06d5b">$${Number(p.fee_usd).toFixed(2)}</td>
+                        <td style="font-family:var(--st-mono);color:#54ba91">$${Number(p.net_usd).toFixed(2)}</td>
+                        <td><span class="st-badge st-b-done">${esc(p.status)}</span></td>
+                      </tr>
+                    `).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          </div>
+        `;
+
+        drawMonthlyChart(container.querySelector('[data-fin-c-monthly]'), monthly);
+        drawFiveYearFanChart(container.querySelector('[data-fin-c-5yr]'), fiveYr);
+        drawTaxMixChart(container.querySelector('[data-fin-c-tax]'), tax, fin.revenue_mix || []);
+
+        if (liveApi) {
+          container.querySelectorAll('[data-sl]').forEach(inp => {
+            inp.onchange = async () => {
+              const key = inp.dataset.sl;
+              await apiPost('/api/finance-settings', { [key]: Number(inp.value) });
+              setToast(`Recomputed 12-month & 5-year Monte Carlo (${key}=${inp.value}).`);
+            };
+          });
+          container.querySelectorAll('[data-fp-st]').forEach(sel => {
+            sel.onchange = async () => {
+              const st = sel.value;
+              await apiPost('/api/finance-project', { id: Number(sel.dataset.fpSt), status: st, probability: st === 'dropped' ? 0.0 : (st === 'active' ? 0.9 : 0.4) });
+              setToast(`Updated project status to ${st} and recomputed projections.`);
+            };
+          });
+          const syncBtn = container.querySelector('[data-fin-sync]');
+          if (syncBtn) {
+            syncBtn.onclick = async () => {
+              const r = await apiPost('/api/finance-sync-gmail', { allow_network: true });
+              if (r && r.result) setToast(`Gmail Finance Sync (${r.result.mode}): ${r.result.new_payouts} new payouts detected.`);
+            };
+          }
+          const payBtn = container.querySelector('[data-fin-add-pay]');
+          if (payBtn) {
+            payBtn.onclick = () => openFormModal(
+              'Log Approved Task or Milestone Payout',
+              `<label>Project<select name="project_slug">${projects.map(p => `<option value="${esc(p.slug)}">${esc(p.name)}</option>`).join('')}<option value="direct">Other Direct Client</option></select></label>
+               <label>Date<input name="payout_date" type="date" value="${new Date().toISOString().slice(0, 10)}" required></label>
+               <label>Gross USD ($)<input name="gross_usd" type="number" step="1" value="440" required></label>
+               <label>Platform / PayPal Fee ($)<input name="fee_usd" type="number" step="0.5" value="0"></label>
+               <label>Status<select name="status"><option value="approved">Approved</option><option value="paid">Paid</option></select></label>
+               <label class="wide">Description<input name="description" placeholder="e.g. micro1 Task #3 Approved or Singularity Stage 2 Milestone" required></label>`,
+              'Save Payout & Recompute',
+              async obj => {
+                const r = await apiPost('/api/finance-payout', obj);
+                if (r) setToast(`Logged $${obj.gross_usd} payout — all monthly & 5-yr charts updated.`);
+              }
+            );
+          }
+          const projBtn = container.querySelector('[data-fin-add-proj]');
+          if (projBtn) {
+            projBtn.onclick = () => openFormModal(
+              'Add Active or Pending Project',
+              `<label class="wide">Project Name<input name="name" placeholder="e.g. Proxima Fusion 2-Week PoV Audit" required></label>
+               <label>Client<input name="client" placeholder="e.g. Andrea Merlo"></label>
+               <label>Platform<input name="platform" value="Direct"></label>
+               <label>Status<select name="status"><option value="active">Active</option><option value="pending">Pending</option><option value="dropped">Dropped</option></select></label>
+               <label>Total Contract ($)<input name="total_contract_usd" type="number" value="5500"></label>
+               <label>Weekly Run-Rate ($)<input name="weekly_runrate_usd" type="number" value="0"></label>
+               <label>Close Probability (0-1)<input name="probability" type="number" step="0.05" min="0" max="1" value="0.5"></label>
+               <label>Platform Fee (%)<input name="fee_pct" type="number" step="0.5" value="0"></label>
+               <label class="wide">Notes<input name="notes" placeholder="Milestones, client feedback, or Gmail reference"></label>`,
+              'Add Project & Recompute',
+              async obj => {
+                const r = await apiPost('/api/finance-project', obj);
+                if (r) setToast(`Added '${obj.name}' — 12-month & 5-year projections updated.`);
+              }
+            );
+          }
+          const cfoBtn = container.querySelector('[data-fin-cfo]');
+          if (cfoBtn) {
+            cfoBtn.onclick = async () => {
+              try {
+                setToast('Free LLM CFO analyzing your live cash-flow, tax regime, and 5-yr Monte Carlo...');
+                const r = await apiPost('/api/finance-cfo', {});
+                if (r && r.result) openModal(`Quantitative CFO Review [${r.result.provider}:${r.result.model}]`, r.result.text, `Latency: ${r.result.latency_ms}ms`);
+              } catch (e) { setToast('CFO Review: ' + e.message); }
+            };
+          }
+        }
+      }
+
       function renderArchitecture() {
         const byId = id => STATE.clusters.find(c => c.id === id);
         q('[data-st-top]').innerHTML = '';
@@ -1612,6 +2099,7 @@
       if (activeTab === 'brief') renderBriefView();
       if (activeTab === 'pipeline') renderPipelineView();
       if (activeTab === 'playbooks') renderPlaybooksView();
+      if (activeTab === 'finance') renderFinanceView();
     }
 
     document.addEventListener('keydown', e => {
@@ -1621,7 +2109,7 @@
       }
       const tag = (e.target && e.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
-      const tabMap = { '1': 'map', '2': 'brief', '3': 'pipeline', '4': 'playbooks' };
+      const tabMap = { '1': 'map', '2': 'brief', '3': 'pipeline', '4': 'playbooks', '5': 'finance' };
       if (tabMap[e.key]) {
         const btn = root.querySelector(`[data-tab="${tabMap[e.key]}"]`);
         if (btn) btn.click();

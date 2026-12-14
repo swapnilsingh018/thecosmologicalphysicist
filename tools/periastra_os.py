@@ -875,10 +875,19 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
         "live_runtime": periastra_workforce.get_live_runtime_status(),
         "llm": llm_status,
         "engines": periastra_engines.get_engine_status(ops_dir),
+        "finance": _safe_finance_snapshot(ops_dir),
         "pending_approvals": pending_approvals,
         "agent_log": logs,
         "workflows": workflows_payload,
     }
+
+
+def _safe_finance_snapshot(ops_dir: pathlib.Path) -> dict[str, Any]:
+    try:
+        import periastra_finance
+        return periastra_finance.build_finance_snapshot(ops_dir)
+    except Exception:
+        return {"summary": {}, "projects": [], "payouts": [], "monthly_projection": [], "five_year_projection": []}
 
 
 def build_dashboard(ops_dir: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
@@ -1263,6 +1272,49 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
             rep = periastra_gmail.poll_imap_replies_for_crm(ops_dir)
             cad = periastra_gmail.check_followup_cadence(ops_dir)
             return 200, {"ok": True, "result": {"imap": rep, "followups": cad}, "state": collect_os_state(ops_dir)}
+        if path == "/api/finance-project":
+            import periastra_finance
+
+            res = periastra_finance.add_or_update_project(ops_dir, body)
+            append_agent_log(
+                ops_dir,
+                "forfettario-revenue-ledger",
+                "07-back-office-compliance",
+                f"Updated finance project '{res['name']}' ({res['status']}, contract=${res['total_contract_usd']:,.0f})",
+                status="done",
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/finance-payout":
+            import periastra_finance
+
+            res = periastra_finance.log_payout(ops_dir, body)
+            append_agent_log(
+                ops_dir,
+                "forfettario-revenue-ledger",
+                "07-back-office-compliance",
+                f"Logged payout ${res.get('gross_usd', 0):,.2f} ({res.get('month_key', '')})",
+                status="done",
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/finance-settings":
+            import periastra_finance
+
+            cfg = periastra_finance.update_finance_settings(ops_dir, body)
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": cfg, "state": collect_os_state(ops_dir)}
+        if path == "/api/finance-sync-gmail":
+            import periastra_finance
+
+            res = periastra_finance.sync_finance_from_gmail(ops_dir, allow_network=bool(body.get("allow_network", True)))
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/finance-cfo":
+            import periastra_finance
+
+            res = periastra_finance.ask_llm_cfo_review(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
         if path == "/api/llm-ask":
             import periastra_llm
 
