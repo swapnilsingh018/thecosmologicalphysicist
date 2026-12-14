@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 """
-Periastra Thrice-Daily 3-Wave Executive Dispatch & 48-Agent Report Generator.
+Periastra v6 Thrice-Daily True Freelance & Startup Contract Dispatch Generator.
 
 Runs in 3 scheduled daily waves (09:00, 14:00, 19:00 Europe/Rome):
-  - Wave 1 (09:00 CET): Remote Jobs, AI/RLVR Platforms & Deep-Tech Startup ATS
-  - Wave 2 (14:00 CET): Freelance Marketplaces, Ask HN Founder/CTO RFPs & Gmail Alerts
-  - Wave 3 (19:00 CET): Deep-Tech Labs, INSPIRE-HEP Jobs, GitHub Pain Issues & EU Grants
+  - Wave 1 (09:00 CET): Live Paid Freelance Projects & Contractor Gigs (Freelancer.com, Himalayas, HN Seeking Freelancer, Gmail)
+  - Wave 2 (14:00 CET): 20 Live Deep-Tech & AI Startup ATS Boards (Remote/Contract/EU Only) + HN Who Is Hiring
+  - Wave 3 (19:00 CET): Global Remote & European Contract Boards (WeWorkRemotely, Jobscollider, RemoteOK, Jobicy, WorkingNomads, Remotive, Arbeitnow EU)
 
-Produces a comprehensive, 100% clickable Markdown-to-HTML report grouped by opportunity type
-(Direct Replies, Freelance & AI/RLVR Contracts, Remote & EU Technical Jobs, Deep-Tech Labs/Grants),
-plus a dynamic high-signal executive subject line saved to `ops/digests/latest_subject.txt`.
+Strictly excludes academic papers (arXiv, OpenAlex), random GitHub issues, Mercor, and generic
+landing pages so every link in the report is an actual, open, apply-now paid opportunity.
 """
 
 from __future__ import annotations
@@ -31,25 +30,26 @@ import periastra_os
 import periastra_radars
 import periastra_workforce
 
+EXCLUDED_NON_FREELANCE_PREFIXES = ("arxiv:", "eu:", "github:", "inspire:")
+
 
 def _format_lead_bullet(o: dict[str, Any]) -> str:
     org = str(o.get("org") or "Direct").strip()
     src = str(o.get("source") or "Radar").strip()
-    title = str(o.get("title") or "").strip()[:88]
-    summary = " ".join(str(o.get("summary") or "").split()).strip()[:150]
+    title = str(o.get("title") or "").strip()[:92]
+    summary = " ".join(str(o.get("summary") or "").split()).strip()[:165]
     src_url = str(o.get("url") or "").strip()
     proof_url = str(o.get("proof_url") or "").strip()
     pov_url = str(o.get("pov_url") or "").strip()
     email = str(o.get("contact_email") or "").strip()
     mx = " MX✓" if o.get("mx_verified") else ""
     score = int(o.get("fit_score") or 0)
-    stage = str(o.get("crm_stage") or "signal")
     eur = int(o.get("est_value_eur") or 6000)
 
     title_md = f"[{title}]({src_url})" if src_url.startswith(("http://", "https://")) else title
     links: list[str] = []
     if src_url.startswith(("http://", "https://")):
-        links.append(f"[Open / Apply]({src_url})")
+        links.append(f"[Apply / Open Gig]({src_url})")
     if email:
         links.append(f"[Email: {email}{mx}](mailto:{email})")
     if proof_url.startswith(("http://", "https://")):
@@ -57,7 +57,7 @@ def _format_lead_bullet(o: dict[str, Any]) -> str:
     if pov_url:
         links.append(f"[1-Page PoV SOW](http://127.0.0.1:8787{pov_url})")
 
-    line1 = f"- **[{score}/100 · {src} · EUR {eur:,}] {org}** — {title_md} (`{stage}`)"
+    line1 = f"- **[{score}/100 · {src} · EUR {eur:,}] {org}** — {title_md}"
     extras: list[str] = []
     if summary and summary.lower() != title.lower():
         extras.append(f"  _{summary}_")
@@ -75,22 +75,22 @@ def build_dynamic_subject(
     dec_confirmed_usd: float,
     yr1_net_eur: float,
 ) -> str:
-    """Create a crisp, high-signal, zero-hype email subject for each thrice-daily wave."""
+    """Create a crisp, high-signal email subject for each thrice-daily wave."""
     if wave_mode == "all":
         return (
-            f"Periastra Full 3-Wave Dispatch — {total_live_leads} Live Remote, Freelance & Lab Leads"
+            f"Periastra Live Freelance & Startup Dispatch — {total_live_leads} Real Open Gigs & Contracts"
             f" · ${dec_confirmed_usd:,.0f} Dec"
         )
     meta = periastra_radars.WAVE_META.get(wave_num, periastra_radars.WAVE_META[1])
     slot = meta["slot"]
     short_lbl = meta["short_label"]
     if wave_num == 1:
-        lead_part = f"{new_deals} New Leads" if new_deals > 0 else f"{total_live_leads} Live Leads"
+        lead_part = f"{new_deals} New Paid Gigs" if new_deals > 0 else f"{total_live_leads} Live Gigs"
         return f"Periastra {slot} Dispatch — {short_lbl} · {lead_part} · ${dec_confirmed_usd:,.0f} Dec"
     if wave_num == 2:
-        warm_part = f"{warm_replies} Warm Threads" if warm_replies > 0 else f"{total_live_leads} Active Leads"
-        return f"Periastra {slot} Dispatch — {short_lbl} · {warm_part} · ${dec_confirmed_usd:,.0f} Dec"
-    return f"Periastra {slot} Wrap — {short_lbl} · {total_live_leads} Live Leads · EUR {yr1_net_eur / 1000.0:.1f}k Yr1 Net"
+        lead_part = f"{new_deals} New Startup Roles" if new_deals > 0 else f"{total_live_leads} Live Contracts"
+        return f"Periastra {slot} Dispatch — {short_lbl} · {lead_part} · ${dec_confirmed_usd:,.0f} Dec"
+    return f"Periastra {slot} Wrap — {short_lbl} · {total_live_leads} Live Openings · EUR {yr1_net_eur / 1000.0:.1f}k Yr1 Net"
 
 
 def generate_short_executive_digest(
@@ -111,7 +111,7 @@ def generate_short_executive_digest(
     wave_clean = str(wave or "auto").strip().lower()
     wave_num = periastra_radars.detect_current_wave(now_rome) if wave_clean in ("auto", "none", "all") else int(wave_clean)
 
-    # 1. Run selected multi-website radar wave (Wave 1 / 2 / 3 / all)
+    # 1. Run selected multi-website freelance/startup wave
     radar_res: dict[str, Any] = {"mode": "skipped", "total_scanned": 0, "total_new_deals": 0, "waves": []}
     if run_radar and wave_clean != "none":
         try:
@@ -143,20 +143,22 @@ def generate_short_executive_digest(
     fin = state.get("finance") or {}
     fs = fin.get("summary") or {}
 
-    # 3. Categorize all active opportunities cleanly (strictly excluding Mercor and archived/rejected)
+    # 3. Filter strictly to REAL paying freelance, contractor, client reply, and remote startup opportunities
+    #    (Zero arXiv papers, zero OpenAlex articles, zero random GitHub issues, zero Mercor!)
     raw_opps = [
         o
         for o in state.get("opportunities", [])
         if o.get("crm_stage") != "archived"
         and o.get("status") != "rejected"
+        and not str(o.get("source") or "").lower().startswith(EXCLUDED_NON_FREELANCE_PREFIXES)
         and "mercor" not in f"{o.get('source', '')} {o.get('org', '')} {o.get('title', '')} {o.get('url', '')}".lower()
     ]
 
     buckets: dict[str, list[dict[str, Any]]] = {
         "direct_client": [],
-        "freelance_ai": [],
-        "remote_job": [],
-        "research_lab": [],
+        "freelance": [],
+        "startup_contract": [],
+        "remote_board": [],
     }
     for o in raw_opps:
         kind = ops_workflow.classify_opportunity_kind(
@@ -168,18 +170,17 @@ def generate_short_executive_digest(
         if kind == "direct_client":
             buckets["direct_client"].append(o)
         elif kind in ("freelance", "ai_rlvr_contract"):
-            buckets["freelance_ai"].append(o)
-        elif kind == "remote_job":
-            buckets["remote_job"].append(o)
-        else:
-            buckets["research_lab"].append(o)
+            buckets["freelance"].append(o)
+        elif kind == "startup_contract":
+            buckets["startup_contract"].append(o)
+        elif kind in ("remote_board", "remote_job"):
+            buckets["remote_board"].append(o)
 
     def _sort_leads(items: list[dict[str, Any]]) -> list[dict[str, Any]]:
         return sorted(
             items,
             key=lambda o: (
                 1 if (o.get("contact_email") or "").strip() else 0,
-                1 if o.get("mx_verified") else 0,
                 int(o.get("fit_score") or 0),
                 int(o.get("id") or 0),
             ),
@@ -187,11 +188,11 @@ def generate_short_executive_digest(
         )
 
     direct_leads = _sort_leads(buckets["direct_client"])[:8]
-    freelance_leads = _sort_leads(buckets["freelance_ai"])[:12]
-    remote_leads = _sort_leads(buckets["remote_job"])[:12]
-    lab_leads = _sort_leads(buckets["research_lab"])[:10]
+    freelance_leads = _sort_leads(buckets["freelance"])[:14]
+    startup_leads = _sort_leads(buckets["startup_contract"])[:14]
+    board_leads = _sort_leads(buckets["remote_board"])[:12]
 
-    total_shown = len(direct_leads) + len(freelance_leads) + len(remote_leads) + len(lab_leads)
+    total_shown = len(direct_leads) + len(freelance_leads) + len(startup_leads) + len(board_leads)
     new_deals = int(radar_res.get("total_new_deals", 0))
     dec_usd = float(fs.get("dec_confirmed_usd", 0))
     yr1_eur = float(fs.get("yr1_net_eur", 0))
@@ -206,23 +207,22 @@ def generate_short_executive_digest(
         yr1_net_eur=yr1_eur,
     )
 
-    # Wave coverage summary block
     wave_summary_lines: list[str] = []
     if wave_clean == "all" and isinstance(radar_res.get("waves"), list):
         for w in radar_res["waves"]:
             srcs = ", ".join(f"{k}={v}" for k, v in (w.get("sources") or {}).items())
             wave_summary_lines.append(
-                f"- **{w.get('label', 'Wave')}:** {w.get('scanned', 0)} scanned -> {w.get('matched', 0)} qualified -> **{w.get('ingested', 0)} new ingested** ({srcs})"
+                f"- **{w.get('label', 'Wave')}:** {w.get('scanned', 0)} scanned -> {w.get('matched', 0)} qualified -> **{w.get('ingested', 0)} newly queued** ({srcs})"
             )
     elif radar_res.get("mode", "").startswith("wave_"):
         w = radar_res.get("result") or {}
         srcs = ", ".join(f"{k}={v}" for k, v in (w.get("sources") or {}).items())
         wave_summary_lines.append(
-            f"- **{w.get('label', periastra_radars.WAVE_META[wave_num]['label'])}:** {w.get('scanned', 0)} scanned -> {w.get('matched', 0)} qualified -> **{w.get('ingested', 0)} new ingested** ({srcs})"
+            f"- **{w.get('label', periastra_radars.WAVE_META[wave_num]['label'])}:** {w.get('scanned', 0)} scanned -> {w.get('matched', 0)} qualified -> **{w.get('ingested', 0)} newly queued** ({srcs})"
         )
     else:
         wave_summary_lines.append(
-            f"- **Scheduled 3-Wave Rotation:** 09:00 CET Wave 1 (Remote & AI) · 14:00 CET Wave 2 (Freelance & CTO RFPs) · 19:00 CET Wave 3 (Deep-Tech & EU Labs)"
+            "- **3-Wave Schedule (Europe/Rome):** 09:00 Wave 1 (Freelancer.com + Himalayas Contractors + HN Freelancer) · 14:00 Wave 2 (20 Startup ATS Boards + HN Hiring) · 19:00 Wave 3 (WeWorkRemotely, Jobscollider, RemoteOK, Jobicy, WorkingNomads, Remotive, Arbeitnow EU)"
         )
 
     dept_lines: list[str] = []
@@ -250,20 +250,20 @@ def generate_short_executive_digest(
         proj_lines.append(f"- **{p['name']}** [{p['status']}]: {amt_str}{glink}")
 
     wave_heading = (
-        f"Full 3-Wave Global Dispatch ({date_s})"
+        f"Full 3-Wave Live Freelance & Startup Dispatch ({date_s})"
         if wave_clean == "all"
         else f"{periastra_radars.WAVE_META[wave_num]['slot']} CET — {periastra_radars.WAVE_META[wave_num]['label']} ({date_s})"
     )
 
     md_lines = [
         f"# Periastra Executive Dispatch — {wave_heading}",
-        f"_Thrice-Daily Multi-Website Scout (09:00 · 14:00 · 19:00 Europe/Rome) · {len(raw_opps)} Total Live Opportunities ({total_shown} Featured Below) · Mercor Strictly Excluded_",
+        f"_100% Real Apply-Now Freelance Projects, Contractor Gigs & Remote Startup Roles ({len(raw_opps)} Active · {total_shown} Featured Below) · Zero Academic Papers / Zero GitHub Issues / Zero Mercor_",
         "",
         "## 1. Real Earnings, Cash Flow & 5-Year Trajectory",
         f"- **Dec Confirmed Earned + Approved:** ${dec_usd:,.2f} (Dec projected net: ${float(fs.get('dec_projected_net_usd', 0)):,.0f})",
         f"- **Year-1 Net Take-Home (Italy Forfettario):** EUR {yr1_eur:,.0f} (${float(fs.get('yr1_net_usd', 0)):,.0f}) · {fs.get('forfettario_cap_pct', 0)}% of EUR 85k cap",
         f"- **5-Year Cumulative Net (P50 Monte Carlo):** ${float(fs.get('five_yr_cum_net_p50_usd', 0)):,.0f} | **NPV (10%):** ${float(fs.get('npv_p50_usd', 0)):,.0f}",
-        f"- **Active CRM Pipeline:** EUR {int(sb.get('pipeline_eur', 0)):,} ({len(raw_opps)} active opportunities · {sb.get('contacts_found_count', 0)} verified emails · {sb.get('pending_signoffs', 0)} drafts waiting)",
+        f"- **Active Freelance/Startup Pipeline:** EUR {int(sb.get('pipeline_eur', 0)):,} ({len(raw_opps)} live opportunities · {sb.get('contacts_found_count', 0)} verified emails)",
         f"- **Weekly Visa Permit Cap:** {sb.get('hours_week', 0)}h / {sb.get('hours_week_cap', 20)}h ({sb.get('hours_week_pct', 0)}%)",
         "",
         "## 2. Live Gmail Sync, Active Projects & Wave Coverage",
@@ -272,20 +272,20 @@ def generate_short_executive_digest(
         *wave_summary_lines,
         *proj_lines,
         "",
-        f"## 3A. Direct Client Replies & Warm Gmail Threads ({len(direct_leads)})",
+        f"## 3A. Warm Client Replies & Direct Inbox Threads ({len(direct_leads)})",
         *([_format_lead_bullet(o) for o in direct_leads] or ["- No direct client reply threads yet."]),
         "",
-        f"## 3B. Live Freelance Contracts & AI / RLVR Platforms ({len(freelance_leads)})",
-        "_Sources: Ask HN Seeking Freelancer, Kolabtree, Upwork, Malt EU, CadCrowd, Toptal, Contra, Mindrift, Surge AI, Alignerr, OpenTrain AI, Prime Intellect, Scale AI._",
-        *([_format_lead_bullet(o) for o in freelance_leads] or ["- Run Wave 1 or Wave 2 to scan live freelance & AI/RLVR boards."]),
+        f"## 3B. Live Paid Freelance Projects & Contractor Gigs ({len(freelance_leads)})",
+        "_Direct apply-now projects from Freelancer.com Active API (budget-filtered), Himalayas Contractor/AI Trainer Search, Ask HN Seeking Freelancer Buyers, and Startup Contract Roles._",
+        *([_format_lead_bullet(o) for o in freelance_leads] or ["- Run Wave 1 to fetch live Freelancer.com & Himalayas contractor gigs."]),
         "",
-        f"## 3C. Live Remote & Europe Technical Jobs ({len(remote_leads)})",
-        "_Sources: RemoteOK, Jobicy, WorkingNomads, Remotive, Arbeitnow EU, Deep-Tech ATS (PhysicsX, SimScale, BeyondMath, Neural Concept, Proxima Fusion, Nebius, CoreWeave, Crusoe, Modal, Normal Computing), HN Who Is Hiring (Remote/EU)._",
-        *([_format_lead_bullet(o) for o in remote_leads] or ["- Run Wave 1 to scan live Remote & EU job boards."]),
+        f"## 3C. Live Startup Remote & Contract Roles ({len(startup_leads)})",
+        "_20 live Startup ATS Boards (BeyondMath, Neural Concept, Normal Computing, SimScale, Prime Intellect, Nebius, CoreWeave, Crusoe, Cohere, Baseten, Anyscale, Anthropic, Databricks, ElevenLabs, LangChain, Rigetti) + Ask HN Who Is Hiring (Remote EU/Worldwide only)._",
+        *([_format_lead_bullet(o) for o in startup_leads] or ["- Run Wave 2 to scan all 20 startup ATS boards."]),
         "",
-        f"## 3D. Deep-Tech Labs, INSPIRE-HEP Jobs, GitHub Issues & EU Grants ({len(lab_leads)})",
-        "_Sources: INSPIRE-HEP Open Jobs, GitHub OpenFOAM/neuraloperator/GRPO Issues, EC SEDIA Horizon/EuroHPC Calls, OpenAlex EU Consortia, arXiv Preprints + MX Verifier._",
-        *([_format_lead_bullet(o) for o in lab_leads] or ["- Run Wave 3 to scan INSPIRE, GitHub, arXiv, and EU research labs."]),
+        f"## 3D. Global Remote & European Contract Job Boards ({len(board_leads)})",
+        "_Direct apply postings from WeWorkRemotely, Jobscollider, RemoteOK, Jobicy, WorkingNomads, Remotive & Arbeitnow EU (Remote/Freelance only)._",
+        *([_format_lead_bullet(o) for o in board_leads] or ["- Run Wave 3 to scan global & EU remote contract boards."]),
         "",
         f"## 4. All 48 Workflows Health ({sb.get('employees_executed', 0)}/42 Free-LLM Agents + {sb.get('knowledge_docs', 6)} Policies · {sb.get('failed_runs', 0)} Failed)",
         *dept_lines,
@@ -315,16 +315,16 @@ def generate_short_executive_digest(
         "counts": {
             "total_live": len(raw_opps),
             "direct_client": len(direct_leads),
-            "freelance_ai": len(freelance_leads),
-            "remote_job": len(remote_leads),
-            "research_lab": len(lab_leads),
+            "freelance": len(freelance_leads),
+            "startup_contract": len(startup_leads),
+            "remote_board": len(board_leads),
         },
         "report": report_text,
     }
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Generate a thrice-daily 3-wave Periastra executive digest.")
+    parser = argparse.ArgumentParser(description="Generate a thrice-daily 3-wave Periastra freelance & startup dispatch.")
     parser.add_argument("--ops-dir", type=pathlib.Path, default=ROOT / "ops")
     parser.add_argument("--wave", default="auto", choices=["auto", "1", "2", "3", "all", "none"], help="Which website wave to scan.")
     parser.add_argument("--no-radar", action="store_true", help="Skip live radar fetch and summarize existing pipeline.")

@@ -104,6 +104,28 @@ NON_TECHNICAL_TITLE_BLOCKLIST = (
     "no longer accepting",
     "latam remote",
     "apac remote",
+    "ue5",
+    "unreal engine",
+    "football game",
+    "goalkeeper",
+    "wordpress",
+    "shopify",
+    "seo specialist",
+    "general counsel",
+    "cloud alliance",
+    "estimator",
+    "vue developer",
+    "react native",
+    "ios developer",
+    "android developer",
+    "flutter",
+    "qa tester",
+    "scrum master",
+    "account manager",
+    "solutions consultant",
+    "technical writer",
+    "customer success",
+    "forward deployed",
 )
 
 PROOF_CATALOG: list[tuple[str, str, str, tuple[str, ...]]] = [
@@ -339,7 +361,7 @@ def estimate_deal_value_eur(title: str, summary: str, kind: str = "consulting") 
 
 
 def classify_opportunity_kind(source: str, title: str, summary: str, explicit_kind: str = "") -> str:
-    """Normalize lead into one of: direct_client, ai_rlvr_contract, freelance, remote_job, research_lab."""
+    """Normalize lead into one of: direct_client, freelance, startup_contract, remote_board, research_lab."""
     src = (source or "").lower()
     blob = f"{source} {title} {summary}".lower()
     ek = (explicit_kind or "").strip().lower()
@@ -347,21 +369,47 @@ def classify_opportunity_kind(source: str, title: str, summary: str, explicit_ki
         return "direct_client"
     if src.startswith(("github:", "arxiv:", "eu:")) or ek in ("research_lab", "research_collab"):
         return "research_lab"
-    if ek == "ai_rlvr_contract" or any(
-        k in blob for k in ("rlvr", "mindrift", "surge ai", "surgehq", "alignerr", "opentrain", "outlier", "micro1", "ai trainer", "stem expert", "physics expert", "post-training", "verifiable reward", "primeintellect", "scaleai")
-    ):
-        return "ai_rlvr_contract"
-    if ek in ("freelance", "contract", "hourly_contract") or src.startswith(("hn:freelancer", "ddgs:kolabtree", "ddgs:upwork", "ddgs:malt", "ddgs:cadcrowd", "ddgs:toptal", "ddgs:freelance", "kolabtree", "upwork", "malt", "cadcrowd", "toptal")) or any(
-        k in blob for k in ("freelance", "contractor", "hourly contract", "seeking freelancer", "rfp", "bounty", "project-based", "consultant")
+    if ek in ("freelance", "contract", "hourly_contract", "ai_rlvr_contract") or src.startswith(
+        (
+            "freelancer:",
+            "hn:freelancer",
+            "himalayas:contractor",
+            "kolabtree",
+            "upwork",
+            "malt",
+            "cadcrowd",
+            "toptal",
+            "ddgs:upwork",
+            "ddgs:kolabtree",
+            "ddgs:ai-rlvr",
+        )
+    ) or any(
+        k in blob
+        for k in (
+            "freelance",
+            "contractor",
+            "hourly contract",
+            "seeking freelancer",
+            "ai trainer",
+            "rlvr",
+            "domain expert",
+            "physics expert",
+            "stem expert",
+            "rfp",
+            "bounty",
+            "project-based",
+        )
     ):
         return "freelance"
-    if ek == "remote_job" or src.startswith(("remoteok", "remotive", "jobicy", "workingnomads", "arbeitnow", "ashby:", "greenhouse:", "lever:", "inspire:", "hn:whoishiring", "hn:hiring", "ddgs:remote")):
-        return "remote_job"
+    if ek == "startup_contract" or src.startswith(("ashby:", "greenhouse:", "lever:", "hn:whoishiring", "himalayas:")):
+        return "startup_contract"
+    if ek in ("remote_board", "remote_job") or src.startswith(("wwr:", "jobscollider", "remoteok", "remotive", "jobicy", "workingnomads", "arbeitnow", "inspire:")):
+        return "remote_board"
     return ek or "freelance"
 
 
 def is_contract_or_direct_lead(source: str, title: str, summary: str, org: str = "", url: str = "") -> bool:
-    """Keep real freelance contracts, remote/EU technical jobs, and direct engineer/lab leads; block Mercor, interns, and strictly onsite-only jobs."""
+    """Keep real paying freelance projects, contractor gigs, and remote/EU startup technical openings; reject Mercor, interns, and strictly onsite-only W2 ads."""
     src = (source or "").lower()
     full_blob = f"{source} {org} {title} {summary} {url}".lower()
     if any(b in full_blob for b in BLOCKED_ORGS):
@@ -372,6 +420,7 @@ def is_contract_or_direct_lead(source: str, title: str, summary: str, org: str =
         return False
 
     direct_prefixes = (
+        "freelancer:",
         "github:",
         "arxiv:",
         "gmail:",
@@ -398,6 +447,7 @@ def is_contract_or_direct_lead(source: str, title: str, summary: str, org: str =
     blob = f"{title} {summary}".lower()
     contract_markers = (
         "contract",
+        "contractor",
         "freelance",
         "consultant",
         "consulting",
@@ -419,8 +469,8 @@ def is_contract_or_direct_lead(source: str, title: str, summary: str, org: str =
     if any(k in blob for k in contract_markers):
         return True
 
-    # Remote / Europe-eligible technical job boards: keep genuine remote/EU roles, reject strictly onsite roles
-    remote_boards = ("remoteok", "remotive", "jobicy", "workingnomads")
+    # Remote / Startup technical job boards: keep genuine remote/EU roles, reject strictly onsite or US-only roles
+    remote_boards = ("remoteok", "remotive", "jobicy", "workingnomads", "himalayas", "wwr:", "jobscollider")
     onsite_markers = ("on-site", "onsite", "in-office", "in office")
     remote_or_eu_markers = (
         "remote",
@@ -443,8 +493,7 @@ def is_contract_or_direct_lead(source: str, title: str, summary: str, org: str =
     if any(src.startswith(rb) for rb in remote_boards):
         if has_onsite and "remote" not in blob:
             return False
-        # Skip strict US-only remote postings when Italy/EU is excluded
-        if any(k in blob for k in ("us only", "usa only", "united states only", "us-only", "must reside in the us")) and not any(
+        if any(k in blob for k in ("us only", "usa only", "united states only", "us-only", "must reside in the us", "united states (remote)")) and not any(
             k in blob for k in ("worldwide", "anywhere", "europe", "emea", "global", "italy")
         ):
             return False
@@ -452,6 +501,11 @@ def is_contract_or_direct_lead(source: str, title: str, summary: str, org: str =
 
     if src.startswith(("ashby:", "greenhouse:", "lever:", "arbeitnow")):
         if has_onsite and "remote" not in blob:
+            return False
+        # Require explicit Remote or Europe/EMEA eligibility (skip US-only startup roles!)
+        if any(k in blob for k in ("us only", "usa only", "united states only", "us-only", "san francisco", "new york", "seattle", "palo alto", "mountain view")) and not any(
+            k in blob for k in ("worldwide", "anywhere", "europe", "emea", "global", "italy", "remote - europe", "remote (eu)")
+        ):
             return False
         if has_remote_eu:
             return True

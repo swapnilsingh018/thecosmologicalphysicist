@@ -583,21 +583,28 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
                 contact_email="lead@cfs.energy", opportunity_kind="direct_client", min_score=30,
             )
             ops_workflow.ingest_opportunity_if_new(
-                ops_dir, "DDGS:Kolabtree", "Freelance OpenFOAM Cold Plate CFD Consultant",
-                "Need freelance OpenFOAM CHT thermal engineer for cold plate simulation.",
-                org="kolabtree.com", url="https://www.kolabtree.com/projects/123",
+                ops_dir, "Freelancer:CFD", "OpenFOAM Cold Plate CFD Thermal Simulation",
+                "Active paid Freelancer.com project (USD 500-1500 fixed). Need OpenFOAM CHT cold plate simulation.",
+                org="Freelancer.com Client (USD 500-1500)", url="https://www.freelancer.com/projects/cfd/openfoam-123",
                 opportunity_kind="freelance", min_score=30,
             )
             ops_workflow.ingest_opportunity_if_new(
-                ops_dir, "RemoteOK", "Remote Computational Physics & PyTorch ML Engineer",
-                "Remote Worldwide scientific ML, PDE surrogate modeling, and CUDA simulation.",
-                org="SimLab", url="https://remoteok.com/remote-jobs/999",
-                opportunity_kind="remote_job", min_score=30,
+                ops_dir, "Ashby:beyondmath", "Remote Computational Physics & PyTorch ML Engineer",
+                "BeyondMath startup role (Remote, Europe). Scientific ML, PDE surrogate modeling, and CUDA simulation.",
+                org="BeyondMath", url="https://jobs.ashbyhq.com/beyondmath/999",
+                opportunity_kind="startup_contract", min_score=30,
             )
             ops_workflow.ingest_opportunity_if_new(
-                ops_dir, "INSPIRE:Jobs", "Postdoctoral Computational Cosmology & HPC Researcher",
-                "European computational physics and Bayesian MCMC cosmology position.",
-                org="INFN", url="https://inspirehep.net/jobs/999",
+                ops_dir, "WWR:Remote", "Senior Python & Machine Learning Engineer (Remote Worldwide)",
+                "WeWorkRemotely (Anywhere, Contract). Python PyTorch scientific modeling and optimization.",
+                org="SimLab", url="https://weworkremotely.com/remote-jobs/999",
+                opportunity_kind="remote_board", min_score=30,
+            )
+            # Academic arXiv papers must NEVER appear in the v6 freelance/startup dispatch
+            ops_workflow.ingest_opportunity_if_new(
+                ops_dir, "arXiv:Author", "Some Academic arXiv Preprint on Physics",
+                "Pure academic preprint on cosmology and neural operators.",
+                org="arXiv Lab", url="https://arxiv.org/abs/2612.99999",
                 opportunity_kind="research_lab", min_score=30,
             )
 
@@ -610,14 +617,15 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             )
             self.assertTrue(dig["ok"])
             self.assertIn("Wave 1", dig["subject"])
-            self.assertIn("3A. Direct Client Replies", dig["report"])
-            self.assertIn("3B. Live Freelance Contracts", dig["report"])
-            self.assertIn("3C. Live Remote & Europe Technical Jobs", dig["report"])
-            self.assertIn("3D. Deep-Tech Labs, INSPIRE-HEP Jobs", dig["report"])
+            self.assertIn("3A. Warm Client Replies", dig["report"])
+            self.assertIn("3B. Live Paid Freelance Projects", dig["report"])
+            self.assertIn("3C. Live Startup Remote & Contract Roles", dig["report"])
+            self.assertIn("3D. Global Remote & European Contract Job Boards", dig["report"])
+            self.assertNotIn("Some Academic arXiv Preprint", dig["report"])
             self.assertEqual(dig["counts"]["direct_client"], 1)
-            self.assertEqual(dig["counts"]["freelance_ai"], 1)
-            self.assertEqual(dig["counts"]["remote_job"], 1)
-            self.assertEqual(dig["counts"]["research_lab"], 1)
+            self.assertEqual(dig["counts"]["freelance"], 1)
+            self.assertEqual(dig["counts"]["startup_contract"], 1)
+            self.assertEqual(dig["counts"]["remote_board"], 1)
             self.assertTrue(pathlib.Path(dig["latest_subject_path"]).exists())
 
 
