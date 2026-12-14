@@ -29,6 +29,7 @@ from site_pkg.tools.cosmo_tensions import build_tool_cosmo_tensions
 from site_pkg.tools.hbm4_thermal import build_tool_hbm4_thermal
 from site_pkg.tools.hts_quench import build_tool_hts_quench
 from site_pkg.tools.kerr_raytracer import build_tool_kerr_raytracer
+from site_pkg.tools.navier_stokes_cavity import build_tool_navier_stokes_cavity
 from site_pkg.tools.neural_pde_ood import build_tool_neural_pde_ood
 from site_pkg.tools.rlvr_auditor import build_tool_rlvr_auditor
 
@@ -81,6 +82,7 @@ def main():
     build_tool_hbm4_bifurcation()
     build_tool_neural_pde_ood()
     build_tool_cosmo_tensions()
+    build_tool_navier_stokes_cavity()
     build_diligence()
     build_lawbench()
     build_coolops()
