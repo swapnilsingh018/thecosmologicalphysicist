@@ -69,22 +69,57 @@ def generate_short_executive_digest(
             f"- **{c['code']} {c['short']} ({len(ag)} agents):** {done_n} done, {wait_n} waiting, {fail_n} failed (`{llm_lbl}`)"
         )
 
-    top_opps = [
-        o for o in state.get("opportunities", [])
-        if o.get("crm_stage") != "archived" and o.get("status") != "rejected"
-    ][:5]
-    opp_lines = [
-        f"- **[{o.get('fit_score', 0)}/100 · {o.get('crm_stage', 'signal')}]** {o.get('org') or 'Direct'} — {o.get('title', '')[:64]}"
-        + (f" (`{o['contact_email']}`{' MX✓' if o.get('mx_verified') else ''})" if o.get("contact_email") else "")
-        for o in top_opps
-    ]
+    top_opps = sorted(
+        [
+            o for o in state.get("opportunities", [])
+            if o.get("crm_stage") != "archived" and o.get("status") != "rejected"
+        ],
+        key=lambda o: (
+            1 if (o.get("contact_email") or "").strip() else 0,
+            1 if o.get("source") in ("Gmail:Reply", "Gmail:Alert") else 0,
+            int(o.get("fit_score") or 0),
+        ),
+        reverse=True,
+    )[:10]
+
+    opp_lines: list[str] = []
+    for o in top_opps:
+        org = o.get("org") or "Direct"
+        title = str(o.get("title") or "").strip()[:76]
+        src_url = str(o.get("url") or "").strip()
+        proof_url = str(o.get("proof_url") or "").strip()
+        pov_url = str(o.get("pov_url") or "").strip()
+        email = str(o.get("contact_email") or "").strip()
+        mx = " MX✓" if o.get("mx_verified") else ""
+        eur = int(o.get("est_value_eur") or 6000)
+
+        title_md = f"[{title}]({src_url})" if src_url.startswith(("http://", "https://")) else title
+        links: list[str] = []
+        if email:
+            links.append(f"[{email}{mx}](mailto:{email})")
+        if src_url.startswith(("http://", "https://")):
+            links.append(f"[Source / Thread]({src_url})")
+        if proof_url.startswith(("http://", "https://")):
+            links.append(f"[Matched Proof]({proof_url})")
+        if pov_url:
+            links.append(f"[1-Page PoV SOW](http://127.0.0.1:8787{pov_url})")
+        link_str = " · ".join(links)
+        opp_lines.append(
+            f"- **[{o.get('fit_score', 0)}/100 · {o.get('crm_stage', 'signal')} · EUR {eur:,}] {org}** — {title_md}"
+            + (f"\n  {link_str}" if link_str else "")
+        )
 
     active_projs = [p for p in fin.get("projects", []) if p.get("status") in ("active", "pending")]
-    proj_lines = [
-        f"- **{p['name']}** [{p['status']}]: paid ${float(p.get('paid_usd', 0)):,.0f}"
-        + (f" / contract ${float(p.get('total_contract_usd', 0)):,.0f}" if float(p.get("total_contract_usd", 0)) > 0 else f" · ${float(p.get('weekly_runrate_usd', 0)):,.0f}/wk")
-        for p in active_projs[:6]
-    ]
+    proj_lines: list[str] = []
+    for p in active_projs[:6]:
+        gref = str(p.get("gmail_ref") or "").strip()
+        glink = f" · [Gmail Thread](https://mail.google.com/mail/u/0/#inbox/{gref})" if len(gref) >= 10 else ""
+        amt_str = (
+            f"paid ${float(p.get('paid_usd', 0)):,.0f} / contract ${float(p.get('total_contract_usd', 0)):,.0f}"
+            if float(p.get("total_contract_usd", 0)) > 0
+            else f"paid ${float(p.get('paid_usd', 0)):,.0f} · ${float(p.get('weekly_runrate_usd', 0)):,.0f}/wk"
+        )
+        proj_lines.append(f"- **{p['name']}** [{p['status']}]: {amt_str}{glink}")
 
     md_lines = [
         f"# Periastra 48-Agent {slot} Brief ({date_s})",
