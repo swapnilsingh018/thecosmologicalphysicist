@@ -38,14 +38,49 @@ ALLOWED_ACRONYMS = {
 }
 
 DOMAIN_SIGNALS: list[tuple[str, int, tuple[str, ...]]] = [
-    ("cfd_openfoam", 22, ("openfoam", "cfd", "navier-stokes", "turbulence", "rans", "les", "mesh", "fluent", "comsol")),
-    ("thermal_cht", 22, ("thermal", "heat transfer", "conjugate", "cold plate", "cold-plate", "liquid cooling", "hbm", "battery", "pcm", "cooling", "cdu", "datacenter", "data center")),
-    ("fea_topo", 18, ("fea", "finite element", "stress", "fatigue", "topology", "adjoint", "structural", "solidworks", "ansys")),
-    ("bayesian_uq", 20, ("bayesian", "mcmc", "emcee", "pymc", "cobaya", "uncertainty", "uq", "conformal", "covariance", "posterior", "inference")),
-    ("sciml_surrogate", 22, ("surrogate", "digital twin", "pinn", "neural operator", "fno", "physics-informed", "conservation", "pde", "jax", "pytorch")),
-    ("rlvr_evals", 24, ("rlvr", "grpo", "verifier", "verifiers", "reward hacking", "post-training", "physics benchmark", "scientific ai", "trl")),
-    ("fusion_cryo_aero", 15, ("mhd", "fusion", "cryogenic", "quench", "hts", "orbital", "kepler", "aeroacoustics", "combustion", "cosmology")),
+    ("cfd_openfoam", 26, ("openfoam", "cfd", "navier-stokes", "turbulence", "rans", "les", "mesh", "fluent", "comsol", "fluid dynamics", "aerodynamics", "multiphysics", "simulation engineer", "numerical solver")),
+    ("thermal_cht", 26, ("thermal", "heat transfer", "conjugate", "cold plate", "cold-plate", "liquid cooling", "hbm", "battery", "pcm", "cooling", "cdu", "datacenter", "data center", "data centre", "thermodynamics", "immersion")),
+    ("fea_topo", 22, ("fea", "finite element", "stress", "fatigue", "topology", "adjoint", "structural", "solidworks", "ansys", "cae", "computational mechanics")),
+    ("bayesian_uq", 22, ("bayesian", "mcmc", "emcee", "pymc", "cobaya", "uncertainty", "uq", "conformal", "covariance", "posterior", "inference", "statistical physics")),
+    ("sciml_surrogate", 26, ("surrogate", "digital twin", "pinn", "neural operator", "fno", "physics-informed", "conservation", "pde", "jax", "pytorch", "physics ai", "physics-ai", "scientific ml", "scientific computing", "computational physics", "physicist")),
+    ("rlvr_evals", 28, ("rlvr", "grpo", "verifier", "verifiers", "reward hacking", "post-training", "physics benchmark", "scientific ai", "trl", "reinforcement learning", "reasoning", "stem expert", "physics expert", "research scientist", "model evaluation", "environment")),
+    ("fusion_cryo_aero", 24, ("mhd", "fusion", "stellarator", "plasma", "cryogenic", "quench", "hts", "magnet", "electromagnetic", "orbital", "kepler", "aeroacoustics", "combustion", "cosmology", "hpc", "cuda")),
 ]
+
+NON_TECHNICAL_TITLE_BLOCKLIST = (
+    "recruiter",
+    "talent acquisition",
+    "account executive",
+    "sales",
+    "business development",
+    "marketing",
+    "brand manager",
+    "legal",
+    "counsel",
+    "attorney",
+    "payroll",
+    "accountant",
+    "accounting",
+    "office manager",
+    "executive assistant",
+    "people partner",
+    "human resources",
+    "customer support",
+    "social media",
+    "copywriter",
+    "video editor",
+    "electrician",
+    "plumber",
+    "security guard",
+    "supply chain",
+    "procurement",
+    "real estate",
+    "construction",
+    "nurse",
+    "physician",
+    "lawyer",
+    "chef",
+)
 
 PROOF_CATALOG: list[tuple[str, str, str, tuple[str, ...]]] = [
     (
@@ -249,10 +284,11 @@ def add_opportunity(
     draft_file = apps_dir / f"{opp_id:03d}-{slugify(title)}.md"
 
     salutation = f"Hello {org} team," if org else "Hello,"
+    clean_title = re.sub(r"[!]+", "", title).strip()
     body_lines = [
         salutation,
         "",
-        f"I read your note regarding {title}. I am a computational physicist and multiphysics engineer based in Florence (CET), working on continuum CFD/thermal modelling, finite-element verification, Bayesian uncertainty quantification, and scientific machine learning.",
+        f"I read your note regarding {clean_title}. I am a computational physicist and multiphysics engineer based in Florence (CET), working on continuum CFD/thermal modelling, finite-element verification, Bayesian uncertainty quantification, and scientific machine learning.",
         "",
         f"A directly relevant reference from my recent work is {proof_title} ({proof_url}): {proof_note}",
         "",
@@ -304,6 +340,48 @@ def add_opportunity(
         "draft_path": str(draft_file),
         "style_violations": violations,
     }
+
+
+def is_technical_opportunity_title(title: str) -> bool:
+    low = f" {title.lower()} "
+    return not any(tok in low for tok in NON_TECHNICAL_TITLE_BLOCKLIST)
+
+
+def ingest_opportunity_if_new(
+    ops_dir: pathlib.Path,
+    source: str,
+    title: str,
+    summary: str,
+    org: str = "",
+    url: str = "",
+    min_score: int = 60,
+) -> dict[str, Any] | None:
+    """Score, deduplicate, and ingest a live-discovered opportunity into ops/pipeline.db."""
+    title = " ".join(str(title or "").split()).strip()
+    summary = " ".join(str(summary or "").split()).strip()
+    org = " ".join(str(org or "").split()).strip()
+    url = str(url or "").strip()
+    if not title or not is_technical_opportunity_title(title):
+        return None
+
+    fit_score, _domains = score_opportunity(title, summary)
+    if fit_score < min_score:
+        return None
+
+    conn = init_db(ops_dir)
+    existing = None
+    if url:
+        existing = conn.execute("SELECT id FROM opportunities WHERE url = ? LIMIT 1", (url,)).fetchone()
+    if existing is None:
+        existing = conn.execute(
+            "SELECT id FROM opportunities WHERE LOWER(title) = LOWER(?) AND LOWER(COALESCE(org, '')) = LOWER(?) LIMIT 1",
+            (title, org),
+        ).fetchone()
+    conn.close()
+    if existing is not None:
+        return None
+
+    return add_opportunity(ops_dir=ops_dir, source=source, title=title, summary=summary, org=org, url=url)
 
 
 def list_opportunities(ops_dir: pathlib.Path, min_score: int = 0) -> list[dict[str, Any]]:

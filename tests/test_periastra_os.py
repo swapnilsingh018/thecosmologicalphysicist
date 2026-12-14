@@ -162,8 +162,14 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
 
             rlvr_rep = json.loads((ops_dir / "delivery" / "rlvr_factory_status.json").read_text(encoding="utf-8"))
             self.assertGreaterEqual(rlvr_rep["environments_count"], 1)
+            self.assertTrue(rlvr_rep["ast_firewall_ok"])
+
+            guard_rep = json.loads((ops_dir / "delivery" / "guard_certifier_status.json").read_text(encoding="utf-8"))
+            self.assertTrue(guard_rep["passed"])
+            self.assertLess(guard_rep["max_discrete_divergence"], 1e-13)
 
             state = periastra_os.collect_os_state(ops_dir)
+            self.assertEqual(state["scoreboard"]["active_agents"], 42)
             self.assertEqual(state["scoreboard"]["employees_executed"], 42)
             self.assertEqual(state["scoreboard"]["failed_runs"], 0)
             self.assertGreaterEqual(state["scoreboard"]["total_employee_runs"], 42)
@@ -234,6 +240,38 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             state = periastra_os.collect_os_state(ops_dir)
             gmail_conn = next(c for c in state["connections"] if c["id"] == "gmail")
             self.assertEqual(gmail_conn["status"], "connected")
+
+    def test_live_opportunity_ingestion_filters_noise_and_deduplicates(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            import ops_workflow
+
+            # Non-technical title rejected even if summary mentions AI
+            self.assertIsNone(
+                ops_workflow.ingest_opportunity_if_new(
+                    ops_dir, "Ashby:test", "Enterprise Account Executive - AI", "Sales role for physics AI platform", "TestCo", "https://example.com/sales"
+                )
+            )
+            # High-fit technical brief ingested once and deduplicated on repeat
+            first = ops_workflow.ingest_opportunity_if_new(
+                ops_dir,
+                "Ashby:proxima-fusion",
+                "Computational Physicist - CFD & Thermal Simulation",
+                "OpenFOAM conjugate heat transfer and adjoint optimization for cryogenic fusion magnets",
+                "Proxima Fusion",
+                "https://example.com/fusion-cfd",
+            )
+            self.assertIsNotNone(first)
+            self.assertGreaterEqual(first["fit_score"], 60)
+            second = ops_workflow.ingest_opportunity_if_new(
+                ops_dir,
+                "Ashby:proxima-fusion",
+                "Computational Physicist - CFD & Thermal Simulation",
+                "OpenFOAM conjugate heat transfer and adjoint optimization for cryogenic fusion magnets",
+                "Proxima Fusion",
+                "https://example.com/fusion-cfd",
+            )
+            self.assertIsNone(second)
 
 
 if __name__ == "__main__":

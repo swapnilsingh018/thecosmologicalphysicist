@@ -53,15 +53,19 @@
     let activeTab = 'map';
     let selectedQueueIdx = 0;
     let selectedWfFile = 'knowledge/brand-voice.md';
-    let allowNetwork = false;
+    let allowNetwork = liveApi;
     const reviewedKeys = new Set();
     let rafId = null;
     const NETWORK_AGENTS = new Set([
+      'ai-rlvr-contract-scout',
+      'cfd-thermal-rfp-scout',
       'github-pain-scout',
+      'eu-hpc-coolops-scout',
       'industry-paper-scout',
+      'reply-classifier',
+      'cet-meeting-booker',
       'weekly-inspire-arxiv-sync',
       'pypi-drift-sentinel',
-      'reply-classifier',
       'morning-inbox-triage'
     ]);
 
