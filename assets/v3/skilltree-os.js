@@ -640,10 +640,10 @@
 
       // KPIs
       const kpis = [
-        ['Executed Employees', `${sb.employees_executed || 0} / ${sb.total_agents}`, `${sb.total_employee_runs || 0} verified runs`],
-        ['Pending Sign-Off', `${sb.pending_signoffs}`, 'awaiting review'],
-        ['Posts Queued', `${sb.posts_queued}`, `${sb.posts_approved} approved`],
-        ['Opportunities', `${sb.opportunities_scored}`, `${sb.active_leads} leads`],
+        ['Active Pipeline', `€${(sb.pipeline_eur || 0).toLocaleString()}`, `${sb.opportunities_scored} deals · ${sb.contacts_found_count || 0} emails`],
+        ['Gmail Drafts', `${sb.gmail_drafts_count || 0}`, `${sb.pending_signoffs} in compose queue`],
+        ['Executed Units', `${sb.employees_executed || 0} / ${sb.total_agents}`, `${sb.llm_calls || 0} real LLM calls`],
+        ['Authority Queue', `${sb.posts_queued}`, `${sb.posts_approved} approved`],
         ['Weekly Hours', `${sb.hours_week}h`, `of ${sb.hours_week_cap}h cap`],
         ['Workforce Health', `${sb.failed_runs || 0} failed`, `${sb.needs_plugin_count || 0} need plugin`]
       ];
@@ -693,7 +693,7 @@
         if (chipsEl) {
           chipsEl.innerHTML = [
             ['all', `All (${counts.all})`],
-            ['opportunities', `Outreach (${counts.opportunities})`],
+            ['opportunities', `Direct Outreach (${counts.opportunities})`],
             ['brand_queue', `Authority Posts (${counts.brand_queue})`],
             ['leads', `Client Leads (${counts.leads})`]
           ].map(([k, lbl]) => `<button type="button" class="st-filter-btn ${briefKindFilter === k ? 'is-active' : ''}" data-bchip="${k}">${esc(lbl)}</button>`).join('');
@@ -702,7 +702,6 @@
             if (!b) return;
             briefKindFilter = b.dataset.bchip;
             selectedQueueIdx = 0;
-            briefEditMode = false;
             renderBriefView();
           };
         }
@@ -721,74 +720,129 @@
           const card = document.createElement('button');
           card.type = 'button';
           card.className = 'st-list-card' + (idx === selectedQueueIdx ? ' is-selected' : '') + (reviewedKeys.has(key) ? ' is-checked' : '');
-          card.innerHTML = `<strong>${esc(item.kind)} · ${esc(item.title)}</strong><span>${esc(item.meta)}${reviewedKeys.has(key) ? ' · reviewed' : ''}</span>`;
-          card.onclick = () => { selectedQueueIdx = idx; briefEditMode = false; renderBriefView(); };
+          const who = item.contact_name ? `${item.contact_name} · ` : '';
+          const stageTag = item.gmail_draft_id ? ' · Gmail draft' : '';
+          card.innerHTML = `<strong>${esc(who)}${esc(item.title)}</strong><span>${esc(item.meta)}${stageTag}</span>`;
+          card.onclick = () => { selectedQueueIdx = idx; renderBriefView(); };
           listEl.appendChild(card);
         });
 
         const cur = filtered[selectedQueueIdx];
         const key = `${cur.table}:${cur.id}`;
-        const cleanCopy = extractPostCopy(cur.preview);
+        const cleanBody = (cur.draft_body || extractPostCopy(cur.preview) || '').trim();
+        const wordCount = cleanBody ? cleanBody.split(/\s+/).length : 0;
+        const violCount = (cur.style_violations || []).length;
+        const isOutreach = cur.table === 'opportunities';
         const extLinks = [
-          cur.url ? `<a class="st-link-inline" href="${esc(cur.url)}" target="_blank" rel="noopener">Open original posting ↗</a>` : '',
-          cur.proof_url ? `<a class="st-link-inline" href="${esc(cur.proof_url)}" target="_blank" rel="noopener">Matched proof asset ↗</a>` : ''
+          cur.url ? `<a class="st-link-inline" href="${esc(cur.url)}" target="_blank" rel="noopener">Source thread / issue ↗</a>` : '',
+          cur.proof_url ? `<a class="st-link-inline" href="${esc(cur.proof_url)}" target="_blank" rel="noopener">Proof: ${esc(cur.proof_title || 'View solver')} ↗</a>` : '',
+          cur.contact_role ? `<span class="st-panel-meta">Contact: ${esc(cur.contact_name || 'Engineer')} (${esc(cur.contact_role)})</span>` : ''
         ].filter(Boolean).join('');
 
         readerEl.innerHTML = `
           <div class="st-reader-head">
             <div>
-              <h3>${esc(cur.kind)} — ${esc(cur.title)}</h3>
-              <span class="st-panel-meta">${esc(cur.meta)}</span>
+              <h3>${esc(cur.title)}</h3>
+              <span class="st-panel-meta">${esc(cur.meta)} · ${wordCount} words · <span class="st-badge ${violCount ? 'st-b-waiting_for_you' : 'st-b-done'}">${violCount ? violCount + ' style warnings' : '0 style issues'}</span></span>
             </div>
             <div style="display:flex;gap:7px;flex-wrap:wrap">
-              <button type="button" class="st-sm-btn is-primary" data-copy-post>Copy text</button>
+              ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn is-primary" data-gmail-draft>Create Gmail Draft</button>' : ''}
+              <button type="button" class="st-sm-btn ${liveApi && isOutreach ? '' : 'is-primary'}" data-copy-post>Copy Clean Text</button>
               ${liveApi
-                ? `<button type="button" class="st-sm-btn" data-llm-one>Rewrite with Real LLM</button>` +
-                  `<button type="button" class="st-sm-btn" data-toggle-edit>${briefEditMode ? 'Preview' : 'Edit Draft'}</button>` +
-                  (cur.table === 'opportunities' ? '<button type="button" class="st-sm-btn" data-promote-lead>Promote to Lead</button>' : '') +
-                  '<button type="button" class="st-sm-btn is-primary" data-live-app>Approve</button><button type="button" class="st-sm-btn is-danger" data-live-rej>Skip</button>'
+                ? (isOutreach ? '<button type="button" class="st-sm-btn" data-promote-lead>Promote to SOW</button>' : '') +
+                  '<button type="button" class="st-sm-btn" data-live-app>Mark Approved</button><button type="button" class="st-sm-btn is-danger" data-live-rej>Archive</button>'
                 : `<button type="button" class="st-sm-btn" data-copy-cmd>Copy approve CLI</button><button type="button" class="st-sm-btn" data-mark-rev>${reviewedKeys.has(key) ? 'Unmark reviewed' : 'Mark reviewed'}</button>`}
             </div>
           </div>
           ${extLinks ? `<div class="st-ext-links">${extLinks}</div>` : ''}
-          ${briefEditMode && liveApi
-            ? `<textarea class="st-draft-editor" data-draft-textarea>${esc(cur.preview || '')}</textarea><div style="margin-top:8px;display:flex;gap:8px;align-items:center"><button type="button" class="st-sm-btn is-primary" data-save-draft>Save &amp; Style-Check</button><span class="st-panel-meta">Saves directly into ops/ and checks tools/style_banned.txt</span></div>`
-            : `<pre class="st-reader-body">${esc(cur.preview || '(No preview)')}</pre>`}
+          ${isOutreach ? `
+            <div class="st-compose-fields">
+              <label class="st-compose-field">To (Decision-Maker Email)
+                <input type="email" data-cmp-to value="${esc(cur.contact_email || '')}" placeholder="Paste verified email or find in Live Pipeline..." ${liveApi ? '' : 'readonly'}>
+              </label>
+              <label class="st-compose-field">Subject
+                <input type="text" data-cmp-subj value="${esc(cur.subject || cur.title)}" ${liveApi ? '' : 'readonly'}>
+              </label>
+            </div>
+          ` : ''}
+          <textarea class="st-compose-body" data-cmp-body ${liveApi ? '' : 'readonly'}>${esc(cleanBody)}</textarea>
+          ${liveApi ? `
+            <div class="st-compose-meta-bar">
+              <div class="st-tone-group">
+                <span class="st-panel-meta">LLM Rewrite:</span>
+                ${isOutreach ? `
+                  <button type="button" class="st-sm-btn" data-llm-tone="short">Short (75w)</button>
+                  <button type="button" class="st-sm-btn" data-llm-tone="deep">Technical (120w)</button>
+                  <button type="button" class="st-sm-btn" data-llm-tone="wedge">Paid PoV Wedge</button>
+                ` : '<button type="button" class="st-sm-btn" data-llm-tone="short">Rewrite Post (LLM)</button>'}
+              </div>
+              <button type="button" class="st-sm-btn" data-save-draft>Save Edits</button>
+            </div>
+          ` : ''}
         `;
         readerEl.querySelector('[data-copy-post]').onclick = async e => {
-          try { await navigator.clipboard.writeText(cleanCopy); e.target.textContent = 'Copied text'; setTimeout(() => { e.target.textContent = 'Copy text'; }, 1400); } catch {}
+          const txt = (readerEl.querySelector('[data-cmp-body]') || {}).value || cleanBody;
+          try { await navigator.clipboard.writeText(txt); e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = 'Copy Clean Text'; }, 1400); } catch {}
         };
         if (liveApi) {
-          const llmOne = readerEl.querySelector('[data-llm-one]');
-          if (llmOne) {
-            llmOne.onclick = async () => {
+          readerEl.querySelectorAll('[data-llm-tone]').forEach(btn => {
+            btn.onclick = async () => {
               try {
-                const r = await apiPost('/api/llm-rewrite', { table: cur.table, id: cur.id });
-                if (r && r.result) setToast(`Rewritten via ${r.result.provider}:${r.result.model} (${r.result.latency_ms}ms, 0 style issues).`);
+                const r = await apiPost('/api/llm-rewrite', { table: cur.table, id: cur.id, tone: btn.dataset.llmTone });
+                if (r && r.result) setToast(`Rewritten (${btn.dataset.llmTone}) via ${r.result.provider}:${r.result.model} in ${r.result.latency_ms}ms.`);
               } catch (e) { setToast('LLM Rewrite: ' + e.message); }
             };
-          }
-          readerEl.querySelector('[data-toggle-edit]').onclick = () => {
-            briefEditMode = !briefEditMode;
-            renderBriefView();
-          };
+          });
           const saveBtn = readerEl.querySelector('[data-save-draft]');
           if (saveBtn) {
             saveBtn.onclick = async () => {
-              const txt = readerEl.querySelector('[data-draft-textarea]').value;
-              const r = await apiPost('/api/edit-draft', { table: cur.table, id: cur.id, content: txt });
+              const payload = {
+                table: cur.table,
+                id: cur.id,
+                body_only: true,
+                content: readerEl.querySelector('[data-cmp-body]').value
+              };
+              if (isOutreach) {
+                payload.contact_email = (readerEl.querySelector('[data-cmp-to]') || {}).value || '';
+                payload.subject = (readerEl.querySelector('[data-cmp-subj]') || {}).value || '';
+              }
+              const r = await apiPost('/api/edit-draft', payload);
               if (r) {
                 const v = (r.result && r.result.style_violations) || [];
-                briefEditMode = false;
-                setToast(v.length ? `Saved with ${v.length} style warnings: ${v.join(', ')}` : 'Draft saved with 0 style violations.');
+                setToast(v.length ? `Saved (${v.length} style warnings: ${v.join(', ')})` : 'Saved cleanly with 0 style issues.');
               }
+            };
+          }
+          const gmailBtn = readerEl.querySelector('[data-gmail-draft]');
+          if (gmailBtn) {
+            gmailBtn.onclick = async () => {
+              const toEmail = (readerEl.querySelector('[data-cmp-to]') || {}).value || '';
+              const subj = (readerEl.querySelector('[data-cmp-subj]') || {}).value || cur.title;
+              const bodyTxt = readerEl.querySelector('[data-cmp-body]').value;
+              try {
+                const r = await apiPost('/api/gmail-draft', {
+                  id: cur.id,
+                  to_email: toEmail,
+                  subject: subj,
+                  body: bodyTxt,
+                  gmail_message_id: cur.gmail_message_id || ''
+                });
+                if (r && r.result) {
+                  if (r.result.mode === 'gmail_live_draft') {
+                    setToast(`Real Gmail draft created (${r.result.draft_id}) inside swapnilsingh.ph@gmail.com.`);
+                  } else {
+                    setToast(`Draft staged to ops/outbox/ (opening Gmail compose)...`);
+                    if (r.result.mailto) window.open(r.result.mailto, '_blank');
+                  }
+                }
+              } catch (e) { setToast('Gmail Draft: ' + e.message); }
             };
           }
           const promoBtn = readerEl.querySelector('[data-promote-lead]');
           if (promoBtn) {
             promoBtn.onclick = async () => {
               const r = await apiPost('/api/opportunity-to-lead', { id: cur.id });
-              if (r) setToast(`Promoted #${cur.id} to active lead with technical dossier & SOW.`);
+              if (r) setToast(`Promoted #${cur.id} to active Lead with VP Battlecard & SOW.`);
             };
           }
           readerEl.querySelector('[data-live-app]').onclick = async () => {
@@ -796,8 +850,9 @@
             setToast(`Approved ${cur.kind} #${cur.id}.`);
           };
           readerEl.querySelector('[data-live-rej]').onclick = async () => {
-            await apiPost('/api/decision', { table: cur.table, id: cur.id, decision: 'rejected' });
-            setToast(`Skipped ${cur.kind} #${cur.id}.`);
+            if (isOutreach) await apiPost('/api/crm-update', { id: cur.id, crm_stage: 'archived' });
+            else await apiPost('/api/decision', { table: cur.table, id: cur.id, decision: 'rejected' });
+            setToast(`Archived #${cur.id}.`);
           };
         } else {
           readerEl.querySelector('[data-copy-cmd]').onclick = async e => {
@@ -814,6 +869,7 @@
         const physEl = q('[data-pipe-physics]');
         const oppsEl = q('[data-pipe-opps]');
         const healthEl = q('[data-pipe-health]');
+        const sb = STATE.scoreboard || {};
         const receipts = STATE.physics_receipts || [];
         if (physEl) {
           physEl.innerHTML = receipts.map(p => `
@@ -830,16 +886,28 @@
 
         const needle = oppSearchTerm.trim().toLowerCase();
         const opps = (STATE.opportunities || [])
-          .filter(o => !needle || `${o.title} ${o.org} ${o.source} ${o.matched_domains}`.toLowerCase().includes(needle))
+          .filter(o => o.crm_stage !== 'archived' && o.status !== 'rejected')
+          .filter(o => !needle || `${o.title} ${o.org} ${o.source} ${o.contact_name || ''} ${o.contact_email || ''} ${o.matched_domains}`.toLowerCase().includes(needle))
           .sort((a, b) => (b.fit_score || 0) - (a.fit_score || 0));
 
+        const stages = ['signal', 'contact_found', 'gmail_drafted', 'sent', 'call_booked', 'proposal_sow', 'won', 'archived'];
         if (oppsEl) {
+          const revStrip = `
+            <div class="st-rev-strip">
+              <div class="st-kpi"><span class="st-kpi-lbl">Active Pipeline</span><div class="st-kpi-val">€${(sb.pipeline_eur || 0).toLocaleString()}</div><div class="st-kpi-sub">${opps.length} active deals</div></div>
+              <div class="st-kpi"><span class="st-kpi-lbl">Won Revenue</span><div class="st-kpi-val">€${(sb.won_eur || 0).toLocaleString()}</div><div class="st-kpi-sub">closed deals</div></div>
+              <div class="st-kpi"><span class="st-kpi-lbl">Verified Contacts</span><div class="st-kpi-val">${sb.contacts_found_count || 0}</div><div class="st-kpi-sub">real emails ready</div></div>
+              <div class="st-kpi"><span class="st-kpi-lbl">Gmail Drafts</span><div class="st-kpi-val">${sb.gmail_drafts_count || 0}</div><div class="st-kpi-sub">staged / drafted</div></div>
+              <div class="st-kpi"><span class="st-kpi-lbl">Real LLM Calls</span><div class="st-kpi-val">${sb.llm_calls || 0}</div><div class="st-kpi-sub">${(STATE.llm && STATE.llm.active_llms || []).join(', ') || 'none'}</div></div>
+              <div class="st-kpi"><span class="st-kpi-lbl">Weekly Hours</span><div class="st-kpi-val">${sb.hours_week || 0}h</div><div class="st-kpi-sub">of ${sb.hours_week_cap || 20}h cap</div></div>
+            </div>
+          `;
           if (!opps.length) {
-            oppsEl.innerHTML = '<div class="st-kpi-sub" style="padding:10px">No matching opportunities yet. Click Scan Live Free APIs Now to populate.</div>';
+            oppsEl.innerHTML = revStrip + '<div class="st-kpi-sub" style="padding:10px">No active contract or direct-engineer leads yet. Click Scan Live Free APIs Now to populate.</div>';
           } else {
-            oppsEl.innerHTML = `
+            oppsEl.innerHTML = revStrip + `
               <table class="st-opp-table">
-                <thead><tr><th>Fit</th><th>Opportunity &amp; Org</th><th>Source</th><th>Matched Proof</th><th>Status</th><th>Action</th></tr></thead>
+                <thead><tr><th>Fit</th><th>Lead &amp; Decision-Maker</th><th>Est. €</th><th>Stage</th><th>Proof</th><th>Action</th></tr></thead>
                 <tbody>
                   ${opps.map(o => `
                     <tr>
@@ -848,20 +916,30 @@
                       </td>
                       <td>
                         <div style="font-weight:500">${esc(o.title)}</div>
-                        <div class="st-health-meta">${esc(o.org || 'Direct')} · ${esc(o.matched_domains || '')}</div>
+                        <div class="st-health-meta">${esc(o.org || 'Direct')} · ${esc(o.source)}${o.contact_name ? ' · ' + esc(o.contact_name) : ''}${o.contact_email ? ' &lt;' + esc(o.contact_email) + '&gt;' : ''}</div>
                       </td>
-                      <td><span class="st-badge st-b-ready">${esc(o.source)}</span></td>
-                      <td>${o.proof_url ? `<a class="st-link-inline" href="${esc(o.proof_url)}" target="_blank" rel="noopener">${esc((o.proof_title || 'Proof').slice(0, 34))} ↗</a>` : '-'}</td>
-                      <td><span class="st-badge st-b-${esc(o.status === 'needs_review' ? 'waiting_for_you' : o.status === 'approved' ? 'done' : 'planned')}">${esc(o.status)}</span></td>
+                      <td style="font-family:var(--st-mono);white-space:nowrap">€${Number(o.est_value_eur || 6000).toLocaleString()}</td>
+                      <td>
+                        ${liveApi
+                          ? `<select class="st-stage-sel" data-stage-id="${o.id}">${stages.map(st => `<option value="${st}" ${(o.crm_stage || 'signal') === st ? 'selected' : ''}>${st.replace(/_/g, ' ')}</option>`).join('')}</select>`
+                          : `<span class="st-badge st-b-ready">${esc((o.crm_stage || 'signal').replace(/_/g, ' '))}</span>`}
+                      </td>
+                      <td>${o.proof_url ? `<a class="st-link-inline" href="${esc(o.proof_url)}" target="_blank" rel="noopener">${esc((o.proof_title || 'Proof').slice(0, 28))} ↗</a>` : '-'}</td>
                       <td style="white-space:nowrap">
                         ${o.url ? `<a class="st-link-inline" style="margin-right:8px" href="${esc(o.url)}" target="_blank" rel="noopener">Open ↗</a>` : ''}
-                        <button type="button" class="st-sm-btn" data-open-opp="${o.id}">Review</button>
+                        <button type="button" class="st-sm-btn" data-open-opp="${o.id}">Compose</button>
                       </td>
                     </tr>
                   `).join('')}
                 </tbody>
               </table>
             `;
+            oppsEl.querySelectorAll('[data-stage-id]').forEach(sel => {
+              sel.onchange = async () => {
+                await apiPost('/api/crm-update', { id: Number(sel.dataset.stageId), crm_stage: sel.value });
+                setToast(`Updated deal #${sel.dataset.stageId} stage to ${sel.value}.`);
+              };
+            });
             oppsEl.querySelectorAll('[data-open-opp]').forEach(btn => {
               btn.onclick = () => {
                 const oid = Number(btn.dataset.openOpp);

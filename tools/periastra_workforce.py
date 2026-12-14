@@ -357,15 +357,20 @@ def _fetch_hn_algolia(query: str, limit: int = 8, ops_dir: pathlib.Path | None =
 
 def _rank_and_ingest(
     ops_dir: pathlib.Path,
-    candidates: list[dict[str, str]],
+    candidates: list[dict[str, Any]],
     min_score: int = 60,
     max_ingest: int = 5,
-) -> tuple[list[tuple[int, dict[str, str]]], int]:
-    scored: list[tuple[int, dict[str, str]]] = []
+    require_contract_or_direct: bool = True,
+) -> tuple[list[tuple[int, dict[str, Any]]], int]:
+    scored: list[tuple[int, dict[str, Any]]] = []
     for c in candidates:
-        if not ops_workflow.is_technical_opportunity_title(c.get("title", "")):
+        if not ops_workflow.is_technical_opportunity_title(str(c.get("title", ""))):
             continue
-        sc, _doms = ops_workflow.score_opportunity(c.get("title", ""), c.get("summary", ""))
+        if require_contract_or_direct and not ops_workflow.is_contract_or_direct_lead(
+            str(c.get("source", "")), str(c.get("title", "")), str(c.get("summary", ""))
+        ):
+            continue
+        sc, _doms = ops_workflow.score_opportunity(str(c.get("title", "")), str(c.get("summary", "")))
         if sc >= min_score:
             scored.append((sc, c))
     scored.sort(key=lambda x: x[0], reverse=True)
@@ -376,12 +381,20 @@ def _rank_and_ingest(
                 break
             res = ops_workflow.ingest_opportunity_if_new(
                 ops_dir=ops_dir,
-                source=c.get("source", "LiveRadar"),
-                title=c.get("title", ""),
-                summary=c.get("summary", ""),
-                org=c.get("org", ""),
-                url=c.get("url", ""),
+                source=str(c.get("source", "LiveRadar")),
+                title=str(c.get("title", "")),
+                summary=str(c.get("summary", "")),
+                org=str(c.get("org", "")),
+                url=str(c.get("url", "")),
                 min_score=min_score,
+                contact_name=str(c.get("contact_name", "")),
+                contact_email=str(c.get("contact_email", "")),
+                contact_role=str(c.get("contact_role", "")),
+                est_value_eur=c.get("est_value_eur"),
+                gmail_message_id=str(c.get("gmail_message_id", "")),
+                opportunity_kind=str(c.get("opportunity_kind", "consulting")),
+                subject=str(c.get("subject", "")),
+                require_contract_or_direct=require_contract_or_direct,
             )
             if res is not None:
                 ingested += 1
@@ -481,19 +494,34 @@ def _emp_cfd_thermal_scout(ops_dir: pathlib.Path, params: dict[str, Any], allow_
                             "summary": f"EU {j.get('location', '')} ({tags}): {t}",
                         }
                     )
-        # Also ingest freelance alert emails already synced via Gmail
+        # Also ingest freelance alert emails already synced via Gmail (with clean contact extraction)
         msgs, _src = _load_inbox_messages(ops_dir, allow_network=False)
         for m in msgs:
-            blob = f"{m.get('from', '')} {m.get('subject', '')} {m.get('snippet', '')}".lower()
-            if any(k in blob for k in ("kolabtree", "malt", "upwork", "mercor", "opentrain", "cfd", "openfoam", "thermal")):
+            raw_from = str(m.get("from", ""))
+            subj = str(m.get("subject", ""))
+            snip = str(m.get("snippet", ""))
+            blob = f"{raw_from} {subj} {snip}".lower()
+            if any(k in blob for k in ("kolabtree", "malt", "upwork", "mercor", "opentrain", "cfd", "openfoam", "thermal", "propulsor", "aeroacoustics")):
+                em_m = re.search(r"([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})", raw_from)
+                c_email = em_m.group(1) if em_m else ""
+                c_name = re.sub(r"<[^>]*>", "", raw_from).strip().strip('"')
+                org_guess = c_email.split("@")[1].split(".")[0].title() if "@" in c_email else (c_name or "Gmail Alert")
+                clean_subj = re.sub(r"^(?:Automatic reply:\s*)+", "", subj, flags=re.IGNORECASE).strip()
                 cands.append(
                     {
                         "source": "Gmail:Alert",
-                        "org": m.get("from", "Gmail Alert")[:40],
-                        "title": m.get("subject", "Inbound technical brief"),
+                        "org": org_guess,
+                        "title": clean_subj or "Inbound technical brief",
+                        "subject": f"Re: {clean_subj}" if clean_subj and not clean_subj.lower().startswith("re:") else (clean_subj or "Following up"),
+                        "contact_name": c_name,
+                        "contact_email": c_email,
+                        "contact_role": "Direct Contact (Gmail)" if c_email else "Inbound Alert",
+                        "gmail_message_id": str(m.get("id", "")),
                         "location": "Email",
                         "url": f"https://mail.google.com/mail/u/0/#inbox/{m.get('id', '')}",
-                        "summary": m.get("snippet", m.get("subject", "")),
+                        "opportunity_kind": "consulting",
+                        "est_value_eur": 9500,
+                        "summary": snip or clean_subj,
                     }
                 )
         scored, ingested = _rank_and_ingest(ops_dir, cands, min_score=60, max_ingest=5)
@@ -511,32 +539,44 @@ def _emp_cfd_thermal_scout(ops_dir: pathlib.Path, params: dict[str, Any], allow_
 def _emp_github_pain_scout(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     out = ops_dir / "radar" / "github_pain_signals.md"
     if allow_network:
-        q = urllib.parse.quote("chtMultiRegionFoam OR GRPOTrainer reward hacking state:open")
-        url = f"https://api.github.com/search/issues?q={q}&sort=updated&per_page=10"
+        q = urllib.parse.quote("(chtMultiRegionFoam OR OpenFOAM OR neuraloperator OR GRPOTrainer) is:issue is:open")
+        url = f"https://api.github.com/search/issues?q={q}&sort=updated&per_page=8"
         raw = _fetch_json(url, ops_dir=ops_dir, source_key="GitHub:Issues") or {}
         items = raw.get("items", [])
-        cands: list[dict[str, str]] = []
+        cands: list[dict[str, Any]] = []
         lines = [f"# GitHub Technical Pain Signals ({dt.date.today().isoformat()})", ""]
         for it in items:
             repo = str(it.get("repository_url", "")).split("/")[-1]
             title = str(it.get("title", "Issue")).strip()
             hurl = str(it.get("html_url", ""))
             body = str(it.get("body") or "")[:320]
-            lines.append(f"- [{title}]({hurl}) (`{repo}`)")
+            login = str((it.get("user") or {}).get("login") or "")
+            cname, cemail, ccompany = login, "", repo or "GitHub"
+            if login and len(cands) < 4:
+                prof = _fetch_json(f"https://api.github.com/users/{urllib.parse.quote(login)}", ops_dir=ops_dir, source_key="GitHub:Profiles")
+                if isinstance(prof, dict):
+                    cname = str(prof.get("name") or login).strip()
+                    cemail = str(prof.get("email") or "").strip()
+                    ccompany = str(prof.get("company") or repo or "GitHub").lstrip("@").strip()
+            lines.append(f"- [{title}]({hurl}) (`{repo}` · {cname}{(' <' + cemail + '>') if cemail else ''})")
             cands.append(
                 {
                     "source": "GitHub:Issues",
-                    "org": repo or "GitHub",
+                    "org": ccompany,
                     "title": f"[{repo}] {title}",
+                    "contact_name": cname,
+                    "contact_email": cemail,
+                    "contact_role": f"GitHub Engineer (@{login})",
                     "location": "Open Source",
                     "url": hurl,
-                    "summary": f"Open GitHub issue in {repo}: {title}. {body}",
+                    "opportunity_kind": "consulting",
+                    "summary": f"Open GitHub issue in {repo} by {cname} ({ccompany}): {title}. {body}",
                 }
             )
-        scored, ingested = _rank_and_ingest(ops_dir, cands, min_score=60, max_ingest=3)
+        scored, ingested = _rank_and_ingest(ops_dir, cands, min_score=55, max_ingest=3)
         _write_text(out, "\n".join(lines) + "\n")
         status = "waiting_for_you" if ingested > 0 else "done"
-        return status, f"GitHub live pain radar: {len(items)} open issues, {len(scored)} fit >=60, {ingested} queued", str(out)
+        return status, f"GitHub live pain radar: {len(items)} open issues, {len(scored)} fit >=55, {ingested} queued", str(out)
     _write_text(
         out,
         f"# GitHub Technical Pain Signals ({dt.date.today().isoformat()})\n\n"
@@ -596,13 +636,29 @@ def _emp_industry_paper_scout(ops_dir: pathlib.Path, params: dict[str, Any], all
         tree = ET.fromstring(xml_txt)
         entries = tree.findall("a:entry", ns)
         lines = [f"# Recent arXiv Industry & Lab Signals ({dt.date.today().isoformat()})", ""]
+        cands: list[dict[str, Any]] = []
         for e in entries:
             title = " ".join((e.findtext("a:title", "", ns)).split())
+            abstract = " ".join((e.findtext("a:summary", "", ns)).split())[:280]
             link = e.findtext("a:id", "", ns)
             authors = [a.findtext("a:name", "", ns) for a in e.findall("a:author", ns)[:3]]
+            lead_author = authors[0] if authors else "Research Author"
             lines.append(f"- [{title}]({link}) — {', '.join(authors)}")
+            cands.append(
+                {
+                    "source": "arXiv:Author",
+                    "org": f"arXiv Research ({lead_author})",
+                    "title": title,
+                    "contact_name": lead_author,
+                    "contact_role": "Lead Paper Author",
+                    "url": link,
+                    "opportunity_kind": "research_collab",
+                    "summary": f"New arXiv preprint by {', '.join(authors)}: {abstract}",
+                }
+            )
+        scored, ingested = _rank_and_ingest(ops_dir, cands, min_score=60, max_ingest=2)
         _write_text(out, "\n".join(lines) + "\n")
-        return "done", f"Scanned {len(entries)} live arXiv preprints (thermal/operator/RLVR) with lead authors", str(out)
+        return "done", f"Scanned {len(entries)} live arXiv preprints ({ingested} peer author leads queued)", str(out)
     _write_text(
         out,
         f"# Recent arXiv Signals ({dt.date.today().isoformat()})\n\nEnable Live APIs to query arXiv Atom API.\n",
@@ -942,6 +998,7 @@ def _sync_gmail_snapshot(ops_dir: pathlib.Path, max_results: int = 15) -> list[d
             pass
 
     enriched: list[dict[str, str]] = []
+    hydrated_count = 0
     for r in rows:
         tid = id_to_thread.get(r["id"], r["id"])
         snip = thread_to_snip.get(tid, "")
@@ -954,6 +1011,36 @@ def _sync_gmail_snapshot(ops_dir: pathlib.Path, max_results: int = 15) -> list[d
             "snippet": snip,
         }
         entry["category"] = _classify_email(entry)
+        # Hydrate full untruncated From/Subject headers for priority replies/OOO (max 6 calls)
+        if (
+            entry["category"] in ("client_or_peer_reply", "out_of_office")
+            and hydrated_count < 6
+            and ("..." in entry["from"] or "..." in entry["subject"] or not re.search(r"@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}", entry["from"]))
+        ):
+            hydrated_count += 1
+            p_get = subprocess.run(
+                [gmail_bin, "readonly", "get", r["id"], "--json"],
+                text=True,
+                capture_output=True,
+                timeout=15,
+                check=False,
+            )
+            if p_get.returncode == 0 and p_get.stdout.strip():
+                try:
+                    msg_obj = json.loads(p_get.stdout)
+                    headers = (msg_obj.get("payload") or {}).get("headers") or []
+                    hmap = {str(h.get("name", "")).lower(): str(h.get("value", "")) for h in headers if isinstance(h, dict)}
+                    full_from = hmap.get("from") or str(msg_obj.get("from", ""))
+                    full_subj = hmap.get("subject") or str(msg_obj.get("subject", ""))
+                    if full_from:
+                        entry["from"] = full_from.strip()
+                    if full_subj:
+                        entry["subject"] = full_subj.strip()
+                    if not entry["snippet"] and msg_obj.get("snippet"):
+                        entry["snippet"] = html.unescape(str(msg_obj.get("snippet", "")))
+                    entry["category"] = _classify_email(entry)
+                except json.JSONDecodeError:
+                    pass
         enriched.append(entry)
 
     snap_path = ops_dir / "inbox" / "gmail_snapshot.json"
@@ -1047,6 +1134,38 @@ def _emp_reply_classifier(ops_dir: pathlib.Path, params: dict[str, Any], allow_n
                 lines.extend(["", f"## Live LLM Reply Strategy (`{strat['provider']}:{strat['model']}`)", "", strat["text"]])
         except Exception:
             pass
+
+    # Auto-ingest real business/outreach Gmail replies into CRM with exact contact email + message_id
+    gmail_cands: list[dict[str, Any]] = []
+    for m in replies:
+        raw_from = str(m.get("from", ""))
+        subj = str(m.get("subject", ""))
+        snip = str(m.get("snippet", ""))
+        # Skip academic supervisor / personal threads unless clearly outreach/engineering
+        if any(k in f"{raw_from} {subj}".lower() for k in ("dainotti", "tachyon", "can't join")):
+            continue
+        em_m = re.search(r"([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})", raw_from)
+        c_email = em_m.group(1) if em_m else ""
+        c_name = re.sub(r"<[^>]*>", "", raw_from).strip().strip('"')
+        org_guess = c_email.split("@")[1].split(".")[0].title() if "@" in c_email else (c_name or "Inbound Reply")
+        gmail_cands.append(
+            {
+                "source": "Gmail:Reply",
+                "org": org_guess,
+                "title": subj or f"Reply from {c_name}",
+                "subject": subj if subj.lower().startswith("re:") else f"Re: {subj}",
+                "contact_name": c_name,
+                "contact_email": c_email,
+                "contact_role": "Direct Gmail Reply",
+                "gmail_message_id": str(m.get("id", "")),
+                "url": f"https://mail.google.com/mail/u/0/#inbox/{m.get('id', '')}",
+                "opportunity_kind": "consulting",
+                "est_value_eur": 12000,
+                "summary": f"Direct reply from {raw_from}: {subj}. {snip}",
+            }
+        )
+    if gmail_cands:
+        _rank_and_ingest(ops_dir, gmail_cands, min_score=20, max_ingest=4)
 
     _write_text(out, "\n".join(lines) + "\n")
     status = "waiting_for_you" if replies else "done"

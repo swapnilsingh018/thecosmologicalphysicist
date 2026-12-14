@@ -13,6 +13,7 @@ import datetime as dt
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import pathlib
+import re
 import sys
 from typing import Any
 import webbrowser
@@ -588,6 +589,26 @@ def run_morning_page(ops_dir: pathlib.Path, check_network_pypi: bool = False) ->
     }
 
 
+def _extract_clean_body(md_text: str) -> str:
+    clean = re.sub(r"^---[\s\S]*?---\s*", "", md_text or "").strip()
+    m = re.search(r"##\s*(?:Draft message[^\n]*|LinkedIn / X draft)\s*\n+([\s\S]*?)(?:\n+##\s|$)", clean, re.IGNORECASE)
+    return (m.group(1) if m else clean).strip()
+
+
+def _replace_draft_body_in_file(path: pathlib.Path, new_body: str) -> None:
+    if not path.exists():
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(new_body + "\n", encoding="utf-8")
+        return
+    txt = path.read_text(encoding="utf-8")
+    m = re.search(r"(##\s*(?:Draft message[^\n]*|LinkedIn / X draft)\s*\n+)([\s\S]*?)(\n+##\s|$)", txt, re.IGNORECASE)
+    if m:
+        updated = txt[: m.start(2)] + new_body.strip() + "\n" + txt[m.end(2) :]
+        path.write_text(updated, encoding="utf-8")
+    else:
+        path.write_text(new_body.strip() + "\n", encoding="utf-8")
+
+
 def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
     import periastra_llm  # local module in tools/
     import periastra_workforce  # local module in tools/
@@ -691,10 +712,11 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
 
     pending_approvals: list[dict[str, Any]] = []
     for o in opps:
-        if o["status"] == "needs_review":
+        if o["status"] == "needs_review" and o.get("crm_stage") != "archived":
             preview = ""
             if o.get("draft_path") and pathlib.Path(o["draft_path"]).exists():
                 preview = pathlib.Path(o["draft_path"]).read_text(encoding="utf-8")
+            clean_body = ops_workflow.sanitize_plain_text(_extract_clean_body(preview))
             pending_approvals.append(
                 {
                     "table": "opportunities",
@@ -704,10 +726,22 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
                     "org": o.get("org") or "",
                     "url": o.get("url") or "",
                     "proof_url": o.get("proof_url") or "",
+                    "proof_title": o.get("proof_title") or "",
                     "fit_score": int(o.get("fit_score") or 0),
+                    "contact_name": o.get("contact_name") or "",
+                    "contact_email": o.get("contact_email") or "",
+                    "contact_role": o.get("contact_role") or "",
+                    "subject": o.get("subject") or o["title"][:64],
+                    "crm_stage": o.get("crm_stage") or "signal",
+                    "est_value_eur": int(o.get("est_value_eur") or 6000),
+                    "gmail_draft_id": o.get("gmail_draft_id") or "",
+                    "gmail_message_id": o.get("gmail_message_id") or "",
+                    "opportunity_kind": o.get("opportunity_kind") or "consulting",
                     "draft_path": o.get("draft_path") or "",
-                    "meta": f"{o['source']} · {o.get('org') or 'Direct'} · Fit {o['fit_score']}/100",
+                    "meta": f"{o['source']} · {o.get('org') or 'Direct'} · Fit {o['fit_score']}/100 · €{int(o.get('est_value_eur') or 6000):,}",
                     "cmd_approve": f'& "{sys.executable}" tools/periastra_os.py approve --table opportunities --id {o["id"]}',
+                    "draft_body": clean_body,
+                    "style_violations": ops_workflow.lint_text(clean_body),
                     "preview": preview,
                 }
             )
@@ -716,6 +750,7 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
             preview = ""
             if b.get("draft_path") and pathlib.Path(b["draft_path"]).exists():
                 preview = pathlib.Path(b["draft_path"]).read_text(encoding="utf-8")
+            clean_body = ops_workflow.sanitize_plain_text(_extract_clean_body(preview))
             pending_approvals.append(
                 {
                     "table": "brand_queue",
@@ -725,10 +760,22 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
                     "org": b.get("channel") or "linkedin",
                     "url": "",
                     "proof_url": "",
+                    "proof_title": "",
                     "fit_score": 0,
+                    "contact_name": "",
+                    "contact_email": "",
+                    "contact_role": "",
+                    "subject": b["title"],
+                    "crm_stage": "signal",
+                    "est_value_eur": 0,
+                    "gmail_draft_id": "",
+                    "gmail_message_id": "",
+                    "opportunity_kind": "authority",
                     "draft_path": b.get("draft_path") or "",
                     "meta": f"{b['channel']} · {b['source_ref']}",
                     "cmd_approve": f'& "{sys.executable}" tools/periastra_os.py approve --table brand_queue --id {b["id"]}',
+                    "draft_body": clean_body,
+                    "style_violations": ops_workflow.lint_text(clean_body),
                     "preview": preview,
                 }
             )
@@ -745,15 +792,32 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
                     "org": l.get("org") or "",
                     "url": "",
                     "proof_url": "",
+                    "proof_title": "",
                     "fit_score": 0,
+                    "contact_name": l["name"],
+                    "contact_email": l["email"],
+                    "contact_role": l["domain"],
+                    "subject": f"Scope & Technical Brief — {l['org'] or l['name']}",
+                    "crm_stage": "proposal_sow",
+                    "est_value_eur": 12000,
+                    "gmail_draft_id": "",
+                    "gmail_message_id": "",
+                    "opportunity_kind": "lead",
                     "draft_path": target,
                     "meta": f"{l['status']} · {l['domain']}",
                     "cmd_approve": f'& "{sys.executable}" tools/periastra_os.py approve --table leads --id {l["id"]}',
+                    "draft_body": preview,
+                    "style_violations": [],
                     "preview": preview,
                 }
             )
 
     llm_status = periastra_llm.get_provider_status(ops_dir)
+    active_opps = [o for o in opps if o.get("crm_stage") != "archived" and o.get("status") != "rejected"]
+    pipeline_eur = sum(int(o.get("est_value_eur") or 0) for o in active_opps if o.get("crm_stage") != "won")
+    won_eur = sum(int(o.get("est_value_eur") or 0) for o in active_opps if o.get("crm_stage") == "won")
+    gmail_drafts_count = sum(1 for o in active_opps if (o.get("gmail_draft_id") or "").strip())
+    contacts_found_count = sum(1 for o in active_opps if (o.get("contact_email") or "").strip())
     return {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "owner": "Swapnil Kumar Singh",
@@ -763,8 +827,12 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
             "total_agents": total_agents,
             "active_agents": active_count,
             "knowledge_docs": len(kb_items),
-            "opportunities_scored": len(opps),
+            "opportunities_scored": len(active_opps),
             "active_leads": len(leads),
+            "pipeline_eur": pipeline_eur,
+            "won_eur": won_eur,
+            "gmail_drafts_count": gmail_drafts_count,
+            "contacts_found_count": contacts_found_count,
             "posts_queued": sum(1 for b in brands if b["status"] == "needs_review"),
             "posts_approved": sum(1 for b in brands if b["status"] == "approved"),
             "pending_signoffs": len(pending_approvals),
@@ -875,12 +943,18 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
         if path == "/api/edit-draft":
             table = str(body.get("table", "")).strip()
             item_id = int(body.get("id", 0))
-            content = str(body.get("content", ""))
+            content = ops_workflow.sanitize_plain_text(str(body.get("content", "")))
             if table not in {"opportunities", "brand_queue", "leads"} or item_id <= 0:
                 return 400, {"error": "Valid table and id are required"}
             conn = ops_workflow.init_db(ops_dir)
             col = "sow_path" if table == "leads" else "draft_path"
             row = conn.execute(f"SELECT {col} AS p FROM {table} WHERE id = ?", (item_id,)).fetchone()
+            if table == "opportunities":
+                if "contact_email" in body:
+                    conn.execute("UPDATE opportunities SET contact_email = ? WHERE id = ?", (str(body["contact_email"]).strip(), item_id))
+                if "subject" in body:
+                    conn.execute("UPDATE opportunities SET subject = ? WHERE id = ?", (str(body["subject"]).strip(), item_id))
+                conn.commit()
             conn.close()
             if not row or not row["p"]:
                 return 404, {"error": "Draft file not found"}
@@ -888,18 +962,94 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
             ops_root = ops_dir.resolve()
             if ops_root not in target.parents:
                 return 403, {"error": "Draft path outside ops vault"}
-            target.write_text(content, encoding="utf-8")
+            if bool(body.get("body_only", False)):
+                _replace_draft_body_in_file(target, content)
+            else:
+                target.write_text(content, encoding="utf-8")
             violations = ops_workflow.lint_text(content)
             append_agent_log(
                 ops_dir,
                 "human-editor",
                 "02-peer-outreach" if table == "opportunities" else "04-technical-authority",
-                f"Edited {table} #{item_id} draft ({len(violations)} style warnings)",
+                f"Saved {table} #{item_id} draft ({len(violations)} style warnings)",
                 status="done",
                 artifact_path=str(target),
             )
             build_dashboard(ops_dir)
             return 200, {"ok": True, "result": {"style_violations": violations}, "state": collect_os_state(ops_dir)}
+        if path == "/api/crm-update":
+            opp_id = int(body.get("id", 0))
+            if opp_id <= 0:
+                return 400, {"error": "Valid opportunity id is required"}
+            conn = ops_workflow.init_db(ops_dir)
+            fields: list[str] = []
+            vals: list[Any] = []
+            if "crm_stage" in body:
+                stage = str(body["crm_stage"]).strip()
+                if stage not in ops_workflow.CRM_STAGES:
+                    conn.close()
+                    return 400, {"error": f"Invalid crm_stage: {stage}"}
+                fields.append("crm_stage = ?")
+                vals.append(stage)
+                if stage == "archived":
+                    fields.append("status = ?")
+                    vals.append("rejected")
+                elif stage in {"sent", "call_booked", "proposal_sow", "won"}:
+                    fields.append("status = ?")
+                    vals.append("approved")
+            for k in ("contact_name", "contact_email", "contact_role", "subject"):
+                if k in body:
+                    fields.append(f"{k} = ?")
+                    vals.append(str(body[k] or "").strip())
+            if "est_value_eur" in body:
+                fields.append("est_value_eur = ?")
+                vals.append(max(0, int(float(body["est_value_eur"] or 0))))
+            if fields:
+                vals.append(opp_id)
+                conn.execute(f"UPDATE opportunities SET {', '.join(fields)} WHERE id = ?", vals)
+                conn.commit()
+            conn.close()
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": {"id": opp_id}, "state": collect_os_state(ops_dir)}
+        if path == "/api/gmail-draft":
+            import periastra_llm
+
+            opp_id = int(body.get("id", 0))
+            to_email = str(body.get("to_email", "")).strip()
+            subject = str(body.get("subject", "")).strip()
+            body_text = str(body.get("body", "")).strip()
+            reply_msg_id = str(body.get("gmail_message_id", "")).strip()
+            if opp_id > 0:
+                conn = ops_workflow.init_db(ops_dir)
+                row = conn.execute("SELECT * FROM opportunities WHERE id = ?", (opp_id,)).fetchone()
+                conn.close()
+                if row:
+                    to_email = to_email or str(row["contact_email"] or "")
+                    subject = subject or str(row["subject"] or row["title"])
+                    reply_msg_id = reply_msg_id or str(row["gmail_message_id"] or "")
+                    if not body_text and row["draft_path"] and pathlib.Path(row["draft_path"]).exists():
+                        body_text = _extract_clean_body(pathlib.Path(row["draft_path"]).read_text(encoding="utf-8"))
+                    if row["draft_path"] and body_text:
+                        _replace_draft_body_in_file(pathlib.Path(row["draft_path"]), body_text)
+            res = periastra_llm.create_real_gmail_draft(ops_dir, to_email, subject, body_text, reply_message_id=reply_msg_id)
+            if opp_id > 0:
+                conn = ops_workflow.init_db(ops_dir)
+                conn.execute(
+                    "UPDATE opportunities SET contact_email = ?, subject = ?, gmail_draft_id = ?, crm_stage = 'gmail_drafted' WHERE id = ?",
+                    (to_email, subject, str(res.get("draft_id", "")), opp_id),
+                )
+                conn.commit()
+                conn.close()
+            append_agent_log(
+                ops_dir,
+                "peer-note-drafter",
+                "02-peer-outreach",
+                f"Created Gmail draft ({res['mode']}) for {to_email or reply_msg_id}: {subject[:42]}",
+                status="done",
+                artifact_path=res.get("body_file", ""),
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
         if path == "/api/opportunity-to-lead":
             opp_id = int(body.get("id", 0))
             if opp_id <= 0:
@@ -960,8 +1110,9 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
 
             table = str(body.get("table", "")).strip()
             item_id = int(body.get("id", 0))
+            tone = str(body.get("tone", "short")).strip() or "short"
             if table == "opportunities":
-                res = periastra_llm.llm_rewrite_opportunity_draft(ops_dir, item_id)
+                res = periastra_llm.llm_rewrite_opportunity_draft(ops_dir, item_id, tone=tone)
             elif table == "brand_queue":
                 res = periastra_llm.llm_rewrite_brand_draft(ops_dir, item_id)
             elif table == "leads":

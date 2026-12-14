@@ -830,9 +830,69 @@
 }
 .st-health-meta { color: var(--st-ink3); font-size: 0.63rem; }
 
-/* Brief Filter Chips & Inline Editor */
+/* Brief Filter Chips & Executive Compose Card */
 .st-brief-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
 .st-ext-links { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; font-family: var(--st-mono); font-size: 0.7rem; }
+.st-compose-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.st-compose-field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-family: var(--st-mono);
+  font-size: 0.65rem;
+  color: var(--st-ink3);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.st-compose-field input, .st-stage-sel {
+  padding: 7px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--st-line);
+  background: #08090c;
+  color: var(--st-ink);
+  font-family: var(--st-sans);
+  font-size: 0.8rem;
+}
+.st-compose-field input:focus, .st-stage-sel:focus, .st-compose-body:focus {
+  outline: none;
+  border-color: var(--st-line-hi);
+}
+.st-compose-body {
+  width: 100%;
+  min-height: 325px;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--st-line);
+  background: #08090c;
+  color: #f3efe7;
+  font-family: var(--st-sans);
+  font-size: 0.88rem;
+  line-height: 1.62;
+  resize: vertical;
+}
+.st-compose-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid var(--st-line);
+}
+.st-tone-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.st-rev-strip {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+.st-stage-sel { font-family: var(--st-mono); font-size: 0.68rem; padding: 4px 6px; white-space: nowrap; min-width: 124px; }
 .st-draft-editor {
   width: 100%;
   min-height: 330px;
@@ -850,6 +910,7 @@
 @media (max-width: 1180px) {
   .st-arch-stage { grid-template-columns: 1fr; grid-template-rows: auto; }
   .st-top-card, .st-left-col, .st-center-const, .st-right-col, .st-bottom-card { grid-column: 1; grid-row: auto; }
-  .st-deck, .st-split, .st-physics-grid { grid-template-columns: 1fr; }
+  .st-deck, .st-split, .st-physics-grid, .st-compose-fields { grid-template-columns: 1fr; }
+  .st-rev-strip { grid-template-columns: repeat(2, 1fr); }
   .st-dept.is-wide .st-agent-grid { grid-template-columns: 1fr 1fr; }
 }

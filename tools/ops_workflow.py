@@ -146,8 +146,48 @@ def load_banned_terms(path: pathlib.Path = STYLE_BANNED_PATH) -> list[str]:
     return terms
 
 
+LOCKED_EMAIL_SIGNATURE = (
+    "Swapnil Kumar Singh\n"
+    "Computational Physicist & Multiphysics Engineer | Florence (CET)\n"
+    "https://www.swapnilsingh.co.in"
+)
+
+CRM_STAGES = (
+    "signal",
+    "contact_found",
+    "gmail_drafted",
+    "sent",
+    "call_booked",
+    "proposal_sow",
+    "won",
+    "archived",
+)
+
+
+def sanitize_plain_text(text: str) -> str:
+    """Convert accidental LaTeX math into clean Unicode/ASCII for Gmail and LinkedIn."""
+    s = str(text or "")
+    s = re.sub(r"\\times\s*", "x", s)
+    s = re.sub(r"\\leq\b|\\le\b", "<=", s)
+    s = re.sub(r"\\geq\b|\\ge\b", ">=", s)
+    s = re.sub(r"\\approx\b", "~", s)
+    s = re.sub(r"\\nabla\s*\\cdot\s*", "div ", s)
+    s = re.sub(r"\\mathbf\{([^}]+)\}", r"\1", s)
+    s = re.sub(r"\\mathrm\{([^}]+)\}", r"\1", s)
+    s = re.sub(r"\\frac\{([^}]+)\}\{([^}]+)\}", r"(\1)/(\2)", s)
+    s = re.sub(r"10\^\{(-?\d+)\}", r"1e\1", s)
+    s = re.sub(r"\\infty\b", "inf", s)
+    s = re.sub(r"\\(?:mu|nu|alpha|beta|gamma|theta|rho|sigma|Delta)\b", "", s)
+    # Strip inline $...$ math delimiters while preserving currency like $150/hr
+    s = re.sub(r"\$([^0-9\s][^$\n]{0,60})\$", r"\1", s)
+    s = re.sub(r"\$([0-9]+(?:\.[0-9]+)?\s*[x×]\s*1e-?\d+)\$", r"\1", s)
+    s = re.sub(r"\$(1e-?\d+)\$", r"\1", s)
+    s = re.sub(r"\\([a-zA-Z]+)", r"\1", s)
+    return s.strip()
+
+
 def lint_text(text: str, banned_terms: list[str] | None = None) -> list[str]:
-    """Check draft text against Swapnil's anti-hype style rules."""
+    """Check draft text against Swapnil's anti-hype and plain-text style rules."""
     terms = load_banned_terms() if banned_terms is None else banned_terms
     violations: list[str] = []
     for term in terms:
@@ -158,6 +198,8 @@ def lint_text(text: str, banned_terms: list[str] | None = None) -> list[str]:
         violations.append("contains exclamation mark")
     if re.search(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", text):
         violations.append("contains emoji")
+    if re.search(r"\\(?:frac|nabla|times|leq|geq|cdot|mathbf|infty)\b", text) or re.search(r"\$[^0-9\s][^$\n]{1,50}\$", text):
+        violations.append("contains raw LaTeX")
     for word in re.findall(r"\b[A-Z]{5,}\b", text):
         if word not in ALLOWED_ACRONYMS:
             violations.append(f"ALL-CAPS word: {word}")
@@ -216,6 +258,21 @@ def init_db(ops_dir: pathlib.Path) -> sqlite3.Connection:
         );
         """
     )
+    existing_cols = {r["name"] for r in conn.execute("PRAGMA table_info(opportunities)").fetchall()}
+    migrations = [
+        ("contact_name", "TEXT DEFAULT ''"),
+        ("contact_email", "TEXT DEFAULT ''"),
+        ("contact_role", "TEXT DEFAULT ''"),
+        ("subject", "TEXT DEFAULT ''"),
+        ("crm_stage", "TEXT DEFAULT 'signal'"),
+        ("est_value_eur", "INTEGER DEFAULT 6000"),
+        ("gmail_draft_id", "TEXT DEFAULT ''"),
+        ("gmail_message_id", "TEXT DEFAULT ''"),
+        ("opportunity_kind", "TEXT DEFAULT 'consulting'"),
+    ]
+    for col, col_def in migrations:
+        if col not in existing_cols:
+            conn.execute(f"ALTER TABLE opportunities ADD COLUMN {col} {col_def}")
     conn.commit()
     return conn
 
@@ -244,6 +301,51 @@ def select_proof(title: str, summary: str) -> tuple[str, str, str]:
     return best_item[0], best_item[1], best_item[2]
 
 
+def estimate_deal_value_eur(title: str, summary: str, kind: str = "consulting") -> int:
+    blob = f"{title} {summary}".lower()
+    if kind == "hourly_contract" or any(k in blob for k in ("hourly", "rlvr", "verifier", "mercor", "opentrain", "surge", "post-training")):
+        return 4500
+    if any(k in blob for k in ("surrogate", "digital twin", "neural operator", "coolops", "fusion", "stellarator", "adjoint")):
+        return 12000
+    if any(k in blob for k in ("openfoam", "cfd", "thermal", "cold plate", "battery", "fea", "bayesian")):
+        return 7500
+    return 6000
+
+
+def is_contract_or_direct_lead(source: str, title: str, summary: str) -> bool:
+    """Keep real freelance contracts, direct engineers, and Gmail/GitHub/arXiv leads; reject full-time onsite W2 job ads."""
+    src = (source or "").lower()
+    direct_prefixes = ("github:", "arxiv:", "gmail:", "hn:", "kolabtree", "malt", "upwork", "direct", "targetaccount")
+    if any(src.startswith(p) for p in direct_prefixes):
+        return True
+    blob = f"{title} {summary}".lower()
+    # Explicitly reject interns and standard full-time salaried job board ads unless contract/freelance/expert
+    if any(k in title.lower() for k in ("intern", "internship", "co-op")):
+        return False
+    contract_markers = (
+        "contract",
+        "freelance",
+        "consultant",
+        "consulting",
+        "hourly",
+        "part-time",
+        "part time",
+        "contributor",
+        "domain expert",
+        "physics expert",
+        "stem expert",
+        "advisor",
+        "bounty",
+        "rfp",
+        "project-based",
+    )
+    if any(k in blob for k in contract_markers):
+        return True
+    if src.startswith(("ashby:", "greenhouse:", "lever:", "arbeitnow", "remotive")):
+        return False
+    return True
+
+
 def add_opportunity(
     ops_dir: pathlib.Path,
     source: str,
@@ -251,17 +353,29 @@ def add_opportunity(
     summary: str,
     org: str = "",
     url: str = "",
+    contact_name: str = "",
+    contact_email: str = "",
+    contact_role: str = "",
+    est_value_eur: int | None = None,
+    gmail_message_id: str = "",
+    opportunity_kind: str = "consulting",
+    subject: str = "",
 ) -> dict[str, Any]:
     conn = init_db(ops_dir)
     fit_score, domains = score_opportunity(title, summary)
     proof_title, proof_url, proof_note = select_proof(title, summary)
     created = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    est_eur = int(est_value_eur) if est_value_eur is not None else estimate_deal_value_eur(title, summary, opportunity_kind)
+    clean_title = re.sub(r"[!]+", "", title).strip()
+    subj = subject.strip() or f"{clean_title[:64]} — technical note"
+    stage = "contact_found" if contact_email.strip() else "signal"
 
     cur = conn.execute(
         """
         INSERT INTO opportunities
-        (created_at, source, title, org, url, summary, fit_score, matched_domains, proof_title, proof_url, status)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        (created_at, source, title, org, url, summary, fit_score, matched_domains, proof_title, proof_url, status,
+         contact_name, contact_email, contact_role, subject, crm_stage, est_value_eur, gmail_message_id, opportunity_kind)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             created,
@@ -275,6 +389,14 @@ def add_opportunity(
             proof_title,
             proof_url,
             "needs_review" if fit_score >= 60 else "low_fit",
+            contact_name.strip(),
+            contact_email.strip(),
+            contact_role.strip(),
+            subj,
+            stage,
+            est_eur,
+            gmail_message_id.strip(),
+            opportunity_kind,
         ),
     )
     opp_id = int(cur.lastrowid)
@@ -283,29 +405,30 @@ def add_opportunity(
     apps_dir.mkdir(parents=True, exist_ok=True)
     draft_file = apps_dir / f"{opp_id:03d}-{slugify(title)}.md"
 
-    salutation = f"Hello {org} team," if org else "Hello,"
-    clean_title = re.sub(r"[!]+", "", title).strip()
+    salutation = f"Hello {contact_name.split()[0]}," if contact_name.strip() else (f"Hello {org} team," if org else "Hello,")
     body_lines = [
         salutation,
         "",
-        f"I read your note regarding {clean_title}. I am a computational physicist and multiphysics engineer based in Florence (CET), working on continuum CFD/thermal modelling, finite-element verification, Bayesian uncertainty quantification, and scientific machine learning.",
+        f"I saw your note regarding {clean_title}. I work on continuum CFD/thermal modeling, adjoint optimization, and verifiable physics solvers from Florence (CET).",
         "",
-        f"A directly relevant reference from my recent work is {proof_title} ({proof_url}): {proof_note}",
+        f"A directly relevant reference is {proof_title} ({proof_url}): {proof_note}",
         "",
-        "If helpful, I can review your governing equations, geometry, or solver setup under a mutual NDA and send a concise technical scope with deliverables and timeline. Would a 15-minute technical call next week work?",
+        "Happy to review your setup under mutual NDA or scope a short verification sprint if useful. Would a 15-minute technical call next week make sense?",
         "",
         "Best regards,",
-        "Swapnil Kumar Singh",
-        f"Computational Physicist & Multiphysics Engineer | {SITE_ORIGIN}",
+        LOCKED_EMAIL_SIGNATURE,
     ]
-    body_text = "\n".join(body_lines)
+    body_text = sanitize_plain_text("\n".join(body_lines))
     violations = lint_text(body_text)
 
     draft_doc = [
         "---",
         f"id: {opp_id}",
         f"source: {source}",
+        f"subject: {subj}",
+        f"contact_email: {contact_email.strip()}",
         f"fit_score: {fit_score}",
+        f"est_value_eur: {est_eur}",
         f"status: {'needs_review' if fit_score >= 60 else 'low_fit'}",
         f"url: {url or 'n/a'}",
         f"style_violations: {len(violations)}",
@@ -339,6 +462,10 @@ def add_opportunity(
         "proof_url": proof_url,
         "draft_path": str(draft_file),
         "style_violations": violations,
+        "est_value_eur": est_eur,
+        "crm_stage": stage,
+        "contact_email": contact_email.strip(),
+        "subject": subj,
     }
 
 
@@ -355,13 +482,23 @@ def ingest_opportunity_if_new(
     org: str = "",
     url: str = "",
     min_score: int = 60,
+    contact_name: str = "",
+    contact_email: str = "",
+    contact_role: str = "",
+    est_value_eur: int | None = None,
+    gmail_message_id: str = "",
+    opportunity_kind: str = "consulting",
+    subject: str = "",
+    require_contract_or_direct: bool = True,
 ) -> dict[str, Any] | None:
-    """Score, deduplicate, and ingest a live-discovered opportunity into ops/pipeline.db."""
+    """Score, filter to real contracts/direct engineers, deduplicate, and ingest into ops/pipeline.db."""
     title = " ".join(str(title or "").split()).strip()
     summary = " ".join(str(summary or "").split()).strip()
     org = " ".join(str(org or "").split()).strip()
     url = str(url or "").strip()
     if not title or not is_technical_opportunity_title(title):
+        return None
+    if require_contract_or_direct and not is_contract_or_direct_lead(source, title, summary):
         return None
 
     fit_score, _domains = score_opportunity(title, summary)
@@ -381,7 +518,21 @@ def ingest_opportunity_if_new(
     if existing is not None:
         return None
 
-    return add_opportunity(ops_dir=ops_dir, source=source, title=title, summary=summary, org=org, url=url)
+    return add_opportunity(
+        ops_dir=ops_dir,
+        source=source,
+        title=title,
+        summary=summary,
+        org=org,
+        url=url,
+        contact_name=contact_name,
+        contact_email=contact_email,
+        contact_role=contact_role,
+        est_value_eur=est_value_eur,
+        gmail_message_id=gmail_message_id,
+        opportunity_kind=opportunity_kind,
+        subject=subject,
+    )
 
 
 def list_opportunities(ops_dir: pathlib.Path, min_score: int = 0) -> list[dict[str, Any]]:

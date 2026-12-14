@@ -252,26 +252,56 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
                     ops_dir, "Ashby:test", "Enterprise Account Executive - AI", "Sales role for physics AI platform", "TestCo", "https://example.com/sales"
                 )
             )
-            # High-fit technical brief ingested once and deduplicated on repeat
+            # Salaried FullTime job-board ad rejected in v2 (contract/direct leads only)
+            self.assertIsNone(
+                ops_workflow.ingest_opportunity_if_new(
+                    ops_dir,
+                    "Ashby:proxima-fusion",
+                    "Computational Physicist - CFD & Thermal Simulation",
+                    "FullTime Munich on-site salaried role for cryogenic fusion magnets",
+                    "Proxima Fusion",
+                    "https://example.com/fusion-cfd",
+                )
+            )
+            # High-fit hourly/contract brief ingested once and deduplicated on repeat
             first = ops_workflow.ingest_opportunity_if_new(
                 ops_dir,
-                "Ashby:proxima-fusion",
-                "Computational Physicist - CFD & Thermal Simulation",
-                "OpenFOAM conjugate heat transfer and adjoint optimization for cryogenic fusion magnets",
-                "Proxima Fusion",
-                "https://example.com/fusion-cfd",
+                "Ashby:mercor",
+                "Computational Physics & RLVR Verifier Specialist (Remote Contract)",
+                "Hourly contract building OpenFOAM CHT and RLVR verification rubrics for physics reasoning",
+                "Mercor",
+                "https://example.com/mercor-rlvr",
+                opportunity_kind="contract",
             )
             self.assertIsNotNone(first)
-            self.assertGreaterEqual(first["fit_score"], 60)
+            self.assertGreaterEqual(first["fit_score"], 55)
             second = ops_workflow.ingest_opportunity_if_new(
                 ops_dir,
-                "Ashby:proxima-fusion",
-                "Computational Physicist - CFD & Thermal Simulation",
-                "OpenFOAM conjugate heat transfer and adjoint optimization for cryogenic fusion magnets",
-                "Proxima Fusion",
-                "https://example.com/fusion-cfd",
+                "Ashby:mercor",
+                "Computational Physics & RLVR Verifier Specialist (Remote Contract)",
+                "Hourly contract building OpenFOAM CHT and RLVR verification rubrics for physics reasoning",
+                "Mercor",
+                "https://example.com/mercor-rlvr",
+                opportunity_kind="contract",
             )
             self.assertIsNone(second)
+            # Direct GitHub issue lead with verified contact email ingested into CRM
+            gh = ops_workflow.ingest_opportunity_if_new(
+                ops_dir,
+                "GitHub:Issues",
+                "Conjugate heat transfer adjoint divergence issue in chtMultiRegionFoam",
+                "OpenFOAM CHT adjoint solver stalls at boundary interface; looking for verification guidance.",
+                "neuraloperator",
+                "https://github.com/neuraloperator/neuraloperator/issues/999",
+                contact_name="Alex Researcher",
+                contact_email="alex@fluidlab.org",
+                opportunity_kind="consulting",
+                est_value_eur=9500,
+            )
+            self.assertIsNotNone(gh)
+            self.assertEqual(gh["crm_stage"], "contact_found")
+            self.assertEqual(gh["contact_email"], "alex@fluidlab.org")
+            self.assertEqual(gh["est_value_eur"], 9500)
 
     def test_edit_draft_and_promote_opportunity_to_lead_apis(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -350,6 +380,76 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
                 tel = periastra_llm.get_llm_telemetry(ops_dir)
                 self.assertEqual(tel["ok_calls"], 1)
                 self.assertGreaterEqual(tel["total_calls"], 2)
+
+    def test_v2_plain_text_sanitizer_signature_lock_crm_and_gmail_draft_api(self):
+        from unittest import mock
+        import ops_workflow
+        import periastra_llm
+
+        raw = "Check max $|\\nabla \\cdot \\mathbf{u}|_\\infty = 9.77 \\times 10^{-15}$ and error $< 10^{-5}$."
+        self.assertTrue(any("LaTeX" in v for v in ops_workflow.lint_text(raw)))
+        clean = ops_workflow.sanitize_plain_text(raw)
+        self.assertNotIn("$", clean)
+        self.assertNotIn("\\nabla", clean)
+        self.assertNotIn("\\times", clean)
+        self.assertEqual(ops_workflow.lint_text(clean), [])
+
+        wrong_sig = (
+            "Hello Dr. Merlo,\n\n"
+            "Short note on your CHT adjoint workflow.\n\n"
+            "Best regards,\n"
+            "Swapnil Kumar Singh\n"
+            "Principal Technical GTM & Engineering Strategist"
+        )
+        locked = periastra_llm._attach_locked_signature(wrong_sig)
+        self.assertNotIn("GTM", locked)
+        self.assertIn(ops_workflow.LOCKED_EMAIL_SIGNATURE, locked)
+        self.assertIn("https://www.swapnilsingh.co.in", locked)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+            opp = ops_workflow.add_opportunity(
+                ops_dir,
+                "Gmail:Reply",
+                "Re: OpenFOAM CHT adjoint collaboration",
+                "Direct reply discussing coupled conjugate heat transfer verification.",
+                org="Proxima Fusion",
+                url="https://mail.google.com/mail/u/0/#inbox/abc123",
+                contact_name="Andrea Merlo",
+                contact_email="amerlo@proximafusion.com",
+                subject="Re: OpenFOAM CHT adjoint collaboration",
+                gmail_message_id="abc123",
+                est_value_eur=14000,
+                opportunity_kind="consulting",
+            )
+            # Test /api/crm-update
+            c_u, r_u = periastra_os.dispatch_api_post(
+                ops_dir,
+                "/api/crm-update",
+                {"id": opp["id"], "crm_stage": "proposal_sow", "est_value_eur": 18000},
+            )
+            self.assertEqual(c_u, 200)
+            self.assertEqual(r_u["state"]["scoreboard"]["pipeline_eur"], 18000)
+
+            # Test /api/gmail-draft (mocked to avoid touching live Gmail during unit test)
+            fake_draft = {
+                "ok": True,
+                "mode": "gmail_plugin_draft",
+                "draft_id": "r-987654",
+                "to": "amerlo@proximafusion.com",
+                "subject": "Re: OpenFOAM CHT adjoint collaboration",
+                "outbox_path": str(ops_dir / "outbox" / "draft.txt"),
+            }
+            with mock.patch.object(periastra_llm, "create_real_gmail_draft", return_value=fake_draft):
+                c_g, r_g = periastra_os.dispatch_api_post(
+                    ops_dir,
+                    "/api/gmail-draft",
+                    {"id": opp["id"], "to_email": "amerlo@proximafusion.com", "subject": "Re: OpenFOAM CHT adjoint collaboration", "body": "Hello Andrea,\n\nHappy to share our adjoint CHT verification brief."},
+                )
+            self.assertEqual(c_g, 200)
+            self.assertEqual(r_g["result"]["draft_id"], "r-987654")
+            self.assertEqual(r_g["state"]["scoreboard"]["gmail_drafts_count"], 1)
 
 
 if __name__ == "__main__":

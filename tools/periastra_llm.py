@@ -18,7 +18,9 @@ import json
 import os
 import pathlib
 import re
+import shutil
 import sqlite3
+import subprocess
 import sys
 import threading
 import time
@@ -428,17 +430,18 @@ def generate_text(
         t0 = time.perf_counter()
         retries = 0
         try:
-            text = fn(system_prompt, user_prompt)
+            text = ops_workflow.sanitize_plain_text(fn(system_prompt, user_prompt))
             if enforce_style_gate:
                 violations = ops_workflow.lint_text(text)
                 if violations:
                     retries = 1
                     fix_prompt = (
-                        f"Rewrite the following text to fix ONLY these style violations: {', '.join(violations)}.\n"
-                        "Keep every technical number, equation, URL, and fact intact. Remove exclamation marks, emojis, and banned hype words.\n\n"
+                        f"Rewrite the following text in clean plain text to fix ONLY these issues: {', '.join(violations)}.\n"
+                        "Rules: NO raw LaTeX ($...$, \\times, \\nabla, \\frac), NO exclamation marks, NO emojis, NO banned hype words.\n"
+                        "Use plain ASCII/Unicode math like 1e-5, 3.06e-14, <=, x.\n\n"
                         f"{text}"
                     )
-                    text = fn(system_prompt, fix_prompt)
+                    text = ops_workflow.sanitize_plain_text(fn(system_prompt, fix_prompt))
             latency_ms = max(1, int((time.perf_counter() - t0) * 1000))
             log_llm_call(ops_dir, agent_id, prov, model, latency_ms, in_chars, len(text), retries, "ok")
             return {
@@ -497,19 +500,39 @@ def _read_kb_context(ops_dir: pathlib.Path) -> str:
 
 
 DEEP_TECH_SYSTEM_PROMPT = (
-    "You are the Principal Technical GTM & Engineering Strategist for Swapnil Kumar Singh "
-    "(Computational Physicist & Multiphysics Engineer, Florence Italy CET, founder of Periastra Labs, https://www.swapnilsingh.co.in).\n"
-    "Rules:\n"
-    "- Write like a senior physicist speaking peer-to-peer to a VP of R&D, Head of Thermal/Simulation, or AI Lab Director.\n"
-    "- Focus on high-value Paid Technical Feasibility Studies / Proofs of Value (€5k-€45k) or high-rate Scientific RLVR engagements ($100-$250/hr), NEVER begging for a job.\n"
-    "- Cite concrete equations, conservation residuals, GCI tolerances, or HackBench numbers from Swapnil's verified proof catalog.\n"
-    "- Strictly NO exclamation marks, NO emojis, NO marketing hype words (revolutionary, cutting-edge, seamless, leverage, robust, world-class, unlock, frontier).\n"
-    "- ONLY when discussing Periastra CoolOps, note in plain prose that it is pre-hardware read-only advisory (not yet facility-validated); never print raw boolean flags in unrelated emails.\n"
+    "You write concise, plain-text technical emails and engineering notes for Swapnil Kumar Singh "
+    "(Computational Physicist & Multiphysics Engineer in Florence, Italy, https://www.swapnilsingh.co.in).\n"
+    "Hard rules:\n"
+    "- Write like one real engineer emailing another: short, human, concrete, zero corporate fluff.\n"
+    "- NEVER use LaTeX ($...$, \\times, \\nabla, \\frac, \\leq) — Gmail and LinkedIn do NOT render LaTeX. Write plain numbers like 1.27e-8, 9.77e-15, <=, div u.\n"
+    "- NEVER use markdown bold/headers (**text**, ##) inside email bodies.\n"
+    "- NEVER invent job titles or append a signature block (the app appends Swapnil's exact signature automatically).\n"
+    "- NEVER invent or fabricate benchmark numbers. Cite ONLY Swapnil's actual verified receipts when referencing his work:\n"
+    "  * periastra-adjoint-cht (Darcy-Brinkman CHT discrete adjoint): max relative FD error 1.27e-8 (Helmholtz+Heaviside chain 6.26e-9).\n"
+    "  * Periastra Guard / LawBench (divergence-free Hodge/curl projection): max discrete divergence 9.77e-15 (machine precision).\n"
+    "  * periastra-rlvr (PyPI 0.4.0 physics RLVR environments): 9 deterministic environments, 0/950 adversarial cheat pass rate, AST sandbox gate.\n"
+    "  * Periastra CoolOps (thermal digital twin): Tj 84.5 C steady-state closure, pre-hardware read-only advisory mode.\n"
+    "  * Two-Phase Microchannel CHF workbench: First-Law relative error 1.26e-16, Chen superheat closure 1.83e-12.\n"
+    "- Strictly NO exclamation marks, NO emojis, NO hype words (revolutionary, cutting-edge, seamless, leverage, robust, world-class, unlock, frontier).\n"
+    "- ONLY when discussing Periastra CoolOps, note in plain prose that it is pre-hardware read-only advisory.\n"
 )
 
 
-def llm_rewrite_opportunity_draft(ops_dir: pathlib.Path, opp_id: int) -> dict[str, Any]:
-    """Use configured live free LLM to generate a bespoke deep-tech wedge outreach note for an opportunity."""
+def _attach_locked_signature(body: str) -> str:
+    clean = ops_workflow.sanitize_plain_text(body)
+    # Remove any trailing LLM-generated sign-off or invented title
+    clean = re.sub(
+        r"\n+(?:Best regards,|Best,|Regards,|Sincerely,|Thanks,)[\s\S]*$",
+        "",
+        clean,
+        flags=re.IGNORECASE,
+    ).strip()
+    clean = re.sub(r"\*\*([^*]+)\*\*", r"\1", clean)
+    return f"{clean}\n\nBest regards,\n{ops_workflow.LOCKED_EMAIL_SIGNATURE}"
+
+
+def llm_rewrite_opportunity_draft(ops_dir: pathlib.Path, opp_id: int, tone: str = "short") -> dict[str, Any]:
+    """Use configured live free LLM to write a clean plain-text 60-110w email for an opportunity."""
     conn = ops_workflow.init_db(ops_dir)
     opp = conn.execute("SELECT * FROM opportunities WHERE id = ?", (opp_id,)).fetchone()
     conn.close()
@@ -518,28 +541,36 @@ def llm_rewrite_opportunity_draft(ops_dir: pathlib.Path, opp_id: int) -> dict[st
 
     sec = load_secrets(ops_dir)
     cal = sec.get("CALCOM_URL", "")
-    cal_line = f"Include this Florence CET booking link naturally at the end: {cal}" if cal else "Propose a brief 15-minute technical call (Tue/Thu 14:30-17:30 CET)."
-    kb = _read_kb_context(ops_dir)
+    cal_line = f"End with a brief offer to grab 15 min here: {cal}" if cal else "End with a single zero-pressure question asking if a 15-minute technical call next week makes sense."
+    contact_first = (opp["contact_name"] or "").split()[0] if opp["contact_name"] else ""
+    greeting = f"Hi {contact_first}," if contact_first else f"Hello {opp['org'] or 'team'},"
+
+    tone_guide = {
+        "short": "Keep it strictly 65-90 words total (3 short paragraphs). Direct peer-to-peer engineer email.",
+        "deep": "Write 100-130 words (3 paragraphs) focusing on the exact governing equations, discretization, and verification residual.",
+        "wedge": "Write 80-110 words pitching a scoped 2-week Paid Feasibility Audit / Proof-of-Value under mutual NDA instead of an open-ended pitch.",
+    }.get(tone, "Keep it strictly 65-90 words total (3 short paragraphs).")
+
     prompt = (
-        f"Knowledge Base Context:\n{kb}\n\n"
-        f"Target Opportunity:\n"
-        f"- Organization: {opp['org'] or opp['source']}\n"
-        f"- Title: {opp['title']}\n"
-        f"- Source: {opp['source']} (Fit {opp['fit_score']}/100, domains: {opp['matched_domains']})\n"
+        f"Target:\n"
+        f"- Contact: {opp['contact_name'] or 'Engineering Lead'} ({opp['contact_role'] or opp['org']})\n"
+        f"- Context / Issue / Thread: {opp['title']}\n"
         f"- Details: {opp['summary']}\n"
-        f"- URL: {opp['url'] or 'n/a'}\n"
-        f"- Closest Verified Proof on swapnilsingh.co.in: {opp['proof_title']} ({opp['proof_url']})\n\n"
-        "Task: Write a razor-sharp 5-7 sentence direct technical note to the hiring engineering director / Head of R&D (bypassing generic HR phrasing).\n"
-        "1. Name the exact governing physics or numerical verification bottleneck implied by this role/problem.\n"
-        "2. Connect it cleanly to ONE concrete verified metric from the matched proof URL.\n"
-        "3. Offer a high-status wedge: a scoped technical review or Paid Proof-of-Value sprint under mutual NDA (or senior contract contribution).\n"
-        f"4. {cal_line}\n"
-        "Output ONLY the email body text starting with 'Hello ...' and ending with Swapnil's signature."
+        f"- Matched Verified Proof on swapnilsingh.co.in: {opp['proof_title']} ({opp['proof_url']})\n\n"
+        f"Instructions:\n"
+        f"- Start with: {greeting}\n"
+        f"- {tone_guide}\n"
+        "- Paragraph 1: One specific observation about their actual technical problem (do NOT sound like a job application).\n"
+        "- Paragraph 2: One measured verification number and the exact proof URL above (plain text like 1.27e-8, NEVER LaTeX).\n"
+        f"- Paragraph 3: {cal_line}\n"
+        "- Output ONLY the plain email body (NO Subject line, NO Best regards, NO signature)."
     )
-    res = generate_text(ops_dir, "peer-note-drafter", DEEP_TECH_SYSTEM_PROMPT, prompt, max_tokens=550, enforce_style_gate=True)
+    res = generate_text(ops_dir, "peer-note-drafter", DEEP_TECH_SYSTEM_PROMPT, prompt, max_tokens=450, enforce_style_gate=True)
     if res is None:
         raise RuntimeError("No LLM provider configured. Open 'AI & Free SaaS Keys' and add a free Gemini, Groq, or OpenRouter key.")
 
+    final_body = _attach_locked_signature(res["text"])
+    violations = ops_workflow.lint_text(final_body)
     draft_path = pathlib.Path(opp["draft_path"]) if opp["draft_path"] else (ops_dir / "applications" / f"{opp_id:03d}-{ops_workflow.slugify(opp['title'])}.md")
     draft_path.parent.mkdir(parents=True, exist_ok=True)
     doc = "\n".join(
@@ -547,12 +578,16 @@ def llm_rewrite_opportunity_draft(ops_dir: pathlib.Path, opp_id: int) -> dict[st
             "---",
             f"id: {opp_id}",
             f"source: {opp['source']}",
+            f"subject: {opp['subject'] or opp['title'][:64]}",
+            f"contact_email: {opp['contact_email'] or ''}",
             f"fit_score: {opp['fit_score']}",
+            f"est_value_eur: {opp['est_value_eur'] or 6000}",
             f"status: {opp['status']}",
             f"url: {opp['url'] or 'n/a'}",
+            f"tone: {tone}",
             f"llm_provider: {res['provider']}:{res['model']}",
             f"llm_latency_ms: {res['latency_ms']}",
-            f"style_violations: {len(res['style_violations'])}",
+            f"style_violations: {len(violations)}",
             "---",
             "",
             f"# Application draft: {opp['title']}",
@@ -565,7 +600,7 @@ def llm_rewrite_opportunity_draft(ops_dir: pathlib.Path, opp_id: int) -> dict[st
             "",
             "## Draft message (review before sending)",
             "",
-            res["text"],
+            final_body,
             "",
         ]
     )
@@ -575,8 +610,58 @@ def llm_rewrite_opportunity_draft(ops_dir: pathlib.Path, opp_id: int) -> dict[st
         "provider": res["provider"],
         "model": res["model"],
         "latency_ms": res["latency_ms"],
-        "style_violations": res["style_violations"],
+        "tone": tone,
+        "body": final_body,
+        "style_violations": violations,
         "draft_path": str(draft_path),
+    }
+
+
+def create_real_gmail_draft(
+    ops_dir: pathlib.Path,
+    to_email: str,
+    subject: str,
+    body_text: str,
+    reply_message_id: str = "",
+) -> dict[str, Any]:
+    """Create a real Gmail Draft via the connected `gmail` plugin CLI (never auto-sends)."""
+    to_email = to_email.strip()
+    subject = re.sub(r'["\r\n]+', " ", subject.strip()) or "Technical note"
+    body_clean = ops_workflow.sanitize_plain_text(body_text)
+    if not to_email and not reply_message_id:
+        raise ValueError("Recipient email (To) or reply message ID is required to create a Gmail draft.")
+
+    outbox = ops_dir / "outbox"
+    outbox.mkdir(parents=True, exist_ok=True)
+    ts_slug = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d_%H%M%S")
+    body_file = outbox / f"gmail_draft_{ts_slug}.txt"
+    body_file.write_text(body_clean + "\n", encoding="utf-8")
+
+    if shutil.which("gmail"):
+        # Escape Windows cmd.exe special chars in inline --subject (body is safe via --body-file)
+        safe_subj = subject.replace("%", "%%") if os.name == "nt" else subject
+        if reply_message_id:
+            cmd = ["gmail", "mutate", "create-draft", "--message", reply_message_id, "--include-history", "--body-file", str(body_file)]
+            if to_email:
+                cmd.extend(["--to", to_email])
+        else:
+            cmd = ["gmail", "mutate", "create-draft", "--to", to_email, "--subject", safe_subj, "--body-file", str(body_file)]
+        proc = subprocess.run(cmd, text=True, capture_output=True, timeout=20, check=False)
+        if proc.returncode == 0:
+            out_txt = (proc.stdout or "").strip()
+            m = re.search(r"\b([a-zA-Z0-9_-]{8,})\b", out_txt)
+            draft_id = m.group(1) if m else f"created_{ts_slug}"
+            return {"ok": True, "mode": "gmail_live_draft", "draft_id": draft_id, "output": out_txt[:220], "body_file": str(body_file)}
+
+    # Graceful local fallback when local server runs outside Antigravity's OAuth bridge
+    mailto = f"mailto:{urllib.parse.quote(to_email)}?subject={urllib.parse.quote(subject)}&body={urllib.parse.quote(body_clean)}"
+    return {
+        "ok": True,
+        "mode": "staged_outbox",
+        "draft_id": f"staged_{ts_slug}",
+        "body_file": str(body_file),
+        "mailto": mailto,
+        "output": "Staged UTF-8 draft in ops/outbox/ (open Gmail compose link or run via Antigravity to push directly to Gmail Drafts).",
     }
 
 
