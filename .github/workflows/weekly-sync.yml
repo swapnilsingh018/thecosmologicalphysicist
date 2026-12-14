@@ -1,0 +1,69 @@
+name: Weekly INSPIRE, PyPI & Site Sync (PR)
+
+on:
+  schedule:
+    # Runs Sundays at 05:00 UTC (06:00 CET)
+    - cron: "0 5 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  weekly-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Sync INSPIRE-HEP metrics and audit PyPI drift
+        id: sync
+        run: |
+          python3 tools/ops_sync.py sync-inspire --apply > /tmp/inspire_report.json
+          python3 tools/ops_sync.py check-pypi > /tmp/pypi_report.json
+          cat /tmp/inspire_report.json
+          cat /tmp/pypi_report.json
+
+      - name: Rebuild static site and run all verification gates
+        run: |
+          python3 tools/build.py
+          python3 tools/verify_site_py.py
+          node tools/check-site.mjs
+          for test_file in tools/test-*.mjs; do node "$test_file"; done
+          PYTHONPATH=periastra-guard python3 -m unittest discover -s periastra-guard/tests
+          PYTHONPATH=periastra-rlvr python3 -m unittest discover -s periastra-rlvr/tests
+          PYTHONPATH=periastra-coolops python3 -m unittest discover -s periastra-coolops/tests
+          PYTHONPATH=periastra-adjoint-cht python3 -m unittest discover -s periastra-adjoint-cht/tests
+          python3 -m unittest discover -s tests/workbench
+
+      - name: Open Pull Request if site content changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet; then
+            echo "No content or metric changes detected."
+            exit 0
+          fi
+          BRANCH="chore/weekly-sync-$(date -u +%Y%m%d)"
+          git config user.name "Periastra Weekly Sync"
+          git config user.email "swapnilsingh.ph@gmail.com"
+          git checkout -b "$BRANCH"
+          git add content/ assets/ *.html sitemap.xml
+          git commit -m "Sync INSPIRE metrics and rebuild static pages"
+          git push -u origin "$BRANCH"
+          gh pr create \
+            --title "Weekly INSPIRE metrics & site sync ($(date -u +%Y-%m-%d))" \
+            --body "Automated weekly sync from INSPIRE-HEP and PyPI audit. All build, style, and physics verification gates passed." \
+            --base main \
+            --head "$BRANCH"

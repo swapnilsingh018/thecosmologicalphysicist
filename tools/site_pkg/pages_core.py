@@ -276,7 +276,7 @@ def build_services():
                 <td data-label="Verification Standard"><strong>0 / 200</strong> unsafe false clearances (vs 43 / 200 Soft-PINNs), <code>7.60&times;10<sup>&minus;15</sup></code> max conservation error</td>
                 <td data-label="Deployment &amp; Stack">PyTorch / JAX wrapper + on-prem solver bridge</td>
                 <td data-label="Scope &amp; Action">
-                  <span class="arch-tier">3–6 Wks · €10k–€25k</span>
+                  <span class="arch-tier">3–6 Wks · Scoped per brief</span>
                   <div class="actions"><a class="btn btn-primary" href="contact.html?preset=pnn#inquire">Scope PNN →</a><a class="btn" href="pnn.html">Workbench</a></div>
                 </td>
               </tr>
@@ -290,7 +290,7 @@ def build_services():
                 <td data-label="Verification Standard"><strong>0 / 190 (0.0%)</strong> red-team cheat pass rate vs <code>114 / 190 (60.0%)</code> fooling naive graders</td>
                 <td data-label="Deployment &amp; Stack"><code>pip install periastra-rlvr</code>, TRL GRPO, Prime <code>verifiers.v1</code>, HTTP worker</td>
                 <td data-label="Scope &amp; Action">
-                  <span class="arch-tier">Milestone / Retainer · €25k+</span>
+                  <span class="arch-tier">Milestone / Retainer · Scoped per brief</span>
                   <div class="actions"><a class="btn btn-primary" href="contact.html?preset=rlvr#inquire">Scope RLVR →</a><a class="btn" href="rlvr.html">Studio</a></div>
                 </td>
               </tr>
@@ -304,7 +304,7 @@ def build_services():
                 <td data-label="Verification Standard"><strong>646</strong> FVM runs verified, <code>2.7&times;10<sup>&minus;17</sup></code> MAC curl residual, <code>1.26&times;10<sup>&minus;13</sup>%</code> max thermal leak</td>
                 <td data-label="Deployment &amp; Stack">Zero-dep Python, PyTorch/JAX hook, CLI &amp; OpenFOAM CI sidecar</td>
                 <td data-label="Scope &amp; Action">
-                  <span class="arch-tier">2–4 Wks · €10k–€25k</span>
+                  <span class="arch-tier">2–4 Wks · Scoped per brief</span>
                   <div class="actions"><a class="btn btn-primary" href="contact.html?preset=guard#inquire">Scope Guard →</a><a class="btn" href="lawbench.html">LawBench</a></div>
                 </td>
               </tr>
@@ -318,7 +318,7 @@ def build_services():
                 <td data-label="Verification Standard">Cross-chain <strong>R-hat &le; 1.002</strong>, blind injection-recovery (<code>95%</code> credible coverage), analytical checks</td>
                 <td data-label="Deployment &amp; Stack">OpenFOAM, ANSYS Fluent/Mechanical, COMSOL, C++17, Python MCMC</td>
                 <td data-label="Scope &amp; Action">
-                  <span class="arch-tier">1–2 Wks · €3k–€8k</span>
+                  <span class="arch-tier">1–2 Wks · Scoped per brief</span>
                   <div class="actions"><a class="btn btn-primary" href="contact.html?preset=audit#inquire">Scope Verification →</a><a class="btn" href="work.html">Case Studies</a></div>
                 </td>
               </tr>
@@ -1200,22 +1200,22 @@ def build_contact():
                   <span class="brief-preset-desc">Read-only DLC shadow twin, cold-plate test rig or GPU leakage validation</span>
                 </button>
                 <button type="button" class="brief-preset-card" data-brief-preset="pnn" aria-pressed="false">
-                  <span class="brief-preset-meta">3–6 Wks · €10k – €25k</span>
+                  <span class="brief-preset-meta">3–6 Wks · Scoped per brief</span>
                   <strong>Custom PNN Surrogate Sprint</strong>
                   <span class="brief-preset-desc">Periastra PNN certified First-Law thermal, battery, or HTS surrogate</span>
                 </button>
                 <button type="button" class="brief-preset-card" data-brief-preset="rlvr" aria-pressed="false">
-                  <span class="brief-preset-meta">Milestone / Retainer · €25k+</span>
+                  <span class="brief-preset-meta">Milestone / Retainer · Scoped per brief</span>
                   <strong>Physics RLVR Verifier Suite</strong>
                   <span class="brief-preset-desc">Anti-gaming 5-gate Physical IPT &amp; TRL GRPO / Prime environments</span>
                 </button>
                 <button type="button" class="brief-preset-card" data-brief-preset="guard" aria-pressed="false">
-                  <span class="brief-preset-meta">2–4 Wks · €10k – €25k</span>
+                  <span class="brief-preset-meta">2–4 Wks · Scoped per brief</span>
                   <strong>Periastra Guard Conservation Runtime</strong>
                   <span class="brief-preset-desc">Drop-in MAC curl / enthalpy projectors &amp; OOD gate for existing ML</span>
                 </button>
                 <button type="button" class="brief-preset-card" data-brief-preset="audit" aria-pressed="false">
-                  <span class="brief-preset-meta">1–2 Wks · €3k – €8k</span>
+                  <span class="brief-preset-meta">1–2 Wks · Scoped per brief</span>
                   <strong>CFD, Thermal &amp; FEA Numerical Verification</strong>
                   <span class="brief-preset-desc">GCI mesh-independence proof, CHT convergence &amp; solver patches</span>
                 </button>
@@ -1238,12 +1238,12 @@ def build_contact():
                 <option>Bayesian Inference / Uncertainty Quantification</option>
               </select></label>
               <label>Current Solver / Stack<input name="stack" type="text" placeholder="OpenFOAM, ANSYS, COMSOL, PyTorch/JAX, C++"></label>
-              <label>Scope / Budget Tier<select name="budget">
-                <option value="">Select tier</option>
+              <label>Engagement Format<select name="budget">
+                <option value="">Select format</option>
                 <option>Academic Joint Paper / Grant</option>
-                <option>Verification Sprint (€3k – €8k)</option>
-                <option>Surrogate / Twin Build (€10k – €25k)</option>
-                <option>Multi-Month Retainer (€25k+)</option>
+                <option>Diagnostic / Verification (1–2 wks)</option>
+                <option>Surrogate / Model Build (3–6 wks)</option>
+                <option>Multi-Month Advisory / Retainer</option>
                 <option>To scope on call</option>
               </select></label>
               <label>Target Timeline<select name="timeline">

@@ -29,7 +29,7 @@
       label: 'Custom PNN Surrogate Sprint',
       type: 'Physics-Constrained Surrogate & Digital Twin (3–6 wks)',
       stack: 'PyTorch / JAX, OpenFOAM or C++17 FVM, Periastra PNN / Guard',
-      budget: 'Surrogate / Twin Build (€10k – €25k)',
+      budget: 'Surrogate / Model Build (3–6 wks)',
       timeline: '1–2 months',
       nda: 'Yes — before sharing technical files',
       summary:
@@ -43,7 +43,7 @@
       label: 'Periastra Guard Conservation Runtime',
       type: 'Physics-Constrained Surrogate & Digital Twin (3–6 wks)',
       stack: 'Periastra Guard, PyTorch / JAX hook, CLI / OpenFOAM CI sidecar',
-      budget: 'Surrogate / Twin Build (€10k – €25k)',
+      budget: 'Surrogate / Model Build (3–6 wks)',
       timeline: '1–2 months',
       nda: 'Yes — before sharing technical files',
       summary:
@@ -57,7 +57,7 @@
       label: 'Frontier AI RLVR Verifier Suite',
       type: 'Scientific ML & Frontier Physics Evals',
       stack: 'Periastra RLVR, TRL GRPOTrainer / Prime verifiers.v1, Python',
-      budget: 'Multi-Month Retainer (€25k+)',
+      budget: 'Multi-Month Advisory / Retainer',
       timeline: 'Immediate (within 2 weeks)',
       nda: 'Yes — before sharing technical files',
       summary:
@@ -71,7 +71,7 @@
       label: 'CFD / Thermal / FEA Freelance Audit',
       type: 'Solver, Mesh & Multiphysics Verification (1–2 wks)',
       stack: 'OpenFOAM, ANSYS Fluent/Mechanical, COMSOL, C++17',
-      budget: 'Audit Sprint (€3k – €8k)',
+      budget: 'Diagnostic / Verification (1–2 wks)',
       timeline: 'Immediate (within 2 weeks)',
       nda: 'Yes — before sharing technical files',
       summary:

@@ -20,6 +20,7 @@ _site/
 
 # Private sources (only the encrypted copies in assets/private/ are published)
 content/private/
+ops/
 
 # Local virtualenvs, Python caches, compiled binaries, large data/archives
 .venv/

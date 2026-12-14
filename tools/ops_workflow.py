@@ -1,0 +1,634 @@
+#!/usr/bin/env python3
+"""Private operations CLI for applying, scheduling, authority branding, and SOWs.
+
+Zero external dependencies (Python 3.10+ stdlib + SQLite).
+All state and drafts are written inside `.gitignore`-d `ops/` so the public
+repository working tree stays clean for the hourly website autopilot.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import pathlib
+import re
+import sqlite3
+from typing import Any
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+STYLE_BANNED_PATH = ROOT / "tools" / "style_banned.txt"
+AUTOPILOT_LOG_PATH = ROOT / "tools" / "autopilot-log.md"
+PROJECTS_PATH = ROOT / "content" / "projects.json"
+LAB_PATH = ROOT / "content" / "periastra_lab.json"
+SITE_ORIGIN = "https://www.swapnilsingh.co.in"
+
+ALLOWED_ACRONYMS = {
+    "OPENFOAM", "ANSYS", "COMSOL", "PYTORCH", "NUMPY", "SCIPY", "SYMPY",
+    "CUDA", "NVIDIA", "JEDEC", "MODBUS", "REDFISH", "SQLITE", "DOCKER",
+    "LINUX", "PYTHON", "GITHUB", "ARXIV", "INSPIRE", "ORCID", "HTTPS",
+    "SHAP", "MCMC", "RLVR", "GRPO", "PINN", "FVM", "FEM", "CFD", "FEA",
+    "CHT", "MHD", "HBM", "HBM4", "OOD", "IPT", "GCI", "ASME", "ISO",
+    "NDA", "SOW", "CET", "UTC", "EUR", "USD", "API", "CLI", "JSON",
+    "HTML", "PDF", "CAD", "STEP", "TPMS", "TSV", "CDU", "DLC", "PUE",
+    "PCM", "HTS", "NZP", "LBM", "TRT", "BGK", "TVD", "UDS", "HLLC",
+    "MUSCL", "RK4", "DESI", "JWST", "NAOJ", "ENEA", "NTHU", "TEEP",
+    "FRSA", "FLRW", "LCDM", "SUGRA", "GUP", "MAC", "POD", "RBF",
+    "SHA", "WAL", "CPU", "GPU", "HPC", "AI", "ML", "ODE", "PDE",
+    "UQ", "CV", "PI", "VP", "CTO", "CEO", "EV", "LEO", "RF",
+}
+
+DOMAIN_SIGNALS: list[tuple[str, int, tuple[str, ...]]] = [
+    ("cfd_openfoam", 22, ("openfoam", "cfd", "navier-stokes", "turbulence", "rans", "les", "mesh", "fluent", "comsol")),
+    ("thermal_cht", 22, ("thermal", "heat transfer", "conjugate", "cold plate", "cold-plate", "liquid cooling", "hbm", "battery", "pcm", "cooling", "cdu", "datacenter", "data center")),
+    ("fea_topo", 18, ("fea", "finite element", "stress", "fatigue", "topology", "adjoint", "structural", "solidworks", "ansys")),
+    ("bayesian_uq", 20, ("bayesian", "mcmc", "emcee", "pymc", "cobaya", "uncertainty", "uq", "conformal", "covariance", "posterior", "inference")),
+    ("sciml_surrogate", 22, ("surrogate", "digital twin", "pinn", "neural operator", "fno", "physics-informed", "conservation", "pde", "jax", "pytorch")),
+    ("rlvr_evals", 24, ("rlvr", "grpo", "verifier", "verifiers", "reward hacking", "post-training", "physics benchmark", "scientific ai", "trl")),
+    ("fusion_cryo_aero", 15, ("mhd", "fusion", "cryogenic", "quench", "hts", "orbital", "kepler", "aeroacoustics", "combustion", "cosmology")),
+]
+
+PROOF_CATALOG: list[tuple[str, str, str, tuple[str, ...]]] = [
+    (
+        "Periastra RLVR — Anti-gaming physics verifiers",
+        f"{SITE_ORIGIN}/rlvr.html",
+        "9 parametrically infinite physics environments with 5-gate conservation and Physical IPT checks (0/950 red-team cheats passed vs. 614/950 on naive graders).",
+        ("rlvr", "grpo", "verifier", "verifiers", "reward", "post-training", "benchmark", "eval", "trl"),
+    ),
+    (
+        "Cold-plate conjugate heat transfer digital twin",
+        f"{SITE_ORIGIN}/projects/thermal-digital-twin.html",
+        "Coupled FVM CHT solver, 5-member conservation-projected PyTorch surrogate (0.057% mean energy residual, <0.65 C Tj vs. OpenFOAM), and Bayesian MCMC fault inversion.",
+        ("cold plate", "cold-plate", "thermal", "cht", "openfoam", "cfd", "surrogate", "digital twin", "cooling", "heat transfer"),
+    ),
+    (
+        "Periastra CoolOps — Liquid-cooling twin and fault diagnostics",
+        f"{SITE_ORIGIN}/coolops.html",
+        "Pre-hardware liquid-cooling twin with 10-fault diagnosis, read-only Modbus-TCP/Redfish adapters, and 0 overheating hours across 259 simulated facilities.",
+        ("datacenter", "data center", "liquid cooling", "cdu", "dlc", "modbus", "redfish", "rack", "gpu"),
+    ),
+    (
+        "Periastra Guard & LawBench — Conservation-law runtime",
+        f"{SITE_ORIGIN}/lawbench.html",
+        "Double-precision conservation projectors (2D MAC curl 2.7e-17, Dykstra enthalpy) and split-conformal OOD escalation gates verified across 646 FVM runs.",
+        ("pinn", "neural operator", "fno", "conservation", "ood", "conformal", "pde", "projection", "guard"),
+    ),
+    (
+        "Adjoint cold-plate topology optimisation",
+        f"{SITE_ORIGIN}/workbench/adjoint-coldplate-topo.html",
+        "2D Darcy-Brinkman porous flow and upwind CHT solver with reverse-mode discrete adjoint sensitivities verified against central finite differences (<1e-5).",
+        ("adjoint", "topology", "darcy", "porous", "optimisation", "optimization", "fea", "structural"),
+    ),
+    (
+        "EV battery liquid and phase-change thermal management",
+        f"{SITE_ORIGIN}/projects/battery-thermal-management.html",
+        "Coupled CHT and phase-change cooling study for 1 kW high-power lithium-ion cells maintaining 291.1 K steady-state cell temperature.",
+        ("battery", "cell", "runaway", "ev", "pcm", "phase-change", "lithium"),
+    ),
+    (
+        "Fatigue-resistant structural FEA and topology optimisation",
+        f"{SITE_ORIGIN}/projects/orthotic-systems.html",
+        "ANSYS/SolidWorks stress, ASME S-N fatigue (>10^6 cycles), and topology optimisation yielding 5.5% mass reduction with Dassault Systemes.",
+        ("fea", "fatigue", "stress", "solidworks", "structural", "orthotic", "ansys"),
+    ),
+    (
+        "Full-covariance Bayesian MCMC tomography",
+        f"{SITE_ORIGIN}/projects/running-hubble.html",
+        "Covariance-aware Bayesian likelihood and MCMC across 3,714 supernovae with R-hat <= 1.002 and 2,000 covariance simulations.",
+        ("bayesian", "mcmc", "covariance", "posterior", "uncertainty", "uq", "emcee", "pymc", "inference", "statistics"),
+    ),
+]
+
+
+def load_banned_terms(path: pathlib.Path = STYLE_BANNED_PATH) -> list[str]:
+    if not path.exists():
+        return []
+    terms: list[str] = []
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#"):
+            continue
+        terms.append(line)
+    return terms
+
+
+def lint_text(text: str, banned_terms: list[str] | None = None) -> list[str]:
+    """Check draft text against Swapnil's anti-hype style rules."""
+    terms = load_banned_terms() if banned_terms is None else banned_terms
+    violations: list[str] = []
+    for term in terms:
+        pat = re.compile(r"\b" + re.escape(term) + r"\b", re.IGNORECASE)
+        if pat.search(text):
+            violations.append(f"banned term: {term}")
+    if "!" in text:
+        violations.append("contains exclamation mark")
+    if re.search(r"[\U0001F300-\U0001FAFF\u2600-\u27BF]", text):
+        violations.append("contains emoji")
+    for word in re.findall(r"\b[A-Z]{5,}\b", text):
+        if word not in ALLOWED_ACRONYMS:
+            violations.append(f"ALL-CAPS word: {word}")
+    return violations
+
+
+def slugify(text: str, max_len: int = 48) -> str:
+    s = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return (s[:max_len].strip("-")) or "item"
+
+
+def init_db(ops_dir: pathlib.Path) -> sqlite3.Connection:
+    ops_dir.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(ops_dir / "pipeline.db")
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.executescript(
+        """
+        CREATE TABLE IF NOT EXISTS opportunities (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            created_at TEXT NOT NULL,
+            source TEXT NOT NULL,
+            title TEXT NOT NULL,
+            org TEXT,
+            url TEXT,
+            summary TEXT NOT NULL,
+            fit_score INTEGER NOT NULL,
+            matched_domains TEXT NOT NULL,
+            proof_title TEXT NOT NULL,
+            proof_url TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'needs_review',
+            draft_path TEXT
+        );
+
+        CREATE TABLE IF NOT EXISTS leads (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            created_at TEXT NOT NULL,
+            name TEXT NOT NULL,
+            org TEXT,
+            email TEXT NOT NULL,
+            domain TEXT NOT NULL,
+            summary TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'new',
+            dossier_path TEXT,
+            sow_path TEXT
+        );
+
+        CREATE TABLE IF NOT EXISTS brand_queue (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            created_at TEXT NOT NULL,
+            source_ref TEXT NOT NULL UNIQUE,
+            channel TEXT NOT NULL,
+            title TEXT NOT NULL,
+            status TEXT NOT NULL DEFAULT 'needs_review',
+            draft_path TEXT NOT NULL
+        );
+        """
+    )
+    conn.commit()
+    return conn
+
+
+def score_opportunity(title: str, summary: str) -> tuple[int, list[str]]:
+    blob = f"{title} {summary}".lower()
+    score = 20
+    matched: list[str] = []
+    for domain, weight, keywords in DOMAIN_SIGNALS:
+        hits = sum(1 for kw in keywords if kw in blob)
+        if hits:
+            matched.append(domain)
+            score += min(weight, weight // 2 + hits * 6)
+    return min(100, score), matched
+
+
+def select_proof(title: str, summary: str) -> tuple[str, str, str]:
+    blob = f"{title} {summary}".lower()
+    best_item = PROOF_CATALOG[1]
+    best_hits = -1
+    for item in PROOF_CATALOG:
+        hits = sum(1 for kw in item[3] if kw in blob)
+        if hits > best_hits:
+            best_hits = hits
+            best_item = item
+    return best_item[0], best_item[1], best_item[2]
+
+
+def add_opportunity(
+    ops_dir: pathlib.Path,
+    source: str,
+    title: str,
+    summary: str,
+    org: str = "",
+    url: str = "",
+) -> dict[str, Any]:
+    conn = init_db(ops_dir)
+    fit_score, domains = score_opportunity(title, summary)
+    proof_title, proof_url, proof_note = select_proof(title, summary)
+    created = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+
+    cur = conn.execute(
+        """
+        INSERT INTO opportunities
+        (created_at, source, title, org, url, summary, fit_score, matched_domains, proof_title, proof_url, status)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+        """,
+        (
+            created,
+            source,
+            title,
+            org,
+            url,
+            summary,
+            fit_score,
+            ",".join(domains),
+            proof_title,
+            proof_url,
+            "needs_review" if fit_score >= 60 else "low_fit",
+        ),
+    )
+    opp_id = int(cur.lastrowid)
+
+    apps_dir = ops_dir / "applications"
+    apps_dir.mkdir(parents=True, exist_ok=True)
+    draft_file = apps_dir / f"{opp_id:03d}-{slugify(title)}.md"
+
+    salutation = f"Hello {org} team," if org else "Hello,"
+    body_lines = [
+        salutation,
+        "",
+        f"I read your note regarding {title}. I am a computational physicist and multiphysics engineer based in Florence (CET), working on continuum CFD/thermal modelling, finite-element verification, Bayesian uncertainty quantification, and scientific machine learning.",
+        "",
+        f"A directly relevant reference from my recent work is {proof_title} ({proof_url}): {proof_note}",
+        "",
+        "If helpful, I can review your governing equations, geometry, or solver setup under a mutual NDA and send a concise technical scope with deliverables and timeline. Would a 15-minute technical call next week work?",
+        "",
+        "Best regards,",
+        "Swapnil Kumar Singh",
+        f"Computational Physicist & Multiphysics Engineer | {SITE_ORIGIN}",
+    ]
+    body_text = "\n".join(body_lines)
+    violations = lint_text(body_text)
+
+    draft_doc = [
+        "---",
+        f"id: {opp_id}",
+        f"source: {source}",
+        f"fit_score: {fit_score}",
+        f"status: {'needs_review' if fit_score >= 60 else 'low_fit'}",
+        f"url: {url or 'n/a'}",
+        f"style_violations: {len(violations)}",
+        "---",
+        "",
+        f"# Application draft: {title}",
+        "",
+        "## Opportunity summary",
+        summary,
+        "",
+        "## Matched proof",
+        f"- {proof_title}: {proof_url}",
+        "",
+        "## Draft message (review before sending)",
+        "",
+        body_text,
+        "",
+    ]
+    if violations:
+        draft_doc.extend(["## Style warnings", *[f"- {v}" for v in violations], ""])
+
+    draft_file.write_text("\n".join(draft_doc), encoding="utf-8")
+    conn.execute("UPDATE opportunities SET draft_path = ? WHERE id = ?", (str(draft_file), opp_id))
+    conn.commit()
+    conn.close()
+
+    return {
+        "id": opp_id,
+        "fit_score": fit_score,
+        "matched_domains": domains,
+        "proof_url": proof_url,
+        "draft_path": str(draft_file),
+        "style_violations": violations,
+    }
+
+
+def list_opportunities(ops_dir: pathlib.Path, min_score: int = 0) -> list[dict[str, Any]]:
+    conn = init_db(ops_dir)
+    rows = conn.execute(
+        "SELECT * FROM opportunities WHERE fit_score >= ? ORDER BY fit_score DESC, id DESC",
+        (min_score,),
+    ).fetchall()
+    conn.close()
+    return [dict(r) for r in rows]
+
+
+def create_lead_dossier(
+    ops_dir: pathlib.Path,
+    name: str,
+    email: str,
+    domain: str,
+    summary: str,
+    org: str = "",
+) -> dict[str, Any]:
+    conn = init_db(ops_dir)
+    created = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    proof_title, proof_url, proof_note = select_proof(domain, summary)
+
+    cur = conn.execute(
+        """
+        INSERT INTO leads (created_at, name, org, email, domain, summary, status)
+        VALUES (?, ?, ?, ?, ?, ?, 'qualified')
+        """,
+        (created, name, org, email, domain, summary),
+    )
+    lead_id = int(cur.lastrowid)
+
+    dossiers_dir = ops_dir / "dossiers"
+    dossiers_dir.mkdir(parents=True, exist_ok=True)
+    dossier_file = dossiers_dir / f"lead-{lead_id:03d}-{slugify(org or name)}.md"
+
+    reply_text = "\n".join(
+        [
+            f"Hello {name},",
+            "",
+            f"Thank you for sending the technical brief on {domain}. I have reviewed the initial summary and would like to schedule a 15-minute scoping call to confirm geometry, boundary conditions, validation targets, and deliverables.",
+            "",
+            "I am based in Florence (CET) and have openings on Tuesday or Thursday between 14:00 and 18:00 CET (08:00 to 12:00 EST). Please let me know which window suits you, or share two alternatives.",
+            "",
+            "Before we speak, two brief questions help make the call productive:",
+            "1. Which solver stack or file format do you need the final model delivered in?",
+            "2. Is there a reference experiment, test rig, or analytical benchmark you want the model validated against?",
+            "",
+            "If proprietary CAD or telemetry needs to be shared beforehand, I can sign a mutual NDA first.",
+            "",
+            "Best regards,",
+            "Swapnil Kumar Singh",
+            SITE_ORIGIN,
+        ]
+    )
+    violations = lint_text(reply_text)
+
+    doc = [
+        f"# Pre-call technical dossier: {name}" + (f" ({org})" if org else ""),
+        "",
+        f"- **Lead ID:** {lead_id}",
+        f"- **Date (UTC):** {created}",
+        f"- **Email:** {email}",
+        f"- **Domain:** {domain}",
+        f"- **Recommended reference link:** {proof_title} ({proof_url})",
+        f"- **Reference note:** {proof_note}",
+        "",
+        "## Client brief",
+        summary,
+        "",
+        "## Call checklist (15 min)",
+        "- Confirm physical regime, governing equations, and assumptions.",
+        "- Confirm available CAD, meshes, sensor data, or reference benchmarks.",
+        "- Confirm IP ownership, NDA status, and target handover format (OpenFOAM/ANSYS/Python/Docker).",
+        "- Do not quote on the call if geometry or data has not been inspected; send written scope within 24 hours.",
+        "",
+        "## Scheduling reply draft (review before sending)",
+        "",
+        reply_text,
+        "",
+    ]
+    dossier_file.write_text("\n".join(doc), encoding="utf-8")
+    conn.execute("UPDATE leads SET dossier_path = ? WHERE id = ?", (str(dossier_file), lead_id))
+    conn.commit()
+    conn.close()
+
+    return {
+        "lead_id": lead_id,
+        "dossier_path": str(dossier_file),
+        "style_violations": violations,
+    }
+
+
+def create_sow_draft(
+    ops_dir: pathlib.Path,
+    lead_id: int,
+    deliverables: list[str],
+    timeline: str,
+    fee_note: str = "To be set after final review of technical scope and compute requirements.",
+) -> dict[str, Any]:
+    conn = init_db(ops_dir)
+    row = conn.execute("SELECT * FROM leads WHERE id = ?", (lead_id,)).fetchone()
+    if row is None:
+        conn.close()
+        raise ValueError(f"Lead ID {lead_id} not found in pipeline.db")
+
+    sows_dir = ops_dir / "sows"
+    sows_dir.mkdir(parents=True, exist_ok=True)
+    sow_file = sows_dir / f"sow-{lead_id:03d}-{slugify(row['org'] or row['name'])}.md"
+
+    deliv_lines = [f"- {d}" for d in deliverables] if deliverables else [
+        "- Validated numerical model and reproducible input files",
+        "- Grid/time-step convergence and sensitivity study",
+        "- Written technical report stating assumptions, error bounds, and limits",
+    ]
+    content = "\n".join(
+        [
+            f"# Technical Scope of Work: {row['domain']}",
+            "",
+            f"- **Prepared for:** {row['name']}" + (f", {row['org']}" if row["org"] else ""),
+            f"- **Prepared by:** Swapnil Kumar Singh (Florence, Italy)",
+            f"- **Date:** {dt.date.today().isoformat()}",
+            f"- **Target timeline:** {timeline}",
+            "",
+            "## 1. Objective and physical scope",
+            row["summary"],
+            "",
+            "## 2. Deliverables",
+            *deliv_lines,
+            "",
+            "## 3. Verification standard",
+            "- Independent check against closed-form limits or published benchmarks where applicable.",
+            "- Explicit conservation residuals and convergence diagnostics reported alongside all outputs.",
+            "- Reproducible code and execution instructions handed over in full.",
+            "",
+            "## 4. Commercial terms and IP",
+            f"- **Fee structure:** {fee_note}",
+            "- **Payment schedule:** 50% on kickoff, 50% upon delivery of agreed files and walkthrough.",
+            "- **Intellectual property:** 100% ownership of custom project models, scripts, and reports transfers to the client upon final payment.",
+            "- **Confidentiality:** Governed by mutual NDA executed prior to file exchange.",
+            "",
+        ]
+    )
+    violations = lint_text(content)
+    sow_file.write_text(content, encoding="utf-8")
+    conn.execute("UPDATE leads SET sow_path = ?, status = 'sow_drafted' WHERE id = ?", (str(sow_file), lead_id))
+    conn.commit()
+    conn.close()
+    return {
+        "lead_id": lead_id,
+        "sow_path": str(sow_file),
+        "style_violations": violations,
+    }
+
+
+def parse_recent_shipped_logs(log_path: pathlib.Path = AUTOPILOT_LOG_PATH, count: int = 3) -> list[dict[str, str]]:
+    if not log_path.exists():
+        return []
+    entries: list[dict[str, str]] = []
+    for raw in log_path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line.startswith("- 20") and not line.startswith("20"):
+            continue
+        clean = line.lstrip("- ").strip()
+        parts = [p.strip() for p in clean.split("|")]
+        if len(parts) < 5:
+            continue
+        date_s, item_s, result_s, tests_s, reason_s = parts[0], parts[1], parts[2], parts[3], " | ".join(parts[4:])
+        if result_s.lower() != "shipped":
+            continue
+        entries.append(
+            {
+                "date": date_s,
+                "item": item_s,
+                "tests": tests_s,
+                "reason": reason_s,
+            }
+        )
+    return entries[-count:]
+
+
+def draft_brand_posts(ops_dir: pathlib.Path, count: int = 2, log_path: pathlib.Path = AUTOPILOT_LOG_PATH) -> list[dict[str, Any]]:
+    conn = init_db(ops_dir)
+    entries = parse_recent_shipped_logs(log_path=log_path, count=count)
+    brand_dir = ops_dir / "brand_queue"
+    brand_dir.mkdir(parents=True, exist_ok=True)
+    results: list[dict[str, Any]] = []
+
+    for entry in entries:
+        source_ref = f"{entry['date']}:{entry['item']}"
+        url_match = re.search(r"(workbench/[a-z0-9\-]+\.html)", entry["reason"])
+        rel_url = url_match.group(1) if url_match else "workbench.html"
+        full_url = f"{SITE_ORIGIN}/{rel_url}"
+
+        # Clean summary sentence while avoiding style violations.
+        summary = entry["reason"].strip()
+        summary = re.sub(r"\bexact\b", "closed-form", summary, flags=re.IGNORECASE)
+        summary = re.sub(r"\bEXACT\b", "closed-form", summary)
+        summary = re.sub(r"\bPASS\b", "pass", summary)
+        summary = re.sub(r"\bVERIFIED\b", "checked", summary)
+        summary = re.sub(r"\bLIVE\b", "browser", summary)
+        summary = re.sub(r"\blive\b", "browser", summary)
+        summary = re.sub(r"\b(HLLC|MUSCL)\b", lambda m: m.group(1), summary)
+
+        linkedin_post = "\n".join(
+            [
+                f"New verification note ({entry['item']}): {summary}",
+                "",
+                f"Test coverage: {entry['tests']}.",
+                "",
+                f"The solver runs locally in the browser with its assumptions and reference tests documented alongside the code: {full_url}",
+                "",
+                "#ComputationalPhysics #Multiphysics #CFD #ScientificComputing",
+            ]
+        )
+        violations = lint_text(linkedin_post)
+
+        slug = slugify(f"{entry['date']}-{entry['item']}")
+        out_file = brand_dir / f"{slug}.md"
+        doc = "\n".join(
+            [
+                "---",
+                f"source_ref: {source_ref}",
+                "channel: linkedin",
+                "status: needs_review",
+                f"style_violations: {len(violations)}",
+                "---",
+                "",
+                f"# Technical authority post draft ({entry['item']})",
+                "",
+                "## LinkedIn / X draft",
+                "",
+                linkedin_post,
+                "",
+                "## Visual attachment suggestion",
+                f"- Capture a clean 1280px screenshot or 20-second screen recording of {full_url} showing the residual and reference overlay.",
+                "",
+            ]
+            + (["## Style warnings", *[f"- {v}" for v in violations], ""] if violations else [])
+        )
+        out_file.write_text(doc, encoding="utf-8")
+
+        conn.execute(
+            """
+            INSERT OR REPLACE INTO brand_queue (created_at, source_ref, channel, title, status, draft_path)
+            VALUES (?, ?, 'linkedin', ?, 'needs_review', ?)
+            """,
+            (
+                dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+                source_ref,
+                f"Technical note {entry['item']}",
+                str(out_file),
+            ),
+        )
+        results.append(
+            {
+                "source_ref": source_ref,
+                "draft_path": str(out_file),
+                "url": full_url,
+                "style_violations": violations,
+            }
+        )
+
+    conn.commit()
+    conn.close()
+    return results
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Periastra private operations CLI (writes to .gitignore-d ops/).")
+    parser.add_argument("--ops-dir", type=pathlib.Path, default=ROOT / "ops", help="Private ops directory (default: ops/).")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_opp = sub.add_parser("opp-add", help="Score an opportunity, log to CRM, and generate a style-gated application draft.")
+    p_opp.add_argument("--source", required=True, help="Platform or referral source (e.g. Kolabtree, Malt, LinkedIn).")
+    p_opp.add_argument("--title", required=True)
+    p_opp.add_argument("--summary", required=True)
+    p_opp.add_argument("--org", default="")
+    p_opp.add_argument("--url", default="")
+
+    p_list = sub.add_parser("opp-list", help="List scored opportunities in ops/pipeline.db.")
+    p_list.add_argument("--min-score", type=int, default=0)
+
+    p_lead = sub.add_parser("lead-dossier", help="Log an inbound lead and generate a pre-call dossier + CET scheduling reply.")
+    p_lead.add_argument("--name", required=True)
+    p_lead.add_argument("--email", required=True)
+    p_lead.add_argument("--domain", required=True)
+    p_lead.add_argument("--summary", required=True)
+    p_lead.add_argument("--org", default="")
+
+    p_sow = sub.add_parser("sow-draft", help="Generate a bespoke Scope of Work Markdown draft for a logged lead.")
+    p_sow.add_argument("--lead-id", type=int, required=True)
+    p_sow.add_argument("--timeline", default="3 to 4 weeks from kickoff")
+    p_sow.add_argument("--deliverable", action="append", default=[])
+    p_sow.add_argument("--fee-note", default="Custom fee scoped per technical brief and compute requirements.")
+
+    p_brand = sub.add_parser("brand-draft", help="Generate style-gated LinkedIn/X technical posts from recent shipped autopilot items.")
+    p_brand.add_argument("--count", type=int, default=2)
+
+    p_lint = sub.add_parser("lint", help="Lint any text file against tools/style_banned.txt.")
+    p_lint.add_argument("file", type=pathlib.Path)
+
+    args = parser.parse_args(argv)
+    if args.cmd == "opp-add":
+        print(json.dumps(add_opportunity(args.ops_dir, args.source, args.title, args.summary, args.org, args.url), indent=2))
+        return 0
+    if args.cmd == "opp-list":
+        print(json.dumps(list_opportunities(args.ops_dir, args.min_score), indent=2))
+        return 0
+    if args.cmd == "lead-dossier":
+        print(json.dumps(create_lead_dossier(args.ops_dir, args.name, args.email, args.domain, args.summary, args.org), indent=2))
+        return 0
+    if args.cmd == "sow-draft":
+        print(json.dumps(create_sow_draft(args.ops_dir, args.lead_id, args.deliverable, args.timeline, args.fee_note), indent=2))
+        return 0
+    if args.cmd == "brand-draft":
+        print(json.dumps(draft_brand_posts(args.ops_dir, count=args.count), indent=2))
+        return 0
+    if args.cmd == "lint":
+        v = lint_text(args.file.read_text(encoding="utf-8"))
+        print(json.dumps({"file": str(args.file), "violations": v}, indent=2))
+        return 1 if v else 0
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
