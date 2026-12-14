@@ -10,6 +10,7 @@ from typing import List, Optional
 from .solver import (
     ColdPlateParams,
     build_heat_map,
+    check_filtered_finite_difference,
     check_finite_difference,
     evaluate_darcy_cht,
     optimize_topology,
@@ -28,6 +29,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         p.add_argument("--q", type=float, default=1400.0)
         p.add_argument("--preset", choices=("hotspot", "uniform", "dual_die"), default="hotspot")
         p.add_argument("--vol-frac", type=float, default=0.55)
+        p.add_argument("--r-filt", type=float, default=1.2)
+        p.add_argument("--beta", type=float, default=4.0)
         if name == "check-fd":
             p.add_argument("--eps", type=float, default=1e-6)
             p.add_argument("--tol", type=float, default=1e-5)
@@ -35,7 +38,15 @@ def main(argv: Optional[List[str]] = None) -> int:
             p.add_argument("--iters", type=int, default=12)
 
     args = parser.parse_args(argv)
-    params = ColdPlateParams(nx=args.nx, ny=args.ny, dp_pa=args.dp, q_total_w=args.q, vol_frac=args.vol_frac)
+    params = ColdPlateParams(
+        nx=args.nx,
+        ny=args.ny,
+        dp_pa=args.dp,
+        q_total_w=args.q,
+        vol_frac=args.vol_frac,
+        helmholtz_radius=args.r_filt,
+        heaviside_beta=args.beta,
+    )
     q_cell = build_heat_map(params.nx, params.ny, params.q_total_w, preset=args.preset)
 
     if args.cmd == "solve":
@@ -62,7 +73,11 @@ def main(argv: Optional[List[str]] = None) -> int:
             for j in range(params.ny)
             for i in range(params.nx)
         ]
-        fd = check_finite_difference(gamma, q_cell, params, eps=args.eps, tol=args.tol)
+        fd = (
+            check_filtered_finite_difference(gamma, q_cell, params, eps=args.eps, tol=args.tol)
+            if (params.helmholtz_radius > 1e-9 or params.heaviside_beta > 1e-9)
+            else check_finite_difference(gamma, q_cell, params, eps=args.eps, tol=args.tol)
+        )
         print(
             json.dumps(
                 {
@@ -70,6 +85,7 @@ def main(argv: Optional[List[str]] = None) -> int:
                     "tol": fd.tol,
                     "max_rel_err": fd.max_rel_err,
                     "cells_tested": fd.cells_tested,
+                    "filtered_chain": params.helmholtz_radius > 1e-9 or params.heaviside_beta > 1e-9,
                 },
                 indent=2,
             )

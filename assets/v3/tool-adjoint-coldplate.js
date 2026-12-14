@@ -1,12 +1,13 @@
-/* Periastra Workbench — Live Differentiable Adjoint Topology Optimization of a 1.4 kW Liquid-Cooled AI Chip Cold Plate
- * Pure client-side float64 coupled PDE + exact discrete reverse-mode adjoint engine (zero external CDN, zero upload).
- * Governing Equations (22x22 conservative finite-volume mesh, zero-offset temperature rise theta = T - T_in):
- *   1. Darcy-Brinkman fluid pressure conservation:  Ap(gamma) p = bp   (exact mass residual ~ 1e-18)
- *   2. Upwind advection-diffusion conjugate CHT:    At(gamma, p) theta = q  (exact First-Law residual ~ 1e-15)
- *   3. Exact discrete reverse-mode adjoint thermal: At^T lamT = dJ/dtheta
- *   4. Exact discrete reverse-mode adjoint fluid:   Ap^T lamP = -(dR_T/dp)^T lamT
- *   5. Exact total discrete gradient:               dJ/dgamma = -lamT^T (dR_T/dgamma) - lamP^T (dR_p/dgamma)
- * Verified against central finite differences to ~1e-8 relative error (live in-browser FD verification button included).
+/* Periastra Workbench — Differentiable Adjoint Cold-Plate Topology Optimiser
+ * Pure client-side float64 coupled PDE + reverse-mode discrete adjoint solver (zero external CDN, zero upload).
+ * Governing Chain (22x22 conservative finite-volume mesh, zero-offset temperature rise theta = T - T_in):
+ *   0. Design -> Physical: (I - R_filt^2 laplacian) rho_tilde = rho  ->  gamma = H_{beta, eta}(rho_tilde)
+ *   1. Darcy-Brinkman fluid pressure conservation:  Ap(gamma) p = bp
+ *   2. Upwind advection-diffusion conjugate CHT:    At(gamma, p) theta = q
+ *   3. Reverse-mode adjoint thermal:                At^T lamT = dJ/dtheta
+ *   4. Reverse-mode adjoint fluid:                  Ap^T lamP = -(dR_T/dp)^T lamT
+ *   5. Chain-rule total sensitivity:                dJ/dgamma -> dJ/drho_tilde = (dJ/dgamma) * H'(rho_tilde)
+ *                                                   -> (I - R_filt^2 laplacian)^T (dJ/drho) = dJ/drho_tilde
  */
 (function () {
   "use strict";
@@ -18,20 +19,21 @@
 
   var NX = 22, NY = 22, N = NX * NY;
   var BW = NX, BANDW = 2 * BW + 1;
-  var LX = 0.06, LY = 0.06, HCH = 0.0018; // 60mm x 60mm x 1.8mm active cold plate
-  var RHO_CP = 3.92e6; // PG25 volumetric heat capacity J/(m^3 K)
-  var K_S = 390.0, K_F = 0.48; // Cu-11000 solid vs PG25 liquid conductivity W/(m K)
-  var K_MAX = 2.0e-6, K_MIN = 1.0e-9; // Darcy mobility kappa/mu (m^2 / (Pa s))
+  var LX = 0.06, LY = 0.06, HCH = 0.0018;
+  var RHO_CP = 3.92e6;
+  var K_S = 390.0, K_F = 0.48;
+  var K_MAX = 2.0e-6, K_MIN = 1.0e-9;
   var QK = 4.0, QK_TH = 3.0;
+  var ETA_PROJ = 0.5;
 
   var PRESETS = {
-    blackwell_dual: { q_tot: 1400, dp_kpa: 20.0, tin_c: 30.0, vf: 0.50, p_norm: 8, map: "blackwell_dual" },
-    single_hotspot: { q_tot: 1000, dp_kpa: 18.0, tin_c: 28.0, vf: 0.50, p_norm: 8, map: "single_hotspot" },
-    hbm_perimeter: { q_tot: 1600, dp_kpa: 24.0, tin_c: 30.0, vf: 0.52, p_norm: 8, map: "hbm_perimeter" },
-    edge_asymmetric: { q_tot: 1200, dp_kpa: 18.0, tin_c: 32.0, vf: 0.48, p_norm: 8, map: "edge_asymmetric" }
+    blackwell_dual: { q_tot: 1400, dp_kpa: 20.0, tin_c: 30.0, vf: 0.50, rfilt: 1.2, beta: 4.0, p_norm: 8, map: "blackwell_dual" },
+    single_hotspot: { q_tot: 1000, dp_kpa: 18.0, tin_c: 28.0, vf: 0.50, rfilt: 1.2, beta: 4.0, p_norm: 8, map: "single_hotspot" },
+    hbm_perimeter: { q_tot: 1600, dp_kpa: 24.0, tin_c: 30.0, vf: 0.52, rfilt: 1.2, beta: 4.0, p_norm: 8, map: "hbm_perimeter" },
+    edge_asymmetric: { q_tot: 1200, dp_kpa: 18.0, tin_c: 32.0, vf: 0.48, rfilt: 1.2, beta: 4.0, p_norm: 8, map: "edge_asymmetric" }
   };
 
-  var FIELDS = ["q_tot", "dp_kpa", "tin_c", "vf", "p_norm"];
+  var FIELDS = ["q_tot", "dp_kpa", "tin_c", "vf", "rfilt", "beta", "p_norm"];
   var activePreset = "blackwell_dual";
   var viewMode = "coupled"; // coupled | topology | adjoint
   var paintMode = false;
@@ -42,11 +44,10 @@
   var paintingNow = false;
   var hoverCell = null;
 
-  // Reusable flat typed buffers for zero-GC iterative solves
   var bandBuf = new Float64Array(N * BANDW);
   var rhsBuf = new Float64Array(N);
   var qCell = new Float64Array(N);
-  var gamma = new Float64Array(N);
+  var rhoDesign = new Float64Array(N);
   var gParallel = new Float64Array(N);
   for (var jj = 0; jj < NY; jj++) {
     for (var ii = 0; ii < NX; ii++) gParallel[jj * NX + ii] = (jj % 2 === 0) ? 1.0 : 0.0;
@@ -78,6 +79,8 @@
       dp_kpa: getN("dp_kpa", 20.0, 5.0, 60.0),
       tin_c: getN("tin_c", 30.0, 15.0, 50.0),
       vf: getN("vf", 0.50, 0.30, 0.75),
+      rfilt: getN("rfilt", 1.2, 0.0, 3.0),
+      beta: getN("beta", 4.0, 0.0, 16.0),
       p_norm: Math.round(getN("p_norm", 8, 2, 12)),
       map: activePreset
     };
@@ -170,6 +173,64 @@
     return rhs;
   }
 
+  // Self-adjoint Neumann Helmholtz filter: (I - R^2 * laplacian) out = vec
+  function helmholtzFilter(vec, rFilt) {
+    if (!(rFilt > 1e-9)) return new Float64Array(vec);
+    var r2 = rFilt * rFilt;
+    clearBand();
+    for (var j = 0; j < NY; j++) {
+      for (var i = 0; i < NX; i++) {
+        var c = idx(i, j);
+        var deg = 0;
+        if (i > 0) { addBand(c, idx(i - 1, j), -r2); deg++; }
+        if (i + 1 < NX) { addBand(c, idx(i + 1, j), -r2); deg++; }
+        if (j > 0) { addBand(c, idx(i, j - 1), -r2); deg++; }
+        if (j + 1 < NY) { addBand(c, idx(i, j + 1), -r2); deg++; }
+        addBand(c, c, 1.0 + deg * r2);
+      }
+    }
+    var out = new Float64Array(vec);
+    solveBandInPlace(out);
+    return out;
+  }
+
+  function heavisideProject(rtVec, beta, eta) {
+    var gam = new Float64Array(N);
+    var dgam = new Float64Array(N);
+    if (!(beta > 1e-9)) {
+      for (var k = 0; k < N; k++) {
+        var v = rtVec[k];
+        gam[k] = v < 0.0 ? 0.0 : (v > 1.0 ? 1.0 : v);
+        dgam[k] = (v >= 0.0 && v <= 1.0) ? 1.0 : 0.0;
+      }
+      return { gam: gam, dgam: dgam };
+    }
+    var tEta = Math.tanh(beta * eta);
+    var denom = tEta + Math.tanh(beta * (1.0 - eta));
+    for (var k2 = 0; k2 < N; k2++) {
+      var arg = beta * (rtVec[k2] - eta);
+      var th = Math.tanh(arg);
+      var val = (tEta + th) / denom;
+      gam[k2] = val < 0.0 ? 0.0 : (val > 1.0 ? 1.0 : val);
+      var ch = Math.cosh(arg);
+      dgam[k2] = (beta / (ch * ch)) / denom;
+    }
+    return { gam: gam, dgam: dgam };
+  }
+
+  function inverseHeavisideScalar(targetVf, beta, eta) {
+    if (!(beta > 1e-9)) return targetVf;
+    var lo = 0.0, hi = 1.0;
+    var tEta = Math.tanh(beta * eta);
+    var denom = tEta + Math.tanh(beta * (1.0 - eta));
+    for (var it = 0; it < 40; it++) {
+      var mid = 0.5 * (lo + hi);
+      var val = (tEta + Math.tanh(beta * (mid - eta))) / denom;
+      if (val < targetVf) lo = mid; else hi = mid;
+    }
+    return 0.5 * (lo + hi);
+  }
+
   function evaluatePhysics(gVec, params, needAdjoint) {
     var dP = params.dp_kpa * 1000.0;
     var Tin = params.tin_c;
@@ -183,7 +244,6 @@
       ke[k] = kof(gv); dke[k] = dkof(gv);
     }
 
-    // 1. Pressure PDE Ap p = bp
     clearBand();
     rhsBuf.fill(0.0);
     for (var j = 0; j < NY; j++) {
@@ -206,7 +266,6 @@
     var p = new Float64Array(rhsBuf);
     solveBandInPlace(p);
 
-    // Compute cell-center velocities (u_x, u_y) & mass conservation residual
     var ux = new Float64Array(N), uy = new Float64Array(N);
     var maxMassRes = 0.0, qFlowIn = 0.0;
     var hCell = LX / NX;
@@ -225,7 +284,6 @@
       }
     }
 
-    // 2. Thermal Advection-Diffusion PDE At theta = q (zero-offset theta = T - Tin)
     clearBand();
     for (var k3 = 0; k3 < N; k3++) rhsBuf[k3] = qCell[k3];
     for (var j3 = 0; j3 < NY; j3++) {
@@ -262,7 +320,6 @@
     var theta = new Float64Array(rhsBuf);
     solveBandInPlace(theta);
 
-    // Compute objective J, peak T, First-Law enthalpy balance
     var sP = 0.0, thMax = 0.0, hOut = 0.0, qSumCheck = 0.0;
     for (var k4 = 0; k4 < N; k4++) {
       var tv = Math.max(1e-9, theta[k4]);
@@ -284,7 +341,6 @@
 
     var grad = null;
     if (needAdjoint) {
-      // 3. Adjoint Thermal: At^T lamT = dJ/dtheta
       clearBand();
       var dJdT = new Float64Array(N);
       var cPref = (1.0 / N) * Math.pow(sP, 1.0 / pNorm - 1.0);
@@ -306,7 +362,6 @@
             var nbR5 = idx(i5 + 1, j5);
             var FR5 = 0.5 * (K[c5] + K[nbR5]) * HCH * (p[c5] - p[nbR5]);
             var kcR5 = 0.5 * (ke[c5] + ke[nbR5]) * HCH;
-            // Transposed entries: addBand(col, row, val)
             addBand(c5, c5, kcR5); addBand(nbR5, c5, -kcR5);
             addBand(nbR5, nbR5, kcR5); addBand(c5, nbR5, -kcR5);
             if (FR5 >= 0.0) { addBand(c5, c5, RHO_CP * FR5); addBand(c5, nbR5, -RHO_CP * FR5); }
@@ -326,7 +381,6 @@
       var lamT = new Float64Array(dJdT);
       solveBandInPlace(lamT);
 
-      // 4. Accumulate rhs_p = -(dR_T/dp)^T lamT and thermal part of dJ/dgamma
       var rhsP = new Float64Array(N);
       grad = new Float64Array(N);
       for (var j6 = 0; j6 < NY; j6++) {
@@ -373,7 +427,6 @@
         }
       }
 
-      // 5. Adjoint Pressure: Ap^T lamP = rhsP (Ap is symmetric)
       clearBand();
       for (var j7 = 0; j7 < NY; j7++) {
         for (var i7 = 0; i7 < NX; i7++) {
@@ -424,23 +477,17 @@
     };
   }
 
-  function filterSensitivity(raw) {
-    var out = new Float64Array(N);
-    for (var j = 0; j < NY; j++) {
-      for (var i = 0; i < NX; i++) {
-        var s = 0.0, ws = 0.0;
-        for (var dj = -1; dj <= 1; dj++) {
-          for (var di = -1; di <= 1; di++) {
-            var ni = i + di, nj = j + dj;
-            if (ni >= 0 && ni < NX && nj >= 0 && nj < NY) {
-              var w = Math.max(0.0, 1.5 - Math.hypot(di, dj));
-              s += w * raw[idx(ni, nj)];
-              ws += w;
-            }
-          }
-        }
-        out[idx(i, j)] = s / ws;
-      }
+  function evaluateFilteredPhysics(rhoVec, params, needAdjoint) {
+    var rhoTilde = helmholtzFilter(rhoVec, params.rfilt);
+    var proj = heavisideProject(rhoTilde, params.beta, ETA_PROJ);
+    var out = evaluatePhysics(proj.gam, params, needAdjoint);
+    out.rho = new Float64Array(rhoVec);
+    out.rhoTilde = rhoTilde;
+    out.gradRho = null;
+    if (needAdjoint && out.grad) {
+      var dJ_drt = new Float64Array(N);
+      for (var k = 0; k < N; k++) dJ_drt[k] = out.grad[k] * proj.dgam[k];
+      out.gradRho = helmholtzFilter(dJ_drt, params.rfilt);
     }
     return out;
   }
@@ -465,9 +512,33 @@
     return out;
   }
 
+  function projectDesignVolume(candRho, targetVf, rFilt, beta) {
+    if (!(rFilt > 1e-9) && !(beta > 1e-9)) return projectVolume(candRho, targetVf);
+    var lo = -2.0, hi = 2.0;
+    var trial = new Float64Array(N);
+    for (var it = 0; it < 26; it++) {
+      var mid = 0.5 * (lo + hi);
+      for (var k = 0; k < N; k++) {
+        var v = candRho[k] + mid;
+        trial[k] = v < 0.0 ? 0.0 : (v > 1.0 ? 1.0 : v);
+      }
+      var rt = helmholtzFilter(trial, rFilt);
+      var gam = heavisideProject(rt, beta, ETA_PROJ).gam;
+      var s = 0.0;
+      for (var k2 = 0; k2 < N; k2++) s += gam[k2];
+      if (s / N < targetVf) lo = mid; else hi = mid;
+    }
+    var mu = 0.5 * (lo + hi);
+    var out = new Float64Array(N);
+    for (var k3 = 0; k3 < N; k3++) {
+      var v3 = candRho[k3] + mu;
+      out[k3] = v3 < 0.0 ? 0.0 : (v3 > 1.0 ? 1.0 : v3);
+    }
+    return out;
+  }
+
   function buildParallelBaseline(targetVf) {
     var out = new Float64Array(N);
-    // Construct parallel rows matching exact targetVf
     var fluidRows = Math.max(2, Math.min(NY - 2, Math.round(targetVf * NY)));
     var step = NY / fluidRows;
     var rowMask = new Float64Array(NY);
@@ -480,10 +551,10 @@
 
   function stepOptimization() {
     var params = readParams();
-    if (!stateOpt || !stateOpt.grad) {
-      stateOpt = evaluatePhysics(gamma, params, true);
+    if (!stateOpt || !stateOpt.gradRho) {
+      stateOpt = evaluateFilteredPhysics(rhoDesign, params, true);
     }
-    var gf = filterSensitivity(stateOpt.grad);
+    var gf = stateOpt.gradRho;
     var gmax = 1e-12;
     for (var k = 0; k < N; k++) {
       var a = Math.abs(gf[k]);
@@ -491,10 +562,10 @@
     }
     var stepSize = iterCount < 20 ? 0.18 : (iterCount < 38 ? 0.10 : 0.055);
     var cand = new Float64Array(N);
-    for (var k2 = 0; k2 < N; k2++) cand[k2] = gamma[k2] - stepSize * (gf[k2] / gmax);
-    gamma = projectVolume(cand, params.vf);
+    for (var k2 = 0; k2 < N; k2++) cand[k2] = rhoDesign[k2] - stepSize * (gf[k2] / gmax);
+    rhoDesign = projectDesignVolume(cand, params.vf, params.rfilt, params.beta);
     iterCount++;
-    stateOpt = evaluatePhysics(gamma, params, true);
+    stateOpt = evaluateFilteredPhysics(rhoDesign, params, true);
     history.push({ iter: iterCount, tMax: stateOpt.tMax, J: stateOpt.J, flow: stateOpt.flowLpm });
     updateUI();
   }
@@ -517,24 +588,29 @@
     else normalizeHeatTotal(params.q_tot);
     gParallel = buildParallelBaseline(params.vf);
     statePar = evaluatePhysics(gParallel, params, false);
-    gamma.fill(params.vf);
+    var rho0 = inverseHeavisideScalar(params.vf, params.beta, ETA_PROJ);
+    rhoDesign.fill(rho0);
     iterCount = 0;
     lastFdCheck = null;
-    stateOpt = evaluatePhysics(gamma, params, true);
+    stateOpt = evaluateFilteredPhysics(rhoDesign, params, true);
     history = [{ iter: 0, tMax: stateOpt.tMax, J: stateOpt.J, flow: stateOpt.flowLpm }];
     if (reducedMotion) {
       for (var s = 0; s < 40; s++) stepOptimization();
+    }
+    var fdEl = $("#adj-fd-readout");
+    if (fdEl) {
+      fdEl.textContent = "Helmholtz (R=" + params.rfilt.toFixed(1) + ") + Heaviside (beta=" + params.beta.toFixed(1) + ") adjoint ready (click Check Chain Adjoint vs FD).";
     }
     updateUI();
     scheduleSha();
   }
 
-  function selectInteriorFdCells(gVec, eps, maxCount) {
+  function selectInteriorFdCells(vec, eps, maxCount) {
     var margin = Math.max(1e-4, 10.0 * eps);
     var preferred = [];
     var fallback = [];
-    for (var k = 0; k < gVec.length; k++) {
-      var gv = gVec[k];
+    for (var k = 0; k < vec.length; k++) {
+      var gv = vec[k];
       if (gv >= 0.05 && gv <= 0.95) preferred.push(k);
       else if (gv > margin && gv < 1.0 - margin) fallback.push(k);
     }
@@ -550,17 +626,17 @@
   }
 
   function runLiveFdCheck() {
-    if (!stateOpt) return;
+    if (!stateOpt || !stateOpt.gradRho) return;
     var params = readParams();
     var eps = 1e-6;
     var FD_TOL = 1e-5;
-    var gBase = stateOpt.gamma;
-    var testCells = selectInteriorFdCells(gBase, eps, 5);
+    var rBase = stateOpt.rho;
+    var testCells = selectInteriorFdCells(rBase, eps, 5);
     var el = $("#adj-fd-readout");
     if (testCells.length === 0) {
       lastFdCheck = { status: "no_interior_cell", maxRel: null, tested: 0, tol: FD_TOL, rows: [] };
       if (el) {
-        el.textContent = "Central-FD check skipped: no interior cell away from γ bounds (0 or 1); reset or step before saturation.";
+        el.textContent = "Central-FD check skipped: no interior cell away from design bounds (0 or 1); reset or check mid-evolution.";
       }
       updateUI();
       scheduleSha();
@@ -569,13 +645,13 @@
     var maxRel = 0.0;
     var rows = [];
     testCells.forEach(function (ci) {
-      var gp = new Float64Array(gBase); gp[ci] = gp[ci] + eps;
-      var gm = new Float64Array(gBase); gm[ci] = gm[ci] - eps;
-      var hSpan = gp[ci] - gm[ci];
-      var jp = evaluatePhysics(gp, params, false).J;
-      var jm = evaluatePhysics(gm, params, false).J;
+      var rp = new Float64Array(rBase); rp[ci] = rp[ci] + eps;
+      var rm = new Float64Array(rBase); rm[ci] = rm[ci] - eps;
+      var hSpan = rp[ci] - rm[ci];
+      var jp = evaluateFilteredPhysics(rp, params, false).J;
+      var jm = evaluateFilteredPhysics(rm, params, false).J;
       var fd = (jp - jm) / hSpan;
-      var adj = stateOpt.grad[ci];
+      var adj = stateOpt.gradRho[ci];
       var rel = Math.abs(adj - fd) / Math.max(1e-12, Math.abs(fd));
       if (rel > maxRel) maxRel = rel;
       rows.push({ ci: ci, adj: adj, fd: fd, rel: rel });
@@ -584,7 +660,7 @@
     var verdict = passed ? "PASS" : "FAIL";
     lastFdCheck = { status: verdict, maxRel: maxRel, tested: rows.length, tol: FD_TOL, rows: rows };
     if (el) {
-      el.textContent = "Central-FD adjoint check (" + rows.length + " interior cells, ε=1e-6, tol=" + FD_TOL.toExponential(0) + "): max rel. error = " + maxRel.toExponential(2) + " — " + verdict;
+      el.textContent = "Filter-chain central-FD check (dJ/drho, " + rows.length + " interior cells, eps=1e-6, tol=" + FD_TOL.toExponential(0) + "): max rel. err = " + maxRel.toExponential(2) + " — " + verdict;
     }
     updateUI();
     scheduleSha();
@@ -608,11 +684,11 @@
     if (stateOpt.firstLawErr < 1e-12) {
       pill.className = "of-pill is-ok";
       pill.textContent = iterCount >= maxIters
-        ? "ADJOINT TOPOLOGY CONVERGED · FIRST-LAW EXACT"
-        : "LIVE ADJOINT OPTIMIZATION RUNNING · ITER " + iterCount + "/" + maxIters;
+        ? "Converged (iter " + iterCount + "/" + maxIters + ") · R_filt=" + p.rfilt.toFixed(1) + ", β=" + p.beta.toFixed(0) + " · 1st-Law < 1e-12"
+        : "Optimizing (iter " + iterCount + "/" + maxIters + ") · R_filt=" + p.rfilt.toFixed(1) + ", β=" + p.beta.toFixed(0);
     } else {
       pill.className = "of-pill is-warn";
-      pill.textContent = "CHECK CONTINUITY / HEAT BALANCE RESIDUAL";
+      pill.textContent = "Check continuity / enthalpy residual";
     }
 
     var lines = [
@@ -623,8 +699,9 @@
       "Peak Junction $T_{j,\\max}$ ($^\\circ$C) & $" + statePar.tMax.toFixed(2) + "$ & $" + stateOpt.tMax.toFixed(2) + "$ & $" + (-dtDrop).toFixed(2) + "$ ($" + pctDrop.toFixed(1) + "\\%$) \\\\",
       "$p$-Norm Thermal Objective $J_p$ (K) & $" + statePar.J.toFixed(3) + "$ & $" + stateOpt.J.toFixed(3) + "$ & $" + (stateOpt.J - statePar.J).toFixed(3) + "$ \\\\",
       "Coolant Flow / Pumping Power & $" + statePar.flowLpm.toFixed(2) + "$ L/min & $" + stateOpt.flowLpm.toFixed(2) + "$ L/min & $" + (-pumpPct).toFixed(1) + "\\%$ $W_{\\mathrm{pump}}$ \\\\",
-      "First-Law Enthalpy Closure & \\texttt{" + statePar.firstLawErr.toExponential(2) + "} & \\texttt{" + stateOpt.firstLawErr.toExponential(2) + "} & Exact FVM \\\\",
-      "Adjoint-FD Gradient Parity & --- & " + (
+      "Filter / Projection Parameters & --- & $R_{\\mathrm{filt}}=" + p.rfilt.toFixed(1) + ",\\; \\beta=" + p.beta.toFixed(1) + "$ & Helmholtz + Heaviside \\\\",
+      "First-Law Enthalpy Closure & \\texttt{" + statePar.firstLawErr.toExponential(2) + "} & \\texttt{" + stateOpt.firstLawErr.toExponential(2) + "} & FVM conservation \\\\",
+      "Chain-Rule Adjoint vs FD & --- & " + (
         !lastFdCheck
           ? "not run"
           : (lastFdCheck.status === "no_interior_cell"
@@ -642,7 +719,7 @@
     var g = ++shaGen;
     if (!stateOpt || !statePar) return;
     var payload = {
-      schema: "periastra.workbench.adjoint_coldplate_topo.v1",
+      schema: "periastra.workbench.adjoint_coldplate_topo.v2",
       parameters: readParams(),
       grid: [NX, NY],
       iterations: iterCount,
@@ -652,20 +729,22 @@
       flow_adjoint_lpm: Number(stateOpt.flowLpm.toFixed(4)),
       first_law_closure: Number(stateOpt.firstLawErr.toExponential(4)),
       mass_residual: Number(stateOpt.massRes.toExponential(4)),
-      live_fd_status: lastFdCheck ? lastFdCheck.status : "not run",
-      live_fd_max_rel_err: (lastFdCheck && lastFdCheck.maxRel !== null) ? Number(lastFdCheck.maxRel.toExponential(4)) : "not run"
+      chain_fd_status: lastFdCheck ? lastFdCheck.status : "not run",
+      chain_fd_max_rel_err: (lastFdCheck && lastFdCheck.maxRel !== null) ? Number(lastFdCheck.maxRel.toExponential(4)) : "not run"
     };
     if (window.crypto && window.crypto.subtle) {
       window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify(payload))).then(function (buf) {
         if (g !== shaGen) return;
         var hex = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
         lastCert = { payload: payload, sha256: hex };
-        $("#adj-sha").textContent = "WebCrypto SHA-256 Verification Certificate: " + hex;
+        $("#adj-sha").textContent = "WebCrypto SHA-256 checksum digest: " + hex;
       });
+    } else {
+      lastCert = { payload: payload, sha256: null };
+      $("#adj-sha").textContent = "WebCrypto SHA-256 checksum digest: unavailable in insecure context";
     }
   }
 
-  // Dark-amber-crimson thermal colormap
   function thermalColor(tNorm) {
     var v = Math.max(0, Math.min(1, tNorm));
     var r, g, b;
@@ -694,41 +773,43 @@
     return [vx, vy];
   }
 
-  var plateBox = { x: 16, y: 30, size: 240 };
+  var plateBox = { x: 18, y: 32, size: 240 };
 
   function drawScene(dtSec) {
     var cv = $("#adj-cv");
     if (!cv || !stateOpt || !statePar) return;
     var dpr = Math.min(2, window.devicePixelRatio || 1);
-    var W = cv.clientWidth || 720, H = 330;
+    var W = cv.clientWidth || 720;
+    var stacked = W < 500;
+    var H = stacked ? 540 : 330;
     if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
       cv.width = Math.round(W * dpr);
       cv.height = Math.round(H * dpr);
+      cv.style.height = H + "px";
     }
     var ctx = cv.getContext("2d");
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.fillStyle = "#080706";
     ctx.fillRect(0, 0, W, H);
 
-    var size = Math.min(H - 64, Math.floor(W * 0.48));
-    var bx = 18, by = 32;
+    var size = stacked ? Math.min(230, W - 36) : Math.min(H - 64, Math.floor(W * 0.48));
+    var bx = stacked ? Math.floor((W - size) * 0.5) : 18;
+    var by = 32;
     plateBox = { x: bx, y: by, size: size };
     var cw = size / NX, ch = size / NY;
 
-    // Shared temperature normalization across Optimized and Parallel so visual cooling gain is exact
     var p = readParams();
     var thSpan = Math.max(4.0, Math.max(statePar.tMax, stateOpt.tMax) - p.tin_c);
     var gMaxAbs = 1e-12;
-    if (stateOpt.grad) {
+    if (stateOpt.gradRho) {
       for (var gIdx = 0; gIdx < N; gIdx++) {
-        var ga = Math.abs(stateOpt.grad[gIdx]);
+        var ga = Math.abs(stateOpt.gradRho[gIdx]);
         if (ga > gMaxAbs) gMaxAbs = ga;
       }
     }
 
     var cutX = bx + curtainFrac * size;
 
-    // Render grid cells (Left of curtain = Adjoint Optimized, Right = Straight Parallel Baseline)
     for (var j = 0; j < NY; j++) {
       for (var i = 0; i < NX; i++) {
         var c = idx(i, j);
@@ -738,25 +819,20 @@
 
         if (viewMode === "topology") {
           var gv = st.gamma[c];
-          // Copper amber (0) to deep fluid teal (1)
           var rT = Math.round(212 * (1 - gv) + 20 * gv);
           var gT = Math.round(155 * (1 - gv) + 88 * gv);
           var bT = Math.round(84 * (1 - gv) + 78 * gv);
           ctx.fillStyle = "rgb(" + rT + "," + gT + "," + bT + ")";
           ctx.fillRect(cx, cy, cw + 0.6, ch + 0.6);
-        } else if (viewMode === "adjoint" && isLeft && stateOpt.grad) {
-          var sn = stateOpt.grad[c] / gMaxAbs;
+        } else if (viewMode === "adjoint" && isLeft && stateOpt.gradRho) {
+          var sn = stateOpt.gradRho[c] / gMaxAbs;
           var mag = Math.pow(Math.min(1, Math.abs(sn)), 0.55);
-          if (sn < 0) {
-            ctx.fillStyle = "rgba(110, 231, 183, " + (0.12 + 0.82 * mag).toFixed(2) + ")";
-          } else {
-            ctx.fillStyle = "rgba(248, 113, 113, " + (0.12 + 0.82 * mag).toFixed(2) + ")";
-          }
+          if (sn < 0) ctx.fillStyle = "rgba(110, 231, 183, " + (0.12 + 0.82 * mag).toFixed(2) + ")";
+          else ctx.fillStyle = "rgba(248, 113, 113, " + (0.12 + 0.82 * mag).toFixed(2) + ")";
           ctx.fillRect(cx, cy, cw + 0.6, ch + 0.6);
         } else {
           ctx.fillStyle = thermalColor(st.theta[c] / thSpan);
           ctx.fillRect(cx, cy, cw + 0.6, ch + 0.6);
-          // Subtle copper fin relief overlay where solid copper dominates (1 - gamma)
           var solid = 1.0 - st.gamma[c];
           if (solid > 0.35) {
             ctx.fillStyle = "rgba(12, 10, 8, " + (0.48 * solid).toFixed(2) + ")";
@@ -766,7 +842,6 @@
       }
     }
 
-    // Subtle hotspot contour rings from qCell
     var qMax = 1e-6;
     for (var qk = 0; qk < N; qk++) if (qCell[qk] > qMax) qMax = qCell[qk];
     ctx.strokeStyle = "rgba(255, 245, 220, 0.28)";
@@ -779,7 +854,6 @@
       }
     }
 
-    // Advect & draw 180 glowing RK4 coolant streamlines
     var vMaxRef = 1e-6;
     for (var vk = 0; vk < N; vk++) {
       var vm = Math.hypot(stateOpt.ux[vk], stateOpt.uy[vk]);
@@ -797,9 +871,7 @@
       var nyP = pt.y + v2[1] * stepScale;
       var spd = Math.hypot(v1[0], v1[1]) / vMaxRef;
 
-      if (!reducedMotion) {
-        pt.age += dtSec;
-      }
+      if (!reducedMotion) pt.age += dtSec;
       if (nxP >= 0 && nxP <= 1 && nyP >= 0 && nyP <= 1 && spd > 0.04) {
         ctx.strokeStyle = isOptSide
           ? "rgba(255, 245, 220, " + (0.25 + 0.65 * Math.min(1, spd)).toFixed(2) + ")"
@@ -820,7 +892,6 @@
       }
     }
 
-    // Interactive split-curtain divider
     ctx.strokeStyle = "#f4be57";
     ctx.lineWidth = 2.0;
     ctx.beginPath(); ctx.moveTo(cutX, by); ctx.lineTo(cutX, by + size); ctx.stroke();
@@ -830,30 +901,29 @@
     ctx.font = "700 8px ui-monospace, monospace";
     ctx.fillText("↔", cutX - 3.6, by + size * 0.5 + 2.8);
 
-    // Plate border & captions
     ctx.strokeStyle = "rgba(212,155,84,0.4)";
     ctx.lineWidth = 1;
     ctx.strokeRect(bx, by, size, size);
 
     ctx.fillStyle = "#f4be57";
     ctx.font = "600 10.5px ui-monospace, monospace";
-    ctx.fillText("Adjoint Organic (L) ▕ Parallel Fins (R)", bx, 18);
+    ctx.fillText("Filtered Adjoint (L) | Parallel (R)", bx, 18);
     ctx.fillStyle = "#b5aca0";
     ctx.font = "9.5px ui-monospace, monospace";
-    ctx.fillText("Inlet p=" + p.dp_kpa.toFixed(0) + " kPa → Outlet 0 kPa  (Drag split curtain)", bx, by + size + 16);
+    ctx.fillText("p_in=" + p.dp_kpa.toFixed(0) + " kPa -> 0 kPa (Drag curtain)", bx, by + size + 16);
 
-    // Hover probe reticle
     if (hoverCell) {
       ctx.strokeStyle = "#fff5dc";
       ctx.lineWidth = 1.4;
       ctx.strokeRect(bx + hoverCell.i * cw, by + hoverCell.j * ch, cw, ch);
     }
 
-    // --- RIGHT PANEL: Real-Time Convergence Plot T_max(iter) vs Parallel Baseline ---
-    var rX = bx + size + 36;
-    var rW = W - rX - 18;
-    var rY = by, rH = size;
-    if (rW > 120) {
+    var rX = stacked ? 38 : bx + size + 38;
+    var rW = stacked ? (W - 56) : (W - rX - 18);
+    var rY = stacked ? (by + size + 52) : by;
+    var rH = stacked ? (H - rY - 26) : size;
+    var titleY = stacked ? (rY - 12) : 18;
+    if (rW > 110 && rH > 80) {
       ctx.strokeStyle = "rgba(212,155,84,0.12)";
       ctx.lineWidth = 1;
       for (var g2 = 0; g2 <= 4; g2++) {
@@ -868,7 +938,6 @@
       var tx = function (it) { return rX + (it / maxIters) * rW; };
       var ty = function (val) { return rY + rH - ((val - yMin) / Math.max(2.0, yMax - yMin)) * rH; };
 
-      // Straight Parallel Baseline reference line
       var yPar = ty(statePar.tMax);
       ctx.setLineDash([4, 3]);
       ctx.strokeStyle = "#fca5a5";
@@ -879,7 +948,6 @@
       ctx.font = "9.5px ui-monospace, monospace";
       ctx.fillText("Parallel " + statePar.tMax.toFixed(1) + "°C", rX + 4, Math.max(rY + 12, yPar - 5));
 
-      // Adjoint T_max convergence curve
       ctx.strokeStyle = "#6ee7b7";
       ctx.lineWidth = 2.2;
       ctx.beginPath();
@@ -894,12 +962,12 @@
       ctx.beginPath(); ctx.arc(tx(lastH.iter), ty(lastH.tMax), 4.0, 0, Math.PI * 2); ctx.fill();
 
       ctx.fillStyle = "#f4be57";
-      ctx.font = "600 10.5px ui-monospace, monospace";
-      ctx.fillText("Live Adjoint Convergence T_j,max(iter)", rX, 18);
+      ctx.font = (stacked ? "600 9.5px" : "600 10.5px") + " ui-monospace, monospace";
+      ctx.fillText("Adjoint Convergence T_j,max(iter)", rX, titleY);
       ctx.fillStyle = "#b5aca0";
       ctx.font = "9.5px ui-monospace, monospace";
       ctx.fillText("iter 0", rX, rY + rH + 16);
-      ctx.fillText("iter " + maxIters, rX + rW - 36, rY + rH + 16);
+      ctx.fillText("iter " + maxIters, rX + rW - 42, rY + rH + 16);
       ctx.fillText(yMax.toFixed(0) + "°C", rX - 28, rY + 8);
       ctx.fillText(yMin.toFixed(0) + "°C", rX - 28, rY + rH);
     }
@@ -935,7 +1003,7 @@
     normalizeHeatTotal(p.q_tot);
     statePar = evaluatePhysics(gParallel, p, false);
     if (iterCount >= maxIters - 6) iterCount = Math.max(10, maxIters - 25);
-    stateOpt = evaluatePhysics(gamma, p, true);
+    stateOpt = evaluateFilteredPhysics(rhoDesign, p, true);
     updateUI();
   }
 
@@ -943,7 +1011,7 @@
     var el = $("#adj-probe");
     if (!el || !stateOpt || !statePar) return;
     if (!cell) {
-      el.textContent = "Hover over the cold plate to probe local porosity γ, T_opt vs. T_par, pressure p, velocity |u|, and exact adjoint sensitivity ∂J/∂γ.";
+      el.textContent = "Hover over the cold plate to probe design ρ, physical γ, T_opt vs. T_par, pressure p, velocity |u|, and chain sensitivity dJ/dρ.";
       return;
     }
     var c = idx(cell.i, cell.j);
@@ -951,12 +1019,12 @@
     var tOpt = p.tin_c + stateOpt.theta[c];
     var tPar = p.tin_c + statePar.theta[c];
     var spd = Math.hypot(stateOpt.ux[c], stateOpt.uy[c]);
-    var gVal = stateOpt.grad ? stateOpt.grad[c].toExponential(2) : "—";
+    var gVal = stateOpt.gradRho ? stateOpt.gradRho[c].toExponential(2) : "0.00e+00";
     el.textContent = "Probe (" + ((cell.i + 0.5) * 60 / NX).toFixed(1) + "mm, " + ((cell.j + 0.5) * 60 / NY).toFixed(1) + "mm)"
+      + " · ρ=" + stateOpt.rho[c].toFixed(3)
       + " · γ=" + stateOpt.gamma[c].toFixed(3)
-      + " · T_opt=" + tOpt.toFixed(2) + "°C vs T_par=" + tPar.toFixed(2) + "°C"
-      + " · |u|=" + spd.toFixed(2) + " m/s · p=" + (stateOpt.p[c] / 1000).toFixed(2) + " kPa"
-      + " · ∂J/∂γ=" + gVal;
+      + " · T_opt=" + tOpt.toFixed(2) + "°C vs " + tPar.toFixed(2) + "°C"
+      + " · |u|=" + spd.toFixed(2) + " m/s · dJ/dρ=" + gVal;
   }
 
   var cvEl = $("#adj-cv");
@@ -992,7 +1060,6 @@
     cvEl.addEventListener("pointerleave", function () { draggingCurtain = false; paintingNow = false; hoverCell = null; updateProbeText(null); });
   }
 
-  // Controls wiring
   $$("[data-adj-preset]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       $$("[data-adj-preset]").forEach(function (b) { b.classList.remove("is-active"); });
@@ -1018,7 +1085,7 @@
   $("#adj-paint-toggle").addEventListener("click", function () {
     paintMode = !paintMode;
     $("#adj-paint-toggle").classList.toggle("btn-primary", paintMode);
-    $("#adj-paint-toggle").textContent = paintMode ? "Hotspot Brush: ON (Drag Plate)" : "Paint Custom Hotspot";
+    $("#adj-paint-toggle").textContent = paintMode ? "Hotspot Brush: on (Drag Plate)" : "Paint Custom Hotspot";
   });
 
   $("#adj-pause").addEventListener("click", function () {
@@ -1035,11 +1102,13 @@
     FIELDS.forEach(function (k) { qs.set(k, String(p[k])); });
     qs.set("map", activePreset);
     var url = window.location.origin + window.location.pathname + "?" + qs.toString();
-    if (window.PeriastraCopy) window.PeriastraCopy.copy(url, $("#adj-share-url"), "Copy Shareable URL", "URL Copied");
+    var btn = $("#adj-share-url");
+    if (window.PeriastraCopy) window.PeriastraCopy.copyWithButtonFeedback(btn, url, "URL Copied", "Copy Shareable URL");
   });
 
   $("#adj-copy-latex").addEventListener("click", function () {
-    if (window.PeriastraCopy) window.PeriastraCopy.copy($("#adj-latex").textContent, $("#adj-copy-latex"), "Copy LaTeX Table", "LaTeX Copied");
+    var btn = $("#adj-copy-latex");
+    if (window.PeriastraCopy) window.PeriastraCopy.copyWithButtonFeedback(btn, $("#adj-latex").textContent, "LaTeX Copied", "Copy LaTeX Table");
   });
 
   $("#adj-dl-svg").addEventListener("click", function () {
@@ -1066,7 +1135,7 @@
   $("#adj-dl-csv").addEventListener("click", function () {
     if (!stateOpt || !statePar) return;
     var p = readParams();
-    var rows = ["i,j,x_mm,y_mm,gamma_fluid,T_opt_C,T_par_C,p_Pa,u_mag_ms,dJ_dgamma"];
+    var rows = ["i,j,x_mm,y_mm,rho_design,rho_tilde,gamma_phys,T_opt_C,T_par_C,p_Pa,u_mag_ms,dJ_drho"];
     for (var j = 0; j < NY; j++) {
       for (var i = 0; i < NX; i++) {
         var c = idx(i, j);
@@ -1074,12 +1143,14 @@
           i, j,
           (((i + 0.5) * 60.0) / NX).toFixed(3),
           (((j + 0.5) * 60.0) / NY).toFixed(3),
+          stateOpt.rho[c].toFixed(6),
+          stateOpt.rhoTilde[c].toFixed(6),
           stateOpt.gamma[c].toFixed(6),
           (p.tin_c + stateOpt.theta[c]).toFixed(4),
           (p.tin_c + statePar.theta[c]).toFixed(4),
           stateOpt.p[c].toFixed(2),
           Math.hypot(stateOpt.ux[c], stateOpt.uy[c]).toFixed(5),
-          stateOpt.grad ? stateOpt.grad[c].toExponential(6) : "0"
+          stateOpt.gradRho ? stateOpt.gradRho[c].toExponential(6) : "0"
         ].join(","));
       }
     }
@@ -1096,7 +1167,7 @@
     var blob = new Blob([JSON.stringify(lastCert, null, 2)], { type: "application/json" });
     var a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = "adjoint-coldplate-verification.json";
+    a.download = "adjoint-coldplate-summary.json";
     a.click();
     URL.revokeObjectURL(a.href);
   });

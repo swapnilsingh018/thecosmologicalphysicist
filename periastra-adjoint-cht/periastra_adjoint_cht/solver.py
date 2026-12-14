@@ -26,6 +26,9 @@ class ColdPlateParams:
     p_norm: int = 8
     vol_frac: float = 0.55
     filter_radius: float = 1.4
+    helmholtz_radius: float = 1.2
+    heaviside_beta: float = 4.0
+    heaviside_eta: float = 0.5
 
 
 @dataclass
@@ -38,6 +41,23 @@ class SolveResult:
     max_mass_res: float
     first_law_err: float
     grad: Optional[List[float]]
+    sha256: str
+
+
+@dataclass
+class FilteredSolveResult:
+    rho: List[float]
+    rho_tilde: List[float]
+    gamma_phys: List[float]
+    p: List[float]
+    theta: List[float]
+    objective: float
+    max_temp_rise: float
+    q_flow_in: float
+    max_mass_res: float
+    first_law_err: float
+    grad_gamma: Optional[List[float]]
+    grad_rho: Optional[List[float]]
     sha256: str
 
 
@@ -382,6 +402,138 @@ def check_finite_difference(
     )
 
 
+def helmholtz_filter(vec: Sequence[float], nx: int, ny: int, radius: float) -> List[float]:
+    """Solve self-adjoint Neumann Helmholtz PDE (I - R^2 * laplacian) out = vec."""
+    if radius <= 1e-9:
+        return list(vec)
+    n = nx * ny
+    if len(vec) != n:
+        raise ValueError(f"Expected length {n} for Helmholtz input")
+    r2 = radius * radius
+    ah = [[0.0] * n for _ in range(n)]
+    for j in range(ny):
+        for i in range(nx):
+            c = j * nx + i
+            deg = 0
+            for ni, nj in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)):
+                if 0 <= ni < nx and 0 <= nj < ny:
+                    ah[c][nj * nx + ni] = -r2
+                    deg += 1
+            ah[c][c] = 1.0 + deg * r2
+    return solve_dense(ah, vec)
+
+
+def heaviside_project(
+    rho_tilde: Sequence[float], beta: float, eta: float = 0.5
+) -> Tuple[List[float], List[float]]:
+    """Smooth tanh Heaviside projection and pointwise derivative dgamma/drho_tilde."""
+    if beta <= 1e-9:
+        gam = [max(0.0, min(1.0, v)) for v in rho_tilde]
+        dgam = [1.0 if 0.0 <= v <= 1.0 else 0.0 for v in rho_tilde]
+        return gam, dgam
+    t_eta = math.tanh(beta * eta)
+    denom = t_eta + math.tanh(beta * (1.0 - eta))
+    gam = []
+    dgam = []
+    for v in rho_tilde:
+        arg = beta * (v - eta)
+        val = (t_eta + math.tanh(arg)) / denom
+        gam.append(max(0.0, min(1.0, val)))
+        ch = math.cosh(arg)
+        dgam.append((beta / (ch * ch)) / denom)
+    return gam, dgam
+
+
+def inverse_heaviside_scalar(target_vf: float, beta: float, eta: float = 0.5) -> float:
+    """Invert smooth Heaviside projection for a uniform scalar target volume fraction."""
+    if beta <= 1e-9:
+        return target_vf
+    lo, hi = 0.0, 1.0
+    t_eta = math.tanh(beta * eta)
+    denom = t_eta + math.tanh(beta * (1.0 - eta))
+    for _ in range(44):
+        mid = 0.5 * (lo + hi)
+        val = (t_eta + math.tanh(beta * (mid - eta))) / denom
+        if val < target_vf:
+            lo = mid
+        else:
+            hi = mid
+    return 0.5 * (lo + hi)
+
+
+def evaluate_filtered_darcy_cht(
+    rho: Sequence[float],
+    q_cell: Sequence[float],
+    params: ColdPlateParams = ColdPlateParams(),
+    need_adjoint: bool = True,
+) -> FilteredSolveResult:
+    """Evaluate Helmholtz filter -> smooth Heaviside -> Darcy-Brinkman CHT with chain-rule adjoint."""
+    nx, ny = params.nx, params.ny
+    rho_tilde = helmholtz_filter(rho, nx, ny, params.helmholtz_radius)
+    gamma_phys, dgam = heaviside_project(rho_tilde, params.heaviside_beta, params.heaviside_eta)
+    res = evaluate_darcy_cht(gamma_phys, q_cell, params, need_adjoint=need_adjoint)
+    grad_rho: Optional[List[float]] = None
+    if need_adjoint and res.grad is not None:
+        dj_drt = [res.grad[k] * dgam[k] for k in range(nx * ny)]
+        # Neumann Helmholtz operator is self-adjoint (A_H^T == A_H).
+        grad_rho = helmholtz_filter(dj_drt, nx, ny, params.helmholtz_radius)
+    return FilteredSolveResult(
+        rho=list(rho),
+        rho_tilde=rho_tilde,
+        gamma_phys=gamma_phys,
+        p=res.p,
+        theta=res.theta,
+        objective=res.objective,
+        max_temp_rise=res.max_temp_rise,
+        q_flow_in=res.q_flow_in,
+        max_mass_res=res.max_mass_res,
+        first_law_err=res.first_law_err,
+        grad_gamma=res.grad,
+        grad_rho=grad_rho,
+        sha256=res.sha256,
+    )
+
+
+def check_filtered_finite_difference(
+    rho: Sequence[float],
+    q_cell: Sequence[float],
+    params: ColdPlateParams = ColdPlateParams(),
+    eps: float = 1e-6,
+    tol: float = 1e-5,
+    n_cells: int = 8,
+) -> FDCheckResult:
+    """Verify full chain-rule total sensitivities dJ/drho against central finite differences."""
+    base = evaluate_filtered_darcy_cht(rho, q_cell, params, need_adjoint=True)
+    assert base.grad_rho is not None
+    interior = [i for i, r in enumerate(rho) if 0.02 + eps < r < 0.98 - eps]
+    if not interior:
+        return FDCheckResult(passed=False, tol=tol, eps=eps, max_rel_err=float("inf"), cells_tested=[], rows=[])
+    stride = max(1, len(interior) // max(1, n_cells))
+    chosen = interior[::stride][:n_cells]
+    rows: List[Dict[str, float]] = []
+    max_rel = 0.0
+    for ci in chosen:
+        rp = list(rho)
+        rm = list(rho)
+        rp[ci] += eps
+        rm[ci] -= eps
+        jp = evaluate_filtered_darcy_cht(rp, q_cell, params, need_adjoint=False).objective
+        jm = evaluate_filtered_darcy_cht(rm, q_cell, params, need_adjoint=False).objective
+        fd = (jp - jm) / (2.0 * eps)
+        adj = base.grad_rho[ci]
+        rel = abs(adj - fd) / max(1e-12, abs(fd))
+        max_rel = max(max_rel, rel)
+        rows.append({"cell": float(ci), "adjoint": adj, "fd": fd, "rel_err": rel})
+    return FDCheckResult(
+        passed=max_rel < tol,
+        tol=tol,
+        eps=eps,
+        max_rel_err=max_rel,
+        cells_tested=chosen,
+        rows=rows,
+    )
+
+
 def _cone_filter(vec: Sequence[float], nx: int, ny: int, radius: float) -> List[float]:
     if radius <= 1.0:
         return list(vec)
@@ -422,6 +574,29 @@ def _project_volume_box(raw: Sequence[float], vol_frac: float, g_min: float = 0.
     return [max(g_min, min(g_max, v - lam)) for v in raw]
 
 
+def _project_filtered_volume(
+    cand_rho: Sequence[float], params: ColdPlateParams
+) -> Tuple[List[float], List[float]]:
+    """Bisect design shift mu so mean(H(A_H^-1(clip(cand_rho + mu)))) matches vol_frac."""
+    nx, ny = params.nx, params.ny
+    n = nx * ny
+    lo, hi = -2.0, 2.0
+    for _ in range(36):
+        mid = 0.5 * (lo + hi)
+        trial = [max(0.0, min(1.0, v + mid)) for v in cand_rho]
+        rt = helmholtz_filter(trial, nx, ny, params.helmholtz_radius)
+        gam, _ = heaviside_project(rt, params.heaviside_beta, params.heaviside_eta)
+        if sum(gam) / n < params.vol_frac:
+            lo = mid
+        else:
+            hi = mid
+    mu = 0.5 * (lo + hi)
+    rho_proj = [max(0.0, min(1.0, v + mu)) for v in cand_rho]
+    rt_fin = helmholtz_filter(rho_proj, nx, ny, params.helmholtz_radius)
+    gam_fin, _ = heaviside_project(rt_fin, params.heaviside_beta, params.heaviside_eta)
+    return rho_proj, gam_fin
+
+
 def optimize_topology(
     params: ColdPlateParams = ColdPlateParams(),
     q_cell: Optional[Sequence[float]] = None,
@@ -433,10 +608,52 @@ def optimize_topology(
     nx, ny = params.nx, params.ny
     n = nx * ny
     q_vec = list(q_cell) if q_cell is not None else build_heat_map(nx, ny, params.q_total_w, preset=preset)
+    use_chain = params.helmholtz_radius > 1e-9 or params.heaviside_beta > 1e-9
+
+    if use_chain:
+        rho0 = inverse_heaviside_scalar(params.vol_frac, params.heaviside_beta, params.heaviside_eta)
+        rho = [rho0] * n
+        fcur = evaluate_filtered_darcy_cht(rho, q_vec, params, need_adjoint=True)
+        initial = evaluate_darcy_cht(fcur.gamma_phys, q_vec, params, need_adjoint=True)
+        cur = initial
+        gamma = list(fcur.gamma_phys)
+        history: List[Dict[str, float]] = [
+            {"iter": 0.0, "objective": cur.objective, "max_temp_rise": cur.max_temp_rise, "first_law_err": cur.first_law_err}
+        ]
+        for it in range(1, n_iters + 1):
+            assert fcur.grad_rho is not None
+            g_max_abs = max(1e-12, max(abs(v) for v in fcur.grad_rho))
+            alpha = step_size
+            accepted = False
+            for _ls in range(6):
+                cand_raw = [rho[k] - alpha * (fcur.grad_rho[k] / g_max_abs) for k in range(n)]
+                cand_rho, cand_gam = _project_filtered_volume(cand_raw, params)
+                trial = evaluate_darcy_cht(cand_gam, q_vec, params, need_adjoint=False)
+                if trial.objective < cur.objective:
+                    rho = cand_rho
+                    gamma = cand_gam
+                    fcur = evaluate_filtered_darcy_cht(rho, q_vec, params, need_adjoint=True)
+                    cur = evaluate_darcy_cht(gamma, q_vec, params, need_adjoint=True)
+                    accepted = True
+                    break
+                alpha *= 0.5
+            history.append(
+                {"iter": float(it), "objective": cur.objective, "max_temp_rise": cur.max_temp_rise, "first_law_err": cur.first_law_err}
+            )
+            if not accepted:
+                break
+        return OptimizationResult(
+            gamma=gamma,
+            initial=initial,
+            final=cur,
+            history=history,
+            mean_gamma=sum(gamma) / n,
+        )
+
     gamma = [params.vol_frac] * n
     initial = evaluate_darcy_cht(gamma, q_vec, params, need_adjoint=True)
     cur = initial
-    history: List[Dict[str, float]] = [
+    history = [
         {"iter": 0.0, "objective": cur.objective, "max_temp_rise": cur.max_temp_rise, "first_law_err": cur.first_law_err}
     ]
 
@@ -444,7 +661,6 @@ def optimize_topology(
         assert cur.grad is not None
         filt_g = _cone_filter(cur.grad, nx, ny, params.filter_radius)
         g_max_abs = max(1e-12, max(abs(v) for v in filt_g))
-        # Backtracking line search ensuring monotonic descent on J
         alpha = step_size
         accepted = False
         for _ls in range(6):

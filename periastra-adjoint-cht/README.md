@@ -8,7 +8,8 @@ Extracted from the browser float64 solver at [swapnilsingh.co.in/workbench/adjoi
 
 1. **Darcy–Brinkman pressure PDE:** $-\nabla \cdot (K(\gamma)\,\nabla p) = 0$ with RAMP fluid mobility interpolation $K(\gamma) = K_{\min} + \frac{(K_{\max} - K_{\min})\gamma}{1 + q_K(1-\gamma)}$, fixed inlet pressure $\Delta P$, fixed outlet pressure $0$, and adiabatic/impermeable top and bottom walls.
 2. **Upwind conjugate thermal PDE:** $\rho c_p\,\nabla \cdot (\mathbf{u}\,\theta) - \nabla \cdot (k_{\mathrm{eff}}(\gamma)\,\nabla \theta) = q$ with RAMP solid–fluid thermal conductivity interpolation $k_{\mathrm{eff}}(\gamma)$.
-3. **Reverse-mode discrete adjoint:** Solves $A_T^\top \lambda_T = \partial J/\partial \theta$ and $A_p^\top \lambda_p = -(\partial R_T/\partial p)^\top \lambda_T$ to obtain exact total sensitivities $\mathrm{d}J/\mathrm{d}\gamma$ for the $p$-norm thermal objective $J = \left(\frac{1}{N}\sum \theta_i^p\right)^{1/p}$.
+3. **Helmholtz filter and smooth Heaviside projection:** $(I - R_{\mathrm{filt}}^2 \nabla^2)\tilde{\rho} = \rho$ (homogeneous Neumann boundaries) followed by $\gamma = \frac{\tanh(\beta\eta) + \tanh(\beta(\tilde{\rho} - \eta))}{\tanh(\beta\eta) + \tanh(\beta(1-\eta))}$.
+4. **Reverse-mode discrete adjoint:** Solves $A_T^\top \lambda_T = \partial J/\partial \theta$, $A_p^\top \lambda_p = -(\partial R_T/\partial p)^\top \lambda_T$, and the self-adjoint filter chain $(I - R_{\mathrm{filt}}^2 \nabla^2)^\top (\mathrm{d}J/\mathrm{d}\rho) = H'_{\beta,\eta}(\tilde{\rho})\,\mathrm{d}J/\mathrm{d}\gamma$ to obtain total sensitivities $\mathrm{d}J/\mathrm{d}\rho$ for the $p$-norm objective $J = \left(\frac{1}{N}\sum \theta_i^p\right)^{1/p}$.
 
 ## Local installation
 

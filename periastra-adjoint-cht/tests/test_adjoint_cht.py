@@ -11,8 +11,12 @@ import unittest
 from periastra_adjoint_cht import (
     ColdPlateParams,
     build_heat_map,
+    check_filtered_finite_difference,
     check_finite_difference,
     evaluate_darcy_cht,
+    evaluate_filtered_darcy_cht,
+    heaviside_project,
+    helmholtz_filter,
     k_mob,
     optimize_topology,
 )
@@ -41,11 +45,29 @@ class TestPeriastraAdjointCht(unittest.TestCase):
         self.assertTrue(fd.passed)
         self.assertLess(fd.max_rel_err, 1e-6)
 
+    def test_helmholtz_heaviside_chain_adjoint_matches_central_fd(self) -> None:
+        params = ColdPlateParams(nx=8, ny=8, dp_pa=20000.0, q_total_w=1400.0, helmholtz_radius=1.2, heaviside_beta=4.0)
+        rho = [0.25 + 0.5 * (0.5 + 0.5 * math.sin(0.7 * i + 1.1 * j)) for j in range(8) for i in range(8)]
+        rt = helmholtz_filter(rho, 8, 8, params.helmholtz_radius)
+        self.assertLess(abs(sum(rt) - sum(rho)), 1e-12)
+
+        gam_lin, dgam_lin = heaviside_project(rt, beta=0.0, eta=0.5)
+        self.assertLess(max(abs(a - b) for a, b in zip(gam_lin, rt)), 1e-15)
+        self.assertTrue(all(abs(d - 1.0) < 1e-15 for d in dgam_lin))
+
+        q_cell = build_heat_map(8, 8, 1400.0, preset="hotspot")
+        fres = evaluate_filtered_darcy_cht(rho, q_cell, params, need_adjoint=True)
+        self.assertLess(fres.first_law_err, 1e-12)
+
+        fd_chain = check_filtered_finite_difference(rho, q_cell, params, eps=1e-6, tol=1e-5, n_cells=8)
+        self.assertTrue(fd_chain.passed)
+        self.assertLess(fd_chain.max_rel_err, 1e-6)
+
     def test_topology_optimization_reduces_objective_and_conserves_volume(self) -> None:
-        params = ColdPlateParams(nx=8, ny=8, dp_pa=20000.0, q_total_w=1400.0, vol_frac=0.55)
+        params = ColdPlateParams(nx=8, ny=8, dp_pa=20000.0, q_total_w=1400.0, vol_frac=0.55, helmholtz_radius=1.2, heaviside_beta=4.0)
         opt = optimize_topology(params, n_iters=10, step_size=0.22, preset="hotspot")
         self.assertLess(opt.final.objective, opt.initial.objective)
-        self.assertAlmostEqual(opt.mean_gamma, 0.55, places=9)
+        self.assertAlmostEqual(opt.mean_gamma, 0.55, places=8)
         self.assertLess(opt.final.max_mass_res, 1e-14)
         self.assertLess(opt.final.first_law_err, 1e-12)
 

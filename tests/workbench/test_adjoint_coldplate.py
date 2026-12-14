@@ -18,6 +18,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 JS_PATH = ROOT / "assets" / "v3" / "tool-adjoint-coldplate.js"
+BUILDER_PATH = ROOT / "tools" / "site_pkg" / "tools" / "adjoint_coldplate.py"
 
 HCH = 0.0018
 RHO_CP = 3.92e6
@@ -328,8 +329,82 @@ class TestAdjointColdPlate(unittest.TestCase):
             max_rel = max(max_rel, rel)
         self.assertLess(max_rel, 1e-5, f"Adjoint vs central FD max relative error too high: {max_rel:.3e}")
 
+    def test_helmholtz_heaviside_chain_sensitivity_matches_central_fd(self) -> None:
+        """Total sensitivity dJ/drho through Helmholtz filter + Heaviside projection matches central FD (< 1e-5)."""
+        nx, ny = 8, 8
+        n = nx * ny
+        r_filt = 1.2
+        beta = 4.0
+        eta = 0.5
+        r2 = r_filt * r_filt
+        a_h = [[0.0] * n for _ in range(n)]
+        for j in range(ny):
+            for i in range(nx):
+                c = j * nx + i
+                deg = 0
+                for ni, nj in ((i - 1, j), (i + 1, j), (i, j - 1), (i, j + 1)):
+                    if 0 <= ni < nx and 0 <= nj < ny:
+                        a_h[c][nj * nx + ni] = -r2
+                        deg += 1
+                a_h[c][c] = 1.0 + deg * r2
+
+        def heaviside(rt: list[float]) -> tuple[list[float], list[float]]:
+            t_eta = math.tanh(beta * eta)
+            den = t_eta + math.tanh(beta * (1.0 - eta))
+            g, dg = [], []
+            for v in rt:
+                arg = beta * (v - eta)
+                g.append((t_eta + math.tanh(arg)) / den)
+                ch = math.cosh(arg)
+                dg.append((beta / (ch * ch)) / den)
+            return g, dg
+
+        rho = [0.25 + 0.5 * (0.5 + 0.5 * math.sin(0.7 * i + 1.1 * j)) for j in range(ny) for i in range(nx)]
+        q_cell = [
+            15.0 + 40.0 * math.exp(-(((i - 4.5) ** 2 + (j - 3.5) ** 2) / 5.0))
+            for j in range(ny)
+            for i in range(nx)
+        ]
+
+        def eval_chain(r_vec: list[float], need_adj: bool) -> tuple[float, list[float] | None, list[float]]:
+            rt = solve_dense(a_h, r_vec)
+            gam, dgam = heaviside(rt)
+            res = evaluate_darcy_cht(nx, ny, gam, q_cell, dp_pa=20000.0, p_norm=8, need_adjoint=need_adj)
+            if not need_adj:
+                return float(res["J"]), None, rt
+            dj_drt = [float(res["grad"][k]) * dgam[k] for k in range(n)]
+            grad_rho = solve_dense(a_h, dj_drt)
+            return float(res["J"]), grad_rho, rt
+
+        _, grad_rho, rt0 = eval_chain(rho, True)
+        sum_err = abs(sum(rt0) - sum(rho))
+        self.assertLess(sum_err, 1e-13)
+        assert grad_rho is not None
+
+        eps = 1e-6
+        max_rel = 0.0
+        for ci in (0, 7, 10, 21, 27, 36, 49, 63):
+            rp = rho[:]
+            rm = rho[:]
+            rp[ci] += eps
+            rm[ci] -= eps
+            jp, _, _ = eval_chain(rp, False)
+            jm, _, _ = eval_chain(rm, False)
+            fd = (jp - jm) / (2.0 * eps)
+            rel = abs(grad_rho[ci] - fd) / max(1e-12, abs(fd))
+            max_rel = max(max_rel, rel)
+        print(f"adjoint-coldplate filter-Heaviside chain max rel err = {max_rel:.3e}, helmholtz sum err = {sum_err:.3e}")
+        self.assertLess(max_rel, 1e-5)
+
     def test_js_adjoint_check_honesty_and_not_run_exports(self) -> None:
         js = JS_PATH.read_text("utf8")
+        self.assertTrue(BUILDER_PATH.is_file(), "Missing tools/site_pkg/tools/adjoint_coldplate.py")
+        builder = BUILDER_PATH.read_text("utf8")
+        self.assertIn("wb_tool_page(", builder)
+        self.assertIn("helmholtzFilter", js)
+        self.assertIn("heavisideProject", js)
+        self.assertIn("evaluateFilteredPhysics", js)
+        self.assertIn("copyWithButtonFeedback", js)
         self.assertIn("var FD_TOL = 1e-5;", js)
         self.assertIn('var verdict = passed ? "PASS" : "FAIL";', js)
         self.assertIn("selectInteriorFdCells", js)
