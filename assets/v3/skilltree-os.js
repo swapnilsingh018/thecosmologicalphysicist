@@ -60,7 +60,9 @@
       'github-pain-scout',
       'industry-paper-scout',
       'weekly-inspire-arxiv-sync',
-      'pypi-drift-sentinel'
+      'pypi-drift-sentinel',
+      'reply-classifier',
+      'morning-inbox-triage'
     ]);
 
     function badgeInfo(item) {

@@ -313,7 +313,8 @@ def resolve_agent_node(cluster_id: str, agent_id: str) -> str:
     return AGENT_NODE_OVERRIDES.get(agent_id, NODE_ASSIGNMENTS.get(cluster_id, "Command Node"))
 
 
-def _default_connections() -> list[dict[str, Any]]:
+def _default_connections(ops_dir: pathlib.Path | None = None) -> list[dict[str, Any]]:
+    gmail_ready = bool(ops_dir and (ops_dir / "inbox" / "gmail_snapshot.json").exists())
     return [
         {"id": "laptop_a", "name": "Command Node", "category": "Primary", "status": "connected", "detail": "Client intake, scoping, publishing, billing & sign-off"},
         {"id": "laptop_b", "name": "Compute Node", "category": "Solvers", "status": "plugin_ready", "detail": "CFD, surrogate training, verification & hourly site builds"},
@@ -321,7 +322,7 @@ def _default_connections() -> list[dict[str, Any]]:
         {"id": "pypi", "name": "PyPI Registry", "category": "Packages", "status": "connected", "detail": "periastra-rlvr & periastra-coolops live"},
         {"id": "inspire", "name": "INSPIRE-HEP", "category": "Research", "status": "connected", "detail": "Author 2052015 publication & citation sync"},
         {"id": "sqlite", "name": "Local Ops Vault", "category": "Core State", "status": "connected", "detail": "Private SQLite pipeline + style verifier"},
-        {"id": "gmail", "name": "Gmail", "category": "Inbox", "status": "plugin_ready", "detail": "Drafts, client triage & follow-ups"},
+        {"id": "gmail", "name": "Gmail", "category": "Inbox", "status": "connected" if gmail_ready else "plugin_ready", "detail": "Live inbox triage, reply classification & drafts"},
         {"id": "gcalendar", "name": "Google Calendar", "category": "Scheduling", "status": "plugin_ready", "detail": "Florence CET availability & scoping calls"},
         {"id": "notion", "name": "Notion", "category": "CRM", "status": "plugin_ready", "detail": "Shared pipeline, dossiers & mobile sign-off"},
         {"id": "zapier", "name": "LinkedIn / Zapier", "category": "Distribution", "status": "plugin_ready", "detail": "Scheduled publishing on human approval"},
@@ -756,7 +757,7 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
             "hours_year": hours_summary["this_year_hours"],
             "hours_year_cap": hours_summary["annual_cap_hours"],
         },
-        "connections": _default_connections(),
+        "connections": _default_connections(ops_dir),
         "clusters": clusters_payload,
         "knowledge": kb_items,
         "pending_approvals": pending_approvals,

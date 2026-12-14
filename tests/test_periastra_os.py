@@ -201,6 +201,40 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             self.assertEqual(c4, 400)
             self.assertIn("error", r4)
 
+    def test_gmail_table_parser_and_triage_classifier(self):
+        sample = (
+            "ID                From                            Subject                                   Date\n"
+            "----------------  ------------------------------  ----------------------------------------  -------------------------------\n"
+            "1a2746e1065983d0  Dr. Example <lead@fusion.eu>    Re: OpenFOAM CHT surrogate brief          Mon, 14 Dec 2026 13:01:27 +0100\n"
+            "1a2747feed31338c  Alex Ops <alex@aero.uk>         Automatic reply: Propulsor inquiry        Mon, 14 Dec 2026 12:21:08 +0000\n"
+            "1a274b5a19eeac5e  Store <promo@news.shop.com>     Winter Sale Drop 02                       Mon, 14 Dec 2026 10:56:08 +0000\n"
+        )
+        rows = periastra_workforce._parse_gmail_search_table(sample)
+        self.assertEqual(len(rows), 3)
+        self.assertEqual(rows[0]["id"], "1a2746e1065983d0")
+        self.assertEqual(periastra_workforce._classify_email(rows[0]), "client_or_peer_reply")
+        self.assertEqual(periastra_workforce._classify_email(rows[1]), "out_of_office")
+        self.assertEqual(periastra_workforce._classify_email(rows[2]), "noise_or_promo")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+            snap = ops_dir / "inbox" / "gmail_snapshot.json"
+            snap.parent.mkdir(parents=True, exist_ok=True)
+            snap.write_text(json.dumps({"messages": rows}), encoding="utf-8")
+
+            r_reply = periastra_workforce.run_employee(ops_dir, "reply-classifier", allow_network=False)
+            self.assertEqual(r_reply["status"], "waiting_for_you")
+            self.assertIn("1 peer/client replies", r_reply["summary"])
+
+            r_triage = periastra_workforce.run_employee(ops_dir, "morning-inbox-triage", allow_network=False)
+            self.assertEqual(r_triage["status"], "waiting_for_you")
+            self.assertIn("1 priority", r_triage["summary"])
+
+            state = periastra_os.collect_os_state(ops_dir)
+            gmail_conn = next(c for c in state["connections"] if c["id"] == "gmail")
+            self.assertEqual(gmail_conn["status"], "connected")
+
 
 if __name__ == "__main__":
     unittest.main()

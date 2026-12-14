@@ -13,10 +13,12 @@ from __future__ import annotations
 
 import datetime as dt
 import hashlib
+import html
 import json
 import math
 import pathlib
 import re
+import shutil
 import sqlite3
 import subprocess
 import sys
@@ -342,12 +344,230 @@ def _emp_followup_cadence(ops_dir: pathlib.Path, params: dict[str, Any], allow_n
     return "waiting_for_you", f"Drafted {len(due)} Day-7 follow-up notes for review", str(out)
 
 
-def _emp_reply_classifier(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
+def _parse_gmail_search_table(text: str) -> list[dict[str, str]]:
+    lines = [ln for ln in text.splitlines() if ln.strip()]
+    sep_idx = -1
+    for i, ln in enumerate(lines):
+        if re.match(r"^-{4,}\s+-{4,}", ln):
+            sep_idx = i
+            break
+    if sep_idx < 0:
+        return []
+    spans = [(m.start(), m.end()) for m in re.finditer(r"-+", lines[sep_idx])]
+    if len(spans) < 4:
+        return []
+    rows: list[dict[str, str]] = []
+    for ln in lines[sep_idx + 1 :]:
+        if len(ln) < spans[0][1]:
+            continue
+        msg_id = ln[spans[0][0] : spans[0][1]].strip()
+        if not msg_id or " " in msg_id:
+            continue
+        sender = ln[spans[1][0] : spans[1][1]].strip()
+        subject = ln[spans[2][0] : spans[2][1]].strip()
+        date_s = ln[spans[3][0] :].strip()
+        rows.append({"id": msg_id, "from": sender, "subject": subject, "date": date_s})
+    return rows
+
+
+def _classify_email(msg: dict[str, str]) -> str:
+    subj = (msg.get("subject") or "").lower()
+    sender = (msg.get("from") or "").lower()
+    snip = (msg.get("snippet") or "").lower()
+    blob = f"{subj} {sender} {snip}"
+
+    if any(k in blob for k in ("automatic reply", "out of office", "on holiday", "auto-reply", "autoreply", "ooo:")):
+        return "out_of_office"
+    if any(
+        k in sender
+        for k in (
+            "no-reply@",
+            "noreply@",
+            "news.",
+            "newsletter",
+            "notifications@",
+            "marketing@",
+            "mailsuite",
+            "sciencedirect",
+            "message center",
+        )
+    ):
+        return "noise_or_promo"
+    if any(k in blob for k in ("security alert", "unsubscribe", "drop 0", "sale", "promo", "personalized recommendations")):
+        return "noise_or_promo"
+    if subj.startswith("re:") or any(
+        k in blob
+        for k in (
+            "thanks for reaching out",
+            "open roles",
+            "open positions",
+            "interview",
+            "nda",
+            "statement of work",
+            "proposal",
+            "contract",
+            "consulting",
+            "project brief",
+            "kolabtree",
+            "mercor",
+            "opentrain",
+            "surge ai",
+            "prime intellect",
+            "scoping call",
+            "openfoam",
+            "rlvr",
+            "gaugecurl",
+            "coolops",
+        )
+    ):
+        return "client_or_peer_reply"
+    if any(k in blob for k in ("unifi.it", "infn", "ggi", "galileo galilei", "arxiv", "inspire", "physics", "seminar", "colloquium")):
+        return "academic_or_research"
+    return "general"
+
+
+def _sync_gmail_snapshot(ops_dir: pathlib.Path, max_results: int = 15) -> list[dict[str, str]] | None:
+    if not shutil.which("gmail"):
+        return None
+    gmail_bin = "gmail"
+    query = "in:inbox newer_than:14d"
+    p_tbl = subprocess.run(
+        [gmail_bin, "readonly", "search", query, "--max", str(max_results)],
+        text=True,
+        capture_output=True,
+        timeout=20,
+        check=False,
+    )
+    if p_tbl.returncode != 0:
+        return None
+    rows = _parse_gmail_search_table(p_tbl.stdout)
+
+    id_to_thread: dict[str, str] = {}
+    p_ids = subprocess.run(
+        [gmail_bin, "readonly", "search", query, "--max", str(max_results), "--json"],
+        text=True,
+        capture_output=True,
+        timeout=20,
+        check=False,
+    )
+    if p_ids.returncode == 0 and p_ids.stdout.strip():
+        try:
+            for item in json.loads(p_ids.stdout):
+                if isinstance(item, dict) and item.get("id"):
+                    id_to_thread[str(item["id"])] = str(item.get("threadId", ""))
+        except json.JSONDecodeError:
+            pass
+
+    thread_to_snip: dict[str, str] = {}
+    p_thr = subprocess.run(
+        [gmail_bin, "readonly", "threads", query, "--max", str(max_results), "--json"],
+        text=True,
+        capture_output=True,
+        timeout=20,
+        check=False,
+    )
+    if p_thr.returncode == 0 and p_thr.stdout.strip():
+        try:
+            for item in json.loads(p_thr.stdout):
+                if isinstance(item, dict) and item.get("id"):
+                    thread_to_snip[str(item["id"])] = html.unescape(str(item.get("snippet", "")))
+        except json.JSONDecodeError:
+            pass
+
+    enriched: list[dict[str, str]] = []
+    for r in rows:
+        tid = id_to_thread.get(r["id"], r["id"])
+        snip = thread_to_snip.get(tid, "")
+        entry = {
+            "id": r["id"],
+            "thread_id": tid,
+            "from": r["from"],
+            "subject": r["subject"],
+            "date": r["date"],
+            "snippet": snip,
+        }
+        entry["category"] = _classify_email(entry)
+        enriched.append(entry)
+
+    snap_path = ops_dir / "inbox" / "gmail_snapshot.json"
+    _write_json(
+        snap_path,
+        {
+            "synced_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+            "source": "gmail_plugin_cli",
+            "query": query,
+            "count": len(enriched),
+            "messages": enriched,
+        },
+    )
+    return enriched
+
+
+def _load_inbox_messages(ops_dir: pathlib.Path, allow_network: bool) -> tuple[list[dict[str, str]], str]:
+    if allow_network:
+        live = _sync_gmail_snapshot(ops_dir)
+        if live is not None:
+            return live, "gmail_live"
+
+    snap_path = ops_dir / "inbox" / "gmail_snapshot.json"
+    if snap_path.exists():
+        data = json.loads(snap_path.read_text(encoding="utf-8"))
+        msgs = data.get("messages", [])
+        for m in msgs:
+            m["category"] = _classify_email(m)
+        return msgs, "gmail_snapshot"
+
     inbox_dir = ops_dir / "inbox"
-    files = list(inbox_dir.glob("*.json")) if inbox_dir.exists() else []
-    if not files:
-        return "needs_plugin", "Connect Gmail plugin (or drop JSON into ops/inbox/) to classify replies", ""
-    return "done", f"Scanned {len(files)} local inbox payloads", str(inbox_dir)
+    local_msgs: list[dict[str, str]] = []
+    if inbox_dir.exists():
+        for f in sorted(inbox_dir.glob("*.json")):
+            try:
+                raw = json.loads(f.read_text(encoding="utf-8"))
+                items = raw.get("messages", [raw]) if isinstance(raw, dict) else (raw if isinstance(raw, list) else [])
+                for it in items:
+                    if isinstance(it, dict):
+                        it["category"] = _classify_email(it)
+                        local_msgs.append(it)
+            except Exception:
+                continue
+    if local_msgs:
+        return local_msgs, "local_json"
+    return [], "none"
+
+
+def _emp_reply_classifier(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
+    msgs, src = _load_inbox_messages(ops_dir, allow_network=allow_network)
+    if src == "none":
+        return "needs_plugin", "Connect Gmail plugin (or enable Live APIs) to classify replies", ""
+
+    replies = [m for m in msgs if m.get("category") == "client_or_peer_reply"]
+    ooo = [m for m in msgs if m.get("category") == "out_of_office"]
+    out = ops_dir / "inbox" / f"reply_classification_{dt.date.today().isoformat()}.md"
+    lines = [
+        f"# Outreach Reply Classification ({dt.date.today().isoformat()})",
+        f"Source: `{src}` · Messages scanned: {len(msgs)}",
+        "",
+        f"## High-Priority Client / Peer Replies ({len(replies)})",
+    ]
+    if replies:
+        for m in replies:
+            lines.append(f"- **{m.get('subject', '(no subject)')}** — {m.get('from', '')} ({m.get('date', '')})")
+            if m.get("snippet"):
+                lines.append(f"  > {m['snippet'][:200]}")
+    else:
+        lines.append("- None in current window.")
+
+    lines.append("")
+    lines.append(f"## Out-of-Office / Reschedule Follow-Up ({len(ooo)})")
+    if ooo:
+        for m in ooo:
+            lines.append(f"- **{m.get('subject', '(no subject)')}** — {m.get('from', '')} (re-ping on return)")
+    else:
+        lines.append("- None.")
+
+    _write_text(out, "\n".join(lines) + "\n")
+    status = "waiting_for_you" if replies else "done"
+    return status, f"Classified {len(msgs)} emails ({src}): {len(replies)} peer/client replies, {len(ooo)} OOO", str(out)
 
 
 # =====================================================================
@@ -722,11 +942,43 @@ def _emp_collections(ops_dir: pathlib.Path, params: dict[str, Any], allow_networ
 
 
 def _emp_inbox_triage(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
-    inbox_dir = ops_dir / "inbox"
-    count = len(list(inbox_dir.glob("*.json"))) if inbox_dir.exists() else 0
-    if count == 0:
-        return "needs_plugin", "Connect Gmail plugin to run automatic 08:15 CET inbox triage", ""
-    return "done", f"Triaged {count} staged inbox messages", str(inbox_dir)
+    msgs, src = _load_inbox_messages(ops_dir, allow_network=allow_network)
+    if src == "none":
+        return "needs_plugin", "Connect Gmail plugin (or enable Live APIs) to run 08:15 CET inbox triage", ""
+
+    buckets: dict[str, list[dict[str, str]]] = {
+        "client_or_peer_reply": [],
+        "out_of_office": [],
+        "academic_or_research": [],
+        "general": [],
+        "noise_or_promo": [],
+    }
+    for m in msgs:
+        buckets.setdefault(m.get("category", "general"), []).append(m)
+
+    out = ops_dir / "inbox" / f"morning_triage_{dt.date.today().isoformat()}.md"
+    lines = [
+        f"# Morning Inbox Triage ({dt.date.today().isoformat()})",
+        f"Source: `{src}` · Scanned: {len(msgs)} messages",
+        "",
+        f"- **Actionable Client / Peer Replies:** {len(buckets['client_or_peer_reply'])}",
+        f"- **Out-of-Office (Follow-Up Later):** {len(buckets['out_of_office'])}",
+        f"- **Academic / Research (UniFI / GGI / Physics):** {len(buckets['academic_or_research'])}",
+        f"- **General:** {len(buckets['general'])}",
+        f"- **Noise / Promos (Ignore):** {len(buckets['noise_or_promo'])}",
+        "",
+        "## Priority Queue",
+    ]
+    priority = buckets["client_or_peer_reply"] + buckets["out_of_office"] + buckets["academic_or_research"]
+    for m in priority[:12]:
+        lines.append(f"- `[{m.get('category')}]` **{m.get('subject', '(no subject)')}** — {m.get('from', '')}")
+    _write_text(out, "\n".join(lines) + "\n")
+    status = "waiting_for_you" if buckets["client_or_peer_reply"] else "done"
+    return (
+        status,
+        f"Triaged {len(msgs)} emails ({src}): {len(buckets['client_or_peer_reply'])} priority, {len(buckets['academic_or_research'])} academic, {len(buckets['noise_or_promo'])} noise",
+        str(out),
+    )
 
 
 def _emp_forfettario_ledger(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
