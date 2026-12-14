@@ -284,7 +284,7 @@ def main() -> int:
     ]
     html_files: list[pathlib.Path] = []
     for p in ROOT.rglob("*"):
-        if not p.is_file() or any(part.startswith(".") or part == "tools" or part == "tests" for part in p.parts):
+        if not p.is_file() or any(part.startswith(".") or part in ("tools", "tests", "ops") for part in p.parts):
             continue
         if p.suffix.lower() == ".html":
             html_files.append(p)

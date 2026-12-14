@@ -1,0 +1,783 @@
+#!/usr/bin/env python3
+"""Periastra SkillTree OS — modular 8-cluster, 48-file personal operating system.
+
+Zero external dependencies (Python 3.10+ stdlib + SQLite).
+All private state, workflows, logs, and the interactive dashboard live inside
+`.gitignore`-d `ops/` so `thecosmologicalphysicist` stays completely clean for
+the hourly Website Autopilot.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import json
+import pathlib
+import sys
+from typing import Any
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+TOOLS_DIR = ROOT / "tools"
+if str(TOOLS_DIR) not in sys.path:
+    sys.path.insert(0, str(TOOLS_DIR))
+
+import ops_sync  # noqa: E402
+import ops_workflow  # noqa: E402
+
+CLUSTERS: list[dict[str, Any]] = [
+    {
+        "code": "01",
+        "id": "01-signal-radar",
+        "name": "SIGNAL RADAR",
+        "short": "Signal Radar",
+        "color": "#f59e0b",
+        "description": "Opportunity discovery across AI RLVR labs, OpenFOAM/multiphysics RFPs, GitHub bottlenecks, and EU HPC sites.",
+        "agents": [
+            ("ai-rlvr-contract-scout", "AI RLVR Contract Scout", 1, "active", "Daily 08:30 CET", ["Web", "Notion"], False,
+             "Monitor Mercor, OpenTrain AI, Surge AI, HirexLabs, Prime Intellect, and AI lab boards for scientific physics verifier and post-training contractor openings ($90-$250/hr tier)."),
+            ("cfd-thermal-rfp-scout", "CFD & Thermal RFP Scout", 1, "active", "Daily 08:30 CET", ["Web", "Notion"], False,
+             "Scan Kolabtree, Malt (EU), Cad Crowd, and filtered Upwork listings for OpenFOAM, ANSYS, COMSOL, CHT, battery thermal, FEA, and Bayesian UQ projects. Reject sub-$75/hr commodity bids."),
+            ("github-pain-scout", "GitHub Issue Pain Scout", 2, "ready", "Tue/Fri 09:00 CET", ["GitHub", "Notion"], False,
+             "Identify engineering teams posting unresolved OpenFOAM convergence, TRL GRPO reward-hacking, or neural-PDE conservation bottlenecks."),
+            ("eu-hpc-coolops-scout", "EU HPC & CoolOps Scout", 2, "ready", "Weekly Mon", ["Web", "Notion"], False,
+             "Track European liquid-cooled HPC facilities (CINECA Bologna, EuroHPC, EU neoclouds) and CDU/cold-plate test labs for zero-write CoolOps Stage 3 shadow telemetry partnerships."),
+            ("industry-paper-scout", "Industry arXiv Scout", 2, "ready", "Weekly Mon", ["arXiv", "Notion"], False,
+             "Scan physics.flu-dyn, physics.comp-ph, and cs.LG for industry-affiliated authors publishing on thermal twins, HBM cooling, or PDE surrogates."),
+            ("fit-and-tier-scorer", "Fit & Tier Scorer", 1, "active", "Per opportunity", ["Local Python", "SQLite"], False,
+             "Score every incoming opportunity 0-100 against profile.json capabilities, expected rate tier, and Florence weekly hour budget. Auto-archive scores below 70."),
+        ],
+    },
+    {
+        "code": "02",
+        "id": "02-peer-outreach",
+        "name": "PEER OUTREACH",
+        "short": "Peer Outreach",
+        "color": "#fb7185",
+        "description": "High-status, zero-desperation peer technical notes anchored by verified proofs and strict human approval.",
+        "agents": [
+            ("proof-matcher", "Proof Matcher", 1, "active", "Per shortlisted lead", ["Local Python", "KB"], False,
+             "Select the single closest verified URL from knowledge/proof-matrix.md (one of 4 Periastra engines, 36 browser tools, or 25 case studies) matching the prospect's exact physics."),
+            ("micro-demo-generator", "Micro-Demo Runner", 2, "ready", "Top leads (>=85)", ["Local Python"], False,
+             "Run a fast 30-second domain check (e.g., periastra-rlvr HackBench audit or cold-plate thermal margin note) to attach concrete numerical evidence."),
+            ("peer-note-drafter", "Peer Note Drafter", 1, "active", "Per shortlisted lead", ["Style Gate", "Gmail Drafts"], True,
+             "Draft a calm 4-6 sentence engineer-to-engineer note passing tools/style_banned.txt. Never quote bargain rates upfront; propose a 15-minute technical scoping call."),
+            ("loom-walkthrough-scripter", "Loom Script Writer", 2, "ready", "Deals > $5k", ["Local Python", "KB"], True,
+             "Write a concise 60-second visual screen-recording script walking through the prospect's governing equations and verification method."),
+            ("polite-followup-cadence", "Polite Follow-Up Agent", 2, "ready", "Day 7 after send", ["Gmail Drafts", "Notion"], True,
+             "Draft one concise Day-7 follow-up adding a relevant verification note or browser tool link; stop cleanly if unanswered."),
+            ("reply-classifier", "Reply Classifier", 2, "ready", "Hourly inbox poll", ["Gmail", "Notion"], False,
+             "Classify incoming replies into Technical Call Ready, Technical Question, Academic Collaboration, or Closed; route hot replies to 03-scoping-deals."),
+        ],
+    },
+    {
+        "code": "03",
+        "id": "03-scoping-deals",
+        "name": "SCOPING & DEALS",
+        "short": "Scoping & Deals",
+        "color": "#38bdf8",
+        "description": "Inbound brief triage, Florence CET scheduling, pre-call technical dossiers, private value estimation, and custom SOW/NDAs.",
+        "agents": [
+            ("intake-webhook-triage", "Intake Webhook Router", 2, "ready", "On contact.html POST", ["Cloudflare", "Notion", "Gmail"], False,
+             "Receive validated JSON briefs from tools/ops_intake_worker.js, log to pipeline.db / Notion, and trigger pre-call dossier generation."),
+            ("cet-meeting-booker", "CET Calendar Booker", 2, "ready", "On qualified lead", ["Google Calendar", "Gmail Drafts"], True,
+             "Check Florence CET availability respecting knowledge/florence-calendar-rules.md (14:00-18:00 CET EU/US-East overlap) and draft a concise scheduling reply."),
+            ("pre-call-technical-dossier", "Pre-Call Tech Dossier", 1, "active", "Before every call", ["Web", "Local Python", "Notion"], False,
+             "Compile a 1-page technical brief on the prospect's company, papers, solver stack, likely numerical failure modes, and 3 diagnostic scoping questions."),
+            ("value-scope-estimator", "Private Value Estimator", 1, "active", "After scoping call", ["Local Python", "KB"], True,
+             "Privately estimate engineering hours, cloud HPC compute pass-through, and client ROI (e.g., displaced ANSYS/COMSOL fees) using knowledge/value-pricing-playbook.md."),
+            ("sow-and-nda-generator", "SOW & NDA Builder", 1, "active", "After scoping call", ["Local Python", "Google Docs"], True,
+             "Generate a bespoke Scope of Work with explicit verification acceptance criteria (GCI, conservation residuals, R-hat), 50/50 milestones, 100% client IP transfer, and Mutual NDA."),
+            ("pipeline-hygiene", "Pipeline & Rate Auditor", 2, "ready", "Weekly Fri", ["SQLite", "Notion"], False,
+             "Audit stalled leads, win rate by channel (Kolabtree, Malt, AI labs, LinkedIn), and realized effective hourly rate."),
+        ],
+    },
+    {
+        "code": "04",
+        "id": "04-technical-authority",
+        "name": "TECHNICAL AUTHORITY",
+        "short": "Authority",
+        "color": "#a78bfa",
+        "description": "Quiet, physicist-grade public distribution turning verified code and papers into inbound technical respect.",
+        "agents": [
+            ("autopilot-to-note-miner", "Autopilot Benchmark Miner", 1, "active", "Tue/Fri 09:00 CET", ["Local Python", "autopilot-log.md"], False,
+             "Extract the latest shipped solvers, verified benchmark errors, and reference test counts from tools/autopilot-log.md."),
+            ("visual-demo-director", "Visual Demo Director", 2, "ready", "Tue/Fri 09:05 CET", ["Local Python"], False,
+             "Specify the exact 1280px plot capture, parameter preset, and 20-second screen recording needed for each drafted technical note."),
+            ("linkedin-x-drafter", "LinkedIn & X Drafter", 1, "active", "Tue/Fri 09:10 CET", ["Style Gate", "Notion"], True,
+             "Draft calm first-person engineering breakdowns gated by tools/style_banned.txt (0 hype words, 0 exclamation marks, 0 emojis, explicit assumptions and limits)."),
+            ("show-hn-reddit-adapter", "Show HN & r/CFD Adapter", 2, "ready", "Per major release", ["Style Gate", "Notion"], True,
+             "Adapt major open-source milestones (36 offline float64 tools, periastra-adjoint-cht, periastra-rlvr) for Hacker News Show HN, r/CFD, r/OpenFOAM, and r/MachineLearning."),
+            ("paper-to-industry-bridge", "Paper-to-Industry Translator", 2, "ready", "Per new arXiv paper", ["arXiv", "Style Gate"], True,
+             "Translate cosmology/MCMC inference papers into accessible industrial uncertainty-quantification and covariance calibration notes."),
+            ("publishing-scheduler", "Publishing Queue Agent", 2, "ready", "On Human Approval", ["Notion", "Zapier", "LinkedIn"], True,
+             "Schedule approved technical notes into a steady 2x/week LinkedIn and X publishing cadence without manual copy-pasting."),
+        ],
+    },
+    {
+        "code": "05",
+        "id": "05-delivery-ops",
+        "name": "DELIVERY & COMPUTE",
+        "short": "Delivery Ops",
+        "color": "#34d399",
+        "description": "Service-as-Software delivery: repeatable OpenFOAM/GCI checks, Guard certification, RLVR factories, and clean IP handover.",
+        "agents": [
+            ("client-kickoff-vault", "Client Kickoff Vault", 3, "planned", "On signed SOW", ["Google Drive", "GitHub"], True,
+             "Provision an isolated private client workspace, store countersigned Mutual NDA, and confirm cloud HPC compute billing responsibility."),
+            ("openfoam-gci-automator", "OpenFOAM & GCI Automator", 3, "planned", "On CFD sprint", ["OpenFOAM", "Local Python"], False,
+             "Generate parameterized chtMultiRegionFoam cases via openfoam_casegen.py, monitor residuals, and compute ASME V&V 20 3-grid Roache GCI."),
+            ("surrogate-guard-certifier", "Surrogate Guard Certifier", 3, "planned", "On SciML sprint", ["Periastra Guard", "PyTorch"], False,
+             "Wrap trained surrogates with Periastra Guard conservation projectors, split-conformal OOD gates, and signed SHA-256 verification receipts."),
+            ("rlvr-env-factory", "RLVR Environment Factory", 3, "planned", "On AI Lab sprint", ["Periastra RLVR", "HackBench"], False,
+             "Build parametric PDE/ODE environments and run automated 50-exploit HackBench red-teaming until cheat pass rate is 0.0% and valid solver pass rate is 100%."),
+            ("friday-status-memo", "Friday Status Memo", 3, "planned", "Fridays 16:00 CET", ["Gmail Drafts", "Local Python"], True,
+             "Compile a concise 5-bullet client progress update attaching convergence curves, open assumptions, and next week's deliverables."),
+            ("ip-handover-packager", "IP Handover Packager", 3, "planned", "On final milestone", ["GitHub", "Docker", "Google Drive"], True,
+             "Assemble clean reproducible Git/Docker repository, input meshes, verification report, and formal 100% client IP transfer bundle."),
+            ("case-study-and-referral", "Testimonial & Case Extractor", 3, "planned", "7 days post-handover", ["Gmail Drafts", "content/projects.json"], True,
+             "Draft a polite testimonial request and prepare an anonymized public engineering case study for swapnilsingh.co.in (only after client approval)."),
+        ],
+    },
+    {
+        "code": "06",
+        "id": "06-proof-engine",
+        "name": "PROOF ENGINE",
+        "short": "Proof Engine",
+        "color": "#60a5fa",
+        "description": "Always-on scientific credibility engine: hourly solver autopilot, weekly INSPIRE/PyPI sync, auto-CV, and 211-test CI guard.",
+        "agents": [
+            ("hourly-website-autopilot", "Hourly Website Autopilot", 1, "active", "Hourly (Live)", ["GitHub", "build.py", "tests/workbench"], False,
+             "Active Antigravity Autopilot implementing Wave 2 workbench solvers (#55-#66) with independent Python reference tests and 0 style violations."),
+            ("weekly-inspire-arxiv-sync", "Weekly INSPIRE & arXiv Sync", 1, "active", "Sundays 06:00 CET (Live)", ["GitHub Actions", "INSPIRE API"], False,
+             "Runs .github/workflows/weekly-sync.yml to sync INSPIRE-HEP citations/publications (author 2052015), rebuild static pages, and open a clean PR."),
+            ("pypi-drift-sentinel", "PyPI Drift Sentinel", 1, "active", "Daily / Weekly", ["PyPI API", "ops_sync.py"], False,
+             "Audits local pyproject.toml versions against live PyPI for periastra-coolops, periastra-rlvr, periastra-guard, and periastra-adjoint-cht."),
+            ("cv-auto-exporter", "Auto-Synced Capabilities CV", 1, "active", "On Morning Run", ["ops_sync.py", "Google Drive"], False,
+             "Generates ops/cv/swapnil_kumar_singh_cv.md directly from content/*.json so your CV never goes stale."),
+            ("ci-verification-guard", "211-Test CI Guard", 1, "active", "Every push (Live)", ["GitHub Actions", "verify_site_py.py"], False,
+             "Blocks any broken link, style violation, or failed physics invariant across Guard, RLVR, CoolOps, Adjoint-CHT, Ops, and 36 Workbench suites."),
+        ],
+    },
+    {
+        "code": "07",
+        "id": "07-back-office-compliance",
+        "name": "BACK-OFFICE & EU OPS",
+        "short": "Back-Office",
+        "color": "#f472b6",
+        "description": "Built specifically for Florence, Italy: student-permit 20h/wk guard, cross-border billing, HPC compute tracking, and Forfettario ledger.",
+        "agents": [
+            ("visa-hour-cap-guard", "Visa 20h/wk Cap Guard", 1, "active", "Every run / log-hours", ["Local JSON", "SQLite"], False,
+             "Track weekly and annual consulting hours against Italy's 20 hr/wk (1,040 hr/yr) student residence permit limit; alert at 75% and 90%."),
+            ("invoice-and-vies-builder", "Invoice & VIES Builder", 3, "planned", "On milestone sign-off", ["Stripe", "Google Sheets"], True,
+             "Prepare compliant EUR/USD B2B milestone invoices with EU VIES / outside-EU VAT wording verified by your Florence commercialista."),
+            ("compute-expense-splitter", "HPC Compute Cost Splitter", 2, "ready", "Per simulation sprint", ["Google Sheets", "Local Python"], False,
+             "Separate client-reimbursed AWS/cloud HPC compute costs from personal software overhead so net project margin stays exact."),
+            ("polite-collections-agent", "Collections Reminder Agent", 3, "planned", "7/14/30 days overdue", ["Stripe", "Gmail Drafts"], True,
+             "Draft calm, professional overdue invoice reminders for your approval before sending."),
+            ("morning-inbox-triage", "Morning Inbox Triage", 2, "ready", "Daily 08:15 CET", ["Gmail", "Notion"], False,
+             "Sort overnight Gmail messages into Paying Client, New Lead, Academic/Journal, and Noise so you protect deep-work mornings."),
+            ("forfettario-revenue-ledger", "Forfettario & Tax Ledger", 2, "ready", "Monthly", ["Google Sheets", "Stripe"], False,
+             "Track annual gross revenue against Italy's €85,000 Regime Forfettario threshold (5% flat tax post-graduation conversion) and organize receipts."),
+        ],
+    },
+]
+
+KNOWLEDGE_DOCS: list[tuple[str, str, str]] = [
+    (
+        "brand-voice.md",
+        "Brand Voice & Style Gate",
+        """# Brand Voice & Strict Honesty Policy (Read by All Agents)
+
+## Core tone
+- Write like a computational physicist speaking to senior engineers, CTOs, or research directors.
+- Short, declarative sentences. Concrete equations, verified residuals, and explicit limits over adjectives.
+- Never sound desperate for work. Never publish bargain hourly rates or discount banners on public pages.
+
+## Hard rules (enforced via `tools/style_banned.txt`)
+- Zero banned hype words (`delve`, `revolutionary`, `cutting-edge`, `world-class`, `seamless`, `leverage`, `billion-dollar`, `frontier`, `60 fps`, etc.).
+- Zero exclamation marks. Zero emojis. Zero ALL-CAPS status words except real acronyms (`CFD`, `OpenFOAM`, `MCMC`, `RLVR`, `GCI`, `NDA`, `CET`).
+- Never claim `"exact"` unless closed-form; never claim `"verified"` without a measured number and stated threshold.
+- **Periastra CoolOps honesty rule:** Always state `PHYSICAL_FACILITY_VALIDATED = False` and `READ_ONLY_ADVISORY` default until Stage 3 physical rig / telemetry validation completes.
+""",
+    ),
+    (
+        "proof-matrix.md",
+        "Verified Proof Matrix",
+        """# Verified Proof Matrix (Public URLs & Measured Numbers)
+
+Use **at most one** matching proof URL per outreach note.
+
+| Buyer Problem | Best URL | Verified Proof Point |
+| :--- | :--- | :--- |
+| AI Post-Training / RLVR / Physics Evals | `https://www.swapnilsingh.co.in/rlvr.html` | `periastra-rlvr` on PyPI: 9 parametric physics environments, 5-gate IPT, 0/950 red-team cheats vs. 614/950 naive graders. |
+| Liquid Cold-Plate / Thermal CHT / OpenFOAM | `https://www.swapnilsingh.co.in/projects/thermal-digital-twin.html` | Coupled FVM CHT + 5-member conservation-projected surrogate (0.057% energy balance error, <0.65 C Tj vs. OpenFOAM, 91.7% 95% Bayesian fault coverage). |
+| Neural PDE / PINN Conservation & OOD Safety | `https://www.swapnilsingh.co.in/lawbench.html` | `periastra-guard`: 646 FVM runs, 2.7e-17 MAC curl divergence, 0/200 unsafe false clearances vs. 43/200 Soft-PINN. |
+| Topology Optimisation & Discrete Adjoints | `https://www.swapnilsingh.co.in/workbench/adjoint-coldplate-topo.html` | `periastra-adjoint-cht`: 2D Darcy-Brinkman CHT reverse-mode adjoint verified against central FD (<1e-5). |
+| Data-Center Direct Liquid Cooling (Stage 3 Partner) | `https://www.swapnilsingh.co.in/coolops.html` | `periastra-coolops` v0.9.0 (`PHYSICAL_FACILITY_VALIDATED = False`): read-only Modbus-TCP/Redfish shadow daemon, 0/10 faults rated healthy, 34/34 tests. |
+| EV Battery Thermal & Phase-Change Cooling | `https://www.swapnilsingh.co.in/projects/battery-thermal-management.html` | 1 kW/cell liquid + PCM conjugate heat-transfer design holding 291.1 K steady state. |
+| Structural FEA, Fatigue & CAD Optimisation | `https://www.swapnilsingh.co.in/projects/orthotic-systems.html` | Dassault Systemes Product Innovation Lab project: 5.5% mass reduction, >10^6 ASME S-N fatigue endurance. |
+| Bayesian MCMC & Full-Covariance Inference | `https://www.swapnilsingh.co.in/projects/running-hubble.html` | Full-covariance MCMC across 3,714 supernovae with R-hat <= 1.002 and 2,000 covariance mock calibrations. |
+| Technical Diligence Overview | `https://www.swapnilsingh.co.in/diligence.html` | Single executive page uniting all engines, test ledgers, and browser WebCrypto SHA-256 receipt verification. |
+""",
+    ),
+    (
+        "value-pricing-playbook.md",
+        "Private Value-Pricing Playbook",
+        """# Private Value-Pricing Playbook (Internal Only — Never Publish)
+
+Pricing is always scoped privately after reviewing the client's governing equations, geometry, solver stack, and compute requirements.
+
+## 2026 Market Reference Bands (Internal Anchors)
+- **Async Scientific AI / Physics Task Evaluation:** $90 - $140 / hr (Mercor, OpenTrain AI, Surge, HirexLabs).
+- **Programmatic RLVR Verifier & Multiphysics Architecture:** $150 - $250 / hr (custom GRPO/PDE verifiers, custom C++ OpenFOAM solvers, neural surrogates).
+- **Fixed-Scope Technical Diagnostics (1-2 wks):** $2,500 - $8,000 (mesh-independence GCI proof, solver debugging, Bayesian calibration pipeline).
+- **Fixed-Scope Surrogate / Multiphysics Build (3-6 wks):** $10,000 - $25,000+ (custom OpenFOAM/ANSYS pipeline + conservation-enforced surrogate + Docker handover).
+- **Avoid:** Commodity <$75/hr CAD/CFD bidding wars.
+
+## Compute & Payment Rules
+- Heavy cloud HPC / GPU compute (AWS, Rescale, H100 clusters) is billed on client infrastructure or passed through explicitly — never silently absorbed into your fee.
+- Standard milestone split: 50% kickoff deposit, 50% upon delivery of code, models, and technical walkthrough.
+""",
+    ),
+    (
+        "contracts-nda-ip.md",
+        "Contracts, NDA & Open-Core IP",
+        """# Contracts, Mutual NDA & Open-Core IP Policy
+
+- **Confidentiality:** Offer a clean Mutual NDA before receiving proprietary CAD, meshes, sensor CSVs, or model checkpoints.
+- **Client IP:** Clients receive 100% ownership of custom simulation cases, bespoke scripts, trained client surrogates, and written reports upon final payment.
+- **Background / Open-Core IP:** Pre-existing open-source Periastra libraries (`periastra-coolops`, `periastra-rlvr`, `periastra-guard`, `periastra-adjoint-cht`) remain owned by Swapnil / Periastra Labs; clients receive full license to run and extend them on-premise.
+- **Export Control:** Commercial and European R&D engagements only; no ITAR-controlled defense work.
+""",
+    ),
+    (
+        "florence-calendar-rules.md",
+        "Florence CET Schedule & Compliance Rules",
+        """# Florence (CET) Operating Schedule & Student-Permit Boundaries
+
+- **Location & Timezone:** Florence, Italy (`Europe/Rome`, CET/CEST).
+- **Protected Academic Blocks:** Keep University of Florence MS coursework, exams, and research seminars strictly protected.
+- **Client Call Windows:** Tuesday & Thursday, `14:00 - 18:00 CET` (`08:00 - 12:00 EST` — clean overlap for both Europe and US East Coast).
+- **Weekly Freelance Hour Guard:** Track consulting hours strictly against the Italian student residence permit boundary (`20 hrs/week`, `1,040 hrs/year`). Alert at `15 hrs/week` (75%) and hard-stop at `18 hrs/week` (90%).
+- **Legal/Tax Action Item:** Confirm exact invoicing entity and *Partita IVA* / *Regime Forfettario* (5% flat tax up to €85k post-graduation conversion) with an English-speaking Florence *commercialista* before issuing domestic EU B2B invoices.
+""",
+    ),
+    (
+        "evolution-playbook.md",
+        "Freelance-to-Company Evolution Rules",
+        """# Evolution Playbook: Freelance Practice -> Studio -> Periastra Labs
+
+1. **Stage 1 (Establish Credibility & Cash Flow):** Run Wave 1 + Wave 2 agents (15 min/day sign-off). Close high-rate AI physics verifier contracts and verified CFD/thermal sprints. Build public respect via twice-weekly verified engineering notes.
+2. **Stage 2 (Productize Repeated Delivery):** Whenever two clients pay for the same workflow (e.g., OpenFOAM GCI automation, conserved surrogate training, or custom RLVR environments), codify it into Cluster `05-delivery-ops` and license it annually.
+3. **Stage 3 (Hardware Proof & Scale):** Flip `PHYSICAL_FACILITY_VALIDATED = True` on `periastra-coolops` via a Stage 3 European HPC/rig partner, or scale `periastra-rlvr` into an enterprise scientific-AI platform. Expand this same SkillTree from 48 to 100+ agents as teammates join.
+""",
+    ),
+]
+
+
+def _default_hours_state() -> dict[str, Any]:
+    return {
+        "weekly_cap_hours": 20.0,
+        "annual_cap_hours": 1040.0,
+        "entries": [],
+    }
+
+
+def _default_connections() -> list[dict[str, Any]]:
+    return [
+        {"id": "github", "name": "GitHub CI & Pages", "category": "Code & Proof", "status": "connected", "detail": "Hourly autopilot + weekly-sync.yml live"},
+        {"id": "pypi", "name": "PyPI Registry", "category": "Packages", "status": "connected", "detail": "periastra-rlvr & periastra-coolops live"},
+        {"id": "inspire", "name": "INSPIRE-HEP API", "category": "Research", "status": "connected", "detail": "Author 2052015 citation & paper sync"},
+        {"id": "sqlite", "name": "Local Ops DB & Style Gate", "category": "Core OS", "status": "connected", "detail": "ops/pipeline.db + style_banned.txt"},
+        {"id": "gmail", "name": "Gmail", "category": "Inbox", "status": "plugin_ready", "detail": "Install antigravity-plugins-official/plugin/gmail"},
+        {"id": "gcalendar", "name": "Google Calendar", "category": "Scheduling", "status": "plugin_ready", "detail": "Install antigravity-plugins-official/plugin/gcalendar"},
+        {"id": "notion", "name": "Notion CRM", "category": "Control Room", "status": "plugin_ready", "detail": "Install antigravity-plugins-partners/plugin/notion"},
+        {"id": "zapier", "name": "Zapier (LinkedIn/Slack)", "category": "Distribution", "status": "plugin_ready", "detail": "Install antigravity-plugins-partners/plugin/zapier"},
+        {"id": "stripe", "name": "Stripe Billing", "category": "Payments", "status": "plugin_ready", "detail": "Install antigravity-plugins-partners/plugin/stripe"},
+        {"id": "cloudflare", "name": "Cloudflare Worker", "category": "Intake", "status": "plugin_ready", "detail": "Deploy tools/ops_intake_worker.js"},
+    ]
+
+
+def append_agent_log(
+    ops_dir: pathlib.Path,
+    agent_id: str,
+    cluster: str,
+    summary: str,
+    status: str = "done",
+    artifact_path: str = "",
+) -> dict[str, Any]:
+    ops_dir.mkdir(parents=True, exist_ok=True)
+    log_file = ops_dir / "agent_log.jsonl"
+    entry = {
+        "timestamp": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "agent_id": agent_id,
+        "cluster": cluster,
+        "summary": summary,
+        "status": status,
+        "artifact_path": artifact_path,
+    }
+    with log_file.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+    return entry
+
+
+def read_agent_log(ops_dir: pathlib.Path, limit: int = 40) -> list[dict[str, Any]]:
+    log_file = ops_dir / "agent_log.jsonl"
+    if not log_file.exists():
+        return []
+    rows: list[dict[str, Any]] = []
+    for line in log_file.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            rows.append(json.loads(line))
+        except json.JSONDecodeError:
+            continue
+    return list(reversed(rows[-limit:]))
+
+
+def load_hours(ops_dir: pathlib.Path) -> dict[str, Any]:
+    path = ops_dir / "hours.json"
+    if not path.exists():
+        return _default_hours_state()
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def log_hours(ops_dir: pathlib.Path, hours: float, client: str, note: str, date_str: str | None = None) -> dict[str, Any]:
+    ops_dir.mkdir(parents=True, exist_ok=True)
+    data = load_hours(ops_dir)
+    d = date_str or dt.date.today().isoformat()
+    data["entries"].append(
+        {
+            "date": d,
+            "hours": round(float(hours), 2),
+            "client": client,
+            "note": note,
+        }
+    )
+    (ops_dir / "hours.json").write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    summary = compute_hours_summary(data)
+    status = "waiting_for_you" if summary["weekly_pct"] >= 75.0 else "done"
+    append_agent_log(
+        ops_dir,
+        "visa-hour-cap-guard",
+        "07-back-office-compliance",
+        f"Logged {hours:.1f}h ({client}); week total {summary['this_week_hours']:.1f}/{summary['weekly_cap_hours']:.0f}h ({summary['weekly_pct']:.0f}%)",
+        status=status,
+    )
+    return summary
+
+
+def compute_hours_summary(data: dict[str, Any], today: dt.date | None = None) -> dict[str, Any]:
+    ref = today or dt.date.today()
+    iso_year, iso_week, _ = ref.isocalendar()
+    week_sum = 0.0
+    year_sum = 0.0
+    for e in data.get("entries", []):
+        try:
+            ed = dt.date.fromisoformat(e["date"])
+        except Exception:
+            continue
+        h = float(e.get("hours", 0.0))
+        if ed.year == ref.year:
+            year_sum += h
+        ey, ew, _ = ed.isocalendar()
+        if ey == iso_year and ew == iso_week:
+            week_sum += h
+    wcap = float(data.get("weekly_cap_hours", 20.0))
+    ycap = float(data.get("annual_cap_hours", 1040.0))
+    return {
+        "this_week_hours": round(week_sum, 2),
+        "weekly_cap_hours": wcap,
+        "weekly_pct": round((week_sum / wcap) * 100.0, 1) if wcap > 0 else 0.0,
+        "this_year_hours": round(year_sum, 2),
+        "annual_cap_hours": ycap,
+        "annual_pct": round((year_sum / ycap) * 100.0, 1) if ycap > 0 else 0.0,
+    }
+
+
+def _render_agent_markdown(cluster: dict[str, Any], agent: tuple[Any, ...]) -> str:
+    aid, title, wave, status, trigger, tools, needs_yes, mission = agent
+    tools_yaml = ", ".join(tools)
+    return "\n".join(
+        [
+            "---",
+            f"id: {aid}",
+            f"title: {title}",
+            f"cluster: {cluster['id']}",
+            f"wave: {wave}",
+            f"status: {status}",
+            f"trigger: {trigger}",
+            f"tools: [{tools_yaml}]",
+            f"approval_required: {'true' if needs_yes else 'false'}",
+            "reads: [knowledge/brand-voice.md, knowledge/proof-matrix.md, knowledge/florence-calendar-rules.md]",
+            "---",
+            "",
+            f"# {title}",
+            "",
+            "## Mission",
+            mission,
+            "",
+            "## Operating constraints",
+            "- Read `ops/skilltree/knowledge/brand-voice.md` before producing any external text.",
+            "- Pass all outward-facing drafts through `tools/style_banned.txt` (zero violations required).",
+            "- Never modify tracked files inside `thecosmologicalphysicist` during routine ops; write state only inside `ops/`.",
+            f"- Human sign-off required before external action: **{'Yes (queues into Needs Your Yes)' if needs_yes else 'No (logs directly to Agent Log)'}**.",
+            "",
+            "## Outputs",
+            "- Appends structured run receipt to `ops/agent_log.jsonl`.",
+            "- Updates `ops/pipeline.db` and refreshes `ops/dashboard.html`.",
+            "",
+        ]
+    )
+
+
+def bootstrap_skilltree(ops_dir: pathlib.Path, force: bool = False) -> dict[str, Any]:
+    ops_dir.mkdir(parents=True, exist_ok=True)
+    ops_workflow.init_db(ops_dir).close()
+
+    skill_root = ops_dir / "skilltree"
+    kb_dir = skill_root / "knowledge"
+    kb_dir.mkdir(parents=True, exist_ok=True)
+
+    created_files = 0
+    total_files = 0
+
+    for filename, _title, body in KNOWLEDGE_DOCS:
+        total_files += 1
+        target = kb_dir / filename
+        if force or not target.exists():
+            target.write_text(body.strip() + "\n", encoding="utf-8")
+            created_files += 1
+
+    for cluster in CLUSTERS:
+        cdir = skill_root / cluster["id"]
+        cdir.mkdir(parents=True, exist_ok=True)
+        for agent in cluster["agents"]:
+            total_files += 1
+            target = cdir / f"{agent[0]}.md"
+            if force or not target.exists():
+                target.write_text(_render_agent_markdown(cluster, agent), encoding="utf-8")
+                created_files += 1
+
+    hours_path = ops_dir / "hours.json"
+    if not hours_path.exists():
+        hours_path.write_text(json.dumps(_default_hours_state(), indent=2) + "\n", encoding="utf-8")
+
+    append_agent_log(
+        ops_dir,
+        "skilltree-bootstrap",
+        "knowledge",
+        f"Synchronized 8 clusters and {total_files} documented SkillTree workflows ({created_files} newly written)",
+        status="done",
+        artifact_path=str(skill_root),
+    )
+
+    state_path, dash_path = build_dashboard(ops_dir)
+    return {
+        "clusters": len(CLUSTERS) + 1,
+        "total_workflows": total_files,
+        "created_files": created_files,
+        "state_path": str(state_path),
+        "dashboard_path": str(dash_path),
+    }
+
+
+def approve_or_reject(ops_dir: pathlib.Path, table: str, item_id: int, decision: str) -> dict[str, Any]:
+    if table not in {"opportunities", "brand_queue", "leads"}:
+        raise ValueError(f"Unsupported table: {table}")
+    if decision not in {"approved", "rejected"}:
+        raise ValueError(f"Unsupported decision: {decision}")
+
+    conn = ops_workflow.init_db(ops_dir)
+    cur = conn.execute(f"UPDATE {table} SET status = ? WHERE id = ?", (decision, item_id))
+    conn.commit()
+    changed = cur.rowcount
+    conn.close()
+    if changed == 0:
+        raise ValueError(f"Row id={item_id} not found in {table}")
+
+    append_agent_log(
+        ops_dir,
+        "human-signoff",
+        "03-scoping-deals" if table != "brand_queue" else "04-technical-authority",
+        f"Marked {table} #{item_id} as {decision}",
+        status="done",
+    )
+    build_dashboard(ops_dir)
+    return {"table": table, "id": item_id, "status": decision}
+
+
+def run_morning_page(ops_dir: pathlib.Path, check_network_pypi: bool = False) -> dict[str, Any]:
+    bootstrap_skilltree(ops_dir, force=False)
+
+    cv_path = ops_sync.export_cv(ops_dir / "cv" / "swapnil_kumar_singh_cv.md")
+    append_agent_log(
+        ops_dir,
+        "cv-auto-exporter",
+        "06-proof-engine",
+        "Exported fresh Capabilities & Research CV from content/*.json",
+        status="done",
+        artifact_path=str(cv_path),
+    )
+
+    drafts = ops_workflow.draft_brand_posts(ops_dir=ops_dir, count=2)
+    append_agent_log(
+        ops_dir,
+        "linkedin-x-drafter",
+        "04-technical-authority",
+        f"Prepared {len(drafts)} style-gated authority posts from tools/autopilot-log.md",
+        status="waiting_for_you" if drafts else "done",
+        artifact_path=drafts[-1]["draft_path"] if drafts else "",
+    )
+
+    pypi_summary = "offline check skipped"
+    if check_network_pypi:
+        report = ops_sync.check_pypi()
+        drifted = [r["package"] for r in report if r["status"] == "version_drift"]
+        pypi_summary = f"Checked 4 packages; drift: {', '.join(drifted) if drifted else 'none'}"
+    else:
+        local_vers = [f"{n}={ops_sync._local_pyproject_version(p)}" for n, p in ops_sync.PACKAGES]
+        pypi_summary = "Local package audit: " + ", ".join(local_vers)
+    append_agent_log(
+        ops_dir,
+        "pypi-drift-sentinel",
+        "06-proof-engine",
+        pypi_summary,
+        status="done",
+    )
+
+    hours_summary = compute_hours_summary(load_hours(ops_dir))
+    append_agent_log(
+        ops_dir,
+        "visa-hour-cap-guard",
+        "07-back-office-compliance",
+        f"Weekly cap check: {hours_summary['this_week_hours']:.1f}/{hours_summary['weekly_cap_hours']:.0f}h used ({hours_summary['weekly_pct']:.0f}%)",
+        status="waiting_for_you" if hours_summary["weekly_pct"] >= 75.0 else "done",
+    )
+
+    state_path, dash_path = build_dashboard(ops_dir)
+    return {
+        "cv_exported": str(cv_path),
+        "brand_drafts": len(drafts),
+        "hours": hours_summary,
+        "state_path": str(state_path),
+        "dashboard_path": str(dash_path),
+    }
+
+
+def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
+    conn = ops_workflow.init_db(ops_dir)
+    opps = [dict(r) for r in conn.execute("SELECT * FROM opportunities ORDER BY id DESC").fetchall()]
+    leads = [dict(r) for r in conn.execute("SELECT * FROM leads ORDER BY id DESC").fetchall()]
+    brands = [dict(r) for r in conn.execute("SELECT * FROM brand_queue ORDER BY id DESC").fetchall()]
+    conn.close()
+
+    logs = read_agent_log(ops_dir, limit=40)
+    hours_summary = compute_hours_summary(load_hours(ops_dir))
+    skill_root = ops_dir / "skilltree"
+
+    workflows_payload: list[dict[str, Any]] = []
+    kb_items: list[dict[str, Any]] = []
+    for filename, title, default_body in KNOWLEDGE_DOCS:
+        fpath = skill_root / "knowledge" / filename
+        text = fpath.read_text(encoding="utf-8") if fpath.exists() else default_body
+        kb_items.append(
+            {
+                "id": filename.replace(".md", ""),
+                "file": f"knowledge/{filename}",
+                "title": title,
+                "cluster": "knowledge",
+                "status": "active",
+                "wave": 1,
+                "trigger": "Read by all agents",
+                "approval_required": False,
+                "content": text,
+            }
+        )
+    workflows_payload.extend(kb_items)
+
+    clusters_payload: list[dict[str, Any]] = []
+    active_count = 0
+    total_agents = 0
+    for c in CLUSTERS:
+        agent_list = []
+        for agent in c["agents"]:
+            aid, title, wave, status, trigger, tools, needs_yes, mission = agent
+            total_agents += 1
+            if status == "active":
+                active_count += 1
+            fpath = skill_root / c["id"] / f"{aid}.md"
+            text = fpath.read_text(encoding="utf-8") if fpath.exists() else _render_agent_markdown(c, agent)
+            item = {
+                "id": aid,
+                "file": f"{c['id']}/{aid}.md",
+                "title": title,
+                "cluster": c["id"],
+                "wave": wave,
+                "status": status,
+                "trigger": trigger,
+                "tools": tools,
+                "approval_required": needs_yes,
+                "mission": mission,
+                "content": text,
+            }
+            agent_list.append(item)
+            workflows_payload.append(item)
+        clusters_payload.append(
+            {
+                "code": c["code"],
+                "id": c["id"],
+                "name": c["name"],
+                "short": c["short"],
+                "color": c["color"],
+                "description": c["description"],
+                "agent_count": len(agent_list),
+                "active_count": sum(1 for a in agent_list if a["status"] == "active"),
+                "agents": agent_list,
+            }
+        )
+
+    pending_approvals: list[dict[str, Any]] = []
+    for o in opps:
+        if o["status"] == "needs_review":
+            preview = ""
+            if o.get("draft_path") and pathlib.Path(o["draft_path"]).exists():
+                preview = pathlib.Path(o["draft_path"]).read_text(encoding="utf-8")
+            pending_approvals.append(
+                {
+                    "table": "opportunities",
+                    "id": o["id"],
+                    "kind": "Outreach Draft",
+                    "title": o["title"],
+                    "meta": f"{o['source']} · Fit {o['fit_score']}/100",
+                    "cmd_approve": f"python tools/periastra_os.py approve --table opportunities --id {o['id']}",
+                    "preview": preview,
+                }
+            )
+    for b in brands:
+        if b["status"] == "needs_review":
+            preview = ""
+            if b.get("draft_path") and pathlib.Path(b["draft_path"]).exists():
+                preview = pathlib.Path(b["draft_path"]).read_text(encoding="utf-8")
+            pending_approvals.append(
+                {
+                    "table": "brand_queue",
+                    "id": b["id"],
+                    "kind": "Authority Post",
+                    "title": b["title"],
+                    "meta": f"{b['channel']} · {b['source_ref']}",
+                    "cmd_approve": f"python tools/periastra_os.py approve --table brand_queue --id {b['id']}",
+                    "preview": preview,
+                }
+            )
+    for l in leads:
+        if l["status"] in {"new", "qualified", "sow_drafted"}:
+            target = l.get("sow_path") or l.get("dossier_path") or ""
+            preview = pathlib.Path(target).read_text(encoding="utf-8") if target and pathlib.Path(target).exists() else l["summary"]
+            pending_approvals.append(
+                {
+                    "table": "leads",
+                    "id": l["id"],
+                    "kind": "Client Lead / SOW",
+                    "title": f"{l['name']} ({l['org'] or l['domain']})",
+                    "meta": f"{l['status']} · {l['domain']}",
+                    "cmd_approve": f"python tools/periastra_os.py approve --table leads --id {l['id']}",
+                    "preview": preview,
+                }
+            )
+
+    return {
+        "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "owner": "Swapnil Kumar Singh",
+        "brand": "Periastra SkillTree OS",
+        "location": "Florence, Italy (CET)",
+        "scoreboard": {
+            "total_agents": total_agents,
+            "active_agents": active_count,
+            "knowledge_docs": len(kb_items),
+            "opportunities_scored": len(opps),
+            "active_leads": len(leads),
+            "posts_queued": sum(1 for b in brands if b["status"] == "needs_review"),
+            "posts_approved": sum(1 for b in brands if b["status"] == "approved"),
+            "pending_signoffs": len(pending_approvals),
+            "agent_runs": len(logs),
+            "hours_week": hours_summary["this_week_hours"],
+            "hours_week_cap": hours_summary["weekly_cap_hours"],
+            "hours_week_pct": hours_summary["weekly_pct"],
+            "hours_year": hours_summary["this_year_hours"],
+            "hours_year_cap": hours_summary["annual_cap_hours"],
+        },
+        "connections": _default_connections(),
+        "clusters": clusters_payload,
+        "knowledge": kb_items,
+        "pending_approvals": pending_approvals,
+        "agent_log": logs,
+        "workflows": workflows_payload,
+    }
+
+
+def build_dashboard(ops_dir: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
+    import periastra_dashboard  # local module in tools/
+
+    ops_dir.mkdir(parents=True, exist_ok=True)
+    state = collect_os_state(ops_dir)
+    state_path = ops_dir / "os_state.json"
+    state_path.write_text(json.dumps(state, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+    dash_path = ops_dir / "dashboard.html"
+    dash_path.write_text(periastra_dashboard.render_dashboard_html(state), encoding="utf-8")
+    return state_path, dash_path
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Periastra SkillTree OS Orchestrator (private ops/).")
+    parser.add_argument("--ops-dir", type=pathlib.Path, default=ROOT / "ops")
+    sub = parser.add_subparsers(dest="cmd", required=True)
+
+    p_boot = sub.add_parser("bootstrap", help="Create all 8 clusters (48 .md files) and build ops/dashboard.html.")
+    p_boot.add_argument("--force", action="store_true", help="Overwrite existing .md files.")
+
+    p_morn = sub.add_parser("run-morning", help="Execute Wave 1 Morning Page agents and refresh dashboard.")
+    p_morn.add_argument("--check-pypi", action="store_true", help="Also query live PyPI API.")
+
+    sub.add_parser("build-dashboard", help="Rebuild ops/os_state.json and ops/dashboard.html from current state.")
+
+    p_hrs = sub.add_parser("log-hours", help="Log billable consulting hours against the 20h/wk Florence student-permit cap.")
+    p_hrs.add_argument("--hours", type=float, required=True)
+    p_hrs.add_argument("--client", required=True)
+    p_hrs.add_argument("--note", default="")
+    p_hrs.add_argument("--date", default=None)
+
+    p_app = sub.add_parser("approve", help="Approve a pending item in the Needs Your Yes queue.")
+    p_app.add_argument("--table", required=True, choices=["opportunities", "brand_queue", "leads"])
+    p_app.add_argument("--id", type=int, required=True)
+
+    p_rej = sub.add_parser("reject", help="Reject/skip a pending item in the Needs Your Yes queue.")
+    p_rej.add_argument("--table", required=True, choices=["opportunities", "brand_queue", "leads"])
+    p_rej.add_argument("--id", type=int, required=True)
+
+    args = parser.parse_args(argv)
+    if args.cmd == "bootstrap":
+        print(json.dumps(bootstrap_skilltree(args.ops_dir, force=args.force), indent=2))
+        return 0
+    if args.cmd == "run-morning":
+        print(json.dumps(run_morning_page(args.ops_dir, check_network_pypi=args.check_pypi), indent=2))
+        return 0
+    if args.cmd == "build-dashboard":
+        sp, dp = build_dashboard(args.ops_dir)
+        print(json.dumps({"state_path": str(sp), "dashboard_path": str(dp)}, indent=2))
+        return 0
+    if args.cmd == "log-hours":
+        print(json.dumps(log_hours(args.ops_dir, args.hours, args.client, args.note, args.date), indent=2))
+        return 0
+    if args.cmd == "approve":
+        print(json.dumps(approve_or_reject(args.ops_dir, args.table, args.id, "approved"), indent=2))
+        return 0
+    if args.cmd == "reject":
+        print(json.dumps(approve_or_reject(args.ops_dir, args.table, args.id, "rejected"), indent=2))
+        return 0
+    return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
