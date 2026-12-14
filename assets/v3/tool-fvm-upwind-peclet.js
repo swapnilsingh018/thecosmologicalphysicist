@@ -214,9 +214,15 @@
       }
     }
 
-    // Boundary flux balance conservation check: J_0 vs J_L
-    var j0 = F * phi0 - 2 * D * (phi[0] - phi0);
-    var jL = F * phiL - 2 * D * (phiL - phi[nx - 1]);
+    // Boundary flux balance conservation check: J_0 vs J_L matching each scheme's boundary discretization
+    var j0, jL;
+    if (scheme === "cds") {
+      j0 = F * phi0 - 2 * D * (phi[0] - phi0);
+      jL = F * phiL - 2 * D * (phiL - phi[nx - 1]);
+    } else {
+      j0 = Math.max(F, 0.0) * phi0 + Math.min(F, 0.0) * phi[0] - 2 * D * (phi[0] - phi0);
+      jL = Math.max(F, 0.0) * phi[nx - 1] + Math.min(F, 0.0) * phiL - 2 * D * (phiL - phi[nx - 1]);
+    }
     var fluxErr = Math.abs(j0 - jL) / Math.max(1.0, Math.abs(j0));
 
     return {
