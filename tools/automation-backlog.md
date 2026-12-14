@@ -38,7 +38,8 @@ Rules for the autopilot are in its prompt. This file is edited only by Swapnil. 
 - [x] **#54** HTS quench v2: 1D nonlinear quench equation with normal-zone propagation velocity. Reference: the adiabatic NZP formula.
   - Result (2026-12-14): Moved builder into `tools/site_pkg/tools/hts_quench.py`, upgraded `assets/v3/tool-hts-quench.js` to an implicit harmonic-conductivity FVM 1D nonlinear quench PDE with Wiedemann–Franz conductivity and Wilson adiabatic NZP comparison, and verified traveling-wave speed within 0.63% of exact Wilson `v_ad` and 1D enthalpy closure < 1e-3 in `tests/workbench/test_hts_quench.py`.
 - [ ] **#49** HBM4 stack thermal runaway: pseudo-arclength continuation of the fold. Reference: an analytic fold of a lumped model.
-- [ ] **#50** Neural PDE surrogates out of distribution, with and without a finite-volume conservation projection.
+- [x] **#50** Neural PDE surrogates out of distribution, with and without a finite-volume conservation projection.
+  - Result (2026-12-14): Added `workbench/neural-pde-ood.html` (`tools/site_pkg/tools/neural_pde_ood.py`, `assets/v3/tool-neural-pde-ood.js`) with live 18-sample RBF surrogate training, orthogonal macro-volume projection `Pi_FVM`, and split-conformal residual escalation; verified pure-diffusion quadratic limit, First-Law closure < 1e-12, and Hilbert Pythagorean contraction < 1e-12 in `tests/workbench/test_neural_pde_ood.py`.
 - [ ] **#51** Cosmological tensions (H₀, S₈, w₀–wₐ): FLRW distances and a Metropolis–Hastings posterior. Reference: ΛCDM distances against astropy-style closed forms.
 - [ ] **#52** RLVR reward-hacking test bench against the five-gate verifier.
 - [ ] **#53** Extract the adjoint cold-plate solver into a standalone Python package. Do not publish to PyPI; Swapnil will do that.
