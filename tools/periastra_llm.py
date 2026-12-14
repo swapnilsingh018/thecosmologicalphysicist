@@ -520,7 +520,7 @@ def _call_openai_with_tools(
             "tools": oai_tools,
             "tool_choice": "auto",
             "temperature": 0.2,
-            "max_tokens": max(int(max_tokens), 512),
+            "max_tokens": max(int(max_tokens), 2560),
         }
         try:
             data = _http_post_json(base_url, payload, headers=headers, timeout=32.0)

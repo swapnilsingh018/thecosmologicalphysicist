@@ -397,7 +397,7 @@
                   <span class="st-panel-meta">${(STATE.opportunities || []).length} tracked · ${(STATE.leads || []).length} active leads</span>
                 </div>
                 <div class="st-opp-controls">
-                  <input class="st-wf-search" style="margin:0;flex:1;min-width:220px" data-opp-search type="search" value="${esc(oppSearchTerm)}" placeholder="Filter opportunities by org, source, domain, or title (e.g. Proxima, Mercor, CFD, RLVR)...">
+                  <input class="st-wf-search" style="margin:0;flex:1;min-width:220px" data-opp-search type="search" value="${esc(oppSearchTerm)}" placeholder="Filter opportunities by org, source, domain, or title (e.g. Proxima, Freelancer, CFD, RLVR)...">
                   ${liveApi ? '<button type="button" class="st-sm-btn is-primary" data-pipe-scan>Scan Live Free APIs Now</button>' : ''}
                 </div>
                 <div class="st-opp-table-wrap" data-pipe-opps></div>

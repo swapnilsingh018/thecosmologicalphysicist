@@ -34,7 +34,7 @@ ALLOWED_ACRONYMS = {
     "MUSCL", "RK4", "DESI", "JWST", "NAOJ", "ENEA", "NTHU", "TEEP",
     "FRSA", "FLRW", "LCDM", "SUGRA", "GUP", "MAC", "POD", "RBF",
     "SHA", "WAL", "CPU", "GPU", "HPC", "AI", "ML", "ODE", "PDE",
-    "UQ", "CV", "PI", "VP", "CTO", "CEO", "EV", "LEO", "RF",
+    "UQ", "CV", "PI", "VP", "CTO", "CEO", "EV", "LEO", "RF", "EMEA", "AMER",
 }
 
 DOMAIN_SIGNALS: list[tuple[str, int, tuple[str, ...]]] = [
@@ -535,6 +535,7 @@ def add_opportunity(
     created = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     est_eur = int(est_value_eur) if est_value_eur is not None else estimate_deal_value_eur(title, summary, opportunity_kind)
     clean_title = re.sub(r"[!]+", "", title).strip()
+    clean_title = re.sub(r"\bREMOTE\b", "Remote", clean_title)
     subj = subject.strip() or f"{clean_title[:64]} — technical note"
     stage = "contact_found" if contact_email.strip() else "signal"
 
