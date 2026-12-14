@@ -383,8 +383,9 @@ def generate_text(
     user_prompt: str,
     max_tokens: int = 700,
     enforce_style_gate: bool = True,
+    preferred_provider: str | None = None,
 ) -> dict[str, Any] | None:
-    """Call the highest-priority configured free LLM with automatic failover and style-gate check.
+    """Call the highest-priority configured free LLM with 3-provider load balancing, failover, and style-gate check.
 
     Returns None cleanly if no LLM provider is configured.
     """
@@ -434,6 +435,9 @@ def generate_text(
 
     if not chain:
         return None
+
+    if preferred_provider:
+        chain.sort(key=lambda item: 0 if item[0] == preferred_provider else 1)
 
     in_chars = len(system_prompt) + len(user_prompt)
     errors: list[str] = []

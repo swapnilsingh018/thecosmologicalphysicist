@@ -1155,6 +1155,7 @@
             <div class="st-tel-row">
               <strong>Runs: ${current.run_count || 0}</strong>
               <span class="st-badge st-b-${esc(current.last_status || 'never')}">${esc((current.last_status || 'never').replace(/_/g, ' '))}</span>
+              ${current.llm_engine ? `<span class="st-badge st-b-done">LLM: ${esc(current.llm_engine)}</span>` : ''}
               <span>Duration: ${current.last_duration_ms ? current.last_duration_ms + 'ms' : '-'}</span>
               <span>Receipt: ${esc(current.last_receipt ? current.last_receipt.slice(0, 14) : 'none')}</span>
             </div>
@@ -1293,7 +1294,8 @@
           btn.addEventListener('mouseenter', () => {
             setCrossHighlight(cluster.id, a.id);
             const runMeta = a.run_count > 0 ? ` · ${a.run_count} runs (${a.last_status})` : '';
-            q('[data-st-hover]').textContent = `${a.file} — ${a.title} [${a.runs_on || 'Command Node'}${runMeta}]`;
+            const llmMeta = a.llm_engine ? ` · LLM: ${a.llm_engine}` : '';
+            q('[data-st-hover]').textContent = `${a.file} — ${a.title} [${a.runs_on || 'Command Node'}${runMeta}${llmMeta}]`;
           });
           btn.onclick = () => openAgentModal(a);
           grid.appendChild(btn);

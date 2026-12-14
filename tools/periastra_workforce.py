@@ -96,10 +96,14 @@ def init_workforce_db(ops_dir: pathlib.Path) -> sqlite3.Connection:
             duration_ms INTEGER NOT NULL,
             summary TEXT NOT NULL,
             artifact_path TEXT,
-            receipt_sha256 TEXT NOT NULL
+            receipt_sha256 TEXT NOT NULL,
+            llm_engine TEXT DEFAULT ''
         )
         """
     )
+    cols = {r[1] for r in conn.execute("PRAGMA table_info(employee_runs)").fetchall()}
+    if "llm_engine" not in cols:
+        conn.execute("ALTER TABLE employee_runs ADD COLUMN llm_engine TEXT DEFAULT ''")
     conn.commit()
     return conn
 
@@ -119,7 +123,7 @@ def get_employee_telemetry(ops_dir: pathlib.Path) -> dict[str, dict[str, Any]]:
     for r in rows:
         latest = conn.execute(
             """
-            SELECT status, duration_ms, summary, artifact_path, receipt_sha256
+            SELECT status, duration_ms, summary, artifact_path, receipt_sha256, llm_engine
             FROM employee_runs
             WHERE agent_id = ?
             ORDER BY id DESC LIMIT 1
@@ -134,6 +138,7 @@ def get_employee_telemetry(ops_dir: pathlib.Path) -> dict[str, dict[str, Any]]:
             "last_summary": latest["summary"] if latest else "",
             "last_artifact": latest["artifact_path"] or "",
             "last_receipt": latest["receipt_sha256"] if latest else "",
+            "llm_engine": (latest["llm_engine"] or "") if latest else "",
         }
     conn.close()
     return out
@@ -1862,6 +1867,118 @@ AGENT_REGISTRY: dict[str, HandlerFn] = {
 }
 
 
+def _preferred_provider_for_cluster(cluster: str, agent_id: str) -> str:
+    """Spread all 42 LLM agents cleanly across free Groq (30 RPM), Gemini (15 RPM), and OpenRouter (20 RPM)."""
+    if cluster in ("01-signal-radar", "03-scoping-deals", "06-proof-engine", "07-back-office-compliance"):
+        return "groq"
+    if cluster in ("02-peer-outreach", "05-delivery-ops"):
+        return "gemini"
+    # Department 04 splits across Gemini and OpenRouter
+    return "openrouter" if (sum(ord(ch) for ch in agent_id) % 2 == 0) else "gemini"
+
+
+def _apply_universal_llm_brain(
+    ops_dir: pathlib.Path,
+    agent_id: str,
+    cluster: str,
+    status: str,
+    summary: str,
+    artifact: str,
+    allow_network: bool,
+) -> tuple[str, str, str]:
+    """Ensure EVERY ONE of the 42 workforce agents performs real free-LLM specialist reasoning on its tool/solver output."""
+    if not allow_network or status == "failed":
+        return summary, artifact, ""
+    if not periastra_llm.get_provider_status(ops_dir)["llm_ready"]:
+        return summary, artifact, ""
+
+    # Read up to 1,400 chars of the employee's tool/solver output artifact for grounded LLM analysis
+    art_excerpt = ""
+    art_path = pathlib.Path(artifact) if artifact else None
+    if art_path and art_path.exists() and art_path.is_file():
+        try:
+            art_excerpt = art_path.read_text(encoding="utf-8", errors="ignore")[:1400]
+        except Exception:
+            art_excerpt = ""
+
+    # Read the agent's own charter from ops/skilltree/<cluster>/<agent_id>.md
+    charter = ""
+    charter_path = ops_dir / "skilltree" / cluster / f"{agent_id}.md"
+    if charter_path.exists():
+        try:
+            charter = charter_path.read_text(encoding="utf-8", errors="ignore")[:700]
+        except Exception:
+            charter = ""
+
+    # Daily context-hashed cache so repeated runs stay instant and respect free RPM quotas
+    ctx_sig = hashlib.sha256(f"{dt.date.today().isoformat()}|{agent_id}|{summary}|{art_excerpt[:500]}".encode("utf-8")).hexdigest()[:16]
+    cache_file = ops_dir / "llm_cache" / f"agent_brain_{agent_id}_{ctx_sig}.json"
+    memo_path = ops_dir / "agent_memos" / f"{agent_id}_{dt.date.today().isoformat()}.md"
+
+    cached: dict[str, str] | None = None
+    if cache_file.exists():
+        try:
+            cached = json.loads(cache_file.read_text(encoding="utf-8"))
+        except Exception:
+            cached = None
+
+    if cached and cached.get("analysis") and cached.get("llm_engine"):
+        engine_tag = cached["llm_engine"]
+        one_line = cached.get("one_line", "")
+        analysis = cached["analysis"]
+    else:
+        pref = _preferred_provider_for_cluster(cluster, agent_id)
+        sys_p = (
+            f"You are the dedicated autonomous specialist agent '{agent_id}' inside Periastra OS "
+            "(Swapnil Kumar Singh, Computational Physicist & Multiphysics Engineer in Florence, Italy).\n"
+            "Rules:\n"
+            "- Reason ONLY from the live tool/API/solver telemetry provided below. Never fabricate metrics or URLs.\n"
+            "- Plain text only: ZERO LaTeX ($...$, \\nabla, \\times), ZERO exclamation marks, ZERO emojis, ZERO hype words.\n"
+            "- Output 1 crisp Executive Takeaway line (<= 16 words) followed by 2 concrete next-action bullets."
+        )
+        usr_p = (
+            f"Agent Role Charter:\n{charter or agent_id}\n\n"
+            f"Live Tool / Solver Result ({status}):\n{summary}\n\n"
+            f"Artifact Excerpt:\n{art_excerpt or '(no file artifact)'}\n\n"
+            "Provide your specialist executive assessment and exact recommended action."
+        )
+        try:
+            res = periastra_llm.generate_text(
+                ops_dir,
+                agent_id,
+                sys_p,
+                usr_p,
+                max_tokens=260,
+                enforce_style_gate=False,
+                preferred_provider=pref,
+            )
+        except Exception:
+            res = None
+        if not res or not res.get("text"):
+            return summary, artifact, ""
+
+        analysis = ops_workflow.sanitize_plain_text(res["text"]).strip()
+        engine_tag = f"{res['provider']}:{res['model']}"
+        first_ln = next((ln.strip("-*# ").strip() for ln in analysis.splitlines() if ln.strip()), "")
+        one_line = first_ln[:110]
+        cache_file.parent.mkdir(parents=True, exist_ok=True)
+        cache_file.write_text(json.dumps({"llm_engine": engine_tag, "one_line": one_line, "analysis": analysis}, indent=2), encoding="utf-8")
+
+    # Persist the specialist LLM memo for inspection
+    memo_md = (
+        f"# Specialist LLM Analysis — {agent_id}\n"
+        f"- **Date:** {dt.date.today().isoformat()}\n"
+        f"- **Real Free LLM Engine:** `{engine_tag}`\n"
+        f"- **Tool / Solver Telemetry:** {summary}\n"
+        f"- **Source Artifact:** `{artifact or 'n/a'}`\n\n"
+        f"## Autonomous Assessment & Next Actions\n\n{analysis}\n"
+    )
+    _write_text(memo_path, memo_md)
+    prov_short = engine_tag.split(":")[0]
+    enriched_summary = f"{summary} | [{prov_short}] {one_line}" if one_line and f"[{prov_short}]" not in summary else summary
+    return enriched_summary, (artifact or str(memo_path)), engine_tag
+
+
 def run_employee(
     ops_dir: pathlib.Path,
     agent_id: str,
@@ -1876,8 +1993,10 @@ def run_employee(
     node = periastra_os.detect_node_id()
     _mark_agent_start(agent_id)
     t0 = time.perf_counter()
+    llm_engine = ""
     try:
         status, summary, artifact = AGENT_REGISTRY[agent_id](ops_dir, params or {}, allow_network)
+        summary, artifact, llm_engine = _apply_universal_llm_brain(ops_dir, agent_id, cluster, status, summary, artifact, allow_network)
     except Exception as exc:
         status = "failed"
         summary = f"{type(exc).__name__}: {exc}"
@@ -1885,17 +2004,17 @@ def run_employee(
 
     duration_ms = max(1, int((time.perf_counter() - t0) * 1000))
     ts = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
-    receipt_payload = f"{ts}|{node}|{agent_id}|{status}|{summary}|{artifact}".encode("utf-8")
+    receipt_payload = f"{ts}|{node}|{agent_id}|{status}|{summary}|{artifact}|{llm_engine}".encode("utf-8")
     receipt = hashlib.sha256(receipt_payload).hexdigest()
 
     with _DB_LOCK:
         conn = init_workforce_db(ops_dir)
         conn.execute(
             """
-            INSERT INTO employee_runs (timestamp, node, agent_id, cluster, status, duration_ms, summary, artifact_path, receipt_sha256)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            INSERT INTO employee_runs (timestamp, node, agent_id, cluster, status, duration_ms, summary, artifact_path, receipt_sha256, llm_engine)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (ts, node, agent_id, cluster, status, duration_ms, summary, artifact, receipt),
+            (ts, node, agent_id, cluster, status, duration_ms, summary, artifact, receipt, llm_engine),
         )
         conn.commit()
         conn.close()
@@ -1919,6 +2038,7 @@ def run_employee(
         "summary": summary,
         "artifact_path": artifact,
         "receipt_sha256": receipt,
+        "llm_engine": llm_engine,
         "timestamp": ts,
     }
     _mark_agent_end(agent_id, result)
