@@ -48,8 +48,8 @@ SECRET_KEYS = (
 
 DEFAULT_MODELS = {
     "gemini": "gemini-3.5-flash-lite",
-    "groq": "llama-3.3-70b-versatile",
-    "openrouter": "meta-llama/llama-3.3-70b-instruct:free",
+    "groq": "qwen/qwen3.8-27b",
+    "openrouter": "google/gemma-4-31b-it:free",
     "ollama": "qwen2.5:7b",
 }
 
@@ -58,6 +58,19 @@ GEMINI_FALLBACK_MODELS = (
     "gemini-3.1-flash-lite",
     "gemini-3.5-flash",
     "gemini-flash-latest",
+)
+
+GROQ_FALLBACK_MODELS = (
+    "qwen/qwen3.8-27b",
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+)
+
+OPENROUTER_FALLBACK_MODELS = (
+    "google/gemma-4-31b-it:free",
+    "nvidia/nemotron-3.5-lightning:free",
+    "z-ai/glm-5.3:free",
+    "nvidia/nemotron-3-ultra-550b-a55b:free",
 )
 
 PROVIDER_CATALOG: list[dict[str, str]] = [
@@ -71,17 +84,17 @@ PROVIDER_CATALOG: list[dict[str, str]] = [
     },
     {
         "id": "groq",
-        "name": "GroqCloud (Llama 3.3 70B)",
+        "name": "GroqCloud (Qwen 3.8 27B / GPT-OSS 120B)",
         "secret_key": "GROQ_API_KEY",
-        "free_tier": "No card · 30 RPM / 1,000 req/day · ~300 tok/s",
+        "free_tier": "No card · 30 RPM / 1,000 req/day · ultra-fast inference",
         "signup_url": "https://console.groq.com/keys",
         "kind": "llm",
     },
     {
         "id": "openrouter",
-        "name": "OpenRouter (:free Pool)",
+        "name": "OpenRouter (:free Pool — Gemma 4 / Nemotron 3)",
         "secret_key": "OPENROUTER_API_KEY",
-        "free_tier": "No card · 20 RPM / 50 req/day across free Llama/DeepSeek/Qwen",
+        "free_tier": "No card · 20 RPM / 50 req/day across verified :free models",
         "signup_url": "https://openrouter.ai/keys",
         "kind": "llm",
     },
@@ -289,24 +302,45 @@ def _call_gemini(api_key: str, system_prompt: str, user_prompt: str, model: str,
     raise last_exc if last_exc else RuntimeError("All Gemini fallback models failed")
 
 
-def _call_openai_compat(base_url: str, api_key: str, system_prompt: str, user_prompt: str, model: str, max_tokens: int, extra_headers: dict[str, str] | None = None) -> str:
+def _strip_reasoning_tags(text: str) -> str:
+    return re.sub(r"<think>[\s\S]*?</think>\s*", "", text or "", flags=re.IGNORECASE).strip()
+
+
+def _call_openai_compat(
+    base_url: str,
+    api_key: str,
+    system_prompt: str,
+    user_prompt: str,
+    model: str,
+    max_tokens: int,
+    extra_headers: dict[str, str] | None = None,
+    fallback_models: tuple[str, ...] = (),
+) -> str:
     headers = {"Authorization": f"Bearer {api_key}", **(extra_headers or {})}
-    payload = {
-        "model": model,
-        "messages": [
-            {"role": "system", "content": system_prompt},
-            {"role": "user", "content": user_prompt},
-        ],
-        "temperature": 0.35,
-        "max_tokens": max_tokens,
-    }
-    data = _http_post_json(base_url, payload, headers=headers)
-    choices = data.get("choices") or []
-    msg = (choices[0].get("message") or {}) if choices else {}
-    text = str(msg.get("content", "")).strip()
-    if not text:
-        raise RuntimeError(f"Empty OpenAI-compatible response: {str(data)[:180]}")
-    return text
+    models_to_try = [model] + [m for m in fallback_models if m != model]
+    last_exc: Exception | None = None
+    for m in models_to_try:
+        payload = {
+            "model": m,
+            "messages": [
+                {"role": "system", "content": system_prompt},
+                {"role": "user", "content": user_prompt},
+            ],
+            "temperature": 0.35,
+            "max_tokens": max_tokens,
+        }
+        try:
+            data = _http_post_json(base_url, payload, headers=headers)
+            choices = data.get("choices") or []
+            msg = (choices[0].get("message") or {}) if choices else {}
+            text = _strip_reasoning_tags(str(msg.get("content", "")).strip())
+            if not text:
+                raise RuntimeError(f"Empty response on {m}")
+            return text
+        except Exception as exc:
+            last_exc = exc
+            continue
+    raise last_exc if last_exc else RuntimeError("All OpenAI-compatible fallback models failed")
 
 
 def _call_ollama(base_url: str, system_prompt: str, user_prompt: str, model: str, max_tokens: int) -> str:
@@ -346,7 +380,21 @@ def generate_text(
         chain.append(("gemini", m, lambda sp, up: _call_gemini(sec["GEMINI_API_KEY"], sp, up, m, max_tokens)))
     if sec.get("GROQ_API_KEY"):
         m = DEFAULT_MODELS["groq"]
-        chain.append(("groq", m, lambda sp, up: _call_openai_compat("https://api.groq.com/openai/v1/chat/completions", sec["GROQ_API_KEY"], sp, up, m, max_tokens)))
+        chain.append(
+            (
+                "groq",
+                m,
+                lambda sp, up: _call_openai_compat(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    sec["GROQ_API_KEY"],
+                    sp,
+                    up,
+                    m,
+                    max_tokens,
+                    fallback_models=GROQ_FALLBACK_MODELS,
+                ),
+            )
+        )
     if sec.get("OPENROUTER_API_KEY"):
         m = DEFAULT_MODELS["openrouter"]
         chain.append(
@@ -361,6 +409,7 @@ def generate_text(
                     m,
                     max_tokens,
                     extra_headers={"HTTP-Referer": "https://www.swapnilsingh.co.in", "X-Title": "Periastra OS"},
+                    fallback_models=OPENROUTER_FALLBACK_MODELS,
                 ),
             )
         )

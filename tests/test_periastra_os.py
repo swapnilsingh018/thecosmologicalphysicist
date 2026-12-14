@@ -334,7 +334,7 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             # Verify automatic failover (Gemini fails -> Groq succeeds) AND style-gate auto-rewrite
             calls = []
 
-            def fake_groq(url, key, sp, up, model, max_tokens, extra_headers=None):
+            def fake_groq(url, key, sp, up, model, max_tokens, extra_headers=None, **kwargs):
                 calls.append(up)
                 if len(calls) == 1:
                     return "This revolutionary solution will unlock seamless results!"
