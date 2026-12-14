@@ -1,0 +1,34 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "periastra-adjoint-cht"
+version = "0.1.0"
+description = "Pure-Python 2D Darcy-Brinkman conjugate heat transfer solver, reverse-mode discrete adjoint, finite-difference verifier, and topology optimiser for liquid cold plates."
+readme = "README.md"
+license = {file = "LICENSE"}
+requires-python = ">=3.10"
+authors = [
+  {name = "Swapnil Kumar Singh", email = "swapnilsingh.ph@gmail.com"}
+]
+keywords = ["topology-optimization", "adjoint", "conjugate-heat-transfer", "darcy-brinkman", "cold-plate", "cfd"]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Intended Audience :: Science/Research",
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Physics",
+]
+dependencies = []
+
+[project.scripts]
+periastra-adjoint-cht = "periastra_adjoint_cht.cli:main"
+
+[project.urls]
+Homepage = "https://www.swapnilsingh.co.in/workbench/adjoint-coldplate-topo.html"
+Repository = "https://github.com/swapnilsingh018/thecosmologicalphysicist/tree/main/periastra-adjoint-cht"
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["periastra_adjoint_cht*"]
