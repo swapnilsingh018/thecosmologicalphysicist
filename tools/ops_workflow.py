@@ -486,6 +486,37 @@ def parse_recent_shipped_logs(log_path: pathlib.Path = AUTOPILOT_LOG_PATH, count
     return entries[-count:]
 
 
+TOOL_MODULE_TO_PAGE: dict[str, str] = {
+    "kerr_raytracer": "workbench/kerr-shadow-raytracer.html",
+    "adjoint_coldplate": "workbench/adjoint-coldplate-topo.html",
+    "hts_quench": "workbench/hts-quench.html",
+    "hbm4_thermal": "workbench/hbm4-thermal.html",
+    "neural_pde_ood": "workbench/neural-pde-ood.html",
+    "cosmo_tensions": "workbench/cosmo-tensions.html",
+    "rlvr_auditor": "workbench/rlvr-auditor.html",
+    "navier_stokes_cavity": "workbench/navier-stokes-cavity.html",
+    "shock_tube": "workbench/shock-tube-sod.html",
+    "schrodinger_splitstep": "workbench/schrodinger-splitstep.html",
+    "kepler_symplectic": "workbench/kepler-symplectic.html",
+    "pinn_checker": "workbench/pinn-checker.html",
+}
+
+
+def _resolve_workbench_rel_url(reason: str) -> str:
+    url_match = re.search(r"(workbench/[a-z0-9\-]+\.html)", reason)
+    if url_match:
+        return url_match.group(1)
+    mod_match = re.search(r"tools/site_pkg/tools/([a-z0-9_]+)\.py", reason)
+    if mod_match:
+        mod = mod_match.group(1)
+        if mod in TOOL_MODULE_TO_PAGE:
+            return TOOL_MODULE_TO_PAGE[mod]
+        candidate = f"workbench/{mod.replace('_', '-')}.html"
+        if (ROOT / candidate).exists():
+            return candidate
+    return "workbench.html"
+
+
 def draft_brand_posts(ops_dir: pathlib.Path, count: int = 2, log_path: pathlib.Path = AUTOPILOT_LOG_PATH) -> list[dict[str, Any]]:
     conn = init_db(ops_dir)
     entries = parse_recent_shipped_logs(log_path=log_path, count=count)
@@ -495,8 +526,15 @@ def draft_brand_posts(ops_dir: pathlib.Path, count: int = 2, log_path: pathlib.P
 
     for entry in entries:
         source_ref = f"{entry['date']}:{entry['item']}"
-        url_match = re.search(r"(workbench/[a-z0-9\-]+\.html)", entry["reason"])
-        rel_url = url_match.group(1) if url_match else "workbench.html"
+        existing = conn.execute(
+            "SELECT id, status, draft_path FROM brand_queue WHERE source_ref = ?",
+            (source_ref,),
+        ).fetchone()
+        if existing is not None and existing["status"] in {"approved", "rejected"}:
+            # Never overwrite human-decided posts on subsequent runs.
+            continue
+
+        rel_url = _resolve_workbench_rel_url(entry["reason"])
         full_url = f"{SITE_ORIGIN}/{rel_url}"
 
         # Clean summary sentence while avoiding style violations.
@@ -547,18 +585,24 @@ def draft_brand_posts(ops_dir: pathlib.Path, count: int = 2, log_path: pathlib.P
         )
         out_file.write_text(doc, encoding="utf-8")
 
-        conn.execute(
-            """
-            INSERT OR REPLACE INTO brand_queue (created_at, source_ref, channel, title, status, draft_path)
-            VALUES (?, ?, 'linkedin', ?, 'needs_review', ?)
-            """,
-            (
-                dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-                source_ref,
-                f"Technical note {entry['item']}",
-                str(out_file),
-            ),
-        )
+        if existing is None:
+            conn.execute(
+                """
+                INSERT INTO brand_queue (created_at, source_ref, channel, title, status, draft_path)
+                VALUES (?, ?, 'linkedin', ?, 'needs_review', ?)
+                """,
+                (
+                    dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+                    source_ref,
+                    f"Technical note {entry['item']}",
+                    str(out_file),
+                ),
+            )
+        else:
+            conn.execute(
+                "UPDATE brand_queue SET draft_path = ? WHERE id = ?",
+                (str(out_file), existing["id"]),
+            )
         results.append(
             {
                 "source_ref": source_ref,

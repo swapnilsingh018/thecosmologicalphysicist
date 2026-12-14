@@ -771,3 +771,22 @@ html.motion-ready .reveal.in {
 @media (prefers-reduced-motion: reduce) {
   .live-dot { animation: none !important; }
 }
+
+/* ---------- Discrete Footer Private OS Button ---------- */
+.os-lock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: .35rem;
+  padding: .18rem .58rem;
+  margin-left: .75rem;
+  border: 1px solid var(--rule-2);
+  border-radius: 999px;
+  font: 400 .72rem/1.3 var(--mono);
+  color: var(--ink-2);
+  text-decoration: none;
+  transition: color .18s ease, border-color .18s ease;
+}
+.os-lock-pill:hover {
+  color: var(--disk);
+  border-color: var(--disk);
+}

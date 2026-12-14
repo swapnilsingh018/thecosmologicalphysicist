@@ -1669,7 +1669,7 @@ def build_private():
         <label for="pw">Access code</label>
         <div class="private-row"><input id="pw" type="password" required minlength="10" autocomplete="current-password"><button class="btn btn-primary" type="submit">Open dossier</button></div>
         <p class="private-status" data-private-status aria-live="polite"></p>
-      <p class="private-request">Need an access key? <a href="contact.html?area=Technical%20review&amp;timeline=Within%202%20weeks&amp;summary=Requesting%20an%20access%20passphrase%20for%20the%20encrypted%20PI%20%26%20Client%20Dossier.%0A%0AOrganisation%20%2F%20purpose%3A%20#inquire">Request access key →</a> or write to <a href="mailto:{EMAIL}?subject=Portfolio%20access">{EMAIL}</a>.</p>
+      <p class="private-request">Need an access key? <a href="contact.html?area=Technical%20review&amp;timeline=Within%202%20weeks&amp;summary=Requesting%20an%20access%20passphrase%20for%20the%20encrypted%20PI%20%26%20Client%20Dossier.%0A%0AOrganisation%20%2F%20purpose%3A%20#inquire">Request access key →</a> or open the <a href="os.html">Operations OS map →</a></p>
       </form>
       <div class="dossier-preview" aria-label="What is inside the encrypted dossier">
         <article class="dossier-card"><h3>Solver Workflows</h3><p>Interactive flow graphs, convergence gates, and C++/OpenFOAM/PyTorch recipes.</p></article>
@@ -1685,6 +1685,32 @@ def build_private():
     </div>"""
     page("private.html", body, title=f"Research portfolio | {NAME}", description="Research portfolio of Swapnil Kumar Singh. Access is by invitation.", noindex=True,
          active="portfolio", extra='\n  <script defer src="assets/v3/private.js?v=' + v("assets/v3/private.js") + '"></script>')
+
+
+def build_os():
+    body = """
+    <section class="page-head private-head" data-os-locked><div class="wrap">
+      <h1>Operations console</h1>
+      <p class="lede">Private workspace for internal scheduling, verification records, and workflow management. Public research and tools are at <a href="lab.html">Periastra Labs</a>.</p>
+      <form class="private-form" data-os-form autocomplete="off">
+        <label for="os-pw">Passphrase</label>
+        <div class="private-row"><input id="os-pw" type="password" required minlength="10" autocomplete="current-password"><button class="btn btn-primary" type="submit">Open console</button></div>
+        <p class="private-status" data-os-status aria-live="polite"></p>
+      </form>
+    </div></section>
+    <div data-os-stage hidden></div>"""
+    extra = (
+        '\n  <link rel="stylesheet" href="assets/v3/skilltree-os.css?v=' + v("assets/v3/skilltree-os.css") + '">'
+        '\n  <script defer src="assets/v3/skilltree-os.js?v=' + v("assets/v3/skilltree-os.js") + '"></script>'
+    )
+    page(
+        "os.html",
+        body,
+        title=f"Operations console | {NAME}",
+        description="Private operations console for Swapnil Kumar Singh.",
+        noindex=True,
+        extra=extra,
+    )
 
 
 def build_privacy():

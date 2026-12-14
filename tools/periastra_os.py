@@ -10,10 +10,12 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import pathlib
 import sys
 from typing import Any
+import webbrowser
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 TOOLS_DIR = ROOT / "tools"
@@ -29,7 +31,7 @@ CLUSTERS: list[dict[str, Any]] = [
         "id": "01-signal-radar",
         "name": "SIGNAL RADAR",
         "short": "Signal Radar",
-        "color": "#f59e0b",
+        "color": "#ebb568",
         "description": "Opportunity discovery across AI RLVR labs, OpenFOAM/multiphysics RFPs, GitHub bottlenecks, and EU HPC sites.",
         "agents": [
             ("ai-rlvr-contract-scout", "AI RLVR Contract Scout", 1, "active", "Daily 08:30 CET", ["Web", "Notion"], False,
@@ -51,7 +53,7 @@ CLUSTERS: list[dict[str, Any]] = [
         "id": "02-peer-outreach",
         "name": "PEER OUTREACH",
         "short": "Peer Outreach",
-        "color": "#fb7185",
+        "color": "#e06d5b",
         "description": "High-status, zero-desperation peer technical notes anchored by verified proofs and strict human approval.",
         "agents": [
             ("proof-matcher", "Proof Matcher", 1, "active", "Per shortlisted lead", ["Local Python", "KB"], False,
@@ -73,7 +75,7 @@ CLUSTERS: list[dict[str, Any]] = [
         "id": "03-scoping-deals",
         "name": "SCOPING & DEALS",
         "short": "Scoping & Deals",
-        "color": "#38bdf8",
+        "color": "#d69745",
         "description": "Inbound brief triage, Florence CET scheduling, pre-call technical dossiers, private value estimation, and custom SOW/NDAs.",
         "agents": [
             ("intake-webhook-triage", "Intake Webhook Router", 2, "ready", "On contact.html POST", ["Cloudflare", "Notion", "Gmail"], False,
@@ -95,7 +97,7 @@ CLUSTERS: list[dict[str, Any]] = [
         "id": "04-technical-authority",
         "name": "TECHNICAL AUTHORITY",
         "short": "Authority",
-        "color": "#a78bfa",
+        "color": "#c9a272",
         "description": "Quiet, physicist-grade public distribution turning verified code and papers into inbound technical respect.",
         "agents": [
             ("autopilot-to-note-miner", "Autopilot Benchmark Miner", 1, "active", "Tue/Fri 09:00 CET", ["Local Python", "autopilot-log.md"], False,
@@ -117,7 +119,7 @@ CLUSTERS: list[dict[str, Any]] = [
         "id": "05-delivery-ops",
         "name": "DELIVERY & COMPUTE",
         "short": "Delivery Ops",
-        "color": "#34d399",
+        "color": "#54ba91",
         "description": "Service-as-Software delivery: repeatable OpenFOAM/GCI checks, Guard certification, RLVR factories, and clean IP handover.",
         "agents": [
             ("client-kickoff-vault", "Client Kickoff Vault", 3, "planned", "On signed SOW", ["Google Drive", "GitHub"], True,
@@ -141,7 +143,7 @@ CLUSTERS: list[dict[str, Any]] = [
         "id": "06-proof-engine",
         "name": "PROOF ENGINE",
         "short": "Proof Engine",
-        "color": "#60a5fa",
+        "color": "#8ab899",
         "description": "Always-on scientific credibility engine: hourly solver autopilot, weekly INSPIRE/PyPI sync, auto-CV, and 211-test CI guard.",
         "agents": [
             ("hourly-website-autopilot", "Hourly Website Autopilot", 1, "active", "Hourly (Live)", ["GitHub", "build.py", "tests/workbench"], False,
@@ -161,7 +163,7 @@ CLUSTERS: list[dict[str, Any]] = [
         "id": "07-back-office-compliance",
         "name": "BACK-OFFICE & EU OPS",
         "short": "Back-Office",
-        "color": "#f472b6",
+        "color": "#c97b84",
         "description": "Built specifically for Florence, Italy: student-permit 20h/wk guard, cross-border billing, HPC compute tracking, and Forfettario ledger.",
         "agents": [
             ("visa-hour-cap-guard", "Visa 20h/wk Cap Guard", 1, "active", "Every run / log-hours", ["Local JSON", "SQLite"], False,
@@ -282,49 +284,49 @@ def _default_hours_state() -> dict[str, Any]:
 
 
 NODE_ASSIGNMENTS: dict[str, str] = {
-    "01-signal-radar": "Laptop A (Windows)",
-    "02-peer-outreach": "Laptop A (Windows)",
-    "03-scoping-deals": "Laptop A (Windows)",
-    "04-technical-authority": "Laptop A (Windows)",
-    "05-delivery-ops": "Laptop B (macOS)",
-    "06-proof-engine": "Laptop B (macOS) + GitHub CI",
-    "07-back-office-compliance": "Laptop A (Windows)",
-    "knowledge": "Both Laptops (Synced KB)",
+    "01-signal-radar": "Command Node",
+    "02-peer-outreach": "Command Node",
+    "03-scoping-deals": "Command Node",
+    "04-technical-authority": "Command Node",
+    "05-delivery-ops": "Compute Node",
+    "06-proof-engine": "Compute Node + Cloud CI",
+    "07-back-office-compliance": "Command Node",
+    "knowledge": "Shared KB",
 }
 
 AGENT_NODE_OVERRIDES: dict[str, str] = {
-    "micro-demo-generator": "Laptop B (macOS)",
-    "intake-webhook-triage": "Cloudflare -> Laptop A",
-    "publishing-scheduler": "Zapier Cloud",
-    "friday-status-memo": "Laptop A + B",
-    "case-study-and-referral": "Laptop A (Windows)",
-    "hourly-website-autopilot": "Laptop B (macOS)",
-    "weekly-inspire-arxiv-sync": "GitHub Cloud",
-    "pypi-drift-sentinel": "GitHub Cloud / Laptop A",
-    "cv-auto-exporter": "Laptop A (Windows)",
-    "ci-verification-guard": "GitHub Cloud",
-    "compute-expense-splitter": "Laptop A + B",
+    "micro-demo-generator": "Compute Node",
+    "intake-webhook-triage": "Cloud Edge -> Command Node",
+    "publishing-scheduler": "Cloud Workflow",
+    "friday-status-memo": "Command + Compute",
+    "case-study-and-referral": "Command Node",
+    "hourly-website-autopilot": "Compute Node",
+    "weekly-inspire-arxiv-sync": "Cloud CI",
+    "pypi-drift-sentinel": "Cloud CI / Command Node",
+    "cv-auto-exporter": "Command Node",
+    "ci-verification-guard": "Cloud CI",
+    "compute-expense-splitter": "Command + Compute",
 }
 
 
 def resolve_agent_node(cluster_id: str, agent_id: str) -> str:
-    return AGENT_NODE_OVERRIDES.get(agent_id, NODE_ASSIGNMENTS.get(cluster_id, "Laptop A (Windows)"))
+    return AGENT_NODE_OVERRIDES.get(agent_id, NODE_ASSIGNMENTS.get(cluster_id, "Command Node"))
 
 
 def _default_connections() -> list[dict[str, Any]]:
     return [
-        {"id": "laptop_a", "name": "Laptop A (Windows · Command)", "category": "Node", "status": "connected", "detail": "GTM, Scoping, Branding, Back-Office & Human Sign-Off"},
-        {"id": "laptop_b", "name": "Laptop B (macOS · Compute)", "category": "Node", "status": "plugin_ready", "detail": "Run tools/node_kit/setup_laptop_b_macos.sh + Tailscale SSH"},
-        {"id": "github", "name": "GitHub CI & Pages", "category": "Code & Proof", "status": "connected", "detail": "static.yml (211 tests) + weekly-sync.yml live"},
+        {"id": "laptop_a", "name": "Command Node", "category": "Primary", "status": "connected", "detail": "Client intake, scoping, publishing, billing & sign-off"},
+        {"id": "laptop_b", "name": "Compute Node", "category": "Solvers", "status": "plugin_ready", "detail": "CFD, surrogate training, verification & hourly site builds"},
+        {"id": "github", "name": "GitHub CI & Pages", "category": "Code & Proof", "status": "connected", "detail": "Automated test suite (217 tests) + weekly sync PR"},
         {"id": "pypi", "name": "PyPI Registry", "category": "Packages", "status": "connected", "detail": "periastra-rlvr & periastra-coolops live"},
-        {"id": "inspire", "name": "INSPIRE-HEP API", "category": "Research", "status": "connected", "detail": "Author 2052015 citation & paper sync"},
-        {"id": "sqlite", "name": "Local Ops DB & Style Gate", "category": "Core OS", "status": "connected", "detail": "ops/pipeline.db + style_banned.txt"},
-        {"id": "gmail", "name": "Gmail", "category": "Inbox", "status": "plugin_ready", "detail": "Install antigravity-plugins-official/plugin/gmail"},
-        {"id": "gcalendar", "name": "Google Calendar", "category": "Scheduling", "status": "plugin_ready", "detail": "Install antigravity-plugins-official/plugin/gcalendar"},
-        {"id": "notion", "name": "Notion CRM", "category": "Control Room", "status": "plugin_ready", "detail": "Install antigravity-plugins-partners/plugin/notion"},
-        {"id": "zapier", "name": "Zapier (LinkedIn/Slack)", "category": "Distribution", "status": "plugin_ready", "detail": "Install antigravity-plugins-partners/plugin/zapier"},
-        {"id": "stripe", "name": "Stripe Billing", "category": "Payments", "status": "plugin_ready", "detail": "Install antigravity-plugins-partners/plugin/stripe"},
-        {"id": "cloudflare", "name": "Cloudflare Worker", "category": "Intake", "status": "plugin_ready", "detail": "Deploy tools/ops_intake_worker.js"},
+        {"id": "inspire", "name": "INSPIRE-HEP", "category": "Research", "status": "connected", "detail": "Author 2052015 publication & citation sync"},
+        {"id": "sqlite", "name": "Local Ops Vault", "category": "Core State", "status": "connected", "detail": "Private SQLite pipeline + style verifier"},
+        {"id": "gmail", "name": "Gmail", "category": "Inbox", "status": "plugin_ready", "detail": "Drafts, client triage & follow-ups"},
+        {"id": "gcalendar", "name": "Google Calendar", "category": "Scheduling", "status": "plugin_ready", "detail": "Florence CET availability & scoping calls"},
+        {"id": "notion", "name": "Notion", "category": "CRM", "status": "plugin_ready", "detail": "Shared pipeline, dossiers & mobile sign-off"},
+        {"id": "zapier", "name": "LinkedIn / Zapier", "category": "Distribution", "status": "plugin_ready", "detail": "Scheduled publishing on human approval"},
+        {"id": "stripe", "name": "Stripe", "category": "Billing", "status": "plugin_ready", "detail": "Milestone invoicing & international payments"},
+        {"id": "cloudflare", "name": "Cloudflare Worker", "category": "Intake", "status": "plugin_ready", "detail": "Direct brief webhook for contact.html"},
     ]
 
 
@@ -696,7 +698,7 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
                     "kind": "Outreach Draft",
                     "title": o["title"],
                     "meta": f"{o['source']} · Fit {o['fit_score']}/100",
-                    "cmd_approve": f"python tools/periastra_os.py approve --table opportunities --id {o['id']}",
+                    "cmd_approve": f'& "{sys.executable}" tools/periastra_os.py approve --table opportunities --id {o["id"]}',
                     "preview": preview,
                 }
             )
@@ -712,7 +714,7 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
                     "kind": "Authority Post",
                     "title": b["title"],
                     "meta": f"{b['channel']} · {b['source_ref']}",
-                    "cmd_approve": f"python tools/periastra_os.py approve --table brand_queue --id {b['id']}",
+                    "cmd_approve": f'& "{sys.executable}" tools/periastra_os.py approve --table brand_queue --id {b["id"]}',
                     "preview": preview,
                 }
             )
@@ -727,7 +729,7 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
                     "kind": "Client Lead / SOW",
                     "title": f"{l['name']} ({l['org'] or l['domain']})",
                     "meta": f"{l['status']} · {l['domain']}",
-                    "cmd_approve": f"python tools/periastra_os.py approve --table leads --id {l['id']}",
+                    "cmd_approve": f'& "{sys.executable}" tools/periastra_os.py approve --table leads --id {l["id"]}',
                     "preview": preview,
                 }
             )
@@ -775,6 +777,122 @@ def build_dashboard(ops_dir: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
     return state_path, dash_path
 
 
+def serve_dashboard(ops_dir: pathlib.Path, host: str = "127.0.0.1", port: int = 8787, open_browser: bool = False) -> None:
+    import periastra_dashboard  # local module in tools/
+
+    bootstrap_skilltree(ops_dir, force=False)
+
+    class Handler(BaseHTTPRequestHandler):
+        def _send_json(self, code: int, payload: Any) -> None:
+            raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _send_html(self, code: int, html: str) -> None:
+            raw = html.encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(raw)
+
+        def _read_json(self) -> dict[str, Any]:
+            length = int(self.headers.get("Content-Length", "0"))
+            if length <= 0 or length > 256_000:
+                return {}
+            return json.loads(self.rfile.read(length).decode("utf-8"))
+
+        def log_message(self, fmt: str, *args: Any) -> None:
+            return
+
+        def do_GET(self) -> None:  # noqa: N802
+            path = self.path.split("?")[0]
+            if path in ("/", "/index.html", "/dashboard.html"):
+                state = collect_os_state(ops_dir)
+                self._send_html(200, periastra_dashboard.render_dashboard_html(state))
+                return
+            if path == "/api/state":
+                self._send_json(200, collect_os_state(ops_dir))
+                return
+            if path == "/health":
+                self._send_json(200, {"ok": True, "node": detect_node_id()})
+                return
+            self._send_json(404, {"error": "Not found"})
+
+        def do_POST(self) -> None:  # noqa: N802
+            path = self.path.split("?")[0]
+            try:
+                body = self._read_json()
+                if path == "/api/morning":
+                    res = run_morning_page(ops_dir, check_network_pypi=bool(body.get("check_pypi")))
+                    self._send_json(200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)})
+                    return
+                if path == "/api/decision":
+                    res = approve_or_reject(
+                        ops_dir,
+                        str(body.get("table", "")),
+                        int(body.get("id", 0)),
+                        str(body.get("decision", "")),
+                    )
+                    self._send_json(200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)})
+                    return
+                if path == "/api/opportunity":
+                    title = str(body.get("title", "")).strip()
+                    summary = str(body.get("summary", "")).strip()
+                    source = str(body.get("source", "Direct")).strip() or "Direct"
+                    org = str(body.get("org", "")).strip()
+                    url = str(body.get("url", "")).strip()
+                    if not title or not summary:
+                        self._send_json(400, {"error": "Title and summary are required"})
+                        return
+                    res = ops_workflow.add_opportunity(ops_dir, source, title, summary, org=org, url=url)
+                    append_agent_log(
+                        ops_dir,
+                        "peer-note-drafter",
+                        "02-peer-outreach",
+                        f"Scored '{title}' ({res['fit_score']}/100) and drafted peer note",
+                        status="waiting_for_you" if res["fit_score"] >= 60 else "done",
+                        artifact_path=res["draft_path"],
+                    )
+                    build_dashboard(ops_dir)
+                    self._send_json(200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)})
+                    return
+                if path == "/api/hours":
+                    hrs = float(body.get("hours", 0))
+                    client = str(body.get("client", "")).strip()
+                    note = str(body.get("note", "")).strip()
+                    if hrs <= 0 or not client:
+                        self._send_json(400, {"error": "Positive hours and client name are required"})
+                        return
+                    res = log_hours(ops_dir, hrs, client, note)
+                    build_dashboard(ops_dir)
+                    self._send_json(200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)})
+                    return
+                self._send_json(404, {"error": "Not found"})
+            except Exception as exc:
+                self._send_json(400, {"error": str(exc)})
+
+    server = ThreadingHTTPServer((host, port), Handler)
+    url = f"http://{host}:{port}/"
+    print(f"Periastra SkillTree OS Command Center live at {url} (Ctrl+C to stop)", flush=True)
+    if open_browser:
+        try:
+            webbrowser.open(url)
+        except Exception:
+            pass
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Periastra SkillTree OS Orchestrator (private ops/).")
     parser.add_argument("--ops-dir", type=pathlib.Path, default=ROOT / "ops")
@@ -787,6 +905,11 @@ def main(argv: list[str] | None = None) -> int:
     p_morn.add_argument("--check-pypi", action="store_true", help="Also query live PyPI API.")
 
     sub.add_parser("build-dashboard", help="Rebuild ops/os_state.json and ops/dashboard.html from current state.")
+
+    p_srv = sub.add_parser("serve", help="Run the interactive local Command Center HTTP server.")
+    p_srv.add_argument("--host", default="127.0.0.1")
+    p_srv.add_argument("--port", type=int, default=8787)
+    p_srv.add_argument("--open", action="store_true", help="Open the dashboard in the default browser.")
 
     p_hrs = sub.add_parser("log-hours", help="Log billable consulting hours against the 20h/wk Florence student-permit cap.")
     p_hrs.add_argument("--hours", type=float, required=True)
@@ -812,6 +935,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.cmd == "build-dashboard":
         sp, dp = build_dashboard(args.ops_dir)
         print(json.dumps({"state_path": str(sp), "dashboard_path": str(dp)}, indent=2))
+        return 0
+    if args.cmd == "serve":
+        serve_dashboard(args.ops_dir, host=args.host, port=args.port, open_browser=args.open)
         return 0
     if args.cmd == "log-hours":
         print(json.dumps(log_hours(args.ops_dir, args.hours, args.client, args.note, args.date), indent=2))

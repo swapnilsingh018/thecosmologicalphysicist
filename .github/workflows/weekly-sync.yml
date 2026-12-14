@@ -46,6 +46,7 @@ jobs:
           PYTHONPATH=periastra-coolops python3 -m unittest discover -s periastra-coolops/tests
           PYTHONPATH=periastra-adjoint-cht python3 -m unittest discover -s periastra-adjoint-cht/tests
           python3 -m unittest discover -s tests/workbench
+          python3 -m unittest tests/test_ops_workflow.py tests/test_periastra_os.py
 
       - name: Open Pull Request if site content changed
         env:
@@ -59,7 +60,7 @@ jobs:
           git config user.name "Periastra Weekly Sync"
           git config user.email "swapnilsingh.ph@gmail.com"
           git checkout -b "$BRANCH"
-          git add content/ assets/ *.html sitemap.xml
+          git add content/ assets/ projects/ essays/ workbench/ *.html sitemap.xml
           git commit -m "Sync INSPIRE metrics and rebuild static pages"
           git push -u origin "$BRANCH"
           gh pr create \

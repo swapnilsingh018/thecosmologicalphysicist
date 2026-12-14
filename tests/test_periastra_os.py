@@ -7,10 +7,46 @@ import unittest
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 
+import encrypt_skilltree  # noqa: E402
 import periastra_os  # noqa: E402
 
 
 class TestPeriastraSkillTreeOS(unittest.TestCase):
+    def test_aes256_gcm_matches_official_nist_sp800_38d_vectors(self):
+        # NIST SP 800-38D Test Case 14 (256-bit key, 96-bit IV, 128-bit plaintext, empty AAD)
+        key = bytes.fromhex("0000000000000000000000000000000000000000000000000000000000000000")
+        iv = bytes.fromhex("000000000000000000000000")
+        pt = bytes.fromhex("00000000000000000000000000000000")
+        ct, tag = encrypt_skilltree.aes256_gcm_encrypt(key, iv, pt)
+        self.assertEqual(ct.hex(), "cea7403d4d606b6e074ec5d3baf39d18")
+        self.assertEqual(tag.hex(), "d0d1c8a799996bf0265b98b5d48ab919")
+        self.assertEqual(encrypt_skilltree.aes256_gcm_decrypt(key, iv, ct, tag), pt)
+
+        # NIST SP 800-38D Test Case 15 (non-zero 256-bit key, 64-byte plaintext)
+        key2 = bytes.fromhex("feffe9928665731c6d6a8f9467308308feffe9928665731c6d6a8f9467308308")
+        iv2 = bytes.fromhex("cafebabefacedbaddecaf888")
+        pt2 = bytes.fromhex(
+            "d9313225f88406e5a55909c5aff5269a"
+            "86a7a9531534f7da2e4c303d8a318a72"
+            "1c3c0c95956809532fcf0e2449a6b525"
+            "b16aedf5aa0de657ba637b391aafd255"
+        )
+        ct2, tag2 = encrypt_skilltree.aes256_gcm_encrypt(key2, iv2, pt2)
+        self.assertEqual(
+            ct2.hex(),
+            "522dc1f099567d07f47f37a32a84427d"
+            "643a8cdcbfe5c0c97598a2bd2555d1aa"
+            "8cb08e48590dbb3da7b08b1056828838"
+            "c5f61e6393ba7a0abcc9f662898015ad",
+        )
+        self.assertEqual(tag2.hex(), "b094dac5d93471bdec1a502270e3cc6c")
+        self.assertEqual(encrypt_skilltree.aes256_gcm_decrypt(key2, iv2, ct2, tag2), pt2)
+
+        # Round-trip PBKDF2 + AES-GCM bundle and tamper rejection
+        blob = encrypt_skilltree.encrypt_payload_bytes("periastra-test-passphrase", {"ok": 48})
+        self.assertEqual(encrypt_skilltree.decrypt_payload_bytes("periastra-test-passphrase", blob), {"ok": 48})
+        with self.assertRaises(ValueError):
+            encrypt_skilltree.decrypt_payload_bytes("wrong-passphrase-1234", blob)
     def test_bootstrap_creates_all_48_workflows_and_dashboard(self):
         with tempfile.TemporaryDirectory() as tmp:
             ops_dir = pathlib.Path(tmp)
@@ -70,9 +106,28 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             self.assertEqual(len(merged), 2)
             nodes = {m["node"] for m in merged}
             self.assertEqual(nodes, {"laptop_a_win", "laptop_b_macos"})
-            self.assertEqual(periastra_os.resolve_agent_node("06-proof-engine", "hourly-website-autopilot"), "Laptop B (macOS)")
-            self.assertEqual(periastra_os.resolve_agent_node("01-signal-radar", "fit-and-tier-scorer"), "Laptop A (Windows)")
-            self.assertEqual(periastra_os.resolve_agent_node("06-proof-engine", "weekly-inspire-arxiv-sync"), "GitHub Cloud")
+            self.assertEqual(periastra_os.resolve_agent_node("06-proof-engine", "hourly-website-autopilot"), "Compute Node")
+            self.assertEqual(periastra_os.resolve_agent_node("01-signal-radar", "fit-and-tier-scorer"), "Command Node")
+            self.assertEqual(periastra_os.resolve_agent_node("06-proof-engine", "weekly-inspire-arxiv-sync"), "Cloud CI")
+
+    def test_brand_drafts_preserve_approved_status_and_resolve_tool_urls(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.run_morning_page(ops_dir, check_network_pypi=False)
+            state1 = json.loads((ops_dir / "os_state.json").read_text(encoding="utf-8"))
+            self.assertGreaterEqual(len(state1["pending_approvals"]), 2)
+            # Every brand draft for #56 / #57 should point to an exact workbench solver page, not generic workbench.html
+            for item in state1["pending_approvals"]:
+                self.assertIn("workbench/", item["preview"])
+                self.assertNotIn("/workbench.html", item["preview"])
+
+            first = state1["pending_approvals"][0]
+            periastra_os.approve_or_reject(ops_dir, first["table"], first["id"], "approved")
+            # Re-running morning page must NOT reset an already-approved item back to needs_review
+            periastra_os.run_morning_page(ops_dir, check_network_pypi=False)
+            state2 = json.loads((ops_dir / "os_state.json").read_text(encoding="utf-8"))
+            self.assertEqual(state2["scoreboard"]["posts_approved"], 1)
+            self.assertEqual(state2["scoreboard"]["pending_signoffs"], state1["scoreboard"]["pending_signoffs"] - 1)
 
 
 if __name__ == "__main__":

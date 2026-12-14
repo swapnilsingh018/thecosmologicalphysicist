@@ -350,6 +350,7 @@ def footer(prefix=""):
         ("About", "about.html"),
         ("Contact & Advisory", "contact.html"),
         ("PI & Client Dossier", "private.html"),
+        ("Operations OS (Private)", "os.html"),
     ])
     lab_modules = "".join(f'<li><a href="{prefix}{h}">{t}</a></li>' for t, h in [
         ("Periastra Studio (Live 3D IDE)", "studio.html"),
@@ -374,7 +375,7 @@ def footer(prefix=""):
     </div>
     <div class="wrap bottom">
       <span>© {YEAR} {e(NAME)} · Florence, Italy</span>
-      <span class="footer-small"><a href="{prefix}privacy.html">Privacy</a></span>
+      <span class="footer-small"><a href="{prefix}privacy.html">Privacy</a><a class="os-lock-pill" href="{prefix}os.html">Private OS</a></span>
     </div>
   </footer>
 </body>
@@ -639,6 +640,7 @@ def build_search_index():
         {"group": "Additional Resources", "title": "Simulation-Bottleneck & ROI Estimator", "sub": "Estimate compute & sweep compression from physics-constrained surrogates", "tag": "Tool", "href": "services.html#roi-calc", "keywords": "roi calculator consulting cost savings speedup"},
         {"group": "Additional Resources", "title": "Technical Essays (First-Principles Notes)", "sub": "Technical notes on OOD neural PDEs, 32-Hi thermal runaway, and stability walls", "tag": "Essays", "href": "essays.html", "keywords": "essays notes technical writing"},
         {"group": "Additional Resources", "title": "PI & Client Encrypted Dossier", "sub": "Browser-decrypted AES-256-GCM confidential workflows & reproduction scripts", "tag": "Dossier", "href": "private.html", "keywords": "private dossier encrypted vault password"},
+        {"group": "Additional Resources", "title": "Operations Console", "sub": "Private encrypted workspace for internal workflows and scheduling", "tag": "Private", "href": "os.html", "keywords": "private operations console workflows encrypted"},
     ]
     for slug, title, sub in [
         ("why-neural-pdes-fail-ood", "Essay: Why Pure Neural PDEs Fail Out-of-Distribution", "Conservation projection & fail-closed Mahalanobis gating"),
