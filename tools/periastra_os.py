@@ -1244,12 +1244,18 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
             import periastra_radars
 
             allow_net = bool(body.get("allow_network", True))
-            res = periastra_radars.run_all_high_budget_radars(ops_dir, allow_network=allow_net)
+            wave = str(body.get("wave", "all")).strip() or "all"
+            if wave == "all":
+                res = periastra_radars.run_all_high_budget_radars(ops_dir, allow_network=allow_net)
+                lbl = "3-Wave Global Radars"
+            else:
+                res = periastra_radars.run_wave(ops_dir, wave=wave, allow_network=allow_net)
+                lbl = f"Wave {res.get('wave', wave)} Radar"
             append_agent_log(
                 ops_dir,
                 "high-budget-radars",
                 "01-signal-radar",
-                f"EU Consortia + HN CTO Radars: {res['total_new_deals']} new deals, {res['contact_enrichment']['found_new_emails']} new MX emails",
+                f"{lbl}: {res['total_new_deals']} new opportunities, {res['contact_enrichment']['found_new_emails']} new MX emails",
                 status="waiting_for_you" if res["total_new_deals"] > 0 else "done",
             )
             build_dashboard(ops_dir)

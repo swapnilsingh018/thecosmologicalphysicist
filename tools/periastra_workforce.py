@@ -412,9 +412,9 @@ def _rank_and_ingest(
 def _emp_ai_rlvr_scout(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     out = ops_dir / "radar" / "ai_rlvr_targets.md"
     channels = [
-        ("Mercor", "Scientific / Physics RLVR & Post-Training", "$90-$180/hr", "https://work.mercor.com"),
         ("Prime Intellect", "verifiers.v1 Physics Environments", "Milestone / Retainer", "https://www.primeintellect.ai"),
         ("Normal Computing", "Physics-Based AI & Probabilistic Computing", "Contract / Staff", "https://www.normalcomputing.com"),
+        ("Mindrift / Alignerr", "Physics & STEM Reasoning Contracts", "$60-$150/hr", "https://mindrift.ai"),
         ("Scale AI", "STEM / Physics Reasoning & Eval", "$90-$150/hr", "https://scale.com"),
         ("OpenTrain AI / Surge AI", "Graduate Physics & Verifiable Reasoning", "$90-$150/hr", "https://www.surgehq.ai"),
     ]
@@ -430,7 +430,6 @@ def _emp_ai_rlvr_scout(ops_dir: pathlib.Path, params: dict[str, Any], allow_netw
 
     if allow_network:
         cands: list[dict[str, str]] = []
-        cands.extend(_fetch_ashby_jobs("mercor", "Mercor", ops_dir=ops_dir))
         cands.extend(_fetch_ashby_jobs("primeintellect", "Prime Intellect", ops_dir=ops_dir))
         cands.extend(_fetch_ashby_jobs("normalcomputing", "Normal Computing", ops_dir=ops_dir))
         cands.extend(_fetch_ashby_jobs("modal", "Modal", ops_dir=ops_dir))
@@ -526,7 +525,7 @@ def _emp_cfd_thermal_scout(ops_dir: pathlib.Path, params: dict[str, Any], allow_
             subj = str(m.get("subject", ""))
             snip = str(m.get("snippet", ""))
             blob = f"{raw_from} {subj} {snip}".lower()
-            if any(k in blob for k in ("kolabtree", "malt", "upwork", "mercor", "opentrain", "cfd", "openfoam", "thermal", "propulsor", "aeroacoustics")):
+            if any(k in blob for k in ("kolabtree", "malt", "upwork", "opentrain", "micro1", "mindrift", "surge", "alignerr", "cfd", "openfoam", "thermal", "propulsor", "aeroacoustics")):
                 em_m = re.search(r"([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})", raw_from)
                 c_email = em_m.group(1) if em_m else ""
                 c_name = re.sub(r"<[^>]*>", "", raw_from).strip().strip('"')

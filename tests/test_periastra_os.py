@@ -263,28 +263,51 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
                     "https://example.com/fusion-cfd",
                 )
             )
+            # Mercor must be strictly blocked even if it says remote contract
+            self.assertIsNone(
+                ops_workflow.ingest_opportunity_if_new(
+                    ops_dir,
+                    "Ashby:mercor",
+                    "Computational Physics & RLVR Verifier Specialist (Remote Contract)",
+                    "Hourly contract building OpenFOAM CHT and RLVR verification rubrics for physics reasoning",
+                    "Mercor",
+                    "https://example.com/mercor-rlvr",
+                    opportunity_kind="contract",
+                )
+            )
             # High-fit hourly/contract brief ingested once and deduplicated on repeat
             first = ops_workflow.ingest_opportunity_if_new(
                 ops_dir,
-                "Ashby:mercor",
+                "Ashby:primeintellect",
                 "Computational Physics & RLVR Verifier Specialist (Remote Contract)",
                 "Hourly contract building OpenFOAM CHT and RLVR verification rubrics for physics reasoning",
-                "Mercor",
-                "https://example.com/mercor-rlvr",
+                "Prime Intellect",
+                "https://example.com/pi-rlvr",
                 opportunity_kind="contract",
             )
             self.assertIsNotNone(first)
             self.assertGreaterEqual(first["fit_score"], 55)
             second = ops_workflow.ingest_opportunity_if_new(
                 ops_dir,
-                "Ashby:mercor",
+                "Ashby:primeintellect",
                 "Computational Physics & RLVR Verifier Specialist (Remote Contract)",
                 "Hourly contract building OpenFOAM CHT and RLVR verification rubrics for physics reasoning",
-                "Mercor",
-                "https://example.com/mercor-rlvr",
+                "Prime Intellect",
+                "https://example.com/pi-rlvr",
                 opportunity_kind="contract",
             )
             self.assertIsNone(second)
+            # Genuine Remote technical job board listing ingested as remote_job
+            rem_job = ops_workflow.ingest_opportunity_if_new(
+                ops_dir,
+                "RemoteOK",
+                "Senior Scientific ML & CFD Simulation Engineer (Remote Worldwide)",
+                "Remote Worldwide Python PyTorch CFD surrogate modeling and numerical optimization role",
+                "AeroTwin",
+                "https://remoteok.com/remote-jobs/12345",
+                opportunity_kind="remote_job",
+            )
+            self.assertIsNotNone(rem_job)
             # Direct GitHub issue lead with verified contact email ingested into CRM
             gh = ops_workflow.ingest_opportunity_if_new(
                 ops_dir,
@@ -540,6 +563,62 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             c_s, r_s = periastra_os.dispatch_api_post(ops_dir, "/api/finance-settings", {"micro1_tasks_per_week": 3.0})
             self.assertEqual(c_s, 200)
             self.assertGreater(r_s["state"]["finance"]["summary"]["yr1_gross_usd"], snap["summary"]["yr1_gross_usd"])
+
+    def test_three_wave_radar_and_thrice_daily_digest(self):
+        import datetime as dt
+        import ops_workflow
+        import periastra_digest
+        import periastra_radars
+
+        self.assertEqual(periastra_radars.detect_current_wave(dt.datetime(2026, 12, 15, 9, 0)), 1)
+        self.assertEqual(periastra_radars.detect_current_wave(dt.datetime(2026, 12, 15, 14, 0)), 2)
+        self.assertEqual(periastra_radars.detect_current_wave(dt.datetime(2026, 12, 15, 19, 0)), 3)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+            ops_workflow.ingest_opportunity_if_new(
+                ops_dir, "Gmail:Reply", "Re: Coupled MHD Adjoint", "Thermal MHD adjoint follow-up",
+                org="CFS", url="https://mail.google.com/mail/u/0/#inbox/abc123",
+                contact_email="lead@cfs.energy", opportunity_kind="direct_client", min_score=30,
+            )
+            ops_workflow.ingest_opportunity_if_new(
+                ops_dir, "DDGS:Kolabtree", "Freelance OpenFOAM Cold Plate CFD Consultant",
+                "Need freelance OpenFOAM CHT thermal engineer for cold plate simulation.",
+                org="kolabtree.com", url="https://www.kolabtree.com/projects/123",
+                opportunity_kind="freelance", min_score=30,
+            )
+            ops_workflow.ingest_opportunity_if_new(
+                ops_dir, "RemoteOK", "Remote Computational Physics & PyTorch ML Engineer",
+                "Remote Worldwide scientific ML, PDE surrogate modeling, and CUDA simulation.",
+                org="SimLab", url="https://remoteok.com/remote-jobs/999",
+                opportunity_kind="remote_job", min_score=30,
+            )
+            ops_workflow.ingest_opportunity_if_new(
+                ops_dir, "INSPIRE:Jobs", "Postdoctoral Computational Cosmology & HPC Researcher",
+                "European computational physics and Bayesian MCMC cosmology position.",
+                org="INFN", url="https://inspirehep.net/jobs/999",
+                opportunity_kind="research_lab", min_score=30,
+            )
+
+            w_off = periastra_radars.run_wave(ops_dir, wave="1", allow_network=False)
+            self.assertTrue(w_off["ok"])
+            self.assertEqual(w_off["wave"], 1)
+
+            dig = periastra_digest.generate_short_executive_digest(
+                ops_dir, sync_gmail=False, run_sweep=False, wave="1", run_radar=False
+            )
+            self.assertTrue(dig["ok"])
+            self.assertIn("Wave 1", dig["subject"])
+            self.assertIn("3A. Direct Client Replies", dig["report"])
+            self.assertIn("3B. Live Freelance Contracts", dig["report"])
+            self.assertIn("3C. Live Remote & Europe Technical Jobs", dig["report"])
+            self.assertIn("3D. Deep-Tech Labs, INSPIRE-HEP Jobs", dig["report"])
+            self.assertEqual(dig["counts"]["direct_client"], 1)
+            self.assertEqual(dig["counts"]["freelance_ai"], 1)
+            self.assertEqual(dig["counts"]["remote_job"], 1)
+            self.assertEqual(dig["counts"]["research_lab"], 1)
+            self.assertTrue(pathlib.Path(dig["latest_subject_path"]).exists())
 
 
 if __name__ == "__main__":

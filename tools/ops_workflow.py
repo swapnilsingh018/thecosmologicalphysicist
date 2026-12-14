@@ -43,9 +43,12 @@ DOMAIN_SIGNALS: list[tuple[str, int, tuple[str, ...]]] = [
     ("fea_topo", 22, ("fea", "finite element", "stress", "fatigue", "topology", "adjoint", "structural", "solidworks", "ansys", "cae", "computational mechanics")),
     ("bayesian_uq", 22, ("bayesian", "mcmc", "emcee", "pymc", "cobaya", "uncertainty", "uq", "conformal", "covariance", "posterior", "inference", "statistical physics")),
     ("sciml_surrogate", 26, ("surrogate", "digital twin", "pinn", "neural operator", "fno", "physics-informed", "conservation", "pde", "jax", "pytorch", "physics ai", "physics-ai", "scientific ml", "scientific computing", "computational physics", "physicist")),
-    ("rlvr_evals", 28, ("rlvr", "grpo", "verifier", "verifiers", "reward hacking", "post-training", "physics benchmark", "scientific ai", "trl", "reinforcement learning", "reasoning", "stem expert", "physics expert", "research scientist", "model evaluation", "environment")),
-    ("fusion_cryo_aero", 24, ("mhd", "fusion", "stellarator", "plasma", "cryogenic", "quench", "hts", "magnet", "electromagnetic", "orbital", "kepler", "aeroacoustics", "combustion", "cosmology", "hpc", "cuda")),
+    ("rlvr_evals", 28, ("rlvr", "grpo", "verifier", "verifiers", "reward hacking", "post-training", "physics benchmark", "scientific ai", "trl", "reinforcement learning", "reasoning", "stem expert", "physics expert", "research scientist", "model evaluation", "environment", "ai trainer", "data annotation")),
+    ("fusion_cryo_aero", 24, ("mhd", "fusion", "stellarator", "plasma", "cryogenic", "quench", "hts", "magnet", "electromagnetic", "orbital", "kepler", "aeroacoustics", "combustion", "cosmology", "hpc", "cuda", "aerospace", "propulsion")),
+    ("comp_ml_eng", 18, ("machine learning", "deep learning", "ml engineer", "ai engineer", "ai researcher", "research engineer", "applied scientist", "scientific python", "quantitative", "robotics", "autonomous", "optimization", "numerical", "algorithm", "gpu", "c++", "rust", "data scientist")),
 ]
+
+BLOCKED_ORGS = ("mercor",)
 
 NON_TECHNICAL_TITLE_BLOCKLIST = (
     "recruiter",
@@ -80,6 +83,27 @@ NON_TECHNICAL_TITLE_BLOCKLIST = (
     "physician",
     "lawyer",
     "chef",
+    "werkstudent",
+    "people operations",
+    "people function",
+    "sanctions",
+    "wallet operations",
+    "risk strategist",
+    "macro research",
+    "equity capital",
+    "penetration testing",
+    "security architect",
+    "product strategy",
+    "support engineer",
+    "techical support",
+    "technical support",
+    "project manager",
+    "technicien de maintenance",
+    "network administrator",
+    "sysadmin",
+    "no longer accepting",
+    "latam remote",
+    "apac remote",
 )
 
 PROOF_CATALOG: list[tuple[str, str, str, tuple[str, ...]]] = [
@@ -303,8 +327,10 @@ def select_proof(title: str, summary: str) -> tuple[str, str, str]:
 
 def estimate_deal_value_eur(title: str, summary: str, kind: str = "consulting") -> int:
     blob = f"{title} {summary}".lower()
-    if kind == "hourly_contract" or any(k in blob for k in ("hourly", "rlvr", "verifier", "mercor", "opentrain", "surge", "post-training")):
+    if kind in ("hourly_contract", "ai_rlvr_contract") or any(k in blob for k in ("hourly", "rlvr", "verifier", "opentrain", "surge", "mindrift", "alignerr", "post-training", "ai trainer")):
         return 4500
+    if kind == "remote_job":
+        return 7500
     if any(k in blob for k in ("surrogate", "digital twin", "neural operator", "coolops", "fusion", "stellarator", "adjoint")):
         return 12000
     if any(k in blob for k in ("openfoam", "cfd", "thermal", "cold plate", "battery", "fea", "bayesian")):
@@ -312,16 +338,64 @@ def estimate_deal_value_eur(title: str, summary: str, kind: str = "consulting") 
     return 6000
 
 
-def is_contract_or_direct_lead(source: str, title: str, summary: str) -> bool:
-    """Keep real freelance contracts, direct engineers, and Gmail/GitHub/arXiv leads; reject full-time onsite W2 job ads."""
+def classify_opportunity_kind(source: str, title: str, summary: str, explicit_kind: str = "") -> str:
+    """Normalize lead into one of: direct_client, ai_rlvr_contract, freelance, remote_job, research_lab."""
     src = (source or "").lower()
-    direct_prefixes = ("github:", "arxiv:", "gmail:", "hn:", "eu:", "ddgs:", "playwright:", "kolabtree", "malt", "upwork", "direct", "targetaccount")
+    blob = f"{source} {title} {summary}".lower()
+    ek = (explicit_kind or "").strip().lower()
+    if src.startswith("gmail:") or ek == "direct_client":
+        return "direct_client"
+    if src.startswith(("github:", "arxiv:", "eu:")) or ek in ("research_lab", "research_collab"):
+        return "research_lab"
+    if ek == "ai_rlvr_contract" or any(
+        k in blob for k in ("rlvr", "mindrift", "surge ai", "surgehq", "alignerr", "opentrain", "outlier", "micro1", "ai trainer", "stem expert", "physics expert", "post-training", "verifiable reward", "primeintellect", "scaleai")
+    ):
+        return "ai_rlvr_contract"
+    if ek in ("freelance", "contract", "hourly_contract") or src.startswith(("hn:freelancer", "ddgs:kolabtree", "ddgs:upwork", "ddgs:malt", "ddgs:cadcrowd", "ddgs:toptal", "ddgs:freelance", "kolabtree", "upwork", "malt", "cadcrowd", "toptal")) or any(
+        k in blob for k in ("freelance", "contractor", "hourly contract", "seeking freelancer", "rfp", "bounty", "project-based", "consultant")
+    ):
+        return "freelance"
+    if ek == "remote_job" or src.startswith(("remoteok", "remotive", "jobicy", "workingnomads", "arbeitnow", "ashby:", "greenhouse:", "lever:", "inspire:", "hn:whoishiring", "hn:hiring", "ddgs:remote")):
+        return "remote_job"
+    return ek or "freelance"
+
+
+def is_contract_or_direct_lead(source: str, title: str, summary: str, org: str = "", url: str = "") -> bool:
+    """Keep real freelance contracts, remote/EU technical jobs, and direct engineer/lab leads; block Mercor, interns, and strictly onsite-only jobs."""
+    src = (source or "").lower()
+    full_blob = f"{source} {org} {title} {summary} {url}".lower()
+    if any(b in full_blob for b in BLOCKED_ORGS):
+        return False
+
+    low_title = (title or "").lower()
+    if any(k in low_title for k in ("intern", "internship", "co-op", "apprentice", "working student")):
+        return False
+
+    direct_prefixes = (
+        "github:",
+        "arxiv:",
+        "gmail:",
+        "hn:",
+        "eu:",
+        "ddgs:",
+        "playwright:",
+        "inspire:",
+        "kolabtree",
+        "malt",
+        "upwork",
+        "toptal",
+        "cadcrowd",
+        "mindrift",
+        "surge",
+        "alignerr",
+        "opentrain",
+        "direct",
+        "targetaccount",
+    )
     if any(src.startswith(p) for p in direct_prefixes):
         return True
+
     blob = f"{title} {summary}".lower()
-    # Explicitly reject interns and standard full-time salaried job board ads unless contract/freelance/expert
-    if any(k in title.lower() for k in ("intern", "internship", "co-op")):
-        return False
     contract_markers = (
         "contract",
         "freelance",
@@ -338,11 +412,51 @@ def is_contract_or_direct_lead(source: str, title: str, summary: str) -> bool:
         "bounty",
         "rfp",
         "project-based",
+        "ai trainer",
+        "rlvr",
+        "verifier",
     )
     if any(k in blob for k in contract_markers):
         return True
-    if src.startswith(("ashby:", "greenhouse:", "lever:", "arbeitnow", "remotive")):
+
+    # Remote / Europe-eligible technical job boards: keep genuine remote/EU roles, reject strictly onsite roles
+    remote_boards = ("remoteok", "remotive", "jobicy", "workingnomads")
+    onsite_markers = ("on-site", "onsite", "in-office", "in office")
+    remote_or_eu_markers = (
+        "remote",
+        "anywhere",
+        "worldwide",
+        "global",
+        "europe",
+        "emea",
+        "italy",
+        "florence",
+        "eu ",
+        "(eu)",
+        "cet",
+        "distributed",
+        "work from home",
+    )
+    has_onsite = any(k in blob for k in onsite_markers)
+    has_remote_eu = any(k in blob for k in remote_or_eu_markers)
+
+    if any(src.startswith(rb) for rb in remote_boards):
+        if has_onsite and "remote" not in blob:
+            return False
+        # Skip strict US-only remote postings when Italy/EU is excluded
+        if any(k in blob for k in ("us only", "usa only", "united states only", "us-only", "must reside in the us")) and not any(
+            k in blob for k in ("worldwide", "anywhere", "europe", "emea", "global", "italy")
+        ):
+            return False
+        return True
+
+    if src.startswith(("ashby:", "greenhouse:", "lever:", "arbeitnow")):
+        if has_onsite and "remote" not in blob:
+            return False
+        if has_remote_eu:
+            return True
         return False
+
     return True
 
 
@@ -498,8 +612,10 @@ def ingest_opportunity_if_new(
     url = str(url or "").strip()
     if not title or not is_technical_opportunity_title(title):
         return None
-    if require_contract_or_direct and not is_contract_or_direct_lead(source, title, summary):
+    if require_contract_or_direct and not is_contract_or_direct_lead(source, title, summary, org=org, url=url):
         return None
+    norm_kind = classify_opportunity_kind(source, title, summary, explicit_kind=opportunity_kind)
+    opportunity_kind = norm_kind
 
     fit_score, _domains = score_opportunity(title, summary)
     if fit_score < min_score:
