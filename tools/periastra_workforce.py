@@ -698,11 +698,59 @@ def _emp_peer_note_drafter(ops_dir: pathlib.Path, params: dict[str, Any], allow_
     return status, f"Audited {len(rows)} pending outreach drafts ({bad} body warnings · {mode})", str(ops_dir / "applications")
 
 
+def _llm_cached_text(
+    ops_dir: pathlib.Path,
+    agent_id: str,
+    prompt: str,
+    allow_network: bool,
+    max_tokens: int = 480,
+) -> tuple[str, str]:
+    """Run real LLM synthesis with daily input-hash caching to protect free-tier quotas."""
+    today = dt.date.today().isoformat()
+    digest = hashlib.sha256(prompt.encode("utf-8")).hexdigest()[:10]
+    cache_path = ops_dir / "llm_cache" / f"{agent_id}_{today}_{digest}.json"
+    if cache_path.exists():
+        try:
+            d = json.loads(cache_path.read_text(encoding="utf-8"))
+            if d.get("text"):
+                return str(d["text"]), f"LLM-cached:{d.get('provider', 'llm')}"
+        except Exception:
+            pass
+    if not allow_network or not periastra_llm.get_provider_status(ops_dir)["llm_ready"]:
+        return "", ""
+    try:
+        res = periastra_llm.generate_text(
+            ops_dir,
+            agent_id,
+            periastra_llm.DEEP_TECH_SYSTEM_PROMPT,
+            prompt,
+            max_tokens=max_tokens,
+            enforce_style_gate=True,
+        )
+        if res and res.get("text"):
+            _write_json(cache_path, res)
+            return str(res["text"]), f"LLM:{res['provider']}:{res['model']}"
+    except Exception:
+        pass
+    return "", ""
+
+
 def _emp_loom_scripter(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     out = ops_dir / "applications" / "loom_60s_scripts.md"
     conn = ops_workflow.init_db(ops_dir)
-    top = conn.execute("SELECT id, title, org, proof_url, fit_score FROM opportunities WHERE fit_score >= 65 ORDER BY fit_score DESC LIMIT 3").fetchall()
+    top = conn.execute("SELECT id, title, org, proof_url, fit_score, summary FROM opportunities WHERE fit_score >= 65 ORDER BY fit_score DESC LIMIT 3").fetchall()
     conn.close()
+    deal_lines = "\n".join(f"- #{r['id']} {r['org']}: {r['title']} (Fit {r['fit_score']}/100, proof {r['proof_url']}): {r['summary'][:160]}" for r in top)
+    llm_txt, llm_tag = _llm_cached_text(
+        ops_dir,
+        "loom-walkthrough-scripter",
+        f"Write crisp, spoken 60-second Loom screen-recording scripts (0:00-0:15 problem, 0:15-0:40 live proof walkthrough, 0:40-0:60 scoped PoV next step) for these top high-fit technical opportunities:\n{deal_lines or 'General CFD/RLVR technical outreach'}",
+        allow_network=allow_network,
+        max_tokens=550,
+    )
+    if llm_txt:
+        _write_text(out, f"# 60-Second Technical Walkthrough Scripts ({dt.date.today().isoformat()})\n_Engine: `{llm_tag}`_\n\n{llm_txt}\n")
+        return "done", f"Generated bespoke 60s walkthrough scripts for {len(top)} top deals ({llm_tag})", str(out)
     lines = [
         "# 60-Second Technical Walkthrough Scripts",
         f"Updated: {dt.date.today().isoformat()}",
@@ -722,8 +770,7 @@ def _emp_loom_scripter(ops_dir: pathlib.Path, params: dict[str, Any], allow_netw
                 f"- **Opening line:** Short 60-second note on {clean_t} showing my verified solver and verification tolerances.",
             ]
         )
-    script = "\n".join(lines) + "\n"
-    _write_text(out, script)
+    _write_text(out, "\n".join(lines) + "\n")
     return "done", f"Generated tailored 60s walkthrough scripts ({len(top)} high-fit deals linked)", str(out)
 
 
@@ -740,6 +787,19 @@ def _emp_followup_cadence(ops_dir: pathlib.Path, params: dict[str, Any], allow_n
     if not due and not ooo:
         return "done", "0 sent opportunities or OOO threads due for follow-up", ""
     out = ops_dir / "applications" / f"followups_{dt.date.today().isoformat()}.md"
+    ctx = "\n".join(
+        [*(f"- Day-7 Deal #{r['id']}: {r['title']} ({r['org']})" for r in due), *(f"- OOO Return: {m.get('from')} | {m.get('subject')} | {m.get('snippet', '')[:140]}" for m in ooo)]
+    )
+    llm_txt, llm_tag = _llm_cached_text(
+        ops_dir,
+        "polite-followup-cadence",
+        f"Write a short, calm, high-status 3-4 sentence follow-up email draft for each thread below (zero pushiness, add one concrete technical value hook):\n{ctx}",
+        allow_network=allow_network,
+        max_tokens=420,
+    )
+    if llm_txt:
+        _write_text(out, f"# Follow-Up Drafts ({dt.date.today().isoformat()})\n_Engine: `{llm_tag}`_\n\n{llm_txt}\n")
+        return "waiting_for_you", f"Drafted {len(due)} Day-7 and {len(ooo)} OOO follow-ups ({llm_tag})", str(out)
     lines = [f"# Follow-Up Drafts ({dt.date.today().isoformat()})", ""]
     for r in due:
         lines.append(f"## #{r['id']} {r['title']} ({r['org'] or 'Prospect'})")
@@ -1060,48 +1120,87 @@ def _emp_precall_dossier(ops_dir: pathlib.Path, params: dict[str, Any], allow_ne
 
 def _emp_value_estimator(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     out = ops_dir / "sows" / "private_value_model.json"
+    memo_out = ops_dir / "sows" / "roi_pricing_memo.md"
     model = {
         "updated": dt.date.today().isoformat(),
         "currency": "EUR/USD (custom per brief)",
         "internal_anchors": {
             "ai_eval_hourly_usd": [90, 140],
             "rlvr_or_multiphysics_arch_hourly_usd": [150, 250],
-            "diagnostic_sprint_eur": [3000, 8000],
-            "surrogate_build_sprint_eur": [10000, 25000],
+            "diagnostic_sprint_eur": [5000, 12000],
+            "surrogate_build_sprint_eur": [15000, 45000],
             "displaced_commercial_cae_annual_eur": [25000, 85000],
         },
         "compute_policy": "Client cloud HPC or explicit pass-through line item",
     }
     _write_json(out, model)
+    conn = ops_workflow.init_db(ops_dir)
+    top = conn.execute("SELECT org, title, fit_score, matched_domains FROM opportunities ORDER BY fit_score DESC LIMIT 4").fetchall()
+    conn.close()
+    if top:
+        ctx = "\n".join(f"- {r['org']}: {r['title']} (Fit {r['fit_score']}, {r['matched_domains']})" for r in top)
+        llm_txt, llm_tag = _llm_cached_text(
+            ops_dir,
+            "value-scope-estimator",
+            f"Using Swapnil's private pricing anchors (Paid Feasibility Audit €5k-€12k, Scoped Surrogate/Verifier PoV €15k-€45k, RLVR contract $100-$250/hr, client cloud compute pass-through), write a concise pricing & ROI justification table for these live targets:\n{ctx}",
+            allow_network=allow_network,
+            max_tokens=480,
+        )
+        if llm_txt:
+            _write_text(memo_out, f"# Private Value-Pricing & ROI Memo ({dt.date.today().isoformat()})\n_Engine: `{llm_tag}`_\n\n{llm_txt}\n")
+            return "done", f"Computed ROI pricing memo for top {len(top)} live targets ({llm_tag})", str(memo_out)
     return "done", "Verified private value-pricing & compute pass-through model", str(out)
 
 
 def _emp_sow_builder(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     conn = ops_workflow.init_db(ops_dir)
-    leads = conn.execute("SELECT id, sow_path FROM leads").fetchall()
+    leads = conn.execute("SELECT id, name, org, domain, summary, sow_path FROM leads").fetchall()
+    top_opp = conn.execute("SELECT org, title, matched_domains FROM opportunities ORDER BY fit_score DESC LIMIT 1").fetchone()
     conn.close()
     built = sum(1 for l in leads if l["sow_path"] and pathlib.Path(l["sow_path"]).exists())
+    if top_opp:
+        bp_out = ops_dir / "sows" / "pov_sow_blueprint.md"
+        llm_txt, llm_tag = _llm_cached_text(
+            ops_dir,
+            "sow-and-nda-generator",
+            f"Draft a reusable 1-page Paid Proof-of-Value SOW blueprint tailored to a target like {top_opp['org']} ({top_opp['title']}, {top_opp['matched_domains']}): include Phase 1 deliverables, quantitative verification gates (GCI < 2%, First-Law residual < 0.1%, or 0/950 RLVR cheat pass), cloud compute pass-through, 50/50 payment milestones, and 100% custom project IP transfer.",
+            allow_network=allow_network,
+            max_tokens=560,
+        )
+        if llm_txt:
+            _write_text(bp_out, f"# Deep-Tech Proof-of-Value SOW Blueprint ({dt.date.today().isoformat()})\n_Engine: `{llm_tag}`_\n\n{llm_txt}\n")
+            return "done", f"SOW builder ready ({built} active leads + bespoke PoV blueprint · {llm_tag})", str(bp_out)
     return "done", f"SOW & NDA builder ready ({built} active SOW drafts in ops/sows/)", str(ops_dir / "sows")
 
 
 def _emp_pipeline_hygiene(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     conn = ops_workflow.init_db(ops_dir)
-    opps = conn.execute("SELECT source, status, fit_score FROM opportunities").fetchall()
+    opps = conn.execute("SELECT org, title, source, status, fit_score FROM opportunities ORDER BY fit_score DESC").fetchall()
     leads = conn.execute("SELECT status FROM leads").fetchall()
     brands = conn.execute("SELECT status FROM brand_queue").fetchall()
     conn.close()
     out = ops_dir / "reports" / "pipeline_hygiene.md"
     avg_fit = round(sum(o["fit_score"] for o in opps) / len(opps), 1) if opps else 0.0
-    report = "\n".join(
-        [
-            f"# Pipeline Hygiene Report ({dt.date.today().isoformat()})",
-            "",
-            f"- Opportunities tracked: {len(opps)} (mean fit score: {avg_fit}/100)",
-            f"- Inbound/qualified leads: {len(leads)}",
-            f"- Authority posts queued: {sum(1 for b in brands if b['status'] == 'needs_review')} · approved: {sum(1 for b in brands if b['status'] == 'approved')}",
-        ]
+    lines = [
+        f"# Pipeline Hygiene & Daily Revenue Action Plan ({dt.date.today().isoformat()})",
+        "",
+        f"- Opportunities tracked: {len(opps)} (mean fit score: {avg_fit}/100)",
+        f"- Inbound/qualified leads: {len(leads)}",
+        f"- Authority posts queued: {sum(1 for b in brands if b['status'] == 'needs_review')} · approved: {sum(1 for b in brands if b['status'] == 'approved')}",
+    ]
+    top_ctx = "\n".join(f"- [{o['fit_score']}/100] {o['org']}: {o['title']} ({o['status']})" for o in opps[:6])
+    llm_txt, llm_tag = _llm_cached_text(
+        ops_dir,
+        "pipeline-hygiene",
+        f"Act as a deep-tech startup CEO advisor. Given Swapnil's live pipeline below ({len(opps)} opps, {len(leads)} leads, Florence CET 20h/wk cap), list the exact TOP 3 highest-revenue actions he should take in the next 30 minutes today (concrete, zero fluff):\n{top_ctx or 'No opportunities yet.'}",
+        allow_network=allow_network,
+        max_tokens=360,
     )
-    _write_text(out, report + "\n")
+    if llm_txt:
+        lines.extend(["", f"## CEO Daily Revenue Action Plan (`{llm_tag}`)", "", llm_txt])
+        _write_text(out, "\n".join(lines) + "\n")
+        return "done", f"Compiled funnel hygiene + CEO action plan ({len(opps)} opps, {len(leads)} leads · {llm_tag})", str(out)
+    _write_text(out, "\n".join(lines) + "\n")
     return "done", f"Compiled funnel hygiene ({len(opps)} opps, {len(leads)} leads)", str(out)
 
 
@@ -1120,6 +1219,17 @@ def _emp_autopilot_miner(ops_dir: pathlib.Path, params: dict[str, Any], allow_ne
 def _emp_visual_director(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     entries = ops_workflow.parse_recent_shipped_logs(count=3)
     out = ops_dir / "brand_queue" / "visual_shot_list.md"
+    ctx = "\n".join(f"- {e['item']} ({ops_workflow.SITE_ORIGIN}/{ops_workflow._resolve_workbench_rel_url(e['reason'])}): {e['reason']}" for e in entries)
+    llm_txt, llm_tag = _llm_cached_text(
+        ops_dir,
+        "visual-demo-director",
+        f"For each newly shipped browser physics solver below, specify the exact 1280px visual plot setup, parameter sweep to record in a 20s screen clip, and single technical callout that proves verification rigor to a VP of Engineering:\n{ctx}",
+        allow_network=allow_network,
+        max_tokens=420,
+    )
+    if llm_txt:
+        _write_text(out, f"# Visual Capture Shot List ({dt.date.today().isoformat()})\n_Engine: `{llm_tag}`_\n\n{llm_txt}\n")
+        return "done", f"Directed 1280px visual demo specs for {len(entries)} recent solvers ({llm_tag})", str(out)
     lines = [f"# Visual Capture Shot List ({dt.date.today().isoformat()})", ""]
     for e in entries:
         url = f"{ops_workflow.SITE_ORIGIN}/{ops_workflow._resolve_workbench_rel_url(e['reason'])}"
@@ -1155,6 +1265,16 @@ def _emp_show_hn_adapter(ops_dir: pathlib.Path, params: dict[str, Any], allow_ne
     out = ops_dir / "brand_queue" / "community_release_note.md"
     item = latest[0] if latest else {"item": "Workbench", "tests": "217 tests", "reason": "Offline browser physics solvers"}
     url = f"{ops_workflow.SITE_ORIGIN}/{ops_workflow._resolve_workbench_rel_url(item['reason'])}"
+    llm_txt, llm_tag = _llm_cached_text(
+        ops_dir,
+        "show-hn-reddit-adapter",
+        f"Write an authentic, non-promotional Show HN / r/CFD technical release post (140-180 words) announcing {item['item']}.\nFacts (do not invent numbers): {item['reason']}\nTests: {item['tests']}\nLive browser-local float64 URL: {url}\nInclude exact numerical method, measured error, and one explicit assumption/limit.",
+        allow_network=allow_network,
+        max_tokens=420,
+    )
+    if llm_txt:
+        _write_text(out, f"# Show HN / r/CFD Technical Note ({item['item']})\n_Engine: `{llm_tag}`_\n\n{llm_txt}\n")
+        return "done", f"Authored Show HN / r/CFD launch post for {item['item']} ({llm_tag})", str(out)
     note = "\n".join(
         [
             f"# Show HN / r/CFD Technical Note ({item['item']})",
@@ -1172,6 +1292,16 @@ def _emp_paper_bridge(ops_dir: pathlib.Path, params: dict[str, Any], allow_netwo
     pubs = json.loads((ROOT / "content" / "publications.json").read_text(encoding="utf-8"))
     art = (pubs.get("articles") or [{}])[0]
     out = ops_dir / "brand_queue" / "paper_to_industry_note.md"
+    llm_txt, llm_tag = _llm_cached_text(
+        ops_dir,
+        "paper-to-industry-bridge",
+        f"Translate this peer-reviewed paper into a 130-word industrial engineering note showing how full-covariance Bayesian MCMC and statistical calibration solve industrial sensor-fault diagnostics and test-rig uncertainty budgets:\nTitle: {art.get('title', 'Cosmological inference')}\nVenue/Year: {art.get('venue', '')} ({art.get('year', '')})\nLink: https://www.swapnilsingh.co.in/projects/running-hubble.html",
+        allow_network=allow_network,
+        max_tokens=380,
+    )
+    if llm_txt:
+        _write_text(out, f"# Research-to-Engineering Translation Draft\n_Engine: `{llm_tag}`_\n\n{llm_txt}\n")
+        return "done", f"Drafted paper-to-industry UQ note ({llm_tag})", str(out)
     text = "\n".join(
         [
             "# Research-to-Engineering Translation Draft",
@@ -1297,7 +1427,19 @@ def _emp_rlvr_factory(ops_dir: pathlib.Path, params: dict[str, Any], allow_netwo
 
 def _emp_friday_memo(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     hours = periastra_os.compute_hours_summary(periastra_os.load_hours(ops_dir))
+    receipts = collect_physics_receipts(ops_dir)
     out = ops_dir / "delivery" / f"friday_memo_{dt.date.today().isoformat()}.md"
+    phys_s = "; ".join(f"{p['package']}: {p['metric']}" for p in receipts)
+    llm_txt, llm_tag = _llm_cached_text(
+        ops_dir,
+        "friday-status-memo",
+        f"Compile a concise 5-bullet Weekly Executive Engineering Status Memo for Swapnil Kumar Singh ({dt.date.today().isoformat()}).\nFacts:\n- Consulting hours this week: {hours['this_week_hours']:.1f}h / {hours['weekly_cap_hours']:.0f}h\n- Live physics engine checks: {phys_s}\nFocus on concrete verification milestones and next-week closing actions.",
+        allow_network=allow_network,
+        max_tokens=360,
+    )
+    if llm_txt:
+        _write_text(out, f"# Weekly Technical Status Memo ({dt.date.today().isoformat()})\n_Engine: `{llm_tag}`_\n\n{llm_txt}\n")
+        return "done", f"Compiled executive Friday status memo ({llm_tag})", str(out)
     memo = "\n".join(
         [
             f"# Weekly Technical Status Memo ({dt.date.today().isoformat()})",
@@ -1322,6 +1464,16 @@ def _emp_ip_handover(ops_dir: pathlib.Path, params: dict[str, Any], allow_networ
 
 def _emp_case_study_referral(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     out = ops_dir / "delivery" / "testimonial_request_template.md"
+    llm_txt, llm_tag = _llm_cached_text(
+        ops_dir,
+        "case-study-and-referral",
+        "Write two concise, calm artifacts for Swapnil Kumar Singh after completing a verified CFD/surrogate or RLVR client milestone: (1) a 4-sentence email asking for a 2-sentence technical quote and anonymized case-study permission, and (2) an anonymized case-study skeleton (Problem -> Governing Equations -> Verification Metric -> Engineering Impact).",
+        allow_network=allow_network,
+        max_tokens=420,
+    )
+    if llm_txt:
+        _write_text(out, f"# Post-Handover Referral & Anonymized Case-Study Kit\n_Engine: `{llm_tag}`_\n\n{llm_txt}\n")
+        return "done", f"Authored referral & anonymized case-study kit ({llm_tag})", str(out)
     text = (
         "# Post-Handover Testimonial & Anonymized Case Study Request\n\n"
         "Thank you for working together on this simulation milestone. If the verification model and code have been helpful to your team, "
