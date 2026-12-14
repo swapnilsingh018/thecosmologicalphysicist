@@ -82,6 +82,20 @@ except Exception:
     BackgroundScheduler = None  # type: ignore[assignment]
     CronTrigger = None  # type: ignore[assignment]
 
+try:
+    from playwright.sync_api import sync_playwright
+    HAS_PLAYWRIGHT = True
+except Exception:
+    HAS_PLAYWRIGHT = False
+    sync_playwright = None  # type: ignore[assignment]
+
+try:
+    import periastra_memory
+    HAS_MEMORY = True
+except Exception:
+    HAS_MEMORY = False
+    periastra_memory = None  # type: ignore[assignment]
+
 
 USER_AGENT = "PeriastraOS/2.0 (Computational Physics Research; mailto:swapnilsingh.ph@gmail.com)"
 
@@ -128,6 +142,15 @@ IGNORED_EMAIL_LOCAL = (
     "texlive",
     "editorial",
     "help",
+    "last",
+    "first",
+    "name",
+    "user",
+    "email",
+    "contact",
+    "johndoe",
+    "janedoe",
+    "michaeldoe",
 )
 
 
@@ -151,13 +174,28 @@ def get_engine_status(ops_dir: pathlib.Path | None = None) -> dict[str, Any]:
         except Exception:
             traces_count = 0
 
+    mem_st = periastra_memory.get_memory_status(ops_dir) if (HAS_MEMORY and periastra_memory and ops_dir) else {"sqlite_vec_loaded": False, "sqlite_vec_version": "offline", "total_docs": 0, "winning_hooks": 0}
     engines = [
         {
             "id": "langgraph",
             "name": "LangGraph StateGraph + SqliteSaver",
             "active": HAS_LANGGRAPH,
             "version": _pkg_version("langgraph") if HAS_LANGGRAPH else "fallback",
-            "role": "Durable 5-node multi-step agent loop with self-correcting critic",
+            "role": "Durable 6-node stateful agent graph with RAG memory & self-correcting critic",
+        },
+        {
+            "id": "sqlite_vec",
+            "name": "sqlite-vec Portfolio RAG Memory",
+            "active": bool(mem_st.get("sqlite_vec_loaded")),
+            "version": str(mem_st.get("sqlite_vec_version") or "fallback"),
+            "role": f"{mem_st.get('total_docs', 0)} indexed proofs & {mem_st.get('winning_hooks', 0)} winning hooks ({mem_st.get('embedding_backend', 'local')})",
+        },
+        {
+            "id": "playwright",
+            "name": "Playwright Headless Chromium",
+            "active": HAS_PLAYWRIGHT,
+            "version": _pkg_version("playwright") if HAS_PLAYWRIGHT else "not-installed",
+            "role": "JS-rendered browser extraction for dynamic engineering pages & contract boards",
         },
         {
             "id": "ddgs",
@@ -185,12 +223,13 @@ def get_engine_status(ops_dir: pathlib.Path | None = None) -> dict[str, Any]:
             "name": "APScheduler Cron Daemon",
             "active": HAS_APSCHEDULER,
             "version": _pkg_version("apscheduler") if HAS_APSCHEDULER else "disabled",
-            "role": "Persistent Europe/Rome weekday autonomous radar & contact sweeps",
+            "role": "Persistent Europe/Rome weekday autonomous radar, reply watcher & contact sweeps",
         },
     ]
     return {
         "all_real_engines_installed": all(e["active"] for e in engines),
         "engines": engines,
+        "memory": mem_st,
         "traces_count": traces_count,
         "scheduler": sched_cfg,
     }
@@ -323,6 +362,25 @@ def fetch_page_markdown(url: str, max_chars: int = 4500) -> dict[str, Any]:
         clean_re = re.sub(r"<[^>]+>", " ", html_txt)
         clean_re = " ".join(clean_re.split())
         return {"ok": bool(clean_re), "engine": "regex_html", "url": url, "text": clean_re[:max_chars]}
+
+    # 3. Real Playwright Headless Chromium fallback for JS-rendered pages (strictly respects CAPTCHA/bot gates)
+    if HAS_PLAYWRIGHT and sync_playwright is not None:
+        try:
+            with sync_playwright() as p:
+                browser = p.chromium.launch(headless=True)
+                page = browser.new_page(user_agent=USER_AGENT)
+                page.goto(url, wait_until="domcontentloaded", timeout=14000)
+                page.wait_for_timeout(1200)
+                body_txt = page.inner_text("body")
+                browser.close()
+            low_b = body_txt.lower()[:1500]
+            if any(k in low_b for k in ("verify you are human", "captcha", "cf-turnstile", "attention required! | cloudflare")):
+                return {"ok": False, "engine": "blocked_captcha", "url": url, "text": ""}
+            clean_pw = "\n".join(ln.strip() for ln in body_txt.splitlines() if ln.strip())
+            if len(clean_pw) >= 80:
+                return {"ok": True, "engine": "playwright_chromium", "url": url, "text": clean_pw[:max_chars]}
+        except Exception:
+            pass
 
     return {"ok": False, "engine": "failed", "url": url, "text": ""}
 
@@ -615,15 +673,18 @@ def discover_and_verify_contact(
         for em in oa.get("emails", []):
             candidates.append((em, "orcid_public"))
 
-    # 5. DDGS web search email discovery fallback
-    if not candidates and name and HAS_DDGS:
+    # 5. DDGS web search email discovery fallback (strictly require surname match to prevent false positives)
+    name_tokens = [t.lower() for t in re.findall(r"[a-zA-Z]{3,}", name or "")]
+    surname = name_tokens[-1] if len(name_tokens) >= 2 else ""
+    if not candidates and surname and len(surname) >= 4 and HAS_DDGS:
         t0 = time.perf_counter()
         q = f'"{name}" "{institution or org}" email OR "@"'
         hits = web_search_live(q, max_results=4)
         ddg_emails: list[str] = []
         for h in hits:
             for em in EMAIL_REGEX.findall(f"{h.get('title', '')} {h.get('body', '')}"):
-                if _is_valid_person_email(em) and em not in ddg_emails:
+                local_p = em.lower().split("@", 1)[0]
+                if _is_valid_person_email(em) and surname in local_p and "doe" not in local_p and em not in ddg_emails:
                     ddg_emails.append(em)
         ddg_emails.sort(key=lambda e: _score_email_for_person(e, name), reverse=True)
         trace.append(
@@ -766,6 +827,8 @@ class ProspectAgentState(TypedDict, total=False):
     mx_verified: bool
     mx_hosts: list[str]
     institution: str
+    rag_matches: list[dict[str, Any]]
+    rag_context_block: str
     web_research_notes: str
     sources_read: list[str]
     physics_receipt_line: str
@@ -847,6 +910,24 @@ def _node_discover_contact(state: ProspectAgentState) -> dict[str, Any]:
         "institution": res["institution"] or state.get("org", ""),
         "trace": trace,
     }
+
+
+def _node_retrieve_portfolio_memory(state: ProspectAgentState) -> dict[str, Any]:
+    t0 = time.perf_counter()
+    ops_dir = pathlib.Path(state["ops_dir"])
+    query = f"{state.get('title', '')} {state.get('org', '')} {state.get('summary', '')}"
+    matches: list[dict[str, Any]] = []
+    if HAS_MEMORY and periastra_memory is not None:
+        try:
+            matches = periastra_memory.search_memory(ops_dir, query, top_k=3, allow_network=bool(state.get("allow_network", True)))
+        except Exception:
+            matches = []
+    block = "\n".join(f"- [{m['kind']} · {m['score']}] {m['title']} ({m['url']}): {m['content'][:220]}" for m in matches)
+    ms = int((time.perf_counter() - t0) * 1000)
+    trace = list(state.get("trace") or [])
+    top_label = matches[0]["title"][:70] if matches else "none"
+    trace.append({"node": "retrieve_portfolio_memory", "ms": ms, "hits": len(matches), "top_match": top_label})
+    return {"rag_matches": matches, "rag_context_block": block, "trace": trace}
 
 
 def _node_research_web_and_repo(state: ProspectAgentState) -> dict[str, Any]:
@@ -934,17 +1015,20 @@ def _node_draft_outreach(state: ProspectAgentState) -> dict[str, Any]:
     }.get(tone, "Keep strictly 65-95 words total.")
 
     revision_note = f"\n\nPREVIOUS CRITIC FEEDBACK TO FIX:\n{prior_fb}\n" if prior_fb else ""
+    rag_block = state.get("rag_context_block") or ""
+    rag_section = f"\nSEMANTICALLY MATCHED PORTFOLIO PROOFS & WINNING HOOKS (sqlite-vec):\n{rag_block}\n" if rag_block else ""
     prompt = (
         f"Target Contact: {state.get('contact_name') or 'Engineering Lead'} ({state.get('institution') or state.get('org')})\n"
         f"Thread / Paper / Issue: {state.get('title')}\n"
-        f"Live Researched Context:\n{state.get('web_research_notes') or state.get('summary')}\n\n"
+        f"Live Researched Context:\n{state.get('web_research_notes') or state.get('summary')}\n"
+        f"{rag_section}\n"
         f"EXACT VERIFIED PHYSICS RECEIPT TO CITE (do NOT alter this number):\n{state.get('physics_receipt_line')}\n"
         f"{revision_note}\n"
         f"Instructions:\n"
         f"- Start with: {greeting}\n"
         f"- {tone_guide}\n"
         "- Paragraph 1: One razor-specific technical observation grounded in the researched context above.\n"
-        "- Paragraph 2: Cite the exact verified physics receipt and URL above verbatim (plain text like 9.77e-15, ZERO LaTeX).\n"
+        "- Paragraph 2: Cite the most relevant verified portfolio proof or physics receipt and URL above verbatim (plain text like 9.77e-15, ZERO LaTeX).\n"
         f"- Paragraph 3: {cal_line}\n"
         "- Output ONLY the plain email body (NO Subject line, NO Best regards, NO signature)."
     )
@@ -1078,13 +1162,15 @@ def run_langgraph_prospect_agent(
     if HAS_LANGGRAPH and StateGraph is not None:
         graph = StateGraph(ProspectAgentState)
         graph.add_node("discover_contact", _node_discover_contact)
+        graph.add_node("retrieve_portfolio_memory", _node_retrieve_portfolio_memory)
         graph.add_node("research_web_and_repo", _node_research_web_and_repo)
         graph.add_node("verify_physics_receipt", _node_verify_physics_receipt)
         graph.add_node("draft_outreach", _node_draft_outreach)
         graph.add_node("critic_audit", _node_critic_audit)
 
         graph.set_entry_point("discover_contact")
-        graph.add_edge("discover_contact", "research_web_and_repo")
+        graph.add_edge("discover_contact", "retrieve_portfolio_memory")
+        graph.add_edge("retrieve_portfolio_memory", "research_web_and_repo")
         graph.add_edge("research_web_and_repo", "verify_physics_receipt")
         graph.add_edge("verify_physics_receipt", "draft_outreach")
         graph.add_edge("draft_outreach", "critic_audit")
@@ -1104,7 +1190,7 @@ def run_langgraph_prospect_agent(
         # Stdlib fallback for minimal CI environments without pip packages
         engine_name = "stdlib_state_machine"
         final_state = dict(init_state)
-        for fn in (_node_discover_contact, _node_research_web_and_repo, _node_verify_physics_receipt):
+        for fn in (_node_discover_contact, _node_retrieve_portfolio_memory, _node_research_web_and_repo, _node_verify_physics_receipt):
             final_state.update(fn(final_state))  # type: ignore[arg-type]
         for _ in range(2):
             final_state.update(_node_draft_outreach(final_state))  # type: ignore[arg-type]

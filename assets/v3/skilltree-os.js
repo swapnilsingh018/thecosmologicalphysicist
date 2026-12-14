@@ -280,9 +280,11 @@
               <div class="st-live-bar">
                 <div class="st-live-actions">
                   <button type="button" class="st-sm-btn is-primary" data-live-morning>Run Morning Page</button>
-                  <button type="button" class="st-sm-btn" data-live-all>Run All 42 (DAG)</button>
+                  <button type="button" class="st-sm-btn" data-live-radars>EU Grants + HN Radars</button>
                   <button type="button" class="st-sm-btn" data-live-discover>Find Emails &amp; MX</button>
+                  <button type="button" class="st-sm-btn" data-live-memory>Index RAG Memory</button>
                   <button type="button" class="st-sm-btn" data-live-cron><span class="st-dot ${(STATE.engines && STATE.engines.scheduler && STATE.engines.scheduler.enabled) ? 'connected' : 'plugin_ready'}"></span> Cron 08:30 CET</button>
+                  <button type="button" class="st-sm-btn" data-live-all>Run All 42 (DAG)</button>
                   <button type="button" class="st-sm-btn" data-live-llmkeys><span class="st-dot ${(STATE.llm && STATE.llm.llm_ready) ? 'connected' : 'plugin_ready'}"></span> AI &amp; Free SaaS Keys</button>
                   <button type="button" class="st-sm-btn" data-live-ask>Ask AI Strategist</button>
                   <button type="button" class="st-sm-btn" data-live-opp>+ Score Opportunity</button>
@@ -517,6 +519,26 @@
               setToast('Running arXiv .tar.gz + GitHub commits + OpenAlex/ORCID + dnspython MX sweep...');
               const r = await apiPost('/api/discover-contacts', { allow_network: true });
               if (r && r.result) setToast(`Contact/MX Engine: scanned ${r.result.scanned}, found ${r.result.found_new_emails} new emails (${r.result.mx_verified} MX-verified).`);
+            } catch (e) { setToast('Error: ' + e.message); }
+          };
+        }
+        const radBtn = q('[data-live-radars]');
+        if (radBtn) {
+          radBtn.onclick = async () => {
+            try {
+              setToast('Scanning EU Horizon/OpenAlex labs + EC SEDIA + HN Freelancer CTOs + MX verification...');
+              const r = await apiPost('/api/run-radars', { allow_network: true });
+              if (r && r.result) setToast(`High-Budget Radars: ${r.result.total_new_deals} new leads (${r.result.contact_enrichment.found_new_emails} new MX emails).`);
+            } catch (e) { setToast('Error: ' + e.message); }
+          };
+        }
+        const memBtn = q('[data-live-memory]');
+        if (memBtn) {
+          memBtn.onclick = async () => {
+            try {
+              setToast('Indexing all portfolio pages, workbench solvers, and winning hooks into sqlite-vec...');
+              const r = await apiPost('/api/index-memory', { allow_network: true });
+              if (r && r.result) setToast(`sqlite-vec Memory ready: ${r.result.total_docs} docs & ${r.result.winning_hooks} winning hooks (${r.result.backend}).`);
             } catch (e) { setToast('Error: ' + e.message); }
           };
         }
@@ -762,6 +784,7 @@
         const extLinks = [
           cur.url ? `<a class="st-link-inline" href="${esc(cur.url)}" target="_blank" rel="noopener">Source thread / issue ↗</a>` : '',
           cur.proof_url ? `<a class="st-link-inline" href="${esc(cur.proof_url)}" target="_blank" rel="noopener">Proof: ${esc(cur.proof_title || 'View solver')} ↗</a>` : '',
+          cur.pov_url ? `<a class="st-link-inline" style="color:#54ba91;font-weight:600" href="${esc(cur.pov_url)}" target="_blank" rel="noopener">Open 1-Page PoV Brief &amp; SOW ↗</a>` : '',
           cur.contact_role ? `<span class="st-panel-meta">Contact: ${esc(cur.contact_name || 'Engineer')} (${esc(cur.contact_role)})</span>` : ''
         ].filter(Boolean).join('');
 
@@ -775,7 +798,7 @@
               ${(traceObj.trace.nodes || []).map(n => `
                 <div class="st-trace-row">
                   <span class="st-trace-node">${esc(n.node)}</span>
-                  <span class="st-trace-detail">${esc(n.email ? 'email=' + n.email + ' (' + n.source + ', MX=' + n.mx_verified + ')' : n.provider ? n.provider + ' · ' + n.words + 'w' : n.feedback ? 'score ' + n.score + '/10 · ' + n.feedback : n.receipt ? n.receipt : (n.sources_count || 0) + ' web/page sources read')}</span>
+                  <span class="st-trace-detail">${esc(n.email ? 'email=' + n.email + ' (' + n.source + ', MX=' + n.mx_verified + ')' : n.top_match ? 'RAG match (' + n.hits + '): ' + n.top_match : n.provider ? n.provider + ' · ' + n.words + 'w' : n.feedback ? 'score ' + n.score + '/10 · ' + n.feedback : n.receipt ? n.receipt : (n.sources_count || 0) + ' web/page sources read')}</span>
                   <span class="st-trace-ms">${n.ms || 0}ms</span>
                 </div>
               `).join('')}
@@ -792,6 +815,7 @@
             </div>
             <div style="display:flex;gap:7px;flex-wrap:wrap">
               ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn is-primary" data-deep-research>Deep Research (LangGraph)</button>' : ''}
+              ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn" data-gen-pov>1-Page PoV SOW</button>' : ''}
               ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn" data-gmail-draft>Create Gmail Draft</button>' : ''}
               <button type="button" class="st-sm-btn ${liveApi && isOutreach ? '' : 'is-primary'}" data-copy-post>Copy Clean Text</button>
               ${liveApi
@@ -836,12 +860,25 @@
           if (deepBtn) {
             deepBtn.onclick = async () => {
               try {
-                setToast(`Running LangGraph 5-node research + contact/MX + critic loop on #${cur.id}...`);
+                setToast(`Running LangGraph 6-node RAG + research + contact/MX + critic loop on #${cur.id}...`);
                 const r = await apiPost('/api/deep-research', { id: cur.id, tone: 'short', allow_network: true });
                 if (r && r.result) {
                   setToast(`LangGraph (${r.result.engine}) complete in ${r.result.duration_ms}ms · Email: ${r.result.contact_email || 'n/a'} (MX=${r.result.mx_verified}) · Critic ${r.result.critic_score}/10.`);
                 }
               } catch (e) { setToast('LangGraph Research: ' + e.message); }
+            };
+          }
+          const povBtn = readerEl.querySelector('[data-gen-pov]');
+          if (povBtn) {
+            povBtn.onclick = async () => {
+              try {
+                setToast(`Generating custom 1-page PoV Technical Tear-Down & SOW for #${cur.id}...`);
+                const r = await apiPost('/api/generate-pov', { id: cur.id, allow_network: true });
+                if (r && r.result) {
+                  setToast(`Generated 1-Page PoV Brief (€${Number(r.result.pov_fee_eur || 0).toLocaleString()} fixed wedge). Opening...`);
+                  if (r.result.pov_url) window.open(r.result.pov_url, '_blank');
+                }
+              } catch (e) { setToast('PoV Brief: ' + e.message); }
             };
           }
           readerEl.querySelectorAll('[data-llm-tone]').forEach(btn => {
@@ -985,6 +1022,7 @@
                       </td>
                       <td>${o.proof_url ? `<a class="st-link-inline" href="${esc(o.proof_url)}" target="_blank" rel="noopener">${esc((o.proof_title || 'Proof').slice(0, 28))} ↗</a>` : '-'}</td>
                       <td style="white-space:nowrap">
+                        ${o.pov_url ? `<a class="st-link-inline" style="margin-right:8px;color:#54ba91" href="${esc(o.pov_url)}" target="_blank" rel="noopener">PoV ↗</a>` : ''}
                         ${o.url ? `<a class="st-link-inline" style="margin-right:8px" href="${esc(o.url)}" target="_blank" rel="noopener">Open ↗</a>` : ''}
                         <button type="button" class="st-sm-btn" data-open-opp="${o.id}">Compose</button>
                       </td>

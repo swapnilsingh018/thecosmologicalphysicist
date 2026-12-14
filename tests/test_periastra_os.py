@@ -493,6 +493,20 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             self.assertEqual(c_off, 200)
             self.assertFalse(r_off["result"]["enabled"])
 
+            # Verify v4 sqlite-vec portfolio RAG memory + 1-page PoV SOW generator + follow-up cadence APIs
+            c_mem, r_mem = periastra_os.dispatch_api_post(ops_dir, "/api/index-memory", {"allow_network": False})
+            self.assertEqual(c_mem, 200)
+            self.assertGreaterEqual(r_mem["result"]["total_docs"], 5)
+
+            c_pov, r_pov = periastra_os.dispatch_api_post(ops_dir, "/api/generate-pov", {"id": opp["id"], "allow_network": False})
+            self.assertEqual(c_pov, 200)
+            self.assertTrue(pathlib.Path(r_pov["result"]["pov_path"]).exists())
+            self.assertIn("/sows/pov_", r_pov["result"]["pov_url"])
+
+            c_pol, r_pol = periastra_os.dispatch_api_post(ops_dir, "/api/poll-replies", {})
+            self.assertEqual(c_pol, 200)
+            self.assertIn("followups", r_pol["result"])
+
 
 if __name__ == "__main__":
     unittest.main()

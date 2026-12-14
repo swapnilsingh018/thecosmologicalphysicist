@@ -612,10 +612,15 @@ def _replace_draft_body_in_file(path: pathlib.Path, new_body: str) -> None:
 def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
     import periastra_engines  # local module in tools/
     import periastra_llm  # local module in tools/
+    import periastra_proposals  # local module in tools/
     import periastra_workforce  # local module in tools/
 
+    periastra_proposals._ensure_pov_column(ops_dir)
     conn = periastra_engines.init_engine_db(ops_dir)
     opps = [dict(r) for r in conn.execute("SELECT * FROM opportunities ORDER BY id DESC").fetchall()]
+    for o in opps:
+        pp = str(o.get("pov_path") or "")
+        o["pov_url"] = f"/sows/{pathlib.Path(pp).name}" if (pp and pathlib.Path(pp).exists()) else ""
     leads = [dict(r) for r in conn.execute("SELECT * FROM leads ORDER BY id DESC").fetchall()]
     brands = [dict(r) for r in conn.execute("SELECT * FROM brand_queue ORDER BY id DESC").fetchall()]
     conn.close()
@@ -746,6 +751,7 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
                     "mx_verified": bool(o.get("mx_verified")),
                     "email_source": o.get("email_source") or "",
                     "last_critic_score": int(o.get("last_critic_score") or 0),
+                    "pov_url": o.get("pov_url") or "",
                     "latest_trace": periastra_engines.get_latest_trace(ops_dir, int(o["id"])),
                     "preview": preview,
                 }
@@ -1204,6 +1210,58 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
             )
             build_dashboard(ops_dir)
             return 200, {"ok": True, "result": cfg, "state": collect_os_state(ops_dir)}
+        if path == "/api/generate-pov":
+            import periastra_proposals
+
+            opp_id = int(body.get("id", 0))
+            allow_net = bool(body.get("allow_network", True))
+            if opp_id <= 0:
+                return 400, {"error": "Valid opportunity id is required"}
+            res = periastra_proposals.generate_pov_brief(ops_dir, opp_id, allow_network=allow_net)
+            append_agent_log(
+                ops_dir,
+                "pov-sow-architect",
+                "03-scoping-deals",
+                f"Generated 1-page PoV Brief & SOW for #{opp_id} ({res['org']}, €{res['pov_fee_eur']:,})",
+                status="waiting_for_you",
+                artifact_path=res["pov_path"],
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/run-radars":
+            import periastra_radars
+
+            allow_net = bool(body.get("allow_network", True))
+            res = periastra_radars.run_all_high_budget_radars(ops_dir, allow_network=allow_net)
+            append_agent_log(
+                ops_dir,
+                "high-budget-radars",
+                "01-signal-radar",
+                f"EU Consortia + HN CTO Radars: {res['total_new_deals']} new deals, {res['contact_enrichment']['found_new_emails']} new MX emails",
+                status="waiting_for_you" if res["total_new_deals"] > 0 else "done",
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/index-memory":
+            import periastra_memory
+
+            allow_net = bool(body.get("allow_network", True))
+            res = periastra_memory.index_portfolio_and_hooks(ops_dir, allow_network=allow_net)
+            append_agent_log(
+                ops_dir,
+                "sqlite-vec-memory",
+                "knowledge",
+                f"Indexed {res['total_docs']} portfolio proofs & {res['winning_hooks']} winning hooks ({res['backend']})",
+                status="done",
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/poll-replies":
+            import periastra_gmail
+
+            rep = periastra_gmail.poll_imap_replies_for_crm(ops_dir)
+            cad = periastra_gmail.check_followup_cadence(ops_dir)
+            return 200, {"ok": True, "result": {"imap": rep, "followups": cad}, "state": collect_os_state(ops_dir)}
         if path == "/api/llm-ask":
             import periastra_llm
 
@@ -1233,25 +1291,46 @@ _ACTIVE_SCHEDULERS: dict[str, Any] = {}
 
 def _get_or_create_scheduler(ops_dir: pathlib.Path) -> Any:
     import periastra_engines
+    import periastra_gmail
+    import periastra_memory
+    import periastra_radars
 
     key = str(ops_dir.resolve())
     if key not in _ACTIVE_SCHEDULERS:
         def _daily_job() -> str:
             r = run_morning_page(ops_dir, check_network_pypi=True)
-            c = periastra_engines.enrich_missing_contacts(ops_dir, allow_network=True, limit=6)
-            return f"Morning sweep complete: {r['brand_drafts']} drafts, {c['found_new_emails']} new MX contacts"
+            rad = periastra_radars.run_all_high_budget_radars(ops_dir, allow_network=True)
+            periastra_memory.index_portfolio_and_hooks(ops_dir, allow_network=True)
+            rep = periastra_gmail.poll_imap_replies_for_crm(ops_dir)
+            return f"Sweep complete: {r['brand_drafts']} drafts, {rad['total_new_deals']} new EU/HN leads, {rep.get('matched_replies', 0)} IMAP replies"
 
         _ACTIVE_SCHEDULERS[key] = periastra_engines.PeriastraScheduler(ops_dir, _daily_job)
     return _ACTIVE_SCHEDULERS[key]
 
 
-def create_dashboard_server(ops_dir: pathlib.Path, host: str = "127.0.0.1", port: int = 8787) -> ThreadingHTTPServer:
+def create_dashboard_server(ops_dir: pathlib.Path, host: str = "127.0.0.1", port: int = 8787, access_token: str = "") -> ThreadingHTTPServer:
     import periastra_dashboard  # local module in tools/
+    import periastra_llm
 
     bootstrap_skilltree(ops_dir, force=False)
     _get_or_create_scheduler(ops_dir)
+    req_token = (access_token or (periastra_llm.load_secrets(ops_dir).get("PERIASTRA_ACCESS_TOKEN", "") if host != "127.0.0.1" else "")).strip()
 
     class Handler(BaseHTTPRequestHandler):
+        def _check_auth(self) -> bool:
+            if not req_token:
+                return True
+            auth_h = self.headers.get("Authorization", "")
+            if auth_h == f"Bearer {req_token}":
+                return True
+            cookie_h = self.headers.get("Cookie", "")
+            if f"periastra_tok={req_token}" in cookie_h:
+                return True
+            if f"token={req_token}" in self.path:
+                return True
+            self._send_json(401, {"error": "Unauthorized — append ?token=<PERIASTRA_ACCESS_TOKEN> for remote/Tailscale access."})
+            return False
+
         def _send_json(self, code: int, payload: Any) -> None:
             raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
             self.send_response(code)
@@ -1261,12 +1340,14 @@ def create_dashboard_server(ops_dir: pathlib.Path, host: str = "127.0.0.1", port
             self.end_headers()
             self.wfile.write(raw)
 
-        def _send_html(self, code: int, html: str) -> None:
+        def _send_html(self, code: int, html: str, set_cookie: str = "") -> None:
             raw = html.encode("utf-8")
             self.send_response(code)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(raw)))
             self.send_header("Cache-Control", "no-store")
+            if set_cookie:
+                self.send_header("Set-Cookie", set_cookie)
             self.end_headers()
             self.wfile.write(raw)
 
@@ -1281,9 +1362,24 @@ def create_dashboard_server(ops_dir: pathlib.Path, host: str = "127.0.0.1", port
 
         def do_GET(self) -> None:  # noqa: N802
             path = self.path.split("?")[0]
+            if path == "/health":
+                self._send_json(200, {"ok": True, "node": detect_node_id()})
+                return
+            if not self._check_auth():
+                return
+            cookie_hdr = f"periastra_tok={req_token}; HttpOnly; SameSite=Strict; Path=/" if (req_token and f"token={req_token}" in self.path) else ""
             if path in ("/", "/index.html", "/dashboard.html"):
                 state = collect_os_state(ops_dir)
-                self._send_html(200, periastra_dashboard.render_dashboard_html(state))
+                self._send_html(200, periastra_dashboard.render_dashboard_html(state), set_cookie=cookie_hdr)
+                return
+            if path.startswith("/sows/") and path.endswith(".html"):
+                fname = pathlib.Path(path).name
+                sow_file = (ops_dir / "sows" / fname).resolve()
+                sow_root = (ops_dir / "sows").resolve()
+                if sow_root in sow_file.parents and sow_file.exists():
+                    self._send_html(200, sow_file.read_text(encoding="utf-8"))
+                    return
+                self._send_json(404, {"error": "PoV Brief not found"})
                 return
             if path == "/api/state":
                 self._send_json(200, collect_os_state(ops_dir))
@@ -1293,12 +1389,11 @@ def create_dashboard_server(ops_dir: pathlib.Path, host: str = "127.0.0.1", port
 
                 self._send_json(200, periastra_workforce.get_live_runtime_status())
                 return
-            if path == "/health":
-                self._send_json(200, {"ok": True, "node": detect_node_id()})
-                return
             self._send_json(404, {"error": "Not found"})
 
         def do_POST(self) -> None:  # noqa: N802
+            if not self._check_auth():
+                return
             path = self.path.split("?")[0]
             try:
                 body = self._read_json()

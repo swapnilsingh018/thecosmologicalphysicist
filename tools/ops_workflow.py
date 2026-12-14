@@ -315,7 +315,7 @@ def estimate_deal_value_eur(title: str, summary: str, kind: str = "consulting") 
 def is_contract_or_direct_lead(source: str, title: str, summary: str) -> bool:
     """Keep real freelance contracts, direct engineers, and Gmail/GitHub/arXiv leads; reject full-time onsite W2 job ads."""
     src = (source or "").lower()
-    direct_prefixes = ("github:", "arxiv:", "gmail:", "hn:", "kolabtree", "malt", "upwork", "direct", "targetaccount")
+    direct_prefixes = ("github:", "arxiv:", "gmail:", "hn:", "eu:", "ddgs:", "playwright:", "kolabtree", "malt", "upwork", "direct", "targetaccount")
     if any(src.startswith(p) for p in direct_prefixes):
         return True
     blob = f"{title} {summary}".lower()

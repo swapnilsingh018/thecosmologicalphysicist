@@ -46,6 +46,9 @@ SECRET_KEYS = (
     "HUNTER_API_KEY",
     "APOLLO_API_KEY",
     "CALCOM_URL",
+    "GMAIL_ADDRESS",
+    "GMAIL_APP_PASSWORD",
+    "PERIASTRA_ACCESS_TOKEN",
 )
 
 DEFAULT_MODELS = {
@@ -123,6 +126,14 @@ PROVIDER_CATALOG: list[dict[str, str]] = [
         "secret_key": "CALCOM_URL",
         "free_tier": "100% free unlimited bookings + webhooks",
         "signup_url": "https://app.cal.com",
+        "kind": "gtm",
+    },
+    {
+        "id": "gmail_imap",
+        "name": "Gmail Direct IMAP App Password (24/7 Drafts & Reply Watcher)",
+        "secret_key": "GMAIL_APP_PASSWORD",
+        "free_tier": "100% free · 16-char Google App Password enables direct [Gmail]/Drafts + 30m reply polling outside Antigravity",
+        "signup_url": "https://myaccount.google.com/apppasswords",
         "kind": "gtm",
     },
 ]
@@ -633,7 +644,7 @@ def create_real_gmail_draft(
 
     outbox = ops_dir / "outbox"
     outbox.mkdir(parents=True, exist_ok=True)
-    ts_slug = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d_%H%M%S")
+    ts_slug = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%d_%H%M%S_%f")
     body_file = outbox / f"gmail_draft_{ts_slug}.txt"
     body_file.write_text(body_clean + "\n", encoding="utf-8")
 
@@ -642,8 +653,6 @@ def create_real_gmail_draft(
         safe_subj = subject.replace("%", "%%") if os.name == "nt" else subject
         if reply_message_id:
             cmd = ["gmail", "mutate", "create-draft", "--message", reply_message_id, "--include-history", "--body-file", str(body_file)]
-            if to_email:
-                cmd.extend(["--to", to_email])
         else:
             cmd = ["gmail", "mutate", "create-draft", "--to", to_email, "--subject", safe_subj, "--body-file", str(body_file)]
         proc = subprocess.run(cmd, text=True, capture_output=True, timeout=20, check=False)
@@ -653,7 +662,23 @@ def create_real_gmail_draft(
             draft_id = m.group(1) if m else f"created_{ts_slug}"
             return {"ok": True, "mode": "gmail_live_draft", "draft_id": draft_id, "output": out_txt[:220], "body_file": str(body_file)}
 
-    # Graceful local fallback when local server runs outside Antigravity's OAuth bridge
+    # 2. Direct Gmail IMAP Drafts (works 24/7 outside Antigravity when GMAIL_APP_PASSWORD is set)
+    try:
+        import periastra_gmail
+        if periastra_gmail.get_imap_credentials(ops_dir)[1]:
+            imap_res = periastra_gmail.create_imap_gmail_draft(
+                ops_dir=ops_dir,
+                to_email=to_email,
+                subject=subject,
+                body_text=body_clean,
+                in_reply_to=reply_message_id,
+            )
+            if imap_res.get("ok"):
+                return {**imap_res, "body_file": str(body_file), "output": f"Appended directly to [Gmail]/Drafts ({imap_res['draft_id']})"}
+    except Exception:
+        pass
+
+    # 3. Graceful local fallback when neither Antigravity Gmail CLI nor IMAP App Password is set
     mailto = f"mailto:{urllib.parse.quote(to_email)}?subject={urllib.parse.quote(subject)}&body={urllib.parse.quote(body_clean)}"
     return {
         "ok": True,
