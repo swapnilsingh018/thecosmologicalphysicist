@@ -87,18 +87,17 @@
       } else {
         // Z-type: return flow accumulates from rack 0 -> N-1 leaving at rack N-1
         var accZ = 0;
-        var dpCum = new Float64Array(N);
-        for (var j2 = 0; j2 < N; j2++) {
+        var dpSegArr = new Float64Array(N);
+        for (var j2 = 0; j2 < N - 1; j2++) {
           accZ += qBranch[j2];
           var uZ = accZ / areaHdr;
           var reZ = (props.rho * uZ * dHdr) / props.mu;
           var fZ = darcyF(reZ, eps / dHdr);
-          var dpSegZ = (fZ * (p.pitchM / dHdr) + 0.18) * 0.5 * props.rho * uZ * uZ;
-          dpCum[j2] = (j2 > 0 ? dpCum[j2 - 1] : 0) + dpSegZ;
+          dpSegArr[j2] = (fZ * (p.pitchM / dHdr) + 0.18) * 0.5 * props.rho * uZ * uZ;
         }
-        var exitP = 110000.0;
-        for (var j3 = 0; j3 < N; j3++) {
-          pRet[j3] = exitP + (dpCum[N - 1] - dpCum[j3]);
+        pRet[N - 1] = 110000.0;
+        for (var j3 = N - 2; j3 >= 0; j3--) {
+          pRet[j3] = pRet[j3 + 1] + dpSegArr[j3];
         }
       }
 
@@ -131,7 +130,16 @@
     var maldistPct = ((maxF - minF) / p.flowRackLpm) * 100.0;
     var uHdrMax = qTotM3s / areaHdr;
     var reHdrMax = (props.rho * uHdrMax * dHdr) / props.mu;
-    var hdrDpKpa = (pSup[0] - pSup[N - 1] + (pRet[N - 1] - pRet[0])) / 1000.0;
+    var hdrDpPa = 0.0;
+    if (p.topo === "U") {
+      hdrDpPa = (pSup[0] - pSup[N - 1]) + (pRet[N - 1] - pRet[0]);
+    } else {
+      for (var k3 = 0; k3 < N; k3++) {
+        var pathLoss = (pSup[0] - pSup[k3]) + (pRet[k3] - pRet[N - 1]);
+        if (pathLoss > hdrDpPa) hdrDpPa = pathLoss;
+      }
+    }
+    var hdrDpKpa = hdrDpPa / 1000.0;
     var cduPumpDpKpa = p.dpRackNomKpa + Math.abs(hdrDpKpa);
     var pumpKw = ((cduPumpDpKpa * 1000.0) * qTotM3s) / (1000.0 * 0.72);
 
