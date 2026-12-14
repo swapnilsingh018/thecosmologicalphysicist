@@ -27,13 +27,13 @@
     var capAs = p.capAh * 3600.0;
 
     // Arrhenius SEI decomposition parameters (Hatchard et al., J. Electrochem. Soc. 2001)
-    var hSeiJ = 257.0 * (0.012); // J total SEI enthalpy in 21700 anode (~3.1 kJ? scaled realistic: ~1800 J)
-    hSeiJ = 1650.0;
+    var hSeiJ = 1650.0; // Total latent SEI exothermic enthalpy [J] scaled to 21700 cell
     var aSei = 1.667e15; // 1/s
     var eaOverR = 16240.0; // K (E_a = 1.35e5 J/mol)
 
-    var dt = 2.0; // 2 s fixed step
+    var dt = 0.05; // 0.05 s RK4 step keeps stiff Arrhenius SEI kinetics enthalpy-conserving
     var maxTsec = 3600;
+    var nSteps = Math.round(maxTsec / dt);
     var T = p.tAmb;
     var soc = p.soc0 / 100.0;
     var socTarget = p.soc1 / 100.0;
@@ -44,42 +44,60 @@
     var runawayTriggered = false;
     var series = [];
 
-    for (var s = 0; s <= maxTsec; s += dt) {
-      var charging = soc < socTarget && T < 150.0;
+    function deriv(stT, stSoc, stCsei) {
+      var charging = stSoc < socTarget && stT < 150.0;
       var cEff = charging ? p.cRate : 0.0;
       // Optional Periastra thermal derating controller keeps T <= 56 C
-      if (charging && p.derate && T > 48.0) {
-        cEff = p.cRate * Math.max(0.28, 1.0 - (T - 48.0) / 14.0);
+      if (charging && p.derate && stT > 48.0) {
+        cEff = p.cRate * Math.max(0.28, 1.0 - (stT - 48.0) / 14.0);
       }
       var I = cEff * p.capAh;
       // Temperature-dependent internal resistance R0(T) [Ohm]
-      var r0 = (p.r0mOhm * 1e-3) * Math.exp(1250.0 * (1.0 / (T + 273.15) - 1.0 / 298.15));
+      var r0 = (p.r0mOhm * 1e-3) * Math.exp(1250.0 * (1.0 / (stT + 273.15) - 1.0 / 298.15));
       var qJoule = I * I * r0;
-      var qCool = p.htc * areaM2 * (T - p.tAmb);
+      var qCool = p.htc * areaM2 * (stT - p.tAmb);
 
       // Arrhenius SEI + secondary exothermic cascade above 95 C
-      var tK = Math.max(250.0, T + 273.15);
-      var rateSei = aSei * Math.exp(-eaOverR / tK) * cSei;
+      var tK = Math.max(250.0, stT + 273.15);
+      var rateSei = aSei * Math.exp(-eaOverR / tK) * Math.max(0.0, stCsei);
       var qSei = hSeiJ * rateSei;
-      var qCascade = T > 95.0 ? 22.0 * Math.exp(Math.min(5.0, (T - 95.0) / 14.0)) : 0.0;
-      var dTdt = (qJoule + qSei + qCascade - qCool) / (massKg * cpJkgK);
-      var dTmin = dTdt * 60.0;
+      var qCascade = stT > 95.0 ? 22.0 * Math.exp(Math.min(5.0, (stT - 95.0) / 14.0)) : 0.0;
+      return {
+        dT: (qJoule + qSei + qCascade - qCool) / (massKg * cpJkgK),
+        dSoc: charging ? I / capAs : 0.0,
+        dC: -rateSei,
+        cEff: cEff,
+        qW: qJoule + qSei + qCascade
+      };
+    }
 
-      if (s % 10 === 0 || T > 95.0) {
-        series.push({ tMin: s / 60.0, T: T, soc: soc * 100.0, cEff: cEff, qW: qJoule + qSei + qCascade });
+    for (var k = 0; k <= nSteps; k++) {
+      var s = k * dt;
+      var k1 = deriv(T, soc, cSei);
+      var dTmin = k1.dT * 60.0;
+
+      if (k % 200 === 0 || (T > 95.0 && k % 20 === 0)) {
+        series.push({ tMin: s / 60.0, T: T, soc: soc * 100.0, cEff: k1.cEff, qW: k1.qW });
       }
       if (T > peakT) peakT = T;
       if (dTmin > maxRateCmin) maxRateCmin = dTmin;
       if (T >= 115.0 || dTmin >= 12.0) runawayTriggered = true;
+      if (chargeTimeMin === null && soc >= socTarget) chargeTimeMin = s / 60.0;
 
-      T = Math.min(260.0, T + dTdt * dt);
-      cSei = Math.max(0.0, cSei - rateSei * dt);
-      if (charging) {
-        soc = Math.min(1.0, soc + (I * dt) / capAs);
-        if (soc >= socTarget && chargeTimeMin === null) chargeTimeMin = s / 60.0;
+      if ((chargeTimeMin !== null && (s / 60.0) > chargeTimeMin + 6.0 && T < 85.0) || T >= 255.0 || k === nSteps) {
+        if (T > 95.0 && (k % 20 !== 0)) {
+          series.push({ tMin: s / 60.0, T: T, soc: soc * 100.0, cEff: k1.cEff, qW: k1.qW });
+        }
+        break;
       }
-      if (chargeTimeMin !== null && (s / 60.0) > chargeTimeMin + 6.0 && T < 85.0) break;
-      if (T >= 255.0) break;
+
+      var k2 = deriv(T + 0.5 * dt * k1.dT, soc + 0.5 * dt * k1.dSoc, cSei + 0.5 * dt * k1.dC);
+      var k3 = deriv(T + 0.5 * dt * k2.dT, soc + 0.5 * dt * k2.dSoc, cSei + 0.5 * dt * k2.dC);
+      var k4 = deriv(T + dt * k3.dT, soc + dt * k3.dSoc, cSei + dt * k3.dC);
+
+      T = Math.min(260.0, T + (dt / 6.0) * (k1.dT + 2 * k2.dT + 2 * k3.dT + k4.dT));
+      soc = Math.min(1.0, soc + (dt / 6.0) * (k1.dSoc + 2 * k2.dSoc + 2 * k3.dSoc + k4.dSoc));
+      cSei = Math.max(0.0, cSei + (dt / 6.0) * (k1.dC + 2 * k2.dC + 2 * k3.dC + k4.dC));
     }
 
     return {
