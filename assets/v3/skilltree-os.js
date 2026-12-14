@@ -280,25 +280,24 @@
             ${liveApi ? `
               <div class="st-live-bar">
                 <div class="st-live-actions">
-                  <button type="button" class="st-sm-btn is-primary" data-live-morning>Run Morning Page</button>
-                  <button type="button" class="st-sm-btn" data-live-radars>EU Grants + HN Radars</button>
+                  <button type="button" class="st-sm-btn is-send" data-live-daily-refresh title="Prune reviewed/deleted/stale leads, discover fresh opportunities & verify MX emails">Daily Refresh</button>
+                  <button type="button" class="st-sm-btn is-primary" data-live-ask>Autonomous CEO</button>
                   <button type="button" class="st-sm-btn" data-live-discover>Find Emails &amp; MX</button>
-                  <button type="button" class="st-sm-btn" data-live-memory>Index RAG Memory</button>
-                  <button type="button" class="st-sm-btn" data-live-cron><span class="st-dot ${(STATE.engines && STATE.engines.scheduler && STATE.engines.scheduler.enabled) ? 'connected' : 'plugin_ready'}"></span> Cron 08:30 CET</button>
-                  <button type="button" class="st-sm-btn" data-live-all>Run All 42 (DAG)</button>
-                  <button type="button" class="st-sm-btn" data-live-llmkeys><span class="st-dot ${(STATE.llm && STATE.llm.llm_ready) ? 'connected' : 'plugin_ready'}"></span> AI &amp; Free SaaS Keys</button>
-                  <button type="button" class="st-sm-btn" data-live-ask>Ask AI Strategist</button>
-                  <button type="button" class="st-sm-btn" data-live-opp>+ Score Opportunity</button>
+                  <button type="button" class="st-sm-btn" data-live-llmkeys><span class="st-dot ${(STATE.gmail_status && STATE.gmail_status.smtp_ready) ? 'connected' : 'plugin_ready'}"></span> ${(STATE.gmail_status && STATE.gmail_status.smtp_ready) ? 'Gmail SMTP Live' : 'Gmail &amp; Keys'}</button>
+                  <span class="st-live-sep"></span>
+                  <button type="button" class="st-sm-btn" data-live-all>Run All 42</button>
+                  <button type="button" class="st-sm-btn" data-live-cron><span class="st-dot ${(STATE.engines && STATE.engines.scheduler && STATE.engines.scheduler.enabled) ? 'connected' : 'plugin_ready'}"></span> Cron 08:30</button>
+                  <button type="button" class="st-sm-btn" data-live-opp>+ Score Opp</button>
                   <button type="button" class="st-sm-btn" data-live-hours>+ Log Hours</button>
-                  <label class="st-net-toggle" title="Query live free ATS, HN, GitHub, arXiv, DDGS, INSPIRE-HEP, PyPI, Gmail, and LLM APIs">
+                  <label class="st-net-toggle" title="Query live freelance platforms, ATS boards, Gmail, and free LLM APIs">
                     <input type="checkbox" data-live-net ${allowNetwork ? 'checked' : ''}> Live APIs
                   </label>
-                  <button type="button" class="st-sm-btn" data-live-refresh>Refresh</button>
+                  <button type="button" class="st-sm-btn" data-live-refresh>Sync</button>
                 </div>
                 <span class="st-toast" data-st-toast>${(() => {
-                  const eng = (STATE.engines && STATE.engines.engines || []).filter(e => e.active).map(e => `${e.id} ${e.version}`).join(' · ');
                   const llm = (STATE.llm && STATE.llm.llm_ready) ? STATE.llm.active_llms.join(' -> ') : 'no key';
-                  return `Real engines active: ${eng || 'stdlib'} | LLM: ${llm}`;
+                  const gm = (STATE.gmail_status && STATE.gmail_status.smtp_ready) ? 'Gmail SMTP ready' : 'Gmail 1-click compose';
+                  return `${gm} | LLM: ${llm}`;
                 })()}</span>
               </div>
               <div class="st-progress-wrap" data-st-progwrap><div class="st-progress-bar" data-st-progbar></div></div>
@@ -375,9 +374,12 @@
             <div class="st-view" data-view="brief" ${activeTab !== 'brief' ? 'hidden' : ''}>
               <div class="st-panel">
                 <div class="st-panel-head">
-                  <h3 class="st-panel-title">Morning Review Queue · Ready-to-Send Drafts</h3>
+                  <div>
+                    <h3 class="st-panel-title">Executive Outreach &amp; Review Studio</h3>
+                    <span class="st-panel-meta">${liveApi ? 'Review verified MX emails, submit straight to Gmail, or delete permanently (tombstoned from daily refresh) · Keys J/K to navigate' : 'Review clean drafts and copy into Gmail or LinkedIn'}</span>
+                  </div>
                   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-                    <span class="st-panel-meta">${liveApi ? 'Inline edit, live LLM rewrite, promote to lead, or approve directly' : 'Copy clean draft text straight into LinkedIn or Gmail'}</span>
+                    ${liveApi ? '<button type="button" class="st-sm-btn" data-brief-daily-refresh>Refresh Leads + Emails</button>' : ''}
                     ${liveApi ? '<button type="button" class="st-sm-btn is-primary" data-brief-llm-all>Rewrite All with Real LLM</button>' : ''}
                   </div>
                 </div>
@@ -508,9 +510,27 @@
       if (liveApi) {
         const netBox = q('[data-live-net]');
         if (netBox) netBox.onchange = () => { allowNetwork = netBox.checked; };
-        q('[data-live-morning]').onclick = async () => {
-          try { await apiPost('/api/morning', { check_pypi: allowNetwork }); setToast('Morning Page completed.'); } catch (e) { setToast('Error: ' + e.message); }
+        const runDailyRefresh = async () => {
+          try {
+            setToast('Running Daily Refresh Protocol: pruning reviewed/stale leads, scanning fresh gigs & verifying MX emails...');
+            const r = await apiPost('/api/daily-refresh', { wave: 'auto', allow_network: allowNetwork, max_age_days: 7 });
+            if (r && r.result) {
+              const pr = r.result.pruned || {};
+              const em = r.result.contact_enrichment || {};
+              setToast(`Daily Refresh (Wave ${r.result.wave}): pruned ${pr.total_pruned || 0} stale/reviewed, +${r.result.total_new_deals || 0} fresh leads, +${em.found_new_emails || 0} emails (${em.mx_verified || 0} MX ✓).`);
+            }
+          } catch (e) { setToast('Daily Refresh Error: ' + e.message); }
         };
+        const dailyBtn = q('[data-live-daily-refresh]');
+        if (dailyBtn) dailyBtn.onclick = runDailyRefresh;
+        const briefDailyBtn = q('[data-brief-daily-refresh]');
+        if (briefDailyBtn) briefDailyBtn.onclick = runDailyRefresh;
+        const morningBtn = q('[data-live-morning]');
+        if (morningBtn) {
+          morningBtn.onclick = async () => {
+            try { await apiPost('/api/morning', { check_pypi: allowNetwork }); setToast('Morning Page completed.'); } catch (e) { setToast('Error: ' + e.message); }
+          };
+        }
         q('[data-live-all]').onclick = async () => {
           try {
             const r = await apiPost('/api/run-workforce', { allow_network: allowNetwork });
@@ -521,9 +541,9 @@
         if (discBtn) {
           discBtn.onclick = async () => {
             try {
-              setToast('Running arXiv .tar.gz + GitHub commits + OpenAlex/ORCID + dnspython MX sweep...');
-              const r = await apiPost('/api/discover-contacts', { allow_network: true });
-              if (r && r.result) setToast(`Contact/MX Engine: scanned ${r.result.scanned}, found ${r.result.found_new_emails} new emails (${r.result.mx_verified} MX-verified).`);
+              setToast('Auto-discovering hiring/startup emails (inline, live job page, DDGS domain, MX check)...');
+              const r = await apiPost('/api/find-email', { allow_network: true, limit: 15 });
+              if (r && r.result) setToast(`Email Discovery: checked ${r.result.scanned || 0} leads, found ${r.result.found || 0} emails (${r.result.mx_verified || 0} MX ✓).`);
             } catch (e) { setToast('Error: ' + e.message); }
           };
         }
@@ -736,68 +756,134 @@
         </div>
       `).join('');
 
+      function classifyQueueItem(item) {
+        if (item.table === 'brand_queue') return { id: 'brand_queue', label: 'Authority Post', cls: '' };
+        if (item.table === 'leads') return { id: 'leads', label: 'Client Lead', cls: 'is-warm' };
+        const m = `${item.meta || ''} ${item.title || ''}`.toLowerCase();
+        if (m.includes('gmail') || m.includes('warm') || m.includes('upwork') || m.includes('singularity') || m.includes('micro1')) {
+          return { id: 'warm', label: 'Warm Reply', cls: 'is-warm' };
+        }
+        if (m.includes('freelancer') || m.includes('seeking freelancer') || m.includes('kolabtree') || m.includes('contract')) {
+          return { id: 'freelance', label: 'Paid Freelance', cls: 'is-freelance' };
+        }
+        return { id: 'startup', label: 'Startup Role', cls: 'is-startup' };
+      }
+
+      let pendingConfirmKey = '';
+
       function renderBriefView() {
         const chipsEl = q('[data-brief-chips]');
         const listEl = q('[data-brief-list]');
         const readerEl = q('[data-brief-reader]');
         const allItems = STATE.pending_approvals || [];
-        const counts = {
-          all: allItems.length,
-          opportunities: allItems.filter(x => x.table === 'opportunities').length,
-          brand_queue: allItems.filter(x => x.table === 'brand_queue').length,
-          leads: allItems.filter(x => x.table === 'leads').length
+        const matchChip = (item, chip) => {
+          if (chip === 'all') return true;
+          if (chip === 'has_email') return item.table === 'opportunities' && Boolean((item.contact_email || '').trim());
+          if (chip === 'opportunities') return item.table === 'opportunities';
+          if (chip === 'brand_queue') return item.table === 'brand_queue';
+          const cat = classifyQueueItem(item).id;
+          return cat === chip;
         };
+        const chipDefs = [
+          ['all', 'All'],
+          ['has_email', 'Has Email (MX✓)'],
+          ['warm', 'Warm Replies'],
+          ['freelance', 'Paid Freelance'],
+          ['startup', 'Startup Roles'],
+          ['brand_queue', 'Authority Posts']
+        ];
         if (chipsEl) {
-          chipsEl.innerHTML = [
-            ['all', `All (${counts.all})`],
-            ['opportunities', `Direct Outreach (${counts.opportunities})`],
-            ['brand_queue', `Authority Posts (${counts.brand_queue})`],
-            ['leads', `Client Leads (${counts.leads})`]
-          ].map(([k, lbl]) => `<button type="button" class="st-filter-btn ${briefKindFilter === k ? 'is-active' : ''}" data-bchip="${k}">${esc(lbl)}</button>`).join('');
+          chipsEl.innerHTML = chipDefs
+            .map(([k, lbl]) => {
+              const cnt = allItems.filter(x => matchChip(x, k)).length;
+              return `<button type="button" class="st-filter-btn ${briefKindFilter === k ? 'is-active' : ''}" data-bchip="${k}">${esc(lbl)} (${cnt})</button>`;
+            })
+            .join('');
           chipsEl.onclick = e => {
             const b = e.target.closest('[data-bchip]');
             if (!b) return;
             briefKindFilter = b.dataset.bchip;
             selectedQueueIdx = 0;
+            pendingConfirmKey = '';
             renderBriefView();
           };
         }
 
-        const filtered = briefKindFilter === 'all' ? allItems : allItems.filter(x => x.table === briefKindFilter);
+        const filtered = allItems.filter(x => matchChip(x, briefKindFilter));
         listEl.innerHTML = '';
         if (!filtered.length) {
-          listEl.innerHTML = '<div class="st-kpi-sub" style="padding:10px">No drafts waiting in this category.</div>';
-          readerEl.innerHTML = '<div class="st-kpi-sub">All caught up.</div>';
+          listEl.innerHTML = '<div class="st-kpi-sub" style="padding:14px">No drafts waiting in this category. Click <strong>Daily Refresh</strong> above to discover fresh opportunities.</div>';
+          readerEl.innerHTML = '<div class="st-kpi-sub" style="padding:18px">Inbox zero for this filter. All reviewed or deleted items stay permanently muted during daily refreshes.</div>';
           return;
         }
         if (selectedQueueIdx >= filtered.length) selectedQueueIdx = 0;
 
         filtered.forEach((item, idx) => {
           const key = `${item.table}:${item.id}`;
+          const cat = classifyQueueItem(item);
+          const wrap = document.createElement('div');
+          wrap.className = 'st-list-card-wrap' + (idx === selectedQueueIdx ? ' is-selected' : '') + (reviewedKeys.has(key) ? ' is-checked' : '');
+
           const card = document.createElement('button');
           card.type = 'button';
-          card.className = 'st-list-card' + (idx === selectedQueueIdx ? ' is-selected' : '') + (reviewedKeys.has(key) ? ' is-checked' : '');
-          const who = item.contact_name ? `${item.contact_name} · ` : '';
+          card.className = 'st-list-card';
+          const emailPill = item.contact_email
+            ? `<span class="st-cat-pill is-mx">${item.mx_verified ? 'MX ✓' : 'Email'}</span>`
+            : '';
           const stageTag = item.gmail_draft_id ? ' · Gmail draft' : '';
-          card.innerHTML = `<strong>${esc(who)}${esc(item.title)}</strong><span>${esc(item.meta)}${stageTag}</span>`;
-          card.onclick = () => { selectedQueueIdx = idx; renderBriefView(); };
-          listEl.appendChild(card);
+          const subEmail = item.contact_email ? ` · ${item.contact_email}` : '';
+          card.innerHTML = `
+            <div class="st-list-card-top">
+              <span class="st-cat-pill ${cat.cls}">${esc(cat.label)}</span>
+              ${emailPill}
+            </div>
+            <strong>${esc(item.title)}</strong>
+            <span class="st-list-meta">${esc(item.meta)}${esc(subEmail)}${stageTag}</span>
+          `;
+          card.onclick = () => { selectedQueueIdx = idx; pendingConfirmKey = ''; renderBriefView(); };
+          wrap.appendChild(card);
+
+          if (liveApi) {
+            const del = document.createElement('button');
+            del.type = 'button';
+            del.className = 'st-card-del';
+            del.title = 'Delete forever (tombstone so daily refresh never brings it back)';
+            del.setAttribute('aria-label', 'Delete lead permanently');
+            del.textContent = '✕';
+            del.onclick = async e => {
+              e.stopPropagation();
+              try {
+                if (item.table === 'opportunities') {
+                  await apiPost('/api/delete-opportunity', { id: item.id, reason: 'deleted_from_queue' });
+                } else {
+                  await apiPost('/api/decision', { table: item.table, id: item.id, decision: 'rejected' });
+                }
+                setToast(`Deleted #${item.id} permanently (muted from future daily refreshes).`);
+              } catch (err) { setToast('Delete failed: ' + err.message); }
+            };
+            wrap.appendChild(del);
+          }
+          listEl.appendChild(wrap);
         });
 
         const cur = filtered[selectedQueueIdx];
         const key = `${cur.table}:${cur.id}`;
+        const cat = classifyQueueItem(cur);
         const cleanBody = (cur.draft_body || extractPostCopy(cur.preview) || '').trim();
         const wordCount = cleanBody ? cleanBody.split(/\s+/).length : 0;
         const violCount = (cur.style_violations || []).length;
         const isOutreach = cur.table === 'opportunities';
+        const gm = STATE.gmail_status || { address: 'swapnilsingh.ph@gmail.com', smtp_ready: false };
         const extLinks = [
-          cur.url ? `<a class="st-link-inline" href="${esc(cur.url)}" target="_blank" rel="noopener">Source thread / issue ↗</a>` : '',
-          cur.proof_url ? `<a class="st-link-inline" href="${esc(cur.proof_url)}" target="_blank" rel="noopener">Proof: ${esc(cur.proof_title || 'View solver')} ↗</a>` : '',
-          cur.pov_url ? `<a class="st-link-inline" style="color:#54ba91;font-weight:600" href="${esc(cur.pov_url)}" target="_blank" rel="noopener">Open 1-Page PoV Brief &amp; SOW ↗</a>` : '',
-          cur.contact_role ? `<span class="st-panel-meta">Contact: ${esc(cur.contact_name || 'Engineer')} (${esc(cur.contact_role)})</span>` : ''
+          cur.url ? `<a class="st-link-inline" href="${esc(cur.url)}" target="_blank" rel="noopener">Open Original Listing ↗</a>` : '',
+          cur.proof_url ? `<a class="st-link-inline" href="${esc(cur.proof_url)}" target="_blank" rel="noopener">Matched Proof: ${esc(cur.proof_title || 'View solver')} ↗</a>` : '',
+          cur.pov_url ? `<a class="st-link-inline" style="color:#54ba91;font-weight:600" href="${esc(cur.pov_url)}" target="_blank" rel="noopener">Open 1-Page PoV SOW ↗</a>` : '',
+          cur.contact_role ? `<span class="st-panel-meta">Contact: ${esc(cur.contact_name || 'Hiring Team')} (${esc(cur.contact_role)})</span>` : ''
         ].filter(Boolean).join('');
 
-        const mxBadge = cur.mx_verified ? ' <span class="st-badge st-b-done">MX ✓</span>' : '';
+        const mxBadge = cur.mx_verified
+          ? ' <span class="st-cat-pill is-mx">MX ✓ verified</span>'
+          : (cur.contact_email ? ' <span class="st-cat-pill">unverified</span>' : '');
         const criticBadge = cur.last_critic_score ? ` · <span class="st-badge st-b-done">Critic ${cur.last_critic_score}/10</span>` : '';
         const traceObj = cur.latest_trace || null;
         const traceHtml = traceObj && traceObj.trace ? `
@@ -816,31 +902,58 @@
           </details>
         ` : '';
 
-        readerEl.innerHTML = `
-          <div class="st-reader-head">
-            <div>
-              <h3>${esc(cur.title)}</h3>
-              <span class="st-panel-meta">${esc(cur.meta)} · ${wordCount} words · <span class="st-badge ${violCount ? 'st-b-waiting_for_you' : 'st-b-done'}">${violCount ? violCount + ' style warnings' : '0 style issues'}</span>${criticBadge}</span>
+        const gmailBarHtml = (liveApi && isOutreach) ? `
+          <div class="st-gmail-bar ${gm.smtp_ready ? '' : 'is-web'}">
+            <div class="st-gmail-bar-left">
+              <span class="st-dot ${gm.smtp_ready ? 'connected' : 'plugin_ready'}"></span>
+              <span><strong>From:</strong> ${esc(gm.address || 'swapnilsingh.ph@gmail.com')} · ${gm.smtp_ready ? 'Direct Gmail SMTP Active (instant send from console)' : '1-Click Gmail Web Compose Ready (zero copy-paste)'}</span>
             </div>
-            <div style="display:flex;gap:7px;flex-wrap:wrap">
-              ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn is-primary" data-auto-bid>Auto-Bid Agent (Tools)</button>' : ''}
-              ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn" data-deep-research>Deep Research</button>' : ''}
-              ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn" data-gen-pov>1-Page PoV SOW</button>' : ''}
-              ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn" data-gmail-draft>Create Gmail Draft</button>' : ''}
-              <button type="button" class="st-sm-btn ${liveApi && isOutreach ? '' : 'is-primary'}" data-copy-post>Copy Clean Text</button>
-              ${liveApi
-                ? (isOutreach ? '<button type="button" class="st-sm-btn" data-promote-lead>Promote to SOW</button>' : '') +
-                  '<button type="button" class="st-sm-btn" data-live-app>Mark Approved</button><button type="button" class="st-sm-btn is-danger" data-live-rej>Archive</button>'
-                : `<button type="button" class="st-sm-btn" data-copy-cmd>Copy approve CLI</button><button type="button" class="st-sm-btn" data-mark-rev>${reviewedKeys.has(key) ? 'Unmark reviewed' : 'Mark reviewed'}</button>`}
+            ${gm.smtp_ready ? '' : '<button type="button" class="st-sm-btn" data-open-gmail-setup>Link App Password for Silent Send</button>'}
+          </div>
+        ` : '';
+
+        const confirmBarHtml = (liveApi && isOutreach && pendingConfirmKey === key) ? `
+          <div class="st-confirm-bar">
+            <span>${gm.smtp_ready ? 'Send this email directly from ' + esc(gm.address) + ' now?' : 'Open pre-filled Gmail Compose for this recipient and mark lead as Sent?'}</span>
+            <div style="display:flex;gap:7px">
+              <button type="button" class="st-sm-btn is-send" data-confirm-send>Confirm &amp; Submit</button>
+              <button type="button" class="st-sm-btn" data-cancel-send>Cancel</button>
             </div>
           </div>
+        ` : '';
+
+        readerEl.innerHTML = `
+          ${gmailBarHtml}
+          <div class="st-reader-head">
+            <div>
+              <div style="display:flex;align-items:center;gap:7px;margin-bottom:5px;flex-wrap:wrap">
+                <span class="st-cat-pill ${cat.cls}">${esc(cat.label)}</span>
+                <span class="st-badge ${violCount ? 'st-b-waiting_for_you' : 'st-b-done'}">${violCount ? violCount + ' style warnings' : '0 style issues'}</span>
+                <span class="st-panel-meta">${wordCount} words${criticBadge}</span>
+              </div>
+              <h3>${esc(cur.title)}</h3>
+              <span class="st-panel-meta">${esc(cur.meta)}</span>
+            </div>
+            <div class="st-reader-actions">
+              ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn is-send" data-send-gmail>Send via Gmail</button>' : ''}
+              ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn is-primary" data-auto-bid>Auto-Bid Agent</button>' : ''}
+              ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn" data-gen-pov>1-Page PoV SOW</button>' : ''}
+              ${liveApi
+                ? '<button type="button" class="st-sm-btn" data-live-app>Mark Reviewed</button><button type="button" class="st-sm-btn is-danger" data-live-del>Delete Forever</button>'
+                : `<button type="button" class="st-sm-btn is-primary" data-copy-post>Copy Clean Text</button><button type="button" class="st-sm-btn" data-copy-cmd>Copy approve CLI</button><button type="button" class="st-sm-btn" data-mark-rev>${reviewedKeys.has(key) ? 'Unmark reviewed' : 'Mark reviewed'}</button>`}
+            </div>
+          </div>
+          ${confirmBarHtml}
           ${extLinks ? `<div class="st-ext-links">${extLinks}</div>` : ''}
           ${isOutreach ? `
             <div class="st-compose-fields">
-              <label class="st-compose-field"><span>To (Decision-Maker Email)${mxBadge}${cur.email_source ? ' · ' + esc(cur.email_source) : ''}</span>
-                <input type="email" data-cmp-to value="${esc(cur.contact_email || '')}" placeholder="Click Deep Research (LangGraph) to auto-discover & MX verify..." ${liveApi ? '' : 'readonly'}>
+              <label class="st-compose-field"><span>To (Verified Hiring / Contact Email)${mxBadge}${cur.email_source ? ' · ' + esc(cur.email_source) : ''}</span>
+                <div class="st-email-row">
+                  <input type="email" data-cmp-to value="${esc(cur.contact_email || '')}" placeholder="Click Find Email to auto-discover & MX verify..." ${liveApi ? '' : 'readonly'}>
+                  ${liveApi ? '<button type="button" class="st-sm-btn" data-find-email>Find Email</button>' : ''}
+                </div>
               </label>
-              <label class="st-compose-field">Subject
+              <label class="st-compose-field"><span>Subject Line</span>
                 <input type="text" data-cmp-subj value="${esc(cur.subject || cur.title)}" ${liveApi ? '' : 'readonly'}>
               </label>
             </div>
@@ -849,23 +962,97 @@
           ${liveApi ? `
             <div class="st-compose-meta-bar">
               <div class="st-tone-group">
-                <span class="st-panel-meta">LLM Rewrite:</span>
+                <span class="st-panel-meta">AI Polish:</span>
                 ${isOutreach ? `
                   <button type="button" class="st-sm-btn" data-llm-tone="short">Short (75w)</button>
                   <button type="button" class="st-sm-btn" data-llm-tone="deep">Technical (120w)</button>
                   <button type="button" class="st-sm-btn" data-llm-tone="wedge">Paid PoV Wedge</button>
+                  <button type="button" class="st-sm-btn" data-deep-research>Deep Research</button>
                 ` : '<button type="button" class="st-sm-btn" data-llm-tone="short">Rewrite Post (LLM)</button>'}
               </div>
-              <button type="button" class="st-sm-btn" data-save-draft>Save Edits</button>
+              <div class="st-tone-group">
+                ${isOutreach ? '<button type="button" class="st-sm-btn" data-gmail-draft>Save Gmail Draft</button>' : ''}
+                ${isOutreach ? '<button type="button" class="st-sm-btn" data-promote-lead>Promote to SOW</button>' : ''}
+                <button type="button" class="st-sm-btn" data-copy-post>Copy Text</button>
+                <button type="button" class="st-sm-btn is-primary" data-save-draft>Save Edits</button>
+              </div>
             </div>
           ` : ''}
           ${traceHtml}
         `;
-        readerEl.querySelector('[data-copy-post]').onclick = async e => {
-          const txt = (readerEl.querySelector('[data-cmp-body]') || {}).value || cleanBody;
-          try { await navigator.clipboard.writeText(txt); e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = 'Copy Clean Text'; }, 1400); } catch {}
-        };
+
+        const copyBtn = readerEl.querySelector('[data-copy-post]');
+        if (copyBtn) {
+          copyBtn.onclick = async e => {
+            const txt = (readerEl.querySelector('[data-cmp-body]') || {}).value || cleanBody;
+            try { await navigator.clipboard.writeText(txt); e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = liveApi ? 'Copy Text' : 'Copy Clean Text'; }, 1400); } catch {}
+          };
+        }
         if (liveApi) {
+          const setupBtn = readerEl.querySelector('[data-open-gmail-setup]');
+          if (setupBtn) setupBtn.onclick = () => q('[data-live-llmkeys]')?.click();
+
+          const sendBtn = readerEl.querySelector('[data-send-gmail]');
+          if (sendBtn) {
+            sendBtn.onclick = () => {
+              const toEmail = ((readerEl.querySelector('[data-cmp-to]') || {}).value || '').trim();
+              if (!toEmail || !toEmail.includes('@')) {
+                setToast('No recipient email yet — click Find Email first or type the contact address.');
+                readerEl.querySelector('[data-cmp-to]')?.focus();
+                return;
+              }
+              pendingConfirmKey = key;
+              renderBriefView();
+            };
+          }
+          const cancelSendBtn = readerEl.querySelector('[data-cancel-send]');
+          if (cancelSendBtn) {
+            cancelSendBtn.onclick = () => { pendingConfirmKey = ''; renderBriefView(); };
+          }
+          const confirmSendBtn = readerEl.querySelector('[data-confirm-send]');
+          if (confirmSendBtn) {
+            confirmSendBtn.onclick = async () => {
+              const toEmail = ((readerEl.querySelector('[data-cmp-to]') || {}).value || '').trim();
+              const subj = ((readerEl.querySelector('[data-cmp-subj]') || {}).value || cur.title).trim();
+              const bodyTxt = (readerEl.querySelector('[data-cmp-body]') || {}).value || cleanBody;
+              pendingConfirmKey = '';
+              try {
+                setToast(`Submitting email to ${toEmail}...`);
+                const r = await apiPost('/api/send-email', {
+                  id: cur.id,
+                  to_email: toEmail,
+                  subject: subj,
+                  body: bodyTxt,
+                  confirm: true
+                });
+                if (r && r.result) {
+                  if (r.result.mode === 'gmail_smtp_sent') {
+                    setToast(`Sent directly via Gmail (${r.result.from} → ${r.result.to}) and archived from queue.`);
+                  } else {
+                    setToast(`Opened 1-click Gmail Compose for ${r.result.to} and marked lead as Sent.`);
+                    if (r.result.gmail_compose_url) window.open(r.result.gmail_compose_url, '_blank');
+                  }
+                }
+              } catch (e) { setToast('Send blocked: ' + e.message); }
+            };
+          }
+          const findEmailBtn = readerEl.querySelector('[data-find-email]');
+          if (findEmailBtn) {
+            findEmailBtn.onclick = async () => {
+              try {
+                setToast(`Discovering & MX-verifying contact email for #${cur.id}...`);
+                const r = await apiPost('/api/find-email', { id: cur.id, allow_network: true });
+                if (r && r.result) {
+                  const first = (r.result.details || [])[0];
+                  if (first && first.email) {
+                    setToast(`Found ${first.email} (${first.source}${first.mx_verified ? ', MX ✓' : ''}).`);
+                  } else {
+                    setToast('No public hiring email found on listing; you can enter one manually or apply on the Original Listing link.');
+                  }
+                }
+              } catch (e) { setToast('Find Email: ' + e.message); }
+            };
+          }
           const autoBidBtn = readerEl.querySelector('[data-auto-bid]');
           if (autoBidBtn) {
             autoBidBtn.onclick = async () => {
@@ -966,12 +1153,15 @@
           }
           readerEl.querySelector('[data-live-app]').onclick = async () => {
             await apiPost('/api/decision', { table: cur.table, id: cur.id, decision: 'approved' });
-            setToast(`Approved ${cur.kind} #${cur.id}.`);
+            setToast(`Marked #${cur.id} reviewed & muted from future daily refreshes.`);
           };
-          readerEl.querySelector('[data-live-rej]').onclick = async () => {
-            if (isOutreach) await apiPost('/api/crm-update', { id: cur.id, crm_stage: 'archived' });
-            else await apiPost('/api/decision', { table: cur.table, id: cur.id, decision: 'rejected' });
-            setToast(`Archived #${cur.id}.`);
+          readerEl.querySelector('[data-live-del]').onclick = async () => {
+            if (isOutreach) {
+              await apiPost('/api/delete-opportunity', { id: cur.id, reason: 'deleted_forever' });
+            } else {
+              await apiPost('/api/decision', { table: cur.table, id: cur.id, decision: 'rejected' });
+            }
+            setToast(`Deleted #${cur.id} permanently — daily refresh will never re-add it.`);
           };
         } else {
           readerEl.querySelector('[data-copy-cmd]').onclick = async e => {
@@ -1048,6 +1238,7 @@
                         ${o.pov_url ? `<a class="st-link-inline" style="margin-right:8px;color:#54ba91" href="${esc(o.pov_url)}" target="_blank" rel="noopener">PoV ↗</a>` : ''}
                         ${o.url ? `<a class="st-link-inline" style="margin-right:8px" href="${esc(o.url)}" target="_blank" rel="noopener">Open ↗</a>` : ''}
                         <button type="button" class="st-sm-btn" data-open-opp="${o.id}">Compose</button>
+                        ${liveApi ? `<button type="button" class="st-sm-btn is-danger" style="margin-left:4px" data-del-opp="${o.id}" title="Delete forever (tombstoned)">✕</button>` : ''}
                       </td>
                     </tr>
                   `).join('')}
@@ -1063,10 +1254,17 @@
             oppsEl.querySelectorAll('[data-open-opp]').forEach(btn => {
               btn.onclick = () => {
                 const oid = Number(btn.dataset.openOpp);
-                briefKindFilter = 'opportunities';
-                const idx = (STATE.pending_approvals || []).filter(x => x.table === 'opportunities').findIndex(x => x.id === oid);
+                briefKindFilter = 'all';
+                const idx = (STATE.pending_approvals || []).findIndex(x => x.table === 'opportunities' && x.id === oid);
                 selectedQueueIdx = idx >= 0 ? idx : 0;
                 switchTab('brief');
+              };
+            });
+            oppsEl.querySelectorAll('[data-del-opp]').forEach(btn => {
+              btn.onclick = async () => {
+                const oid = Number(btn.dataset.delOpp);
+                await apiPost('/api/delete-opportunity', { id: oid, reason: 'deleted_from_crm' });
+                setToast(`Deleted deal #${oid} permanently (muted from future daily refreshes).`);
               };
             });
           }
@@ -1636,16 +1834,16 @@
             ctx.fillRect(x, baseY - h, bw, h);
             baseY -= h;
           });
-          // Top gross label
+          const cy = padT + cH - (r.cumulative_net_usd / maxCum) * cH;
+          ptsCum.push([cx, cy]);
+          // Top gross label (nudge if close to cumulative net dot)
           ctx.fillStyle = '#d8d2c6';
           ctx.textAlign = 'center';
-          ctx.fillText('$' + (r.gross_usd / 1000).toFixed(1) + 'k', cx, baseY - 5);
+          const lblY = Math.abs((baseY - 5) - cy) < 15 ? Math.max(padT + 10, baseY - 17) : (baseY - 5);
+          ctx.fillText('$' + (r.gross_usd / 1000).toFixed(1) + 'k', cx, lblY);
           // Month x-label
           ctx.fillStyle = '#9aa1b0';
           ctx.fillText(r.label, cx, padT + cH + 16);
-
-          const cy = padT + cH - (r.cumulative_net_usd / maxCum) * cH;
-          ptsCum.push([cx, cy]);
         });
 
         // Glowing Cumulative Net Line
@@ -2130,6 +2328,12 @@
       if (tabMap[e.key]) {
         const btn = root.querySelector(`[data-tab="${tabMap[e.key]}"]`);
         if (btn) btn.click();
+      } else if (activeTab === 'brief' && (e.key === 'j' || e.key === 'k')) {
+        const cards = root.querySelectorAll('[data-brief-list] .st-list-card');
+        if (cards.length) {
+          const next = e.key === 'j' ? Math.min(cards.length - 1, selectedQueueIdx + 1) : Math.max(0, selectedQueueIdx - 1);
+          if (cards[next]) cards[next].click();
+        }
       } else if (e.key === '/') {
         const inp = root.querySelector('[data-view]:not([hidden]) input[type="search"]');
         if (inp) { e.preventDefault(); inp.focus(); }

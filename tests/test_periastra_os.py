@@ -696,6 +696,138 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             self.assertTrue(r_bid["ok"])
             self.assertGreaterEqual(len(r_bid["state"]["autonomous_runs"]), 2)
 
+    def test_daily_refresh_tombstone_pruning_and_send_email_api(self):
+        import sqlite3
+        import ops_workflow
+        import periastra_gmail
+        import periastra_radars
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+
+            # 1. Ingest 3 opportunities: one to delete forever, one stale (>10d), one warm Gmail reply
+            opp_del = ops_workflow.ingest_opportunity_if_new(
+                ops_dir,
+                "Freelancer:CFD",
+                "OpenFOAM Enclosure Cooling Project",
+                "Need thermal CFD simulation. Contact: hiring@cooltest-example.com",
+                org="CoolTest",
+                url="https://www.freelancer.com/projects/cfd/cooltest-1",
+                opportunity_kind="freelance",
+                min_score=30,
+            )
+            opp_stale = ops_workflow.ingest_opportunity_if_new(
+                ops_dir,
+                "Ashby:physicsx",
+                "Remote Physics ML Engineer",
+                "PhysicsX remote scientific ML role for PDE surrogates.",
+                org="PhysicsX",
+                url="https://jobs.ashbyhq.com/physicsx/stale-99",
+                opportunity_kind="startup_contract",
+                min_score=30,
+            )
+            opp_warm = ops_workflow.ingest_opportunity_if_new(
+                ops_dir,
+                "Gmail:Reply",
+                "Re: Adjoint CHT Milestone Scoping",
+                "Warm reply from client ready for SOW.",
+                org="Singularity",
+                url="https://mail.google.com/mail/u/0/#inbox/warm777",
+                contact_email="client@singularity-test.example",
+                opportunity_kind="direct_client",
+                min_score=30,
+            )
+            self.assertIsNotNone(opp_del)
+            self.assertIsNotNone(opp_stale)
+            self.assertIsNotNone(opp_warm)
+
+            # Inline email discovery without network extracts hiring@cooltest-example.com
+            c_fe, r_fe = periastra_os.dispatch_api_post(
+                ops_dir, "/api/find-email", {"id": opp_del["id"], "allow_network": False}
+            )
+            self.assertEqual(c_fe, 200)
+            self.assertEqual(r_fe["result"]["found"], 1)
+            self.assertEqual(r_fe["result"]["details"][0]["email"], "hiring@cooltest-example.com")
+
+            # Send-email strictly blocks without confirm=True
+            c_nc, r_nc = periastra_os.dispatch_api_post(
+                ops_dir,
+                "/api/send-email",
+                {"id": opp_warm["id"], "to_email": "client@singularity-test.example", "subject": "Re: SOW", "body": "Hello, ready for a 15h/week sprint."},
+            )
+            self.assertEqual(c_nc, 400)
+            self.assertFalse(r_nc["ok"])
+
+            # Send-email blocks >20h/week Italy visa violation
+            c_v, r_v = periastra_os.dispatch_api_post(
+                ops_dir,
+                "/api/send-email",
+                {
+                    "id": opp_warm["id"],
+                    "to_email": "client@singularity-test.example",
+                    "subject": "Re: SOW",
+                    "body": "Hello, I can commit 35 hours per week right away.",
+                    "confirm": True,
+                },
+            )
+            self.assertEqual(c_v, 400)
+            self.assertFalse(r_v["ok"])
+
+            # Valid confirmed send without GMAIL_APP_PASSWORD returns 1-click prefilled Gmail compose URL and marks sent
+            c_ok, r_ok = periastra_os.dispatch_api_post(
+                ops_dir,
+                "/api/send-email",
+                {
+                    "id": opp_warm["id"],
+                    "to_email": "client@singularity-test.example",
+                    "subject": "Re: Adjoint CHT Milestone Scoping",
+                    "body": "Hello, happy to deliver Milestone 1 within 15 hours per week under mutual NDA.",
+                    "confirm": True,
+                },
+            )
+            self.assertEqual(c_ok, 200)
+            self.assertEqual(r_ok["result"]["mode"], "gmail_web_compose")
+            self.assertIn("mail.google.com/mail/?view=cm", r_ok["result"]["gmail_compose_url"])
+            self.assertIn("gmail_status", r_ok["state"])
+
+            # Delete permanently tombstones opp_del so re-ingesting identical URL/title returns None
+            c_d, r_d = periastra_os.dispatch_api_post(
+                ops_dir, "/api/delete-opportunity", {"id": opp_del["id"], "reason": "deleted_by_user"}
+            )
+            self.assertEqual(c_d, 200)
+            self.assertTrue(r_d["result"]["tombstoned"])
+            re_added = ops_workflow.ingest_opportunity_if_new(
+                ops_dir,
+                "Freelancer:CFD",
+                "OpenFOAM Enclosure Cooling Project",
+                "Duplicate re-scan after user deletion.",
+                org="CoolTest",
+                url="https://www.freelancer.com/projects/cfd/cooltest-1",
+                opportunity_kind="freelance",
+                min_score=30,
+            )
+            self.assertIsNone(re_added)
+
+            # Backdate opp_stale to 12 days ago and run Daily Refresh Protocol -> prunes stale lead
+            con = sqlite3.connect(ops_dir / "pipeline.db")
+            try:
+                con.execute(
+                    "UPDATE opportunities SET created_at = '2026-01-01T00:00:00' WHERE id = ?",
+                    (opp_stale["id"],),
+                )
+                con.commit()
+            finally:
+                con.close()
+            c_dr, r_dr = periastra_os.dispatch_api_post(
+                ops_dir, "/api/daily-refresh", {"wave": "1", "allow_network": False, "max_age_days": 7}
+            )
+            self.assertEqual(c_dr, 200)
+            self.assertGreaterEqual(r_dr["result"]["pruned"]["pruned_stale"], 1)
+            # Confirm warm sent URL helper builds clean URL
+            url_check = periastra_gmail.build_gmail_web_compose_url("a@b.com", "Test Subject", "Body line")
+            self.assertIn("to=a%40b.com", url_check)
+
 
 if __name__ == "__main__":
     unittest.main()

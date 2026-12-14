@@ -111,11 +111,14 @@ def generate_short_executive_digest(
     wave_clean = str(wave or "auto").strip().lower()
     wave_num = periastra_radars.detect_current_wave(now_rome) if wave_clean in ("auto", "none", "all") else int(wave_clean)
 
-    # 1. Run selected multi-website freelance/startup wave
+    # 1. Run Daily Refresh Protocol (prune dismissed/stale leads -> scan wave -> discover & MX-verify emails)
     radar_res: dict[str, Any] = {"mode": "skipped", "total_scanned": 0, "total_new_deals": 0, "waves": []}
     if run_radar and wave_clean != "none":
         try:
-            radar_res = periastra_radars.run_wave(ops_dir, wave=wave_clean, allow_network=True)
+            ref = periastra_radars.run_daily_refresh_protocol(ops_dir, wave=wave_clean, allow_network=True)
+            radar_res = dict(ref.get("radar") or {})
+            radar_res["pruned"] = ref.get("pruned", {})
+            radar_res["contact_enrichment"] = ref.get("contact_enrichment", {})
         except Exception as exc:
             radar_res = {"mode": "error", "error": str(exc), "total_scanned": 0, "total_new_deals": 0}
 

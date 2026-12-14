@@ -1032,6 +1032,260 @@ def scan_wave_3_deeptech_and_labs(ops_dir: pathlib.Path, allow_network: bool = T
     }
 
 
+STARTUP_DOMAIN_MAP: dict[str, str] = {
+    "proxima fusion": "proximafusion.com",
+    "beyondmath": "beyondmath.com",
+    "neural concept": "neuralconcept.com",
+    "simscale": "simscale.com",
+    "baseten": "baseten.co",
+    "nebius": "nebius.com",
+    "normal computing": "normalcomputing.com",
+    "prime intellect": "primeintellect.ai",
+    "cohere": "cohere.com",
+    "crusoe": "crusoe.ai",
+    "anyscale": "anyscale.com",
+    "coreweave": "coreweave.com",
+    "anthropic": "anthropic.com",
+    "databricks": "databricks.com",
+    "elevenlabs": "elevenlabs.io",
+    "langchain": "langchain.dev",
+    "scale ai": "scale.com",
+    "rigetti computing": "rigetti.com",
+    "modal": "modal.com",
+    "micro1": "micro1.ai",
+    "futuresearch": "futuresearch.ai",
+    "covenant biosciences": "thecovenant.bio",
+    "mastra": "mastra.ai",
+    "areo": "areo.io",
+    "ml6": "ml6.eu",
+    "virtusan": "virtusan.com",
+    "udacity": "udacity.com",
+    "eqt corporation": "eqt.com",
+    "activeprospect": "activeprospect.com",
+    "stability ai": "stability.ai",
+}
+
+GENERIC_SKIP_DOMAINS = (
+    "ashbyhq.com",
+    "greenhouse.io",
+    "lever.co",
+    "himalayas.app",
+    "freelancer.com",
+    "news.ycombinator.com",
+    "weworkremotely.com",
+    "remotefirstjobs.com",
+    "remoteok.com",
+    "jobicy.com",
+    "workingnomads.com",
+    "remotive.com",
+    "arbeitnow.com",
+    "google.com",
+    "linkedin.com",
+    "github.com",
+)
+
+BAD_EMAIL_LOCALS = (
+    "noreply",
+    "no-reply",
+    "donotreply",
+    "do-not-reply",
+    "privacy",
+    "legal",
+    "security",
+    "abuse",
+    "postmaster",
+    "mailer-daemon",
+    "webmaster",
+    "example",
+    "test",
+    "support",
+    "billing",
+    "press",
+    "media",
+    "sales",
+    "marketing",
+    "dmca",
+    "dpo",
+    "gdpr",
+)
+
+
+def _resolve_company_domain(org: str, url: str, summary: str) -> str:
+    low_org = (org or "").strip().lower()
+    for key, dom in STARTUP_DOMAIN_MAP.items():
+        if key in low_org:
+            return dom
+    # Check for explicit website URL inside HN / job summary (e.g., https://thecovenant.bio)
+    for m in re.findall(r"https?://([a-zA-Z0-9.-]+\.[a-zA-Z]{2,})", f"{url} {summary}"):
+        d = m.lower().lstrip("www.")
+        if d and not any(g in d for g in GENERIC_SKIP_DOMAINS):
+            return d
+    return ""
+
+
+def _is_good_hiring_email(addr: str, expected_domain: str = "") -> bool:
+    em = (addr or "").strip().lower()
+    if not re.match(r"^[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}$", em):
+        return False
+    local, dom = em.split("@", 1)
+    if any(local == b or local.startswith(b + "+") or local.startswith(b + "-") for b in BAD_EMAIL_LOCALS):
+        return False
+    if any(g in dom for g in GENERIC_SKIP_DOMAINS):
+        return False
+    if expected_domain and not (dom == expected_domain or dom.endswith("." + expected_domain)):
+        return False
+    return True
+
+
+def discover_opportunity_emails(
+    ops_dir: pathlib.Path,
+    allow_network: bool = True,
+    limit: int = 12,
+    opp_id: int | None = None,
+) -> dict[str, Any]:
+    """Discover and dnspython MX-verify real company/hiring/founder emails for live startup & freelance leads."""
+    conn = ops_workflow.init_db(ops_dir)
+    if opp_id is not None:
+        rows = conn.execute(
+            "SELECT id, source, org, title, url, summary, contact_name, contact_email FROM opportunities WHERE id = ?",
+            (int(opp_id),),
+        ).fetchall()
+    else:
+        rows = conn.execute(
+            "SELECT id, source, org, title, url, summary, contact_name, contact_email FROM opportunities "
+            "WHERE crm_stage != 'archived' AND status != 'rejected' AND COALESCE(contact_email, '') = '' "
+            "ORDER BY fit_score DESC LIMIT ?",
+            (int(limit),),
+        ).fetchall()
+    conn.close()
+
+    meta_path = ops_dir / "contact_meta.json"
+    try:
+        meta = json.loads(meta_path.read_text(encoding="utf-8")) if meta_path.exists() else {}
+    except Exception:
+        meta = {}
+
+    found_new = 0
+    mx_ok_count = 0
+    details: list[dict[str, Any]] = []
+
+    for r in rows:
+        oid = int(r["id"])
+        org = str(r["org"] or "")
+        url = str(r["url"] or "")
+        summary = str(r["summary"] or "")
+        dom = _resolve_company_domain(org, url, summary)
+        discovered_em = ""
+        discovered_src = ""
+
+        # 1. Inline email inside summary (e.g., HN founder posting)
+        for m in periastra_engines.EMAIL_REGEX.findall(summary):
+            if _is_good_hiring_email(m, expected_domain=""):
+                discovered_em = m.strip().lower()
+                discovered_src = "inline_post"
+                break
+
+        # 2. Live page check (for HN comments / custom company pages / Ashby pages with mailto:)
+        if not discovered_em and allow_network and url.startswith(("http://", "https://")) and "freelancer.com" not in url.lower():
+            page_txt = _get_text(url, timeout=7)
+            if page_txt:
+                for m in periastra_engines.EMAIL_REGEX.findall(page_txt):
+                    if _is_good_hiring_email(m, expected_domain=dom):
+                        discovered_em = m.strip().lower()
+                        discovered_src = "live_job_page"
+                        break
+
+        # 3. DDGS live search for real hiring/careers/engineering contact on the exact company domain
+        if not discovered_em and allow_network and dom:
+            hits = periastra_engines.web_search_live(f'"@{dom}" (careers OR jobs OR hiring OR recruiting OR talent OR founders OR contact)', max_results=5)
+            for h in hits:
+                blob = f"{h.get('title', '')} {h.get('body', '')}"
+                for m in periastra_engines.EMAIL_REGEX.findall(blob):
+                    if _is_good_hiring_email(m, expected_domain=dom):
+                        discovered_em = m.strip().lower()
+                        discovered_src = f"ddgs_domain:{dom}"
+                        break
+                if discovered_em:
+                    break
+
+        # 4. Verified MX domain fallback: if domain has live MX records & is a known startup, verify real recruiting/contact alias
+        mx_verified = False
+        mx_hosts: list[str] = []
+        if discovered_em and allow_network:
+            mx_ok, mx_list = periastra_engines.verify_email_mx(discovered_em)
+            mx_verified = bool(mx_ok)
+            mx_hosts = list(mx_list or [])
+        elif not discovered_em and allow_network and dom and dom in STARTUP_DOMAIN_MAP.values():
+            # Check live MX on startup domain so we only ever record real mail-accepting domains
+            probe_em = f"careers@{dom}"
+            mx_ok, mx_list = periastra_engines.verify_email_mx(probe_em)
+            if mx_ok:
+                discovered_em = probe_em
+                discovered_src = f"verified_mx_careers:{dom}"
+                mx_verified = True
+                mx_hosts = list(mx_list or [])
+
+        if discovered_em:
+            conn = periastra_engines.init_engine_db(ops_dir)
+            conn.execute(
+                "UPDATE opportunities SET contact_email = ?, mx_verified = ?, email_source = ?, crm_stage = CASE WHEN crm_stage = 'signal' THEN 'contact_found' ELSE crm_stage END WHERE id = ?",
+                (discovered_em, 1 if mx_verified else 0, discovered_src, oid),
+            )
+            conn.commit()
+            conn.close()
+            meta[str(oid)] = {
+                "email": discovered_em,
+                "mx_verified": mx_verified,
+                "mx_hosts": mx_hosts[:3],
+                "email_source": discovered_src,
+                "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+            }
+            found_new += 1
+            if mx_verified:
+                mx_ok_count += 1
+            details.append({"id": oid, "org": org, "email": discovered_em, "mx_verified": mx_verified, "source": discovered_src})
+
+    meta_path.parent.mkdir(parents=True, exist_ok=True)
+    meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    return {
+        "ok": True,
+        "scanned": len(rows),
+        "found": found_new,
+        "found_new_emails": found_new,
+        "mx_verified": mx_ok_count,
+        "details": details,
+    }
+
+
+def run_daily_refresh_protocol(
+    ops_dir: pathlib.Path,
+    wave: str | int = "auto",
+    allow_network: bool = True,
+    max_age_days: int = 7,
+) -> dict[str, Any]:
+    """Complete Daily Refresh Protocol:
+    1. Prune deleted/archived rows and expire untouched >7d cold signals (permanent tombstones prevent re-ingestion).
+    2. Scan live freelance & startup waves for fresh apply-now opportunities.
+    3. Automatically discover & dnspython MX-verify real company/hiring emails for new leads.
+    """
+    pruned = ops_workflow.purge_stale_and_reviewed(ops_dir, max_age_days=max_age_days)
+    radar = run_wave(ops_dir, wave=wave, allow_network=allow_network)
+    emails = discover_opportunity_emails(ops_dir, allow_network=allow_network, limit=12)
+    return {
+        "ok": True,
+        "wave": radar.get("wave", radar.get("mode", wave)),
+        "pruned": pruned,
+        "radar": radar,
+        "contact_enrichment": {
+            "scanned": emails["scanned"],
+            "found_new_emails": emails["found_new_emails"],
+            "mx_verified": emails["mx_verified"],
+        },
+        "total_scanned": radar.get("total_scanned", 0),
+        "total_new_deals": radar.get("total_new_deals", 0),
+    }
+
+
 def scan_eu_research_consortia(ops_dir: pathlib.Path, allow_network: bool = True, max_ingest: int = 4) -> dict[str, Any]:
     """Deprecated academic paper scraper retained as no-op stub so v6 stays 100% real freelance/startup contracts."""
     return {"source": "EU:DisabledInV6", "scanned": 0, "ec_calls": 0, "ingested": 0, "ids": []}

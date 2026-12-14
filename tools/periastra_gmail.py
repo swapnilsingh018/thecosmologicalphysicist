@@ -16,7 +16,9 @@ from email.message import EmailMessage
 import imaplib
 import pathlib
 import re
+import smtplib
 import time
+import urllib.parse
 from typing import Any
 
 import ops_workflow
@@ -41,6 +43,104 @@ def get_imap_credentials(ops_dir: pathlib.Path) -> tuple[str, str]:
     addr = str(sec.get("GMAIL_ADDRESS") or DEFAULT_GMAIL_ADDRESS).strip()
     pw = str(sec.get("GMAIL_APP_PASSWORD") or "").replace(" ", "").strip()
     return addr, pw
+
+
+def get_gmail_connection_status(ops_dir: pathlib.Path) -> dict[str, Any]:
+    addr, pw = get_imap_credentials(ops_dir)
+    return {
+        "gmail_address": addr,
+        "smtp_ready": bool(pw),
+        "imap_ready": bool(pw),
+        "web_compose_ready": True,
+    }
+
+
+def build_gmail_web_compose_url(to_email: str, subject: str, body_text: str) -> str:
+    """Build a 1-click pre-filled Gmail Web Compose URL (works immediately with zero copy-paste)."""
+    params = urllib.parse.urlencode(
+        {
+            "view": "cm",
+            "fs": "1",
+            "to": to_email.strip(),
+            "su": ops_workflow.sanitize_plain_text(subject.strip()),
+            "body": ops_workflow.sanitize_plain_text(body_text.strip()),
+        }
+    )
+    return f"https://mail.google.com/mail/?{params}"
+
+
+def send_email_via_gmail_smtp(
+    ops_dir: pathlib.Path,
+    to_email: str,
+    subject: str,
+    body_text: str,
+    in_reply_to: str = "",
+    attachment_path: str = "",
+) -> dict[str, Any]:
+    """Send an explicitly human-approved email directly from Swapnil's Gmail via SMTP_SSL (port 465)."""
+    addr, app_pw = get_imap_credentials(ops_dir)
+    if not app_pw:
+        return {
+            "ok": False,
+            "mode": "no_app_password",
+            "error": "GMAIL_APP_PASSWORD not configured in Gmail & Keys.",
+            "gmail_compose_url": build_gmail_web_compose_url(to_email, subject, body_text),
+        }
+
+    clean_to = to_email.strip()
+    if not re.match(r"^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$", clean_to):
+        return {"ok": False, "error": f"Invalid recipient email address: {clean_to}"}
+
+    clean_subj = ops_workflow.sanitize_plain_text(subject.strip())
+    clean_body = ops_workflow.sanitize_plain_text(body_text.strip())
+    if ops_workflow.LOCKED_EMAIL_SIGNATURE not in clean_body:
+        clean_body = clean_body.rstrip() + "\n\nBest regards,\n" + ops_workflow.LOCKED_EMAIL_SIGNATURE
+
+    violations = ops_workflow.lint_text(f"{clean_subj}\n{clean_body}")
+    if re.search(r"\b(?:2[1-9]|[3-6]\d)\s*(?:h|hr|hrs|hours?)\s*(?:/|\s*per\s*|\s*)?(?:w|wk|week)", clean_body, flags=re.IGNORECASE):
+        violations.append("exceeds Italy 20 hrs/week student permit cap")
+    if violations:
+        return {"ok": False, "error": f"Blocked by style/compliance gate: {', '.join(violations)}", "violations": violations}
+
+    msg = EmailMessage()
+    msg["From"] = f"Swapnil Kumar Singh <{addr}>"
+    msg["To"] = clean_to
+    msg["Subject"] = clean_subj
+    msg["Date"] = email.utils.formatdate(localtime=True)
+    if in_reply_to:
+        rid = in_reply_to.strip()
+        if not rid.startswith("<"):
+            rid = f"<{rid}>"
+        msg["In-Reply-To"] = rid
+        msg["References"] = rid
+    msg.set_content(clean_body)
+
+    attached = ""
+    if attachment_path:
+        ap = pathlib.Path(attachment_path)
+        if ap.exists() and ap.stat().st_size < 4_000_000:
+            mime_sub = "html" if ap.suffix.lower() == ".html" else "plain"
+            msg.add_attachment(ap.read_bytes(), maintype="text", subtype=mime_sub, filename=ap.name)
+            attached = ap.name
+
+    with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=20) as smtp:
+        smtp.login(addr, app_pw)
+        smtp.send_message(msg)
+
+    sent_log = ops_dir / "sent_emails.jsonl"
+    sent_log.parent.mkdir(parents=True, exist_ok=True)
+    with sent_log.open("a", encoding="utf-8") as f:
+        f.write(
+            f'{{"sent_at":"{dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}","from":"{addr}","to":"{clean_to}","subject":{repr(clean_subj)},"attachment":"{attached}"}}\n'
+        )
+    return {
+        "ok": True,
+        "mode": "gmail_smtp_sent",
+        "from": addr,
+        "to": clean_to,
+        "subject": clean_subj,
+        "attachment": attached,
+    }
 
 
 def create_imap_gmail_draft(

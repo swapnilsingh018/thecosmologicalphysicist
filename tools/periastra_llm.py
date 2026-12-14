@@ -130,9 +130,9 @@ PROVIDER_CATALOG: list[dict[str, str]] = [
     },
     {
         "id": "gmail_imap",
-        "name": "Gmail Direct IMAP App Password (24/7 Drafts & Reply Watcher)",
+        "name": "Gmail Direct Send & IMAP App Password (swapnilsingh.ph@gmail.com)",
         "secret_key": "GMAIL_APP_PASSWORD",
-        "free_tier": "100% free · 16-char Google App Password enables direct [Gmail]/Drafts + 30m reply polling outside Antigravity",
+        "free_tier": "100% free · 16-char Google App Password enables silent 1-click SMTP send from the console + 24/7 IMAP reply watching",
         "signup_url": "https://myaccount.google.com/apppasswords",
         "kind": "gtm",
     },

@@ -539,12 +539,28 @@ def approve_or_reject(ops_dir: pathlib.Path, table: str, item_id: int, decision:
         raise ValueError(f"Unsupported decision: {decision}")
 
     conn = ops_workflow.init_db(ops_dir)
-    cur = conn.execute(f"UPDATE {table} SET status = ? WHERE id = ?", (decision, item_id))
+    opp_row = None
+    if table == "opportunities":
+        opp_row = conn.execute("SELECT url, org, title FROM opportunities WHERE id = ?", (item_id,)).fetchone()
+        if decision == "rejected":
+            cur = conn.execute("UPDATE opportunities SET status = ?, crm_stage = 'archived' WHERE id = ?", (decision, item_id))
+        else:
+            cur = conn.execute("UPDATE opportunities SET status = ? WHERE id = ?", (decision, item_id))
+    else:
+        cur = conn.execute(f"UPDATE {table} SET status = ? WHERE id = ?", (decision, item_id))
     conn.commit()
     changed = cur.rowcount
     conn.close()
     if changed == 0:
         raise ValueError(f"Row id={item_id} not found in {table}")
+    if table == "opportunities" and opp_row is not None and decision in {"rejected", "approved"}:
+        ops_workflow.record_dismissed_opportunity(
+            ops_dir,
+            url=str(opp_row["url"] or ""),
+            org=str(opp_row["org"] or ""),
+            title=str(opp_row["title"] or ""),
+            reason="reviewed" if decision == "approved" else "rejected",
+        )
 
     append_agent_log(
         ops_dir,
@@ -877,12 +893,22 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
         "live_runtime": periastra_workforce.get_live_runtime_status(),
         "llm": llm_status,
         "engines": periastra_engines.get_engine_status(ops_dir),
+        "gmail_status": _safe_gmail_status(ops_dir),
         "autonomous_runs": _safe_autonomous_runs(ops_dir),
         "finance": fin_snap,
         "pending_approvals": pending_approvals,
         "agent_log": logs,
         "workflows": workflows_payload,
     }
+
+
+def _safe_gmail_status(ops_dir: pathlib.Path) -> dict[str, Any]:
+    try:
+        import periastra_gmail
+
+        return periastra_gmail.get_gmail_connection_status(ops_dir)
+    except Exception:
+        return {"gmail_address": "swapnilsingh.ph@gmail.com", "smtp_ready": False, "imap_ready": False, "web_compose_ready": True}
 
 
 def _safe_autonomous_runs(ops_dir: pathlib.Path) -> list[dict[str, Any]]:
@@ -1332,6 +1358,125 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
             import periastra_finance
 
             res = periastra_finance.ask_llm_cfo_review(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/send-email":
+            import periastra_gmail
+
+            opp_id = int(body.get("id", 0) or 0)
+            to_em = str(body.get("to") or body.get("to_email") or "").strip()
+            subj = ops_workflow.sanitize_plain_text(str(body.get("subject", "")).strip())
+            msg_body = ops_workflow.sanitize_plain_text(str(body.get("body", "")).strip())
+            confirmed = bool(body.get("confirm", False))
+            attach_pov = bool(body.get("attach_pov", True))
+            if not confirmed:
+                return 400, {"ok": False, "error": "Explicit human click confirmation (confirm=true) is required before sending any email."}
+            if not to_em or not subj or not msg_body:
+                return 400, {"ok": False, "error": "Recipient email, subject, and body are all required."}
+
+            # Persist any inline edits to the opportunity & draft first
+            att_path = ""
+            if opp_id > 0:
+                conn = ops_workflow.init_db(ops_dir)
+                row = conn.execute("SELECT draft_path, pov_path, url, org, title FROM opportunities WHERE id = ?", (opp_id,)).fetchone()
+                if row is not None:
+                    if row["draft_path"]:
+                        _replace_draft_body_in_file(pathlib.Path(row["draft_path"]), msg_body)
+                    if attach_pov and row["pov_path"] and pathlib.Path(row["pov_path"]).exists():
+                        att_path = str(row["pov_path"])
+                    conn.execute("UPDATE opportunities SET contact_email = ?, subject = ? WHERE id = ?", (to_em, subj, opp_id))
+                    conn.commit()
+                conn.close()
+
+            gstat = periastra_gmail.get_gmail_connection_status(ops_dir)
+            if gstat.get("smtp_ready"):
+                res = periastra_gmail.send_email_via_gmail_smtp(
+                    ops_dir, to_email=to_em, subject=subj, body_text=msg_body, attachment_path=att_path
+                )
+                if not res.get("ok"):
+                    return 400, {"ok": False, "error": res.get("error", "Gmail SMTP send failed"), "violations": res.get("violations", [])}
+                if opp_id > 0:
+                    ops_workflow.dismiss_opportunity(ops_dir, opp_id, reason="sent", hard_delete=False)
+                append_agent_log(
+                    ops_dir,
+                    "gmail-direct-send",
+                    "02-peer-outreach",
+                    f"Sent human-approved email to {to_em} ({subj[:52]}) via Gmail SMTP",
+                    status="done",
+                )
+                build_dashboard(ops_dir)
+                return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+
+            # Fallback when GMAIL_APP_PASSWORD is not yet saved: 1-click pre-filled Gmail Web Compose (zero copy-paste!)
+            violations = ops_workflow.lint_text(f"{subj}\n{msg_body}")
+            if re.search(r"\b(?:2[1-9]|[3-6]\d)\s*(?:h|hr|hrs|hours?)\s*(?:/|\s*per\s*|\s*)?(?:w|wk|week)", msg_body, flags=re.IGNORECASE):
+                violations.append("exceeds Italy 20 hrs/week student permit cap")
+            if violations:
+                return 400, {"ok": False, "error": f"Blocked by style/compliance gate: {', '.join(violations)}", "violations": violations}
+            compose_url = periastra_gmail.build_gmail_web_compose_url(to_em, subj, msg_body)
+            if opp_id > 0:
+                ops_workflow.dismiss_opportunity(ops_dir, opp_id, reason="sent", hard_delete=False)
+            append_agent_log(
+                ops_dir,
+                "gmail-web-compose",
+                "02-peer-outreach",
+                f"Prepared 1-click Gmail Web Compose for {to_em} ({subj[:52]})",
+                status="done",
+            )
+            build_dashboard(ops_dir)
+            return 200, {
+                "ok": True,
+                "result": {"ok": True, "mode": "gmail_web_compose", "to": to_em, "subject": subj, "gmail_compose_url": compose_url},
+                "state": collect_os_state(ops_dir),
+            }
+        if path == "/api/delete-opportunity":
+            opp_id = int(body.get("id", 0) or 0)
+            reason = str(body.get("reason", "deleted")).strip() or "deleted"
+            if opp_id <= 0:
+                return 400, {"error": "Valid opportunity id is required"}
+            res = ops_workflow.dismiss_opportunity(ops_dir, opp_id, reason=reason, hard_delete=True)
+            if not res.get("ok"):
+                return 404, {"error": res.get("error", "Not found")}
+            append_agent_log(
+                ops_dir,
+                "pipeline-hygiene",
+                "03-scoping-deals",
+                f"Deleted & permanently tombstoned opportunity #{opp_id} ({reason})",
+                status="done",
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/find-email":
+            import periastra_radars
+
+            opp_id = int(body.get("id", 0) or 0)
+            allow_net = bool(body.get("allow_network", True))
+            res = periastra_radars.discover_opportunity_emails(
+                ops_dir, allow_network=allow_net, limit=1 if opp_id > 0 else 12, opp_id=opp_id if opp_id > 0 else None
+            )
+            append_agent_log(
+                ops_dir,
+                "contact-mx-engine",
+                "01-signal-radar",
+                f"Email discovery: scanned {res['scanned']}, found {res['found_new_emails']} emails ({res['mx_verified']} MX✓)",
+                status="done",
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/daily-refresh":
+            import periastra_radars
+
+            wave = str(body.get("wave", "auto")).strip() or "auto"
+            allow_net = bool(body.get("allow_network", True))
+            max_age = int(body.get("max_age_days", 7) or 7)
+            res = periastra_radars.run_daily_refresh_protocol(ops_dir, wave=wave, allow_network=allow_net, max_age_days=max_age)
+            append_agent_log(
+                ops_dir,
+                "daily-refresh-protocol",
+                "01-signal-radar",
+                f"Daily Refresh (Wave {res['wave']}): pruned {res['pruned']['total_pruned']} old/reviewed, queued {res['total_new_deals']} fresh gigs, found {res['contact_enrichment']['found_new_emails']} MX✓ emails",
+                status="done",
+            )
+            build_dashboard(ops_dir)
             return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
         if path == "/api/autonomous-ceo":
             import periastra_agents

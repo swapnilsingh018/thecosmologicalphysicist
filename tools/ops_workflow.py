@@ -302,6 +302,14 @@ def init_db(ops_dir: pathlib.Path) -> sqlite3.Connection:
             status TEXT NOT NULL DEFAULT 'needs_review',
             draft_path TEXT NOT NULL
         );
+
+        CREATE TABLE IF NOT EXISTS dismissed_opportunities (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            dismissed_at TEXT NOT NULL,
+            reason TEXT NOT NULL,
+            url TEXT,
+            fingerprint TEXT NOT NULL UNIQUE
+        );
         """
     )
     existing_cols = {r["name"] for r in conn.execute("PRAGMA table_info(opportunities)").fetchall()}
@@ -643,6 +651,127 @@ def is_technical_opportunity_title(title: str) -> bool:
     return not any(tok in low for tok in NON_TECHNICAL_TITLE_BLOCKLIST)
 
 
+def _opportunity_fingerprint(url: str, org: str, title: str) -> str:
+    u = str(url or "").strip().lower().rstrip("/")
+    if u.startswith(("http://", "https://")):
+        return f"url::{u}"
+    return f"orgtitle::{str(org or '').strip().lower()}::{str(title or '').strip().lower()}"
+
+
+def record_dismissed_opportunity(
+    ops_dir: pathlib.Path,
+    url: str = "",
+    org: str = "",
+    title: str = "",
+    reason: str = "deleted",
+) -> str:
+    fp = _opportunity_fingerprint(url, org, title)
+    conn = init_db(ops_dir)
+    conn.execute(
+        "INSERT OR IGNORE INTO dismissed_opportunities (dismissed_at, reason, url, fingerprint) VALUES (?, ?, ?, ?)",
+        (dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), reason, str(url or "").strip(), fp),
+    )
+    conn.commit()
+    conn.close()
+    return fp
+
+
+def dismiss_opportunity(
+    ops_dir: pathlib.Path,
+    opp_id: int,
+    reason: str = "deleted",
+    hard_delete: bool = True,
+) -> dict[str, Any]:
+    """Permanently tombstone an opportunity so daily refreshes never re-ingest it, and delete or archive it."""
+    conn = init_db(ops_dir)
+    row = conn.execute(
+        "SELECT id, url, org, title, draft_path FROM opportunities WHERE id = ?",
+        (int(opp_id),),
+    ).fetchone()
+    if row is None:
+        conn.close()
+        return {"ok": False, "error": f"Opportunity #{opp_id} not found"}
+    fp = _opportunity_fingerprint(str(row["url"] or ""), str(row["org"] or ""), str(row["title"] or ""))
+    conn.execute(
+        "INSERT OR IGNORE INTO dismissed_opportunities (dismissed_at, reason, url, fingerprint) VALUES (?, ?, ?, ?)",
+        (dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), reason, str(row["url"] or "").strip(), fp),
+    )
+    if hard_delete:
+        conn.execute("DELETE FROM opportunities WHERE id = ?", (int(opp_id),))
+        dp = pathlib.Path(row["draft_path"]) if row["draft_path"] else None
+        if dp and dp.exists():
+            try:
+                dp.unlink()
+            except Exception:
+                pass
+    else:
+        new_stage = "sent" if reason == "sent" else "archived"
+        new_status = "approved" if reason in ("sent", "reviewed") else "rejected"
+        conn.execute(
+            "UPDATE opportunities SET status = ?, crm_stage = ? WHERE id = ?",
+            (new_status, new_stage, int(opp_id)),
+        )
+    conn.commit()
+    conn.close()
+    return {"ok": True, "id": int(opp_id), "reason": reason, "hard_delete": hard_delete, "tombstoned": True, "fingerprint": fp}
+
+
+def purge_stale_and_reviewed(ops_dir: pathlib.Path, max_age_days: int = 7) -> dict[str, Any]:
+    """Daily hygiene protocol: permanently remove rejected/archived rows and expire untouched >7d cold signals (protecting warm Gmail & active deals)."""
+    conn = init_db(ops_dir)
+    cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=max_age_days)).isoformat(timespec="seconds")
+    rows = conn.execute(
+        "SELECT id, created_at, source, org, title, url, status, crm_stage, draft_path FROM opportunities"
+    ).fetchall()
+    pruned_rejected = 0
+    pruned_stale = 0
+    protected_stages = {"sent", "call_booked", "proposal_sow", "won"}
+    for r in rows:
+        src = str(r["source"] or "").lower()
+        st = str(r["status"] or "").lower()
+        stage = str(r["crm_stage"] or "").lower()
+        should_purge = False
+        reason = ""
+        if st == "rejected" or stage == "archived":
+            should_purge = True
+            reason = "archived_cleanup"
+        elif (
+            not src.startswith("gmail:")
+            and stage not in protected_stages
+            and st != "approved"
+            and str(r["created_at"] or "") < cutoff
+        ):
+            should_purge = True
+            reason = "stale_expired"
+        if should_purge:
+            fp = _opportunity_fingerprint(str(r["url"] or ""), str(r["org"] or ""), str(r["title"] or ""))
+            conn.execute(
+                "INSERT OR IGNORE INTO dismissed_opportunities (dismissed_at, reason, url, fingerprint) VALUES (?, ?, ?, ?)",
+                (dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), reason, str(r["url"] or "").strip(), fp),
+            )
+            conn.execute("DELETE FROM opportunities WHERE id = ?", (int(r["id"]),))
+            dp = pathlib.Path(r["draft_path"]) if r["draft_path"] else None
+            if dp and dp.exists():
+                try:
+                    dp.unlink()
+                except Exception:
+                    pass
+            if reason == "stale_expired":
+                pruned_stale += 1
+            else:
+                pruned_rejected += 1
+    tombstones = conn.execute("SELECT COUNT(*) FROM dismissed_opportunities").fetchone()[0]
+    conn.commit()
+    conn.close()
+    return {
+        "ok": True,
+        "pruned_rejected": pruned_rejected,
+        "pruned_stale": pruned_stale,
+        "total_pruned": pruned_rejected + pruned_stale,
+        "tombstones_total": int(tombstones),
+    }
+
+
 def ingest_opportunity_if_new(
     ops_dir: pathlib.Path,
     source: str,
@@ -677,6 +806,14 @@ def ingest_opportunity_if_new(
         return None
 
     conn = init_db(ops_dir)
+    fp = _opportunity_fingerprint(url, org, title)
+    dismissed = conn.execute(
+        "SELECT id FROM dismissed_opportunities WHERE fingerprint = ? OR (? != '' AND LOWER(COALESCE(url, '')) = LOWER(?)) LIMIT 1",
+        (fp, url, url),
+    ).fetchone()
+    if dismissed is not None:
+        conn.close()
+        return None
     existing = None
     if url:
         existing = conn.execute("SELECT id FROM opportunities WHERE url = ? LIMIT 1", (url,)).fetchone()
