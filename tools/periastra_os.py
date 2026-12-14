@@ -1359,6 +1359,27 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
 
             res = periastra_finance.ask_llm_cfo_review(ops_dir)
             return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/gmail-connect":
+            import periastra_gmail
+            import periastra_llm
+
+            addr = str(body.get("address") or "swapnilsingh.ph@gmail.com").strip()
+            raw_pw = str(body.get("app_password") or "").replace(" ", "").strip()
+            if not raw_pw:
+                return 400, {"ok": False, "error": "Paste your 16-character Google App Password from myaccount.google.com/apppasswords."}
+            periastra_llm.save_secrets(ops_dir, {"GMAIL_ADDRESS": addr, "GMAIL_APP_PASSWORD": raw_pw})
+            test_res = periastra_gmail.test_gmail_smtp_connection(ops_dir)
+            if not test_res.get("ok"):
+                return 400, {"ok": False, "error": test_res.get("error", "Gmail SMTP verification failed"), "state": collect_os_state(ops_dir)}
+            append_agent_log(
+                ops_dir,
+                "gmail-direct-send",
+                "02-peer-outreach",
+                f"Linked & verified Gmail SMTP direct send for {addr}",
+                status="done",
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": test_res, "state": collect_os_state(ops_dir)}
         if path == "/api/send-email":
             import periastra_gmail
 

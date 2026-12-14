@@ -14,6 +14,7 @@ import email
 from email.header import decode_header
 from email.message import EmailMessage
 import imaplib
+import json
 import pathlib
 import re
 import smtplib
@@ -67,6 +68,25 @@ def build_gmail_web_compose_url(to_email: str, subject: str, body_text: str) -> 
         }
     )
     return f"https://mail.google.com/mail/?{params}"
+
+
+def test_gmail_smtp_connection(ops_dir: pathlib.Path) -> dict[str, Any]:
+    """Verify real Gmail SMTP_SSL login (smtp.gmail.com:465) with stored GMAIL_APP_PASSWORD."""
+    addr, app_pw = get_imap_credentials(ops_dir)
+    if not app_pw:
+        return {"ok": False, "address": addr, "error": "GMAIL_APP_PASSWORD is empty."}
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15) as smtp:
+            smtp.login(addr, app_pw)
+        return {"ok": True, "address": addr, "mode": "gmail_smtp_verified"}
+    except smtplib.SMTPAuthenticationError:
+        return {
+            "ok": False,
+            "address": addr,
+            "error": "Google rejected the password. Make sure 2-Step Verification is ON and you pasted a 16-character Google App Password (not your regular Gmail password).",
+        }
+    except Exception as exc:
+        return {"ok": False, "address": addr, "error": f"SMTP connection failed: {exc}"}
 
 
 def send_email_via_gmail_smtp(
@@ -131,7 +151,17 @@ def send_email_via_gmail_smtp(
     sent_log.parent.mkdir(parents=True, exist_ok=True)
     with sent_log.open("a", encoding="utf-8") as f:
         f.write(
-            f'{{"sent_at":"{dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")}","from":"{addr}","to":"{clean_to}","subject":{repr(clean_subj)},"attachment":"{attached}"}}\n'
+            json.dumps(
+                {
+                    "sent_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+                    "from": addr,
+                    "to": clean_to,
+                    "subject": clean_subj,
+                    "attachment": attached,
+                },
+                ensure_ascii=False,
+            )
+            + "\n"
         )
     return {
         "ok": True,

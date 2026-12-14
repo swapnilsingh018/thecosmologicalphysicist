@@ -281,9 +281,10 @@
               <div class="st-live-bar">
                 <div class="st-live-actions">
                   <button type="button" class="st-sm-btn is-send" data-live-daily-refresh title="Prune reviewed/deleted/stale leads, discover fresh opportunities & verify MX emails">Daily Refresh</button>
+                  <button type="button" class="st-sm-btn ${(STATE.gmail_status && STATE.gmail_status.smtp_ready) ? '' : 'is-primary'}" data-live-gmail-connect><span class="st-dot ${(STATE.gmail_status && STATE.gmail_status.smtp_ready) ? 'connected' : 'plugin_ready'}"></span> ${(STATE.gmail_status && STATE.gmail_status.smtp_ready) ? 'Gmail Linked ✓' : 'Link Gmail Direct Send'}</button>
                   <button type="button" class="st-sm-btn is-primary" data-live-ask>Autonomous CEO</button>
                   <button type="button" class="st-sm-btn" data-live-discover>Find Emails &amp; MX</button>
-                  <button type="button" class="st-sm-btn" data-live-llmkeys><span class="st-dot ${(STATE.gmail_status && STATE.gmail_status.smtp_ready) ? 'connected' : 'plugin_ready'}"></span> ${(STATE.gmail_status && STATE.gmail_status.smtp_ready) ? 'Gmail SMTP Live' : 'Gmail &amp; Keys'}</button>
+                  <button type="button" class="st-sm-btn" data-live-llmkeys>AI &amp; API Keys</button>
                   <span class="st-live-sep"></span>
                   <button type="button" class="st-sm-btn" data-live-all>Run All 42</button>
                   <button type="button" class="st-sm-btn" data-live-cron><span class="st-dot ${(STATE.engines && STATE.engines.scheduler && STATE.engines.scheduler.enabled) ? 'connected' : 'plugin_ready'}"></span> Cron 08:30</button>
@@ -510,6 +511,31 @@
       if (liveApi) {
         const netBox = q('[data-live-net]');
         if (netBox) netBox.onchange = () => { allowNetwork = netBox.checked; };
+        const openGmailConnectModal = () => {
+          const gm = STATE.gmail_status || { address: 'swapnilsingh.ph@gmail.com', smtp_ready: false };
+          openFormModal(
+            gm.smtp_ready ? 'Gmail Direct Send Linked ✓ (smtp.gmail.com:465)' : 'Link Your Gmail for Instant 1-Click Send From Console',
+            `<div class="wide" style="font-size:0.78rem;line-height:1.55;color:#d8d2c6;background:rgba(84,186,145,0.08);border:1px solid rgba(84,186,145,0.28);padding:10px 12px;border-radius:8px">
+               <strong>1-minute setup (free &amp; 100% local in gitignored ops/secrets.json):</strong><br>
+               1. Open <a class="st-link-inline" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">Google App Passwords ↗</a> (sign in to <strong>${esc(gm.address || 'swapnilsingh.ph@gmail.com')}</strong> with 2-Step Verification ON).<br>
+               2. Name it <code>Periastra OS</code>, click <strong>Create</strong>, and copy the 16-character password.<br>
+               3. Paste it below and click <strong>Connect &amp; Verify Gmail</strong> — after that, clicking <strong>Send Email</strong> sends immediately from your Gmail!
+             </div>
+             <label class="wide">Gmail Address<input name="address" type="email" value="${esc(gm.address || 'swapnilsingh.ph@gmail.com')}" required></label>
+             <label class="wide">16-Character Google App Password (spaces automatically removed)<input name="app_password" type="password" placeholder="${gm.smtp_ready ? '•••••••• (already linked — paste a new one to rotate)' : 'e.g. abcd efgh ijkl mnop'}" required></label>`,
+            'Connect & Verify Gmail',
+            async obj => {
+              setToast('Testing live Gmail SMTP login (smtp.gmail.com:465)...');
+              const r = await apiPost('/api/gmail-connect', obj);
+              if (r && r.result && r.result.ok) {
+                setToast(`Gmail linked & verified (${r.result.address})! Clicking Send Email now sends directly from your Gmail.`);
+              }
+            }
+          );
+        };
+        const gmConnectBtn = q('[data-live-gmail-connect]');
+        if (gmConnectBtn) gmConnectBtn.onclick = openGmailConnectModal;
+
         const runDailyRefresh = async () => {
           try {
             setToast('Running Daily Refresh Protocol: pruning reviewed/stale leads, scanning fresh gigs & verifying MX emails...');
@@ -872,8 +898,10 @@
         const cleanBody = (cur.draft_body || extractPostCopy(cur.preview) || '').trim();
         const wordCount = cleanBody ? cleanBody.split(/\s+/).length : 0;
         const violCount = (cur.style_violations || []).length;
-        const isOutreach = cur.table === 'opportunities';
+        const isOutreach = cur.table === 'opportunities' || cur.table === 'leads';
         const gm = STATE.gmail_status || { address: 'swapnilsingh.ph@gmail.com', smtp_ready: false };
+        const buildWebCompose = (to, subj, body) =>
+          `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to || '')}&su=${encodeURIComponent(subj || '')}&body=${encodeURIComponent(body || '')}`;
         const extLinks = [
           cur.url ? `<a class="st-link-inline" href="${esc(cur.url)}" target="_blank" rel="noopener">Open Original Listing ↗</a>` : '',
           cur.proof_url ? `<a class="st-link-inline" href="${esc(cur.proof_url)}" target="_blank" rel="noopener">Matched Proof: ${esc(cur.proof_title || 'View solver')} ↗</a>` : '',
@@ -902,21 +930,24 @@
           </details>
         ` : '';
 
-        const gmailBarHtml = (liveApi && isOutreach) ? `
+        const gmailBarHtml = isOutreach ? `
           <div class="st-gmail-bar ${gm.smtp_ready ? '' : 'is-web'}">
             <div class="st-gmail-bar-left">
               <span class="st-dot ${gm.smtp_ready ? 'connected' : 'plugin_ready'}"></span>
-              <span><strong>From:</strong> ${esc(gm.address || 'swapnilsingh.ph@gmail.com')} · ${gm.smtp_ready ? 'Direct Gmail SMTP Active (instant send from console)' : '1-Click Gmail Web Compose Ready (zero copy-paste)'}</span>
+              <span><strong>From:</strong> ${esc(gm.address || 'swapnilsingh.ph@gmail.com')} · ${gm.smtp_ready ? 'Direct Gmail SMTP Active — clicking Send Email sends immediately!' : (liveApi ? 'Gmail not linked for silent send yet (1-click Gmail Web Compose active)' : 'Static encrypted view — Send Email opens pre-filled Gmail Compose')}</span>
             </div>
-            ${gm.smtp_ready ? '' : '<button type="button" class="st-sm-btn" data-open-gmail-setup>Link App Password for Silent Send</button>'}
+            ${liveApi ? `<button type="button" class="st-sm-btn ${gm.smtp_ready ? '' : 'is-primary'}" data-open-gmail-setup>${gm.smtp_ready ? 'Gmail Connected ✓' : 'Link Gmail Direct Send'}</button>` : ''}
           </div>
         ` : '';
 
-        const confirmBarHtml = (liveApi && isOutreach && pendingConfirmKey === key) ? `
+        const confirmBarHtml = (isOutreach && pendingConfirmKey === key) ? `
           <div class="st-confirm-bar">
-            <span>${gm.smtp_ready ? 'Send this email directly from ' + esc(gm.address) + ' now?' : 'Open pre-filled Gmail Compose for this recipient and mark lead as Sent?'}</span>
-            <div style="display:flex;gap:7px">
-              <button type="button" class="st-sm-btn is-send" data-confirm-send>Confirm &amp; Submit</button>
+            <span>${gm.smtp_ready
+              ? 'Send this email directly from <strong>' + esc(gm.address) + '</strong> right now?'
+              : 'Gmail App Password not linked yet: send immediately via pre-filled Gmail Compose, or link your Gmail App Password (30s) for silent direct send?'}</span>
+            <div style="display:flex;gap:7px;flex-wrap:wrap">
+              <button type="button" class="st-sm-btn is-send" data-confirm-send>${gm.smtp_ready ? 'Confirm &amp; Send Now' : 'Open Pre-Filled Gmail Now'}</button>
+              ${liveApi && !gm.smtp_ready ? '<button type="button" class="st-sm-btn is-primary" data-confirm-link>Link Gmail (Direct Send)</button>' : ''}
               <button type="button" class="st-sm-btn" data-cancel-send>Cancel</button>
             </div>
           </div>
@@ -935,12 +966,12 @@
               <span class="st-panel-meta">${esc(cur.meta)}</span>
             </div>
             <div class="st-reader-actions">
-              ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn is-send" data-send-gmail>Send via Gmail</button>' : ''}
-              ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn is-primary" data-auto-bid>Auto-Bid Agent</button>' : ''}
-              ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn" data-gen-pov>1-Page PoV SOW</button>' : ''}
+              ${isOutreach ? '<button type="button" class="st-sm-btn is-send" data-send-gmail>Send Email</button>' : ''}
+              ${liveApi && cur.table === 'opportunities' ? '<button type="button" class="st-sm-btn is-primary" data-auto-bid>Auto-Bid Agent</button>' : ''}
+              ${liveApi && cur.table === 'opportunities' ? '<button type="button" class="st-sm-btn" data-gen-pov>1-Page PoV SOW</button>' : ''}
               ${liveApi
                 ? '<button type="button" class="st-sm-btn" data-live-app>Mark Reviewed</button><button type="button" class="st-sm-btn is-danger" data-live-del>Delete Forever</button>'
-                : `<button type="button" class="st-sm-btn is-primary" data-copy-post>Copy Clean Text</button><button type="button" class="st-sm-btn" data-copy-cmd>Copy approve CLI</button><button type="button" class="st-sm-btn" data-mark-rev>${reviewedKeys.has(key) ? 'Unmark reviewed' : 'Mark reviewed'}</button>`}
+                : `<button type="button" class="st-sm-btn is-primary" data-copy-post>Copy Clean Text</button><button type="button" class="st-sm-btn" data-mark-rev>${reviewedKeys.has(key) ? 'Unmark reviewed' : 'Mark reviewed'}</button>`}
             </div>
           </div>
           ${confirmBarHtml}
@@ -949,62 +980,69 @@
             <div class="st-compose-fields">
               <label class="st-compose-field"><span>To (Verified Hiring / Contact Email)${mxBadge}${cur.email_source ? ' · ' + esc(cur.email_source) : ''}</span>
                 <div class="st-email-row">
-                  <input type="email" data-cmp-to value="${esc(cur.contact_email || '')}" placeholder="Click Find Email to auto-discover & MX verify..." ${liveApi ? '' : 'readonly'}>
-                  ${liveApi ? '<button type="button" class="st-sm-btn" data-find-email>Find Email</button>' : ''}
+                  <input type="email" data-cmp-to value="${esc(cur.contact_email || '')}" placeholder="Click Find Email to auto-discover & MX verify..." ${liveApi ? '' : ''}>
+                  ${liveApi && cur.table === 'opportunities' ? '<button type="button" class="st-sm-btn" data-find-email>Find Email</button>' : ''}
                 </div>
               </label>
               <label class="st-compose-field"><span>Subject Line</span>
-                <input type="text" data-cmp-subj value="${esc(cur.subject || cur.title)}" ${liveApi ? '' : 'readonly'}>
+                <input type="text" data-cmp-subj value="${esc(cur.subject || cur.title)}">
               </label>
             </div>
           ` : ''}
-          <textarea class="st-compose-body" data-cmp-body ${liveApi ? '' : 'readonly'}>${esc(cleanBody)}</textarea>
-          ${liveApi ? `
-            <div class="st-compose-meta-bar">
-              <div class="st-tone-group">
+          <textarea class="st-compose-body" data-cmp-body>${esc(cleanBody)}</textarea>
+          <div class="st-compose-meta-bar">
+            <div class="st-tone-group">
+              ${liveApi ? `
                 <span class="st-panel-meta">AI Polish:</span>
-                ${isOutreach ? `
+                ${cur.table === 'opportunities' ? `
                   <button type="button" class="st-sm-btn" data-llm-tone="short">Short (75w)</button>
                   <button type="button" class="st-sm-btn" data-llm-tone="deep">Technical (120w)</button>
                   <button type="button" class="st-sm-btn" data-llm-tone="wedge">Paid PoV Wedge</button>
                   <button type="button" class="st-sm-btn" data-deep-research>Deep Research</button>
-                ` : '<button type="button" class="st-sm-btn" data-llm-tone="short">Rewrite Post (LLM)</button>'}
-              </div>
-              <div class="st-tone-group">
-                ${isOutreach ? '<button type="button" class="st-sm-btn" data-gmail-draft>Save Gmail Draft</button>' : ''}
-                ${isOutreach ? '<button type="button" class="st-sm-btn" data-promote-lead>Promote to SOW</button>' : ''}
-                <button type="button" class="st-sm-btn" data-copy-post>Copy Text</button>
-                <button type="button" class="st-sm-btn is-primary" data-save-draft>Save Edits</button>
-              </div>
+                ` : '<button type="button" class="st-sm-btn" data-llm-tone="short">Rewrite (LLM)</button>'}
+              ` : '<span class="st-panel-meta">Edit text inline above, then click Send Email to open pre-filled Gmail Compose</span>'}
             </div>
-          ` : ''}
+            <div class="st-tone-group">
+              ${liveApi && cur.table === 'opportunities' ? '<button type="button" class="st-sm-btn" data-gmail-draft>Save Draft</button>' : ''}
+              ${liveApi && cur.table === 'opportunities' ? '<button type="button" class="st-sm-btn" data-promote-lead>Promote to SOW</button>' : ''}
+              <button type="button" class="st-sm-btn" data-copy-post>Copy Text</button>
+              ${liveApi ? '<button type="button" class="st-sm-btn" data-save-draft>Save Edits</button>' : ''}
+              ${isOutreach ? '<button type="button" class="st-sm-btn is-send" data-send-gmail>Send Email</button>' : ''}
+            </div>
+          </div>
           ${traceHtml}
         `;
 
-        const copyBtn = readerEl.querySelector('[data-copy-post]');
-        if (copyBtn) {
+        readerEl.querySelectorAll('[data-copy-post]').forEach(copyBtn => {
           copyBtn.onclick = async e => {
             const txt = (readerEl.querySelector('[data-cmp-body]') || {}).value || cleanBody;
-            try { await navigator.clipboard.writeText(txt); e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = liveApi ? 'Copy Text' : 'Copy Clean Text'; }, 1400); } catch {}
+            try { await navigator.clipboard.writeText(txt); e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = 'Copy Text'; }, 1400); } catch {}
           };
-        }
+        });
+        readerEl.querySelectorAll('[data-send-gmail]').forEach(sendBtn => {
+          sendBtn.onclick = () => {
+            const toEmail = ((readerEl.querySelector('[data-cmp-to]') || {}).value || '').trim();
+            if (!toEmail || !toEmail.includes('@')) {
+              if (liveApi) setToast('No recipient email yet — click Find Email first or enter an email address.');
+              readerEl.querySelector('[data-cmp-to]')?.focus();
+              return;
+            }
+            if (!liveApi) {
+              const subj = ((readerEl.querySelector('[data-cmp-subj]') || {}).value || cur.title).trim();
+              const bodyTxt = (readerEl.querySelector('[data-cmp-body]') || {}).value || cleanBody;
+              window.open(buildWebCompose(toEmail, subj, bodyTxt), '_blank');
+              return;
+            }
+            pendingConfirmKey = key;
+            renderBriefView();
+          };
+        });
         if (liveApi) {
           const setupBtn = readerEl.querySelector('[data-open-gmail-setup]');
-          if (setupBtn) setupBtn.onclick = () => q('[data-live-llmkeys]')?.click();
+          if (setupBtn) setupBtn.onclick = openGmailConnectModal;
+          const confirmLinkBtn = readerEl.querySelector('[data-confirm-link]');
+          if (confirmLinkBtn) confirmLinkBtn.onclick = () => { pendingConfirmKey = ''; openGmailConnectModal(); };
 
-          const sendBtn = readerEl.querySelector('[data-send-gmail]');
-          if (sendBtn) {
-            sendBtn.onclick = () => {
-              const toEmail = ((readerEl.querySelector('[data-cmp-to]') || {}).value || '').trim();
-              if (!toEmail || !toEmail.includes('@')) {
-                setToast('No recipient email yet — click Find Email first or type the contact address.');
-                readerEl.querySelector('[data-cmp-to]')?.focus();
-                return;
-              }
-              pendingConfirmKey = key;
-              renderBriefView();
-            };
-          }
           const cancelSendBtn = readerEl.querySelector('[data-cancel-send]');
           if (cancelSendBtn) {
             cancelSendBtn.onclick = () => { pendingConfirmKey = ''; renderBriefView(); };
@@ -1164,13 +1202,13 @@
             setToast(`Deleted #${cur.id} permanently — daily refresh will never re-add it.`);
           };
         } else {
-          readerEl.querySelector('[data-copy-cmd]').onclick = async e => {
-            try { await navigator.clipboard.writeText(cur.cmd_approve); e.target.textContent = 'Copied CLI'; setTimeout(() => { e.target.textContent = 'Copy approve CLI'; }, 1400); } catch {}
-          };
-          readerEl.querySelector('[data-mark-rev]').onclick = () => {
-            if (reviewedKeys.has(key)) reviewedKeys.delete(key); else reviewedKeys.add(key);
-            renderBriefView();
-          };
+          const revBtn = readerEl.querySelector('[data-mark-rev]');
+          if (revBtn) {
+            revBtn.onclick = () => {
+              if (reviewedKeys.has(key)) reviewedKeys.delete(key); else reviewedKeys.add(key);
+              renderBriefView();
+            };
+          }
         }
       }
 
@@ -1237,7 +1275,7 @@
                       <td style="white-space:nowrap">
                         ${o.pov_url ? `<a class="st-link-inline" style="margin-right:8px;color:#54ba91" href="${esc(o.pov_url)}" target="_blank" rel="noopener">PoV ↗</a>` : ''}
                         ${o.url ? `<a class="st-link-inline" style="margin-right:8px" href="${esc(o.url)}" target="_blank" rel="noopener">Open ↗</a>` : ''}
-                        <button type="button" class="st-sm-btn" data-open-opp="${o.id}">Compose</button>
+                        <button type="button" class="st-sm-btn ${o.contact_email ? 'is-send' : ''}" data-open-opp="${o.id}">${o.contact_email ? 'Review &amp; Send' : 'Compose'}</button>
                         ${liveApi ? `<button type="button" class="st-sm-btn is-danger" style="margin-left:4px" data-del-opp="${o.id}" title="Delete forever (tombstoned)">✕</button>` : ''}
                       </td>
                     </tr>
