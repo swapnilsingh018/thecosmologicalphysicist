@@ -628,6 +628,74 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             self.assertEqual(dig["counts"]["remote_board"], 1)
             self.assertTrue(pathlib.Path(dig["latest_subject_path"]).exists())
 
+    def test_autonomous_tool_calling_agents_and_api_routes(self):
+        import ops_workflow
+        import periastra_agents
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+            opp = ops_workflow.ingest_opportunity_if_new(
+                ops_dir,
+                "Freelancer:CFD",
+                "Thermal FEA/CFD Cooling Optimization",
+                "Active paid Freelancer.com project (USD 50/hr). Electronic enclosure cooling CHT simulation.",
+                org="Freelancer Client",
+                url="https://www.freelancer.com/projects/fea/thermal-test-123",
+                opportunity_kind="freelance",
+                min_score=30,
+            )
+            self.assertIsNotNone(opp)
+
+            # Verify style-violation self-correction feedback on stage_tailored_application
+            bad_stage = periastra_agents.execute_tool(
+                ops_dir,
+                "stage_tailored_application",
+                {
+                    "opp_id": opp["id"],
+                    "subject": "Revolutionary CFD Offer!",
+                    "proposal_body": "Hello! I offer a revolutionary cutting-edge simulation service for your enclosure!",
+                },
+                allow_network=False,
+            )
+            self.assertFalse(bad_stage["ok"])
+            self.assertTrue(bad_stage.get("needs_fix"))
+            self.assertGreaterEqual(len(bad_stage.get("violations") or []), 2)
+
+            # Clean proposal passes with 0 violations and never auto-sends
+            good_stage = periastra_agents.execute_tool(
+                ops_dir,
+                "stage_tailored_application",
+                {
+                    "opp_id": opp["id"],
+                    "subject": "Thermal CHT cooling verification — technical note",
+                    "proposal_body": "Hello, I reviewed your enclosure cooling brief. I model coupled conjugate heat transfer in OpenFOAM and verify mesh independence with ASME GCI. A directly relevant reference is https://www.swapnilsingh.co.in/projects/thermal-digital-twin.html. Happy to scope a short verification sprint under mutual NDA.",
+                },
+                allow_network=False,
+            )
+            self.assertTrue(good_stage["ok"])
+            self.assertEqual(good_stage["style_violations"], 0)
+            self.assertFalse(good_stage["auto_sent"])
+
+            # Verify live physics micro-proof tool & API routes
+            mp = periastra_agents.execute_tool(ops_dir, "run_physics_micro_proof", {"engine": "adjoint-cht"}, allow_network=False)
+            self.assertTrue(mp["ok"])
+            self.assertIn("periastra-adjoint-cht", mp["summary"])
+
+            c_ceo, r_ceo = periastra_os.dispatch_api_post(
+                ops_dir, "/api/autonomous-ceo", {"mission": "Check pipeline and finance", "allow_network": False}
+            )
+            self.assertEqual(c_ceo, 200)
+            self.assertTrue(r_ceo["ok"])
+            self.assertGreaterEqual(r_ceo["result"]["steps_count"], 2)
+
+            c_bid, r_bid = periastra_os.dispatch_api_post(
+                ops_dir, "/api/autonomous-bid", {"id": opp["id"], "allow_network": False}
+            )
+            self.assertEqual(c_bid, 200)
+            self.assertTrue(r_bid["ok"])
+            self.assertGreaterEqual(len(r_bid["state"]["autonomous_runs"]), 2)
+
 
 if __name__ == "__main__":
     unittest.main()

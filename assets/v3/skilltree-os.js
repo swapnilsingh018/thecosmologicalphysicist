@@ -599,15 +599,18 @@
           q('[data-st-modal]').classList.add('open');
         };
         q('[data-live-ask]').onclick = () => openFormModal(
-          'Ask Deep-Tech GTM & Physics Strategist (Live Free LLM)',
-          `<label class="wide">Prompt grounded in your live pipeline, Proxima Fusion / Mercor / PhysicsX opportunities, and Periastra proof catalog
-             <textarea name="question" rows="4" placeholder="e.g. Draft a 5-sentence reply to Andrea Merlo at Proxima Fusion turning his careers link into a scoped GaugeCurl-FNO feasibility study conversation." required></textarea>
+          'Autonomous Tool-Calling CEO Supervisor (LangGraph + Live Tools)',
+          `<label class="wide">Give your autonomous CEO agent a mission (it dynamically calls live freelance/finance/RAG/physics/SOW tools on its own)
+             <textarea name="mission" rows="4" placeholder="e.g. Inspect my real December earnings, find the highest-ROI open freelance CFD/thermal gig, read its live job page, match my closest workbench proof, and generate a 1-Page PoV SOW." required></textarea>
            </label>`,
-          'Run Live LLM',
+          'Launch Autonomous Agent',
           async obj => {
-            const r = await apiPost('/api/llm-ask', obj);
+            setToast('Autonomous CEO Agent deciding & calling real tools...');
+            const r = await apiPost('/api/autonomous-ceo', { mission: obj.mission, allow_network: true, max_steps: 6 });
             if (r && r.result) {
-              openModal(`AI Strategist [${r.result.provider}:${r.result.model}]`, r.result.text, `Latency: ${r.result.latency_ms}ms · Style violations: ${(r.result.style_violations || []).length}`);
+              const traceTxt = (r.result.trace || []).map(t => `Step ${t.step}: ${t.tool}(${JSON.stringify(t.args || {})}) -> ${t.ok ? 'OK' : 'WARN'} (${t.latency_ms || 0}ms)`).join('\n');
+              const fullTxt = `${r.result.final_answer}\n\n--- Autonomous Tool-Calling Trace (${r.result.steps_count} tool calls) ---\n${traceTxt}`;
+              openModal(`Autonomous CEO [${r.result.engine} · ${r.result.provider}:${r.result.model}]`, fullTxt, `Run #${r.result.run_id} · ${r.result.steps_count} real tool calls executed`);
             }
           }
         );
@@ -820,7 +823,8 @@
               <span class="st-panel-meta">${esc(cur.meta)} · ${wordCount} words · <span class="st-badge ${violCount ? 'st-b-waiting_for_you' : 'st-b-done'}">${violCount ? violCount + ' style warnings' : '0 style issues'}</span>${criticBadge}</span>
             </div>
             <div style="display:flex;gap:7px;flex-wrap:wrap">
-              ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn is-primary" data-deep-research>Deep Research (LangGraph)</button>' : ''}
+              ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn is-primary" data-auto-bid>Auto-Bid Agent (Tools)</button>' : ''}
+              ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn" data-deep-research>Deep Research</button>' : ''}
               ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn" data-gen-pov>1-Page PoV SOW</button>' : ''}
               ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn" data-gmail-draft>Create Gmail Draft</button>' : ''}
               <button type="button" class="st-sm-btn ${liveApi && isOutreach ? '' : 'is-primary'}" data-copy-post>Copy Clean Text</button>
@@ -862,6 +866,19 @@
           try { await navigator.clipboard.writeText(txt); e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = 'Copy Clean Text'; }, 1400); } catch {}
         };
         if (liveApi) {
+          const autoBidBtn = readerEl.querySelector('[data-auto-bid]');
+          if (autoBidBtn) {
+            autoBidBtn.onclick = async () => {
+              try {
+                setToast(`Autonomous Bid Agent reading job page, matching proof, running micro-proof & drafting SOW for #${cur.id}...`);
+                const r = await apiPost('/api/autonomous-bid', { id: cur.id, allow_network: true });
+                if (r && r.result) {
+                  const traceTxt = (r.result.trace || []).map(t => `Step ${t.step}: ${t.tool}(${JSON.stringify(t.args || {})}) -> ${t.ok ? 'OK' : 'WARN'}`).join('\n');
+                  openModal(`Autonomous Bid Agent (#${cur.id} · ${r.result.provider}:${r.result.model})`, `${r.result.final_answer}\n\n--- Tool Calls (${r.result.steps_count}) ---\n${traceTxt}`, `Engine: ${r.result.engine}`);
+                }
+              } catch (e) { setToast('Autonomous Bid Agent: ' + e.message); }
+            };
+          }
           const deepBtn = readerEl.querySelector('[data-deep-research]');
           if (deepBtn) {
             deepBtn.onclick = async () => {

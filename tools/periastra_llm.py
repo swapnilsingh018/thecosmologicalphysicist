@@ -376,6 +376,256 @@ def _call_ollama(base_url: str, system_prompt: str, user_prompt: str, model: str
     return text
 
 
+def _call_gemini_with_tools(
+    api_key: str,
+    system_prompt: str,
+    messages: list[dict[str, Any]],
+    tool_schemas: list[dict[str, Any]],
+    model: str,
+    max_tokens: int = 1024,
+) -> dict[str, Any]:
+    """Native Google Gemini multi-turn function-calling turn."""
+    contents: list[dict[str, Any]] = []
+    for m in messages:
+        role = m.get("role", "user")
+        if role == "user":
+            contents.append({"role": "user", "parts": [{"text": str(m.get("content", ""))}]})
+        elif role == "assistant":
+            parts: list[dict[str, Any]] = []
+            if m.get("content"):
+                parts.append({"text": str(m["content"])})
+            for tc in m.get("tool_calls") or []:
+                parts.append({"functionCall": {"name": tc["name"], "args": tc.get("args") or {}}})
+            if parts:
+                contents.append({"role": "model", "parts": parts})
+        elif role == "tool":
+            resp_obj = m.get("result")
+            if not isinstance(resp_obj, dict):
+                resp_obj = {"output": resp_obj}
+            contents.append(
+                {
+                    "role": "user",
+                    "parts": [{"functionResponse": {"name": str(m.get("name", "tool")), "response": resp_obj}}],
+                }
+            )
+
+    func_decls = [
+        {
+            "name": t["name"],
+            "description": t["description"],
+            "parameters": t["parameters"],
+        }
+        for t in tool_schemas
+    ]
+
+    models_to_try = [model] + [m for m in GEMINI_FALLBACK_MODELS if m != model]
+    last_exc: Exception | None = None
+    for m in models_to_try:
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(m)}:generateContent?key={urllib.parse.quote(api_key)}"
+        payload = {
+            "system_instruction": {"parts": [{"text": system_prompt}]},
+            "contents": contents,
+            "tools": [{"functionDeclarations": func_decls}],
+            "generationConfig": {"temperature": 0.2, "maxOutputTokens": max_tokens},
+        }
+        try:
+            data = _http_post_json(url, payload, headers={}, timeout=32.0)
+            cands = data.get("candidates") or []
+            parts = ((cands[0].get("content") or {}).get("parts") or []) if cands else []
+            text_chunks: list[str] = []
+            tool_calls: list[dict[str, Any]] = []
+            for idx, p in enumerate(parts):
+                if p.get("thought"):
+                    continue
+                if "functionCall" in p:
+                    fc = p["functionCall"]
+                    tool_calls.append(
+                        {
+                            "id": f"gem_{idx}_{fc.get('name', 'fn')}",
+                            "name": str(fc.get("name", "")),
+                            "args": fc.get("args") if isinstance(fc.get("args"), dict) else {},
+                        }
+                    )
+                elif p.get("text"):
+                    text_chunks.append(str(p["text"]))
+            text = "".join(text_chunks).strip()
+            if not text and not tool_calls:
+                raise RuntimeError(f"Empty Gemini tool turn on {m}")
+            return {"provider": "gemini", "model": m, "text": text, "tool_calls": tool_calls}
+        except Exception as exc:
+            last_exc = exc
+            continue
+    raise last_exc if last_exc else RuntimeError("All Gemini tool-calling models failed")
+
+
+def _call_openai_with_tools(
+    base_url: str,
+    api_key: str,
+    system_prompt: str,
+    messages: list[dict[str, Any]],
+    tool_schemas: list[dict[str, Any]],
+    model: str,
+    max_tokens: int = 1024,
+    provider_name: str = "groq",
+    extra_headers: dict[str, str] | None = None,
+    fallback_models: tuple[str, ...] = (),
+) -> dict[str, Any]:
+    """Native OpenAI-compatible multi-turn function-calling turn (Groq / OpenRouter)."""
+    oai_msgs: list[dict[str, Any]] = [{"role": "system", "content": system_prompt}]
+    for m in messages:
+        role = m.get("role", "user")
+        if role == "user":
+            oai_msgs.append({"role": "user", "content": str(m.get("content", ""))})
+        elif role == "assistant":
+            entry: dict[str, Any] = {"role": "assistant", "content": str(m.get("content") or "") or None}
+            tcs = m.get("tool_calls") or []
+            if tcs:
+                entry["tool_calls"] = [
+                    {
+                        "id": str(tc["id"]),
+                        "type": "function",
+                        "function": {"name": str(tc["name"]), "arguments": json.dumps(tc.get("args") or {})},
+                    }
+                    for tc in tcs
+                ]
+            oai_msgs.append(entry)
+        elif role == "tool":
+            oai_msgs.append(
+                {
+                    "role": "tool",
+                    "tool_call_id": str(m.get("tool_call_id", "call_0")),
+                    "name": str(m.get("name", "tool")),
+                    "content": json.dumps(m.get("result", {}), ensure_ascii=False)[:4000],
+                }
+            )
+
+    oai_tools = [
+        {
+            "type": "function",
+            "function": {
+                "name": t["name"],
+                "description": t["description"],
+                "parameters": t["parameters"],
+            },
+        }
+        for t in tool_schemas
+    ]
+    headers = {"Authorization": f"Bearer {api_key}", **(extra_headers or {})}
+    models_to_try = [model] + [m for m in fallback_models if m != model]
+    last_exc: Exception | None = None
+    for m in models_to_try:
+        payload = {
+            "model": m,
+            "messages": oai_msgs,
+            "tools": oai_tools,
+            "tool_choice": "auto",
+            "temperature": 0.2,
+            "max_tokens": max(int(max_tokens), 512),
+        }
+        try:
+            data = _http_post_json(base_url, payload, headers=headers, timeout=32.0)
+            choices = data.get("choices") or []
+            msg = (choices[0].get("message") or {}) if choices else {}
+            text = _strip_reasoning_tags(str(msg.get("content") or "")).strip()
+            tool_calls: list[dict[str, Any]] = []
+            for idx, tc in enumerate(msg.get("tool_calls") or []):
+                fn = tc.get("function") or {}
+                raw_args = fn.get("arguments") or "{}"
+                try:
+                    parsed_args = json.loads(raw_args) if isinstance(raw_args, str) else dict(raw_args)
+                except Exception:
+                    parsed_args = {}
+                tool_calls.append(
+                    {
+                        "id": str(tc.get("id") or f"call_{idx}"),
+                        "name": str(fn.get("name") or ""),
+                        "args": parsed_args if isinstance(parsed_args, dict) else {},
+                    }
+                )
+            if not text and not tool_calls:
+                raise RuntimeError(f"Empty {provider_name} tool response on {m}")
+            return {"provider": provider_name, "model": m, "text": text, "tool_calls": tool_calls}
+        except Exception as exc:
+            last_exc = exc
+            continue
+    raise last_exc if last_exc else RuntimeError(f"All {provider_name} tool-calling models failed")
+
+
+def call_llm_with_tools(
+    ops_dir: pathlib.Path,
+    agent_id: str,
+    system_prompt: str,
+    messages: list[dict[str, Any]],
+    tool_schemas: list[dict[str, Any]],
+    max_tokens: int = 1024,
+    preferred_provider: str | None = None,
+) -> dict[str, Any] | None:
+    """Execute one native function-calling turn with automatic Gemini <-> Groq failover."""
+    sec = load_secrets(ops_dir)
+    chain: list[tuple[str, str]] = []
+    if sec.get("GEMINI_API_KEY"):
+        chain.append(("gemini", DEFAULT_MODELS["gemini"]))
+    if sec.get("GROQ_API_KEY"):
+        chain.append(("groq", DEFAULT_MODELS["groq"]))
+    if sec.get("OPENROUTER_API_KEY"):
+        chain.append(("openrouter", DEFAULT_MODELS["openrouter"]))
+    if preferred_provider:
+        chain.sort(key=lambda pair: 0 if pair[0] == preferred_provider else 1)
+    if not chain:
+        return None
+
+    in_chars = sum(len(json.dumps(m, default=str)) for m in messages)
+    for prov, model in chain:
+        t0 = time.perf_counter()
+        try:
+            if prov == "gemini":
+                res = _call_gemini_with_tools(sec["GEMINI_API_KEY"], system_prompt, messages, tool_schemas, model, max_tokens=max_tokens)
+            elif prov == "groq":
+                res = _call_openai_with_tools(
+                    "https://api.groq.com/openai/v1/chat/completions",
+                    sec["GROQ_API_KEY"],
+                    system_prompt,
+                    messages,
+                    tool_schemas,
+                    model,
+                    max_tokens=max_tokens,
+                    provider_name="groq",
+                    fallback_models=GROQ_FALLBACK_MODELS,
+                )
+            else:
+                res = _call_openai_with_tools(
+                    "https://openrouter.ai/api/v1/chat/completions",
+                    sec["OPENROUTER_API_KEY"],
+                    system_prompt,
+                    messages,
+                    tool_schemas,
+                    model,
+                    max_tokens=max_tokens,
+                    provider_name="openrouter",
+                    extra_headers={"HTTP-Referer": "https://www.swapnilsingh.co.in", "X-Title": "Periastra OS"},
+                    fallback_models=OPENROUTER_FALLBACK_MODELS,
+                )
+            lat = max(1, int((time.perf_counter() - t0) * 1000))
+            log_llm_call(
+                ops_dir,
+                agent_id,
+                res["provider"],
+                res["model"],
+                lat,
+                in_chars,
+                len(res.get("text", "")) + len(json.dumps(res.get("tool_calls", []))),
+                0,
+                "ok",
+            )
+            res["latency_ms"] = lat
+            return res
+        except Exception as exc:
+            lat = max(1, int((time.perf_counter() - t0) * 1000))
+            log_llm_call(ops_dir, agent_id, prov, model, lat, in_chars, 0, 0, "error", str(exc))
+            continue
+    return None
+
+
 def generate_text(
     ops_dir: pathlib.Path,
     agent_id: str,

@@ -1744,7 +1744,7 @@ def _emp_invoice_vies(ops_dir: pathlib.Path, params: dict[str, Any], allow_netwo
 def _emp_compute_splitter(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     out = ops_dir / "finance" / "compute_expenses.json"
     llm_st = periastra_llm.get_provider_status(ops_dir)
-    providers = [p for p in (llm_st.get("active_chain") or []) if p != "ollama"]
+    providers = [p for p in (llm_st.get("active_llms") or []) if p != "ollama"]
     data = json.loads(out.read_text(encoding="utf-8")) if out.exists() else {"client_reimbursed_eur": 0.0, "internal_overhead_eur": 0.0, "entries": []}
     data["free_llm_providers_active"] = providers
     data["monthly_ai_saas_cost_eur"] = 0.0

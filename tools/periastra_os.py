@@ -877,11 +877,21 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
         "live_runtime": periastra_workforce.get_live_runtime_status(),
         "llm": llm_status,
         "engines": periastra_engines.get_engine_status(ops_dir),
+        "autonomous_runs": _safe_autonomous_runs(ops_dir),
         "finance": fin_snap,
         "pending_approvals": pending_approvals,
         "agent_log": logs,
         "workflows": workflows_payload,
     }
+
+
+def _safe_autonomous_runs(ops_dir: pathlib.Path) -> list[dict[str, Any]]:
+    try:
+        import periastra_agents
+
+        return periastra_agents.list_autonomous_runs(ops_dir, limit=6)
+    except Exception:
+        return []
 
 
 def _safe_finance_snapshot(ops_dir: pathlib.Path) -> dict[str, Any]:
@@ -1322,6 +1332,39 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
             import periastra_finance
 
             res = periastra_finance.ask_llm_cfo_review(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/autonomous-ceo":
+            import periastra_agents
+
+            mission = str(body.get("mission", "") or body.get("question", "")).strip()
+            allow_net = bool(body.get("allow_network", True))
+            max_steps = int(body.get("max_steps", 6) or 6)
+            res = periastra_agents.run_ceo_supervisor_agent(ops_dir, mission=mission, allow_network=allow_net, max_steps=max_steps)
+            append_agent_log(
+                ops_dir,
+                "autonomous-ceo-supervisor",
+                "03-scoping-deals",
+                f"Autonomous CEO ({res['engine']} · {res['provider']}:{res['model']}): {res['steps_count']} tool calls completed",
+                status="done",
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/autonomous-bid":
+            import periastra_agents
+
+            opp_id = int(body.get("id", 0) or 0)
+            allow_net = bool(body.get("allow_network", True))
+            if opp_id <= 0:
+                return 400, {"error": "Valid opportunity id is required"}
+            res = periastra_agents.run_autonomous_bid_agent(ops_dir, opp_id=opp_id, allow_network=allow_net)
+            append_agent_log(
+                ops_dir,
+                "autonomous-bid-agent",
+                "02-peer-outreach",
+                f"Autonomous Bid Agent on #{opp_id} ({res.get('provider')}:{res.get('model')}): {res.get('steps_count', 0)} tool calls",
+                status="waiting_for_you",
+            )
+            build_dashboard(ops_dir)
             return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
         if path == "/api/llm-ask":
             import periastra_llm
