@@ -1,0 +1,23 @@
+cff-version: 1.2.0
+title: "Periastra Labs: Interactive Multiphysics Workbenches, Conservation-Law Surrogates & Anti-Gaming RLVR"
+message: "If you use these physics solvers, conservation projectors, or RLVR verification suites in research or engineering work, please cite this repository."
+type: software
+authors:
+  - family-names: Singh
+    given-names: Swapnil Kumar
+    affiliation: "University of Florence / Periastra Labs"
+    website: "https://www.swapnilsingh.co.in"
+repository-code: "https://github.com/swapnilsingh018/thecosmologicalphysicist"
+url: "https://www.swapnilsingh.co.in"
+license: Apache-2.0
+keywords:
+  - computational-physics
+  - multiphysics
+  - openfoam
+  - conjugate-heat-transfer
+  - physics-informed-neural-networks
+  - conservation-laws
+  - reinforcement-learning-verifiable-rewards
+  - liquid-cooling
+  - conformal-prediction
+  - adjoint-optimization
