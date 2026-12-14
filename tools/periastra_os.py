@@ -555,71 +555,44 @@ def approve_or_reject(ops_dir: pathlib.Path, table: str, item_id: int, decision:
 
 
 def run_morning_page(ops_dir: pathlib.Path, check_network_pypi: bool = False) -> dict[str, Any]:
+    import periastra_workforce  # local module in tools/
+
     bootstrap_skilltree(ops_dir, force=False)
 
-    cv_path = ops_sync.export_cv(ops_dir / "cv" / "swapnil_kumar_singh_cv.md")
-    append_agent_log(
-        ops_dir,
-        "cv-auto-exporter",
-        "06-proof-engine",
-        "Exported fresh Capabilities & Research CV from content/*.json",
-        status="done",
-        artifact_path=str(cv_path),
-    )
+    r_cv = periastra_workforce.run_employee(ops_dir, "cv-auto-exporter", allow_network=False, rebuild_dash=False)
+    r_brand = periastra_workforce.run_employee(ops_dir, "linkedin-x-drafter", allow_network=False, rebuild_dash=False)
+    r_pypi = periastra_workforce.run_employee(ops_dir, "pypi-drift-sentinel", allow_network=check_network_pypi, rebuild_dash=False)
+    r_visa = periastra_workforce.run_employee(ops_dir, "visa-hour-cap-guard", allow_network=False, rebuild_dash=False)
+    r_pipe = periastra_workforce.run_employee(ops_dir, "pipeline-hygiene", allow_network=False, rebuild_dash=False)
+    r_auto = periastra_workforce.run_employee(ops_dir, "hourly-website-autopilot", allow_network=False, rebuild_dash=False)
 
-    drafts = ops_workflow.draft_brand_posts(ops_dir=ops_dir, count=2)
-    append_agent_log(
-        ops_dir,
-        "linkedin-x-drafter",
-        "04-technical-authority",
-        f"Prepared {len(drafts)} style-gated authority posts from tools/autopilot-log.md",
-        status="waiting_for_you" if drafts else "done",
-        artifact_path=drafts[-1]["draft_path"] if drafts else "",
-    )
-
-    pypi_summary = "offline check skipped"
-    if check_network_pypi:
-        report = ops_sync.check_pypi()
-        drifted = [r["package"] for r in report if r["status"] == "version_drift"]
-        pypi_summary = f"Checked 4 packages; drift: {', '.join(drifted) if drifted else 'none'}"
-    else:
-        local_vers = [f"{n}={ops_sync._local_pyproject_version(p)}" for n, p in ops_sync.PACKAGES]
-        pypi_summary = "Local package audit: " + ", ".join(local_vers)
-    append_agent_log(
-        ops_dir,
-        "pypi-drift-sentinel",
-        "06-proof-engine",
-        pypi_summary,
-        status="done",
-    )
+    conn = ops_workflow.init_db(ops_dir)
+    brand_drafts = conn.execute("SELECT COUNT(*) FROM brand_queue WHERE status = 'needs_review'").fetchone()[0]
+    conn.close()
 
     hours_summary = compute_hours_summary(load_hours(ops_dir))
-    append_agent_log(
-        ops_dir,
-        "visa-hour-cap-guard",
-        "07-back-office-compliance",
-        f"Weekly cap check: {hours_summary['this_week_hours']:.1f}/{hours_summary['weekly_cap_hours']:.0f}h used ({hours_summary['weekly_pct']:.0f}%)",
-        status="waiting_for_you" if hours_summary["weekly_pct"] >= 75.0 else "done",
-    )
-
     state_path, dash_path = build_dashboard(ops_dir)
     return {
-        "cv_exported": str(cv_path),
-        "brand_drafts": len(drafts),
+        "cv_exported": r_cv["artifact_path"],
+        "brand_drafts": int(brand_drafts),
         "hours": hours_summary,
+        "employee_results": [r_cv, r_brand, r_pypi, r_visa, r_pipe, r_auto],
         "state_path": str(state_path),
         "dashboard_path": str(dash_path),
     }
 
 
 def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
+    import periastra_workforce  # local module in tools/
+
     conn = ops_workflow.init_db(ops_dir)
     opps = [dict(r) for r in conn.execute("SELECT * FROM opportunities ORDER BY id DESC").fetchall()]
     leads = [dict(r) for r in conn.execute("SELECT * FROM leads ORDER BY id DESC").fetchall()]
     brands = [dict(r) for r in conn.execute("SELECT * FROM brand_queue ORDER BY id DESC").fetchall()]
     conn.close()
 
-    logs = read_agent_log(ops_dir, limit=40)
+    telemetry = periastra_workforce.get_employee_telemetry(ops_dir)
+    logs = read_agent_log(ops_dir, limit=60)
     hours_summary = compute_hours_summary(load_hours(ops_dir))
     skill_root = ops_dir / "skilltree"
 
@@ -638,6 +611,7 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
                 "wave": 1,
                 "trigger": "Read by all agents",
                 "approval_required": False,
+                "executable": False,
                 "content": text,
             }
         )
@@ -646,6 +620,10 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
     clusters_payload: list[dict[str, Any]] = []
     active_count = 0
     total_agents = 0
+    employees_executed = 0
+    total_employee_runs = 0
+    failed_runs = 0
+    needs_plugin_count = 0
     for c in CLUSTERS:
         agent_list = []
         for agent in c["agents"]:
@@ -653,6 +631,16 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
             total_agents += 1
             if status == "active":
                 active_count += 1
+            tel = telemetry.get(aid, {})
+            run_count = int(tel.get("run_count", 0))
+            last_status = str(tel.get("last_status", "never"))
+            if run_count > 0:
+                employees_executed += 1
+                total_employee_runs += run_count
+            if last_status == "failed":
+                failed_runs += 1
+            elif last_status == "needs_plugin":
+                needs_plugin_count += 1
             fpath = skill_root / c["id"] / f"{aid}.md"
             text = fpath.read_text(encoding="utf-8") if fpath.exists() else _render_agent_markdown(c, agent)
             item = {
@@ -667,6 +655,14 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
                 "tools": tools,
                 "approval_required": needs_yes,
                 "mission": mission,
+                "executable": aid in periastra_workforce.AGENT_REGISTRY,
+                "run_count": run_count,
+                "last_run": tel.get("last_run", ""),
+                "last_status": last_status,
+                "last_duration_ms": int(tel.get("last_duration_ms", 0)),
+                "last_summary": tel.get("last_summary", ""),
+                "last_artifact": tel.get("last_artifact", ""),
+                "last_receipt": tel.get("last_receipt", ""),
                 "content": text,
             }
             agent_list.append(item)
@@ -681,6 +677,7 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
                 "description": c["description"],
                 "agent_count": len(agent_list),
                 "active_count": sum(1 for a in agent_list if a["status"] == "active"),
+                "executed_count": sum(1 for a in agent_list if a["run_count"] > 0),
                 "agents": agent_list,
             }
         )
@@ -748,7 +745,11 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
             "posts_queued": sum(1 for b in brands if b["status"] == "needs_review"),
             "posts_approved": sum(1 for b in brands if b["status"] == "approved"),
             "pending_signoffs": len(pending_approvals),
-            "agent_runs": len(logs),
+            "agent_runs": max(len(logs), total_employee_runs),
+            "employees_executed": employees_executed,
+            "total_employee_runs": total_employee_runs,
+            "failed_runs": failed_runs,
+            "needs_plugin_count": needs_plugin_count,
             "hours_week": hours_summary["this_week_hours"],
             "hours_week_cap": hours_summary["weekly_cap_hours"],
             "hours_week_pct": hours_summary["weekly_pct"],
@@ -777,7 +778,75 @@ def build_dashboard(ops_dir: pathlib.Path) -> tuple[pathlib.Path, pathlib.Path]:
     return state_path, dash_path
 
 
-def serve_dashboard(ops_dir: pathlib.Path, host: str = "127.0.0.1", port: int = 8787, open_browser: bool = False) -> None:
+def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) -> tuple[int, dict[str, Any]]:
+    import periastra_workforce  # local module in tools/
+
+    try:
+        if path == "/api/morning":
+            res = run_morning_page(ops_dir, check_network_pypi=bool(body.get("check_pypi")))
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/run-agent":
+            agent_id = str(body.get("agent_id", "")).strip()
+            allow_net = bool(body.get("allow_network", False))
+            if not agent_id:
+                return 400, {"error": "agent_id is required"}
+            res = periastra_workforce.run_employee(ops_dir, agent_id, allow_network=allow_net, rebuild_dash=True)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/run-department":
+            cluster_id = str(body.get("cluster_id", "")).strip()
+            allow_net = bool(body.get("allow_network", False))
+            if not cluster_id:
+                return 400, {"error": "cluster_id is required"}
+            res = periastra_workforce.run_department(ops_dir, cluster_id, allow_network=allow_net)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/run-workforce":
+            wave_raw = body.get("wave", None)
+            wave = int(wave_raw) if wave_raw is not None and str(wave_raw).strip() != "" else None
+            allow_net = bool(body.get("allow_network", False))
+            res = periastra_workforce.run_workforce(ops_dir, wave=wave, allow_network=allow_net)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/decision":
+            res = approve_or_reject(
+                ops_dir,
+                str(body.get("table", "")),
+                int(body.get("id", 0)),
+                str(body.get("decision", "")),
+            )
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/opportunity":
+            title = str(body.get("title", "")).strip()
+            summary = str(body.get("summary", "")).strip()
+            source = str(body.get("source", "Direct")).strip() or "Direct"
+            org = str(body.get("org", "")).strip()
+            url = str(body.get("url", "")).strip()
+            if not title or not summary:
+                return 400, {"error": "Title and summary are required"}
+            res = ops_workflow.add_opportunity(ops_dir, source, title, summary, org=org, url=url)
+            append_agent_log(
+                ops_dir,
+                "peer-note-drafter",
+                "02-peer-outreach",
+                f"Scored '{title}' ({res['fit_score']}/100) and drafted peer note",
+                status="waiting_for_you" if res["fit_score"] >= 60 else "done",
+                artifact_path=res["draft_path"],
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/hours":
+            hrs = float(body.get("hours", 0))
+            client = str(body.get("client", "")).strip()
+            note = str(body.get("note", "")).strip()
+            if hrs <= 0 or not client:
+                return 400, {"error": "Positive hours and client name are required"}
+            res = log_hours(ops_dir, hrs, client, note)
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        return 404, {"error": "Not found"}
+    except Exception as exc:
+        return 400, {"error": str(exc)}
+
+
+def create_dashboard_server(ops_dir: pathlib.Path, host: str = "127.0.0.1", port: int = 8787) -> ThreadingHTTPServer:
     import periastra_dashboard  # local module in tools/
 
     bootstrap_skilltree(ops_dir, force=False)
@@ -828,56 +897,17 @@ def serve_dashboard(ops_dir: pathlib.Path, host: str = "127.0.0.1", port: int = 
             path = self.path.split("?")[0]
             try:
                 body = self._read_json()
-                if path == "/api/morning":
-                    res = run_morning_page(ops_dir, check_network_pypi=bool(body.get("check_pypi")))
-                    self._send_json(200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)})
-                    return
-                if path == "/api/decision":
-                    res = approve_or_reject(
-                        ops_dir,
-                        str(body.get("table", "")),
-                        int(body.get("id", 0)),
-                        str(body.get("decision", "")),
-                    )
-                    self._send_json(200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)})
-                    return
-                if path == "/api/opportunity":
-                    title = str(body.get("title", "")).strip()
-                    summary = str(body.get("summary", "")).strip()
-                    source = str(body.get("source", "Direct")).strip() or "Direct"
-                    org = str(body.get("org", "")).strip()
-                    url = str(body.get("url", "")).strip()
-                    if not title or not summary:
-                        self._send_json(400, {"error": "Title and summary are required"})
-                        return
-                    res = ops_workflow.add_opportunity(ops_dir, source, title, summary, org=org, url=url)
-                    append_agent_log(
-                        ops_dir,
-                        "peer-note-drafter",
-                        "02-peer-outreach",
-                        f"Scored '{title}' ({res['fit_score']}/100) and drafted peer note",
-                        status="waiting_for_you" if res["fit_score"] >= 60 else "done",
-                        artifact_path=res["draft_path"],
-                    )
-                    build_dashboard(ops_dir)
-                    self._send_json(200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)})
-                    return
-                if path == "/api/hours":
-                    hrs = float(body.get("hours", 0))
-                    client = str(body.get("client", "")).strip()
-                    note = str(body.get("note", "")).strip()
-                    if hrs <= 0 or not client:
-                        self._send_json(400, {"error": "Positive hours and client name are required"})
-                        return
-                    res = log_hours(ops_dir, hrs, client, note)
-                    build_dashboard(ops_dir)
-                    self._send_json(200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)})
-                    return
-                self._send_json(404, {"error": "Not found"})
             except Exception as exc:
                 self._send_json(400, {"error": str(exc)})
+                return
+            code, payload = dispatch_api_post(ops_dir, path, body)
+            self._send_json(code, payload)
 
-    server = ThreadingHTTPServer((host, port), Handler)
+    return ThreadingHTTPServer((host, port), Handler)
+
+
+def serve_dashboard(ops_dir: pathlib.Path, host: str = "127.0.0.1", port: int = 8787, open_browser: bool = False) -> None:
+    server = create_dashboard_server(ops_dir, host=host, port=port)
     url = f"http://{host}:{port}/"
     print(f"Periastra SkillTree OS Command Center live at {url} (Ctrl+C to stop)", flush=True)
     if open_browser:
@@ -903,6 +933,18 @@ def main(argv: list[str] | None = None) -> int:
 
     p_morn = sub.add_parser("run-morning", help="Execute Wave 1 Morning Page agents and refresh dashboard.")
     p_morn.add_argument("--check-pypi", action="store_true", help="Also query live PyPI API.")
+
+    p_ag = sub.add_parser("run-agent", help="Execute a single employee agent with SHA-256 receipt.")
+    p_ag.add_argument("--id", required=True, help="Employee agent_id (e.g. micro-demo-generator).")
+    p_ag.add_argument("--network", action="store_true", help="Allow live outbound API calls (arXiv, GitHub, INSPIRE, PyPI).")
+
+    p_dept = sub.add_parser("run-department", help="Execute every employee in a department cluster.")
+    p_dept.add_argument("--cluster", required=True, help="Cluster id (e.g. 05-delivery-ops).")
+    p_dept.add_argument("--network", action="store_true", help="Allow live outbound API calls.")
+
+    p_wf = sub.add_parser("run-workforce", help="Execute all 42 employees (or filter by --wave 1|2|3).")
+    p_wf.add_argument("--wave", type=int, choices=[1, 2, 3], default=None)
+    p_wf.add_argument("--network", action="store_true", help="Allow live outbound API calls.")
 
     sub.add_parser("build-dashboard", help="Rebuild ops/os_state.json and ops/dashboard.html from current state.")
 
@@ -931,6 +973,21 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if args.cmd == "run-morning":
         print(json.dumps(run_morning_page(args.ops_dir, check_network_pypi=args.check_pypi), indent=2))
+        return 0
+    if args.cmd == "run-agent":
+        import periastra_workforce
+
+        print(json.dumps(periastra_workforce.run_employee(args.ops_dir, args.id, allow_network=args.network), indent=2))
+        return 0
+    if args.cmd == "run-department":
+        import periastra_workforce
+
+        print(json.dumps(periastra_workforce.run_department(args.ops_dir, args.cluster, allow_network=args.network), indent=2))
+        return 0
+    if args.cmd == "run-workforce":
+        import periastra_workforce
+
+        print(json.dumps(periastra_workforce.run_workforce(args.ops_dir, wave=args.wave, allow_network=args.network), indent=2))
         return 0
     if args.cmd == "build-dashboard":
         sp, dp = build_dashboard(args.ops_dir)

@@ -335,9 +335,52 @@
   flex-shrink: 0;
 }
 .st-b-active, .st-b-done { background: rgba(84, 186, 145, 0.16); color: var(--st-green); }
-.st-b-ready { background: rgba(235, 181, 104, 0.15); color: var(--st-brass); }
-.st-b-planned { background: rgba(181, 175, 164, 0.1); color: var(--st-ink2); }
-.st-b-waiting_for_you { background: rgba(224, 109, 91, 0.18); color: var(--st-coral); }
+.st-b-ready, .st-b-needs_plugin { background: rgba(235, 181, 104, 0.15); color: var(--st-brass); }
+.st-b-planned, .st-b-never { background: rgba(181, 175, 164, 0.1); color: var(--st-ink2); }
+.st-b-waiting_for_you, .st-b-failed { background: rgba(224, 109, 91, 0.18); color: var(--st-coral); }
+
+.st-dept-meta-row { display: flex; align-items: center; gap: 6px; }
+.st-dept-run {
+  font-family: var(--st-mono);
+  font-size: 0.61rem;
+  padding: 2px 7px;
+  border-radius: 999px;
+  border: 1px solid rgba(235, 181, 104, 0.34);
+  background: rgba(235, 181, 104, 0.08);
+  color: var(--st-brass);
+  cursor: pointer;
+  transition: all 0.14s ease;
+}
+.st-dept-run:hover { background: rgba(235, 181, 104, 0.22); border-color: var(--st-brass); color: var(--st-ink); }
+.st-net-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--st-mono);
+  font-size: 0.69rem;
+  color: var(--st-ink2);
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--st-line);
+  background: rgba(245, 242, 236, 0.02);
+  cursor: pointer;
+}
+.st-net-toggle input { accent-color: var(--st-brass); }
+.st-tel-strip {
+  margin-bottom: 10px;
+  padding: 9px 11px;
+  border-radius: 8px;
+  background: rgba(235, 181, 104, 0.055);
+  border: 1px solid rgba(235, 181, 104, 0.24);
+  font-family: var(--st-mono);
+  font-size: 0.72rem;
+  color: var(--st-ink2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.st-tel-strip strong { color: var(--st-ink); font-weight: 600; }
+.st-tel-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 
 /* Center HiDPI Canvas + SVG Constellation Stage */
 .st-const-panel {

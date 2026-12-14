@@ -9,6 +9,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import encrypt_skilltree  # noqa: E402
 import periastra_os  # noqa: E402
+import periastra_workforce  # noqa: E402
 
 
 class TestPeriastraSkillTreeOS(unittest.TestCase):
@@ -128,6 +129,77 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             state2 = json.loads((ops_dir / "os_state.json").read_text(encoding="utf-8"))
             self.assertEqual(state2["scoreboard"]["posts_approved"], 1)
             self.assertEqual(state2["scoreboard"]["pending_signoffs"], state1["scoreboard"]["pending_signoffs"] - 1)
+
+    def test_workforce_registry_covers_all_42_employees_exactly(self):
+        declared = {a[0] for c in periastra_os.CLUSTERS for a in c["agents"]}
+        registered = set(periastra_workforce.AGENT_REGISTRY.keys())
+        self.assertEqual(len(declared), 42)
+        self.assertEqual(declared, registered)
+
+    def test_all_42_employees_execute_fail_closed_with_receipts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+            results = periastra_workforce.run_workforce(ops_dir, wave=None, allow_network=False)
+            self.assertEqual(len(results), 42)
+
+            failed = [r for r in results if r["status"] == "failed"]
+            self.assertEqual(failed, [], f"Unexpected failed employees: {failed}")
+            for r in results:
+                self.assertEqual(len(r["receipt_sha256"]), 64)
+                self.assertGreaterEqual(r["duration_ms"], 1)
+                self.assertIn(r["status"], {"done", "waiting_for_you", "needs_plugin"})
+
+            # Verify real physics engines actually executed
+            fd_proof = json.loads((ops_dir / "demos" / "adjoint_fd_micro_proof.json").read_text(encoding="utf-8"))
+            self.assertTrue(fd_proof["passed"])
+            self.assertLess(fd_proof["max_rel_err"], 1e-5)
+
+            coolops_rep = json.loads((ops_dir / "delivery" / "openfoam_gci_readiness.json").read_text(encoding="utf-8"))
+            self.assertTrue(coolops_rep["steady_state_converged"])
+            self.assertFalse(coolops_rep["physical_facility_validated"])
+            self.assertEqual(coolops_rep["default_authority_mode"], "READ_ONLY_ADVISORY")
+
+            rlvr_rep = json.loads((ops_dir / "delivery" / "rlvr_factory_status.json").read_text(encoding="utf-8"))
+            self.assertGreaterEqual(rlvr_rep["environments_count"], 1)
+
+            state = periastra_os.collect_os_state(ops_dir)
+            self.assertEqual(state["scoreboard"]["employees_executed"], 42)
+            self.assertEqual(state["scoreboard"]["failed_runs"], 0)
+            self.assertGreaterEqual(state["scoreboard"]["total_employee_runs"], 42)
+
+    def test_api_dispatch_runs_employee_department_and_workforce(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+
+            c1, r1 = periastra_os.dispatch_api_post(
+                ops_dir, "/api/run-agent", {"agent_id": "micro-demo-generator", "allow_network": False}
+            )
+            self.assertEqual(c1, 200)
+            self.assertTrue(r1["ok"])
+            self.assertEqual(r1["result"]["status"], "done")
+            self.assertEqual(r1["state"]["scoreboard"]["employees_executed"], 1)
+
+            c2, r2 = periastra_os.dispatch_api_post(
+                ops_dir, "/api/run-department", {"cluster_id": "07-back-office-compliance", "allow_network": False}
+            )
+            self.assertEqual(c2, 200)
+            self.assertTrue(r2["ok"])
+            self.assertEqual(len(r2["result"]), 6)
+            self.assertEqual(r2["state"]["scoreboard"]["employees_executed"], 7)
+
+            c3, r3 = periastra_os.dispatch_api_post(
+                ops_dir, "/api/run-workforce", {"wave": 1, "allow_network": False}
+            )
+            self.assertEqual(c3, 200)
+            self.assertTrue(r3["ok"])
+            self.assertGreaterEqual(len(r3["result"]), 16)
+            self.assertEqual(r3["state"]["scoreboard"]["failed_runs"], 0)
+
+            c4, r4 = periastra_os.dispatch_api_post(ops_dir, "/api/run-agent", {"agent_id": "nonexistent-agent"})
+            self.assertEqual(c4, 400)
+            self.assertIn("error", r4)
 
 
 if __name__ == "__main__":

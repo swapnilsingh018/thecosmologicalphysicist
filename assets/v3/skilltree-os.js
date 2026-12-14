@@ -53,8 +53,39 @@
     let activeTab = 'map';
     let selectedQueueIdx = 0;
     let selectedWfFile = 'knowledge/brand-voice.md';
+    let allowNetwork = false;
     const reviewedKeys = new Set();
     let rafId = null;
+    const NETWORK_AGENTS = new Set([
+      'github-pain-scout',
+      'industry-paper-scout',
+      'weekly-inspire-arxiv-sync',
+      'pypi-drift-sentinel'
+    ]);
+
+    function badgeInfo(item) {
+      if (item.run_count > 0 && item.last_status && item.last_status !== 'never') {
+        const labelMap = {
+          done: 'done',
+          waiting_for_you: 'review',
+          needs_plugin: 'plugin',
+          failed: 'failed'
+        };
+        return { cls: item.last_status, label: labelMap[item.last_status] || item.last_status };
+      }
+      return { cls: item.status || 'planned', label: item.status || 'planned' };
+    }
+
+    function formatTelemetryBlock(item) {
+      if (!item || !item.executable) return '';
+      const st = item.last_status || 'never';
+      const rcpt = item.last_receipt ? item.last_receipt.slice(0, 14) : 'none';
+      const dur = item.last_duration_ms ? `${item.last_duration_ms}ms` : '-';
+      const ts = item.last_run || 'not run yet';
+      const sum = item.last_summary || 'Ready for execution.';
+      const art = item.last_artifact ? `\nArtifact: ${item.last_artifact}` : '';
+      return `=== EMPLOYEE RUNTIME TELEMETRY ===\nRuns: ${item.run_count || 0} | Last status: ${st} | Duration: ${dur} | Receipt: ${rcpt}\nLast run: ${ts}\nLast output: ${sum}${art}\n\n=== SPECIFICATION ===\n`;
+    }
 
     function matchesFilter(item) {
       if (activeFilter === 'all') return true;
@@ -175,8 +206,13 @@
               <div class="st-live-bar">
                 <div class="st-live-actions">
                   <button type="button" class="st-sm-btn is-primary" data-live-morning>Run Morning Page</button>
+                  <button type="button" class="st-sm-btn" data-live-wave1>Run Wave 1 (16)</button>
+                  <button type="button" class="st-sm-btn" data-live-all>Run All 42</button>
                   <button type="button" class="st-sm-btn" data-live-opp>+ Score Opportunity</button>
                   <button type="button" class="st-sm-btn" data-live-hours>+ Log Hours (20h Cap)</button>
+                  <label class="st-net-toggle" title="Enable live outbound HTTP calls for arXiv, GitHub, INSPIRE-HEP, and PyPI scouts">
+                    <input type="checkbox" data-live-net ${allowNetwork ? 'checked' : ''}> Live APIs
+                  </label>
                   <button type="button" class="st-sm-btn" data-live-refresh>Refresh</button>
                 </div>
                 <span class="st-toast" data-st-toast>Connected to local Periastra server.</span>
@@ -341,8 +377,22 @@
       q('[data-st-modal]').onclick = e => { if (e.target === q('[data-st-modal]')) q('[data-st-modal]').classList.remove('open'); };
 
       if (liveApi) {
+        const netBox = q('[data-live-net]');
+        if (netBox) netBox.onchange = () => { allowNetwork = netBox.checked; };
         q('[data-live-morning]').onclick = async () => {
-          try { await apiPost('/api/morning', {}); setToast('Morning Page completed.'); } catch (e) { setToast('Error: ' + e.message); }
+          try { await apiPost('/api/morning', { check_pypi: allowNetwork }); setToast('Morning Page completed.'); } catch (e) { setToast('Error: ' + e.message); }
+        };
+        q('[data-live-wave1]').onclick = async () => {
+          try {
+            const r = await apiPost('/api/run-workforce', { wave: 1, allow_network: allowNetwork });
+            if (r) setToast(`Executed ${r.result.length} Wave 1 employees.`);
+          } catch (e) { setToast('Error: ' + e.message); }
+        };
+        q('[data-live-all]').onclick = async () => {
+          try {
+            const r = await apiPost('/api/run-workforce', { allow_network: allowNetwork });
+            if (r) setToast(`Executed all ${r.result.length} employees (${r.state.scoreboard.failed_runs || 0} failed).`);
+          } catch (e) { setToast('Error: ' + e.message); }
         };
         q('[data-live-refresh]').onclick = async () => {
           const r = await fetch('/api/state');
@@ -415,12 +465,12 @@
 
       // KPIs
       const kpis = [
-        ['Active Workflows', `${sb.active_agents} / ${sb.total_agents}`, 'Wave 1 online'],
+        ['Executed Employees', `${sb.employees_executed || 0} / ${sb.total_agents}`, `${sb.total_employee_runs || 0} verified runs`],
         ['Pending Sign-Off', `${sb.pending_signoffs}`, 'awaiting review'],
         ['Posts Queued', `${sb.posts_queued}`, `${sb.posts_approved} approved`],
         ['Opportunities', `${sb.opportunities_scored}`, `${sb.active_leads} leads`],
         ['Weekly Hours', `${sb.hours_week}h`, `of ${sb.hours_week_cap}h cap`],
-        ['Recorded Runs', `${sb.agent_runs}`, 'ledger entries']
+        ['Workforce Health', `${sb.failed_runs || 0} failed`, `${sb.needs_plugin_count || 0} need plugin`]
       ];
       q('[data-st-kpis]').innerHTML = kpis.map(([l, v, s]) => `
         <div class="st-kpi"><span class="st-kpi-lbl">${esc(l)}</span><div class="st-kpi-val">${esc(v)}</div><div class="st-kpi-sub">${esc(s)}</div></div>
@@ -541,19 +591,83 @@
           listEl.appendChild(btn);
         }
 
+        const telHtml = current.executable ? `
+          <div class="st-tel-strip">
+            <div class="st-tel-row">
+              <strong>Runs: ${current.run_count || 0}</strong>
+              <span class="st-badge st-b-${esc(current.last_status || 'never')}">${esc((current.last_status || 'never').replace(/_/g, ' '))}</span>
+              <span>Duration: ${current.last_duration_ms ? current.last_duration_ms + 'ms' : '-'}</span>
+              <span>Receipt: ${esc(current.last_receipt ? current.last_receipt.slice(0, 14) : 'none')}</span>
+            </div>
+            <div>${esc(current.last_summary || 'Not executed yet.')}</div>
+          </div>
+        ` : '';
+
         readerEl.innerHTML = `
           <div class="st-reader-head">
             <div>
               <h3>${esc(current.file)}</h3>
               <span class="st-panel-meta">Node: ${esc(current.runs_on || 'Shared KB')} · Status: ${esc(current.status)} · Trigger: ${esc(current.trigger)}</span>
             </div>
-            <button type="button" class="st-sm-btn" data-copy-pb>Copy markdown</button>
+            <div style="display:flex;gap:7px;flex-wrap:wrap">
+              ${liveApi && current.executable ? '<button type="button" class="st-sm-btn is-primary" data-run-pb>Run Employee Now</button>' : ''}
+              <button type="button" class="st-sm-btn" data-copy-pb>Copy markdown</button>
+            </div>
           </div>
+          ${telHtml}
           <pre class="st-reader-body">${esc(current.content)}</pre>
         `;
         readerEl.querySelector('[data-copy-pb]').onclick = async e => {
           try { await navigator.clipboard.writeText(current.content); e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = 'Copy markdown'; }, 1400); } catch {}
         };
+        const runPbBtn = readerEl.querySelector('[data-run-pb]');
+        if (runPbBtn) {
+          runPbBtn.onclick = async () => {
+            try {
+              const r = await apiPost('/api/run-agent', { agent_id: current.id, allow_network: allowNetwork });
+              if (r) setToast(`${current.id}: ${r.result.summary}`);
+            } catch (e) { setToast('Error: ' + e.message); }
+          };
+        }
+      }
+
+      function openAgentModal(a) {
+        const actions = [];
+        if (liveApi && a.executable) {
+          actions.push({
+            label: 'Run Employee Now',
+            cls: 'st-sm-btn is-primary',
+            onClick: async () => {
+              try {
+                const r = await apiPost('/api/run-agent', { agent_id: a.id, allow_network: allowNetwork });
+                if (r) {
+                  setToast(`${a.id}: ${r.result.summary}`);
+                  const fresh = STATE.workflows.find(w => w.id === a.id);
+                  if (fresh) openAgentModal(fresh);
+                }
+              } catch (e) { setToast('Error: ' + e.message); }
+            }
+          });
+          if (NETWORK_AGENTS.has(a.id)) {
+            actions.push({
+              label: 'Run with Live API',
+              cls: 'st-sm-btn',
+              onClick: async () => {
+                try {
+                  const r = await apiPost('/api/run-agent', { agent_id: a.id, allow_network: true });
+                  if (r) {
+                    setToast(`${a.id} (live API): ${r.result.summary}`);
+                    const fresh = STATE.workflows.find(w => w.id === a.id);
+                    if (fresh) openAgentModal(fresh);
+                  }
+                } catch (e) { setToast('Error: ' + e.message); }
+              }
+            });
+          }
+        }
+        const body = formatTelemetryBlock(a) + a.content;
+        const meta = `Node: ${a.runs_on || 'Command Node'} · Wave ${a.wave || 1} · Trigger: ${a.trigger} · Sign-off: ${a.approval_required ? 'Required' : 'Auto-log'}`;
+        openModal(a.file, body, meta, actions);
       }
 
       function makeDept(cluster, isWide = false) {
@@ -564,24 +678,38 @@
         el.innerHTML = `
           <div class="st-dept-head">
             <span class="st-dept-title"><span class="st-dept-swatch" style="background:${esc(cluster.color)};box-shadow:0 0 8px ${esc(cluster.color)}"></span>${esc(cluster.code)} · ${esc(cluster.name)}</span>
-            <span class="st-dept-count">${cluster.active_count}/${cluster.agent_count} active</span>
+            <span class="st-dept-meta-row">
+              <span class="st-dept-count">${cluster.executed_count || 0}/${cluster.agent_count} run</span>
+              ${liveApi ? `<button type="button" class="st-dept-run" data-run-dept="${esc(cluster.id)}">Run Dept</button>` : ''}
+            </span>
           </div>
           <div class="st-agent-grid"></div>
         `;
+        const runBtn = el.querySelector('[data-run-dept]');
+        if (runBtn) {
+          runBtn.onclick = async () => {
+            try {
+              const r = await apiPost('/api/run-department', { cluster_id: cluster.id, allow_network: allowNetwork });
+              if (r) setToast(`Department ${cluster.code} ran ${r.result.length} employees.`);
+            } catch (e) { setToast('Error: ' + e.message); }
+          };
+        }
         const grid = el.querySelector('.st-agent-grid');
         for (const a of cluster.agents) {
           const hit = matchesFilter(a);
+          const bi = badgeInfo(a);
           const btn = document.createElement('button');
           btn.type = 'button';
           btn.className = 'st-agent-pill' + (activeFilter !== 'all' ? (hit ? ' is-lit' : ' is-dimmed') : '');
+          btn.title = a.last_summary ? `${a.title} — ${a.last_summary}` : a.title;
           btn.innerHTML = `
             <span class="st-agent-left">
               <span class="st-micro-ico" style="color:${esc(cluster.color)}"><svg viewBox="0 0 24 24" aria-hidden="true">${iconSvg}</svg></span>
               <span>${esc(a.title)}</span>
             </span>
-            <span class="st-badge st-b-${esc(a.status)}">${esc(a.status)}</span>
+            <span class="st-badge st-b-${esc(bi.cls)}">${esc(bi.label)}</span>
           `;
-          btn.onclick = () => openModal(a.file, a.content, `Node: ${a.runs_on || 'Command Node'} · Wave ${a.wave} · Trigger: ${a.trigger} · Sign-off: ${a.approval_required ? 'Required' : 'Auto-log'}`);
+          btn.onclick = () => openAgentModal(a);
           grid.appendChild(btn);
         }
         return el;
@@ -741,9 +869,10 @@
               filter: item.status === 'active' ? 'url(#stGlow)' : 'none'
             }));
             lg.addEventListener('mouseenter', () => {
-              q('[data-st-hover]').textContent = `${item.file} — ${item.title} [${item.runs_on || 'Shared KB'} · ${item.status} · ${item.trigger}]`;
+              const runMeta = item.run_count > 0 ? ` · ${item.run_count} runs (${item.last_status})` : '';
+              q('[data-st-hover]').textContent = `${item.file} — ${item.title} [${item.runs_on || 'Shared KB'} · ${item.status}${runMeta}]`;
             });
-            lg.addEventListener('click', () => openModal(item.file, item.content, `Node: ${item.runs_on || 'Shared KB'} · Status: ${item.status} · Trigger: ${item.trigger}`));
+            lg.addEventListener('click', () => openAgentModal(item));
             svg.appendChild(lg);
           });
 
