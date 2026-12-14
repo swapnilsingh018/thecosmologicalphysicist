@@ -250,7 +250,7 @@
     lastP = p; lastRes = res;
 
     $("#kep-out-syme").textContent = res.symMaxE.toExponential(2);
-    $("#kep-out-syml").textContent = res.symMaxL < 1e-13 ? "< 1e-14 (EXACT)" : res.symMaxL.toExponential(2);
+    $("#kep-out-syml").textContent = res.symMaxL.toExponential(2);
     $("#kep-out-basee").textContent = res.baseMaxE.toExponential(2);
     $("#kep-out-basel").textContent = res.baseMaxL.toExponential(2);
     var lAdv = res.baseMaxL / Math.max(1e-15, res.symMaxL);
