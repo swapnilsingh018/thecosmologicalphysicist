@@ -123,7 +123,7 @@
       const spread = tailMax / Math.max(1e-20, tailMin);
       if (signFlips >= 4 && spread > 1.35) oscDetected = true;
       const firstTail = tail[0].init;
-      if (arr.length >= 25 && last > 5e-4 && Math.abs(Math.log10(last) - Math.log10(firstTail)) < 0.25) stalledDetected = true;
+      if (arr.length >= 25 && last >= 1e-4 && Math.abs(Math.log10(last) - Math.log10(firstTail)) < 0.25) stalledDetected = true;
       perField.push({ field: f, n: arr.length, first: arr[0].init, last });
     });
 
@@ -137,10 +137,10 @@
       badge = "PRESSURE–VELOCITY OSCILLATION DETECTED";
       advice.push("Reduce fvSolution relaxationFactors: fields { p_rgh 0.2; } and equations { U 0.5; h 0.6; }.");
       advice.push("Switch gradSchemes to cellLimited Gauss linear 1 and verify mesh non-orthogonality (< 70°); set nNonOrthogonalCorrectors 2.");
-    } else if (stalledDetected || worstFinal > 1e-3) {
+    } else if (stalledDetected || worstFinal >= 1e-4) {
       status = "STALLED";
-      badge = "STALLED PLATEAU · NOT CONVERGED";
-      advice.push(`Worst final initial residual is ${worstFinal.toExponential(2)} (> 1e-4 ASME/industrial target).`);
+      badge = stalledDetected ? "STALLED PLATEAU · NOT CONVERGED" : "NOT CONVERGED · RESIDUAL >= 1e-4";
+      advice.push(`Worst final initial residual is ${worstFinal.toExponential(2)} (>= 1e-4 ASME/industrial target).`);
       advice.push("Tighten inner solver relTol to 0.01 (or 0 for final corrector) and inspect skewness/aspect-ratio cells via checkMesh.");
       if (maxCont !== null && maxCont > 1e-5) {
         advice.push(`Global continuity error peaked at ${maxCont.toExponential(2)} — increase p_rgh GAMG tolerance tightening or use PIMPLE momentumPredictor yes.`);
