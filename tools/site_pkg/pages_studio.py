@@ -610,8 +610,8 @@ def build_workbench():
          "Load a local model residuals CSV (y_true, y_pred) to compute finite-sample split-conformal quantiles q_{1-α}, empirical vs. nominal coverage curve, Two-Sample KS distribution-shift OOD alerts, LaTeX booktabs table, and SHA-256 receipt.",
          "Vovk/Lei quantile · KS OOD shift · LaTeX & JSON"),
         ("Silicon · 3D memory", "HBM4 coupled electro-thermal runaway solver", "workbench/hbm4-thermal.html",
-         "Solves the coupled vertical K-tier HBM4 thermal network with Arrhenius leakage + JEDEC 2^(ΔT/10) refresh feedback, locates the Saddle-Node Thermal Runaway Fold Q_crit via continuation, and plots vertical tier profiles.",
-         "Saddle-Node Fold Q_crit · JEDEC 2^(ΔT/10) · Shareable URL"),
+         "Applies Keller bordered pseudo-arclength continuation to the coupled K-tier HBM4 thermal network with Arrhenius leakage and C²-smoothed JEDEC refresh heating, tracing both stable and unstable branches around det(J_T) = 0.",
+         "Keller Continuation · Stable + Unstable · Shareable URL"),
         ("Fusion & cryogenics", "20 T REBCO HTS magnet quench simulator", "workbench/hts-quench.html",
          "1D nonlinear quench PDE solver coupling Bloch–Grüneisen/Kohler resistivity, Wiedemann–Franz conductivity, Debye heat capacity, and linear current sharing to track normal-zone propagation velocity v_NZP against Wilson's adiabatic formula.",
          "1D Quench PDE · Wilson v_NZP · CSV & JSON Export"),
@@ -2313,123 +2313,6 @@ def build_tool_conformal_calibrator():
         body,
         title="Split-Conformal Uncertainty & OOD Coverage Calibrator | Periastra Workbench",
         description="Free offline browser float64 split-conformal calibration tool computing exact Vovk/Lei finite-sample quantiles, empirical coverage curves, KS OOD shift alerts, and LaTeX tables.",
-        active="workbench",
-        og_image="assets/og-periastra.png",
-        extra=extra,
-    )
-
-
-def build_tool_hbm4_thermal():
-    extra = (
-        ld_graph(
-            website=True,
-            org=True,
-            software=[{
-                "name": "16-Hi / 32-Hi HBM4 Coupled Arrhenius Leakage & JEDEC Refresh Runaway Solver",
-                "path": "workbench/hbm4-thermal.html",
-                "version": "1.0.0",
-                "category": "EngineeringApplication",
-                "description": "Free zero-upload float64 K-tier 3D-HBM4 thermal-refresh continuation solver computing exact Saddle-Node Thermal Runaway Fold Q_crit, JEDEC 2^(ΔT/10) amplification, vertical tier gradients, and shareable URLs.",
-                "languages": ["JavaScript"],
-            }],
-        )
-        + f'\n  <script defer src="../assets/v3/tool-hbm4-thermal.js?v={v("assets/v3/tool-hbm4-thermal.js")}"></script>'
-        + """
-  <style>
-    .hm-wrap { padding: 4.2rem 0 3.5rem; }
-    .hm-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
-    .hm-presets { display: flex; flex-wrap: wrap; gap: .45rem; margin: 1.05rem 0 1.2rem; }
-    .hm-presets button {
-      background: var(--px-card-2); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .75rem;
-      color: var(--ink-2); font-family: var(--font-mono); font-size: .72rem; cursor: pointer;
-    }
-    .hm-presets button.is-active { background: rgba(212, 155, 84, .2); border-color: var(--px-accent); color: var(--px-ink); }
-    .hm-grid { display: grid; grid-template-columns: minmax(0, 345px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
-    @media (max-width: 920px) { .hm-grid { grid-template-columns: minmax(0, 1fr); } }
-    .hm-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
-    .hm-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .62rem .72rem; }
-    .hm-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .69rem; color: var(--ink-2); }
-    .hm-fields input {
-      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .42rem .52rem;
-      color: var(--px-ink); font-family: var(--font-mono); font-size: .8rem; width: 100%;
-    }
-    .hm-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
-    @media (max-width: 680px) { .hm-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-    .hm-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
-    .hm-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); text-transform: uppercase; }
-    .hm-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
-    .hm-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; }
-    .hm-cv-wrap canvas { width: 100%; display: block; }
-    .of-pill {
-      display: inline-flex; align-items: center; padding: .24rem .64rem; border-radius: 999px;
-      font-family: var(--font-mono); font-size: .69rem; font-weight: 700; letter-spacing: .04em; margin-bottom: .8rem;
-    }
-    .of-pill.is-ok { background: rgba(87, 191, 161, .16); color: var(--px-ok); border: 1px solid rgba(87, 191, 161, .45); }
-    .of-pill.is-warn { background: rgba(248, 113, 113, .16); color: var(--px-warn); border: 1px solid rgba(248, 113, 113, .45); }
-  </style>"""
-    )
-
-    body = """
-    <section class="hm-wrap" data-hbm4-tool>
-      <div class="wrap">
-        <p class="hm-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · diffcool-3D · saddle-NODE bifurcation</p>
-        <h1 style="margin:0 0 .55rem">16-Hi / 32-Hi HBM4 Coupled Thermal Runaway Solver</h1>
-        <p class="lede" style="max-width:74ch">Solves the coupled nonlinear K-tier 3D-HBM vertical thermal network in browser <code>float64</code> — uniting <strong>Arrhenius leakage</strong> <code>exp[(E_a/k_B)(1/T_ref &minus; 1/T)]</code> and <strong>JEDEC <code>2<sup>(&Delta;T/10)</sup></code> refresh self-heating</strong>. Sweeps continuation equilibrium to pinpoint the exact Saddle-Node Thermal Runaway Fold <code>Q_crit</code> where no steady-state cooling solution exists.</p>
-
-        <div class="hm-presets" role="group" aria-label="Select 3D HBM thermal stack preset">
-          <button type="button" class="is-active" data-hbm-preset="hbm4_16hi">16-Hi HBM4 Nominal (56 W)</button>
-          <button type="button" data-hbm-preset="hbm4_32hi">32-Hi 32-Hi HBM (72 W)</button>
-          <button type="button" data-hbm-preset="hbm3e_12hi">12-Hi HBM3E Production</button>
-          <button type="button" data-hbm-preset="edge_runaway">24-Hi Past Fold Wall (Runaway Test)</button>
-        </div>
-
-        <div class="hm-grid">
-          <div class="hm-card">
-            <h2 style="font-size:1rem;margin:0 0 .85rem;color:var(--px-ink)">Stack &amp; Packaging Parameters</h2>
-            <div class="hm-fields">
-              <label>DRAM Tiers (K-Hi)<input id="hbm-tiers" type="number" step="4" min="4" max="36" value="16"></label>
-              <label>DRAM Stack Q (W)<input id="hbm-qstack" type="number" step="2" min="5" max="150" value="42"></label>
-              <label>Base Logic Die Q (W)<input id="hbm-qbase" type="number" step="1" min="1" max="50" value="14"></label>
-              <label>Cold-Plate T_cool (°C)<input id="hbm-tcool" type="number" step="1" min="15" max="55" value="32"></label>
-              <label>Top Cold-Plate R_cp (K/W)<input id="hbm-rcp" type="number" step="0.02" min="0.1" max="1.2" value="0.35"></label>
-              <label>Inter-Tier TSV R_tsv (K/W)<input id="hbm-rtier" type="number" step="0.005" min="0.01" max="0.25" value="0.045"></label>
-              <label>Base Leakage Share (%)<input id="hbm-leak" type="number" step="1" min="2" max="45" value="16"></label>
-              <label>Arrhenius E_a (eV)<input id="hbm-ea" type="number" step="0.02" min="0.2" max="0.85" value="0.48"></label>
-            </div>
-            <div class="actions" style="margin-top:1rem">
-              <button type="button" class="btn btn-primary" id="hbm-share-url">Copy Shareable URL</button>
-              <button type="button" class="btn" id="hbm-export-json">Export JSON</button>
-            </div>
-            <div class="actions" style="margin-top:.55rem">
-              <a class="btn" href="../gpu-datacenter-physics.html">Open DiffCool-3D Solver →</a>
-              <a class="btn" href="../essays/32-hi-hbm-thermal-runaway.html">Read 32-Hi Runaway Essay →</a>
-            </div>
-          </div>
-
-          <div class="hm-card">
-            <div id="hbm-badge" class="of-pill is-ok">Thermally stable</div>
-            <dl class="hm-kpis">
-              <div><dt>Peak Base-Die T_max</dt><dd id="hbm-out-peak">—</dd></div>
-              <div><dt>Top Tier T_top</dt><dd id="hbm-out-top">—</dd></div>
-              <div><dt>Coupled Power Q_eff</dt><dd id="hbm-out-qeff">—</dd></div>
-              <div><dt>Saddle-Node Fold Q_crit</dt><dd id="hbm-out-qcrit">—</dd></div>
-              <div><dt>Power Margin to Fold</dt><dd id="hbm-out-mw">—</dd></div>
-              <div><dt>Margin to 95°C JEDEC</dt><dd id="hbm-out-mc">—</dd></div>
-            </dl>
-            <div class="hm-cv-wrap">
-              <canvas id="hbm-cv" width="640" height="275" aria-label="Dual chart showing HBM4 saddle-node thermal runaway continuation fold curve and vertical K-tier temperature profile"></canvas>
-            </div>
-            <p style="font-family:var(--font-mono);font-size:.7rem;color:var(--ink-3);margin:.75rem 0 0">Physics · Exact bottom-up vertical heat-flux closure with Arrhenius leakage + JEDEC refresh multiplier above 85 °C; binary-refined saddle-node fold boundary in browser RAM.</p>
-          </div>
-        </div>
-      </div>
-    </section>"""
-
-    _wb_page(
-        "workbench/hbm4-thermal.html",
-        body,
-        title="16-Hi / 32-Hi HBM4 Coupled Thermal Runaway Solver | Periastra Workbench",
-        description="Free browser float64 3D-HBM4 thermal-refresh continuation solver finding the exact Saddle-Node Thermal Runaway Fold Q_crit under Arrhenius leakage and JEDEC 2^(ΔT/10) refresh feedback.",
         active="workbench",
         og_image="assets/og-periastra.png",
         extra=extra,
