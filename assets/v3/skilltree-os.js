@@ -52,10 +52,15 @@
     let activeFilter = 'all';
     let activeTab = 'map';
     let selectedQueueIdx = 0;
+    let briefKindFilter = 'all';
+    let briefEditMode = false;
+    let oppSearchTerm = '';
     let selectedWfFile = 'knowledge/brand-voice.md';
     let allowNetwork = liveApi;
     const reviewedKeys = new Set();
     let rafId = null;
+    let pollTimer = null;
+    let ptrX = 0, ptrY = 0;
     const NETWORK_AGENTS = new Set([
       'ai-rlvr-contract-scout',
       'cfd-thermal-rfp-scout',
@@ -95,7 +100,8 @@
 
     function matchesFilter(item) {
       if (activeFilter === 'all') return true;
-      if (activeFilter === 'active') return item.status === 'active';
+      if (activeFilter === 'review') return item.last_status === 'waiting_for_you' || Boolean(item.approval_required);
+      if (activeFilter === 'liveapi') return NETWORK_AGENTS.has(item.id);
       if (activeFilter === 'command') return /Command/i.test(item.runs_on || '');
       if (activeFilter === 'compute') return /Compute/i.test(item.runs_on || '');
       if (activeFilter === 'cloud') return /Cloud/i.test(item.runs_on || '');
@@ -108,21 +114,67 @@
       if (t) t.textContent = msg;
     }
 
+    function applyRunningIndicators(live) {
+      const running = new Set((live && live.running_agents) || []);
+      root.querySelectorAll('[data-agent-svg]').forEach(el => {
+        el.classList.toggle('is-running', running.has(el.dataset.agentSvg));
+      });
+      root.querySelectorAll('[data-agent-pill]').forEach(el => {
+        el.classList.toggle('is-running', running.has(el.dataset.agentPill));
+      });
+      const pWrap = root.querySelector('[data-st-progwrap]');
+      const pBar = root.querySelector('[data-st-progbar]');
+      if (live && live.batch && pWrap && pBar) {
+        pWrap.classList.add('is-active');
+        const pct = live.batch.total > 0 ? Math.round((live.batch.completed / live.batch.total) * 100) : 10;
+        pBar.style.width = `${Math.max(8, pct)}%`;
+        const activeNames = Array.from(running).slice(0, 2).join(', ');
+        setToast(`${live.batch.label}: ${live.batch.completed}/${live.batch.total}${activeNames ? ' · running ' + activeNames : ''}`);
+      } else if (pWrap) {
+        pWrap.classList.remove('is-active');
+      }
+    }
+
+    function startLivePoll() {
+      if (!liveApi) return;
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        try {
+          const r = await fetch('/api/live-status', { cache: 'no-store' });
+          if (r.ok) applyRunningIndicators(await r.json());
+        } catch {}
+      }, 420);
+    }
+
+    function stopLivePoll() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+      applyRunningIndicators({ running_agents: [], batch: null });
+    }
+
     async function apiPost(endpoint, payload) {
       if (!liveApi) return null;
       setToast('Executing ' + endpoint + '...');
-      const res = await fetch(endpoint, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload || {})
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
-      if (data.state) {
-        STATE = data.state;
-        renderShell();
+      const isBatch = /^\/api\/(run-|morning)/.test(endpoint);
+      if (isBatch) startLivePoll();
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload || {})
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+        if (data.state) {
+          STATE = data.state;
+          renderShell();
+        }
+        return data;
+      } finally {
+        stopLivePoll();
       }
-      return data;
     }
 
     function drawStarfield(canvas) {
@@ -136,15 +188,17 @@
       ctx.scale(dpr, dpr);
 
       const cx = 340, cy = 295;
-      const particles = Array.from({ length: 160 }, (_, i) => {
+      const particles = Array.from({ length: 185 }, (_, i) => {
         const ang = (i * 137.508) * Math.PI / 180;
-        const rad = 14 + Math.pow((i % 53) / 53, 0.85) * 248;
+        const rad = 14 + Math.pow((i % 59) / 59, 0.84) * 256;
+        const depth = 0.35 + (i % 5) * 0.2;
         const palette = ['#ebb568', '#f5f2ec', '#54ba91', '#e06d5b', '#c9a272'];
         return {
           ang,
           rad,
-          speed: (0.00018 + (i % 7) * 0.00004) * (i % 2 === 0 ? 1 : -1),
-          size: 0.55 + (i % 4) * 0.35,
+          depth,
+          speed: (0.00016 + (i % 7) * 0.00004) * (i % 2 === 0 ? 1 : -1),
+          size: 0.5 + (i % 4) * 0.35,
           alpha: 0.14 + (i % 5) * 0.09,
           color: palette[i % palette.length]
         };
@@ -153,18 +207,30 @@
       const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
       function frame() {
         ctx.clearRect(0, 0, w, h);
-        // Subtle warm core aura
-        const grad = ctx.createRadialGradient(cx, cy, 10, cx, cy, 240);
-        grad.addColorStop(0, 'rgba(235, 181, 104, 0.14)');
-        grad.addColorStop(0.45, 'rgba(235, 181, 104, 0.035)');
+        const grad = ctx.createRadialGradient(cx + ptrX * 6, cy + ptrY * 6, 10, cx, cy, 250);
+        grad.addColorStop(0, 'rgba(235, 181, 104, 0.16)');
+        grad.addColorStop(0.45, 'rgba(235, 181, 104, 0.04)');
         grad.addColorStop(1, 'rgba(8, 9, 11, 0)');
         ctx.fillStyle = grad;
         ctx.fillRect(0, 0, w, h);
 
+        // Precision astrolabe degree ticks around outer orbital ring
+        ctx.strokeStyle = 'rgba(245, 242, 236, 0.09)';
+        ctx.lineWidth = 1;
+        for (let deg = 0; deg < 360; deg += 15) {
+          const a = deg * Math.PI / 180;
+          const r0 = deg % 45 === 0 ? 236 : 240;
+          const r1 = 245;
+          ctx.beginPath();
+          ctx.moveTo(cx + r0 * Math.cos(a), cy + r0 * Math.sin(a));
+          ctx.lineTo(cx + r1 * Math.cos(a), cy + r1 * Math.sin(a));
+          ctx.stroke();
+        }
+
         for (const p of particles) {
           if (!reduceMotion) p.ang += p.speed;
-          const x = cx + p.rad * Math.cos(p.ang);
-          const y = cy + p.rad * Math.sin(p.ang);
+          const x = cx + p.rad * Math.cos(p.ang) + ptrX * 9 * p.depth;
+          const y = cy + p.rad * Math.sin(p.ang) + ptrY * 9 * p.depth;
           ctx.globalAlpha = p.alpha;
           ctx.fillStyle = p.color;
           ctx.beginPath();
@@ -191,20 +257,22 @@
 
               <div class="st-toolbar">
                 <div class="st-tabs" role="tablist" data-st-tabs>
-                  <button type="button" class="st-tab ${activeTab === 'map' ? 'is-active' : ''}" data-tab="map" role="tab">Architecture Map</button>
-                  <button type="button" class="st-tab ${activeTab === 'brief' ? 'is-active' : ''}" data-tab="brief" role="tab">Daily Brief &amp; Sign-Off (${STATE.pending_approvals.length})</button>
-                  <button type="button" class="st-tab ${activeTab === 'playbooks' ? 'is-active' : ''}" data-tab="playbooks" role="tab">Playbooks (${STATE.workflows.length})</button>
+                  <button type="button" class="st-tab ${activeTab === 'map' ? 'is-active' : ''}" data-tab="map" role="tab">Architecture Map<span class="st-kbd">1</span></button>
+                  <button type="button" class="st-tab ${activeTab === 'brief' ? 'is-active' : ''}" data-tab="brief" role="tab">Daily Brief (${STATE.pending_approvals.length})<span class="st-kbd">2</span></button>
+                  <button type="button" class="st-tab ${activeTab === 'pipeline' ? 'is-active' : ''}" data-tab="pipeline" role="tab">Live Pipeline (${(STATE.opportunities || []).length})<span class="st-kbd">3</span></button>
+                  <button type="button" class="st-tab ${activeTab === 'playbooks' ? 'is-active' : ''}" data-tab="playbooks" role="tab">Playbooks (${STATE.workflows.length})<span class="st-kbd">4</span></button>
                   ${onLock ? '<button type="button" class="st-tab" data-st-lock>Lock Session</button>' : ''}
                 </div>
               </div>
 
               <div class="st-filter-strip" data-st-filters ${activeTab !== 'map' ? 'hidden' : ''}>
                 <button type="button" class="st-filter-btn ${activeFilter === 'all' ? 'is-active' : ''}" data-f="all">All Units (${sb.total_agents + sb.knowledge_docs})</button>
-                <button type="button" class="st-filter-btn ${activeFilter === 'active' ? 'is-active' : ''}" data-f="active">Active (${sb.active_agents})</button>
+                <button type="button" class="st-filter-btn ${activeFilter === 'liveapi' ? 'is-active' : ''}" data-f="liveapi">Live APIs (${NETWORK_AGENTS.size})</button>
+                <button type="button" class="st-filter-btn ${activeFilter === 'review' ? 'is-active' : ''}" data-f="review">Needs Review</button>
                 <button type="button" class="st-filter-btn ${activeFilter === 'command' ? 'is-active' : ''}" data-f="command">Command Node</button>
                 <button type="button" class="st-filter-btn ${activeFilter === 'compute' ? 'is-active' : ''}" data-f="compute">Compute Node</button>
                 <button type="button" class="st-filter-btn ${activeFilter === 'cloud' ? 'is-active' : ''}" data-f="cloud">Cloud CI</button>
-                <button type="button" class="st-filter-btn ${activeFilter === 'approval' ? 'is-active' : ''}" data-f="approval">Requires Sign-Off</button>
+                <button type="button" class="st-filter-btn ${activeFilter === 'approval' ? 'is-active' : ''}" data-f="approval">Sign-Off Gate</button>
               </div>
             </div>
 
@@ -213,16 +281,17 @@
                 <div class="st-live-actions">
                   <button type="button" class="st-sm-btn is-primary" data-live-morning>Run Morning Page</button>
                   <button type="button" class="st-sm-btn" data-live-wave1>Run Wave 1 (16)</button>
-                  <button type="button" class="st-sm-btn" data-live-all>Run All 42</button>
+                  <button type="button" class="st-sm-btn" data-live-all>Run All 42 (DAG)</button>
                   <button type="button" class="st-sm-btn" data-live-opp>+ Score Opportunity</button>
                   <button type="button" class="st-sm-btn" data-live-hours>+ Log Hours (20h Cap)</button>
-                  <label class="st-net-toggle" title="Enable live outbound HTTP calls for arXiv, GitHub, INSPIRE-HEP, and PyPI scouts">
+                  <label class="st-net-toggle" title="Query live free ATS, HN, GitHub, arXiv, INSPIRE-HEP, PyPI, and Gmail APIs">
                     <input type="checkbox" data-live-net ${allowNetwork ? 'checked' : ''}> Live APIs
                   </label>
                   <button type="button" class="st-sm-btn" data-live-refresh>Refresh</button>
                 </div>
-                <span class="st-toast" data-st-toast>Connected to local Periastra server.</span>
+                <span class="st-toast" data-st-toast>Connected to local Periastra DAG server.</span>
               </div>
+              <div class="st-progress-wrap" data-st-progwrap><div class="st-progress-bar" data-st-progbar></div></div>
             ` : ''}
 
             <div class="st-view" data-view="map" ${activeTab !== 'map' ? 'hidden' : ''}>
@@ -297,13 +366,36 @@
               <div class="st-panel">
                 <div class="st-panel-head">
                   <h3 class="st-panel-title">Morning Review Queue · Ready-to-Send Drafts</h3>
-                  <span class="st-panel-meta">${liveApi ? 'Live Approve & Skip writes directly to ops/pipeline.db' : 'Copy clean draft text straight into LinkedIn or Gmail'}</span>
+                  <span class="st-panel-meta">${liveApi ? 'Inline edit, style-check, promote to lead, or approve directly to ops/pipeline.db' : 'Copy clean draft text straight into LinkedIn or Gmail'}</span>
                 </div>
+                <div class="st-brief-chips" data-brief-chips></div>
                 <div class="st-split">
                   <div class="st-split-list" data-brief-list></div>
                   <div class="st-reader" data-brief-reader></div>
                 </div>
               </div>
+            </div>
+
+            <div class="st-view" data-view="pipeline" ${activeTab !== 'pipeline' ? 'hidden' : ''}>
+              <div class="st-physics-grid" data-pipe-physics></div>
+              <section class="st-panel">
+                <div class="st-panel-head">
+                  <h3 class="st-panel-title">Live Opportunity Radar · Scored &amp; Proof-Matched</h3>
+                  <span class="st-panel-meta">${(STATE.opportunities || []).length} tracked · ${(STATE.leads || []).length} active leads</span>
+                </div>
+                <div class="st-opp-controls">
+                  <input class="st-wf-search" style="margin:0;flex:1;min-width:220px" data-opp-search type="search" value="${esc(oppSearchTerm)}" placeholder="Filter opportunities by org, source, domain, or title (e.g. Proxima, Mercor, CFD, RLVR)...">
+                  ${liveApi ? '<button type="button" class="st-sm-btn is-primary" data-pipe-scan>Scan Live Free APIs Now</button>' : ''}
+                </div>
+                <div class="st-opp-table-wrap" data-pipe-opps></div>
+              </section>
+              <section class="st-panel" style="margin-top:14px">
+                <div class="st-panel-head">
+                  <h3 class="st-panel-title">Free API Source Health &amp; Latency Telemetry</h3>
+                  <span class="st-panel-meta">${(STATE.source_health || []).length} monitored endpoints</span>
+                </div>
+                <div class="st-health-grid" data-pipe-health></div>
+              </section>
             </div>
 
             <div class="st-view" data-view="playbooks" ${activeTab !== 'playbooks' ? 'hidden' : ''}>
@@ -434,10 +526,12 @@
 
       function switchTab(name) {
         activeTab = name;
+        briefEditMode = false;
         root.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.tab === name));
         root.querySelectorAll('[data-view]').forEach(v => { v.hidden = v.dataset.view !== name; });
         q('[data-st-filters]').hidden = name !== 'map';
         if (name === 'brief') renderBriefView();
+        if (name === 'pipeline') renderPipelineView();
         if (name === 'playbooks') renderPlaybooksView(q('[data-pb-search]').value);
       }
 
@@ -511,29 +605,60 @@
       `).join('');
 
       function renderBriefView() {
+        const chipsEl = q('[data-brief-chips]');
         const listEl = q('[data-brief-list]');
         const readerEl = q('[data-brief-reader]');
+        const allItems = STATE.pending_approvals || [];
+        const counts = {
+          all: allItems.length,
+          opportunities: allItems.filter(x => x.table === 'opportunities').length,
+          brand_queue: allItems.filter(x => x.table === 'brand_queue').length,
+          leads: allItems.filter(x => x.table === 'leads').length
+        };
+        if (chipsEl) {
+          chipsEl.innerHTML = [
+            ['all', `All (${counts.all})`],
+            ['opportunities', `Outreach (${counts.opportunities})`],
+            ['brand_queue', `Authority Posts (${counts.brand_queue})`],
+            ['leads', `Client Leads (${counts.leads})`]
+          ].map(([k, lbl]) => `<button type="button" class="st-filter-btn ${briefKindFilter === k ? 'is-active' : ''}" data-bchip="${k}">${esc(lbl)}</button>`).join('');
+          chipsEl.onclick = e => {
+            const b = e.target.closest('[data-bchip]');
+            if (!b) return;
+            briefKindFilter = b.dataset.bchip;
+            selectedQueueIdx = 0;
+            briefEditMode = false;
+            renderBriefView();
+          };
+        }
+
+        const filtered = briefKindFilter === 'all' ? allItems : allItems.filter(x => x.table === briefKindFilter);
         listEl.innerHTML = '';
-        if (!STATE.pending_approvals.length) {
-          listEl.innerHTML = '<div class="st-kpi-sub" style="padding:10px">No drafts waiting for sign-off.</div>';
+        if (!filtered.length) {
+          listEl.innerHTML = '<div class="st-kpi-sub" style="padding:10px">No drafts waiting in this category.</div>';
           readerEl.innerHTML = '<div class="st-kpi-sub">All caught up.</div>';
           return;
         }
-        if (selectedQueueIdx >= STATE.pending_approvals.length) selectedQueueIdx = 0;
+        if (selectedQueueIdx >= filtered.length) selectedQueueIdx = 0;
 
-        STATE.pending_approvals.forEach((item, idx) => {
+        filtered.forEach((item, idx) => {
           const key = `${item.table}:${item.id}`;
           const card = document.createElement('button');
           card.type = 'button';
           card.className = 'st-list-card' + (idx === selectedQueueIdx ? ' is-selected' : '') + (reviewedKeys.has(key) ? ' is-checked' : '');
           card.innerHTML = `<strong>${esc(item.kind)} · ${esc(item.title)}</strong><span>${esc(item.meta)}${reviewedKeys.has(key) ? ' · reviewed' : ''}</span>`;
-          card.onclick = () => { selectedQueueIdx = idx; renderBriefView(); };
+          card.onclick = () => { selectedQueueIdx = idx; briefEditMode = false; renderBriefView(); };
           listEl.appendChild(card);
         });
 
-        const cur = STATE.pending_approvals[selectedQueueIdx];
+        const cur = filtered[selectedQueueIdx];
         const key = `${cur.table}:${cur.id}`;
         const cleanCopy = extractPostCopy(cur.preview);
+        const extLinks = [
+          cur.url ? `<a class="st-link-inline" href="${esc(cur.url)}" target="_blank" rel="noopener">Open original posting ↗</a>` : '',
+          cur.proof_url ? `<a class="st-link-inline" href="${esc(cur.proof_url)}" target="_blank" rel="noopener">Matched proof asset ↗</a>` : ''
+        ].filter(Boolean).join('');
+
         readerEl.innerHTML = `
           <div class="st-reader-head">
             <div>
@@ -541,18 +666,46 @@
               <span class="st-panel-meta">${esc(cur.meta)}</span>
             </div>
             <div style="display:flex;gap:7px;flex-wrap:wrap">
-              <button type="button" class="st-sm-btn is-primary" data-copy-post>Copy ready-to-send text</button>
+              <button type="button" class="st-sm-btn is-primary" data-copy-post>Copy text</button>
               ${liveApi
-                ? '<button type="button" class="st-sm-btn is-primary" data-live-app>Approve</button><button type="button" class="st-sm-btn is-danger" data-live-rej>Skip</button>'
+                ? `<button type="button" class="st-sm-btn" data-toggle-edit>${briefEditMode ? 'Preview' : 'Edit Draft'}</button>` +
+                  (cur.table === 'opportunities' ? '<button type="button" class="st-sm-btn" data-promote-lead>Promote to Lead</button>' : '') +
+                  '<button type="button" class="st-sm-btn is-primary" data-live-app>Approve</button><button type="button" class="st-sm-btn is-danger" data-live-rej>Skip</button>'
                 : `<button type="button" class="st-sm-btn" data-copy-cmd>Copy approve CLI</button><button type="button" class="st-sm-btn" data-mark-rev>${reviewedKeys.has(key) ? 'Unmark reviewed' : 'Mark reviewed'}</button>`}
             </div>
           </div>
-          <pre class="st-reader-body">${esc(cur.preview || '(No preview)')}</pre>
+          ${extLinks ? `<div class="st-ext-links">${extLinks}</div>` : ''}
+          ${briefEditMode && liveApi
+            ? `<textarea class="st-draft-editor" data-draft-textarea>${esc(cur.preview || '')}</textarea><div style="margin-top:8px;display:flex;gap:8px;align-items:center"><button type="button" class="st-sm-btn is-primary" data-save-draft>Save &amp; Style-Check</button><span class="st-panel-meta">Saves directly into ops/ and checks tools/style_banned.txt</span></div>`
+            : `<pre class="st-reader-body">${esc(cur.preview || '(No preview)')}</pre>`}
         `;
         readerEl.querySelector('[data-copy-post]').onclick = async e => {
-          try { await navigator.clipboard.writeText(cleanCopy); e.target.textContent = 'Copied text'; setTimeout(() => { e.target.textContent = 'Copy ready-to-send text'; }, 1400); } catch {}
+          try { await navigator.clipboard.writeText(cleanCopy); e.target.textContent = 'Copied text'; setTimeout(() => { e.target.textContent = 'Copy text'; }, 1400); } catch {}
         };
         if (liveApi) {
+          readerEl.querySelector('[data-toggle-edit]').onclick = () => {
+            briefEditMode = !briefEditMode;
+            renderBriefView();
+          };
+          const saveBtn = readerEl.querySelector('[data-save-draft]');
+          if (saveBtn) {
+            saveBtn.onclick = async () => {
+              const txt = readerEl.querySelector('[data-draft-textarea]').value;
+              const r = await apiPost('/api/edit-draft', { table: cur.table, id: cur.id, content: txt });
+              if (r) {
+                const v = (r.result && r.result.style_violations) || [];
+                briefEditMode = false;
+                setToast(v.length ? `Saved with ${v.length} style warnings: ${v.join(', ')}` : 'Draft saved with 0 style violations.');
+              }
+            };
+          }
+          const promoBtn = readerEl.querySelector('[data-promote-lead]');
+          if (promoBtn) {
+            promoBtn.onclick = async () => {
+              const r = await apiPost('/api/opportunity-to-lead', { id: cur.id });
+              if (r) setToast(`Promoted #${cur.id} to active lead with technical dossier & SOW.`);
+            };
+          }
           readerEl.querySelector('[data-live-app]').onclick = async () => {
             await apiPost('/api/decision', { table: cur.table, id: cur.id, decision: 'approved' });
             setToast(`Approved ${cur.kind} #${cur.id}.`);
@@ -569,6 +722,102 @@
             if (reviewedKeys.has(key)) reviewedKeys.delete(key); else reviewedKeys.add(key);
             renderBriefView();
           };
+        }
+      }
+
+      function renderPipelineView() {
+        const physEl = q('[data-pipe-physics]');
+        const oppsEl = q('[data-pipe-opps]');
+        const healthEl = q('[data-pipe-health]');
+        const receipts = STATE.physics_receipts || [];
+        if (physEl) {
+          physEl.innerHTML = receipts.map(p => `
+            <div class="st-physics-card ${p.verified ? 'is-ok' : ''}">
+              <div class="st-physics-head">
+                <span>${esc(p.label)}</span>
+                <span class="st-badge ${p.verified ? 'st-b-done' : 'st-b-planned'}">${p.verified ? 'verified' : 'pending'}</span>
+              </div>
+              <div class="st-physics-metric">${esc(p.metric)}</div>
+              <div class="st-physics-sub">${esc(p.package)}${p.detail ? ' · ' + esc(p.detail) : ''}</div>
+            </div>
+          `).join('');
+        }
+
+        const needle = oppSearchTerm.trim().toLowerCase();
+        const opps = (STATE.opportunities || [])
+          .filter(o => !needle || `${o.title} ${o.org} ${o.source} ${o.matched_domains}`.toLowerCase().includes(needle))
+          .sort((a, b) => (b.fit_score || 0) - (a.fit_score || 0));
+
+        if (oppsEl) {
+          if (!opps.length) {
+            oppsEl.innerHTML = '<div class="st-kpi-sub" style="padding:10px">No matching opportunities yet. Click Scan Live Free APIs Now to populate.</div>';
+          } else {
+            oppsEl.innerHTML = `
+              <table class="st-opp-table">
+                <thead><tr><th>Fit</th><th>Opportunity &amp; Org</th><th>Source</th><th>Matched Proof</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody>
+                  ${opps.map(o => `
+                    <tr>
+                      <td>
+                        <span class="st-score-pill">${o.fit_score}<span class="st-score-bar"><span class="st-score-fill" style="width:${Math.min(100, o.fit_score)}%"></span></span></span>
+                      </td>
+                      <td>
+                        <div style="font-weight:500">${esc(o.title)}</div>
+                        <div class="st-health-meta">${esc(o.org || 'Direct')} · ${esc(o.matched_domains || '')}</div>
+                      </td>
+                      <td><span class="st-badge st-b-ready">${esc(o.source)}</span></td>
+                      <td>${o.proof_url ? `<a class="st-link-inline" href="${esc(o.proof_url)}" target="_blank" rel="noopener">${esc((o.proof_title || 'Proof').slice(0, 34))} ↗</a>` : '-'}</td>
+                      <td><span class="st-badge st-b-${esc(o.status === 'needs_review' ? 'waiting_for_you' : o.status === 'approved' ? 'done' : 'planned')}">${esc(o.status)}</span></td>
+                      <td style="white-space:nowrap">
+                        ${o.url ? `<a class="st-link-inline" style="margin-right:8px" href="${esc(o.url)}" target="_blank" rel="noopener">Open ↗</a>` : ''}
+                        <button type="button" class="st-sm-btn" data-open-opp="${o.id}">Review</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            `;
+            oppsEl.querySelectorAll('[data-open-opp]').forEach(btn => {
+              btn.onclick = () => {
+                const oid = Number(btn.dataset.openOpp);
+                briefKindFilter = 'opportunities';
+                const idx = (STATE.pending_approvals || []).filter(x => x.table === 'opportunities').findIndex(x => x.id === oid);
+                selectedQueueIdx = idx >= 0 ? idx : 0;
+                switchTab('brief');
+              };
+            });
+          }
+        }
+
+        const scanBtn = q('[data-pipe-scan]');
+        if (scanBtn) {
+          scanBtn.onclick = async () => {
+            try {
+              const r = await apiPost('/api/run-department', { cluster_id: '01-signal-radar', allow_network: true });
+              if (r) setToast('Live Signal Radar scan complete across free public APIs.');
+            } catch (e) { setToast('Error: ' + e.message); }
+          };
+        }
+        const searchInput = q('[data-opp-search]');
+        if (searchInput) {
+          searchInput.oninput = e => { oppSearchTerm = e.target.value; renderPipelineView(); };
+        }
+
+        if (healthEl) {
+          const hs = STATE.source_health || [];
+          if (!hs.length) {
+            healthEl.innerHTML = '<div class="st-kpi-sub">Run any live API scout to record latency and health metrics.</div>';
+          } else {
+            healthEl.innerHTML = hs.map(h => `
+              <div class="st-health-tile">
+                <div class="st-health-top">
+                  <span><span class="st-dot ${h.ok ? 'connected' : 'plugin_ready'}"></span> ${esc(h.source)}</span>
+                  <span>${esc(h.latency_ms)}ms</span>
+                </div>
+                <div class="st-health-meta">${esc(h.mode)} · ${esc(h.items)} items · ${esc((h.updated_at || '').slice(11, 19))}</div>
+              </div>
+            `).join('');
+          }
         }
       }
 
@@ -676,11 +925,32 @@
         openModal(a.file, body, meta, actions);
       }
 
+      function setCrossHighlight(clusterId, agentId = null) {
+        root.querySelectorAll('[data-dept-card]').forEach(el => {
+          el.classList.toggle('is-highlighted', Boolean(clusterId) && el.dataset.deptCard === clusterId);
+        });
+        root.querySelectorAll('[data-agent-pill]').forEach(el => {
+          el.classList.toggle('is-hovered', Boolean(agentId) && el.dataset.agentPill === agentId);
+        });
+        root.querySelectorAll('[data-cluster-svg]').forEach(el => {
+          if (!clusterId) {
+            el.classList.remove('is-dimmed', 'is-highlighted');
+          } else {
+            const match = el.dataset.clusterSvg === clusterId;
+            el.classList.toggle('is-highlighted', match);
+            el.classList.toggle('is-dimmed', !match);
+          }
+        });
+      }
+
       function makeDept(cluster, isWide = false) {
         const anyMatch = cluster.agents.some(matchesFilter);
         const iconSvg = CLUSTER_ICON[cluster.id] || CLUSTER_ICON['knowledge'];
         const el = document.createElement('div');
+        el.dataset.deptCard = cluster.id;
         el.className = 'st-dept' + (isWide ? ' is-wide' : '') + (anyMatch ? '' : ' is-dimmed');
+        el.addEventListener('mouseenter', () => setCrossHighlight(cluster.id));
+        el.addEventListener('mouseleave', () => setCrossHighlight(null));
         el.innerHTML = `
           <div class="st-dept-head">
             <span class="st-dept-title"><span class="st-dept-swatch" style="background:${esc(cluster.color)};box-shadow:0 0 8px ${esc(cluster.color)}"></span>${esc(cluster.code)} · ${esc(cluster.name)}</span>
@@ -706,6 +976,7 @@
           const bi = badgeInfo(a);
           const btn = document.createElement('button');
           btn.type = 'button';
+          btn.dataset.agentPill = a.id;
           btn.className = 'st-agent-pill' + (activeFilter !== 'all' ? (hit ? ' is-lit' : ' is-dimmed') : '');
           btn.title = a.last_summary ? `${a.title} — ${a.last_summary}` : a.title;
           btn.innerHTML = `
@@ -715,6 +986,11 @@
             </span>
             <span class="st-badge st-b-${esc(bi.cls)}">${esc(bi.label)}</span>
           `;
+          btn.addEventListener('mouseenter', () => {
+            setCrossHighlight(cluster.id, a.id);
+            const runMeta = a.run_count > 0 ? ` · ${a.run_count} runs (${a.last_status})` : '';
+            q('[data-st-hover]').textContent = `${a.file} — ${a.title} [${a.runs_on || 'Command Node'}${runMeta}]`;
+          });
           btn.onclick = () => openAgentModal(a);
           grid.appendChild(btn);
         }
@@ -723,7 +999,10 @@
 
       function makeKB() {
         const el = document.createElement('div');
+        el.dataset.deptCard = 'knowledge';
         el.className = 'st-dept';
+        el.addEventListener('mouseenter', () => setCrossHighlight('knowledge'));
+        el.addEventListener('mouseleave', () => setCrossHighlight(null));
         el.innerHTML = `
           <div class="st-dept-head">
             <span class="st-dept-title"><span class="st-dept-swatch" style="background:#f5f2ec;box-shadow:0 0 8px rgba(245,242,236,0.7)"></span>KB · KNOWLEDGE (SHARED)</span>
@@ -794,12 +1073,13 @@
           '01-signal-radar'
         ];
         const hubs = order.map(id => {
-          if (id === 'knowledge') return { code: 'KB', name: 'KNOWLEDGE', color: '#f5f2ec', items: STATE.knowledge };
+          if (id === 'knowledge') return { id: 'knowledge', code: 'KB', name: 'KNOWLEDGE', color: '#f5f2ec', items: STATE.knowledge };
           const c = STATE.clusters.find(x => x.id === id);
-          return { code: c.code, name: c.short.toUpperCase(), color: c.color, items: c.agents };
+          return { id: c.id, code: c.code, name: c.short.toUpperCase(), color: c.color, items: c.agents };
         });
 
         hubs.forEach((hub, i) => {
+          const cg = mk('g', { class: 'st-svg-cluster', 'data-cluster-svg': hub.id });
           const angle = -Math.PI / 2 + (i * 2 * Math.PI) / hubs.length;
           const hx = cx + rHub * Math.cos(angle);
           const hy = cy + rHub * Math.sin(angle);
@@ -809,7 +1089,7 @@
           const cX = cx + (rHub * 0.56) * Math.cos(cA);
           const cY = cy + (rHub * 0.56) * Math.sin(cA);
           const pathId = `tr-${i}`;
-          svg.appendChild(mk('path', {
+          cg.appendChild(mk('path', {
             id: pathId,
             d: `M ${cx} ${cy} Q ${cX.toFixed(1)} ${cY.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}`,
             fill: 'none', stroke: hub.color, 'stroke-opacity': '0.38', 'stroke-width': '1.45'
@@ -823,7 +1103,7 @@
           mpath.setAttribute('href', `#${pathId}`);
           anim.appendChild(mpath);
           pkt.appendChild(anim);
-          svg.appendChild(pkt);
+          cg.appendChild(pkt);
 
           // Two-tier organic forked dendrites (hub -> intermediate synapse -> leaf node)
           const spread = 0.58;
@@ -833,16 +1113,16 @@
           const sxB = cx + rFork * Math.cos(midSubB), syB = cy + rFork * Math.sin(midSubB);
 
           // Primary fork branches
-          svg.appendChild(mk('path', {
+          cg.appendChild(mk('path', {
             d: `M ${hx.toFixed(1)} ${hy.toFixed(1)} Q ${(cx + 142 * Math.cos(angle - 0.06)).toFixed(1)} ${(cy + 142 * Math.sin(angle - 0.06)).toFixed(1)} ${sxA.toFixed(1)} ${syA.toFixed(1)}`,
             fill: 'none', stroke: hub.color, 'stroke-opacity': '0.34', 'stroke-width': '1.25'
           }));
-          svg.appendChild(mk('path', {
+          cg.appendChild(mk('path', {
             d: `M ${hx.toFixed(1)} ${hy.toFixed(1)} Q ${(cx + 142 * Math.cos(angle + 0.06)).toFixed(1)} ${(cy + 142 * Math.sin(angle + 0.06)).toFixed(1)} ${sxB.toFixed(1)} ${syB.toFixed(1)}`,
             fill: 'none', stroke: hub.color, 'stroke-opacity': '0.34', 'stroke-width': '1.25'
           }));
-          svg.appendChild(mk('circle', { cx: sxA.toFixed(1), cy: syA.toFixed(1), r: '2.2', fill: hub.color, opacity: '0.6' }));
-          svg.appendChild(mk('circle', { cx: sxB.toFixed(1), cy: syB.toFixed(1), r: '2.2', fill: hub.color, opacity: '0.6' }));
+          cg.appendChild(mk('circle', { cx: sxA.toFixed(1), cy: syA.toFixed(1), r: '2.2', fill: hub.color, opacity: '0.6' }));
+          cg.appendChild(mk('circle', { cx: sxB.toFixed(1), cy: syB.toFixed(1), r: '2.2', fill: hub.color, opacity: '0.6' }));
 
           hub.items.forEach((item, j) => {
             const hit = matchesFilter(item);
@@ -856,30 +1136,32 @@
             const qx = (parentX + lx) * 0.5 + (Math.cos(la) * 8);
             const qy = (parentY + ly) * 0.5 + (Math.sin(la) * 8);
 
-            svg.appendChild(mk('path', {
+            cg.appendChild(mk('path', {
               d: `M ${parentX.toFixed(1)} ${parentY.toFixed(1)} Q ${qx.toFixed(1)} ${qy.toFixed(1)} ${lx.toFixed(1)} ${ly.toFixed(1)}`,
               fill: 'none', stroke: hub.color,
               'stroke-opacity': hit ? (item.status === 'active' ? '0.66' : '0.26') : '0.07',
               'stroke-width': hit && item.status === 'active' ? '1.3' : '0.9'
             }));
 
-            const lg = mk('g', { class: 'st-svg-node' + (hit ? '' : ' is-dimmed') });
+            const lg = mk('g', { class: 'st-svg-node' + (hit ? '' : ' is-dimmed'), 'data-agent-svg': item.id });
             if (item.status === 'active' && hit) {
               lg.appendChild(mk('circle', { cx: lx.toFixed(1), cy: ly.toFixed(1), r: '8.5', fill: hub.color, opacity: '0.16' }));
             }
             lg.appendChild(mk('circle', {
               cx: lx.toFixed(1), cy: ly.toFixed(1),
               r: item.status === 'active' ? '4.7' : '3.3',
-              fill: item.status === 'active' ? '#f6f3ec' : '#14161d',
+              fill: item.last_status === 'waiting_for_you' ? '#e06d5b' : (item.status === 'active' ? '#f6f3ec' : '#14161d'),
               stroke: hub.color, 'stroke-width': '1.6',
               filter: item.status === 'active' ? 'url(#stGlow)' : 'none'
             }));
             lg.addEventListener('mouseenter', () => {
+              setCrossHighlight(hub.id, item.id);
               const runMeta = item.run_count > 0 ? ` · ${item.run_count} runs (${item.last_status})` : '';
               q('[data-st-hover]').textContent = `${item.file} — ${item.title} [${item.runs_on || 'Shared KB'} · ${item.status}${runMeta}]`;
             });
+            lg.addEventListener('mouseleave', () => setCrossHighlight(null));
             lg.addEventListener('click', () => openAgentModal(item));
-            svg.appendChild(lg);
+            cg.appendChild(lg);
           });
 
           // Hub ring
@@ -904,25 +1186,70 @@
             'font-size': '9.2', 'font-family': 'monospace', 'font-weight': '700', 'letter-spacing': '0.11em', opacity: '0.94'
           });
           hLbl.textContent = hub.name;
-          svg.appendChild(hLbl);
+          cg.appendChild(hLbl);
 
-          hg.addEventListener('mouseenter', () => { q('[data-st-hover]').textContent = `${hub.code} · ${hub.name} — ${hub.items.length} documented units`; });
-          hg.addEventListener('click', () => {
-            const text = hub.items.map(x => `- ${x.file} [${x.status} | ${x.runs_on || 'Shared'}]: ${x.title}`).join('\n');
-            openModal(`${hub.code} · ${hub.name}`, text, `${hub.items.length} documented units`);
+          hg.addEventListener('mouseenter', () => {
+            setCrossHighlight(hub.id);
+            q('[data-st-hover]').textContent = `${hub.code} · ${hub.name} — ${hub.items.length} documented units`;
           });
-          svg.appendChild(hg);
+          hg.addEventListener('mouseleave', () => setCrossHighlight(null));
+          hg.addEventListener('click', () => {
+            const text = hub.items.map(x => `- ${x.file} [${x.last_status || x.status} | ${x.runs_on || 'Shared'}]: ${x.title}`).join('\n');
+            const acts = liveApi && hub.id !== 'knowledge' ? [{
+              label: `Run Dept ${hub.code}`,
+              cls: 'st-sm-btn is-primary',
+              onClick: async () => {
+                q('[data-st-modal]').classList.remove('open');
+                await apiPost('/api/run-department', { cluster_id: hub.id, allow_network: allowNetwork });
+              }
+            }] : [];
+            openModal(`${hub.code} · ${hub.name}`, text, `${hub.items.length} documented units`, acts);
+          });
+          cg.appendChild(hg);
+          svg.appendChild(cg);
         });
 
-        // Core disc
-        svg.appendChild(mk('circle', { cx, cy, r: '42', fill: 'rgba(235,181,104,0.08)' }));
-        svg.appendChild(mk('circle', { cx, cy, r: '34', fill: 'url(#coreGrad)', stroke: 'rgba(235,181,104,0.62)', 'stroke-width': '1.6', filter: 'url(#stGlow)' }));
+        // Interactive Core disc (click to open System Health & DAG Inspector)
+        const coreG = mk('g', { class: 'st-svg-node' });
+        coreG.appendChild(mk('circle', { cx, cy, r: '42', fill: 'rgba(235,181,104,0.08)' }));
+        coreG.appendChild(mk('circle', { cx, cy, r: '34', fill: 'url(#coreGrad)', stroke: 'rgba(235,181,104,0.62)', 'stroke-width': '1.6', filter: 'url(#stGlow)' }));
         const c1 = mk('text', { x: cx, y: cy - 2, 'text-anchor': 'middle', fill: '#f6f3ec', 'font-size': '10', 'font-family': 'monospace', 'font-weight': 'bold', 'letter-spacing': '0.08em' });
         c1.textContent = 'PERIASTRA';
-        svg.appendChild(c1);
+        coreG.appendChild(c1);
         const c2 = mk('text', { x: cx, y: cy + 11, 'text-anchor': 'middle', fill: '#ebb568', 'font-size': '7.8', 'font-family': 'monospace', 'letter-spacing': '0.08em' });
         c2.textContent = '48 UNITS';
-        svg.appendChild(c2);
+        coreG.appendChild(c2);
+        coreG.addEventListener('mouseenter', () => {
+          q('[data-st-hover]').textContent = 'PERIASTRA CORE — Click to inspect 3-stage parallel DAG, physics verification hashes & live API health.';
+        });
+        coreG.addEventListener('click', () => {
+          const physLines = (STATE.physics_receipts || []).map(p => `- [${p.verified ? 'VERIFIED' : 'PENDING'}] ${p.package}: ${p.metric} (${p.detail})`);
+          const healthLines = (STATE.source_health || []).map(h => `- [${h.ok ? 'OK' : 'ERR'}] ${h.source}: ${h.latency_ms}ms (${h.mode}, ${h.items} items)`);
+          const summary = [
+            '=== 3-STAGE PARALLEL DAG TOPOLOGY ===',
+            'Stage 1 (Parallel Live I/O): 5 Signal Radar scouts + Gmail triage/replies + Calendar + INSPIRE + PyPI',
+            'Stage 2 (Ordered Synthesis): Fit scorer -> Proof matcher -> Outreach drafter -> Loom scripts -> Follow-ups -> Scoping/SOW/Hygiene',
+            'Stage 3 (Parallel Verification & Ops): 4 local physics solvers + Technical Authority + Site CI + EU Compliance',
+            '',
+            '=== VERIFIED PHYSICS ENGINE RECEIPTS ===',
+            ...(physLines.length ? physLines : ['- Run Cluster 05 to populate receipts.']),
+            '',
+            '=== LIVE FREE API HEALTH ===',
+            ...(healthLines.length ? healthLines : ['- Run Signal Radar with Live APIs enabled to record latencies.'])
+          ].join('\n');
+          openModal('PERIASTRA CORE · SYSTEM HEALTH & DAG', summary, `${sb.employees_executed || 0}/42 executed · ${sb.failed_runs || 0} failed`);
+        });
+        svg.appendChild(coreG);
+
+        const stageEl = q('.st-const-stage');
+        if (stageEl) {
+          stageEl.onmousemove = e => {
+            const rect = stageEl.getBoundingClientRect();
+            ptrX = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+            ptrY = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+          };
+          stageEl.onmouseleave = () => { ptrX = 0; ptrY = 0; };
+        }
       }
 
       function renderArchitecture() {
@@ -977,11 +1304,25 @@
       renderArchitecture();
       renderWorkflowList();
       if (activeTab === 'brief') renderBriefView();
+      if (activeTab === 'pipeline') renderPipelineView();
       if (activeTab === 'playbooks') renderPlaybooksView();
     }
 
     document.addEventListener('keydown', e => {
-      if (e.key === 'Escape') root.querySelector('[data-st-modal]')?.classList.remove('open');
+      if (e.key === 'Escape') {
+        root.querySelector('[data-st-modal]')?.classList.remove('open');
+        return;
+      }
+      const tag = (e.target && e.target.tagName) || '';
+      if (tag === 'INPUT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
+      const tabMap = { '1': 'map', '2': 'brief', '3': 'pipeline', '4': 'playbooks' };
+      if (tabMap[e.key]) {
+        const btn = root.querySelector(`[data-tab="${tabMap[e.key]}"]`);
+        if (btn) btn.click();
+      } else if (e.key === '/') {
+        const inp = root.querySelector('[data-view]:not([hidden]) input[type="search"]');
+        if (inp) { e.preventDefault(); inp.focus(); }
+      }
     });
     renderShell();
   }

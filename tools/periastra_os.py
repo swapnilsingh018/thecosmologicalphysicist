@@ -700,7 +700,12 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
                     "id": o["id"],
                     "kind": "Outreach Draft",
                     "title": o["title"],
-                    "meta": f"{o['source']} · Fit {o['fit_score']}/100",
+                    "org": o.get("org") or "",
+                    "url": o.get("url") or "",
+                    "proof_url": o.get("proof_url") or "",
+                    "fit_score": int(o.get("fit_score") or 0),
+                    "draft_path": o.get("draft_path") or "",
+                    "meta": f"{o['source']} · {o.get('org') or 'Direct'} · Fit {o['fit_score']}/100",
                     "cmd_approve": f'& "{sys.executable}" tools/periastra_os.py approve --table opportunities --id {o["id"]}',
                     "preview": preview,
                 }
@@ -716,6 +721,11 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
                     "id": b["id"],
                     "kind": "Authority Post",
                     "title": b["title"],
+                    "org": b.get("channel") or "linkedin",
+                    "url": "",
+                    "proof_url": "",
+                    "fit_score": 0,
+                    "draft_path": b.get("draft_path") or "",
                     "meta": f"{b['channel']} · {b['source_ref']}",
                     "cmd_approve": f'& "{sys.executable}" tools/periastra_os.py approve --table brand_queue --id {b["id"]}',
                     "preview": preview,
@@ -731,6 +741,11 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
                     "id": l["id"],
                     "kind": "Client Lead / SOW",
                     "title": f"{l['name']} ({l['org'] or l['domain']})",
+                    "org": l.get("org") or "",
+                    "url": "",
+                    "proof_url": "",
+                    "fit_score": 0,
+                    "draft_path": target,
                     "meta": f"{l['status']} · {l['domain']}",
                     "cmd_approve": f'& "{sys.executable}" tools/periastra_os.py approve --table leads --id {l["id"]}',
                     "preview": preview,
@@ -765,6 +780,11 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
         "connections": _default_connections(ops_dir),
         "clusters": clusters_payload,
         "knowledge": kb_items,
+        "opportunities": opps[:80],
+        "leads": leads[:40],
+        "source_health": periastra_workforce.read_source_health(ops_dir),
+        "physics_receipts": periastra_workforce.collect_physics_receipts(ops_dir),
+        "live_runtime": periastra_workforce.get_live_runtime_status(),
         "pending_approvals": pending_approvals,
         "agent_log": logs,
         "workflows": workflows_payload,
@@ -847,6 +867,62 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
             res = log_hours(ops_dir, hrs, client, note)
             build_dashboard(ops_dir)
             return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/edit-draft":
+            table = str(body.get("table", "")).strip()
+            item_id = int(body.get("id", 0))
+            content = str(body.get("content", ""))
+            if table not in {"opportunities", "brand_queue", "leads"} or item_id <= 0:
+                return 400, {"error": "Valid table and id are required"}
+            conn = ops_workflow.init_db(ops_dir)
+            col = "sow_path" if table == "leads" else "draft_path"
+            row = conn.execute(f"SELECT {col} AS p FROM {table} WHERE id = ?", (item_id,)).fetchone()
+            conn.close()
+            if not row or not row["p"]:
+                return 404, {"error": "Draft file not found"}
+            target = pathlib.Path(row["p"]).resolve()
+            ops_root = ops_dir.resolve()
+            if ops_root not in target.parents:
+                return 403, {"error": "Draft path outside ops vault"}
+            target.write_text(content, encoding="utf-8")
+            violations = ops_workflow.lint_text(content)
+            append_agent_log(
+                ops_dir,
+                "human-editor",
+                "02-peer-outreach" if table == "opportunities" else "04-technical-authority",
+                f"Edited {table} #{item_id} draft ({len(violations)} style warnings)",
+                status="done",
+                artifact_path=str(target),
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": {"style_violations": violations}, "state": collect_os_state(ops_dir)}
+        if path == "/api/opportunity-to-lead":
+            opp_id = int(body.get("id", 0))
+            if opp_id <= 0:
+                return 400, {"error": "Opportunity id is required"}
+            conn = ops_workflow.init_db(ops_dir)
+            opp = conn.execute("SELECT * FROM opportunities WHERE id = ?", (opp_id,)).fetchone()
+            conn.close()
+            if not opp:
+                return 404, {"error": f"Opportunity #{opp_id} not found"}
+            lead_res = ops_workflow.create_lead_dossier(
+                ops_dir=ops_dir,
+                name=str(opp["org"] or opp["source"] or "Technical Lead"),
+                email=str(body.get("email") or "pending-contact@prospect.org"),
+                domain=str(opp["matched_domains"] or "Multiphysics"),
+                summary=f"{opp['title']} — {opp['summary']} ({opp['url'] or 'no url'})",
+                org=str(opp["org"] or ""),
+            )
+            approve_or_reject(ops_dir, "opportunities", opp_id, "approved")
+            append_agent_log(
+                ops_dir,
+                "pre-call-technical-dossier",
+                "03-scoping-deals",
+                f"Promoted opportunity #{opp_id} ({opp['org'] or opp['title']}) to active lead with dossier & SOW",
+                status="waiting_for_you",
+                artifact_path=lead_res["dossier_path"],
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": lead_res, "state": collect_os_state(ops_dir)}
         return 404, {"error": "Not found"}
     except Exception as exc:
         return 400, {"error": str(exc)}
@@ -893,6 +969,11 @@ def create_dashboard_server(ops_dir: pathlib.Path, host: str = "127.0.0.1", port
                 return
             if path == "/api/state":
                 self._send_json(200, collect_os_state(ops_dir))
+                return
+            if path == "/api/live-status":
+                import periastra_workforce  # local module in tools/
+
+                self._send_json(200, periastra_workforce.get_live_runtime_status())
                 return
             if path == "/health":
                 self._send_json(200, {"ok": True, "node": detect_node_id()})

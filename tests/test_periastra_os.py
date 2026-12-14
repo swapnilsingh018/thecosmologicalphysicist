@@ -273,6 +273,44 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             )
             self.assertIsNone(second)
 
+    def test_edit_draft_and_promote_opportunity_to_lead_apis(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+            import ops_workflow
+
+            opp = ops_workflow.add_opportunity(
+                ops_dir,
+                "Ashby:proxima-fusion",
+                "Computational Physicist - Thermal CHT",
+                "OpenFOAM conjugate heat transfer and adjoint verification",
+                org="Proxima Fusion",
+                url="https://example.com/pf",
+            )
+            c_ed, r_ed = periastra_os.dispatch_api_post(
+                ops_dir,
+                "/api/edit-draft",
+                {"table": "opportunities", "id": opp["id"], "content": "Calm technical peer note with zero hype."},
+            )
+            self.assertEqual(c_ed, 200)
+            self.assertEqual(r_ed["result"]["style_violations"], [])
+
+            c_pr, r_pr = periastra_os.dispatch_api_post(
+                ops_dir,
+                "/api/opportunity-to-lead",
+                {"id": opp["id"]},
+            )
+            self.assertEqual(c_pr, 200)
+            self.assertTrue(pathlib.Path(r_pr["result"]["dossier_path"]).exists())
+            self.assertEqual(r_pr["state"]["scoreboard"]["active_leads"], 1)
+
+            # Verify physics receipts collector returns 4 structured entries
+            periastra_workforce.run_department(ops_dir, "05-delivery-ops", allow_network=False)
+            periastra_workforce.run_employee(ops_dir, "micro-demo-generator", allow_network=False)
+            receipts = periastra_workforce.collect_physics_receipts(ops_dir)
+            self.assertEqual(len(receipts), 4)
+            self.assertTrue(all(p["verified"] for p in receipts))
+
 
 if __name__ == "__main__":
     unittest.main()

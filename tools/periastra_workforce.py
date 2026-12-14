@@ -11,6 +11,7 @@ Every employee run:
 """
 from __future__ import annotations
 
+from concurrent.futures import ThreadPoolExecutor, as_completed
 import datetime as dt
 import hashlib
 import html
@@ -22,6 +23,7 @@ import shutil
 import sqlite3
 import subprocess
 import sys
+import threading
 import time
 import urllib.parse
 import urllib.request
@@ -39,9 +41,48 @@ import periastra_os  # noqa: E402
 
 HandlerFn = Callable[[pathlib.Path, dict[str, Any], bool], tuple[str, str, str]]
 
+_DB_LOCK = threading.Lock()
+_HEALTH_LOCK = threading.Lock()
+_LIVE_LOCK = threading.Lock()
+
+LIVE_RUNTIME: dict[str, Any] = {
+    "running_agents": [],
+    "batch": None,
+    "recent_events": [],
+}
+
+
+def get_live_runtime_status() -> dict[str, Any]:
+    with _LIVE_LOCK:
+        return {
+            "running_agents": list(LIVE_RUNTIME["running_agents"]),
+            "batch": dict(LIVE_RUNTIME["batch"]) if LIVE_RUNTIME["batch"] else None,
+            "recent_events": list(LIVE_RUNTIME["recent_events"][-20:]),
+        }
+
+
+def _mark_agent_start(agent_id: str) -> None:
+    with _LIVE_LOCK:
+        if agent_id not in LIVE_RUNTIME["running_agents"]:
+            LIVE_RUNTIME["running_agents"].append(agent_id)
+
+
+def _mark_agent_end(agent_id: str, event: dict[str, Any]) -> None:
+    with _LIVE_LOCK:
+        if agent_id in LIVE_RUNTIME["running_agents"]:
+            LIVE_RUNTIME["running_agents"].remove(agent_id)
+        if LIVE_RUNTIME["batch"]:
+            LIVE_RUNTIME["batch"]["completed"] = min(
+                LIVE_RUNTIME["batch"]["total"], LIVE_RUNTIME["batch"]["completed"] + 1
+            )
+        LIVE_RUNTIME["recent_events"].append(event)
+        if len(LIVE_RUNTIME["recent_events"]) > 40:
+            LIVE_RUNTIME["recent_events"] = LIVE_RUNTIME["recent_events"][-40:]
+
 
 def init_workforce_db(ops_dir: pathlib.Path) -> sqlite3.Connection:
     conn = ops_workflow.init_db(ops_dir)
+    conn.execute("PRAGMA busy_timeout = 15000")
     conn.execute(
         """
         CREATE TABLE IF NOT EXISTS employee_runs (
@@ -117,24 +158,137 @@ def _write_json(path: pathlib.Path, data: Any) -> pathlib.Path:
     return path
 
 
-def _fetch_text(url: str, timeout: float = 12.0) -> str:
-    req = urllib.request.Request(
-        url,
-        headers={"User-Agent": "periastra-workforce/1.0 (https://www.swapnilsingh.co.in)"},
-    )
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return resp.read().decode("utf-8", errors="replace")
+def _record_source_health(
+    ops_dir: pathlib.Path | None,
+    source_key: str,
+    ok: bool,
+    latency_ms: int,
+    mode: str,
+    items: int = 0,
+    error: str = "",
+) -> None:
+    if ops_dir is None or not source_key:
+        return
+    path = ops_dir / "source_health.json"
+    with _HEALTH_LOCK:
+        try:
+            data = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+        except Exception:
+            data = {}
+        data[source_key] = {
+            "source": source_key,
+            "ok": ok,
+            "mode": mode,
+            "latency_ms": latency_ms,
+            "items": items,
+            "error": error[:140],
+            "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        }
+        _write_json(path, data)
 
 
-def _fetch_json(url: str, timeout: float = 10.0) -> Any | None:
+def read_source_health(ops_dir: pathlib.Path) -> list[dict[str, Any]]:
+    path = ops_dir / "source_health.json"
+    if not path.exists():
+        return []
     try:
-        return json.loads(_fetch_text(url, timeout=timeout))
+        data = json.loads(path.read_text(encoding="utf-8"))
+        return sorted(data.values(), key=lambda x: str(x.get("source", "")))
+    except Exception:
+        return []
+
+
+def collect_physics_receipts(ops_dir: pathlib.Path) -> list[dict[str, Any]]:
+    specs = [
+        ("periastra-adjoint-cht", "Adjoint Cold-Plate FD", ops_dir / "demos" / "adjoint_fd_micro_proof.json"),
+        ("periastra-coolops", "Liquid-Cooling Twin", ops_dir / "delivery" / "openfoam_gci_readiness.json"),
+        ("periastra-guard", "MAC Curl Conservation", ops_dir / "delivery" / "guard_certifier_status.json"),
+        ("periastra-rlvr", "Anti-Cheat RLVR Gate", ops_dir / "delivery" / "rlvr_factory_status.json"),
+    ]
+    out: list[dict[str, Any]] = []
+    for pkg, label, path in specs:
+        if not path.exists():
+            out.append({"package": pkg, "label": label, "verified": False, "metric": "Not yet executed", "detail": ""})
+            continue
+        try:
+            d = json.loads(path.read_text(encoding="utf-8"))
+            if pkg == "periastra-adjoint-cht":
+                metric = f"max FD err {d.get('max_rel_err', 0):.2e}"
+                verified = bool(d.get("passed"))
+                detail = f"Grid {d.get('grid', '8x8')} · tol {d.get('tol', 1e-5)}"
+            elif pkg == "periastra-coolops":
+                metric = f"Tj {d.get('t_j_c')} C · PUE {d.get('pue')}"
+                verified = bool(d.get("steady_state_converged")) and (d.get("physical_facility_validated") is False)
+                detail = f"1st-law {d.get('first_law_rel_err', 0):.1e} · {d.get('default_authority_mode')}"
+            elif pkg == "periastra-guard":
+                metric = f"max |div u| {d.get('max_discrete_divergence', 0):.2e}"
+                verified = bool(d.get("passed"))
+                detail = f"Grid {d.get('grid', '8x8')} · float64 solenoidal"
+            else:
+                metric = f"{d.get('environments_count', 0)} envs · AST gate"
+                verified = bool(d.get("ast_firewall_ok")) and int(d.get("environments_count", 0)) > 0
+                detail = f"v{d.get('version', '0.4.0')} · anti-gaming active"
+            out.append({"package": pkg, "label": label, "verified": verified, "metric": metric, "detail": detail})
+        except Exception:
+            out.append({"package": pkg, "label": label, "verified": False, "metric": "Parse error", "detail": ""})
+    return out
+
+
+def _fetch_text(
+    url: str,
+    timeout: float = 10.0,
+    ops_dir: pathlib.Path | None = None,
+    source_key: str = "",
+    retries: int = 2,
+) -> str:
+    cache_file: pathlib.Path | None = None
+    if ops_dir is not None:
+        h = hashlib.sha256(url.encode("utf-8")).hexdigest()[:16]
+        cache_file = ops_dir / "cache" / f"api_{h}.txt"
+
+    last_err: Exception | None = None
+    t0 = time.perf_counter()
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(
+                url,
+                headers={"User-Agent": "periastra-workforce/1.0 (https://www.swapnilsingh.co.in)"},
+            )
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                text = resp.read().decode("utf-8", errors="replace")
+            latency = max(1, int((time.perf_counter() - t0) * 1000))
+            if cache_file is not None:
+                _write_text(cache_file, text)
+            _record_source_health(ops_dir, source_key, True, latency, "live", items=1)
+            return text
+        except Exception as exc:
+            last_err = exc
+            if attempt + 1 < retries:
+                time.sleep(0.35 * (attempt + 1))
+
+    latency = max(1, int((time.perf_counter() - t0) * 1000))
+    if cache_file is not None and cache_file.exists():
+        _record_source_health(ops_dir, source_key, True, latency, "cached_fallback", items=1, error=str(last_err or ""))
+        return cache_file.read_text(encoding="utf-8")
+    _record_source_health(ops_dir, source_key, False, latency, "error", items=0, error=str(last_err or ""))
+    raise last_err if last_err else RuntimeError(f"Failed to fetch {url}")
+
+
+def _fetch_json(
+    url: str,
+    timeout: float = 10.0,
+    ops_dir: pathlib.Path | None = None,
+    source_key: str = "",
+) -> Any | None:
+    try:
+        return json.loads(_fetch_text(url, timeout=timeout, ops_dir=ops_dir, source_key=source_key))
     except Exception:
         return None
 
 
-def _fetch_ashby_jobs(slug: str, org_name: str) -> list[dict[str, str]]:
-    data = _fetch_json(f"https://api.ashbyhq.com/posting-api/job-board/{slug}")
+def _fetch_ashby_jobs(slug: str, org_name: str, ops_dir: pathlib.Path | None = None) -> list[dict[str, str]]:
+    t0 = time.perf_counter()
+    data = _fetch_json(f"https://api.ashbyhq.com/posting-api/job-board/{slug}", ops_dir=ops_dir, source_key=f"Ashby:{slug}")
     if not isinstance(data, dict):
         return []
     out: list[dict[str, str]] = []
@@ -149,11 +303,13 @@ def _fetch_ashby_jobs(slug: str, org_name: str) -> list[dict[str, str]]:
         desc = re.sub(r"<[^>]+>", " ", str(j.get("descriptionPlain", "") or j.get("descriptionHtml", "") or ""))
         summary = " ".join(f"{dept} {emp} {loc}. {desc[:360]}".split())
         out.append({"source": f"Ashby:{slug}", "org": org_name, "title": title, "location": loc, "url": url, "summary": summary})
+    _record_source_health(ops_dir, f"Ashby:{slug}", True, max(1, int((time.perf_counter() - t0) * 1000)), "live", items=len(out))
     return out
 
 
-def _fetch_greenhouse_jobs(slug: str, org_name: str) -> list[dict[str, str]]:
-    data = _fetch_json(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs")
+def _fetch_greenhouse_jobs(slug: str, org_name: str, ops_dir: pathlib.Path | None = None) -> list[dict[str, str]]:
+    t0 = time.perf_counter()
+    data = _fetch_json(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs", ops_dir=ops_dir, source_key=f"Greenhouse:{slug}")
     if not isinstance(data, dict):
         return []
     out: list[dict[str, str]] = []
@@ -166,12 +322,14 @@ def _fetch_greenhouse_jobs(slug: str, org_name: str) -> list[dict[str, str]]:
         url = str(j.get("absolute_url", "") or "")
         summary = f"Location: {loc}. {org_name} live technical opening: {title}."
         out.append({"source": f"Greenhouse:{slug}", "org": org_name, "title": title, "location": loc, "url": url, "summary": summary})
+    _record_source_health(ops_dir, f"Greenhouse:{slug}", True, max(1, int((time.perf_counter() - t0) * 1000)), "live", items=len(out))
     return out
 
 
-def _fetch_hn_algolia(query: str, limit: int = 8) -> list[dict[str, str]]:
+def _fetch_hn_algolia(query: str, limit: int = 8, ops_dir: pathlib.Path | None = None) -> list[dict[str, str]]:
+    t0 = time.perf_counter()
     q = urllib.parse.quote(query)
-    data = _fetch_json(f"https://hn.algolia.com/api/v1/search_by_date?query={q}&hitsPerPage={limit}")
+    data = _fetch_json(f"https://hn.algolia.com/api/v1/search_by_date?query={q}&hitsPerPage={limit}", ops_dir=ops_dir, source_key=f"HN:{query}")
     if not isinstance(data, dict):
         return []
     out: list[dict[str, str]] = []
@@ -192,6 +350,7 @@ def _fetch_hn_algolia(query: str, limit: int = 8) -> list[dict[str, str]]:
                 "summary": " ".join(f"{title}. {text[:320]}".split()),
             }
         )
+    _record_source_health(ops_dir, f"HN:{query}", True, max(1, int((time.perf_counter() - t0) * 1000)), "live", items=len(out))
     return out
 
 
@@ -210,20 +369,21 @@ def _rank_and_ingest(
             scored.append((sc, c))
     scored.sort(key=lambda x: x[0], reverse=True)
     ingested = 0
-    for sc, c in scored:
-        if ingested >= max_ingest:
-            break
-        res = ops_workflow.ingest_opportunity_if_new(
-            ops_dir=ops_dir,
-            source=c.get("source", "LiveRadar"),
-            title=c.get("title", ""),
-            summary=c.get("summary", ""),
-            org=c.get("org", ""),
-            url=c.get("url", ""),
-            min_score=min_score,
-        )
-        if res is not None:
-            ingested += 1
+    with _DB_LOCK:
+        for sc, c in scored:
+            if ingested >= max_ingest:
+                break
+            res = ops_workflow.ingest_opportunity_if_new(
+                ops_dir=ops_dir,
+                source=c.get("source", "LiveRadar"),
+                title=c.get("title", ""),
+                summary=c.get("summary", ""),
+                org=c.get("org", ""),
+                url=c.get("url", ""),
+                min_score=min_score,
+            )
+            if res is not None:
+                ingested += 1
     return scored, ingested
 
 
@@ -251,12 +411,13 @@ def _emp_ai_rlvr_scout(ops_dir: pathlib.Path, params: dict[str, Any], allow_netw
 
     if allow_network:
         cands: list[dict[str, str]] = []
-        cands.extend(_fetch_ashby_jobs("mercor", "Mercor"))
-        cands.extend(_fetch_ashby_jobs("primeintellect", "Prime Intellect"))
-        cands.extend(_fetch_ashby_jobs("normalcomputing", "Normal Computing"))
-        cands.extend(_fetch_greenhouse_jobs("scaleai", "Scale AI"))
-        cands.extend(_fetch_hn_algolia("RLVR physics", limit=6))
-        rem = _fetch_json("https://remotive.com/api/remote-jobs?search=physics&limit=10")
+        cands.extend(_fetch_ashby_jobs("mercor", "Mercor", ops_dir=ops_dir))
+        cands.extend(_fetch_ashby_jobs("primeintellect", "Prime Intellect", ops_dir=ops_dir))
+        cands.extend(_fetch_ashby_jobs("normalcomputing", "Normal Computing", ops_dir=ops_dir))
+        cands.extend(_fetch_ashby_jobs("modal", "Modal", ops_dir=ops_dir))
+        cands.extend(_fetch_greenhouse_jobs("scaleai", "Scale AI", ops_dir=ops_dir))
+        cands.extend(_fetch_hn_algolia("RLVR physics", limit=6, ops_dir=ops_dir))
+        rem = _fetch_json("https://remotive.com/api/remote-jobs?search=physics&limit=10", ops_dir=ops_dir, source_key="Remotive:physics")
         if isinstance(rem, dict):
             for j in rem.get("jobs", []):
                 cands.append(
@@ -295,14 +456,14 @@ def _emp_cfd_thermal_scout(ops_dir: pathlib.Path, params: dict[str, Any], allow_
 
     if allow_network:
         cands: list[dict[str, str]] = []
-        cands.extend(_fetch_greenhouse_jobs("physicsx", "PhysicsX"))
-        cands.extend(_fetch_greenhouse_jobs("simscale", "SimScale"))
-        cands.extend(_fetch_ashby_jobs("beyondmath", "BeyondMath"))
-        cands.extend(_fetch_ashby_jobs("neuralconcept", "Neural Concept"))
-        cands.extend(_fetch_ashby_jobs("proxima-fusion", "Proxima Fusion"))
-        cands.extend(_fetch_hn_algolia("OpenFOAM", limit=6))
-        cands.extend(_fetch_hn_algolia("CFD simulation", limit=6))
-        arb = _fetch_json("https://www.arbeitnow.com/api/job-board-api")
+        cands.extend(_fetch_greenhouse_jobs("physicsx", "PhysicsX", ops_dir=ops_dir))
+        cands.extend(_fetch_greenhouse_jobs("simscale", "SimScale", ops_dir=ops_dir))
+        cands.extend(_fetch_ashby_jobs("beyondmath", "BeyondMath", ops_dir=ops_dir))
+        cands.extend(_fetch_ashby_jobs("neuralconcept", "Neural Concept", ops_dir=ops_dir))
+        cands.extend(_fetch_ashby_jobs("proxima-fusion", "Proxima Fusion", ops_dir=ops_dir))
+        cands.extend(_fetch_hn_algolia("OpenFOAM", limit=6, ops_dir=ops_dir))
+        cands.extend(_fetch_hn_algolia("CFD simulation", limit=6, ops_dir=ops_dir))
+        arb = _fetch_json("https://www.arbeitnow.com/api/job-board-api", ops_dir=ops_dir, source_key="Arbeitnow:EU")
         if isinstance(arb, dict):
             for j in arb.get("data", [])[:120]:
                 t = str(j.get("title", ""))
@@ -351,7 +512,7 @@ def _emp_github_pain_scout(ops_dir: pathlib.Path, params: dict[str, Any], allow_
     if allow_network:
         q = urllib.parse.quote("chtMultiRegionFoam OR GRPOTrainer reward hacking state:open")
         url = f"https://api.github.com/search/issues?q={q}&sort=updated&per_page=10"
-        raw = _fetch_json(url) or {}
+        raw = _fetch_json(url, ops_dir=ops_dir, source_key="GitHub:Issues") or {}
         items = raw.get("items", [])
         cands: list[dict[str, str]] = []
         lines = [f"# GitHub Technical Pain Signals ({dt.date.today().isoformat()})", ""]
@@ -404,7 +565,11 @@ def _emp_eu_hpc_scout(ops_dir: pathlib.Path, params: dict[str, Any], allow_netwo
 
     if allow_network:
         cands: list[dict[str, str]] = []
-        for j in _fetch_greenhouse_jobs("nebius", "Nebius") + _fetch_greenhouse_jobs("coreweave", "CoreWeave") + _fetch_ashby_jobs("crusoe", "Crusoe"):
+        for j in (
+            _fetch_greenhouse_jobs("nebius", "Nebius", ops_dir=ops_dir)
+            + _fetch_greenhouse_jobs("coreweave", "CoreWeave", ops_dir=ops_dir)
+            + _fetch_ashby_jobs("crusoe", "Crusoe", ops_dir=ops_dir)
+        ):
             blob = f"{j['title']} {j['summary']}".lower()
             if any(k in blob for k in ("thermal", "cooling", "liquid", "cfd", "datacenter", "data center", "hpc", "reliability", "mechanical")):
                 cands.append(j)
@@ -425,7 +590,7 @@ def _emp_industry_paper_scout(ops_dir: pathlib.Path, params: dict[str, Any], all
     if allow_network:
         q = urllib.parse.quote('all:"cold plate" OR all:"neural operator" OR all:"RLVR"')
         url = f"https://export.arxiv.org/api/query?search_query={q}&sortBy=submittedDate&sortOrder=descending&max_results=10"
-        xml_txt = _fetch_text(url)
+        xml_txt = _fetch_text(url, ops_dir=ops_dir, source_key="arXiv:Atom")
         ns = {"a": "http://www.w3.org/2005/Atom"}
         tree = ET.fromstring(xml_txt)
         entries = tree.findall("a:entry", ns)
@@ -1340,6 +1505,7 @@ def run_employee(
 
     cluster = _agent_cluster_map().get(agent_id, "unknown")
     node = periastra_os.detect_node_id()
+    _mark_agent_start(agent_id)
     t0 = time.perf_counter()
     try:
         status, summary, artifact = AGENT_REGISTRY[agent_id](ops_dir, params or {}, allow_network)
@@ -1353,30 +1519,29 @@ def run_employee(
     receipt_payload = f"{ts}|{node}|{agent_id}|{status}|{summary}|{artifact}".encode("utf-8")
     receipt = hashlib.sha256(receipt_payload).hexdigest()
 
-    conn = init_workforce_db(ops_dir)
-    conn.execute(
-        """
-        INSERT INTO employee_runs (timestamp, node, agent_id, cluster, status, duration_ms, summary, artifact_path, receipt_sha256)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-        """,
-        (ts, node, agent_id, cluster, status, duration_ms, summary, artifact, receipt),
-    )
-    conn.commit()
-    conn.close()
+    with _DB_LOCK:
+        conn = init_workforce_db(ops_dir)
+        conn.execute(
+            """
+            INSERT INTO employee_runs (timestamp, node, agent_id, cluster, status, duration_ms, summary, artifact_path, receipt_sha256)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (ts, node, agent_id, cluster, status, duration_ms, summary, artifact, receipt),
+        )
+        conn.commit()
+        conn.close()
 
-    periastra_os.append_agent_log(
-        ops_dir,
-        agent_id,
-        cluster,
-        f"{summary} [{duration_ms}ms · {receipt[:10]}]",
-        status=status if status in {"done", "waiting_for_you", "needs_plugin", "failed"} else "waiting_for_you",
-        artifact_path=artifact,
-        node_id=node,
-    )
-    if rebuild_dash:
-        periastra_os.build_dashboard(ops_dir)
+        periastra_os.append_agent_log(
+            ops_dir,
+            agent_id,
+            cluster,
+            f"{summary} [{duration_ms}ms · {receipt[:10]}]",
+            status=status if status in {"done", "waiting_for_you", "needs_plugin", "failed"} else "waiting_for_you",
+            artifact_path=artifact,
+            node_id=node,
+        )
 
-    return {
+    result = {
         "agent_id": agent_id,
         "cluster": cluster,
         "node": node,
@@ -1385,27 +1550,118 @@ def run_employee(
         "summary": summary,
         "artifact_path": artifact,
         "receipt_sha256": receipt,
+        "timestamp": ts,
     }
+    _mark_agent_end(agent_id, result)
+
+    if rebuild_dash:
+        periastra_os.build_dashboard(ops_dir)
+
+    return result
+
+
+def _run_parallel_stage(
+    ops_dir: pathlib.Path,
+    agent_ids: list[str],
+    allow_network: bool,
+    max_workers: int = 6,
+) -> list[dict[str, Any]]:
+    if not agent_ids:
+        return []
+    if len(agent_ids) == 1:
+        return [run_employee(ops_dir, agent_ids[0], allow_network=allow_network, rebuild_dash=False)]
+    results_by_id: dict[str, dict[str, Any]] = {}
+    with ThreadPoolExecutor(max_workers=min(max_workers, len(agent_ids))) as pool:
+        futs = {
+            pool.submit(run_employee, ops_dir, aid, None, allow_network, False): aid
+            for aid in agent_ids
+        }
+        for fut in as_completed(futs):
+            aid = futs[fut]
+            results_by_id[aid] = fut.result()
+    return [results_by_id[aid] for aid in agent_ids]
 
 
 def run_department(ops_dir: pathlib.Path, cluster_id: str, allow_network: bool = False) -> list[dict[str, Any]]:
     cluster = next((c for c in periastra_os.CLUSTERS if c["id"] == cluster_id), None)
     if cluster is None:
         raise ValueError(f"Unknown cluster_id: {cluster_id}")
-    results: list[dict[str, Any]] = []
-    for agent in cluster["agents"]:
-        results.append(run_employee(ops_dir, agent[0], allow_network=allow_network, rebuild_dash=False))
+    aids = [a[0] for a in cluster["agents"]]
+    with _LIVE_LOCK:
+        LIVE_RUNTIME["batch"] = {
+            "label": f"Dept {cluster['code']} · {cluster['short']}",
+            "total": len(aids),
+            "completed": 0,
+            "started_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        }
+    try:
+        if cluster_id == "01-signal-radar":
+            scouts = [a for a in aids if a != "fit-and-tier-scorer"]
+            results = _run_parallel_stage(ops_dir, scouts, allow_network=allow_network, max_workers=5)
+            if "fit-and-tier-scorer" in aids:
+                results.append(run_employee(ops_dir, "fit-and-tier-scorer", allow_network=allow_network, rebuild_dash=False))
+        else:
+            results = _run_parallel_stage(ops_dir, aids, allow_network=allow_network, max_workers=4)
+    finally:
+        with _LIVE_LOCK:
+            LIVE_RUNTIME["batch"] = None
     periastra_os.build_dashboard(ops_dir)
     return results
 
 
 def run_workforce(ops_dir: pathlib.Path, wave: int | None = None, allow_network: bool = False) -> list[dict[str, Any]]:
-    results: list[dict[str, Any]] = []
+    selected: list[str] = []
     for c in periastra_os.CLUSTERS:
         for agent in c["agents"]:
             aid, _title, awave = agent[0], agent[1], agent[2]
             if wave is not None and awave > wave:
                 continue
-            results.append(run_employee(ops_dir, aid, allow_network=allow_network, rebuild_dash=False))
+            selected.append(aid)
+
+    stage1_order = [
+        "ai-rlvr-contract-scout",
+        "cfd-thermal-rfp-scout",
+        "github-pain-scout",
+        "eu-hpc-coolops-scout",
+        "industry-paper-scout",
+        "morning-inbox-triage",
+        "reply-classifier",
+        "cet-meeting-booker",
+        "weekly-inspire-arxiv-sync",
+        "pypi-drift-sentinel",
+    ]
+    stage2_order = [
+        "fit-and-tier-scorer",
+        "proof-matcher",
+        "peer-note-drafter",
+        "loom-walkthrough-scripter",
+        "polite-followup-cadence",
+        "intake-webhook-triage",
+        "pre-call-technical-dossier",
+        "value-scope-estimator",
+        "sow-and-nda-generator",
+        "pipeline-hygiene",
+    ]
+    stage1 = [a for a in stage1_order if a in selected]
+    stage2 = [a for a in stage2_order if a in selected]
+    stage3 = [a for a in selected if a not in set(stage1) and a not in set(stage2)]
+
+    with _LIVE_LOCK:
+        LIVE_RUNTIME["batch"] = {
+            "label": f"Workforce Wave {wave}" if wave else "Full 42-Employee DAG Sweep",
+            "total": len(selected),
+            "completed": 0,
+            "started_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        }
+    try:
+        r1 = _run_parallel_stage(ops_dir, stage1, allow_network=allow_network, max_workers=6)
+        r2 = [run_employee(ops_dir, aid, allow_network=allow_network, rebuild_dash=False) for aid in stage2]
+        r3 = _run_parallel_stage(ops_dir, stage3, allow_network=allow_network, max_workers=6)
+    finally:
+        with _LIVE_LOCK:
+            LIVE_RUNTIME["batch"] = None
+
+    by_id = {r["agent_id"]: r for r in (r1 + r2 + r3)}
+    ordered = [by_id[aid] for aid in selected if aid in by_id]
     periastra_os.build_dashboard(ops_dir)
-    return results
+    return ordered
