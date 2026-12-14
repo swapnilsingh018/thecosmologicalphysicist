@@ -829,9 +829,11 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
             )
 
     llm_status = periastra_llm.get_provider_status(ops_dir)
+    fin_snap = _safe_finance_snapshot(ops_dir)
+    confirmed_fin_eur = int(round(float((fin_snap.get("summary") or {}).get("total_confirmed_eur") or 0.0)))
     active_opps = [o for o in opps if o.get("crm_stage") != "archived" and o.get("status") != "rejected"]
     pipeline_eur = sum(int(o.get("est_value_eur") or 0) for o in active_opps if o.get("crm_stage") != "won")
-    won_eur = sum(int(o.get("est_value_eur") or 0) for o in active_opps if o.get("crm_stage") == "won")
+    won_eur = confirmed_fin_eur + sum(int(o.get("est_value_eur") or 0) for o in active_opps if o.get("crm_stage") == "won")
     gmail_drafts_count = sum(1 for o in active_opps if (o.get("gmail_draft_id") or "").strip())
     contacts_found_count = sum(1 for o in active_opps if (o.get("contact_email") or "").strip())
     return {
@@ -875,7 +877,7 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
         "live_runtime": periastra_workforce.get_live_runtime_status(),
         "llm": llm_status,
         "engines": periastra_engines.get_engine_status(ops_dir),
-        "finance": _safe_finance_snapshot(ops_dir),
+        "finance": fin_snap,
         "pending_approvals": pending_approvals,
         "agent_log": logs,
         "workflows": workflows_payload,
