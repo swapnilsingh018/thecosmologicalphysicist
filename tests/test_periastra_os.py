@@ -451,6 +451,48 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             self.assertEqual(r_g["result"]["draft_id"], "r-987654")
             self.assertEqual(r_g["state"]["scoreboard"]["gmail_drafts_count"], 1)
 
+    def test_real_engines_langgraph_trace_contacts_and_scheduler_apis(self):
+        import ops_workflow
+        import periastra_engines
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+            opp = ops_workflow.add_opportunity(
+                ops_dir,
+                "arXiv:Author",
+                "Solenoidal Neural Operators for Stellarator MHD",
+                "Divergence-free operator networks for fusion magnetic fields.",
+                org="arXiv Research",
+                url="https://arxiv.org/abs/2601.00001",
+                contact_name="Dr. Fusion",
+                opportunity_kind="research_collab",
+            )
+            c_dr, r_dr = periastra_os.dispatch_api_post(
+                ops_dir,
+                "/api/deep-research",
+                {"id": opp["id"], "tone": "short", "allow_network": False},
+            )
+            self.assertEqual(c_dr, 200)
+            self.assertTrue(r_dr["ok"])
+            self.assertGreaterEqual(r_dr["result"]["critic_score"], 8)
+            self.assertEqual(r_dr["result"]["style_violations"], [])
+            self.assertIn(ops_workflow.LOCKED_EMAIL_SIGNATURE, r_dr["result"]["body"])
+            trace = periastra_engines.get_latest_trace(ops_dir, opp["id"])
+            self.assertIsNotNone(trace)
+            self.assertGreaterEqual(len(trace["trace"]["nodes"]), 5)
+
+            c_dc, r_dc = periastra_os.dispatch_api_post(ops_dir, "/api/discover-contacts", {"allow_network": False})
+            self.assertEqual(c_dc, 200)
+            self.assertTrue(r_dc["ok"])
+
+            c_on, r_on = periastra_os.dispatch_api_post(ops_dir, "/api/scheduler-toggle", {"enabled": True})
+            self.assertEqual(c_on, 200)
+            self.assertTrue(r_on["result"]["enabled"])
+            c_off, r_off = periastra_os.dispatch_api_post(ops_dir, "/api/scheduler-toggle", {"enabled": False})
+            self.assertEqual(c_off, 200)
+            self.assertFalse(r_off["result"]["enabled"])
+
 
 if __name__ == "__main__":
     unittest.main()

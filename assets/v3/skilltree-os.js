@@ -281,16 +281,22 @@
                 <div class="st-live-actions">
                   <button type="button" class="st-sm-btn is-primary" data-live-morning>Run Morning Page</button>
                   <button type="button" class="st-sm-btn" data-live-all>Run All 42 (DAG)</button>
+                  <button type="button" class="st-sm-btn" data-live-discover>Find Emails &amp; MX</button>
+                  <button type="button" class="st-sm-btn" data-live-cron><span class="st-dot ${(STATE.engines && STATE.engines.scheduler && STATE.engines.scheduler.enabled) ? 'connected' : 'plugin_ready'}"></span> Cron 08:30 CET</button>
                   <button type="button" class="st-sm-btn" data-live-llmkeys><span class="st-dot ${(STATE.llm && STATE.llm.llm_ready) ? 'connected' : 'plugin_ready'}"></span> AI &amp; Free SaaS Keys</button>
                   <button type="button" class="st-sm-btn" data-live-ask>Ask AI Strategist</button>
                   <button type="button" class="st-sm-btn" data-live-opp>+ Score Opportunity</button>
                   <button type="button" class="st-sm-btn" data-live-hours>+ Log Hours</button>
-                  <label class="st-net-toggle" title="Query live free ATS, HN, GitHub, arXiv, INSPIRE-HEP, PyPI, Gmail, and LLM APIs">
+                  <label class="st-net-toggle" title="Query live free ATS, HN, GitHub, arXiv, DDGS, INSPIRE-HEP, PyPI, Gmail, and LLM APIs">
                     <input type="checkbox" data-live-net ${allowNetwork ? 'checked' : ''}> Live APIs
                   </label>
                   <button type="button" class="st-sm-btn" data-live-refresh>Refresh</button>
                 </div>
-                <span class="st-toast" data-st-toast>Connected to local Periastra DAG server.${(STATE.llm && STATE.llm.llm_ready) ? ' Free LLM online: ' + STATE.llm.active_llms.join(' -> ') : ' Add a free Gemini/Groq key for real LLM loops.'}</span>
+                <span class="st-toast" data-st-toast>${(() => {
+                  const eng = (STATE.engines && STATE.engines.engines || []).filter(e => e.active).map(e => `${e.id} ${e.version}`).join(' · ');
+                  const llm = (STATE.llm && STATE.llm.llm_ready) ? STATE.llm.active_llms.join(' -> ') : 'no key';
+                  return `Real engines active: ${eng || 'stdlib'} | LLM: ${llm}`;
+                })()}</span>
               </div>
               <div class="st-progress-wrap" data-st-progwrap><div class="st-progress-bar" data-st-progbar></div></div>
             ` : ''}
@@ -504,6 +510,26 @@
             if (r) setToast(`Executed all ${r.result.length} employees (${r.state.scoreboard.failed_runs || 0} failed).`);
           } catch (e) { setToast('Error: ' + e.message); }
         };
+        const discBtn = q('[data-live-discover]');
+        if (discBtn) {
+          discBtn.onclick = async () => {
+            try {
+              setToast('Running arXiv .tar.gz + GitHub commits + OpenAlex/ORCID + dnspython MX sweep...');
+              const r = await apiPost('/api/discover-contacts', { allow_network: true });
+              if (r && r.result) setToast(`Contact/MX Engine: scanned ${r.result.scanned}, found ${r.result.found_new_emails} new emails (${r.result.mx_verified} MX-verified).`);
+            } catch (e) { setToast('Error: ' + e.message); }
+          };
+        }
+        const cronBtn = q('[data-live-cron]');
+        if (cronBtn) {
+          cronBtn.onclick = async () => {
+            const curOn = !!(STATE.engines && STATE.engines.scheduler && STATE.engines.scheduler.enabled);
+            try {
+              const r = await apiPost('/api/scheduler-toggle', { enabled: !curOn });
+              if (r && r.result) setToast(r.result.enabled ? `APScheduler active: Mon-Fri 08:30 Europe/Rome (next: ${r.result.next_run_at || 'scheduled'}).` : 'APScheduler weekday cron paused.');
+            } catch (e) { setToast('Error: ' + e.message); }
+          };
+        }
         q('[data-live-llmkeys]').onclick = () => {
           const provs = (STATE.llm && STATE.llm.providers) || [];
           const fields = provs.map(p => {
@@ -739,14 +765,34 @@
           cur.contact_role ? `<span class="st-panel-meta">Contact: ${esc(cur.contact_name || 'Engineer')} (${esc(cur.contact_role)})</span>` : ''
         ].filter(Boolean).join('');
 
+        const mxBadge = cur.mx_verified ? ' <span class="st-badge st-b-done">MX ✓</span>' : '';
+        const criticBadge = cur.last_critic_score ? ` · <span class="st-badge st-b-done">Critic ${cur.last_critic_score}/10</span>` : '';
+        const traceObj = cur.latest_trace || null;
+        const traceHtml = traceObj && traceObj.trace ? `
+          <details class="st-trace-box">
+            <summary>LangGraph Execution Trace · ${esc(traceObj.engine)} · ${traceObj.duration_ms}ms · Critic ${traceObj.critic_score}/10 · ${traceObj.revisions} pass${traceObj.revisions === 1 ? '' : 'es'}</summary>
+            <div class="st-trace-nodes">
+              ${(traceObj.trace.nodes || []).map(n => `
+                <div class="st-trace-row">
+                  <span class="st-trace-node">${esc(n.node)}</span>
+                  <span class="st-trace-detail">${esc(n.email ? 'email=' + n.email + ' (' + n.source + ', MX=' + n.mx_verified + ')' : n.provider ? n.provider + ' · ' + n.words + 'w' : n.feedback ? 'score ' + n.score + '/10 · ' + n.feedback : n.receipt ? n.receipt : (n.sources_count || 0) + ' web/page sources read')}</span>
+                  <span class="st-trace-ms">${n.ms || 0}ms</span>
+                </div>
+              `).join('')}
+            </div>
+            ${(traceObj.trace.sources_read || []).length ? `<div class="st-health-meta" style="margin-top:6px">Sources read: ${(traceObj.trace.sources_read || []).map(u => `<a class="st-link-inline" href="${esc(u)}" target="_blank" rel="noopener">${esc(u.slice(0, 48))} ↗</a>`).join(' · ')}</div>` : ''}
+          </details>
+        ` : '';
+
         readerEl.innerHTML = `
           <div class="st-reader-head">
             <div>
               <h3>${esc(cur.title)}</h3>
-              <span class="st-panel-meta">${esc(cur.meta)} · ${wordCount} words · <span class="st-badge ${violCount ? 'st-b-waiting_for_you' : 'st-b-done'}">${violCount ? violCount + ' style warnings' : '0 style issues'}</span></span>
+              <span class="st-panel-meta">${esc(cur.meta)} · ${wordCount} words · <span class="st-badge ${violCount ? 'st-b-waiting_for_you' : 'st-b-done'}">${violCount ? violCount + ' style warnings' : '0 style issues'}</span>${criticBadge}</span>
             </div>
             <div style="display:flex;gap:7px;flex-wrap:wrap">
-              ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn is-primary" data-gmail-draft>Create Gmail Draft</button>' : ''}
+              ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn is-primary" data-deep-research>Deep Research (LangGraph)</button>' : ''}
+              ${liveApi && isOutreach ? '<button type="button" class="st-sm-btn" data-gmail-draft>Create Gmail Draft</button>' : ''}
               <button type="button" class="st-sm-btn ${liveApi && isOutreach ? '' : 'is-primary'}" data-copy-post>Copy Clean Text</button>
               ${liveApi
                 ? (isOutreach ? '<button type="button" class="st-sm-btn" data-promote-lead>Promote to SOW</button>' : '') +
@@ -757,8 +803,8 @@
           ${extLinks ? `<div class="st-ext-links">${extLinks}</div>` : ''}
           ${isOutreach ? `
             <div class="st-compose-fields">
-              <label class="st-compose-field">To (Decision-Maker Email)
-                <input type="email" data-cmp-to value="${esc(cur.contact_email || '')}" placeholder="Paste verified email or find in Live Pipeline..." ${liveApi ? '' : 'readonly'}>
+              <label class="st-compose-field"><span>To (Decision-Maker Email)${mxBadge}${cur.email_source ? ' · ' + esc(cur.email_source) : ''}</span>
+                <input type="email" data-cmp-to value="${esc(cur.contact_email || '')}" placeholder="Click Deep Research (LangGraph) to auto-discover & MX verify..." ${liveApi ? '' : 'readonly'}>
               </label>
               <label class="st-compose-field">Subject
                 <input type="text" data-cmp-subj value="${esc(cur.subject || cur.title)}" ${liveApi ? '' : 'readonly'}>
@@ -779,12 +825,25 @@
               <button type="button" class="st-sm-btn" data-save-draft>Save Edits</button>
             </div>
           ` : ''}
+          ${traceHtml}
         `;
         readerEl.querySelector('[data-copy-post]').onclick = async e => {
           const txt = (readerEl.querySelector('[data-cmp-body]') || {}).value || cleanBody;
           try { await navigator.clipboard.writeText(txt); e.target.textContent = 'Copied'; setTimeout(() => { e.target.textContent = 'Copy Clean Text'; }, 1400); } catch {}
         };
         if (liveApi) {
+          const deepBtn = readerEl.querySelector('[data-deep-research]');
+          if (deepBtn) {
+            deepBtn.onclick = async () => {
+              try {
+                setToast(`Running LangGraph 5-node research + contact/MX + critic loop on #${cur.id}...`);
+                const r = await apiPost('/api/deep-research', { id: cur.id, tone: 'short', allow_network: true });
+                if (r && r.result) {
+                  setToast(`LangGraph (${r.result.engine}) complete in ${r.result.duration_ms}ms · Email: ${r.result.contact_email || 'n/a'} (MX=${r.result.mx_verified}) · Critic ${r.result.critic_score}/10.`);
+                }
+              } catch (e) { setToast('LangGraph Research: ' + e.message); }
+            };
+          }
           readerEl.querySelectorAll('[data-llm-tone]').forEach(btn => {
             btn.onclick = async () => {
               try {
@@ -916,7 +975,7 @@
                       </td>
                       <td>
                         <div style="font-weight:500">${esc(o.title)}</div>
-                        <div class="st-health-meta">${esc(o.org || 'Direct')} · ${esc(o.source)}${o.contact_name ? ' · ' + esc(o.contact_name) : ''}${o.contact_email ? ' &lt;' + esc(o.contact_email) + '&gt;' : ''}</div>
+                        <div class="st-health-meta">${esc(o.org || 'Direct')} · ${esc(o.source)}${o.contact_name ? ' · ' + esc(o.contact_name) : ''}${o.contact_email ? ' &lt;' + esc(o.contact_email) + '&gt;' : ''}${o.mx_verified ? ' <span class="st-badge st-b-done">MX ✓</span>' : ''}${o.last_critic_score ? ' <span class="st-badge st-b-done">' + o.last_critic_score + '/10</span>' : ''}</div>
                       </td>
                       <td style="font-family:var(--st-mono);white-space:nowrap">€${Number(o.est_value_eur || 6000).toLocaleString()}</td>
                       <td>
@@ -968,16 +1027,28 @@
 
         const llmGrid = q('[data-pipe-llm]');
         if (llmGrid) {
+          const engs = (STATE.engines && STATE.engines.engines) || [];
           const provs = (STATE.llm && STATE.llm.providers) || [];
-          llmGrid.innerHTML = provs.map(p => `
-            <div class="st-health-tile">
-              <div class="st-health-top">
-                <span><span class="st-dot ${p.configured ? 'connected' : 'plugin_ready'}"></span> ${esc(p.name)}</span>
-                <a class="st-link-inline" href="${esc(p.signup_url)}" target="_blank" rel="noopener">${p.configured ? 'active' : 'free key ↗'}</a>
+          llmGrid.innerHTML = [
+            ...engs.map(e => `
+              <div class="st-health-tile">
+                <div class="st-health-top">
+                  <span><span class="st-dot ${e.active ? 'connected' : 'plugin_ready'}"></span> ${esc(e.name)}</span>
+                  <span class="st-badge ${e.active ? 'st-b-done' : 'st-b-planned'}">${esc(e.version)}</span>
+                </div>
+                <div class="st-health-meta">${esc(e.role)}</div>
               </div>
-              <div class="st-health-meta">${esc(p.free_tier)}</div>
-            </div>
-          `).join('');
+            `),
+            ...provs.map(p => `
+              <div class="st-health-tile">
+                <div class="st-health-top">
+                  <span><span class="st-dot ${p.configured ? 'connected' : 'plugin_ready'}"></span> ${esc(p.name)}</span>
+                  <a class="st-link-inline" href="${esc(p.signup_url)}" target="_blank" rel="noopener">${p.configured ? 'active' : 'free key ↗'}</a>
+                </div>
+                <div class="st-health-meta">${esc(p.free_tier)}</div>
+              </div>
+            `)
+          ].join('');
         }
         const hunterBtn = q('[data-hunter-run]');
         if (hunterBtn) {

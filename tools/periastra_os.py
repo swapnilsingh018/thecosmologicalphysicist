@@ -610,10 +610,11 @@ def _replace_draft_body_in_file(path: pathlib.Path, new_body: str) -> None:
 
 
 def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
+    import periastra_engines  # local module in tools/
     import periastra_llm  # local module in tools/
     import periastra_workforce  # local module in tools/
 
-    conn = ops_workflow.init_db(ops_dir)
+    conn = periastra_engines.init_engine_db(ops_dir)
     opps = [dict(r) for r in conn.execute("SELECT * FROM opportunities ORDER BY id DESC").fetchall()]
     leads = [dict(r) for r in conn.execute("SELECT * FROM leads ORDER BY id DESC").fetchall()]
     brands = [dict(r) for r in conn.execute("SELECT * FROM brand_queue ORDER BY id DESC").fetchall()]
@@ -742,6 +743,10 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
                     "cmd_approve": f'& "{sys.executable}" tools/periastra_os.py approve --table opportunities --id {o["id"]}',
                     "draft_body": clean_body,
                     "style_violations": ops_workflow.lint_text(clean_body),
+                    "mx_verified": bool(o.get("mx_verified")),
+                    "email_source": o.get("email_source") or "",
+                    "last_critic_score": int(o.get("last_critic_score") or 0),
+                    "latest_trace": periastra_engines.get_latest_trace(ops_dir, int(o["id"])),
                     "preview": preview,
                 }
             )
@@ -776,6 +781,10 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
                     "cmd_approve": f'& "{sys.executable}" tools/periastra_os.py approve --table brand_queue --id {b["id"]}',
                     "draft_body": clean_body,
                     "style_violations": ops_workflow.lint_text(clean_body),
+                    "mx_verified": False,
+                    "email_source": "",
+                    "last_critic_score": 0,
+                    "latest_trace": None,
                     "preview": preview,
                 }
             )
@@ -858,6 +867,7 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
         "physics_receipts": periastra_workforce.collect_physics_receipts(ops_dir),
         "live_runtime": periastra_workforce.get_live_runtime_status(),
         "llm": llm_status,
+        "engines": periastra_engines.get_engine_status(ops_dir),
         "pending_approvals": pending_approvals,
         "agent_log": logs,
         "workflows": workflows_payload,
@@ -1147,6 +1157,53 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
             if not res.get("ok"):
                 return 400, {"error": res.get("error", "Hunter search failed")}
             return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/deep-research":
+            import periastra_engines
+
+            opp_id = int(body.get("id", 0))
+            tone = str(body.get("tone", "short")).strip() or "short"
+            allow_net = bool(body.get("allow_network", True))
+            if opp_id <= 0:
+                return 400, {"error": "Valid opportunity id is required"}
+            res = periastra_engines.run_langgraph_prospect_agent(ops_dir, opp_id, tone=tone, allow_network=allow_net)
+            append_agent_log(
+                ops_dir,
+                "langgraph-researcher",
+                "02-peer-outreach",
+                f"LangGraph ({res['engine']}) researched #{opp_id}: email={res['contact_email'] or 'n/a'} (MX={res['mx_verified']}), critic={res['critic_score']}/10",
+                status="waiting_for_you",
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/discover-contacts":
+            import periastra_engines
+
+            allow_net = bool(body.get("allow_network", True))
+            res = periastra_engines.enrich_missing_contacts(ops_dir, allow_network=allow_net, limit=10)
+            append_agent_log(
+                ops_dir,
+                "contact-mx-engine",
+                "01-signal-radar",
+                f"Contact/MX sweep: scanned {res['scanned']}, found {res['found_new_emails']} new emails, {res['mx_verified']} MX-verified",
+                status="done",
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/scheduler-toggle":
+            import periastra_engines
+
+            enabled = bool(body.get("enabled", True))
+            sched = _get_or_create_scheduler(ops_dir)
+            cfg = sched.start() if enabled else sched.stop()
+            append_agent_log(
+                ops_dir,
+                "apscheduler-cron",
+                "07-back-office-compliance",
+                f"APScheduler weekday 08:30 Europe/Rome cron {'enabled' if cfg.get('enabled') else 'paused'} (next: {cfg.get('next_run_at') or 'paused'})",
+                status="done",
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": cfg, "state": collect_os_state(ops_dir)}
         if path == "/api/llm-ask":
             import periastra_llm
 
@@ -1171,10 +1228,28 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
         return 400, {"error": str(exc)}
 
 
+_ACTIVE_SCHEDULERS: dict[str, Any] = {}
+
+
+def _get_or_create_scheduler(ops_dir: pathlib.Path) -> Any:
+    import periastra_engines
+
+    key = str(ops_dir.resolve())
+    if key not in _ACTIVE_SCHEDULERS:
+        def _daily_job() -> str:
+            r = run_morning_page(ops_dir, check_network_pypi=True)
+            c = periastra_engines.enrich_missing_contacts(ops_dir, allow_network=True, limit=6)
+            return f"Morning sweep complete: {r['brand_drafts']} drafts, {c['found_new_emails']} new MX contacts"
+
+        _ACTIVE_SCHEDULERS[key] = periastra_engines.PeriastraScheduler(ops_dir, _daily_job)
+    return _ACTIVE_SCHEDULERS[key]
+
+
 def create_dashboard_server(ops_dir: pathlib.Path, host: str = "127.0.0.1", port: int = 8787) -> ThreadingHTTPServer:
     import periastra_dashboard  # local module in tools/
 
     bootstrap_skilltree(ops_dir, force=False)
+    _get_or_create_scheduler(ops_dir)
 
     class Handler(BaseHTTPRequestHandler):
         def _send_json(self, code: int, payload: Any) -> None:

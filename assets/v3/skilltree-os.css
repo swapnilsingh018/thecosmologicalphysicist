@@ -893,6 +893,33 @@
   margin-bottom: 14px;
 }
 .st-stage-sel { font-family: var(--st-mono); font-size: 0.68rem; padding: 4px 6px; white-space: nowrap; min-width: 124px; }
+.st-trace-box {
+  margin-top: 10px;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--st-line);
+  background: rgba(255, 255, 255, 0.02);
+  font-family: var(--st-mono);
+  font-size: 0.7rem;
+  color: var(--st-ink2);
+}
+.st-trace-box summary {
+  cursor: pointer;
+  color: var(--st-gold);
+  letter-spacing: 0.03em;
+}
+.st-trace-nodes { display: flex; flex-direction: column; gap: 5px; margin-top: 8px; }
+.st-trace-row {
+  display: grid;
+  grid-template-columns: 155px 1fr auto;
+  gap: 8px;
+  align-items: baseline;
+  padding: 4px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+}
+.st-trace-node { color: #54ba91; font-weight: 500; }
+.st-trace-detail { color: var(--st-ink); word-break: break-word; }
+.st-trace-ms { color: var(--st-ink3); }
 .st-draft-editor {
   width: 100%;
   min-height: 330px;

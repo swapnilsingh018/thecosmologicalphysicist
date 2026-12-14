@@ -444,6 +444,26 @@ def _emp_ai_rlvr_scout(ops_dir: pathlib.Path, params: dict[str, Any], allow_netw
                         "summary": f"{j.get('category', '')} {j.get('job_type', '')}: {j.get('title', '')} at {j.get('company_name', '')}",
                     }
                 )
+        # Real DDGS live web search for physics RLVR / reasoning verifier contracts
+        try:
+            import periastra_engines
+            ddg_hits = periastra_engines.web_search_live(
+                '"physics" ("RLVR" OR "verifiable rewards" OR "post-training") contract OR freelance OR remote', max_results=4
+            )
+            for h in ddg_hits:
+                cands.append(
+                    {
+                        "source": "DDGS:RLVR",
+                        "org": urllib.parse.urlparse(h.get("href", "")).netloc.replace("www.", "") or "Web RLVR",
+                        "title": h.get("title", "Physics RLVR Contract"),
+                        "location": "Remote",
+                        "url": h.get("href", ""),
+                        "opportunity_kind": "contract",
+                        "summary": h.get("body", h.get("title", "")),
+                    }
+                )
+        except Exception:
+            pass
         scored, ingested = _rank_and_ingest(ops_dir, cands, min_score=60, max_ingest=5)
         lines.extend(["", f"## Live Matches Scanned ({len(cands)} raw -> {len(scored)} high-fit, {ingested} newly queued)", ""])
         for sc, c in scored[:12]:
@@ -524,6 +544,26 @@ def _emp_cfd_thermal_scout(ops_dir: pathlib.Path, params: dict[str, Any], allow_
                         "summary": snip or clean_subj,
                     }
                 )
+        # Real DDGS live web search for physics RLVR / reasoning verifier contracts
+        try:
+            import periastra_engines
+            ddg_hits = periastra_engines.web_search_live(
+                '"physics" ("RLVR" OR "verifiable rewards" OR "post-training") contract OR freelance OR remote', max_results=4
+            )
+            for h in ddg_hits:
+                cands.append(
+                    {
+                        "source": "DDGS:RLVR",
+                        "org": urllib.parse.urlparse(h.get("href", "")).netloc.replace("www.", "") or "Web RLVR",
+                        "title": h.get("title", "Physics RLVR Contract"),
+                        "location": "Remote",
+                        "url": h.get("href", ""),
+                        "opportunity_kind": "contract",
+                        "summary": h.get("body", h.get("title", "")),
+                    }
+                )
+        except Exception:
+            pass
         scored, ingested = _rank_and_ingest(ops_dir, cands, min_score=60, max_ingest=5)
         lines.extend(["", f"## Live Matches Scanned ({len(cands)} raw -> {len(scored)} high-fit, {ingested} newly queued)", ""])
         for sc, c in scored[:12]:
@@ -657,8 +697,16 @@ def _emp_industry_paper_scout(ops_dir: pathlib.Path, params: dict[str, Any], all
                 }
             )
         scored, ingested = _rank_and_ingest(ops_dir, cands, min_score=60, max_ingest=2)
+        mx_note = ""
+        if ingested > 0:
+            try:
+                import periastra_engines
+                enr = periastra_engines.enrich_missing_contacts(ops_dir, allow_network=True, limit=3)
+                mx_note = f", {enr['found_new_emails']} author emails extracted via arXiv/ORCID ({enr['mx_verified']} MX✓)"
+            except Exception:
+                pass
         _write_text(out, "\n".join(lines) + "\n")
-        return "done", f"Scanned {len(entries)} live arXiv preprints ({ingested} peer author leads queued)", str(out)
+        return "done", f"Scanned {len(entries)} live arXiv preprints ({ingested} peer author leads queued{mx_note})", str(out)
     _write_text(
         out,
         f"# Recent arXiv Signals ({dt.date.today().isoformat()})\n\nEnable Live APIs to query arXiv Atom API.\n",
