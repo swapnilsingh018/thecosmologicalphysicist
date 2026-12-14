@@ -49,7 +49,7 @@ SECRET_KEYS = (
 DEFAULT_MODELS = {
     "gemini": "gemini-3.5-flash-lite",
     "groq": "qwen/qwen3.8-27b",
-    "openrouter": "google/gemma-4-31b-it:free",
+    "openrouter": "openrouter/free",
     "ollama": "qwen2.5:7b",
 }
 
@@ -67,8 +67,9 @@ GROQ_FALLBACK_MODELS = (
 )
 
 OPENROUTER_FALLBACK_MODELS = (
-    "google/gemma-4-31b-it:free",
+    "openrouter/free",
     "nvidia/nemotron-3.5-lightning:free",
+    "google/gemma-4-31b-it:free",
     "z-ai/glm-5.3:free",
     "nvidia/nemotron-3-ultra-550b-a55b:free",
 )
@@ -327,13 +328,14 @@ def _call_openai_compat(
                 {"role": "user", "content": user_prompt},
             ],
             "temperature": 0.35,
-            "max_tokens": max_tokens,
+            "max_tokens": max(int(max_tokens), 384),
         }
         try:
             data = _http_post_json(base_url, payload, headers=headers)
             choices = data.get("choices") or []
             msg = (choices[0].get("message") or {}) if choices else {}
-            text = _strip_reasoning_tags(str(msg.get("content", "")).strip())
+            raw_content = msg.get("content")
+            text = _strip_reasoning_tags(raw_content.strip()) if isinstance(raw_content, str) else ""
             if not text:
                 raise RuntimeError(f"Empty response on {m}")
             return text
