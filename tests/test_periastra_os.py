@@ -311,6 +311,46 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             self.assertEqual(len(receipts), 4)
             self.assertTrue(all(p["verified"] for p in receipts))
 
+    def test_llm_router_secret_isolation_failover_and_style_self_correction(self):
+        from unittest import mock
+        import periastra_llm
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+
+            # Save secrets via API and assert ZERO raw secrets leak into os_state.json
+            c_cfg, r_cfg = periastra_os.dispatch_api_post(
+                ops_dir,
+                "/api/llm-config",
+                {"GEMINI_API_KEY": "secret-gemini-12345", "GROQ_API_KEY": "secret-groq-67890", "CALCOM_URL": "https://cal.com/swapnil/15min"},
+            )
+            self.assertEqual(c_cfg, 200)
+            self.assertTrue(r_cfg["state"]["llm"]["llm_ready"])
+            state_json = json.dumps(r_cfg["state"])
+            self.assertNotIn("secret-gemini-12345", state_json)
+            self.assertNotIn("secret-groq-67890", state_json)
+
+            # Verify automatic failover (Gemini fails -> Groq succeeds) AND style-gate auto-rewrite
+            calls = []
+
+            def fake_groq(url, key, sp, up, model, max_tokens, extra_headers=None):
+                calls.append(up)
+                if len(calls) == 1:
+                    return "This revolutionary solution will unlock seamless results!"
+                return "Coupled Darcy-Brinkman CHT verification completed with max relative error 1.27e-08."
+
+            with mock.patch.object(periastra_llm, "_call_gemini", side_effect=RuntimeError("429 quota")), \
+                 mock.patch.object(periastra_llm, "_call_openai_compat", side_effect=fake_groq):
+                res = periastra_llm.generate_text(ops_dir, "peer-note-drafter", "sys", "draft note", enforce_style_gate=True)
+                self.assertIsNotNone(res)
+                self.assertEqual(res["provider"], "groq")
+                self.assertEqual(res["style_retries"], 1)
+                self.assertEqual(res["style_violations"], [])
+                tel = periastra_llm.get_llm_telemetry(ops_dir)
+                self.assertEqual(tel["ok_calls"], 1)
+                self.assertGreaterEqual(tel["total_calls"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()

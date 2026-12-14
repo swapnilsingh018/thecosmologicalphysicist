@@ -280,16 +280,17 @@
               <div class="st-live-bar">
                 <div class="st-live-actions">
                   <button type="button" class="st-sm-btn is-primary" data-live-morning>Run Morning Page</button>
-                  <button type="button" class="st-sm-btn" data-live-wave1>Run Wave 1 (16)</button>
                   <button type="button" class="st-sm-btn" data-live-all>Run All 42 (DAG)</button>
+                  <button type="button" class="st-sm-btn" data-live-llmkeys><span class="st-dot ${(STATE.llm && STATE.llm.llm_ready) ? 'connected' : 'plugin_ready'}"></span> AI &amp; Free SaaS Keys</button>
+                  <button type="button" class="st-sm-btn" data-live-ask>Ask AI Strategist</button>
                   <button type="button" class="st-sm-btn" data-live-opp>+ Score Opportunity</button>
-                  <button type="button" class="st-sm-btn" data-live-hours>+ Log Hours (20h Cap)</button>
-                  <label class="st-net-toggle" title="Query live free ATS, HN, GitHub, arXiv, INSPIRE-HEP, PyPI, and Gmail APIs">
+                  <button type="button" class="st-sm-btn" data-live-hours>+ Log Hours</button>
+                  <label class="st-net-toggle" title="Query live free ATS, HN, GitHub, arXiv, INSPIRE-HEP, PyPI, Gmail, and LLM APIs">
                     <input type="checkbox" data-live-net ${allowNetwork ? 'checked' : ''}> Live APIs
                   </label>
                   <button type="button" class="st-sm-btn" data-live-refresh>Refresh</button>
                 </div>
-                <span class="st-toast" data-st-toast>Connected to local Periastra DAG server.</span>
+                <span class="st-toast" data-st-toast>Connected to local Periastra DAG server.${(STATE.llm && STATE.llm.llm_ready) ? ' Free LLM online: ' + STATE.llm.active_llms.join(' -> ') : ' Add a free Gemini/Groq key for real LLM loops.'}</span>
               </div>
               <div class="st-progress-wrap" data-st-progwrap><div class="st-progress-bar" data-st-progbar></div></div>
             ` : ''}
@@ -366,7 +367,10 @@
               <div class="st-panel">
                 <div class="st-panel-head">
                   <h3 class="st-panel-title">Morning Review Queue · Ready-to-Send Drafts</h3>
-                  <span class="st-panel-meta">${liveApi ? 'Inline edit, style-check, promote to lead, or approve directly to ops/pipeline.db' : 'Copy clean draft text straight into LinkedIn or Gmail'}</span>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+                    <span class="st-panel-meta">${liveApi ? 'Inline edit, live LLM rewrite, promote to lead, or approve directly' : 'Copy clean draft text straight into LinkedIn or Gmail'}</span>
+                    ${liveApi ? '<button type="button" class="st-sm-btn is-primary" data-brief-llm-all>Rewrite All with Real LLM</button>' : ''}
+                  </div>
                 </div>
                 <div class="st-brief-chips" data-brief-chips></div>
                 <div class="st-split">
@@ -388,6 +392,20 @@
                   ${liveApi ? '<button type="button" class="st-sm-btn is-primary" data-pipe-scan>Scan Live Free APIs Now</button>' : ''}
                 </div>
                 <div class="st-opp-table-wrap" data-pipe-opps></div>
+              </section>
+              <section class="st-panel" style="margin-top:14px">
+                <div class="st-panel-head">
+                  <h3 class="st-panel-title">Free LLM Router &amp; Deep-Tech GTM SaaS Stack</h3>
+                  <span class="st-panel-meta">${(STATE.llm && STATE.llm.llm_ready) ? 'Active failover: ' + esc(STATE.llm.active_llms.join(' -> ')) : '0 LLM keys set · Click AI & Free SaaS Keys to enable real LLM loops'} · ${(STATE.llm && STATE.llm.telemetry) ? STATE.llm.telemetry.total_calls : 0} calls</span>
+                </div>
+                <div class="st-health-grid" data-pipe-llm></div>
+                ${liveApi ? `
+                  <div class="st-opp-controls" style="margin-top:12px">
+                    <input class="st-wf-search" style="margin:0;flex:1;min-width:220px" data-hunter-dom type="search" placeholder="Hunter.io Free Decision-Maker Email Finder (e.g. proximafusion.com, physicsx.ai, neuralconcept.com)...">
+                    <button type="button" class="st-sm-btn" data-hunter-run>Find Engineering Contacts</button>
+                  </div>
+                  <div class="st-panel-meta" data-hunter-out></div>
+                ` : ''}
               </section>
               <section class="st-panel" style="margin-top:14px">
                 <div class="st-panel-head">
@@ -480,18 +498,75 @@
         q('[data-live-morning]').onclick = async () => {
           try { await apiPost('/api/morning', { check_pypi: allowNetwork }); setToast('Morning Page completed.'); } catch (e) { setToast('Error: ' + e.message); }
         };
-        q('[data-live-wave1]').onclick = async () => {
-          try {
-            const r = await apiPost('/api/run-workforce', { wave: 1, allow_network: allowNetwork });
-            if (r) setToast(`Executed ${r.result.length} Wave 1 employees.`);
-          } catch (e) { setToast('Error: ' + e.message); }
-        };
         q('[data-live-all]').onclick = async () => {
           try {
             const r = await apiPost('/api/run-workforce', { allow_network: allowNetwork });
             if (r) setToast(`Executed all ${r.result.length} employees (${r.state.scoreboard.failed_runs || 0} failed).`);
           } catch (e) { setToast('Error: ' + e.message); }
         };
+        q('[data-live-llmkeys]').onclick = () => {
+          const provs = (STATE.llm && STATE.llm.providers) || [];
+          const fields = provs.map(p => {
+            const isUrl = p.secret_key === 'CALCOM_URL' || p.secret_key === 'OLLAMA_URL';
+            return `<label class="wide">
+              <span><strong>${esc(p.name)}</strong> ${p.configured ? '· <span style="color:#54ba91">configured</span>' : ''} · <a class="st-link-inline" href="${esc(p.signup_url)}" target="_blank" rel="noopener">Get Free Key ↗</a></span>
+              <span class="st-health-meta">${esc(p.free_tier)}</span>
+              <input name="${esc(p.secret_key)}" type="${isUrl ? 'text' : 'password'}" placeholder="${isUrl ? (p.preview || (p.secret_key === 'OLLAMA_URL' ? 'http://127.0.0.1:11434' : 'https://cal.com/your-handle/15min')) : (p.configured ? '•••••••• (saved locally in ops/secrets.json — leave blank to keep)' : 'Paste free key (stored locally in gitignored ops/secrets.json)')}">
+            </label>`;
+          }).join('');
+          q('[data-st-mtitle]').textContent = 'AI & Free Deep-Tech SaaS Keys (Stored Locally in ops/secrets.json)';
+          q('[data-st-mbody]').innerHTML = `<form id="st-llm-form" class="st-form-grid">${fields}</form>`;
+          q('[data-st-mmeta]').textContent = 'Keys stay strictly local inside .gitignore-d ops/secrets.json — never pushed to GitHub or os.html';
+          const box = q('[data-st-mactions]');
+          box.innerHTML = '';
+          const testBtn = document.createElement('button');
+          testBtn.type = 'button';
+          testBtn.className = 'st-sm-btn';
+          testBtn.textContent = 'Test Live LLM';
+          testBtn.onclick = async () => {
+            try {
+              const r = await apiPost('/api/llm-test', {});
+              if (r && r.result) setToast(`LLM OK [${r.result.provider}:${r.result.model} · ${r.result.latency_ms}ms]: ${r.result.text.slice(0, 120)}`);
+            } catch (e) { setToast('LLM Test: ' + e.message); }
+          };
+          const saveBtn = document.createElement('button');
+          saveBtn.type = 'button';
+          saveBtn.className = 'st-sm-btn is-primary';
+          saveBtn.textContent = 'Save Keys Locally';
+          saveBtn.onclick = async () => {
+            const fd = new FormData(q('#st-llm-form'));
+            try {
+              const r = await apiPost('/api/llm-config', Object.fromEntries(fd.entries()));
+              q('[data-st-modal]').classList.remove('open');
+              if (r) setToast('Saved local keys. Active LLMs: ' + ((r.result.active_llms || []).join(', ') || 'none'));
+            } catch (e) { setToast('Error: ' + e.message); }
+          };
+          box.appendChild(testBtn);
+          box.appendChild(saveBtn);
+          q('[data-st-modal]').classList.add('open');
+        };
+        q('[data-live-ask]').onclick = () => openFormModal(
+          'Ask Deep-Tech GTM & Physics Strategist (Live Free LLM)',
+          `<label class="wide">Prompt grounded in your live pipeline, Proxima Fusion / Mercor / PhysicsX opportunities, and Periastra proof catalog
+             <textarea name="question" rows="4" placeholder="e.g. Draft a 5-sentence reply to Andrea Merlo at Proxima Fusion turning his careers link into a scoped GaugeCurl-FNO feasibility study conversation." required></textarea>
+           </label>`,
+          'Run Live LLM',
+          async obj => {
+            const r = await apiPost('/api/llm-ask', obj);
+            if (r && r.result) {
+              openModal(`AI Strategist [${r.result.provider}:${r.result.model}]`, r.result.text, `Latency: ${r.result.latency_ms}ms · Style violations: ${(r.result.style_violations || []).length}`);
+            }
+          }
+        );
+        const briefLlmAll = q('[data-brief-llm-all]');
+        if (briefLlmAll) {
+          briefLlmAll.onclick = async () => {
+            try {
+              const r = await apiPost('/api/llm-rewrite-all', {});
+              if (r && r.result) setToast(`Upgraded ${r.result.rewritten} drafts with real LLM reasoning.`);
+            } catch (e) { setToast('LLM Rewrite: ' + e.message); }
+          };
+        }
         q('[data-live-refresh]').onclick = async () => {
           const r = await fetch('/api/state');
           STATE = await r.json();
@@ -668,7 +743,8 @@
             <div style="display:flex;gap:7px;flex-wrap:wrap">
               <button type="button" class="st-sm-btn is-primary" data-copy-post>Copy text</button>
               ${liveApi
-                ? `<button type="button" class="st-sm-btn" data-toggle-edit>${briefEditMode ? 'Preview' : 'Edit Draft'}</button>` +
+                ? `<button type="button" class="st-sm-btn" data-llm-one>Rewrite with Real LLM</button>` +
+                  `<button type="button" class="st-sm-btn" data-toggle-edit>${briefEditMode ? 'Preview' : 'Edit Draft'}</button>` +
                   (cur.table === 'opportunities' ? '<button type="button" class="st-sm-btn" data-promote-lead>Promote to Lead</button>' : '') +
                   '<button type="button" class="st-sm-btn is-primary" data-live-app>Approve</button><button type="button" class="st-sm-btn is-danger" data-live-rej>Skip</button>'
                 : `<button type="button" class="st-sm-btn" data-copy-cmd>Copy approve CLI</button><button type="button" class="st-sm-btn" data-mark-rev>${reviewedKeys.has(key) ? 'Unmark reviewed' : 'Mark reviewed'}</button>`}
@@ -683,6 +759,15 @@
           try { await navigator.clipboard.writeText(cleanCopy); e.target.textContent = 'Copied text'; setTimeout(() => { e.target.textContent = 'Copy text'; }, 1400); } catch {}
         };
         if (liveApi) {
+          const llmOne = readerEl.querySelector('[data-llm-one]');
+          if (llmOne) {
+            llmOne.onclick = async () => {
+              try {
+                const r = await apiPost('/api/llm-rewrite', { table: cur.table, id: cur.id });
+                if (r && r.result) setToast(`Rewritten via ${r.result.provider}:${r.result.model} (${r.result.latency_ms}ms, 0 style issues).`);
+              } catch (e) { setToast('LLM Rewrite: ' + e.message); }
+            };
+          }
           readerEl.querySelector('[data-toggle-edit]').onclick = () => {
             briefEditMode = !briefEditMode;
             renderBriefView();
@@ -801,6 +886,38 @@
         const searchInput = q('[data-opp-search]');
         if (searchInput) {
           searchInput.oninput = e => { oppSearchTerm = e.target.value; renderPipelineView(); };
+        }
+
+        const llmGrid = q('[data-pipe-llm]');
+        if (llmGrid) {
+          const provs = (STATE.llm && STATE.llm.providers) || [];
+          llmGrid.innerHTML = provs.map(p => `
+            <div class="st-health-tile">
+              <div class="st-health-top">
+                <span><span class="st-dot ${p.configured ? 'connected' : 'plugin_ready'}"></span> ${esc(p.name)}</span>
+                <a class="st-link-inline" href="${esc(p.signup_url)}" target="_blank" rel="noopener">${p.configured ? 'active' : 'free key ↗'}</a>
+              </div>
+              <div class="st-health-meta">${esc(p.free_tier)}</div>
+            </div>
+          `).join('');
+        }
+        const hunterBtn = q('[data-hunter-run]');
+        if (hunterBtn) {
+          hunterBtn.onclick = async () => {
+            const dom = (q('[data-hunter-dom]').value || '').trim();
+            const outEl = q('[data-hunter-out]');
+            try {
+              const r = await apiPost('/api/hunter-search', { domain: dom });
+              if (r && r.result) {
+                const cs = r.result.contacts || [];
+                outEl.textContent = cs.length
+                  ? `${r.result.domain} (${r.result.pattern || 'pattern n/a'}): ` + cs.slice(0, 5).map(c => `${c.name} <${c.email}> (${c.position})`).join(' · ')
+                  : `No public emails returned for ${r.result.domain}.`;
+              }
+            } catch (e) {
+              if (outEl) outEl.textContent = e.message;
+            }
+          };
         }
 
         if (healthEl) {

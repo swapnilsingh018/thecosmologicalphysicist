@@ -589,6 +589,7 @@ def run_morning_page(ops_dir: pathlib.Path, check_network_pypi: bool = False) ->
 
 
 def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
+    import periastra_llm  # local module in tools/
     import periastra_workforce  # local module in tools/
 
     conn = ops_workflow.init_db(ops_dir)
@@ -752,6 +753,7 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
                 }
             )
 
+    llm_status = periastra_llm.get_provider_status(ops_dir)
     return {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "owner": "Swapnil Kumar Singh",
@@ -771,6 +773,8 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
             "total_employee_runs": total_employee_runs,
             "failed_runs": failed_runs,
             "needs_plugin_count": needs_plugin_count,
+            "llm_ready": llm_status["llm_ready"],
+            "llm_calls": llm_status["telemetry"]["total_calls"],
             "hours_week": hours_summary["this_week_hours"],
             "hours_week_cap": hours_summary["weekly_cap_hours"],
             "hours_week_pct": hours_summary["weekly_pct"],
@@ -785,6 +789,7 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
         "source_health": periastra_workforce.read_source_health(ops_dir),
         "physics_receipts": periastra_workforce.collect_physics_receipts(ops_dir),
         "live_runtime": periastra_workforce.get_live_runtime_status(),
+        "llm": llm_status,
         "pending_approvals": pending_approvals,
         "agent_log": logs,
         "workflows": workflows_payload,
@@ -921,8 +926,95 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
                 status="waiting_for_you",
                 artifact_path=lead_res["dossier_path"],
             )
+            import periastra_llm
+
+            if periastra_llm.get_provider_status(ops_dir)["llm_ready"]:
+                try:
+                    periastra_llm.llm_build_enterprise_battlecard(ops_dir, int(lead_res["lead_id"]))
+                except Exception:
+                    pass
             build_dashboard(ops_dir)
             return 200, {"ok": True, "result": lead_res, "state": collect_os_state(ops_dir)}
+        if path == "/api/llm-config":
+            import periastra_llm
+
+            res = periastra_llm.save_secrets(ops_dir, body)
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/llm-test":
+            import periastra_llm
+
+            res = periastra_llm.generate_text(
+                ops_dir,
+                "llm-health-check",
+                periastra_llm.DEEP_TECH_SYSTEM_PROMPT,
+                "In one concise sentence, confirm readiness to draft deep-tech CFD, thermal, and RLVR technical outreach for Swapnil Kumar Singh.",
+                max_tokens=90,
+                enforce_style_gate=True,
+            )
+            if res is None:
+                return 400, {"error": "No free LLM key configured yet. Paste a free Gemini, Groq, or OpenRouter key first."}
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/llm-rewrite":
+            import periastra_llm
+
+            table = str(body.get("table", "")).strip()
+            item_id = int(body.get("id", 0))
+            if table == "opportunities":
+                res = periastra_llm.llm_rewrite_opportunity_draft(ops_dir, item_id)
+            elif table == "brand_queue":
+                res = periastra_llm.llm_rewrite_brand_draft(ops_dir, item_id)
+            elif table == "leads":
+                res = periastra_llm.llm_build_enterprise_battlecard(ops_dir, item_id)
+            else:
+                return 400, {"error": "Unsupported table for LLM rewrite"}
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/llm-rewrite-all":
+            import periastra_llm
+
+            if not periastra_llm.get_provider_status(ops_dir)["llm_ready"]:
+                return 400, {"error": "Add a free Gemini, Groq, or OpenRouter API key in AI & Free SaaS Keys first."}
+            conn = ops_workflow.init_db(ops_dir)
+            opp_ids = [int(r["id"]) for r in conn.execute("SELECT id FROM opportunities WHERE status = 'needs_review' ORDER BY fit_score DESC LIMIT 8").fetchall()]
+            brand_ids = [int(r["id"]) for r in conn.execute("SELECT id FROM brand_queue WHERE status = 'needs_review' ORDER BY id DESC LIMIT 4").fetchall()]
+            conn.close()
+            done = []
+            for oid in opp_ids:
+                done.append(periastra_llm.llm_rewrite_opportunity_draft(ops_dir, oid))
+            for bid in brand_ids:
+                done.append(periastra_llm.llm_rewrite_brand_draft(ops_dir, bid))
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": {"rewritten": len(done), "items": done}, "state": collect_os_state(ops_dir)}
+        if path == "/api/hunter-search":
+            import periastra_llm
+
+            domain = str(body.get("domain", "")).strip()
+            if not domain:
+                return 400, {"error": "Company domain is required (e.g. proximafusion.com)"}
+            res = periastra_llm.hunter_domain_search(ops_dir, domain)
+            if not res.get("ok"):
+                return 400, {"error": res.get("error", "Hunter search failed")}
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/llm-ask":
+            import periastra_llm
+
+            question = str(body.get("question", "")).strip()
+            if not question:
+                return 400, {"error": "Prompt question is required"}
+            st = collect_os_state(ops_dir)
+            opps_brief = "\n".join(f"- [{o['fit_score']}/100] {o['org']}: {o['title']} ({o['source']})" for o in st["opportunities"][:8])
+            res = periastra_llm.generate_text(
+                ops_dir,
+                "ceo-strategist",
+                periastra_llm.DEEP_TECH_SYSTEM_PROMPT,
+                f"Current live pipeline:\n{opps_brief}\n\nOwner question: {question}\n\nRespond with a sharp, concrete, revenue-focused engineering GTM answer.",
+                max_tokens=700,
+                enforce_style_gate=True,
+            )
+            if res is None:
+                return 400, {"error": "Add a free Gemini, Groq, or OpenRouter API key in AI & Free SaaS Keys first."}
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
         return 404, {"error": "Not found"}
     except Exception as exc:
         return 400, {"error": str(exc)}

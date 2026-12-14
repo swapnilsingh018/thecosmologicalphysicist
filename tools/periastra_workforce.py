@@ -37,6 +37,7 @@ if str(TOOLS_DIR) not in sys.path:
 
 import ops_sync  # noqa: E402
 import ops_workflow  # noqa: E402
+import periastra_llm  # noqa: E402
 import periastra_os  # noqa: E402
 
 HandlerFn = Callable[[pathlib.Path, dict[str, Any], bool], tuple[str, str, str]]
@@ -671,16 +672,30 @@ def _emp_micro_demo_generator(ops_dir: pathlib.Path, params: dict[str, Any], all
 
 def _emp_peer_note_drafter(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     conn = ops_workflow.init_db(ops_dir)
-    rows = conn.execute("SELECT id, title, draft_path FROM opportunities WHERE status = 'needs_review'").fetchall()
+    rows = conn.execute("SELECT id, title, draft_path FROM opportunities WHERE status = 'needs_review' ORDER BY fit_score DESC").fetchall()
     conn.close()
+    llm_ready = allow_network and periastra_llm.get_provider_status(ops_dir)["llm_ready"]
+    rewritten = 0
     bad = 0
     for r in rows:
-        if r["draft_path"] and pathlib.Path(r["draft_path"]).exists():
-            txt = pathlib.Path(r["draft_path"]).read_text(encoding="utf-8")
-            if ops_workflow.lint_text(txt):
-                bad += 1
+        dp = pathlib.Path(r["draft_path"]) if r["draft_path"] else None
+        txt = dp.read_text(encoding="utf-8") if (dp and dp.exists()) else ""
+        if llm_ready and rewritten < 3 and "llm_provider:" not in txt:
+            try:
+                periastra_llm.llm_rewrite_opportunity_draft(ops_dir, int(r["id"]))
+                rewritten += 1
+                if dp and dp.exists():
+                    txt = dp.read_text(encoding="utf-8")
+            except Exception:
+                pass
+        # Lint only the outgoing draft message body, not the quoted external job summary
+        body_match = re.search(r"##\s*Draft message[^\n]*\n+([\s\S]*)$", txt, re.IGNORECASE)
+        body_to_lint = body_match.group(1) if body_match else txt
+        if ops_workflow.lint_text(body_to_lint):
+            bad += 1
     status = "waiting_for_you" if rows else "done"
-    return status, f"Audited {len(rows)} pending outreach drafts ({bad} style warnings)", str(ops_dir / "applications")
+    mode = f"LLM-crafted {rewritten} bespoke notes" if rewritten else ("add free Gemini/Groq key for LLM notes" if not llm_ready else "all drafts LLM-crafted")
+    return status, f"Audited {len(rows)} pending outreach drafts ({bad} body warnings · {mode})", str(ops_dir / "applications")
 
 
 def _emp_loom_scripter(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
@@ -957,6 +972,22 @@ def _emp_reply_classifier(ops_dir: pathlib.Path, params: dict[str, Any], allow_n
     else:
         lines.append("- None.")
 
+    if allow_network and replies and periastra_llm.get_provider_status(ops_dir)["llm_ready"]:
+        try:
+            brief_txt = "\n".join(f"- {m.get('from')}: {m.get('subject')} | {m.get('snippet', '')[:180]}" for m in replies[:4])
+            strat = periastra_llm.generate_text(
+                ops_dir,
+                "reply-classifier",
+                periastra_llm.DEEP_TECH_SYSTEM_PROMPT,
+                f"Analyze these real inbound replies and give a concise 1-bullet next move for each (prioritizing enterprise PoV / consulting leverage over blind portal applications):\n{brief_txt}",
+                max_tokens=320,
+                enforce_style_gate=True,
+            )
+            if strat:
+                lines.extend(["", f"## Live LLM Reply Strategy (`{strat['provider']}:{strat['model']}`)", "", strat["text"]])
+        except Exception:
+            pass
+
     _write_text(out, "\n".join(lines) + "\n")
     status = "waiting_for_you" if replies else "done"
     return status, f"Classified {len(msgs)} emails ({src}): {len(replies)} peer/client replies, {len(ooo)} OOO", str(out)
@@ -1008,12 +1039,15 @@ def _emp_cet_booker(ops_dir: pathlib.Path, params: dict[str, Any], allow_network
         d = today + dt.timedelta(days=delta)
         if d.weekday() in (1, 3):  # Tue, Thu
             slots.append(f"- {d.strftime('%A %d %b %Y')}: 14:30-17:30 CET (08:30-11:30 EST)")
+    cal_url = periastra_llm.load_secrets(ops_dir).get("CALCOM_URL", "")
+    cal_block = f"\nDirect Booking Link (Cal.com): {cal_url}\n" if cal_url else ""
     header = "# Next Available Florence CET Scoping Windows\n\n"
-    if cal_live or cal_snap.exists():
-        _write_text(out, header + "Synced with Google Calendar (`Europe/Rome`).\n\n" + "\n".join(slots) + "\n")
-        return "done", f"Conflict-checked {len(slots)} Florence CET/EST scoping windows via Google Calendar", str(out)
+    if cal_live or cal_snap.exists() or cal_url:
+        src_note = "Google Calendar (`Europe/Rome`)" if (cal_live or cal_snap.exists()) else "Cal.com Free Booking Link"
+        _write_text(out, header + f"Synced with {src_note}.{cal_block}\n" + "\n".join(slots) + "\n")
+        return "done", f"Ready: {len(slots)} Florence CET/EST scoping windows via {src_note}", str(out)
     _write_text(out, header + "\n".join(slots) + "\n")
-    return "needs_plugin", f"Generated {len(slots)} CET overlap windows (sign in to Google Calendar in Plugins Manager for live check)", str(out)
+    return "needs_plugin", f"Generated {len(slots)} CET overlap windows (sign in to Google Calendar or add free Cal.com URL)", str(out)
 
 
 def _emp_precall_dossier(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
@@ -1096,8 +1130,24 @@ def _emp_visual_director(ops_dir: pathlib.Path, params: dict[str, Any], allow_ne
 
 def _emp_linkedin_drafter(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
     drafts = ops_workflow.draft_brand_posts(ops_dir=ops_dir, count=2)
-    status = "waiting_for_you" if drafts else "done"
-    return status, f"Prepared {len(drafts)} style-gated LinkedIn/X technical drafts (0 violations)", str(ops_dir / "brand_queue")
+    llm_ready = allow_network and periastra_llm.get_provider_status(ops_dir)["llm_ready"]
+    llm_upgraded = 0
+    if llm_ready:
+        conn = ops_workflow.init_db(ops_dir)
+        pending = conn.execute("SELECT id, draft_path FROM brand_queue WHERE status = 'needs_review' ORDER BY id DESC LIMIT 2").fetchall()
+        conn.close()
+        for p in pending:
+            dp = pathlib.Path(p["draft_path"])
+            txt = dp.read_text(encoding="utf-8") if dp.exists() else ""
+            if "llm_provider:" not in txt:
+                try:
+                    periastra_llm.llm_rewrite_brand_draft(ops_dir, int(p["id"]))
+                    llm_upgraded += 1
+                except Exception:
+                    pass
+    status = "waiting_for_you" if (drafts or llm_upgraded) else "done"
+    extra = f" · {llm_upgraded} upgraded by live LLM" if llm_upgraded else ""
+    return status, f"Prepared {len(drafts)} style-gated LinkedIn/X technical drafts (0 violations{extra})", str(ops_dir / "brand_queue")
 
 
 def _emp_show_hn_adapter(ops_dir: pathlib.Path, params: dict[str, Any], allow_network: bool) -> tuple[str, str, str]:
