@@ -237,7 +237,14 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--out", type=pathlib.Path, default=DEFAULT_OUT)
     args = parser.parse_args(argv)
 
-    pw = os.environ.get("SKILLTREE_PASSWORD") or getpass.getpass("Passphrase for os.html (min 10 chars): ")
+    pw = os.environ.get("SKILLTREE_PASSWORD")
+    if not pw:
+        pw1 = getpass.getpass("New passphrase for os.html (min 10 chars): ")
+        pw2 = getpass.getpass("Confirm passphrase: ")
+        if pw1 != pw2:
+            print("Error: passphrases did not match. Nothing was changed.", file=sys.stderr)
+            return 1
+        pw = pw1
     res = encrypt_skilltree_state(args.ops_dir, args.out, pw)
     print(json.dumps(res, indent=2))
     return 0
