@@ -9,7 +9,7 @@ Readers are physicists, engineers, hiring managers and technical clients. They j
 Each run:
 
 1. Run `git status`. If the tree is dirty, or the last commit is not yours and not clean, stop and write the reason to `tools/autopilot-log.md`. Do not commit.
-2. Take the first unchecked item in `tools/automation-backlog.md`. Items under "Priority fixes" always come before "Queue".
+2. Take the first unchecked item in `tools/automation-backlog.md`. Items under "Priority fixes" always come before "Queue". If every item in `tools/automation-backlog.md` is already ticked `[x]`, append a new wave of 6 numbered items to the bottom of `## Queue` (alternating upgrades of remaining `pages_studio.py` tool builders moved into `tools/site_pkg/tools/<tool>.py` with new computational-physics tools, each naming a closed-form or published reference), and implement the first new item in the same run.
 3. Implement only that item.
 4. Run every gate in section 4. If any gate fails and you cannot fix it inside this item's scope, run `git checkout -- .` and `git clean -fd` on the files you touched, log the failure in `tools/autopilot-log.md`, and end the run without committing.
 5. Tick the item, add one plain line saying what changed, and commit (section 6).
@@ -20,7 +20,7 @@ Never batch several items into one commit. Never start a second item in the same
 2. THINGS YOU MUST NEVER DO
 ==================================================
 
-- Never edit the North Star, the section headings, or the order of `tools/automation-backlog.md`. Never add, remove, rename or reorder items. You may only tick an item and append one result line under it. If you think the queue should change, write the suggestion in `tools/autopilot-log.md` for Swapnil to decide.
+- Never edit the North Star, the section headings, or the order of existing items in `tools/automation-backlog.md`. Never remove, rename, or reorder existing items. You may tick an item and append one result line under it, and—only when zero unchecked items remain—append a new wave of 6 numbered items to the bottom of `## Queue`.
 - Never change package versions (`pyproject.toml`, `__version__`) in `periastra-coolops/`, `periastra-rlvr/` or `periastra-guard/`. Never create tags.
 - Never edit anything in `.github/`, `CNAME`, `auto_push_website.ps1`, `tools/auto_sync_coolops.ps1`, `periastra-coolops/release_coolops.ps1`, or anything to do with PyPI or mirroring, unless a Priority fix item explicitly says so.
 - Never touch `content/private/`, `assets/private/` or any `encrypt-*.mjs` script.
@@ -60,9 +60,10 @@ python3 tools/build.py
 python3 tools/verify_site_py.py
 node tools/check-site.mjs
 for f in tools/test-*.mjs; do node "$f"; done
-PYTHONPATH=periastra-guard    python3 -m unittest discover -s periastra-guard/tests
-PYTHONPATH=periastra-rlvr     python3 -m unittest discover -s periastra-rlvr/tests
-PYTHONPATH=periastra-coolops  python3 -m unittest discover -s periastra-coolops/tests
+PYTHONPATH=periastra-guard       python3 -m unittest discover -s periastra-guard/tests
+PYTHONPATH=periastra-rlvr        python3 -m unittest discover -s periastra-rlvr/tests
+PYTHONPATH=periastra-coolops     python3 -m unittest discover -s periastra-coolops/tests
+PYTHONPATH=periastra-adjoint-cht python3 -m unittest discover -s periastra-adjoint-cht/tests
 python3 -m unittest discover -s tests/workbench
 ```
 
