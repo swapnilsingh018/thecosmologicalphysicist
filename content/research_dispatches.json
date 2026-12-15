@@ -1,6 +1,30 @@
 {
-  "updated_utc": "2026-12-15T23:26:10Z",
+  "updated_utc": "2026-12-15T23:38:03Z",
   "dispatches": [
+    {
+      "slug": "2026-12-15-pressure-driven-dosing-of-a-passive-scal",
+      "date": "2026-12-15",
+      "track_id": "cooling_cht",
+      "track_label": "Liquid Cooling and Adjoint CHT",
+      "title": "Pressure-driven dosing of a passive scalar in an",
+      "dek": "Verification note on arXiv:2612.21690 cross-checked with periastra-adjoint-cht (213bd8b3e4c38363).",
+      "arxiv_id": "2612.21690",
+      "arxiv_url": "https://arxiv.org/abs/2612.21690",
+      "paper_title": "Pressure-driven dosing of a passive scalar in an H-shaped microchannel: observability, physical limits and robustness of optimal controls",
+      "paper_authors": "Bartosz Górecki, Jacek Szumbarski",
+      "paper_published": "2026-12-14",
+      "problem": "Recent preprint arXiv:2612.21690 (Bartosz Górecki, Jacek Szumbarski, 2026-12-14) examines Varying the pressure at the ports of a microfluidic device allows a dissolved substance to be delivered with a prescribed time history. We study this dosing problem in an H-shaped microchannel, where the scalar flux through one outlet is controlled by the pressure at the other, and ask which features of the optimal controls are dictated by the transport in the device.",
+      "analysis": "In liquid cooling and adjoint cht, surrogate accuracy alone does not ensure physical admissibility outside the training distribution. Explicit conservation checks, perturbation invariance, and independent reference limits remain required before engineering deployment.",
+      "verification_engine": "periastra-adjoint-cht",
+      "verification_metric": "8x8 filtered Darcy-Brinkman adjoint vs central FD max rel error 5.93e-09 (< 1e-5)",
+      "verification_summary": "Executed local engine periastra-adjoint-cht on 2026-12-15: 8x8 filtered Darcy-Brinkman adjoint vs central FD max rel error 5.93e-09 (< 1e-5). Verification digest SHA-256 prefix: 213bd8b3e4c38363.",
+      "receipt_sha256": "213bd8b3e4c38363",
+      "assumptions_and_limits": "This note cross-checks the governing numerical invariants using the local zero-dependency periastra-adjoint-cht test suite rather than reproducing the authors' full dataset or hardware cluster. CoolOps results remain pre-hardware simulation checks (physical_facility_validated: false).",
+      "product_href": "coolops.html",
+      "product_label": "Periastra CoolOps Control Room",
+      "workbench_href": "workbench/adjoint-coldplate-topo.html",
+      "workbench_label": "Adjoint cold-plate topology solver"
+    },
     {
       "slug": "2026-12-15-saddle-node-stability-and-conservation-checks",
       "date": "2026-12-15",

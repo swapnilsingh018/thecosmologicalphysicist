@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-15T23:26:10Z",
+  "updated_utc": "2026-12-15T23:38:00Z",
   "date": "2026-12-15",
   "engines": {
     "periastra-rlvr": {
@@ -10,9 +10,9 @@
       "cheats_zero_gated": 19,
       "cheats_tested": 19,
       "naive_fooled": 12,
-      "mean_verif_per_sec": 421.6,
-      "summary_metric": "9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (422 verif/s)",
-      "receipt_sha256": "8e79cea4ce7fb78b"
+      "mean_verif_per_sec": 316.8,
+      "summary_metric": "9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (317 verif/s)",
+      "receipt_sha256": "bc3485b44546a419"
     },
     "periastra-guard": {
       "status": "pass",
@@ -39,10 +39,36 @@
       "version": "0.1.0",
       "grid": "8x8",
       "tol": 1e-05,
-      "fd_max_rel_err": 1.4e-08,
-      "summary_metric": "8x8 filtered Darcy-Brinkman adjoint vs central FD max rel error 1.40e-08 (< 1e-5)",
-      "receipt_sha256": "c212b54a7343e6fb"
+      "fd_max_rel_err": 5.928e-09,
+      "summary_metric": "8x8 filtered Darcy-Brinkman adjoint vs central FD max rel error 5.93e-09 (< 1e-5)",
+      "receipt_sha256": "213bd8b3e4c38363"
     }
   },
-  "overall_receipt_sha256": "946f60b40e8e46eb"
+  "overall_receipt_sha256": "88132a49723e15a1",
+  "pypi_packages": [
+    {
+      "package": "periastra-coolops",
+      "local_version": "0.9.0",
+      "pypi_version": "0.9.0",
+      "status": "synced"
+    },
+    {
+      "package": "periastra-rlvr",
+      "local_version": "0.4.0",
+      "pypi_version": "0.4.0",
+      "status": "synced"
+    },
+    {
+      "package": "periastra-guard",
+      "local_version": "0.2.0",
+      "pypi_version": null,
+      "status": "not_on_pypi"
+    },
+    {
+      "package": "periastra-adjoint-cht",
+      "local_version": "0.1.0",
+      "pypi_version": null,
+      "status": "not_on_pypi"
+    }
+  ]
 }
