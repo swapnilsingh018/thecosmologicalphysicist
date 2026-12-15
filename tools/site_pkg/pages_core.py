@@ -1,6 +1,7 @@
 from .common import *
 from .common import _ld_person, _ld_service, _ld_article, _quantum_portal_bar
 from .pages_essays import ESSAYS, ood_torture_block
+from .pages_research_notes import latest_research_strip_html
 
 def build_home():
     top_honours = profile["honours"][:4]
@@ -929,6 +930,7 @@ def build_research():
         <div class="archive-head"><h2 id="h-arc-notes">First-Principles Technical Notes</h2><span>Engineering &amp; Physics Essays</span></div>
         <ul class="archive-list">{essay_rows}</ul>
       </section>
+      {latest_research_strip_html()}
 
       <aside class="case-engine-box" aria-labelledby="h-research-bridge" style="margin-bottom:1.5rem">
         <span class="case-exec-kicker">From Archive to Production · Periastra Labs &amp; Advisory</span>

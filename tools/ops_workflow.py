@@ -34,7 +34,7 @@ ALLOWED_ACRONYMS = {
     "MUSCL", "RK4", "DESI", "JWST", "NAOJ", "ENEA", "NTHU", "TEEP",
     "FRSA", "FLRW", "LCDM", "SUGRA", "GUP", "MAC", "POD", "RBF",
     "SHA", "WAL", "CPU", "GPU", "HPC", "AI", "ML", "ODE", "PDE",
-    "UQ", "CV", "PI", "VP", "CTO", "CEO", "EV", "LEO", "RF", "EMEA", "AMER",
+    "UQ", "CV", "PI", "VP", "CTO", "CEO", "EV", "LEO", "RF", "EMEA", "AMER", "AUROC", "PHYSICAL", "VALIDATED", "ADVISORY",
 }
 
 DOMAIN_SIGNALS: list[tuple[str, int, tuple[str, ...]]] = [
@@ -126,57 +126,54 @@ NON_TECHNICAL_TITLE_BLOCKLIST = (
     "technical writer",
     "customer success",
     "forward deployed",
+    "product manager",
+    "program manager",
+    "delivery manager",
+    "voice actor",
+    "translator",
+    "bilingual",
+    "asia only",
+    "india only",
+    "(india)",
+    "latam",
+    "apac",
+    "enrollment",
+    "outreach coordinator",
+    "coordinator",
+    "life sciences",
+    "biology",
+    "biologist",
+    "medical",
+    "healthcare",
+    "clinical",
+    "ruby on rails",
+    "rails",
+    "frontend",
+    "front-end",
+    "full-stack",
+    "full stack",
+    "fullstack",
+    "consent-based marketing",
+    "online grocery",
+    "fleet intelligence",
+    "account director",
+    "recruiting",
+    "operations manager",
+    "field engineer",
+    "customer engineer",
+    "solutions architect",
 )
+
+import periastra_knowledge
 
 PROOF_CATALOG: list[tuple[str, str, str, tuple[str, ...]]] = [
     (
-        "Periastra RLVR — Anti-gaming physics verifiers",
-        f"{SITE_ORIGIN}/rlvr.html",
-        "9 parametrically infinite physics environments with 5-gate conservation and Physical IPT checks (0/950 red-team cheats passed vs. 614/950 on naive graders).",
-        ("rlvr", "grpo", "verifier", "verifiers", "reward", "post-training", "benchmark", "eval", "trl"),
-    ),
-    (
-        "Cold-plate conjugate heat transfer digital twin",
-        f"{SITE_ORIGIN}/projects/thermal-digital-twin.html",
-        "Coupled FVM CHT solver, 5-member conservation-projected PyTorch surrogate (0.057% mean energy residual, <0.65 C Tj vs. OpenFOAM), and Bayesian MCMC fault inversion.",
-        ("cold plate", "cold-plate", "thermal", "cht", "openfoam", "cfd", "surrogate", "digital twin", "cooling", "heat transfer"),
-    ),
-    (
-        "Periastra CoolOps — Liquid-cooling twin and fault diagnostics",
-        f"{SITE_ORIGIN}/coolops.html",
-        "Pre-hardware liquid-cooling twin with 10-fault diagnosis, read-only Modbus-TCP/Redfish adapters, and 0 overheating hours across 259 simulated facilities.",
-        ("datacenter", "data center", "liquid cooling", "cdu", "dlc", "modbus", "redfish", "rack", "gpu"),
-    ),
-    (
-        "Periastra Guard & LawBench — Conservation-law runtime",
-        f"{SITE_ORIGIN}/lawbench.html",
-        "Double-precision conservation projectors (2D MAC curl 2.7e-17, Dykstra enthalpy) and split-conformal OOD escalation gates verified across 646 FVM runs.",
-        ("pinn", "neural operator", "fno", "conservation", "ood", "conformal", "pde", "projection", "guard"),
-    ),
-    (
-        "Adjoint cold-plate topology optimisation",
-        f"{SITE_ORIGIN}/workbench/adjoint-coldplate-topo.html",
-        "2D Darcy-Brinkman porous flow and upwind CHT solver with reverse-mode discrete adjoint sensitivities verified against central finite differences (<1e-5).",
-        ("adjoint", "topology", "darcy", "porous", "optimisation", "optimization", "fea", "structural"),
-    ),
-    (
-        "EV battery liquid and phase-change thermal management",
-        f"{SITE_ORIGIN}/projects/battery-thermal-management.html",
-        "Coupled CHT and phase-change cooling study for 1 kW high-power lithium-ion cells maintaining 291.1 K steady-state cell temperature.",
-        ("battery", "cell", "runaway", "ev", "pcm", "phase-change", "lithium"),
-    ),
-    (
-        "Fatigue-resistant structural FEA and topology optimisation",
-        f"{SITE_ORIGIN}/projects/orthotic-systems.html",
-        "ANSYS/SolidWorks stress, ASME S-N fatigue (>10^6 cycles), and topology optimisation yielding 5.5% mass reduction with Dassault Systemes.",
-        ("fea", "fatigue", "stress", "solidworks", "structural", "orthotic", "ansys"),
-    ),
-    (
-        "Full-covariance Bayesian MCMC tomography",
-        f"{SITE_ORIGIN}/projects/running-hubble.html",
-        "Covariance-aware Bayesian likelihood and MCMC across 3,714 supernovae with R-hat <= 1.002 and 2,000 covariance simulations.",
-        ("bayesian", "mcmc", "covariance", "posterior", "uncertainty", "uq", "emcee", "pymc", "inference", "statistics"),
-    ),
+        item["title"],
+        item["url"],
+        item["receipt"],
+        tuple(item["strong_kws"]) + tuple(item["normal_kws"]),
+    )
+    for item in periastra_knowledge.VERIFIED_PROOF_CATALOG
 ]
 
 
@@ -343,16 +340,32 @@ def score_opportunity(title: str, summary: str) -> tuple[int, list[str]]:
     return min(100, score), matched
 
 
-def select_proof(title: str, summary: str) -> tuple[str, str, str]:
-    blob = f"{title} {summary}".lower()
-    best_item = PROOF_CATALOG[1]
-    best_hits = -1
-    for item in PROOF_CATALOG:
-        hits = sum(1 for kw in item[3] if kw in blob)
-        if hits > best_hits:
-            best_hits = hits
-            best_item = item
-    return best_item[0], best_item[1], best_item[2]
+def select_proof(title: str, summary: str, org: str = "", source: str = "") -> tuple[str, str, str]:
+    m = periastra_knowledge.match_verified_proof(title, summary, org=org, source=source)
+    return m["proof_title"], m["proof_url"], m["verified_receipt"]
+
+
+def reconcile_opportunity_proofs(ops_dir: pathlib.Path) -> dict[str, int]:
+    """Repair mismatched proof titles/URLs across existing live opportunities using VERIFIED_PROOF_CATALOG."""
+    conn = init_db(ops_dir)
+    rows = conn.execute("SELECT id, source, org, title, summary, proof_title, proof_url FROM opportunities").fetchall()
+    updated = 0
+    for r in rows:
+        m = periastra_knowledge.match_verified_proof(
+            str(r["title"] or ""),
+            str(r["summary"] or ""),
+            org=str(r["org"] or ""),
+            source=str(r["source"] or ""),
+        )
+        if r["proof_url"] != m["proof_url"] or r["proof_title"] != m["proof_title"]:
+            conn.execute(
+                "UPDATE opportunities SET proof_title = ?, proof_url = ? WHERE id = ?",
+                (m["proof_title"], m["proof_url"], int(r["id"])),
+            )
+            updated += 1
+    conn.commit()
+    conn.close()
+    return {"checked": len(rows), "updated": updated}
 
 
 def estimate_deal_value_eur(title: str, summary: str, kind: str = "consulting") -> int:
@@ -421,6 +434,10 @@ def is_contract_or_direct_lead(source: str, title: str, summary: str, org: str =
     src = (source or "").lower()
     full_blob = f"{source} {org} {title} {summary} {url}".lower()
     if any(b in full_blob for b in BLOCKED_ORGS):
+        return False
+    if "swapnilsingh.ph@gmail.com" in full_blob:
+        return False
+    if any(p in (title or "").lower() for p in ("periastra 09:00", "periastra 14:00", "periastra 19:00", "periastra live freelance", "periastra executive dispatch")):
         return False
 
     low_title = (title or "").lower()
@@ -539,7 +556,7 @@ def add_opportunity(
 ) -> dict[str, Any]:
     conn = init_db(ops_dir)
     fit_score, domains = score_opportunity(title, summary)
-    proof_title, proof_url, proof_note = select_proof(title, summary)
+    proof_title, proof_url, proof_note = select_proof(title, summary, org=org, source=source)
     created = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     est_eur = int(est_value_eur) if est_value_eur is not None else estimate_deal_value_eur(title, summary, opportunity_kind)
     clean_title = re.sub(r"[!]+", "", title).strip()
@@ -717,24 +734,40 @@ def dismiss_opportunity(
 
 
 def purge_stale_and_reviewed(ops_dir: pathlib.Path, max_age_days: int = 7) -> dict[str, Any]:
-    """Daily hygiene protocol: permanently remove rejected/archived rows and expire untouched >7d cold signals (protecting warm Gmail & active deals)."""
+    """Daily hygiene protocol: permanently remove rejected/archived/noise/self-email rows and expire untouched >7d cold signals (protecting warm Gmail & active deals)."""
     conn = init_db(ops_dir)
     cutoff = (dt.datetime.now(dt.timezone.utc) - dt.timedelta(days=max_age_days)).isoformat(timespec="seconds")
     rows = conn.execute(
-        "SELECT id, created_at, source, org, title, url, status, crm_stage, draft_path FROM opportunities"
+        "SELECT id, created_at, source, org, title, url, summary, contact_email, status, crm_stage, draft_path FROM opportunities"
     ).fetchall()
     pruned_rejected = 0
     pruned_stale = 0
+    pruned_noise = 0
     protected_stages = {"sent", "call_booked", "proposal_sow", "won"}
     for r in rows:
         src = str(r["source"] or "").lower()
         st = str(r["status"] or "").lower()
         stage = str(r["crm_stage"] or "").lower()
+        title_s = str(r["title"] or "")
+        org_s = str(r["org"] or "")
+        url_s = str(r["url"] or "")
+        summ_s = str(r["summary"] or "")
+        em_s = str(r["contact_email"] or "").strip().lower()
+        low_blob = f"{src} {org_s} {title_s} {summ_s} {url_s} {em_s}".lower()
         should_purge = False
         reason = ""
         if st == "rejected" or stage == "archived":
             should_purge = True
             reason = "archived_cleanup"
+        elif (
+            em_s == "swapnilsingh.ph@gmail.com"
+            or any(p in title_s.lower() for p in ("periastra 09:00", "periastra 14:00", "periastra 19:00", "periastra live freelance", "periastra executive dispatch"))
+            or any(b in low_blob for b in BLOCKED_ORGS)
+            or (not src.startswith("gmail:") and not is_technical_opportunity_title(title_s))
+            or (not src.startswith("gmail:") and any(bad_geo in f"{title_s} {summ_s}".lower() for bad_geo in ("asia only", "india only", "(india)", "latam only", "apac only", "us only", "usa only")) and not any(ok_geo in f"{title_s} {summ_s}".lower() for ok_geo in ("worldwide", "anywhere", "global", "europe", "emea", "italy")))
+        ):
+            should_purge = True
+            reason = "noise_filter"
         elif (
             not src.startswith("gmail:")
             and stage not in protected_stages
@@ -744,10 +777,10 @@ def purge_stale_and_reviewed(ops_dir: pathlib.Path, max_age_days: int = 7) -> di
             should_purge = True
             reason = "stale_expired"
         if should_purge:
-            fp = _opportunity_fingerprint(str(r["url"] or ""), str(r["org"] or ""), str(r["title"] or ""))
+            fp = _opportunity_fingerprint(url_s, org_s, title_s)
             conn.execute(
                 "INSERT OR IGNORE INTO dismissed_opportunities (dismissed_at, reason, url, fingerprint) VALUES (?, ?, ?, ?)",
-                (dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), reason, str(r["url"] or "").strip(), fp),
+                (dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"), reason, url_s.strip(), fp),
             )
             conn.execute("DELETE FROM opportunities WHERE id = ?", (int(r["id"]),))
             dp = pathlib.Path(r["draft_path"]) if r["draft_path"] else None
@@ -758,6 +791,8 @@ def purge_stale_and_reviewed(ops_dir: pathlib.Path, max_age_days: int = 7) -> di
                     pass
             if reason == "stale_expired":
                 pruned_stale += 1
+            elif reason == "noise_filter":
+                pruned_noise += 1
             else:
                 pruned_rejected += 1
     tombstones = conn.execute("SELECT COUNT(*) FROM dismissed_opportunities").fetchone()[0]
@@ -767,7 +802,8 @@ def purge_stale_and_reviewed(ops_dir: pathlib.Path, max_age_days: int = 7) -> di
         "ok": True,
         "pruned_rejected": pruned_rejected,
         "pruned_stale": pruned_stale,
-        "total_pruned": pruned_rejected + pruned_stale,
+        "pruned_noise": pruned_noise,
+        "total_pruned": pruned_rejected + pruned_stale + pruned_noise,
         "tombstones_total": int(tombstones),
     }
 

@@ -30,6 +30,7 @@ import html
 import json
 import pathlib
 import re
+import threading
 import urllib.parse
 import urllib.request
 import xml.etree.ElementTree as ET
@@ -38,6 +39,7 @@ from zoneinfo import ZoneInfo
 
 import ops_workflow
 import periastra_engines
+import periastra_knowledge
 
 try:
     import requests
@@ -129,6 +131,70 @@ TECH_TITLE_TERMS = (
 
 TECH_FILTER_TERMS = TECH_TITLE_TERMS
 
+# Strict domain gate for generic remote job boards (drops grocery/marketing/SaaS/Rails/generic SWE noise)
+CORE_PHYSICS_SIM_TERMS = (
+    "physics",
+    "physicist",
+    "cfd",
+    "openfoam",
+    "ansys",
+    "comsol",
+    "fluent",
+    "thermal",
+    "heat transfer",
+    "conjugate",
+    "cold plate",
+    "liquid cooling",
+    "multiphysics",
+    "finite element",
+    "fea",
+    "cae",
+    "surrogate",
+    "digital twin",
+    "neural operator",
+    "pinn",
+    "pde",
+    "rlvr",
+    "grpo",
+    "verifier",
+    "post-training",
+    "reinforcement learning",
+    "scientific ml",
+    "scientific computing",
+    "bayesian",
+    "mcmc",
+    "uncertainty quantification",
+    "fusion",
+    "stellarator",
+    "tokamak",
+    "plasma",
+    "mhd",
+    "cryogenic",
+    "superconducting",
+    "aeroacoustic",
+    "aerodynamic",
+    "propulsion",
+    "combustion",
+    "cuda",
+    "hpc",
+    "numerical solver",
+    "simulation engineer",
+    "computational mechanics",
+    "adjoint",
+    "topology optimization",
+)
+
+
+def _matches_core_physics_sim(title: str, summary: str = "") -> bool:
+    """Strict gate for generic job boards: require real physics/CFD/thermal/RLVR/SciML relevance."""
+    t_low = f" {(title or '').lower()} "
+    b_low = f" {(title or '').lower()} {(summary or '').lower()} "
+    if not ops_workflow.is_technical_opportunity_title(title):
+        return False
+    return any(k in t_low for k in CORE_PHYSICS_SIM_TERMS) or (
+        _matches_tech_title(title) and sum(1 for k in CORE_PHYSICS_SIM_TERMS if k in b_low) >= 2
+    )
+
 DIRECTORY_NOISE_PATTERNS = (
     "top 28",
     "top 25",
@@ -147,21 +213,21 @@ DIRECTORY_NOISE_PATTERNS = (
 WAVE_META: dict[int, dict[str, str]] = {
     1: {
         "slot": "09:00",
-        "label": "Wave 1 — Live Freelance Projects & Contractor Gigs",
-        "short_label": "Wave 1 Freelance & Contractor Gigs",
-        "sites": "Freelancer.com Active Projects, Himalayas Contractors & AI Trainers, Ask HN Seeking Freelancer, Gmail Freelance Alerts",
+        "label": "Wave 1 — Open-Wallet Freelance Projects & Paid AI Physics Platforms",
+        "short_label": "Wave 1 Fast Cash & Paid Projects",
+        "sites": "Freelancer.com (>=$750 / >=$50/hr CFD/Thermal/FEA/Physics), Himalayas Contractors & AI Physics Evaluators, Ask HN Seeking Freelancer, Gmail Upwork/Kolabtree/Malt/OpenTrain Alerts",
     },
     2: {
         "slot": "14:00",
-        "label": "Wave 2 — Startup Remote & Contract Roles (20 ATS Boards + HN)",
-        "short_label": "Wave 2 Startup Contracts & Remote",
-        "sites": "20 Live Startup ATS Boards (Ashby, Greenhouse, Lever: BeyondMath, Neural Concept, Normal Computing, SimScale, Nebius, CoreWeave, Crusoe, Cohere, Baseten, Anyscale, Anthropic, Databricks, Scale AI, Prime Intellect, Rigetti) + Ask HN Who Is Hiring",
+        "label": "Wave 2 — RLVR/Eval Platforms & Small-Team Remote Contract Startups (Zero Mega-Corp HR Traps)",
+        "short_label": "Wave 2 RLVR & Seed Contract Startups",
+        "sites": "Contractor/Eval/Small-Team ATS Boards (Prime Intellect, Baseten, Scale AI, Snorkel AI, Normal Computing, BeyondMath, Neural Concept, Luminary Cloud, SimScale, Submer, Modal) + Ask HN Who Is Hiring (Remote/Contract)",
     },
     3: {
         "slot": "19:00",
-        "label": "Wave 3 — Global Remote & European Freelance/Contract Boards",
-        "short_label": "Wave 3 Remote & EU Contract Boards",
-        "sites": "WeWorkRemotely, Jobscollider, RemoteOK, Jobicy, WorkingNomads, Remotive, Arbeitnow EU (Remote/Freelance)",
+        "label": "Wave 3 — Engine 3 RLVR/SciML Inbound Triggers & Physics-Gated EU Contract Boards",
+        "short_label": "Wave 3 RLVR Inbound & EU Contracts",
+        "sites": "RLVR & SciML Open-Source Bounty/Inbound Repos (PrimeIntellect-ai, basetenlabs, proximafusion, iqm-finland, pasqal-io) + Strictly Physics/CFD/RLVR-Gated EU/Global Contract Boards",
     },
 }
 
@@ -205,20 +271,52 @@ def _is_clean_ddgs_job_hit(href: str, title: str) -> bool:
     return True
 
 
+_NET_LOCAL = threading.local()
+
+
+def _reset_net_diag() -> None:
+    _NET_LOCAL.diag = {"attempted": 0, "succeeded": 0, "failed": 0, "sample_error": ""}
+
+
+def _record_net(ok: bool, err: str = "") -> None:
+    d = getattr(_NET_LOCAL, "diag", None)
+    if d is None:
+        _reset_net_diag()
+        d = _NET_LOCAL.diag
+    d["attempted"] += 1
+    if ok:
+        d["succeeded"] += 1
+    else:
+        d["failed"] += 1
+        if err and not d["sample_error"]:
+            d["sample_error"] = str(err)[:160]
+
+
+def _snapshot_net_diag() -> dict[str, Any]:
+    d = dict(getattr(_NET_LOCAL, "diag", {"attempted": 0, "succeeded": 0, "failed": 0, "sample_error": ""}))
+    d["network_blocked"] = bool(d["attempted"] > 0 and d["succeeded"] == 0)
+    return d
+
+
 def _get_json(url: str, timeout: int = 10) -> Any:
     if HAS_REQUESTS and requests is not None:
         try:
             r = requests.get(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"}, timeout=timeout)
             if r.status_code == 200:
+                _record_net(True)
                 return r.json()
-        except Exception:
+            _record_net(False, f"HTTP {r.status_code} ({urllib.parse.urlparse(url).netloc})")
+        except Exception as exc:
+            _record_net(False, f"{type(exc).__name__}: {exc}")
             return None
         return None
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT, "Accept": "application/json"})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
+            _record_net(True)
             return json.loads(resp.read().decode("utf-8", errors="ignore"))
-    except Exception:
+    except Exception as exc:
+        _record_net(False, f"{type(exc).__name__}: {exc}")
         return None
 
 
@@ -227,15 +325,20 @@ def _get_text(url: str, timeout: int = 10) -> str:
         try:
             r = requests.get(url, headers={"User-Agent": USER_AGENT}, timeout=timeout)
             if r.status_code == 200:
+                _record_net(True)
                 return r.text
-        except Exception:
+            _record_net(False, f"HTTP {r.status_code} ({urllib.parse.urlparse(url).netloc})")
+        except Exception as exc:
+            _record_net(False, f"{type(exc).__name__}: {exc}")
             return ""
         return ""
     req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
+            _record_net(True)
             return resp.read().decode("utf-8", errors="ignore")
-    except Exception:
+    except Exception as exc:
+        _record_net(False, f"{type(exc).__name__}: {exc}")
         return ""
 
 
@@ -243,7 +346,7 @@ def _is_remote_or_eu_eligible(location: str, summary: str, is_remote_flag: bool 
     blob = f"{location} {summary}".lower()
     if any(k in blob for k in ("no visa sponsorship", "days a week required", "in-office only", "on-site only", "onsite only")):
         return False
-    us_only = any(
+    non_eu_locked = any(
         k in blob
         for k in (
             "us only",
@@ -255,13 +358,27 @@ def _is_remote_or_eu_eligible(location: str, summary: str, is_remote_flag: bool 
             "remote - us",
             "remote (us)",
             "remote, us",
+            "asia only",
+            "india only",
+            "(india)",
+            "india remote",
+            "latam only",
+            "latam remote",
+            "apac only",
+            "apac remote",
+            "canada only",
+            "australia only",
+            "north america only",
+            "americas only",
+            "philippines only",
+            "brazil only",
         )
     )
     eu_or_global = any(
         k in blob
         for k in ("worldwide", "anywhere", "global", "europe", "emea", "italy", "florence", "cet", "eu ", "(eu)", "remote - europe", "remote (eu)")
     )
-    if us_only and not eu_or_global:
+    if non_eu_locked and not eu_or_global:
         return False
     if is_remote_flag or eu_or_global:
         return True
@@ -276,6 +393,7 @@ def _ingest_ranked_candidates(
     min_score: int = 38,
     max_ingest: int = 24,
     max_per_source: int = 8,
+    max_per_org: int = 2,
 ) -> tuple[list[tuple[int, dict[str, Any]]], int, list[int]]:
     scored: list[tuple[int, dict[str, Any]]] = []
     seen_urls: set[str] = set()
@@ -311,11 +429,15 @@ def _ingest_ranked_candidates(
     ingested = 0
     created_ids: list[int] = []
     per_src_counts: dict[str, int] = {}
+    per_org_counts: dict[str, int] = {}
     for sc, c in scored:
         if ingested >= max_ingest:
             break
         src_bucket = str(c.get("source") or "Radar").split(":")[0]
         if per_src_counts.get(src_bucket, 0) >= max_per_source:
+            continue
+        org_key = str(c.get("org") or "").strip().lower()
+        if org_key and not org_key.startswith("freelancer.com") and not src_bucket.lower().startswith("gmail") and per_org_counts.get(org_key, 0) >= max_per_org:
             continue
         res = ops_workflow.ingest_opportunity_if_new(
             ops_dir=ops_dir,
@@ -338,6 +460,8 @@ def _ingest_ranked_candidates(
             ingested += 1
             created_ids.append(int(res["id"]))
             per_src_counts[src_bucket] = per_src_counts.get(src_bucket, 0) + 1
+            if org_key:
+                per_org_counts[org_key] = per_org_counts.get(org_key, 0) + 1
     return scored, ingested, created_ids
 
 
@@ -375,10 +499,10 @@ def scan_freelancer_com_projects(allow_network: bool = True) -> list[dict[str, A
             ptype = str(p.get("type") or "fixed").lower()
             fx = FX_TO_USD.get(cur, 1.0)
             max_usd = bmax * fx
-            # Filter out tiny micro-tasks (<$120 fixed or <$15/hr)
-            if ptype == "fixed" and max_usd < 120.0:
+            # Enforce value-pricing floor: drop commodity sub-$750 fixed or sub-$50/hr bidding wars
+            if ptype == "fixed" and max_usd < 750.0:
                 continue
-            if ptype == "hourly" and max_usd < 15.0:
+            if ptype == "hourly" and max_usd < 50.0:
                 continue
             seo = str(p.get("seo_url") or "").lstrip("/")
             url = f"https://www.freelancer.com/projects/{seo}" if seo else f"https://www.freelancer.com/projects/{pid}"
@@ -404,15 +528,15 @@ def scan_himalayas_contractors(allow_network: bool = True) -> list[dict[str, Any
         return []
     out: list[dict[str, Any]] = []
     seen_urls: set[str] = set()
+    org_counts: dict[str, int] = {}
     queries = (
         "physics",
         "simulation",
-        "ai+trainer",
-        "machine+learning",
         "reinforcement+learning",
         "scientific",
-        "pytorch",
         "computational",
+        "thermal",
+        "cfd",
     )
     for q in queries:
         data = _get_json(f"https://himalayas.app/jobs/api/search?q={q}&limit=20", timeout=9)
@@ -424,13 +548,28 @@ def scan_himalayas_contractors(allow_network: bool = True) -> list[dict[str, Any
                 continue
             if "mercor" in f"{org} {title} {url}".lower():
                 continue
-            if any(bad in title.lower() for bad in ("voice actor", "translator", "bilingual", "korean", "spanish", "french", "german", "arabic", "japanese", "mandarin", "hindi", "portuguese", "copywriter", "social media")):
+            if any(
+                bad in title.lower()
+                for bad in (
+                    "voice actor", "translator", "bilingual", "korean", "spanish", "french", "german",
+                    "arabic", "japanese", "mandarin", "hindi", "portuguese", "copywriter", "social media",
+                    "life sciences", "biology", "medical", "clinical", "chemistry", "finance", "accounting",
+                    "lawyer", "legal", "history", "literature", "music", "art ",
+                )
+            ):
                 continue
             emp = str(j.get("employmentType") or "").strip()
             locs = ", ".join(str(x) for x in (j.get("locationRestrictions") or [])) or "Worldwide Remote"
             excerpt = _strip_html(str(j.get("excerpt") or ""), 240)
             is_contractor = any(k in f"{emp} {title}".lower() for k in ("contractor", "contract", "freelance", "part time", "part-time", "ai trainer"))
-            if not _matches_tech_title(title):
+            if not _matches_core_physics_sim(title, excerpt):
+                continue
+            if not is_contractor:
+                continue  # Wave 1 Himalayas strictly keeps real contractor / freelance / part-time / AI trainer roles
+            org_k = org.lower().strip()
+            # Cap active paying platform micro1 to 1 fresh physics/simulation listing (avoid 9-row spam)
+            org_cap = 1 if org_k == "micro1" else 2
+            if org_k and org_counts.get(org_k, 0) >= org_cap:
                 continue
             # Strictly keep Worldwide / Global / Europe / Italy eligible roles (drop Ecuador/Czechia/US-only/India-only locks!)
             raw_locs = [str(x).strip().lower() for x in (j.get("locationRestrictions") or []) if str(x).strip()]
@@ -442,6 +581,8 @@ def scan_himalayas_contractors(allow_network: bool = True) -> list[dict[str, Any
                 if not eligible_geo:
                     continue
             seen_urls.add(url)
+            if org_k:
+                org_counts[org_k] = org_counts.get(org_k, 0) + 1
             sal_min = j.get("minSalary")
             sal_max = j.get("maxSalary")
             cur = str(j.get("currency") or "USD")
@@ -516,11 +657,13 @@ def scan_hn_freelancer_ctos(ops_dir: pathlib.Path, allow_network: bool = True, m
 def scan_wave_1_remote_and_ai(ops_dir: pathlib.Path, allow_network: bool = True, max_ingest: int = 20) -> dict[str, Any]:
     """Wave 1 (09:00 CET): Freelancer.com Active Projects + Himalayas Contractors/AI Trainers + Ask HN Seeking Freelancer + Gmail Alerts."""
     if not allow_network:
-        return {"wave": 1, "label": WAVE_META[1]["label"], "scanned": 0, "matched": 0, "ingested": 0, "ids": [], "sources": {}}
+        return {"wave": 1, "label": WAVE_META[1]["label"], "scanned": 0, "matched": 0, "ingested": 0, "ids": [], "sources": {}, "network_health": {"attempted": 0, "succeeded": 0, "failed": 0, "network_blocked": False, "sample_error": ""}}
 
+    _reset_net_diag()
     fl_cands = scan_freelancer_com_projects(allow_network=True)
     him_cands = scan_himalayas_contractors(allow_network=True)
     hn_res = scan_hn_freelancer_ctos(ops_dir, allow_network=True, max_ingest=6)
+    net_health = _snapshot_net_diag()
 
     cands = fl_cands + him_cands
     source_stats: dict[str, int] = {
@@ -541,7 +684,9 @@ def scan_wave_1_remote_and_ai(ops_dir: pathlib.Path, allow_network: bool = True,
                 blob = f"{raw_from} {subj} {snip}".lower()
                 if "mercor" in blob or "swapnilsingh.ph@gmail.com" in raw_from.lower() or "periastra" in subj.lower():
                     continue
-                if any(k in blob for k in ("kolabtree", "malt", "upwork", "opentrain", "micro1", "mindrift", "cfd", "openfoam", "thermal", "fusion", "adjoint", "propulsor")):
+                if any(bad in blob for bad in ("on holiday", "out of office", "automatic reply", "apply for our internship", "see open roles", "careers/open-positions")):
+                    continue
+                if any(k in blob for k in ("kolabtree", "malt", "upwork", "opentrain", "outlier", "alignerr", "surge", "snorkel", "micro1", "mindrift", "singularity", "cfd", "openfoam", "thermal", "adjoint", "propulsor")):
                     em_m = periastra_engines.EMAIL_REGEX.search(raw_from)
                     c_email = em_m.group(1) if em_m else ""
                     c_name = re.sub(r"<[^>]*>", "", raw_from).strip().strip('"')
@@ -579,6 +724,7 @@ def scan_wave_1_remote_and_ai(ops_dir: pathlib.Path, allow_network: bool = True,
         f"# Wave 1 Radar: Live Paid Freelance Projects & Contractor Gigs ({dt.date.today().isoformat()})",
         f"Scanned: {len(cands) + int(hn_res.get('scanned', 0))} | Qualified: {len(scored) + int(hn_res.get('matched', 0))} | Newly Ingested: {total_ingested}",
         f"Source Breakdown: {', '.join(f'{k}={v}' for k, v in source_stats.items())}",
+        *([f"NETWORK WARNING: All {net_health['attempted']} outbound requests failed ({net_health['sample_error']})."] if net_health["network_blocked"] else []),
         "",
         *(f"- **[{sc}/100 · {c['source']}] {c['org']}** — [{c['title']}]({c['url']})" for sc, c in scored[:25]),
     ]
@@ -591,6 +737,7 @@ def scan_wave_1_remote_and_ai(ops_dir: pathlib.Path, allow_network: bool = True,
         "ingested": total_ingested,
         "ids": all_ids,
         "sources": source_stats,
+        "network_health": net_health,
         "artifact": str(rep_path),
     }
 
@@ -601,25 +748,22 @@ def scan_wave_1_remote_and_ai(ops_dir: pathlib.Path, allow_network: bool = True,
 def scan_wave_2_freelance_and_rfps(ops_dir: pathlib.Path, allow_network: bool = True, max_ingest: int = 20) -> dict[str, Any]:
     """Wave 2 (14:00 CET): 20 live AI/Physics/Simulation Startup ATS boards (strictly Remote/Contract/EU) + Ask HN Who Is Hiring."""
     if not allow_network:
-        return {"wave": 2, "label": WAVE_META[2]["label"], "scanned": 0, "matched": 0, "ingested": 0, "ids": [], "sources": {}}
+        return {"wave": 2, "label": WAVE_META[2]["label"], "scanned": 0, "matched": 0, "ingested": 0, "ids": [], "sources": {}, "network_health": {"attempted": 0, "succeeded": 0, "failed": 0, "network_blocked": False, "sample_error": ""}}
 
+    _reset_net_diag()
     cands: list[dict[str, Any]] = []
     source_stats: dict[str, int] = {"Ashby:Startups": 0, "Greenhouse:Startups": 0, "Lever:Startups": 0, "HN:WhoIsHiring": 0}
 
-    # 1. Ashby Live Startup Boards (12 high-growth deep-tech & AI startups — NO Mercor!)
+    # 1. Ashby Live Boards — STRICTLY Engine 1 RLVR/Eval + Small-Team Remote/Contract Deep-Tech (NO mega-corp W2 HR traps!)
     ashby_boards = (
         ("primeintellect", "Prime Intellect"),
         ("normalcomputing", "Normal Computing"),
         ("modal", "Modal"),
         ("beyondmath", "BeyondMath"),
         ("neuralconcept", "Neural Concept"),
-        ("proxima-fusion", "Proxima Fusion"),
-        ("crusoe", "Crusoe"),
-        ("cohere", "Cohere"),
-        ("elevenlabs", "ElevenLabs"),
+        ("luminarycloud", "Luminary Cloud"),
         ("baseten", "Baseten"),
-        ("anyscale", "Anyscale"),
-        ("langchain", "LangChain"),
+        ("submer", "Submer"),
     )
     for slug, org_name in ashby_boards:
         data = _get_json(f"https://api.ashbyhq.com/posting-api/job-board/{slug}", timeout=7)
@@ -630,13 +774,14 @@ def scan_wave_2_freelance_and_rfps(ops_dir: pathlib.Path, allow_network: bool = 
             emp = str(j.get("employmentType") or "").strip()
             url = str(j.get("jobUrl") or j.get("applyUrl") or "").strip()
             desc = _strip_html(str(j.get("descriptionPlain") or j.get("descriptionHtml") or ""), 240)
-            if not title or not url or not _matches_tech_title(title):
+            if not title or not url or not _matches_core_physics_sim(title, desc):
                 continue
-            is_con = any(k in f"{title} {emp}".lower() for k in ("contract", "freelance", "consultant", "part-time", "part time"))
-            if not is_con and not _is_remote_or_eu_eligible(loc, f"{emp} {desc}", is_remote_flag=is_rem):
+            is_con = any(k in f"{title} {emp} {desc}".lower() for k in ("contract", "freelance", "consultant", "part-time", "part time", "bounty", "trainer", "expert", "rlvr", "environment"))
+            if not is_con and not (is_rem and _is_remote_or_eu_eligible(loc, f"{emp} {desc}", is_remote_flag=True)):
                 continue
             source_stats["Ashby:Startups"] += 1
             loc_tag = "Remote" if is_rem else (loc or "Europe")
+            wedge_note = "Direct contract/eval opening." if is_con else "Small-team remote signal (pitch scoped 2-wk PoV / <=18h/wk specialist sprint to engineering lead — never apply 40h/wk W2)."
             cands.append(
                 {
                     "source": f"Ashby:{slug}",
@@ -644,20 +789,16 @@ def scan_wave_2_freelance_and_rfps(ops_dir: pathlib.Path, allow_network: bool = 
                     "title": title[:105],
                     "url": url,
                     "opportunity_kind": "freelance" if is_con else "startup_contract",
-                    "est_value_eur": 8500,
-                    "summary": f"{org_name} startup role ({loc_tag}, {emp or 'Remote'}). {desc}",
+                    "est_value_eur": 4500 if is_con else 5500,
+                    "summary": f"{org_name} ({loc_tag}, {emp or 'Remote'}). {wedge_note} {desc}",
                 }
             )
 
-    # 2. Greenhouse Live Startup Boards (7 deep-tech & AI infra startups)
+    # 2. Greenhouse Live Boards — STRICTLY Contract/Eval/Expert & Lean SciML Platforms (dropped mega-corp W2 HR traps)
     gh_boards = (
         ("simscale", "SimScale"),
         ("scaleai", "Scale AI"),
-        ("nebius", "Nebius"),
-        ("coreweave", "CoreWeave"),
-        ("anthropic", "Anthropic"),
-        ("databricks", "Databricks"),
-        ("stabilityai", "Stability AI"),
+        ("snorkelai", "Snorkel AI"),
     )
     for slug, org_name in gh_boards:
         data = _get_json(f"https://boards-api.greenhouse.io/v1/boards/{slug}/jobs", timeout=7)
@@ -666,11 +807,11 @@ def scan_wave_2_freelance_and_rfps(ops_dir: pathlib.Path, allow_network: bool = 
             loc_obj = j.get("location") or {}
             loc = str(loc_obj.get("name", "") if isinstance(loc_obj, dict) else loc_obj).strip()
             url = str(j.get("absolute_url") or "").strip()
-            if not title or not url or not _matches_tech_title(title):
+            if not title or not url or not _matches_core_physics_sim(title, org_name):
                 continue
-            is_con = any(k in title.lower() for k in ("contract", "freelance", "consultant", "trainer", "expert", "annotat", "eval"))
-            if not is_con and not _is_remote_or_eu_eligible(loc, title, is_remote_flag=False):
-                continue
+            is_con = any(k in title.lower() for k in ("contract", "freelance", "consultant", "trainer", "expert", "annotat", "eval", "contributor"))
+            if not is_con:
+                continue  # Strictly keep contract/expert/eval roles on large platforms (skip full-time W2 ads)
             source_stats["Greenhouse:Startups"] += 1
             cands.append(
                 {
@@ -678,39 +819,40 @@ def scan_wave_2_freelance_and_rfps(ops_dir: pathlib.Path, allow_network: bool = 
                     "org": org_name,
                     "title": title[:105],
                     "url": url,
-                    "opportunity_kind": "freelance" if is_con else "startup_contract",
-                    "est_value_eur": 8500,
-                    "summary": f"{org_name} ({loc}). Live technical opening: {title}.",
+                    "opportunity_kind": "freelance",
+                    "est_value_eur": 4200,
+                    "summary": f"{org_name} ({loc}). Direct paid expert/eval contract opening: {title}.",
                 }
             )
 
-    # 3. Lever Quantum/Deep-Tech Startup (Rigetti)
-    lev = _get_json("https://api.lever.co/v0/postings/rigetti?mode=json", timeout=6)
-    if isinstance(lev, list):
-        for j in lev:
-            title = str(j.get("text") or "").strip()
-            cats = j.get("categories") or {}
-            loc = str(cats.get("location") or "").strip()
-            comm = str(cats.get("commitment") or "").strip()
-            wp = str(j.get("workplaceType") or "").strip()
-            url = str(j.get("hostedUrl") or j.get("applyUrl") or "").strip()
-            if not title or not url or not _matches_tech_title(title):
-                continue
-            is_con = "contract" in f"{title} {comm}".lower()
-            if not is_con and not _is_remote_or_eu_eligible(f"{loc} {wp}", comm, is_remote_flag=("remote" in wp.lower())):
-                continue
-            source_stats["Lever:Startups"] += 1
-            cands.append(
-                {
-                    "source": "Lever:rigetti",
-                    "org": "Rigetti Computing",
-                    "title": title[:105],
-                    "url": url,
-                    "opportunity_kind": "freelance" if is_con else "startup_contract",
-                    "est_value_eur": 9000,
-                    "summary": f"Rigetti Computing ({loc}, {wp}, {comm}): {title}.",
-                }
-            )
+    # 3. Lever Quantum/Deep-Tech Startups (Rigetti, Mistral)
+    for lev_slug, lev_org in (("rigetti", "Rigetti Computing"), ("mistral", "Mistral AI")):
+        lev = _get_json(f"https://api.lever.co/v0/postings/{lev_slug}?mode=json", timeout=6)
+        if isinstance(lev, list):
+            for j in lev:
+                title = str(j.get("text") or "").strip()
+                cats = j.get("categories") or {}
+                loc = str(cats.get("location") or "").strip()
+                comm = str(cats.get("commitment") or "").strip()
+                wp = str(j.get("workplaceType") or "").strip()
+                url = str(j.get("hostedUrl") or j.get("applyUrl") or "").strip()
+                if not title or not url or not _matches_core_physics_sim(title, f"{lev_org} {comm}"):
+                    continue
+                is_con = "contract" in f"{title} {comm}".lower()
+                if not is_con and not _is_remote_or_eu_eligible(f"{loc} {wp}", comm, is_remote_flag=("remote" in wp.lower())):
+                    continue
+                source_stats["Lever:Startups"] += 1
+                cands.append(
+                    {
+                        "source": f"Lever:{lev_slug}",
+                        "org": lev_org,
+                        "title": title[:105],
+                        "url": url,
+                        "opportunity_kind": "freelance" if is_con else "startup_contract",
+                        "est_value_eur": 9000,
+                        "summary": f"{lev_org} ({loc}, {wp}, {comm}). PoV Wedge Signal: {title}.",
+                    }
+                )
 
     # 4. Ask HN: Who is hiring? (Strictly Remote EU/Worldwide or Contract Startup AI/Physics/Simulation posts)
     hiring_stories = _get_json(
@@ -753,6 +895,7 @@ def scan_wave_2_freelance_and_rfps(ops_dir: pathlib.Path, allow_network: bool = 
                 }
             )
 
+    net_health = _snapshot_net_diag()
     scored, ingested, created_ids = _ingest_ranked_candidates(ops_dir, cands, min_score=36, max_ingest=max_ingest, max_per_source=5)
 
     rep_path = ops_dir / "radar" / f"wave2_startup_contracts_{dt.date.today().isoformat()}.md"
@@ -761,6 +904,7 @@ def scan_wave_2_freelance_and_rfps(ops_dir: pathlib.Path, allow_network: bool = 
         f"# Wave 2 Radar: Live Startup Remote & Contract Openings ({dt.date.today().isoformat()})",
         f"Matched: {len(cands)} | Qualified: {len(scored)} | Newly Ingested: {ingested}",
         f"Source Breakdown: {', '.join(f'{k}={v}' for k, v in source_stats.items())}",
+        *([f"NETWORK WARNING: All {net_health['attempted']} outbound requests failed ({net_health['sample_error']})."] if net_health["network_blocked"] else []),
         "",
         *(f"- **[{sc}/100 · {c['source']}] {c['org']}** — [{c['title']}]({c['url']})" for sc, c in scored[:25]),
     ]
@@ -773,22 +917,74 @@ def scan_wave_2_freelance_and_rfps(ops_dir: pathlib.Path, allow_network: bool = 
         "ingested": ingested,
         "ids": created_ids,
         "sources": source_stats,
+        "network_health": net_health,
         "artifact": str(rep_path),
     }
 
 
+def scan_target_company_triggers(allow_network: bool = True) -> list[dict[str, Any]]:
+    """Monitor recent public engineering releases ONLY from Swapnil's target commercial startups
+    (strictly zero random academic papers, zero generic GitHub issues).
+    Fuels peer-to-peer technical wedge notes like Proxima Fusion ConStellaration."""
+    if not allow_network:
+        return []
+    out: list[dict[str, Any]] = []
+    # Exact commercial orgs matching Tracks 1-3
+    watch_orgs = (
+        ("proximafusion", "Proxima Fusion", "stellarator fusion MHD conservation solver", 12000),
+        ("PrimeIntellect-ai", "Prime Intellect", "RLVR GRPO physics verifiers environment", 10000),
+        ("basetenlabs", "Baseten", "post-training RL inference engineering", 9500),
+        ("iqm-finland", "IQM Quantum Computers", "superconducting cryogenic quantum thermal solver", 10000),
+        ("pasqal-io", "Pasqal", "quantum simulation physics numerical solver", 10000),
+    )
+    for gh_org, org_name, domain_hint, est_eur in watch_orgs:
+        repos = _get_json(f"https://api.github.com/orgs/{gh_org}/repos?sort=pushed&per_page=3", timeout=7)
+        if not isinstance(repos, list):
+            continue
+        for r in repos[:2]:
+            if r.get("archived") or r.get("fork"):
+                continue
+            rname = str(r.get("name") or "").strip()
+            rdesc = str(r.get("description") or "").strip()
+            rurl = str(r.get("html_url") or "").strip()
+            pushed = str(r.get("pushed_at") or "")[:10]
+            if not rname or not rurl:
+                continue
+            blob = f"{rname} {rdesc}".lower()
+            if not any(k in blob for k in ("physics", "verifier", "rl", "eval", "fusion", "stellarator", "mhd", "thermal", "cfd", "solver", "sim", "pde", "quantum", "model", "bench", "train")):
+                continue
+            out.append(
+                {
+                    "source": f"Trigger:{gh_org}",
+                    "org": org_name,
+                    "title": f"Engineering Release Wedge: {org_name}/{rname}"[:105],
+                    "url": rurl,
+                    "opportunity_kind": "startup_contract",
+                    "est_value_eur": est_eur,
+                    "summary": f"Target startup engineering repo pushed {pushed} ({domain_hint}). {rdesc[:220]} — Peer-to-peer 2-week PoV wedge opportunity.",
+                }
+            )
+    return out
+
+
 # =====================================================================
-# WAVE 3 (19:00 CET) — GLOBAL REMOTE & EUROPEAN CONTRACT BOARDS
+# WAVE 3 (19:00 CET) — TARGET STARTUP TRIGGERS + PHYSICS-GATED EU BOARDS
 # =====================================================================
 def scan_wave_3_deeptech_and_labs(ops_dir: pathlib.Path, allow_network: bool = True, max_ingest: int = 18) -> dict[str, Any]:
-    """Wave 3 (19:00 CET): WeWorkRemotely RSS, Jobscollider, RemoteOK, Jobicy, WorkingNomads, Remotive & Arbeitnow EU (Remote/Freelance)."""
+    """Wave 3 (19:00 CET): Target commercial startup engineering triggers + strictly physics/CFD/RLVR-gated EU/global remote boards."""
     if not allow_network:
-        return {"wave": 3, "label": WAVE_META[3]["label"], "scanned": 0, "matched": 0, "ingested": 0, "ids": [], "sources": {}}
+        return {"wave": 3, "label": WAVE_META[3]["label"], "scanned": 0, "matched": 0, "ingested": 0, "ids": [], "sources": {}, "network_health": {"attempted": 0, "succeeded": 0, "failed": 0, "network_blocked": False, "sample_error": ""}}
 
+    _reset_net_diag()
     cands: list[dict[str, Any]] = []
     source_stats: dict[str, int] = {}
 
-    # 1. WeWorkRemotely Live RSS (Startup Programming & Remote Jobs)
+    # 0. Target commercial startup engineering triggers (highest-converting peer-to-peer PoV channel)
+    trig_cands = scan_target_company_triggers(allow_network=True)
+    cands.extend(trig_cands)
+    source_stats["TargetStartupTriggers"] = len(trig_cands)
+
+    # 1. WeWorkRemotely Live RSS (Strictly Physics/CFD/Thermal/RLVR/SciML gated)
     wwr_n = 0
     for rss_url in (
         "https://weworkremotely.com/categories/remote-programming-jobs.rss",
@@ -809,7 +1005,7 @@ def scan_wave_3_deeptech_and_labs(ops_dir: pathlib.Path, allow_network: bool = T
                     org, title = [s.strip() for s in raw_title.split(":", 1)]
                 else:
                     org, title = "WeWorkRemotely", raw_title
-                if not title or not link or not _matches_tech_title(title):
+                if not title or not link or not _matches_core_physics_sim(title, desc):
                     continue
                 if not _is_remote_or_eu_eligible(region, f"{jtype} {desc}", is_remote_flag=("anywhere" in region.lower())):
                     continue
@@ -840,7 +1036,7 @@ def scan_wave_3_deeptech_and_labs(ops_dir: pathlib.Path, allow_network: bool = T
         loc = str(j.get("candidate_required_location") or "Worldwide Remote").strip()
         jtype = str(j.get("job_type") or "Remote").strip()
         desc = _strip_html(str(j.get("description") or ""), 240)
-        if not title or not url or not _matches_tech_title(title):
+        if not title or not url or not _matches_core_physics_sim(title, desc):
             continue
         if not _is_remote_or_eu_eligible(loc, f"{jtype} {desc}", is_remote_flag=("worldwide" in loc.lower())):
             continue
@@ -872,7 +1068,7 @@ def scan_wave_3_deeptech_and_labs(ops_dir: pathlib.Path, allow_network: bool = T
             tags = " ".join(str(t) for t in (j.get("tags") or []))
             url = str(j.get("apply_url") or j.get("url") or "").strip()
             desc = _strip_html(str(j.get("description") or ""), 240)
-            if not title or not url or not _matches_tech_title(title):
+            if not title or not url or not _matches_core_physics_sim(title, f"{tags} {desc}"):
                 continue
             if not _is_remote_or_eu_eligible(loc, desc, is_remote_flag=(loc.lower() in ("worldwide", "worldwide remote", "remote"))):
                 continue
@@ -893,7 +1089,7 @@ def scan_wave_3_deeptech_and_labs(ops_dir: pathlib.Path, allow_network: bool = T
             )
     source_stats["RemoteOK"] = rok_n
 
-    # 4. Jobicy Live API (AI, Python, Data Science)
+    # 4. Jobicy Live API (AI, Python, Data Science — strictly physics/sim/RLVR gated)
     jb_n = 0
     for tag in ("ai", "python", "data-science"):
         jb = _get_json(f"https://jobicy.com/api/v2/remote-jobs?count=40&tag={tag}", timeout=9)
@@ -904,7 +1100,7 @@ def scan_wave_3_deeptech_and_labs(ops_dir: pathlib.Path, allow_network: bool = T
             jtype = ", ".join(j.get("jobType") or []) if isinstance(j.get("jobType"), list) else str(j.get("jobType") or "Remote")
             url = str(j.get("url") or "").strip()
             excerpt = _strip_html(str(j.get("jobExcerpt") or ""), 240)
-            if not title or not url or not _matches_tech_title(title):
+            if not title or not url or not _matches_core_physics_sim(title, excerpt):
                 continue
             if not _is_remote_or_eu_eligible(geo, f"{jtype} {excerpt}", is_remote_flag=("anywhere" in geo.lower())):
                 continue
@@ -923,7 +1119,7 @@ def scan_wave_3_deeptech_and_labs(ops_dir: pathlib.Path, allow_network: bool = T
             )
     source_stats["Jobicy"] = jb_n
 
-    # 5. WorkingNomads + Remotive
+    # 5. WorkingNomads + Remotive (strictly physics/sim/RLVR gated)
     wn_n = 0
     wn = _get_json("https://www.workingnomads.com/api/exposed_jobs/", timeout=9)
     if isinstance(wn, list):
@@ -933,7 +1129,7 @@ def scan_wave_3_deeptech_and_labs(ops_dir: pathlib.Path, allow_network: bool = T
             loc = str(j.get("location") or "Remote").strip()
             url = str(j.get("url") or "").strip()
             desc = _strip_html(str(j.get("description") or ""), 220)
-            if not title or not url or not _matches_tech_title(title):
+            if not title or not url or not _matches_core_physics_sim(title, desc):
                 continue
             if not _is_remote_or_eu_eligible(loc, desc, is_remote_flag=("anywhere" in loc.lower() or "europe" in loc.lower())):
                 continue
@@ -960,7 +1156,7 @@ def scan_wave_3_deeptech_and_labs(ops_dir: pathlib.Path, allow_network: bool = T
         jtype = str(j.get("job_type") or "remote")
         url = str(j.get("url") or "").strip()
         desc = _strip_html(str(j.get("description") or ""), 220)
-        if not title or not url or not _matches_tech_title(title):
+        if not title or not url or not _matches_core_physics_sim(title, desc):
             continue
         if not _is_remote_or_eu_eligible(loc, f"{jtype} {desc}", is_remote_flag=("worldwide" in loc.lower())):
             continue
@@ -979,7 +1175,7 @@ def scan_wave_3_deeptech_and_labs(ops_dir: pathlib.Path, allow_network: bool = T
         )
     source_stats["Remotive"] = rem_n
 
-    # 6. Arbeitnow EU (Strictly Remote or Freelance/Contract technical roles in Europe)
+    # 6. Arbeitnow EU (Strictly Remote or Freelance/Contract physics/sim roles in Europe)
     arb_n = 0
     arb = _get_json("https://www.arbeitnow.com/api/job-board-api", timeout=10)
     for j in (arb or {}).get("data") or []:
@@ -991,7 +1187,7 @@ def scan_wave_3_deeptech_and_labs(ops_dir: pathlib.Path, allow_network: bool = T
         url = str(j.get("url") or "").strip()
         desc = _strip_html(str(j.get("description") or ""), 220)
         is_con = any(k in f"{title} {tags}".lower() for k in ("freelance", "contract", "freiberuflich"))
-        if not title or not url or not _matches_tech_title(title):
+        if not title or not url or not _matches_core_physics_sim(title, f"{tags} {desc}"):
             continue
         if not is_rem and not is_con:
             continue
@@ -1009,6 +1205,7 @@ def scan_wave_3_deeptech_and_labs(ops_dir: pathlib.Path, allow_network: bool = T
         )
     source_stats["Arbeitnow:EU"] = arb_n
 
+    net_health = _snapshot_net_diag()
     scored, ingested, created_ids = _ingest_ranked_candidates(ops_dir, cands, min_score=36, max_ingest=max_ingest, max_per_source=5)
 
     rep_path = ops_dir / "radar" / f"wave3_remote_boards_{dt.date.today().isoformat()}.md"
@@ -1017,6 +1214,7 @@ def scan_wave_3_deeptech_and_labs(ops_dir: pathlib.Path, allow_network: bool = T
         f"# Wave 3 Radar: Global Remote & European Contract Boards ({dt.date.today().isoformat()})",
         f"Matched: {len(cands)} | Qualified: {len(scored)} | Newly Ingested: {ingested}",
         f"Source Breakdown: {', '.join(f'{k}={v}' for k, v in source_stats.items())}",
+        *([f"NETWORK WARNING: All {net_health['attempted']} outbound requests failed ({net_health['sample_error']})."] if net_health["network_blocked"] else []),
         "",
         *(f"- **[{sc}/100 · {c['source']}] {c['org']}** — [{c['title']}]({c['url']})" for sc, c in scored[:25]),
     ]
@@ -1030,41 +1228,47 @@ def scan_wave_3_deeptech_and_labs(ops_dir: pathlib.Path, allow_network: bool = T
         "ids": created_ids,
         "contact_enrichment": {"scanned": 0, "found_new_emails": 0, "mx_verified": 0},
         "sources": source_stats,
+        "network_health": net_health,
         "artifact": str(rep_path),
     }
 
 
 STARTUP_DOMAIN_MAP: dict[str, str] = {
     "proxima fusion": "proximafusion.com",
+    "commonwealth fusion systems": "cfs.energy",
+    "cfs": "cfs.energy",
+    "physicsx": "physicsx.ai",
+    "luminary cloud": "luminarycloud.com",
     "beyondmath": "beyondmath.com",
     "neural concept": "neuralconcept.com",
     "simscale": "simscale.com",
+    "helion energy": "helionenergy.com",
+    "tokamak energy": "tokamakenergy.com",
+    "iqm quantum computers": "meetiqm.com",
+    "pasqal": "pasqal.com",
+    "riverlane": "riverlane.com",
+    "submer": "submer.com",
     "baseten": "baseten.co",
     "nebius": "nebius.com",
     "normal computing": "normalcomputing.com",
     "prime intellect": "primeintellect.ai",
     "cohere": "cohere.com",
+    "mistral ai": "mistral.ai",
     "crusoe": "crusoe.ai",
     "anyscale": "anyscale.com",
     "coreweave": "coreweave.com",
     "anthropic": "anthropic.com",
     "databricks": "databricks.com",
-    "elevenlabs": "elevenlabs.io",
-    "langchain": "langchain.dev",
     "scale ai": "scale.com",
+    "snorkel ai": "snorkel.ai",
+    "surge ai": "surgehq.ai",
     "rigetti computing": "rigetti.com",
     "modal": "modal.com",
     "micro1": "micro1.ai",
     "futuresearch": "futuresearch.ai",
     "covenant biosciences": "thecovenant.bio",
-    "mastra": "mastra.ai",
-    "areo": "areo.io",
-    "ml6": "ml6.eu",
-    "virtusan": "virtusan.com",
-    "udacity": "udacity.com",
-    "eqt corporation": "eqt.com",
-    "activeprospect": "activeprospect.com",
-    "stability ai": "stability.ai",
+    "greenjets": "greenjets.com",
+    "singularity-inc": "singularity-inc.net",
 }
 
 GENERIC_SKIP_DOMAINS = (
@@ -1249,12 +1453,14 @@ def discover_opportunity_emails(
 
     meta_path.parent.mkdir(parents=True, exist_ok=True)
     meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+    net_health = _snapshot_net_diag()
     return {
         "ok": True,
         "scanned": len(rows),
         "found": found_new,
         "found_new_emails": found_new,
         "mx_verified": mx_ok_count,
+        "network_health": net_health,
         "details": details,
     }
 
@@ -1266,18 +1472,21 @@ def run_daily_refresh_protocol(
     max_age_days: int = 7,
 ) -> dict[str, Any]:
     """Complete Daily Refresh Protocol:
-    1. Prune deleted/archived rows and expire untouched >7d cold signals (permanent tombstones prevent re-ingestion).
+    1. Prune deleted/archived/noise rows and expire untouched >7d cold signals (permanent tombstones prevent re-ingestion).
     2. Scan live freelance & startup waves for fresh apply-now opportunities.
     3. Automatically discover & dnspython MX-verify real company/hiring emails for new leads.
     """
     pruned = ops_workflow.purge_stale_and_reviewed(ops_dir, max_age_days=max_age_days)
     radar = run_wave(ops_dir, wave=wave, allow_network=allow_network)
+    _reset_net_diag()
     emails = discover_opportunity_emails(ops_dir, allow_network=allow_network, limit=12)
+    net_h = radar.get("network_health") or {"attempted": 0, "succeeded": 0, "failed": 0, "network_blocked": False, "sample_error": ""}
     return {
         "ok": True,
         "wave": radar.get("wave", radar.get("mode", wave)),
         "pruned": pruned,
         "radar": radar,
+        "network_health": net_h,
         "contact_enrichment": {
             "scanned": emails["scanned"],
             "found_new_emails": emails["found_new_emails"],
@@ -1300,12 +1509,17 @@ def run_wave(ops_dir: pathlib.Path, wave: str | int = "auto", allow_network: boo
         w1 = scan_wave_1_remote_and_ai(ops_dir, allow_network=allow_network)
         w2 = scan_wave_2_freelance_and_rfps(ops_dir, allow_network=allow_network)
         w3 = scan_wave_3_deeptech_and_labs(ops_dir, allow_network=allow_network)
+        att = sum(int((w.get("network_health") or {}).get("attempted", 0)) for w in (w1, w2, w3))
+        suc = sum(int((w.get("network_health") or {}).get("succeeded", 0)) for w in (w1, w2, w3))
+        fld = sum(int((w.get("network_health") or {}).get("failed", 0)) for w in (w1, w2, w3))
+        err = next((str((w.get("network_health") or {}).get("sample_error", "")) for w in (w1, w2, w3) if (w.get("network_health") or {}).get("sample_error")), "")
         return {
             "ok": True,
             "mode": "all",
             "waves": [w1, w2, w3],
             "total_scanned": int(w1["scanned"]) + int(w2["scanned"]) + int(w3["scanned"]),
             "total_new_deals": int(w1["ingested"]) + int(w2["ingested"]) + int(w3["ingested"]),
+            "network_health": {"attempted": att, "succeeded": suc, "failed": fld, "network_blocked": bool(att > 0 and suc == 0), "sample_error": err},
             "contact_enrichment": {"scanned": 0, "found_new_emails": 0, "mx_verified": 0},
         }
 
@@ -1324,6 +1538,7 @@ def run_wave(ops_dir: pathlib.Path, wave: str | int = "auto", allow_network: boo
         "result": res,
         "total_scanned": int(res.get("scanned", 0)),
         "total_new_deals": int(res.get("ingested", 0)),
+        "network_health": res.get("network_health") or {"attempted": 0, "succeeded": 0, "failed": 0, "network_blocked": False, "sample_error": ""},
         "contact_enrichment": res.get("contact_enrichment", {"scanned": 0, "found_new_emails": 0, "mx_verified": 0}),
     }
 

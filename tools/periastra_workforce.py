@@ -870,24 +870,52 @@ def _classify_email(msg: dict[str, str]) -> str:
     snip = (msg.get("snippet") or "").lower()
     blob = f"{subj} {sender} {snip}"
 
+    if (
+        "swapnilsingh.ph@gmail.com" in sender
+        or any(p in subj for p in ("periastra 09:00", "periastra 14:00", "periastra 19:00", "periastra live freelance", "periastra executive dispatch"))
+    ):
+        return "noise_or_promo"
     if any(k in blob for k in ("automatic reply", "out of office", "on holiday", "auto-reply", "autoreply", "ooo:")):
         return "out_of_office"
+    if any(
+        k in blob
+        for k in (
+            "apply for our internship",
+            "see open roles",
+            "open roles that might be of interest",
+            "careers/open-positions",
+            "apply using the following link",
+            "jobs.lever.co",
+            "jobs.ashbyhq.com",
+            "boards.greenhouse.io",
+            "not moving forward",
+        )
+    ):
+        return "hr_redirect"
     if any(
         k in sender
         for k in (
             "no-reply@",
             "noreply@",
+            "donotreply@",
             "news.",
             "newsletter",
             "notifications@",
             "marketing@",
             "mailsuite",
+            "mercor",
+            "wellfound.com",
+            "hi.wellfound",
+            "jobalerts",
+            "linkedin.com",
+            "indeed.com",
+            "glassdoor.com",
             "sciencedirect",
             "message center",
         )
     ):
         return "noise_or_promo"
-    if any(k in blob for k in ("security alert", "unsubscribe", "drop 0", "sale", "promo", "personalized recommendations")):
+    if "mercor" in blob or subj.startswith("new jobs:") or any(k in blob for k in ("security alert", "unsubscribe", "drop 0", "sale", "promo", "personalized recommendations")):
         return "noise_or_promo"
     if subj.startswith("re:") or any(
         k in blob
@@ -903,7 +931,6 @@ def _classify_email(msg: dict[str, str]) -> str:
             "consulting",
             "project brief",
             "kolabtree",
-            "mercor",
             "opentrain",
             "surge ai",
             "prime intellect",
@@ -1112,8 +1139,28 @@ def _emp_reply_classifier(ops_dir: pathlib.Path, params: dict[str, Any], allow_n
         raw_from = str(m.get("from", ""))
         subj = str(m.get("subject", ""))
         snip = str(m.get("snippet", ""))
-        # Skip academic supervisor / personal threads unless clearly outreach/engineering
-        if any(k in f"{raw_from} {subj}".lower() for k in ("dainotti", "tachyon", "can't join")):
+        low_meta = f"{raw_from} {subj}".lower()
+        # Skip self-dispatches, Mercor, automated senders, and academic supervisor/personal threads
+        if any(
+            k in low_meta
+            for k in (
+                "swapnilsingh.ph@gmail.com",
+                "periastra 09:00",
+                "periastra 14:00",
+                "periastra 19:00",
+                "periastra live freelance",
+                "periastra executive dispatch",
+                "mercor",
+                "wellfound",
+                "new jobs:",
+                "mailsuite",
+                "noreply",
+                "no-reply",
+                "dainotti",
+                "tachyon",
+                "can't join",
+            )
+        ):
             continue
         em_m = re.search(r"([a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,})", raw_from)
         c_email = em_m.group(1) if em_m else ""

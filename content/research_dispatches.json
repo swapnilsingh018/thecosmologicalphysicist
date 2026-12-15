@@ -1,0 +1,29 @@
+{
+  "updated_utc": "2026-12-15T23:26:10Z",
+  "dispatches": [
+    {
+      "slug": "2026-12-15-saddle-node-stability-and-conservation-checks",
+      "date": "2026-12-15",
+      "track_id": "cosmology_astro",
+      "track_label": "Cosmology and Fundamental Physics",
+      "title": "Saddle-node stability walls and physical invariance gates",
+      "dek": "Cross-checking moduli collapse geometry from arXiv:2611.08491 against live conservation and RLVR verification receipts.",
+      "arxiv_id": "2611.08491",
+      "arxiv_url": "https://arxiv.org/abs/2611.08491",
+      "paper_title": "The Kahler Stability Wall in Anti-D3 Brane Uplift",
+      "paper_authors": "S. K. Singh",
+      "paper_published": "2026-11-15",
+      "problem": "In arXiv:2611.08491, anti-D3 brane uplift in flux compactifications terminates at a codimension-one saddle-node fold where the first and second derivatives of the scalar potential vanish simultaneously. Similar fold bifurcations govern electro-thermal runaway in stacked HBM4 memory dies and stiff nonlinear quench fronts in REBCO magnets.",
+      "analysis": "Pointwise residual checks miss fold instabilities because trajectories near a critical boundary appear accurate at nominal load before diverging abruptly under a small parameter shift. Pairing algebraic conservation projection with perturbation-invariance gates forces candidate solvers to preserve both global balance laws and fold margins under shifted operating points.",
+      "verification_engine": "periastra-rlvr",
+      "verification_metric": "9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (422 verif/s)",
+      "verification_summary": "Executed local engine periastra-rlvr on 2026-12-15: 9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (422 verif/s). Verification digest SHA-256 prefix: 8e79cea4ce7fb78b.",
+      "receipt_sha256": "8e79cea4ce7fb78b",
+      "assumptions_and_limits": "This note cross-checks local zero-dependency float64 solvers on single-thread CPU rather than reproducing full cluster workloads. CoolOps facility metrics remain pre-hardware simulation checks (physical_facility_validated: false).",
+      "product_href": "rlvr.html",
+      "product_label": "Periastra RLVR Studio",
+      "workbench_href": "workbench/hbm4-thermal.html",
+      "workbench_label": "32-Hi HBM4 Saddle-Node Fold"
+    }
+  ]
+}

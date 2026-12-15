@@ -348,6 +348,7 @@ def footer(prefix=""):
         ("Periastra Labs", "lab.html"),
         ("Technical Essays", "essays.html"),
         ("About", "about.html"),
+        ("Daily Research Notes", "research-notes.html"),
         ("Contact & Advisory", "contact.html"),
         ("PI & Client Dossier", "private.html"),
         ("Operations OS (Private)", "os.html"),
@@ -640,6 +641,7 @@ def build_search_index():
         {"group": "Periastra Labs", "title": "The Kähler Stability Wall (3D Interactive Atlas)", "sub": "arXiv:2611.08491 · Orbit the 3D string compactification potential & 6,400 flux scan", "tag": "3D Atlas", "href": "research/kahler-stability-wall/", "keywords": "kahler stability wall string theory brane antibrane fold"},
         {"group": "Additional Resources", "title": "Simulation-Bottleneck & ROI Estimator", "sub": "Estimate compute & sweep compression from physics-constrained surrogates", "tag": "Tool", "href": "services.html#roi-calc", "keywords": "roi calculator consulting cost savings speedup"},
         {"group": "Additional Resources", "title": "Technical Essays (First-Principles Notes)", "sub": "Technical notes on OOD neural PDEs, 32-Hi thermal runaway, and stability walls", "tag": "Essays", "href": "essays.html", "keywords": "essays notes technical writing"},
+        {"group": "Additional Resources", "title": "Daily research notes", "sub": "Short notes cross-checking recent arXiv preprints against local float64 solvers and signed receipts", "tag": "Notes", "href": "research-notes.html", "keywords": "daily research notes arxiv verification telemetry"},
         {"group": "Additional Resources", "title": "PI & Client Encrypted Dossier", "sub": "Browser-decrypted AES-256-GCM confidential workflows & reproduction scripts", "tag": "Dossier", "href": "private.html", "keywords": "private dossier encrypted vault password"},
         {"group": "Additional Resources", "title": "Operations Console", "sub": "Private encrypted workspace for internal workflows and scheduling", "tag": "Private", "href": "os.html", "keywords": "private operations console workflows encrypted"},
     ]
@@ -649,6 +651,20 @@ def build_search_index():
         ("string-compactifications-numerical-stability", "Essay: String Compactifications & Numerical Stability", "Saddle-node Kähler walls & Schur-complement conditioning"),
     ]:
         idx.append({"group": "Technical Essays", "title": title, "sub": sub, "tag": "Essay", "href": f"essays/{slug}.html", "keywords": f"{title} {sub}"})
+    rn_path = ROOT / "content/research_dispatches.json"
+    if rn_path.exists():
+        try:
+            for d in json.loads(rn_path.read_text("utf8")).get("dispatches", [])[:30]:
+                idx.append({
+                    "group": "Daily Research Notes",
+                    "title": d["title"],
+                    "sub": d.get("dek", ""),
+                    "tag": d.get("arxiv_id") or d.get("date", "Note"),
+                    "href": f"research-notes/{d['slug']}.html",
+                    "keywords": f"{d.get('track_label', '')} {d.get('arxiv_id', '')} {d.get('verification_engine', '')}",
+                })
+        except Exception:
+            pass
     for p in PROJECTS:
         idx.append({
             "group": "Case Studies",
@@ -1095,14 +1111,22 @@ def build_sitemap():
            "essays/why-neural-pdes-fail-ood.html": ("monthly", "0.85"),
            "essays/32-hi-hbm-thermal-runaway.html": ("monthly", "0.85"),
            "essays/string-compactifications-numerical-stability.html": ("monthly", "0.85"),
+           "research-notes.html": ("daily", "0.9"),
            "publications.html": ("weekly", "0.9"), "work.html": ("monthly", "0.85"),
            "about.html": ("monthly", "0.85"), "contact.html": ("monthly", "0.85")}
     urls = list(pri)
     urls += [f"projects/{p['slug']}.html" for p in PROJECTS if not p.get("href")]
     urls.append("research/kahler-stability-wall/")
+    seen_urls = set(urls)
+    for built_path, is_noindex in BUILT:
+        if is_noindex or built_path == "404.html" or built_path in seen_urls:
+            continue
+        urls.append(built_path)
+        seen_urls.add(built_path)
     body = ""
     for u in urls:
-        cf, pr = pri.get(u, ("monthly", "0.6"))
+        default_cf = ("weekly", "0.8") if u.startswith(("research-notes/", "workbench/")) else ("monthly", "0.6")
+        cf, pr = pri.get(u, default_cf)
         body += f"  <url><loc>{SITE}{'' if u == 'index.html' else u}</loc><lastmod>{BUILD_DATE}</lastmod><changefreq>{cf}</changefreq><priority>{pr}</priority></url>\n"
     (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n', "utf8", newline="\n")
     bots = ["Googlebot", "Bingbot", "OAI-SearchBot", "GPTBot", "ClaudeBot", "PerplexityBot"]

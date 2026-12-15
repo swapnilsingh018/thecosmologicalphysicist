@@ -45,9 +45,10 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "weekly_hours": 18.0,
     "micro1_tasks_per_week": 2.0,
     "micro1_rate_usd": 440.0,
-    "skill_growth_mult": 1.15,
-    "reply_conv_rate": 0.28,
-    "wacc_discount_rate": 0.10,
+    "platform_duty_cycle": 0.65,
+    "skill_growth_mult": 1.05,
+    "reply_conv_rate": 0.20,
+    "wacc_discount_rate": 0.12,
     "monthly_living_eur": 1100.0,
     "italy_tax_regime": "forfettario_startup_5pct",
     "forfettario_coeff": 0.78,
@@ -55,6 +56,22 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "flat_tax_rate": 0.05,
     "above_cap_eff_rate": 0.42,
 }
+
+HR_OR_OOO_REJECTION_MARKERS = (
+    "on holiday",
+    "out of office",
+    "automatic reply",
+    "apply for our internship",
+    "apply using the following link",
+    "see open roles",
+    "open roles that might be of interest",
+    "careers/open-positions",
+    "jobs.lever.co",
+    "jobs.ashbyhq.com",
+    "boards.greenhouse.io",
+    "no longer accepting",
+    "not moving forward",
+)
 
 
 def init_finance_db(ops_dir: pathlib.Path) -> sqlite3.Connection:
@@ -610,126 +627,168 @@ def build_finance_snapshot(ops_dir: pathlib.Path, overrides: dict[str, Any] | No
     opps = [
         dict(r)
         for r in conn.execute(
-            "SELECT id, source, org, title, contact_name, contact_email, crm_stage, est_value_eur, fit_score FROM opportunities WHERE status != 'rejected' AND crm_stage != 'archived'"
+            "SELECT id, source, org, title, summary, contact_name, contact_email, crm_stage, est_value_eur, fit_score FROM opportunities WHERE status != 'rejected' AND crm_stage != 'archived'"
         ).fetchall()
     ]
     conn.close()
 
-    # Dynamic probability weights by live CRM stage (scaled by user's reply_conv_rate slider)
+    # Track already-active contracted clients/platforms so we never double-count them in weighted cold pipeline
+    active_client_tokens: set[str] = set()
+    for pr in projects:
+        if pr.get("status") == "active":
+            for tok in (pr.get("slug", ""), pr.get("platform", ""), pr.get("client", ""), pr.get("name", "")):
+                low_t = str(tok or "").lower()
+                for part in re.findall(r"[a-z0-9]{4,}", low_t):
+                    if part not in ("direct", "paypal", "active", "tasks", "physics", "computational", "cycle", "milestones"):
+                        active_client_tokens.add(part)
+
+    # Strict empirical probability weights by REAL CRM stage:
+    # Unsent leads (signal / contact_found / gmail_drafted) earn $0 -> 0.0% probability!
+    sent_count = sum(1 for o in opps if str(o.get("crm_stage") or "") in ("sent", "call_booked", "proposal_sow", "won"))
+    won_count = sum(1 for o in opps if str(o.get("crm_stage") or "") == "won")
+    # Bayesian Beta(1 + wins, 24 + non_wins) prior -> starts at 4.0% for sent direct bids, updates from real data
+    empirical_sent_p = round((1.0 + won_count) / (25.0 + max(0, sent_count - won_count)), 4)
     stage_prob = {
-        "signal": 0.05,
-        "contact_found": 0.12,
-        "gmail_drafted": 0.18,
-        "sent": 0.22,
-        "call_booked": 0.45,
-        "proposal_sow": 0.60,
+        "signal": 0.0,
+        "contact_found": 0.0,
+        "gmail_drafted": 0.0,
+        "sent": empirical_sent_p,
+        "call_booked": 0.30,
+        "proposal_sow": 0.50,
         "won": 1.0,
     }
-    crm_pipeline_items: list[dict[str, Any]] = []
+    crm_by_org: dict[str, dict[str, Any]] = {}
     warm_replies = 0
     verified_contacts = 0
+    hr_redirects_excluded = 0
     for o in opps:
-        if (o.get("contact_email") or "").strip():
+        em_low = str(o.get("contact_email") or "").strip().lower()
+        title_low = str(o.get("title") or "").lower()
+        summ_low = str(o.get("summary") or "").lower()
+        org_raw = str(o.get("org") or "Direct").strip()
+        org_low = org_raw.lower()
+        # Exclude self-dispatches, Mercor, OOO auto-replies, and polite HR/internship redirects from pipeline valuation
+        if (
+            em_low == "swapnilsingh.ph@gmail.com"
+            or "mercor" in f"{org_low} {title_low} {em_low}"
+            or any(p in title_low for p in ("periastra 09:00", "periastra 14:00", "periastra 19:00", "periastra live freelance", "periastra executive dispatch"))
+        ):
+            continue
+        if any(m in summ_low for m in HR_OR_OOO_REJECTION_MARKERS):
+            hr_redirects_excluded += 1
+            continue
+        if em_low:
             verified_contacts += 1
-        base_p = stage_prob.get(str(o.get("crm_stage") or "signal"), 0.08)
+        # Avoid double-counting clients already producing active revenue in finance_projects (e.g. micro1, singularity)
+        org_alnum = re.sub(r"[^a-z0-9]+", "", org_low)
+        if any(tok in org_alnum or tok in em_low for tok in ("micro1", "singularity")):
+            continue
+        stage = str(o.get("crm_stage") or "signal")
+        base_p = stage_prob.get(stage, 0.0)
+        generic_hr = em_low.startswith(("careers@", "jobs@", "recruiting@", "talent@", "hiring@", "info@"))
         if o.get("source") in ("Gmail:Reply", "Gmail:Alert"):
             warm_replies += 1
-            base_p = max(base_p, reply_conv)
-        elif (o.get("contact_email") or "").strip():
-            base_p = max(base_p, reply_conv * 0.55)
-        val_usd = round(float(o.get("est_value_eur") or 6000.0) / fx, 2)
-        crm_pipeline_items.append(
-            {
-                "id": o["id"],
-                "org": o["org"] or "Direct",
-                "title": o["title"],
-                "stage": o.get("crm_stage") or "signal",
-                "value_usd": val_usd,
-                "probability": round(min(0.95, base_p), 2),
-                "expected_usd": round(val_usd * min(0.95, base_p), 2),
-            }
-        )
+            base_p = max(base_p, min(0.25, reply_conv))
+        elif stage == "sent" and generic_hr:
+            base_p = 0.003  # Generic careers@ cold send is realistically ~0.3%
+        val_usd = round(float(o.get("est_value_eur") or 3500.0) / fx, 2)
+        item = {
+            "id": o["id"],
+            "org": org_raw or "Direct",
+            "title": o["title"],
+            "stage": stage,
+            "value_usd": val_usd,
+            "probability": round(min(0.95, base_p), 3),
+            "expected_usd": round(val_usd * min(0.95, base_p), 2),
+        }
+        # Only include opportunities with real >0 expected value (sent, replied, booked, or SOW) in weighted funnel
+        if item["expected_usd"] <= 0.0:
+            continue
+        dedup_key = f"fl_{o['id']}" if org_low.startswith("freelancer.com") else (org_alnum or f"id_{o['id']}")
+        prev = crm_by_org.get(dedup_key)
+        if prev is None or item["expected_usd"] > prev["expected_usd"]:
+            crm_by_org[dedup_key] = item
+    crm_pipeline_items = list(crm_by_org.values())
 
-    # 1. 12-Month Rolling Projection (Dec 2026 -> Nov 2027)
+    # 1. 12-Month Honest Rolling Projection (Dec 2026 -> Nov 2027)
     months = _month_sequence("2026-12", 12)
     payouts_by_month: dict[str, tuple[float, float]] = {}
+    micro1_confirmed_dec_usd = 0.0
+    payouts_by_project: dict[str, float] = {}
     for p in payouts:
         mk = str(p["month_key"])
         g, f = payouts_by_month.get(mk, (0.0, 0.0))
         payouts_by_month[mk] = (g + float(p["gross_usd"]), f + float(p["fee_usd"]))
+        slug_p = str(p.get("project_slug") or "other")
+        payouts_by_project[slug_p] = payouts_by_project.get(slug_p, 0.0) + float(p["gross_usd"])
+        if mk == months[0] and slug_p == "micro1-physics-tasks":
+            micro1_confirmed_dec_usd += float(p["gross_usd"])
 
-    # Compute Singularity remaining milestones (total - already paid) spread over Dec 2026 (remaining) & Jan 2027
+    # Compute Singularity remaining milestones (total - already paid) spread over Dec 2026 & Jan 2027
     sing_proj = next((p for p in projects if p["slug"] == "singularity-inc-cyclic" and p["status"] == "active"), None)
     sing_rem_usd = max(0.0, float(sing_proj["total_contract_usd"]) - float(sing_proj["paid_usd"])) if sing_proj else 0.0
 
-    # Pending non-dropped platform projects (e.g., Upwork Margarita Q., OpenTrain, Outlier)
-    pending_proj_expected_usd = sum(
-        float(p["total_contract_usd"]) * float(p["probability"])
-        for p in projects
-        if p["status"] == "pending"
+    # Pending non-dropped platform interviews (Upwork IDI051, OpenTrain, Outlier)
+    pending_proj_expected_usd = round(
+        sum(float(p["total_contract_usd"]) * float(p["probability"]) for p in projects if p["status"] == "pending"),
+        2,
     )
-    crm_expected_usd = sum(x["expected_usd"] for x in crm_pipeline_items)
+    crm_expected_usd = round(sum(x["expected_usd"] for x in crm_pipeline_items), 2)
     total_weighted_pipeline_usd = round(pending_proj_expected_usd + crm_expected_usd, 2)
 
+    duty_cycle = max(0.20, min(1.0, float(cfg.get("platform_duty_cycle", 0.65))))
     monthly_rows: list[dict[str, Any]] = []
     cum_gross_usd = 0.0
     cum_net_usd = 0.0
     cum_net_eur = 0.0
     cum_savings_eur = 0.0
 
-    # Compounding monthly skill & authority growth factor (modest realistic monthly ramp)
-    monthly_skill_ramp = 1.0 + max(0.0, (skill_mult - 0.85) * 0.045)
-
     for idx, ym in enumerate(months):
         confirmed_usd, confirmed_fee_usd = payouts_by_month.get(ym, (0.0, 0.0))
 
-        # Active contracted milestones + recurring micro1 tasks
+        # Active contracted milestones + duty-cycled recurring micro1 tasks (no Dec double-counting!)
         active_usd = 0.0
         active_fee_usd = 0.0
-        # Singularity remaining milestones: 40% late Dec, 60% Jan 2027
         if idx == 0 and sing_rem_usd > 0:
-            s_part = sing_rem_usd * 0.40
+            s_part = sing_rem_usd * 0.35
             active_usd += s_part
             active_fee_usd += s_part * (float(sing_proj["fee_pct"]) / 100.0)
         elif idx == 1 and sing_rem_usd > 0:
-            s_part = sing_rem_usd * 0.60
+            s_part = sing_rem_usd * 0.65
             active_usd += s_part
             active_fee_usd += s_part * (float(sing_proj["fee_pct"]) / 100.0)
 
-        # Other user-added active milestone projects
         for pr in projects:
             if pr["status"] == "active" and pr["slug"] not in ("singularity-inc-cyclic", "micro1-physics-tasks"):
                 if pr["start_month"] <= ym <= pr["end_month"]:
-                    span = max(1, len(_month_sequence(pr["start_month"], 12)))
-                    # Spread remaining evenly over 3 months default
                     rem = max(0.0, float(pr["total_contract_usd"]) - float(pr["paid_usd"]))
                     share = rem / 3.0 if idx < 3 else 0.0
-                    active_usd += share + float(pr["weekly_runrate_usd"]) * 4.0
-                    active_fee_usd += (share + float(pr["weekly_runrate_usd"]) * 4.0) * (float(pr["fee_pct"]) / 100.0)
+                    active_usd += share + float(pr["weekly_runrate_usd"]) * 4.0 * duty_cycle
+                    active_fee_usd += (share + float(pr["weekly_runrate_usd"]) * 4.0 * duty_cycle) * (float(pr["fee_pct"]) / 100.0)
 
-        # micro1 recurring tasks: in Dec 2026 (2 weeks remaining -> 2 weeks * tasks/wk), Jan-Nov -> 4 weeks * tasks/wk
         micro_proj = next((p for p in projects if p["slug"] == "micro1-physics-tasks" and p["status"] == "active"), None)
         if micro_proj:
-            wks = 2.0 if idx == 0 else 4.0
-            # Respect weekly hours cap (approx 4h per micro1 task)
             eff_tpw = min(micro1_tpw, max(0.0, weekly_hrs / 4.5))
-            active_usd += wks * eff_tpw * micro1_rate
+            wk_val = eff_tpw * micro1_rate
+            if idx == 0:
+                # Dec: subtract already-confirmed micro1 cash so we NEVER double-count tasks already approved!
+                dec_remaining = max(0.0, (2.0 * wk_val * duty_cycle) - micro1_confirmed_dec_usd)
+                active_usd += dec_remaining
+            else:
+                active_usd += 4.0 * wk_val * duty_cycle
 
-        # Probability-weighted pending pipeline (Upwork + Direct PoVs + growing inbound from authority posts)
-        if idx == 0:
-            pipe_usd = 0.0  # Dec stays strictly conservative (real confirmed + active milestones/micro1 only!)
+        # Spread current weighted pipeline ONCE across Jan-Jun only (NEVER double-count in Months 7-11!)
+        if 1 <= idx <= 6:
+            pipe_usd = total_weighted_pipeline_usd / 6.0
         else:
-            # Spread current weighted pipeline across Jan-Jun, then grow organically with skill & reply velocity
-            base_pipe_m = (total_weighted_pipeline_usd / 6.0) if idx <= 6 else (total_weighted_pipeline_usd / 5.5)
-            pipe_usd = base_pipe_m * (monthly_skill_ramp ** (idx - 1))
-        pipe_fee_usd = pipe_usd * 0.03  # blended fee (0% direct B2B, 10% Upwork)
+            pipe_usd = 0.0
+        pipe_fee_usd = pipe_usd * 0.04
 
         gross_usd = round(confirmed_usd + active_usd + pipe_usd, 2)
         fees_usd = round(confirmed_fee_usd + active_fee_usd + pipe_fee_usd, 2)
         gross_eur = round(gross_usd * fx, 2)
         fees_eur = round(fees_usd * fx, 2)
 
-        # Apply Italian tax science on annualized projection check
         tax_calc = compute_italy_net_tax(gross_eur, fees_eur, cfg)
         net_eur = tax_calc["net_eur"]
         net_usd = round(net_eur / fx, 2)
@@ -766,23 +825,16 @@ def build_finance_snapshot(ops_dir: pathlib.Path, overrides: dict[str, Any] | No
     yr1_net_eur = yr1_tax_full["net_eur"]
     yr1_net_usd = round(yr1_net_eur / fx, 2)
 
-    # 2. REAL 5-YEAR QUANTITATIVE STOCHASTIC ENGINE (1,000-Path GBM + Poisson Deal-Jump Monte Carlo)
-    # Skill & Reply Signal Index: dynamically coupled to live portfolio & Gmail engagement
-    skill_signal = min(1.85, max(0.70, skill_mult * (1.0 + 0.04 * min(warm_replies, 5) + 0.02 * min(verified_contacts, 8))))
-    conv_signal = max(0.60, min(1.65, reply_conv / 0.25))
+    # 2. CONSERVATIVE 5-YEAR STOCHASTIC ENGINE (1,000-Path Empirical Solo-to-Studio Forecast)
+    skill_signal = min(1.35, max(0.75, skill_mult * (1.0 + 0.03 * min(warm_replies, 4))))
+    conv_signal = max(0.65, min(1.35, reply_conv / 0.20))
 
-    # Realistic 5-year stage drifts & volatilities (anchored on Year-1 actual run-rate!)
-    # Y1: 2027 (Solo 20h/wk student-permit cap + PoV wedges)
-    # Y2: 2028 (Full-time post-grad capacity expansion + €6k-€12k/mo multiphysics retainers)
-    # Y3: 2029 (Productized Periastra Guard / RLVR Pro annual licenses + advisory)
-    # Y4: 2030 (Multi-enterprise European/US physical-AI verification ARR)
-    # Y5: 2031 (Category-defining industrial runtime & certification scaling)
     years = [2027, 2028, 2029, 2030, 2031]
-    base_drifts = [0.0, 0.58, 0.62, 0.52, 0.44]  # log-growth drift before skill/reply scaling
-    vols = [0.14, 0.26, 0.30, 0.28, 0.25]
-    jump_probs = [0.10, 0.22, 0.30, 0.35, 0.38]  # probability of landing a flagship enterprise contract jump
-    jump_sizes = [0.18, 0.32, 0.42, 0.45, 0.45]
-    recurring_share = [0.25, 0.48, 0.66, 0.78, 0.85]  # recurring retainer/SaaS ARR fraction
+    base_drifts = [0.0, 0.28, 0.30, 0.26, 0.22]  # realistic solo -> boutique studio drifts (no 98% CAGR fantasy)
+    vols = [0.18, 0.24, 0.26, 0.24, 0.22]
+    jump_probs = [0.05, 0.14, 0.20, 0.24, 0.25]
+    jump_sizes = [0.12, 0.22, 0.28, 0.30, 0.30]
+    recurring_share = [0.20, 0.40, 0.58, 0.70, 0.78]
 
     rng = random.Random(20261215)
     n_paths = 1000
@@ -791,20 +843,19 @@ def build_finance_snapshot(ops_dir: pathlib.Path, overrides: dict[str, Any] | No
     cum_net_paths: list[list[float]] = [[] for _ in range(5)]
     npv_paths: list[float] = []
 
-    y1_anchor_usd = max(18000.0, yr1_gross_usd)
+    y1_anchor_usd = max(12000.0, yr1_gross_usd)
     for _ in range(n_paths):
         rev_usd = y1_anchor_usd * math.exp((-0.5 * (vols[0] ** 2)) + vols[0] * rng.gauss(0.0, 1.0))
         c_net_usd = 0.0
         npv_usd = 0.0
         for yi in range(5):
             if yi > 0:
-                mu = base_drifts[yi] * (0.65 + 0.35 * skill_signal) * (0.75 + 0.25 * conv_signal)
-                # Logistic ceiling brake near $2.5M solo/boutique-team scale unless jumping
-                cap_brake = max(0.25, 1.0 - (rev_usd / 3_500_000.0))
+                mu = base_drifts[yi] * (0.70 + 0.30 * skill_signal) * (0.80 + 0.20 * conv_signal)
+                cap_brake = max(0.25, 1.0 - (rev_usd / 1_500_000.0))
                 mu_eff = mu * cap_brake
                 sig = vols[yi]
                 shock = rng.gauss(0.0, 1.0)
-                jump = jump_sizes[yi] if rng.random() < (jump_probs[yi] * min(1.3, conv_signal)) else 0.0
+                jump = jump_sizes[yi] if rng.random() < (jump_probs[yi] * min(1.2, conv_signal)) else 0.0
                 rev_usd = rev_usd * math.exp((mu_eff - 0.5 * sig * sig) + sig * shock + jump)
 
             rev_eur = rev_usd * fx
@@ -824,11 +875,11 @@ def build_finance_snapshot(ops_dir: pathlib.Path, overrides: dict[str, Any] | No
 
     five_year_rows: list[dict[str, Any]] = []
     phase_labels = [
-        "Y1 · Solo Consulting + PoV Wedges",
-        "Y2 · Full Capacity + Retainers",
-        "Y3 · Periastra Guard/RLVR Licenses",
-        "Y4 · Enterprise Verification ARR",
-        "Y5 · Deep-Tech Platform Scale",
+        "Y1 · Fast Cash Floor (Evals + Paid Sprints)",
+        "Y2 · Multi-Client Consulting + RLVR Suites",
+        "Y3 · Periastra RLVR / Guard Licenses",
+        "Y4 · Productized Verification ARR",
+        "Y5 · Boutique Deep-Tech Studio",
     ]
     for yi, yr in enumerate(years):
         p50_gross = _pct(gross_paths[yi], 0.50)
@@ -868,30 +919,80 @@ def build_finance_snapshot(ops_dir: pathlib.Path, overrides: dict[str, Any] | No
     npv_p50_usd = _pct(npv_paths, 0.50)
     npv_p10_usd = _pct(npv_paths, 0.10)
     npv_p90_usd = _pct(npv_paths, 0.90)
-    implied_y5_ev_usd = round(five_year_rows[-1]["recurring_arr_usd"] * 6.0, 2)  # Conservative 6x Deep-Tech ARR multiple
+    implied_y5_ev_usd = round(five_year_rows[-1]["recurring_arr_usd"] * 4.0, 2)
 
-    # Revenue mix breakdown for donut chart
+    # 3. HONEST 4-BUCKET CASH REALITY & 90-DAY BEAR / BASE / BULL
     dec_confirmed_usd = monthly_rows[0]["confirmed_usd"]
     dec_projected_usd = monthly_rows[0]["gross_usd"]
     dec_net_usd = monthly_rows[0]["net_usd"]
     total_confirmed_all_usd = round(sum(float(p["gross_usd"]) for p in payouts), 2)
     forfettario_pct = round(min(150.0, (yr1_gross_eur / 85000.0) * 100.0), 1)
 
+    top_plat_usd = max(payouts_by_project.values()) if payouts_by_project else 0.0
+    top_plat_slug = max(payouts_by_project, key=payouts_by_project.get) if payouts_by_project else "none"
+    single_platform_conc_pct = round((top_plat_usd / total_confirmed_all_usd) * 100.0, 1) if total_confirmed_all_usd > 0 else 0.0
+
+    # 90-day gross (Dec + Jan + Feb)
+    forecast_90d_base_usd = round(sum(m["gross_usd"] for m in monthly_rows[:3]), 2)
+    # Bear stress test: what if micro1 pauses tomorrow? Only confirmed + 85% signed backlog + 30% pending interviews
+    forecast_90d_bear_usd = round(total_confirmed_all_usd + sing_rem_usd * 0.85 + pending_proj_expected_usd * 0.30, 2)
+    # Bull case: micro1 at 90% duty-cycle + 2 pending interviews close + 1 paid $3.5k sprint
+    micro_90d_bull = (10.0 * min(micro1_tpw, max(0.0, weekly_hrs / 4.5)) * micro1_rate * 0.90) if micro_proj else 0.0
+    forecast_90d_bull_usd = round(max(forecast_90d_base_usd * 1.25, sing_rem_usd + micro_90d_bull + pending_proj_expected_usd * 1.5 + 3500.0), 2)
+
+    # Realized effective hourly rate (from ops/hours.json if hours logged)
+    realized_hourly_usd = None
+    try:
+        hrs_path = ops_dir / "hours.json"
+        if hrs_path.exists():
+            h_entries = json.loads(hrs_path.read_text(encoding="utf-8"))
+            tot_h = sum(float(e.get("hours") or 0.0) for e in (h_entries if isinstance(h_entries, list) else []))
+            if tot_h >= 1.0:
+                realized_hourly_usd = round(total_confirmed_all_usd / tot_h, 2)
+    except Exception:
+        pass
+
+    buckets = {
+        "bucket_1_confirmed_cash_usd": total_confirmed_all_usd,
+        "bucket_2_signed_backlog_usd": round(sing_rem_usd, 2),
+        "bucket_3_active_platforms_and_interviews_90d_usd": round(max(0.0, forecast_90d_base_usd - total_confirmed_all_usd - sing_rem_usd), 2),
+        "bucket_4_empirical_outbound_funnel_usd": crm_expected_usd,
+        "forecast_90d_bear_usd": forecast_90d_bear_usd,
+        "forecast_90d_base_usd": forecast_90d_base_usd,
+        "forecast_90d_bull_usd": forecast_90d_bull_usd,
+        "platform_duty_cycle_pct": int(round(duty_cycle * 100)),
+        "single_platform_concentration_pct": single_platform_conc_pct,
+        "top_revenue_source": top_plat_slug,
+        "realized_hourly_usd": realized_hourly_usd,
+        "empirical_sent_count": sent_count,
+        "empirical_won_count": won_count,
+        "empirical_sent_win_rate_pct": round(empirical_sent_p * 100.0, 2),
+        "hr_redirects_excluded": hr_redirects_excluded,
+    }
+
     mix = [
-        {"label": "micro1 Recurring Tasks", "usd": round(sum(m["active_runrate_usd"] for m in monthly_rows) - sing_rem_usd, 2), "color": "#ebb568"},
-        {"label": "Singularity Milestones", "usd": round(sing_rem_usd + (float(sing_proj["paid_usd"]) if sing_proj else 0.0), 2), "color": "#54ba91"},
-        {"label": "Pending Email/CRM Pipeline", "usd": round(sum(m["weighted_pipeline_usd"] for m in monthly_rows), 2), "color": "#e06d5b"},
+        {"label": "Engine 1: Recurring AI Eval Platforms (Duty-Cycled)", "usd": round(max(0.0, sum(m["active_runrate_usd"] for m in monthly_rows) - sing_rem_usd), 2), "color": "#ebb568"},
+        {"label": "Engine 2: Active Contracts & Interviews", "usd": round(sing_rem_usd + (float(sing_proj["paid_usd"]) if sing_proj else 0.0) + pending_proj_expected_usd, 2), "color": "#54ba91"},
+        {"label": "Engine 3: Sent Outbound Funnel (Empirical)", "usd": round(crm_expected_usd, 2), "color": "#e06d5b"},
     ]
 
     return {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "settings": cfg,
+        "buckets": buckets,
         "summary": {
             "total_confirmed_usd": total_confirmed_all_usd,
             "total_confirmed_eur": round(total_confirmed_all_usd * fx, 2),
             "dec_confirmed_usd": dec_confirmed_usd,
             "dec_projected_gross_usd": dec_projected_usd,
             "dec_projected_net_usd": dec_net_usd,
+            "signed_backlog_usd": round(sing_rem_usd, 2),
+            "forecast_90d_bear_usd": forecast_90d_bear_usd,
+            "forecast_90d_base_usd": forecast_90d_base_usd,
+            "forecast_90d_bull_usd": forecast_90d_bull_usd,
+            "single_platform_concentration_pct": single_platform_conc_pct,
+            "realized_hourly_usd": realized_hourly_usd,
+            "hr_redirects_excluded": hr_redirects_excluded,
             "yr1_gross_usd": yr1_gross_usd,
             "yr1_gross_eur": yr1_gross_eur,
             "yr1_net_usd": yr1_net_usd,
@@ -923,30 +1024,33 @@ def build_finance_snapshot(ops_dir: pathlib.Path, overrides: dict[str, Any] | No
 
 
 def ask_llm_cfo_review(ops_dir: pathlib.Path) -> dict[str, Any]:
-    """Use configured live free LLM (Groq/Gemini/OpenRouter) as a Quantitative CFO reviewing live earnings & projections."""
+    """Use configured live free LLM as a Quantitative Revenue-First CFO auditing real cash & concentration risk."""
     snap = build_finance_snapshot(ops_dir)
     s = snap["summary"]
+    b = snap["buckets"]
     projs = "\n".join(
         f"- {p['name']} [{p['status']}]: contract=${p['total_contract_usd']}, paid=${p['paid_usd']}, weekly=${p['weekly_runrate_usd']}, prob={int(p['probability']*100)}%, fee={p['fee_pct']}%"
         for p in snap["projects"]
     )
     prompt = (
-        f"Live Earnings & 5-Year Quantitative Finance Snapshot for Swapnil Kumar Singh (Florence, Italy):\n"
-        f"- Confirmed Earned/Approved Dec 2026: ${s['dec_confirmed_usd']:,.2f} (projected Dec gross ${s['dec_projected_gross_usd']:,.2f}, net ${s['dec_projected_net_usd']:,.2f})\n"
-        f"- Year-1 Projected Gross: ${s['yr1_gross_usd']:,.0f} (€{s['yr1_gross_eur']:,.0f}) | Net Take-Home (Italy {s['yr1_tax_breakdown']['regime']}): €{s['yr1_net_eur']:,.0f} ({s['forfettario_cap_pct']}% of €85k cap)\n"
-        f"- Live Weighted Email/CRM Pipeline: ${s['weighted_pipeline_usd']:,.0f} ({s['warm_gmail_replies']} warm replies, {s['verified_contacts']} MX-verified contacts)\n"
-        f"- 5-Year Monte Carlo (1,000 paths): Cumulative Net P50=${s['five_yr_cum_net_p50_usd']:,.0f} (P10=${s['five_yr_cum_net_p10_usd']:,.0f} .. P90=${s['five_yr_cum_net_p90_usd']:,.0f}), CAGR={s['cagr_5yr_pct']}%, NPV(10%)=${s['npv_p50_usd']:,.0f}, Implied Y5 EV=${s['implied_y5_ev_usd']:,.0f}\n"
-        f"Projects:\n{projs}\n\n"
-        "Act as a sharp quantitative CFO & deep-tech advisor. Give 4 concise, high-impact plain-text bullets:\n"
-        "1. Immediate cash-flow / fee leak fix (e.g., PayPal 5.55% fee vs Wise/SEPA).\n"
-        "2. Highest-ROI action this week to lift Jan 2027 net income.\n"
-        "3. Italy Regime Forfettario (€85k) & 20h/wk student-permit optimization move.\n"
-        "4. Single biggest lever to push the 5-year trajectory from P50 to P90."
+        f"HONEST 4-BUCKET CASH REALITY FOR SWAPNIL KUMAR SINGH (Focus: Generate Real Cash First — Zero Hype Projections):\n"
+        f"- Bucket 1 (Confirmed Cash Collected): ${b['bucket_1_confirmed_cash_usd']:,.2f} (Top source: {b['top_revenue_source']} = {b['single_platform_concentration_pct']}% concentration)\n"
+        f"- Bucket 2 (Signed Contract Backlog): ${b['bucket_2_signed_backlog_usd']:,.2f}\n"
+        f"- Bucket 3 (90-Day Duty-Cycled Platforms & Real Interviews): ${b['bucket_3_active_platforms_and_interviews_90d_usd']:,.2f} ({b['platform_duty_cycle_pct']}% duty cycle)\n"
+        f"- Bucket 4 (Sent Empirical Outbound Funnel): ${b['bucket_4_empirical_outbound_funnel_usd']:,.2f} ({b['empirical_sent_count']} sent, {b['hr_redirects_excluded']} HR/OOO brush-offs excluded)\n"
+        f"- 90-Day Cash Range: Bear (if micro1 pauses)=${b['forecast_90d_bear_usd']:,.0f} | Base=${b['forecast_90d_base_usd']:,.0f} | Bull=${b['forecast_90d_bull_usd']:,.0f}\n"
+        f"- Realistic Year-1 Gross: ${s['yr1_gross_usd']:,.0f} (EUR {s['yr1_gross_eur']:,.0f})\n"
+        f"Active & Pending Accounts:\n{projs}\n\n"
+        "Give 4 ruthless, concrete revenue-first bullets (NO premature visa/tax lectures — focus strictly on turning skills into $3k-$6k/mo real cash):\n"
+        "1. Immediate cash-in-hand action this week (closing Singularity Stage 2 + Upwork IDI051 + maximizing paid tasks).\n"
+        "2. How to cut single-platform concentration risk below 50% (stacking OpenTrain/Outlier/Alignerr/Surge/Kolabtree).\n"
+        "3. Payment fee leak fix (5.55% PayPal -> Wise/SEPA).\n"
+        "4. Highest-ROI non-linear upside play (periastra-rlvr public LLM benchmark -> inbound private holdout licenses)."
     )
     res = periastra_llm.generate_text(
         ops_dir,
         "cfo-finance-advisor",
-        "You are a quantitative deep-tech CFO advising a computational physicist in Florence, Italy. Plain text only, concrete numbers, zero fluff, zero LaTeX, zero exclamation marks.",
+        "You are a ruthless, honest revenue-first CFO advising a solo computational physicist. Plain text only, concrete numbers, zero fluff, zero LaTeX, zero exclamation marks.",
         prompt,
         max_tokens=420,
         enforce_style_gate=False,

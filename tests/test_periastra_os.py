@@ -453,7 +453,9 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
                 {"id": opp["id"], "crm_stage": "proposal_sow", "est_value_eur": 18000},
             )
             self.assertEqual(c_u, 200)
-            self.assertEqual(r_u["state"]["scoreboard"]["pipeline_eur"], 18000)
+            # Honest weighted pipeline_eur reflects 50% proposal_sow probability (+ signed backlog/interviews), never raw unweighted fantasy
+            self.assertGreater(r_u["state"]["scoreboard"]["pipeline_eur"], 9000)
+            self.assertLess(r_u["state"]["scoreboard"]["pipeline_eur"], 18000)
 
             # Test /api/gmail-draft (mocked to avoid touching live Gmail during unit test)
             fake_draft = {
@@ -827,6 +829,381 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             # Confirm warm sent URL helper builds clean URL
             url_check = periastra_gmail.build_gmail_web_compose_url("a@b.com", "Test Subject", "Body line")
             self.assertIn("to=a%40b.com", url_check)
+
+    def test_robustness_guards_app_password_noise_finance_and_net_diag(self):
+        import ops_workflow
+        import periastra_finance
+        import periastra_gmail
+        import periastra_radars
+        import periastra_workforce
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+
+            # 1. Invalid 13-char password rejected before saving or authenticating
+            self.assertFalse(periastra_gmail.is_valid_app_password("not16chars!@#"))
+            self.assertTrue(periastra_gmail.is_valid_app_password("abcd efgh ijkl mnop"))
+            c_bad, r_bad = periastra_os.dispatch_api_post(
+                ops_dir, "/api/gmail-connect", {"address": "swapnilsingh.ph@gmail.com", "app_password": "short_pw_123!"}
+            )
+            self.assertEqual(c_bad, 400)
+            self.assertIn("16 alphanumeric", r_bad["error"])
+
+            # 2. Self-dispatches and Mercor never classified as client replies or ingested
+            self.assertEqual(
+                periastra_workforce._classify_email(
+                    {"from": "Swapnil Singh <swapnilsingh.ph@gmail.com>", "subject": "Periastra 09:00 Dispatch — Wave 1 Freelance & Contractor Gigs", "snippet": ""}
+                ),
+                "noise_or_promo",
+            )
+            self.assertEqual(
+                periastra_workforce._classify_email(
+                    {"from": "Mercor Team <hello@mercor.com>", "subject": "New contract role", "snippet": ""}
+                ),
+                "noise_or_promo",
+            )
+            self.assertIsNone(
+                ops_workflow.ingest_opportunity_if_new(
+                    ops_dir, "Gmail:Reply", "Periastra 14:00 Dispatch — Wave 2", "Self email", org="Gmail", contact_email="swapnilsingh.ph@gmail.com", min_score=10
+                )
+            )
+            self.assertIsNone(
+                ops_workflow.ingest_opportunity_if_new(
+                    ops_dir, "Greenhouse:nebius", "Senior Product Manager - Inference Platform", "PM role remote Europe", org="Nebius", url="https://nebius.example/pm", min_score=10
+                )
+            )
+            self.assertFalse(periastra_radars._is_remote_or_eu_eligible("Asia Only", "Remote AI Engineer (India)", is_remote_flag=False))
+
+            # 3. Finance deduplicates multiple SENT roles at the same org and excludes micro1/singularity double-counting
+            sent_ids = []
+            for idx in range(4):
+                o_b = ops_workflow.add_opportunity(
+                    ops_dir, "Ashby:baseten", f"Post-Training Researcher #{idx}", "Remote RLVR physics role", org="Baseten", url=f"https://baseten.example/{idx}", contact_email="lead@baseten.co", est_value_eur=8500
+                )
+                sent_ids.append(o_b["id"])
+            o_m = ops_workflow.add_opportunity(
+                ops_dir, "Himalayas:Contractor", "Physics Expert [Contractor]", "micro1 remote contractor", org="micro1", url="https://micro1.example/1", contact_email="careers@micro1.ai", est_value_eur=4800
+            )
+            sent_ids.append(o_m["id"])
+            c_upd = ops_workflow.init_db(ops_dir)
+            c_upd.executemany("UPDATE opportunities SET crm_stage = 'sent' WHERE id = ?", [(i,) for i in sent_ids])
+            c_upd.commit()
+            c_upd.close()
+            fin = periastra_finance.build_finance_snapshot(ops_dir)
+            orgs = [x["org"] for x in fin["crm_pipeline"]]
+            self.assertEqual(orgs.count("Baseten"), 1)
+            self.assertNotIn("micro1", orgs)
+
+            # 4. Network diagnostic tracker flags blocked networks accurately
+            periastra_radars._reset_net_diag()
+            periastra_radars._record_net(False, "HTTP 403 (sandbox)")
+            periastra_radars._record_net(False, "getaddrinfo failed")
+            diag = periastra_radars._snapshot_net_diag()
+            self.assertTrue(diag["network_blocked"])
+            self.assertEqual(diag["failed"], 2)
+
+    def test_six_real_cloud_agents_notifications_and_repo_export(self):
+        import export_cloud_repo
+        import ops_workflow
+        import periastra_cloud_agents
+        import periastra_cloud_runner
+        import periastra_notify
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp) / "ops"
+            export_dir = pathlib.Path(tmp) / "exported_cloud_repo"
+            periastra_os.bootstrap_skilltree(ops_dir)
+            # Plant a dummy secrets file to prove export_private_cloud_repo NEVER copies secrets
+            (ops_dir / "secrets.json").write_text('{"GEMINI_API_KEY": "secret-do-not-export"}\n', encoding="utf-8")
+
+            opp = ops_workflow.add_opportunity(
+                ops_dir,
+                "Ashby:proxima-fusion",
+                "Senior Computational Physicist, Stellarator Optimization",
+                "Proxima Fusion stellarator MHD optimization remote EU role.",
+                org="Proxima Fusion",
+                url="https://jobs.ashbyhq.com/proxima-fusion/test-1",
+                contact_email="amerlo@proximafusion.com",
+                est_value_eur=12000,
+            )
+
+            # 1. Technical teardown + adversarial critic checks
+            td = periastra_cloud_agents.execute_cloud_tool(
+                ops_dir,
+                "save_technical_teardown",
+                {
+                    "opp_id": opp["id"],
+                    "bottleneck": "Solenoidal current constraint drift in coil optimization surrogates.",
+                    "matched_proof_url": "https://www.swapnilsingh.co.in/lawbench.html",
+                    "measured_receipt": "max discrete divergence 9.77e-15",
+                    "scoping_questions": ["Which equilibrium code generates your training equilibria?"],
+                },
+                allow_network=False,
+            )
+            self.assertTrue(td["ok"])
+            self.assertTrue(pathlib.Path(td["teardown_path"]).exists())
+
+            bad_crit = periastra_cloud_agents.execute_cloud_tool(
+                ops_dir,
+                "adversarial_critic_check",
+                {
+                    "opp_id": opp["id"],
+                    "subject": "Application",
+                    "body": "Hello, I am writing to apply for your job posting and can work 40 hours per week on it.",
+                },
+                allow_network=False,
+            )
+            self.assertFalse(bad_crit["ok"])
+            self.assertLess(bad_crit["score"], 8)
+
+            good_crit = periastra_cloud_agents.execute_cloud_tool(
+                ops_dir,
+                "adversarial_critic_check",
+                {
+                    "opp_id": opp["id"],
+                    "subject": "Solenoidal coil surrogate divergence — technical note",
+                    "body": (
+                        "Hi Andrea, reviewing your stellarator coil surrogate work, standard unconstrained neural operators accumulate magnetic divergence across iterations. "
+                        "In Periastra Guard (https://www.swapnilsingh.co.in/lawbench.html), our double-precision curl projection enforces 9.77e-15 max discrete divergence across 646 FVM runs. "
+                        "Happy to scope a 2-week feasibility sprint under mutual NDA within 15 hours per week from Florence (CET). Would a 15-minute technical call Tuesday work?"
+                    ),
+                },
+                allow_network=False,
+            )
+            self.assertTrue(good_crit["ok"])
+            self.assertGreaterEqual(good_crit["score"], 8)
+
+            # 2. Full 6-agent pipeline via /api/run-six-agents and cloud runner
+            c_six, r_six = periastra_os.dispatch_api_post(
+                ops_dir, "/api/run-six-agents", {"wave": "1", "top_n": 1, "allow_network": False}
+            )
+            self.assertEqual(c_six, 200)
+            self.assertEqual(r_six["result"]["agents_run"], 6)
+            self.assertTrue(pathlib.Path(r_six["result"]["brief_path"]).exists())
+
+            cyc = periastra_cloud_runner.run_cloud_cycle(ops_dir, wave="1", top_n=1, allow_network=False, notify=False)
+            self.assertTrue(cyc["ok"])
+            self.assertEqual(cyc["six_agents"]["agents_run"], 6)
+
+            # 3. Telegram HTML formatter & chunking
+            tg_html = periastra_notify._markdown_to_telegram_html("## Top Lead\n- **[82/100]** [Apply](https://example.com)")
+            self.assertIn('<a href="https://example.com">Apply</a>', tg_html)
+            self.assertIn("<b>Top Lead</b>", tg_html)
+            self.assertGreaterEqual(len(periastra_notify._split_chunks("line\n" * 1000, max_len=500)), 2)
+
+            # 4. Private GitHub Actions cloud repo export excludes secrets.json strictly
+            exp = export_cloud_repo.export_private_cloud_repo(ops_dir=ops_dir, target_dir=export_dir)
+            self.assertTrue(exp["ok"])
+            self.assertTrue(exp["secrets_excluded"])
+            self.assertFalse((export_dir / "ops" / "secrets.json").exists())
+            self.assertTrue((export_dir / ".github" / "workflows" / "periastra-cloud-agents.yml").exists())
+            self.assertTrue((export_dir / "tools" / "periastra_cloud_runner.py").exists())
+            self.assertEqual(len(exp.get("copied_engines") or []), 4)
+            self.assertTrue((export_dir / "periastra-rlvr").is_dir())
+            self.assertTrue((export_dir / "periastra-guard").is_dir())
+            self.assertTrue((export_dir / "periastra-coolops").is_dir())
+            self.assertTrue((export_dir / "periastra-adjoint-cht").is_dir())
+
+    def test_verified_knowledge_4track_matching_and_live_4_engines(self):
+        import ops_workflow
+        import periastra_agents
+        import periastra_cloud_agents
+        import periastra_knowledge
+        import periastra_radars
+
+        # 1. Every single proof URL in VERIFIED_PROOF_CATALOG exists on disk (zero 404s)
+        chk = periastra_knowledge.verify_catalog_urls()
+        self.assertTrue(chk["ok"], f"Missing proof pages: {chk['missing']}")
+        self.assertGreaterEqual(chk["count"], 15)
+
+        # 2. Exact domain-accurate proof matching across all 4 tracks
+        cases = [
+            ("Ducted Propulsor Aeroacoustics (SST k-w + FW-H)", "Wind tunnel aeroacoustics", "Greenjets", "Gmail:Alert", "/projects/bio-inspired-aeroacoustics.html"),
+            ("Plasma Edge Transport Physicist", "Stellarator optimization & MHD", "Proxima Fusion", "Ashby:proxima-fusion", "/fusion-mhd-ml.html"),
+            ("Base Labs Research Scientist - RL Environments", "Post-training RLVR verifiers", "Baseten", "Ashby:baseten", "/rlvr.html"),
+            ("Re: Co-author sought: closed cyclic cosmology (Stilling-Eversion Cycle)", "Cyclic cosmology bounce", "Singularity-Inc", "Gmail:Reply", "/projects/recollapse.html"),
+            ("Direct Liquid Cooling CDU Digital Twin", "Modbus-TCP Redfish GB200 rack", "Submer", "Ashby:submer", "/coolops.html"),
+            ("Cryogenic 18K Superconducting Cavity Thermal", "Dilution refrigerator helium Kapitza", "Bluefors", "Direct", "/quantum-cfd-ml.html"),
+        ]
+        for title, summary, org, src, expected_suffix in cases:
+            m = periastra_knowledge.match_verified_proof(title, summary, org=org, source=src)
+            self.assertTrue(
+                m["proof_url"].endswith(expected_suffix),
+                f"Expected {expected_suffix} for {org} / {title}, got {m['proof_url']}",
+            )
+
+        # 3. Strict physics/sim board filter blocks generic SaaS/grocery/Life-Sciences/Rails spam
+        self.assertFalse(periastra_radars._matches_core_physics_sim("Enrollment Outreach Coordinator", "medical sales 1099"))
+        self.assertFalse(periastra_radars._matches_core_physics_sim("AI Trainer (Life Sciences)", "biology clinical"))
+        self.assertFalse(periastra_radars._matches_core_physics_sim("Engineering Manager (Ruby on Rails)", "web app"))
+        self.assertFalse(periastra_radars._matches_core_physics_sim("Applied AI Engineer", "consent-based marketing"))
+        self.assertTrue(periastra_radars._matches_core_physics_sim("Thermal FEA/CFD Cooling Optimization", "OpenFOAM conjugate heat transfer"))
+        self.assertTrue(periastra_radars._matches_core_physics_sim("Base Labs Research Scientist - RL Environments", "GRPO verifiers"))
+
+        # 4. Live execution of ALL 4 zero-dependency Periastra physics engines emits real SHA-256 receipts
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+            for eng in ("rlvr", "guard", "coolops", "adjoint-cht"):
+                res = periastra_agents.execute_tool(ops_dir, "run_physics_micro_proof", {"engine": eng}, allow_network=False)
+                self.assertTrue(res["ok"], f"Live engine {eng} failed: {res}")
+                self.assertTrue(res.get("live_verified"), f"Engine {eng} fell back instead of live execution: {res}")
+                self.assertEqual(len(res.get("receipt_sha256") or ""), 16)
+
+            # 5. Adversarial critic blocks 404 URLs, CoolOps dishonesty, and domain cross-contamination
+            opp_fus = ops_workflow.add_opportunity(
+                ops_dir,
+                "Ashby:proxima-fusion",
+                "Plasma Edge Transport Physicist",
+                "Stellarator MHD optimization",
+                org="Proxima Fusion",
+                url="https://jobs.ashbyhq.com/proxima-fusion/crit-test",
+            )
+            cross_bad = periastra_cloud_agents.execute_cloud_tool(
+                ops_dir,
+                "adversarial_critic_check",
+                {
+                    "opp_id": opp_fus["id"],
+                    "subject": "Stellarator note",
+                    "body": "Hi Andrea, our periastra-rlvr achieved 0/950 red-team cheats at https://www.swapnilsingh.co.in/projects/periastra-rlvr.html and Periastra CoolOps works great in production. Happy to talk 15 minutes next week.",
+                },
+                allow_network=False,
+            )
+            self.assertFalse(cross_bad["ok"])
+            joined_issues = " | ".join(cross_bad["issues"]).lower()
+            self.assertIn("404", joined_issues)
+            self.assertIn("coolops", joined_issues)
+            self.assertIn("cross-contamination", joined_issues)
+
+    def test_honest_4bucket_finance_hr_filter_and_rlvr_bench(self):
+        import ops_workflow
+        import periastra_finance
+        import periastra_workforce
+        import rlvr_llm_bench
+
+        # 1. HR/internship redirects must NEVER be classified as warm client replies
+        self.assertEqual(
+            periastra_workforce._classify_email(
+                {
+                    "from": "Austin Carter <acarter@cfs.energy>",
+                    "subject": "Re: Coupled 14.1 MeV DPA",
+                    "snippet": "Hi Swapnil, I recommend that you apply for our internship using the following link: https://jobs.lever.co/cfsenergy/123",
+                }
+            ),
+            "hr_redirect",
+        )
+        self.assertEqual(
+            periastra_workforce._classify_email(
+                {
+                    "from": "Andrea Merlo <amerlo@proximafusion.com>",
+                    "subject": "Re: Solenoidal GaugeCurl-FNO",
+                    "snippet": "Hi Swapnil, Thanks for reaching out. See open roles that might be of interest for you: https://www.proximafusion.com/careers/open-positions",
+                }
+            ),
+            "hr_redirect",
+        )
+
+        # 2. Honest 4-bucket finance: unsent leads & HR redirects MUST contribute $0.00 to outbound funnel!
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+            ops_workflow.add_opportunity(
+                ops_dir,
+                "Gmail:Reply",
+                "Re: Solenoidal GaugeCurl-FNO",
+                "Thanks for reaching out. See open roles that might be of interest for you: https://www.proximafusion.com/careers/open-positions",
+                org="Proxima Fusion",
+                contact_email="amerlo@proximafusion.com",
+                est_value_eur=12000,
+            )
+            ops_workflow.add_opportunity(
+                ops_dir,
+                "Ashby:baseten",
+                "Base Labs Research Scientist - RL Environments",
+                "Unsent scraped listing.",
+                org="Baseten",
+                contact_email="careers@baseten.co",
+                est_value_eur=8500,
+            )
+            snap = periastra_finance.build_finance_snapshot(ops_dir)
+            bk = snap["buckets"]
+            self.assertEqual(bk["bucket_4_empirical_outbound_funnel_usd"], 0.0)
+            self.assertEqual(bk["hr_redirects_excluded"], 1)
+            self.assertEqual(snap["summary"]["warm_gmail_replies"], 0)
+            self.assertGreater(bk["bucket_1_confirmed_cash_usd"], 1000.0)
+            self.assertGreater(bk["bucket_2_signed_backlog_usd"], 1000.0)
+            self.assertLessEqual(bk["forecast_90d_bear_usd"], bk["forecast_90d_base_usd"])
+            self.assertLessEqual(bk["forecast_90d_base_usd"], bk["forecast_90d_bull_usd"])
+            self.assertGreater(bk["single_platform_concentration_pct"], 50.0)
+
+            # 3. Engine 3 RLVR LLM Benchmark offline sanity check emits Markdown + SHA-256 receipt
+            bench = rlvr_llm_bench.run_rlvr_llm_benchmark(ops_dir, difficulty=3, seeds=1, offline=True)
+            self.assertTrue(bench["ok"])
+            self.assertEqual(len(bench["receipt_sha256"]), 16)
+            self.assertTrue(pathlib.Path(bench["md_path"]).exists())
+            md_txt = pathlib.Path(bench["md_path"]).read_text(encoding="utf-8")
+            self.assertIn("Private Uncontaminated Holdout Suites", md_txt)
+            self.assertIn("100.0%", md_txt)
+
+    def test_ceo_morning_desk_zero_noise_and_ready_packages(self):
+        import ops_workflow
+        import periastra_ceo_desk
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+            ops_workflow.add_opportunity(
+                ops_dir,
+                "Freelancer:CFD",
+                "Thermal FEA/CFD Cooling Optimization",
+                "Need enclosure thermal CHT simulation at USD 50/hr.",
+                org="Freelancer.com Client (USD 50-50/hr)",
+                url="https://www.freelancer.com/projects/fea/Thermal-FEA-CFD-Cooling-Optimization",
+                opportunity_kind="freelance",
+                est_value_eur=1840,
+            )
+            ops_workflow.add_opportunity(
+                ops_dir,
+                "Ashby:baseten",
+                "Base Labs Research Scientist - RL Environments",
+                "Post-training RLVR verifiers.",
+                org="Baseten",
+                url="https://jobs.ashbyhq.com/baseten/1",
+                contact_email="careers@baseten.co",
+                est_value_eur=5500,
+            )
+            ops_workflow.add_opportunity(
+                ops_dir,
+                "Gmail:Reply",
+                "Re: Solenoidal GaugeCurl-FNO",
+                "Thanks for reaching out. See open roles that might be of interest for you: https://www.proximafusion.com/careers/open-positions",
+                org="Proxima Fusion",
+                contact_email="amerlo@proximafusion.com",
+                est_value_eur=12000,
+            )
+
+            desk = periastra_ceo_desk.compile_ceo_morning_desk(ops_dir, max_moves=4, allow_network=False)
+            self.assertTrue(pathlib.Path(desk["md_path"]).exists())
+            self.assertGreaterEqual(len(desk["cash_on_table"]), 2)
+            self.assertGreaterEqual(len(desk["ready_packages"]), 1)
+
+            # HR redirect (Proxima Fusion) must NEVER appear in ready packages
+            pkg_orgs = [p["org"] for p in desk["ready_packages"]]
+            self.assertNotIn("Proxima Fusion", pkg_orgs)
+
+            # Generic careers@ must NEVER appear as human_email or gmail_compose_url
+            for p in desk["ready_packages"]:
+                self.assertFalse(p["human_email"].startswith("careers@"))
+                self.assertEqual(ops_workflow.lint_text(f"{p['subject']}\n{p['ready_message']}"), [])
+                self.assertIn(ops_workflow.LOCKED_EMAIL_SIGNATURE, p["ready_message"])
+                self.assertIn("https://www.swapnilsingh.co.in/", p["ready_message"])
+
+            # Zero internal error chatter in CEO Markdown
+            md = desk["markdown"].lower()
+            self.assertNotIn("reached tool-call budget", md)
+            self.assertNotIn("truncation", md)
+            self.assertIn("real cash scoreboard", md)
 
 
 if __name__ == "__main__":

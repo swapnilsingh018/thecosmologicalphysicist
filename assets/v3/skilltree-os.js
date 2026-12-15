@@ -61,6 +61,7 @@
     let rafId = null;
     let pollTimer = null;
     let ptrX = 0, ptrY = 0;
+    let lastToastMsg = '';
     const NETWORK_AGENTS = new Set([
       'ai-rlvr-contract-scout',
       'cfd-thermal-rfp-scout',
@@ -110,8 +111,9 @@
     }
 
     function setToast(msg) {
+      lastToastMsg = String(msg || '');
       const t = root.querySelector('[data-st-toast]');
-      if (t) t.textContent = msg;
+      if (t) t.textContent = lastToastMsg;
     }
 
     function applyRunningIndicators(live) {
@@ -281,6 +283,7 @@
               <div class="st-live-bar">
                 <div class="st-live-actions">
                   <button type="button" class="st-sm-btn is-primary" data-live-daily-refresh title="Prune reviewed/deleted/stale leads, discover fresh opportunities & verify MX emails">Daily Refresh</button>
+                  <button type="button" class="st-sm-btn" data-live-six-agents title="Run the 6 real multi-step LangGraph tool-calling agents (Lead Hunter, Teardown/Proof, SOW+Critic, Inbox Closer, Authority, CFO)">Run 6 Real Agents</button>
                   <button type="button" class="st-sm-btn" data-live-ask>Autonomous CEO</button>
                   <div class="st-more-wrap">
                     <button type="button" class="st-sm-btn" data-live-more-btn>More Tools ▾</button>
@@ -300,8 +303,12 @@
                   </div>
                 </div>
                 <span class="st-toast" data-st-toast>${(() => {
+                  if (lastToastMsg) return esc(lastToastMsg);
                   const llm = (STATE.llm && STATE.llm.llm_ready) ? STATE.llm.active_llms.join(' · ') : 'offline';
-                  const gm = (STATE.gmail_status && STATE.gmail_status.smtp_ready) ? 'Gmail SMTP Live' : 'Gmail 1-Click Ready';
+                  const gmSt = STATE.gmail_status || {};
+                  const gm = gmSt.smtp_ready
+                    ? 'Gmail SMTP Live'
+                    : (gmSt.password_issue ? 'Gmail App Password Invalid (needs 16 chars)' : 'Gmail 1-Click Ready');
                   return `${gm} · LLM: ${llm}`;
                 })()}</span>
               </div>
@@ -388,6 +395,7 @@
                     ${liveApi ? '<button type="button" class="st-sm-btn is-primary" data-brief-llm-all>Rewrite All with Real LLM</button>' : ''}
                   </div>
                 </div>
+                <div data-ceo-desk-strip style="margin-bottom:14px"></div>
                 <div class="st-brief-chips" data-brief-chips></div>
                 <div class="st-split">
                   <div class="st-split-list" data-brief-list></div>
@@ -517,9 +525,13 @@
         if (netBox) netBox.onchange = () => { allowNetwork = netBox.checked; };
         const openGmailConnectModal = () => {
           const gm = STATE.gmail_status || { address: 'swapnilsingh.ph@gmail.com', smtp_ready: false };
+          const issueBanner = gm.password_issue
+            ? `<div class="wide" style="font-size:0.78rem;line-height:1.5;color:#ffd2c9;background:rgba(224,109,91,0.14);border:1px solid rgba(224,109,91,0.45);padding:9px 12px;border-radius:8px"><strong>Action Needed:</strong> ${esc(gm.password_issue)}</div>`
+            : '';
           openFormModal(
             gm.smtp_ready ? 'Gmail Direct Send Linked ✓ (smtp.gmail.com:465)' : 'Link Your Gmail for Instant 1-Click Send From Console',
-            `<div class="wide" style="font-size:0.78rem;line-height:1.55;color:#d8d2c6;background:rgba(84,186,145,0.08);border:1px solid rgba(84,186,145,0.28);padding:10px 12px;border-radius:8px">
+            `${issueBanner}
+             <div class="wide" style="font-size:0.78rem;line-height:1.55;color:#d8d2c6;background:rgba(84,186,145,0.08);border:1px solid rgba(84,186,145,0.28);padding:10px 12px;border-radius:8px">
                <strong>1-minute setup (free &amp; 100% local in gitignored ops/secrets.json):</strong><br>
                1. Open <a class="st-link-inline" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">Google App Passwords ↗</a> (sign in to <strong>${esc(gm.address || 'swapnilsingh.ph@gmail.com')}</strong> with 2-Step Verification ON).<br>
                2. Name it <code>Periastra OS</code>, click <strong>Create</strong>, and copy the 16-character password.<br>
@@ -550,7 +562,6 @@
           moreMenu.onclick = e => {
             if (e.target.closest('button')) moreMenu.hidden = true;
           };
-          document.addEventListener('click', () => { if (moreMenu) moreMenu.hidden = true; }, { passive: true });
         }
 
         const runDailyRefresh = async () => {
@@ -560,12 +571,34 @@
             if (r && r.result) {
               const pr = r.result.pruned || {};
               const em = r.result.contact_enrichment || {};
-              setToast(`Daily Refresh (Wave ${r.result.wave}): pruned ${pr.total_pruned || 0} stale/reviewed, +${r.result.total_new_deals || 0} fresh leads, +${em.found_new_emails || 0} emails (${em.mx_verified || 0} MX ✓).`);
+              const nh = r.result.network_health || {};
+              if (nh.network_blocked) {
+                setToast(`WARNING: Outbound network blocked (${nh.failed || 0}/${nh.attempted || 0} failed: ${nh.sample_error || 'offline'}). Pruned ${pr.total_pruned || 0} locally; start console outside sandbox for live wave scraping.`);
+              } else {
+                setToast(`Daily Refresh (Wave ${r.result.wave}): pruned ${pr.total_pruned || 0} stale/reviewed, +${r.result.total_new_deals || 0} fresh leads, +${em.found_new_emails || 0} emails (${em.mx_verified || 0} MX ✓).`);
+              }
             }
           } catch (e) { setToast('Daily Refresh Error: ' + e.message); }
         };
         const dailyBtn = q('[data-live-daily-refresh]');
         if (dailyBtn) dailyBtn.onclick = runDailyRefresh;
+        const sixBtn = q('[data-live-six-agents]');
+        if (sixBtn) {
+          sixBtn.onclick = async () => {
+            try {
+              setToast('Running 6 Real Autonomous Agents (Lead Hunter, Teardown/Proof, SOW+Critic, Inbox Closer, Authority, CFO)...');
+              const r = await apiPost('/api/run-six-agents', { wave: 'auto', top_n: 2, allow_network: allowNetwork });
+              if (r && r.result) {
+                setToast(`6 Real Agents complete: ${r.result.total_tool_calls || 0} real tool calls in ${((r.result.duration_ms || 0) / 1000).toFixed(1)}s.`);
+                openModal(
+                  `6 Real Autonomous Agents · ${r.result.total_tool_calls || 0} Tool Calls`,
+                  r.result.brief_markdown || 'Completed.',
+                  `Wave ${r.result.wave} · ${((r.result.duration_ms || 0) / 1000).toFixed(1)}s`
+                );
+              }
+            } catch (e) { setToast('6-Agent Pipeline Error: ' + e.message); }
+          };
+        }
         const briefDailyBtn = q('[data-brief-daily-refresh]');
         if (briefDailyBtn) briefDailyBtn.onclick = runDailyRefresh;
         const morningBtn = q('[data-live-morning]');
@@ -586,7 +619,14 @@
             try {
               setToast('Auto-discovering hiring/startup emails (inline, live job page, DDGS domain, MX check)...');
               const r = await apiPost('/api/find-email', { allow_network: true, limit: 15 });
-              if (r && r.result) setToast(`Email Discovery: checked ${r.result.scanned || 0} leads, found ${r.result.found || 0} emails (${r.result.mx_verified || 0} MX ✓).`);
+              if (r && r.result) {
+                const nh = r.result.network_health || {};
+                if (nh.network_blocked) {
+                  setToast(`WARNING: Email Discovery network blocked (${nh.sample_error || 'offline'}). Start console outside sandbox.`);
+                } else {
+                  setToast(`Email Discovery: checked ${r.result.scanned || 0} leads, found ${r.result.found || 0} emails (${r.result.mx_verified || 0} MX ✓).`);
+                }
+              }
             } catch (e) { setToast('Error: ' + e.message); }
           };
         }
@@ -687,10 +727,13 @@
           };
         }
         q('[data-live-refresh]').onclick = async () => {
-          const r = await fetch('/api/state');
-          STATE = await r.json();
-          renderShell();
-          setToast('Refreshed state.');
+          try {
+            const r = await fetch('/api/state', { cache: 'no-store' });
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            STATE = await r.json();
+            lastToastMsg = 'Refreshed live state.';
+            renderShell();
+          } catch (e) { setToast('Sync Error: ' + e.message); }
         };
         q('[data-live-opp]').onclick = () => openFormModal(
           'Score New Opportunity & Draft Note',
@@ -758,14 +801,14 @@
         </div>
       `).join('');
 
-      // KPIs
+      // KPIs (Honest 4-Bucket Cash Reality — zero inflated unsent sums)
       const kpis = [
-        ['Active Pipeline', `€${(sb.pipeline_eur || 0).toLocaleString()}`, `${sb.opportunities_scored} deals · ${sb.contacts_found_count || 0} emails`],
-        ['Gmail Drafts', `${sb.gmail_drafts_count || 0}`, `${sb.pending_signoffs} in compose queue`],
-        ['Executed Units', `${sb.employees_executed || 0} / ${sb.total_agents}`, `${sb.llm_calls || 0} real LLM calls`],
+        ['Confirmed Cash', `$${Math.round(sb.confirmed_cash_usd || 0).toLocaleString()}`, `Backlog €${(sb.signed_backlog_eur || 0).toLocaleString()} · ${sb.single_platform_concentration_pct || 0}% top src`],
+        ['90-Day Base Cash', `$${(sb.forecast_90d_base_usd || 0).toLocaleString()}`, `Bear $${(sb.forecast_90d_bear_usd || 0).toLocaleString()} · Pipe €${(sb.pipeline_eur || 0).toLocaleString()}`],
+        ['Live Opportunities', `${sb.opportunities_scored}`, `${sb.contacts_found_count || 0} emails · ${sb.gmail_drafts_count || 0} drafts`],
         ['Authority Queue', `${sb.posts_queued}`, `${sb.posts_approved} approved`],
         ['Weekly Hours', `${sb.hours_week}h`, `of ${sb.hours_week_cap}h cap`],
-        ['Workforce Health', `${sb.failed_runs || 0} failed`, `${sb.needs_plugin_count || 0} need plugin`]
+        ['Workforce Health', `${sb.failed_runs || 0} failed`, `${sb.llm_calls || 0} real LLM calls`]
       ];
       q('[data-st-kpis]').innerHTML = kpis.map(([l, v, s]) => `
         <div class="st-kpi"><span class="st-kpi-lbl">${esc(l)}</span><div class="st-kpi-val">${esc(v)}</div><div class="st-kpi-sub">${esc(s)}</div></div>
@@ -815,6 +858,51 @@
       let pendingConfirmKey = '';
 
       function renderBriefView() {
+        const deskEl = q('[data-ceo-desk-strip]');
+        if (deskEl) {
+          const desk = STATE.ceo_desk || {};
+          const cashMoves = desk.cash_on_table || [];
+          const pkgs = desk.ready_packages || [];
+          const cashHtml = cashMoves.slice(0, 4).map(cm => `
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:12px">
+              <div><strong style="color:#f4f0e8">${esc(cm.name)}</strong> <span style="color:#54ba91">(${esc(cm.value_label)})</span> — <span style="color:#b9b2a4">${esc(cm.action)}</span></div>
+              ${cm.gmail_url ? `<a class="st-sm-btn" href="${esc(cm.gmail_url)}" target="_blank" rel="noopener">Gmail ↗</a>` : ''}
+            </div>
+          `).join('');
+          const pkgHtml = pkgs.map((p, idx) => `
+            <div style="border:1px solid rgba(235,181,104,.24);background:rgba(255,255,255,.025);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:6px">
+              <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+                <div><span style="font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#ebb568">Move ${idx + 1} · ${esc(p.apply_mode)}</span><div style="font-weight:600;color:#f4f0e8;font-size:13px">${esc(p.org)} — ${esc(p.title)}</div></div>
+                <span style="font-size:11px;color:#54ba91;white-space:nowrap">${esc(p.track_name || '')}</span>
+              </div>
+              <div style="font-size:11.5px;color:#b9b2a4">Subject: <code style="color:#e6dfd3">${esc(p.subject)}</code></div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px">
+                <button type="button" class="st-sm-btn is-primary" data-copy-ceo-pkg="${idx}">Copy Ready Pitch</button>
+                ${p.url ? `<a class="st-sm-btn" href="${esc(p.url)}" target="_blank" rel="noopener">Open Gig ↗</a>` : ''}
+                ${p.gmail_compose_url ? `<a class="st-sm-btn" href="${esc(p.gmail_compose_url)}" target="_blank" rel="noopener">Gmail Compose (${esc(p.human_email)}) ↗</a>` : ''}
+                ${p.proof_url ? `<a class="st-sm-btn" href="${esc(p.proof_url)}" target="_blank" rel="noopener">Proof ↗</a>` : ''}
+              </div>
+            </div>
+          `).join('');
+          deskEl.innerHTML = (cashHtml || pkgHtml) ? `
+            <div style="border:1px solid rgba(84,186,145,.32);background:rgba(84,186,145,.05);border-radius:10px;padding:12px 14px">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
+                <strong style="color:#f4f0e8;font-size:13.5px">CEO Morning Desk — 15-Min Money Moves (Zero Bot Noise · Zero Auto-Send)</strong>
+                <span style="font-size:11.5px;color:#b9b2a4">${pkgs.length} copy-paste packages ready · ${cashMoves.length} active cash items</span>
+              </div>
+              ${cashHtml ? `<div style="margin-bottom:10px">${cashHtml}</div>` : ''}
+              ${pkgHtml ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px">${pkgHtml}</div>` : ''}
+            </div>
+          ` : '';
+          deskEl.onclick = e => {
+            const cbtn = e.target.closest('[data-copy-ceo-pkg]');
+            if (!cbtn) return;
+            const p = pkgs[Number(cbtn.dataset.copyCeoPkg)];
+            if (p && p.ready_message) {
+              navigator.clipboard?.writeText(p.ready_message).then(() => showToast(`Copied ready-to-send pitch for ${p.org}`)).catch(() => {});
+            }
+          };
+        }
         const chipsEl = q('[data-brief-chips]');
         const listEl = q('[data-brief-list]');
         const readerEl = q('[data-brief-reader]');
@@ -1069,6 +1157,8 @@
               const subj = ((readerEl.querySelector('[data-cmp-subj]') || {}).value || cur.title).trim();
               const bodyTxt = (readerEl.querySelector('[data-cmp-body]') || {}).value || cleanBody;
               pendingConfirmKey = '';
+              // Pre-open window synchronously on click when using Gmail Web Compose so browser popup blockers never swallow it
+              const popupWin = !gm.smtp_ready ? window.open('about:blank', '_blank') : null;
               try {
                 setToast(`Submitting email to ${toEmail}...`);
                 const r = await apiPost('/api/send-email', {
@@ -1080,13 +1170,23 @@
                 });
                 if (r && r.result) {
                   if (r.result.mode === 'gmail_smtp_sent') {
+                    if (popupWin && !popupWin.closed) popupWin.close();
                     setToast(`Sent directly via Gmail (${r.result.from} → ${r.result.to}) and archived from queue.`);
                   } else {
                     setToast(`Opened 1-click Gmail Compose for ${r.result.to} and marked lead as Sent.`);
-                    if (r.result.gmail_compose_url) window.open(r.result.gmail_compose_url, '_blank');
+                    if (r.result.gmail_compose_url) {
+                      if (popupWin && !popupWin.closed) {
+                        popupWin.location.href = r.result.gmail_compose_url;
+                      } else {
+                        window.open(r.result.gmail_compose_url, '_blank');
+                      }
+                    }
                   }
                 }
-              } catch (e) { setToast('Send blocked: ' + e.message); }
+              } catch (e) {
+                if (popupWin && !popupWin.closed) popupWin.close();
+                setToast('Send blocked: ' + e.message);
+              }
             };
           }
           const findEmailBtn = readerEl.querySelector('[data-find-email]');
@@ -1134,14 +1234,26 @@
           const povBtn = readerEl.querySelector('[data-gen-pov]');
           if (povBtn) {
             povBtn.onclick = async () => {
+              const popupWin = window.open('about:blank', '_blank');
               try {
                 setToast(`Generating custom 1-page PoV Technical Tear-Down & SOW for #${cur.id}...`);
                 const r = await apiPost('/api/generate-pov', { id: cur.id, allow_network: true });
                 if (r && r.result) {
                   setToast(`Generated 1-Page PoV Brief (€${Number(r.result.pov_fee_eur || 0).toLocaleString()} fixed wedge). Opening...`);
-                  if (r.result.pov_url) window.open(r.result.pov_url, '_blank');
+                  if (r.result.pov_url) {
+                    if (popupWin && !popupWin.closed) {
+                      popupWin.location.href = r.result.pov_url;
+                    } else {
+                      window.open(r.result.pov_url, '_blank');
+                    }
+                  } else if (popupWin && !popupWin.closed) {
+                    popupWin.close();
+                  }
                 }
-              } catch (e) { setToast('PoV Brief: ' + e.message); }
+              } catch (e) {
+                if (popupWin && !popupWin.closed) popupWin.close();
+                setToast('PoV Brief: ' + e.message);
+              }
             };
           }
           readerEl.querySelectorAll('[data-llm-tone]').forEach(btn => {
@@ -1155,21 +1267,23 @@
           const saveBtn = readerEl.querySelector('[data-save-draft]');
           if (saveBtn) {
             saveBtn.onclick = async () => {
-              const payload = {
-                table: cur.table,
-                id: cur.id,
-                body_only: true,
-                content: readerEl.querySelector('[data-cmp-body]').value
-              };
-              if (isOutreach) {
-                payload.contact_email = (readerEl.querySelector('[data-cmp-to]') || {}).value || '';
-                payload.subject = (readerEl.querySelector('[data-cmp-subj]') || {}).value || '';
-              }
-              const r = await apiPost('/api/edit-draft', payload);
-              if (r) {
-                const v = (r.result && r.result.style_violations) || [];
-                setToast(v.length ? `Saved (${v.length} style warnings: ${v.join(', ')})` : 'Saved cleanly with 0 style issues.');
-              }
+              try {
+                const payload = {
+                  table: cur.table,
+                  id: cur.id,
+                  body_only: true,
+                  content: readerEl.querySelector('[data-cmp-body]').value
+                };
+                if (isOutreach) {
+                  payload.contact_email = (readerEl.querySelector('[data-cmp-to]') || {}).value || '';
+                  payload.subject = (readerEl.querySelector('[data-cmp-subj]') || {}).value || '';
+                }
+                const r = await apiPost('/api/edit-draft', payload);
+                if (r) {
+                  const v = (r.result && r.result.style_violations) || [];
+                  setToast(v.length ? `Saved (${v.length} style warnings: ${v.join(', ')})` : 'Saved cleanly with 0 style issues.');
+                }
+              } catch (e) { setToast('Save Error: ' + e.message); }
             };
           }
           const gmailBtn = readerEl.querySelector('[data-gmail-draft]');
@@ -1205,16 +1319,20 @@
             };
           }
           readerEl.querySelector('[data-live-app]').onclick = async () => {
-            await apiPost('/api/decision', { table: cur.table, id: cur.id, decision: 'approved' });
-            setToast(`Marked #${cur.id} reviewed & muted from future daily refreshes.`);
+            try {
+              await apiPost('/api/decision', { table: cur.table, id: cur.id, decision: 'approved' });
+              setToast(`Marked #${cur.id} reviewed & muted from future daily refreshes.`);
+            } catch (e) { setToast('Review Error: ' + e.message); }
           };
           readerEl.querySelector('[data-live-del]').onclick = async () => {
-            if (isOutreach) {
-              await apiPost('/api/delete-opportunity', { id: cur.id, reason: 'deleted_forever' });
-            } else {
-              await apiPost('/api/decision', { table: cur.table, id: cur.id, decision: 'rejected' });
-            }
-            setToast(`Deleted #${cur.id} permanently — daily refresh will never re-add it.`);
+            try {
+              if (isOutreach) {
+                await apiPost('/api/delete-opportunity', { id: cur.id, reason: 'deleted_forever' });
+              } else {
+                await apiPost('/api/decision', { table: cur.table, id: cur.id, decision: 'rejected' });
+              }
+              setToast(`Deleted #${cur.id} permanently — daily refresh will never re-add it.`);
+            } catch (e) { setToast('Delete Error: ' + e.message); }
           };
         } else {
           const revBtn = readerEl.querySelector('[data-mark-rev]');
@@ -1256,10 +1374,10 @@
         if (oppsEl) {
           const revStrip = `
             <div class="st-rev-strip">
-              <div class="st-kpi"><span class="st-kpi-lbl">Active Pipeline</span><div class="st-kpi-val">€${(sb.pipeline_eur || 0).toLocaleString()}</div><div class="st-kpi-sub">${opps.length} active deals</div></div>
-              <div class="st-kpi"><span class="st-kpi-lbl">Won Revenue</span><div class="st-kpi-val">€${(sb.won_eur || 0).toLocaleString()}</div><div class="st-kpi-sub">closed deals</div></div>
-              <div class="st-kpi"><span class="st-kpi-lbl">Verified Contacts</span><div class="st-kpi-val">${sb.contacts_found_count || 0}</div><div class="st-kpi-sub">real emails ready</div></div>
-              <div class="st-kpi"><span class="st-kpi-lbl">Gmail Drafts</span><div class="st-kpi-val">${sb.gmail_drafts_count || 0}</div><div class="st-kpi-sub">staged / drafted</div></div>
+              <div class="st-kpi"><span class="st-kpi-lbl">Real Weighted Pipe</span><div class="st-kpi-val">€${(sb.pipeline_eur || 0).toLocaleString()}</div><div class="st-kpi-sub">signed + sent only (${opps.length} open)</div></div>
+              <div class="st-kpi"><span class="st-kpi-lbl">Confirmed Cash</span><div class="st-kpi-val" style="color:#54ba91">€${(sb.won_eur || 0).toLocaleString()}</div><div class="st-kpi-sub">$${Math.round(sb.confirmed_cash_usd || 0).toLocaleString()} verified paid</div></div>
+              <div class="st-kpi"><span class="st-kpi-lbl">90-Day Base Cash</span><div class="st-kpi-val">$${(sb.forecast_90d_base_usd || 0).toLocaleString()}</div><div class="st-kpi-sub">Bear $${(sb.forecast_90d_bear_usd || 0).toLocaleString()} if micro1 pauses</div></div>
+              <div class="st-kpi"><span class="st-kpi-lbl">Verified Contacts</span><div class="st-kpi-val">${sb.contacts_found_count || 0}</div><div class="st-kpi-sub">${sb.gmail_drafts_count || 0} Gmail drafts</div></div>
               <div class="st-kpi"><span class="st-kpi-lbl">Real LLM Calls</span><div class="st-kpi-val">${sb.llm_calls || 0}</div><div class="st-kpi-sub">${(STATE.llm && STATE.llm.active_llms || []).join(', ') || 'none'}</div></div>
               <div class="st-kpi"><span class="st-kpi-lbl">Weekly Hours</span><div class="st-kpi-val">${sb.hours_week || 0}h</div><div class="st-kpi-sub">of ${sb.hours_week_cap || 20}h cap</div></div>
             </div>
@@ -1300,8 +1418,10 @@
             `;
             oppsEl.querySelectorAll('[data-stage-id]').forEach(sel => {
               sel.onchange = async () => {
-                await apiPost('/api/crm-update', { id: Number(sel.dataset.stageId), crm_stage: sel.value });
-                setToast(`Updated deal #${sel.dataset.stageId} stage to ${sel.value}.`);
+                try {
+                  await apiPost('/api/crm-update', { id: Number(sel.dataset.stageId), crm_stage: sel.value });
+                  setToast(`Updated deal #${sel.dataset.stageId} stage to ${sel.value}.`);
+                } catch (e) { setToast('Stage Update Error: ' + e.message); }
               };
             });
             oppsEl.querySelectorAll('[data-open-opp]').forEach(btn => {
@@ -1315,9 +1435,11 @@
             });
             oppsEl.querySelectorAll('[data-del-opp]').forEach(btn => {
               btn.onclick = async () => {
-                const oid = Number(btn.dataset.delOpp);
-                await apiPost('/api/delete-opportunity', { id: oid, reason: 'deleted_from_crm' });
-                setToast(`Deleted deal #${oid} permanently (muted from future daily refreshes).`);
+                try {
+                  const oid = Number(btn.dataset.delOpp);
+                  await apiPost('/api/delete-opportunity', { id: oid, reason: 'deleted_from_crm' });
+                  setToast(`Deleted deal #${oid} permanently (muted from future daily refreshes).`);
+                } catch (e) { setToast('Delete Error: ' + e.message); }
               };
             });
           }
@@ -2072,14 +2194,15 @@
         const fmtUsd = v => '$' + Math.round(Number(v || 0)).toLocaleString();
         const fmtEur = v => '€' + Math.round(Number(v || 0)).toLocaleString();
 
+        const bk = fin.buckets || {};
         container.innerHTML = `
           <div class="st-rev-strip">
-            <div class="st-kpi"><span class="st-kpi-lbl">Dec Earned + Approved</span><div class="st-kpi-val" style="color:#54ba91">${fmtUsd(s.dec_confirmed_usd)}</div><div class="st-kpi-sub">Dec proj: ${fmtUsd(s.dec_projected_gross_usd)} gross / ${fmtUsd(s.dec_projected_net_usd)} net</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">Year-1 Net Take-Home</span><div class="st-kpi-val">${fmtEur(s.yr1_net_eur)}</div><div class="st-kpi-sub">${fmtUsd(s.yr1_net_usd)} · ${tax.effective_deduction_pct || 0}% total fees+tax</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">Weighted Email/CRM Pipe</span><div class="st-kpi-val">${fmtUsd(s.weighted_pipeline_usd)}</div><div class="st-kpi-sub">${s.warm_gmail_replies || 0} warm replies · ${s.verified_contacts || 0} MX ✓ contacts</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">5-Yr Cumulative Net (P50)</span><div class="st-kpi-val" style="color:#ebb568">${fmtUsd(s.five_yr_cum_net_p50_usd)}</div><div class="st-kpi-sub">P10 ${fmtUsd(s.five_yr_cum_net_p10_usd)} .. P90 ${fmtUsd(s.five_yr_cum_net_p90_usd)}</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">Risk-Adjusted NPV (${Math.round((cfg.wacc_discount_rate || 0.1) * 100)}%)</span><div class="st-kpi-val">${fmtUsd(s.npv_p50_usd)}</div><div class="st-kpi-sub">5-Yr CAGR: ${s.cagr_5yr_pct || 0}% · 1,000 GBM paths</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">Implied Y5 Periastra EV</span><div class="st-kpi-val">${fmtUsd(s.implied_y5_ev_usd)}</div><div class="st-kpi-sub">6x Y5 recurring ARR · Skill idx ${s.skill_signal_index || 1}x</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">1. Confirmed Cash</span><div class="st-kpi-val" style="color:#54ba91">${fmtUsd(bk.bucket_1_confirmed_cash_usd ?? s.dec_confirmed_usd)}</div><div class="st-kpi-sub">Top source: ${bk.single_platform_concentration_pct || 0}% concentration</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">2. Signed Backlog</span><div class="st-kpi-val">${fmtUsd(bk.bucket_2_signed_backlog_usd ?? s.signed_backlog_usd)}</div><div class="st-kpi-sub">Contracted milestones remaining</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">3. 90-Day Base Cash</span><div class="st-kpi-val" style="color:#ebb568">${fmtUsd(bk.forecast_90d_base_usd ?? s.forecast_90d_base_usd)}</div><div class="st-kpi-sub">Bear ${fmtUsd(bk.forecast_90d_bear_usd)} .. Bull ${fmtUsd(bk.forecast_90d_bull_usd)}</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">4. Sent Outbound Funnel</span><div class="st-kpi-val">${fmtUsd(bk.bucket_4_empirical_outbound_funnel_usd || 0)}</div><div class="st-kpi-sub">${bk.empirical_sent_count || 0} sent · unsent = $0 (${bk.hr_redirects_excluded || 0} HR/OOO cut)</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">Realistic Year-1 Net</span><div class="st-kpi-val">${fmtEur(s.yr1_net_eur)}</div><div class="st-kpi-sub">${fmtUsd(s.yr1_gross_usd)} gross · ${bk.platform_duty_cycle_pct || 65}% duty cycle</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">5-Yr Conservative P50</span><div class="st-kpi-val">${fmtUsd(s.five_yr_cum_net_p50_usd)}</div><div class="st-kpi-sub">P10 ${fmtUsd(s.five_yr_cum_net_p10_usd)} .. P90 ${fmtUsd(s.five_yr_cum_net_p90_usd)}</div></div>
           </div>
 
           <section class="st-panel" style="margin-bottom:14px">
@@ -2244,23 +2367,29 @@
         if (liveApi) {
           container.querySelectorAll('[data-sl]').forEach(inp => {
             inp.onchange = async () => {
-              const key = inp.dataset.sl;
-              await apiPost('/api/finance-settings', { [key]: Number(inp.value) });
-              setToast(`Recomputed 12-month & 5-year Monte Carlo (${key}=${inp.value}).`);
+              try {
+                const key = inp.dataset.sl;
+                await apiPost('/api/finance-settings', { [key]: Number(inp.value) });
+                setToast(`Recomputed 12-month & 5-year Monte Carlo (${key}=${inp.value}).`);
+              } catch (e) { setToast('Finance Settings Error: ' + e.message); }
             };
           });
           container.querySelectorAll('[data-fp-st]').forEach(sel => {
             sel.onchange = async () => {
-              const st = sel.value;
-              await apiPost('/api/finance-project', { id: Number(sel.dataset.fpSt), status: st, probability: st === 'dropped' ? 0.0 : (st === 'active' ? 0.9 : 0.4) });
-              setToast(`Updated project status to ${st} and recomputed projections.`);
+              try {
+                const st = sel.value;
+                await apiPost('/api/finance-project', { id: Number(sel.dataset.fpSt), status: st, probability: st === 'dropped' ? 0.0 : (st === 'active' ? 0.9 : 0.4) });
+                setToast(`Updated project status to ${st} and recomputed projections.`);
+              } catch (e) { setToast('Project Update Error: ' + e.message); }
             };
           });
           const syncBtn = container.querySelector('[data-fin-sync]');
           if (syncBtn) {
             syncBtn.onclick = async () => {
-              const r = await apiPost('/api/finance-sync-gmail', { allow_network: true });
-              if (r && r.result) setToast(`Gmail Finance Sync (${r.result.mode}): ${r.result.new_payouts} new payouts detected.`);
+              try {
+                const r = await apiPost('/api/finance-sync-gmail', { allow_network: true });
+                if (r && r.result) setToast(`Gmail Finance Sync (${r.result.mode}): ${r.result.new_payouts} new payouts detected.`);
+              } catch (e) { setToast('Finance Sync Error: ' + e.message); }
             };
           }
           const payBtn = container.querySelector('[data-fin-add-pay]');
@@ -2369,6 +2498,11 @@
       if (activeTab === 'playbooks') renderPlaybooksView();
       if (activeTab === 'finance') renderFinanceView();
     }
+
+    document.addEventListener('click', () => {
+      const m = root.querySelector('[data-live-more-menu]');
+      if (m) m.hidden = true;
+    }, { passive: true });
 
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {

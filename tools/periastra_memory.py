@@ -24,6 +24,7 @@ import urllib.request
 from typing import Any
 
 import ops_workflow
+import periastra_knowledge
 import periastra_llm
 
 try:
@@ -171,51 +172,18 @@ def init_memory_db(ops_dir: pathlib.Path) -> tuple[sqlite3.Connection, bool]:
 def _collect_portfolio_documents(ops_dir: pathlib.Path) -> list[dict[str, Any]]:
     docs: list[dict[str, Any]] = []
 
-    # 1. Core verified physics receipts & solver capabilities
-    receipts = [
-        (
-            "receipt:adjoint-cht",
-            "solver_receipt",
-            "Periastra Adjoint CHT — Darcy-Brinkman Conjugate Heat Transfer Discrete Adjoint",
-            "https://www.swapnilsingh.co.in/workbench/adjoint-coldplate-topo.html",
-            "Coupled Darcy-Brinkman conjugate heat transfer discrete adjoint topology optimization. Verified reverse-mode discrete adjoint sensitivities against central finite differences to max relative error 1.27e-8; Neumann Helmholtz filter + Heaviside chain sensitivity 6.26e-9. Ideal for cold-plate thermal design, microchannel CHT, OpenFOAM adjoint verification, and aerospace/fusion cooling.",
-            1.25,
-        ),
-        (
-            "receipt:guard-lawbench",
-            "solver_receipt",
-            "Periastra Guard & LawBench — Machine-Precision Solenoidal Conservation Projection",
-            "https://www.swapnilsingh.co.in/lawbench.html",
-            "Runtime divergence-free Hodge and curl projection layer for neural operators (FNO/PINN) and MHD/CFD surrogates. Enforces exact solenoidal constraints down to max discrete divergence 9.77e-15 (machine precision) without destabilizing rollouts. Ideal for stellarator MHD equilibrium, plasma physics, fusion magnetics, and incompressible fluid neural operators.",
-            1.35,
-        ),
-        (
-            "receipt:rlvr-pypi",
-            "solver_receipt",
-            "periastra-rlvr (PyPI 0.4.0) — Anti-Gaming Physics RLVR Environments",
-            "https://www.swapnilsingh.co.in/projects/periastra-rlvr.html",
-            "Open-source PyPI package periastra-rlvr 0.4.0 with 9 deterministic physics verification environments, AST execution firewall, and 0/950 adversarial reward-hacking pass rate. Ideal for AI post-training labs, GRPO/RLVR reasoning benchmarks, and scientific eval contracts.",
-            1.30,
-        ),
-        (
-            "receipt:coolops",
-            "solver_receipt",
-            "Periastra CoolOps — Liquid-Cooling Thermal Digital Twin (Pre-Hardware Read-Only Advisory)",
-            "https://www.swapnilsingh.co.in/projects/thermal-digital-twin.html",
-            "Steady-state conjugate thermal closure validated at junction temperature Tj 84.5 C in strict pre-hardware read-only advisory mode. Covers direct liquid-cooled AI racks, CDU heat exchangers, ASME buffer tanks, and ASHRAE dew-point margin auditing.",
-            1.15,
-        ),
-        (
-            "receipt:two-phase-chf",
-            "solver_receipt",
-            "Two-Phase Microchannel Flow Boiling & Critical Heat Flux (CHF) Workbench",
-            "https://www.swapnilsingh.co.in/workbench/two-phase-chf.html",
-            "80-CV two-phase flow boiling microchannel solver (Lockhart-Martinelli, Mishima-Hibiki, Zivi void fraction, Chen-Kandlikar, Katto-Ohno CHF). First-Law enthalpy conservation relative error 1.263e-16, Chen superheat root closure 1.827e-12.",
-            1.20,
-        ),
-    ]
-    for dk, kind, title, url, body, score in receipts:
-        docs.append({"doc_key": dk, "kind": kind, "title": title, "url": url, "content": body, "outcome_score": score})
+    # 1. Core verified physics receipts & solver capabilities (single source of truth, zero 404s)
+    for item in periastra_knowledge.VERIFIED_PROOF_CATALOG:
+        docs.append(
+            {
+                "doc_key": f"receipt:{item['id']}",
+                "kind": "solver_receipt",
+                "title": item["title"],
+                "url": item["url"],
+                "content": f"[{item['track']}] {item['title']}. {item['receipt']}",
+                "outcome_score": 1.32 if item["track"] in ("track_1_rlvr_ai", "track_2_fusion_sciml_cryo", "track_3_thermal_coolops_aero") else 1.15,
+            }
+        )
 
     # 2. Site search-index.json (all ~115 built workbench solvers, case studies & publications!)
     idx_path = ROOT / "assets" / "v3" / "search-index.json"

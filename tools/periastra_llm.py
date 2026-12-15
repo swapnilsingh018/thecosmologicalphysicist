@@ -58,6 +58,14 @@ DEFAULT_MODELS = {
     "ollama": "qwen2.5:7b",
 }
 
+# Stronger free-tier reasoning models used strictly for high-stakes teardowns, PoV SOWs, and peer critique
+REASONING_MODELS = {
+    "gemini": "gemini-3.5-flash",
+    "groq": "openai/gpt-oss-120b",
+    "openrouter": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "ollama": "qwen2.5:7b",
+}
+
 GEMINI_FALLBACK_MODELS = (
     "gemini-3.5-flash-lite",
     "gemini-3.1-flash-lite",
@@ -559,16 +567,18 @@ def call_llm_with_tools(
     tool_schemas: list[dict[str, Any]],
     max_tokens: int = 1024,
     preferred_provider: str | None = None,
+    tier: str = "fast",
 ) -> dict[str, Any] | None:
-    """Execute one native function-calling turn with automatic Gemini <-> Groq failover."""
+    """Execute one native function-calling turn with two-tier ('fast' vs 'reasoning') Gemini <-> Groq <-> OpenRouter failover."""
     sec = load_secrets(ops_dir)
+    model_map = REASONING_MODELS if tier == "reasoning" else DEFAULT_MODELS
     chain: list[tuple[str, str]] = []
     if sec.get("GEMINI_API_KEY"):
-        chain.append(("gemini", DEFAULT_MODELS["gemini"]))
+        chain.append(("gemini", model_map["gemini"]))
     if sec.get("GROQ_API_KEY"):
-        chain.append(("groq", DEFAULT_MODELS["groq"]))
+        chain.append(("groq", model_map["groq"]))
     if sec.get("OPENROUTER_API_KEY"):
-        chain.append(("openrouter", DEFAULT_MODELS["openrouter"]))
+        chain.append(("openrouter", model_map["openrouter"]))
     if preferred_provider:
         chain.sort(key=lambda pair: 0 if pair[0] == preferred_provider else 1)
     if not chain:
@@ -634,45 +644,47 @@ def generate_text(
     max_tokens: int = 700,
     enforce_style_gate: bool = True,
     preferred_provider: str | None = None,
+    tier: str = "fast",
 ) -> dict[str, Any] | None:
-    """Call the highest-priority configured free LLM with 3-provider load balancing, failover, and style-gate check.
+    """Call the highest-priority configured free LLM with two-tier ('fast' vs 'reasoning') routing, failover, and style-gate check.
 
     Returns None cleanly if no LLM provider is configured.
     """
     sec = load_secrets(ops_dir)
+    model_map = REASONING_MODELS if tier == "reasoning" else DEFAULT_MODELS
     chain: list[tuple[str, str, Any]] = []
     if sec.get("GEMINI_API_KEY"):
-        m = DEFAULT_MODELS["gemini"]
-        chain.append(("gemini", m, lambda sp, up: _call_gemini(sec["GEMINI_API_KEY"], sp, up, m, max_tokens)))
+        m = model_map["gemini"]
+        chain.append(("gemini", m, lambda sp, up, _m=m: _call_gemini(sec["GEMINI_API_KEY"], sp, up, _m, max_tokens)))
     if sec.get("GROQ_API_KEY"):
-        m = DEFAULT_MODELS["groq"]
+        m = model_map["groq"]
         chain.append(
             (
                 "groq",
                 m,
-                lambda sp, up: _call_openai_compat(
+                lambda sp, up, _m=m: _call_openai_compat(
                     "https://api.groq.com/openai/v1/chat/completions",
                     sec["GROQ_API_KEY"],
                     sp,
                     up,
-                    m,
+                    _m,
                     max_tokens,
                     fallback_models=GROQ_FALLBACK_MODELS,
                 ),
             )
         )
     if sec.get("OPENROUTER_API_KEY"):
-        m = DEFAULT_MODELS["openrouter"]
+        m = model_map["openrouter"]
         chain.append(
             (
                 "openrouter",
                 m,
-                lambda sp, up: _call_openai_compat(
+                lambda sp, up, _m=m: _call_openai_compat(
                     "https://openrouter.ai/api/v1/chat/completions",
                     sec["OPENROUTER_API_KEY"],
                     sp,
                     up,
-                    m,
+                    _m,
                     max_tokens,
                     extra_headers={"HTTP-Referer": "https://www.swapnilsingh.co.in", "X-Title": "Periastra OS"},
                     fallback_models=OPENROUTER_FALLBACK_MODELS,
@@ -768,18 +780,21 @@ DEEP_TECH_SYSTEM_PROMPT = (
     "You write concise, plain-text technical emails and engineering notes for Swapnil Kumar Singh "
     "(Computational Physicist & Multiphysics Engineer in Florence, Italy, https://www.swapnilsingh.co.in).\n"
     "Hard rules:\n"
-    "- Write like one real engineer emailing another: short, human, concrete, zero corporate fluff.\n"
-    "- NEVER use LaTeX ($...$, \\times, \\nabla, \\frac, \\leq) — Gmail and LinkedIn do NOT render LaTeX. Write plain numbers like 1.27e-8, 9.77e-15, <=, div u.\n"
+    "- Write like one real computational physicist emailing another: short, human, concrete, zero corporate fluff.\n"
+    "- NEVER use LaTeX ($...$, \\times, \\nabla, \\frac, \\leq) — Gmail and LinkedIn do NOT render LaTeX. Write plain numbers like 2.7e-17, 0.057%, <=, div u.\n"
     "- NEVER use markdown bold/headers (**text**, ##) inside email bodies.\n"
     "- NEVER invent job titles or append a signature block (the app appends Swapnil's exact signature automatically).\n"
-    "- NEVER invent or fabricate benchmark numbers. Cite ONLY Swapnil's actual verified receipts when referencing his work:\n"
-    "  * periastra-adjoint-cht (Darcy-Brinkman CHT discrete adjoint): max relative FD error 1.27e-8 (Helmholtz+Heaviside chain 6.26e-9).\n"
-    "  * Periastra Guard / LawBench (divergence-free Hodge/curl projection): max discrete divergence 9.77e-15 (machine precision).\n"
-    "  * periastra-rlvr (PyPI 0.4.0 physics RLVR environments): 9 deterministic environments, 0/950 adversarial cheat pass rate, AST sandbox gate.\n"
-    "  * Periastra CoolOps (thermal digital twin): Tj 84.5 C steady-state closure, pre-hardware read-only advisory mode.\n"
-    "  * Two-Phase Microchannel CHF workbench: First-Law relative error 1.26e-16, Chen superheat closure 1.83e-12.\n"
+    "- NEVER promise >20 hrs/week (Italian student permit cap is strictly <= 20 hrs/week; pitch scoped 2-week paid PoV sprints or <=18h/wk specialist engagements).\n"
+    "- NEVER cross-contaminate numbers across domains (e.g., never put RLVR anti-cheat stats in a fusion magnetics SOW). Cite ONLY the single matching verified receipt:\n"
+    "  * periastra-rlvr (/rlvr.html): 9 parametric physics environments for TRL GRPO & Prime Intellect, 5-gate Physical IPT, 0/950 red-team cheats vs 614/950 naive.\n"
+    "  * periastra-guard (/lawbench.html) & PNN (/pnn.html): 646 FVM runs, 2.7e-17 2D MAC curl divergence, 7.60e-15 1st-law closure, 0/200 unsafe false clearances vs 43/200 Soft-PINN.\n"
+    "  * Helix-FCI GaugeCurl-FNO (/fusion-mhd-ml.html): 2,486x speedup, exact discrete div(u)=0 and div(J)=0, 0.87% Roache fine-grid MHD GCI.\n"
+    "  * Cryo-TPMS PC-UFNO (/quantum-cfd-ml.html): 18-100 K helium CHT, 509x speedup, 3.41% enthalpy residual vs 42.8% U-Net, 0.947 OOD AUROC.\n"
+    "  * periastra-coolops (/coolops.html): PHYSICAL_FACILITY_VALIDATED=False, READ_ONLY_ADVISORY default, 0/10 faults rated healthy, 34/34 tests (97.45% coverage).\n"
+    "  * Cold-Plate CHT Twin (/projects/thermal-digital-twin.html): 0.057% energy balance residual, <0.65 C Tj vs OpenFOAM, 91.7% 95% Bayesian fault coverage.\n"
+    "  * periastra-adjoint-cht (/workbench/adjoint-coldplate-topo.html): 2D Darcy-Brinkman CHT discrete adjoint verified against central FD (<1e-5).\n"
+    "  * Bio-inspired Aeroacoustics (/projects/bio-inspired-aeroacoustics.html): INR 2.0M VGST wind-tunnel validated RANS SST k-w + FW-H (-6 dB).\n"
     "- Strictly NO exclamation marks, NO emojis, NO hype words (revolutionary, cutting-edge, seamless, leverage, robust, world-class, unlock, frontier).\n"
-    "- ONLY when discussing Periastra CoolOps, note in plain prose that it is pre-hardware read-only advisory.\n"
 )
 
 

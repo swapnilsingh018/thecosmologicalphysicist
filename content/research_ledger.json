@@ -1,0 +1,18 @@
+{
+  "updated_utc": "2026-12-15T23:26:10Z",
+  "covered_arxiv_ids": [
+    "2611.08491"
+  ],
+  "covered_slugs": [
+    "2026-12-15-saddle-node-stability-and-conservation-checks"
+  ],
+  "runs": [
+    {
+      "date": "2026-12-15",
+      "track": "cosmology_astro",
+      "arxiv_id": "2611.08491",
+      "slug": "2026-12-15-saddle-node-stability-and-conservation-checks",
+      "receipt_sha256": "8e79cea4ce7fb78b"
+    }
+  ]
+}

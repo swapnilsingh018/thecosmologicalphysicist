@@ -27,6 +27,7 @@ import urllib.request
 from typing import Any, Callable, TypedDict
 
 import ops_workflow
+import periastra_knowledge
 import periastra_llm
 
 # Optional real third-party engines (installed locally; graceful fallback in minimal CI)
@@ -842,41 +843,29 @@ class ProspectAgentState(TypedDict, total=False):
     trace: list[dict[str, Any]]
 
 
-def _select_verified_physics_receipt(ops_dir: pathlib.Path, title: str, summary: str) -> str:
-    """Match opportunity domain to Swapnil's REAL local physics verification JSON receipts."""
-    blob = f"{title} {summary}".lower()
-    receipt_specs = [
-        (
-            ("rlvr", "verif", "grpo", "benchmark", "eval", "reasoning", "reinforcement"),
-            ops_dir / "delivery" / "rlvr_factory_status.json",
-            lambda d: f"periastra-rlvr (PyPI 0.4.0): {d.get('environments_count', 9)} deterministic physics environments, AST sandbox gate active, 0/950 adversarial cheat pass rate (https://www.swapnilsingh.co.in/projects/periastra-rlvr.html).",
-        ),
-        (
-            ("divergence", "solenoidal", "mhd", "fusion", "stellarator", "neural operator", "fno", "pinn", "conservation", "uncertainty"),
-            ops_dir / "delivery" / "guard_certifier_status.json",
-            lambda d: f"Periastra Guard / LawBench: discrete Hodge/curl solenoidal projection achieved max discrete divergence {float(d.get('max_discrete_divergence', 9.77e-15)):.2e} (https://www.swapnilsingh.co.in/lawbench.html).",
-        ),
-        (
-            ("coolops", "data center", "datacenter", "liquid cooling", "cdu", "rack", "thermal digital twin"),
-            ops_dir / "delivery" / "openfoam_gci_readiness.json",
-            lambda d: f"Periastra CoolOps (pre-hardware read-only advisory mode): steady-state conjugate thermal closure validated at Tj {d.get('steady_tj_c', 84.5)} C (https://www.swapnilsingh.co.in/projects/thermal-digital-twin.html).",
-        ),
-        (
-            ("adjoint", "topology", "cold plate", "openfoam", "cht", "heat transfer", "cfd", "propulsor", "aero"),
-            ops_dir / "demos" / "adjoint_fd_micro_proof.json",
-            lambda d: f"periastra-adjoint-cht: coupled Darcy-Brinkman CHT discrete adjoint sensitivity verified against central finite differences to max relative error {float(d.get('max_rel_err', 1.27e-8)):.2e} (https://www.swapnilsingh.co.in/workbench/adjoint-coldplate-topo.html).",
-        ),
-    ]
-    for keys, path, fmt in receipt_specs:
-        if any(k in blob for k in keys):
-            data: dict[str, Any] = {}
-            if path.exists():
-                try:
-                    data = json.loads(path.read_text(encoding="utf-8"))
-                except Exception:
-                    data = {}
-            return fmt(data)
-    return "periastra-adjoint-cht: coupled Darcy-Brinkman CHT discrete adjoint verified to max relative error 1.27e-8 (https://www.swapnilsingh.co.in/workbench/adjoint-coldplate-topo.html)."
+def _select_verified_physics_receipt(ops_dir: pathlib.Path, title: str, summary: str, org: str = "", source: str = "") -> str:
+    """Match opportunity domain to Swapnil's verified proof catalog + real local engine JSON receipts (zero 404s)."""
+    match = periastra_knowledge.match_verified_proof(title, summary, org=org, source=source)
+    base_receipt = f"{match['verified_receipt']} ({match['proof_url']})"
+
+    # Enrich with fresh local engine execution receipt if it matches the exact same engine
+    eng = match["engine"]
+    local_map = {
+        "rlvr": ops_dir / "delivery" / "rlvr_factory_status.json",
+        "guard": ops_dir / "delivery" / "guard_certifier_status.json",
+        "coolops": ops_dir / "delivery" / "openfoam_gci_readiness.json",
+        "adjoint-cht": ops_dir / "demos" / "adjoint_fd_micro_proof.json",
+    }
+    p = local_map.get(eng)
+    if p and p.exists():
+        try:
+            d = json.loads(p.read_text(encoding="utf-8"))
+            sha = str(d.get("receipt_sha256") or d.get("sha256") or "")[:12]
+            if sha:
+                return f"{base_receipt} [live-engine-sha256:{sha}]"
+        except Exception:
+            pass
+    return base_receipt
 
 
 def _node_discover_contact(state: ProspectAgentState) -> dict[str, Any]:

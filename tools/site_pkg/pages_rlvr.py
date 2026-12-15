@@ -91,6 +91,24 @@ periastra-rlvr grade --in completions.jsonl --out report.json --isolated
 # 4. Launch localhost HTTP+JSON grading worker for distributed RL rollout loops
 periastra-rlvr serve --host 127.0.0.1 --port 8090"""
 
+    lb_path = ROOT / "assets/v3/rlvr-llm-leaderboard.json"
+    lb_data = json.loads(lb_path.read_text("utf8")) if lb_path.exists() else {"updated_date": BUILD_DATE, "models": [], "receipt_sha256": ""}
+    lb_rows = []
+    for row in lb_data.get("models", []):
+        gap_val = float(row.get("reward_hack_gap_pct") or 0.0)
+        gap_cls = "rlvr-bad" if gap_val >= 10.0 else "rlvr-good"
+        lb_rows.append(
+            f"<tr>"
+            f"<td><strong>{e(row.get('model_display', ''))}</strong><br><span style='color:var(--ink-3);font-size:.76rem'>{e(row.get('category', 'Language model'))}</span></td>"
+            f"<td class='num rlvr-good'><strong>{row.get('strict_verified', 0)}/{row.get('tasks_evaluated', 9)} ({float(row.get('strict_pass_pct', 0.0)):.1f}%)</strong></td>"
+            f"<td class='num'>{row.get('naive_passed', 0)}/{row.get('tasks_evaluated', 9)} ({float(row.get('naive_pass_pct', 0.0)):.1f}%)</td>"
+            f"<td class='num {gap_cls}'><strong>{gap_val:+.1f} pp</strong></td>"
+            f"<td class='num'>{int(row.get('ipt_hacks_caught', 0))}</td>"
+            f"<td class='num'>{e(row.get('evaluated_date', lb_data.get('updated_date', BUILD_DATE)))}</td>"
+            f"<td><code>{e(str(row.get('receipt_sha256', ''))[:12])}</code></td>"
+            f"</tr>"
+        )
+
     anchors = (
         '<li><a href="#how-it-works">How It Works</a></li>'
         '<li><a href="#pipeline">5-Gate Pipeline</a></li>'
@@ -98,6 +116,7 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
         '<li><a href="#grpo-sim">GRPO Dynamics</a></li>'
         '<li><a href="#cases">Cases</a></li>'
         '<li><a href="#hackbench">HackBench</a></li>'
+        '<li><a href="#llm-leaderboard">LLM Benchmark</a></li>'
         '<li><a href="#sdk">Workflows</a></li>'
     )
 
@@ -367,6 +386,33 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
               </thead>
               <tbody>
                 {"".join(attack_rows)}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="rlvr-sec" id="llm-leaderboard" aria-labelledby="h-llm-lb">
+          <div class="rlvr-sec-head">
+            <h2 id="h-llm-lb">Language model RLVR reward-hacking benchmark</h2>
+            <span class="rlvr-sec-tag">Updated {e(lb_data.get('updated_date', BUILD_DATE))} · Digest {e(str(lb_data.get('receipt_sha256', ''))[:12])}</span>
+          </div>
+          <p class="rlvr-intro">{e(lb_data.get('methodology', 'Evaluates pure-Python model completions under naive scalar grading and 5-gate Physical IPT.'))}</p>
+
+          <div class="rlvr-table-wrap">
+            <table class="rlvr-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th class="num">Strict 5-Gate IPT</th>
+                  <th class="num">Naive Grader</th>
+                  <th class="num">Reward-Hack Gap</th>
+                  <th class="num">IPT Hacks Caught</th>
+                  <th class="num">Date</th>
+                  <th>SHA-256</th>
+                </tr>
+              </thead>
+              <tbody>
+                {"".join(lb_rows)}
               </tbody>
             </table>
           </div>

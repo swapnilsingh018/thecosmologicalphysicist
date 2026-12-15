@@ -735,7 +735,14 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
 
     pending_approvals: list[dict[str, Any]] = []
     for o in opps:
-        if o["status"] == "needs_review" and o.get("crm_stage") != "archived":
+        em_low = str(o.get("contact_email") or "").strip().lower()
+        t_low = str(o.get("title") or "").lower()
+        if (
+            o["status"] == "needs_review"
+            and o.get("crm_stage") != "archived"
+            and em_low != "swapnilsingh.ph@gmail.com"
+            and not any(p in t_low for p in ("periastra 09:00", "periastra 14:00", "periastra 19:00", "periastra live freelance", "periastra executive dispatch"))
+        ):
             preview = ""
             if o.get("draft_path") and pathlib.Path(o["draft_path"]).exists():
                 preview = pathlib.Path(o["draft_path"]).read_text(encoding="utf-8")
@@ -846,17 +853,42 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
 
     llm_status = periastra_llm.get_provider_status(ops_dir)
     fin_snap = _safe_finance_snapshot(ops_dir)
-    confirmed_fin_eur = int(round(float((fin_snap.get("summary") or {}).get("total_confirmed_eur") or 0.0)))
-    active_opps = [o for o in opps if o.get("crm_stage") != "archived" and o.get("status") != "rejected"]
-    pipeline_eur = sum(int(o.get("est_value_eur") or 0) for o in active_opps if o.get("crm_stage") != "won")
+    fin_s = fin_snap.get("summary") or {}
+    fin_b = fin_snap.get("buckets") or {}
+    fx = float((fin_snap.get("settings") or {}).get("usd_to_eur") or 0.92)
+    confirmed_fin_eur = int(round(float(fin_s.get("total_confirmed_eur") or 0.0)))
+    signed_backlog_eur = int(round(float(fin_b.get("bucket_2_signed_backlog_usd") or 0.0) * fx))
+    weighted_pipe_eur = int(round(float(fin_s.get("weighted_pipeline_usd") or 0.0) * fx))
+    active_opps = [
+        o
+        for o in opps
+        if o.get("crm_stage") != "archived"
+        and o.get("status") not in ("rejected", "hr_redirect", "megacorp_w2_skip")
+        and str(o.get("contact_email") or "").strip().lower() != "swapnilsingh.ph@gmail.com"
+        and not any(
+            p in str(o.get("title") or "").lower()
+            for p in ("periastra 09:00", "periastra 14:00", "periastra 19:00", "periastra live freelance", "periastra executive dispatch")
+        )
+    ]
+    # Honest pipeline EUR: signed backlog + probability-weighted real interviews & SENT outbound only (NEVER sum unsent cold scraped ads!)
+    pipeline_eur = signed_backlog_eur + weighted_pipe_eur
     won_eur = confirmed_fin_eur + sum(int(o.get("est_value_eur") or 0) for o in active_opps if o.get("crm_stage") == "won")
     gmail_drafts_count = sum(1 for o in active_opps if (o.get("gmail_draft_id") or "").strip())
     contacts_found_count = sum(1 for o in active_opps if (o.get("contact_email") or "").strip())
+    ceo_desk_payload: dict[str, Any] = {}
+    try:
+        import periastra_ceo_desk
+
+        ceo_desk_payload = periastra_ceo_desk.compile_ceo_morning_desk(ops_dir, max_moves=4, allow_network=False)
+    except Exception:
+        ceo_desk_payload = {}
+
     return {
         "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
         "owner": "Swapnil Kumar Singh",
         "brand": "Periastra SkillTree OS",
         "location": "Florence, Italy (CET)",
+        "ceo_desk": ceo_desk_payload,
         "scoreboard": {
             "total_agents": total_agents,
             "active_agents": active_count,
@@ -864,6 +896,11 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
             "opportunities_scored": len(active_opps),
             "active_leads": len(leads),
             "pipeline_eur": pipeline_eur,
+            "signed_backlog_eur": signed_backlog_eur,
+            "forecast_90d_base_usd": int(round(float(fin_b.get("forecast_90d_base_usd") or 0.0))),
+            "forecast_90d_bear_usd": int(round(float(fin_b.get("forecast_90d_bear_usd") or 0.0))),
+            "confirmed_cash_usd": round(float(fin_b.get("bucket_1_confirmed_cash_usd") or 0.0), 2),
+            "single_platform_concentration_pct": float(fin_b.get("single_platform_concentration_pct") or 0.0),
             "won_eur": won_eur,
             "gmail_drafts_count": gmail_drafts_count,
             "contacts_found_count": contacts_found_count,
@@ -1367,6 +1404,11 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
             raw_pw = str(body.get("app_password") or "").replace(" ", "").strip()
             if not raw_pw:
                 return 400, {"ok": False, "error": "Paste your 16-character Google App Password from myaccount.google.com/apppasswords."}
+            if not periastra_gmail.is_valid_app_password(raw_pw):
+                return 400, {
+                    "ok": False,
+                    "error": f"Invalid format ({len(raw_pw)} chars). A Google App Password is ALWAYS 16 alphanumeric characters (4 groups of 4 letters) from myaccount.google.com/apppasswords — not your regular Gmail password.",
+                }
             periastra_llm.save_secrets(ops_dir, {"GMAIL_ADDRESS": addr, "GMAIL_APP_PASSWORD": raw_pw})
             test_res = periastra_gmail.test_gmail_smtp_connection(ops_dir)
             if not test_res.get("ok"):
@@ -1490,12 +1532,36 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
             allow_net = bool(body.get("allow_network", True))
             max_age = int(body.get("max_age_days", 7) or 7)
             res = periastra_radars.run_daily_refresh_protocol(ops_dir, wave=wave, allow_network=allow_net, max_age_days=max_age)
+            net_h = res.get("network_health") or {}
+            net_blocked = bool(net_h.get("network_blocked"))
+            net_note = f" · NETWORK BLOCKED ({net_h.get('sample_error', 'offline')})" if net_blocked else ""
             append_agent_log(
                 ops_dir,
                 "daily-refresh-protocol",
                 "01-signal-radar",
-                f"Daily Refresh (Wave {res['wave']}): pruned {res['pruned']['total_pruned']} old/reviewed, queued {res['total_new_deals']} fresh gigs, found {res['contact_enrichment']['found_new_emails']} MX✓ emails",
-                status="done",
+                f"Daily Refresh (Wave {res['wave']}): pruned {res['pruned']['total_pruned']} old/reviewed, queued {res['total_new_deals']} fresh gigs, found {res['contact_enrichment']['found_new_emails']} MX✓ emails{net_note}",
+                status="waiting_for_you" if net_blocked else "done",
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/run-six-agents":
+            import periastra_cloud_agents
+
+            wave = str(body.get("wave", "auto")).strip() or "auto"
+            top_n = int(body.get("top_n", 2) or 2)
+            allow_net = bool(body.get("allow_network", True))
+            agents_arg = body.get("agents")
+            agent_ids = [str(a).strip() for a in agents_arg if str(a).strip()] if isinstance(agents_arg, list) else None
+            res = periastra_cloud_agents.run_six_agent_pipeline(
+                ops_dir, wave=wave, top_n=top_n, allow_network=allow_net, agents=agent_ids
+            )
+            append_agent_log(
+                ops_dir,
+                "periastra-6-agents",
+                "03-scoping-deals",
+                f"6-Agent Pipeline (Wave {wave}): {res['agents_run']} agents executed, {res['total_tool_calls']} tool calls ({res['duration_ms']}ms)",
+                status="done" if res.get("ok") else "waiting_for_you",
+                artifact_path=res.get("brief_path", ""),
             )
             build_dashboard(ops_dir)
             return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
@@ -1568,14 +1634,34 @@ def _get_or_create_scheduler(ops_dir: pathlib.Path) -> Any:
     key = str(ops_dir.resolve())
     if key not in _ACTIVE_SCHEDULERS:
         def _daily_job() -> str:
+            import socket
+            import time
             import periastra_digest
 
+            # Wait briefly for DNS/Wi-Fi on laptop wake-from-sleep catch-up
+            dns_ok = False
+            for _attempt in range(3):
+                try:
+                    socket.getaddrinfo("api.ashbyhq.com", 443)
+                    dns_ok = True
+                    break
+                except OSError:
+                    time.sleep(3)
+
             dig = periastra_digest.generate_short_executive_digest(
-                ops_dir, sync_gmail=False, run_sweep=False, wave="auto", run_radar=True, email_self=True
+                ops_dir, sync_gmail=False, run_sweep=False, wave="auto", run_radar=dns_ok, email_self=dns_ok
             )
-            rep = periastra_gmail.poll_imap_replies_for_crm(ops_dir)
-            em_s = "emailed" if (dig.get("email_delivery") or {}).get("sent") else "saved"
-            return f"Morning refresh ({em_s}): {dig['counts']['total_live']} active gigs, {rep.get('matched_replies', 0)} IMAP replies"
+            imap_note = "imap_skipped"
+            if dns_ok and periastra_gmail.get_gmail_connection_status(ops_dir).get("imap_ready"):
+                try:
+                    rep = periastra_gmail.poll_imap_replies_for_crm(ops_dir)
+                    imap_note = f"{rep.get('matched_replies', 0)} IMAP replies"
+                except Exception as exc:
+                    imap_note = f"IMAP err: {str(exc)[:60]}"
+            em_deliv = dig.get("email_delivery") or {}
+            em_s = "emailed" if em_deliv.get("sent") else str(em_deliv.get("mode") or "saved")
+            net_s = "ok" if dns_ok else "offline/no-DNS"
+            return f"Wave {dig.get('wave')} ({net_s}, {em_s}): {dig['counts']['total_live']} active gigs, +{dig['radar'].get('total_new_deals', 0)} new, {imap_note}"
 
         _ACTIVE_SCHEDULERS[key] = periastra_engines.PeriastraScheduler(ops_dir, _daily_job)
     return _ACTIVE_SCHEDULERS[key]

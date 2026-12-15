@@ -18,6 +18,7 @@ from typing import Any
 
 import ops_workflow
 import periastra_engines
+import periastra_knowledge
 import periastra_llm
 import periastra_memory
 
@@ -49,10 +50,16 @@ def generate_pov_brief(ops_dir: pathlib.Path, opp_id: int, allow_network: bool =
     est_eur = int(opp["est_value_eur"] or 7500)
     pov_fee_eur = max(3500, min(9500, int(round((est_eur * 0.45) / 500.0) * 500)))
 
-    receipt = periastra_engines._select_verified_physics_receipt(ops_dir, title, summary)
+    source = str(opp["source"] or "")
+    track_match = periastra_knowledge.match_verified_proof(title, summary, org=org, source=source)
+    receipt = periastra_engines._select_verified_physics_receipt(ops_dir, title, summary, org=org, source=source)
     all_rag = periastra_memory.search_memory(ops_dir, f"{title} {org} {summary}", top_k=6, allow_network=allow_network)
     # Never expose internal winning_hook CRM records in external client-facing SOW PDFs
     rag_hits = [h for h in all_rag if h.get("kind") != "winning_hook" and str(h.get("url") or "").startswith("https://www.swapnilsingh.co.in/")][:3]
+    # Guarantee the exact verified track proof is always the #1 matched proof in the SOW
+    if not any(h.get("url") == track_match["proof_url"] for h in rag_hits):
+        rag_hits.insert(0, {"title": track_match["proof_title"], "url": track_match["proof_url"], "kind": track_match["track_name"], "content": track_match["verified_receipt"]})
+        rag_hits = rag_hits[:3]
     cal_url = periastra_llm.load_secrets(ops_dir).get("CALCOM_URL", "")
 
     rag_txt = "\n".join(f"- {h['title']} ({h['url']}): {h['content'][:180]}" for h in rag_hits)
@@ -71,22 +78,24 @@ def generate_pov_brief(ops_dir: pathlib.Path, opp_id: int, allow_network: bool =
     if allow_network and periastra_llm.get_provider_status(ops_dir)["llm_ready"]:
         prompt = (
             f"Prospect: {contact_name} at {org}\n"
+            f"Track: {track_match['track_name']} (Pricing anchor: {track_match['pricing_anchor']})\n"
             f"Technical Context: {title}\n"
             f"Researched Details: {summary[:900]}\n"
-            f"Matched Verified Receipt: {receipt}\n"
+            f"Exact Domain-Matched Verified Receipt (use ONLY this domain's numbers — NEVER mix unrelated engines): {receipt}\n"
             f"Matched Portfolio Proofs:\n{rag_txt}\n\n"
             'Return ONLY valid JSON with exact keys: {"problem": "2-3 concrete plain-text sentences on their exact technical bottleneck", '
             '"deliverables": ["Week 1 deliverable (1-2 sentences)", "Week 2 deliverable (1-2 sentences)", "Final handover artifact (1 sentence)"], '
-            '"acceptance": "2 sentences defining quantitative verification tolerances using ONLY verified metrics above"}. '
-            "ZERO LaTeX ($...$, \\nabla, \\times), ZERO hype words, ZERO exclamation marks."
+            '"acceptance": "2 sentences defining quantitative verification tolerances using ONLY the verified domain metrics above"}. '
+            "ZERO LaTeX ($...$, \\nabla, \\times), ZERO hype words, ZERO exclamation marks. Scope strictly fits <=18 hrs/week Florence delivery."
         )
         res = periastra_llm.generate_text(
             ops_dir,
             "pov-sow-architect",
             periastra_llm.DEEP_TECH_SYSTEM_PROMPT,
             prompt,
-            max_tokens=520,
+            max_tokens=560,
             enforce_style_gate=False,
+            tier="reasoning",
         )
         if res and res.get("text"):
             jm = re.search(r"\{[\s\S]*\}", res["text"])

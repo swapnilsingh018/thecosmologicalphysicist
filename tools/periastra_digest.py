@@ -148,7 +148,7 @@ def generate_short_executive_digest(
     fs = fin.get("summary") or {}
 
     # 3. Filter strictly to REAL paying freelance, contractor, client reply, and remote startup opportunities
-    #    (Zero arXiv papers, zero OpenAlex articles, zero random GitHub issues, zero Mercor, zero self-digests, zero voice-actor roles!)
+    #    (Zero arXiv papers, zero OpenAlex articles, zero random GitHub issues, zero Mercor, zero self-digests, zero voice-actor/PM roles!)
     raw_opps = [
         o
         for o in state.get("opportunities", [])
@@ -156,10 +156,15 @@ def generate_short_executive_digest(
         and o.get("status") != "rejected"
         and not str(o.get("source") or "").lower().startswith(EXCLUDED_NON_FREELANCE_PREFIXES)
         and str(o.get("contact_email") or "").strip().lower() != "swapnilsingh.ph@gmail.com"
-        and "periastra live freelance" not in str(o.get("title") or "").lower()
-        and "periastra 09:00" not in str(o.get("title") or "").lower()
-        and "voice actor" not in str(o.get("title") or "").lower()
+        and not any(
+            p in str(o.get("title") or "").lower()
+            for p in ("periastra live freelance", "periastra 09:00", "periastra 14:00", "periastra 19:00", "periastra executive dispatch", "voice actor", "product manager")
+        )
         and "mercor" not in f"{o.get('source', '')} {o.get('org', '')} {o.get('title', '')} {o.get('url', '')}".lower()
+        and not any(
+            m in str(o.get("summary") or "").lower()
+            for m in ("apply for our internship", "see open roles", "careers/open-positions", "jobs.lever.co/cfsenergy", "on holiday", "out of office", "automatic reply")
+        )
     ]
 
     buckets: dict[str, list[dict[str, Any]]] = {
@@ -257,24 +262,47 @@ def generate_short_executive_digest(
         )
         proj_lines.append(f"- **{p['name']}** [{p['status']}]: {amt_str}{glink}")
 
+    net_health = radar_res.get("network_health") or {}
+    net_warning = ""
+    if net_health.get("network_blocked"):
+        net_warning = (
+            f"- **NETWORK WARNING:** Outbound wave scraping was blocked ({net_health.get('failed', 0)}/{net_health.get('attempted', 0)} requests failed: "
+            f"`{net_health.get('sample_error', 'network error')}`). Showing cached opportunities — run outside sandbox or via Windows Task Scheduler for live refreshes."
+        )
+
+    llm_warning = ""
+    recent_llms = ((state.get("llm") or {}).get("telemetry") or {}).get("recent") or []
+    if len(recent_llms) >= 3 and all(c.get("status") == "error" for c in recent_llms[:3]):
+        llm_warning = "- **LLM WARNING:** Last 3+ LLM calls failed (likely sandbox proxy `403 Forbidden` or rate limit). Run on host PowerShell for live LLM synthesis."
+
+    gm_stat = state.get("gmail_status") or {}
+    gmail_pw_warning = ""
+    if gm_stat.get("password_issue"):
+        gmail_pw_warning = f"- **GMAIL SMTP WARNING:** {gm_stat['password_issue']}"
+
     wave_heading = (
         f"Full 3-Wave Live Freelance & Startup Dispatch ({date_s})"
         if wave_clean == "all"
         else f"{periastra_radars.WAVE_META[wave_num]['slot']} CET — {periastra_radars.WAVE_META[wave_num]['label']} ({date_s})"
     )
 
+    bk = fin.get("buckets") or {}
+    real_hr = f"${bk['realized_hourly_usd']:,.0f}/hr" if bk.get("realized_hourly_usd") else "log hours in Console to measure"
     md_lines = [
-        f"# Periastra Executive Dispatch — {wave_heading}",
-        f"_100% Real Apply-Now Freelance Projects, Contractor Gigs & Remote Startup Roles ({len(raw_opps)} Active · {total_shown} Featured Below) · Zero Academic Papers / Zero GitHub Issues / Zero Mercor_",
+        f"# Periastra Revenue-First Executive Dispatch — {wave_heading}",
+        f"_Honest 4-Bucket Cash Accounting + Fast-Paying Buyer Radar ({len(raw_opps)} Active · {total_shown} Featured Below) · Zero HR Brush-Off Inflation / Zero Mercor_",
         "",
-        "## 1. Real Earnings, Cash Flow & 5-Year Trajectory",
-        f"- **Dec Confirmed Earned + Approved:** ${dec_usd:,.2f} (Dec projected net: ${float(fs.get('dec_projected_net_usd', 0)):,.0f})",
-        f"- **Year-1 Net Take-Home (Italy Forfettario):** EUR {yr1_eur:,.0f} (${float(fs.get('yr1_net_usd', 0)):,.0f}) · {fs.get('forfettario_cap_pct', 0)}% of EUR 85k cap",
-        f"- **5-Year Cumulative Net (P50 Monte Carlo):** ${float(fs.get('five_yr_cum_net_p50_usd', 0)):,.0f} | **NPV (10%):** ${float(fs.get('npv_p50_usd', 0)):,.0f}",
-        f"- **Active Freelance/Startup Pipeline:** EUR {int(sb.get('pipeline_eur', 0)):,} ({len(raw_opps)} live opportunities · {sb.get('contacts_found_count', 0)} verified emails)",
-        f"- **Weekly Visa Permit Cap:** {sb.get('hours_week', 0)}h / {sb.get('hours_week_cap', 20)}h ({sb.get('hours_week_pct', 0)}%)",
+        "## 1. Honest 4-Bucket Cash Reality (Zero Fake Projections)",
+        f"- **Bucket 1 — Confirmed Cash Collected:** ${float(bk.get('bucket_1_confirmed_cash_usd', dec_usd)):,.2f} (Top source: `{bk.get('top_revenue_source', 'micro1')}` = **{bk.get('single_platform_concentration_pct', 0)}%** concentration)",
+        f"- **Bucket 2 — Signed Contract Backlog:** ${float(bk.get('bucket_2_signed_backlog_usd', 0)):,.2f} (active signed milestones remaining)",
+        f"- **Bucket 3+4 — 90-Day Cash Range:** Bear (if micro1 pauses) **${float(bk.get('forecast_90d_bear_usd', 0)):,.0f}** | Base **${float(bk.get('forecast_90d_base_usd', 0)):,.0f}** | Bull **${float(bk.get('forecast_90d_bull_usd', 0)):,.0f}** ({bk.get('platform_duty_cycle_pct', 65)}% platform duty cycle)",
+        f"- **Sent Empirical Outbound Funnel:** ${float(bk.get('bucket_4_empirical_outbound_funnel_usd', 0)):,.0f} ({bk.get('empirical_sent_count', 0)} actually sent · unsent leads = $0 · {bk.get('hr_redirects_excluded', 0)} HR/OOO redirects excluded)",
+        f"- **Realistic Year-1 Gross / Net:** ${float(fs.get('yr1_gross_usd', 0)):,.0f} gross -> EUR {yr1_eur:,.0f} net | **Realized Rate:** {real_hr} | **Hours:** {sb.get('hours_week', 0)}h / {sb.get('hours_week_cap', 20)}h",
         "",
         "## 2. Live Gmail Sync, Active Projects & Wave Coverage",
+        *([net_warning] if net_warning else []),
+        *([llm_warning] if llm_warning else []),
+        *([gmail_pw_warning] if gmail_pw_warning else []),
         *([f"- **Inbox Triage:** {gmail_reply_summary[:240]}"] if gmail_reply_summary else []),
         *([f"- **Finance Sync:** {gmail_fin_summary}"] if gmail_fin_summary else []),
         *wave_summary_lines,
@@ -318,12 +346,13 @@ def generate_short_executive_digest(
         pruned_n = int(((radar_res.get("pruned") or {}).get("total_pruned")) or 0)
         mx_n = int(((radar_res.get("contact_enrichment") or {}).get("mx_verified")) or 0)
         em_tag = " · emailed to inbox" if email_delivery.get("sent") else ""
+        net_tag = " · NETWORK BLOCKED" if net_health.get("network_blocked") else ""
         periastra_os.append_agent_log(
             ops_dir,
             "thrice-daily-dispatch",
             "01-signal-radar",
-            f"Wave {wave_num} dispatch: {len(raw_opps)} active gigs (+{new_deals} new, pruned {pruned_n}, +{mx_n} MX✓){em_tag}",
-            status="done",
+            f"Wave {wave_num} dispatch: {len(raw_opps)} active gigs (+{new_deals} new, pruned {pruned_n}, +{mx_n} MX✓){em_tag}{net_tag}",
+            status="waiting_for_you" if net_health.get("network_blocked") else "done",
         )
         periastra_os.build_dashboard(ops_dir)
     except Exception:
@@ -411,8 +440,17 @@ def send_digest_to_owner(ops_dir: pathlib.Path, subject: str, report_md: str) ->
     import periastra_gmail
 
     addr, app_pw = periastra_gmail.get_imap_credentials(ops_dir)
-    if not app_pw:
-        return {"sent": False, "mode": "no_app_password", "to": addr}
+    if not periastra_gmail.is_valid_app_password(app_pw):
+        return {
+            "sent": False,
+            "mode": "invalid_app_password" if app_pw else "no_app_password",
+            "to": addr,
+            "error": (
+                f"Saved GMAIL_APP_PASSWORD is {len(app_pw)} chars (must be a 16-character alphanumeric Google App Password)."
+                if app_pw
+                else "GMAIL_APP_PASSWORD not set."
+            ),
+        }
     msg = EmailMessage()
     msg["From"] = f"Periastra Operations <{addr}>"
     msg["To"] = addr

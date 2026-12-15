@@ -37,5 +37,5 @@ jobs:
         run: python3 tools/verify_site_py.py
       - name: Workbench physics reference tests
         run: python3 -m unittest discover -s tests/workbench -v
-      - name: Periastra SkillTree OS & ops automation tests
-        run: python3 -m unittest tests/test_ops_workflow.py tests/test_periastra_os.py -v
+      - name: Periastra SkillTree OS, ops & daily website automation tests
+        run: python3 -m unittest tests/test_ops_workflow.py tests/test_periastra_os.py tests/test_daily_site_automations.py -v

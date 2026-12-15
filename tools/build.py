@@ -9,6 +9,7 @@ from site_pkg.pages_core import (
 from site_pkg.pages_coolops import build_coolops
 from site_pkg.pages_cryo_cfd import build_quantum_cfd_ml
 from site_pkg.pages_essays import build_essays
+from site_pkg.pages_research_notes import build_research_notes
 from site_pkg.pages_fusion_mhd import build_fusion_mhd_ml
 from site_pkg.pages_gpu_datacenter import build_gpu_datacenter_physics
 from site_pkg.pages_lawbench import build_lawbench
@@ -98,6 +99,7 @@ def main():
     build_gpu_datacenter_physics()
     build_solutions()
     build_essays()
+    build_research_notes()
     build_private()
     build_os()
     build_privacy()

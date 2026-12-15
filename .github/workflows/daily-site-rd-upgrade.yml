@@ -1,0 +1,113 @@
+name: Daily Autonomous Site R&D Engineer
+
+on:
+  schedule:
+    # Runs daily at 15:00 UTC (16:00 CET)
+    - cron: "0 15 * * *"
+  workflow_dispatch:
+    inputs:
+      max_turns:
+        description: "Maximum ReAct test-and-repair turns (default 28)"
+        required: false
+        default: "28"
+        type: string
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: site-main-autopublish
+  cancel-in-progress: false
+
+jobs:
+  daily-site-rd-upgrade:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Install Playwright Chromium for Desktop/Mobile visual gate
+        run: |
+          python3 -m pip install --quiet playwright
+          python3 -m playwright install chromium
+
+      - name: Run Autonomous Site R&D Engineer (1 backlog item)
+        id: engineer
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          MAX_T="${{ github.event.inputs.max_turns || '28' }}"
+          python3 -X utf8 tools/periastra_site_engineer.py --max-turns "$MAX_T" --out-json /tmp/engineer_result.json
+
+      - name: Final independent 11-gate verification before publish
+        id: final_gates
+        if: steps.engineer.outcome == 'success'
+        run: |
+          python3 -X utf8 tools/build.py
+          python3 -X utf8 tools/verify_site_py.py
+          node tools/check-site.mjs
+          for test_file in tools/test-*.mjs; do node "$test_file"; done
+          PYTHONPATH=periastra-guard python3 -m unittest discover -s periastra-guard/tests
+          PYTHONPATH=periastra-rlvr python3 -m unittest discover -s periastra-rlvr/tests
+          PYTHONPATH=periastra-coolops python3 -m unittest discover -s periastra-coolops/tests
+          PYTHONPATH=periastra-adjoint-cht python3 -m unittest discover -s periastra-adjoint-cht/tests
+          python3 -m unittest discover -s tests/workbench
+          python3 -m unittest tests/test_ops_workflow.py tests/test_periastra_os.py tests/test_daily_site_automations.py
+          python3 -X utf8 tools/playwright_smoke.py --changed
+
+      - name: Auto-commit verified upgrade directly to main
+        if: steps.engineer.outcome == 'success' && steps.final_gates.outcome == 'success'
+        run: |
+          if git diff --quiet && [ -z "$(git ls-files --others --exclude-standard)" ]; then
+            echo "No files changed."
+            exit 0
+          fi
+          git config user.name "Periastra Site R&D Engineer"
+          git config user.email "swapnilsingh.ph@gmail.com"
+          SUBJECT="$(python3 -c 'import json; d=json.load(open("/tmp/engineer_result.json")); print(d.get("commit_subject","Ship daily physics workbench upgrade"))')"
+          ITEM_ID="$(python3 -c 'import json; d=json.load(open("/tmp/engineer_result.json")); print((d.get("item") or {}).get("item_id","backlog"))')"
+          git add -A -- ':!ops' ':!content/private' ':!assets/private'
+          git commit -m "$SUBJECT" -m "Backlog: $ITEM_ID" -m "Automated-by: Periastra Site R&D Engineer"
+          git pull --rebase --autostash origin main
+          git push origin main
+
+      - name: Quarantine failure and protect live site
+        if: steps.engineer.outcome != 'success' || steps.final_gates.outcome != 'success'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "Verification did not pass cleanly. Protecting main branch (zero broken code pushed)."
+          git status --short
+          DATE_STR="$(date -u +%Y-%m-%d)"
+          DIAG="$(cat /tmp/engineer_result.json 2>/dev/null || echo '{"status":"failed"}')"
+          gh issue create \
+            --title "Daily Site R&D Engineer paused ($DATE_STR) — live site untouched" \
+            --body "Automated R&D upgrade did not pass all 11 verification gates, so main was left completely untouched.\n\n\`\`\`json\n${DIAG}\n\`\`\`" || true
+          exit 1
+
+      - name: Publish run summary
+        if: always()
+        run: |
+          echo "## Daily Autonomous Site R&D Engineer ($(date -u +%Y-%m-%d))" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f /tmp/engineer_result.json ]; then
+            echo '```json' >> "$GITHUB_STEP_SUMMARY"
+            cat /tmp/engineer_result.json >> "$GITHUB_STEP_SUMMARY"
+            echo '```' >> "$GITHUB_STEP_SUMMARY"
+          fi

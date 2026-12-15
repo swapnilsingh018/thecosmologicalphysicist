@@ -46,12 +46,23 @@ def get_imap_credentials(ops_dir: pathlib.Path) -> tuple[str, str]:
     return addr, pw
 
 
+def is_valid_app_password(pw: str) -> bool:
+    clean = str(pw or "").replace(" ", "").strip()
+    return len(clean) == 16 and clean.isalnum()
+
+
 def get_gmail_connection_status(ops_dir: pathlib.Path) -> dict[str, Any]:
     addr, pw = get_imap_credentials(ops_dir)
-    valid_app_pw = len(pw) == 16 and pw.isalnum()
+    valid_app_pw = is_valid_app_password(pw)
+    issue = ""
+    if pw and not valid_app_pw:
+        issue = f"Saved GMAIL_APP_PASSWORD is {len(pw)} chars (must be a 16-character alphanumeric Google App Password from myaccount.google.com/apppasswords)."
     return {
         "address": addr,
         "gmail_address": addr,
+        "password_configured": bool(pw),
+        "password_format_valid": valid_app_pw,
+        "password_issue": issue,
         "smtp_ready": valid_app_pw,
         "imap_ready": valid_app_pw,
         "web_compose_ready": True,
@@ -77,6 +88,12 @@ def test_gmail_smtp_connection(ops_dir: pathlib.Path) -> dict[str, Any]:
     addr, app_pw = get_imap_credentials(ops_dir)
     if not app_pw:
         return {"ok": False, "address": addr, "error": "GMAIL_APP_PASSWORD is empty."}
+    if not is_valid_app_password(app_pw):
+        return {
+            "ok": False,
+            "address": addr,
+            "error": f"Invalid password format ({len(app_pw)} chars). Paste a 16-character alphanumeric Google App Password from myaccount.google.com/apppasswords (not your regular Gmail password).",
+        }
     try:
         with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=15) as smtp:
             smtp.login(addr, app_pw)
@@ -101,11 +118,15 @@ def send_email_via_gmail_smtp(
 ) -> dict[str, Any]:
     """Send an explicitly human-approved email directly from Swapnil's Gmail via SMTP_SSL (port 465)."""
     addr, app_pw = get_imap_credentials(ops_dir)
-    if not app_pw:
+    if not is_valid_app_password(app_pw):
         return {
             "ok": False,
-            "mode": "no_app_password",
-            "error": "GMAIL_APP_PASSWORD not configured in Gmail & Keys.",
+            "mode": "invalid_app_password" if app_pw else "no_app_password",
+            "error": (
+                f"Saved GMAIL_APP_PASSWORD is {len(app_pw)} chars (must be a 16-character Google App Password)."
+                if app_pw
+                else "GMAIL_APP_PASSWORD not configured in Gmail & Keys."
+            ),
             "gmail_compose_url": build_gmail_web_compose_url(to_email, subject, body_text),
         }
 
@@ -185,8 +206,15 @@ def create_imap_gmail_draft(
 ) -> dict[str, Any]:
     """Append a real RFC-2822 email draft directly into [Gmail]/Drafts via IMAP4_SSL (never sends)."""
     addr, app_pw = get_imap_credentials(ops_dir)
-    if not app_pw:
-        return {"ok": False, "error": "GMAIL_APP_PASSWORD not set in ops/secrets.json"}
+    if not is_valid_app_password(app_pw):
+        return {
+            "ok": False,
+            "error": (
+                f"Saved GMAIL_APP_PASSWORD is {len(app_pw)} chars (must be a 16-character Google App Password)."
+                if app_pw
+                else "GMAIL_APP_PASSWORD not set in ops/secrets.json"
+            ),
+        }
 
     msg = EmailMessage()
     msg["From"] = f"Swapnil Kumar Singh <{addr}>"
@@ -232,8 +260,13 @@ def create_imap_gmail_draft(
 def poll_imap_replies_for_crm(ops_dir: pathlib.Path, days_back: int = 14) -> dict[str, Any]:
     """Check Gmail INBOX via IMAP for replies from any tracked CRM contact email."""
     addr, app_pw = get_imap_credentials(ops_dir)
-    if not app_pw:
-        return {"ok": False, "mode": "no_app_password", "matched_replies": 0, "replies": []}
+    if not is_valid_app_password(app_pw):
+        return {
+            "ok": False,
+            "mode": "invalid_app_password" if app_pw else "no_app_password",
+            "matched_replies": 0,
+            "replies": [],
+        }
 
     conn = ops_workflow.init_db(ops_dir)
     rows = conn.execute(
