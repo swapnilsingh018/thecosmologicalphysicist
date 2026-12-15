@@ -287,7 +287,7 @@
                     <div class="st-more-menu" data-live-more-menu hidden>
                       <button type="button" class="st-sm-btn" data-live-discover>Find Verified Emails (MX)</button>
                       <button type="button" class="st-sm-btn" data-live-all>Run All 42 Agents</button>
-                      <button type="button" class="st-sm-btn" data-live-cron><span class="st-dot ${(STATE.engines && STATE.engines.scheduler && STATE.engines.scheduler.enabled) ? 'connected' : 'plugin_ready'}"></span> Cron 08:30 CET</button>
+                      <button type="button" class="st-sm-btn" data-live-cron><span class="st-dot ${(STATE.engines && STATE.engines.scheduler && STATE.engines.scheduler.enabled) ? 'connected' : 'plugin_ready'}"></span> Auto-Cron 09/14/19 CET</button>
                       <button type="button" class="st-sm-btn" data-live-opp>+ Score Opportunity</button>
                       <button type="button" class="st-sm-btn" data-live-hours>+ Log Consulting Hours</button>
                       <button type="button" class="st-sm-btn" data-live-llmkeys>AI &amp; API Keys</button>

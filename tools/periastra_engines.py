@@ -1340,8 +1340,9 @@ def _load_scheduler_config(ops_dir: pathlib.Path) -> dict[str, Any]:
     p = _scheduler_cfg_path(ops_dir)
     default = {
         "enabled": False,
-        "hour": 8,
-        "minute": 30,
+        "hours": "9,14,19",
+        "hour": 9,
+        "minute": 0,
         "timezone": "Europe/Rome",
         "last_run_at": "",
         "last_summary": "",
@@ -1362,7 +1363,7 @@ def _save_scheduler_config(ops_dir: pathlib.Path, cfg: dict[str, Any]) -> None:
 
 
 class PeriastraScheduler:
-    """Persistent APScheduler background cron engine running inside periastra_os serve."""
+    """Persistent APScheduler 3-wave background cron engine running inside periastra_os serve."""
 
     def __init__(self, ops_dir: pathlib.Path, run_callback: Callable[[], str]):
         self.ops_dir = ops_dir
@@ -1392,11 +1393,17 @@ class PeriastraScheduler:
                 return
         self.cfg["next_run_at"] = ""
 
-    def start(self, hour: int | None = None, minute: int | None = None) -> dict[str, Any]:
+    def start(self, hour: int | str | None = None, minute: int | None = None) -> dict[str, Any]:
         if hour is not None:
-            self.cfg["hour"] = int(hour)
+            self.cfg["hours"] = str(hour)
+            if isinstance(hour, int) or str(hour).isdigit():
+                self.cfg["hour"] = int(hour)
+        else:
+            self.cfg["hours"] = str(self.cfg.get("hours") or "9,14,19")
         if minute is not None:
             self.cfg["minute"] = int(minute)
+        elif self.cfg.get("hours") == "9,14,19":
+            self.cfg["minute"] = 0
         self.cfg["enabled"] = True
         if HAS_APSCHEDULER and BackgroundScheduler is not None and CronTrigger is not None:
             if self._scheduler is None:
@@ -1404,9 +1411,16 @@ class PeriastraScheduler:
                 self._scheduler.start()
             self._scheduler.add_job(
                 self._job_wrapper,
-                CronTrigger(day_of_week="mon-fri", hour=self.cfg["hour"], minute=self.cfg["minute"], timezone=self.cfg.get("timezone", "Europe/Rome")),
+                CronTrigger(
+                    day_of_week="*",
+                    hour=self.cfg["hours"],
+                    minute=self.cfg["minute"],
+                    timezone=self.cfg.get("timezone", "Europe/Rome"),
+                ),
                 id="periastra_morning_sweep",
                 replace_existing=True,
+                misfire_grace_time=3600,
+                coalesce=True,
             )
             self._sync_next_run()
         _save_scheduler_config(self.ops_dir, self.cfg)
