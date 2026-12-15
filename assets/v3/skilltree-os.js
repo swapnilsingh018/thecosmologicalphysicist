@@ -280,25 +280,29 @@
             ${liveApi ? `
               <div class="st-live-bar">
                 <div class="st-live-actions">
-                  <button type="button" class="st-sm-btn is-send" data-live-daily-refresh title="Prune reviewed/deleted/stale leads, discover fresh opportunities & verify MX emails">Daily Refresh</button>
-                  <button type="button" class="st-sm-btn ${(STATE.gmail_status && STATE.gmail_status.smtp_ready) ? '' : 'is-primary'}" data-live-gmail-connect><span class="st-dot ${(STATE.gmail_status && STATE.gmail_status.smtp_ready) ? 'connected' : 'plugin_ready'}"></span> ${(STATE.gmail_status && STATE.gmail_status.smtp_ready) ? 'Gmail Linked ✓' : 'Link Gmail Direct Send'}</button>
-                  <button type="button" class="st-sm-btn is-primary" data-live-ask>Autonomous CEO</button>
-                  <button type="button" class="st-sm-btn" data-live-discover>Find Emails &amp; MX</button>
-                  <button type="button" class="st-sm-btn" data-live-llmkeys>AI &amp; API Keys</button>
-                  <span class="st-live-sep"></span>
-                  <button type="button" class="st-sm-btn" data-live-all>Run All 42</button>
-                  <button type="button" class="st-sm-btn" data-live-cron><span class="st-dot ${(STATE.engines && STATE.engines.scheduler && STATE.engines.scheduler.enabled) ? 'connected' : 'plugin_ready'}"></span> Cron 08:30</button>
-                  <button type="button" class="st-sm-btn" data-live-opp>+ Score Opp</button>
-                  <button type="button" class="st-sm-btn" data-live-hours>+ Log Hours</button>
-                  <label class="st-net-toggle" title="Query live freelance platforms, ATS boards, Gmail, and free LLM APIs">
-                    <input type="checkbox" data-live-net ${allowNetwork ? 'checked' : ''}> Live APIs
-                  </label>
-                  <button type="button" class="st-sm-btn" data-live-refresh>Sync</button>
+                  <button type="button" class="st-sm-btn is-primary" data-live-daily-refresh title="Prune reviewed/deleted/stale leads, discover fresh opportunities & verify MX emails">Daily Refresh</button>
+                  <button type="button" class="st-sm-btn" data-live-ask>Autonomous CEO</button>
+                  <div class="st-more-wrap">
+                    <button type="button" class="st-sm-btn" data-live-more-btn>More Tools ▾</button>
+                    <div class="st-more-menu" data-live-more-menu hidden>
+                      <button type="button" class="st-sm-btn" data-live-discover>Find Verified Emails (MX)</button>
+                      <button type="button" class="st-sm-btn" data-live-all>Run All 42 Agents</button>
+                      <button type="button" class="st-sm-btn" data-live-cron><span class="st-dot ${(STATE.engines && STATE.engines.scheduler && STATE.engines.scheduler.enabled) ? 'connected' : 'plugin_ready'}"></span> Cron 08:30 CET</button>
+                      <button type="button" class="st-sm-btn" data-live-opp>+ Score Opportunity</button>
+                      <button type="button" class="st-sm-btn" data-live-hours>+ Log Consulting Hours</button>
+                      <button type="button" class="st-sm-btn" data-live-llmkeys>AI &amp; API Keys</button>
+                      <button type="button" class="st-sm-btn" data-live-gmail-connect>Optional: Link Gmail SMTP</button>
+                      <button type="button" class="st-sm-btn" data-live-refresh>Sync Live State</button>
+                      <label class="st-net-toggle" title="Query live freelance platforms, ATS boards, Gmail, and free LLM APIs">
+                        <input type="checkbox" data-live-net ${allowNetwork ? 'checked' : ''}> Live APIs Enabled
+                      </label>
+                    </div>
+                  </div>
                 </div>
                 <span class="st-toast" data-st-toast>${(() => {
-                  const llm = (STATE.llm && STATE.llm.llm_ready) ? STATE.llm.active_llms.join(' -> ') : 'no key';
-                  const gm = (STATE.gmail_status && STATE.gmail_status.smtp_ready) ? 'Gmail SMTP ready' : 'Gmail 1-click compose';
-                  return `${gm} | LLM: ${llm}`;
+                  const llm = (STATE.llm && STATE.llm.llm_ready) ? STATE.llm.active_llms.join(' · ') : 'offline';
+                  const gm = (STATE.gmail_status && STATE.gmail_status.smtp_ready) ? 'Gmail SMTP Live' : 'Gmail 1-Click Ready';
+                  return `${gm} · LLM: ${llm}`;
                 })()}</span>
               </div>
               <div class="st-progress-wrap" data-st-progwrap><div class="st-progress-bar" data-st-progbar></div></div>
@@ -535,6 +539,19 @@
         };
         const gmConnectBtn = q('[data-live-gmail-connect]');
         if (gmConnectBtn) gmConnectBtn.onclick = openGmailConnectModal;
+
+        const moreBtn = q('[data-live-more-btn]');
+        const moreMenu = q('[data-live-more-menu]');
+        if (moreBtn && moreMenu) {
+          moreBtn.onclick = e => {
+            e.stopPropagation();
+            moreMenu.hidden = !moreMenu.hidden;
+          };
+          moreMenu.onclick = e => {
+            if (e.target.closest('button')) moreMenu.hidden = true;
+          };
+          document.addEventListener('click', () => { if (moreMenu) moreMenu.hidden = true; }, { passive: true });
+        }
 
         const runDailyRefresh = async () => {
           try {
@@ -856,15 +873,16 @@
           const emailPill = item.contact_email
             ? `<span class="st-cat-pill is-mx">${item.mx_verified ? 'MX ✓' : 'Email'}</span>`
             : '';
-          const stageTag = item.gmail_draft_id ? ' · Gmail draft' : '';
-          const subEmail = item.contact_email ? ` · ${item.contact_email}` : '';
+          const cleanMeta = String(item.meta || '')
+            .replace(/^(Ashby|Greenhouse|Lever|Jobscollider|Himalayas|Freelancer|HN|WWR|RemoteOK|Jobicy|Arbeitnow):[^·]+·\s*/i, '')
+            .replace(/\/100/g, '');
           card.innerHTML = `
             <div class="st-list-card-top">
               <span class="st-cat-pill ${cat.cls}">${esc(cat.label)}</span>
               ${emailPill}
             </div>
             <strong>${esc(item.title)}</strong>
-            <span class="st-list-meta">${esc(item.meta)}${esc(subEmail)}${stageTag}</span>
+            <span class="st-list-meta">${esc(cleanMeta)}</span>
           `;
           card.onclick = () => { selectedQueueIdx = idx; pendingConfirmKey = ''; renderBriefView(); };
           wrap.appendChild(card);
@@ -930,24 +948,24 @@
           </details>
         ` : '';
 
+        const gmAddr = gm.address || gm.email || 'swapnilsingh.ph@gmail.com';
         const gmailBarHtml = isOutreach ? `
           <div class="st-gmail-bar ${gm.smtp_ready ? '' : 'is-web'}">
             <div class="st-gmail-bar-left">
-              <span class="st-dot ${gm.smtp_ready ? 'connected' : 'plugin_ready'}"></span>
-              <span><strong>From:</strong> ${esc(gm.address || 'swapnilsingh.ph@gmail.com')} · ${gm.smtp_ready ? 'Direct Gmail SMTP Active — clicking Send Email sends immediately!' : (liveApi ? 'Gmail not linked for silent send yet (1-click Gmail Web Compose active)' : 'Static encrypted view — Send Email opens pre-filled Gmail Compose')}</span>
+              <span class="st-dot connected"></span>
+              <span><strong>From:</strong> ${esc(gmAddr)} · ${gm.smtp_ready ? 'Direct Gmail SMTP Active' : '1-Click Pre-Filled Gmail Ready (zero copy-paste)'}</span>
             </div>
-            ${liveApi ? `<button type="button" class="st-sm-btn ${gm.smtp_ready ? '' : 'is-primary'}" data-open-gmail-setup>${gm.smtp_ready ? 'Gmail Connected ✓' : 'Link Gmail Direct Send'}</button>` : ''}
+            <span class="st-panel-meta">J / K to navigate</span>
           </div>
         ` : '';
 
         const confirmBarHtml = (isOutreach && pendingConfirmKey === key) ? `
           <div class="st-confirm-bar">
             <span>${gm.smtp_ready
-              ? 'Send this email directly from <strong>' + esc(gm.address) + '</strong> right now?'
-              : 'Gmail App Password not linked yet: send immediately via pre-filled Gmail Compose, or link your Gmail App Password (30s) for silent direct send?'}</span>
+              ? 'Send directly from <strong>' + esc(gmAddr) + '</strong> now?'
+              : 'Open pre-filled Gmail Compose for this contact and mark lead as Sent?'}</span>
             <div style="display:flex;gap:7px;flex-wrap:wrap">
-              <button type="button" class="st-sm-btn is-send" data-confirm-send>${gm.smtp_ready ? 'Confirm &amp; Send Now' : 'Open Pre-Filled Gmail Now'}</button>
-              ${liveApi && !gm.smtp_ready ? '<button type="button" class="st-sm-btn is-primary" data-confirm-link>Link Gmail (Direct Send)</button>' : ''}
+              <button type="button" class="st-sm-btn is-send" data-confirm-send>${gm.smtp_ready ? 'Send Now' : 'Open Gmail &amp; Mark Sent ↗'}</button>
               <button type="button" class="st-sm-btn" data-cancel-send>Cancel</button>
             </div>
           </div>
@@ -957,34 +975,32 @@
           ${gmailBarHtml}
           <div class="st-reader-head">
             <div>
-              <div style="display:flex;align-items:center;gap:7px;margin-bottom:5px;flex-wrap:wrap">
+              <div style="display:flex;align-items:center;gap:7px;margin-bottom:6px;flex-wrap:wrap">
                 <span class="st-cat-pill ${cat.cls}">${esc(cat.label)}</span>
-                <span class="st-badge ${violCount ? 'st-b-waiting_for_you' : 'st-b-done'}">${violCount ? violCount + ' style warnings' : '0 style issues'}</span>
-                <span class="st-panel-meta">${wordCount} words${criticBadge}</span>
+                <span class="st-badge ${violCount ? 'st-b-waiting_for_you' : 'st-b-done'}">${violCount ? violCount + ' style warnings' : 'Clean style'}</span>
+                <span class="st-panel-meta">${wordCount}w${criticBadge}</span>
               </div>
               <h3>${esc(cur.title)}</h3>
               <span class="st-panel-meta">${esc(cur.meta)}</span>
             </div>
             <div class="st-reader-actions">
-              ${isOutreach ? '<button type="button" class="st-sm-btn is-send" data-send-gmail>Send Email</button>' : ''}
-              ${liveApi && cur.table === 'opportunities' ? '<button type="button" class="st-sm-btn is-primary" data-auto-bid>Auto-Bid Agent</button>' : ''}
-              ${liveApi && cur.table === 'opportunities' ? '<button type="button" class="st-sm-btn" data-gen-pov>1-Page PoV SOW</button>' : ''}
+              ${isOutreach ? `<button type="button" class="st-sm-btn is-send" data-send-gmail>${gm.smtp_ready ? 'Send Email' : 'Send in Gmail ↗'}</button>` : ''}
               ${liveApi
-                ? '<button type="button" class="st-sm-btn" data-live-app>Mark Reviewed</button><button type="button" class="st-sm-btn is-danger" data-live-del>Delete Forever</button>'
-                : `<button type="button" class="st-sm-btn is-primary" data-copy-post>Copy Clean Text</button><button type="button" class="st-sm-btn" data-mark-rev>${reviewedKeys.has(key) ? 'Unmark reviewed' : 'Mark reviewed'}</button>`}
+                ? '<button type="button" class="st-sm-btn" data-live-app>Reviewed</button><button type="button" class="st-sm-btn is-danger" data-live-del>Delete</button>'
+                : `<button type="button" class="st-sm-btn" data-copy-post>Copy</button><button type="button" class="st-sm-btn" data-mark-rev>${reviewedKeys.has(key) ? 'Unmark' : 'Reviewed'}</button>`}
             </div>
           </div>
           ${confirmBarHtml}
           ${extLinks ? `<div class="st-ext-links">${extLinks}</div>` : ''}
           ${isOutreach ? `
             <div class="st-compose-fields">
-              <label class="st-compose-field"><span>To (Verified Hiring / Contact Email)${mxBadge}${cur.email_source ? ' · ' + esc(cur.email_source) : ''}</span>
+              <label class="st-compose-field"><span>To${mxBadge}${cur.email_source ? ' · ' + esc(cur.email_source) : ''}</span>
                 <div class="st-email-row">
-                  <input type="email" data-cmp-to value="${esc(cur.contact_email || '')}" placeholder="Click Find Email to auto-discover & MX verify..." ${liveApi ? '' : ''}>
+                  <input type="email" data-cmp-to value="${esc(cur.contact_email || '')}" placeholder="Click Find Email to auto-discover & MX verify...">
                   ${liveApi && cur.table === 'opportunities' ? '<button type="button" class="st-sm-btn" data-find-email>Find Email</button>' : ''}
                 </div>
               </label>
-              <label class="st-compose-field"><span>Subject Line</span>
+              <label class="st-compose-field"><span>Subject</span>
                 <input type="text" data-cmp-subj value="${esc(cur.subject || cur.title)}">
               </label>
             </div>
@@ -993,21 +1009,20 @@
           <div class="st-compose-meta-bar">
             <div class="st-tone-group">
               ${liveApi ? `
-                <span class="st-panel-meta">AI Polish:</span>
+                <span class="st-panel-meta">AI:</span>
                 ${cur.table === 'opportunities' ? `
-                  <button type="button" class="st-sm-btn" data-llm-tone="short">Short (75w)</button>
-                  <button type="button" class="st-sm-btn" data-llm-tone="deep">Technical (120w)</button>
-                  <button type="button" class="st-sm-btn" data-llm-tone="wedge">Paid PoV Wedge</button>
-                  <button type="button" class="st-sm-btn" data-deep-research>Deep Research</button>
-                ` : '<button type="button" class="st-sm-btn" data-llm-tone="short">Rewrite (LLM)</button>'}
-              ` : '<span class="st-panel-meta">Edit text inline above, then click Send Email to open pre-filled Gmail Compose</span>'}
+                  <button type="button" class="st-sm-btn" data-llm-tone="short">Short</button>
+                  <button type="button" class="st-sm-btn" data-llm-tone="deep">Technical</button>
+                  <button type="button" class="st-sm-btn" data-llm-tone="wedge">PoV Wedge</button>
+                  <button type="button" class="st-sm-btn" data-auto-bid>Auto-Bid</button>
+                  <button type="button" class="st-sm-btn" data-gen-pov>PoV SOW</button>
+                ` : '<button type="button" class="st-sm-btn" data-llm-tone="short">Rewrite</button>'}
+              ` : '<span class="st-panel-meta">Review or edit above, then click Send in Gmail ↗</span>'}
             </div>
             <div class="st-tone-group">
-              ${liveApi && cur.table === 'opportunities' ? '<button type="button" class="st-sm-btn" data-gmail-draft>Save Draft</button>' : ''}
-              ${liveApi && cur.table === 'opportunities' ? '<button type="button" class="st-sm-btn" data-promote-lead>Promote to SOW</button>' : ''}
-              <button type="button" class="st-sm-btn" data-copy-post>Copy Text</button>
-              ${liveApi ? '<button type="button" class="st-sm-btn" data-save-draft>Save Edits</button>' : ''}
-              ${isOutreach ? '<button type="button" class="st-sm-btn is-send" data-send-gmail>Send Email</button>' : ''}
+              <button type="button" class="st-sm-btn" data-copy-post>Copy</button>
+              ${liveApi ? '<button type="button" class="st-sm-btn" data-save-draft>Save</button>' : ''}
+              ${isOutreach ? `<button type="button" class="st-sm-btn is-send" data-send-gmail>${gm.smtp_ready ? 'Send Email' : 'Send in Gmail ↗'}</button>` : ''}
             </div>
           </div>
           ${traceHtml}
