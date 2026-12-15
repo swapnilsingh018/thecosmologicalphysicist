@@ -424,6 +424,8 @@ def scan_himalayas_contractors(allow_network: bool = True) -> list[dict[str, Any
                 continue
             if "mercor" in f"{org} {title} {url}".lower():
                 continue
+            if any(bad in title.lower() for bad in ("voice actor", "translator", "bilingual", "korean", "spanish", "french", "german", "arabic", "japanese", "mandarin", "hindi", "portuguese", "copywriter", "social media")):
+                continue
             emp = str(j.get("employmentType") or "").strip()
             locs = ", ".join(str(x) for x in (j.get("locationRestrictions") or [])) or "Worldwide Remote"
             excerpt = _strip_html(str(j.get("excerpt") or ""), 240)
@@ -537,7 +539,7 @@ def scan_wave_1_remote_and_ai(ops_dir: pathlib.Path, allow_network: bool = True,
                 subj = str(m.get("subject") or "")
                 snip = str(m.get("snippet") or "")
                 blob = f"{raw_from} {subj} {snip}".lower()
-                if "mercor" in blob:
+                if "mercor" in blob or "swapnilsingh.ph@gmail.com" in raw_from.lower() or "periastra" in subj.lower():
                     continue
                 if any(k in blob for k in ("kolabtree", "malt", "upwork", "opentrain", "micro1", "mindrift", "cfd", "openfoam", "thermal", "fusion", "adjoint", "propulsor")):
                     em_m = periastra_engines.EMAIL_REGEX.search(raw_from)

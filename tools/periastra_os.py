@@ -1568,11 +1568,14 @@ def _get_or_create_scheduler(ops_dir: pathlib.Path) -> Any:
     key = str(ops_dir.resolve())
     if key not in _ACTIVE_SCHEDULERS:
         def _daily_job() -> str:
-            r = run_morning_page(ops_dir, check_network_pypi=True)
-            rad = periastra_radars.run_all_high_budget_radars(ops_dir, allow_network=True)
-            periastra_memory.index_portfolio_and_hooks(ops_dir, allow_network=True)
+            import periastra_digest
+
+            dig = periastra_digest.generate_short_executive_digest(
+                ops_dir, sync_gmail=False, run_sweep=False, wave="auto", run_radar=True, email_self=True
+            )
             rep = periastra_gmail.poll_imap_replies_for_crm(ops_dir)
-            return f"Sweep complete: {r['brand_drafts']} drafts, {rad['total_new_deals']} new EU/HN leads, {rep.get('matched_replies', 0)} IMAP replies"
+            em_s = "emailed" if (dig.get("email_delivery") or {}).get("sent") else "saved"
+            return f"Morning refresh ({em_s}): {dig['counts']['total_live']} active gigs, {rep.get('matched_replies', 0)} IMAP replies"
 
         _ACTIVE_SCHEDULERS[key] = periastra_engines.PeriastraScheduler(ops_dir, _daily_job)
     return _ACTIVE_SCHEDULERS[key]

@@ -99,6 +99,7 @@ def generate_short_executive_digest(
     run_sweep: bool = False,
     wave: str = "auto",
     run_radar: bool = True,
+    email_self: bool = False,
 ) -> dict[str, Any]:
     periastra_os.bootstrap_skilltree(ops_dir, force=False)
 
@@ -147,13 +148,17 @@ def generate_short_executive_digest(
     fs = fin.get("summary") or {}
 
     # 3. Filter strictly to REAL paying freelance, contractor, client reply, and remote startup opportunities
-    #    (Zero arXiv papers, zero OpenAlex articles, zero random GitHub issues, zero Mercor!)
+    #    (Zero arXiv papers, zero OpenAlex articles, zero random GitHub issues, zero Mercor, zero self-digests, zero voice-actor roles!)
     raw_opps = [
         o
         for o in state.get("opportunities", [])
         if o.get("crm_stage") != "archived"
         and o.get("status") != "rejected"
         and not str(o.get("source") or "").lower().startswith(EXCLUDED_NON_FREELANCE_PREFIXES)
+        and str(o.get("contact_email") or "").strip().lower() != "swapnilsingh.ph@gmail.com"
+        and "periastra live freelance" not in str(o.get("title") or "").lower()
+        and "periastra 09:00" not in str(o.get("title") or "").lower()
+        and "voice actor" not in str(o.get("title") or "").lower()
         and "mercor" not in f"{o.get('source', '')} {o.get('org', '')} {o.get('title', '')} {o.get('url', '')}".lower()
     ]
 
@@ -305,6 +310,25 @@ def generate_short_executive_digest(
     (dig_dir / "latest_digest.md").write_text(report_text, encoding="utf-8")
     (dig_dir / "latest_subject.txt").write_text(subject + "\n", encoding="utf-8")
 
+    email_delivery: dict[str, Any] = {"sent": False, "mode": "skipped"}
+    if email_self:
+        email_delivery = send_digest_to_owner(ops_dir, subject, report_text)
+
+    try:
+        pruned_n = int(((radar_res.get("pruned") or {}).get("total_pruned")) or 0)
+        mx_n = int(((radar_res.get("contact_enrichment") or {}).get("mx_verified")) or 0)
+        em_tag = " · emailed to inbox" if email_delivery.get("sent") else ""
+        periastra_os.append_agent_log(
+            ops_dir,
+            "thrice-daily-dispatch",
+            "01-signal-radar",
+            f"Wave {wave_num} dispatch: {len(raw_opps)} active gigs (+{new_deals} new, pruned {pruned_n}, +{mx_n} MX✓){em_tag}",
+            status="done",
+        )
+        periastra_os.build_dashboard(ops_dir)
+    except Exception:
+        pass
+
     return {
         "ok": True,
         "wave": "all" if wave_clean == "all" else wave_num,
@@ -314,6 +338,7 @@ def generate_short_executive_digest(
         "digest_path": str(out_file),
         "latest_digest_path": str(dig_dir / "latest_digest.md"),
         "latest_subject_path": str(dig_dir / "latest_subject.txt"),
+        "email_delivery": email_delivery,
         "radar": radar_res,
         "counts": {
             "total_live": len(raw_opps),
@@ -326,6 +351,83 @@ def generate_short_executive_digest(
     }
 
 
+def _markdown_to_simple_html(md_text: str) -> str:
+    """Convert digest markdown bullets and [text](url) links into clean, clickable executive HTML."""
+    import html as _html
+    import re as _re
+
+    def _inline(s: str) -> str:
+        s = _html.escape(s)
+        s = _re.sub(
+            r"\[([^\]]+)\]\((https?://[^)\s]+|mailto:[^)\s]+)\)",
+            r'<a href="\2" style="color:#b87e2e;text-decoration:none;font-weight:600">\1</a>',
+            s,
+        )
+        s = _re.sub(r"\*\*([^*]+)\*\*", r"<strong>\1</strong>", s)
+        s = _re.sub(r"_([^_]+)_", r'<span style="color:#555">\1</span>', s)
+        return s
+
+    out = [
+        '<div style="font-family:-apple-system,Segoe UI,Roboto,sans-serif;max-width:740px;margin:0 auto;color:#1a1c20;line-height:1.55;font-size:14px">'
+    ]
+    in_list = False
+    for raw in md_text.splitlines():
+        ln = raw.strip()
+        if not ln:
+            if in_list:
+                out.append("</ul>")
+                in_list = False
+            continue
+        if ln.startswith("# "):
+            if in_list:
+                out.append("</ul>")
+                in_list = False
+            out.append(f'<h2 style="margin:0 0 8px;color:#0e1015;border-bottom:2px solid #daad6b;padding-bottom:6px">{_inline(ln[2:])}</h2>')
+        elif ln.startswith("## "):
+            if in_list:
+                out.append("</ul>")
+                in_list = False
+            out.append(f'<h3 style="margin:18px 0 8px;color:#144a37;font-size:15px">{_inline(ln[3:])}</h3>')
+        elif ln.startswith("- "):
+            if not in_list:
+                out.append('<ul style="padding-left:18px;margin:4px 0 12px">')
+                in_list = True
+            out.append(f'<li style="margin-bottom:7px">{_inline(ln[2:])}</li>')
+        else:
+            if in_list:
+                out.append("</ul>")
+                in_list = False
+            out.append(f'<p style="margin:4px 0 10px">{_inline(ln)}</p>')
+    if in_list:
+        out.append("</ul>")
+    out.append("</div>")
+    return "\n".join(out)
+
+
+def send_digest_to_owner(ops_dir: pathlib.Path, subject: str, report_md: str) -> dict[str, Any]:
+    """Email the executive dispatch strictly to Swapnil's own inbox via Gmail SMTP (NEVER external prospects)."""
+    import smtplib
+    from email.message import EmailMessage
+    import periastra_gmail
+
+    addr, app_pw = periastra_gmail.get_imap_credentials(ops_dir)
+    if not app_pw:
+        return {"sent": False, "mode": "no_app_password", "to": addr}
+    msg = EmailMessage()
+    msg["From"] = f"Periastra Operations <{addr}>"
+    msg["To"] = addr
+    msg["Subject"] = subject.strip()
+    msg.set_content(report_md)
+    msg.add_alternative(_markdown_to_simple_html(report_md), subtype="html")
+    try:
+        with smtplib.SMTP_SSL("smtp.gmail.com", 465, timeout=20) as smtp:
+            smtp.login(addr, app_pw)
+            smtp.send_message(msg)
+        return {"sent": True, "mode": "gmail_smtp_self", "to": addr, "subject": subject.strip()}
+    except Exception as exc:
+        return {"sent": False, "mode": "smtp_error", "to": addr, "error": str(exc)}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate a thrice-daily 3-wave Periastra freelance & startup dispatch.")
     parser.add_argument("--ops-dir", type=pathlib.Path, default=ROOT / "ops")
@@ -333,6 +435,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-radar", action="store_true", help="Skip live radar fetch and summarize existing pipeline.")
     parser.add_argument("--no-gmail", action="store_true", help="Skip live Gmail sync.")
     parser.add_argument("--full-sweep", action="store_true", help="Also execute all 42 free-LLM agents before reporting.")
+    parser.add_argument("--email-self", action="store_true", help="Email this dispatch directly to Swapnil's own Gmail via SMTP.")
     parser.add_argument("--print-subject", action="store_true", help="Print only the dynamic subject line.")
     args = parser.parse_args(argv)
     res = generate_short_executive_digest(
@@ -341,11 +444,14 @@ def main(argv: list[str] | None = None) -> int:
         run_sweep=args.full_sweep,
         wave=args.wave,
         run_radar=not args.no_radar,
+        email_self=args.email_self,
     )
     if args.print_subject:
         print(res["subject"])
     else:
         print(f"SUBJECT: {res['subject']}\n")
+        if args.email_self:
+            print(f"EMAIL_DELIVERY: {res.get('email_delivery')}\n")
         print(res["report"])
     return 0
 

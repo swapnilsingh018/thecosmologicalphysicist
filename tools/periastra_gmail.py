@@ -48,10 +48,12 @@ def get_imap_credentials(ops_dir: pathlib.Path) -> tuple[str, str]:
 
 def get_gmail_connection_status(ops_dir: pathlib.Path) -> dict[str, Any]:
     addr, pw = get_imap_credentials(ops_dir)
+    valid_app_pw = len(pw) == 16 and pw.isalnum()
     return {
+        "address": addr,
         "gmail_address": addr,
-        "smtp_ready": bool(pw),
-        "imap_ready": bool(pw),
+        "smtp_ready": valid_app_pw,
+        "imap_ready": valid_app_pw,
         "web_compose_ready": True,
     }
 
