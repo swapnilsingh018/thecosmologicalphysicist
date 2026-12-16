@@ -7,9 +7,9 @@ on:
   workflow_dispatch:
     inputs:
       max_turns:
-        description: "Maximum ReAct test-and-repair turns (default 36)"
+        description: "Maximum ReAct test-and-repair turns (default 55)"
         required: false
-        default: "36"
+        default: "55"
         type: string
 
 permissions:
@@ -53,7 +53,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
-          MAX_T="${{ github.event.inputs.max_turns || '36' }}"
+          MAX_T="${{ github.event.inputs.max_turns || '55' }}"
           python3 -u -X utf8 tools/periastra_site_engineer.py --max-turns "$MAX_T" --out-json /tmp/engineer_result.json
 
       - name: Final independent 11-gate verification before publish
