@@ -73,23 +73,46 @@ def _split_chunks(text: str, max_len: int = 3800) -> list[str]:
 
 
 def _markdown_to_telegram_html(md: str) -> str:
-    """Convert dispatch markdown into clean Telegram HTML (safe escaping + clickable links)."""
+    """Convert dispatch markdown into crisp Telegram HTML (1-tap copyable <pre> blocks, <code>, <i>, clickable links)."""
     out_lines: list[str] = []
+    in_code = False
+    code_buf: list[str] = []
     for raw in md.splitlines():
+        stripped = raw.strip()
+        if stripped.startswith("```"):
+            if not in_code:
+                in_code = True
+                code_buf = []
+            else:
+                in_code = False
+                out_lines.append("<pre>" + html.escape("\n".join(code_buf)) + "</pre>")
+                code_buf = []
+            continue
+        if in_code:
+            code_buf.append(raw)
+            continue
+
         s = html.escape(raw)
         s = re.sub(
             r"\[([^\]]+)\]\((https?://[^)\s]+|mailto:[^)\s]+)\)",
             r'<a href="\2">\1</a>',
             s,
         )
+        s = re.sub(r"`([^`\n]+)`", r"<code>\1</code>", s)
         s = re.sub(r"\*\*([^*]+)\*\*", r"<b>\1</b>", s)
+        if s.startswith("_") and s.endswith("_") and len(s) > 2:
+            s = f"<i>{s[1:-1]}</i>"
         if s.startswith("### "):
-            s = f"<b>{s[4:]}</b>"
+            s = f"\n<b>{s[4:]}</b>"
         elif s.startswith("## "):
             s = f"\n<b>{s[3:]}</b>"
         elif s.startswith("# "):
             s = f"<b>{s[2:]}</b>"
+        elif s.startswith("- "):
+            s = f"• {s[2:]}"
         out_lines.append(s)
+    if in_code and code_buf:
+        out_lines.append("<pre>" + html.escape("\n".join(code_buf)) + "</pre>")
     return "\n".join(out_lines).strip()
 
 
@@ -101,12 +124,14 @@ def send_telegram_dispatch(ops_dir: pathlib.Path, subject: str, body_md: str) ->
         return {"ok": False, "channel": "telegram", "mode": "unconfigured"}
 
     url = f"https://api.telegram.org/bot{token}/sendMessage"
-    # Keep mobile message concise and high-signal (max 2 chunks)
+    # Keep mobile message concise and safely under Telegram's strict 4096-char HTML limit
     full_md = f"**{subject}**\n\n{body_md}"
-    chunks = _split_chunks(full_md, max_len=3400)[:3]
+    chunks = _split_chunks(full_md, max_len=2600)[:4]
     sent_ids: list[int] = []
     for chunk in chunks:
         tg_html = _markdown_to_telegram_html(chunk)
+        if len(tg_html) > 4000:
+            tg_html = tg_html[:3980].rsplit("\n", 1)[0]
         try:
             code, data = _post_json(
                 url,
@@ -120,6 +145,21 @@ def send_telegram_dispatch(ops_dir: pathlib.Path, subject: str, body_md: str) ->
             if code == 200 and data.get("ok"):
                 sent_ids.append(int((data.get("result") or {}).get("message_id") or 0))
         except Exception as exc:
+            # Fallback to plain text if Telegram rejects any HTML entity/tag
+            try:
+                code2, data2 = _post_json(
+                    url,
+                    {
+                        "chat_id": chat_id,
+                        "text": chunk[:3980],
+                        "disable_web_page_preview": True,
+                    },
+                )
+                if code2 == 200 and data2.get("ok"):
+                    sent_ids.append(int((data2.get("result") or {}).get("message_id") or 0))
+                    continue
+            except Exception:
+                pass
             return {"ok": False, "channel": "telegram", "error": str(exc)[:200], "sent_chunks": len(sent_ids)}
     return {"ok": len(sent_ids) > 0, "channel": "telegram", "mode": "sent", "chunks": len(sent_ids), "message_ids": sent_ids}
 

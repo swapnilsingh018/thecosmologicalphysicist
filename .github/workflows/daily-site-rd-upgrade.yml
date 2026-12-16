@@ -122,3 +122,44 @@ jobs:
             cat /tmp/engineer_result.json >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: Send Telegram status alert
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          ENG_OUTCOME: ${{ steps.engineer.outcome }}
+          GATES_OUTCOME: ${{ steps.final_gates.outcome }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 - <<'PY'
+          import html, json, os, pathlib, urllib.request
+          tok = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+          cid = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+          if not tok or not cid:
+              raise SystemExit(0)
+          ok = (os.environ.get("ENG_OUTCOME") == "success" and os.environ.get("GATES_OUTCOME") == "success")
+          run_url = os.environ.get("RUN_URL", "")
+          p = pathlib.Path("/tmp/engineer_result.json")
+          d = json.loads(p.read_text("utf-8")) if p.exists() else {}
+          item = d.get("item") or {}
+          item_id = html.escape(str(item.get("item_id") or "backlog"))
+          subj = html.escape(str(d.get("commit_subject") or d.get("reason") or "Site R&D run"))
+          status_lbl = "SHIPPED LIVE (11/11 GATES)" if ok else "QUARANTINED (LIVE SITE UNTOUCHED)"
+          msg = (
+              f"<b>Periastra Site R&amp;D Engineer — {status_lbl}</b>"
+              f"\n• Backlog: <code>{item_id}</code>"
+              f"\n• Summary: {subj}"
+              f'\n• <a href="{run_url}">GitHub Actions Run</a> · <a href="https://www.swapnilsingh.co.in/workbench.html">Workbench</a>'
+          )
+          req = urllib.request.Request(
+              f"https://api.telegram.org/bot{tok}/sendMessage",
+              data=json.dumps({"chat_id": cid, "text": msg, "parse_mode": "HTML", "disable_web_page_preview": True}).encode("utf-8"),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          try:
+              urllib.request.urlopen(req, timeout=15).read()
+          except Exception as exc:
+              print("Telegram alert warning:", exc)
+          PY

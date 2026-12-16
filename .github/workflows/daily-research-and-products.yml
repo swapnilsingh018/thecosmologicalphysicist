@@ -105,3 +105,45 @@ jobs:
             cat /tmp/daily_research_summary.json >> "$GITHUB_STEP_SUMMARY"
             echo '```' >> "$GITHUB_STEP_SUMMARY"
           fi
+
+      - name: Send Telegram status alert
+        if: always()
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          python3 - <<'PY'
+          import html, json, os, pathlib, urllib.request
+          tok = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+          cid = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
+          if not tok or not cid:
+              raise SystemExit(0)
+          st = os.environ.get("JOB_STATUS", "unknown").upper()
+          run_url = os.environ.get("RUN_URL", "")
+          p = pathlib.Path("/tmp/daily_research_summary.json")
+          d = json.loads(p.read_text("utf-8")) if p.exists() else {}
+          nd = d.get("new_dispatch") or {}
+          title = html.escape(str(nd.get("title") or "Telemetry refresh"))
+          arxiv = html.escape(str(nd.get("arxiv_id") or ""))
+          slug = str(nd.get("slug") or "")
+          lb = "updated" if d.get("leaderboard_updated") else "unchanged"
+          note_line = f'\n• Note: <a href="https://www.swapnilsingh.co.in/research-notes/{slug}.html">{title}</a> (arXiv:{arxiv})' if slug else f"\n• Update: {title}"
+          msg = (
+              f"<b>Periastra Daily Research ({st})</b>"
+              f"{note_line}"
+              f"\n• 4/4 Engines: <code>{html.escape(str(d.get('telemetry_receipt') or 'n/a'))}</code> · RLVR Leaderboard: {lb}"
+              f'\n• <a href="{run_url}">GitHub Actions Run</a> · <a href="https://www.swapnilsingh.co.in/research-notes.html">Live Notes</a>'
+          )
+          req = urllib.request.Request(
+              f"https://api.telegram.org/bot{tok}/sendMessage",
+              data=json.dumps({"chat_id": cid, "text": msg, "parse_mode": "HTML", "disable_web_page_preview": True}).encode("utf-8"),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          try:
+              urllib.request.urlopen(req, timeout=15).read()
+          except Exception as exc:
+              print("Telegram alert warning:", exc)
+          PY
