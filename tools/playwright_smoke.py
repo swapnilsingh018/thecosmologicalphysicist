@@ -31,6 +31,7 @@ BAD_TEXT_PATTERNS = (
     re.compile(r"\bundefined\b"),
     re.compile(r"(?<![A-Za-z])Infinity(?![A-Za-z])"),
     re.compile(r"\bLoading…|\bLoading\.\.\."),
+    re.compile(r"\{[a-z][a-z0-9_]{2,}\}"),
 )
 
 VIEWPORTS = [

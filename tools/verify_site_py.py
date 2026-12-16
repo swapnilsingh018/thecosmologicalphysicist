@@ -246,6 +246,10 @@ def _check_style_on_page(
     if EXCLAM_RE.search(visible_joined):
         v.append(f"{rel}: exclamation mark in visible text")
 
+    # Unrendered template placeholders like {assumptions} or {coolops_ver} in visible text
+    for m in re.finditer(r"\{[a-z][a-z0-9_]{2,}\}", visible_joined):
+        v.append(f"{rel}: unrendered template placeholder {m.group(0)!r} in visible text")
+
     # ALL-CAPS words of 5+ letters in visible text (excluding real acronyms)
     seen_caps: set[str] = set()
     for m in ALLCAPS_RE.finditer(visible_joined):

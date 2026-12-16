@@ -121,7 +121,7 @@ def build_tool_shock_tube():
           </div>
 
           <div class="sod-card">
-            <span id="sod-status-pill" class="of-pill is-ok">Conservative riemann shock-TUBE verified</span>
+            <span id="sod-status-pill" class="of-pill is-ok">Conservative Riemann shock-tube verified</span>
             <dl class="sod-kpis">
               <div><dt>Exact Star State (p*, u*)</dt><dd id="sod-out-star" style="color:var(--px-ok)">—</dd></div>
               <div><dt>MUSCL-HLLC Rel. L<sub>1</sub>(&rho;)</dt><dd id="sod-out-hllc" style="color:var(--px-ok)">—</dd></div>
@@ -153,15 +153,6 @@ def build_tool_shock_tube():
             </div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section style="padding: 1.5rem 0 3rem; background: var(--px-card-2); border-top: 1px solid var(--px-line);">
-      <div class="wrap" style="max-width: 84ch;">
-        <h2 style="font-size: 1.1rem; margin: 0 0 0.6rem; color: var(--px-ink);">Assumptions and limits</h2>
-        <p style="font-size: 0.88rem; line-height: 1.6; color: var(--ink-2); margin: 0;">
-          {assumptions}
-        </p>
       </div>
     </section>
     """

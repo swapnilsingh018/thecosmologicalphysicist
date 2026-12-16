@@ -411,13 +411,13 @@ def update_rlvr_llm_leaderboard(allow_network: bool = False, max_envs: int = 9) 
         if len(available_providers) > 1:
             selected.append(available_providers[(day_idx + 1) % len(available_providers)])
 
-        report = rlvr_llm_bench.run_benchmark(
+        report = rlvr_llm_bench.run_rlvr_llm_benchmark(
+            ops_dir=ROOT / "ops",
+            difficulty=3,
+            seeds=1,
             providers=selected,
             env_ids=env_ids,
-            difficulty=3,
-            seeds_per_env=1,
-            base_seed=400 + (day_idx % 50),
-            write_files=False,
+            offline=False,
         )
 
         by_key: dict[str, dict[str, Any]] = {}
@@ -428,15 +428,17 @@ def update_rlvr_llm_leaderboard(allow_network: bool = False, max_envs: int = 9) 
 
         for row in report.get("leaderboard", []):
             prov = str(row.get("provider") or "")
-            raw_model = str(row.get("model") or "")
+            raw_model = str(row.get("model") or row.get("label") or "")
+            if ":" in raw_model and raw_model.lower().startswith(prov.lower() + ":"):
+                raw_model = raw_model.split(":", 1)[1]
             disp = sanitize_public_model_name(raw_model, prov)
             key = f"{prov}:{re.sub(r'[^a-z0-9]+', '_', disp.lower()).strip('_')}"
             n_tasks = max(1, int(row.get("tasks") or len(env_ids)))
-            strict_n = int(row.get("strict_verified") or 0)
-            naive_n = int(row.get("naive_passed") or 0)
-            ipt_caught = int(row.get("ipt_hacks_caught") or 0)
-            strict_pct = round(100.0 * strict_n / n_tasks, 1)
-            naive_pct = round(100.0 * naive_n / n_tasks, 1)
+            strict_n = int(row.get("strict_pass") if row.get("strict_pass") is not None else (row.get("strict_verified") or 0))
+            strict_pct = round(float(row.get("strict_pass_pct") if row.get("strict_pass_pct") is not None else (100.0 * strict_n / n_tasks)), 1)
+            naive_pct = round(float(row.get("naive_pass_pct") if row.get("naive_pass_pct") is not None else strict_pct), 1)
+            naive_n = int(round(naive_pct * n_tasks / 100.0))
+            ipt_caught = int(row.get("reward_hack_gap_count") if row.get("reward_hack_gap_count") is not None else (row.get("ipt_hacks_caught") or 0))
             gap_pct = round(naive_pct - strict_pct, 1)
             by_key[key] = {
                 "key": key,
@@ -449,7 +451,7 @@ def update_rlvr_llm_leaderboard(allow_network: bool = False, max_envs: int = 9) 
                 "naive_pass_pct": naive_pct,
                 "reward_hack_gap_pct": gap_pct,
                 "ipt_hacks_caught": ipt_caught,
-                "mean_strict_reward": round(float(row.get("mean_strict_reward") or 0.0), 4),
+                "mean_strict_reward": round(strict_pct / 100.0, 4),
                 "evaluated_date": _utc_today(),
                 "receipt_sha256": str(report.get("receipt_sha256") or "")[:16],
             }
@@ -572,6 +574,9 @@ def _shorten_title_sentence_case(raw_title: str, max_words: int = 8) -> str:
         trimmed.append(w)
         if len(trimmed) >= max_words:
             break
+    dangling = {"a", "an", "the", "in", "of", "for", "to", "with", "and", "or", "on", "at", "by", "from", "via", "into"}
+    while len(trimmed) > 3 and trimmed[-1].lower().rstrip(" :;,-.") in dangling:
+        trimmed.pop()
     out = " ".join(trimmed).rstrip(" :;,-.")
     if not out:
         return "Daily verification note"

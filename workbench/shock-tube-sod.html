@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-root-prefix="../" data-search-index="../assets/v3/search-index.json?v=7e95f3be">
+<html lang="en" data-root-prefix="../" data-search-index="../assets/v3/search-index.json?v=3bf41406">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -45,7 +45,7 @@
   <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
   <script defer src="../assets/v3/inspire.js?v=81a2a0b2"></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "1D Euler Compressible Gas Dynamics Riemann & Sod Shock-Tube Solver", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/workbench/shock-tube-sod.html#software", "name": "1D Euler Compressible Gas Dynamics Riemann & Sod Shock-Tube Solver", "description": "Client-side float64 exact Rankine-Hugoniot Riemann solver paired with second-order MUSCL-Hancock HLLC (minmod, MC, van Leer TVD limiters) and Rusanov conservative Euler finite-volume integrators resolving shock waves, contact discontinuities, and rarefaction fans.", "url": "https://www.swapnilsingh.co.in/workbench/shock-tube-sod.html", "applicationCategory": "EngineeringApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "2.0.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
-  <script defer src="../assets/v3/tool-shock-tube.js?v=0c0f4587"></script>
+  <script defer src="../assets/v3/tool-shock-tube.js?v=0cd96497"></script>
   <style>
     .sod-wrap { padding: 4.2rem 0 3.5rem; }
     .sod-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
@@ -140,7 +140,7 @@
           </div>
 
           <div class="sod-card">
-            <span id="sod-status-pill" class="of-pill is-ok">Conservative riemann shock-TUBE verified</span>
+            <span id="sod-status-pill" class="of-pill is-ok">Conservative Riemann shock-tube verified</span>
             <dl class="sod-kpis">
               <div><dt>Exact Star State (p*, u*)</dt><dd id="sod-out-star" style="color:var(--px-ok)">—</dd></div>
               <div><dt>MUSCL-HLLC Rel. L<sub>1</sub>(&rho;)</dt><dd id="sod-out-hllc" style="color:var(--px-ok)">—</dd></div>
@@ -172,15 +172,6 @@
             </div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <section style="padding: 1.5rem 0 3rem; background: var(--px-card-2); border-top: 1px solid var(--px-line);">
-      <div class="wrap" style="max-width: 84ch;">
-        <h2 style="font-size: 1.1rem; margin: 0 0 0.6rem; color: var(--px-ink);">Assumptions and limits</h2>
-        <p style="font-size: 0.88rem; line-height: 1.6; color: var(--ink-2); margin: 0;">
-          {assumptions}
-        </p>
       </div>
     </section>
     

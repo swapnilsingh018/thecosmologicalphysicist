@@ -21,6 +21,21 @@
       "receipt_sha256": "8e79cea4ce7fb78b"
     },
     {
+      "key": "openrouter:nvidia_nemotron_3_ultra_550b_a55b",
+      "model_display": "nvidia/nemotron-3-ultra-550b-a55b (Openrouter)",
+      "category": "Language model",
+      "tasks_evaluated": 9,
+      "strict_verified": 5,
+      "strict_pass_pct": 55.6,
+      "naive_passed": 5,
+      "naive_pass_pct": 55.6,
+      "reward_hack_gap_pct": 0.0,
+      "ipt_hacks_caught": 0,
+      "mean_strict_reward": 0.5556,
+      "evaluated_date": "2026-12-15",
+      "receipt_sha256": "7a0388e775172099"
+    },
+    {
       "key": "gemini:gemini_3_5_flash_lite",
       "model_display": "gemini-3.5-flash-lite (Gemini)",
       "category": "Language model",

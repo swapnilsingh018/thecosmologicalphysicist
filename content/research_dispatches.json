@@ -6,7 +6,7 @@
       "date": "2026-12-15",
       "track_id": "cooling_cht",
       "track_label": "Liquid Cooling and Adjoint CHT",
-      "title": "Pressure-driven dosing of a passive scalar in an",
+      "title": "Pressure-driven dosing of a passive scalar",
       "dek": "Verification note on arXiv:2612.21690 cross-checked with periastra-adjoint-cht (213bd8b3e4c38363).",
       "arxiv_id": "2612.21690",
       "arxiv_url": "https://arxiv.org/abs/2612.21690",

@@ -2,7 +2,7 @@
  * Pure client-side float64 solver (zero external CDN, zero upload).
  * Solves the 1D ideal-gas Euler conservation laws across x in [0, 1] with diaphragm at x_d = 0.5:
  *   1. Exact Iterative Newton-Raphson Rankine-Hugoniot Riemann Solver (Toro Ch. 4)
- *   2. 2nd-Order MUSCL-Hancock HLLC Conservative FVM (van Leer TVD limiter)
+ *   2. 2nd-Order MUSCL-Hancock HLLC Conservative FVM (minmod, MC, van Leer TVD limiters)
  *   3. 1st-Order Rusanov (Local Lax-Friedrichs) Conservative FVM
  * Reports star-region p*, u*, contact/shock/rarefaction speeds, relative L1(rho) error vs exact,
  * flux-compensated mass/momentum/total-energy conservation residuals, LaTeX booktabs summary,
@@ -402,6 +402,8 @@
       pill.textContent = "CHECK CFL OR TIME STEP BOUND";
     }
 
+    var limMap = { minmod: "minmod", mc: "MC", vanleer: "van Leer" };
+    var limLabel = limMap[sim.params.limiter] || "van Leer";
     var latexLines = [
       "\\begin{tabular}{@{}lll@{}}",
       "\\toprule",
@@ -409,7 +411,7 @@
       "\\midrule",
       "Exact Contact State $(p^*, u^*)$ & $" + st.pStar.toFixed(5) + ",\\; " + st.uStar.toFixed(5) + "$ & Newton--Raphson ($|\\Delta p|<10^{-13}$) \\\\",
       "Contact Densities $(\\rho^*_L, \\rho^*_R)$ & $" + st.rhoStarL.toFixed(5) + ",\\; " + st.rhoStarR.toFixed(5) + "$ & Jump across contact wave \\\\",
-      "MUSCL--HLLC Rel. $L_1(\\rho)$ & $" + (sim.l1RelHllc * 100).toFixed(3) + "\\%$ & 2nd-order van Leer TVD ($N=" + sim.params.nx + "$) \\\\",
+      "MUSCL--HLLC Rel. $L_1(\\rho)$ & $" + (sim.l1RelHllc * 100).toFixed(3) + "\\%$ & 2nd-order " + limLabel + " TVD ($N=" + sim.params.nx + "$) \\\\",
       "Rusanov Rel. $L_1(\\rho)$ & $" + (sim.l1RelRus * 100).toFixed(3) + "\\%$ & 1st-order LLF ($" + (sim.l1RelRus / Math.max(1e-9, sim.l1RelHllc)).toFixed(2) + "\\times$ error) \\\\",
       "Flux Conservation Residual & \\texttt{" + sim.hllc.consErrMax.toExponential(2) + "} & Mass, momentum, energy \\\\",
       "\\bottomrule",

@@ -104,6 +104,11 @@ class TestDailySiteAutomations(unittest.TestCase):
         self.assertEqual(playwright_smoke.check_visible_text("T_max = 76.53 C · SHA-256 8e79cea4"), [])
         self.assertTrue(len(playwright_smoke.check_visible_text("Residual: NaN")) == 1)
         self.assertTrue(len(playwright_smoke.check_visible_text("Value: undefined")) == 1)
+        self.assertTrue(len(playwright_smoke.check_visible_text("Assumptions: {assumptions}")) == 1)
+        self.assertEqual(
+            daily_research_engine._shorten_title_sentence_case("Pressure-driven dosing of a passive scalar in an elastic tube", max_words=8),
+            "Pressure-driven dosing of a passive scalar",
+        )
 
         # Verify built HTML artifacts exist and carry the live RLVR leaderboard & research notes
         self.assertTrue((ROOT / "research-notes.html").exists())
@@ -111,6 +116,37 @@ class TestDailySiteAutomations(unittest.TestCase):
         self.assertIn('id="llm-leaderboard"', rlvr_html)
         self.assertIn("gpt-oss-120b (Groq)", rlvr_html)
         self.assertNotIn("openai/", rlvr_html.lower())
+
+    def test_rlvr_leaderboard_updater_matches_real_bench_signature(self) -> None:
+        import inspect
+        import os
+        from unittest import mock
+        import rlvr_llm_bench
+
+        sig = inspect.signature(rlvr_llm_bench.run_rlvr_llm_benchmark)
+        called = []
+
+        def _stub(*args, **kwargs):
+            bound = sig.bind(*args, **kwargs)
+            called.append(dict(bound.arguments))
+            return {
+                "ok": True,
+                "receipt_sha256": "deadbeef12345678",
+                "leaderboard": [
+                    {"provider": "groq", "model": "groq:openai/gpt-oss-120b", "tasks": 9, "strict_pass": 4, "strict_pass_pct": 44.4, "naive_pass_pct": 66.7, "reward_hack_gap_count": 2}
+                ],
+            }
+
+        with mock.patch.dict(os.environ, {"GROQ_API_KEY": "dummy"}):
+            with mock.patch.object(rlvr_llm_bench, "run_rlvr_llm_benchmark", side_effect=_stub):
+                with mock.patch.object(daily_research_engine, "LEADERBOARD_PATH", ROOT / "ops" / "_tmp_lb_test.json"):
+                    out = daily_research_engine.update_rlvr_llm_leaderboard(allow_network=True, max_envs=9)
+                    self.assertEqual(len(called), 1)
+                    self.assertTrue(any("gpt-oss-120b" in m["model_display"] for m in out.get("models", [])))
+                    self.assertFalse(any("openai" in m["model_display"].lower() for m in out.get("models", [])))
+                    tmp_p = ROOT / "ops" / "_tmp_lb_test.json"
+                    if tmp_p.exists():
+                        tmp_p.unlink()
 
     def test_llm_call_signatures_match_periastra_llm_generate_text(self) -> None:
         import inspect

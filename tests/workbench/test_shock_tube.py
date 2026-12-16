@@ -70,6 +70,10 @@ def hllc_flux(rl: float, ml: float, el: float, rr: float, mr: float, er: float, 
     return f0 + sr * (fac - rr), f1 + sr * (fac * ss - mr), f2 + sr * (vs2 - er)
 
 
+def van_leer(a: float, b: float) -> float:
+    return 0.0 if a * b <= 0.0 else (2.0 * a * b) / (a + b)
+
+
 def minmod(a: float, b: float) -> float:
     return 0.0 if a * b <= 0.0 else (a if abs(a) < abs(b) else b)
 
@@ -78,6 +82,61 @@ def mc(a: float, b: float) -> float:
     c = 0.5 * (a + b)
     m = min(abs(2.0 * a), abs(2.0 * b), abs(c))
     return 0.0 if a * b <= 0.0 else (1.0 if a + b > 0 else -1.0) * m
+
+
+def run_muscl_hancock_hllc(limiter_fn, n: int = 120, t_end: float = 0.15, gamma: float = 1.4, cfl: float = 0.45) -> tuple[list[float], float]:
+    g1 = gamma - 1.0
+    dx = 1.0 / n
+    rho = [1.0 if (i + 0.5) * dx < 0.5 else 0.125 for i in range(n)]
+    mom = [0.0] * n
+    ene = [1.0 / g1 if (i + 0.5) * dx < 0.5 else 0.1 / g1 for i in range(n)]
+    m0 = (sum(rho) * dx, sum(mom) * dx, sum(ene) * dx)
+    bf = [0.0, 0.0, 0.0]
+    t = 0.0
+    while t < t_end - 1e-12:
+        wr = rho[:]
+        wu = [mom[i] / rho[i] for i in range(n)]
+        wp = [max(1e-12, g1 * (ene[i] - 0.5 * mom[i] * wu[i])) for i in range(n)]
+        smax = max(abs(wu[i]) + math.sqrt(gamma * wp[i] / wr[i]) for i in range(n))
+        dt = min(cfl * dx / smax, t_end - t)
+        hdtdx = 0.5 * dt / dx
+        dr = [0.0] * n
+        du = [0.0] * n
+        dp = [0.0] * n
+        for k in range(1, n - 1):
+            dr[k] = limiter_fn(wr[k] - wr[k - 1], wr[k + 1] - wr[k])
+            du[k] = limiter_fn(wu[k] - wu[k - 1], wu[k + 1] - wu[k])
+            dp[k] = limiter_fn(wp[k] - wp[k - 1], wp[k + 1] - wp[k])
+        r_l, m_l, e_l = [0.0] * n, [0.0] * n, [0.0] * n
+        r_r, m_r, e_r = [0.0] * n, [0.0] * n, [0.0] * n
+        for j in range(n):
+            rc, uc, pc = wr[j], wu[j], wp[j]
+            sr = -(uc * dr[j] + rc * du[j]) * hdtdx
+            su = -(uc * du[j] + dp[j] / rc) * hdtdx
+            sp = -(uc * dp[j] + gamma * pc * du[j]) * hdtdx
+            rlv = max(1e-9, rc - 0.5 * dr[j] + sr)
+            ulv = uc - 0.5 * du[j] + su
+            plv = max(1e-9, pc - 0.5 * dp[j] + sp)
+            r_l[j], m_l[j], e_l[j] = rlv, rlv * ulv, plv / g1 + 0.5 * rlv * ulv * ulv
+            rrv = max(1e-9, rc + 0.5 * dr[j] + sr)
+            urv = uc + 0.5 * du[j] + su
+            prv = max(1e-9, pc + 0.5 * dp[j] + sp)
+            r_r[j], m_r[j], e_r[j] = rrv, rrv * urv, prv / g1 + 0.5 * rrv * urv * urv
+        fluxes = [euler_flux(rho[0], mom[0], ene[0], gamma)]
+        for i in range(n - 1):
+            fluxes.append(hllc_flux(r_r[i], m_r[i], e_r[i], r_l[i + 1], m_l[i + 1], e_l[i + 1], gamma))
+        fluxes.append(euler_flux(rho[-1], mom[-1], ene[-1], gamma))
+        for c in range(3):
+            bf[c] += dt * (fluxes[0][c] - fluxes[-1][c])
+        lam = dt / dx
+        for i in range(n):
+            rho[i] -= lam * (fluxes[i + 1][0] - fluxes[i][0])
+            mom[i] -= lam * (fluxes[i + 1][1] - fluxes[i][1])
+            ene[i] -= lam * (fluxes[i + 1][2] - fluxes[i][2])
+        t += dt
+    m1 = (sum(rho) * dx, sum(mom) * dx, sum(ene) * dx)
+    cons_err = max(abs(m1[c] - (m0[c] + bf[c])) / max(1.0, abs(m0[c])) for c in range(3))
+    return rho, cons_err
 
 
 class TestShockTube(unittest.TestCase):
@@ -120,6 +179,19 @@ class TestShockTube(unittest.TestCase):
         for c in range(3):
             self.assertLess(abs(m1[c] - (m0[c] + bf[c])) / max(1.0, abs(m0[c])), 1e-13)
 
+    def test_muscl_hancock_conservation_and_tvd_across_limiters(self) -> None:
+        """2nd-order MUSCL-Hancock HLLC conserves invariants < 1e-13 across van Leer, minmod, and MC."""
+        profiles = {}
+        for name, fn in (("vanleer", van_leer), ("minmod", minmod), ("mc", mc)):
+            rho, err = run_muscl_hancock_hllc(fn)
+            self.assertLess(err, 1e-13, f"Conservation failed for {name}: {err}")
+            self.assertGreater(min(rho), 0.10, f"Undershoot in {name}")
+            self.assertLess(max(rho), 1.02, f"Overshoot in {name}")
+            profiles[name] = rho
+        # MC and minmod must produce distinct reconstructions around the contact/shock
+        l1_diff = sum(abs(a - b) for a, b in zip(profiles["mc"], profiles["minmod"])) / len(profiles["mc"])
+        self.assertGreater(l1_diff, 1e-3)
+
     def test_slope_limiters(self) -> None:
         """Test slope limiters against known values."""
         self.assertEqual(minmod(1.0, 2.0), 1.0)
@@ -127,6 +199,8 @@ class TestShockTube(unittest.TestCase):
         self.assertEqual(minmod(1.0, -2.0), 0.0)
         self.assertEqual(mc(1.0, 2.0), 1.5)
         self.assertEqual(mc(-1.0, -2.0), -1.5)
+        self.assertAlmostEqual(van_leer(1.0, 2.0), 4.0 / 3.0, places=12)
+        self.assertEqual(van_leer(1.0, -2.0), 0.0)
 
     def test_js_solvers_present(self) -> None:
         src = JS_PATH.read_text(encoding="utf-8")
@@ -134,6 +208,8 @@ class TestShockTube(unittest.TestCase):
         self.assertIn("function hllcFlux", src)
         self.assertIn("function minmod", src)
         self.assertIn("function mc", src)
+        self.assertIn("function getLimiter", src)
+        self.assertIn('var limMap = { minmod: "minmod", mc: "MC", vanleer: "van Leer" }', src)
 
 
 if __name__ == "__main__":

@@ -207,6 +207,7 @@ def run_rlvr_llm_benchmark(
         "mode": payload["mode"],
         "receipt_sha256": sha,
         "models_tested": len(model_results),
+        "leaderboard": model_results,
         "json_path": str(json_path),
         "md_path": str(md_path),
     }
