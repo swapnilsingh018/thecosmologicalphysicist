@@ -2,8 +2,8 @@ name: Daily Autonomous Site R&D Engineer
 
 on:
   schedule:
-    # Runs daily at 15:00 UTC (16:00 CET)
-    - cron: "0 15 * * *"
+    # Off-minute cron (15:23 UTC / 16:23 CET) avoids GitHub Actions :00 UTC peak queue drops
+    - cron: "23 15 * * *"
   workflow_dispatch:
     inputs:
       max_turns:

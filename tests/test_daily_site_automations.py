@@ -112,6 +112,44 @@ class TestDailySiteAutomations(unittest.TestCase):
         self.assertIn("gpt-oss-120b (Groq)", rlvr_html)
         self.assertNotIn("openai/", rlvr_html.lower())
 
+    def test_llm_call_signatures_match_periastra_llm_generate_text(self) -> None:
+        import inspect
+        import os
+        from unittest import mock
+        import periastra_llm
+
+        sig = inspect.signature(periastra_llm.generate_text)
+        seen_calls: list[dict] = []
+
+        def _strict_stub(*args, **kwargs):
+            bound = sig.bind(*args, **kwargs)
+            seen_calls.append(dict(bound.arguments))
+            return {"text": '{"tool": "list_files", "args": {"directory": "tools"}}'}
+
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "test-dummy-key"}):
+            with mock.patch.object(periastra_llm, "generate_text", side_effect=_strict_stub):
+                res = periastra_site_engineer.run_autonomous_upgrade(max_turns=1, dry_run=False, run_playwright=False)
+                self.assertEqual(res["status"], "max_turns_exhausted")
+                self.assertGreaterEqual(len(seen_calls), 1)
+                self.assertEqual(seen_calls[0]["agent_id"], "site-rd-engineer")
+                self.assertIs(seen_calls[0]["enforce_style_gate"], False)
+
+                tel = daily_research_engine.run_live_engine_telemetry()
+                paper = {
+                    "arxiv_id": "2612.88888",
+                    "url": "https://arxiv.org/abs/2612.88888",
+                    "title": "Conserved finite volume verification test",
+                    "summary": "Tests exact mass conservation on staggered grids.",
+                    "published": "2026-12-16",
+                    "authors": ["A. Physicist"],
+                }
+                seen_calls.clear()
+                daily_research_engine.synthesize_dispatch_with_llm(
+                    daily_research_engine.TRACKS[0], paper, tel, allow_network=True
+                )
+                self.assertGreaterEqual(len(seen_calls), 1)
+                self.assertEqual(seen_calls[0]["agent_id"], "daily-research-engine")
+
 
 if __name__ == "__main__":
     unittest.main()

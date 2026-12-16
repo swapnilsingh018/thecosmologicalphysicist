@@ -688,14 +688,16 @@ def synthesize_dispatch_with_llm(
 
         for attempt in range(2):
             resp = periastra_llm.generate_text(
+                ops_dir=ROOT / "ops",
+                agent_id="daily-research-engine",
                 system_prompt=system_prompt,
                 user_prompt=user_prompt,
-                ops_dir=ROOT / "ops",
-                allow_network=True,
+                max_tokens=900,
+                enforce_style_gate=False,
                 tier="reasoning",
-                temperature=0.2,
-                max_tokens=700,
             )
+            if not resp:
+                continue
             raw = str(resp.get("text") or "").strip()
             m = re.search(r"\{[\s\S]*\}", raw)
             if not m:

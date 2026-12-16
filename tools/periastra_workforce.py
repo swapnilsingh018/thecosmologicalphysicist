@@ -955,23 +955,27 @@ def _sync_gmail_snapshot(ops_dir: pathlib.Path, max_results: int = 15) -> list[d
     p_tbl = subprocess.run(
         [gmail_bin, "readonly", "search", query, "--max", str(max_results)],
         text=True,
+        encoding="utf-8",
+        errors="replace",
         capture_output=True,
         timeout=20,
         check=False,
     )
-    if p_tbl.returncode != 0:
+    if p_tbl.returncode != 0 or not p_tbl.stdout:
         return None
-    rows = _parse_gmail_search_table(p_tbl.stdout)
+    rows = _parse_gmail_search_table(p_tbl.stdout or "")
 
     id_to_thread: dict[str, str] = {}
     p_ids = subprocess.run(
         [gmail_bin, "readonly", "search", query, "--max", str(max_results), "--json"],
         text=True,
+        encoding="utf-8",
+        errors="replace",
         capture_output=True,
         timeout=20,
         check=False,
     )
-    if p_ids.returncode == 0 and p_ids.stdout.strip():
+    if p_ids.returncode == 0 and (p_ids.stdout or "").strip():
         try:
             for item in json.loads(p_ids.stdout):
                 if isinstance(item, dict) and item.get("id"):
@@ -983,11 +987,13 @@ def _sync_gmail_snapshot(ops_dir: pathlib.Path, max_results: int = 15) -> list[d
     p_thr = subprocess.run(
         [gmail_bin, "readonly", "threads", query, "--max", str(max_results), "--json"],
         text=True,
+        encoding="utf-8",
+        errors="replace",
         capture_output=True,
         timeout=20,
         check=False,
     )
-    if p_thr.returncode == 0 and p_thr.stdout.strip():
+    if p_thr.returncode == 0 and (p_thr.stdout or "").strip():
         try:
             for item in json.loads(p_thr.stdout):
                 if isinstance(item, dict) and item.get("id"):
@@ -1019,11 +1025,13 @@ def _sync_gmail_snapshot(ops_dir: pathlib.Path, max_results: int = 15) -> list[d
             p_get = subprocess.run(
                 [gmail_bin, "readonly", "get", r["id"], "--json"],
                 text=True,
+                encoding="utf-8",
+                errors="replace",
                 capture_output=True,
                 timeout=15,
                 check=False,
             )
-            if p_get.returncode == 0 and p_get.stdout.strip():
+            if p_get.returncode == 0 and (p_get.stdout or "").strip():
                 try:
                     msg_obj = json.loads(p_get.stdout)
                     headers = (msg_obj.get("payload") or {}).get("headers") or []

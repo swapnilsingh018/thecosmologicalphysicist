@@ -482,12 +482,14 @@ def sync_finance_from_gmail(ops_dir: pathlib.Path, allow_network: bool = True) -
     proc = subprocess.run(
         ["gmail", "readonly", "search", "paypal OR wise OR stripe newer_than:45d", "--max", "15"],
         text=True,
+        encoding="utf-8",
+        errors="replace",
         capture_output=True,
         timeout=20,
         check=False,
     )
-    if proc.returncode == 0:
-        for ln in proc.stdout.splitlines():
+    if proc.returncode == 0 and proc.stdout:
+        for ln in (proc.stdout or "").splitlines():
             low = ln.lower()
             if not any(k in low for k in ("hai ricevuto denaro", "you received", "sent you a payment", "payout")):
                 continue
@@ -499,10 +501,10 @@ def sync_finance_from_gmail(ops_dir: pathlib.Path, allow_network: bool = True) -
             conn.close()
             if exists:
                 continue
-            p_get = subprocess.run(["gmail", "readonly", "get", msg_id], text=True, capture_output=True, timeout=15, check=False)
-            if p_get.returncode != 0:
+            p_get = subprocess.run(["gmail", "readonly", "get", msg_id], text=True, encoding="utf-8", errors="replace", capture_output=True, timeout=15, check=False)
+            if p_get.returncode != 0 or not p_get.stdout:
                 continue
-            raw_body = p_get.stdout
+            raw_body = p_get.stdout or ""
             txt = " ".join(BeautifulSoup(raw_body, "lxml").get_text(" ").split()) if (HAS_BS4 and BeautifulSoup) else re.sub(r"<[^>]+>", " ", raw_body)
             # Parse EUR or USD received amount
             m_eur = re.search(r"(?:ricevuto|received|Importo ricevuto)\s+([0-9]+[.,][0-9]{2})\s*€", txt, re.IGNORECASE)

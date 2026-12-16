@@ -52,8 +52,8 @@ WORKFLOW_YML = """name: Periastra 24x7 Cloud 6-Agent Pipeline
 
 on:
   schedule:
-    # 09:00, 14:00, 19:00 Europe/Rome (CET = UTC+1; shifts +1h in summer CEST)
-    - cron: '0 8,13,18 * * *'
+    # Off-minute crons (08:13, 13:13, 18:13 UTC = ~09:13, 14:13, 19:13 CET) avoid GitHub :00 peak drops
+    - cron: '13 8,13,18 * * *'
   workflow_dispatch:
     inputs:
       wave:

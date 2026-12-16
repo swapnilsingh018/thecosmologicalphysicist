@@ -2,8 +2,8 @@ name: Daily Research & Product Telemetry Engine
 
 on:
   schedule:
-    # Runs daily at 06:00 UTC (07:00 CET)
-    - cron: "0 6 * * *"
+    # Off-minute cron (06:17 UTC / 07:17 CET) avoids GitHub Actions :00 UTC peak queue drops
+    - cron: "17 6 * * *"
   workflow_dispatch:
     inputs:
       run_llm_bench:

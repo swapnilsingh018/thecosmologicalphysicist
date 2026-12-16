@@ -411,14 +411,17 @@ def run_autonomous_upgrade(*, max_turns: int = 28, dry_run: bool = False, run_pl
         user_msg = "\n\n".join(window) + f"\n\n[Turn {turn}/{max_turns}] Return strict JSON action only."
 
         resp = periastra_llm.generate_text(
+            ops_dir=ROOT / "ops",
+            agent_id="site-rd-engineer",
             system_prompt=system_prompt,
             user_prompt=user_msg,
-            ops_dir=ROOT / "ops",
-            allow_network=True,
-            tier="reasoning",
-            temperature=0.15,
             max_tokens=4096,
+            enforce_style_gate=False,
+            tier="reasoning",
         )
+        if not resp:
+            transcript.append(f"[Turn {turn} llm error]: All configured LLM providers returned no response.")
+            continue
         raw = str(resp.get("text") or "").strip()
         action = _extract_json_object(raw)
         if not action:
