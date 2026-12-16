@@ -411,6 +411,11 @@ def _dispatch_engineer_tool(tool: str, args: dict[str, Any], state: dict[str, An
     if tool == "write_file":
         path = validate_writable_path(str(args.get("path") or ""))
         content = str(args.get("content") or "")
+        if not content.strip():
+            return {
+                "ok": False,
+                "error": "Empty content rejected (likely truncated output). For existing files >200 lines, use edit_file with targeted replacements instead of write_file.",
+            }
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(content, encoding="utf-8", newline="\n")
         state["dirty_since_last_gate"] = True
@@ -600,9 +605,9 @@ def run_autonomous_upgrade(*, max_turns: int = 28, dry_run: bool = False, run_pl
     system_prompt = (
         "You are the Autonomous Site R&D Engineer for swapnilsingh.co.in (thecosmologicalphysicist).\n"
         "Implement ONLY the single assigned backlog item using the provided function tools.\n"
-        "Workflow for fast, clean completion (aim to finish in 8-14 turns):\n"
-        "1. Inspect the existing tool builder/JS/test and one reference module (e.g. tools/site_pkg/tools/two_phase_chf.py) in parallel.\n"
-        "2. Write the modular builder in tools/site_pkg/tools/<tool>.py, wire it in tools/build.py (removing old builder from pages_studio.py if migrating), upgrade assets/v3/tool-<name>.js (<150 KB, zero CDNs), and write/upgrade the independent Python reference test in tests/workbench/test_<tool>.py.\n"
+        "Workflow for fast, clean completion (aim to finish in 6-12 turns):\n"
+        "1. Existing target files are preloaded in Turn 0. For EXISTING files >150 lines (like assets/v3/tool-*.js or pages_studio.py), ALWAYS use edit_file with focused replacements instead of rewriting the entire file with write_file (rewriting 20KB files risks output truncation).\n"
+        "2. Create new modular builder tools/site_pkg/tools/<tool>.py with write_file, wire it in tools/build.py and remove the old builder from pages_studio.py with edit_file, upgrade assets/v3/tool-<name>.js with edit_file, and update tests/workbench/test_<tool>.py.\n"
         "3. Run run_python_tests on your specific test file and run_fast_site_check to fix any math or style violations rapidly.\n"
         "4. Once those pass, run run_all_gates (full 11-gate check) and call finish_upgrade.\n"
         "Hard rules:\n"
@@ -676,27 +681,31 @@ def run_autonomous_upgrade(*, max_turns: int = 28, dry_run: bool = False, run_pl
             tname = str(tc.get("name") or "")
             targs = tc.get("args") if isinstance(tc.get("args"), dict) else {}
             tid = str(tc.get("id") or f"call_{turn}_{tname}")
-            # Prevent infinite re-read loops on already-read slices
-            read_sig = None
-            if tname == "read_file":
-                read_sig = (str(targs.get("path") or ""), int(targs.get("start_line") or 1), int(targs.get("end_line") or 0))
-            if read_sig and read_sig in state["seen_reads"]:
-                obs = {
-                    "ok": False,
-                    "error": f"Already read {read_sig[0]} lines {read_sig[1]}-{read_sig[2]} earlier. Stop re-reading and call write_file / edit_file / run_python_tests now.",
-                }
+            if targs.get("_parse_error"):
+                obs = {"ok": False, "error": str(targs["_parse_error"])}
             else:
-                if read_sig:
-                    state["seen_reads"].add(read_sig)
-                try:
-                    obs = _dispatch_engineer_tool(tname, targs, state)
-                except PermissionError as exc:
-                    obs = {"ok": False, "error": f"SECURITY_BLOCK: {exc}"}
-                except Exception as exc:
-                    obs = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+                # Prevent infinite re-read loops on already-read slices
+                read_sig = None
+                if tname == "read_file":
+                    read_sig = (str(targs.get("path") or ""), int(targs.get("start_line") or 1), int(targs.get("end_line") or 0))
+                if read_sig and read_sig in state["seen_reads"]:
+                    obs = {
+                        "ok": False,
+                        "error": f"Already read {read_sig[0]} lines {read_sig[1]}-{read_sig[2]} earlier. Stop re-reading and call write_file / edit_file / run_python_tests now.",
+                    }
+                else:
+                    if read_sig:
+                        state["seen_reads"].add(read_sig)
+                    try:
+                        obs = _dispatch_engineer_tool(tname, targs, state)
+                    except PermissionError as exc:
+                        obs = {"ok": False, "error": f"SECURITY_BLOCK: {exc}"}
+                    except Exception as exc:
+                        obs = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
 
             arg_hint = str(targs.get("path") or targs.get("test_path") or targs.get("directory") or targs.get("pattern") or "")[:60]
-            status_tag = "ok" if obs.get("ok") else f"FAIL:{str(obs.get('error') or '')[:90]}"
+            byte_note = f" ({obs['bytes']} B)" if (obs.get("ok") and "bytes" in obs) else ""
+            status_tag = f"ok{byte_note}" if obs.get("ok") else f"FAIL:{str(obs.get('error') or '')[:90]}"
             line = f"Turn {turn} ({prov}/{model}, {lat_s:.1f}s): {tname}({arg_hint}) -> {status_tag}"
             trace.append(line)
             _log_progress(line)

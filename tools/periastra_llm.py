@@ -58,11 +58,11 @@ DEFAULT_MODELS = {
     "ollama": "qwen2.5:7b",
 }
 
-# Stronger free-tier reasoning models used strictly for high-stakes teardowns, PoV SOWs, and peer critique
+# Fast, reliable free-tier coding models for multi-turn tool calling (avoid 300s+ <think> stalls)
 REASONING_MODELS = {
     "gemini": "gemini-3.5-flash",
     "groq": "openai/gpt-oss-120b",
-    "openrouter": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "openrouter": "nvidia/nemotron-3.5-lightning:free",
     "ollama": "qwen2.5:7b",
 }
 
@@ -545,8 +545,13 @@ def _call_openai_with_tools(
                 raw_args = fn.get("arguments") or "{}"
                 try:
                     parsed_args = json.loads(raw_args) if isinstance(raw_args, str) else dict(raw_args)
-                except Exception:
-                    parsed_args = {}
+                except Exception as parse_exc:
+                    parsed_args = {
+                        "_parse_error": (
+                            f"JSON tool arguments were truncated or invalid ({type(parse_exc).__name__}: {str(parse_exc)[:90]}). "
+                            "Do NOT rewrite huge files with write_file; use edit_file with small targeted replacements instead."
+                        )
+                    }
                 tool_calls.append(
                     {
                         "id": str(tc.get("id") or f"call_{idx}"),
