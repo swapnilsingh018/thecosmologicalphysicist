@@ -109,6 +109,18 @@ class TestDailySiteAutomations(unittest.TestCase):
             daily_research_engine._shorten_title_sentence_case("Pressure-driven dosing of a passive scalar in an elastic tube", max_words=8),
             "Pressure-driven dosing of a passive scalar",
         )
+        self.assertEqual(
+            daily_research_engine._slugify("Kink mode dynamics in tokamak sawtooth cycles", max_len=40),
+            "kink-mode-dynamics-in-tokamak-sawtooth",
+        )
+        self.assertEqual(
+            daily_research_engine.sanitize_public_model_name("gemini:gemini-3.5-flash", "openrouter"),
+            "gemini-3.5-flash (Gemini)",
+        )
+        self.assertEqual(
+            daily_research_engine._strip_disallowed_style("When $q_0 < 1$, the $m=1/n=1$ kink mode grows."),
+            "When q_0 < 1, the m=1/n=1 kink mode grows.",
+        )
 
         # Verify built HTML artifacts exist and carry the live RLVR leaderboard & research notes
         self.assertTrue((ROOT / "research-notes.html").exists())

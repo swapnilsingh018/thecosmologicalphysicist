@@ -132,21 +132,29 @@ def _sha256_obj(obj: Any) -> str:
 def _slugify(text: str, max_len: int = 56) -> str:
     s = re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")
     if len(s) > max_len:
-        s = s[:max_len].rstrip("-")
+        cut = s[:max_len]
+        if "-" in cut and len(s) > max_len and s[max_len] != "-":
+            cut = cut.rsplit("-", 1)[0]
+        s = cut.rstrip("-")
     return s or "research-note"
 
 
 def sanitize_public_model_name(model_id: str, provider: str = "") -> str:
-    """Strip vendor prefixes banned by tools/check-site.mjs (e.g. 'openai/')."""
+    """Strip vendor prefixes banned by tools/check-site.mjs (e.g. 'openai/') and internal provider prefixes."""
     raw = str(model_id or "").strip()
+    prov_in = str(provider or "").strip()
+    m_pref = re.match(r"(?i)^(gemini|groq|openrouter):(.+)$", raw)
+    if m_pref:
+        prov_in = m_pref.group(1).strip()
+        raw = m_pref.group(2).strip()
     raw = re.sub(r"(?i)^openai/", "", raw)
     raw = re.sub(r"(?i)openai", "OSS", raw)
     raw = re.sub(r"(?i)chatgpt", "chat-model", raw)
     raw = re.sub(r"(?i)codex", "code-model", raw)
     raw = re.sub(r"(?i):free$", "", raw)
-    if provider:
-        prov_clean = re.sub(r"(?i)openai", "api", provider.strip()).capitalize()
-        if prov_clean.lower() not in raw.lower():
+    if prov_in:
+        prov_clean = re.sub(r"(?i)openai", "api", prov_in).capitalize()
+        if f"({prov_clean.lower()})" not in raw.lower():
             return f"{raw} ({prov_clean})"
     return raw or "unspecified-model"
 
@@ -427,12 +435,15 @@ def update_rlvr_llm_leaderboard(allow_network: bool = False, max_envs: int = 9) 
                 by_key[k] = row
 
         for row in report.get("leaderboard", []):
-            prov = str(row.get("provider") or "")
-            raw_model = str(row.get("model") or row.get("label") or "")
-            if ":" in raw_model and raw_model.lower().startswith(prov.lower() + ":"):
-                raw_model = raw_model.split(":", 1)[1]
+            prov = str(row.get("provider") or "").strip().lower()
+            raw_model = str(row.get("model") or row.get("label") or "").strip()
+            m_pref = re.match(r"(?i)^(gemini|groq|openrouter):(.+)$", raw_model)
+            if m_pref:
+                prov = m_pref.group(1).strip().lower()
+                raw_model = m_pref.group(2).strip()
             disp = sanitize_public_model_name(raw_model, prov)
-            key = f"{prov}:{re.sub(r'[^a-z0-9]+', '_', disp.lower()).strip('_')}"
+            base_slug = re.sub(r"[^a-z0-9]+", "_", re.sub(r"\s*\([^)]+\)\s*$", "", disp).lower()).strip("_")
+            key = f"{prov}:{base_slug}"
             n_tasks = max(1, int(row.get("tasks") or len(env_ids)))
             strict_n = int(row.get("strict_pass") if row.get("strict_pass") is not None else (row.get("strict_verified") or 0))
             strict_pct = round(float(row.get("strict_pass_pct") if row.get("strict_pass_pct") is not None else (100.0 * strict_n / n_tasks)), 1)
@@ -522,6 +533,8 @@ def _strip_disallowed_style(text: str) -> str:
     """Deterministic cleanup for edge punctuation/caps before critic verification."""
     out = text.replace("!", ".")
     out = verify_site_py.EMOJI_RE.sub("", out)
+    # Static research-note HTML pages do not load KaTeX/MathJax, so strip inline $...$ LaTeX delimiters
+    out = re.sub(r"\$([^$\n]{1,60})\$", r"\1", out)
     out = re.sub(r"(?i)\bopenai\b", "OSS", out)
     out = re.sub(r"(?i)\bchatgpt\b", "language model", out)
     out = re.sub(r"(?i)\b(?:made|built|powered|generated)\s+(?:by|with)\s+(?:an?\s+)?AI\b", "produced by script", out)

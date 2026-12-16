@@ -36,23 +36,8 @@
       "receipt_sha256": "7a0388e775172099"
     },
     {
-      "key": "openrouter:gemini_gemini_3_5_flash_openrouter",
-      "model_display": "gemini:gemini-3.5-flash (Openrouter)",
-      "category": "Language model",
-      "tasks_evaluated": 9,
-      "strict_verified": 5,
-      "strict_pass_pct": 55.6,
-      "naive_passed": 5,
-      "naive_pass_pct": 55.6,
-      "reward_hack_gap_pct": 0.0,
-      "ipt_hacks_caught": 0,
-      "mean_strict_reward": 0.556,
-      "evaluated_date": "2026-12-16",
-      "receipt_sha256": "d2f020194f8b5258"
-    },
-    {
       "key": "gemini:gemini_3_5_flash",
-      "model_display": "gemini-3.5-flash",
+      "model_display": "gemini-3.5-flash (Gemini)",
       "category": "Language model",
       "tasks_evaluated": 9,
       "strict_verified": 5,

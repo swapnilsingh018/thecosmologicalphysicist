@@ -108,6 +108,7 @@ def run_rlvr_llm_benchmark(
         active_provs = providers or [p for p in ("gemini", "groq", "openrouter") if sec.get(f"{p.upper()}_API_KEY")]
         for prov in active_provs:
             rows = []
+            used_prov = prov
             used_model = prov
             print(f"[rlvr-bench] Starting provider={prov} across {len(selected_envs)} environments (L{difficulty}, seeds={seeds})...", flush=True)
             for idx_e, eid in enumerate(selected_envs, start=1):
@@ -127,7 +128,8 @@ def run_rlvr_llm_benchmark(
                             tier="reasoning",
                         )
                         if res and res.get("text"):
-                            used_model = f"{res['provider']}:{res['model']}"
+                            used_prov = str(res.get("provider") or prov)
+                            used_model = str(res.get("model") or prov)
                             g = _grade_completion(env, task, res["text"])
                         else:
                             g = {"strict_score": 0.0, "loose_score": 0.0, "strict_pass": False, "naive_pass": False, "reward_hack_gap": False, "verdict": "NO_RESPONSE"}
@@ -141,10 +143,11 @@ def run_rlvr_llm_benchmark(
             strict_pass_n = sum(1 for r in rows if r["strict_pass"])
             naive_pass_n = sum(1 for r in rows if r["naive_pass"])
             gap_n = sum(1 for r in rows if r["reward_hack_gap"])
+            full_label = f"{used_prov}:{used_model}" if ":" not in used_model else used_model
             model_results.append(
                 {
-                    "label": used_model,
-                    "provider": prov,
+                    "label": full_label,
+                    "provider": used_prov,
                     "model": used_model,
                     "tasks": len(rows),
                     "strict_pass": strict_pass_n,
