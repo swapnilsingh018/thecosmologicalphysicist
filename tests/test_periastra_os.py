@@ -1286,6 +1286,53 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             self.assertFalse(subj.lower().startswith("copy of"))
             self.assertEqual(subj.count("("), subj.count(")"))
 
+            # 4. Academic professor replies never inflate commercial CRM Bucket 4, and On-site/hybrid is rejected
+            import periastra_finance
+            import periastra_radars
+            import periastra_workforce
+
+            self.assertEqual(
+                periastra_workforce._classify_email(
+                    {
+                        "from": "prof.giovannimontani@gmail.com",
+                        "subject": "Re: Confirmation of Today's Meeting Time",
+                        "snippet": "Dear Swapnil, In the introduction you need to add also the recent paper.",
+                    }
+                ),
+                "academic_or_research",
+            )
+            self.assertEqual(
+                periastra_workforce._classify_email(
+                    {
+                        "from": "Singularity INC <stephon@singularity-inc.net>",
+                        "subject": "Re: Co-author sought: closed cyclic cosmology (Stilling-Eversion Cycle)",
+                        "snippet": "Hi Swapnil, ready for Stage 2 milestone.",
+                    }
+                ),
+                "client_or_peer_reply",
+            )
+            self.assertFalse(
+                periastra_radars._is_remote_or_eu_eligible(
+                    "Amsterdam, Berlin, Ghent (EU) On-site/hybrid",
+                    "Senior AI Engineer | Full-time | Amsterdam (EU) On-site/hybrid",
+                    is_remote_flag=False,
+                )
+            )
+            ops_workflow.add_opportunity(
+                ops_dir,
+                "Gmail:Reply",
+                "Re: Confirmation of Today's Meeting Time",
+                "Direct reply from prof.giovannimontani@gmail.com: In the introduction add the recent paper.",
+                org="Gmail",
+                url="https://mail.google.com/mail/u/0/#inbox/prof123",
+                contact_email="prof.giovannimontani@gmail.com",
+                est_value_eur=12000,
+            )
+            fin_check = periastra_finance.build_finance_snapshot(ops_dir)
+            self.assertEqual(fin_check["buckets"]["bucket_4_empirical_outbound_funnel_usd"], 0.0)
+            purged = ops_workflow.purge_stale_and_reviewed(ops_dir)
+            self.assertGreaterEqual(purged["pruned_noise"], 1)
+
 
 if __name__ == "__main__":
     unittest.main()

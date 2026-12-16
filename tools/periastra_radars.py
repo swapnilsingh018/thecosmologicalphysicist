@@ -344,7 +344,7 @@ def _get_text(url: str, timeout: int = 10) -> str:
 
 def _is_remote_or_eu_eligible(location: str, summary: str, is_remote_flag: bool = False) -> bool:
     blob = f"{location} {summary}".lower()
-    if any(k in blob for k in ("no visa sponsorship", "days a week required", "in-office only", "on-site only", "onsite only")):
+    if any(k in blob for k in ("no visa sponsorship", "days a week required", "in-office only", "on-site only", "onsite only", "on-site/hybrid", "onsite/hybrid", "hybrid only", "on-site / hybrid")):
         return False
     non_eu_locked = any(
         k in blob
@@ -871,7 +871,9 @@ def scan_wave_2_freelance_and_rfps(ops_dir: pathlib.Path, allow_network: bool = 
             low = clean_txt.lower()
             if not _is_remote_or_eu_eligible(clean_txt[:160], clean_txt, is_remote_flag=False):
                 continue
-            if not any(k in low for k in ("physics", "simulation", "cfd", "thermal", "machine learning", "ai engineer", "research scientist", "pytorch", "cuda", "gpu", "hpc", "scientific", "robotics", "reinforcement learning")):
+            if any(bad in low for bad in ("health coaching", "sleep, stress", "typescript framework", "ecommerce", "shopify", "marketing platform", "crm platform", "adtech")):
+                continue
+            if not any(k in low for k in ("physics", "simulation", "cfd", "thermal", "fea", "finite element", "finite volume", "pde", "cuda", "gpu kernel", "hpc", "scientific", "robotics", "reinforcement learning", "rlvr", "post-training", "post training", "fusion", "cryogenic", "quantum", "numerical", "solver", "bayesian", "mcmc", "openfoam")):
                 continue
             em_m = periastra_engines.EMAIL_REGEX.search(clean_txt)
             c_email = em_m.group(1) if em_m and periastra_engines._is_valid_person_email(em_m.group(1)) else ""

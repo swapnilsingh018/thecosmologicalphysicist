@@ -296,7 +296,7 @@ def generate_short_executive_digest(
         f"- **Bucket 1 — Confirmed Cash Collected:** ${float(bk.get('bucket_1_confirmed_cash_usd', dec_usd)):,.2f} (Top source: `{bk.get('top_revenue_source', 'micro1')}` = **{bk.get('single_platform_concentration_pct', 0)}%** concentration)",
         f"- **Bucket 2 — Signed Contract Backlog:** ${float(bk.get('bucket_2_signed_backlog_usd', 0)):,.2f} (active signed milestones remaining)",
         f"- **Bucket 3+4 — 90-Day Cash Range:** Bear (if micro1 pauses) **${float(bk.get('forecast_90d_bear_usd', 0)):,.0f}** | Base **${float(bk.get('forecast_90d_base_usd', 0)):,.0f}** | Bull **${float(bk.get('forecast_90d_bull_usd', 0)):,.0f}** ({bk.get('platform_duty_cycle_pct', 65)}% platform duty cycle)",
-        f"- **Sent Empirical Outbound Funnel:** ${float(bk.get('bucket_4_empirical_outbound_funnel_usd', 0)):,.0f} ({bk.get('empirical_sent_count', 0)} actually sent · unsent leads = $0 · {bk.get('hr_redirects_excluded', 0)} HR/OOO redirects excluded)",
+        f"- **Sent Empirical Outbound Funnel:** ${float(bk.get('bucket_4_empirical_outbound_funnel_usd', 0)):,.0f} ({bk.get('empirical_sent_count', 0)} actually sent · {bk.get('commercial_reply_count', 0)} commercial replies · unsent leads = $0 · {bk.get('hr_redirects_excluded', 0)} HR/OOO redirects excluded)",
         f"- **Realistic Year-1 Gross / Net:** ${float(fs.get('yr1_gross_usd', 0)):,.0f} gross -> EUR {yr1_eur:,.0f} net | **Realized Rate:** {real_hr} | **Hours:** {sb.get('hours_week', 0)}h / {sb.get('hours_week_cap', 20)}h",
         "",
         "## 2. Live Gmail Sync, Active Projects & Wave Coverage",

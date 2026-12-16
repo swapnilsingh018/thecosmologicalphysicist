@@ -761,8 +761,10 @@ def purge_stale_and_reviewed(ops_dir: pathlib.Path, max_age_days: int = 7) -> di
             reason = "archived_cleanup"
         elif (
             em_s == "swapnilsingh.ph@gmail.com"
+            or (src.startswith("gmail:") and "singularity-inc.net" not in em_s and any(am in low_blob for am in ("prof.", "giovannimontani", "unifi.it", "infn.it", "in the introduction", "recent paper", "manuscript", "referee report", "thesis")))
             or any(p in title_s.lower() for p in ("periastra 09:00", "periastra 14:00", "periastra 19:00", "periastra live freelance", "periastra executive dispatch"))
             or any(b in low_blob for b in BLOCKED_ORGS)
+            or (not src.startswith("gmail:") and any(bad_mode in f"{title_s} {summ_s}".lower() for bad_mode in ("on-site/hybrid", "onsite/hybrid", "on-site only", "onsite only", "hybrid only", "health coaching", "typescript framework")))
             or (not src.startswith("gmail:") and not is_technical_opportunity_title(title_s))
             or (not src.startswith("gmail:") and any(bad_geo in f"{title_s} {summ_s}".lower() for bad_geo in ("asia only", "india only", "(india)", "latam only", "apac only", "us only", "usa only")) and not any(ok_geo in f"{title_s} {summ_s}".lower() for ok_geo in ("worldwide", "anywhere", "global", "europe", "emea", "italy")))
         ):

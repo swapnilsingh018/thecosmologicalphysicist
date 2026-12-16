@@ -669,9 +669,18 @@ def build_finance_snapshot(ops_dir: pathlib.Path, overrides: dict[str, Any] | No
         summ_low = str(o.get("summary") or "").lower()
         org_raw = str(o.get("org") or "Direct").strip()
         org_low = org_raw.lower()
-        # Exclude self-dispatches, Mercor, OOO auto-replies, and polite HR/internship redirects from pipeline valuation
+        # Exclude self-dispatches, Mercor, academic/professor correspondence, OOO auto-replies, and polite HR redirects
+        academic_mail = (
+            str(o.get("source") or "").startswith("Gmail:")
+            and any(
+                m in f"{em_low} {title_low} {summ_low}"
+                for m in ("prof.", "giovannimontani", "unifi.it", "infn.it", "in the introduction", "recent paper", "manuscript", "referee report", "thesis")
+            )
+            and "singularity-inc.net" not in em_low
+        )
         if (
             em_low == "swapnilsingh.ph@gmail.com"
+            or academic_mail
             or "mercor" in f"{org_low} {title_low} {em_low}"
             or any(p in title_low for p in ("periastra 09:00", "periastra 14:00", "periastra 19:00", "periastra live freelance", "periastra executive dispatch"))
         ):
@@ -967,6 +976,7 @@ def build_finance_snapshot(ops_dir: pathlib.Path, overrides: dict[str, Any] | No
         "top_revenue_source": top_plat_slug,
         "realized_hourly_usd": realized_hourly_usd,
         "empirical_sent_count": sent_count,
+        "commercial_reply_count": warm_replies,
         "empirical_won_count": won_count,
         "empirical_sent_win_rate_pct": round(empirical_sent_p * 100.0, 2),
         "hr_redirects_excluded": hr_redirects_excluded,

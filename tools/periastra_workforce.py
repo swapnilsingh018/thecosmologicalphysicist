@@ -917,6 +917,49 @@ def _classify_email(msg: dict[str, str]) -> str:
         return "noise_or_promo"
     if "mercor" in blob or subj.startswith("new jobs:") or any(k in blob for k in ("security alert", "unsubscribe", "drop 0", "sale", "promo", "personalized recommendations")):
         return "noise_or_promo"
+    commercial_sender = any(
+        k in blob
+        for k in (
+            "singularity-inc.net",
+            "micro1",
+            "upwork",
+            "opentrain",
+            "outlier",
+            "freelancer.com",
+            "kolabtree",
+            "alignerr",
+            "surge ai",
+            "prime intellect",
+            "statement of work",
+            "invoice",
+            "milestone",
+            "consulting",
+            "contract",
+            "scoping call",
+        )
+    )
+    if not commercial_sender and any(
+        k in blob
+        for k in (
+            "prof.",
+            "giovannimontani",
+            "unifi.it",
+            "infn.it",
+            "infn.",
+            "ggi",
+            "galileo galilei",
+            "arxiv",
+            "inspire",
+            "in the introduction",
+            "recent paper",
+            "manuscript",
+            "referee report",
+            "thesis",
+            "seminar",
+            "colloquium",
+        )
+    ):
+        return "academic_or_research"
     if subj.startswith("re:") or any(
         k in blob
         for k in (
