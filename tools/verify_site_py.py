@@ -123,10 +123,18 @@ class _PageGateParser(HTMLParser):
         self.canvas_issues: list[str] = []
         self.action_issues: list[str] = []
         self.jsonld_blocks: list[str] = []
+        self.ids: list[str] = []
+        self.has_katex: bool = False
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attr_map = {k.lower(): (v or "") for k, v in attrs}
         classes = set(attr_map.get("class", "").split())
+        if attr_map.get("id"):
+            self.ids.append(attr_map["id"])
+        if tag in ("script", "link"):
+            src_ref = (attr_map.get("src") or attr_map.get("href") or "").lower()
+            if "katex" in src_ref or "mathjax" in src_ref:
+                self.has_katex = True
         if tag == "div":
             is_actions = "actions" in classes
             self._div_stack.append(is_actions)
@@ -250,6 +258,27 @@ def _check_style_on_page(
     for m in re.finditer(r"\{[a-z][a-z0-9_]{2,}\}", visible_joined):
         v.append(f"{rel}: unrendered template placeholder {m.group(0)!r} in visible text")
 
+    # Unrendered inline $...$ LaTeX on pages without KaTeX/MathJax (excludes currency like $1,500)
+    if not parser.has_katex:
+        for m in re.finditer(r"\$(?!\s*\d[\d,.]*(?:[kKmMbB]|\s|/|[-–]))([A-Za-z\\][^$\n]{0,40})\$", visible_joined):
+            v.append(f"{rel}: unrendered inline LaTeX {m.group(0)!r} in visible text")
+
+    # Structural integrity: exactly 1 H1, no duplicate IDs, no duplicate 'Assumptions and limits'
+    h1_count = sum(1 for htag, _ in parser.headings if htag == "h1")
+    if h1_count != 1:
+        v.append(f"{rel}: expected exactly 1 <h1>, found {h1_count}")
+    assump_count = sum(1 for htag, htxt in parser.headings if htag == "h2" and htxt.lower() == "assumptions and limits")
+    if assump_count > 1:
+        v.append(f"{rel}: duplicate 'Assumptions and limits' <h2> headings ({assump_count})")
+    seen_ids: set[str] = set()
+    dup_ids: set[str] = set()
+    for elem_id in parser.ids:
+        if elem_id in seen_ids:
+            dup_ids.add(elem_id)
+        seen_ids.add(elem_id)
+    if dup_ids:
+        v.append(f"{rel}: duplicate HTML id attribute(s): {sorted(dup_ids)}")
+
     # ALL-CAPS words of 5+ letters in visible text (excluding real acronyms)
     seen_caps: set[str] = set()
     for m in ALLCAPS_RE.finditer(visible_joined):
@@ -298,6 +327,23 @@ def main() -> int:
                 issues.append(f"{p.relative_to(ROOT)}: platform marker found")
 
     _check_css_assets(issues)
+
+    # Verify RLVR LLM leaderboard JSON has zero leaked provider prefixes and zero duplicate models
+    lb_path = ROOT / "assets" / "v3" / "rlvr-llm-leaderboard.json"
+    if lb_path.exists():
+        try:
+            lb_data = json.loads(lb_path.read_text("utf8"))
+            seen_models: set[str] = set()
+            for row in lb_data.get("models") or []:
+                md = str(row.get("model_display") or "").strip()
+                if re.match(r"(?i)^(gemini|groq|openrouter):", md):
+                    issues.append(f"rlvr-llm-leaderboard.json: leaked internal provider prefix in {md!r}")
+                norm = re.sub(r"\s*\([^)]+\)\s*$", "", md).lower().strip()
+                if norm in seen_models:
+                    issues.append(f"rlvr-llm-leaderboard.json: duplicate canonical model row {md!r}")
+                seen_models.add(norm)
+        except Exception as exc:
+            issues.append(f"rlvr-llm-leaderboard.json: invalid JSON ({exc})")
 
     legacy_tone_pat = re.compile(
         r"\b(honest\w*|audit\w*|1-click|zero-hype|hiring room|delve|unleash|game[- ]chang\w*|supercharge|no fluff)\b",

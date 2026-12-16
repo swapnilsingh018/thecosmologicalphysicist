@@ -16,7 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
       - name: Pages are built from content/
         run: |
           python3 tools/build.py
@@ -38,4 +38,4 @@ jobs:
       - name: Workbench physics reference tests
         run: python3 -m unittest discover -s tests/workbench -v
       - name: Periastra SkillTree OS, ops & daily website automation tests
-        run: python3 -m unittest tests/test_ops_workflow.py tests/test_periastra_os.py tests/test_daily_site_automations.py -v
+        run: env -u GITHUB_STEP_SUMMARY python3 -m unittest tests/test_ops_workflow.py tests/test_periastra_os.py tests/test_daily_site_automations.py -v
