@@ -15,17 +15,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Python 3.12
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
-      - name: Set up Node 20
-        uses: actions/setup-node@v4
+      - name: Set up Node 22
+        uses: actions/setup-node@v5
         with:
-          node-version: "20"
+          node-version: "22"
 
       - name: Sync INSPIRE-HEP metrics and audit PyPI drift
         id: sync
@@ -46,7 +46,7 @@ jobs:
           PYTHONPATH=periastra-coolops python3 -m unittest discover -s periastra-coolops/tests
           PYTHONPATH=periastra-adjoint-cht python3 -m unittest discover -s periastra-adjoint-cht/tests
           python3 -m unittest discover -s tests/workbench
-          python3 -m unittest tests/test_ops_workflow.py tests/test_periastra_os.py
+          env -u GITHUB_STEP_SUMMARY python3 -m unittest tests/test_ops_workflow.py tests/test_periastra_os.py tests/test_daily_site_automations.py
 
       - name: Open Pull Request if site content changed
         env:
@@ -60,7 +60,7 @@ jobs:
           git config user.name "Periastra Weekly Sync"
           git config user.email "swapnilsingh.ph@gmail.com"
           git checkout -b "$BRANCH"
-          git add content/ assets/ projects/ essays/ workbench/ *.html sitemap.xml
+          git add content/ assets/ projects/ essays/ workbench/ research-notes/ *.html sitemap.xml robots.txt
           git commit -m "Sync INSPIRE metrics and rebuild static pages"
           git push -u origin "$BRANCH"
           gh pr create \

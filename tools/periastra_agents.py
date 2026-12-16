@@ -629,10 +629,22 @@ def execute_tool(ops_dir: pathlib.Path, name: str, args: dict[str, Any], allow_n
         body = ops_workflow.sanitize_plain_text(str(args.get("proposal_body") or "").strip())
         if opp_id <= 0 or len(body) < 40:
             return {"ok": False, "error": "Valid opp_id and proposal_body (>=40 chars) required."}
-        if ops_workflow.LOCKED_EMAIL_SIGNATURE not in body:
-            body = body.rstrip() + "\n\nBest regards,\n" + ops_workflow.LOCKED_EMAIL_SIGNATURE
+        # Normalize any LLM-written trailing sign-off before checking truncation & appending the locked signature
+        core_body = body.replace(ops_workflow.LOCKED_EMAIL_SIGNATURE, "").strip()
+        core_body = re.sub(
+            r"(?:\n+\s*(?:Best regards|Warm regards|Kind regards|Regards|Best|Sincerely|Thanks|Thank you)[,!.]?\s*(?:\n[\s\S]{0,220})?)$",
+            "",
+            core_body,
+            flags=re.IGNORECASE,
+        ).strip()
+        core_body = re.sub(
+            r"(?:\n+\s*Swapnil(?:\s+Kumar\s+Singh)?(?:\n[\s\S]{0,180})?)$",
+            "",
+            core_body,
+            flags=re.IGNORECASE,
+        ).strip()
+        body = core_body.rstrip() + "\n\nBest regards,\n" + ops_workflow.LOCKED_EMAIL_SIGNATURE
         violations = ops_workflow.lint_text(f"{subject}\n{body}")
-        core_body = body.replace(ops_workflow.LOCKED_EMAIL_SIGNATURE, "").replace("Best regards,", "").strip()
         last_line = core_body.splitlines()[-1].strip() if core_body else ""
         if core_body and core_body[-1] not in ".?!)" and not last_line.startswith(("http://", "https://")) and not last_line.endswith((".html", ".com", ".in")):
             violations.append("proposal_body appears truncated mid-sentence")

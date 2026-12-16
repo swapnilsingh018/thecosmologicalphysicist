@@ -559,8 +559,21 @@ def execute_cloud_tool(ops_dir: pathlib.Path, name: str, args: dict[str, Any], a
         if not title or len(body) < 50:
             return {"ok": False, "error": "Title and technical body (>=50 chars) required."}
         viols = ops_workflow.lint_text(f"{title}\n{body}")
-        if viols:
-            return {"ok": False, "needs_fix": True, "violations": viols, "instruction": "Fix style violations and call stage_authority_post again."}
+        low_post = f"{title}\n{body}".lower()
+        factual_errors: list[str] = []
+        if "information-preserving test" in low_post or "information preserving test" in low_post:
+            factual_errors.append("IPT stands for 'Isomorphic Perturbation Tests', NOT 'information-preserving test'.")
+        if "magnetic-field control" in low_post or "magnetic field control" in low_post:
+            factual_errors.append("Do not invent unshipped magnetic-field RL control loops; cite only real shipped solvers from read_recent_shipped_solvers/search_portfolio_proofs.")
+        if "physical_facility_validated=true" in low_post or "physically facility-validated" in low_post:
+            factual_errors.append("Periastra CoolOps is pre-hardware (PHYSICAL_FACILITY_VALIDATED=False).")
+        if viols or factual_errors:
+            return {
+                "ok": False,
+                "needs_fix": True,
+                "violations": viols + factual_errors,
+                "instruction": "Fix every style and factual violation and call stage_authority_post again.",
+            }
         brand_dir = ops_dir / "brand_queue"
         brand_dir.mkdir(parents=True, exist_ok=True)
         out_file = brand_dir / f"{dt.date.today().isoformat()}-{ops_workflow.slugify(title, 36)}.md"
@@ -908,7 +921,7 @@ def run_six_agent_pipeline(
         "authority-writer": (
             "ENGINE 3 INBOUND MAGNET (PERIASTRA-RLVR & VERIFIED SOLVERS):\n"
             "1. Call `read_recent_shipped_solvers` (count=3) and `search_portfolio_proofs` for `periastra-rlvr` or the strongest recent verified solver.\n"
-            "2. Call `stage_authority_post` (channel='linkedin') with one sharp 120-150 word technical breakdown citing exact measured residuals/reward-hacking numbers, one explicit physical limit, exact `swapnilsingh.co.in` link, and a calm inbound CTA for private uncontaminated RLVR suites or verified CHT/OpenFOAM sprints.\n"
+            "2. Call `stage_authority_post` (channel='linkedin') with one sharp 120-150 word technical breakdown grounded STRICTLY in the real shipped code/metrics returned by those tools (NEVER invent client deployments or unshipped RL control loops; note exact glossary: IPT = Isomorphic Perturbation Tests, CoolOps = pre-hardware read-only advisory simulation), citing exact measured residuals/reward-hacking numbers, one explicit physical limit, exact `swapnilsingh.co.in` link, and a calm inbound CTA for private uncontaminated RLVR suites or verified CHT/OpenFOAM sprints.\n"
             "3. Confirm staged draft path and 0 style violations.",
             4,
             "gemini",

@@ -117,9 +117,18 @@ def _build_guaranteed_clean_pitch(
     track_id = match["track_id"]
     src = str(opp.get("source") or "")
 
-    # Crisp subject line (clean pipe-separated HN titles cleanly)
+    # Crisp subject line (clean pipe-separated HN titles, ATS "Copy of " noise, and unclosed brackets)
     raw_clean_t = title.split("|")[1].strip() if ("|" in title and len(title.split("|")) >= 2 and len(title.split("|")[1].strip()) >= 5) else title.split("|")[0].strip()
-    clean_t = ops_workflow.sanitize_plain_text(raw_clean_t)[:60].rstrip(" -:")
+    raw_clean_t = re.sub(r"^(?:Copy\s+of\s+)+", "", raw_clean_t, flags=re.IGNORECASE).strip()
+    raw_clean_t = re.sub(r"\s*\[(?:Contractor|Remote|Contract)\]\s*$", "", raw_clean_t, flags=re.IGNORECASE).strip()
+    clean_t = ops_workflow.sanitize_plain_text(raw_clean_t)
+    if len(clean_t) > 60:
+        clean_t = clean_t[:60].rsplit(" ", 1)[0].rstrip(" -:,([")
+    if clean_t.count("(") > clean_t.count(")"):
+        clean_t = clean_t.rsplit("(", 1)[0].rstrip(" -:,")
+    if clean_t.count("[") > clean_t.count("]"):
+        clean_t = clean_t.rsplit("[", 1)[0].rstrip(" -:,")
+    clean_t = clean_t.rstrip(" -:") or "Technical verification scope"
     subject = f"{clean_t} — technical verification note"
 
     # Domain-tailored peer opening + concrete scope (realistic pricing & <=18h/wk)

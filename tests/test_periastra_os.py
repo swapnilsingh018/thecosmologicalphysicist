@@ -1205,6 +1205,87 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             self.assertNotIn("truncation", md)
             self.assertIn("real cash scoreboard", md)
 
+    def test_cloud_agent_signoff_normalization_factual_guard_and_title_hygiene(self):
+        import ops_workflow
+        import periastra_agents
+        import periastra_ceo_desk
+        import periastra_cloud_agents
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+            opp = ops_workflow.add_opportunity(
+                ops_dir,
+                "Himalayas:Contractor",
+                "Copy of CFD & Aerodynamic Engineer (AI Training & Evaluation) [Contractor]",
+                "Remote CFD contractor role.",
+                org="Lifted",
+                url="https://himalayas.app/jobs/cfd-test",
+                est_value_eur=5000,
+            )
+
+            # 1. LLM-written trailing sign-off must NOT trigger false-positive truncation error
+            staged = periastra_agents.execute_tool(
+                ops_dir,
+                "stage_tailored_application",
+                {
+                    "opp_id": opp["id"],
+                    "subject": "CFD verification — technical note",
+                    "proposal_body": (
+                        "Hello,\n\nI reviewed your CFD brief and verify coupled CHT models in OpenFOAM with ASME GCI.\n"
+                        "See https://www.swapnilsingh.co.in/projects/thermal-digital-twin.html for reference.\n\n"
+                        "Best,\nSwapnil Kumar Singh"
+                    ),
+                },
+                allow_network=False,
+            )
+            self.assertTrue(staged["ok"], f"Unexpected staging failure: {staged}")
+            self.assertEqual(staged["style_violations"], 0)
+
+            # Genuinely truncated mid-sentence prose MUST still be rejected
+            trunc = periastra_agents.execute_tool(
+                ops_dir,
+                "stage_tailored_application",
+                {
+                    "opp_id": opp["id"],
+                    "subject": "CFD verification — technical note",
+                    "proposal_body": "Hello, I reviewed your CFD brief and would like to discuss how we can",
+                },
+                allow_network=False,
+            )
+            self.assertFalse(trunc["ok"])
+            self.assertIn("proposal_body appears truncated mid-sentence", trunc.get("violations") or [])
+
+            # 2. Agent 5 factual guard blocks IPT misexpansion & fabricated magnetic-field control claims
+            bad_post = periastra_cloud_agents.execute_cloud_tool(
+                ops_dir,
+                "stage_authority_post",
+                {
+                    "channel": "linkedin",
+                    "title": "RLVR magnetic-field control",
+                    "body": "Over the past weeks I integrated periastra-rlvr into magnetic-field control with a five-gate physical information-preserving test (IPT) at https://www.swapnilsingh.co.in/rlvr.html.",
+                },
+                allow_network=False,
+            )
+            self.assertFalse(bad_post["ok"])
+            self.assertTrue(bad_post.get("needs_fix"))
+            joined_v = " ".join(bad_post.get("violations") or [])
+            self.assertIn("Isomorphic Perturbation Tests", joined_v)
+            self.assertIn("magnetic-field", joined_v)
+
+            # 3. CEO Morning Desk strips "Copy of " prefix and never leaves unclosed "("
+            import periastra_knowledge
+            opp_row = {
+                "org": "Lifted",
+                "title": "Copy of CFD & Aerodynamic Engineer (AI Training & Evaluation) [Contractor]",
+                "summary": "Remote CFD contractor role.",
+                "source": "Himalayas:Contractor",
+            }
+            match = periastra_knowledge.match_verified_proof(opp_row["title"], opp_row["summary"], org=opp_row["org"], source=opp_row["source"])
+            subj, _ = periastra_ceo_desk._build_guaranteed_clean_pitch(opp_row, match, receipt="")
+            self.assertFalse(subj.lower().startswith("copy of"))
+            self.assertEqual(subj.count("("), subj.count(")"))
+
 
 if __name__ == "__main__":
     unittest.main()
