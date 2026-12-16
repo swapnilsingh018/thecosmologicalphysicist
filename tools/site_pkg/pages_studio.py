@@ -927,21 +927,18 @@ WORKBENCH_TOOL_META = {
 
 
 def _wb_page(path, body, *, title, description, active="workbench", og_image="assets/og-periastra.png", extra=""):
-    import re as _re
+    from .tools import wb_tool_page
     short_title, assumptions = WORKBENCH_TOOL_META[path]
-    # Replace the first <h1>...</h1> with the concise sentence-case title (<= 8 words)
-    body = _re.sub(r"<h1([^>]*)>.*?</h1>", lambda m: f"<h1{m.group(1)}>{e(short_title)}</h1>", body, count=1, flags=_re.S)
-    assumptions_html = (
-        '\n    <section class="wrap" style="padding:0 0 2.5rem" aria-labelledby="assumptions-h">'
-        '<div style="border-top:1px solid var(--px-line);padding-top:1.25rem;max-width:74ch">'
-        '<h2 id="assumptions-h" style="font-size:1rem;margin:0 0 .45rem;color:var(--px-ink)">Assumptions and limits</h2>'
-        f'<p style="font-size:.88rem;line-height:1.62;color:var(--ink-2);margin:0">{e(assumptions)}</p>'
-        '</div></section>'
+    return wb_tool_page(
+        path,
+        body,
+        short_title=short_title,
+        assumptions=assumptions,
+        description=description,
+        active=active,
+        og_image=og_image,
+        extra=extra,
     )
-    body = body + assumptions_html
-    # Also ensure JSON-LD software name matches short_title cleanly
-    extra = _re.sub(r'"name":\s*"[^"]+"', f'"name": "{short_title}"', extra, count=1)
-    return page(path, body, title=f"{short_title} | Periastra Workbench", description=description, active=active, og_image=og_image, extra=extra)
 
 
 def build_tool_cfd_gci():

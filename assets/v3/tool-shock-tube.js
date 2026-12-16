@@ -489,9 +489,31 @@
       ctx.fillText("x=1", x0 + pW - 18, H - 14);
     }
 
-    plotPanel(38, sim.exact.rho, sim.hllc.rho, sim.rus.rho, "Density ρ(x) — Exact (amber) vs HLLC (teal) vs Rusanov");
-    var labelMap = { p: "Pressure p(x)", u: "Velocity u(x)", M: "Mach Number M(x)" };
+    plotPanel(38, sim.exact.rho, sim.hllc.rho, sim.rus.rho, "Density ρ(x)");
+    var labelMap = { p: "Pressure p(x)", u: "Velocity u(x)", M: "Mach number M(x)" };
     plotPanel(p2X, sim.exact[rightVar], sim.hllc[rightVar], sim.rus[rightVar], (labelMap[rightVar] || "Pressure p(x)") + " at t=" + sim.params.t_end.toFixed(3));
+
+    // Centered non-overlapping legend strip at canvas footer
+    var legY = H - 5;
+    ctx.font = "600 9.5px ui-monospace, monospace";
+    var items = [
+      { label: "Exact Riemann", color: "#f4be57", dash: [] },
+      { label: "MUSCL-HLLC", color: "#6ee7b7", dash: [] },
+      { label: "Rusanov (1st-order)", color: "rgba(252,165,165,0.85)", dash: [3, 3] }
+    ];
+    var totalW = 0;
+    items.forEach(function (it) { totalW += 22 + ctx.measureText(it.label).width + 18; });
+    var lx = Math.max(14, (W - totalW) * 0.5);
+    items.forEach(function (it) {
+      ctx.strokeStyle = it.color;
+      ctx.lineWidth = 2;
+      ctx.setLineDash(it.dash);
+      ctx.beginPath(); ctx.moveTo(lx, legY - 3); ctx.lineTo(lx + 16, legY - 3); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = "#c8bfb2";
+      ctx.fillText(it.label, lx + 21, legY);
+      lx += 22 + ctx.measureText(it.label).width + 18;
+    });
   }
 
   async function computeSha(sim) {

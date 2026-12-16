@@ -431,6 +431,10 @@ def main() -> int:
                 issues.append(f"{rel}: incomplete JSON-LD #{idx + 1} keys")
             else:
                 _extract_jsonld_strings(parsed_ld, jsonld_strings)
+                graph_nodes = parsed_ld.get("@graph") if isinstance(parsed_ld.get("@graph"), list) else [parsed_ld]
+                for gnode in graph_nodes:
+                    if isinstance(gnode, dict) and gnode.get("@type") == "Person" and gnode.get("name") != "Swapnil Kumar Singh":
+                        issues.append(f"{rel}: corrupted Person JSON-LD name {gnode.get('name')!r}")
 
         style_issues.extend(_check_style_on_page(rel, parser, jsonld_strings, banned_pat))
 

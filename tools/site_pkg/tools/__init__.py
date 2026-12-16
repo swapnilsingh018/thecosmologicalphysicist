@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import re
 
 from ..common import e, ld_graph, page, v
@@ -33,7 +34,25 @@ def wb_tool_page(
         "</div></section>"
     )
     body = body + assumptions_html
-    extra = re.sub(r'"name":\s*"[^"]+"', f'"name": "{short_title}"', extra, count=1)
+    def _retitle_software_jsonld(m: re.Match[str]) -> str:
+        try:
+            payload = json.loads(m.group(1))
+            graph = payload.get("@graph") if isinstance(payload, dict) else None
+            if isinstance(graph, list):
+                for node in graph:
+                    if isinstance(node, dict) and node.get("@type") == "SoftwareApplication":
+                        node["name"] = short_title
+            return '<script type="application/ld+json">' + json.dumps(payload, ensure_ascii=False) + "</script>"
+        except Exception:
+            return m.group(0)
+
+    extra = re.sub(
+        r'<script type="application/ld\+json">(.*?)</script>',
+        _retitle_software_jsonld,
+        extra,
+        count=1,
+        flags=re.S,
+    )
     return page(
         path,
         body,
