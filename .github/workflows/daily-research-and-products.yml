@@ -86,7 +86,7 @@ jobs:
           fi
           git config user.name "Periastra Research Engine"
           git config user.email "swapnilsingh.ph@gmail.com"
-          git add content/ assets/v3/ research-notes/ research-notes.html rlvr.html research.html lab.html index.html sitemap.xml robots.txt *.html
+          git add content/ assets/v3/ research-notes/ essays/ projects/ workbench/ sitemap.xml robots.txt *.html
           if git diff --cached --quiet; then
             echo "Nothing staged after filtering."
             exit 0
