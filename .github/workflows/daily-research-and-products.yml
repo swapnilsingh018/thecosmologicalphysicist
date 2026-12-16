@@ -76,7 +76,7 @@ jobs:
           PYTHONPATH=periastra-coolops python3 -m unittest discover -s periastra-coolops/tests
           PYTHONPATH=periastra-adjoint-cht python3 -m unittest discover -s periastra-adjoint-cht/tests
           python3 -m unittest discover -s tests/workbench
-          python3 -m unittest tests/test_ops_workflow.py tests/test_periastra_os.py tests/test_daily_site_automations.py
+          env -u GITHUB_STEP_SUMMARY python3 -m unittest tests/test_ops_workflow.py tests/test_periastra_os.py tests/test_daily_site_automations.py
 
       - name: Auto-commit verified updates directly to main
         run: |

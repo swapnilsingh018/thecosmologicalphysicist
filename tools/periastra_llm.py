@@ -302,6 +302,7 @@ def _http_post_json(url: str, payload: dict[str, Any], headers: dict[str, str], 
 
 def _call_gemini(api_key: str, system_prompt: str, user_prompt: str, model: str, max_tokens: int) -> str:
     models_to_try = [model] + [m for m in GEMINI_FALLBACK_MODELS if m != model]
+    req_timeout = 90.0 if int(max_tokens) >= 2000 else 35.0
     last_exc: Exception | None = None
     for m in models_to_try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(m)}:generateContent?key={urllib.parse.quote(api_key)}"
@@ -311,7 +312,7 @@ def _call_gemini(api_key: str, system_prompt: str, user_prompt: str, model: str,
             "generationConfig": {"temperature": 0.35, "maxOutputTokens": max_tokens},
         }
         try:
-            data = _http_post_json(url, payload, headers={})
+            data = _http_post_json(url, payload, headers={}, timeout=req_timeout)
             cands = data.get("candidates") or []
             parts = ((cands[0].get("content") or {}).get("parts") or []) if cands else []
             text = "".join(str(p.get("text", "")) for p in parts if not p.get("thought")).strip()
@@ -340,6 +341,7 @@ def _call_openai_compat(
 ) -> str:
     headers = {"Authorization": f"Bearer {api_key}", **(extra_headers or {})}
     models_to_try = [model] + [m for m in fallback_models if m != model]
+    req_timeout = 90.0 if int(max_tokens) >= 2000 else 35.0
     last_exc: Exception | None = None
     for m in models_to_try:
         payload = {
@@ -352,7 +354,7 @@ def _call_openai_compat(
             "max_tokens": max(int(max_tokens), 384),
         }
         try:
-            data = _http_post_json(base_url, payload, headers=headers)
+            data = _http_post_json(base_url, payload, headers=headers, timeout=req_timeout)
             choices = data.get("choices") or []
             msg = (choices[0].get("message") or {}) if choices else {}
             raw_content = msg.get("content")
@@ -427,6 +429,7 @@ def _call_gemini_with_tools(
     ]
 
     models_to_try = [model] + [m for m in GEMINI_FALLBACK_MODELS if m != model]
+    req_timeout = 90.0 if int(max_tokens) >= 2000 else 35.0
     last_exc: Exception | None = None
     for m in models_to_try:
         url = f"https://generativelanguage.googleapis.com/v1beta/models/{urllib.parse.quote(m)}:generateContent?key={urllib.parse.quote(api_key)}"
@@ -437,7 +440,7 @@ def _call_gemini_with_tools(
             "generationConfig": {"temperature": 0.2, "maxOutputTokens": max_tokens},
         }
         try:
-            data = _http_post_json(url, payload, headers={}, timeout=32.0)
+            data = _http_post_json(url, payload, headers={}, timeout=req_timeout)
             cands = data.get("candidates") or []
             parts = ((cands[0].get("content") or {}).get("parts") or []) if cands else []
             text_chunks: list[str] = []
@@ -503,7 +506,7 @@ def _call_openai_with_tools(
                     "role": "tool",
                     "tool_call_id": str(m.get("tool_call_id", "call_0")),
                     "name": str(m.get("name", "tool")),
-                    "content": json.dumps(m.get("result", {}), ensure_ascii=False)[:4000],
+                    "content": json.dumps(m.get("result", {}), ensure_ascii=False)[:12000],
                 }
             )
 
@@ -520,6 +523,7 @@ def _call_openai_with_tools(
     ]
     headers = {"Authorization": f"Bearer {api_key}", **(extra_headers or {})}
     models_to_try = [model] + [m for m in fallback_models if m != model]
+    req_timeout = 90.0 if int(max_tokens) >= 2000 else 35.0
     last_exc: Exception | None = None
     for m in models_to_try:
         payload = {
@@ -531,7 +535,7 @@ def _call_openai_with_tools(
             "max_tokens": max(int(max_tokens), 2560),
         }
         try:
-            data = _http_post_json(base_url, payload, headers=headers, timeout=32.0)
+            data = _http_post_json(base_url, payload, headers=headers, timeout=req_timeout)
             choices = data.get("choices") or []
             msg = (choices[0].get("message") or {}) if choices else {}
             text = _strip_reasoning_tags(str(msg.get("content") or "")).strip()
@@ -707,7 +711,8 @@ def generate_text(
         t0 = time.perf_counter()
         retries = 0
         try:
-            text = ops_workflow.sanitize_plain_text(fn(system_prompt, user_prompt))
+            raw_out = fn(system_prompt, user_prompt)
+            text = ops_workflow.sanitize_plain_text(raw_out) if enforce_style_gate else str(raw_out or "").strip()
             if enforce_style_gate:
                 violations = ops_workflow.lint_text(text)
                 if violations:

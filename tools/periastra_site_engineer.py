@@ -2,16 +2,18 @@
 """Automation 2: Autonomous Daily Site R&D & Codebase Upgrade Engineer.
 
 Executes 1 unchecked item per day from tools/automation-backlog.md (strictly
-following tools/autopilot-prompt.md) inside a multi-turn, test-driven ReAct loop:
+following tools/autopilot-prompt.md) inside a native multi-turn function-calling
+ReAct loop (periastra_llm.call_llm_with_tools):
   - Enforces hard-coded path allowlist/denylist in Python (cannot weaken style
     gates, tests, CI workflows, CNAME, private encrypted vaults, or PyPI versions).
   - Iteratively reads files, implements physics/product upgrades + independent
-    Python reference tests, checks JS<->Python parity via Node, and runs all
-    11 blocking gates (build, style gate, check-site, test-site, 4 engine suites,
-    workbench tests, ops tests, and headless Chromium Playwright checks).
-  - Auto-replenishes tools/automation-backlog.md with 6 concrete, research-backed
-    items from content/research_dispatches.json when zero unchecked items remain.
-  - Never approves a commit unless all gates passed on the exact final working tree.
+    Python reference tests, checks JS<->Python parity via Node, runs fast 4s
+    build+style checks during iteration, and requires full 11-gate verification
+    (including headless Chromium Playwright checks) before finish_upgrade succeeds.
+  - Streams live turn-by-turn progress to stderr (flush=True) and includes a
+    compact trace in the JSON summary.
+  - Auto-replenishes tools/automation-backlog.md with 6 concrete items from
+    content/research_dispatches.json when zero unchecked items remain.
 """
 from __future__ import annotations
 
@@ -38,7 +40,6 @@ LOG_PATH = ROOT / "tools" / "autopilot-log.md"
 PROMPT_PATH = ROOT / "tools" / "autopilot-prompt.md"
 DISPATCHES_PATH = ROOT / "content" / "research_dispatches.json"
 
-# Hard-coded path protection: even if an LLM tries to cheat, writes are blocked in Python.
 DENY_PATH_PATTERNS = (
     re.compile(r"^\.github/"),
     re.compile(r"^CNAME$"),
@@ -75,9 +76,117 @@ ALLOW_PATH_PATTERNS = (
     re.compile(r"^tools/autopilot-log\.md$"),
 )
 
+ENGINEER_TOOL_SCHEMAS: list[dict[str, Any]] = [
+    {
+        "name": "list_files",
+        "description": "List files in a repository directory.",
+        "parameters": {
+            "type": "object",
+            "properties": {"directory": {"type": "string", "description": "Relative directory path, e.g. tools/site_pkg/tools"}},
+            "required": ["directory"],
+        },
+    },
+    {
+        "name": "read_file",
+        "description": "Read a slice of lines from a repository file.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string"},
+                "start_line": {"type": "integer"},
+                "end_line": {"type": "integer"},
+            },
+            "required": ["path"],
+        },
+    },
+    {
+        "name": "grep_files",
+        "description": "Search code files in a directory by regex pattern.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "pattern": {"type": "string"},
+                "directory": {"type": "string"},
+            },
+            "required": ["pattern"],
+        },
+    },
+    {
+        "name": "write_file",
+        "description": "Create or overwrite an allowlisted source/test file with full UTF-8 content.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string"},
+                "content": {"type": "string"},
+            },
+            "required": ["path", "content"],
+        },
+    },
+    {
+        "name": "edit_file",
+        "description": "Replace one exact target snippet in an allowlisted existing file.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string"},
+                "target": {"type": "string"},
+                "replacement": {"type": "string"},
+            },
+            "required": ["path", "target", "replacement"],
+        },
+    },
+    {
+        "name": "run_python_tests",
+        "description": "Run Python unittest on a specific test file (e.g. tests/workbench/test_shock_tube.py).",
+        "parameters": {
+            "type": "object",
+            "properties": {"test_path": {"type": "string"}},
+            "required": ["test_path"],
+        },
+    },
+    {
+        "name": "run_node_eval",
+        "description": "Evaluate a short Node.js script to verify JS solver syntax and float64 parity.",
+        "parameters": {
+            "type": "object",
+            "properties": {"script": {"type": "string"}},
+            "required": ["script"],
+        },
+    },
+    {
+        "name": "run_fast_site_check",
+        "description": "Fast 4s check: build.py + verify_site_py.py + check-site.mjs + test-site.mjs.",
+        "parameters": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "run_all_gates",
+        "description": "Run all 11 blocking gates (build, style, Node checks, 4 engines, all workbench tests, ops tests, Playwright).",
+        "parameters": {"type": "object", "properties": {}},
+    },
+    {
+        "name": "finish_upgrade",
+        "description": "Finalize and commit-approve ONLY after run_all_gates passed on the unmodified final tree.",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "commit_subject": {"type": "string", "description": "Imperative commit subject <=70 chars"},
+                "result_line": {"type": "string", "description": "One plain factual sentence with measured tolerances"},
+                "tests_summary": {"type": "string", "description": "Short summary of passing test suites"},
+            },
+            "required": ["commit_subject", "result_line", "tests_summary"],
+        },
+    },
+]
+
 
 def _utc_today() -> str:
     return dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+
+
+def _log_progress(msg: str) -> None:
+    ts = dt.datetime.now(dt.timezone.utc).strftime("%H:%M:%S")
+    print(f"[{ts} UTC] {msg}", file=sys.stderr, flush=True)
 
 
 def normalize_rel_path(raw_path: str) -> str:
@@ -160,7 +269,6 @@ def replenish_backlog_from_research(dry_run: bool = False) -> list[str]:
 
 
 def mark_backlog_done(item: dict[str, Any], result_line: str) -> None:
-    """Tick the item [x] and append one plain result line directly below it without reordering."""
     lines = BACKLOG_PATH.read_text(encoding="utf-8").splitlines()
     raw_target = item["raw_line"]
     for i, line in enumerate(lines):
@@ -184,6 +292,8 @@ def append_autopilot_log(item_id: str, result: str, tests_summary: str, reason: 
 
 def _run_cmd(cmd: list[str], env_extra: dict[str, str] | None = None, timeout: int = 180) -> dict[str, Any]:
     env = os.environ.copy()
+    # Prevent child unit tests (e.g. test_periastra_os) from appending mock output to live GITHUB_STEP_SUMMARY
+    env.pop("GITHUB_STEP_SUMMARY", None)
     if env_extra:
         env.update(env_extra)
     try:
@@ -193,14 +303,36 @@ def _run_cmd(cmd: list[str], env_extra: dict[str, str] | None = None, timeout: i
             env=env,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=timeout,
         )
-        out = (proc.stdout + "\n" + proc.stderr).strip()
+        out = ((proc.stdout or "") + "\n" + (proc.stderr or "")).strip()
         if len(out) > 4500:
             out = out[:1800] + "\n...[truncated]...\n" + out[-2400:]
         return {"ok": proc.returncode == 0, "returncode": proc.returncode, "output": out}
     except Exception as exc:
         return {"ok": False, "returncode": -1, "output": str(exc)}
+
+
+def run_fast_site_check() -> dict[str, Any]:
+    py = sys.executable
+    steps = [
+        ("build", [py, "-X", "utf8", "tools/build.py"]),
+        ("verify_site_py", [py, "-X", "utf8", "tools/verify_site_py.py"]),
+        ("check_site_mjs", ["node", "tools/check-site.mjs"]),
+        ("test_site_mjs", ["node", "tools/test-site.mjs"]),
+    ]
+    results: list[dict[str, Any]] = []
+    for name, cmd in steps:
+        res = _run_cmd(cmd, timeout=90)
+        if not res["ok"] and cmd[0] == "node" and "not found" in res["output"].lower() and not os.environ.get("GITHUB_ACTIONS"):
+            results.append({"gate": name, "ok": True, "skipped_local_no_node": True})
+            continue
+        results.append({"gate": name, "ok": res["ok"], "output": res["output"][:2200] if not res["ok"] else "PASS"})
+        if not res["ok"]:
+            return {"ok": False, "gates": results}
+    return {"ok": True, "gates": results}
 
 
 def run_all_verification_gates(*, run_playwright: bool = True) -> dict[str, Any]:
@@ -225,37 +357,14 @@ def run_all_verification_gates(*, run_playwright: bool = True) -> dict[str, Any]
     all_ok = True
     for name, cmd, env_extra in steps:
         res = _run_cmd(cmd, env_extra=env_extra, timeout=240)
-        # On Windows developer machines without node in PATH, detect cleanly vs CI Ubuntu where node is mandatory
         if not res["ok"] and cmd[0] == "node" and "not found" in res["output"].lower() and not os.environ.get("GITHUB_ACTIONS"):
             results.append({"gate": name, "ok": True, "skipped_local_no_node": True})
             continue
-        results.append({"gate": name, "ok": res["ok"], "output": res["output"][:1600] if not res["ok"] else "PASS"})
+        results.append({"gate": name, "ok": res["ok"], "output": res["output"][:1800] if not res["ok"] else "PASS"})
         if not res["ok"]:
             all_ok = False
             break
     return {"ok": all_ok, "gates": results}
-
-
-def _extract_json_object(raw: str) -> dict[str, Any] | None:
-    s = (raw or "").strip()
-    if s.startswith("```"):
-        s = re.sub(r"^```(?:json)?\s*", "", s)
-        s = re.sub(r"\s*```$", "", s)
-    try:
-        obj = json.loads(s)
-        if isinstance(obj, dict):
-            return obj
-    except Exception:
-        pass
-    m = re.search(r"\{[\s\S]*\}", s)
-    if m:
-        try:
-            obj = json.loads(m.group(0))
-            if isinstance(obj, dict):
-                return obj
-        except Exception:
-            return None
-    return None
 
 
 def _dispatch_engineer_tool(tool: str, args: dict[str, Any], state: dict[str, Any]) -> dict[str, Any]:
@@ -276,9 +385,9 @@ def _dispatch_engineer_tool(tool: str, args: dict[str, Any], state: dict[str, An
             return {"ok": False, "error": f"File not found: {rel}"}
         lines = target.read_text(encoding="utf-8", errors="replace").splitlines()
         s_line = max(1, int(args.get("start_line") or 1))
-        e_line = min(len(lines), int(args.get("end_line") or (s_line + 240)))
+        e_line = min(len(lines), int(args.get("end_line") or (s_line + 260)))
         snippet = "\n".join(f"{i}: {lines[i - 1]}" for i in range(s_line, e_line + 1))
-        return {"ok": True, "path": rel, "total_lines": len(lines), "start_line": s_line, "end_line": e_line, "content": snippet[:12000]}
+        return {"ok": True, "path": rel, "total_lines": len(lines), "start_line": s_line, "end_line": e_line, "content": snippet[:10500]}
 
     if tool == "grep_files":
         pat_s = str(args.get("pattern") or "")
@@ -316,7 +425,7 @@ def _dispatch_engineer_tool(tool: str, args: dict[str, Any], state: dict[str, An
         replacement = str(args.get("replacement") or "")
         src = path.read_text(encoding="utf-8")
         if not target or target not in src:
-            return {"ok": False, "error": "Exact target string not found in file."}
+            return {"ok": False, "error": "Exact target string not found in file. Read the exact lines first."}
         updated = src.replace(target, replacement, 1)
         path.write_text(updated, encoding="utf-8", newline="\n")
         state["dirty_since_last_gate"] = True
@@ -338,6 +447,9 @@ def _dispatch_engineer_tool(tool: str, args: dict[str, Any], state: dict[str, An
             return {"ok": False, "error": "Provide a JS snippet under 8000 chars."}
         return _run_cmd(["node", "-e", snippet], timeout=30)
 
+    if tool == "run_fast_site_check":
+        return run_fast_site_check()
+
     if tool == "run_all_gates":
         res = run_all_verification_gates(run_playwright=bool(state.get("run_playwright", True)))
         if res["ok"]:
@@ -347,11 +459,38 @@ def _dispatch_engineer_tool(tool: str, args: dict[str, Any], state: dict[str, An
             state["gates_passed"] = False
         return res
 
+    if tool == "finish_upgrade":
+        if not state["gates_passed"] or state["dirty_since_last_gate"]:
+            gate_res = run_all_verification_gates(run_playwright=bool(state.get("run_playwright", True)))
+            if gate_res["ok"]:
+                state["gates_passed"] = True
+                state["dirty_since_last_gate"] = False
+            else:
+                return {"ok": False, "error": "Cannot finish until run_all_gates passes on the final tree.", "gate": gate_res}
+        state["finish_payload"] = {
+            "commit_subject": str(args.get("commit_subject") or "").strip()[:72].rstrip("."),
+            "result_line": str(args.get("result_line") or "").strip(),
+            "tests_summary": str(args.get("tests_summary") or "11 CI gates passed").strip(),
+        }
+        return {"ok": True, "status": "approved_for_publish"}
+
     return {"ok": False, "error": f"Unknown tool: {tool}"}
 
 
+def _trim_messages(messages: list[dict[str, Any]], max_keep: int = 18) -> list[dict[str, Any]]:
+    """Keep initial prompt + most recent turns aligned on clean user/assistant boundaries."""
+    if len(messages) <= max_keep:
+        return messages
+    head = [messages[0]]
+    tail = messages[-(max_keep - 1):]
+    # Avoid starting tail with an orphaned tool message
+    while tail and tail[0].get("role") == "tool":
+        tail = tail[1:]
+    return head + tail
+
+
 def run_autonomous_upgrade(*, max_turns: int = 28, dry_run: bool = False, run_playwright: bool = True) -> dict[str, Any]:
-    """Run the multi-turn ReAct coding engineer on the next single unchecked backlog item."""
+    """Run the native function-calling ReAct coding engineer on the next unchecked backlog item."""
     replenished = replenish_backlog_from_research(dry_run=dry_run)
     item = parse_next_backlog_item()
     if item is None:
@@ -368,34 +507,32 @@ def run_autonomous_upgrade(*, max_turns: int = 28, dry_run: bool = False, run_pl
     if not any(os.environ.get(k) for k in ("GEMINI_API_KEY", "OPENROUTER_API_KEY", "GROQ_API_KEY")):
         return {"ok": False, "status": "missing_llm_api_keys", "item": item}
 
-    prompt_spec = PROMPT_PATH.read_text(encoding="utf-8")[:4800] if PROMPT_PATH.exists() else ""
+    prompt_spec = PROMPT_PATH.read_text(encoding="utf-8")[:4200] if PROMPT_PATH.exists() else ""
     banned_sample = ", ".join(verify_site_py.load_banned_terms()[:45])
 
     system_prompt = (
         "You are the Autonomous Site R&D Engineer for swapnilsingh.co.in (thecosmologicalphysicist).\n"
-        "You MUST implement ONLY the single assigned backlog item to referee-grade computational physics standards.\n"
+        "Implement ONLY the single assigned backlog item using the provided function tools.\n"
+        "Workflow for fast, clean completion (aim to finish in 8-14 turns):\n"
+        "1. Inspect the existing tool builder/JS/test and one reference module (e.g. tools/site_pkg/tools/two_phase_chf.py) in parallel.\n"
+        "2. Write the modular builder in tools/site_pkg/tools/<tool>.py, wire it in tools/build.py (removing old builder from pages_studio.py if migrating), upgrade assets/v3/tool-<name>.js (<150 KB, zero CDNs), and write/upgrade the independent Python reference test in tests/workbench/test_<tool>.py.\n"
+        "3. Run run_python_tests on your specific test file and run_fast_site_check to fix any math or style violations rapidly.\n"
+        "4. Once those pass, run run_all_gates (full 11-gate check) and call finish_upgrade.\n"
         "Hard rules:\n"
-        "1. Follow tools/autopilot-prompt.md strictly: independent Python reference test in tests/workbench/test_<tool>.py, "
-        "analytic/published limit check, conservation invariant check, JS<->Python numerical parity, sentence-case title <=8 words, "
-        "and an Assumptions and limits paragraph.\n"
-        f"2. Zero banned words ({banned_sample}, ...), zero 'audit'/'honest', zero exclamation marks, zero emoji, zero ALL-CAPS words >=5 letters outside real acronyms, zero 'openai'/'chatgpt'/'generated by AI'.\n"
-        "3. New or upgraded workbench builders MUST live in tools/site_pkg/tools/<tool>.py (imported in tools/build.py), with browser JS in assets/v3/tool-<name>.js (<150 KB, zero external CDNs).\n"
-        "4. You MUST call run_all_gates before declaring done. You cannot finish until run_all_gates returns ok: true.\n"
-        "5. Respond ONLY with a single valid JSON object per turn, either:\n"
-        '   {"tool": "<name>", "args": {...}}\n'
-        '   or after run_all_gates passes:\n'
-        '   {"done": true, "commit_subject": "<imperative <=70 chars>", "result_line": "<1 plain factual sentence with measured tolerances>", "tests_summary": "<e.g. build+style+workbench+playwright>"}\n'
-        "Available tools: list_files(directory), read_file(path, start_line, end_line), grep_files(pattern, directory), "
-        "write_file(path, content), edit_file(path, target, replacement), run_python_tests(test_path), run_node_eval(script), run_all_gates().\n\n"
-        f"Reference specification excerpt:\n{prompt_spec}"
+        f"- Zero banned words ({banned_sample}, ...), zero 'audit'/'honest', zero exclamation marks, zero emoji, zero ALL-CAPS words >=5 letters outside real acronyms, zero 'openai'/'chatgpt'/'generated by AI'.\n"
+        "- Sentence-case headings <=8 words, mandatory 'Assumptions and limits' paragraph, every <a/button> inside .actions has class='btn' or 'btn btn-primary', every <canvas> has aria-label or aria-hidden='true'.\n\n"
+        f"Reference specification:\n{prompt_spec}"
     )
 
-    transcript: list[str] = [
-        f"Assigned single backlog item ({item['section']}):\n"
-        f"**{item['item_id']}** {item['description']}\n\n"
-        "Start by inspecting existing examples (e.g. tools/site_pkg/tools/two_phase_chf.py, "
-        "tests/workbench/test_two_phase_chf.py, tools/build.py) and any legacy builder in tools/site_pkg/pages_studio.py "
-        "so your module matches the exact conventions of this repository."
+    messages: list[dict[str, Any]] = [
+        {
+            "role": "user",
+            "content": (
+                f"Assigned single backlog item ({item['section']}):\n"
+                f"**{item['item_id']}** {item['description']}\n\n"
+                "Begin by reading the relevant existing files in parallel using tool calls."
+            ),
+        }
     ]
 
     state: dict[str, Any] = {
@@ -403,76 +540,101 @@ def run_autonomous_upgrade(*, max_turns: int = 28, dry_run: bool = False, run_pl
         "gates_passed": False,
         "touched_files": set(),
         "run_playwright": run_playwright,
+        "finish_payload": None,
     }
+    trace: list[str] = []
+
+    _log_progress(f"Starting Autonomous Site R&D Engineer on {item['item_id']} (max_turns={max_turns})")
 
     for turn in range(1, max_turns + 1):
-        # Keep conversation window bounded cleanly while preserving initial assignment + latest observations
-        window = [transcript[0]] + transcript[-10:] if len(transcript) > 11 else transcript
-        user_msg = "\n\n".join(window) + f"\n\n[Turn {turn}/{max_turns}] Return strict JSON action only."
-
-        resp = periastra_llm.generate_text(
+        res = periastra_llm.call_llm_with_tools(
             ops_dir=ROOT / "ops",
             agent_id="site-rd-engineer",
             system_prompt=system_prompt,
-            user_prompt=user_msg,
+            messages=_trim_messages(messages, max_keep=20),
+            tool_schemas=ENGINEER_TOOL_SCHEMAS,
             max_tokens=4096,
-            enforce_style_gate=False,
             tier="reasoning",
         )
-        if not resp:
-            transcript.append(f"[Turn {turn} llm error]: All configured LLM providers returned no response.")
-            continue
-        raw = str(resp.get("text") or "").strip()
-        action = _extract_json_object(raw)
-        if not action:
-            transcript.append(f"[Turn {turn} parser error]: Output was not valid JSON. Return ONLY one JSON object.")
+        if not res:
+            line = f"Turn {turn}: all LLM providers returned no response"
+            trace.append(line)
+            _log_progress(line)
+            messages.append({"role": "user", "content": "Previous LLM call failed transiently. Continue with your next tool call."})
             continue
 
-        if action.get("done"):
-            if not state["gates_passed"] or state["dirty_since_last_gate"]:
-                gate_res = run_all_verification_gates(run_playwright=run_playwright)
-                if gate_res["ok"]:
-                    state["gates_passed"] = True
-                    state["dirty_since_last_gate"] = False
-                else:
-                    transcript.append(f"[Turn {turn} gate block]: Cannot finish yet; run_all_gates failed:\n{json.dumps(gate_res)[:2500]}")
-                    continue
+        prov = res.get("provider", "?")
+        model = res.get("model", "?")
+        lat_s = float(res.get("latency_ms", 0)) / 1000.0
+        tcs = res.get("tool_calls") or []
+        txt = str(res.get("text") or "").strip()
 
-            result_line = str(action.get("result_line") or f"Completed {item['item_id']} and verified all site gates.")
-            commit_subject = str(action.get("commit_subject") or f"Implement {item['item_id']} physics workbench upgrade")[:72].rstrip(".")
-            tests_summary = str(action.get("tests_summary") or "11 CI gates passed")
+        messages.append({"role": "assistant", "content": txt, "tool_calls": tcs})
 
-            mark_backlog_done(item, result_line)
-            append_autopilot_log(item["item_id"], "shipped", tests_summary, result_line)
+        if not tcs:
+            line = f"Turn {turn} ({prov}/{model}, {lat_s:.1f}s): text-only reply ({len(txt)} chars), nudging tool use"
+            trace.append(line)
+            _log_progress(line)
+            messages.append({
+                "role": "user",
+                "content": "You did not call any tool. Call your next tool (or run_all_gates and finish_upgrade if complete).",
+            })
+            continue
 
-            # Re-verify after backlog/log update to guarantee clean deterministic tree
-            final_check = run_all_verification_gates(run_playwright=False)
-            if not final_check["ok"]:
-                return {"ok": False, "status": "post_backlog_gate_failed", "item": item, "gate": final_check}
+        for tc in tcs:
+            tname = str(tc.get("name") or "")
+            targs = tc.get("args") if isinstance(tc.get("args"), dict) else {}
+            tid = str(tc.get("id") or f"call_{turn}_{tname}")
+            try:
+                obs = _dispatch_engineer_tool(tname, targs, state)
+            except PermissionError as exc:
+                obs = {"ok": False, "error": f"SECURITY_BLOCK: {exc}"}
+            except Exception as exc:
+                obs = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
 
-            return {
-                "ok": True,
-                "status": "shipped",
-                "item": item,
-                "turns": turn,
-                "commit_subject": commit_subject,
-                "result_line": result_line,
-                "touched_files": sorted(state["touched_files"]),
-            }
+            arg_hint = str(targs.get("path") or targs.get("test_path") or targs.get("directory") or targs.get("pattern") or "")[:60]
+            status_tag = "ok" if obs.get("ok") else f"FAIL:{str(obs.get('error') or '')[:90]}"
+            line = f"Turn {turn} ({prov}/{model}, {lat_s:.1f}s): {tname}({arg_hint}) -> {status_tag}"
+            trace.append(line)
+            _log_progress(line)
 
-        tool_name = str(action.get("tool") or "")
-        tool_args = action.get("args") if isinstance(action.get("args"), dict) else {}
-        try:
-            obs = _dispatch_engineer_tool(tool_name, tool_args, state)
-        except PermissionError as exc:
-            obs = {"ok": False, "error": f"SECURITY_BLOCK: {exc}"}
-        except Exception as exc:
-            obs = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+            messages.append({
+                "role": "tool",
+                "tool_call_id": tid,
+                "name": tname,
+                "result": obs,
+            })
 
-        obs_txt = json.dumps(obs, ensure_ascii=False)
-        if len(obs_txt) > 6500:
-            obs_txt = obs_txt[:6200] + "...[truncated]"
-        transcript.append(f"[Turn {turn} tool={tool_name} args={json.dumps(tool_args)[:220]}]\nResult: {obs_txt}")
+            if state.get("finish_payload"):
+                fp = state["finish_payload"]
+                commit_subject = fp["commit_subject"] or f"Implement {item['item_id']} physics workbench upgrade"
+                result_line = fp["result_line"] or f"Completed {item['item_id']} and verified all 11 site gates."
+                tests_summary = fp["tests_summary"] or "11 CI gates passed"
+
+                mark_backlog_done(item, result_line)
+                append_autopilot_log(item["item_id"], "shipped", tests_summary, result_line)
+
+                final_check = run_all_verification_gates(run_playwright=False)
+                if not final_check["ok"]:
+                    return {
+                        "ok": False,
+                        "status": "post_backlog_gate_failed",
+                        "item": item,
+                        "turns": turn,
+                        "gate": final_check,
+                        "trace": trace[-25:],
+                    }
+
+                return {
+                    "ok": True,
+                    "status": "shipped",
+                    "item": item,
+                    "turns": turn,
+                    "commit_subject": commit_subject,
+                    "result_line": result_line,
+                    "touched_files": sorted(state["touched_files"]),
+                    "trace": trace[-25:],
+                }
 
     return {
         "ok": False,
@@ -480,6 +642,7 @@ def run_autonomous_upgrade(*, max_turns: int = 28, dry_run: bool = False, run_pl
         "item": item,
         "turns": max_turns,
         "touched_files": sorted(state["touched_files"]),
+        "trace": trace[-25:],
     }
 
 
@@ -516,6 +679,7 @@ def run_selftest() -> dict[str, Any]:
         "blocked_paths_enforced": blocked_ok,
         "allowed_paths_permitted": allowed_ok,
         "next_backlog_item": nxt["item_id"] if nxt else None,
+        "tool_schemas_count": len(ENGINEER_TOOL_SCHEMAS),
     }
 
 

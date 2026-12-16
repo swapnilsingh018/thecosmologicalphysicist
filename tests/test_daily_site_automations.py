@@ -118,22 +118,36 @@ class TestDailySiteAutomations(unittest.TestCase):
         from unittest import mock
         import periastra_llm
 
-        sig = inspect.signature(periastra_llm.generate_text)
-        seen_calls: list[dict] = []
+        gen_sig = inspect.signature(periastra_llm.generate_text)
+        tool_sig = inspect.signature(periastra_llm.call_llm_with_tools)
+        seen_tool_calls: list[dict] = []
+        seen_gen_calls: list[dict] = []
 
-        def _strict_stub(*args, **kwargs):
-            bound = sig.bind(*args, **kwargs)
-            seen_calls.append(dict(bound.arguments))
-            return {"text": '{"tool": "list_files", "args": {"directory": "tools"}}'}
+        def _strict_tool_stub(*args, **kwargs):
+            bound = tool_sig.bind(*args, **kwargs)
+            seen_tool_calls.append(dict(bound.arguments))
+            return {
+                "provider": "gemini",
+                "model": "gemini-3.5-flash",
+                "latency_ms": 120,
+                "text": "",
+                "tool_calls": [{"id": "c1", "name": "list_files", "args": {"directory": "tools"}}],
+            }
+
+        def _strict_gen_stub(*args, **kwargs):
+            bound = gen_sig.bind(*args, **kwargs)
+            seen_gen_calls.append(dict(bound.arguments))
+            return {"text": '{"title": "Conserved verification test"}'}
 
         with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "test-dummy-key"}):
-            with mock.patch.object(periastra_llm, "generate_text", side_effect=_strict_stub):
+            with mock.patch.object(periastra_llm, "call_llm_with_tools", side_effect=_strict_tool_stub):
                 res = periastra_site_engineer.run_autonomous_upgrade(max_turns=1, dry_run=False, run_playwright=False)
                 self.assertEqual(res["status"], "max_turns_exhausted")
-                self.assertGreaterEqual(len(seen_calls), 1)
-                self.assertEqual(seen_calls[0]["agent_id"], "site-rd-engineer")
-                self.assertIs(seen_calls[0]["enforce_style_gate"], False)
+                self.assertGreaterEqual(len(seen_tool_calls), 1)
+                self.assertEqual(seen_tool_calls[0]["agent_id"], "site-rd-engineer")
+                self.assertGreaterEqual(len(res.get("trace", [])), 1)
 
+            with mock.patch.object(periastra_llm, "generate_text", side_effect=_strict_gen_stub):
                 tel = daily_research_engine.run_live_engine_telemetry()
                 paper = {
                     "arxiv_id": "2612.88888",
@@ -143,12 +157,26 @@ class TestDailySiteAutomations(unittest.TestCase):
                     "published": "2026-12-16",
                     "authors": ["A. Physicist"],
                 }
-                seen_calls.clear()
                 daily_research_engine.synthesize_dispatch_with_llm(
                     daily_research_engine.TRACKS[0], paper, tel, allow_network=True
                 )
-                self.assertGreaterEqual(len(seen_calls), 1)
-                self.assertEqual(seen_calls[0]["agent_id"], "daily-research-engine")
+                self.assertGreaterEqual(len(seen_gen_calls), 1)
+                self.assertEqual(seen_gen_calls[0]["agent_id"], "daily-research-engine")
+                self.assertIs(seen_gen_calls[0]["enforce_style_gate"], False)
+
+        # Verify enforce_style_gate=False preserves raw JSON newline/tab escapes untouched
+        with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "test-dummy-key"}):
+            raw_json = r'{"code": "line1\n\tline2"}'
+            with mock.patch.object(periastra_llm, "_call_gemini", return_value=raw_json):
+                out = periastra_llm.generate_text(
+                    ops_dir=ROOT / "ops",
+                    agent_id="unit-test",
+                    system_prompt="sys",
+                    user_prompt="usr",
+                    enforce_style_gate=False,
+                )
+                self.assertIsNotNone(out)
+                self.assertEqual(out["text"], raw_json)
 
 
 if __name__ == "__main__":

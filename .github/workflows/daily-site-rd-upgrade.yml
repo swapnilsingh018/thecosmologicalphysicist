@@ -54,7 +54,7 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: |
           MAX_T="${{ github.event.inputs.max_turns || '28' }}"
-          python3 -X utf8 tools/periastra_site_engineer.py --max-turns "$MAX_T" --out-json /tmp/engineer_result.json
+          python3 -u -X utf8 tools/periastra_site_engineer.py --max-turns "$MAX_T" --out-json /tmp/engineer_result.json
 
       - name: Final independent 11-gate verification before publish
         id: final_gates
@@ -69,7 +69,7 @@ jobs:
           PYTHONPATH=periastra-coolops python3 -m unittest discover -s periastra-coolops/tests
           PYTHONPATH=periastra-adjoint-cht python3 -m unittest discover -s periastra-adjoint-cht/tests
           python3 -m unittest discover -s tests/workbench
-          python3 -m unittest tests/test_ops_workflow.py tests/test_periastra_os.py tests/test_daily_site_automations.py
+          env -u GITHUB_STEP_SUMMARY python3 -m unittest tests/test_ops_workflow.py tests/test_periastra_os.py tests/test_daily_site_automations.py
           python3 -X utf8 tools/playwright_smoke.py --changed
 
       - name: Auto-commit verified upgrade directly to main
@@ -96,10 +96,16 @@ jobs:
           echo "Verification did not pass cleanly. Protecting main branch (zero broken code pushed)."
           git status --short
           DATE_STR="$(date -u +%Y-%m-%d)"
-          DIAG="$(cat /tmp/engineer_result.json 2>/dev/null || echo '{"status":"failed"}')"
+          {
+            echo "Automated R&D upgrade did not pass all 11 verification gates, so \`main\` was left completely untouched."
+            echo ""
+            echo '```json'
+            cat /tmp/engineer_result.json 2>/dev/null || echo '{"status":"failed"}'
+            echo '```'
+          } > /tmp/issue_body.md
           gh issue create \
             --title "Daily Site R&D Engineer paused ($DATE_STR) — live site untouched" \
-            --body "Automated R&D upgrade did not pass all 11 verification gates, so main was left completely untouched.\n\n\`\`\`json\n${DIAG}\n\`\`\`" || true
+            --body-file /tmp/issue_body.md || true
           exit 1
 
       - name: Publish run summary
