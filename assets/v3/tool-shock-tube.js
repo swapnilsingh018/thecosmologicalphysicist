@@ -23,7 +23,7 @@
     blast_strong: { rho_l: 1.0, u_l: 0.0, p_l: 100.0, rho_r: 1.0, u_r: 0.0, p_r: 0.01, gamma: 1.4, t_end: 0.035, nx: 300, cfl: 0.42 }
   };
 
-  var FIELDS = ["rho_l", "u_l", "p_l", "rho_r", "u_r", "p_r", "gamma", "t_end", "nx", "cfl"];
+  var FIELDS = ["limiter", "rho_l", "u_l", "p_l", "rho_r", "u_r", "p_r", "gamma", "t_end", "nx", "cfl"];
   var rightVar = "p";
   var lastSim = null;
 
@@ -33,7 +33,12 @@
       if (!isFinite(v)) v = def;
       return Math.max(lo, Math.min(hi, v));
     };
+    var getStr = function (id, def) {
+      var el = $("#sod-" + id);
+      return el ? el.value : def;
+    };
     return {
+      limiter: getStr("limiter", "vanleer"),
       rho_l: getN("rho_l", 1.0, 0.05, 10.0),
       u_l: getN("u_l", 0.0, -5.0, 5.0),
       p_l: getN("p_l", 1.0, 0.005, 200.0),
@@ -220,8 +225,26 @@
     return a * b <= 0.0 ? 0.0 : (2.0 * a * b) / (a + b);
   }
 
+  function minmod(a, b) {
+    if (a * b <= 0.0) return 0.0;
+    return Math.abs(a) < Math.abs(b) ? a : b;
+  }
+
+  function mc(a, b) {
+    var c = 0.5 * (a + b);
+    var m = Math.min(Math.abs(2.0 * a), Math.abs(2.0 * b), Math.abs(c));
+    return a * b <= 0.0 ? 0.0 : (a + b > 0 ? 1 : -1) * m;
+  }
+
+  function getLimiter(name) {
+    if (name === "minmod") return minmod;
+    if (name === "mc") return mc;
+    return vanLeer;
+  }
+
   function runFVM(p, secondOrderHLLC) {
     var N = p.nx, g = p.gamma, g1 = g - 1.0, dx = 1.0 / N;
+    var limiter = getLimiter(p.limiter);
     var rho = new Float64Array(N), mom = new Float64Array(N), ene = new Float64Array(N);
     var M0_0 = 0.0, M0_1 = 0.0, M0_2 = 0.0;
     for (var i = 0; i < N; i++) {
@@ -260,9 +283,9 @@
       if (secondOrderHLLC) {
         var hdtdx = (0.5 * dt) / dx;
         for (var k = 1; k < N - 1; k++) {
-          dR[k] = vanLeer(wR[k] - wR[k - 1], wR[k + 1] - wR[k]);
-          dU[k] = vanLeer(wU[k] - wU[k - 1], wU[k + 1] - wU[k]);
-          dP[k] = vanLeer(wP[k] - wP[k - 1], wP[k + 1] - wP[k]);
+          dR[k] = limiter(wR[k] - wR[k - 1], wR[k + 1] - wR[k]);
+          dU[k] = limiter(wU[k] - wU[k - 1], wU[k + 1] - wU[k]);
+          dP[k] = limiter(wP[k] - wP[k - 1], wP[k + 1] - wP[k]);
         }
         for (var j = 0; j < N; j++) {
           var rc = wR[j], uc = wU[j], pc = wP[j];

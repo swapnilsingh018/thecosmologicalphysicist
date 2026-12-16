@@ -70,6 +70,16 @@ def hllc_flux(rl: float, ml: float, el: float, rr: float, mr: float, er: float, 
     return f0 + sr * (fac - rr), f1 + sr * (fac * ss - mr), f2 + sr * (vs2 - er)
 
 
+def minmod(a: float, b: float) -> float:
+    return 0.0 if a * b <= 0.0 else (a if abs(a) < abs(b) else b)
+
+
+def mc(a: float, b: float) -> float:
+    c = 0.5 * (a + b)
+    m = min(abs(2.0 * a), abs(2.0 * b), abs(c))
+    return 0.0 if a * b <= 0.0 else (1.0 if a + b > 0 else -1.0) * m
+
+
 class TestShockTube(unittest.TestCase):
     def test_sod_exact_riemann_toro_table_4_1(self) -> None:
         """Exact Sod shock-tube star state matches Toro (2009) Table 4.1 to 5 significant digits."""
@@ -110,10 +120,20 @@ class TestShockTube(unittest.TestCase):
         for c in range(3):
             self.assertLess(abs(m1[c] - (m0[c] + bf[c])) / max(1.0, abs(m0[c])), 1e-13)
 
+    def test_slope_limiters(self) -> None:
+        """Test slope limiters against known values."""
+        self.assertEqual(minmod(1.0, 2.0), 1.0)
+        self.assertEqual(minmod(-1.0, -2.0), -1.0)
+        self.assertEqual(minmod(1.0, -2.0), 0.0)
+        self.assertEqual(mc(1.0, 2.0), 1.5)
+        self.assertEqual(mc(-1.0, -2.0), -1.5)
+
     def test_js_solvers_present(self) -> None:
         src = JS_PATH.read_text(encoding="utf-8")
         self.assertIn("function exactRiemannStar", src)
         self.assertIn("function hllcFlux", src)
+        self.assertIn("function minmod", src)
+        self.assertIn("function mc", src)
 
 
 if __name__ == "__main__":

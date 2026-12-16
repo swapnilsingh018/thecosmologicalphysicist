@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>1D Euler gas-dynamics Sod shock-tube solver | Periastra Workbench</title>
-  <meta name="description" content="Client-side float64 exact Rankine-Hugoniot Riemann solver paired with MUSCL-HLLC (van Leer) and Rusanov conservative Euler integrators resolving shocks, contacts, and rarefaction waves.">
+  <title>1D Euler Compressible Gas Dynamics Riemann &amp; Sod Shock-Tube Solver | Periastra Workbench</title>
+  <meta name="description" content="Client-side float64 exact Rankine-Hugoniot Riemann solver paired with MUSCL-HLLC (minmod, MC, van Leer TVD) and Rusanov conservative Euler integrators resolving shocks, contacts, and rarefaction waves.">
   <meta name="author" content="Swapnil Kumar Singh">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#070606">
@@ -13,17 +13,17 @@
   <link rel="canonical" href="https://www.swapnilsingh.co.in/workbench/shock-tube-sod.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Swapnil Kumar Singh">
-  <meta property="og:title" content="1D Euler gas-dynamics Sod shock-tube solver | Periastra Workbench">
-  <meta property="og:description" content="Client-side float64 exact Rankine-Hugoniot Riemann solver paired with MUSCL-HLLC (van Leer) and Rusanov conservative Euler integrators resolving shocks, contacts, and rarefaction waves.">
+  <meta property="og:title" content="1D Euler Compressible Gas Dynamics Riemann &amp; Sod Shock-Tube Solver | Periastra Workbench">
+  <meta property="og:description" content="Client-side float64 exact Rankine-Hugoniot Riemann solver paired with MUSCL-HLLC (minmod, MC, van Leer TVD) and Rusanov conservative Euler integrators resolving shocks, contacts, and rarefaction waves.">
   <meta property="og:url" content="https://www.swapnilsingh.co.in/workbench/shock-tube-sod.html">
   <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="1D Euler gas-dynamics Sod shock-tube solver | Periastra Workbench">
+  <meta property="og:image:alt" content="1D Euler Compressible Gas Dynamics Riemann &amp; Sod Shock-Tube Solver | Periastra Workbench">
   <meta property="og:locale" content="en_GB">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="1D Euler gas-dynamics Sod shock-tube solver | Periastra Workbench">
-  <meta name="twitter:description" content="Client-side float64 exact Rankine-Hugoniot Riemann solver paired with MUSCL-HLLC (van Leer) and Rusanov conservative Euler integrators resolving shocks, contacts, and rarefaction waves.">
+  <meta name="twitter:title" content="1D Euler Compressible Gas Dynamics Riemann &amp; Sod Shock-Tube Solver | Periastra Workbench">
+  <meta name="twitter:description" content="Client-side float64 exact Rankine-Hugoniot Riemann solver paired with MUSCL-HLLC (minmod, MC, van Leer TVD) and Rusanov conservative Euler integrators resolving shocks, contacts, and rarefaction waves.">
   <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
   <link rel="me" href="https://inspirehep.net/authors/2052015">
   <link rel="me" href="https://orcid.org/0000-0003-1317-4563">
@@ -44,8 +44,8 @@
   <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
   <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
   <script defer src="../assets/v3/inspire.js?v=81a2a0b2"></script>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "1D Euler gas-dynamics Sod shock-tube solver", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/workbench/shock-tube-sod.html#software", "name": "1D Euler Compressible Gas Dynamics Riemann & Sod Shock-Tube Solver", "description": "Client-side float64 exact Rankine-Hugoniot Riemann solver paired with MUSCL-HLLC (van Leer) and Rusanov finite-volume Euler integrators resolving shock waves, contact discontinuities, and rarefaction fans.", "url": "https://www.swapnilsingh.co.in/workbench/shock-tube-sod.html", "applicationCategory": "EngineeringApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "1.0.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
-  <script defer src="../assets/v3/tool-shock-tube.js?v=d6823081"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "1D Euler Compressible Gas Dynamics Riemann & Sod Shock-Tube Solver", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/workbench/shock-tube-sod.html#software", "name": "1D Euler Compressible Gas Dynamics Riemann & Sod Shock-Tube Solver", "description": "Client-side float64 exact Rankine-Hugoniot Riemann solver paired with second-order MUSCL-Hancock HLLC (minmod, MC, van Leer TVD limiters) and Rusanov conservative Euler finite-volume integrators resolving shock waves, contact discontinuities, and rarefaction fans.", "url": "https://www.swapnilsingh.co.in/workbench/shock-tube-sod.html", "applicationCategory": "EngineeringApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "2.0.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
+  <script defer src="../assets/v3/tool-shock-tube.js?v=0c0f4587"></script>
   <style>
     .sod-wrap { padding: 4.2rem 0 3.5rem; }
     .sod-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
@@ -61,7 +61,7 @@
     .sod-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
     .sod-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .58rem; }
     .sod-fields label { display: flex; flex-direction: column; gap: .2rem; font-family: var(--font-mono); font-size: .67rem; color: var(--ink-2); }
-    .sod-fields input {
+    .sod-fields input, .sod-fields select {
       background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .38rem .46rem;
       color: var(--px-ink); font-family: var(--font-mono); font-size: .78rem; width: 100%;
     }
@@ -97,8 +97,8 @@
     <section class="sod-wrap" data-sod-tool>
       <div class="wrap">
         <p class="sod-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">&larr; Offline Workbench</a> &middot; compressible CFD &middot; euler riemann solver</p>
-        <h1 style="margin:0 0 .55rem">1D Euler gas-dynamics Sod shock-tube solver</h1>
-        <p class="lede" style="max-width:76ch">Client-side <code>float64</code> Newton&ndash;Raphson Rankine&ndash;Hugoniot exact Riemann solver paired with second-order MUSCL&ndash;Hancock HLLC (van Leer TVD) and first-order Rusanov conservative finite-volume Euler integrators resolving shocks, contacts, and Prandtl&ndash;Meyer rarefaction fans.</p>
+        <h1 style="margin:0 0 .55rem">1D Euler Compressible Gas Dynamics Riemann &amp; Sod Shock-Tube Solver</h1>
+        <p class="lede" style="max-width:76ch">Client-side <code>float64</code> Newton&ndash;Raphson Rankine&ndash;Hugoniot exact Riemann solver paired with second-order MUSCL&ndash;Hancock HLLC (with selectable minmod, Monotonic Centered, and van Leer TVD limiters) and first-order Rusanov conservative finite-volume Euler integrators resolving shocks, contacts, and rarefaction fans.</p>
 
         <div class="sod-presets" role="group" aria-label="Load Riemann shock-tube presets">
           <button type="button" class="is-active" data-sod-preset="sod">Sod Standard Tube (1978)</button>
@@ -111,6 +111,13 @@
           <div class="sod-card">
             <h2 style="font-size:1rem;margin:0 0 .8rem;color:var(--px-ink)">Riemann Initial States (x<sub>d</sub> = 0.5)</h2>
             <div class="sod-fields">
+              <label style="grid-column:1/-1"><span>Slope Limiter Function</span>
+                <select id="sod-limiter">
+                  <option value="vanleer" selected>van Leer TVD Limiter</option>
+                  <option value="minmod">Minmod Limiter (TVD Stable)</option>
+                  <option value="mc">Monotonic Centered (MC) Limiter</option>
+                </select>
+              </label>
               <label><span>Left Density &rho;<sub>L</sub></span><input id="sod-rho_l" type="number" step="0.05" min="0.05" max="10.0" value="1.0"></label>
               <label><span>Right Density &rho;<sub>R</sub></span><input id="sod-rho_r" type="number" step="0.05" min="0.05" max="10.0" value="0.125"></label>
               <label><span>Left Velocity u<sub>L</sub></span><input id="sod-u_l" type="number" step="0.2" min="-5.0" max="5.0" value="0.0"></label>
@@ -167,7 +174,17 @@
         </div>
       </div>
     </section>
-    <section class="wrap" style="padding:0 0 2.5rem" aria-labelledby="assumptions-h"><div style="border-top:1px solid var(--px-line);padding-top:1.25rem;max-width:74ch"><h2 id="assumptions-h" style="font-size:1rem;margin:0 0 .45rem;color:var(--px-ink)">Assumptions and limits</h2><p style="font-size:.88rem;line-height:1.62;color:var(--ink-2);margin:0">Solves the 1D inviscid ideal-gas Euler equations (constant gamma) on a uniform finite-volume grid with MUSCL-HLLC or Rusanov fluxes. Neglects physical viscosity, heat conduction, real-gas dissociation, and multi-dimensional shock-boundary-layer interaction.</p></div></section>
+
+    <section style="padding: 1.5rem 0 3rem; background: var(--px-card-2); border-top: 1px solid var(--px-line);">
+      <div class="wrap" style="max-width: 84ch;">
+        <h2 style="font-size: 1.1rem; margin: 0 0 0.6rem; color: var(--px-ink);">Assumptions and limits</h2>
+        <p style="font-size: 0.88rem; line-height: 1.6; color: var(--ink-2); margin: 0;">
+          {assumptions}
+        </p>
+      </div>
+    </section>
+    
+    <section class="wrap" style="padding:0 0 2.5rem" aria-labelledby="assumptions-h"><div style="border-top:1px solid var(--px-line);padding-top:1.25rem;max-width:74ch"><h2 id="assumptions-h" style="font-size:1rem;margin:0 0 .45rem;color:var(--px-ink)">Assumptions and limits</h2><p style="font-size:.88rem;line-height:1.62;color:var(--ink-2);margin:0">Evaluates 1D unsteady compressible ideal gas dynamics across x in [0, 1] with a diaphragm at x_d = 0.5 using three complementary solution engines: (1) an exact iterative Newton-Raphson Rankine-Hugoniot Riemann solver (Toro Chapter 4) determining exact contact state (p*, u*) and wave speeds to 1e-13 residual tolerance; (2) a second-order MUSCL-Hancock finite-volume scheme with characteristic slope reconstruction and minmod, MC, or van Leer TVD limiters combined with the HLLC approximate Riemann solver; and (3) a first-order Rusanov (Local Lax-Friedrichs) conservative FVM scheme. Enforces exact discrete mass, momentum, and total energy conservation checks (&lt; 1e-13 residual vs flux integrals). Neglects multi-dimensional transverse instabilities, viscous shear stresses, and heat conduction.</p></div></section>
   </main>
   <footer class="site-footer" id="contact">
     <div class="wrap top">
