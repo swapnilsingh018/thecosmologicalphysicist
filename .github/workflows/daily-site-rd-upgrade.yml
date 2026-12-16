@@ -83,7 +83,12 @@ jobs:
           git config user.email "swapnilsingh.ph@gmail.com"
           SUBJECT="$(python3 -c 'import json; d=json.load(open("/tmp/engineer_result.json")); print(d.get("commit_subject","Ship daily physics workbench upgrade"))')"
           ITEM_ID="$(python3 -c 'import json; d=json.load(open("/tmp/engineer_result.json")); print((d.get("item") or {}).get("item_id","backlog"))')"
-          git add -A -- ':!ops' ':!content/private' ':!assets/private'
+          git add -A
+          git reset -- ops/ content/private/ assets/private/ 2>/dev/null || true
+          if git diff --cached --quiet; then
+            echo "Nothing staged to commit."
+            exit 0
+          fi
           git commit -m "$SUBJECT" -m "Backlog: $ITEM_ID" -m "Automated-by: Periastra Site R&D Engineer"
           git pull --rebase --autostash origin main
           git push origin main
