@@ -405,7 +405,10 @@ def _call_gemini_with_tools(
             if m.get("content"):
                 parts.append({"text": str(m["content"])})
             for tc in m.get("tool_calls") or []:
-                parts.append({"functionCall": {"name": tc["name"], "args": tc.get("args") or {}}})
+                fc_part: dict[str, Any] = {"functionCall": {"name": tc["name"], "args": tc.get("args") or {}}}
+                if tc.get("thoughtSignature"):
+                    fc_part["thoughtSignature"] = tc["thoughtSignature"]
+                parts.append(fc_part)
             if parts:
                 contents.append({"role": "model", "parts": parts})
         elif role == "tool":
@@ -450,13 +453,14 @@ def _call_gemini_with_tools(
                     continue
                 if "functionCall" in p:
                     fc = p["functionCall"]
-                    tool_calls.append(
-                        {
-                            "id": f"gem_{idx}_{fc.get('name', 'fn')}",
-                            "name": str(fc.get("name", "")),
-                            "args": fc.get("args") if isinstance(fc.get("args"), dict) else {},
-                        }
-                    )
+                    tc_obj: dict[str, Any] = {
+                        "id": f"gem_{idx}_{fc.get('name', 'fn')}",
+                        "name": str(fc.get("name", "")),
+                        "args": fc.get("args") if isinstance(fc.get("args"), dict) else {},
+                    }
+                    if p.get("thoughtSignature"):
+                        tc_obj["thoughtSignature"] = p["thoughtSignature"]
+                    tool_calls.append(tc_obj)
                 elif p.get("text"):
                     text_chunks.append(str(p["text"]))
             text = "".join(text_chunks).strip()

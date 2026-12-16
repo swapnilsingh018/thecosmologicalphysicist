@@ -25,6 +25,7 @@ import pathlib
 import re
 import subprocess
 import sys
+import time
 from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -134,6 +135,20 @@ ENGINEER_TOOL_SCHEMAS: list[dict[str, Any]] = [
                 "replacement": {"type": "string"},
             },
             "required": ["path", "target", "replacement"],
+        },
+    },
+    {
+        "name": "replace_lines",
+        "description": "Replace 1-indexed inclusive line range [start_line, end_line] in an allowlisted existing file (immune to whitespace mismatches).",
+        "parameters": {
+            "type": "object",
+            "properties": {
+                "path": {"type": "string"},
+                "start_line": {"type": "integer"},
+                "end_line": {"type": "integer"},
+                "replacement": {"type": "string"},
+            },
+            "required": ["path", "start_line", "end_line", "replacement"],
         },
     },
     {
@@ -429,13 +444,43 @@ def _dispatch_engineer_tool(tool: str, args: dict[str, Any], state: dict[str, An
         target = str(args.get("target") or "")
         replacement = str(args.get("replacement") or "")
         src = path.read_text(encoding="utf-8")
-        if not target or target not in src:
-            return {"ok": False, "error": "Exact target string not found in file. Read the exact lines first."}
+        if not target:
+            return {"ok": False, "error": "Empty target string."}
+        if target not in src:
+            # Strip accidental line-number prefixes copied from read_file (e.g. '120: ')
+            stripped_target = re.sub(r"(?m)^\s*\d+:\s?", "", target)
+            if stripped_target and stripped_target in src:
+                target = stripped_target
+                replacement = re.sub(r"(?m)^\s*\d+:\s?", "", replacement)
+            else:
+                return {"ok": False, "error": "Exact target string not found in file. Use replace_lines(path, start_line, end_line, replacement) instead."}
         updated = src.replace(target, replacement, 1)
         path.write_text(updated, encoding="utf-8", newline="\n")
         state["dirty_since_last_gate"] = True
         state["touched_files"].add(str(path.relative_to(ROOT)).replace("\\", "/"))
         return {"ok": True, "path": str(path.relative_to(ROOT)).replace("\\", "/")}
+
+    if tool == "replace_lines":
+        path = validate_writable_path(str(args.get("path") or ""))
+        if not path.exists():
+            return {"ok": False, "error": f"File does not exist: {path.name}"}
+        lines = path.read_text(encoding="utf-8").splitlines()
+        s_line = max(1, int(args.get("start_line") or 1))
+        e_line = min(len(lines), int(args.get("end_line") or s_line))
+        if s_line > len(lines) or e_line < s_line:
+            return {"ok": False, "error": f"Invalid line range {s_line}-{e_line} (file has {len(lines)} lines)."}
+        rep_text = str(args.get("replacement") or "")
+        rep_lines = rep_text.splitlines() if rep_text != "" else []
+        new_lines = lines[: s_line - 1] + rep_lines + lines[e_line:]
+        path.write_text("\n".join(new_lines) + "\n", encoding="utf-8", newline="\n")
+        state["dirty_since_last_gate"] = True
+        state["touched_files"].add(str(path.relative_to(ROOT)).replace("\\", "/"))
+        return {
+            "ok": True,
+            "path": str(path.relative_to(ROOT)).replace("\\", "/"),
+            "replaced_lines": f"{s_line}-{e_line}",
+            "new_total_lines": len(new_lines),
+        }
 
     if tool == "run_python_tests":
         rel = normalize_rel_path(str(args.get("test_path") or "tests/workbench"))
@@ -642,7 +687,9 @@ def run_autonomous_upgrade(*, max_turns: int = 28, dry_run: bool = False, run_pl
 
     _log_progress(f"Starting Autonomous Site R&D Engineer on {item['item_id']} (max_turns={max_turns}, preloaded={len(preloaded)} chars)")
 
-    for turn in range(1, max_turns + 1):
+    transient_retries = 0
+    turn = 1
+    while turn <= max_turns:
         res = periastra_llm.call_llm_with_tools(
             ops_dir=ROOT / "ops",
             agent_id="site-rd-engineer",
@@ -653,11 +700,17 @@ def run_autonomous_upgrade(*, max_turns: int = 28, dry_run: bool = False, run_pl
             tier="reasoning",
         )
         if not res:
-            line = f"Turn {turn}: all LLM providers returned no response"
+            transient_retries += 1
+            line = f"Turn {turn}: transient rate-limit/empty LLM response (retry {transient_retries}/8, sleeping 4s)"
             trace.append(line)
             _log_progress(line)
+            if transient_retries <= 8:
+                time.sleep(4.0)
+                continue
+            turn += 1
             messages.append({"role": "user", "content": "Previous LLM call failed transiently. Continue with your next tool call."})
             continue
+        transient_retries = 0
 
         prov = res.get("provider", "?")
         model = res.get("model", "?")
@@ -675,6 +728,7 @@ def run_autonomous_upgrade(*, max_turns: int = 28, dry_run: bool = False, run_pl
                 "role": "user",
                 "content": "You did not call any tool. Call your next tool (or run_all_gates and finish_upgrade if complete).",
             })
+            turn += 1
             continue
 
         for tc in tcs:
@@ -751,8 +805,9 @@ def run_autonomous_upgrade(*, max_turns: int = 28, dry_run: bool = False, run_pl
         if turn in (5, 10) and not state["touched_files"]:
             messages.append({
                 "role": "user",
-                "content": "You have not written any file yet. Do NOT read more files. Immediately call write_file / edit_file on this turn to start implementing the backlog item.",
+                "content": "You have not written any file yet. Do NOT read more files. Immediately call write_file / edit_file / replace_lines on this turn to start implementing the backlog item.",
             })
+        turn += 1
 
     return {
         "ok": False,
