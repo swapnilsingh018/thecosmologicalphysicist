@@ -477,16 +477,103 @@ def _dispatch_engineer_tool(tool: str, args: dict[str, Any], state: dict[str, An
     return {"ok": False, "error": f"Unknown tool: {tool}"}
 
 
-def _trim_messages(messages: list[dict[str, Any]], max_keep: int = 18) -> list[dict[str, Any]]:
-    """Keep initial prompt + most recent turns aligned on clean user/assistant boundaries."""
-    if len(messages) <= max_keep:
+def _extract_def_block(path: pathlib.Path, func_hint: str) -> str:
+    """Extract a specific `def build_tool_...` block from pages_studio.py cleanly."""
+    if not path.exists():
+        return ""
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    tokens = [t for t in re.split(r"[^a-z0-9]+", func_hint.lower()) if len(t) >= 3]
+    best_idx = -1
+    best_score = 0
+    for i, ln in enumerate(lines):
+        if ln.startswith("def build_tool_"):
+            low = ln.lower()
+            sc = sum(1 for t in tokens if t in low)
+            if sc > best_score:
+                best_score = sc
+                best_idx = i
+    if best_idx < 0:
+        return ""
+    end_idx = len(lines)
+    for j in range(best_idx + 1, len(lines)):
+        if lines[j].startswith("def "):
+            end_idx = j
+            break
+    snippet = "\n".join(f"{k + 1}: {lines[k]}" for k in range(best_idx, min(end_idx, best_idx + 160)))
+    return snippet[:6000]
+
+
+def _preload_item_context(item: dict[str, Any]) -> str:
+    """Deterministically gather existing files relevant to the backlog item so Turn 1 starts coding."""
+    desc = str(item.get("description") or "")
+    parts: list[str] = []
+
+    # Find matching workbench JS & Python test by keyword overlap
+    raw_words = [w for w in re.split(r"[^a-z0-9]+", desc.lower()) if len(w) >= 4 and w not in ("with", "from", "into", "move", "tool", "tools", "workbench", "reference", "builder", "solver", "html", "site")]
+    def _best_match(directory: pathlib.Path, glob_pat: str) -> pathlib.Path | None:
+        best_p: pathlib.Path | None = None
+        best_sc = 0
+        for p in sorted(directory.glob(glob_pat)):
+            stem = p.stem.lower()
+            sc = sum(1 for w in raw_words if w in stem)
+            if sc > best_sc:
+                best_sc = sc
+                best_p = p
+        return best_p if best_sc >= 1 else None
+
+    js_match = _best_match(ROOT / "assets" / "v3", "tool-*.js")
+    test_match = _best_match(ROOT / "tests" / "workbench", "test_*.py")
+    studio_block = _extract_def_block(ROOT / "tools" / "site_pkg" / "pages_studio.py", desc)
+
+    if studio_block:
+        parts.append(f"=== Existing builder in tools/site_pkg/pages_studio.py ===\n{studio_block}")
+    if js_match and js_match.exists():
+        js_lines = js_match.read_text(encoding="utf-8", errors="replace").splitlines()
+        js_numbered = "\n".join(f"{i}: {ln}" for i, ln in enumerate(js_lines, start=1))
+        parts.append(f"=== Existing JS: {js_match.relative_to(ROOT).as_posix()} ({len(js_lines)} lines) ===\n{js_numbered[:28000]}")
+    if test_match and test_match.exists():
+        t_lines = test_match.read_text(encoding="utf-8", errors="replace").splitlines()
+        t_numbered = "\n".join(f"{i}: {ln}" for i, ln in enumerate(t_lines, start=1))
+        parts.append(f"=== Existing Test: {test_match.relative_to(ROOT).as_posix()} ({len(t_lines)} lines) ===\n{t_numbered[:10000]}")
+
+    build_py = (ROOT / "tools" / "build.py").read_text(encoding="utf-8", errors="replace")
+    parts.append(f"=== tools/build.py ===\n{build_py[:4200]}")
+
+    ref_tool = ROOT / "tools" / "site_pkg" / "tools" / "two_phase_chf.py"
+    if ref_tool.exists():
+        ref_txt = ref_tool.read_text(encoding="utf-8", errors="replace")
+        parts.append(f"=== Reference modular builder pattern (tools/site_pkg/tools/two_phase_chf.py) ===\n{ref_txt[:3600]}")
+
+    return "\n\n".join(parts)
+
+
+def _trim_messages(messages: list[dict[str, Any]], max_keep: int = 56, max_total_chars: int = 92000) -> list[dict[str, Any]]:
+    """Preserve Turn 0 context + all recent turns without inducing amnesia on earlier reads/writes."""
+    if len(messages) > max_keep:
+        head = [messages[0]]
+        tail = messages[-(max_keep - 1):]
+        while tail and tail[0].get("role") == "tool":
+            tail = tail[1:]
+        messages = head + tail
+
+    # Compact ONLY old bulky read_file/grep_files tool outputs if total context grows huge
+    total = sum(len(json.dumps(m, default=str)) for m in messages)
+    if total <= max_total_chars:
         return messages
-    head = [messages[0]]
-    tail = messages[-(max_keep - 1):]
-    # Avoid starting tail with an orphaned tool message
-    while tail and tail[0].get("role") == "tool":
-        tail = tail[1:]
-    return head + tail
+    compacted = list(messages)
+    for i in range(1, max(1, len(compacted) - 10)):
+        m = compacted[i]
+        if m.get("role") == "tool" and m.get("name") in ("read_file", "grep_files", "list_files"):
+            res = m.get("result") or {}
+            if isinstance(res, dict) and len(json.dumps(res, default=str)) > 800:
+                compacted[i] = {
+                    **m,
+                    "result": {"ok": res.get("ok", True), "path": res.get("path", ""), "note": "Compacted earlier read to preserve memory budget."},
+                }
+                total = sum(len(json.dumps(x, default=str)) for x in compacted)
+                if total <= max_total_chars:
+                    break
+    return compacted
 
 
 def run_autonomous_upgrade(*, max_turns: int = 28, dry_run: bool = False, run_playwright: bool = True) -> dict[str, Any]:
@@ -524,13 +611,16 @@ def run_autonomous_upgrade(*, max_turns: int = 28, dry_run: bool = False, run_pl
         f"Reference specification:\n{prompt_spec}"
     )
 
+    preloaded = _preload_item_context(item)
     messages: list[dict[str, Any]] = [
         {
             "role": "user",
             "content": (
                 f"Assigned single backlog item ({item['section']}):\n"
                 f"**{item['item_id']}** {item['description']}\n\n"
-                "Begin by reading the relevant existing files in parallel using tool calls."
+                "All relevant existing files have ALREADY been preloaded below so you do NOT need to spend turns re-reading them. "
+                "Start implementing immediately on Turn 1 using write_file / edit_file, then run run_python_tests, run_fast_site_check, run_all_gates, and finish_upgrade.\n\n"
+                f"{preloaded}"
             ),
         }
     ]
@@ -539,21 +629,22 @@ def run_autonomous_upgrade(*, max_turns: int = 28, dry_run: bool = False, run_pl
         "dirty_since_last_gate": True,
         "gates_passed": False,
         "touched_files": set(),
+        "seen_reads": set(),
         "run_playwright": run_playwright,
         "finish_payload": None,
     }
     trace: list[str] = []
 
-    _log_progress(f"Starting Autonomous Site R&D Engineer on {item['item_id']} (max_turns={max_turns})")
+    _log_progress(f"Starting Autonomous Site R&D Engineer on {item['item_id']} (max_turns={max_turns}, preloaded={len(preloaded)} chars)")
 
     for turn in range(1, max_turns + 1):
         res = periastra_llm.call_llm_with_tools(
             ops_dir=ROOT / "ops",
             agent_id="site-rd-engineer",
             system_prompt=system_prompt,
-            messages=_trim_messages(messages, max_keep=20),
+            messages=_trim_messages(messages, max_keep=56),
             tool_schemas=ENGINEER_TOOL_SCHEMAS,
-            max_tokens=4096,
+            max_tokens=8192,
             tier="reasoning",
         )
         if not res:
@@ -585,12 +676,24 @@ def run_autonomous_upgrade(*, max_turns: int = 28, dry_run: bool = False, run_pl
             tname = str(tc.get("name") or "")
             targs = tc.get("args") if isinstance(tc.get("args"), dict) else {}
             tid = str(tc.get("id") or f"call_{turn}_{tname}")
-            try:
-                obs = _dispatch_engineer_tool(tname, targs, state)
-            except PermissionError as exc:
-                obs = {"ok": False, "error": f"SECURITY_BLOCK: {exc}"}
-            except Exception as exc:
-                obs = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
+            # Prevent infinite re-read loops on already-read slices
+            read_sig = None
+            if tname == "read_file":
+                read_sig = (str(targs.get("path") or ""), int(targs.get("start_line") or 1), int(targs.get("end_line") or 0))
+            if read_sig and read_sig in state["seen_reads"]:
+                obs = {
+                    "ok": False,
+                    "error": f"Already read {read_sig[0]} lines {read_sig[1]}-{read_sig[2]} earlier. Stop re-reading and call write_file / edit_file / run_python_tests now.",
+                }
+            else:
+                if read_sig:
+                    state["seen_reads"].add(read_sig)
+                try:
+                    obs = _dispatch_engineer_tool(tname, targs, state)
+                except PermissionError as exc:
+                    obs = {"ok": False, "error": f"SECURITY_BLOCK: {exc}"}
+                except Exception as exc:
+                    obs = {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
 
             arg_hint = str(targs.get("path") or targs.get("test_path") or targs.get("directory") or targs.get("pattern") or "")[:60]
             status_tag = "ok" if obs.get("ok") else f"FAIL:{str(obs.get('error') or '')[:90]}"
@@ -635,6 +738,12 @@ def run_autonomous_upgrade(*, max_turns: int = 28, dry_run: bool = False, run_pl
                     "touched_files": sorted(state["touched_files"]),
                     "trace": trace[-25:],
                 }
+
+        if turn in (5, 10) and not state["touched_files"]:
+            messages.append({
+                "role": "user",
+                "content": "You have not written any file yet. Do NOT read more files. Immediately call write_file / edit_file on this turn to start implementing the backlog item.",
+            })
 
     return {
         "ok": False,
