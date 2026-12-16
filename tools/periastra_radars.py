@@ -955,6 +955,34 @@ def scan_target_company_triggers(allow_network: bool = True) -> list[dict[str, A
             blob = f"{rname} {rdesc}".lower()
             if not any(k in blob for k in ("physics", "verifier", "rl", "eval", "fusion", "stellarator", "mhd", "thermal", "cfd", "solver", "sim", "pde", "quantum", "model", "bench", "train")):
                 continue
+            # Enrich with the actual recent engineering committer/maintainer & latest commit subject (zero careers@)
+            lead_name = ""
+            lead_email = ""
+            lead_role = "Engineering Maintainer (GitHub)"
+            commit_note = ""
+            commits = _get_json(f"https://api.github.com/repos/{gh_org}/{rname}/commits?per_page=5", timeout=6)
+            if isinstance(commits, list):
+                for cm in commits:
+                    if not isinstance(cm, dict):
+                        continue
+                    c_obj = cm.get("commit") or {}
+                    au = c_obj.get("author") or {}
+                    a_name = str(au.get("name") or "").strip()
+                    a_email = str(au.get("email") or "").strip().lower()
+                    gh_login = str((cm.get("author") or {}).get("login") or "").strip()
+                    if any(bot in f"{a_name} {a_email} {gh_login}".lower() for bot in ("bot", "dependabot", "renovate", "github-actions", "noreply")):
+                        if not a_name or "bot" in a_name.lower() or "actions" in a_name.lower():
+                            continue
+                    if a_name:
+                        lead_name = a_name
+                        msg_first = str(c_obj.get("message") or "").splitlines()[0].strip()[:90]
+                        if msg_first:
+                            commit_note = f" Latest commit by {a_name}: '{msg_first}'."
+                        if a_email and "noreply" not in a_email and periastra_engines._is_valid_person_email(a_email):
+                            lead_email = a_email
+                        if gh_login:
+                            lead_role = f"Engineering Maintainer (@{gh_login})"
+                        break
             out.append(
                 {
                     "source": f"Trigger:{gh_org}",
@@ -963,7 +991,10 @@ def scan_target_company_triggers(allow_network: bool = True) -> list[dict[str, A
                     "url": rurl,
                     "opportunity_kind": "startup_contract",
                     "est_value_eur": est_eur,
-                    "summary": f"Target startup engineering repo pushed {pushed} ({domain_hint}). {rdesc[:220]} — Peer-to-peer 2-week PoV wedge opportunity.",
+                    "contact_name": lead_name,
+                    "contact_email": lead_email,
+                    "contact_role": lead_role,
+                    "summary": f"Target startup engineering repo pushed {pushed} ({domain_hint}). {rdesc[:180]}.{commit_note} Peer-to-peer 2-week PoV wedge opportunity.",
                 }
             )
     return out

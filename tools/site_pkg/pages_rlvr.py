@@ -1,6 +1,7 @@
 """Builder for Periastra RLVR Studio (rlvr.html) — Anti-Reward-Hacking Physics & Industrial RLVR Engine."""
 
 from .common import *
+from .pages_research_notes import latest_research_strip_html
 from .common import _quantum_portal_bar
 from .how_it_works import render_how_it_works
 
@@ -502,6 +503,7 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
           </ul>
         </section>
       </div>
+      {latest_research_strip_html(limit=2, track_ids=("rlvr_sciml", "cosmology_astro"), heading="Verified arXiv checks on Periastra RLVR")}
     </div>
     """
 

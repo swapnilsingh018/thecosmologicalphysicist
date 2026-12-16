@@ -36,6 +36,76 @@ if str(TOOLS_DIR) not in sys.path:
 import ops_workflow  # noqa: E402
 
 _LLM_DB_LOCK = threading.Lock()
+_HEALTH_LOCK = threading.Lock()
+_PROVIDER_HEALTH: dict[str, dict[str, Any]] = {}
+
+
+def reset_provider_health() -> None:
+    """Clear in-process LLM provider circuit-breaker state (for tests or fresh runs)."""
+    with _HEALTH_LOCK:
+        _PROVIDER_HEALTH.clear()
+
+
+def _record_provider_outcome(provider: str, ok: bool, latency_ms: int, err: str = "") -> None:
+    now_m = time.monotonic()
+    err_low = (err or "").lower()
+    is_transient = any(tok in err_low for tok in ("429", "rate limit", "quota", "timed out", "timeout", "502", "503", "504", "402"))
+    with _HEALTH_LOCK:
+        rec = _PROVIDER_HEALTH.setdefault(
+            provider,
+            {
+                "calls": 0,
+                "successes": 0,
+                "failures": 0,
+                "rate_limits": 0,
+                "consecutive_failures": 0,
+                "total_latency_ms": 0,
+                "open_until": 0.0,
+                "last_error": "",
+            },
+        )
+        rec["calls"] += 1
+        rec["total_latency_ms"] += max(0, int(latency_ms))
+        if ok:
+            rec["successes"] += 1
+            rec["consecutive_failures"] = 0
+            rec["open_until"] = 0.0
+            rec["last_error"] = ""
+        else:
+            rec["failures"] += 1
+            rec["consecutive_failures"] += 1
+            rec["last_error"] = str(err)[:160]
+            if is_transient:
+                rec["rate_limits"] += 1
+            # Trip circuit for 90s after 2 consecutive rate-limit/timeout failures (or 3 general failures)
+            if (is_transient and rec["consecutive_failures"] >= 2) or rec["consecutive_failures"] >= 3:
+                rec["open_until"] = now_m + 90.0
+
+
+def _circuit_is_open(provider: str) -> bool:
+    now_m = time.monotonic()
+    with _HEALTH_LOCK:
+        rec = _PROVIDER_HEALTH.get(provider)
+        return bool(rec and float(rec.get("open_until") or 0.0) > now_m)
+
+
+def get_provider_health_snapshot() -> dict[str, dict[str, Any]]:
+    """Return a clean JSON-safe snapshot of per-provider latency, success rate, and circuit state."""
+    now_m = time.monotonic()
+    out: dict[str, dict[str, Any]] = {}
+    with _HEALTH_LOCK:
+        for prov, rec in _PROVIDER_HEALTH.items():
+            calls = max(1, int(rec["calls"]))
+            out[prov] = {
+                "calls": int(rec["calls"]),
+                "successes": int(rec["successes"]),
+                "failures": int(rec["failures"]),
+                "rate_limits": int(rec["rate_limits"]),
+                "avg_latency_ms": int(rec["total_latency_ms"] / calls),
+                "circuit_open": float(rec.get("open_until") or 0.0) > now_m,
+                "last_error": rec.get("last_error", ""),
+            }
+    return out
 
 SECRET_KEYS = (
     "GEMINI_API_KEY",
@@ -594,11 +664,14 @@ def call_llm_with_tools(
         chain.append(("openrouter", model_map["openrouter"]))
     if preferred_provider:
         chain.sort(key=lambda pair: 0 if pair[0] == preferred_provider else 1)
-    if not chain:
+    # Deprioritize open-circuit (rate-limited/failing) providers while keeping fallback if all are tripped
+    healthy = [pair for pair in chain if not _circuit_is_open(pair[0])]
+    ordered_chain = healthy + [pair for pair in chain if _circuit_is_open(pair[0])] if healthy else chain
+    if not ordered_chain:
         return None
 
     in_chars = sum(len(json.dumps(m, default=str)) for m in messages)
-    for prov, model in chain:
+    for prov, model in ordered_chain:
         t0 = time.perf_counter()
         try:
             if prov == "gemini":
@@ -629,6 +702,7 @@ def call_llm_with_tools(
                     fallback_models=OPENROUTER_FALLBACK_MODELS,
                 )
             lat = max(1, int((time.perf_counter() - t0) * 1000))
+            _record_provider_outcome(prov, True, lat)
             log_llm_call(
                 ops_dir,
                 agent_id,
@@ -644,6 +718,7 @@ def call_llm_with_tools(
             return res
         except Exception as exc:
             lat = max(1, int((time.perf_counter() - t0) * 1000))
+            _record_provider_outcome(prov, False, lat, str(exc))
             log_llm_call(ops_dir, agent_id, prov, model, lat, in_chars, 0, 0, "error", str(exc))
             continue
     return None
@@ -713,10 +788,12 @@ def generate_text(
 
     if preferred_provider:
         chain.sort(key=lambda item: 0 if item[0] == preferred_provider else 1)
+    healthy = [item for item in chain if not _circuit_is_open(item[0])]
+    ordered_chain = healthy + [item for item in chain if _circuit_is_open(item[0])] if healthy else chain
 
     in_chars = len(system_prompt) + len(user_prompt)
     errors: list[str] = []
-    for prov, model, fn in chain:
+    for prov, model, fn in ordered_chain:
         t0 = time.perf_counter()
         retries = 0
         try:
@@ -734,6 +811,7 @@ def generate_text(
                     )
                     text = ops_workflow.sanitize_plain_text(fn(system_prompt, fix_prompt))
             latency_ms = max(1, int((time.perf_counter() - t0) * 1000))
+            _record_provider_outcome(prov, True, latency_ms)
             log_llm_call(ops_dir, agent_id, prov, model, latency_ms, in_chars, len(text), retries, "ok")
             return {
                 "provider": prov,
@@ -746,6 +824,7 @@ def generate_text(
         except Exception as exc:
             latency_ms = max(1, int((time.perf_counter() - t0) * 1000))
             err = f"{type(exc).__name__}: {exc}"
+            _record_provider_outcome(prov, False, latency_ms, err)
             errors.append(f"{prov}: {err}")
             log_llm_call(ops_dir, agent_id, prov, model, latency_ms, in_chars, 0, retries, "error", error=err)
 

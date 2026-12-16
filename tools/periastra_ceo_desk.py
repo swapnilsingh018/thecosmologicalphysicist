@@ -358,6 +358,57 @@ def compile_ceo_morning_desk(
             }
             break
 
+    # 2b. Automated Day-4 / Day-9 Follow-Up Radar for deals marked /sent (most deals close on bump #1/#2)
+    meta_p = ops_dir / "contact_meta.json"
+    c_meta = json.loads(meta_p.read_text("utf-8")) if meta_p.exists() else {}
+    today_iso = dt.date.today().isoformat()
+    due_followups: list[dict[str, Any]] = []
+    conn_fu = periastra_engines.init_engine_db(ops_dir)
+    sent_rows = conn_fu.execute(
+        "SELECT id, org, title, url, contact_name, contact_email, proof_url FROM opportunities WHERE crm_stage = 'sent' ORDER BY id DESC LIMIT 12"
+    ).fetchall()
+    conn_fu.close()
+    for sr in sent_rows:
+        sid = str(sr["id"])
+        rec = c_meta.get(sid) if isinstance(c_meta, dict) else None
+        if not isinstance(rec, dict):
+            continue
+        d4 = str(rec.get("followup_day4_due") or "")
+        d9 = str(rec.get("followup_day9_due") or "")
+        bump_stage = ""
+        if d9 and d9 <= today_iso:
+            bump_stage = "Day-9 Final Bump"
+        elif d4 and d4 <= today_iso:
+            bump_stage = "Day-4 Follow-Up"
+        if not bump_stage:
+            continue
+        em = str(sr["contact_email"] or "").strip()
+        org_s = str(sr["org"] or "team").strip()
+        title_s = str(sr["title"] or "technical scope").strip()[:60]
+        first = str(sr["contact_name"] or "").split()[0] if sr["contact_name"] else ""
+        greet = f"Hi {first}," if first else "Hello,"
+        proof_u = str(sr["proof_url"] or "https://www.swapnilsingh.co.in/workbench.html")
+        fu_subj = f"Re: {title_s} — brief follow-up"
+        fu_body = (
+            f"{greet}\n\n"
+            f"Following up briefly on my note regarding {title_s} at {org_s}. "
+            f"Happy to share a short 1-page verification scope or walk through our reproducible reference ({proof_u}) on a 15-minute CET call if timing makes sense this week.\n\n"
+            f"Best regards,\n{ops_workflow.LOCKED_EMAIL_SIGNATURE}"
+        )
+        due_followups.append(
+            {
+                "id": int(sr["id"]),
+                "org": org_s,
+                "title": title_s,
+                "stage": bump_stage,
+                "email": em,
+                "url": str(sr["url"] or ""),
+                "subject": fu_subj,
+                "body": fu_body,
+                "gmail_compose_url": _make_gmail_compose_url(em, fu_subj, fu_body) if em else "",
+            }
+        )
+
     # Check if live RLVR LLM benchmark leaderboard exists
     bench_md_path = ops_dir / "benchmarks" / "rlvr_llm_leaderboard.md"
     rlvr_bench_ready = bench_md_path.exists()
@@ -386,6 +437,19 @@ def compile_ceo_morning_desk(
         g_part = f" · [Open Gmail Thread]({cm['gmail_url']})" if cm["gmail_url"] else ""
         md_lines.append(f"- **{cm['name']}** (`{cm['value_label']}`): {cm['action']}{g_part}")
 
+    if due_followups:
+        md_lines.extend(["", f"## 1B. Due Follow-Up Bumps ({len(due_followups)} — Highest Close Rate)"])
+        for fu in due_followups[:3]:
+            fu_link = f"[1-Click Gmail Bump]({fu['gmail_compose_url']})" if fu["gmail_compose_url"] else (f"[Open Thread]({fu['url']})" if fu["url"] else "")
+            md_lines.extend(
+                [
+                    f"- **#{fu['id']} {fu['org']}** (`{fu['stage']}`) · {fu_link}",
+                    "```text",
+                    fu["body"],
+                    "```",
+                ]
+            )
+
     md_lines.extend(["", f"## 2. Top {len(ready_packages)} Ready-to-Send Packages (Copy, Paste & Send — 8 Min)"])
     if not ready_packages:
         md_lines.append("- No new vetted open-wallet deals queued in this wave.")
@@ -398,7 +462,7 @@ def compile_ceo_morning_desk(
         links.append(f"[Matched Proof]({pkg['proof_url']})")
         md_lines.extend(
             [
-                f"### Move {idx}: {pkg['org']} — {pkg['title']}",
+                f"### Move {idx} (#{pkg['id']}): {pkg['org']} — {pkg['title']}",
                 f"- **Channel:** `{pkg['apply_mode']}` · **Track:** {pkg['track_name']} · **Target Scope:** {pkg['pricing_anchor']}",
                 f"- **Actions:** {' · '.join(links)}",
                 f"- **Subject:** `{pkg['subject']}`",
@@ -431,6 +495,12 @@ def compile_ceo_morning_desk(
         md_lines.append(f"- {d}")
     if rlvr_bench_ready:
         md_lines.append("- **Engine 3 Launch Asset Ready:** `ops/benchmarks/rlvr_llm_leaderboard.md` is ready to publish on Show HN, HuggingFace, and X.")
+    md_lines.extend(
+        [
+            "",
+            "_Telegram Commands: reply `/sent <id>`, `/skip <id>`, `/hours 3.5 micro1`, or `/status` right here._",
+        ]
+    )
 
     desk_md = "\n".join(md_lines) + "\n"
     dig_dir = ops_dir / "digests"
@@ -455,6 +525,7 @@ def compile_ceo_morning_desk(
             "yr1_net_eur": float(fs.get("yr1_net_eur", 0)),
         },
         "cash_on_table": cash_moves,
+        "due_followups": due_followups,
         "ready_packages": ready_packages,
         "inbound_post": inbound_post,
         "cfo_directives": cfo_directives,

@@ -22,10 +22,13 @@ Pipeline:
 from __future__ import annotations
 
 import argparse
+import datetime as dt
+import hashlib
 import json
 import os
 import pathlib
 import sys
+import time
 from typing import Any
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
@@ -36,6 +39,7 @@ import ops_workflow
 import periastra_ceo_desk
 import periastra_cloud_agents
 import periastra_digest
+import periastra_llm
 import periastra_notify
 import periastra_os
 
@@ -48,10 +52,14 @@ def run_cloud_cycle(
     notify: bool = True,
     agents: list[str] | None = None,
 ) -> dict[str, Any]:
+    t_start = time.perf_counter()
     periastra_os.bootstrap_skilltree(ops_dir, force=False)
     ops_workflow.reconcile_opportunity_proofs(ops_dir)
 
-    # 1. Optional cloud Gmail OAuth2 inbox sync (no App Password needed)
+    # 1a. Two-way Telegram Command Center (process /sent, /skip, /hours, /status from Swapnil's phone FIRST!)
+    tg_cmds = periastra_notify.process_telegram_commands(ops_dir, allow_network=allow_network)
+
+    # 1b. Optional cloud Gmail OAuth2 inbox sync (no App Password needed)
     gmail_sync: dict[str, Any] = {"ok": False, "mode": "skipped"}
     if allow_network:
         gmail_sync = periastra_notify.sync_gmail_via_oauth2(ops_dir)
@@ -100,7 +108,32 @@ def run_cloud_cycle(
     )
     periastra_os.build_dashboard(ops_dir)
 
-    # 5. Populate GitHub Actions Step Summary with ONLY the polished CEO Morning Desk (no raw bot chatter!)
+    # 5. Write signed cloud heartbeat for self-healing monitoring & provider health audit
+    provider_health = periastra_llm.get_provider_health_snapshot()
+    hb_body = {
+        "schema": "periastra.cloud.heartbeat.v1",
+        "completed_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+        "wave": wave,
+        "duration_s": round(time.perf_counter() - t_start, 2),
+        "agents_ok": bool(six_res.get("ok")),
+        "agents_run": int(six_res.get("agents_run") or 0),
+        "total_tool_calls": int(six_res.get("total_tool_calls") or 0),
+        "telegram_commands_processed": int(tg_cmds.get("processed") or 0),
+        "delivered_channels": list(delivery.get("delivered_channels") or []),
+        "provider_health": provider_health,
+    }
+    hb_body["receipt_sha256"] = hashlib.sha256(
+        json.dumps(hb_body, sort_keys=True).encode("utf-8")
+    ).hexdigest()[:16]
+    try:
+        (ops_dir / "last_cloud_heartbeat.json").write_text(
+            json.dumps(hb_body, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8",
+        )
+    except Exception:
+        pass
+
+    # 6. Populate GitHub Actions Step Summary with ONLY the polished CEO Morning Desk (no raw bot chatter!)
     gh_summary = os.environ.get("GITHUB_STEP_SUMMARY", "").strip()
     if gh_summary:
         try:
@@ -113,7 +146,9 @@ def run_cloud_cycle(
         "ok": True,
         "wave": wave,
         "subject": dig["subject"],
+        "telegram_commands": tg_cmds,
         "gmail_oauth2_sync": gmail_sync,
+        "heartbeat": hb_body,
         "ceo_desk": {
             "md_path": ceo_desk["md_path"],
             "ready_packages": len(ceo_desk["ready_packages"]),

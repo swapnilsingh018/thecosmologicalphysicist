@@ -1333,6 +1333,95 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             purged = ops_workflow.purge_stale_and_reviewed(ops_dir)
             self.assertGreaterEqual(purged["pruned_noise"], 1)
 
+    def test_breakthrough_pillars_circuit_breaker_telegram_commands_and_followups(self):
+        import json
+        import ops_workflow
+        import periastra_ceo_desk
+        import periastra_cloud_runner
+        import periastra_llm
+        import periastra_notify
+
+        # 1. LLM Provider Circuit Breaker trips after 2 consecutive 429 failures and resets cleanly
+        periastra_llm.reset_provider_health()
+        periastra_llm._record_provider_outcome("openrouter", False, 120, "HTTP Error 429: rate limit")
+        self.assertFalse(periastra_llm._circuit_is_open("openrouter"))
+        periastra_llm._record_provider_outcome("openrouter", False, 140, "HTTP Error 429: rate limit")
+        self.assertTrue(periastra_llm._circuit_is_open("openrouter"))
+        snap = periastra_llm.get_provider_health_snapshot()
+        self.assertEqual(snap["openrouter"]["rate_limits"], 2)
+        self.assertTrue(snap["openrouter"]["circuit_open"])
+        periastra_llm._record_provider_outcome("openrouter", True, 90)
+        self.assertFalse(periastra_llm._circuit_is_open("openrouter"))
+        periastra_llm.reset_provider_health()
+
+        # 2. Upgraded Telegram HTML converts fenced blocks to <pre>, inline backticks to <code>, and _italics_ to <i>
+        tg_out = periastra_notify._markdown_to_telegram_html(
+            "# Desk\n_Subtitle_\n- Cash: `$1,119`\n```text\nHello peer.\n```"
+        )
+        self.assertIn("<i>Subtitle</i>", tg_out)
+        self.assertIn("<code>$1,119</code>", tg_out)
+        self.assertIn("<pre>Hello peer.</pre>", tg_out)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+            o1 = ops_workflow.add_opportunity(
+                ops_dir,
+                "Trigger:PrimeIntellect-ai",
+                "Engineering Release Wedge: Prime Intellect/prime",
+                "Target startup engineering repo pushed 2026-12-16 (RLVR GRPO physics verifiers).",
+                org="Prime Intellect",
+                url="https://github.com/PrimeIntellect-ai/prime",
+                contact_name="Alex Engineer",
+                contact_email="alex@primeintellect.ai",
+                est_value_eur=10000,
+            )
+            o2 = ops_workflow.add_opportunity(
+                ops_dir,
+                "Freelancer:CFD",
+                "Thermal Enclosure CFD",
+                "Paid CFD project.",
+                org="ClientB",
+                url="https://www.freelancer.com/projects/cfd/b1",
+                est_value_eur=3500,
+            )
+
+            # 3. Two-way Telegram Commands: /status, /hours, /sent, /skip
+            act_st, rep_st = periastra_notify._execute_single_telegram_command(ops_dir, "/status")
+            self.assertEqual(act_st, "status")
+            self.assertIn("Confirmed Cash", rep_st)
+
+            act_hr, rep_hr = periastra_notify._execute_single_telegram_command(ops_dir, "/hours 4.5 micro1")
+            self.assertEqual(act_hr, "hours")
+            self.assertIn("4.50h", rep_hr)
+
+            act_sent, rep_sent = periastra_notify._execute_single_telegram_command(ops_dir, f"/sent {o1['id']}")
+            self.assertEqual(act_sent, "sent")
+            self.assertIn("Day-4 bump scheduled", rep_sent)
+
+            act_skip, rep_skip = periastra_notify._execute_single_telegram_command(ops_dir, f"/skip {o2['id']}")
+            self.assertEqual(act_skip, "skip")
+            self.assertIn("Permanently Tombstoned", rep_skip)
+
+            # 4. Backdate Day-4 follow-up due date -> CEO Morning Desk auto-generates Follow-Up Bump
+            meta_p = ops_dir / "contact_meta.json"
+            meta = json.loads(meta_p.read_text("utf-8"))
+            meta[str(o1["id"])]["followup_day4_due"] = "2020-01-01"
+            meta_p.write_text(json.dumps(meta, indent=2), encoding="utf-8")
+
+            desk = periastra_ceo_desk.compile_ceo_morning_desk(ops_dir, max_moves=3, allow_network=False)
+            self.assertEqual(len(desk["due_followups"]), 1)
+            self.assertIn("Due Follow-Up Bumps", desk["markdown"])
+            self.assertIn("Telegram Commands:", desk["markdown"])
+
+            # 5. Signed cloud heartbeat written cleanly on cloud cycle
+            cyc = periastra_cloud_runner.run_cloud_cycle(ops_dir, wave="1", top_n=1, allow_network=False, notify=False)
+            self.assertTrue(cyc["ok"])
+            hb_p = ops_dir / "last_cloud_heartbeat.json"
+            self.assertTrue(hb_p.exists())
+            hb = json.loads(hb_p.read_text("utf-8"))
+            self.assertEqual(len(hb["receipt_sha256"]), 16)
+
 
 if __name__ == "__main__":
     unittest.main()

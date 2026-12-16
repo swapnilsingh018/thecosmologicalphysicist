@@ -1,6 +1,7 @@
 """Builder for Periastra CoolOps Control Room (coolops.html) — Pre-Hardware Simulation Prototype, 3D CAD, CHT-FVM Fluid Flow & 7-Stage Terminal Roadmap."""
 
 from .common import *
+from .pages_research_notes import latest_research_strip_html
 from .common import _quantum_portal_bar
 from .how_it_works import render_how_it_works
 
@@ -1264,6 +1265,7 @@ assert verify_certificate(econ["certificate"])[0]"""
           </div>
         </div>
       </section>
+      {latest_research_strip_html(limit=2, track_ids=("cooling_cht",), heading="Verified arXiv checks on liquid cooling and CHT")}
     </div>"""
 
     extra = (

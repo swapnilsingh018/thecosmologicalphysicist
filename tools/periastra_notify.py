@@ -346,3 +346,163 @@ def deliver_cloud_dispatch(
         "delivered_channels": delivered,
         "results": results,
     }
+
+
+def _execute_single_telegram_command(ops_dir: pathlib.Path, raw_text: str) -> tuple[str, str]:
+    """Execute one owner-authorized Telegram command against ops/pipeline.db & ops/hours.json.
+
+    Returns (action_key, html_reply). Strictly safe: NEVER auto-sends external emails.
+    """
+    import ops_workflow
+    import periastra_finance
+
+    txt = (raw_text or "").strip()
+    if not txt.startswith("/"):
+        return "ignored", ""
+    parts = txt.split()
+    cmd = parts[0].split("@", 1)[0].lower()
+
+    if cmd in ("/help", "/start"):
+        return (
+            "help",
+            (
+                "<b>Periastra Cloud Command Center</b>\n"
+                "• <code>/status</code> or <code>/cash</code> — Live 4-bucket cash &amp; 20h/wk visa cap\n"
+                "• <code>/sent 139</code> — Mark deal #139 sent &amp; schedule Day-4 / Day-9 follow-ups\n"
+                "• <code>/skip 139</code> — Permanently tombstone lead #139\n"
+                "• <code>/hours 4.5 micro1</code> — Log hours against Italy 20h/wk cap"
+            ),
+        )
+
+    if cmd in ("/status", "/cash"):
+        import periastra_os
+
+        fin = periastra_finance.build_finance_snapshot(ops_dir)
+        bk = fin.get("buckets") or {}
+        hsum = periastra_os.compute_hours_summary(periastra_os.load_hours(ops_dir))
+        hrs = float(hsum.get("week_hours") or 0.0)
+        conn = ops_workflow.init_db(ops_dir)
+        live_cnt = int(conn.execute("SELECT COUNT(*) FROM opportunities WHERE crm_stage != 'archived' AND status != 'rejected'").fetchone()[0])
+        sent_cnt = int(conn.execute("SELECT COUNT(*) FROM opportunities WHERE crm_stage = 'sent'").fetchone()[0])
+        conn.close()
+        return (
+            "status",
+            (
+                f"<b>Periastra Live Scoreboard ({dt.date.today().isoformat()})</b>\n"
+                f"• Confirmed Cash: <code>${float(bk.get('bucket_1_confirmed_cash_usd', 0)):,.2f}</code>\n"
+                f"• Signed Backlog: <code>${float(bk.get('bucket_2_signed_backlog_usd', 0)):,.2f}</code>\n"
+                f"• 90d Range: Bear <code>${float(bk.get('forecast_90d_bear_usd', 0)):,.0f}</code> · Base <b>${float(bk.get('forecast_90d_base_usd', 0)):,.0f}</b> · Bull <code>${float(bk.get('forecast_90d_bull_usd', 0)):,.0f}</code>\n"
+                f"• Pipeline: <code>{live_cnt}</code> live · <code>{sent_cnt}</code> sent · Hours logged: <code>{hrs:.1f}h / 20.0h</code>"
+            ),
+        )
+
+    if cmd == "/sent" and len(parts) >= 2 and parts[1].lstrip("#").isdigit():
+        opp_id = int(parts[1].lstrip("#"))
+        conn = ops_workflow.init_db(ops_dir)
+        row = conn.execute("SELECT id, org, title FROM opportunities WHERE id = ?", (opp_id,)).fetchone()
+        if not row:
+            conn.close()
+            return "not_found", f"Opportunity <code>#{opp_id}</code> not found."
+        now_iso = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+        conn.execute("UPDATE opportunities SET crm_stage = 'sent', status = 'approved' WHERE id = ?", (opp_id,))
+        conn.commit()
+        conn.close()
+        meta_p = ops_dir / "contact_meta.json"
+        meta = json.loads(meta_p.read_text("utf-8")) if meta_p.exists() else {}
+        rec = meta.setdefault(str(opp_id), {})
+        rec["sent_at"] = now_iso
+        rec["followup_day4_due"] = (dt.date.today() + dt.timedelta(days=4)).isoformat()
+        rec["followup_day9_due"] = (dt.date.today() + dt.timedelta(days=9)).isoformat()
+        meta_p.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
+        return (
+            "sent",
+            f"<b>Marked Sent (#{opp_id})</b>: {html.escape(str(row['org'] or ''))} — {html.escape(str(row['title'] or '')[:70])}\n• Day-4 bump scheduled for <code>{rec['followup_day4_due']}</code>",
+        )
+
+    if cmd in ("/skip", "/dismiss") and len(parts) >= 2 and parts[1].lstrip("#").isdigit():
+        opp_id = int(parts[1].lstrip("#"))
+        res = ops_workflow.dismiss_opportunity(ops_dir, opp_id, reason="telegram_skip", hard_delete=True)
+        if res.get("ok"):
+            return "skip", f"<b>Permanently Tombstoned (#{opp_id})</b> — will not reappear in future waves."
+        return "not_found", f"Opportunity <code>#{opp_id}</code> not found or already pruned."
+
+    if cmd == "/hours" and len(parts) >= 2:
+        import periastra_os
+
+        try:
+            hrs_val = float(parts[1])
+        except ValueError:
+            return "invalid", "Usage: <code>/hours 3.5 micro1</code>"
+        if hrs_val <= 0 or hrs_val > 20:
+            return "invalid", "Hours must be between 0.1 and 20.0 (Italy student permit cap)."
+        client = " ".join(parts[2:]).strip() or "consulting"
+        summary = periastra_os.log_hours(ops_dir, hrs_val, client, "Logged via Telegram Command Center")
+        wk_tot = float(summary.get("week_hours") or hrs_val)
+        warn = " <b>(NEAR 20h CAP!)</b>" if wk_tot >= 18.0 else ""
+        return "hours", f"<b>Logged {hrs_val:.2f}h</b> ({html.escape(client)}) · ISO-week total: <code>{wk_tot:.2f}h / 20.0h</code>{warn}"
+
+    return "unknown", "Unrecognized command. Send <code>/help</code> for available commands."
+
+
+def process_telegram_commands(ops_dir: pathlib.Path, allow_network: bool = True) -> dict[str, Any]:
+    """Two-way Telegram Command Center: poll authorized owner commands (/status, /sent, /skip, /hours) and reply live."""
+    token = _env_or_secret(ops_dir, "TELEGRAM_BOT_TOKEN")
+    owner_chat_id = _env_or_secret(ops_dir, "TELEGRAM_CHAT_ID")
+    if not allow_network or not token or not owner_chat_id:
+        return {"ok": False, "mode": "skipped", "processed": 0, "actions": []}
+
+    state_p = ops_dir / "telegram_state.json"
+    st = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
+    last_uid = int(st.get("last_update_id") or 0)
+    url = f"https://api.telegram.org/bot{token}/getUpdates?timeout=0&limit=25"
+    if last_uid > 0:
+        url += f"&offset={last_uid + 1}"
+
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "PeriastraCloud/8.0"})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="replace"))
+    except Exception as exc:
+        return {"ok": False, "mode": "error", "error": str(exc)[:180], "processed": 0, "actions": []}
+
+    updates = data.get("result") or []
+    max_uid = last_uid
+    actions: list[dict[str, Any]] = []
+    send_url = f"https://api.telegram.org/bot{token}/sendMessage"
+    for upd in updates:
+        uid = int(upd.get("update_id") or 0)
+        if uid > max_uid:
+            max_uid = uid
+        msg = upd.get("message") or upd.get("edited_message") or {}
+        cid = str((msg.get("chat") or {}).get("id") or "")
+        # Hard security gate: ignore ANY sender other than Swapnil's exact TELEGRAM_CHAT_ID
+        if cid != str(owner_chat_id):
+            continue
+        txt = str(msg.get("text") or "").strip()
+        if not txt.startswith("/"):
+            continue
+        act, reply_html = _execute_single_telegram_command(ops_dir, txt)
+        actions.append({"update_id": uid, "command": txt[:64], "action": act})
+        if reply_html:
+            try:
+                _post_json(
+                    send_url,
+                    {"chat_id": owner_chat_id, "text": reply_html, "parse_mode": "HTML", "disable_web_page_preview": True},
+                )
+            except Exception:
+                pass
+
+    if max_uid > last_uid or not state_p.exists():
+        state_p.write_text(
+            json.dumps(
+                {
+                    "last_update_id": max_uid,
+                    "checked_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+                    "processed_last": len(actions),
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    return {"ok": True, "mode": "polled", "processed": len(actions), "last_update_id": max_uid, "actions": actions}

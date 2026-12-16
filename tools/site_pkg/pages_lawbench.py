@@ -1,4 +1,5 @@
 from .common import *
+from .pages_research_notes import latest_research_strip_html
 from .common import _quantum_portal_bar
 from .how_it_works import render_how_it_works
 
@@ -486,6 +487,7 @@ assert res.certificate.verify()"""
           </div>
         </section>
       </div>
+      {latest_research_strip_html(limit=2, track_ids=("fusion_cryo_guard", "rlvr_sciml"), heading="Verified arXiv checks on Periastra Guard")}
     </div>"""
     page(
         "lawbench.html",

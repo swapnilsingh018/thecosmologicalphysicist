@@ -122,12 +122,23 @@ class TestDailySiteAutomations(unittest.TestCase):
             "When q_0 < 1, the m=1/n=1 kink mode grows.",
         )
 
-        # Verify built HTML artifacts exist and carry the live RLVR leaderboard & research notes
+        # Verify built HTML artifacts exist and carry the live RLVR leaderboard, SVG research notes & product strips
         self.assertTrue((ROOT / "research-notes.html").exists())
         rlvr_html = (ROOT / "rlvr.html").read_text(encoding="utf-8")
         self.assertIn('id="llm-leaderboard"', rlvr_html)
         self.assertIn("gpt-oss-120b (Groq)", rlvr_html)
         self.assertNotIn("openai/", rlvr_html.lower())
+        self.assertIn("Verified arXiv checks on Periastra RLVR", rlvr_html)
+        coolops_html = (ROOT / "coolops.html").read_text(encoding="utf-8")
+        self.assertIn("Verified arXiv checks on liquid cooling and CHT", coolops_html)
+        lawbench_html = (ROOT / "lawbench.html").read_text(encoding="utf-8")
+        self.assertIn("Verified arXiv checks on Periastra Guard", lawbench_html)
+        note_files = list((ROOT / "research-notes").glob("*.html"))
+        self.assertGreaterEqual(len(note_files), 2)
+        sample_note = note_files[0].read_text(encoding="utf-8")
+        self.assertIn('<svg viewBox="0 0 720 206"', sample_note)
+        self.assertIn("Copy BibTeX", sample_note)
+        self.assertIn('"@type": "ScholarlyArticle"', sample_note)
 
     def test_rlvr_leaderboard_updater_matches_real_bench_signature(self) -> None:
         import inspect
