@@ -56,7 +56,7 @@ def build_tool_cosmo_tensions():
     .ct-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .9rem; }
     @media (max-width: 680px) { .ct-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .ct-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
-    .ct-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); text-transform: uppercase; }
+    .ct-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); letter-spacing: .03em; }
     .ct-kpis dd { margin: .18rem 0 0; font-family: var(--font-mono); font-size: .84rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
     .ct-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; }
     .ct-cv-wrap canvas { width: 100%; display: block; }

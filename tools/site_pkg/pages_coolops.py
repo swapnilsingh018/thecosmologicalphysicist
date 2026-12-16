@@ -314,7 +314,7 @@ assert verify_certificate(econ["certificate"])[0]"""
       .co-cad-kpis { display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:.5rem; margin:.75rem 0 0; }
       @media (max-width: 680px) { .co-cad-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
       .co-cad-kpis div { min-width:0; background:#090807; border:1px solid rgba(212,155,84,.16); border-radius:7px; padding:.48rem .58rem; }
-      .co-cad-kpis dt { font-family:var(--font-mono); font-size:.65rem; color:var(--ink-3); text-transform:uppercase; letter-spacing:.03em; }
+      .co-cad-kpis dt { font-family:var(--font-mono); font-size:.65rem; color:var(--ink-3); letter-spacing:.03em; }
       .co-cad-kpis dd { margin:.18rem 0 0; font-family:var(--font-mono); font-size:.78rem; font-weight:700; color:#fff5dc; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-variant-numeric:tabular-nums; }
       .co-cad-dl { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; margin-top:.75rem; padding-top:.65rem; border-top:1px solid rgba(212,155,84,.14); }
       .co-cad-dl span { font-family:var(--font-mono); font-size:.66rem; color:var(--ink-3); text-transform:uppercase; letter-spacing:.04em; margin-right:.2rem; }
@@ -366,7 +366,7 @@ assert verify_certificate(econ["certificate"])[0]"""
       .co-px-canvas { width:100%; display:block; border-radius:9px; border:1px solid rgba(212,155,84,.24); background:#060504; cursor:crosshair; touch-action:none; }
       .co-px-kpis { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:.45rem; }
       .co-px-kpis div { background:#090807; border:1px solid rgba(212,155,84,.18); border-radius:7px; padding:.45rem .55rem; }
-      .co-px-kpis dt { font-family:var(--font-mono); font-size:.58rem; color:var(--ink-3); text-transform:uppercase; }
+      .co-px-kpis dt { font-family:var(--font-mono); font-size:.6rem; color:var(--ink-3); letter-spacing:.03em; }
       .co-px-kpis dd { margin:.16rem 0 0; font-family:var(--font-mono); font-size:.82rem; font-weight:700; color:#f4be57; font-variant-numeric:tabular-nums; }
       .co-px-sha { background:#070605; border:1px solid rgba(87,191,161,.3); border-radius:7px; padding:.48rem .6rem; font-family:var(--font-mono); font-size:.64rem; color:#6ee7b7; word-break:break-all; line-height:1.45; }
       .rlvr-sec { scroll-margin-top: 88px; }

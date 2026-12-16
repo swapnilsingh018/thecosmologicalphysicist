@@ -65,7 +65,7 @@ def build_tool_kerr_raytracer():
     .kerr-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .55rem; margin-bottom: .7rem; }
     @media (max-width: 680px) { .kerr-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .kerr-kpis div { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 8px; padding: .5rem .62rem; }
-    .kerr-kpis dt { font-family: var(--font-mono); font-size: .59rem; color: var(--ink-3); text-transform: uppercase; }
+    .kerr-kpis dt { font-family: var(--font-mono); font-size: .61rem; color: var(--ink-3); letter-spacing: .03em; }
     .kerr-kpis dd { margin: .16rem 0 0; font-family: var(--font-mono); font-size: .78rem; font-weight: 700; color: var(--px-accent); font-variant-numeric: tabular-nums; }
     .kerr-pt-bar { background: var(--px-input); border: 1px solid var(--px-line); border-radius: 7px; padding: .42rem .62rem; font-family: var(--font-mono); font-size: .68rem; color: var(--ink-2); margin-bottom: .7rem; font-variant-numeric: tabular-nums; }
     .kerr-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .55rem; }

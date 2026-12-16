@@ -467,6 +467,12 @@ def main() -> int:
                     issues.append(f"coolops.html: CO-25 banned overstated/stale claim found: {banned!r}")
         if "pip install periastra-pnn" in html.lower():
             issues.append(f"{rel}: nonexistent PyPI install command 'pip install periastra-pnn'")
+        if re.search(r"dt\s*\{[^}]*text-transform\s*:\s*uppercase", html, re.I):
+            for dt_m in re.finditer(r"<dt[^>]*>(.*?)</dt>", html, re.S | re.I):
+                dt_txt = dt_m.group(1)
+                if re.search(r"[αβγδεζηθκλμνξπρστυφχψω]|&(?:alpha|beta|gamma|delta|epsilon|zeta|eta|theta|kappa|lambda|mu|nu|xi|pi|rho|sigma|tau|phi|chi|psi|omega);", dt_txt):
+                    issues.append(f"{rel}: CSS text-transform:uppercase on <dt> corrupts lowercase Greek symbol in {dt_txt!r}")
+                    break
 
     if report_style:
         for line in style_issues:
