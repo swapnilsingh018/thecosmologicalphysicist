@@ -1,6 +1,30 @@
 {
-  "updated_utc": "2026-12-15T23:38:03Z",
+  "updated_utc": "2026-12-16T21:30:03Z",
   "dispatches": [
+    {
+      "slug": "2026-12-16-kink-mode-dynamics-in-tokamak-sawtooth-c",
+      "date": "2026-12-16",
+      "track_id": "fusion_cryo_guard",
+      "track_label": "Fusion MHD and Conservation Surrogates",
+      "title": "Kink mode dynamics in tokamak sawtooth cycles",
+      "dek": "Analysis of safety factor profiles and poloidal beta thresholds governing internal disruptions and sawtooth collapse in ohmic tokamak discharges.",
+      "arxiv_id": "2612.23607",
+      "arxiv_url": "https://arxiv.org/abs/2612.23607",
+      "paper_title": "Study on the evolution of safety factor and kink modes in tokamak sawtooth discharges under ohmic heating conditions",
+      "paper_authors": "Yong Shen, Jiaqi Dong, Hongda He et al.",
+      "paper_published": "2026-12-15",
+      "problem": "Sawtooth oscillations regulate core confinement in tokamak discharges through periodic collapse events. This study combines EFIT equilibrium reconstructions and GATO stability simulations of HL-2A ohmic data to map the evolution of the axial safety factor and poloidal beta during sawtooth cycles.",
+      "analysis": "The computational workflow solves ideal and resistive MHD equations to track internal kink mode stability boundaries. When the axial safety factor drops below unity and poloidal beta exceeds 0.3, the $m=1/n=1$ kink mode becomes unstable and drives internal disruptions. Maintaining divergence-free magnetic fields within FVM solvers is critical to capture these topological transitions accurately, as verified by execution receipts yielding zero first-law residuals and machine-precision divergence limits.",
+      "verification_engine": "periastra-guard",
+      "verification_metric": "First-Law residual 0.00e+00; 12x12 MAC max divergence 5.55e-17",
+      "verification_summary": "Executed local engine periastra-guard on 2026-12-16: First-Law residual 0.00e+00; 12x12 MAC max divergence 5.55e-17. Verification digest SHA-256 prefix: 1b4aa5fdd1e9c68a.",
+      "receipt_sha256": "1b4aa5fdd1e9c68a",
+      "assumptions_and_limits": "The investigation relies on axisymmetric MHD equilibrium approximations derived from experimental magnetic diagnostics on the HL-2A device. The stability modeling assumes ideal MHD timescales and excludes kinetic drift-kinetic modifications to core reconnection physics.",
+      "product_href": "lawbench.html",
+      "product_label": "Periastra Guard and LawBench",
+      "workbench_href": "workbench/hts-quench.html",
+      "workbench_label": "HTS quench propagation solver"
+    },
     {
       "slug": "2026-12-15-pressure-driven-dosing-of-a-passive-scal",
       "date": "2026-12-15",

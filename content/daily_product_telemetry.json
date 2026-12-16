@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-15T23:38:00Z",
-  "date": "2026-12-15",
+  "updated_utc": "2026-12-16T21:27:31Z",
+  "date": "2026-12-16",
   "engines": {
     "periastra-rlvr": {
       "status": "pass",
@@ -10,9 +10,9 @@
       "cheats_zero_gated": 19,
       "cheats_tested": 19,
       "naive_fooled": 12,
-      "mean_verif_per_sec": 316.8,
-      "summary_metric": "9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (317 verif/s)",
-      "receipt_sha256": "bc3485b44546a419"
+      "mean_verif_per_sec": 526.3,
+      "summary_metric": "9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (526 verif/s)",
+      "receipt_sha256": "3c460403bd027c8b"
     },
     "periastra-guard": {
       "status": "pass",
@@ -44,7 +44,7 @@
       "receipt_sha256": "213bd8b3e4c38363"
     }
   },
-  "overall_receipt_sha256": "88132a49723e15a1",
+  "overall_receipt_sha256": "15bcc4abf4c6aeb5",
   "pypi_packages": [
     {
       "package": "periastra-coolops",
