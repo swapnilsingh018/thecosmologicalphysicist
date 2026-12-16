@@ -247,7 +247,8 @@ def compile_ceo_morning_desk(
         o = dict(r)
         src = str(o.get("source") or "")
         org = str(o.get("org") or "").strip()
-        title = str(o.get("title") or "").strip()
+        title = re.sub(r"^(?:Copy\s+of\s+)+", "", str(o.get("title") or "").strip(), flags=re.IGNORECASE).strip()
+        title = re.sub(r"\s*\[(?:Contractor|Remote|Contract)\]\s*$", "", title, flags=re.IGNORECASE).strip()
         summ = str(o.get("summary") or "")
         low = f"{org} {title} {summ}".lower()
         # Skip active platform duplicates, self-emails, HR/OOO redirects, Mercor

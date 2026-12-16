@@ -606,6 +606,19 @@ def _preload_item_context(item: dict[str, Any]) -> str:
         ref_txt = ref_tool.read_text(encoding="utf-8", errors="replace")
         parts.append(f"=== Reference modular builder pattern (tools/site_pkg/tools/two_phase_chf.py) ===\n{ref_txt[:3600]}")
 
+    # For brand-new workbench tools (e.g. #60, #62, #64, #66), preload the workbench.html catalog tail so the new tool gets a card
+    if "at `workbench/" in desc or "at workbench/" in desc:
+        studio_p = ROOT / "tools" / "site_pkg" / "pages_studio.py"
+        if studio_p.exists():
+            s_lines = studio_p.read_text(encoding="utf-8", errors="replace").splitlines()
+            for idx, ln in enumerate(s_lines):
+                if "workbench/two-phase-chf.html" in ln:
+                    lo = max(0, idx - 6)
+                    hi = min(len(s_lines), idx + 22)
+                    wb_snip = "\n".join(f"{k + 1}: {s_lines[k]}" for k in range(lo, hi))
+                    parts.append(f"=== workbench.html catalog cards (tools/site_pkg/pages_studio.py) — add new tool card here ===\n{wb_snip}")
+                    break
+
     return "\n\n".join(parts)
 
 
@@ -664,7 +677,7 @@ def run_autonomous_upgrade(*, max_turns: int = 28, dry_run: bool = False, run_pl
         "Implement ONLY the single assigned backlog item using the provided function tools.\n"
         "Workflow for fast, clean completion (aim to finish in 6-12 turns):\n"
         "1. Existing target files are preloaded in Turn 0. For EXISTING files >150 lines (like assets/v3/tool-*.js or pages_studio.py), ALWAYS use edit_file with focused replacements instead of rewriting the entire file with write_file (rewriting 20KB files risks output truncation).\n"
-        "2. Create new modular builder tools/site_pkg/tools/<tool>.py with write_file, wire it in tools/build.py and remove the old builder from pages_studio.py with edit_file, upgrade assets/v3/tool-<name>.js with edit_file, and update tests/workbench/test_<tool>.py.\n"
+        "2. Create new modular builder tools/site_pkg/tools/<tool>.py with write_file, wire it in tools/build.py (and add a card in build_workbench() inside tools/site_pkg/pages_studio.py if adding a brand-new workbench/*.html tool, or remove the old builder from pages_studio.py if migrating an existing one), upgrade/create assets/v3/tool-<name>.js, and update/create tests/workbench/test_<tool>.py.\n"
         "3. Run run_python_tests on your specific test file and run_fast_site_check to fix any math or style violations rapidly.\n"
         "4. Once those pass, run run_all_gates (full 11-gate check) and call finish_upgrade. Do NOT edit tools/automation-backlog.md or tools/autopilot-log.md yourself — finish_upgrade ticks the backlog and writes the log automatically.\n"
         "Hard rules:\n"
