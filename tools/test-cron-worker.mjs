@@ -229,18 +229,18 @@ console.log('TEST_CRON_WORKER_PASS: all 6 real-time webhook, website-sync, renew
   assert.equal(finPaid.status, 200);
   assert.ok(tgSent.at(-1).text.includes('+$12'), tgSent.at(-1).text);
 
-  const finTask = await worker.fetch(
+  const finDirect = await worker.fetch(
     new Request('https://worker.example/tg/finance', {
       method: 'POST',
       headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         update_id: 11,
-        message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: '/task medium 2' }
+        message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: '1500 freelance research milestone' }
       })
     }),
     env
   );
-  assert.equal(finTask.status, 200);
+  assert.equal(finDirect.status, 200);
   assert.ok(tgSent.at(-1).text.includes('+$1,500'), tgSent.at(-1).text);
 
   const finApi = await worker.fetch(
@@ -305,40 +305,34 @@ console.log('TEST_CRON_WORKER_PASS: all 6 real-time webhook, website-sync, renew
 
 // 9. Rich 7-Pillar Commands, Natural Payout, Inline Finance Callbacks, /api/pillars/summary & /api/dispatch
 {
-  // Natural language payout in Aurum
+  // Free-form natural payout, /edit amount update, and /undo
   const natRes = await worker.fetch(
     new Request('https://worker.example/tg/finance', {
       method: 'POST',
       headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         update_id: 30,
-        message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: 'Mercor paid $18.50 today' }
+        message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: '440 physics consulting' }
       })
     }),
     env
   );
   assert.equal(natRes.status, 200);
-  assert.ok(tgSent.at(-1).text.includes('+$18.50'), tgSent.at(-1).text);
+  assert.ok(tgSent.at(-1).text.includes('+$440'), tgSent.at(-1).text);
 
-  // 1-tap inline Finance task button & /undo
-  const finCb = await worker.fetch(
+  const editRes = await worker.fetch(
     new Request('https://worker.example/tg/finance', {
       method: 'POST',
       headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
       body: JSON.stringify({
         update_id: 31,
-        callback_query: {
-          id: 'cb-fin-1',
-          from: { id: 9007432082 },
-          message: { chat: { id: 9007432082, type: 'private' } },
-          data: 'fin:task:hard:1'
-        }
+        message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: '/edit 1500 updated final payout' }
       })
     }),
     env
   );
-  assert.equal(finCb.status, 200);
-  assert.ok(tgSent.at(-1).text.includes('+$1,150'), tgSent.at(-1).text);
+  assert.equal(editRes.status, 200);
+  assert.ok(tgSent.at(-1).text.includes('$1,500'), tgSent.at(-1).text);
 
   const undoRes = await worker.fetch(
     new Request('https://worker.example/tg/finance', {
@@ -352,34 +346,7 @@ console.log('TEST_CRON_WORKER_PASS: all 6 real-time webhook, website-sync, renew
     env
   );
   assert.equal(undoRes.status, 200);
-  assert.ok(tgSent.at(-1).text.includes('Reverted Last Entry'), tgSent.at(-1).text);
-
-  // Reclassification test: Easy ($440) -> Frontier ($1,500) (+$1,060 delta!)
-  await worker.fetch(
-    new Request('https://worker.example/tg/finance', {
-      method: 'POST',
-      headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        update_id: 33,
-        message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: '/task easy 1' }
-      })
-    }),
-    env
-  );
-  const reclassRes = await worker.fetch(
-    new Request('https://worker.example/tg/finance', {
-      method: 'POST',
-      headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        update_id: 34,
-        message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: 'Task got reclassified to frontier' }
-      })
-    }),
-    env
-  );
-  assert.equal(reclassRes.status, 200);
-  assert.ok(tgSent.at(-1).text.includes('+$1,060'), tgSent.at(-1).text);
-  assert.ok(tgSent.at(-1).text.includes('$1,500'), tgSent.at(-1).text);
+  assert.ok(tgSent.at(-1).text.includes('Removed Last Entry'), tgSent.at(-1).text);
 
   // Structured /sprint, /draft, /milestone
   for (const [pKey, cmdTxt, expectWord] of [

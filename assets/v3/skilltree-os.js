@@ -4797,29 +4797,22 @@
         const sevenAgoFin = localDateIso(-6);
         const monthPrefixFin = todayIsoFin.slice(0, 7);
 
-        const tierKey = 'periastra_treasury_tiermix_v1';
-        const storedTier = loadLocalStore(tierKey, {});
-        const tierCfg = {
-          easy: Number(storedTier.easy || cfg.tier_easy_usd || 440),
-          med: Number(storedTier.med || cfg.tier_medium_usd || 750),
-          hard: Number(storedTier.hard || cfg.tier_hard_usd || 1150),
-          frontier: Number(storedTier.frontier || cfg.tier_frontier_usd || 1500),
-          tpw: Number(storedTier.tpw || cfg.micro1_tasks_per_week || 2),
-          wMed: Number(storedTier.wMed ?? Math.round(Number(cfg.tier_mix_medium || 0.30) * 100)),
-          wHard: Number(storedTier.wHard ?? Math.round(Number(cfg.tier_mix_hard || 0.20) * 100)),
-          wFront: Number(storedTier.wFront ?? 15)
+        const fcKey = 'periastra_treasury_forecast_v1';
+        const storedFc = loadLocalStore(fcKey, {});
+        const forecastCfg = {
+          weekly_target_usd: Number(storedFc.weekly_target_usd || 0)
         };
 
         const pushCloudFinance = (nextLedger) => {
-          pushCloudPillar('finance', { ...nextLedger, tier_cfg: tierCfg });
+          pushCloudPillar('finance', { ...nextLedger, forecast_cfg: forecastCfg });
         };
 
         pullCloudPillar('finance', () => liveLedger.entries.length > 0, (remote, hasLocal) => {
           const remoteEntries = Array.isArray(remote.entries) ? remote.entries : [];
           if (remoteEntries.length) {
             saveLocalStore(finLedgerKey, { entries: remoteEntries });
-            if (remote.tier_cfg && typeof remote.tier_cfg === 'object') {
-              saveLocalStore(tierKey, { ...tierCfg, ...remote.tier_cfg });
+            if (remote.forecast_cfg && typeof remote.forecast_cfg === 'object') {
+              saveLocalStore(fcKey, { ...forecastCfg, ...remote.forecast_cfg });
             }
             if (activeTab === 'finance') renderFinanceView();
           } else if (hasLocal) {
@@ -4833,40 +4826,31 @@
         const localMtdExp = liveLedger.entries.filter(e => String(e.date || '').startsWith(monthPrefixFin) && e.kind === 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
         const localAllIn = liveLedger.entries.filter(e => e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
         const mergedPayouts = [
-          ...liveLedger.entries.filter(e => e.kind !== 'expense').slice().reverse().map(e => ({
+          ...liveLedger.entries.slice().reverse().map(e => ({
             live_id: e.id || '',
-            live_tier: e.tier || (e.kind === 'task' ? 'easy' : 'custom'),
-            live_kind: e.kind || 'payout',
-            live_count: Number(e.count || 1) || 1,
-            reclassified_from: e.reclassified_from || '',
+            live_kind: e.kind || 'earning',
             payout_date: e.date,
-            description: e.note || 'Logged entry',
-            project_slug: e.kind === 'task' ? `tier:${e.tier || 'task'}${e.reclassified_from ? ' (from ' + e.reclassified_from + ')' : ''}` : 'live-entry',
+            description: e.note || (e.kind === 'expense' ? 'Expense' : 'Earning'),
+            project_slug: e.kind === 'expense' ? 'expense' : 'earning',
             gross_usd: Number(e.amount_usd || 0),
             fee_usd: 0,
-            net_usd: Number(e.amount_usd || 0),
-            status: e.reclassified_from ? 'reclassified' : 'logged'
+            net_usd: e.kind === 'expense' ? -Number(e.amount_usd || 0) : Number(e.amount_usd || 0),
+            status: e.kind === 'expense' ? 'expense' : 'logged'
           })),
           ...payouts
         ];
-        const wEasy = Math.max(0, 100 - tierCfg.wMed - tierCfg.wHard - tierCfg.wFront);
-        const blendedRate = Math.round(
-          (wEasy / 100) * tierCfg.easy +
-          (tierCfg.wMed / 100) * tierCfg.med +
-          (tierCfg.wHard / 100) * tierCfg.hard +
-          (tierCfg.wFront / 100) * tierCfg.frontier
-        );
-        const weeklyDyn = Math.round(blendedRate * tierCfg.tpw);
         const effTodayDelta = Number(dp.today_delta_usd || 0) + localTodayIn;
         const eff7dVel = Number(dp.last_7d_usd || 0) + local7dIn;
         const effMtdRealized = Number(dp.mtd_usd || bk.bucket_1_confirmed_cash_usd || 0) + localMtdIn;
         const effMtdExp = Number(dp.expenses_mtd_usd || 0) + localMtdExp;
         const effConfirmedCash = Number(bk.bucket_1_confirmed_cash_usd ?? s.dec_confirmed_usd ?? 0) + localAllIn;
-        const effWeeklyPace = Math.max(weeklyDyn, Math.round(eff7dVel));
-        const effMonthProj = Math.max(Math.round(effMtdRealized), Math.round(effWeeklyPace * 4.33));
-        const qtrDyn = Math.round(effWeeklyPace * 13 * 0.78);
-        const eff90dBase = Math.max(Number(bk.forecast_90d_base_usd ?? s.forecast_90d_base_usd ?? 0), qtrDyn);
-        const effYr1NetEur = Math.max(Number(s.yr1_net_eur || 0), Math.round(effWeeklyPace * 52 * 0.72 * 0.92 * 0.78));
+        const dayOfMo = Math.max(1, new Date().getDate());
+        const daysInMo = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
+        const obsWeeklyPace = Math.round(Math.max(eff7dVel, (effMtdRealized / dayOfMo) * 7));
+        const effWeeklyPace = Math.max(obsWeeklyPace, Math.round(forecastCfg.weekly_target_usd || 0));
+        const effMonthProj = Math.max(Math.round(effMtdRealized), Math.round((effMtdRealized / dayOfMo) * daysInMo), Math.round(effWeeklyPace * 4.33));
+        const eff90dBase = Math.max(Number(bk.forecast_90d_base_usd ?? s.forecast_90d_base_usd ?? 0), Math.round(effWeeklyPace * 13));
+        const effYr1NetEur = Math.max(Number(s.yr1_net_eur || 0), Math.round(effWeeklyPace * 52 * 0.92 * 0.78));
         const effConfirmedEur = Math.round(effConfirmedCash * 0.92);
         const liveForfPct = Math.min(100, Math.round((effConfirmedEur / 85000) * 1000) / 10);
         const liveTaxVaultEur = Math.max(Number(dp.italy_tax_vault_eur || 0), Math.round(effConfirmedEur * 0.22));
@@ -4905,7 +4889,7 @@
 
           <div class="st-aurum-rings">
             <div class="st-aurum-ring-card">
-              ${ringSvg(weeklyDyn > 0 ? (eff7dVel / weeklyDyn) * 100 : 12, '#54ba91')}
+              ${ringSvg(effWeeklyPace > 0 ? (eff7dVel / effWeeklyPace) * 100 : 12, '#54ba91')}
               <div class="st-aurum-ring-meta">
                 <div class="st-aurum-ring-lbl">Today &amp; 7-Day Cash</div>
                 <div class="st-aurum-ring-val" style="color:#54ba91" data-fin-today-delta>+${fmtUsd(effTodayDelta)}</div>
@@ -4929,9 +4913,9 @@
               </div>
             </div>
             <div class="st-aurum-ring-card">
-              ${ringSvg(Math.min(100, (blendedRate / Math.max(1, tierCfg.frontier)) * 100), '#54ba91')}
+              ${ringSvg(effMonthProj > 0 ? Math.min(100, (effMtdRealized / effMonthProj) * 100) : 15, '#54ba91')}
               <div class="st-aurum-ring-meta">
-                <div class="st-aurum-ring-lbl">Dynamic Projection</div>
+                <div class="st-aurum-ring-lbl">Live Projection</div>
                 <div class="st-aurum-ring-val" data-tier-blended>${fmtUsd(effMonthProj)}/mo</div>
                 <div class="st-aurum-ring-sub" data-tier-weekly>${fmtUsd(effWeeklyPace)}/wk · 90d ~${fmtUsd(eff90dBase)}</div>
               </div>
@@ -4939,54 +4923,39 @@
           </div>
 
           <div class="st-rev-strip" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px">
-            <div class="st-kpi"><span class="st-kpi-lbl">1. Confirmed Cash</span><div class="st-kpi-val" style="color:#54ba91">${fmtUsd(effConfirmedCash)}</div><div class="st-kpi-sub">${bk.single_platform_concentration_pct || 0}% top source · ${dp.realized_hourly_usd ? '$' + Number(dp.realized_hourly_usd).toFixed(0) + '/h' : 'live'}</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">1. Confirmed Cash</span><div class="st-kpi-val" style="color:#54ba91">${fmtUsd(effConfirmedCash)}</div><div class="st-kpi-sub">All realized entries synced live</div></div>
             <div class="st-kpi"><span class="st-kpi-lbl">2. Signed Backlog</span><div class="st-kpi-val">${fmtUsd(bk.bucket_2_signed_backlog_usd ?? s.signed_backlog_usd)}</div><div class="st-kpi-sub">Contracted milestones remaining</div></div>
             <div class="st-kpi"><span class="st-kpi-lbl">3. Sent Outbound Funnel</span><div class="st-kpi-val">${fmtUsd(bk.bucket_4_empirical_outbound_funnel_usd || 0)}</div><div class="st-kpi-sub">${bk.empirical_sent_count || 0} sent · unsent = $0</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">4. Live Year-1 Net / 5-Yr P50</span><div class="st-kpi-val" style="color:#ebb568">${fmtEur(effYr1NetEur)}</div><div class="st-kpi-sub">Blended ${fmtUsd(blendedRate)}/task · 5-Yr ${fmtUsd(s.five_yr_cum_net_p50_usd)}</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">4. Live Year-1 Net / 5-Yr P50</span><div class="st-kpi-val" style="color:#ebb568">${fmtEur(effYr1NetEur)}</div><div class="st-kpi-sub">90d ${fmtUsd(eff90dBase)} · 5-Yr ${fmtUsd(s.five_yr_cum_net_p50_usd)}</div></div>
           </div>
 
           <div class="st-aurum-7d-grid">
             <section class="st-panel">
               <div class="st-panel-head">
                 <div>
-                  <h3 class="st-panel-title">Variable Tier-Mix Forecaster (Easy → Frontier)</h3>
-                  <span class="st-panel-meta">Easy ($${tierCfg.easy}) · Med ($${tierCfg.med}) · Hard ($${tierCfg.hard}) · Frontier ($${tierCfg.frontier}) · Reclassify tasks anytime below</span>
+                  <h3 class="st-panel-title">Daily Variable Earnings &amp; Expense Desk</h3>
+                  <span class="st-panel-meta">Log any amount &amp; note freely — auto-totals weekly, monthly &amp; forward projections in the cloud</span>
                 </div>
                 <div style="display:flex;gap:7px;flex-wrap:wrap">
-                  <button type="button" class="st-eph-ghost" data-fin-quick-pay>+ Log Earning ($)</button>
-                  <button type="button" class="st-eph-ghost" data-fin-quick-task>+ Log Task Tier</button>
+                  <button type="button" class="st-eph-ghost" data-fin-quick-pay>+ Log Earning</button>
                   <button type="button" class="st-eph-ghost" data-fin-quick-exp>+ Log Expense</button>
                   ${liveApi ? '<button type="button" class="st-sm-btn is-primary" data-fin-sync>Sync From Gmail</button>' : ''}
                   ${liveApi ? '<button type="button" class="st-sm-btn" data-fin-add-proj>+ Add Project</button>' : ''}
                   ${liveApi ? '<button type="button" class="st-sm-btn" data-fin-cfo>CFO Review</button>' : ''}
                 </div>
               </div>
-              <div class="st-tier-box" style="grid-template-columns:repeat(auto-fit,minmax(130px,1fr))">
-                <div class="st-tier-cell">
-                  <span>Tasks / Week</span>
-                  <strong data-tm-tpw-lbl>${tierCfg.tpw}</strong>
-                  <input type="range" min="0.5" max="6" step="0.5" value="${tierCfg.tpw}" data-tm="tpw" style="accent-color:#ebb568">
+              <form class="st-inline-form" data-fin-inline-form style="margin-bottom:12px">
+                <input name="amount_usd" type="number" step="0.5" min="0.5" placeholder="Amount ($)" style="width:120px" required>
+                <input name="date" type="date" value="${esc(todayIsoFin)}" style="width:142px" required>
+                <input name="note" type="text" placeholder="Source or note (any freelance, bonus, project, etc.)" style="flex:2;min-width:180px" required>
+                <button type="submit" class="st-sm-btn is-primary">+ Add</button>
+              </form>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 12px;border-radius:8px;border:1px solid rgba(245,242,236,0.07);background:rgba(245,242,236,0.015)">
+                <div style="font-size:0.75rem;color:#9a948a">
+                  <strong style="color:#f5f2ec">Projection Floor:</strong>
+                  <span data-fc-lbl>${forecastCfg.weekly_target_usd > 0 ? fmtUsd(forecastCfg.weekly_target_usd) + '/wk floor' : 'Auto from realized pace (' + fmtUsd(obsWeeklyPace) + '/wk)'}</span>
                 </div>
-                <div class="st-tier-cell">
-                  <span>Medium ($${tierCfg.med})</span>
-                  <strong data-tm-med-lbl>${tierCfg.wMed}%</strong>
-                  <input type="range" min="0" max="80" step="5" value="${tierCfg.wMed}" data-tm="wMed" style="accent-color:#ebb568">
-                </div>
-                <div class="st-tier-cell">
-                  <span>Hard ($${tierCfg.hard})</span>
-                  <strong data-tm-hard-lbl>${tierCfg.wHard}%</strong>
-                  <input type="range" min="0" max="70" step="5" value="${tierCfg.wHard}" data-tm="wHard" style="accent-color:#ebb568">
-                </div>
-                <div class="st-tier-cell">
-                  <span>Frontier ($${tierCfg.frontier})</span>
-                  <strong data-tm-front-lbl>${tierCfg.wFront}%</strong>
-                  <input type="range" min="0" max="80" step="5" value="${tierCfg.wFront}" data-tm="wFront" style="accent-color:#54ba91">
-                </div>
-                <div class="st-tier-cell">
-                  <span>Easy ($${tierCfg.easy})</span>
-                  <strong data-tm-easy-lbl>${wEasy}%</strong>
-                  <span style="color:#54ba91" data-tm-out>Avg ${fmtUsd(blendedRate)} · ${fmtUsd(weeklyDyn)}/wk</span>
-                </div>
+                <input type="range" min="0" max="4000" step="100" value="${forecastCfg.weekly_target_usd || 0}" data-fc-pace style="width:180px;accent-color:#ebb568" title="Optional weekly run-rate floor for projections (0 = pure observed pace)">
               </div>
               ${liveApi ? `
                 <div class="st-fin-sliders" style="margin-top:10px">
@@ -5131,15 +5100,9 @@
                         <td style="font-family:var(--st-mono);color:#54ba91">$${Number(p.net_usd).toFixed(2)}</td>
                         <td style="white-space:nowrap">
                           ${p.live_id ? `
-                            <select class="st-stage-sel" data-fin-reclass="${esc(p.live_id)}" title="Reclassify tier (e.g. Easy $440 → Frontier $1,500)" style="font-size:11px;padding:2px 5px">
-                              <option value="custom" ${p.live_tier === 'custom' ? 'selected' : ''}>Custom ($${Math.round(p.net_usd)})</option>
-                              <option value="easy" ${p.live_tier === 'easy' ? 'selected' : ''}>Easy ($${tierCfg.easy})</option>
-                              <option value="medium" ${p.live_tier === 'medium' ? 'selected' : ''}>Med ($${tierCfg.med})</option>
-                              <option value="hard" ${p.live_tier === 'hard' ? 'selected' : ''}>Hard ($${tierCfg.hard})</option>
-                              <option value="frontier" ${p.live_tier === 'frontier' ? 'selected' : ''}>Frontier ($${tierCfg.frontier})</option>
-                            </select>
-                            <button type="button" class="st-sm-btn" data-fin-edit-live="${esc(p.live_id)}" title="Edit exact amount or note" style="padding:1px 6px;margin-left:3px">Edit</button>
-                            <button type="button" class="st-sm-btn is-danger" data-fin-del-live="${esc(p.live_id)}" title="Remove live entry" style="padding:1px 6px;margin-left:3px">✕</button>
+                            <span class="st-badge ${p.live_kind === 'expense' ? 'st-b-active' : 'st-b-done'}">${esc(p.status)}</span>
+                            <button type="button" class="st-sm-btn" data-fin-edit-live="${esc(p.live_id)}" title="Edit amount, date, or note" style="padding:1px 7px;margin-left:4px">Edit</button>
+                            <button type="button" class="st-sm-btn is-danger" data-fin-del-live="${esc(p.live_id)}" title="Remove entry" style="padding:1px 6px;margin-left:3px">✕</button>
                           ` : `<span class="st-badge st-b-done">${esc(p.status)}</span>`}
                         </td>
                       </tr>
@@ -5155,79 +5118,43 @@
         drawFiveYearFanChart(container.querySelector('[data-fin-c-5yr]'), fiveYr);
         drawTaxMixChart(container.querySelector('[data-fin-c-tax]'), tax, fin.revenue_mix || []);
 
-        // Interactive Tier-Mix Forecaster (live in browser even on encrypted os.html!)
-        container.querySelectorAll('[data-tm]').forEach(sl => {
-          sl.oninput = () => {
-            tierCfg[sl.dataset.tm] = Number(sl.value);
-            const sumNonEasy = tierCfg.wMed + tierCfg.wHard + tierCfg.wFront;
-            if (sumNonEasy > 100) {
-              const excess = sumNonEasy - 100;
-              if (sl.dataset.tm !== 'wMed' && tierCfg.wMed >= excess) tierCfg.wMed -= excess;
-              else if (sl.dataset.tm !== 'wHard' && tierCfg.wHard >= excess) tierCfg.wHard -= excess;
-              else tierCfg.wFront = Math.max(0, tierCfg.wFront - excess);
+        // Inline free-form daily earning composer (any amount + any note, zero forced categories)
+        const finInlineForm = container.querySelector('[data-fin-inline-form]');
+        if (finInlineForm) {
+          finInlineForm.onsubmit = async e => {
+            e.preventDefault();
+            const fd = new FormData(finInlineForm);
+            const amt = Number(fd.get('amount_usd') || 0);
+            const dStr = String(fd.get('date') || todayIsoFin);
+            const note = String(fd.get('note') || '').trim() || 'Earning';
+            if (!(amt > 0)) return;
+            if (liveApi) {
+              await apiPost('/api/finance-payout', { project_slug: 'direct', gross: amt, currency: 'USD', fee_pct: 0, payout_date: dStr, description: note });
+            } else {
+              liveLedger.entries.push({ id: `pay-${Date.now()}`, date: dStr, kind: 'earning', amount_usd: amt, note });
+              saveLocalStore(finLedgerKey, liveLedger);
+              pushCloudFinance(liveLedger);
+              renderFinanceView();
             }
-            const we = Math.max(0, 100 - tierCfg.wMed - tierCfg.wHard - tierCfg.wFront);
-            const bl = Math.round(
-              (we / 100) * tierCfg.easy +
-              (tierCfg.wMed / 100) * tierCfg.med +
-              (tierCfg.wHard / 100) * tierCfg.hard +
-              (tierCfg.wFront / 100) * tierCfg.frontier
-            );
-            const wk = Math.round(bl * tierCfg.tpw);
-            const wkEff = Math.max(wk, Math.round(eff7dVel));
-            const moEff = Math.max(Math.round(effMtdRealized), Math.round(wkEff * 4.33));
-            const q90 = Math.round(wkEff * 13 * 0.78);
-            saveLocalStore(tierKey, tierCfg);
+          };
+        }
+
+        // Optional weekly run-rate floor slider (purely numerical, zero fixed tiers)
+        const fcSlider = container.querySelector('[data-fc-pace]');
+        if (fcSlider) {
+          fcSlider.oninput = () => {
+            forecastCfg.weekly_target_usd = Number(fcSlider.value || 0);
+            const wkEff = Math.max(obsWeeklyPace, forecastCfg.weekly_target_usd);
+            const moEff = Math.max(Math.round(effMtdRealized), Math.round((effMtdRealized / dayOfMo) * daysInMo), Math.round(wkEff * 4.33));
+            const q90 = Math.round(wkEff * 13);
+            saveLocalStore(fcKey, forecastCfg);
             const setTxt = (s2, t2) => { const el = container.querySelector(s2); if (el) el.textContent = t2; };
-            setTxt('[data-tm-tpw-lbl]', String(tierCfg.tpw));
-            setTxt('[data-tm-med-lbl]', `${tierCfg.wMed}%`);
-            setTxt('[data-tm-hard-lbl]', `${tierCfg.wHard}%`);
-            setTxt('[data-tm-front-lbl]', `${tierCfg.wFront}%`);
-            setTxt('[data-tm-easy-lbl]', `${we}%`);
-            setTxt('[data-tm-out]', `Avg ${fmtUsd(bl)} · ${fmtUsd(wk)}/wk`);
+            setTxt('[data-fc-lbl]', forecastCfg.weekly_target_usd > 0 ? `${fmtUsd(forecastCfg.weekly_target_usd)}/wk floor` : `Auto from realized pace (${fmtUsd(obsWeeklyPace)}/wk)`);
             setTxt('[data-tier-blended]', `${fmtUsd(moEff)}/mo`);
             setTxt('[data-tier-weekly]', `${fmtUsd(wkEff)}/wk · 90d ~${fmtUsd(q90)}`);
             if (!liveApi) pushCloudFinance(liveLedger);
           };
-          if (liveApi) {
-            sl.onchange = async () => {
-              const we = Math.max(0, 100 - tierCfg.wMed - tierCfg.wHard - tierCfg.wFront);
-              try {
-                await apiPost('/api/finance-settings', {
-                  micro1_tasks_per_week: tierCfg.tpw,
-                  tier_mix_easy: we / 100,
-                  tier_mix_medium: tierCfg.wMed / 100,
-                  tier_mix_hard: (tierCfg.wHard + tierCfg.wFront) / 100
-                });
-              } catch {}
-            };
-          }
-        });
-
-        container.querySelectorAll('[data-fin-reclass]').forEach(sel => {
-          sel.onchange = () => {
-            const lid = sel.dataset.finReclass;
-            const nextTier = sel.value;
-            const entry = liveLedger.entries.find(e => String(e.id || '') === lid);
-            if (!entry || nextTier === 'custom') return;
-            const rateMap = { easy: tierCfg.easy, medium: tierCfg.med, hard: tierCfg.hard, frontier: tierCfg.frontier };
-            const unit = rateMap[nextTier];
-            if (!unit) return;
-            const oldTier = entry.tier || entry.kind || 'entry';
-            const cnt = Math.max(1, Number(entry.count || 1) || 1);
-            entry.reclassified_from = oldTier;
-            entry.kind = 'task';
-            entry.tier = nextTier;
-            entry.count = cnt;
-            entry.amount_usd = unit * cnt;
-            entry.note = `${cnt}× ${nextTier} task (reclassified from ${oldTier})`;
-            entry.updated_date = todayIsoFin;
-            saveLocalStore(finLedgerKey, liveLedger);
-            pushCloudFinance(liveLedger);
-            setToast(`Reclassified ${oldTier} → ${nextTier} ($${entry.amount_usd.toLocaleString()})`);
-            renderFinanceView();
-          };
-        });
+        }
 
         container.querySelectorAll('[data-fin-edit-live]').forEach(btn => {
           btn.onclick = () => {
@@ -5235,20 +5162,15 @@
             const entry = liveLedger.entries.find(e => String(e.id || '') === lid);
             if (!entry) return;
             openFormModal(
-              '01 · Aurum — Edit / Reclassify Entry',
-              `<label>Exact Amount USD ($)<input name="amount_usd" type="number" step="0.5" min="0.5" value="${esc(entry.amount_usd)}" required></label>
+              '01 · Aurum — Edit Entry',
+              `<label>Amount USD ($)<input name="amount_usd" type="number" step="0.5" min="0.5" value="${esc(entry.amount_usd)}" required></label>
                <label>Date<input name="date" type="date" value="${esc(entry.date || todayIsoFin)}" required></label>
-               <label class="wide">Tier Label<select name="tier"><option value="custom" ${(!entry.tier || entry.tier === 'custom') ? 'selected' : ''}>Custom Amount</option><option value="easy" ${entry.tier === 'easy' ? 'selected' : ''}>Easy ($${tierCfg.easy})</option><option value="medium" ${entry.tier === 'medium' ? 'selected' : ''}>Medium ($${tierCfg.med})</option><option value="hard" ${entry.tier === 'hard' ? 'selected' : ''}>Hard ($${tierCfg.hard})</option><option value="frontier" ${entry.tier === 'frontier' ? 'selected' : ''}>Frontier ($${tierCfg.frontier})</option></select></label>
-               <label class="wide">Description / Note<input name="note" value="${esc(entry.note || '')}" required></label>`,
+               <label class="wide">Note<input name="note" value="${esc(entry.note || '')}" required></label>`,
               'Save Update',
               async obj => {
-                const oldAmt = Number(entry.amount_usd || 0);
-                const newAmt = Number(obj.amount_usd || oldAmt);
-                if (newAmt !== oldAmt) entry.reclassified_from = entry.tier || `$${oldAmt}`;
-                entry.amount_usd = newAmt;
+                entry.amount_usd = Number(obj.amount_usd || entry.amount_usd);
                 entry.date = obj.date || entry.date;
-                entry.tier = obj.tier || entry.tier;
-                entry.note = obj.note || entry.note;
+                entry.note = String(obj.note || '').trim() || entry.note;
                 entry.updated_date = todayIsoFin;
                 saveLocalStore(finLedgerKey, liveLedger);
                 pushCloudFinance(liveLedger);
@@ -5268,50 +5190,22 @@
           };
         });
 
-        // Daily-Live Aurum Logging (works on BOTH static os.html + Cloudflare Sync AND local live API!)
+        // Daily-Live Aurum Logging (pure free-form amount + note)
         const qPayBtn = container.querySelector('[data-fin-quick-pay]');
         if (qPayBtn) {
           qPayBtn.onclick = () => openFormModal(
-            '01 · Aurum — Log Realized Payout',
-            `<label>Amount USD ($)<input name="amount_usd" type="number" step="0.5" min="0.5" value="12" required></label>
+            '01 · Aurum — Log Earning',
+            `<label>Amount USD ($)<input name="amount_usd" type="number" step="0.5" min="0.5" placeholder="e.g. 440 or 1500" required></label>
              <label>Date<input name="date" type="date" value="${esc(todayIsoFin)}" required></label>
-             <label class="wide">Source / Note<input name="note" placeholder="e.g. Mercor payout, micro1 bonus, milestone" required></label>`,
-            'Log Payout',
+             <label class="wide">Note<input name="note" placeholder="Any source, work, or description" required></label>`,
+            'Log Earning',
             async obj => {
               const amt = Number(obj.amount_usd || 0);
+              if (!(amt > 0)) return;
               if (liveApi) {
-                await apiPost('/api/finance-payout', { project_slug: 'micro1-physics', gross: amt, currency: 'USD', fee_pct: 0, payout_date: obj.date, description: obj.note });
+                await apiPost('/api/finance-payout', { project_slug: 'direct', gross: amt, currency: 'USD', fee_pct: 0, payout_date: obj.date, description: obj.note });
               } else {
-                liveLedger.entries.push({ id: `pay-${Date.now()}`, date: obj.date || todayIsoFin, kind: 'payout', amount_usd: amt, note: obj.note });
-                saveLocalStore(finLedgerKey, liveLedger);
-                pushCloudFinance(liveLedger);
-                renderFinanceView();
-              }
-            }
-          );
-        }
-        const qTaskBtn = container.querySelector('[data-fin-quick-task]');
-        if (qTaskBtn) {
-          qTaskBtn.onclick = () => openFormModal(
-            '01 · Aurum — Log Task Tier (Reclassifiable Anytime)',
-            `<label>Difficulty Tier<select name="tier"><option value="easy">Easy ($${tierCfg.easy})</option><option value="medium">Medium ($${tierCfg.med})</option><option value="hard">Hard ($${tierCfg.hard})</option><option value="frontier" selected>Frontier ($${tierCfg.frontier})</option></select></label>
-             <label>Count<input name="count" type="number" min="1" max="20" value="1" required></label>
-             <label>Custom $ Override (optional)<input name="custom_usd" type="number" step="1" min="0" placeholder="Leave blank for tier rate"></label>
-             <label>Date<input name="date" type="date" value="${esc(todayIsoFin)}" required></label>
-             <label class="wide">Task Label / Note<input name="note" placeholder="e.g. micro1 relativistic astrophysics task"></label>`,
-            'Log Task',
-            async obj => {
-              const tier = String(obj.tier || 'frontier');
-              const cnt = Math.max(1, Number(obj.count || 1));
-              const rateMap = { easy: tierCfg.easy, medium: tierCfg.med, hard: tierCfg.hard, frontier: tierCfg.frontier };
-              const customAmt = Number(obj.custom_usd || 0);
-              const unit = rateMap[tier] || tierCfg.frontier;
-              const amt = customAmt > 0 ? customAmt : unit * cnt;
-              const desc = (obj.note && String(obj.note).trim()) || `${cnt}× ${tier} evaluation task`;
-              if (liveApi) {
-                await apiPost('/api/finance-payout', { project_slug: 'micro1-physics', gross: amt, currency: 'USD', fee_pct: 0, payout_date: obj.date, description: desc });
-              } else {
-                liveLedger.entries.push({ id: `tsk-${Date.now()}`, date: obj.date || todayIsoFin, kind: 'task', tier, count: cnt, amount_usd: amt, note: desc });
+                liveLedger.entries.push({ id: `pay-${Date.now()}`, date: obj.date || todayIsoFin, kind: 'earning', amount_usd: amt, note: obj.note });
                 saveLocalStore(finLedgerKey, liveLedger);
                 pushCloudFinance(liveLedger);
                 renderFinanceView();
