@@ -1845,11 +1845,15 @@
         return null;
       }
 
-      function pushCloudPillar(pKey, payload) {
+      function pushCloudPillar(pKey, payload, immediate = false) {
         const cfg = getCloudSyncCfg();
-        if (!cfg || liveApi) return;
+        if (liveApi) return;
+        if (!cfg) {
+          if (immediate) setToast('Saved in browser only — click "Connect Sync" (top right) once to save to Cloud & Telegram.');
+          return;
+        }
         if (cloudPillarTimers[pKey]) clearTimeout(cloudPillarTimers[pKey]);
-        cloudPillarTimers[pKey] = setTimeout(async () => {
+        const doPost = async () => {
           try {
             const res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/pillar/${encodeURIComponent(pKey)}`, {
               method: 'POST',
@@ -1858,9 +1862,20 @@
             });
             if (res.ok) {
               root.querySelectorAll('[data-global-cloud-sync]').forEach(b => { b.textContent = 'Cloud Live ✓'; });
+              if (immediate) setToast('Synced to Cloud & Telegram ✓');
+            } else {
+              const errJson = await res.json().catch(() => ({}));
+              setToast(`Cloud Sync Error (${res.status}): ${errJson.error || 'check Connect Sync token'}`);
             }
-          } catch {}
-        }, 260);
+          } catch (err) {
+            setToast(`Cloud Sync Offline: ${err.message || 'network error'}`);
+          }
+        };
+        if (immediate) {
+          doPost();
+        } else {
+          cloudPillarTimers[pKey] = setTimeout(doPost, 260);
+        }
       }
 
       async function pullCloudPillar(pKey, hasLocalFn, onRemote) {
@@ -1942,11 +1957,35 @@
           async obj => {
             const cleanUrl = String(obj.url || '').trim().replace(/\/+$/, '');
             const cleanTok = String(obj.token || '').trim();
+            const testRes = await fetch(`${cleanUrl}/api/pillars/summary`, {
+              headers: { Authorization: `Bearer ${cleanTok}` },
+              cache: 'no-store'
+            });
+            if (!testRes.ok) {
+              const ej = await testRes.json().catch(() => ({}));
+              throw new Error(`Gateway rejected credentials (HTTP ${testRes.status}${ej.error ? ': ' + ej.error : ''})`);
+            }
+            const sumData = await testRes.json().catch(() => null);
+            if (sumData && sumData.ok) cloudSummaryState = sumData;
             saveLocalStore('periastra_cloud_sync_v1', { url: cleanUrl, token: cleanTok });
             cloudSyncFetched = false;
-            cloudSummaryFetched = false;
+            cloudSummaryFetched = true;
             Object.keys(cloudPillarFetched).forEach(k => delete cloudPillarFetched[k]);
             await pullCloudEphemeris('periastra_scientist_planner_v2');
+            // Immediately sync any existing local Aurum finance entries (e.g. $12 logged before connecting)
+            const localFin = loadLocalStore('periastra_finance_live_ledger_v1', { entries: [] });
+            if (localFin && Array.isArray(localFin.entries) && localFin.entries.length) {
+              const rFin = await fetch(`${cleanUrl}/api/pillar/finance`, { headers: { Authorization: `Bearer ${cleanTok}` }, cache: 'no-store' }).then(r => r.json()).catch(() => null);
+              const remoteEntries = (rFin && rFin.data && Array.isArray(rFin.data.entries)) ? rFin.data.entries : [];
+              if (!remoteEntries.length) {
+                const localFc = loadLocalStore('periastra_treasury_forecast_v1', { weekly_target_usd: 0 });
+                await fetch(`${cleanUrl}/api/pillar/finance`, {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cleanTok}` },
+                  body: JSON.stringify({ data: { ...localFin, forecast_cfg: localFc } })
+                });
+              }
+            }
             if (activeTab === 'scientist') renderScientistView();
             else if (activeTab === 'finance') renderFinanceView();
             else if (activeTab === 'webip') renderWebIpView();
@@ -1954,7 +1993,7 @@
             else if (activeTab === 'marketing') renderMarketingView();
             else if (activeTab === 'brief') renderBriefView();
             else if (activeTab === 'map') renderOpsTelemetry();
-            setToast('All 7 Pillars connected to Cloud Gateway.');
+            setToast('Cloud Gateway verified & synced across all 7 Pillars ✓');
           }
         );
       }
@@ -4803,8 +4842,8 @@
           weekly_target_usd: Number(storedFc.weekly_target_usd || 0)
         };
 
-        const pushCloudFinance = (nextLedger) => {
-          pushCloudPillar('finance', { ...nextLedger, forecast_cfg: forecastCfg });
+        const pushCloudFinance = (nextLedger, immediate = true) => {
+          pushCloudPillar('finance', { ...nextLedger, forecast_cfg: forecastCfg }, immediate);
         };
 
         pullCloudPillar('finance', () => liveLedger.entries.length > 0, (remote, hasLocal) => {
@@ -5152,7 +5191,7 @@
             setTxt('[data-fc-lbl]', forecastCfg.weekly_target_usd > 0 ? `${fmtUsd(forecastCfg.weekly_target_usd)}/wk floor` : `Auto from realized pace (${fmtUsd(obsWeeklyPace)}/wk)`);
             setTxt('[data-tier-blended]', `${fmtUsd(moEff)}/mo`);
             setTxt('[data-tier-weekly]', `${fmtUsd(wkEff)}/wk · 90d ~${fmtUsd(q90)}`);
-            if (!liveApi) pushCloudFinance(liveLedger);
+            if (!liveApi) pushCloudFinance(liveLedger, false);
           };
         }
 
