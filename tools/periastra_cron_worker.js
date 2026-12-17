@@ -85,6 +85,33 @@ export const CRON_ROUTES = {
   }
 };
 
+function redactSecretText(text) {
+  return String(text || '')
+    .replace(/bot\d{6,}:[A-Za-z0-9_-]{20,}/g, 'bot[REDACTED]')
+    .replace(/(Bearer\s+)[A-Za-z0-9._\-+/=]{12,}/gi, '$1[REDACTED]')
+    .replace(/\b(?:ghp_|github_pat_|AIzaSy|gsk_|sk-or-v1-)[A-Za-z0-9._\-]{12,}/g, '[REDACTED_KEY]');
+}
+
+async function timingSafeEqualStr(a, b) {
+  const enc = new TextEncoder();
+  const [da, db] = await Promise.all([
+    crypto.subtle.digest('SHA-256', enc.encode(String(a || ''))),
+    crypto.subtle.digest('SHA-256', enc.encode(String(b || '')))
+  ]);
+  const ba = new Uint8Array(da);
+  const bb = new Uint8Array(db);
+  let diff = 0;
+  for (let i = 0; i < ba.length; i++) diff |= ba[i] ^ bb[i];
+  return diff === 0;
+}
+
+const SEC_HEADERS = {
+  'Content-Type': 'application/json',
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer'
+};
+
 async function notifyTelegram(env, htmlMessage) {
   const token = (env.TELEGRAM_BOT_OPERATIONS || env.TELEGRAM_BOT_TOKEN || '').trim();
   const chatId = (env.TELEGRAM_CHAT_ID || '').trim();
@@ -102,7 +129,7 @@ async function notifyTelegram(env, htmlMessage) {
     });
     return { ok: resp.ok, status: resp.status };
   } catch (err) {
-    return { ok: false, error: String(err) };
+    return { ok: false, error: redactSecretText(err) };
   }
 }
 
@@ -170,28 +197,19 @@ export default {
     const url = new URL(request.url);
     if (url.pathname === '/health') {
       return new Response(
-        JSON.stringify(
-          {
-            ok: true,
-            service: 'periastra-exact-cron',
-            pat_configured: Boolean((env.GH_DISPATCH_PAT || '').trim()),
-            telegram_watchdog: Boolean((env.TELEGRAM_BOT_OPERATIONS || env.TELEGRAM_BOT_TOKEN || '').trim()),
-            schedules: Object.keys(CRON_ROUTES).map(k => ({ cron: k, ...CRON_ROUTES[k] }))
-          },
-          null,
-          2
-        ),
-        { headers: { 'Content-Type': 'application/json' } }
+        JSON.stringify({ ok: true, service: 'periastra-exact-cron' }),
+        { headers: SEC_HEADERS }
       );
     }
 
     if (request.method === 'POST' && url.pathname === '/dispatch') {
       const expected = (env.CRON_TRIGGER_SECRET || '').trim();
       const got = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
-      if (!expected || got !== expected) {
+      const authed = Boolean(expected) && (await timingSafeEqualStr(got, expected));
+      if (!authed) {
         return new Response(JSON.stringify({ ok: false, error: 'Unauthorized' }), {
           status: 401,
-          headers: { 'Content-Type': 'application/json' }
+          headers: SEC_HEADERS
         });
       }
       const body = await request.json().catch(() => ({}));
@@ -201,16 +219,19 @@ export default {
       if (!target) {
         return new Response(JSON.stringify({ ok: false, error: 'Unknown workflow target' }), {
           status: 404,
-          headers: { 'Content-Type': 'application/json' }
+          headers: SEC_HEADERS
         });
       }
       const res = await dispatchWorkflow(env, target);
       return new Response(JSON.stringify(res, null, 2), {
         status: res.ok ? 200 : 502,
-        headers: { 'Content-Type': 'application/json' }
+        headers: SEC_HEADERS
       });
     }
 
-    return new Response('Periastra Exact-Second Cron Dispatcher. Use GET /health.', { status: 200 });
+    return new Response('OK', {
+      status: 200,
+      headers: { 'Content-Type': 'text/plain; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' }
+    });
   }
 };

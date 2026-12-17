@@ -1768,24 +1768,91 @@ def _get_or_create_scheduler(ops_dir: pathlib.Path) -> Any:
 
 
 def create_dashboard_server(ops_dir: pathlib.Path, host: str = "127.0.0.1", port: int = 8787, access_token: str = "") -> ThreadingHTTPServer:
+    import hmac
+    from http.cookies import SimpleCookie
+    import urllib.parse
     import periastra_dashboard  # local module in tools/
     import periastra_llm
 
     bootstrap_skilltree(ops_dir, force=False)
     _get_or_create_scheduler(ops_dir)
     req_token = (access_token or (periastra_llm.load_secrets(ops_dir).get("PERIASTRA_ACCESS_TOKEN", "") if host != "127.0.0.1" else "")).strip()
+    allowed_hosts = {"127.0.0.1", "localhost", "::1", "[::1]"}
+    if host and host not in ("0.0.0.0", "::"):
+        allowed_hosts.add(host.lower())
 
     class Handler(BaseHTTPRequestHandler):
+        def _send_security_headers(self) -> None:
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+            self.send_header("Referrer-Policy", "no-referrer")
+            self.send_header("Cross-Origin-Resource-Policy", "same-origin")
+
+        def _extract_hostname(self, host_hdr: str) -> str:
+            h = (host_hdr or "").strip().lower()
+            if h.startswith("["):
+                return h.split("]", 1)[0] + "]"
+            return h.split(":", 1)[0]
+
+        def _check_host(self) -> bool:
+            host_hdr = self.headers.get("Host", "")
+            if not host_hdr:
+                return True
+            hname = self._extract_hostname(host_hdr)
+            if host in ("0.0.0.0", "::"):
+                return True
+            if hname in allowed_hosts:
+                return True
+            self._send_json(403, {"error": "Forbidden host header (DNS rebinding protection)."})
+            return False
+
+        def _check_csrf(self) -> bool:
+            sfs = (self.headers.get("Sec-Fetch-Site") or "").strip().lower()
+            if sfs == "cross-site":
+                self._send_json(403, {"error": "Cross-site POST blocked (CSRF protection)."})
+                return False
+            origin = (self.headers.get("Origin") or "").strip()
+            if origin:
+                try:
+                    parsed = urllib.parse.urlparse(origin)
+                    o_host = (parsed.hostname or "").lower()
+                    req_host = self._extract_hostname(self.headers.get("Host", "")) or host.lower()
+                    if o_host not in allowed_hosts and o_host != req_host:
+                        self._send_json(403, {"error": "Cross-origin POST blocked (CSRF protection)."})
+                        return False
+                except Exception:
+                    self._send_json(403, {"error": "Invalid Origin header."})
+                    return False
+            return True
+
+        def _query_token(self) -> str:
+            try:
+                qs = urllib.parse.parse_qs(urllib.parse.urlsplit(self.path).query)
+                vals = qs.get("token") or []
+                return str(vals[0] if vals else "").strip()
+            except Exception:
+                return ""
+
         def _check_auth(self) -> bool:
+            if not self._check_host():
+                return False
             if not req_token:
                 return True
-            auth_h = self.headers.get("Authorization", "")
-            if auth_h == f"Bearer {req_token}":
+            auth_h = self.headers.get("Authorization", "").strip()
+            if auth_h.startswith("Bearer ") and hmac.compare_digest(auth_h[7:].strip(), req_token):
                 return True
             cookie_h = self.headers.get("Cookie", "")
-            if f"periastra_tok={req_token}" in cookie_h:
-                return True
-            if f"token={req_token}" in self.path:
+            if cookie_h:
+                jar: SimpleCookie[str] = SimpleCookie()
+                try:
+                    jar.load(cookie_h)
+                    morsel = jar.get("periastra_tok")
+                    if morsel and hmac.compare_digest(morsel.value, req_token):
+                        return True
+                except Exception:
+                    pass
+            qtok = self._query_token()
+            if qtok and hmac.compare_digest(qtok, req_token):
                 return True
             self._send_json(401, {"error": "Unauthorized — append ?token=<PERIASTRA_ACCESS_TOKEN> for remote/Tailscale access."})
             return False
@@ -1796,6 +1863,7 @@ def create_dashboard_server(ops_dir: pathlib.Path, host: str = "127.0.0.1", port
             self.send_header("Content-Type", "application/json; charset=utf-8")
             self.send_header("Content-Length", str(len(raw)))
             self.send_header("Cache-Control", "no-store")
+            self._send_security_headers()
             self.end_headers()
             self.wfile.write(raw)
 
@@ -1805,16 +1873,25 @@ def create_dashboard_server(ops_dir: pathlib.Path, host: str = "127.0.0.1", port
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(raw)))
             self.send_header("Cache-Control", "no-store")
+            self._send_security_headers()
             if set_cookie:
                 self.send_header("Set-Cookie", set_cookie)
             self.end_headers()
             self.wfile.write(raw)
 
         def _read_json(self) -> dict[str, Any]:
-            length = int(self.headers.get("Content-Length", "0"))
-            if length <= 0 or length > 256_000:
+            try:
+                length = int(self.headers.get("Content-Length", "0"))
+            except ValueError as exc:
+                raise ValueError("Invalid Content-Length header") from exc
+            if length < 0 or length > 256_000:
+                raise ValueError("Request body exceeds 256 KB limit")
+            if length == 0:
                 return {}
-            return json.loads(self.rfile.read(length).decode("utf-8"))
+            parsed = json.loads(self.rfile.read(length).decode("utf-8"))
+            if not isinstance(parsed, dict):
+                raise ValueError("JSON payload must be an object")
+            return parsed
 
         def log_message(self, fmt: str, *args: Any) -> None:
             return
@@ -1822,11 +1899,14 @@ def create_dashboard_server(ops_dir: pathlib.Path, host: str = "127.0.0.1", port
         def do_GET(self) -> None:  # noqa: N802
             path = self.path.split("?")[0]
             if path == "/health":
+                if not self._check_host():
+                    return
                 self._send_json(200, {"ok": True, "node": detect_node_id()})
                 return
             if not self._check_auth():
                 return
-            cookie_hdr = f"periastra_tok={req_token}; HttpOnly; SameSite=Strict; Path=/" if (req_token and f"token={req_token}" in self.path) else ""
+            qtok = self._query_token()
+            cookie_hdr = f"periastra_tok={req_token}; HttpOnly; SameSite=Strict; Path=/" if (req_token and qtok and hmac.compare_digest(qtok, req_token)) else ""
             if path in ("/", "/index.html", "/dashboard.html"):
                 state = collect_os_state(ops_dir)
                 self._send_html(200, periastra_dashboard.render_dashboard_html(state), set_cookie=cookie_hdr)
@@ -1853,6 +1933,7 @@ def create_dashboard_server(ops_dir: pathlib.Path, host: str = "127.0.0.1", port
                     self.send_header("Content-Type", ctype)
                     self.send_header("Content-Length", str(len(raw)))
                     self.send_header("Cache-Control", "public, max-age=3600")
+                    self._send_security_headers()
                     self.end_headers()
                     self.wfile.write(raw)
                     return
@@ -1879,6 +1960,8 @@ def create_dashboard_server(ops_dir: pathlib.Path, host: str = "127.0.0.1", port
 
         def do_POST(self) -> None:  # noqa: N802
             if not self._check_auth():
+                return
+            if not self._check_csrf():
                 return
             path = self.path.split("?")[0]
             try:

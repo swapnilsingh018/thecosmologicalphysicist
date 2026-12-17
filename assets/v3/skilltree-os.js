@@ -8,6 +8,13 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
+  const safeUrl = u => {
+    const s = String(u == null ? '' : u).trim();
+    if (!s) return '#';
+    if (/^(?:https?:|mailto:)/i.test(s)) return esc(s);
+    if (/^(?:\/(?!\/)|assets\/|sows\/|[a-z0-9._-]+\.html(?:[?#]|$))/i.test(s)) return esc(s);
+    return '#';
+  };
 
   function stripFrontmatter(md) {
     return String(md || '').replace(/^---[\s\S]*?---\s*/m, '').trim();
@@ -618,7 +625,7 @@
             `${issueBanner}
              <div class="wide" style="font-size:0.78rem;line-height:1.55;color:#d8d2c6;background:rgba(84,186,145,0.08);border:1px solid rgba(84,186,145,0.28);padding:10px 12px;border-radius:8px">
                <strong>1-minute setup (free &amp; 100% local in gitignored ops/secrets.json):</strong><br>
-               1. Open <a class="st-link-inline" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">Google App Passwords ↗</a> (sign in to <strong>${esc(gm.address || 'swapnilsingh.ph@gmail.com')}</strong> with 2-Step Verification ON).<br>
+               1. Open <a class="st-link-inline" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener noreferrer">Google App Passwords ↗</a> (sign in to <strong>${esc(gm.address || 'swapnilsingh.ph@gmail.com')}</strong> with 2-Step Verification ON).<br>
                2. Name it <code>Periastra OS</code>, click <strong>Create</strong>, and copy the 16-character password.<br>
                3. Paste it below and click <strong>Connect &amp; Verify Gmail</strong> to enable direct sending from the console.
              </div>
@@ -750,7 +757,7 @@
           const fields = provs.map(p => {
             const isUrl = p.secret_key === 'CALCOM_URL' || p.secret_key === 'OLLAMA_URL';
             return `<label class="wide">
-              <span><strong>${esc(p.name)}</strong> ${p.configured ? '· <span style="color:#54ba91">configured</span>' : ''} · <a class="st-link-inline" href="${esc(p.signup_url)}" target="_blank" rel="noopener">Get Free Key ↗</a></span>
+              <span><strong>${esc(p.name)}</strong> ${p.configured ? '· <span style="color:#54ba91">configured</span>' : ''} · <a class="st-link-inline" href="${safeUrl(p.signup_url)}" target="_blank" rel="noopener noreferrer">Get Free Key ↗</a></span>
               <span class="st-health-meta">${esc(p.free_tier)}</span>
               <input name="${esc(p.secret_key)}" type="${isUrl ? 'text' : 'password'}" placeholder="${isUrl ? (p.preview || (p.secret_key === 'OLLAMA_URL' ? 'http://127.0.0.1:11434' : 'https://cal.com/your-handle/15min')) : (p.configured ? '•••••••• (saved locally in ops/secrets.json — leave blank to keep)' : 'Paste free key (stored locally in gitignored ops/secrets.json)')}">
             </label>`;
@@ -2024,7 +2031,7 @@
         if (selectedVanguardTab === 'news') {
           vanBodyHtml = vanNews.length
             ? `<div class="st-van-feed">${vanNews.map(n => `
-                <a class="st-van-item" href="${esc(n.url)}" target="_blank" rel="noopener">
+                <a class="st-van-item" href="${safeUrl(n.url)}" target="_blank" rel="noopener noreferrer">
                   <div class="st-van-item-main">
                     <span class="st-van-item-title">${esc(n.title)}</span>
                     ${n.takeaway ? `<span class="st-van-item-note">${esc(n.takeaway)}</span>` : ''}
@@ -2921,7 +2928,7 @@
           const cashHtml = cashMoves.slice(0, 4).map(cm => `
             <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:12px">
               <div><strong style="color:#f4f0e8">${esc(cm.name)}</strong> <span style="color:#54ba91">(${esc(cm.value_label)})</span> — <span style="color:#b9b2a4">${esc(cm.action)}</span></div>
-              ${cm.gmail_url ? `<a class="st-sm-btn" href="${esc(cm.gmail_url)}" target="_blank" rel="noopener">Gmail ↗</a>` : ''}
+              ${cm.gmail_url ? `<a class="st-sm-btn" href="${safeUrl(cm.gmail_url)}" target="_blank" rel="noopener noreferrer">Gmail ↗</a>` : ''}
             </div>
           `).join('');
           const pkgHtml = pkgs.map((p, idx) => `
@@ -2933,9 +2940,9 @@
               <div style="font-size:11.5px;color:#b9b2a4">Subject: <code style="color:#e6dfd3">${esc(p.subject)}</code></div>
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:2px">
                 <button type="button" class="st-sm-btn is-primary" data-copy-ceo-pkg="${idx}">Copy Ready Pitch</button>
-                ${p.url ? `<a class="st-sm-btn" href="${esc(p.url)}" target="_blank" rel="noopener">Open Gig ↗</a>` : ''}
-                ${p.gmail_compose_url ? `<a class="st-sm-btn" href="${esc(p.gmail_compose_url)}" target="_blank" rel="noopener">Gmail Compose (${esc(p.human_email)}) ↗</a>` : ''}
-                ${p.proof_url ? `<a class="st-sm-btn" href="${esc(p.proof_url)}" target="_blank" rel="noopener">Proof ↗</a>` : ''}
+                ${p.url ? `<a class="st-sm-btn" href="${safeUrl(p.url)}" target="_blank" rel="noopener noreferrer">Open Gig ↗</a>` : ''}
+                ${p.gmail_compose_url ? `<a class="st-sm-btn" href="${safeUrl(p.gmail_compose_url)}" target="_blank" rel="noopener noreferrer">Gmail Compose (${esc(p.human_email)}) ↗</a>` : ''}
+                ${p.proof_url ? `<a class="st-sm-btn" href="${safeUrl(p.proof_url)}" target="_blank" rel="noopener noreferrer">Proof ↗</a>` : ''}
               </div>
             </div>
           `).join('');
@@ -3066,9 +3073,9 @@
         const buildWebCompose = (to, subj, body) =>
           `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(to || '')}&su=${encodeURIComponent(subj || '')}&body=${encodeURIComponent(body || '')}`;
         const extLinks = [
-          cur.url ? `<a class="st-link-inline" href="${esc(cur.url)}" target="_blank" rel="noopener">Open Original Listing ↗</a>` : '',
-          cur.proof_url ? `<a class="st-link-inline" href="${esc(cur.proof_url)}" target="_blank" rel="noopener">Matched Proof: ${esc(cur.proof_title || 'View solver')} ↗</a>` : '',
-          cur.pov_url ? `<a class="st-link-inline" style="color:#54ba91;font-weight:600" href="${esc(cur.pov_url)}" target="_blank" rel="noopener">Open 1-Page PoV SOW ↗</a>` : '',
+          cur.url ? `<a class="st-link-inline" href="${safeUrl(cur.url)}" target="_blank" rel="noopener noreferrer">Open Original Listing ↗</a>` : '',
+          cur.proof_url ? `<a class="st-link-inline" href="${safeUrl(cur.proof_url)}" target="_blank" rel="noopener noreferrer">Matched Proof: ${esc(cur.proof_title || 'View solver')} ↗</a>` : '',
+          cur.pov_url ? `<a class="st-link-inline" style="color:#54ba91;font-weight:600" href="${safeUrl(cur.pov_url)}" target="_blank" rel="noopener noreferrer">Open 1-Page PoV SOW ↗</a>` : '',
           cur.contact_role ? `<span class="st-panel-meta">Contact: ${esc(cur.contact_name || 'Hiring Team')} (${esc(cur.contact_role)})</span>` : ''
         ].filter(Boolean).join('');
 
@@ -3089,7 +3096,7 @@
                 </div>
               `).join('')}
             </div>
-            ${(traceObj.trace.sources_read || []).length ? `<div class="st-health-meta" style="margin-top:6px">Sources read: ${(traceObj.trace.sources_read || []).map(u => `<a class="st-link-inline" href="${esc(u)}" target="_blank" rel="noopener">${esc(u.slice(0, 48))} ↗</a>`).join(' · ')}</div>` : ''}
+            ${(traceObj.trace.sources_read || []).length ? `<div class="st-health-meta" style="margin-top:6px">Sources read: ${(traceObj.trace.sources_read || []).map(u => `<a class="st-link-inline" href="${safeUrl(u)}" target="_blank" rel="noopener noreferrer">${esc(u.slice(0, 48))} ↗</a>`).join(' · ')}</div>` : ''}
           </details>
         ` : '';
 
@@ -3525,10 +3532,10 @@
                           ? `<select class="st-stage-sel" data-stage-id="${o.id}">${stages.map(st => `<option value="${st}" ${(o.crm_stage || 'signal') === st ? 'selected' : ''}>${st.replace(/_/g, ' ')}</option>`).join('')}</select>`
                           : `<span class="st-badge st-b-ready">${esc((o.crm_stage || 'signal').replace(/_/g, ' '))}</span>`}
                       </td>
-                      <td>${o.proof_url ? `<a class="st-link-inline" href="${esc(o.proof_url)}" target="_blank" rel="noopener">${esc((o.proof_title || 'Proof').slice(0, 28))} ↗</a>` : '-'}</td>
+                      <td>${o.proof_url ? `<a class="st-link-inline" href="${safeUrl(o.proof_url)}" target="_blank" rel="noopener noreferrer">${esc((o.proof_title || 'Proof').slice(0, 28))} ↗</a>` : '-'}</td>
                       <td style="white-space:nowrap">
-                        ${o.pov_url ? `<a class="st-link-inline" style="margin-right:8px;color:#54ba91" href="${esc(o.pov_url)}" target="_blank" rel="noopener">PoV ↗</a>` : ''}
-                        ${o.url ? `<a class="st-link-inline" style="margin-right:8px" href="${esc(o.url)}" target="_blank" rel="noopener">Open ↗</a>` : ''}
+                        ${o.pov_url ? `<a class="st-link-inline" style="margin-right:8px;color:#54ba91" href="${safeUrl(o.pov_url)}" target="_blank" rel="noopener noreferrer">PoV ↗</a>` : ''}
+                        ${o.url ? `<a class="st-link-inline" style="margin-right:8px" href="${safeUrl(o.url)}" target="_blank" rel="noopener noreferrer">Open ↗</a>` : ''}
                         <button type="button" class="st-sm-btn ${o.contact_email ? 'is-send' : ''}" data-open-opp="${o.id}">${o.contact_email ? 'Review &amp; Send' : 'Compose'}</button>
                         ${liveApi ? `<button type="button" class="st-sm-btn is-danger" style="margin-left:4px" data-del-opp="${o.id}" title="Delete forever (tombstoned)">✕</button>` : ''}
                       </td>
@@ -3624,7 +3631,7 @@
               <div class="st-health-tile">
                 <div class="st-health-top">
                   <span><span class="st-dot ${p.configured ? 'connected' : 'plugin_ready'}"></span> ${esc(p.name)}</span>
-                  <a class="st-link-inline" href="${esc(p.signup_url)}" target="_blank" rel="noopener">${p.configured ? 'active' : 'free key ↗'}</a>
+                  <a class="st-link-inline" href="${safeUrl(p.signup_url)}" target="_blank" rel="noopener noreferrer">${p.configured ? 'active' : 'free key ↗'}</a>
                 </div>
                 <div class="st-health-meta">${esc(p.free_tier)}</div>
               </div>

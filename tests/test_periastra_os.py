@@ -1658,6 +1658,99 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             self.assertIn("Meetings & Schedule Logged This Week", wk_arch["markdown"])
             self.assertIn("Priorities Closed This Week", wk_arch["markdown"])
 
+    def test_security_hardening_csrf_host_redaction_and_auth(self):
+        import http.client
+        import threading
+        import periastra_notify
+
+        # 1. Secret redaction scrubs bot tokens, API keys, Bearer headers, and query params
+        dirty = (
+            "HTTP 400 on https://api.telegram.org/bot9217022504:AAGJwei5ddV03-U5qtbMbfFj99IYBf5D2jU/sendMessage "
+            "with Bearer ghp_1234567890abcdefghijklmno and ?key=AIzaSyAbCdEfGhIjKlMnOpQrStUvWxYz123"
+        )
+        red = periastra_notify.redact_secrets(dirty)
+        self.assertNotIn("9217022504", red)
+        self.assertNotIn("AAGJwei5", red)
+        self.assertNotIn("ghp_12345", red)
+        self.assertNotIn("AIzaSy", red)
+        self.assertIn("bot[REDACTED]", red)
+
+        # 2. Strict private-chat + sender authorization blocks group chats and spoofed senders
+        self.assertTrue(periastra_notify._is_authorized_owner_chat({"id": 9007432082, "type": "private"}, {"id": 9007432082}, "9007432082"))
+        self.assertFalse(periastra_notify._is_authorized_owner_chat({"id": 9007432082, "type": "group"}, {"id": 9007432082}, "9007432082"))
+        self.assertFalse(periastra_notify._is_authorized_owner_chat({"id": 9007432082, "type": "private"}, {"id": 1111111}, "9007432082"))
+        self.assertFalse(periastra_notify._is_authorized_owner_chat({"id": 1111111, "type": "private"}, {"id": 1111111}, "9007432082"))
+
+        # 3. Local HTTP console enforces DNS-rebinding Host allowlist, CSRF Origin/Sec-Fetch-Site blocks, security headers & token auth
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+            srv = periastra_os.create_dashboard_server(ops_dir, host="127.0.0.1", port=0, access_token="top-secret-token-xyz")
+            port = srv.server_address[1]
+            t = threading.Thread(target=srv.serve_forever, daemon=True)
+            t.start()
+            try:
+                # DNS rebinding attempt (spoofed Host header) -> 403
+                c1 = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+                c1.request("GET", "/api/state", headers={"Host": "evil.example.com:8787", "Authorization": "Bearer top-secret-token-xyz"})
+                r1 = c1.getresponse()
+                r1.read()
+                self.assertEqual(r1.status, 403)
+                self.assertEqual(r1.getheader("X-Frame-Options"), "DENY")
+                self.assertEqual(r1.getheader("X-Content-Type-Options"), "nosniff")
+                self.assertEqual(r1.getheader("Referrer-Policy"), "no-referrer")
+
+                # Missing / wrong token -> 401
+                c2 = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+                c2.request("GET", "/api/state", headers={"Authorization": "Bearer wrong"})
+                r2 = c2.getresponse()
+                r2.read()
+                self.assertEqual(r2.status, 401)
+
+                # Cross-origin CSRF POST -> 403
+                c3 = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+                c3.request(
+                    "POST",
+                    "/api/scientist-planner",
+                    body="{}",
+                    headers={
+                        "Authorization": "Bearer top-secret-token-xyz",
+                        "Content-Type": "application/json",
+                        "Origin": "https://evil.example.com",
+                    },
+                )
+                r3 = c3.getresponse()
+                r3.read()
+                self.assertEqual(r3.status, 403)
+
+                # Sec-Fetch-Site: cross-site POST -> 403
+                c4 = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+                c4.request(
+                    "POST",
+                    "/api/scientist-planner",
+                    body="{}",
+                    headers={
+                        "Authorization": "Bearer top-secret-token-xyz",
+                        "Content-Type": "application/json",
+                        "Sec-Fetch-Site": "cross-site",
+                    },
+                )
+                r4 = c4.getresponse()
+                r4.read()
+                self.assertEqual(r4.status, 403)
+
+                # Legitimate same-origin authorized GET -> 200
+                c5 = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+                c5.request("GET", "/api/state", headers={"Authorization": "Bearer top-secret-token-xyz"})
+                r5 = c5.getresponse()
+                r5.read()
+                self.assertEqual(r5.status, 200)
+                for conn in (c1, c2, c3, c4, c5):
+                    conn.close()
+            finally:
+                srv.shutdown()
+                srv.server_close()
+
 
 if __name__ == "__main__":
     unittest.main()

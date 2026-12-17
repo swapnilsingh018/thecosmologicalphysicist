@@ -54,15 +54,18 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          INPUT_RUN_LLM_BENCH: ${{ github.event.inputs.run_llm_bench }}
+          INPUT_TRACK: ${{ github.event.inputs.track }}
         run: |
-          ARGS=""
-          if [ "${{ github.event.inputs.run_llm_bench || 'true' }}" = "true" ]; then
-            ARGS="$ARGS --run-llm-bench"
+          ARGS=()
+          RUN_BENCH="${INPUT_RUN_LLM_BENCH:-true}"
+          if [ "$RUN_BENCH" = "true" ]; then
+            ARGS+=(--run-llm-bench)
           fi
-          if [ -n "${{ github.event.inputs.track }}" ]; then
-            ARGS="$ARGS --track ${{ github.event.inputs.track }}"
+          if [ -n "$INPUT_TRACK" ]; then
+            ARGS+=(--track "$INPUT_TRACK")
           fi
-          python3 -X utf8 tools/daily_research_engine.py $ARGS > /tmp/daily_research_summary.json
+          python3 -X utf8 tools/daily_research_engine.py "${ARGS[@]}" > /tmp/daily_research_summary.json
           cat /tmp/daily_research_summary.json
 
       - name: Rebuild static site and run all 10 blocking verification gates

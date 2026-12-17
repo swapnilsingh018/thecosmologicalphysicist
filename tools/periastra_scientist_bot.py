@@ -1142,7 +1142,7 @@ def poll_scientist_bot(ops_dir: pathlib.Path, allow_network: bool = True) -> dic
         with urllib.request.urlopen(req, timeout=12) as resp:
             data = json.loads(resp.read().decode("utf-8", errors="replace"))
     except Exception as exc:
-        return {"ok": False, "mode": "error", "error": str(exc)[:180], "processed": 0, "actions": []}
+        return {"ok": False, "mode": "error", "error": periastra_notify.redact_secrets(exc)[:180], "processed": 0, "actions": []}
 
     updates = data.get("result") or []
     max_uid = last_uid
@@ -1155,9 +1155,10 @@ def poll_scientist_bot(ops_dir: pathlib.Path, allow_network: bool = True) -> dic
             max_uid = uid
         cb = upd.get("callback_query") or {}
         if cb:
-            cb_cid = str(((cb.get("message") or {}).get("chat") or {}).get("id") or "")
+            cb_chat = (cb.get("message") or {}).get("chat") or {}
+            cb_from = cb.get("from") or {}
             cb_data = str(cb.get("data") or "").strip()
-            if cb_cid == str(owner_chat_id) and cb_data:
+            if periastra_notify._is_authorized_owner_chat(cb_chat, cb_from, str(owner_chat_id)) and cb_data:
                 act, reply_html = handle_scientist_callback(ops_dir, cb_data)
                 actions.append({"update_id": uid, "text": cb_data[:64], "action": act})
                 try:
@@ -1168,8 +1169,7 @@ def poll_scientist_bot(ops_dir: pathlib.Path, allow_network: bool = True) -> dic
                     _send_html_safely(send_url, owner_chat_id, reply_html)
             continue
         msg = upd.get("message") or upd.get("edited_message") or {}
-        cid = str((msg.get("chat") or {}).get("id") or "")
-        if cid != str(owner_chat_id):
+        if not periastra_notify._is_authorized_owner_chat(msg.get("chat") or {}, msg.get("from") or {}, str(owner_chat_id)):
             continue
         txt = str(msg.get("text") or "").strip()
         if not txt:
@@ -1231,7 +1231,7 @@ def register_telegram_command_menu(ops_dir: pathlib.Path, allow_network: bool = 
             ok_flag = bool(res[0]) if isinstance(res, tuple) else bool(res.get("ok"))
             results[key] = {"ok": ok_flag, "count": len(cmds)}
         except Exception as exc:
-            results[key] = {"ok": False, "error": str(exc)[:140]}
+            results[key] = {"ok": False, "error": periastra_notify.redact_secrets(exc)[:140]}
     return {"ok": bool(results) and all(v.get("ok") for v in results.values()), "bots": results}
 
 

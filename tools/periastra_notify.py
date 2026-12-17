@@ -27,6 +27,38 @@ import urllib.request
 from typing import Any
 
 
+_SECRET_REDACT_PATS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"bot\d{6,}:[A-Za-z0-9_-]{20,}"), "bot[REDACTED]"),
+    (re.compile(r"([?&](?:key|api_key|token|access_token|secret)=)[^&\s'\"<>]+", re.I), r"\1[REDACTED]"),
+    (re.compile(r"(Bearer\s+)[A-Za-z0-9._\-+/=]{12,}", re.I), r"\1[REDACTED]"),
+    (re.compile(r"\b(?:ghp_|github_pat_|AIzaSy|gsk_|sk-or-v1-|re_)[A-Za-z0-9._\-]{12,}"), "[REDACTED_KEY]"),
+)
+
+
+def redact_secrets(text: Any) -> str:
+    """Scrub bot tokens, Bearer headers, and API keys from exception/error strings before logging."""
+    s = str(text or "")
+    for pat, repl in _SECRET_REDACT_PATS:
+        s = pat.sub(repl, s)
+    return s
+
+
+def _is_authorized_owner_chat(chat: dict[str, Any], sender: dict[str, Any], owner_chat_id: str) -> bool:
+    """Require strict 1:1 private chat + matching owner chat_id and sender id."""
+    if not owner_chat_id:
+        return False
+    cid = str((chat or {}).get("id") or "")
+    if cid != str(owner_chat_id):
+        return False
+    ctype = str((chat or {}).get("type") or "").lower()
+    if ctype and ctype != "private":
+        return False
+    fid = str((sender or {}).get("id") or "")
+    if fid and fid != str(owner_chat_id):
+        return False
+    return True
+
+
 def _env_or_secret(ops_dir: pathlib.Path, key: str, default: str = "") -> str:
     val = os.environ.get(key, "").strip()
     if val:
@@ -320,7 +352,7 @@ def send_telegram_dispatch(
                     continue
             except Exception:
                 pass
-            return {"ok": False, "channel": "telegram", "error": str(exc)[:200], "sent_chunks": len(sent_ids)}
+            return {"ok": False, "channel": "telegram", "error": redact_secrets(exc)[:200], "sent_chunks": len(sent_ids)}
     return {"ok": len(sent_ids) > 0, "channel": "telegram", "mode": "sent", "chunks": len(sent_ids), "message_ids": sent_ids}
 
 
@@ -374,7 +406,7 @@ def send_resend_email(ops_dir: pathlib.Path, subject: str, body_md: str) -> dict
         )
         return {"ok": code in (200, 201), "channel": "resend", "mode": "sent", "to": to_email, "id": data.get("id", "")}
     except Exception as exc:
-        return {"ok": False, "channel": "resend", "to": to_email, "error": str(exc)[:200]}
+        return {"ok": False, "channel": "resend", "to": to_email, "error": redact_secrets(exc)[:200]}
 
 
 def send_webhook_notification(ops_dir: pathlib.Path, subject: str, summary_md: str) -> dict[str, Any]:
@@ -387,7 +419,7 @@ def send_webhook_notification(ops_dir: pathlib.Path, subject: str, summary_md: s
         code, _data = _post_json(url, payload)
         return {"ok": 200 <= code < 300, "channel": "webhook", "mode": "sent", "status_code": code}
     except Exception as exc:
-        return {"ok": False, "channel": "webhook", "error": str(exc)[:200]}
+        return {"ok": False, "channel": "webhook", "error": redact_secrets(exc)[:200]}
 
 
 def _get_gmail_oauth2_access_token(ops_dir: pathlib.Path) -> str:
@@ -420,7 +452,7 @@ def sync_gmail_via_oauth2(ops_dir: pathlib.Path, max_results: int = 15) -> dict[
     try:
         token = _get_gmail_oauth2_access_token(ops_dir)
     except Exception as exc:
-        return {"ok": False, "mode": "oauth2_error", "error": str(exc)[:180]}
+        return {"ok": False, "mode": "oauth2_error", "error": redact_secrets(exc)[:180]}
     if not token:
         return {"ok": False, "mode": "unconfigured"}
 
@@ -487,7 +519,7 @@ def create_gmail_draft_via_oauth2(ops_dir: pathlib.Path, subject: str, body_md: 
     try:
         token = _get_gmail_oauth2_access_token(ops_dir)
     except Exception as exc:
-        return {"ok": False, "channel": "gmail_oauth2_draft", "error": str(exc)[:180]}
+        return {"ok": False, "channel": "gmail_oauth2_draft", "error": redact_secrets(exc)[:180]}
     if not token:
         return {"ok": False, "channel": "gmail_oauth2_draft", "mode": "unconfigured"}
 
@@ -508,7 +540,7 @@ def create_gmail_draft_via_oauth2(ops_dir: pathlib.Path, subject: str, body_md: 
         )
         return {"ok": code in (200, 201), "channel": "gmail_oauth2_draft", "mode": "drafted", "draft_id": data.get("id", "")}
     except Exception as exc:
-        return {"ok": False, "channel": "gmail_oauth2_draft", "error": str(exc)[:200]}
+        return {"ok": False, "channel": "gmail_oauth2_draft", "error": redact_secrets(exc)[:200]}
 
 
 def deliver_cloud_dispatch(
@@ -807,7 +839,7 @@ def process_telegram_commands(ops_dir: pathlib.Path, allow_network: bool = True)
             with urllib.request.urlopen(req, timeout=12) as resp:
                 data = json.loads(resp.read().decode("utf-8", errors="replace"))
         except Exception as exc:
-            errors.append(f"{bot_key}: {str(exc)[:120]}")
+            errors.append(f"{bot_key}: {redact_secrets(exc)[:120]}")
             continue
 
         updates = data.get("result") or []
@@ -820,9 +852,10 @@ def process_telegram_commands(ops_dir: pathlib.Path, allow_network: bool = True)
                 max_uid = uid
             cb = upd.get("callback_query") or {}
             if cb:
-                cb_cid = str(((cb.get("message") or {}).get("chat") or {}).get("id") or "")
+                cb_chat = (cb.get("message") or {}).get("chat") or {}
+                cb_from = cb.get("from") or {}
                 cb_data = str(cb.get("data") or "").strip()
-                if cb_cid == str(owner_chat_id) and cb_data:
+                if _is_authorized_owner_chat(cb_chat, cb_from, str(owner_chat_id)) and cb_data:
                     import periastra_scientist_bot
 
                     act, reply_html = periastra_scientist_bot.handle_scientist_callback(ops_dir, cb_data)
@@ -832,17 +865,10 @@ def process_telegram_commands(ops_dir: pathlib.Path, allow_network: bool = True)
                     except Exception:
                         pass
                     if reply_html:
-                        try:
-                            _post_json(
-                                send_url,
-                                {"chat_id": owner_chat_id, "text": reply_html, "parse_mode": "HTML", "disable_web_page_preview": True},
-                            )
-                        except Exception:
-                            pass
+                        periastra_scientist_bot._send_html_safely(send_url, str(owner_chat_id), reply_html)
                 continue
             msg = upd.get("message") or upd.get("edited_message") or {}
-            cid = str((msg.get("chat") or {}).get("id") or "")
-            if cid != str(owner_chat_id):
+            if not _is_authorized_owner_chat(msg.get("chat") or {}, msg.get("from") or {}, str(owner_chat_id)):
                 continue
             txt = str(msg.get("text") or "").strip()
             if not txt:

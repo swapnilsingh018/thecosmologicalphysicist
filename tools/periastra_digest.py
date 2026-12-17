@@ -463,7 +463,9 @@ def send_digest_to_owner(ops_dir: pathlib.Path, subject: str, report_md: str) ->
             smtp.send_message(msg)
         return {"sent": True, "mode": "gmail_smtp_self", "to": addr, "subject": subject.strip()}
     except Exception as exc:
-        return {"sent": False, "mode": "smtp_error", "to": addr, "error": str(exc)}
+        import periastra_notify
+
+        return {"sent": False, "mode": "smtp_error", "to": addr, "error": periastra_notify.redact_secrets(exc)[:200]}
 
 
 def main(argv: list[str] | None = None) -> int:
