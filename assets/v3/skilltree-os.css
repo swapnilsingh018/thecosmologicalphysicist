@@ -2022,3 +2022,231 @@
   .st-portrait-mat { max-width: 220px; }
   .st-clock-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* =====================================================================
+   Dynamic 7-Pillar Executive Workspaces (Minimalist Obsidian + Gold)
+   ===================================================================== */
+.st-exec-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.st-exec-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.st-timer-box {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--st-well);
+  border: 1px solid rgba(235, 181, 104, 0.25);
+  border-radius: 4px;
+  min-width: 220px;
+}
+.st-timer-clock {
+  font-family: var(--st-mono);
+  font-size: 1.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--st-gold);
+  font-variant-numeric: tabular-nums;
+}
+.st-timer-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: flex-end;
+}
+.st-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--st-line);
+}
+.st-inline-form input,
+.st-inline-form select {
+  padding: 6px 9px;
+  border-radius: 4px;
+  border: 1px solid var(--st-line-hi);
+  background: var(--st-well);
+  color: var(--st-ink);
+  font-family: var(--st-mono);
+  font-size: 0.74rem;
+  min-width: 0;
+}
+.st-inline-form input:focus,
+.st-inline-form select:focus {
+  outline: none;
+  border-color: var(--st-gold);
+}
+.st-plan-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.st-plan-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 10px;
+  background: var(--st-well);
+  border: 1px solid var(--st-line);
+  border-radius: 4px;
+  font-size: 0.78rem;
+}
+.st-plan-row.is-done {
+  opacity: 0.52;
+  text-decoration: line-through;
+}
+.st-plan-left {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  flex: 1;
+}
+.st-plan-time {
+  font-family: var(--st-mono);
+  font-size: 0.7rem;
+  color: var(--st-gold);
+  white-space: nowrap;
+}
+.st-plan-text {
+  color: var(--st-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.st-plan-sub {
+  font-family: var(--st-mono);
+  font-size: 0.67rem;
+  color: var(--st-ink3);
+}
+.st-study-row {
+  padding: 9px 11px;
+  background: var(--st-well);
+  border: 1px solid var(--st-line);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.st-study-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.78rem;
+}
+.st-study-bar {
+  height: 5px;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 99px;
+  overflow: hidden;
+}
+.st-study-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #b88332, #ebb568);
+  transition: width 0.2s ease;
+}
+.st-bot-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 10px;
+}
+.st-bot-card {
+  padding: 10px 12px;
+  background: var(--st-well);
+  border: 1px solid var(--st-line);
+  border-radius: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.st-bot-card.is-dedicated {
+  border-color: rgba(84, 186, 145, 0.45);
+}
+.st-bot-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--st-ink);
+}
+.st-bot-env {
+  font-family: var(--st-mono);
+  font-size: 0.65rem;
+  color: var(--st-gold);
+}
+.st-bot-desc {
+  font-size: 0.71rem;
+  color: var(--st-ink2);
+  line-height: 1.4;
+}
+.st-tier-box {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px;
+  background: var(--st-well);
+  border: 1px solid var(--st-line);
+  border-radius: 4px;
+  margin-bottom: 12px;
+}
+.st-tier-cell {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-family: var(--st-mono);
+  font-size: 0.71rem;
+  color: var(--st-ink2);
+}
+.st-tier-cell strong {
+  color: var(--st-gold);
+  font-size: 0.85rem;
+}
+.st-fit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.st-composer-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--st-mono);
+  font-size: 0.69rem;
+  color: var(--st-ink3);
+  margin-top: 6px;
+}
+.st-stage-chip {
+  padding: 3px 8px;
+  border-radius: 3px;
+  border: 1px solid var(--st-line-hi);
+  background: rgba(235, 181, 104, 0.08);
+  color: var(--st-gold);
+  font-family: var(--st-mono);
+  font-size: 0.65rem;
+  cursor: pointer;
+}
+.st-stage-chip:hover {
+  border-color: var(--st-gold);
+  background: rgba(235, 181, 104, 0.18);
+}
+@media (max-width: 900px) {
+  .st-exec-grid-2, .st-exec-grid-3, .st-tier-box { grid-template-columns: 1fr; }
+  .st-timer-box { align-items: flex-start; width: 100%; }
+}

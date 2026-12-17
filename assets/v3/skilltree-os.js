@@ -55,12 +55,18 @@
     let briefKindFilter = 'all';
     let briefEditMode = false;
     let oppSearchTerm = '';
+    let oppMinFit = 50;
+    let oppCatFilter = 'all';
+    let oppSortBy = 'fit';
     let selectedWfFile = 'knowledge/brand-voice.md';
     let allowNetwork = liveApi;
     const reviewedKeys = new Set();
     let rafId = null;
     let pillarMapRafId = null;
     let pollTimer = null;
+    let focusTimerId = null;
+    let focusSecondsLeft = 50 * 60;
+    let focusRunning = false;
     let ptrX = 0, ptrY = 0;
     let lastToastMsg = '';
     const NETWORK_AGENTS = new Set([
@@ -256,14 +262,14 @@
       const activeConns = (STATE.connections || []).filter(c => c.status === 'connected').length;
 
       const PILLAR_META = {
-        scientist: { code: 'CORE', title: 'The Scientist', sched: 'Deep Work' },
-        finance:   { code: 'PILLAR 01', title: 'Capital', sched: '08:15 · 21:30 CET' },
-        webip:     { code: 'PILLAR 02', title: 'Invention', sched: '07:17 · 16:23 CET' },
-        pipeline:  { code: 'PILLAR 03', title: 'Mandates', sched: '09:13 · 14:13 · 19:13 CET' },
-        marketing: { code: 'PILLAR 04', title: 'Influence', sched: 'Daily · Automated' },
-        brief:     { code: 'PILLAR 05', title: 'Origination', sched: '09:13 · 14:13 · 19:13 CET' },
-        map:       { code: 'PILLAR 06', title: 'Autonomy', sched: '24/7 Cloud' },
-        playbooks: { code: 'PLAYBOOKS', title: 'Specifications', sched: '48 Manuals' }
+        scientist: { code: '00 · CORE', title: 'The Scientist', sched: 'Schedule · Study · Focus' },
+        finance:   { code: '01 · PILLAR', title: 'Treasury', sched: '08:15 · 21:30 CET' },
+        webip:     { code: '02 · PILLAR', title: 'Laboratory', sched: '07:17 · 16:23 CET' },
+        pipeline:  { code: '03 · PILLAR', title: 'Mandates', sched: '09:13 · 14:13 · 19:13 CET' },
+        marketing: { code: '04 · PILLAR', title: 'Communications', sched: 'Daily · Automated' },
+        brief:     { code: '05 · PILLAR', title: 'Client Desk', sched: '09:13 · 14:13 · 19:13 CET' },
+        map:       { code: '06 · PILLAR', title: 'Operations', sched: '24/7 Cloud · 7 Bots' },
+        playbooks: { code: 'MANUALS', title: 'Playbooks', sched: '48 Specifications' }
       };
 
       const curPillar = PILLAR_META[activeTab] || null;
@@ -300,12 +306,12 @@
               <div class="st-pillar-nav-group">
                 <button type="button" class="st-back-btn" data-back-deck>← Map</button>
                 <button type="button" class="st-pnav-btn ${activeTab === 'scientist' ? 'is-active' : ''}" data-tab="scientist">The Scientist</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'finance' ? 'is-active' : ''}" data-tab="finance">Capital</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'webip' ? 'is-active' : ''}" data-tab="webip">Invention</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'finance' ? 'is-active' : ''}" data-tab="finance">Treasury</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'webip' ? 'is-active' : ''}" data-tab="webip">Laboratory</button>
                 <button type="button" class="st-pnav-btn ${activeTab === 'pipeline' ? 'is-active' : ''}" data-tab="pipeline">Mandates</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'marketing' ? 'is-active' : ''}" data-tab="marketing">Influence</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'brief' ? 'is-active' : ''}" data-tab="brief">Origination</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'map' ? 'is-active' : ''}" data-tab="map">Autonomy</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'marketing' ? 'is-active' : ''}" data-tab="marketing">Communications</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'brief' ? 'is-active' : ''}" data-tab="brief">Client Desk</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'map' ? 'is-active' : ''}" data-tab="map">Operations</button>
               </div>
               <span class="st-pillar-sched" data-subpillar-sched>${curPillar ? esc(curPillar.sched) : ''}</span>
             </nav>
@@ -321,7 +327,7 @@
             </div>
 
             ${liveApi ? `
-              <div class="st-live-bar">
+              <div class="st-live-bar" data-live-bar ${activeTab === 'pillars' ? 'hidden' : ''}>
                 <div class="st-live-actions">
                   <button type="button" class="st-sm-btn is-primary" data-live-daily-refresh title="Prune reviewed/deleted/stale leads, discover fresh opportunities & verify MX emails">Daily Refresh</button>
                   <button type="button" class="st-sm-btn" data-live-six-agents title="Run the 6 real multi-step LangGraph tool-calling agents (Lead Hunter, Teardown/Proof, SOW+Critic, Inbox Closer, Authority, CFO)">Run 6 Real Agents</button>
@@ -372,6 +378,7 @@
             </div>
 
             <div class="st-view" data-view="map" ${activeTab !== 'map' ? 'hidden' : ''}>
+              <div data-ops-telemetry></div>
               <section class="st-panel">
                 <div class="st-panel-head">
                   <h3 class="st-panel-title">Inputs &amp; Connected Surfaces</h3>
@@ -829,6 +836,8 @@
         if (navBar) navBar.hidden = name === 'pillars';
         const fStrip = q('[data-st-filters]');
         if (fStrip) fStrip.hidden = name !== 'map';
+        const lBar = q('[data-live-bar]');
+        if (lBar) lBar.hidden = name === 'pillars';
         const schedEl = q('[data-subpillar-sched]');
         const meta = PILLAR_META[name] || null;
         if (schedEl) schedEl.textContent = meta ? meta.sched : '';
@@ -841,6 +850,7 @@
         if (name === 'playbooks') renderPlaybooksView(q('[data-pb-search]').value);
         if (name === 'finance') renderFinanceView();
         if (name === 'map') {
+          renderOpsTelemetry();
           renderArchitecture();
         }
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -848,6 +858,13 @@
 
       const backDeckBtn = q('[data-back-deck]');
       if (backDeckBtn) backDeckBtn.onclick = () => switchTab('pillars');
+      root.querySelectorAll('[data-tab]').forEach(btn => {
+        btn.onclick = () => switchTab(btn.dataset.tab);
+      });
+      const jumpBriefBtn = q('[data-jump-brief]');
+      if (jumpBriefBtn) jumpBriefBtn.onclick = () => switchTab('brief');
+      const lockBtn = q('[data-st-lock]');
+      if (lockBtn && onLock) lockBtn.onclick = onLock;
 
       function renderPillarsDeck() {
         const host = q('[data-pillars-root]');
@@ -858,13 +875,13 @@
         const qPosts = Number(sb.posts_queued || brandPosts.length || 0);
 
         const CLOCK_SLOTS = [
-          ['07:17 CET', 'Invention · Research', 'webip'],
-          ['08:15 CET', 'Capital · Pulse', 'finance'],
-          ['09:13 CET', 'Origination · Wave 1', 'brief'],
+          ['07:17 CET', 'Laboratory · Research', 'webip'],
+          ['08:15 CET', 'Treasury · Pulse', 'finance'],
+          ['09:13 CET', 'Client Desk · Wave 1', 'brief'],
           ['14:13 CET', 'Mandates · Wave 2', 'pipeline'],
-          ['16:23 CET', 'Invention · R&D', 'webip'],
-          ['19:13 CET', 'Origination · Wave 3', 'brief'],
-          ['21:30 CET', 'Capital · Close', 'finance']
+          ['16:23 CET', 'Laboratory · R&D', 'webip'],
+          ['19:13 CET', 'Client Desk · Wave 3', 'brief'],
+          ['21:30 CET', 'Treasury · Close', 'finance']
         ];
 
         host.innerHTML = `
@@ -876,12 +893,12 @@
               <div class="st-map-legend" data-map-filter-bar>
                 <button type="button" class="st-map-pill is-active" data-map-filter="all">Overview</button>
                 <button type="button" class="st-map-pill" data-map-filter="scientist">The Scientist</button>
-                <button type="button" class="st-map-pill" data-map-filter="finance">Capital</button>
-                <button type="button" class="st-map-pill" data-map-filter="webip">Invention</button>
+                <button type="button" class="st-map-pill" data-map-filter="finance">Treasury</button>
+                <button type="button" class="st-map-pill" data-map-filter="webip">Laboratory</button>
                 <button type="button" class="st-map-pill" data-map-filter="pipeline">Mandates</button>
-                <button type="button" class="st-map-pill" data-map-filter="marketing">Influence</button>
-                <button type="button" class="st-map-pill" data-map-filter="brief">Origination</button>
-                <button type="button" class="st-map-pill" data-map-filter="map">Autonomy</button>
+                <button type="button" class="st-map-pill" data-map-filter="marketing">Communications</button>
+                <button type="button" class="st-map-pill" data-map-filter="brief">Client Desk</button>
+                <button type="button" class="st-map-pill" data-map-filter="map">Operations</button>
               </div>
             </div>
             <div class="st-map-canvas-wrap">
@@ -890,7 +907,7 @@
             <div class="st-map-readout" data-map-readout>
               <div class="st-map-readout-copy">
                 <span class="st-map-readout-title" data-mr-title>The Scientist</span>
-                <span class="st-map-readout-kpi" data-mr-kpi>Cosmology · Multiphysics · Scientific AI · Derivations</span>
+                <span class="st-map-readout-kpi" data-mr-kpi>Meetings · Time-Blocks · Study Syllabus · Deep Focus</span>
               </div>
               <button type="button" class="st-map-readout-cta" data-mr-cta data-open-pillar="scientist">Enter The Scientist →</button>
             </div>
@@ -956,41 +973,42 @@
         const CORE = {
           id: 'scientist', tab: 'scientist', tier: 0, x: cx, y: cy, r: 66,
           label: 'The Scientist',
-          kpi: 'Cosmology · Multiphysics · Scientific AI · Derivations',
+          kpi: 'Meetings · Time-Blocks · Study Syllabus · Deep Focus',
           cta: 'Enter The Scientist →',
           sats: [
-            ['Cosmology', -108, -196],
-            ['Multiphysics', 108, -196],
-            ['Scientific AI', -116, 206],
+            ['Meetings', -108, -196],
+            ['Schedule', 108, -196],
+            ['Syllabus', -116, 206],
             ['Derivations', 116, 206]
           ],
           curAlpha: 1, curScale: 1, bloom: 0
         };
 
+        const dpNow = (fin && fin.daily_pulse) || {};
         const HUB_SPECS = [
           {
             id: 'finance', tab: 'finance',
-            label: 'Capital',
-            kpi: `$${cashUsd.toLocaleString()} realized · $${base90Usd.toLocaleString()} 90d base · €${backlogEur.toLocaleString()} backlog`,
-            cta: 'Enter Capital →',
+            label: 'Treasury',
+            kpi: `$${cashUsd.toLocaleString()} realized · Today +$${Math.round(dpNow.today_delta_usd || 0).toLocaleString()} · $${base90Usd.toLocaleString()} 90d base`,
+            cta: 'Enter Treasury →',
             x: cx - 320, y: cy - 178,
             sats: [
               ['Ledger', -154, -56],
-              ['Yield', -74, -104],
-              ['Tax Vault', -168, 22],
+              ['Cash Flow', -74, -104],
+              ['Tax Reserve', -168, 22],
               ['Forecast', 68, -96]
             ]
           },
           {
             id: 'webip', tab: 'webip',
-            label: 'Invention',
-            kpi: '41+ float64 solvers · 4 flagship studios · Daily verification',
-            cta: 'Enter Invention →',
+            label: 'Laboratory',
+            kpi: '41 float64 tools · 4 engines · Sprint board & IP ledger',
+            cta: 'Enter Laboratory →',
             x: cx + 320, y: cy - 178,
             sats: [
               ['Solvers', 154, -56],
               ['Kernels', 74, -104],
-              ['Research', 168, 22],
+              ['Benchmarks', 168, 22],
               ['Patents', -68, -96]
             ]
           },
@@ -1003,15 +1021,15 @@
             sats: [
               ['Contracts', -144, -52],
               ['Grants', -144, 52],
-              ['Ventures', -58, 96],
+              ['Retainers', -58, 96],
               ['Advisory', -58, -94]
             ]
           },
           {
             id: 'marketing', tab: 'marketing',
-            label: 'Influence',
-            kpi: `${qPosts} dispatches staged · Automated proof & citations`,
-            cta: 'Enter Influence →',
+            label: 'Communications',
+            kpi: `${qPosts} dispatches staged · Composer & citation tracker`,
+            cta: 'Enter Communications →',
             x: cx + 365, y: cy + 4,
             sats: [
               ['Dispatches', 144, -52],
@@ -1022,12 +1040,12 @@
           },
           {
             id: 'brief', tab: 'brief',
-            label: 'Origination',
-            kpi: `${approvals.length} packages staged · Direct discovery · Follow-up engine`,
-            cta: 'Enter Origination →',
+            label: 'Client Desk',
+            kpi: `${approvals.length} packages staged · Direct discovery · Day-4/9 follow-ups`,
+            cta: 'Enter Client Desk →',
             x: cx - 320, y: cy + 184,
             sats: [
-              ['Briefs', -154, 54],
+              ['Dossiers', -154, 54],
               ['Outreach', -74, 96],
               ['Follow-Ups', 68, 90],
               ['Pipeline', -168, -22]
@@ -1035,13 +1053,13 @@
           },
           {
             id: 'map', tab: 'map',
-            label: 'Autonomy',
-            kpi: `${activeAgents}/${totalAgents} active units · Multi-model mesh · 24/7 cloud`,
-            cta: 'Enter Autonomy →',
+            label: 'Operations',
+            kpi: `${activeAgents}/${totalAgents} units · 7 Telegram channels · 24/7 cloud`,
+            cta: 'Enter Operations →',
             x: cx + 320, y: cy + 184,
             sats: [
               ['Cloud Grid', 154, 54],
-              ['Agents', 74, 96],
+              ['Workflows', 74, 96],
               ['Model Mesh', -68, 90],
               ['Telemetry', 168, -22]
             ]
@@ -1663,105 +1681,368 @@
         drawPillarMap();
       }
 
+      function loadLocalStore(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          if (raw) return JSON.parse(raw);
+        } catch {}
+        return JSON.parse(JSON.stringify(fallback));
+      }
+      function saveLocalStore(key, val) {
+        try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
+      }
+
       function renderScientistView() {
         const host = q('[data-scientist-root]');
         if (!host) return;
-        const noteKey = 'periastra_pillar00_derivation_notebook_v1';
-        let savedNote = '';
-        try { savedNote = localStorage.getItem(noteKey) || ''; } catch {}
-        if (!savedNote) {
-          savedNote = '# Active Derivation & Calculation Notes\n- Cosmology: Redshift-binned H0 covariance diagnostics + Bianchi IX bounce dynamics\n- Multiphysics: 32-Hi HBM4 CHT adjoint topology + 18 K Kapitza thermal resistance\n- Scientific AI: 5-gate Physical IPT invariance bounds & split-conformal error certificates';
-        }
+        const planKey = 'periastra_scientist_planner_v2';
+        const defaultPlan = STATE.scientist_planner && (STATE.scientist_planner.time_blocks || STATE.scientist_planner.meetings)
+          ? STATE.scientist_planner
+          : {
+              meetings: [
+                { id: 'm-1', date: new Date().toISOString().slice(0, 10), time: '15:00', title: 'Technical scoping call', participant: 'Engineering lead', location: 'Video', done: false }
+              ],
+              time_blocks: [
+                { id: 'b-1', start: '08:30', end: '11:00', task: 'Deep theoretical derivation & PDE verification', category: 'Research', done: false },
+                { id: 'b-2', start: '11:15', end: '13:00', task: 'Numerical solver implementation & benchmark tests', category: 'Laboratory', done: false },
+                { id: 'b-3', start: '14:30', end: '16:30', task: 'Client deliverables & technical evaluations', category: 'Execution', done: false },
+                { id: 'b-4', start: '17:00', end: '18:30', task: 'Literature study & manuscript revision', category: 'Study', done: false }
+              ],
+              study_tracks: [
+                { id: 's-1', topic: 'Cosmological Perturbation Theory & Effective Field Theory', progress: 72, target: 'Weekly problem sets & derivation notes' },
+                { id: 's-2', topic: 'Discrete Adjoints & Conjugate Heat Transfer FVM', progress: 84, target: '3D sensitivity verification' },
+                { id: 's-3', topic: 'Conformal Uncertainty & Physics-Guided RLVR', progress: 68, target: 'Anti-gaming verifier benchmarks' }
+              ],
+              notes: '# Active Derivation & Calculation Notes\n- Cosmology: Redshift-binned H0 covariance diagnostics + Bianchi IX bounce dynamics\n- Multiphysics: 32-Hi HBM4 CHT adjoint topology + 18 K Kapitza thermal resistance\n- Scientific AI: 5-gate Physical IPT invariance bounds & split-conformal error certificates'
+            };
+        const planner = liveApi && STATE.scientist_planner ? JSON.parse(JSON.stringify(STATE.scientist_planner)) : loadLocalStore(planKey, defaultPlan);
+        planner.meetings = planner.meetings || [];
+        planner.time_blocks = planner.time_blocks || [];
+        planner.study_tracks = planner.study_tracks || [];
+
+        const persistPlanner = async (next) => {
+          saveLocalStore(planKey, next);
+          STATE.scientist_planner = next;
+          if (liveApi) {
+            try { await fetch('/api/scientist-planner', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) }); } catch {}
+          }
+          renderScientistView();
+        };
+
+        const fmtClock = sec => {
+          const m = Math.floor(sec / 60);
+          const s = sec % 60;
+          return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        };
+        const doneBlocks = planner.time_blocks.filter(b => b.done).length;
+        const pctBlocks = planner.time_blocks.length ? Math.round((doneBlocks / planner.time_blocks.length) * 100) : 0;
+
         host.innerHTML = `
-          <div class="st-panel" style="margin-bottom:18px">
-            <div class="st-sci-hero">
-              <div class="st-portrait-mat" style="max-width:168px">
-                <img src="assets/portrait-about.webp" alt="Swapnil Kumar Singh">
+          <div class="st-panel" style="margin-bottom:16px">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap">
+              <div style="display:flex;gap:18px;align-items:center;flex:1;min-width:280px">
+                <div class="st-portrait-mat" style="width:96px;flex-shrink:0">
+                  <img src="assets/portrait-about.webp" alt="Swapnil Kumar Singh">
+                </div>
+                <div style="flex:1;min-width:200px">
+                  <span class="st-pillar-code">00 · THE SCIENTIST · PERSONAL EXECUTIVE DESK</span>
+                  <h3 class="st-soul-title" style="margin:5px 0 6px">Swapnil Kumar Singh</h3>
+                  <p class="st-soul-lede" style="margin:0">Daily schedule, meeting planner, study syllabus, and deep-work execution kernel.</p>
+                </div>
               </div>
-              <div>
-                <span class="st-pillar-code">PRINCIPAL CORE · PHYSICS &amp; MULTIPHYSICS</span>
-                <h3 class="st-soul-title" style="margin:6px 0 8px">Swapnil Kumar Singh</h3>
-                <p class="st-soul-lede">Computational physicist and mechanical engineer working across early-universe cosmology, continuum multiphysics, and conservation-law scientific AI.</p>
-                <div class="st-track-links" style="margin-top:12px">
-                  <button type="button" class="st-sm-btn" data-sci-jump="webip">Invention &amp; R&amp;D →</button>
-                  <button type="button" class="st-sm-btn" data-sci-jump="finance">Capital →</button>
-                  <button type="button" class="st-sm-btn" data-sci-jump="map">Autonomy →</button>
+              <div class="st-timer-box" style="flex-shrink:0">
+                <span class="st-pillar-code">DEEP-WORK FOCUS TIMER</span>
+                <div class="st-timer-clock" data-focus-clock>${fmtClock(focusSecondsLeft)}</div>
+                <div class="st-timer-row">
+                  <button type="button" class="st-sm-btn" data-focus-set="25">25m</button>
+                  <button type="button" class="st-sm-btn" data-focus-set="50">50m</button>
+                  <button type="button" class="st-sm-btn" data-focus-set="90">90m</button>
+                  <button type="button" class="st-sm-btn is-primary" data-focus-toggle>${focusRunning ? 'Pause' : 'Start'}</button>
+                  <button type="button" class="st-sm-btn" data-focus-reset>Reset</button>
                 </div>
               </div>
             </div>
           </div>
 
-          <div class="st-editorial-grid-2" style="margin-bottom:18px">
-            <div class="st-track-card">
-              <div>
-                <span class="st-pillar-code">01 · COSMOLOGY &amp; GRAVITATION</span>
-                <h4 style="margin-top:6px">Early-Universe &amp; Relativistic Astrophysics</h4>
-                <p style="margin-top:6px">String and supergravity inflation, non-singular bounce &amp; PBH/SIGW spectra, redshift-running H₀ Bayesian inference, FRB lensing, and quantum-deformed phase-space gravity.</p>
+          <div class="st-exec-grid-2">
+            <section class="st-panel">
+              <div class="st-panel-head">
+                <h3 class="st-panel-title">Meeting Planner</h3>
+                <span class="st-panel-meta">${planner.meetings.filter(m => !m.done).length} upcoming · Telegram /meet</span>
               </div>
-            </div>
-            <div class="st-track-card">
-              <div>
-                <span class="st-pillar-code">02 · MULTIPHYSICS ENGINEERING</span>
-                <h4 style="margin-top:6px">CFD, Liquid Cooling, Cryogenics &amp; Aeroacoustics</h4>
-                <p style="margin-top:6px">Conjugate heat transfer twins, 18 K cryogenic TPMS manifolds, 32-Hi HBM4 thermal co-design, bio-inspired aeroacoustics, ammonia-hydrogen combustion, and FEM topology.</p>
+              <div class="st-plan-list">
+                ${planner.meetings.length ? planner.meetings.map((m, idx) => `
+                  <div class="st-plan-row ${m.done ? 'is-done' : ''}">
+                    <div class="st-plan-left">
+                      <input type="checkbox" data-mtg-toggle="${idx}" ${m.done ? 'checked' : ''} aria-label="Toggle meeting">
+                      <span class="st-plan-time">${esc(m.time || '--:--')}</span>
+                      <div style="min-width:0">
+                        <div class="st-plan-text">${esc(m.title)}</div>
+                        ${m.participant || m.date ? `<div class="st-plan-sub">${esc(m.date || '')}${m.participant ? ' · ' + esc(m.participant) : ''}</div>` : ''}
+                      </div>
+                    </div>
+                    <button type="button" class="st-sm-btn is-danger" data-mtg-del="${idx}" title="Remove">✕</button>
+                  </div>
+                `).join('') : '<div class="st-kpi-sub" style="padding:8px 0">No meetings scheduled.</div>'}
               </div>
-            </div>
-            <div class="st-track-card">
-              <div>
-                <span class="st-pillar-code">03 · SCIENTIFIC AI</span>
-                <h4 style="margin-top:6px">Conservation-Law Operators &amp; Verifiers</h4>
-                <p style="margin-top:6px">Hard finite-volume projection (Π_FVM), divergence-free MAC curl projectors, split-conformal OOD certificates, and anti-gaming 5-gate physics verifiers.</p>
+              <form class="st-inline-form" data-mtg-form>
+                <input name="time" type="text" placeholder="15:30" style="width:74px" required>
+                <input name="title" type="text" placeholder="Meeting title" style="flex:2;min-width:130px" required>
+                <input name="participant" type="text" placeholder="Participant" style="flex:1;min-width:100px">
+                <button type="submit" class="st-sm-btn is-primary">+ Add</button>
+              </form>
+            </section>
+
+            <section class="st-panel">
+              <div class="st-panel-head">
+                <h3 class="st-panel-title">Daily Time-Block Scheduler</h3>
+                <span class="st-panel-meta">${doneBlocks}/${planner.time_blocks.length} complete (${pctBlocks}%) · Telegram /block</span>
               </div>
-            </div>
-            <div class="st-track-card">
-              <div>
-                <span class="st-pillar-code">04 · DERIVATIONS</span>
-                <h4 style="margin-top:6px">Variational Mechanics &amp; Synthesis</h4>
-                <p style="margin-top:6px">Nonlinear PDE stability bounds, variational field equations, symmetry reductions, and first-principles analytical derivations.</p>
+              <div class="st-study-bar" style="margin-bottom:10px"><div class="st-study-fill" style="width:${pctBlocks}%"></div></div>
+              <div class="st-plan-list">
+                ${planner.time_blocks.map((b, idx) => `
+                  <div class="st-plan-row ${b.done ? 'is-done' : ''}">
+                    <div class="st-plan-left">
+                      <input type="checkbox" data-blk-toggle="${idx}" ${b.done ? 'checked' : ''} aria-label="Toggle block">
+                      <span class="st-plan-time">${esc(b.start)}–${esc(b.end)}</span>
+                      <div style="min-width:0">
+                        <div class="st-plan-text">${esc(b.task)}</div>
+                        <div class="st-plan-sub">${esc(b.category || 'Deep Work')}</div>
+                      </div>
+                    </div>
+                    <button type="button" class="st-sm-btn is-danger" data-blk-del="${idx}" title="Remove">✕</button>
+                  </div>
+                `).join('')}
               </div>
-            </div>
+              <form class="st-inline-form" data-blk-form>
+                <input name="start" type="text" placeholder="09:00" style="width:66px" required>
+                <input name="end" type="text" placeholder="11:00" style="width:66px" required>
+                <input name="task" type="text" placeholder="Assign task to block" style="flex:2;min-width:130px" required>
+                <select name="category" style="width:108px">
+                  <option value="Research">Research</option>
+                  <option value="Laboratory">Laboratory</option>
+                  <option value="Execution">Execution</option>
+                  <option value="Study">Study</option>
+                </select>
+                <button type="submit" class="st-sm-btn is-primary">+ Block</button>
+              </form>
+            </section>
           </div>
 
-          <section class="st-panel">
-            <div class="st-panel-head">
-              <h3 class="st-panel-title">Private Derivation Scratchpad</h3>
-              <span class="st-panel-meta" data-sci-saved>Stored locally</span>
-            </div>
-            <textarea class="st-notebook-area" data-sci-notebook>${esc(savedNote)}</textarea>
-          </section>
+          <div class="st-exec-grid-2">
+            <section class="st-panel">
+              <div class="st-panel-head">
+                <h3 class="st-panel-title">Study &amp; Research Syllabus</h3>
+                <span class="st-panel-meta">${planner.study_tracks.length} active tracks · Telegram /study</span>
+              </div>
+              <div class="st-plan-list">
+                ${planner.study_tracks.map((s, idx) => `
+                  <div class="st-study-row">
+                    <div class="st-study-top">
+                      <strong>${esc(s.topic)}</strong>
+                      <span class="st-plan-time" data-study-pct="${idx}">${Number(s.progress || 0)}%</span>
+                    </div>
+                    <div class="st-study-bar"><div class="st-study-fill" style="width:${Math.min(100, Math.max(0, Number(s.progress || 0)))}%"></div></div>
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+                      <input type="range" min="0" max="100" step="2" value="${Number(s.progress || 0)}" data-study-range="${idx}" style="flex:1;accent-color:#ebb568">
+                      <button type="button" class="st-sm-btn is-danger" data-study-del="${idx}">✕</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+              <form class="st-inline-form" data-study-form>
+                <input name="topic" type="text" placeholder="New study track or textbook chapter" style="flex:2;min-width:160px" required>
+                <input name="progress" type="number" min="0" max="100" value="10" style="width:70px">
+                <button type="submit" class="st-sm-btn is-primary">+ Track</button>
+              </form>
+            </section>
+
+            <section class="st-panel">
+              <div class="st-panel-head">
+                <h3 class="st-panel-title">Private Derivation Scratchpad</h3>
+                <div style="display:flex;gap:8px;align-items:center">
+                  <span class="st-panel-meta" data-sci-saved>Auto-saved</span>
+                  <button type="button" class="st-sm-btn" data-sci-export>Export JSON</button>
+                </div>
+              </div>
+              <textarea class="st-notebook-area" style="min-height:240px" data-sci-notebook>${esc(planner.notes || '')}</textarea>
+            </section>
+          </div>
         `;
-        host.querySelectorAll('[data-sci-jump]').forEach(btn => {
-          btn.onclick = () => switchTab(btn.dataset.sciJump);
+
+        // Deep-work focus timer wiring
+        const clockEl = host.querySelector('[data-focus-clock]');
+        const toggleBtn = host.querySelector('[data-focus-toggle]');
+        host.querySelectorAll('[data-focus-set]').forEach(b => {
+          b.onclick = () => {
+            if (focusTimerId) { clearInterval(focusTimerId); focusTimerId = null; }
+            focusRunning = false;
+            focusSecondsLeft = Number(b.dataset.focusSet) * 60;
+            if (clockEl) clockEl.textContent = fmtClock(focusSecondsLeft);
+            if (toggleBtn) toggleBtn.textContent = 'Start';
+          };
         });
+        if (toggleBtn) {
+          toggleBtn.onclick = () => {
+            if (focusRunning) {
+              clearInterval(focusTimerId); focusTimerId = null; focusRunning = false;
+              toggleBtn.textContent = 'Start';
+            } else {
+              focusRunning = true; toggleBtn.textContent = 'Pause';
+              focusTimerId = setInterval(() => {
+                focusSecondsLeft = Math.max(0, focusSecondsLeft - 1);
+                const c = root.querySelector('[data-focus-clock]');
+                if (c) c.textContent = fmtClock(focusSecondsLeft);
+                if (focusSecondsLeft === 0) {
+                  clearInterval(focusTimerId); focusTimerId = null; focusRunning = false;
+                  const tb = root.querySelector('[data-focus-toggle]');
+                  if (tb) tb.textContent = 'Start';
+                }
+              }, 1000);
+            }
+          };
+        }
+        const resetBtn = host.querySelector('[data-focus-reset]');
+        if (resetBtn) {
+          resetBtn.onclick = () => {
+            if (focusTimerId) { clearInterval(focusTimerId); focusTimerId = null; }
+            focusRunning = false; focusSecondsLeft = 50 * 60;
+            if (clockEl) clockEl.textContent = fmtClock(focusSecondsLeft);
+            if (toggleBtn) toggleBtn.textContent = 'Start';
+          };
+        }
+
+        // Meeting planner events
+        host.querySelectorAll('[data-mtg-toggle]').forEach(cb => {
+          cb.onchange = () => { planner.meetings[Number(cb.dataset.mtgToggle)].done = cb.checked; persistPlanner(planner); };
+        });
+        host.querySelectorAll('[data-mtg-del]').forEach(btn => {
+          btn.onclick = () => { planner.meetings.splice(Number(btn.dataset.mtgDel), 1); persistPlanner(planner); };
+        });
+        const mtgForm = host.querySelector('[data-mtg-form]');
+        if (mtgForm) {
+          mtgForm.onsubmit = e => {
+            e.preventDefault();
+            const fd = new FormData(mtgForm);
+            planner.meetings.push({
+              id: 'm-' + Date.now(),
+              date: new Date().toISOString().slice(0, 10),
+              time: String(fd.get('time') || '').trim(),
+              title: String(fd.get('title') || '').trim(),
+              participant: String(fd.get('participant') || '').trim(),
+              location: 'Video',
+              done: false
+            });
+            persistPlanner(planner);
+          };
+        }
+
+        // Time-block events
+        host.querySelectorAll('[data-blk-toggle]').forEach(cb => {
+          cb.onchange = () => { planner.time_blocks[Number(cb.dataset.blkToggle)].done = cb.checked; persistPlanner(planner); };
+        });
+        host.querySelectorAll('[data-blk-del]').forEach(btn => {
+          btn.onclick = () => { planner.time_blocks.splice(Number(btn.dataset.blkDel), 1); persistPlanner(planner); };
+        });
+        const blkForm = host.querySelector('[data-blk-form]');
+        if (blkForm) {
+          blkForm.onsubmit = e => {
+            e.preventDefault();
+            const fd = new FormData(blkForm);
+            planner.time_blocks.push({
+              id: 'b-' + Date.now(),
+              start: String(fd.get('start') || '').trim(),
+              end: String(fd.get('end') || '').trim(),
+              task: String(fd.get('task') || '').trim(),
+              category: String(fd.get('category') || 'Research'),
+              done: false
+            });
+            persistPlanner(planner);
+          };
+        }
+
+        // Study syllabus events
+        host.querySelectorAll('[data-study-range]').forEach(rng => {
+          rng.onchange = () => {
+            planner.study_tracks[Number(rng.dataset.studyRange)].progress = Number(rng.value);
+            persistPlanner(planner);
+          };
+        });
+        host.querySelectorAll('[data-study-del]').forEach(btn => {
+          btn.onclick = () => { planner.study_tracks.splice(Number(btn.dataset.studyDel), 1); persistPlanner(planner); };
+        });
+        const studyForm = host.querySelector('[data-study-form]');
+        if (studyForm) {
+          studyForm.onsubmit = e => {
+            e.preventDefault();
+            const fd = new FormData(studyForm);
+            planner.study_tracks.push({
+              id: 's-' + Date.now(),
+              topic: String(fd.get('topic') || '').trim(),
+              progress: Math.max(0, Math.min(100, Number(fd.get('progress') || 0))),
+              target: 'Active research syllabus'
+            });
+            persistPlanner(planner);
+          };
+        }
+
+        // Scratchpad & export
         const nb = host.querySelector('[data-sci-notebook]');
         if (nb) {
+          let nbTimer = null;
           nb.addEventListener('input', () => {
-            try {
-              localStorage.setItem(noteKey, nb.value);
-              const s = host.querySelector('[data-sci-saved]');
-              if (s) s.textContent = 'Saved ' + new Date().toLocaleTimeString();
-            } catch {}
+            planner.notes = nb.value;
+            saveLocalStore(planKey, planner);
+            const s = host.querySelector('[data-sci-saved]');
+            if (s) s.textContent = 'Saved ' + new Date().toLocaleTimeString();
+            if (liveApi) {
+              clearTimeout(nbTimer);
+              nbTimer = setTimeout(() => {
+                fetch('/api/scientist-planner', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(planner) }).catch(() => {});
+              }, 700);
+            }
           });
+        }
+        const expBtn = host.querySelector('[data-sci-export]');
+        if (expBtn) {
+          expBtn.onclick = () => {
+            const blob = new Blob([JSON.stringify(planner, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url; a.download = `scientist-planner-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click(); URL.revokeObjectURL(url);
+          };
         }
       }
 
       function renderWebIpView() {
         const host = q('[data-webip-root]');
         if (!host) return;
-        const products = [
-          ['Liquid-Cooling Twin & STEP CAD', 'Thermal Infrastructure', '0 overheat hrs across 259 simulated facilities · 0.02% energy balance · 0/600 fuzz 5xx'],
-          ['Certified Hybrid Physics Neural Nets', 'Neural Surrogates', '7.60×10⁻¹⁵ 1st-law closure · 0/200 unsafe false clears vs 43/200 Soft-PINN'],
-          ['Anti-Gaming Physics Verifiers', 'RLVR Suite', '9 parametric physics envs · 0/190 red-team bypasses vs 60% naive grader'],
-          ['Conservation-Law Runtime', 'Verification Engine', '646 C++ FVM cases · 2.7×10⁻¹⁷ MAC divergence · −28.5% cryo OOD RMSE']
+        const sprintKey = 'periastra_lab_sprints_v1';
+        const ipKey = 'periastra_lab_ip_v1';
+        const stages = ['Backlog', 'Active', 'Verified', 'Shipped'];
+        const sprints = loadLocalStore(sprintKey, [
+          { id: 'rd-1', title: 'Universal Workbench Telemetry & SHA-256 Receipt Engine', track: '41 Tools', stage: 'Shipped' },
+          { id: 'rd-2', title: '32-Hi HBM4 Adjoint CHT & Cryogenic TPMS Manifold Benchmark', track: 'Thermal CHT', stage: 'Active' },
+          { id: 'rd-3', title: '5-Gate Physical IPT Anti-Gaming RLVR Grader v2', track: 'Scientific AI', stage: 'Verified' },
+          { id: 'rd-4', title: 'Bianchi IX Non-Singular Bounce & SIGW Spectrum Verification', track: 'Cosmology', stage: 'Backlog' }
+        ]);
+        const ipRows = loadLocalStore(ipKey, [
+          { asset: '5-Gate Physical IPT Grader', domain: 'Scientific AI', verification: 'Float64 Verified', track: 'Commercial License / Patent Track' },
+          { asset: 'Differentiable Π_FVM & MAC Curl Projector', domain: 'Certified Surrogates', verification: 'Float64 (10⁻¹⁷)', track: 'Core Runtime IP' },
+          { asset: '32-Hi HBM4 Adjoint CHT & Cryo-TPMS Manifold', domain: 'Thermal Hardware', verification: 'Watertight STEP + FVM', track: 'Hardware Validation Stage 1' },
+          { asset: 'Daily Float64 Preprint Verification Ledger', domain: 'Automated Research', verification: '07:17 CET Automated', track: 'Signed SHA-256 Telemetry' }
+        ]);
+        const receipts = STATE.physics_receipts || [];
+        const products = receipts.length ? receipts.map(r => [r.label, r.package, `${r.metric}${r.detail ? ' · ' + r.detail : ''}`]) : [
+          ['Liquid-Cooling Twin & STEP CAD', 'Thermal Infrastructure', '0 overheat hrs across 259 simulated facilities · 0.02% energy balance'],
+          ['Certified Hybrid Physics Neural Nets', 'Neural Surrogates', '7.60×10⁻¹⁵ 1st-law closure · 0/200 unsafe false clears'],
+          ['Anti-Gaming Physics Verifiers', 'RLVR Suite', '9 parametric physics envs · 0/190 red-team bypasses'],
+          ['Conservation-Law Runtime', 'Verification Engine', '646 C++ FVM cases · 2.7×10⁻¹⁷ MAC divergence']
         ];
-        const ipRows = [
-          ['5-Gate Physical IPT Grader', 'Scientific AI', 'Float64 Verified', 'Commercial License / Patent Track'],
-          ['Differentiable Π_FVM & MAC Curl Projector', 'Certified Surrogates', 'Float64 (10⁻¹⁷)', 'Core Runtime IP'],
-          ['32-Hi HBM4 Adjoint CHT & Cryo-TPMS Manifold', 'Thermal Hardware', 'Watertight STEP + FVM', 'Hardware Validation Stage 1'],
-          ['Daily Float64 Preprint Verification Ledger', 'Automated Research', '07:17 CET Automated', 'Signed SHA-256 Telemetry']
-        ];
+
         host.innerHTML = `
-          <div class="st-editorial-grid-2" style="margin-bottom:18px">
+          <div class="st-editorial-grid-2" style="margin-bottom:16px">
             ${products.map(([name, sub, spec]) => `
               <div class="st-track-card">
                 <div>
@@ -1773,76 +2054,195 @@
             `).join('')}
           </div>
 
-          <section class="st-panel" style="margin-bottom:18px">
+          <section class="st-panel" style="margin-bottom:16px">
             <div class="st-panel-head">
-              <h3 class="st-panel-title">Autonomous R&amp;D Cadence</h3>
-              <span class="st-panel-meta">7 Blocking Quality Shields · 41+ Float64 Solvers</span>
+              <h3 class="st-panel-title">Interactive R&amp;D Sprint Board</h3>
+              <span class="st-panel-meta">${sprints.filter(x => x.stage === 'Active').length} active · ${sprints.filter(x => x.stage === 'Shipped').length} shipped · Click stage pill to advance</span>
             </div>
-            <div class="st-editorial-grid-3">
-              <div class="st-track-card">
-                <div><span class="st-pillar-code">07:17 CET DAILY</span><h4 style="margin-top:5px">Preprint Verification</h4><p style="margin-top:5px">Selects fresh physics preprints, executes all 4 float64 engines, renders signed verification telemetry, and updates benchmark logs.</p></div>
-              </div>
-              <div class="st-track-card">
-                <div><span class="st-pillar-code">16:23 CET DAILY</span><h4 style="margin-top:5px">Autonomous R&amp;D Engineer</h4><p style="margin-top:5px">Builds and verifies backlog solvers and physics modules under browser visual checks and 7 blocking quality gates.</p></div>
-              </div>
-              <div class="st-track-card">
-                <div><span class="st-pillar-code">SUN 06:29 CET</span><h4 style="margin-top:5px">Weekly Index Sync</h4><p style="margin-top:5px">Synchronizes publication records, citation counts, and structural integrity across all 105 built pages.</p></div>
-              </div>
+            <div class="st-plan-list">
+              ${sprints.map((sp, idx) => `
+                <div class="st-plan-row">
+                  <div class="st-plan-left">
+                    <button type="button" class="st-stage-chip" data-sp-cycle="${idx}" title="Advance stage">${esc(sp.stage)}</button>
+                    <div style="min-width:0">
+                      <div class="st-plan-text">${esc(sp.title)}</div>
+                      <div class="st-plan-sub">${esc(sp.track)}</div>
+                    </div>
+                  </div>
+                  <button type="button" class="st-sm-btn is-danger" data-sp-del="${idx}">✕</button>
+                </div>
+              `).join('')}
             </div>
+            <form class="st-inline-form" data-sp-form>
+              <input name="title" type="text" placeholder="New solver, engine upgrade, or benchmark sprint" style="flex:2;min-width:180px" required>
+              <input name="track" type="text" placeholder="Domain (e.g. CFD, RLVR)" style="width:140px" required>
+              <button type="submit" class="st-sm-btn is-primary">+ Add Sprint</button>
+            </form>
           </section>
 
           <section class="st-panel">
             <div class="st-panel-head">
-              <h3 class="st-panel-title">R&amp;D &amp; Intellectual Property Ledger</h3>
-              <span class="st-panel-meta">4 Core Technical Assets</span>
+              <h3 class="st-panel-title">Patent &amp; Intellectual Property Disclosure Ledger</h3>
+              <span class="st-panel-meta">${ipRows.length} Core Technical Assets · 41 Live Float64 Solvers</span>
             </div>
             <div class="st-opp-table-wrap">
-              <table class="st-table">
+              <table class="st-opp-table">
                 <thead><tr><th>Technical Asset</th><th>Domain</th><th>Verification</th><th>Commercial / IP Track</th></tr></thead>
                 <tbody>
-                  ${ipRows.map(([a, d, v, t]) => `<tr><td><strong>${esc(a)}</strong></td><td>${esc(d)}</td><td class="st-mono">${esc(v)}</td><td>${esc(t)}</td></tr>`).join('')}
+                  ${ipRows.map(r => `<tr><td><strong>${esc(r.asset)}</strong></td><td>${esc(r.domain)}</td><td style="font-family:var(--st-mono)">${esc(r.verification)}</td><td>${esc(r.track)}</td></tr>`).join('')}
                 </tbody>
               </table>
             </div>
+            <form class="st-inline-form" data-ip-form>
+              <input name="asset" type="text" placeholder="Invention / method title" style="flex:2;min-width:160px" required>
+              <input name="domain" type="text" placeholder="Domain" style="flex:1;min-width:100px" required>
+              <input name="verification" type="text" placeholder="Verification status" style="flex:1;min-width:110px" required>
+              <input name="track" type="text" placeholder="IP / license track" style="flex:1;min-width:110px" required>
+              <button type="submit" class="st-sm-btn is-primary">+ Log IP</button>
+            </form>
           </section>
         `;
+
+        host.querySelectorAll('[data-sp-cycle]').forEach(btn => {
+          btn.onclick = () => {
+            const it = sprints[Number(btn.dataset.spCycle)];
+            it.stage = stages[(stages.indexOf(it.stage) + 1) % stages.length];
+            saveLocalStore(sprintKey, sprints);
+            renderWebIpView();
+          };
+        });
+        host.querySelectorAll('[data-sp-del]').forEach(btn => {
+          btn.onclick = () => { sprints.splice(Number(btn.dataset.spDel), 1); saveLocalStore(sprintKey, sprints); renderWebIpView(); };
+        });
+        const spForm = host.querySelector('[data-sp-form]');
+        if (spForm) {
+          spForm.onsubmit = e => {
+            e.preventDefault();
+            const fd = new FormData(spForm);
+            sprints.unshift({ id: 'rd-' + Date.now(), title: String(fd.get('title') || '').trim(), track: String(fd.get('track') || '').trim(), stage: 'Backlog' });
+            saveLocalStore(sprintKey, sprints);
+            renderWebIpView();
+          };
+        }
+        const ipForm = host.querySelector('[data-ip-form]');
+        if (ipForm) {
+          ipForm.onsubmit = e => {
+            e.preventDefault();
+            const fd = new FormData(ipForm);
+            ipRows.push({
+              asset: String(fd.get('asset') || '').trim(),
+              domain: String(fd.get('domain') || '').trim(),
+              verification: String(fd.get('verification') || '').trim(),
+              track: String(fd.get('track') || '').trim()
+            });
+            saveLocalStore(ipKey, ipRows);
+            renderWebIpView();
+          };
+        }
       }
 
       function renderMarketingView() {
         const host = q('[data-marketing-root]');
         if (!host) return;
         const brandItems = approvals.filter(a => a.table === 'brand_queue');
+        const customKey = 'periastra_comm_dispatches_v1';
+        const msKey = 'periastra_comm_manuscripts_v1';
+        const dStages = ['Draft', 'Ready', 'Published'];
+        const mStages = ['Drafting', 'Preprint', 'Under Review', 'Published'];
+        const customDispatches = loadLocalStore(customKey, []);
+        const manuscripts = loadLocalStore(msKey, [
+          { title: 'Anti-Gaming Physical Invariance Verifiers for Scientific RLVR', venue: 'Preprint / Technical Monograph', stage: 'Drafting' },
+          { title: 'Conservation-Projected Neural Surrogates for 32-Hi HBM4 Thermal Twins', venue: 'Multiphysics Technical Note', stage: 'Preprint' },
+          { title: 'Redshift-Binned H0 Covariance Diagnostics & Early-Universe Bounds', venue: 'Cosmology Research Paper', stage: 'Under Review' }
+        ]);
+
         host.innerHTML = `
-          <div class="st-editorial-grid-3" style="margin-bottom:18px">
-            <div class="st-track-card">
-              <div><span class="st-pillar-code">CHANNEL 01 · MONOGRAPHS</span><h4 style="margin-top:5px">Verification Notes &amp; Proofs</h4><p style="margin-top:5px">Automated float64 verification telemetry with reproducible receipts and structured citation metadata.</p></div>
-            </div>
-            <div class="st-track-card">
-              <div><span class="st-pillar-code">CHANNEL 02 · DISPATCHES</span><h4 style="margin-top:5px">Technical Brief Queue</h4><p style="margin-top:5px">Concise engineering dispatches generated directly from real solver runs — zero hype, peer-reviewed tone.</p></div>
-              <div class="st-track-links"><button type="button" class="st-sm-btn" data-mkt-open-brief>Open Origination Studio →</button></div>
-            </div>
-            <div class="st-track-card">
-              <div><span class="st-pillar-code">CHANNEL 03 · PRESS &amp; CITATIONS</span><h4 style="margin-top:5px">Research Indexing &amp; Releases</h4><p style="margin-top:5px">Weekly bibliographic telemetry and technical release notes compounding long-term scientific authority.</p></div>
-            </div>
+          <div class="st-exec-grid-2">
+            <section class="st-panel">
+              <div class="st-panel-head">
+                <h3 class="st-panel-title">Technical Dispatch Composer</h3>
+                <span class="st-panel-meta">Peer-reviewed tone · Zero hype</span>
+              </div>
+              <form data-comm-form style="display:flex;flex-direction:column;gap:8px">
+                <div style="display:flex;gap:8px">
+                  <input name="title" type="text" placeholder="Dispatch headline" style="flex:2;padding:7px 9px;border-radius:4px;border:1px solid var(--st-line-hi);background:var(--st-well);color:var(--st-ink);font-family:var(--st-mono);font-size:0.75rem" required>
+                  <select name="channel" style="width:128px;padding:7px 9px;border-radius:4px;border:1px solid var(--st-line-hi);background:var(--st-well);color:var(--st-ink);font-family:var(--st-mono);font-size:0.74rem">
+                    <option value="LinkedIn">LinkedIn</option>
+                    <option value="X / Thread">X / Thread</option>
+                    <option value="Monograph">Monograph</option>
+                  </select>
+                </div>
+                <textarea name="body" class="st-notebook-area" style="min-height:130px" data-comm-body placeholder="Draft concise technical findings anchored by measured residuals and governing equations..."></textarea>
+                <div class="st-composer-meta">
+                  <span data-comm-chars>0 chars · X: 0/280 · LinkedIn: 0/1300</span>
+                  <div style="display:flex;gap:7px">
+                    <button type="button" class="st-sm-btn" data-comm-copy-live>Copy</button>
+                    <button type="submit" class="st-sm-btn is-primary">Stage Dispatch</button>
+                  </div>
+                </div>
+              </form>
+            </section>
+
+            <section class="st-panel">
+              <div class="st-panel-head">
+                <h3 class="st-panel-title">Manuscript &amp; Citation Tracker</h3>
+                <span class="st-panel-meta">${manuscripts.length} active · Click stage pill to cycle</span>
+              </div>
+              <div class="st-plan-list">
+                ${manuscripts.map((m, idx) => `
+                  <div class="st-plan-row">
+                    <div class="st-plan-left">
+                      <button type="button" class="st-stage-chip" data-ms-cycle="${idx}">${esc(m.stage)}</button>
+                      <div style="min-width:0">
+                        <div class="st-plan-text">${esc(m.title)}</div>
+                        <div class="st-plan-sub">${esc(m.venue)}</div>
+                      </div>
+                    </div>
+                    <button type="button" class="st-sm-btn is-danger" data-ms-del="${idx}">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+              <form class="st-inline-form" data-ms-form>
+                <input name="title" type="text" placeholder="Manuscript or monograph title" style="flex:2;min-width:150px" required>
+                <input name="venue" type="text" placeholder="Journal / Preprint" style="flex:1;min-width:110px" required>
+                <button type="submit" class="st-sm-btn is-primary">+ Add</button>
+              </form>
+            </section>
           </div>
 
           <section class="st-panel">
             <div class="st-panel-head">
               <h3 class="st-panel-title">Staged Dispatches</h3>
-              <span class="st-panel-meta">${brandItems.length} staged</span>
+              <span class="st-panel-meta">${brandItems.length + customDispatches.length} staged</span>
             </div>
-            ${brandItems.length ? `
+            ${(brandItems.length || customDispatches.length) ? `
               <div class="st-editorial-grid-2">
+                ${customDispatches.map((cd, idx) => `
+                  <div class="st-track-card">
+                    <div>
+                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+                        <span class="st-pillar-code">${esc(cd.channel)} · LOCAL</span>
+                        <button type="button" class="st-stage-chip" data-cd-cycle="${idx}">${esc(cd.status || 'Draft')}</button>
+                      </div>
+                      <h4 style="margin-top:6px">${esc(cd.title)}</h4>
+                      <pre style="margin:10px 0 0;padding:10px;background:#08090b;border:1px solid rgba(245,242,236,0.08);border-radius:3px;font-family:var(--st-mono);font-size:0.72rem;white-space:pre-wrap;color:#b3aea4;max-height:170px;overflow:auto">${esc(cd.body)}</pre>
+                    </div>
+                    <div class="st-track-links">
+                      <button type="button" class="st-sm-btn is-primary" data-cd-copy="${idx}">Copy Text</button>
+                      <button type="button" class="st-sm-btn is-danger" data-cd-del="${idx}">Delete</button>
+                    </div>
+                  </div>
+                `).join('')}
                 ${brandItems.map((item, idx) => `
                   <div class="st-track-card">
                     <div>
                       <span class="st-pillar-code">DISPATCH #${idx + 1} · ${esc(item.meta || 'Technical Brief')}</span>
                       <h4 style="margin-top:6px">${esc(item.title)}</h4>
-                      <pre style="margin:10px 0 0;padding:10px;background:#08090b;border:1px solid rgba(245,242,236,0.08);border-radius:3px;font-family:var(--st-mono);font-size:0.72rem;white-space:pre-wrap;color:#b3aea4;max-height:190px;overflow:auto">${esc(extractPostCopy(item.body || ''))}</pre>
+                      <pre style="margin:10px 0 0;padding:10px;background:#08090b;border:1px solid rgba(245,242,236,0.08);border-radius:3px;font-family:var(--st-mono);font-size:0.72rem;white-space:pre-wrap;color:#b3aea4;max-height:170px;overflow:auto">${esc(extractPostCopy(item.draft_body || item.preview || item.body || ''))}</pre>
                     </div>
                     <div class="st-track-links">
                       <button type="button" class="st-sm-btn is-primary" data-mkt-copy="${idx}">Copy Text</button>
-                      <button type="button" class="st-sm-btn" data-mkt-edit="${idx}">Inspect in Studio →</button>
+                      <button type="button" class="st-sm-btn" data-mkt-edit="${idx}">Inspect in Client Desk →</button>
                     </div>
                   </div>
                 `).join('')}
@@ -1850,18 +2250,133 @@
             ` : '<p class="st-pillar-desc" style="padding:12px 0">Queue clear.</p>'}
           </section>
         `;
-        const openStudio = host.querySelector('[data-mkt-open-brief]');
-        if (openStudio) openStudio.onclick = () => { briefKindFilter = 'brand_queue'; switchTab('brief'); };
+
+        const cBody = host.querySelector('[data-comm-body]');
+        const cChars = host.querySelector('[data-comm-chars]');
+        if (cBody && cChars) {
+          cBody.oninput = () => {
+            const n = cBody.value.length;
+            cChars.textContent = `${n} chars · X: ${n}/280 · LinkedIn: ${n}/1300`;
+          };
+        }
+        const cCopy = host.querySelector('[data-comm-copy-live]');
+        if (cCopy && cBody) {
+          cCopy.onclick = async () => { try { await navigator.clipboard.writeText(cBody.value); cCopy.textContent = 'Copied ✓'; } catch {} };
+        }
+        const cForm = host.querySelector('[data-comm-form]');
+        if (cForm) {
+          cForm.onsubmit = e => {
+            e.preventDefault();
+            const fd = new FormData(cForm);
+            customDispatches.unshift({
+              title: String(fd.get('title') || '').trim(),
+              channel: String(fd.get('channel') || 'LinkedIn'),
+              body: String(fd.get('body') || '').trim(),
+              status: 'Draft'
+            });
+            saveLocalStore(customKey, customDispatches);
+            renderMarketingView();
+          };
+        }
+        host.querySelectorAll('[data-cd-cycle]').forEach(btn => {
+          btn.onclick = () => {
+            const it = customDispatches[Number(btn.dataset.cdCycle)];
+            it.status = dStages[(dStages.indexOf(it.status || 'Draft') + 1) % dStages.length];
+            saveLocalStore(customKey, customDispatches);
+            renderMarketingView();
+          };
+        });
+        host.querySelectorAll('[data-cd-copy]').forEach(btn => {
+          btn.onclick = async () => {
+            const it = customDispatches[Number(btn.dataset.cdCopy)];
+            if (it) try { await navigator.clipboard.writeText(it.body); btn.textContent = 'Copied ✓'; } catch {}
+          };
+        });
+        host.querySelectorAll('[data-cd-del]').forEach(btn => {
+          btn.onclick = () => { customDispatches.splice(Number(btn.dataset.cdDel), 1); saveLocalStore(customKey, customDispatches); renderMarketingView(); };
+        });
+        host.querySelectorAll('[data-ms-cycle]').forEach(btn => {
+          btn.onclick = () => {
+            const it = manuscripts[Number(btn.dataset.msCycle)];
+            it.stage = mStages[(mStages.indexOf(it.stage) + 1) % mStages.length];
+            saveLocalStore(msKey, manuscripts);
+            renderMarketingView();
+          };
+        });
+        host.querySelectorAll('[data-ms-del]').forEach(btn => {
+          btn.onclick = () => { manuscripts.splice(Number(btn.dataset.msDel), 1); saveLocalStore(msKey, manuscripts); renderMarketingView(); };
+        });
+        const msForm = host.querySelector('[data-ms-form]');
+        if (msForm) {
+          msForm.onsubmit = e => {
+            e.preventDefault();
+            const fd = new FormData(msForm);
+            manuscripts.push({ title: String(fd.get('title') || '').trim(), venue: String(fd.get('venue') || '').trim(), stage: 'Drafting' });
+            saveLocalStore(msKey, manuscripts);
+            renderMarketingView();
+          };
+        }
         host.querySelectorAll('[data-mkt-copy]').forEach(btn => {
           btn.onclick = async () => {
             const it = brandItems[Number(btn.dataset.mktCopy)];
             if (!it) return;
-            try { await navigator.clipboard.writeText(extractPostCopy(it.body || '')); btn.textContent = 'Copied ✓'; } catch {}
+            try { await navigator.clipboard.writeText(extractPostCopy(it.draft_body || it.preview || it.body || '')); btn.textContent = 'Copied ✓'; } catch {}
           };
         });
         host.querySelectorAll('[data-mkt-edit]').forEach(btn => {
           btn.onclick = () => { briefKindFilter = 'brand_queue'; switchTab('brief'); };
         });
+      }
+
+      function renderOpsTelemetry() {
+        const host = q('[data-ops-telemetry]');
+        if (!host) return;
+        const bots = (STATE.pillar_bots && STATE.pillar_bots.length) ? STATE.pillar_bots : [
+          { code: '00', name: 'The Scientist', env: 'TELEGRAM_BOT_SCIENTIST', purpose: 'Meeting planner, time-blocks & study syllabus', mode: 'master_relay', dedicated: false },
+          { code: '01', name: 'Treasury', env: 'TELEGRAM_BOT_TREASURY', purpose: 'Daily cash deltas, tier mix, expenses & tax reserve', mode: 'master_relay', dedicated: false },
+          { code: '02', name: 'Laboratory', env: 'TELEGRAM_BOT_LABORATORY', purpose: 'Daily R&D upgrades, solver verification & IP ledger', mode: 'master_relay', dedicated: false },
+          { code: '03', name: 'Mandates', env: 'TELEGRAM_BOT_MANDATES', purpose: 'Contract radar, grant deadlines & advisory roles', mode: 'master_relay', dedicated: false },
+          { code: '04', name: 'Communications', env: 'TELEGRAM_BOT_COMMUNICATIONS', purpose: 'Technical dispatches, monographs & citation syncs', mode: 'master_relay', dedicated: false },
+          { code: '05', name: 'Client Desk', env: 'TELEGRAM_BOT_CLIENT_DESK', purpose: 'Executive briefings, outreach dossiers & Day-4/9 follow-ups', mode: 'master_relay', dedicated: false },
+          { code: '06', name: 'Operations', env: 'TELEGRAM_BOT_OPERATIONS', purpose: 'Cloud heartbeats, LLM circuit breaker & 48-workflow status', mode: 'master_relay', dedicated: false }
+        ];
+        const hb = STATE.cloud_heartbeat || {};
+        const provHealth = hb.provider_health || {};
+        const provKeys = Object.keys(provHealth);
+        host.innerHTML = `
+          <section class="st-panel" style="margin-bottom:14px">
+            <div class="st-panel-head">
+              <h3 class="st-panel-title">7-Pillar Telegram Bot Routing Matrix</h3>
+              <span class="st-panel-meta">${bots.filter(b => b.dedicated).length} dedicated · ${bots.filter(b => !b.dedicated && b.mode === 'master_relay').length} master relay · Commands: /agenda /cash /paid /task /expense /meet /block /study</span>
+            </div>
+            <div class="st-bot-grid">
+              ${bots.map(b => `
+                <div class="st-bot-card ${b.dedicated ? 'is-dedicated' : ''}">
+                  <div class="st-bot-top">
+                    <span>${esc(b.code)} · ${esc(b.name)}</span>
+                    <span class="st-badge ${b.dedicated ? 'st-b-done' : 'st-b-active'}">${b.dedicated ? 'dedicated' : (b.mode === 'master_relay' ? 'relay active' : 'standby')}</span>
+                  </div>
+                  <div class="st-bot-env">${esc(b.env)}</div>
+                  <div class="st-bot-desc">${esc(b.purpose)}</div>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+          ${hb.completed_utc ? `
+            <section class="st-panel" style="margin-bottom:14px">
+              <div class="st-panel-head">
+                <h3 class="st-panel-title">Signed Cloud Heartbeat &amp; LLM Circuit Breaker</h3>
+                <span class="st-panel-meta">SHA-256: ${esc(hb.receipt_sha256 || 'n/a')} · ${esc(hb.completed_utc)}</span>
+              </div>
+              <div class="st-rev-strip" style="margin-bottom:0">
+                <div class="st-kpi"><span class="st-kpi-lbl">Last Cloud Wave</span><div class="st-kpi-val">${esc(hb.wave || 'auto')}</div><div class="st-kpi-sub">${hb.duration_s || 0}s runtime</div></div>
+                <div class="st-kpi"><span class="st-kpi-lbl">Agents Executed</span><div class="st-kpi-val">${hb.agents_run || 0}</div><div class="st-kpi-sub">${hb.total_tool_calls || 0} real tool calls</div></div>
+                <div class="st-kpi"><span class="st-kpi-lbl">Telegram Commands</span><div class="st-kpi-val">${hb.telegram_commands_processed || 0}</div><div class="st-kpi-sub">${(hb.delivered_channels || []).join(', ') || 'GitHub Summary'}</div></div>
+                <div class="st-kpi"><span class="st-kpi-lbl">Model Failover</span><div class="st-kpi-val">${provKeys.length ? provKeys.filter(k => !provHealth[k].open).length + '/' + provKeys.length : 'Ready'}</div><div class="st-kpi-sub">Circuit breakers healthy</div></div>
+              </div>
+            </section>
+          ` : ''}
+        `;
       }
       // Inputs + Dock
       q('[data-st-inputs]').innerHTML = STATE.connections.map(c => `
@@ -1980,7 +2495,7 @@
             if (!cbtn) return;
             const p = pkgs[Number(cbtn.dataset.copyCeoPkg)];
             if (p && p.ready_message) {
-              navigator.clipboard?.writeText(p.ready_message).then(() => showToast(`Copied ready-to-send pitch for ${p.org}`)).catch(() => {});
+              navigator.clipboard?.writeText(p.ready_message).then(() => setToast(`Copied ready-to-send pitch for ${p.org}`)).catch(() => {});
             }
           };
         }
@@ -1991,6 +2506,7 @@
         const matchChip = (item, chip) => {
           if (chip === 'all') return true;
           if (chip === 'has_email') return item.table === 'opportunities' && Boolean((item.contact_email || '').trim());
+          if (chip === 'followup') return item.table === 'opportunities' && (item.crm_stage === 'sent' || item.crm_stage === 'gmail_drafted');
           if (chip === 'opportunities') return item.table === 'opportunities';
           if (chip === 'brand_queue') return item.table === 'brand_queue';
           const cat = classifyQueueItem(item).id;
@@ -1999,6 +2515,7 @@
         const chipDefs = [
           ['all', 'All'],
           ['has_email', 'Has Email (MX✓)'],
+          ['followup', 'Follow-Up Due'],
           ['warm', 'Warm Replies'],
           ['freelance', 'Paid Freelance'],
           ['startup', 'Startup Roles'],
@@ -2446,27 +2963,91 @@
         }
 
         const needle = oppSearchTerm.trim().toLowerCase();
+        const classifyCat = o => {
+          const s = `${o.title || ''} ${o.source || ''} ${o.opportunity_kind || ''}`.toLowerCase();
+          if (s.includes('grant') || s.includes('horizon') || s.includes('erc') || s.includes('fellow')) return 'grants';
+          if (s.includes('advisor') || s.includes('consult') || s.includes('diligence')) return 'advisory';
+          if (s.includes('retainer') || s.includes('trainer') || s.includes('eval') || s.includes('rlvr')) return 'retainers';
+          return 'contracts';
+        };
         const opps = (STATE.opportunities || [])
           .filter(o => o.crm_stage !== 'archived' && o.status !== 'rejected')
+          .filter(o => Number(o.fit_score || 0) >= oppMinFit)
+          .filter(o => oppCatFilter === 'all' || classifyCat(o) === oppCatFilter)
           .filter(o => !needle || `${o.title} ${o.org} ${o.source} ${o.contact_name || ''} ${o.contact_email || ''} ${o.matched_domains}`.toLowerCase().includes(needle))
-          .sort((a, b) => (b.fit_score || 0) - (a.fit_score || 0));
+          .sort((a, b) => {
+            if (oppSortBy === 'value') return (b.est_value_eur || 0) - (a.est_value_eur || 0);
+            if (oppSortBy === 'stage') return String(a.crm_stage || '').localeCompare(String(b.crm_stage || ''));
+            return (b.fit_score || 0) - (a.fit_score || 0);
+          });
 
         const stages = ['signal', 'contact_found', 'gmail_drafted', 'sent', 'call_booked', 'proposal_sow', 'won', 'archived'];
+        const grantKey = 'periastra_mandates_grants_v1';
+        const gStages = ['Watching', 'Drafting', 'Submitted', 'Awarded'];
+        const grants = loadLocalStore(grantKey, [
+          { title: 'EU Horizon Deep-Tech / Scientific AI Consortium', deadline: 'Rolling 2027', funding: '€150k–€500k', stage: 'Watching' },
+          { title: 'Marie Skłodowska-Curie / Research Fellowship Track', deadline: 'Sep 2027', funding: '24 mo', stage: 'Watching' }
+        ]);
         if (oppsEl) {
+          const filterBar = `
+            <div class="st-fit-bar">
+              ${[['all', 'All'], ['contracts', 'Contracts'], ['grants', 'Grants'], ['retainers', 'Retainers'], ['advisory', 'Advisory']].map(([k, lbl]) => `
+                <button type="button" class="st-filter-btn ${oppCatFilter === k ? 'is-active' : ''}" data-opp-cat="${k}">${lbl}</button>
+              `).join('')}
+              <label style="display:inline-flex;align-items:center;gap:7px;font-family:var(--st-mono);font-size:0.71rem;color:var(--st-ink2);margin-left:auto">
+                Min Fit <strong style="color:var(--st-gold)">${oppMinFit}</strong>
+                <input type="range" min="40" max="95" step="5" value="${oppMinFit}" data-opp-fit style="width:92px;accent-color:#ebb568">
+              </label>
+              <select class="st-stage-sel" data-opp-sort aria-label="Sort opportunities">
+                <option value="fit" ${oppSortBy === 'fit' ? 'selected' : ''}>Sort: Fit Score</option>
+                <option value="value" ${oppSortBy === 'value' ? 'selected' : ''}>Sort: Est. Value</option>
+                <option value="stage" ${oppSortBy === 'stage' ? 'selected' : ''}>Sort: CRM Stage</option>
+              </select>
+            </div>
+          `;
           const revStrip = `
             <div class="st-rev-strip">
-              <div class="st-kpi"><span class="st-kpi-lbl">Real Weighted Pipe</span><div class="st-kpi-val">€${(sb.pipeline_eur || 0).toLocaleString()}</div><div class="st-kpi-sub">signed + sent only (${opps.length} open)</div></div>
+              <div class="st-kpi"><span class="st-kpi-lbl">Real Weighted Pipe</span><div class="st-kpi-val">€${(sb.pipeline_eur || 0).toLocaleString()}</div><div class="st-kpi-sub">signed + sent only (${opps.length} shown)</div></div>
               <div class="st-kpi"><span class="st-kpi-lbl">Confirmed Cash</span><div class="st-kpi-val" style="color:#54ba91">€${(sb.won_eur || 0).toLocaleString()}</div><div class="st-kpi-sub">$${Math.round(sb.confirmed_cash_usd || 0).toLocaleString()} verified paid</div></div>
-              <div class="st-kpi"><span class="st-kpi-lbl">90-Day Base Cash</span><div class="st-kpi-val">$${(sb.forecast_90d_base_usd || 0).toLocaleString()}</div><div class="st-kpi-sub">Bear $${(sb.forecast_90d_bear_usd || 0).toLocaleString()} if micro1 pauses</div></div>
+              <div class="st-kpi"><span class="st-kpi-lbl">90-Day Base Cash</span><div class="st-kpi-val">$${(sb.forecast_90d_base_usd || 0).toLocaleString()}</div><div class="st-kpi-sub">Bear $${(sb.forecast_90d_bear_usd || 0).toLocaleString()} conservative floor</div></div>
               <div class="st-kpi"><span class="st-kpi-lbl">Verified Contacts</span><div class="st-kpi-val">${sb.contacts_found_count || 0}</div><div class="st-kpi-sub">${sb.gmail_drafts_count || 0} Gmail drafts</div></div>
               <div class="st-kpi"><span class="st-kpi-lbl">Real LLM Calls</span><div class="st-kpi-val">${sb.llm_calls || 0}</div><div class="st-kpi-sub">${(STATE.llm && STATE.llm.active_llms || []).join(', ') || 'none'}</div></div>
               <div class="st-kpi"><span class="st-kpi-lbl">Logged Focus</span><div class="st-kpi-val">${sb.hours_week || 0}h</div><div class="st-kpi-sub">tracked this week</div></div>
             </div>
           `;
+          const grantPanel = `
+            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--st-line)">
+              <div class="st-panel-head" style="margin-bottom:8px">
+                <h4 class="st-panel-title" style="font-size:0.86rem">Grant &amp; Fellowship Tracker</h4>
+                <span class="st-panel-meta">${grants.length} tracked · Click stage pill to cycle</span>
+              </div>
+              <div class="st-plan-list">
+                ${grants.map((g, idx) => `
+                  <div class="st-plan-row">
+                    <div class="st-plan-left">
+                      <button type="button" class="st-stage-chip" data-gr-cycle="${idx}">${esc(g.stage)}</button>
+                      <span class="st-plan-time">${esc(g.deadline)}</span>
+                      <div style="min-width:0">
+                        <div class="st-plan-text">${esc(g.title)}</div>
+                        <div class="st-plan-sub">${esc(g.funding)}</div>
+                      </div>
+                    </div>
+                    <button type="button" class="st-sm-btn is-danger" data-gr-del="${idx}">✕</button>
+                  </div>
+                `).join('')}
+              </div>
+              <form class="st-inline-form" data-gr-form>
+                <input name="title" type="text" placeholder="Grant, fellowship, or RFP name" style="flex:2;min-width:160px" required>
+                <input name="deadline" type="text" placeholder="Deadline" style="width:110px" required>
+                <input name="funding" type="text" placeholder="Value / Duration" style="width:120px" required>
+                <button type="submit" class="st-sm-btn is-primary">+ Track Grant</button>
+              </form>
+            </div>
+          `;
           if (!opps.length) {
-            oppsEl.innerHTML = revStrip + '<div class="st-kpi-sub" style="padding:10px">No active contract or direct-engineer leads yet. Click Scan Live Free APIs Now to populate.</div>';
+            oppsEl.innerHTML = revStrip + filterBar + '<div class="st-kpi-sub" style="padding:10px">No opportunities match current filters. Lower Min Fit or switch category above.</div>' + grantPanel;
           } else {
-            oppsEl.innerHTML = revStrip + `
+            oppsEl.innerHTML = revStrip + filterBar + `
               <table class="st-opp-table">
                 <thead><tr><th>Fit</th><th>Lead &amp; Decision-Maker</th><th>Est. €</th><th>Stage</th><th>Proof</th><th>Action</th></tr></thead>
                 <tbody>
@@ -2496,34 +3077,60 @@
                   `).join('')}
                 </tbody>
               </table>
-            `;
-            oppsEl.querySelectorAll('[data-stage-id]').forEach(sel => {
-              sel.onchange = async () => {
-                try {
-                  await apiPost('/api/crm-update', { id: Number(sel.dataset.stageId), crm_stage: sel.value });
-                  setToast(`Updated deal #${sel.dataset.stageId} stage to ${sel.value}.`);
-                } catch (e) { setToast('Stage Update Error: ' + e.message); }
-              };
-            });
-            oppsEl.querySelectorAll('[data-open-opp]').forEach(btn => {
-              btn.onclick = () => {
-                const oid = Number(btn.dataset.openOpp);
-                briefKindFilter = 'all';
-                const idx = (STATE.pending_approvals || []).findIndex(x => x.table === 'opportunities' && x.id === oid);
-                selectedQueueIdx = idx >= 0 ? idx : 0;
-                switchTab('brief');
-              };
-            });
-            oppsEl.querySelectorAll('[data-del-opp]').forEach(btn => {
-              btn.onclick = async () => {
-                try {
-                  const oid = Number(btn.dataset.delOpp);
-                  await apiPost('/api/delete-opportunity', { id: oid, reason: 'deleted_from_crm' });
-                  setToast(`Deleted deal #${oid} permanently (muted from future daily refreshes).`);
-                } catch (e) { setToast('Delete Error: ' + e.message); }
-              };
-            });
+            ` + grantPanel;
           }
+          oppsEl.querySelectorAll('[data-opp-cat]').forEach(b => { b.onclick = () => { oppCatFilter = b.dataset.oppCat; renderPipelineView(); }; });
+          const fitSlider = oppsEl.querySelector('[data-opp-fit]');
+          if (fitSlider) fitSlider.onchange = () => { oppMinFit = Number(fitSlider.value); renderPipelineView(); };
+          const sortSel = oppsEl.querySelector('[data-opp-sort]');
+          if (sortSel) sortSel.onchange = () => { oppSortBy = sortSel.value; renderPipelineView(); };
+          oppsEl.querySelectorAll('[data-gr-cycle]').forEach(btn => {
+            btn.onclick = () => {
+              const it = grants[Number(btn.dataset.grCycle)];
+              it.stage = gStages[(gStages.indexOf(it.stage) + 1) % gStages.length];
+              saveLocalStore(grantKey, grants);
+              renderPipelineView();
+            };
+          });
+          oppsEl.querySelectorAll('[data-gr-del]').forEach(btn => {
+            btn.onclick = () => { grants.splice(Number(btn.dataset.grDel), 1); saveLocalStore(grantKey, grants); renderPipelineView(); };
+          });
+          const grForm = oppsEl.querySelector('[data-gr-form]');
+          if (grForm) {
+            grForm.onsubmit = e => {
+              e.preventDefault();
+              const fd = new FormData(grForm);
+              grants.push({ title: String(fd.get('title') || '').trim(), deadline: String(fd.get('deadline') || '').trim(), funding: String(fd.get('funding') || '').trim(), stage: 'Watching' });
+              saveLocalStore(grantKey, grants);
+              renderPipelineView();
+            };
+          }
+          oppsEl.querySelectorAll('[data-stage-id]').forEach(sel => {
+            sel.onchange = async () => {
+              try {
+                await apiPost('/api/crm-update', { id: Number(sel.dataset.stageId), crm_stage: sel.value });
+                setToast(`Updated deal #${sel.dataset.stageId} stage to ${sel.value}.`);
+              } catch (e) { setToast('Stage Update Error: ' + e.message); }
+            };
+          });
+          oppsEl.querySelectorAll('[data-open-opp]').forEach(btn => {
+            btn.onclick = () => {
+              const oid = Number(btn.dataset.openOpp);
+              briefKindFilter = 'all';
+              const idx = (STATE.pending_approvals || []).findIndex(x => x.table === 'opportunities' && x.id === oid);
+              selectedQueueIdx = idx >= 0 ? idx : 0;
+              switchTab('brief');
+            };
+          });
+          oppsEl.querySelectorAll('[data-del-opp]').forEach(btn => {
+            btn.onclick = async () => {
+              try {
+                const oid = Number(btn.dataset.delOpp);
+                await apiPost('/api/delete-opportunity', { id: oid, reason: 'deleted_from_crm' });
+                setToast(`Deleted deal #${oid} permanently (muted from future daily refreshes).`);
+              } catch (e) { setToast('Delete Error: ' + e.message); }
+            };
+          });
         }
 
         const scanBtn = q('[data-pipe-scan]');
@@ -3276,12 +3883,35 @@
         const fmtEur = v => '€' + Math.round(Number(v || 0)).toLocaleString();
 
         const bk = fin.buckets || {};
+        const dp = fin.daily_pulse || {};
+        const tierKey = 'periastra_treasury_tiermix_v1';
+        const tierCfg = loadLocalStore(tierKey, {
+          easy: Number(cfg.tier_easy_usd || 440),
+          med: Number(cfg.tier_medium_usd || 750),
+          hard: Number(cfg.tier_hard_usd || 1150),
+          tpw: Number(cfg.micro1_tasks_per_week || 2),
+          wMed: Math.round(Number(cfg.tier_mix_medium || 0.35) * 100),
+          wHard: Math.round(Number(cfg.tier_mix_hard || 0.20) * 100)
+        });
+        const wEasy = Math.max(0, 100 - tierCfg.wMed - tierCfg.wHard);
+        const blendedRate = Math.round((wEasy / 100) * tierCfg.easy + (tierCfg.wMed / 100) * tierCfg.med + (tierCfg.wHard / 100) * tierCfg.hard);
+        const weeklyDyn = Math.round(blendedRate * tierCfg.tpw);
+        const qtrDyn = Math.round(weeklyDyn * 13 * 0.7);
         container.innerHTML = `
+          <div class="st-rev-strip" style="margin-bottom:10px">
+            <div class="st-kpi"><span class="st-kpi-lbl">Today's Delta</span><div class="st-kpi-val" style="color:#54ba91">+${fmtUsd(dp.today_delta_usd || 0)}</div><div class="st-kpi-sub">Telegram /paid · /task · Gmail sync</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">7-Day Velocity</span><div class="st-kpi-val">${fmtUsd(dp.last_7d_usd || 0)}</div><div class="st-kpi-sub">Rolling 7-day realized receipts</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">MTD Realized</span><div class="st-kpi-val" style="color:#ebb568">${fmtUsd(dp.mtd_usd || bk.bucket_1_confirmed_cash_usd)}</div><div class="st-kpi-sub">Expenses MTD: ${fmtUsd(dp.expenses_mtd_usd || 0)}</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">Blended Task Rate</span><div class="st-kpi-val" data-tier-blended>${fmtUsd(blendedRate)}</div><div class="st-kpi-sub" data-tier-weekly>${fmtUsd(weeklyDyn)}/wk · 90d ~${fmtUsd(qtrDyn)}</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">Italy Tax Reserve</span><div class="st-kpi-val">${fmtEur(dp.italy_tax_vault_eur || 0)}</div><div class="st-kpi-sub">INPS + 5% Forfettario vault</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">Realized Hourly</span><div class="st-kpi-val">${dp.realized_hourly_usd ? '$' + Number(dp.realized_hourly_usd).toFixed(0) + '/h' : '—'}</div><div class="st-kpi-sub">Confirmed cash / logged hrs</div></div>
+          </div>
+
           <div class="st-rev-strip">
             <div class="st-kpi"><span class="st-kpi-lbl">1. Confirmed Cash</span><div class="st-kpi-val" style="color:#54ba91">${fmtUsd(bk.bucket_1_confirmed_cash_usd ?? s.dec_confirmed_usd)}</div><div class="st-kpi-sub">Top source: ${bk.single_platform_concentration_pct || 0}% concentration</div></div>
             <div class="st-kpi"><span class="st-kpi-lbl">2. Signed Backlog</span><div class="st-kpi-val">${fmtUsd(bk.bucket_2_signed_backlog_usd ?? s.signed_backlog_usd)}</div><div class="st-kpi-sub">Contracted milestones remaining</div></div>
             <div class="st-kpi"><span class="st-kpi-lbl">3. 90-Day Base Cash</span><div class="st-kpi-val" style="color:#ebb568">${fmtUsd(bk.forecast_90d_base_usd ?? s.forecast_90d_base_usd)}</div><div class="st-kpi-sub">Bear ${fmtUsd(bk.forecast_90d_bear_usd)} .. Bull ${fmtUsd(bk.forecast_90d_bull_usd)}</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">4. Sent Outbound Funnel</span><div class="st-kpi-val">${fmtUsd(bk.bucket_4_empirical_outbound_funnel_usd || 0)}</div><div class="st-kpi-sub">${bk.empirical_sent_count || 0} sent · unsent = $0 (${bk.hr_redirects_excluded || 0} HR/OOO cut)</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">4. Sent Outbound Funnel</span><div class="st-kpi-val">${fmtUsd(bk.bucket_4_empirical_outbound_funnel_usd || 0)}</div><div class="st-kpi-sub">${bk.empirical_sent_count || 0} sent · unsent = $0</div></div>
             <div class="st-kpi"><span class="st-kpi-lbl">Realistic Year-1 Net</span><div class="st-kpi-val">${fmtEur(s.yr1_net_eur)}</div><div class="st-kpi-sub">${fmtUsd(s.yr1_gross_usd)} gross · ${bk.platform_duty_cycle_pct || 65}% duty cycle</div></div>
             <div class="st-kpi"><span class="st-kpi-lbl">5-Yr Conservative P50</span><div class="st-kpi-val">${fmtUsd(s.five_yr_cum_net_p50_usd)}</div><div class="st-kpi-sub">P10 ${fmtUsd(s.five_yr_cum_net_p10_usd)} .. P90 ${fmtUsd(s.five_yr_cum_net_p90_usd)}</div></div>
           </div>
@@ -3289,19 +3919,42 @@
           <section class="st-panel" style="margin-bottom:14px">
             <div class="st-panel-head">
               <div>
-                <h3 class="st-panel-title">Live Quantitative Controls &amp; Florence Italy Forfettario Threshold (${s.forfettario_cap_pct || 0}% of €85,000)</h3>
-                <span class="st-panel-meta">Coupled dynamically to live Gmail payouts, Upwork/Singularity/micro1 projects, and CRM reply rate</span>
+                <h3 class="st-panel-title">Dynamic Task Tier-Mix Forecaster &amp; Italy Forfettario Guard (${s.forfettario_cap_pct || 0}% of €85,000)</h3>
+                <span class="st-panel-meta">Model Easy ($${tierCfg.easy}) / Medium ($${tierCfg.med}) / Hard ($${tierCfg.hard}) task upgrades live — works online &amp; offline</span>
               </div>
               <div style="display:flex;gap:7px;flex-wrap:wrap">
                 ${liveApi ? '<button type="button" class="st-sm-btn is-primary" data-fin-sync>Sync From Gmail</button>' : ''}
-                ${liveApi ? '<button type="button" class="st-sm-btn" data-fin-add-pay>+ Log Task / Payout</button>' : ''}
+                ${liveApi ? '<button type="button" class="st-sm-btn" data-fin-add-pay>+ Log Payout</button>' : ''}
+                ${liveApi ? '<button type="button" class="st-sm-btn" data-fin-add-exp>+ Log Expense</button>' : ''}
                 ${liveApi ? '<button type="button" class="st-sm-btn" data-fin-add-proj>+ Add Project</button>' : ''}
-                ${liveApi ? '<button type="button" class="st-sm-btn" data-fin-cfo>Ask Free LLM CFO</button>' : ''}
+                ${liveApi ? '<button type="button" class="st-sm-btn" data-fin-cfo>CFO Review</button>' : ''}
               </div>
             </div>
             <div class="st-gauge" style="margin-bottom:12px"><div class="st-gauge-fill" style="width:${Math.min(100, s.forfettario_cap_pct || 0)}%"></div></div>
+            <div class="st-tier-box">
+              <div class="st-tier-cell">
+                <span>Tasks / Week</span>
+                <strong data-tm-tpw-lbl>${tierCfg.tpw}</strong>
+                <input type="range" min="0.5" max="6" step="0.5" value="${tierCfg.tpw}" data-tm="tpw" style="accent-color:#ebb568">
+              </div>
+              <div class="st-tier-cell">
+                <span>Medium Share ($${tierCfg.med})</span>
+                <strong data-tm-med-lbl>${tierCfg.wMed}%</strong>
+                <input type="range" min="0" max="80" step="5" value="${tierCfg.wMed}" data-tm="wMed" style="accent-color:#ebb568">
+              </div>
+              <div class="st-tier-cell">
+                <span>Hard Share ($${tierCfg.hard})</span>
+                <strong data-tm-hard-lbl>${tierCfg.wHard}%</strong>
+                <input type="range" min="0" max="70" step="5" value="${tierCfg.wHard}" data-tm="wHard" style="accent-color:#ebb568">
+              </div>
+              <div class="st-tier-cell">
+                <span>Easy Share ($${tierCfg.easy})</span>
+                <strong data-tm-easy-lbl>${wEasy}%</strong>
+                <span style="color:#54ba91" data-tm-out>Blended: ${fmtUsd(blendedRate)} · ${fmtUsd(weeklyDyn)}/wk</span>
+              </div>
+            </div>
             <div class="st-fin-sliders">
-              <label class="st-fin-sl"><span>micro1 Tasks / Wk: <strong data-lbl-tpw>${cfg.micro1_tasks_per_week || 2}</strong> ($440 ea)</span><input type="range" min="0" max="5" step="0.5" value="${cfg.micro1_tasks_per_week || 2}" data-sl="micro1_tasks_per_week" ${liveApi ? '' : 'disabled'}></label>
+              <label class="st-fin-sl"><span>Evaluations / Wk: <strong data-lbl-tpw>${cfg.micro1_tasks_per_week || 2}</strong></span><input type="range" min="0" max="5" step="0.5" value="${cfg.micro1_tasks_per_week || 2}" data-sl="micro1_tasks_per_week" ${liveApi ? '' : 'disabled'}></label>
               <label class="st-fin-sl"><span>Weekly Billable Hrs: <strong data-lbl-hrs>${cfg.weekly_hours || 18}h</strong></span><input type="range" min="8" max="40" step="1" value="${cfg.weekly_hours || 18}" data-sl="weekly_hours" ${liveApi ? '' : 'disabled'}></label>
               <label class="st-fin-sl"><span>Skill &amp; Proof Growth: <strong data-lbl-sk>${Number(cfg.skill_growth_mult || 1.15).toFixed(2)}x</strong></span><input type="range" min="0.7" max="1.8" step="0.05" value="${cfg.skill_growth_mult || 1.15}" data-sl="skill_growth_mult" ${liveApi ? '' : 'disabled'}></label>
               <label class="st-fin-sl"><span>Reply-to-Close Rate: <strong data-lbl-cr>${Math.round((cfg.reply_conv_rate || 0.28) * 100)}%</strong></span><input type="range" min="0.10" max="0.55" step="0.02" value="${cfg.reply_conv_rate || 0.28}" data-sl="reply_conv_rate" ${liveApi ? '' : 'disabled'}></label>
@@ -3445,7 +4098,59 @@
         drawFiveYearFanChart(container.querySelector('[data-fin-c-5yr]'), fiveYr);
         drawTaxMixChart(container.querySelector('[data-fin-c-tax]'), tax, fin.revenue_mix || []);
 
+        // Interactive Tier-Mix Forecaster (live in browser even on encrypted os.html!)
+        container.querySelectorAll('[data-tm]').forEach(sl => {
+          sl.oninput = () => {
+            tierCfg[sl.dataset.tm] = Number(sl.value);
+            if (tierCfg.wMed + tierCfg.wHard > 100) {
+              if (sl.dataset.tm === 'wMed') tierCfg.wHard = Math.max(0, 100 - tierCfg.wMed);
+              else tierCfg.wMed = Math.max(0, 100 - tierCfg.wHard);
+            }
+            const we = Math.max(0, 100 - tierCfg.wMed - tierCfg.wHard);
+            const bl = Math.round((we / 100) * tierCfg.easy + (tierCfg.wMed / 100) * tierCfg.med + (tierCfg.wHard / 100) * tierCfg.hard);
+            const wk = Math.round(bl * tierCfg.tpw);
+            const q90 = Math.round(wk * 13 * 0.7);
+            saveLocalStore(tierKey, tierCfg);
+            const setTxt = (s2, t2) => { const el = container.querySelector(s2); if (el) el.textContent = t2; };
+            setTxt('[data-tm-tpw-lbl]', String(tierCfg.tpw));
+            setTxt('[data-tm-med-lbl]', `${tierCfg.wMed}%`);
+            setTxt('[data-tm-hard-lbl]', `${tierCfg.wHard}%`);
+            setTxt('[data-tm-easy-lbl]', `${we}%`);
+            setTxt('[data-tm-out]', `Blended: ${fmtUsd(bl)} · ${fmtUsd(wk)}/wk`);
+            setTxt('[data-tier-blended]', fmtUsd(bl));
+            setTxt('[data-tier-weekly]', `${fmtUsd(wk)}/wk · 90d ~${fmtUsd(q90)}`);
+          };
+          if (liveApi) {
+            sl.onchange = async () => {
+              const we = Math.max(0, 100 - tierCfg.wMed - tierCfg.wHard);
+              try {
+                await apiPost('/api/finance-settings', {
+                  micro1_tasks_per_week: tierCfg.tpw,
+                  tier_mix_easy: we / 100,
+                  tier_mix_medium: tierCfg.wMed / 100,
+                  tier_mix_hard: tierCfg.wHard / 100
+                });
+              } catch {}
+            };
+          }
+        });
+
         if (liveApi) {
+          const expBtn = container.querySelector('[data-fin-add-exp]');
+          if (expBtn) {
+            expBtn.onclick = () => openFormModal(
+              'Log Operating Expense',
+              `<label>Amount USD ($)<input name="amount_usd" type="number" step="0.5" value="25" required></label>
+               <label>Category<input name="category" value="Cloud Compute" required></label>
+               <label>Date<input name="date" type="date" value="${new Date().toISOString().slice(0, 10)}" required></label>
+               <label class="wide">Note<input name="notes" placeholder="e.g. GPU cluster, domain, API credits"></label>`,
+              'Save Expense',
+              async obj => {
+                const r = await apiPost('/api/finance-expense', obj);
+                if (r) setToast(`Logged -$${obj.amount_usd} expense (${obj.category}).`);
+              }
+            );
+          }
           container.querySelectorAll('[data-sl]').forEach(inp => {
             inp.onchange = async () => {
               try {
@@ -3573,6 +4278,7 @@
       q('[data-pb-search]').addEventListener('input', e => renderPlaybooksView(e.target.value));
 
       renderPillarsDeck();
+      renderOpsTelemetry();
       renderArchitecture();
       renderWorkflowList();
       if (activeTab === 'scientist') renderScientistView();
@@ -3595,7 +4301,7 @@
         if (modal && modal.classList.contains('open')) {
           modal.classList.remove('open');
         } else if (activeTab !== 'pillars') {
-          const deckBtn = root.querySelector('[data-tab="pillars"]');
+          const deckBtn = root.querySelector('[data-back-deck]');
           if (deckBtn) deckBtn.click();
         }
         return;

@@ -109,6 +109,7 @@ jobs:
       - name: Send Telegram status alert
         if: always()
         env:
+          TELEGRAM_BOT_LABORATORY: ${{ secrets.TELEGRAM_BOT_LABORATORY }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           JOB_STATUS: ${{ job.status }}
@@ -116,7 +117,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import html, json, os, pathlib, urllib.request
-          tok = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+          tok = os.environ.get("TELEGRAM_BOT_LABORATORY", "").strip() or os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
           cid = os.environ.get("TELEGRAM_CHAT_ID", "").strip()
           if not tok or not cid:
               raise SystemExit(0)

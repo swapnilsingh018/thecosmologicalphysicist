@@ -45,6 +45,12 @@ DEFAULT_SETTINGS: dict[str, Any] = {
     "weekly_hours": 18.0,
     "micro1_tasks_per_week": 2.0,
     "micro1_rate_usd": 440.0,
+    "tier_easy_usd": 440.0,
+    "tier_medium_usd": 750.0,
+    "tier_hard_usd": 1150.0,
+    "tier_mix_easy": 0.45,
+    "tier_mix_medium": 0.35,
+    "tier_mix_hard": 0.20,
     "platform_duty_cycle": 0.65,
     "skill_growth_mult": 1.05,
     "reply_conv_rate": 0.20,
@@ -468,8 +474,54 @@ def log_payout(ops_dir: pathlib.Path, data: dict[str, Any]) -> dict[str, Any]:
     return {"ok": True, "id": pid, "gross_usd": gross, "net_usd": net, "month_key": mkey}
 
 
+def load_expenses(ops_dir: pathlib.Path) -> list[dict[str, Any]]:
+    p = ops_dir / "finance" / "expenses.json"
+    if not p.exists():
+        return []
+    try:
+        raw = json.loads(p.read_text(encoding="utf-8"))
+        return raw if isinstance(raw, list) else []
+    except Exception:
+        return []
+
+
+def log_expense(
+    ops_dir: pathlib.Path,
+    amount_usd: float | dict[str, Any],
+    category: str = "ops",
+    description: str = "",
+) -> dict[str, Any]:
+    date_override = ""
+    if isinstance(amount_usd, dict):
+        payload = amount_usd
+        amount_usd = float(payload.get("amount_usd") or payload.get("amount") or 0.0)
+        category = str(payload.get("category") or category or "ops")
+        description = str(payload.get("description") or payload.get("notes") or description or "")
+        date_override = str(payload.get("date") or "").strip()[:10]
+    amt = round(float(amount_usd or 0.0), 2)
+    if amt <= 0:
+        raise ValueError("Positive expense amount is required")
+    items = load_expenses(ops_dir)
+    today = date_override or dt.date.today().isoformat()
+    cat_clean = str(category or "ops").strip()[:40]
+    entry = {
+        "id": len(items) + 1,
+        "date": today,
+        "month_key": today[:7],
+        "amount_usd": amt,
+        "category": cat_clean,
+        "description": str(description or cat_clean or "Expense").strip()[:160],
+        "created_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+    }
+    items.append(entry)
+    p = ops_dir / "finance" / "expenses.json"
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(items[-250:], indent=2) + "\n", encoding="utf-8")
+    return {"ok": True, "amount_usd": amt, "category": cat_clean, "entry": entry, "count": len(items)}
+
+
 def sync_finance_from_gmail(ops_dir: pathlib.Path, allow_network: bool = True) -> dict[str, Any]:
-    """Scan live Gmail (via connected plugin CLI when available) for new PayPal/Wise/Stripe payouts & Upwork/platform offers."""
+    """Scan live Gmail (via connected plugin CLI when available) for PayPal/Wise/Stripe/platform payout receipts."""
     seed_initial_real_projects(ops_dir)
     if not allow_network or not shutil.which("gmail"):
         return {"ok": True, "mode": "cached_ledger", "new_payouts": 0, "new_projects": 0}
@@ -478,9 +530,8 @@ def sync_finance_from_gmail(ops_dir: pathlib.Path, allow_network: bool = True) -
     new_payouts = 0
     new_projects = 0
 
-    # 1. Scan for new PayPal/Wise/Stripe received payments
     proc = subprocess.run(
-        ["gmail", "readonly", "search", "paypal OR wise OR stripe newer_than:45d", "--max", "15"],
+        ["gmail", "readonly", "search", "(paypal OR wise OR stripe OR mercor OR micro1 OR upwork OR deel OR opentrain) (payment OR payout OR paid OR ricevuto OR received OR invoice) newer_than:45d", "--max", "20"],
         text=True,
         encoding="utf-8",
         errors="replace",
@@ -491,7 +542,7 @@ def sync_finance_from_gmail(ops_dir: pathlib.Path, allow_network: bool = True) -
     if proc.returncode == 0 and proc.stdout:
         for ln in (proc.stdout or "").splitlines():
             low = ln.lower()
-            if not any(k in low for k in ("hai ricevuto denaro", "you received", "sent you a payment", "payout")):
+            if not any(k in low for k in ("hai ricevuto denaro", "you received", "sent you a payment", "payout", "payment of", "has been paid", "paying you", "task approved")):
                 continue
             msg_id = ln.split()[0].strip()
             if len(msg_id) < 10:
@@ -506,20 +557,28 @@ def sync_finance_from_gmail(ops_dir: pathlib.Path, allow_network: bool = True) -
                 continue
             raw_body = p_get.stdout or ""
             txt = " ".join(BeautifulSoup(raw_body, "lxml").get_text(" ").split()) if (HAS_BS4 and BeautifulSoup) else re.sub(r"<[^>]+>", " ", raw_body)
-            # Parse EUR or USD received amount
-            m_eur = re.search(r"(?:ricevuto|received|Importo ricevuto)\s+([0-9]+[.,][0-9]{2})\s*€", txt, re.IGNORECASE)
-            m_usd = re.search(r"(?:received|sent you)\s*\$([0-9,]+(?:\.[0-9]{2})?)", txt, re.IGNORECASE)
+            low_txt = txt.lower()
+            m_eur = re.search(r"(?:ricevuto|received|Importo ricevuto|payout of|payment of)\s+([0-9]+[.,][0-9]{2})\s*€", txt, re.IGNORECASE)
+            m_usd = re.search(r"(?:received|sent you|payout of|payment of|paying you|paid)\s*\$([0-9,]+(?:\.[0-9]{2})?)", txt, re.IGNORECASE)
             m_fee = re.search(r"(?:Tariffa|Fee)\s+([0-9]+[.,][0-9]{2})\s*€", txt, re.IGNORECASE)
+            slug = "direct-usd"
+            if "stilling" in low_txt or "keyser" in low_txt:
+                slug = "singularity-inc-cyclic"
+            elif "micro1" in low_txt:
+                slug = "micro1-physics-tasks"
+            elif "mercor" in low_txt:
+                slug = "mercor-payout"
+            elif "upwork" in low_txt:
+                slug = "upwork-idi051-margarita"
             if m_eur:
                 amt_eur = float(m_eur.group(1).replace(",", "."))
                 fee_eur = float(m_fee.group(1).replace(",", ".")) if m_fee else 0.0
-                slug = "singularity-inc-cyclic" if "stilling" in txt.lower() or "keyser" in txt.lower() else "direct-paypal"
                 log_payout(
                     ops_dir,
                     {
-                        "project_slug": slug,
+                        "project_slug": slug if slug != "direct-usd" else "direct-paypal",
                         "payout_date": dt.date.today().isoformat(),
-                        "description": f"Gmail PayPal Receipt ({msg_id[:8]})",
+                        "description": f"Gmail EUR Receipt ({slug} · {msg_id[:8]})",
                         "gross_usd": round(amt_eur / fx, 2),
                         "fee_usd": round(fee_eur / fx, 2),
                         "original_currency": "EUR",
@@ -534,9 +593,9 @@ def sync_finance_from_gmail(ops_dir: pathlib.Path, allow_network: bool = True) -
                 log_payout(
                     ops_dir,
                     {
-                        "project_slug": "direct-usd",
+                        "project_slug": slug,
                         "payout_date": dt.date.today().isoformat(),
-                        "description": f"Gmail USD Payment ({msg_id[:8]})",
+                        "description": f"Gmail USD Receipt ({slug} · {msg_id[:8]})",
                         "gross_usd": amt_usd,
                         "fee_usd": 0.0,
                         "original_currency": "USD",
@@ -951,17 +1010,51 @@ def build_finance_snapshot(ops_dir: pathlib.Path, overrides: dict[str, Any] | No
     micro_90d_bull = (10.0 * min(micro1_tpw, max(0.0, weekly_hrs / 4.5)) * micro1_rate * 0.90) if micro_proj else 0.0
     forecast_90d_bull_usd = round(max(forecast_90d_base_usd * 1.25, sing_rem_usd + micro_90d_bull + pending_proj_expected_usd * 1.5 + 3500.0), 2)
 
-    # Realized effective hourly rate (from ops/hours.json if hours logged)
+    # Realized effective hourly rate (supports dict {entries: [...]} and list schemas)
     realized_hourly_usd = None
     try:
         hrs_path = ops_dir / "hours.json"
         if hrs_path.exists():
-            h_entries = json.loads(hrs_path.read_text(encoding="utf-8"))
-            tot_h = sum(float(e.get("hours") or 0.0) for e in (h_entries if isinstance(h_entries, list) else []))
+            h_raw = json.loads(hrs_path.read_text(encoding="utf-8"))
+            h_entries = h_raw.get("entries", []) if isinstance(h_raw, dict) else (h_raw if isinstance(h_raw, list) else [])
+            tot_h = sum(float(e.get("hours") or 0.0) for e in h_entries if isinstance(e, dict))
             if tot_h >= 1.0:
                 realized_hourly_usd = round(total_confirmed_all_usd / tot_h, 2)
     except Exception:
         pass
+
+    today_iso = dt.date.today().isoformat()
+    week_ago_iso = (dt.date.today() - dt.timedelta(days=7)).isoformat()
+    cur_ym = today_iso[:7]
+    today_delta_usd = round(sum(float(p["gross_usd"]) for p in payouts if str(p.get("payout_date") or "") == today_iso), 2)
+    last_7d_usd = round(sum(float(p["gross_usd"]) for p in payouts if str(p.get("payout_date") or "") >= week_ago_iso), 2)
+    mtd_usd = round(sum(float(p["gross_usd"]) for p in payouts if str(p.get("month_key") or "") == cur_ym), 2)
+    expenses = load_expenses(ops_dir)
+    expenses_mtd_usd = round(sum(float(ex.get("amount_usd") or 0.0) for ex in expenses if str(ex.get("month_key") or "") == cur_ym), 2)
+    w_sum = max(0.01, float(cfg.get("tier_mix_easy", 0.45)) + float(cfg.get("tier_mix_medium", 0.35)) + float(cfg.get("tier_mix_hard", 0.20)))
+    dynamic_blended_task_usd = round(
+        (
+            float(cfg.get("tier_easy_usd", 440.0)) * float(cfg.get("tier_mix_easy", 0.45))
+            + float(cfg.get("tier_medium_usd", 750.0)) * float(cfg.get("tier_mix_medium", 0.35))
+            + float(cfg.get("tier_hard_usd", 1150.0)) * float(cfg.get("tier_mix_hard", 0.20))
+        )
+        / w_sum,
+        2,
+    )
+    italy_tax_now = compute_italy_net_tax(total_confirmed_all_usd * fx, 0.0, cfg)
+    daily_pulse = {
+        "as_of": today_iso,
+        "today_delta_usd": today_delta_usd,
+        "last_7d_usd": last_7d_usd,
+        "mtd_usd": mtd_usd,
+        "expenses_mtd_usd": expenses_mtd_usd,
+        "net_after_expenses_mtd_usd": round(mtd_usd - expenses_mtd_usd, 2),
+        "dynamic_blended_task_usd": dynamic_blended_task_usd,
+        "dynamic_weekly_potential_usd": round(dynamic_blended_task_usd * micro1_tpw, 2),
+        "italy_tax_vault_eur": italy_tax_now["total_tax_eur"],
+        "realized_hourly_usd": realized_hourly_usd,
+        "expenses": expenses[-20:],
+    }
 
     buckets = {
         "bucket_1_confirmed_cash_usd": total_confirmed_all_usd,
@@ -1026,6 +1119,7 @@ def build_finance_snapshot(ops_dir: pathlib.Path, overrides: dict[str, Any] | No
             "implied_y5_ev_usd": implied_y5_ev_usd,
             "monte_carlo_paths": n_paths,
         },
+        "daily_pulse": daily_pulse,
         "projects": projects,
         "payouts": payouts,
         "crm_pipeline": crm_pipeline_items,

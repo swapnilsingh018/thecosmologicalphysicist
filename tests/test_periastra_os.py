@@ -1422,6 +1422,64 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             hb = json.loads(hb_p.read_text("utf-8"))
             self.assertEqual(len(hb["receipt_sha256"]), 16)
 
+    def test_seven_pillar_bots_scientist_planner_and_daily_live_treasury(self):
+        import periastra_finance
+        import periastra_notify
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+
+            # 1. 7-Bot Pillar Routing Matrix
+            matrix = periastra_notify.get_pillar_bot_matrix(ops_dir)
+            self.assertEqual(len(matrix), 7)
+            self.assertEqual([m["code"] for m in matrix], ["00", "01", "02", "03", "04", "05", "06"])
+
+            # 2. Scientist Planner Telegram commands (/meet, /block, /study, /agenda)
+            act_m, rep_m = periastra_notify._execute_single_telegram_command(ops_dir, "/meet 16:00 HBM4 thermal review")
+            self.assertEqual(act_m, "meet")
+            self.assertIn("16:00", rep_m)
+
+            act_b, rep_b = periastra_notify._execute_single_telegram_command(ops_dir, "/block 09:00-11:30 Bianchi IX derivation")
+            self.assertEqual(act_b, "block")
+            self.assertIn("Bianchi IX", rep_b)
+
+            act_s, rep_s = periastra_notify._execute_single_telegram_command(ops_dir, "/study Cosmology 88")
+            self.assertEqual(act_s, "study")
+            self.assertIn("88%", rep_s)
+
+            act_a, rep_a = periastra_notify._execute_single_telegram_command(ops_dir, "/agenda")
+            self.assertEqual(act_a, "agenda")
+            self.assertIn("HBM4 thermal review", rep_a)
+
+            # 3. Daily-Live Treasury Telegram commands (/paid, /task, /expense, /cash)
+            act_p, rep_p = periastra_notify._execute_single_telegram_command(ops_dir, "/paid 12 Mercor bonus")
+            self.assertEqual(act_p, "paid")
+            self.assertIn("$12.00", rep_p)
+
+            act_t, rep_t = periastra_notify._execute_single_telegram_command(ops_dir, "/task hard 1")
+            self.assertEqual(act_t, "task")
+            self.assertIn("Hard", rep_t)
+
+            act_e, rep_e = periastra_notify._execute_single_telegram_command(ops_dir, "/expense 42 CloudGPU")
+            self.assertEqual(act_e, "expense")
+            self.assertIn("$42.00", rep_e)
+
+            fin = periastra_finance.build_finance_snapshot(ops_dir)
+            dp = fin["daily_pulse"]
+            self.assertGreaterEqual(dp["today_delta_usd"], 1162.0)
+            self.assertGreaterEqual(dp["expenses_mtd_usd"], 42.0)
+            self.assertGreater(dp["dynamic_blended_task_usd"], 500.0)
+
+            # 4. Live API endpoints (/api/scientist-planner & /api/finance-expense)
+            c1, r1 = periastra_os.dispatch_api_post(ops_dir, "/api/scientist-planner", {"notes": "Adjoint check verified"})
+            self.assertEqual(c1, 200)
+            self.assertEqual(r1["result"]["notes"], "Adjoint check verified")
+            c2, r2 = periastra_os.dispatch_api_post(ops_dir, "/api/finance-expense", {"amount_usd": 18, "category": "DNS", "notes": "Domain"})
+            self.assertEqual(c2, 200)
+            self.assertIn("scientist_planner", r2["state"])
+            self.assertIn("pillar_bots", r2["state"])
+
 
 if __name__ == "__main__":
     unittest.main()

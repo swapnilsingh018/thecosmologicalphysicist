@@ -387,6 +387,12 @@ def footer(prefix=""):
 def page(path, body, *, title, description, active=None, transparent=False, noindex=False, og_image=None, extra=""):
     prefix = "../" if "/" in path else ""
     kw = {"og_image": og_image} if og_image else {}
+    if path.startswith("workbench/"):
+        extra = (
+            extra
+            + f'\n  <link rel="stylesheet" href="{prefix}assets/v3/workbench-pro.css?v={v("assets/v3/workbench-pro.css")}">'
+            + f'\n  <script defer src="{prefix}assets/v3/workbench-pro.js?v={v("assets/v3/workbench-pro.js")}"></script>'
+        )
     out = head(title=title, description=description, path=path, prefix=prefix, noindex=noindex, extra=extra, **kw)
     out += header(active, prefix, transparent) + "\n  <main id=\"main\">" + body + "\n  </main>" + footer(prefix)
     (ROOT / path).parent.mkdir(parents=True, exist_ok=True)

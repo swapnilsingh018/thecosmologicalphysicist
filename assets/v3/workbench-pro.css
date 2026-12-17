@@ -1,0 +1,129 @@
+/* Periastra Workbench Precision Instrument Bar — Uniform with site.css v3 */
+.wbp-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  margin: 1rem 0 1.4rem;
+  padding: 10px 14px;
+  background: var(--surface, #111318);
+  border: 1px solid var(--rule, rgba(245, 242, 236, 0.095));
+  border-left: 2px solid var(--disk, #ebb568);
+  border-radius: 3px;
+}
+.wbp-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.wbp-lbl {
+  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.66rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3, #7d7870);
+  margin-right: 4px;
+}
+.wbp-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 2px;
+  border: 1px solid var(--rule-2, rgba(245, 242, 236, 0.16));
+  background: rgba(245, 242, 236, 0.025);
+  color: var(--ink-2, #b3aea4);
+  font-family: var(--sans, "Fira Sans", system-ui, sans-serif);
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background-color 0.15s ease;
+}
+.wbp-btn:hover {
+  border-color: rgba(235, 181, 104, 0.55);
+  color: var(--ink, #f5f2ec);
+  background: rgba(235, 181, 104, 0.09);
+}
+.wbp-btn.is-active,
+.wbp-btn.is-accent {
+  border-color: rgba(235, 181, 104, 0.6);
+  color: var(--ink, #f5f2ec);
+  background: rgba(235, 181, 104, 0.12);
+}
+.wbp-status {
+  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.68rem;
+  color: var(--disk, #ebb568);
+  min-height: 1em;
+}
+
+/* Minimalist Canvas Figure Toolbar (Expand + PNG Export, zero overlap) */
+.wbp-cv-host {
+  position: relative;
+}
+.wbp-cv-tools {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin: 6px 0 2px;
+  opacity: 0.72;
+  transition: opacity 0.18s ease;
+}
+.wbp-cv-host:hover .wbp-cv-tools,
+.wbp-cv-tools:focus-within {
+  opacity: 1;
+}
+.wbp-cv-btn {
+  padding: 3px 8px;
+  border-radius: 2px;
+  border: 1px solid rgba(245, 242, 236, 0.2);
+  background: rgba(8, 9, 11, 0.86);
+  color: #f5f2ec;
+  font-family: var(--mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: 0.64rem;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.wbp-cv-btn:hover {
+  border-color: #ebb568;
+  color: #ebb568;
+}
+
+/* Fullscreen Figure Lightbox */
+.wbp-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px;
+  background: rgba(5, 6, 8, 0.94);
+  backdrop-filter: blur(10px);
+}
+.wbp-modal[hidden] { display: none !important; }
+.wbp-modal-bar {
+  width: min(1240px, 100%);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.wbp-modal-title {
+  font-family: var(--display, "LM Roman", Georgia, serif);
+  font-size: 1.1rem;
+  color: #f5f2ec;
+}
+.wbp-modal-img {
+  max-width: min(1240px, 100%);
+  max-height: calc(100vh - 110px);
+  border: 1px solid rgba(235, 181, 104, 0.28);
+  border-radius: 3px;
+  background: #08090b;
+  object-fit: contain;
+}

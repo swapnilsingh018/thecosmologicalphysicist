@@ -933,10 +933,43 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
         "gmail_status": _safe_gmail_status(ops_dir),
         "autonomous_runs": _safe_autonomous_runs(ops_dir),
         "finance": fin_snap,
+        "scientist_planner": _safe_scientist_planner(ops_dir),
+        "pillar_bots": _safe_pillar_bots(ops_dir),
+        "cloud_heartbeat": _safe_cloud_heartbeat(ops_dir),
         "pending_approvals": pending_approvals,
         "agent_log": logs,
         "workflows": workflows_payload,
     }
+
+
+def _safe_scientist_planner(ops_dir: pathlib.Path) -> dict[str, Any]:
+    try:
+        import periastra_notify
+
+        return periastra_notify.load_scientist_planner(ops_dir)
+    except Exception:
+        return {"meetings": [], "time_blocks": [], "study_tracks": [], "notes": ""}
+
+
+def _safe_pillar_bots(ops_dir: pathlib.Path) -> list[dict[str, Any]]:
+    try:
+        import periastra_notify
+
+        return periastra_notify.get_pillar_bot_matrix(ops_dir)
+    except Exception:
+        return []
+
+
+def _safe_cloud_heartbeat(ops_dir: pathlib.Path) -> dict[str, Any]:
+    hb_p = ops_dir / "last_cloud_heartbeat.json"
+    if hb_p.exists():
+        try:
+            raw = json.loads(hb_p.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                return raw
+        except Exception:
+            pass
+    return {}
 
 
 def _safe_gmail_status(ops_dir: pathlib.Path) -> dict[str, Any]:
@@ -1379,6 +1412,25 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
             )
             build_dashboard(ops_dir)
             return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/finance-expense":
+            import periastra_finance
+
+            res = periastra_finance.log_expense(ops_dir, body)
+            append_agent_log(
+                ops_dir,
+                "forfettario-revenue-ledger",
+                "07-back-office-compliance",
+                f"Logged expense ${res.get('amount_usd', 0):,.2f} ({res.get('category', '')})",
+                status="done",
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/scientist-planner":
+            import periastra_notify
+
+            saved = periastra_notify.save_scientist_planner(ops_dir, body)
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": saved, "state": collect_os_state(ops_dir)}
         if path == "/api/finance-settings":
             import periastra_finance
 

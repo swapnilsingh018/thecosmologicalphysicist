@@ -116,9 +116,165 @@ def _markdown_to_telegram_html(md: str) -> str:
     return "\n".join(out_lines).strip()
 
 
-def send_telegram_dispatch(ops_dir: pathlib.Path, subject: str, body_md: str) -> dict[str, Any]:
+PILLAR_BOTS: list[dict[str, str]] = [
+    {
+        "id": "scientist",
+        "code": "00",
+        "name": "The Scientist",
+        "env": "TELEGRAM_BOT_SCIENTIST",
+        "purpose": "Meeting planner, daily time-blocks, study syllabus & deep-work alerts",
+    },
+    {
+        "id": "treasury",
+        "code": "01",
+        "name": "Treasury",
+        "env": "TELEGRAM_BOT_TREASURY",
+        "purpose": "Daily cash deltas, tiered task mix, expenses, payouts & tax reserve",
+    },
+    {
+        "id": "laboratory",
+        "code": "02",
+        "name": "Laboratory",
+        "env": "TELEGRAM_BOT_LABORATORY",
+        "purpose": "Daily R&D upgrades, solver verification, arXiv notes & IP ledger",
+    },
+    {
+        "id": "mandates",
+        "code": "03",
+        "name": "Mandates",
+        "env": "TELEGRAM_BOT_MANDATES",
+        "purpose": "Contract radar, grant deadlines, retainers & advisory opportunities",
+    },
+    {
+        "id": "communications",
+        "code": "04",
+        "name": "Communications",
+        "env": "TELEGRAM_BOT_COMMUNICATIONS",
+        "purpose": "Technical dispatches, monographs, citation syncs & publication queue",
+    },
+    {
+        "id": "client_desk",
+        "code": "05",
+        "name": "Client Desk",
+        "env": "TELEGRAM_BOT_CLIENT_DESK",
+        "purpose": "Executive briefings, outreach dossiers, warm replies & Day-4/9 follow-ups",
+    },
+    {
+        "id": "operations",
+        "code": "06",
+        "name": "Operations",
+        "env": "TELEGRAM_BOT_OPERATIONS",
+        "purpose": "Cloud heartbeats, LLM circuit breaker health & 48-workflow status",
+    },
+]
+
+DEFAULT_SCIENTIST_PLANNER: dict[str, Any] = {
+    "meetings": [
+        {
+            "id": "m-1",
+            "date": "",
+            "time": "15:00",
+            "title": "Technical scoping call",
+            "participant": "External engineering lead",
+            "location": "Video",
+            "done": False,
+        }
+    ],
+    "time_blocks": [
+        {"id": "b-1", "start": "08:30", "end": "11:00", "task": "Deep theoretical derivation & PDE verification", "category": "Research", "done": False},
+        {"id": "b-2", "start": "11:15", "end": "13:00", "task": "Numerical solver implementation & benchmark tests", "category": "Laboratory", "done": False},
+        {"id": "b-3", "start": "14:30", "end": "16:30", "task": "Client deliverables & technical evaluations", "category": "Execution", "done": False},
+        {"id": "b-4", "start": "17:00", "end": "18:30", "task": "Literature study & manuscript revision", "category": "Study", "done": False},
+    ],
+    "study_tracks": [
+        {"id": "s-1", "topic": "Cosmological Perturbation Theory & Effective Field Theory", "progress": 72, "target": "Weekly problem sets & derivation notes"},
+        {"id": "s-2", "topic": "Discrete Adjoints & Conjugate Heat Transfer FVM", "progress": 84, "target": "3D sensitivity verification"},
+        {"id": "s-3", "topic": "Conformal Uncertainty & Physics-Guided RLVR", "progress": 68, "target": "Anti-gaming verifier benchmarks"},
+    ],
+    "notes": "",
+}
+
+
+def load_scientist_planner(ops_dir: pathlib.Path) -> dict[str, Any]:
+    """Load Pillar 00 (The Scientist) meetings, daily time-blocks, study syllabus & notes."""
+    p = ops_dir / "scientist_planner.json"
+    if p.exists():
+        try:
+            raw = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(raw, dict):
+                merged = {
+                    "meetings": list(raw.get("meetings") or []),
+                    "time_blocks": list(raw.get("time_blocks") or []),
+                    "study_tracks": list(raw.get("study_tracks") or []),
+                    "notes": str(raw.get("notes") or ""),
+                    "updated_at": str(raw.get("updated_at") or ""),
+                }
+                return merged
+        except Exception:
+            pass
+    today = dt.date.today().isoformat()
+    base = json.loads(json.dumps(DEFAULT_SCIENTIST_PLANNER))
+    for m in base["meetings"]:
+        if not m.get("date"):
+            m["date"] = today
+    base["updated_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    return base
+
+
+def save_scientist_planner(ops_dir: pathlib.Path, data: dict[str, Any]) -> dict[str, Any]:
+    """Persist Pillar 00 (The Scientist) planner state into ops/scientist_planner.json."""
+    cur = load_scientist_planner(ops_dir)
+    out = {
+        "meetings": list(data["meetings"]) if isinstance(data.get("meetings"), list) else cur["meetings"],
+        "time_blocks": list(data["time_blocks"]) if isinstance(data.get("time_blocks"), list) else cur["time_blocks"],
+        "study_tracks": list(data["study_tracks"]) if isinstance(data.get("study_tracks"), list) else cur["study_tracks"],
+        "notes": str(data["notes"]) if "notes" in data else cur["notes"],
+        "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+    }
+    ops_dir.mkdir(parents=True, exist_ok=True)
+    (ops_dir / "scientist_planner.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return out
+
+
+def get_pillar_bot_matrix(ops_dir: pathlib.Path) -> list[dict[str, Any]]:
+    """Return routing status for all 7 pillar Telegram bots (never exposes secrets)."""
+    master_ok = bool(_env_or_secret(ops_dir, "TELEGRAM_BOT_TOKEN"))
+    chat_ok = bool(_env_or_secret(ops_dir, "TELEGRAM_CHAT_ID"))
+    rows: list[dict[str, Any]] = []
+    for spec in PILLAR_BOTS:
+        dedicated = bool(_env_or_secret(ops_dir, spec["env"]))
+        if not chat_ok:
+            mode = "unconfigured"
+        elif dedicated:
+            mode = "dedicated_bot"
+        elif master_ok:
+            mode = "master_relay"
+        else:
+            mode = "unconfigured"
+        rows.append(
+            {
+                "id": spec["id"],
+                "code": spec["code"],
+                "name": spec["name"],
+                "env": spec["env"],
+                "purpose": spec["purpose"],
+                "dedicated": dedicated,
+                "active": mode != "unconfigured",
+                "mode": mode,
+            }
+        )
+    return rows
+
+
+def send_telegram_dispatch(
+    ops_dir: pathlib.Path,
+    subject: str,
+    body_md: str,
+    *,
+    token_override: str = "",
+) -> dict[str, Any]:
     """Push clickable executive dispatch to your phone via Telegram Bot API (100% free)."""
-    token = _env_or_secret(ops_dir, "TELEGRAM_BOT_TOKEN")
+    token = token_override.strip() or _env_or_secret(ops_dir, "TELEGRAM_BOT_TOKEN")
     chat_id = _env_or_secret(ops_dir, "TELEGRAM_CHAT_ID")
     if not token or not chat_id:
         return {"ok": False, "channel": "telegram", "mode": "unconfigured"}
@@ -162,6 +318,29 @@ def send_telegram_dispatch(ops_dir: pathlib.Path, subject: str, body_md: str) ->
                 pass
             return {"ok": False, "channel": "telegram", "error": str(exc)[:200], "sent_chunks": len(sent_ids)}
     return {"ok": len(sent_ids) > 0, "channel": "telegram", "mode": "sent", "chunks": len(sent_ids), "message_ids": sent_ids}
+
+
+def send_pillar_telegram(
+    ops_dir: pathlib.Path,
+    pillar_id: str,
+    subject: str,
+    body_md: str,
+) -> dict[str, Any]:
+    """Route a Telegram alert through a pillar's dedicated bot (or master relay with clean pillar tag)."""
+    spec = next((b for b in PILLAR_BOTS if b["id"] == pillar_id), None)
+    if not spec:
+        return send_telegram_dispatch(ops_dir, subject, body_md)
+    dedicated_tok = _env_or_secret(ops_dir, spec["env"])
+    if dedicated_tok:
+        res = send_telegram_dispatch(ops_dir, subject, body_md, token_override=dedicated_tok)
+        res["pillar"] = pillar_id
+        res["bot_mode"] = "dedicated_bot"
+        return res
+    tagged_subject = f"[{spec['code']} · {spec['name']}] {subject}"
+    res = send_telegram_dispatch(ops_dir, tagged_subject, body_md)
+    res["pillar"] = pillar_id
+    res["bot_mode"] = "master_relay"
+    return res
 
 
 def send_resend_email(ops_dir: pathlib.Path, subject: str, body_md: str) -> dict[str, Any]:
@@ -366,19 +545,175 @@ def _execute_single_telegram_command(ops_dir: pathlib.Path, raw_text: str) -> tu
         return (
             "help",
             (
-                "<b>Periastra Cloud Command Center</b>\n"
-                "• <code>/status</code> or <code>/cash</code> — Live 4-bucket cash &amp; 20h/wk visa cap\n"
-                "• <code>/sent 139</code> — Mark deal #139 sent &amp; schedule Day-4 / Day-9 follow-ups\n"
+                "<b>Periastra 7-Pillar Command Center</b>\n"
+                "<b>00 · The Scientist</b>\n"
+                "• <code>/agenda</code> — Today's meetings, time-blocks &amp; study tracks\n"
+                "• <code>/meet 15:30 Scoping call</code> — Add meeting\n"
+                "• <code>/block 09:00-11:30 Derivation</code> — Add daily time-block\n"
+                "• <code>/study Cosmology 80</code> — Update study syllabus %\n"
+                "<b>01 · Treasury</b>\n"
+                "• <code>/cash</code> or <code>/status</code> — Live daily cash delta, MTD, 90d range &amp; blended task rate\n"
+                "• <code>/paid 12 Mercor bonus</code> — Log real cash payout\n"
+                "• <code>/task medium 2</code> — Log Easy/Medium/Hard tiered tasks\n"
+                "• <code>/expense 45 Cloud GPU</code> — Log expense\n"
+                "<b>05 · Client Desk &amp; 06 · Operations</b>\n"
+                "• <code>/sent 139</code> — Mark sent &amp; schedule Day-4 / Day-9 follow-ups\n"
                 "• <code>/skip 139</code> — Permanently tombstone lead #139\n"
-                "• <code>/hours 4.5 micro1</code> — Log hours against Italy 20h/wk cap"
+                "• <code>/hours 4.5 DeepWork</code> — Log focused hours"
             ),
         )
+
+    if cmd == "/agenda":
+        pl = load_scientist_planner(ops_dir)
+        today = dt.date.today().isoformat()
+        mtgs = [m for m in pl.get("meetings") or [] if not m.get("done")]
+        blks = pl.get("time_blocks") or []
+        trks = pl.get("study_tracks") or []
+        lines = [f"<b>00 · The Scientist — Daily Agenda ({today})</b>"]
+        if mtgs:
+            lines.append("<b>Meetings</b>")
+            for m in mtgs[:6]:
+                lines.append(f"• <code>{html.escape(str(m.get('time') or '--:--'))}</code> {html.escape(str(m.get('title') or ''))}")
+        if blks:
+            lines.append("<b>Time-Blocks</b>")
+            for b in blks[:6]:
+                mark = "✓" if b.get("done") else "○"
+                lines.append(
+                    f"• {mark} <code>{html.escape(str(b.get('start') or ''))}-{html.escape(str(b.get('end') or ''))}</code> "
+                    f"{html.escape(str(b.get('task') or ''))}"
+                )
+        if trks:
+            lines.append("<b>Study Syllabus</b>")
+            for s in trks[:5]:
+                lines.append(f"• {html.escape(str(s.get('topic') or ''))}: <code>{int(s.get('progress') or 0)}%</code>")
+        return "agenda", "\n".join(lines)
+
+    if cmd == "/meet" and len(parts) >= 3:
+        time_str = parts[1].strip()
+        title = " ".join(parts[2:]).strip()
+        pl = load_scientist_planner(ops_dir)
+        pl["meetings"].append(
+            {
+                "id": f"m-{int(dt.datetime.now(dt.timezone.utc).timestamp())}",
+                "date": dt.date.today().isoformat(),
+                "time": time_str,
+                "title": title,
+                "participant": "",
+                "location": "Online",
+                "done": False,
+            }
+        )
+        save_scientist_planner(ops_dir, pl)
+        return "meet", f"<b>Meeting Scheduled</b> · <code>{html.escape(time_str)}</code> — {html.escape(title)}"
+
+    if cmd == "/block" and len(parts) >= 3:
+        span = parts[1].strip()
+        start_t, end_t = (span.split("-", 1) + [""])[:2] if "-" in span else (span, "")
+        task = " ".join(parts[2:]).strip()
+        pl = load_scientist_planner(ops_dir)
+        pl["time_blocks"].append(
+            {
+                "id": f"b-{int(dt.datetime.now(dt.timezone.utc).timestamp())}",
+                "start": start_t,
+                "end": end_t or start_t,
+                "task": task,
+                "category": "Deep Work",
+                "done": False,
+            }
+        )
+        save_scientist_planner(ops_dir, pl)
+        return "block", f"<b>Time-Block Added</b> · <code>{html.escape(start_t)}-{html.escape(end_t or start_t)}</code> — {html.escape(task)}"
+
+    if cmd == "/study" and len(parts) >= 3 and parts[-1].rstrip("%").isdigit():
+        pct = max(0, min(100, int(parts[-1].rstrip("%"))))
+        topic = " ".join(parts[1:-1]).strip()
+        pl = load_scientist_planner(ops_dir)
+        matched = False
+        for s in pl["study_tracks"]:
+            if topic.lower() in str(s.get("topic") or "").lower():
+                s["progress"] = pct
+                matched = True
+                break
+        if not matched:
+            pl["study_tracks"].append(
+                {
+                    "id": f"s-{int(dt.datetime.now(dt.timezone.utc).timestamp())}",
+                    "topic": topic,
+                    "progress": pct,
+                    "target": "Self-paced research syllabus",
+                }
+            )
+        save_scientist_planner(ops_dir, pl)
+        return "study", f"<b>Study Track Updated</b> · {html.escape(topic)}: <code>{pct}%</code>"
+
+    if cmd == "/paid" and len(parts) >= 2:
+        try:
+            amt = float(parts[1].lstrip("$€"))
+        except ValueError:
+            return "invalid", "Usage: <code>/paid 12 Mercor adjustment</code>"
+        if amt <= 0:
+            return "invalid", "Amount must be greater than 0."
+        src = parts[2] if len(parts) >= 3 else "Direct"
+        note = " ".join(parts[3:]).strip() or f"{src} payout via Telegram"
+        res = periastra_finance.log_payout(
+            ops_dir,
+            {"project_id": src.lower(), "source": src, "gross_usd": amt, "net_usd": amt, "notes": note},
+        )
+        fin = periastra_finance.build_finance_snapshot(ops_dir)
+        dp = fin.get("daily_pulse") or {}
+        return (
+            "paid",
+            (
+                f"<b>Treasury Payout Logged</b> · <code>+${amt:,.2f}</code> ({html.escape(src)})\n"
+                f"• Today's Delta: <code>${float(dp.get('today_delta_usd', 0)):,.2f}</code> · MTD: <code>${float(dp.get('mtd_usd', 0)):,.2f}</code>\n"
+                f"• Month Key: <code>{html.escape(str(res.get('month_key') or ''))}</code>"
+            ),
+        )
+
+    if cmd == "/task" and len(parts) >= 2:
+        tier = parts[1].strip().lower()
+        cnt = int(parts[2]) if len(parts) >= 3 and parts[2].isdigit() else 1
+        fin = periastra_finance.build_finance_snapshot(ops_dir)
+        s = fin.get("settings") or {}
+        rate_map = {
+            "easy": float(s.get("tier_easy_usd") or 440.0),
+            "medium": float(s.get("tier_medium_usd") or 750.0),
+            "med": float(s.get("tier_medium_usd") or 750.0),
+            "hard": float(s.get("tier_hard_usd") or 1150.0),
+        }
+        if tier not in rate_map:
+            return "invalid", "Usage: <code>/task easy|medium|hard [count]</code>"
+        amt = round(rate_map[tier] * max(1, cnt), 2)
+        periastra_finance.log_payout(
+            ops_dir,
+            {
+                "project_id": "ai-tasks",
+                "source": f"Tiered Task ({tier.title()})",
+                "gross_usd": amt,
+                "net_usd": amt,
+                "notes": f"{cnt}x {tier} task logged via Telegram",
+            },
+        )
+        return "task", f"<b>Logged {cnt}× {tier.title()} Task</b> · <code>+${amt:,.2f}</code> added to Treasury."
+
+    if cmd == "/expense" and len(parts) >= 2:
+        try:
+            amt = float(parts[1].lstrip("$€"))
+        except ValueError:
+            return "invalid", "Usage: <code>/expense 45 Cloud GPU</code>"
+        if amt <= 0:
+            return "invalid", "Expense amount must be greater than 0."
+        cat = parts[2] if len(parts) >= 3 else "Operations"
+        note = " ".join(parts[3:]).strip() or cat
+        periastra_finance.log_expense(ops_dir, {"amount_usd": amt, "category": cat, "notes": note})
+        return "expense", f"<b>Expense Logged</b> · <code>-${amt:,.2f}</code> ({html.escape(cat)})"
 
     if cmd in ("/status", "/cash"):
         import periastra_os
 
         fin = periastra_finance.build_finance_snapshot(ops_dir)
         bk = fin.get("buckets") or {}
+        dp = fin.get("daily_pulse") or {}
         hsum = periastra_os.compute_hours_summary(periastra_os.load_hours(ops_dir))
         hrs = float(hsum.get("week_hours") or 0.0)
         conn = ops_workflow.init_db(ops_dir)
@@ -388,11 +723,12 @@ def _execute_single_telegram_command(ops_dir: pathlib.Path, raw_text: str) -> tu
         return (
             "status",
             (
-                f"<b>Periastra Live Scoreboard ({dt.date.today().isoformat()})</b>\n"
-                f"• Confirmed Cash: <code>${float(bk.get('bucket_1_confirmed_cash_usd', 0)):,.2f}</code>\n"
-                f"• Signed Backlog: <code>${float(bk.get('bucket_2_signed_backlog_usd', 0)):,.2f}</code>\n"
+                f"<b>Periastra Treasury Pulse ({dt.date.today().isoformat()})</b>\n"
+                f"• Today's Delta: <code>${float(dp.get('today_delta_usd', 0)):,.2f}</code> · 7-Day: <code>${float(dp.get('last_7d_usd', 0)):,.2f}</code> · MTD: <code>${float(dp.get('mtd_usd', 0)):,.2f}</code>\n"
+                f"• Confirmed Cash: <code>${float(bk.get('bucket_1_confirmed_cash_usd', 0)):,.2f}</code> · Backlog: <code>${float(bk.get('bucket_2_signed_backlog_usd', 0)):,.2f}</code>\n"
+                f"• Dynamic Blended Task Rate: <code>${float(dp.get('dynamic_blended_task_usd', 0)):,.0f}</code> · Tax Reserve: <code>€{float(dp.get('italy_tax_vault_eur', 0)):,.0f}</code>\n"
                 f"• 90d Range: Bear <code>${float(bk.get('forecast_90d_bear_usd', 0)):,.0f}</code> · Base <b>${float(bk.get('forecast_90d_base_usd', 0)):,.0f}</b> · Bull <code>${float(bk.get('forecast_90d_bull_usd', 0)):,.0f}</code>\n"
-                f"• Pipeline: <code>{live_cnt}</code> live · <code>{sent_cnt}</code> sent · Hours logged: <code>{hrs:.1f}h / 20.0h</code>"
+                f"• Mandates: <code>{live_cnt}</code> live · <code>{sent_cnt}</code> sent · Logged: <code>{hrs:.1f}h</code>"
             ),
         )
 
@@ -432,71 +768,97 @@ def _execute_single_telegram_command(ops_dir: pathlib.Path, raw_text: str) -> tu
         try:
             hrs_val = float(parts[1])
         except ValueError:
-            return "invalid", "Usage: <code>/hours 3.5 micro1</code>"
-        if hrs_val <= 0 or hrs_val > 20:
-            return "invalid", "Hours must be between 0.1 and 20.0 (Italy student permit cap)."
-        client = " ".join(parts[2:]).strip() or "consulting"
+            return "invalid", "Usage: <code>/hours 3.5 DeepWork</code>"
+        if hrs_val <= 0 or hrs_val > 24:
+            return "invalid", "Hours must be between 0.1 and 24.0."
+        client = " ".join(parts[2:]).strip() or "deep-work"
         summary = periastra_os.log_hours(ops_dir, hrs_val, client, "Logged via Telegram Command Center")
-        wk_tot = float(summary.get("week_hours") or hrs_val)
-        warn = " <b>(NEAR 20h CAP!)</b>" if wk_tot >= 18.0 else ""
-        return "hours", f"<b>Logged {hrs_val:.2f}h</b> ({html.escape(client)}) · ISO-week total: <code>{wk_tot:.2f}h / 20.0h</code>{warn}"
+        wk_tot = float(summary.get("this_week_hours") or summary.get("week_hours") or hrs_val)
+        return "hours", f"<b>Logged {hrs_val:.2f}h</b> ({html.escape(client)}) · Week total: <code>{wk_tot:.2f}h</code>"
 
     return "unknown", "Unrecognized command. Send <code>/help</code> for available commands."
 
 
 def process_telegram_commands(ops_dir: pathlib.Path, allow_network: bool = True) -> dict[str, Any]:
-    """Two-way Telegram Command Center: poll authorized owner commands (/status, /sent, /skip, /hours) and reply live."""
-    token = _env_or_secret(ops_dir, "TELEGRAM_BOT_TOKEN")
+    """Two-way 7-Pillar Telegram Command Center: poll master + any dedicated pillar bots and reply live."""
     owner_chat_id = _env_or_secret(ops_dir, "TELEGRAM_CHAT_ID")
-    if not allow_network or not token or not owner_chat_id:
+    if not allow_network or not owner_chat_id:
+        return {"ok": False, "mode": "skipped", "processed": 0, "actions": []}
+
+    # Collect unique (bot_key, token) pairs so master + any dedicated pillar bots are all polled cleanly
+    bot_tokens: list[tuple[str, str]] = []
+    seen_toks: set[str] = set()
+    master_tok = _env_or_secret(ops_dir, "TELEGRAM_BOT_TOKEN")
+    if master_tok:
+        bot_tokens.append(("master", master_tok))
+        seen_toks.add(master_tok)
+    for spec in PILLAR_BOTS:
+        tok = _env_or_secret(ops_dir, spec["env"])
+        if tok and tok not in seen_toks:
+            bot_tokens.append((spec["id"], tok))
+            seen_toks.add(tok)
+
+    if not bot_tokens:
         return {"ok": False, "mode": "skipped", "processed": 0, "actions": []}
 
     state_p = ops_dir / "telegram_state.json"
     st = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
-    last_uid = int(st.get("last_update_id") or 0)
-    url = f"https://api.telegram.org/bot{token}/getUpdates?timeout=0&limit=25"
-    if last_uid > 0:
-        url += f"&offset={last_uid + 1}"
+    per_bot_offsets: dict[str, int] = dict(st.get("per_bot_offsets") or {})
+    if "master" not in per_bot_offsets and int(st.get("last_update_id") or 0) > 0:
+        per_bot_offsets["master"] = int(st.get("last_update_id") or 0)
 
-    try:
-        req = urllib.request.Request(url, headers={"User-Agent": "PeriastraCloud/8.0"})
-        with urllib.request.urlopen(req, timeout=12) as resp:
-            data = json.loads(resp.read().decode("utf-8", errors="replace"))
-    except Exception as exc:
-        return {"ok": False, "mode": "error", "error": str(exc)[:180], "processed": 0, "actions": []}
-
-    updates = data.get("result") or []
-    max_uid = last_uid
     actions: list[dict[str, Any]] = []
-    send_url = f"https://api.telegram.org/bot{token}/sendMessage"
-    for upd in updates:
-        uid = int(upd.get("update_id") or 0)
-        if uid > max_uid:
-            max_uid = uid
-        msg = upd.get("message") or upd.get("edited_message") or {}
-        cid = str((msg.get("chat") or {}).get("id") or "")
-        # Hard security gate: ignore ANY sender other than Swapnil's exact TELEGRAM_CHAT_ID
-        if cid != str(owner_chat_id):
-            continue
-        txt = str(msg.get("text") or "").strip()
-        if not txt.startswith("/"):
-            continue
-        act, reply_html = _execute_single_telegram_command(ops_dir, txt)
-        actions.append({"update_id": uid, "command": txt[:64], "action": act})
-        if reply_html:
-            try:
-                _post_json(
-                    send_url,
-                    {"chat_id": owner_chat_id, "text": reply_html, "parse_mode": "HTML", "disable_web_page_preview": True},
-                )
-            except Exception:
-                pass
+    errors: list[str] = []
+    changed = False
 
-    if max_uid > last_uid or not state_p.exists():
+    for bot_key, token in bot_tokens:
+        last_uid = int(per_bot_offsets.get(bot_key) or 0)
+        url = f"https://api.telegram.org/bot{token}/getUpdates?timeout=0&limit=25"
+        if last_uid > 0:
+            url += f"&offset={last_uid + 1}"
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "PeriastraCloud/8.0"})
+            with urllib.request.urlopen(req, timeout=12) as resp:
+                data = json.loads(resp.read().decode("utf-8", errors="replace"))
+        except Exception as exc:
+            errors.append(f"{bot_key}: {str(exc)[:120]}")
+            continue
+
+        updates = data.get("result") or []
+        max_uid = last_uid
+        send_url = f"https://api.telegram.org/bot{token}/sendMessage"
+        for upd in updates:
+            uid = int(upd.get("update_id") or 0)
+            if uid > max_uid:
+                max_uid = uid
+            msg = upd.get("message") or upd.get("edited_message") or {}
+            cid = str((msg.get("chat") or {}).get("id") or "")
+            if cid != str(owner_chat_id):
+                continue
+            txt = str(msg.get("text") or "").strip()
+            if not txt.startswith("/"):
+                continue
+            act, reply_html = _execute_single_telegram_command(ops_dir, txt)
+            actions.append({"bot": bot_key, "update_id": uid, "command": txt[:64], "action": act})
+            if reply_html:
+                try:
+                    _post_json(
+                        send_url,
+                        {"chat_id": owner_chat_id, "text": reply_html, "parse_mode": "HTML", "disable_web_page_preview": True},
+                    )
+                except Exception:
+                    pass
+        if max_uid > last_uid:
+            per_bot_offsets[bot_key] = max_uid
+            changed = True
+
+    if changed or not state_p.exists():
         state_p.write_text(
             json.dumps(
                 {
-                    "last_update_id": max_uid,
+                    "last_update_id": int(per_bot_offsets.get("master") or 0),
+                    "per_bot_offsets": per_bot_offsets,
+                    "bots_polled": [k for k, _ in bot_tokens],
                     "checked_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
                     "processed_last": len(actions),
                 },
@@ -505,4 +867,12 @@ def process_telegram_commands(ops_dir: pathlib.Path, allow_network: bool = True)
             + "\n",
             encoding="utf-8",
         )
-    return {"ok": True, "mode": "polled", "processed": len(actions), "last_update_id": max_uid, "actions": actions}
+    return {
+        "ok": len(errors) < len(bot_tokens),
+        "mode": "polled",
+        "bots_polled": [k for k, _ in bot_tokens],
+        "processed": len(actions),
+        "last_update_id": int(per_bot_offsets.get("master") or 0),
+        "actions": actions,
+        "errors": errors,
+    }

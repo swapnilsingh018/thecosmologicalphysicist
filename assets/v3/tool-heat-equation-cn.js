@@ -164,11 +164,13 @@
   function errorNorms(u, exact, dx) {
     var l2 = 0.0, linf = 0.0, nx = u.length - 1;
     for (var i = 1; i < nx; i++) {
+      if (!isFinite(u[i]) || !isFinite(exact[i])) return { l2: Infinity, linf: Infinity };
       var e = Math.abs(u[i] - exact[i]);
       if (e > linf) linf = e;
       l2 += e * e * dx;
     }
-    return { l2: Math.sqrt(l2), linf: linf };
+    var outL2 = Math.sqrt(l2);
+    return { l2: isFinite(outL2) ? outL2 : Infinity, linf: isFinite(linf) ? linf : Infinity };
   }
 
   function solveAll(p) {
@@ -375,9 +377,11 @@
   }
 
   function buildLatex(p, res) {
-    var ftcsLinfStr = !isFinite(res.errFTCS.linf) || res.errFTCS.linf > 1e4
-      ? "$\\mathrm{Diverged}$ (" + res.errFTCS.linf.toExponential(2) + ")"
-      : res.errFTCS.linf.toExponential(3);
+    var ftcsLinfStr = !isFinite(res.errFTCS.linf)
+      ? "$\\mathrm{Diverged}$ ($>10^{308}$)"
+      : (res.errFTCS.linf > 1e4
+        ? "$\\mathrm{Diverged}$ (" + res.errFTCS.linf.toExponential(2) + ")"
+        : res.errFTCS.linf.toExponential(3));
     return [
       "\\begin{table}[htbp]",
       "\\centering",
@@ -445,9 +449,11 @@
 
     $("#cn-out-cn").textContent = res.errCN.l2.toExponential(2) + " / " + res.errCN.linf.toExponential(2);
     $("#cn-out-be").textContent = res.errBE.l2.toExponential(2) + " / " + res.errBE.linf.toExponential(2);
-    $("#cn-out-ftcs").textContent = res.errFTCS.linf > 1e4 || !isFinite(res.errFTCS.linf)
-      ? "BLOW-UP (" + res.errFTCS.linf.toExponential(1) + ")"
-      : res.errFTCS.l2.toExponential(2) + " / " + res.errFTCS.linf.toExponential(2);
+    $("#cn-out-ftcs").textContent = !isFinite(res.errFTCS.linf)
+      ? "BLOW-UP (> 1e308)"
+      : (res.errFTCS.linf > 1e4
+        ? "BLOW-UP (" + res.errFTCS.linf.toExponential(1) + ")"
+        : res.errFTCS.l2.toExponential(2) + " / " + res.errFTCS.linf.toExponential(2));
     $("#cn-out-ord").textContent = "p = " + res.orderCN.toFixed(3) + " (N=" + p.nx + "→" + (2 * p.nx) + ")";
     $("#cn-out-spec").textContent = "|G_FTCS|=" + Math.abs(res.ftcsNyquistG).toFixed(2) + " · G_CN=" + res.cnNyquistG.toFixed(2);
     $("#cn-out-grid").textContent = res.nSteps + " steps · Δt=" + res.dt.toExponential(2) + " s";
