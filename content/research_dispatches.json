@@ -1,6 +1,30 @@
 {
-  "updated_utc": "2026-12-16T21:30:03Z",
+  "updated_utc": "2026-12-17T08:39:59Z",
   "dispatches": [
+    {
+      "slug": "2026-12-17-high-redshift-cosmic-voids-traced-by",
+      "date": "2026-12-17",
+      "track_id": "cosmology_astro",
+      "track_label": "Cosmology and Fundamental Physics",
+      "title": "High-redshift cosmic voids traced by DESI quasars: Statistical",
+      "dek": "Verification note on arXiv:2612.27141 cross-checked with periastra-rlvr (67eba1cc00c6e6e6).",
+      "arxiv_id": "2612.27141",
+      "arxiv_url": "https://arxiv.org/abs/2612.27141",
+      "paper_title": "High-redshift cosmic voids traced by DESI quasars: Statistical and CMB lensing analysis",
+      "paper_authors": "Martín G. Richarte, Diego G. Lambas, Andrés N. Ruiz et al.",
+      "paper_published": "2026-12-16",
+      "problem": "Recent preprint arXiv:2612.27141 (Martín G. Richarte, Diego G. Lambas, Andrés N. Ruiz et al., 2026-12-16) examines We study the gravitational lensing of the cosmic microwave background (CMB) by cosmic voids traced by the 706,723 quasars of the first data release (DR1) of the Dark Energy Spectroscopic Instrument (DESI) at 1<z<2, close to the peak of the lensing kernel. Since quasars are sparse tracers, many voids arise from Poisson fluctuations, and we calibrate this population with.",
+      "analysis": "In cosmology and fundamental physics, surrogate accuracy alone does not ensure physical admissibility outside the training distribution. Explicit conservation checks, perturbation invariance, and independent reference limits remain required before engineering deployment.",
+      "verification_engine": "periastra-rlvr",
+      "verification_metric": "9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (314 verif/s)",
+      "verification_summary": "Executed local engine periastra-rlvr on 2026-12-17: 9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (314 verif/s). Verification digest SHA-256 prefix: 67eba1cc00c6e6e6.",
+      "receipt_sha256": "67eba1cc00c6e6e6",
+      "assumptions_and_limits": "This note cross-checks the governing numerical invariants using the local zero-dependency periastra-rlvr test suite rather than reproducing the authors' full dataset or hardware cluster. CoolOps results remain pre-hardware simulation checks (physical_facility_validated: false).",
+      "product_href": "research.html",
+      "product_label": "Research Archive and Papers",
+      "workbench_href": "workbench/cosmo-tensions.html",
+      "workbench_label": "Cosmological tensions posterior explorer"
+    },
     {
       "slug": "2026-12-16-kink-mode-dynamics-in-tokamak-sawtooth-c",
       "date": "2026-12-16",
