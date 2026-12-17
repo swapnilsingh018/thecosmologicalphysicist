@@ -27,7 +27,11 @@ def render_dashboard_html(state: dict[str, Any]) -> str:
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Periastra Operations Console</title>
   <style>
-    html, body {{ margin: 0; padding: 0; background: #060709; color: #f6f3ec; }}
+    @font-face {{ font-family: "LM Roman"; src: url("/assets/fonts/lm-roman-10.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }}
+    @font-face {{ font-family: "Crimson Pro"; src: url("/assets/fonts/crimson-pro.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }}
+    @font-face {{ font-family: "Fira Sans"; src: url("/assets/fonts/fira-sans.woff") format("woff"); font-weight: 400; font-style: normal; font-display: swap; }}
+    @font-face {{ font-family: "Fira Sans"; src: url("/assets/fonts/fira-sans-medium.woff") format("woff"); font-weight: 500; font-style: normal; font-display: swap; }}
+    html, body {{ margin: 0; padding: 0; background: #08090b; color: #f5f2ec; }}
 {css}
   </style>
 </head>

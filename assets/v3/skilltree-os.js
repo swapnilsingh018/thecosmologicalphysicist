@@ -50,7 +50,7 @@
     const liveApi = Boolean(opts.liveApi);
     const onLock = opts.onLock || null;
     let activeFilter = 'all';
-    let activeTab = 'map';
+    let activeTab = 'pillars';
     let selectedQueueIdx = 0;
     let briefKindFilter = 'all';
     let briefEditMode = false;
@@ -246,37 +246,91 @@
     }
 
     function renderShell() {
-      const sb = STATE.scoreboard;
+      const sb = STATE.scoreboard || {};
+      const fin = STATE.finance || {};
+      const opps = STATE.opportunities || [];
+      const approvals = STATE.pending_approvals || [];
+      const workflows = STATE.workflows || [];
+      const leads = STATE.leads || [];
+      const activeConns = (STATE.connections || []).filter(c => c.status === 'connected').length;
+
+      const PILLAR_META = {
+        scientist: { code: 'PILLAR 00 · SOUL & CORE', title: 'The Scientist & Multiphysics Engineer', sched: 'Protected Human Core' },
+        finance:   { code: 'PILLAR 01 · CFO & TREASURY', title: 'Live Financial OS & Quantitative Forecast', sched: '08:15 · 21:30 CET' },
+        webip:     { code: 'PILLAR 02 · WEBSITE, R&D & IP', title: 'Scientific Products, Engineering R&D & IP Engine', sched: '07:17 · 16:23 CET' },
+        pipeline:  { code: 'PILLAR 03 · OPPORTUNITY RADAR', title: 'Opportunity, Grant & Funding Radar', sched: '09:13 · 14:13 · 19:13 CET' },
+        marketing: { code: 'PILLAR 04 · AUTONOMOUS MARKETING', title: 'Research Authority, Media & Brand Distribution', sched: 'Daily · Automated' },
+        brief:     { code: 'PILLAR 05 · OUTBOUND DEAL FLOW', title: 'Outbound Deal Flow, CEO Desk & CRM', sched: '09:13 · 14:13 · 19:13 CET' },
+        map:       { code: 'PILLAR 06 · CLOUD INFRASTRUCTURE', title: '24/7 Cloud Runner, 48 Agents & Telemetry', sched: '24/7 Autonomous CI' },
+        playbooks: { code: 'PILLAR 06 · PLAYBOOKS', title: 'Documented Workflows & Reference Policies', sched: '48 Markdown Specs' }
+      };
+
+      const curPillar = PILLAR_META[activeTab] || null;
+      const cashUsd = Math.round(sb.confirmed_cash_usd || fin.confirmed_cash_usd || 0);
+      const backlogEur = Math.round(sb.signed_backlog_eur || 0);
+      const base90Usd = Math.round(sb.forecast_90d_base_usd || 0);
+      const bear90Usd = Math.round(sb.forecast_90d_bear_usd || 0);
+      const hoursUsed = Number(sb.hours_week || 0);
+      const hoursCap = Number(sb.hours_week_cap || 20);
+      const hoursPct = Math.max(0, Math.min(100, Math.round((hoursUsed / (hoursCap || 20)) * 100)));
+      const llmReady = Boolean(STATE.llm && STATE.llm.llm_ready);
+      const llmList = llmReady ? (STATE.llm.active_llms || []).join(' · ') : 'Offline';
+
       root.hidden = false;
 
       root.innerHTML = `
         <div class="st-os-root">
           <div class="st-os-wrap">
-            <div class="st-hero">
-              <span class="st-hero-top"><span class="st-pulse-dot"></span>Periastra Operations · ${liveApi ? 'Live Command Server' : 'Private Encrypted Session'}</span>
-              <h2 class="st-hero-title">Periastra Operations Architecture</h2>
-              <p class="st-hero-sub">${esc(STATE.owner)} · ${esc(STATE.location)} · ${sb.active_agents}/${sb.total_agents} active workflows · ${sb.knowledge_docs} reference policies · ${sb.hours_week}/${sb.hours_week_cap}h weekly cap</p>
+            <header class="st-cmd-header">
+              <div class="st-cmd-brand">
+                <span class="st-cmd-eyebrow"><span class="st-pulse-dot"></span>Periastra · ${liveApi ? 'Live Command Server' : 'Encrypted Private OS'}</span>
+                <h2 class="st-cmd-title">Periastra Executive Command Deck</h2>
+                <p class="st-cmd-sub">${esc(STATE.owner || 'Swapnil Kumar Singh')} · ${esc(STATE.location || 'Florence, Italy (CET)')} · Seven-Pillar Scientific &amp; Operations Architecture</p>
+              </div>
+              <div class="st-cmd-telemetry">
+                <div class="st-cmd-stat"><span class="st-cmd-stat-k">Confirmed Cash</span><span class="st-cmd-stat-v is-green">$${cashUsd.toLocaleString()}</span></div>
+                <div class="st-cmd-stat"><span class="st-cmd-stat-k">Weekly Permit Cap</span><span class="st-cmd-stat-v is-gold">${hoursUsed.toFixed(1)}h / ${hoursCap}h</span></div>
+                <div class="st-cmd-stat"><span class="st-cmd-stat-k">Live Radar</span><span class="st-cmd-stat-v">${opps.length} opps · ${leads.length} leads</span></div>
+                <div class="st-cmd-stat"><span class="st-cmd-stat-k">Cloud Workforce</span><span class="st-cmd-stat-v">${sb.active_agents || 0}/${sb.total_agents || 48} · ${activeConns} links</span></div>
+              </div>
+            </header>
 
-              <div class="st-toolbar">
-                <div class="st-tabs" role="tablist" data-st-tabs>
-                  <button type="button" class="st-tab ${activeTab === 'map' ? 'is-active' : ''}" data-tab="map" role="tab">Architecture Map<span class="st-kbd">1</span></button>
-                  <button type="button" class="st-tab ${activeTab === 'brief' ? 'is-active' : ''}" data-tab="brief" role="tab">Daily Brief (${STATE.pending_approvals.length})<span class="st-kbd">2</span></button>
-                  <button type="button" class="st-tab ${activeTab === 'pipeline' ? 'is-active' : ''}" data-tab="pipeline" role="tab">Live Pipeline (${(STATE.opportunities || []).length})<span class="st-kbd">3</span></button>
-                  <button type="button" class="st-tab ${activeTab === 'playbooks' ? 'is-active' : ''}" data-tab="playbooks" role="tab">Playbooks (${STATE.workflows.length})<span class="st-kbd">4</span></button>
-                  <button type="button" class="st-tab ${activeTab === 'finance' ? 'is-active' : ''}" data-tab="finance" role="tab">Earnings &amp; Finance<span class="st-kbd">5</span></button>
-                  ${onLock ? '<button type="button" class="st-tab" data-st-lock>Lock Session</button>' : ''}
+            <nav class="st-pillar-nav" aria-label="Periastra Pillars" data-st-tabs>
+              <div class="st-pillar-nav-group">
+                <button type="button" class="st-pnav-btn ${activeTab === 'pillars' ? 'is-active' : ''}" data-tab="pillars"><span class="st-pnav-num">DECK</span>7 Pillars</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'scientist' ? 'is-active' : ''}" data-tab="scientist"><span class="st-pnav-num">00</span>Scientist</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'finance' ? 'is-active' : ''}" data-tab="finance"><span class="st-pnav-num">01</span>CFO</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'webip' ? 'is-active' : ''}" data-tab="webip"><span class="st-pnav-num">02</span>Web &amp; IP</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'pipeline' ? 'is-active' : ''}" data-tab="pipeline"><span class="st-pnav-num">03</span>Radar (${opps.length})</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'marketing' ? 'is-active' : ''}" data-tab="marketing"><span class="st-pnav-num">04</span>Marketing</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'brief' ? 'is-active' : ''}" data-tab="brief"><span class="st-pnav-num">05</span>Deal Flow (${approvals.length})</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'map' ? 'is-active' : ''}" data-tab="map"><span class="st-pnav-num">06</span>Cloud Ops</button>
+              </div>
+              <div class="st-pillar-nav-group">
+                <button type="button" class="st-pnav-btn ${activeTab === 'playbooks' ? 'is-active' : ''}" data-tab="playbooks">Playbooks (${workflows.length})</button>
+                ${onLock ? '<button type="button" class="st-pnav-btn" data-st-lock>Lock Session</button>' : ''}
+              </div>
+            </nav>
+
+            <div class="st-subpillar-bar" data-subpillar-bar ${curPillar ? '' : 'hidden'}>
+              <div class="st-subpillar-left">
+                <button type="button" class="st-back-btn" data-back-deck>← All 7 Pillars</button>
+                <div class="st-subpillar-title-wrap">
+                  <span class="st-subpillar-code" data-subpillar-code>${curPillar ? esc(curPillar.code) : ''}</span>
+                  <h3 class="st-subpillar-title" data-subpillar-title>${curPillar ? esc(curPillar.title) : ''}</h3>
                 </div>
               </div>
+              <span class="st-pillar-sched" data-subpillar-sched>${curPillar ? esc(curPillar.sched) : ''}</span>
+            </div>
 
-              <div class="st-filter-strip" data-st-filters ${activeTab !== 'map' ? 'hidden' : ''}>
-                <button type="button" class="st-filter-btn ${activeFilter === 'all' ? 'is-active' : ''}" data-f="all">All Units (${sb.total_agents + sb.knowledge_docs})</button>
-                <button type="button" class="st-filter-btn ${activeFilter === 'liveapi' ? 'is-active' : ''}" data-f="liveapi">Live APIs (${NETWORK_AGENTS.size})</button>
-                <button type="button" class="st-filter-btn ${activeFilter === 'review' ? 'is-active' : ''}" data-f="review">Needs Review</button>
-                <button type="button" class="st-filter-btn ${activeFilter === 'command' ? 'is-active' : ''}" data-f="command">Command Node</button>
-                <button type="button" class="st-filter-btn ${activeFilter === 'compute' ? 'is-active' : ''}" data-f="compute">Compute Node</button>
-                <button type="button" class="st-filter-btn ${activeFilter === 'cloud' ? 'is-active' : ''}" data-f="cloud">Cloud CI</button>
-                <button type="button" class="st-filter-btn ${activeFilter === 'approval' ? 'is-active' : ''}" data-f="approval">Sign-Off Gate</button>
-              </div>
+            <div class="st-filter-strip" data-st-filters ${activeTab !== 'map' ? 'hidden' : ''} style="margin-bottom:16px">
+              <button type="button" class="st-filter-btn ${activeFilter === 'all' ? 'is-active' : ''}" data-f="all">All Units (${(sb.total_agents || 0) + (sb.knowledge_docs || 0)})</button>
+              <button type="button" class="st-filter-btn ${activeFilter === 'liveapi' ? 'is-active' : ''}" data-f="liveapi">Live APIs (${NETWORK_AGENTS.size})</button>
+              <button type="button" class="st-filter-btn ${activeFilter === 'review' ? 'is-active' : ''}" data-f="review">Needs Review</button>
+              <button type="button" class="st-filter-btn ${activeFilter === 'command' ? 'is-active' : ''}" data-f="command">Command Node</button>
+              <button type="button" class="st-filter-btn ${activeFilter === 'compute' ? 'is-active' : ''}" data-f="compute">Compute Node</button>
+              <button type="button" class="st-filter-btn ${activeFilter === 'cloud' ? 'is-active' : ''}" data-f="cloud">Cloud CI</button>
+              <button type="button" class="st-filter-btn ${activeFilter === 'approval' ? 'is-active' : ''}" data-f="approval">Sign-Off Gate</button>
             </div>
 
             ${liveApi ? `
@@ -304,16 +358,31 @@
                 </div>
                 <span class="st-toast" data-st-toast>${(() => {
                   if (lastToastMsg) return esc(lastToastMsg);
-                  const llm = (STATE.llm && STATE.llm.llm_ready) ? STATE.llm.active_llms.join(' · ') : 'offline';
                   const gmSt = STATE.gmail_status || {};
                   const gm = gmSt.smtp_ready
                     ? 'Gmail SMTP Live'
                     : (gmSt.password_issue ? 'Gmail App Password Invalid (needs 16 chars)' : 'Gmail 1-Click Ready');
-                  return `${gm} · LLM: ${llm}`;
+                  return `${gm} · LLM: ${llmList}`;
                 })()}</span>
               </div>
               <div class="st-progress-wrap" data-st-progwrap><div class="st-progress-bar" data-st-progbar></div></div>
             ` : ''}
+
+            <div class="st-view" data-view="pillars" ${activeTab !== 'pillars' ? 'hidden' : ''}>
+              <div data-pillars-root></div>
+            </div>
+
+            <div class="st-view" data-view="scientist" ${activeTab !== 'scientist' ? 'hidden' : ''}>
+              <div data-scientist-root></div>
+            </div>
+
+            <div class="st-view" data-view="webip" ${activeTab !== 'webip' ? 'hidden' : ''}>
+              <div data-webip-root></div>
+            </div>
+
+            <div class="st-view" data-view="marketing" ${activeTab !== 'marketing' ? 'hidden' : ''}>
+              <div data-marketing-root></div>
+            </div>
 
             <div class="st-view" data-view="map" ${activeTab !== 'map' ? 'hidden' : ''}>
               <section class="st-panel">
@@ -766,11 +835,631 @@
         briefEditMode = false;
         root.querySelectorAll('[data-tab]').forEach(b => b.classList.toggle('is-active', b.dataset.tab === name));
         root.querySelectorAll('[data-view]').forEach(v => { v.hidden = v.dataset.view !== name; });
-        q('[data-st-filters]').hidden = name !== 'map';
+        const fStrip = q('[data-st-filters]');
+        if (fStrip) fStrip.hidden = name !== 'map';
+        const subBar = q('[data-subpillar-bar]');
+        const meta = PILLAR_META[name] || null;
+        if (subBar) {
+          subBar.hidden = !meta;
+          if (meta) {
+            q('[data-subpillar-code]').textContent = meta.code;
+            q('[data-subpillar-title]').textContent = meta.title;
+            q('[data-subpillar-sched]').textContent = meta.sched;
+          }
+        }
+        if (name === 'pillars') renderPillarsDeck();
+        if (name === 'scientist') renderScientistView();
+        if (name === 'webip') renderWebIpView();
+        if (name === 'marketing') renderMarketingView();
         if (name === 'brief') renderBriefView();
         if (name === 'pipeline') renderPipelineView();
         if (name === 'playbooks') renderPlaybooksView(q('[data-pb-search]').value);
         if (name === 'finance') renderFinanceView();
+        if (name === 'map') {
+          renderArchitecture();
+        }
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      const backDeckBtn = q('[data-back-deck]');
+      if (backDeckBtn) backDeckBtn.onclick = () => switchTab('pillars');
+
+      function renderPillarsDeck() {
+        const host = q('[data-pillars-root]');
+        if (!host) return;
+        const brandPosts = approvals.filter(a => a.table === 'brand_queue');
+        const highFitOpps = opps.filter(o => Number(o.fit_score || 0) >= 80).length;
+        const sentLeads = leads.filter(l => /sent|replied|won/i.test(String(l.crm_stage || l.status || ''))).length;
+        const repliedLeads = leads.filter(l => /replied|won/i.test(String(l.crm_stage || l.status || ''))).length;
+        const activeAgents = Number(sb.active_agents || 0);
+        const totalAgents = Number(sb.total_agents || 48);
+        const failedRuns = Number(sb.failed_runs || 0);
+        const llmCalls = Number(sb.llm_calls || 0);
+
+        // SVG 00: Protected Scientist Core Radial Gauge (arc length = 2*pi*44 = 276.46)
+        const arcC = 276.46;
+        const commArc = Math.max(4, Math.min(arcC, (hoursPct / 100) * arcC));
+        const remHours = Math.max(0, hoursCap - hoursUsed);
+        const svgSoul = `
+          <svg viewBox="0 0 280 128" role="img" aria-label="Protected research capacity and weekly permit allocation">
+            <rect x="0" y="0" width="280" height="128" fill="none"/>
+            <g transform="translate(64 64)">
+              <circle r="44" fill="none" stroke="rgba(245,242,236,0.09)" stroke-width="6"/>
+              <circle r="44" fill="none" stroke="#54ba91" stroke-width="6" stroke-dasharray="${arcC.toFixed(1)}" stroke-dashoffset="0" opacity="0.28"/>
+              <circle r="44" fill="none" stroke="#ebb568" stroke-width="6" stroke-linecap="butt"
+                stroke-dasharray="${commArc.toFixed(1)} ${(arcC - commArc).toFixed(1)}"
+                transform="rotate(-90)"/>
+              <text x="0" y="-3" text-anchor="middle" fill="#f5f2ec" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14" font-weight="600">${hoursUsed.toFixed(1)}h</text>
+              <text x="0" y="13" text-anchor="middle" fill="#7d7870" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5">OF ${hoursCap}H CAP</text>
+            </g>
+            <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9">
+              <text x="128" y="26" fill="#ebb568" letter-spacing="0.08em">TIME ALLOCATION</text>
+              <line x1="128" y1="33" x2="270" y2="33" stroke="rgba(245,242,236,0.1)"/>
+              <circle cx="133" cy="49" r="3" fill="#54ba91"/>
+              <text x="142" y="52" fill="#b3aea4">Research Core</text>
+              <text x="270" y="52" text-anchor="end" fill="#54ba91">PROTECTED</text>
+              <circle cx="133" cy="69" r="3" fill="#ebb568"/>
+              <text x="142" y="72" fill="#b3aea4">Commercial Used</text>
+              <text x="270" y="72" text-anchor="end" fill="#f5f2ec">${hoursUsed.toFixed(1)}h</text>
+              <circle cx="133" cy="89" r="3" fill="#68c5e8"/>
+              <text x="142" y="92" fill="#b3aea4">Permit Headroom</text>
+              <text x="270" y="92" text-anchor="end" fill="#f5f2ec">${remHours.toFixed(1)}h</text>
+              <line x1="128" y1="103" x2="270" y2="103" stroke="rgba(245,242,236,0.08)"/>
+              <text x="128" y="117" fill="#7d7870" font-size="8.2">4 Disciplines · Florence MS</text>
+            </g>
+          </svg>`;
+
+        // SVG 01: CFO Cash & 90-Day P10/P50/P90 Fan Chart
+        const maxFin = Math.max(1000, base90Usd * 1.35, cashUsd * 2.5);
+        const fy = v => (82 - Math.min(68, (Math.max(0, v) / maxFin) * 66)).toFixed(1);
+        const yCash = fy(cashUsd);
+        const yBear = fy(cashUsd + bear90Usd);
+        const yBase = fy(cashUsd + base90Usd);
+        const yBull = fy(cashUsd + base90Usd * 1.32);
+        const svgCfo = `
+          <svg viewBox="0 0 320 94" role="img" aria-label="Cash ledger and 90-day stochastic trajectory">
+            <line x1="12" y1="82" x2="308" y2="82" stroke="rgba(245,242,236,0.12)" stroke-width="1"/>
+            <line x1="12" y1="48" x2="308" y2="48" stroke="rgba(245,242,236,0.05)" stroke-dasharray="2 3"/>
+            <line x1="12" y1="16" x2="308" y2="16" stroke="rgba(245,242,236,0.05)" stroke-dasharray="2 3"/>
+            <polygon points="86,${yCash} 195,${((+yCash + +yBull)/2).toFixed(1)} 304,${yBull} 304,${yBear} 195,${((+yCash + +yBear)/2).toFixed(1)}" fill="rgba(235,181,104,0.11)"/>
+            <polyline points="14,76 48,72 86,${yCash}" fill="none" stroke="#54ba91" stroke-width="2"/>
+            <polyline points="86,${yCash} 195,${((+yCash + +yBase)/2).toFixed(1)} 304,${yBase}" fill="none" stroke="#ebb568" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <circle cx="86" cy="${yCash}" r="3.2" fill="#54ba91"/>
+            <circle cx="304" cy="${yBase}" r="2.8" fill="#ebb568"/>
+            <text x="14" y="13" fill="#7d7870" font-family="ui-monospace,monospace" font-size="8.5">ACTUAL LEDGER → 90D P10/P50/P90</text>
+            <text x="306" y="13" text-anchor="end" fill="#ebb568" font-family="ui-monospace,monospace" font-size="8.5">BASE $${base90Usd.toLocaleString()}</text>
+            <text x="14" y="92" fill="#7d7870" font-family="ui-monospace,monospace" font-size="7.5">NOW ($${cashUsd.toLocaleString()})</text>
+            <text x="306" y="92" text-anchor="end" fill="#7d7870" font-family="ui-monospace,monospace" font-size="7.5">+90 DAYS</text>
+          </svg>`;
+
+        // SVG 02: Website, R&D & 4-Engine Float64 Verification Telemetry
+        const svgWebIp = `
+          <svg viewBox="0 0 320 94" role="img" aria-label="Four-engine float64 verification telemetry">
+            <text x="10" y="13" fill="#7d7870" font-family="ui-monospace,monospace" font-size="8.5">FLOAT64 VERIFICATION SUITE · 4/4 PASS</text>
+            <text x="310" y="13" text-anchor="end" fill="#54ba91" font-family="ui-monospace,monospace" font-size="8.5">92 PAGES · 37 TOOLS</text>
+            ${[
+              ['RLVR 5-Gate IPT', 96, '#54ba91', '0/190 hacks'],
+              ['Guard MAC Curl', 92, '#ebb568', '2.7e-17 div'],
+              ['CoolOps CHT Twin', 88, '#54ba91', '0.02% bal'],
+              ['Adjoint vs FD', 84, '#68c5e8', '5.9e-09 rel']
+            ].map(([lbl, pct, col, val], i) => {
+              const y = 26 + i * 17;
+              const bw = Math.round((pct / 100) * 124);
+              return `
+                <text x="10" y="${y + 8}" fill="#b3aea4" font-family="ui-monospace,monospace" font-size="8">${lbl}</text>
+                <rect x="112" y="${y + 1}" width="124" height="7" rx="1.5" fill="rgba(245,242,236,0.06)"/>
+                <rect x="112" y="${y + 1}" width="${bw}" height="7" rx="1.5" fill="${col}"/>
+                <text x="310" y="${y + 8}" text-anchor="end" fill="${col}" font-family="ui-monospace,monospace" font-size="8">${val}</text>`;
+            }).join('')}
+          </svg>`;
+
+        // SVG 03: Opportunity & Funding Radar Fit-Score Spectrum
+        const bins = [0, 0, 0, 0, 0, 0];
+        for (const o of opps) {
+          const s = Number(o.fit_score || 55);
+          const idx = Math.max(0, Math.min(5, Math.floor((s - 40) / 10)));
+          bins[idx] += 1;
+        }
+        const bMax = Math.max(1, ...bins);
+        const svgRadar = `
+          <svg viewBox="0 0 320 94" role="img" aria-label="Opportunity radar fit-score distribution">
+            <text x="10" y="13" fill="#7d7870" font-family="ui-monospace,monospace" font-size="8.5">3-WAVE FIT SPECTRUM (40 → 100)</text>
+            <text x="310" y="13" text-anchor="end" fill="#ebb568" font-family="ui-monospace,monospace" font-size="8.5">${highFitOpps} HIGH-FIT ≥80</text>
+            <line x1="10" y1="78" x2="310" y2="78" stroke="rgba(245,242,236,0.12)"/>
+            ${bins.map((cnt, i) => {
+              const h = Math.max(4, Math.round((cnt / bMax) * 50));
+              const x = 18 + i * 48;
+              const col = i >= 4 ? '#ebb568' : (i >= 3 ? '#54ba91' : 'rgba(245,242,236,0.28)');
+              return `
+                <rect x="${x}" y="${78 - h}" width="32" height="${h}" rx="1.5" fill="${col}"/>
+                <text x="${x + 16}" y="${74 - h}" text-anchor="middle" fill="#b3aea4" font-family="ui-monospace,monospace" font-size="7.5">${cnt}</text>
+                <text x="${x + 16}" y="89" text-anchor="middle" fill="#7d7870" font-family="ui-monospace,monospace" font-size="7.5">${40 + i * 10}+</text>`;
+            }).join('')}
+          </svg>`;
+
+        // SVG 04: Autonomous Marketing & Authority Output
+        const qPosts = Number(sb.posts_queued || brandPosts.length || 0);
+        const appPosts = Number(sb.posts_approved || 0);
+        const svgMkt = `
+          <svg viewBox="0 0 320 94" role="img" aria-label="Research authority and brand distribution telemetry">
+            <text x="10" y="13" fill="#7d7870" font-family="ui-monospace,monospace" font-size="8.5">RESEARCH AMPLIFICATION CHANNELS</text>
+            <text x="310" y="13" text-anchor="end" fill="#54ba91" font-family="ui-monospace,monospace" font-size="8.5">${qPosts} QUEUED · ${appPosts} LIVE</text>
+            ${[
+              ['arXiv Verification Notes', 92, '#ebb568', 'Daily 07:17'],
+              ['LinkedIn / X Dispatches', Math.max(24, Math.min(95, (qPosts + appPosts) * 14)), '#54ba91', `${qPosts} ready`],
+              ['INSPIRE / ORCID / Scholar', 80, '#68c5e8', 'Weekly Sun'],
+              ['News & Lab Releases', 62, 'rgba(245,242,236,0.45)', 'Automated']
+            ].map(([lbl, pct, col, val], i) => {
+              const y = 26 + i * 17;
+              const bw = Math.round((pct / 100) * 108);
+              return `
+                <text x="10" y="${y + 8}" fill="#b3aea4" font-family="ui-monospace,monospace" font-size="8">${lbl}</text>
+                <rect x="142" y="${y + 1}" width="108" height="7" rx="1.5" fill="rgba(245,242,236,0.06)"/>
+                <rect x="142" y="${y + 1}" width="${bw}" height="7" rx="1.5" fill="${col}"/>
+                <text x="310" y="${y + 8}" text-anchor="end" fill="#b3aea4" font-family="ui-monospace,monospace" font-size="7.8">${val}</text>`;
+            }).join('')}
+          </svg>`;
+
+        // SVG 05: Outbound Deal Flow Conversion Funnel
+        const fStages = [
+          ['Radar', opps.length, '#68c5e8'],
+          ['Queue', approvals.length, '#ebb568'],
+          ['Sent', sentLeads, '#54ba91'],
+          ['Replied', repliedLeads, '#f5f2ec']
+        ];
+        const fMax = Math.max(1, ...fStages.map(s => s[1]));
+        const svgDeal = `
+          <svg viewBox="0 0 320 94" role="img" aria-label="Outbound deal flow conversion funnel">
+            <text x="10" y="13" fill="#7d7870" font-family="ui-monospace,monospace" font-size="8.5">DEAL FUNNEL · DAY-4 / DAY-9 ENGINE</text>
+            <text x="310" y="13" text-anchor="end" fill="#ebb568" font-family="ui-monospace,monospace" font-size="8.5">${sb.contacts_found_count || 0} MX EMAILS</text>
+            ${fStages.map(([lbl, cnt, col], i) => {
+              const y = 26 + i * 17;
+              const bw = Math.max(8, Math.round((cnt / fMax) * 194));
+              return `
+                <text x="10" y="${y + 8}" fill="#b3aea4" font-family="ui-monospace,monospace" font-size="8">${lbl}</text>
+                <rect x="70" y="${y + 1}" width="194" height="8" rx="1.5" fill="rgba(245,242,236,0.06)"/>
+                <rect x="70" y="${y + 1}" width="${bw}" height="8" rx="1.5" fill="${col}"/>
+                <text x="310" y="${y + 8}" text-anchor="end" fill="${col}" font-family="ui-monospace,monospace" font-size="8.2">${cnt}</text>`;
+            }).join('')}
+          </svg>`;
+
+        // SVG 06: Cloud Infrastructure & 48-Agent Orbital Topology
+        const svgCloud = `
+          <svg viewBox="0 0 320 94" role="img" aria-label="Cloud infrastructure orbital topology and LLM circuit breaker">
+            <g transform="translate(54 50)">
+              <circle r="34" fill="none" stroke="rgba(245,242,236,0.1)" stroke-dasharray="2 3"/>
+              <circle r="22" fill="none" stroke="rgba(235,181,104,0.34)"/>
+              <circle r="8" fill="rgba(84,186,145,0.22)" stroke="#54ba91"/>
+              <circle cx="0" cy="-34" r="2.6" fill="#ebb568"/>
+              <circle cx="30" cy="16" r="2.6" fill="#54ba91"/>
+              <circle cx="-30" cy="16" r="2.6" fill="#68c5e8"/>
+              <circle cx="22" cy="-2" r="2.2" fill="#f5f2ec"/>
+            </g>
+            <g font-family="ui-monospace,monospace" font-size="8.2">
+              <text x="108" y="19" fill="#7d7870">24/7 GITHUB ACTIONS · SIGNED HEARTBEAT</text>
+              <line x1="108" y1="25" x2="310" y2="25" stroke="rgba(245,242,236,0.09)"/>
+              <text x="108" y="40" fill="#b3aea4">LLM Failover</text>
+              <text x="310" y="40" text-anchor="end" fill="#ebb568">${llmReady ? ((STATE.llm.active_llms || []).length + ' Active · Auto') : 'Offline'}</text>
+              <text x="108" y="56" fill="#b3aea4">Telegram Bot</text>
+              <text x="310" y="56" text-anchor="end" fill="#54ba91">@periastra_swapnil_bot</text>
+              <text x="108" y="72" fill="#b3aea4">Workforce Units</text>
+              <text x="310" y="72" text-anchor="end" fill="#f5f2ec">${activeAgents}/${totalAgents} · ${failedRuns} failed</text>
+              <text x="108" y="86" fill="#7d7870">Circuit Breaker: 90s Cooldown Armed</text>
+            </g>
+          </svg>`;
+
+        const PILLAR_CARDS = [
+          {
+            tab: 'finance', code: 'PILLAR 01 · CFO & TREASURY', sched: '08:15 · 21:30 CET',
+            title: 'CFO & Live Treasury',
+            desc: 'Daily cash ledger across PayPal, Wise, micro1 & direct contracts, Italy Forfettario tax vault, and 5-year stochastic forecast.',
+            svg: svgCfo,
+            kpis: [
+              ['Confirmed Cash', `$${cashUsd.toLocaleString()}`, 'is-green'],
+              ['90-Day Base', `$${base90Usd.toLocaleString()}`, 'is-gold'],
+              ['Signed Backlog', `€${backlogEur.toLocaleString()}`, ''],
+              ['Tax Regime', 'Forfettario 5%', '']
+            ],
+            cta: 'Open Financial Dashboard'
+          },
+          {
+            tab: 'webip', code: 'PILLAR 02 · WEBSITE, R&D & IP', sched: '07:17 · 16:23 CET',
+            title: 'Website, R&D & IP Engine',
+            desc: 'Autonomous daily arXiv verification notes, 37-tool workbench, cooling/heating engineering R&D, and patentable physics kernels.',
+            svg: svgWebIp,
+            kpis: [
+              ['Published Site', '92 Pages · 37 Tools', 'is-green'],
+              ['Flagship Kernels', '4 Live Products', 'is-gold'],
+              ['CI Shields', '7 Blocking Gates', ''],
+              ['Daily Cadence', 'Research + Site R&D', '']
+            ],
+            cta: 'Open Website & IP Dashboard'
+          },
+          {
+            tab: 'pipeline', code: 'PILLAR 03 · OPPORTUNITY RADAR', sched: '09:13 · 14:13 · 19:13 CET',
+            title: 'Opportunity & Funding Radar',
+            desc: 'Three-wave intelligence scanning high-ticket freelance gigs, scientific grants, fellowships, and remote deep-tech openings.',
+            svg: svgRadar,
+            kpis: [
+              ['Scored Opps', `${opps.length} tracked`, 'is-gold'],
+              ['High-Fit (≥80)', `${highFitOpps} priority`, 'is-green'],
+              ['Verified Emails', `${sb.contacts_found_count || 0} MX`, ''],
+              ['Active Leads', `${leads.length} CRM`, '']
+            ],
+            cta: 'Open Opportunity Radar'
+          },
+          {
+            tab: 'marketing', code: 'PILLAR 04 · AUTONOMOUS MARKETING', sched: 'Daily · Automated',
+            title: 'Autonomous Marketing & Brand',
+            desc: 'Scientific authority distribution across research notes, LinkedIn, X, press releases, INSPIRE-HEP, and public verification proofs.',
+            svg: svgMkt,
+            kpis: [
+              ['Queued Posts', `${qPosts} ready`, 'is-gold'],
+              ['Approved Live', `${appPosts} published`, 'is-green'],
+              ['Verification Strip', '3 Product Pages', ''],
+              ['Scholar Sync', 'Sun 06:29 CET', '']
+            ],
+            cta: 'Open Marketing Dashboard'
+          },
+          {
+            tab: 'brief', code: 'PILLAR 05 · OUTBOUND DEAL FLOW', sched: '09:13 · 14:13 · 19:13 CET',
+            title: 'Outbound Deal Flow & CRM',
+            desc: 'CEO Morning Desk, GitHub engineering-lead discovery, tailored PoV briefs, Gmail drafts, and Day-4 / Day-9 follow-up bumps.',
+            svg: svgDeal,
+            kpis: [
+              ['Review Queue', `${approvals.length} packages`, 'is-gold'],
+              ['Gmail Drafts', `${sb.gmail_drafts_count || 0} staged`, 'is-green'],
+              ['Sent / Replied', `${sentLeads} / ${repliedLeads}`, ''],
+              ['Auto-Send', 'Zero (Human Gate)', '']
+            ],
+            cta: 'Open Deal Flow Studio'
+          },
+          {
+            tab: 'map', code: 'PILLAR 06 · CLOUD INFRASTRUCTURE', sched: '24/7 Cloud CI',
+            title: 'Cloud Infrastructure & Ops',
+            desc: '48-workflow orbital skill tree, 6 autonomous cloud agents, LLM circuit breaker, signed heartbeat, and two-way Telegram command center.',
+            svg: svgCloud,
+            kpis: [
+              ['Active Units', `${activeAgents}/${totalAgents} workflows`, 'is-green'],
+              ['Real LLM Calls', `${llmCalls} logged`, 'is-gold'],
+              ['Failed Runs', `${failedRuns} errors`, ''],
+              ['Playbooks', `${workflows.length} specs`, '']
+            ],
+            cta: 'Open Cloud & 48-Agent Console'
+          }
+        ];
+
+        const CLOCK_SLOTS = [
+          ['07:17 CET', 'Daily Research Note', 'Pillar 02 · Web & IP', 'webip'],
+          ['08:15 CET', 'Morning CFO Pulse', 'Pillar 01 · Treasury', 'finance'],
+          ['09:13 CET', 'Wave 1 + 6 Agents', 'Pillar 03 & 05', 'brief'],
+          ['14:13 CET', 'Wave 2 ATS + GitHub', 'Pillar 03 & 05', 'pipeline'],
+          ['16:23 CET', 'Site R&D Engineer', 'Pillar 02 · Web & IP', 'webip'],
+          ['19:13 CET', 'Wave 3 EU Remote', 'Pillar 03 & 05', 'brief'],
+          ['21:30 CET', 'Evening Cash Close', 'Pillar 01 · Treasury', 'finance']
+        ];
+
+        host.innerHTML = `
+          <article class="st-soul-card" role="button" tabindex="0" data-open-pillar="scientist" aria-label="Open Pillar 00: The Scientist and Multiphysics Engineer">
+            <div class="st-portrait-frame">
+              <div class="st-portrait-mat">
+                <img src="assets/portrait-public-v27.jpg" alt="Swapnil Kumar Singh — Computational Physicist and Multiphysics Engineer" loading="eager">
+              </div>
+              <div class="st-portrait-caption">
+                <strong>Swapnil Kumar Singh</strong>
+                <span>Florence · CET</span>
+              </div>
+            </div>
+
+            <div class="st-soul-copy">
+              <div>
+                <div class="st-pillar-meta-row">
+                  <span class="st-pillar-code">PILLAR 00 · THE SCIENTIST &amp; ENGINEER · SOUL &amp; CORE</span>
+                  <span class="st-pillar-sched">Protected Human Time</span>
+                </div>
+                <h3 class="st-soul-title" style="margin-top:8px">The Scientist &amp; Multiphysics Engineer</h3>
+                <p class="st-soul-lede" style="margin-top:8px">
+                  Intense mathematical calculation, first-principles derivations, and multidisciplinary research spanning early-universe cosmology, relativistic astrophysics, computational fluid dynamics, conjugate heat transfer, and conservation-law scientific AI — kept inviolable as the intellectual core of Periastra.
+                </p>
+              </div>
+              <div class="st-discipline-grid">
+                <div class="st-discipline-item"><strong>Cosmology &amp; Gravitation</strong><span>Inflation · ACT/DESI · JWST · Bianchi IX</span></div>
+                <div class="st-discipline-item"><strong>Multiphysics Engineering</strong><span>CFD · CHT Cooling · Aeroacoustics · FEM</span></div>
+                <div class="st-discipline-item"><strong>Conservation-Law SciML</strong><span>Pi_FVM · MAC Curl · Split-Conformal UQ</span></div>
+                <div class="st-discipline-item"><strong>Academic Sanctuary</strong><span>University of Florence MS · Protected Core</span></div>
+              </div>
+            </div>
+
+            <div class="st-soul-telemetry">
+              <div class="st-soul-svg-box">${svgSoul}</div>
+              <div class="st-pillar-open-row">
+                <span>Open Pillar 00 · Scientist Sanctuary</span>
+                <span class="st-pillar-open-arrow">→</span>
+              </div>
+            </div>
+          </article>
+
+          <div class="st-pillar-section-head">
+            <h3>Operational &amp; Autonomous Company Pillars (01 – 06)</h3>
+            <span>Click any pillar to open its dedicated dashboard</span>
+          </div>
+
+          <section class="st-pillar-grid">
+            ${PILLAR_CARDS.map(p => `
+              <article class="st-pillar-card" role="button" tabindex="0" data-open-pillar="${p.tab}" aria-label="Open ${esc(p.title)}">
+                <div>
+                  <div class="st-pillar-meta-row">
+                    <span class="st-pillar-code">${esc(p.code)}</span>
+                    <span class="st-pillar-sched">${esc(p.sched)}</span>
+                  </div>
+                  <h4 class="st-pillar-title">${esc(p.title)}</h4>
+                  <p class="st-pillar-desc">${esc(p.desc)}</p>
+                </div>
+                <div class="st-pillar-graphic">${p.svg}</div>
+                <div>
+                  <div class="st-pillar-kpis">
+                    ${p.kpis.map(([l, v, cls]) => `
+                      <div class="st-pkpi"><span class="st-pkpi-l">${esc(l)}</span><span class="st-pkpi-v ${cls}">${esc(v)}</span></div>
+                    `).join('')}
+                  </div>
+                  <div class="st-pillar-open-row" style="margin-top:10px">
+                    <span>${esc(p.cta)}</span>
+                    <span class="st-pillar-open-arrow">→</span>
+                  </div>
+                </div>
+              </article>
+            `).join('')}
+          </section>
+
+          <section class="st-clock-strip">
+            <div class="st-panel-head" style="margin-bottom:0">
+              <h3 class="st-panel-title">Staggered 24/7 Autonomous Clockwork (Europe/Rome CET)</h3>
+              <span class="st-panel-meta">Zero overlap · Click any scheduled cycle to inspect its pillar</span>
+            </div>
+            <div class="st-clock-row">
+              ${CLOCK_SLOTS.map(([tm, nm, pl, tb]) => `
+                <div class="st-clock-slot" role="button" tabindex="0" data-open-pillar="${tb}">
+                  <span class="st-clock-time">${esc(tm)}</span>
+                  <span class="st-clock-name">${esc(nm)}</span>
+                  <span class="st-clock-pillar">${esc(pl)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </section>
+        `;
+
+        host.querySelectorAll('[data-open-pillar]').forEach(el => {
+          const go = () => switchTab(el.dataset.openPillar);
+          el.onclick = go;
+          el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
+        });
+      }
+
+      function renderScientistView() {
+        const host = q('[data-scientist-root]');
+        if (!host) return;
+        const noteKey = 'periastra_pillar00_derivation_notebook_v1';
+        let savedNote = '';
+        try { savedNote = localStorage.getItem(noteKey) || ''; } catch {}
+        if (!savedNote) {
+          savedNote = '# Active Derivation & Calculation Checkpoints\n- Cosmology: Redshift-binned H0 covariance diagnostics + Stilling-Eversion Bianchi IX\n- Multiphysics: 32-Hi HBM4 CHT adjoint topology + 18 K Kapitza thermal jump\n- Verification: 5-gate Physical IPT invariance bounds for RLVR environments';
+        }
+        host.innerHTML = `
+          <div class="st-panel" style="margin-bottom:18px">
+            <div style="display:grid;grid-template-columns:180px 1fr;gap:24px;align-items:center">
+              <div class="st-portrait-mat" style="max-width:180px">
+                <img src="assets/portrait-public-v27.jpg" alt="Swapnil Kumar Singh">
+              </div>
+              <div>
+                <span class="st-pillar-code">PROTECTED INTELLECTUAL SANCTUARY · ZERO ADMIN LEAKAGE</span>
+                <h3 class="st-soul-title" style="margin:6px 0 8px">Swapnil Kumar Singh — Scientist &amp; Engineer</h3>
+                <p class="st-soul-lede">All company automations (Pillars 01–06) exist to protect this core: high-physics research, intense mathematical calculation, first-principles engineering design, and your MS at the University of Florence.</p>
+                <div class="st-track-links" style="margin-top:12px">
+                  <a href="cosmology.html" target="_blank" rel="noopener">Cosmology ↗</a>
+                  <a href="engineering.html" target="_blank" rel="noopener">Engineering ↗</a>
+                  <a href="quantum-worlds.html" target="_blank" rel="noopener">Quantum Worlds ↗</a>
+                  <a href="research-notes.html" target="_blank" rel="noopener">Daily Research Notes ↗</a>
+                  <a href="publications.html" target="_blank" rel="noopener">Publications ↗</a>
+                  <a href="workbench.html" target="_blank" rel="noopener">37-Tool Workbench ↗</a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="st-editorial-grid-2" style="margin-bottom:18px">
+            <div class="st-track-card">
+              <div>
+                <span class="st-pillar-code">TRACK A · FUNDAMENTAL PHYSICS</span>
+                <h4 style="margin-top:6px">Early-Universe Cosmology &amp; Gravitation</h4>
+                <p style="margin-top:6px">String/supergravity inflation, non-singular bounce &amp; PBH/SIGW spectra, redshift-running H₀ Bayesian inference, FRB lensing, and quantum-deformed phase-space gravity.</p>
+              </div>
+              <div class="st-track-links">
+                <a href="cosmology.html" target="_blank" rel="noopener">Open Cosmology Hub ↗</a>
+                <a href="https://inspirehep.net/authors/2052015" target="_blank" rel="noopener">INSPIRE-HEP ↗</a>
+              </div>
+            </div>
+            <div class="st-track-card">
+              <div>
+                <span class="st-pillar-code">TRACK B · MULTIPHYSICS ENGINEERING</span>
+                <h4 style="margin-top:6px">CFD, Liquid Cooling, Cryogenics &amp; Aeroacoustics</h4>
+                <p style="margin-top:6px">Conjugate heat transfer twins, 18 K cryogenic TPMS manifolds, 32-Hi HBM4 thermal co-design, bio-inspired aeroacoustics, ammonia-hydrogen combustion, and FEM topology.</p>
+              </div>
+              <div class="st-track-links">
+                <a href="engineering.html" target="_blank" rel="noopener">Open Engineering Hub ↗</a>
+                <a href="gpu-datacenter-physics.html" target="_blank" rel="noopener">DiffCool-3D ↗</a>
+              </div>
+            </div>
+            <div class="st-track-card">
+              <div>
+                <span class="st-pillar-code">TRACK C · CERTIFIED SCIENTIFIC AI</span>
+                <h4 style="margin-top:6px">Conservation-Law Neural Operators &amp; RLVR</h4>
+                <p style="margin-top:6px">Hard finite-volume projection (Π_FVM), divergence-free MAC curl projectors, split-conformal OOD error certificates, and anti-gaming 5-gate physics RLVR verifiers.</p>
+              </div>
+              <div class="st-track-links">
+                <a href="pnn.html" target="_blank" rel="noopener">Periastra PNN ↗</a>
+                <a href="rlvr.html" target="_blank" rel="noopener">Periastra RLVR ↗</a>
+                <a href="lawbench.html" target="_blank" rel="noopener">LawBench ↗</a>
+              </div>
+            </div>
+            <div class="st-track-card">
+              <div>
+                <span class="st-pillar-code">TRACK D · PERMIT &amp; DEEP-WORK GUARD</span>
+                <h4 style="margin-top:6px">University of Florence MS &amp; Protected Hours</h4>
+                <p style="margin-top:6px">Commercial work strictly capped at ${hoursCap}h/week (${hoursUsed.toFixed(1)}h logged this week; ${Math.max(0, hoursCap - hoursUsed).toFixed(1)}h headroom remaining) so core research and coursework stay protected.</p>
+              </div>
+              <div class="st-track-links">
+                <button type="button" class="st-sm-btn" data-sci-jump-fin>Check Effective €/hr in Pillar 01 →</button>
+              </div>
+            </div>
+          </div>
+
+          <section class="st-panel">
+            <div class="st-panel-head">
+              <h3 class="st-panel-title">Private Derivation &amp; Brainstorming Scratchpad</h3>
+              <span class="st-panel-meta" data-sci-saved>Saved locally in this browser</span>
+            </div>
+            <textarea class="st-notebook-area" data-sci-notebook>${esc(savedNote)}</textarea>
+          </section>
+        `;
+        const jumpFin = host.querySelector('[data-sci-jump-fin]');
+        if (jumpFin) jumpFin.onclick = () => switchTab('finance');
+        const nb = host.querySelector('[data-sci-notebook]');
+        if (nb) {
+          nb.addEventListener('input', () => {
+            try {
+              localStorage.setItem(noteKey, nb.value);
+              const s = host.querySelector('[data-sci-saved]');
+              if (s) s.textContent = 'Saved ' + new Date().toLocaleTimeString();
+            } catch {}
+          });
+        }
+      }
+
+      function renderWebIpView() {
+        const host = q('[data-webip-root]');
+        if (!host) return;
+        const products = [
+          ['Periastra CoolOps', 'coolops.html', 'Liquid-Cooling Twin & STEP CAD', '0 overheat hrs across 259 simulated facilities · 0.02% energy balance · 0/600 fuzz 5xx'],
+          ['Periastra PNN', 'pnn.html', 'Certified Hybrid Physics Neural Nets', '7.60×10⁻¹⁵ 1st-law closure · 0/200 unsafe false clears vs 43/200 Soft-PINN'],
+          ['Periastra RLVR', 'rlvr.html', 'Anti-Gaming Physics Verifiers', '9 parametric physics envs · 0/190 red-team bypasses vs 60% naive grader'],
+          ['Periastra Guard & LawBench', 'lawbench.html', 'Conservation-Law Runtime', '646 C++ FVM cases · 2.7×10⁻¹⁷ MAC divergence · −28.5% cryo OOD RMSE']
+        ];
+        const ipRows = [
+          ['5-Gate Physical IPT RLVR Grader', 'Scientific AI / RLVR', 'Live Kernel + PyPI-ready', 'Patent / Commercial License Track'],
+          ['Differentiable Π_FVM & MAC Curl Projector', 'Certified Neural Surrogates', 'Verified float64 (10⁻¹⁷)', 'Open Core + Enterprise Guard'],
+          ['32-Hi HBM4 Adjoint CHT & Cryo-TPMS Manifold', 'Thermal & Cooling Hardware', 'Watertight STEP + FVM', 'Hardware Validation Stage 1'],
+          ['Daily arXiv Float64 Verification Ledger', 'Public Technical Authority', 'Live 07:17 CET Automated', 'SVG + BibTeX + ScholarlyArticle']
+        ];
+        host.innerHTML = `
+          <div class="st-editorial-grid-2" style="margin-bottom:18px">
+            ${products.map(([name, href, sub, spec]) => `
+              <div class="st-track-card">
+                <div>
+                  <span class="st-pillar-code">${esc(sub)}</span>
+                  <h4 style="margin-top:6px">${esc(name)}</h4>
+                  <p style="margin-top:6px">${esc(spec)}</p>
+                </div>
+                <div class="st-track-links">
+                  <a href="${href}" target="_blank" rel="noopener">Open Live Product Page ↗</a>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <section class="st-panel" style="margin-bottom:18px">
+            <div class="st-panel-head">
+              <h3 class="st-panel-title">Autonomous Website &amp; R&amp;D Pipelines (thecosmologicalphysicist)</h3>
+              <span class="st-panel-meta">7 Permanent Blocking CI Shields Active</span>
+            </div>
+            <div class="st-editorial-grid-3">
+              <div class="st-track-card">
+                <div><span class="st-pillar-code">07:17 CET DAILY</span><h4 style="margin-top:5px">Daily Research &amp; Telemetry</h4><p style="margin-top:5px">Fetches fresh arXiv physics papers, runs 4 float64 engines, renders obsidian/gold SVG + BibTeX + JSON-LD, updates RLVR leaderboard, and alerts Telegram.</p></div>
+                <div class="st-track-links"><a href="research-notes.html" target="_blank" rel="noopener">View Research Notes ↗</a></div>
+              </div>
+              <div class="st-track-card">
+                <div><span class="st-pillar-code">16:23 CET DAILY</span><h4 style="margin-top:5px">Autonomous Site R&amp;D Engineer</h4><p style="margin-top:5px">Ships backlog workbench tools &amp; physics upgrades, runs Playwright visual checks + 7 blocking quality gates, commits and deploys to swapnilsingh.co.in.</p></div>
+                <div class="st-track-links"><a href="workbench.html" target="_blank" rel="noopener">Open 37-Tool Workbench ↗</a></div>
+              </div>
+              <div class="st-track-card">
+                <div><span class="st-pillar-code">SUN 06:29 CET</span><h4 style="margin-top:5px">Weekly Scholar &amp; Citation Sync</h4><p style="margin-top:5px">Synchronizes INSPIRE-HEP &amp; arXiv publication records, citation telemetry, and sitemap indexes cleanly across all 92 pages.</p></div>
+                <div class="st-track-links"><a href="publications.html" target="_blank" rel="noopener">Publications ↗</a></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="st-panel">
+            <div class="st-panel-head">
+              <h3 class="st-panel-title">Engineering R&amp;D &amp; Patent / IP Portfolio Tracker</h3>
+              <span class="st-panel-meta">4 Core Technical Assets</span>
+            </div>
+            <div class="st-opp-table-wrap">
+              <table class="st-table">
+                <thead><tr><th>Technical Asset / Invention</th><th>Domain</th><th>Verification State</th><th>IP / Commercial Track</th></tr></thead>
+                <tbody>
+                  ${ipRows.map(([a, d, v, t]) => `<tr><td><strong>${esc(a)}</strong></td><td>${esc(d)}</td><td class="st-mono">${esc(v)}</td><td>${esc(t)}</td></tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        `;
+      }
+
+      function renderMarketingView() {
+        const host = q('[data-marketing-root]');
+        if (!host) return;
+        const brandItems = approvals.filter(a => a.table === 'brand_queue');
+        host.innerHTML = `
+          <div class="st-editorial-grid-3" style="margin-bottom:18px">
+            <div class="st-track-card">
+              <div><span class="st-pillar-code">CHANNEL 01 · TECHNICAL PROOF</span><h4 style="margin-top:5px">swapnilsingh.co.in &amp; arXiv Notes</h4><p style="margin-top:5px">Track-matched arXiv verification strips live on RLVR, CoolOps, and LawBench with ScholarlyArticle JSON-LD and 1-click BibTeX.</p></div>
+              <div class="st-track-links"><a href="research-notes.html" target="_blank" rel="noopener">Open Archive ↗</a></div>
+            </div>
+            <div class="st-track-card">
+              <div><span class="st-pillar-code">CHANNEL 02 · SCIENTIFIC SOCIAL</span><h4 style="margin-top:5px">LinkedIn / X / Substack Queue</h4><p style="margin-top:5px">Technical posts drafted automatically from real float64 verification receipts — zero hype, peer-reviewed tone, 1-click copy.</p></div>
+              <div class="st-track-links"><button type="button" class="st-sm-btn" data-mkt-open-brief>Open Full Review Studio →</button></div>
+            </div>
+            <div class="st-track-card">
+              <div><span class="st-pillar-code">CHANNEL 03 · PRESS &amp; CITATIONS</span><h4 style="margin-top:5px">Newsroom &amp; Academic Indexes</h4><p style="margin-top:5px">Automated releases, INSPIRE-HEP / ORCID authority, and GitHub open-kernel proofs targeting deep-tech CTOs and lab leads.</p></div>
+              <div class="st-track-links"><a href="news.html" target="_blank" rel="noopener">Newsroom ↗</a><a href="impact.html" target="_blank" rel="noopener">Impact ↗</a></div>
+            </div>
+          </div>
+
+          <section class="st-panel">
+            <div class="st-panel-head">
+              <h3 class="st-panel-title">Autonomous Brand &amp; Research Dispatch Queue</h3>
+              <span class="st-panel-meta">${brandItems.length} draft(s) ready to copy or publish</span>
+            </div>
+            ${brandItems.length ? `
+              <div class="st-editorial-grid-2">
+                ${brandItems.map((item, idx) => `
+                  <div class="st-track-card">
+                    <div>
+                      <span class="st-pillar-code">DISPATCH #${idx + 1} · ${esc(item.meta || 'Authority Post')}</span>
+                      <h4 style="margin-top:6px">${esc(item.title)}</h4>
+                      <pre style="margin:10px 0 0;padding:10px;background:#08090b;border:1px solid rgba(245,242,236,0.08);border-radius:3px;font-family:var(--st-mono);font-size:0.72rem;white-space:pre-wrap;color:#b3aea4;max-height:190px;overflow:auto">${esc(extractPostCopy(item.body || ''))}</pre>
+                    </div>
+                    <div class="st-track-links">
+                      <button type="button" class="st-sm-btn is-primary" data-mkt-copy="${idx}">Copy Post Text</button>
+                      <button type="button" class="st-sm-btn" data-mkt-edit="${idx}">Inspect in Studio →</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            ` : '<p class="st-pillar-desc" style="padding:12px 0">No pending brand drafts in the current snapshot. Run the 6 Real Agents or wait for the next automated cycle to generate fresh verification dispatches.</p>'}
+          </section>
+        `;
+        const openStudio = host.querySelector('[data-mkt-open-brief]');
+        if (openStudio) openStudio.onclick = () => { briefKindFilter = 'brand_queue'; switchTab('brief'); };
+        host.querySelectorAll('[data-mkt-copy]').forEach(btn => {
+          btn.onclick = async () => {
+            const it = brandItems[Number(btn.dataset.mktCopy)];
+            if (!it) return;
+            try { await navigator.clipboard.writeText(extractPostCopy(it.body || '')); btn.textContent = 'Copied ✓'; } catch {}
+          };
+        });
+        host.querySelectorAll('[data-mkt-edit]').forEach(btn => {
+          btn.onclick = () => { briefKindFilter = 'brand_queue'; switchTab('brief'); };
+        });
       }
 
       q('[data-st-tabs]').addEventListener('click', e => {
@@ -2491,8 +3180,12 @@
       q('[data-st-search]').addEventListener('input', e => renderWorkflowList(e.target.value));
       q('[data-pb-search]').addEventListener('input', e => renderPlaybooksView(e.target.value));
 
+      renderPillarsDeck();
       renderArchitecture();
       renderWorkflowList();
+      if (activeTab === 'scientist') renderScientistView();
+      if (activeTab === 'webip') renderWebIpView();
+      if (activeTab === 'marketing') renderMarketingView();
       if (activeTab === 'brief') renderBriefView();
       if (activeTab === 'pipeline') renderPipelineView();
       if (activeTab === 'playbooks') renderPlaybooksView();
@@ -2506,12 +3199,18 @@
 
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
-        root.querySelector('[data-st-modal]')?.classList.remove('open');
+        const modal = root.querySelector('[data-st-modal]');
+        if (modal && modal.classList.contains('open')) {
+          modal.classList.remove('open');
+        } else if (activeTab !== 'pillars') {
+          const deckBtn = root.querySelector('[data-tab="pillars"]');
+          if (deckBtn) deckBtn.click();
+        }
         return;
       }
       const tag = (e.target && e.target.tagName) || '';
       if (tag === 'INPUT' || tag === 'TEXTAREA' || e.metaKey || e.ctrlKey || e.altKey) return;
-      const tabMap = { '1': 'map', '2': 'brief', '3': 'pipeline', '4': 'playbooks', '5': 'finance' };
+      const tabMap = { '0': 'pillars', '1': 'scientist', '2': 'finance', '3': 'webip', '4': 'pipeline', '5': 'marketing', '6': 'brief', '7': 'map' };
       if (tabMap[e.key]) {
         const btn = root.querySelector(`[data-tab="${tabMap[e.key]}"]`);
         if (btn) btn.click();

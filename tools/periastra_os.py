@@ -1731,6 +1731,33 @@ def create_dashboard_server(ops_dir: pathlib.Path, host: str = "127.0.0.1", port
                 state = collect_os_state(ops_dir)
                 self._send_html(200, periastra_dashboard.render_dashboard_html(state), set_cookie=cookie_hdr)
                 return
+            if path.startswith("/assets/"):
+                rel = path.lstrip("/")
+                asset_root = (ROOT / "assets").resolve()
+                asset_file = (ROOT / rel).resolve()
+                if asset_root in asset_file.parents and asset_file.is_file():
+                    suffix = asset_file.suffix.lower()
+                    ctype = {
+                        ".jpg": "image/jpeg",
+                        ".jpeg": "image/jpeg",
+                        ".png": "image/png",
+                        ".webp": "image/webp",
+                        ".svg": "image/svg+xml",
+                        ".woff": "font/woff",
+                        ".woff2": "font/woff2",
+                        ".css": "text/css; charset=utf-8",
+                        ".js": "application/javascript; charset=utf-8",
+                    }.get(suffix, "application/octet-stream")
+                    raw = asset_file.read_bytes()
+                    self.send_response(200)
+                    self.send_header("Content-Type", ctype)
+                    self.send_header("Content-Length", str(len(raw)))
+                    self.send_header("Cache-Control", "public, max-age=3600")
+                    self.end_headers()
+                    self.wfile.write(raw)
+                    return
+                self._send_json(404, {"error": "Asset not found"})
+                return
             if path.startswith("/sows/") and path.endswith(".html"):
                 fname = pathlib.Path(path).name
                 sow_file = (ops_dir / "sows" / fname).resolve()
