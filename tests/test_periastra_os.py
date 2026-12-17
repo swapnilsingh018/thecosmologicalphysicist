@@ -1620,6 +1620,43 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             c_vr, r_vr = periastra_os.dispatch_api_post(ops_dir, "/api/vanguard-refresh", {"allow_network": False})
             self.assertEqual(c_vr, 200)
             self.assertIn("vanguard_daily", r_vr["state"])
+            self.assertEqual(len(r_vr["state"]["vanguard_daily"].get("catalog") or []), 7)
+            self.assertIn("equation", r_vr["state"]["vanguard_daily"])
+            self.assertEqual(len(r_vr["state"]["vanguard_daily"].get("metrics") or []), 3)
+
+            # 12. Regression guards: /token with custom hours, /priority, /vanguard preserving live news cache, weekly archive
+            act_t2, rep_t2 = sb.handle_scientist_message(ops_dir, "/token principia 1.5 Quantum fields notes")
+            self.assertEqual(act_t2, "token")
+            self.assertIn("+1.5h Logged", rep_t2)
+
+            act_pr, rep_pr = sb.handle_scientist_message(ops_dir, "/priority Written Exam Cosmology 2026-12-28")
+            self.assertEqual(act_pr, "priority")
+            self.assertIn("2026-12-28", rep_pr)
+
+            # Seed today's cached live news in vanguard_daily.json and ensure /vanguard + cmd:vanguard DO NOT overwrite it
+            vp = ops_dir / "vanguard_daily.json"
+            vdata = json.loads(vp.read_text(encoding="utf-8"))
+            vdata["news"] = [{"source": "arXiv", "date": today.isoformat(), "title": "Live Cached Breakthrough", "url": "https://arxiv.org/abs/9999.00001", "takeaway": "Kept intact."}]
+            vdata["markdown"] = vdata["markdown"] + "\n- Live Cached Breakthrough"
+            vp.write_text(json.dumps(vdata, indent=2), encoding="utf-8")
+
+            act_vg, rep_vg = sb.handle_scientist_message(ops_dir, "/vanguard")
+            self.assertEqual(act_vg, "vanguard")
+            self.assertIn("Live Cached Breakthrough", rep_vg)
+
+            act_vcb, rep_vcb = sb.handle_scientist_callback(ops_dir, "cmd:vanguard")
+            self.assertEqual(act_vcb, "vanguard")
+            self.assertIn("Live Cached Breakthrough", rep_vcb)
+            self.assertEqual(len(json.loads(vp.read_text(encoding="utf-8"))["news"]), 1)
+
+            # Weekly executive report archives meetings + closed priorities across the 7-day window
+            st_arch = sb.load_scientist_state(ops_dir)
+            st_arch["priorities"][0]["done"] = True
+            st_arch["priorities"][0]["completed_on"] = today.isoformat()
+            sb.save_scientist_state(ops_dir, st_arch)
+            wk_arch = sb.compile_weekly_executive_report(ops_dir, ref_date=today)
+            self.assertIn("Meetings & Schedule Logged This Week", wk_arch["markdown"])
+            self.assertIn("Priorities Closed This Week", wk_arch["markdown"])
 
 
 if __name__ == "__main__":

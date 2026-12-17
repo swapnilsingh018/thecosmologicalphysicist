@@ -394,6 +394,7 @@ def toggle_or_add_token(
     return {
         "track": spec["name"],
         "track_id": tid,
+        "hours_today": nxt_h,
         "count_today": nxt_h,
         "rolling_quotas": saved["rolling_quotas"],
         "productivity_summary": saved["productivity_summary"],
@@ -812,18 +813,13 @@ def handle_scientist_message(ops_dir: pathlib.Path, raw_text: str) -> tuple[str,
                 "<b>00 · Ephemeris — Chief of Staff</b>\n"
                 "<i>07:00 Morning Schedule · 19:00 Vanguard Frontier Tech · Mon 06:00 Weekly Report</i>\n"
                 "Talk to me naturally or use quick commands:\n"
-                "• <code>/today</code> — Today's 07:00 Run-of-Show &amp; Productivity Pulse\n"
-                "• <code>/weekly</code> — Compelling Weekly Executive Productivity Report\n"
-                "• <b>Schedule a meeting / event:</b>\n"
-                "  <code>Meeting tomorrow 15:00 with Prof. Rossi at Physics Dept</code>\n"
-                "  or <code>/meet 15:30 Scoping call</code>\n"
-                "• <b>Feed your Weekly Timetable:</b>\n"
-                "  <code>Mon 10:00-12:00 QFT Lecture at Polo Scientifico</code>\n"
-                "  or <code>/timetable Tue 14:00-16:00 Lab at Campus</code>\n"
-                "• <b>Log time &amp; output (builds your productivity pulse):</b>\n"
-                "  <code>Done 3h verified HBM4 thermal adjoint</code>\n"
-                "  or <code>/done 2.5 Cosmology derivation</code>\n"
-                "• <code>/study Cosmology 85</code> — Update study syllabus %"
+                "• <code>/today</code> — Today's 07:00 Schedule &amp; Focus Pulse\n"
+                "• <code>/vanguard</code> — Today's 19:00 Vanguard Frontier Monograph &amp; News\n"
+                "• <code>/weekly</code> — Monday 06:00 Weekly Executive Report\n"
+                "• <code>/priority Written Exam 2026-12-28</code> — Add exam or active priority\n"
+                "• <code>/meet 15:30 Scoping call</code> or <code>Meeting tomorrow 15:00 with Prof. Rossi</code>\n"
+                "• <code>/done 2.5 Verified Kerr shadow solver</code> — Log hours &amp; shipped deliverable\n"
+                "• <code>/token principia 1.5</code> — Quick-log focus hours on any track"
             ),
         )
 
@@ -837,27 +833,70 @@ def handle_scientist_message(ops_dir: pathlib.Path, raw_text: str) -> tuple[str,
         rep = compile_weekly_executive_report(ops_dir)
         return "weekly", periastra_notify._markdown_to_telegram_html(rep["markdown"])
 
-    # 3b. Vanguard Evening Frontier Tech Report on demand (/vanguard)
+    # 3b. Vanguard Evening Frontier Tech Report on demand (/vanguard) — preserve today's live news cache!
     if cmd == "/vanguard" or re.search(r"\b(vanguard|frontier tech|frontier report|evening brief)\b", low):
         import periastra_vanguard
 
-        vrep = periastra_vanguard.compile_vanguard_evening_report(ops_dir, allow_network=False)
+        today_iso = _now_cet().date().isoformat()
+        cached = periastra_vanguard.load_vanguard_state(ops_dir)
+        if cached.get("as_of") == today_iso and cached.get("markdown"):
+            vrep = cached
+        else:
+            vrep = periastra_vanguard.compile_vanguard_evening_report(ops_dir, allow_network=False)
         return "vanguard", periastra_notify._markdown_to_telegram_html(vrep["markdown"])
 
-    # 3c. Atomic Token Check-Off (/token principia|horizon|vanguard|ai|freelance [optional output])
-    if cmd == "/token" and len(parts) >= 2:
+    # 3c. Focus Hour Quick-Log (/token or /log principia|horizon|vanguard|night_desk [hours] [optional output])
+    if cmd in ("/token", "/log") and len(parts) >= 2:
         t_key = parts[1].strip()
-        out_desc = " ".join(parts[2:]).strip()
+        delta_h = 1.0
+        rest_parts = parts[2:]
+        if rest_parts and re.match(r"^\d+(?:\.\d+)?h?$", rest_parts[0], re.I):
+            delta_h = float(rest_parts[0].rstrip("hH"))
+            rest_parts = rest_parts[1:]
+        out_desc = " ".join(rest_parts).strip()
         try:
-            res = toggle_or_add_token(ops_dir, t_key, delta=1, output=out_desc)
+            res = toggle_or_add_token(ops_dir, t_key, delta=delta_h, output=out_desc)
             rq = res["rolling_quotas"]
-            bar = " · ".join(f"{t['name'].split(' · ')[-1]} {t['done_today']}/{t['target_today']}" for t in rq["tracks"])
+            bar = " · ".join(f"{t['name']} {t['hours_today']:.1f}/{t['daily_target_hours']:.1f}h" for t in rq["tracks"])
             return (
                 "token",
-                f"<b>Token Completed</b> · {html.escape(res['track'])} (<code>{res['count_today']}</code> today)\n• <b>Today:</b> {html.escape(bar)}",
+                f"<b>+{delta_h:.1f}h Logged · {html.escape(res['track'])}</b> (<code>{res['hours_today']:.1f}h</code> today)\n• <b>Today:</b> {html.escape(bar)}\n• <b>7-Day Rolling:</b> <code>{rq['week_token_hours']:.1f}h</code>",
             )
         except ValueError:
-            return "invalid", "Usage: <code>/token principia|horizon|vanguard|ai|freelance [optional output]</code>"
+            return "invalid", "Usage: <code>/token principia|horizon|vanguard|night_desk [hours] [optional output]</code>"
+
+    # 3d. Add Dynamic Priority / Upcoming Exam (/priority <title> [YYYY-MM-DD])
+    if cmd in ("/priority", "/exam") and len(parts) >= 2:
+        body_p = txt[len(parts[0]):].strip()
+        due_str = ""
+        m_due = re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", body_p)
+        if m_due:
+            due_str = m_due.group(1)
+            body_p = re.sub(r"\b20\d{2}-\d{2}-\d{2}\b", "", body_p).strip(" -:,.")
+        track_lbl = "Principia"
+        if re.search(r"\b(cosmo|astro|horizon|paper|thesis)\b", body_p, re.I):
+            track_lbl = "Horizon"
+        elif re.search(r"\b(vanguard|frontier|quantum|pqc)\b", body_p, re.I):
+            track_lbl = "Vanguard"
+        elif re.search(r"\b(night|client|eval|mandate|deliverable)\b", body_p, re.I):
+            track_lbl = "Night Desk"
+        st = load_scientist_state(ops_dir)
+        st["priorities"].append(
+            {
+                "id": f"pr-{int(dt.datetime.now(dt.timezone.utc).timestamp())}",
+                "title": body_p[:120] or "Active Priority",
+                "due": due_str,
+                "track": track_lbl,
+                "done": False,
+                "completed_on": "",
+            }
+        )
+        save_scientist_state(ops_dir, st)
+        due_note = f" · Due <code>{due_str}</code>" if due_str else ""
+        return (
+            "priority",
+            f"<b>Priority Added ({html.escape(track_lbl)})</b>\n• {html.escape(body_p[:120])}{due_note}\n• Included in your 07:00 Morning Brief.",
+        )
 
     # 4. Log Productive Hours + Output (/done or "Done 2.5h ..." / "Worked 3h on ...")
     m_done = re.match(r"^(?:/done|done|finished|completed|worked|logged)\s+(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hours?)?\b\s*(.*)$", txt, re.I)
@@ -1011,10 +1050,9 @@ def handle_scientist_message(ops_dir: pathlib.Path, raw_text: str) -> tuple[str,
     return (
         "note",
         (
-            f"<b>Captured in Scientist Desk</b>\n"
+            f"<b>Captured in Ephemeris Desk</b>\n"
             f"• {html.escape(txt[:180])}\n"
-            f"<i>Tip: Include a day + time (e.g. Mon 10:00-12:00 Class at Polo) to add to your Weekly Timetable, "
-            f"'Meeting tomorrow 15:00 ...' to schedule an event, or 'Done 2h ...' to log productive output.</i>"
+            f"<i>Tip: Use <code>/meet 15:00 Call</code>, <code>/priority Exam 2026-12-28</code>, <code>/done 2h Output</code>, or <code>/vanguard</code>.</i>"
         ),
     )
 
@@ -1041,7 +1079,12 @@ def handle_scientist_callback(ops_dir: pathlib.Path, cb_data: str) -> tuple[str,
     if raw == "cmd:vanguard":
         import periastra_vanguard
 
-        vrep = periastra_vanguard.compile_vanguard_evening_report(ops_dir, allow_network=False)
+        today_iso = _now_cet().date().isoformat()
+        cached = periastra_vanguard.load_vanguard_state(ops_dir)
+        if cached.get("as_of") == today_iso and cached.get("markdown"):
+            vrep = cached
+        else:
+            vrep = periastra_vanguard.compile_vanguard_evening_report(ops_dir, allow_network=False)
         return "vanguard", periastra_notify._markdown_to_telegram_html(vrep["markdown"])
     if raw.startswith("log:"):
         bits = raw.split(":")
@@ -1059,6 +1102,25 @@ def handle_scientist_callback(ops_dir: pathlib.Path, cb_data: str) -> tuple[str,
                 f"<b>+{hrs:.1f}h Logged · {html.escape(res['track'])}</b>\n• <b>Today:</b> {html.escape(bar)}\n• <b>7-Day Rolling:</b> <code>{rq['week_token_hours']:.1f}h</code>",
             )
     return "ignored", ""
+
+
+def _send_html_safely(send_url: str, chat_id: str, reply_html: str) -> None:
+    """Send Telegram HTML safely in <=3800-char line-aligned chunks so long Vanguard/Weekly replies never hit 400 MESSAGE_TOO_LONG."""
+    for chunk in periastra_notify._split_chunks(reply_html, max_len=3700)[:6]:
+        try:
+            periastra_notify._post_json(
+                send_url,
+                {"chat_id": chat_id, "text": chunk, "parse_mode": "HTML", "disable_web_page_preview": True},
+            )
+        except Exception:
+            try:
+                plain = re.sub(r"<[^>]+>", "", chunk)[:3900]
+                periastra_notify._post_json(
+                    send_url,
+                    {"chat_id": chat_id, "text": plain, "disable_web_page_preview": True},
+                )
+            except Exception:
+                pass
 
 
 def poll_scientist_bot(ops_dir: pathlib.Path, allow_network: bool = True) -> dict[str, Any]:
@@ -1103,13 +1165,7 @@ def poll_scientist_bot(ops_dir: pathlib.Path, allow_network: bool = True) -> dic
                 except Exception:
                     pass
                 if reply_html:
-                    try:
-                        periastra_notify._post_json(
-                            send_url,
-                            {"chat_id": owner_chat_id, "text": reply_html, "parse_mode": "HTML", "disable_web_page_preview": True},
-                        )
-                    except Exception:
-                        pass
+                    _send_html_safely(send_url, owner_chat_id, reply_html)
             continue
         msg = upd.get("message") or upd.get("edited_message") or {}
         cid = str((msg.get("chat") or {}).get("id") or "")
@@ -1121,13 +1177,7 @@ def poll_scientist_bot(ops_dir: pathlib.Path, allow_network: bool = True) -> dic
         act, reply_html = handle_scientist_message(ops_dir, txt)
         actions.append({"update_id": uid, "text": txt[:64], "action": act})
         if reply_html:
-            try:
-                periastra_notify._post_json(
-                    send_url,
-                    {"chat_id": owner_chat_id, "text": reply_html, "parse_mode": "HTML", "disable_web_page_preview": True},
-                )
-            except Exception:
-                pass
+            _send_html_safely(send_url, owner_chat_id, reply_html)
 
     if max_uid > last_uid or not state_p.exists():
         state_p.write_text(
@@ -1151,12 +1201,13 @@ def register_telegram_command_menu(ops_dir: pathlib.Path, allow_network: bool = 
         return {"ok": False, "mode": "offline"}
     sci_cmds = [
         {"command": "today", "description": "07:00 Run-of-Show & Productivity Pulse"},
-        {"command": "weekly", "description": "Weekly Executive Productivity Report"},
-        {"command": "timetable", "description": "Add weekly slot (Mon 10:00-12:00 Class at Polo)"},
+        {"command": "vanguard", "description": "19:00 Vanguard Frontier Tech Monograph"},
+        {"command": "weekly", "description": "Monday 06:00 Weekly Executive Report"},
+        {"command": "priority", "description": "Add exam or priority (Written Exam 2026-12-28)"},
         {"command": "meet", "description": "Schedule meeting or email event (15:00 Call)"},
         {"command": "done", "description": "Log hours & output (2.5 Derived Kerr shadows)"},
-        {"command": "block", "description": "Add daily deep-work block (09:00-11:00 Research)"},
-        {"command": "study", "description": "Update study syllabus % (Cosmology 85)"},
+        {"command": "timetable", "description": "Add weekly slot (Mon 10:00-12:00 Class)"},
+        {"command": "block", "description": "Add daily deep-work block (09:00-11:00 Focus)"},
         {"command": "help", "description": "Show natural-language & slash commands"},
     ]
     master_cmds = sci_cmds[:-1] + [
@@ -1177,7 +1228,8 @@ def register_telegram_command_menu(ops_dir: pathlib.Path, allow_network: bool = 
                 f"https://api.telegram.org/bot{tok}/setMyCommands",
                 {"commands": cmds},
             )
-            results[key] = {"ok": bool(res.get("ok")), "count": len(cmds)}
+            ok_flag = bool(res[0]) if isinstance(res, tuple) else bool(res.get("ok"))
+            results[key] = {"ok": ok_flag, "count": len(cmds)}
         except Exception as exc:
             results[key] = {"ok": False, "error": str(exc)[:140]}
     return {"ok": bool(results) and all(v.get("ok") for v in results.values()), "bots": results}

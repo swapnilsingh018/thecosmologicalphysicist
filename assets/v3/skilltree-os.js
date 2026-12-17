@@ -931,7 +931,7 @@
             <div class="st-map-readout" data-map-readout>
               <div class="st-map-readout-copy">
                 <span class="st-map-readout-title" data-mr-title>Ephemeris</span>
-                <span class="st-map-readout-kpi" data-mr-kpi>Daily schedule &amp; output · 07:00 Brief · Weekly Timetable</span>
+                <span class="st-map-readout-kpi" data-mr-kpi>07:00 Morning Schedule · 19:00 Vanguard · Mon 06:00 Weekly</span>
               </div>
               <button type="button" class="st-map-readout-cta" data-mr-cta data-open-pillar="scientist">Enter Ephemeris →</button>
             </div>
@@ -947,11 +947,11 @@
                     <div class="st-exec-role">Chief of Staff</div>
                   </div>
                 </div>
-                <p class="st-exec-desc">Weekly timetable, 07:00 Run-of-Show, meetings &amp; daily output pulse.</p>
+                <p class="st-exec-desc">Daily 07:00 schedule, 19:00 Vanguard monograph, meetings &amp; weekly output report.</p>
               </div>
               <div class="st-exec-foot">
                 <span>@swapnil_ephemeris_bot</span>
-                <strong>07:00 CET Brief →</strong>
+                <strong>07:00 · 19:00 CET →</strong>
               </div>
             </article>
 

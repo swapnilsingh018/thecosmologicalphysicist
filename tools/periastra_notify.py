@@ -287,7 +287,7 @@ def send_telegram_dispatch(
 
     url = f"https://api.telegram.org/bot{token}/sendMessage"
     full_md = f"**{subject}**\n\n{body_md}"
-    chunks = _split_chunks(full_md, max_len=2600)[:4]
+    chunks = _split_chunks(full_md, max_len=2600)[:6]
     sent_ids: list[int] = []
     for idx, chunk in enumerate(chunks):
         tg_html = _markdown_to_telegram_html(chunk)
@@ -552,7 +552,7 @@ def _execute_single_telegram_command(ops_dir: pathlib.Path, raw_text: str) -> tu
             "help",
             (
                 "<b>Periastra 7-Pillar Command Center</b>\n"
-                "<b>00 · The Scientist</b>\n"
+                "<b>00 · Ephemeris — Chief of Staff</b>\n"
                 "• <code>/agenda</code> — Today's meetings, time-blocks &amp; study tracks\n"
                 "• <code>/meet 15:30 Scoping call</code> — Add meeting\n"
                 "• <code>/block 09:00-11:30 Derivation</code> — Add daily time-block\n"
@@ -569,7 +569,7 @@ def _execute_single_telegram_command(ops_dir: pathlib.Path, raw_text: str) -> tu
             ),
         )
 
-    if cmd in ("/today", "/agenda", "/weekly", "/timetable", "/tt", "/done", "/token", "/vanguard", "/s"):
+    if cmd in ("/today", "/agenda", "/weekly", "/timetable", "/tt", "/done", "/token", "/log", "/priority", "/exam", "/vanguard", "/s"):
         import periastra_scientist_bot
 
         return periastra_scientist_bot.handle_scientist_message(ops_dir, txt)
