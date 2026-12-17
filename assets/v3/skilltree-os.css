@@ -1845,15 +1845,18 @@
   color: var(--st-ink3);
 }
 
-/* Minimalist Matte Architectural Observatory Frame */
+/* Full-Stage Radiant Living Command Map */
 .st-map-hero {
   position: relative;
   margin-bottom: 14px;
-  background: #090a0d;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 6px;
+  background: #040303;
+  border: 1px solid rgba(244, 190, 87, 0.22);
+  border-radius: 4px;
   overflow: hidden;
-  box-shadow: 0 20px 50px -28px rgba(0, 0, 0, 0.85);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 220, 0.08),
+    0 28px 70px -28px rgba(0, 0, 0, 0.98),
+    0 0 60px -36px rgba(244, 190, 87, 0.22);
 }
 .st-map-hero-head {
   display: flex;
@@ -1861,9 +1864,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px 16px;
-  padding: 12px 18px;
-  background: #0d0f14;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  padding: 11px 18px;
+  background: rgba(8, 7, 6, 0.92);
+  border-bottom: 1px solid rgba(244, 190, 87, 0.12);
 }
 .st-map-hero-title {
   display: flex;
