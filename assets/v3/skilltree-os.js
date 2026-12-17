@@ -256,14 +256,14 @@
       const activeConns = (STATE.connections || []).filter(c => c.status === 'connected').length;
 
       const PILLAR_META = {
-        scientist: { code: 'PILLAR 00 · SOUL & CORE', title: 'The Scientist & Multiphysics Engineer', sched: 'Protected Human Core' },
-        finance:   { code: 'PILLAR 01 · CFO & TREASURY', title: 'Live Financial OS & Quantitative Forecast', sched: '08:15 · 21:30 CET' },
-        webip:     { code: 'PILLAR 02 · WEBSITE, R&D & IP', title: 'Scientific Products, Engineering R&D & IP Engine', sched: '07:17 · 16:23 CET' },
-        pipeline:  { code: 'PILLAR 03 · OPPORTUNITY RADAR', title: 'Opportunity, Grant & Funding Radar', sched: '09:13 · 14:13 · 19:13 CET' },
-        marketing: { code: 'PILLAR 04 · AUTONOMOUS MARKETING', title: 'Research Authority, Media & Brand Distribution', sched: 'Daily · Automated' },
-        brief:     { code: 'PILLAR 05 · OUTBOUND DEAL FLOW', title: 'Outbound Deal Flow, CEO Desk & CRM', sched: '09:13 · 14:13 · 19:13 CET' },
-        map:       { code: 'PILLAR 06 · CLOUD INFRASTRUCTURE', title: '24/7 Cloud Runner, 48 Agents & Telemetry', sched: '24/7 Autonomous CI' },
-        playbooks: { code: 'PILLAR 06 · PLAYBOOKS', title: 'Documented Workflows & Reference Policies', sched: '48 Markdown Specs' }
+        scientist: { code: 'PILLAR 00', title: 'The Scientist', sched: 'Protected Core' },
+        finance:   { code: 'PILLAR 01', title: 'Treasury', sched: '08:15 · 21:30 CET' },
+        webip:     { code: 'PILLAR 02', title: 'Research & IP', sched: '07:17 · 16:23 CET' },
+        pipeline:  { code: 'PILLAR 03', title: 'Opportunities', sched: '09:13 · 14:13 · 19:13 CET' },
+        marketing: { code: 'PILLAR 04', title: 'Authority', sched: 'Daily · Automated' },
+        brief:     { code: 'PILLAR 05', title: 'Deal Flow', sched: '09:13 · 14:13 · 19:13 CET' },
+        map:       { code: 'PILLAR 06', title: 'Infrastructure', sched: '24/7 Cloud CI' },
+        playbooks: { code: 'PLAYBOOKS', title: 'Documented Workflows', sched: '48 Specifications' }
       };
 
       const curPillar = PILLAR_META[activeTab] || null;
@@ -298,14 +298,14 @@
 
             <nav class="st-pillar-nav" aria-label="Periastra Pillars" data-st-tabs>
               <div class="st-pillar-nav-group">
-                <button type="button" class="st-pnav-btn ${activeTab === 'pillars' ? 'is-active' : ''}" data-tab="pillars"><span class="st-pnav-num">DECK</span>7 Pillars</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'scientist' ? 'is-active' : ''}" data-tab="scientist"><span class="st-pnav-num">00</span>Scientist</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'finance' ? 'is-active' : ''}" data-tab="finance"><span class="st-pnav-num">01</span>CFO</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'webip' ? 'is-active' : ''}" data-tab="webip"><span class="st-pnav-num">02</span>Web &amp; IP</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'pipeline' ? 'is-active' : ''}" data-tab="pipeline"><span class="st-pnav-num">03</span>Radar (${opps.length})</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'marketing' ? 'is-active' : ''}" data-tab="marketing"><span class="st-pnav-num">04</span>Marketing</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'brief' ? 'is-active' : ''}" data-tab="brief"><span class="st-pnav-num">05</span>Deal Flow (${approvals.length})</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'map' ? 'is-active' : ''}" data-tab="map"><span class="st-pnav-num">06</span>Cloud Ops</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'pillars' ? 'is-active' : ''}" data-tab="pillars">Command Map</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'scientist' ? 'is-active' : ''}" data-tab="scientist">The Scientist</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'finance' ? 'is-active' : ''}" data-tab="finance">Treasury</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'webip' ? 'is-active' : ''}" data-tab="webip">Research &amp; IP</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'pipeline' ? 'is-active' : ''}" data-tab="pipeline">Opportunities</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'marketing' ? 'is-active' : ''}" data-tab="marketing">Authority</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'brief' ? 'is-active' : ''}" data-tab="brief">Deal Flow</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'map' ? 'is-active' : ''}" data-tab="map">Infrastructure</button>
               </div>
               <div class="st-pillar-nav-group">
                 <button type="button" class="st-pnav-btn ${activeTab === 'playbooks' ? 'is-active' : ''}" data-tab="playbooks">Playbooks (${workflows.length})</button>
@@ -943,10 +943,10 @@
             <text x="10" y="13" fill="#7d7870" font-family="ui-monospace,monospace" font-size="8.5">FLOAT64 VERIFICATION SUITE · 4/4 PASS</text>
             <text x="310" y="13" text-anchor="end" fill="#54ba91" font-family="ui-monospace,monospace" font-size="8.5">92 PAGES · 37 TOOLS</text>
             ${[
-              ['RLVR 5-Gate IPT', 96, '#54ba91', '0/190 hacks'],
-              ['Guard MAC Curl', 92, '#ebb568', '2.7e-17 div'],
-              ['CoolOps CHT Twin', 88, '#54ba91', '0.02% bal'],
-              ['Adjoint vs FD', 84, '#68c5e8', '5.9e-09 rel']
+              ['RLVR 5-Gate IPT', 96, '#ebb568', '0/190 hacks'],
+              ['Guard MAC Curl', 92, 'rgba(235,181,104,0.78)', '2.7e-17 div'],
+              ['CoolOps CHT Twin', 88, 'rgba(245,242,236,0.58)', '0.02% bal'],
+              ['Adjoint vs FD', 84, 'rgba(245,242,236,0.38)', '5.9e-09 rel']
             ].map(([lbl, pct, col, val], i) => {
               const y = 26 + i * 17;
               const bw = Math.round((pct / 100) * 124);
@@ -974,7 +974,7 @@
             ${bins.map((cnt, i) => {
               const h = Math.max(4, Math.round((cnt / bMax) * 50));
               const x = 18 + i * 48;
-              const col = i >= 4 ? '#ebb568' : (i >= 3 ? '#54ba91' : 'rgba(245,242,236,0.28)');
+              const col = i >= 4 ? '#ebb568' : (i >= 3 ? 'rgba(235,181,104,0.55)' : 'rgba(245,242,236,0.22)');
               return `
                 <rect x="${x}" y="${78 - h}" width="32" height="${h}" rx="1.5" fill="${col}"/>
                 <text x="${x + 16}" y="${74 - h}" text-anchor="middle" fill="#b3aea4" font-family="ui-monospace,monospace" font-size="7.5">${cnt}</text>
@@ -988,12 +988,12 @@
         const svgMkt = `
           <svg viewBox="0 0 320 94" role="img" aria-label="Research authority and brand distribution telemetry">
             <text x="10" y="13" fill="#7d7870" font-family="ui-monospace,monospace" font-size="8.5">RESEARCH AMPLIFICATION CHANNELS</text>
-            <text x="310" y="13" text-anchor="end" fill="#54ba91" font-family="ui-monospace,monospace" font-size="8.5">${qPosts} QUEUED · ${appPosts} LIVE</text>
+            <text x="310" y="13" text-anchor="end" fill="#ebb568" font-family="ui-monospace,monospace" font-size="8.5">${qPosts} QUEUED · ${appPosts} LIVE</text>
             ${[
               ['arXiv Verification Notes', 92, '#ebb568', 'Daily 07:17'],
-              ['LinkedIn / X Dispatches', Math.max(24, Math.min(95, (qPosts + appPosts) * 14)), '#54ba91', `${qPosts} ready`],
-              ['INSPIRE / ORCID / Scholar', 80, '#68c5e8', 'Weekly Sun'],
-              ['News & Lab Releases', 62, 'rgba(245,242,236,0.45)', 'Automated']
+              ['LinkedIn / X Dispatches', Math.max(24, Math.min(95, (qPosts + appPosts) * 14)), 'rgba(235,181,104,0.72)', `${qPosts} ready`],
+              ['INSPIRE / ORCID / Scholar', 80, 'rgba(245,242,236,0.52)', 'Weekly Sun'],
+              ['News & Lab Releases', 62, 'rgba(245,242,236,0.32)', 'Automated']
             ].map(([lbl, pct, col, val], i) => {
               const y = 26 + i * 17;
               const bw = Math.round((pct / 100) * 108);
@@ -1007,10 +1007,10 @@
 
         // SVG 05: Outbound Deal Flow Conversion Funnel
         const fStages = [
-          ['Radar', opps.length, '#68c5e8'],
-          ['Queue', approvals.length, '#ebb568'],
-          ['Sent', sentLeads, '#54ba91'],
-          ['Replied', repliedLeads, '#f5f2ec']
+          ['Radar', opps.length, '#ebb568'],
+          ['Queue', approvals.length, 'rgba(235,181,104,0.72)'],
+          ['Sent', sentLeads, 'rgba(245,242,236,0.55)'],
+          ['Replied', repliedLeads, '#fff5dc']
         ];
         const fMax = Math.max(1, ...fStages.map(s => s[1]));
         const svgDeal = `
@@ -1034,11 +1034,11 @@
             <g transform="translate(54 50)">
               <circle r="34" fill="none" stroke="rgba(245,242,236,0.1)" stroke-dasharray="2 3"/>
               <circle r="22" fill="none" stroke="rgba(235,181,104,0.34)"/>
-              <circle r="8" fill="rgba(84,186,145,0.22)" stroke="#54ba91"/>
+              <circle r="8" fill="rgba(235,181,104,0.22)" stroke="#ebb568"/>
               <circle cx="0" cy="-34" r="2.6" fill="#ebb568"/>
-              <circle cx="30" cy="16" r="2.6" fill="#54ba91"/>
-              <circle cx="-30" cy="16" r="2.6" fill="#68c5e8"/>
-              <circle cx="22" cy="-2" r="2.2" fill="#f5f2ec"/>
+              <circle cx="30" cy="16" r="2.6" fill="rgba(235,181,104,0.75)"/>
+              <circle cx="-30" cy="16" r="2.6" fill="rgba(245,242,236,0.65)"/>
+              <circle cx="22" cy="-2" r="2.2" fill="#fff5dc"/>
             </g>
             <g font-family="ui-monospace,monospace" font-size="8.2">
               <text x="108" y="19" fill="#7d7870">24/7 GITHUB ACTIONS · SIGNED HEARTBEAT</text>
@@ -1055,133 +1055,126 @@
 
         const PILLAR_CARDS = [
           {
-            tab: 'finance', code: 'PILLAR 01 · CFO & TREASURY', sched: '08:15 · 21:30 CET',
-            accent: '#54ba91', glow: 'rgba(84, 186, 145, 0.14)',
-            title: 'CFO & Live Treasury',
+            tab: 'finance', sched: '08:15 · 21:30 CET',
+            title: 'Treasury',
             desc: 'Daily cash ledger across PayPal, Wise, micro1 & direct contracts, Italy Forfettario tax vault, and 5-year stochastic forecast.',
             svg: svgCfo,
             kpis: [
-              ['Confirmed Cash', `$${cashUsd.toLocaleString()}`, 'is-green'],
-              ['90-Day Base', `$${base90Usd.toLocaleString()}`, 'is-gold'],
+              ['Confirmed Cash', `$${cashUsd.toLocaleString()}`, 'is-gold'],
+              ['90-Day Base', `$${base90Usd.toLocaleString()}`, ''],
               ['Signed Backlog', `€${backlogEur.toLocaleString()}`, ''],
               ['Tax Regime', 'Forfettario 5%', '']
             ],
-            cta: 'Open Financial Dashboard'
+            cta: 'Open Treasury'
           },
           {
-            tab: 'webip', code: 'PILLAR 02 · WEBSITE, R&D & IP', sched: '07:17 · 16:23 CET',
-            accent: '#ebb568', glow: 'rgba(235, 181, 104, 0.14)',
-            title: 'Website, R&D & IP Engine',
+            tab: 'webip', sched: '07:17 · 16:23 CET',
+            title: 'Research & IP',
             desc: 'Autonomous daily arXiv verification notes, 37-tool workbench, cooling/heating engineering R&D, and patentable physics kernels.',
             svg: svgWebIp,
             kpis: [
-              ['Published Site', '92 Pages · 37 Tools', 'is-green'],
-              ['Flagship Kernels', '4 Live Products', 'is-gold'],
+              ['Published Site', '92 Pages · 37 Tools', 'is-gold'],
+              ['Flagship Kernels', '4 Live Products', ''],
               ['CI Shields', '7 Blocking Gates', ''],
               ['Daily Cadence', 'Research + Site R&D', '']
             ],
-            cta: 'Open Website & IP Dashboard'
+            cta: 'Open Research & IP'
           },
           {
-            tab: 'pipeline', code: 'PILLAR 03 · OPPORTUNITY RADAR', sched: '09:13 · 14:13 · 19:13 CET',
-            accent: '#68c5e8', glow: 'rgba(104, 197, 232, 0.14)',
-            title: 'Opportunity & Funding Radar',
+            tab: 'pipeline', sched: '09:13 · 14:13 · 19:13 CET',
+            title: 'Opportunities',
             desc: 'Three-wave intelligence scanning high-ticket freelance gigs, scientific grants, fellowships, and remote deep-tech openings.',
             svg: svgRadar,
             kpis: [
               ['Scored Opps', `${opps.length} tracked`, 'is-gold'],
-              ['High-Fit (≥80)', `${highFitOpps} priority`, 'is-green'],
+              ['High-Fit (≥80)', `${highFitOpps} priority`, ''],
               ['Verified Emails', `${sb.contacts_found_count || 0} MX`, ''],
               ['Active Leads', `${leads.length} CRM`, '']
             ],
-            cta: 'Open Opportunity Radar'
+            cta: 'Open Opportunities'
           },
           {
-            tab: 'marketing', code: 'PILLAR 04 · AUTONOMOUS MARKETING', sched: 'Daily · Automated',
-            accent: '#a698e0', glow: 'rgba(166, 152, 224, 0.14)',
-            title: 'Autonomous Marketing & Brand',
-            desc: 'Scientific authority distribution across research notes, LinkedIn, X, press releases, INSPIRE-HEP, and public verification proofs.',
+            tab: 'marketing', sched: 'Daily · Automated',
+            title: 'Authority',
+            desc: 'Scientific distribution across research notes, LinkedIn, X, newsroom releases, INSPIRE-HEP, and public verification proofs.',
             svg: svgMkt,
             kpis: [
               ['Queued Posts', `${qPosts} ready`, 'is-gold'],
-              ['Approved Live', `${appPosts} published`, 'is-green'],
+              ['Approved Live', `${appPosts} published`, ''],
               ['Verification Strip', '3 Product Pages', ''],
               ['Scholar Sync', 'Sun 06:29 CET', '']
             ],
-            cta: 'Open Marketing Dashboard'
+            cta: 'Open Authority'
           },
           {
-            tab: 'brief', code: 'PILLAR 05 · OUTBOUND DEAL FLOW', sched: '09:13 · 14:13 · 19:13 CET',
-            accent: '#e06d5b', glow: 'rgba(224, 109, 91, 0.14)',
-            title: 'Outbound Deal Flow & CRM',
+            tab: 'brief', sched: '09:13 · 14:13 · 19:13 CET',
+            title: 'Deal Flow',
             desc: 'CEO Morning Desk, GitHub engineering-lead discovery, tailored PoV briefs, Gmail drafts, and Day-4 / Day-9 follow-up bumps.',
             svg: svgDeal,
             kpis: [
               ['Review Queue', `${approvals.length} packages`, 'is-gold'],
-              ['Gmail Drafts', `${sb.gmail_drafts_count || 0} staged`, 'is-green'],
+              ['Gmail Drafts', `${sb.gmail_drafts_count || 0} staged`, ''],
               ['Sent / Replied', `${sentLeads} / ${repliedLeads}`, ''],
               ['Auto-Send', 'Zero (Human Gate)', '']
             ],
-            cta: 'Open Deal Flow Studio'
+            cta: 'Open Deal Flow'
           },
           {
-            tab: 'map', code: 'PILLAR 06 · CLOUD INFRASTRUCTURE', sched: '24/7 Cloud CI',
-            accent: '#f2c278', glow: 'rgba(242, 194, 120, 0.14)',
-            title: 'Cloud Infrastructure & Ops',
-            desc: '48-workflow orbital skill tree, 6 autonomous cloud agents, LLM circuit breaker, signed heartbeat, and two-way Telegram command center.',
+            tab: 'map', sched: '24/7 Cloud CI',
+            title: 'Infrastructure',
+            desc: '48-workflow orbital skill tree, 6 autonomous cloud agents, LLM circuit breaker, signed heartbeat, and Telegram command center.',
             svg: svgCloud,
             kpis: [
-              ['Active Units', `${activeAgents}/${totalAgents} workflows`, 'is-green'],
-              ['Real LLM Calls', `${llmCalls} logged`, 'is-gold'],
+              ['Active Units', `${activeAgents}/${totalAgents} workflows`, 'is-gold'],
+              ['Real LLM Calls', `${llmCalls} logged`, ''],
               ['Failed Runs', `${failedRuns} errors`, ''],
               ['Playbooks', `${workflows.length} specs`, '']
             ],
-            cta: 'Open Cloud & 48-Agent Console'
+            cta: 'Open Infrastructure'
           }
         ];
 
         const CLOCK_SLOTS = [
-          ['07:17 CET', 'Daily Research Note', 'Pillar 02 · Web & IP', 'webip'],
-          ['08:15 CET', 'Morning CFO Pulse', 'Pillar 01 · Treasury', 'finance'],
-          ['09:13 CET', 'Wave 1 + 6 Agents', 'Pillar 03 & 05', 'brief'],
-          ['14:13 CET', 'Wave 2 ATS + GitHub', 'Pillar 03 & 05', 'pipeline'],
-          ['16:23 CET', 'Site R&D Engineer', 'Pillar 02 · Web & IP', 'webip'],
-          ['19:13 CET', 'Wave 3 EU Remote', 'Pillar 03 & 05', 'brief'],
-          ['21:30 CET', 'Evening Cash Close', 'Pillar 01 · Treasury', 'finance']
+          ['07:17 CET', 'Daily Research Note', 'Research & IP', 'webip'],
+          ['08:15 CET', 'Morning CFO Pulse', 'Treasury', 'finance'],
+          ['09:13 CET', 'Wave 1 + 6 Agents', 'Deal Flow', 'brief'],
+          ['14:13 CET', 'Wave 2 ATS + GitHub', 'Opportunities', 'pipeline'],
+          ['16:23 CET', 'Site R&D Engineer', 'Research & IP', 'webip'],
+          ['19:13 CET', 'Wave 3 EU Remote', 'Deal Flow', 'brief'],
+          ['21:30 CET', 'Evening Cash Close', 'Treasury', 'finance']
         ];
 
         host.innerHTML = `
           <section class="st-map-hero" aria-label="Interactive Seven-Pillar Neural Command Map">
             <div class="st-map-hero-head">
               <div class="st-map-hero-title">
-                <span>Interactive Neural Command Map · Click Any Pillar To Launch</span>
-                <h3>Periastra Seven-Pillar Living Architecture</h3>
+                <span>Click Any Pillar To Reveal Sub-Pillars · Click Again To Enter</span>
+                <h3>Periastra Living Architecture</h3>
               </div>
               <div class="st-map-legend" data-map-filter-bar>
-                <button type="button" class="st-map-pill is-active" data-map-filter="all" style="--pill-c:#ebb568"><span class="st-map-swatch"></span>All 7</button>
-                <button type="button" class="st-map-pill" data-map-filter="scientist" style="--pill-c:#f5f2ec"><span class="st-map-swatch"></span>00 Soul</button>
-                <button type="button" class="st-map-pill" data-map-filter="finance" style="--pill-c:#54ba91"><span class="st-map-swatch"></span>01 CFO</button>
-                <button type="button" class="st-map-pill" data-map-filter="webip" style="--pill-c:#ebb568"><span class="st-map-swatch"></span>02 Web &amp; IP</button>
-                <button type="button" class="st-map-pill" data-map-filter="pipeline" style="--pill-c:#68c5e8"><span class="st-map-swatch"></span>03 Radar</button>
-                <button type="button" class="st-map-pill" data-map-filter="marketing" style="--pill-c:#a698e0"><span class="st-map-swatch"></span>04 Brand</button>
-                <button type="button" class="st-map-pill" data-map-filter="brief" style="--pill-c:#e06d5b"><span class="st-map-swatch"></span>05 Deals</button>
-                <button type="button" class="st-map-pill" data-map-filter="map" style="--pill-c:#f2c278"><span class="st-map-swatch"></span>06 Cloud</button>
+                <button type="button" class="st-map-pill is-active" data-map-filter="all">Overview</button>
+                <button type="button" class="st-map-pill" data-map-filter="scientist">The Scientist</button>
+                <button type="button" class="st-map-pill" data-map-filter="finance">Treasury</button>
+                <button type="button" class="st-map-pill" data-map-filter="webip">Research &amp; IP</button>
+                <button type="button" class="st-map-pill" data-map-filter="pipeline">Opportunities</button>
+                <button type="button" class="st-map-pill" data-map-filter="marketing">Authority</button>
+                <button type="button" class="st-map-pill" data-map-filter="brief">Deal Flow</button>
+                <button type="button" class="st-map-pill" data-map-filter="map">Infrastructure</button>
               </div>
             </div>
             <div class="st-map-canvas-wrap">
-              <canvas class="st-map-canvas" data-pillar-map width="1320" height="610" role="img" aria-label="Interactive seven-pillar neural command map centered on Swapnil Kumar Singh"></canvas>
+              <canvas class="st-map-canvas" data-pillar-map width="1320" height="610" role="img" aria-label="Interactive seven-pillar architectural map centered on Swapnil Kumar Singh"></canvas>
             </div>
             <div class="st-map-readout" data-map-readout>
               <div class="st-map-readout-copy">
-                <span class="st-map-readout-code" data-mr-code>PILLAR 00 · THE SCIENTIST &amp; ENGINEER (SOUL &amp; CORE)</span>
-                <span class="st-map-readout-title" data-mr-title>Swapnil Kumar Singh · Florence, CET</span>
-                <span class="st-map-readout-desc" data-mr-desc>Hover any glowing pillar or satellite node to trace its synaptic network — click to enter its dedicated dashboard.</span>
+                <span class="st-map-readout-title" data-mr-title>The Scientist</span>
+                <span class="st-map-readout-desc" data-mr-desc>Click any pillar on the map to expand its sub-pillars; click again or select a sub-pillar to open its dashboard.</span>
               </div>
-              <button type="button" class="st-map-readout-cta" data-mr-cta data-open-pillar="scientist">Open Pillar 00 →</button>
+              <button type="button" class="st-map-readout-cta" data-mr-cta data-open-pillar="scientist">Open The Scientist →</button>
             </div>
           </section>
 
-          <article class="st-soul-card" role="button" tabindex="0" data-open-pillar="scientist" aria-label="Open Pillar 00: The Scientist and Multiphysics Engineer">
+          <article class="st-soul-card" role="button" tabindex="0" data-open-pillar="scientist" aria-label="Open The Scientist">
             <div class="st-portrait-frame">
               <div class="st-portrait-mat">
                 <img src="assets/portrait-about.webp" alt="Swapnil Kumar Singh — Computational Physicist and Multiphysics Engineer" loading="eager">
@@ -1195,10 +1188,10 @@
             <div class="st-soul-copy">
               <div>
                 <div class="st-pillar-meta-row">
-                  <span class="st-pillar-code">PILLAR 00 · THE SCIENTIST &amp; ENGINEER · SOUL &amp; CORE</span>
-                  <span class="st-pillar-sched">Protected Human Time</span>
+                  <span class="st-pillar-code">Core Pillar</span>
+                  <span class="st-pillar-sched">Protected Time</span>
                 </div>
-                <h3 class="st-soul-title" style="margin-top:8px">The Scientist &amp; Multiphysics Engineer</h3>
+                <h3 class="st-soul-title" style="margin-top:8px">The Scientist</h3>
                 <p class="st-soul-lede" style="margin-top:8px">
                   Intense mathematical calculation, first-principles derivations, and multidisciplinary research spanning early-universe cosmology, relativistic astrophysics, computational fluid dynamics, conjugate heat transfer, and conservation-law scientific AI — kept inviolable as the intellectual core of Periastra.
                 </p>
@@ -1214,23 +1207,22 @@
             <div class="st-soul-telemetry">
               <div class="st-soul-svg-box">${svgSoul}</div>
               <div class="st-pillar-open-row">
-                <span>Open Pillar 00 · Scientist Sanctuary</span>
+                <span>Open The Scientist</span>
                 <span class="st-pillar-open-arrow">→</span>
               </div>
             </div>
           </article>
 
           <div class="st-pillar-section-head">
-            <h3>Operational &amp; Autonomous Company Pillars (01 – 06)</h3>
-            <span>Color-synced with the neural map above · Click any pillar to open its dashboard</span>
+            <h3>Operational Pillars</h3>
+            <span>Click any pillar to open its dedicated dashboard</span>
           </div>
 
           <section class="st-pillar-grid">
             ${PILLAR_CARDS.map(p => `
-              <article class="st-pillar-card" role="button" tabindex="0" data-open-pillar="${p.tab}" style="--pillar-accent:${p.accent};--pillar-glow:${p.glow}" aria-label="Open ${esc(p.title)}">
+              <article class="st-pillar-card" role="button" tabindex="0" data-open-pillar="${p.tab}" aria-label="Open ${esc(p.title)}">
                 <div>
                   <div class="st-pillar-meta-row">
-                    <span class="st-pillar-code">${esc(p.code)}</span>
                     <span class="st-pillar-sched">${esc(p.sched)}</span>
                   </div>
                   <h4 class="st-pillar-title">${esc(p.title)}</h4>
@@ -1255,7 +1247,7 @@
           <section class="st-clock-strip">
             <div class="st-panel-head" style="margin-bottom:0">
               <h3 class="st-panel-title">Staggered 24/7 Autonomous Clockwork (Europe/Rome CET)</h3>
-              <span class="st-panel-meta">Zero overlap · Click any scheduled cycle to inspect its pillar</span>
+              <span class="st-panel-meta">Click any scheduled cycle to inspect its pillar</span>
             </div>
             <div class="st-clock-row">
               ${CLOCK_SLOTS.map(([tm, nm, pl, tb]) => `
@@ -1275,7 +1267,8 @@
           el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
         });
 
-        // Mount Interactive Lab-Grade Seven-Pillar Neural Command Map
+        // Mount Monochrome Champagne-Gold & Warm-Obsidian Seven-Pillar Living Map
+        // Sub-pillars stay hidden at rest and bloom smoothly ONLY after clicking a pillar.
         const mapCv = host.querySelector('[data-pillar-map]');
         if (mapCv) {
           if (pillarMapRafId) {
@@ -1285,16 +1278,15 @@
           const W = 1320, H = 610;
           const cx = W * 0.5, cy = H * 0.505;
           const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-          let activeMapFilter = 'all';
+          let expandedPillar = null; // null = serene 7-pillar resting view; id = blooms that pillar's sub-pillars
           let hoverNode = null;
           let mapT = 0;
 
-          const hexRgb = hex => {
-            const h = hex.replace('#', '');
-            return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
-          };
+          const GOLD = '#f4be57';
+          const IVORY = '#fff5dc';
           const rgba = (hex, a) => {
-            const [r, g, b] = hexRgb(hex);
+            const h = hex.replace('#', '');
+            const r = parseInt(h.slice(0, 2), 16), g = parseInt(h.slice(2, 4), 16), b = parseInt(h.slice(4, 6), 16);
             return `rgba(${r},${g},${b},${Math.max(0, Math.min(1, a)).toFixed(3)})`;
           };
           const cubicPt = (p0, p1, p2, p3, u) => {
@@ -1304,7 +1296,7 @@
               y: m*m*m*p0.y + 3*m*m*u*p1.y + 3*m*u*u*p2.y + u*u*u*p3.y
             };
           };
-          const makeCurve = (a, b, bend = 0.22) => {
+          const makeCurve = (a, b, bend = 0.2) => {
             const dx = b.x - a.x, dy = b.y - a.y;
             const nx = -dy * bend, ny = dx * bend;
             return {
@@ -1322,193 +1314,218 @@
 
           const CORE = {
             id: 'scientist', tab: 'scientist', tier: 0, x: cx, y: cy, r: 58,
-            color: '#ebb568',
-            code: 'PILLAR 00 · THE SCIENTIST & ENGINEER (SOUL & CORE)',
             label: 'The Scientist',
-            sub: `${hoursUsed.toFixed(1)}h / ${hoursCap}h cap · Protected`,
-            desc: 'Intense mathematical calculation, cosmology, gravitation, multiphysics CFD/CHT, conservation SciML, and Florence MS.',
-            cta: 'Open Scientist Sanctuary →'
+            desc: 'Cosmology, gravitation, multiphysics CFD/CHT, conservation-law SciML, and Florence MS.',
+            cta: 'Open The Scientist →',
+            sats: [
+              ['Cosmology', -145, -108],
+              ['Multiphysics', 145, -108],
+              ['Scientific AI', -155, 112],
+              ['Florence MS', 155, 112]
+            ],
+            curAlpha: 1, curScale: 1, bloom: 0
           };
 
           const HUB_SPECS = [
             {
-              id: 'finance', tab: 'finance', code: 'PILLAR 01 · CFO & TREASURY',
-              label: '01 · CFO & Treasury', sub: `$${cashUsd.toLocaleString()} cash · Base $${base90Usd.toLocaleString()}`,
-              desc: 'Live cash ledger, dynamic micro1 tiers, Italy Forfettario tax vault (26.07% INPS + 5%), and 5-year stochastic forecast.',
-              cta: 'Open Financial Dashboard →', color: '#54ba91',
-              x: cx - 325, y: cy - 165,
+              id: 'finance', tab: 'finance',
+              label: 'Treasury',
+              desc: `Confirmed $${cashUsd.toLocaleString()} · 90-day base $${base90Usd.toLocaleString()} · Italy Forfettario tax vault & stochastic forecast.`,
+              cta: 'Open Treasury →',
+              x: cx - 320, y: cy - 165,
               sats: [
-                ['Live Ledger', -168, -68],
-                ['micro1 Tiers', -88, -104],
-                ['Italy Tax Vault', -196, 2],
-                ['5-Yr Forecast', 56, -96]
+                ['Live Ledger', -172, -62],
+                ['micro1 Tiers', -86, -106],
+                ['Tax Vault', -192, 16],
+                ['Forecast', 64, -96]
               ]
             },
             {
-              id: 'webip', tab: 'webip', code: 'PILLAR 02 · WEBSITE, R&D & IP',
-              label: '02 · Website, R&D & IP', sub: '92 pages · 37 tools · 4 engines',
-              desc: 'Daily verified arXiv notes (SVG + BibTeX), 4 flagship float64 solvers, cooling/heating engineering R&D, and patent pipeline.',
-              cta: 'Open Website & IP Dashboard →', color: '#ebb568',
-              x: cx + 325, y: cy - 165,
+              id: 'webip', tab: 'webip',
+              label: 'Research & IP',
+              desc: 'Daily arXiv float64 verification notes, 4 flagship physics solvers, 37-tool workbench, and patent pipeline.',
+              cta: 'Open Research & IP →',
+              x: cx + 320, y: cy - 165,
               sats: [
-                ['Daily arXiv SVG', 168, -68],
-                ['4 Flagships', 88, -104],
-                ['37 Tools & CAD', 196, 2],
-                ['Patent & IP', -56, -96]
+                ['Daily Notes', 172, -62],
+                ['Flagships', 86, -106],
+                ['Workbench', 192, 16],
+                ['Patents', -64, -96]
               ]
             },
             {
-              id: 'pipeline', tab: 'pipeline', code: 'PILLAR 03 · OPPORTUNITY RADAR',
-              label: '03 · Opportunity Radar', sub: `${opps.length} scored · ${sb.contacts_found_count || 0} MX emails`,
-              desc: 'Three-wave radar scanning funded freelance gigs, scientific grants, fellowships, and remote deep-tech startup openings.',
-              cta: 'Open Opportunity Radar →', color: '#68c5e8',
-              x: cx - 385, y: cy + 8,
+              id: 'pipeline', tab: 'pipeline',
+              label: 'Opportunities',
+              desc: `${opps.length} scored opportunities · ${sb.contacts_found_count || 0} MX-verified contacts across grants, startups & contracts.`,
+              cta: 'Open Opportunities →',
+              x: cx - 385, y: cy + 6,
               sats: [
-                ['3-Wave Radar', -176, -42],
-                ['Grants & Labs', -172, 46],
-                ['ATS Boards', -78, 86],
-                ['Freelance Gigs', -76, -78]
+                ['3-Wave Radar', -172, -46],
+                ['Grants', -172, 46],
+                ['ATS Boards', -78, 88],
+                ['Freelance', -78, -82]
               ]
             },
             {
-              id: 'marketing', tab: 'marketing', code: 'PILLAR 04 · AUTONOMOUS MARKETING',
-              label: '04 · Autonomous Marketing', sub: `${qPosts} queued · ${appPosts} published`,
-              desc: 'Research dispatches across swapnilsingh.co.in, LinkedIn, X, newsroom releases, and weekly INSPIRE-HEP authority sync.',
-              cta: 'Open Marketing Dashboard →', color: '#a698e0',
-              x: cx + 385, y: cy + 8,
+              id: 'marketing', tab: 'marketing',
+              label: 'Authority',
+              desc: `${qPosts} queued dispatches · research notes, newsroom releases, LinkedIn/X proofs, and weekly INSPIRE sync.`,
+              cta: 'Open Authority →',
+              x: cx + 385, y: cy + 6,
               sats: [
-                ['LinkedIn / X', 176, -42],
+                ['Dispatches', 172, -46],
                 ['Newsroom', 172, 46],
-                ['INSPIRE Sync', 78, 86],
-                ['Proof Strips', 76, -78]
+                ['INSPIRE Sync', 78, 88],
+                ['Proof Strips', 78, -82]
               ]
             },
             {
-              id: 'brief', tab: 'brief', code: 'PILLAR 05 · OUTBOUND DEAL FLOW',
-              label: '05 · Outbound Deal Flow', sub: `${approvals.length} packages · Day-4/9`,
-              desc: 'CEO Morning Desk, GitHub engineering-lead discovery, tailored PoV briefs, Gmail drafts, and automated Day-4/Day-9 follow-ups.',
-              cta: 'Open Deal Flow Studio →', color: '#e06d5b',
-              x: cx - 325, y: cy + 178,
+              id: 'brief', tab: 'brief',
+              label: 'Deal Flow',
+              desc: `${approvals.length} review packages · CEO Morning Desk, GitHub maintainer discovery, Gmail drafts & Day-4/9 follow-ups.`,
+              cta: 'Open Deal Flow →',
+              x: cx - 320, y: cy + 174,
               sats: [
-                ['CEO Desk', -172, 54],
+                ['Morning Desk', -172, 54],
                 ['GitHub Leads', -86, 94],
-                ['Day-4/9 Bumps', 56, 88],
-                ['Gmail Drafts', -196, -12]
+                ['Follow-Ups', 64, 88],
+                ['Drafts', -192, -16]
               ]
             },
             {
-              id: 'map', tab: 'map', code: 'PILLAR 06 · CLOUD INFRASTRUCTURE',
-              label: '06 · Cloud Infrastructure', sub: `${activeAgents}/${totalAgents} units · 24/7 CI`,
-              desc: '48-workflow orbital skill tree, 6 autonomous cloud agents, LLM circuit breaker, signed heartbeat, and Telegram command center.',
-              cta: 'Open Cloud & 48-Agent Console →', color: '#f2c278',
-              x: cx + 325, y: cy + 178,
+              id: 'map', tab: 'map',
+              label: 'Infrastructure',
+              desc: `${activeAgents}/${totalAgents} active workflows · 24/7 GitHub Actions, LLM circuit breaker, signed heartbeat & Telegram bot.`,
+              cta: 'Open Infrastructure →',
+              x: cx + 320, y: cy + 174,
               sats: [
-                ['24/7 Cloud CI', 172, 54],
-                ['48 Workflows', 86, 94],
-                ['LLM Breaker', -56, 88],
-                ['Telegram Bot', 196, -12]
+                ['Cloud CI', 172, 54],
+                ['48 Agents', 86, 94],
+                ['LLM Router', -64, 88],
+                ['Telegram', 192, -16]
               ]
             }
           ];
 
           const nodes = [CORE];
-          const edges = [];
+          const primaryEdges = [];
+          const satEdges = [];
           const synapses = [];
           const pulses = [];
           const byId = { scientist: CORE };
 
+          // Core's own sub-pillars (hidden until The Scientist is clicked)
+          CORE.sats.forEach(([sLabel, dx, dy], sIdx) => {
+            const sat = {
+              id: `scientist_${sIdx}`, tab: 'scientist', tier: 2, parent: 'scientist',
+              tx: cx + dx, ty: cy + dy, x: cx, y: cy, r: 6.5,
+              label: sLabel, desc: CORE.desc, cta: CORE.cta,
+              curScale: 1, bloom: 0
+            };
+            nodes.push(sat);
+            satEdges.push({ from: CORE, to: sat, parent: 'scientist', bend: sIdx % 2 === 0 ? 0.16 : -0.16 });
+          });
+
           HUB_SPECS.forEach((hs, idx) => {
-            const hub = { ...hs, tier: 1, r: 21, parent: 'scientist', curAlpha: 1, curScale: 1 };
+            const hub = { ...hs, tier: 1, r: 17, parent: 'scientist', curAlpha: 1, curScale: 1, bloom: 0 };
             nodes.push(hub);
             byId[hub.id] = hub;
             const edCore = {
-              from: CORE, to: hub, pillar: hub.id, tier: 1, color: hub.color,
-              curve: makeCurve(CORE, hub, idx % 2 === 0 ? 0.16 : -0.16), curAlpha: 0.72
+              from: CORE, to: hub, pillar: hub.id,
+              curve: makeCurve(CORE, hub, idx % 2 === 0 ? 0.17 : -0.17), curAlpha: 0.65
             };
-            edges.push(edCore);
-            pulses.push({ ref: edCore, u: (idx * 0.17) % 1, speed: 0.0046, size: 3.1, color: hub.color });
-            pulses.push({ ref: edCore, u: (idx * 0.17 + 0.5) % 1, speed: 0.0046, size: 2.3, color: '#fff4d4' });
+            primaryEdges.push(edCore);
+            pulses.push({ ref: edCore, u: (idx * 0.17) % 1, speed: 0.0042, size: 2.9 });
+            pulses.push({ ref: edCore, u: (idx * 0.17 + 0.5) % 1, speed: 0.0042, size: 2.1 });
 
             hs.sats.forEach(([sLabel, dx, dy], sIdx) => {
-              const sx = Math.max(66, Math.min(W - 66, hub.x + dx));
-              const sy = Math.max(36, Math.min(H - 32, hub.y + dy));
+              const tx = Math.max(76, Math.min(W - 76, hub.x + dx));
+              const ty = Math.max(38, Math.min(H - 34, hub.y + dy));
               const sat = {
                 id: `${hub.id}_${sIdx}`, tab: hub.tab, tier: 2, parent: hub.id,
-                x: sx, y: sy, r: 7.5, color: hub.color,
-                code: hub.code, label: sLabel, sub: hub.label, desc: hub.desc, cta: hub.cta,
-                curAlpha: 0.9, curScale: 1
+                tx, ty, x: hub.x, y: hub.y, r: 6.5,
+                label: sLabel, desc: hub.desc, cta: hub.cta,
+                curScale: 1, bloom: 0
               };
               nodes.push(sat);
-              const edSat = {
-                from: hub, to: sat, pillar: hub.id, tier: 2, color: hub.color,
-                curve: makeCurve(hub, sat, sIdx % 2 === 0 ? 0.2 : -0.2), curAlpha: 0.48
-              };
-              edges.push(edSat);
-              pulses.push({ ref: edSat, u: ((idx * 0.19 + sIdx * 0.27) % 1), speed: 0.0038, size: 2.0, color: hub.color });
+              satEdges.push({ from: hub, to: sat, parent: hub.id, bend: sIdx % 2 === 0 ? 0.18 : -0.18 });
             });
           });
 
-          // Cross-pillar synaptic bridges
+          // Subtle cross-pillar golden synaptic arcs (calm ambient weave)
           [
-            ['pipeline', 'brief', '#68c5e8'],
-            ['brief', 'finance', '#54ba91'],
-            ['webip', 'marketing', '#a698e0'],
-            ['webip', 'brief', '#ebb568'],
-            ['map', 'pipeline', '#f2c278'],
-            ['map', 'finance', '#54ba91'],
-            ['marketing', 'brief', '#e06d5b']
-          ].forEach(([aId, bId, col], i) => {
+            ['pipeline', 'brief'],
+            ['brief', 'finance'],
+            ['webip', 'marketing'],
+            ['webip', 'brief'],
+            ['map', 'pipeline'],
+            ['map', 'finance'],
+            ['marketing', 'brief']
+          ].forEach(([aId, bId], i) => {
             const a = byId[aId], b = byId[bId];
             if (!a || !b) return;
             const syn = {
-              a: aId, b: bId, color: col,
-              curve: makeCurve(a, b, i % 2 === 0 ? 0.14 : -0.14), curAlpha: 0.24
+              a: aId, b: bId,
+              curve: makeCurve(a, b, i % 2 === 0 ? 0.14 : -0.14), curAlpha: 0.16
             };
             synapses.push(syn);
-            pulses.push({ ref: syn, u: (i * 0.14) % 1, speed: 0.0029, size: 1.9, color: col });
+            pulses.push({ ref: syn, u: (i * 0.15) % 1, speed: 0.0026, size: 1.7 });
           });
 
-          const dust = Array.from({ length: 115 }, (_, i) => {
+          const dust = Array.from({ length: 95 }, (_, i) => {
             const ang = i * 2.39996;
-            const rad = 72 + Math.pow((i % 47) / 47, 0.78) * 560;
-            const cols = ['#ebb568', '#54ba91', '#68c5e8', '#a698e0', '#e06d5b', '#f5f2ec'];
+            const rad = 76 + Math.pow((i % 47) / 47, 0.78) * 560;
             return {
               x: cx + Math.cos(ang) * rad,
-              y: cy + Math.sin(ang) * rad * 0.46,
-              r: 0.7 + (i % 3) * 0.55,
-              a: 0.14 + (i % 5) * 0.07,
-              ph: i * 0.73,
-              col: cols[i % cols.length]
+              y: cy + Math.sin(ang) * rad * 0.45,
+              r: 0.65 + (i % 3) * 0.45,
+              a: 0.10 + (i % 5) * 0.055,
+              ph: i * 0.73
             };
           });
 
-          const mrCode = host.querySelector('[data-mr-code]');
           const mrTitle = host.querySelector('[data-mr-title]');
           const mrDesc = host.querySelector('[data-mr-desc]');
           const mrCta = host.querySelector('[data-mr-cta]');
 
           function updateReadout(node) {
-            const target = node || CORE;
-            if (mrCode) { mrCode.textContent = target.code; mrCode.style.color = target.color; }
-            if (mrTitle) mrTitle.textContent = target.tier === 2 ? `${target.label} · ${target.sub}` : `${target.label} (${target.sub})`;
-            if (mrDesc) mrDesc.textContent = target.desc;
+            const target = node || (expandedPillar ? byId[expandedPillar] : CORE);
+            if (!target) return;
+            const isExpanded = expandedPillar === target.id || (target.tier === 2 && expandedPillar === target.parent);
+            if (mrTitle) {
+              mrTitle.textContent = target.tier === 2
+                ? `${(byId[target.parent] || CORE).label} · ${target.label}`
+                : target.label;
+            }
+            if (mrDesc) {
+              mrDesc.textContent = isExpanded
+                ? `${target.desc} (Click again or choose any sub-pillar to enter)`
+                : target.desc;
+            }
             if (mrCta) {
               mrCta.textContent = target.cta;
               mrCta.dataset.openPillar = target.tab;
-              mrCta.style.borderColor = rgba(target.color, 0.55);
               mrCta.onclick = () => switchTab(target.tab);
             }
           }
           updateReadout(CORE);
 
+          function setExpanded(pillarId) {
+            expandedPillar = pillarId === 'all' ? null : pillarId;
+            host.querySelectorAll('[data-map-filter]').forEach(b => {
+              const key = b.dataset.mapFilter;
+              b.classList.toggle('is-active', (!expandedPillar && key === 'all') || key === expandedPillar);
+            });
+            updateReadout(expandedPillar ? byId[expandedPillar] : CORE);
+          }
+
           host.querySelectorAll('[data-map-filter]').forEach(btn => {
             btn.onclick = () => {
-              activeMapFilter = btn.dataset.mapFilter;
-              host.querySelectorAll('[data-map-filter]').forEach(b => b.classList.toggle('is-active', b === btn));
-              if (activeMapFilter !== 'all' && byId[activeMapFilter]) {
-                updateReadout(byId[activeMapFilter]);
+              const key = btn.dataset.mapFilter;
+              if (key !== 'all' && expandedPillar === key) {
+                switchTab(key);
               } else {
-                updateReadout(CORE);
+                setExpanded(key);
               }
             };
           });
@@ -1521,33 +1538,45 @@
             };
           }
 
-          mapCv.addEventListener('mousemove', evt => {
-            const pt = getMouseWorld(evt);
+          function hitTest(pt) {
             let best = null, bestD = 9999;
             for (const n of nodes) {
-              const hitR = n.tier === 0 ? n.r + 14 : (n.tier === 1 ? n.r + 20 : n.r + 16);
+              if (n.tier === 2 && n.bloom < 0.35) continue;
+              const hitR = n.tier === 0 ? n.r + 14 : (n.tier === 1 ? n.r + 24 : n.r + 18);
               const d = Math.hypot(pt.x - n.x, pt.y - n.y);
               if (d <= hitR && d < bestD) { best = n; bestD = d; }
             }
+            return best;
+          }
+
+          mapCv.addEventListener('mousemove', evt => {
+            const best = hitTest(getMouseWorld(evt));
             if (best !== hoverNode) {
               hoverNode = best;
               mapCv.style.cursor = best ? 'pointer' : 'default';
-              updateReadout(best || (activeMapFilter !== 'all' ? byId[activeMapFilter] : CORE));
+              updateReadout(best || (expandedPillar ? byId[expandedPillar] : CORE));
             }
           });
           mapCv.addEventListener('mouseleave', () => {
             hoverNode = null;
-            updateReadout(activeMapFilter !== 'all' ? byId[activeMapFilter] : CORE);
+            updateReadout(expandedPillar ? byId[expandedPillar] : CORE);
           });
           mapCv.addEventListener('click', evt => {
-            const pt = getMouseWorld(evt);
-            let best = null, bestD = 9999;
-            for (const n of nodes) {
-              const hitR = n.tier === 0 ? n.r + 16 : (n.tier === 1 ? n.r + 22 : n.r + 18);
-              const d = Math.hypot(pt.x - n.x, pt.y - n.y);
-              if (d <= hitR && d < bestD) { best = n; bestD = d; }
+            const best = hitTest(getMouseWorld(evt));
+            if (!best) {
+              setExpanded('all');
+              return;
             }
-            if (best) switchTab(best.tab);
+            if (best.tier === 2) {
+              // Clicking a revealed sub-pillar enters its dedicated dashboard
+              switchTab(best.tab);
+            } else if (expandedPillar === best.id) {
+              // Second click on an already-expanded pillar enters its dedicated dashboard
+              switchTab(best.tab);
+            } else {
+              // First click blooms this pillar's sub-pillars smoothly
+              setExpanded(best.id);
+            }
           });
 
           function drawPillarMap() {
@@ -1555,7 +1584,7 @@
               pillarMapRafId = null;
               return;
             }
-            if (!reduced) mapT += 0.016;
+            if (!reduced) mapT += 0.015;
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
             if (mapCv.width !== W * dpr || mapCv.height !== H * dpr) {
               mapCv.width = W * dpr;
@@ -1564,29 +1593,18 @@
             const ctx = mapCv.getContext('2d');
             ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-            // Vibrant deep-space physics observatory backdrop
-            const bg = ctx.createRadialGradient(cx, cy, 18, cx, cy, W * 0.56);
-            bg.addColorStop(0, '#19140d');
-            bg.addColorStop(0.26, '#0d1115');
-            bg.addColorStop(0.62, '#08090c');
-            bg.addColorStop(1, '#040507');
+            // Lab-grade warm obsidian radial backdrop (exact lab.html aesthetic)
+            const bg = ctx.createRadialGradient(cx, cy, 14, cx, cy, W * 0.58);
+            bg.addColorStop(0, '#1c1308');
+            bg.addColorStop(0.26, '#100c08');
+            bg.addColorStop(0.60, '#080706');
+            bg.addColorStop(1, '#040405');
             ctx.fillStyle = bg;
             ctx.fillRect(0, 0, W, H);
 
-            // Soft vibrant corner nebulae synced to each pillar's hue
-            HUB_SPECS.forEach(hs => {
-              const neb = ctx.createRadialGradient(hs.x, hs.y, 6, hs.x, hs.y, 175);
-              neb.addColorStop(0, rgba(hs.color, 0.11));
-              neb.addColorStop(1, rgba(hs.color, 0));
-              ctx.fillStyle = neb;
-              ctx.beginPath();
-              ctx.arc(hs.x, hs.y, 175, 0, Math.PI * 2);
-              ctx.fill();
-            });
-
-            // Precision astrolabe ellipses + degree ticks
-            [0.31, 0.62, 0.92].forEach((f, idx) => {
-              ctx.strokeStyle = idx === 1 ? 'rgba(235, 181, 104, 0.09)' : 'rgba(245, 242, 236, 0.045)';
+            // Precision hairline astrolabe coordinate ellipses + subtle degree ticks
+            [0.30, 0.62, 0.91].forEach((f, idx) => {
+              ctx.strokeStyle = idx === 1 ? 'rgba(244, 190, 87, 0.085)' : 'rgba(244, 190, 87, 0.04)';
               ctx.lineWidth = 1;
               ctx.beginPath();
               ctx.ellipse(cx, cy, W * 0.42 * f, H * 0.44 * f, 0, 0, Math.PI * 2);
@@ -1594,61 +1612,59 @@
             });
             for (let deg = 0; deg < 360; deg += 15) {
               const a = (deg * Math.PI) / 180;
-              const rx0 = W * 0.42 * 0.92, ry0 = H * 0.44 * 0.92;
-              const rx1 = rx0 + (deg % 45 === 0 ? 9 : 4.5);
-              const ry1 = ry0 + (deg % 45 === 0 ? 9 : 4.5);
-              ctx.strokeStyle = deg % 45 === 0 ? 'rgba(235, 181, 104, 0.24)' : 'rgba(245, 242, 236, 0.08)';
+              const rx0 = W * 0.42 * 0.91, ry0 = H * 0.44 * 0.91;
+              const rx1 = rx0 + (deg % 45 === 0 ? 8 : 4);
+              const ry1 = ry0 + (deg % 45 === 0 ? 8 : 4);
+              ctx.strokeStyle = deg % 45 === 0 ? 'rgba(244, 190, 87, 0.22)' : 'rgba(244, 190, 87, 0.065)';
               ctx.beginPath();
               ctx.moveTo(cx + Math.cos(a) * rx0, cy + Math.sin(a) * ry0);
               ctx.lineTo(cx + Math.cos(a) * rx1, cy + Math.sin(a) * ry1);
               ctx.stroke();
             }
 
-            // Luminous stardust
+            // Soft golden stardust
             dust.forEach(d => {
-              const tw = d.a * (0.65 + 0.35 * Math.sin(mapT * 1.1 + d.ph));
-              ctx.fillStyle = rgba(d.col, tw);
+              const tw = d.a * (0.68 + 0.32 * Math.sin(mapT * 0.95 + d.ph));
+              ctx.fillStyle = `rgba(244, 190, 87, ${tw.toFixed(3)})`;
               ctx.beginPath();
               ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
               ctx.fill();
             });
 
-            const focusPillar = hoverNode
-              ? (hoverNode.tier === 0 ? 'scientist' : hoverNode.tab)
-              : (activeMapFilter !== 'all' ? activeMapFilter : null);
+            const focusId = expandedPillar || (hoverNode ? (hoverNode.tier === 2 ? hoverNode.parent : hoverNode.id) : null);
             const easeA = reduced ? 1 : 0.12;
 
-            // 1. Cross-pillar synaptic bridges
+            // 1. Subtle cross-pillar synaptic bridges
             synapses.forEach(syn => {
-              const match = !focusPillar || focusPillar === 'scientist' || syn.a === focusPillar || syn.b === focusPillar;
-              const tgt = focusPillar ? (match ? 0.56 : 0.05) : 0.22;
+              const match = !focusId || focusId === 'scientist' || syn.a === focusId || syn.b === focusId;
+              const tgt = focusId ? (match ? 0.34 : 0.03) : 0.14;
               syn.curAlpha += (tgt - syn.curAlpha) * easeA;
-              ctx.strokeStyle = rgba(syn.color, syn.curAlpha);
-              ctx.lineWidth = match && focusPillar ? 1.5 : 0.95;
+              ctx.strokeStyle = `rgba(228, 152, 54, ${syn.curAlpha.toFixed(3)})`;
+              ctx.lineWidth = match && focusId ? 1.25 : 0.85;
               ctx.beginPath();
               ctx.moveTo(syn.curve.p0.x, syn.curve.p0.y);
               ctx.bezierCurveTo(syn.curve.p1.x, syn.curve.p1.y, syn.curve.p2.x, syn.curve.p2.y, syn.curve.p3.x, syn.curve.p3.y);
               ctx.stroke();
             });
 
-            // 2. Primary neural branches (Core -> Hubs -> Satellites)
-            edges.forEach(ed => {
-              const match = !focusPillar || focusPillar === 'scientist' || ed.pillar === focusPillar;
-              const baseA = ed.tier === 1 ? 0.72 : 0.44;
-              const tgt = focusPillar ? (match ? 0.96 : 0.08) : baseA;
+            // 2. Primary golden neural branches (The Scientist -> 6 Pillars)
+            primaryEdges.forEach(ed => {
+              const match = !focusId || focusId === 'scientist' || ed.pillar === focusId;
+              const tgt = focusId ? (match ? 0.94 : 0.08) : 0.62;
               ed.curAlpha += (tgt - ed.curAlpha) * easeA;
-              const lw = ed.tier === 1 ? (match && focusPillar ? 3.2 : 2.3) : (match && focusPillar ? 1.7 : 1.15);
+              const lw = match && focusId ? 2.8 : 2.0;
 
-              // Outer vibrant aura glow
-              if (ed.curAlpha > 0.3) {
-                ctx.strokeStyle = rgba(ed.color, ed.curAlpha * 0.24);
-                ctx.lineWidth = lw * 3.4;
+              if (ed.curAlpha > 0.35) {
+                ctx.strokeStyle = `rgba(244, 190, 87, ${(ed.curAlpha * 0.24).toFixed(3)})`;
+                ctx.lineWidth = lw * 3.2;
                 ctx.beginPath();
                 ctx.moveTo(ed.curve.p0.x, ed.curve.p0.y);
                 ctx.bezierCurveTo(ed.curve.p1.x, ed.curve.p1.y, ed.curve.p2.x, ed.curve.p2.y, ed.curve.p3.x, ed.curve.p3.y);
                 ctx.stroke();
               }
-              ctx.strokeStyle = rgba(ed.color, ed.curAlpha);
+              ctx.strokeStyle = match && focusId
+                ? `rgba(255, 232, 174, ${ed.curAlpha.toFixed(3)})`
+                : `rgba(244, 190, 87, ${ed.curAlpha.toFixed(3)})`;
               ctx.lineWidth = lw;
               ctx.beginPath();
               ctx.moveTo(ed.curve.p0.x, ed.curve.p0.y);
@@ -1656,21 +1672,21 @@
               ctx.stroke();
             });
 
-            // 3. Cosine-eased luminous synaptic pulses
+            // 3. Cosine-eased golden action-potential pulses
             if (!reduced) {
               pulses.forEach(p => {
                 p.u = (p.u + p.speed) % 1;
                 const refA = p.ref.curAlpha;
-                if (refA < 0.14) return;
+                if (refA < 0.12) return;
                 const fade = Math.sin(p.u * Math.PI);
-                const intensity = Math.min(1, refA * 1.4) * fade;
-                if (intensity < 0.05) return;
+                const intensity = Math.min(1, refA * 1.45) * fade;
+                if (intensity < 0.04) return;
                 const pt = cubicPt(p.ref.curve.p0, p.ref.curve.p1, p.ref.curve.p2, p.ref.curve.p3, p.u);
-                const rad = p.size * 4.5;
+                const rad = p.size * 4.4;
                 const g = ctx.createRadialGradient(pt.x, pt.y, 0.5, pt.x, pt.y, rad);
-                g.addColorStop(0, `rgba(255,252,240,${(0.95 * intensity).toFixed(3)})`);
-                g.addColorStop(0.4, rgba(p.color, 0.65 * intensity));
-                g.addColorStop(1, rgba(p.color, 0));
+                g.addColorStop(0, `rgba(255, 248, 224, ${(0.92 * intensity).toFixed(3)})`);
+                g.addColorStop(0.4, `rgba(244, 190, 87, ${(0.54 * intensity).toFixed(3)})`);
+                g.addColorStop(1, 'rgba(244, 190, 87, 0)');
                 ctx.fillStyle = g;
                 ctx.beginPath();
                 ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2);
@@ -1678,106 +1694,162 @@
               });
             }
 
-            // 4. Satellite Sub-Nodes (Tier 2)
+            // 4. Click-to-Bloom Sub-Pillars (100% hidden at rest; bloom smoothly when parent is clicked!)
             nodes.filter(n => n.tier === 2).forEach(n => {
-              const match = !focusPillar || focusPillar === 'scientist' || n.tab === focusPillar;
-              const isHov = hoverNode && hoverNode.id === n.id;
-              n.curAlpha += ((match ? 0.96 : 0.16) - n.curAlpha) * easeA;
-              n.curScale += ((isHov ? 1.4 : 1) - n.curScale) * easeA;
-              const rad = n.r * n.curScale;
+              const parent = byId[n.parent] || CORE;
+              const targetBloom = expandedPillar === n.parent ? 1 : 0;
+              n.bloom += (targetBloom - n.bloom) * (reduced ? 1 : 0.14);
+              if (n.bloom < 0.015) {
+                n.bloom = 0;
+                n.x = parent.x;
+                n.y = parent.y;
+                return;
+              }
+              const e = 1 - Math.pow(1 - n.bloom, 3); // smooth cubic ease-out bloom
+              n.x = parent.x + (n.tx - parent.x) * e;
+              n.y = parent.y + (n.ty - parent.y) * e;
+            });
 
-              const aura = ctx.createRadialGradient(n.x, n.y, 1, n.x, n.y, rad * 2.8);
-              aura.addColorStop(0, rgba(n.color, 0.42 * n.curAlpha));
-              aura.addColorStop(1, rgba(n.color, 0));
+            satEdges.forEach(se => {
+              const b = se.to.bloom;
+              if (b < 0.02) return;
+              const curve = makeCurve(se.from, se.to, se.bend);
+              ctx.strokeStyle = `rgba(244, 190, 87, ${(b * 0.22).toFixed(3)})`;
+              ctx.lineWidth = 4.2;
+              ctx.beginPath();
+              ctx.moveTo(curve.p0.x, curve.p0.y);
+              ctx.bezierCurveTo(curve.p1.x, curve.p1.y, curve.p2.x, curve.p2.y, curve.p3.x, curve.p3.y);
+              ctx.stroke();
+
+              ctx.strokeStyle = `rgba(255, 232, 174, ${(b * 0.82).toFixed(3)})`;
+              ctx.lineWidth = 1.35;
+              ctx.beginPath();
+              ctx.moveTo(curve.p0.x, curve.p0.y);
+              ctx.bezierCurveTo(curve.p1.x, curve.p1.y, curve.p2.x, curve.p2.y, curve.p3.x, curve.p3.y);
+              ctx.stroke();
+
+              // Animated pulse traveling out to each bloomed sub-pillar
+              if (!reduced && b > 0.45) {
+                const u = (mapT * 0.35 + (se.bend > 0 ? 0.15 : 0.65)) % 1;
+                const pt = cubicPt(curve.p0, curve.p1, curve.p2, curve.p3, u);
+                const fade = Math.sin(u * Math.PI) * b;
+                const g = ctx.createRadialGradient(pt.x, pt.y, 0.5, pt.x, pt.y, 8);
+                g.addColorStop(0, `rgba(255, 250, 232, ${(0.9 * fade).toFixed(3)})`);
+                g.addColorStop(1, 'rgba(244, 190, 87, 0)');
+                ctx.fillStyle = g;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 8, 0, Math.PI * 2);
+                ctx.fill();
+              }
+            });
+
+            nodes.filter(n => n.tier === 2 && n.bloom > 0.02).forEach(n => {
+              const b = n.bloom;
+              const isHov = hoverNode && hoverNode.id === n.id;
+              n.curScale += ((isHov ? 1.38 : 1) - n.curScale) * easeA;
+              const rad = n.r * n.curScale * (0.4 + 0.6 * b);
+
+              const aura = ctx.createRadialGradient(n.x, n.y, 1, n.x, n.y, rad * 3.0);
+              aura.addColorStop(0, `rgba(255, 238, 190, ${(0.52 * b).toFixed(3)})`);
+              aura.addColorStop(1, 'rgba(244, 190, 87, 0)');
               ctx.fillStyle = aura;
               ctx.beginPath();
-              ctx.arc(n.x, n.y, rad * 2.8, 0, Math.PI * 2);
+              ctx.arc(n.x, n.y, rad * 3.0, 0, Math.PI * 2);
               ctx.fill();
 
-              ctx.fillStyle = isHov ? '#fffaf0' : rgba(n.color, n.curAlpha);
+              ctx.fillStyle = isHov ? IVORY : rgba(GOLD, b);
               ctx.beginPath();
               ctx.arc(n.x, n.y, rad, 0, Math.PI * 2);
               ctx.fill();
 
-              ctx.font = '500 11px "Fira Sans", system-ui, sans-serif';
-              const parentHub = byId[n.parent] || { x: cx };
-              const align = n.x < parentHub.x ? 'right' : 'left';
+              ctx.font = '500 11.5px "Fira Sans", system-ui, sans-serif';
+              const parentHub = byId[n.parent] || CORE;
+              const align = n.tx < parentHub.x ? 'right' : 'left';
               ctx.textAlign = align;
               ctx.textBaseline = 'middle';
-              const lx = n.x + (align === 'right' ? -(rad + 7) : (rad + 7));
-              ctx.fillStyle = `rgba(245,242,236,${(n.curAlpha * 0.88).toFixed(3)})`;
+              const lx = n.x + (align === 'right' ? -(rad + 9) : (rad + 9));
+              ctx.fillStyle = `rgba(255, 245, 220, ${(b * 0.96).toFixed(3)})`;
               ctx.fillText(n.label, lx, n.y);
             });
 
-            // 5. Six Vibrant Pillar Hubs (Tier 1)
+            // 5. Six Monochrome Golden Pillar Hubs (ONE single clean name each)
             nodes.filter(n => n.tier === 1).forEach(n => {
-              const match = !focusPillar || focusPillar === 'scientist' || n.tab === focusPillar;
+              const isExp = expandedPillar === n.id;
               const isHov = hoverNode && hoverNode.id === n.id;
-              n.curAlpha += ((match ? 1 : 0.18) - n.curAlpha) * easeA;
-              n.curScale += ((isHov ? 1.2 : 1) - n.curScale) * easeA;
+              const match = !focusId || focusId === 'scientist' || n.id === focusId;
+              n.curAlpha += ((match ? 1 : 0.22) - n.curAlpha) * easeA;
+              n.curScale += ((isExp ? 1.24 : (isHov ? 1.18 : 1)) - n.curScale) * easeA;
               const rad = n.r * n.curScale;
 
-              const aura = ctx.createRadialGradient(n.x, n.y, 4, n.x, n.y, rad * 2.9);
-              aura.addColorStop(0, rgba(n.color, 0.52 * n.curAlpha));
-              aura.addColorStop(0.5, rgba(n.color, 0.16 * n.curAlpha));
-              aura.addColorStop(1, rgba(n.color, 0));
+              const aura = ctx.createRadialGradient(n.x, n.y, 3, n.x, n.y, rad * 3.1);
+              aura.addColorStop(0, `rgba(255, 238, 190, ${(0.54 * n.curAlpha).toFixed(3)})`);
+              aura.addColorStop(0.45, `rgba(232, 152, 46, ${(0.20 * n.curAlpha).toFixed(3)})`);
+              aura.addColorStop(1, 'rgba(232, 152, 46, 0)');
               ctx.fillStyle = aura;
               ctx.beginPath();
-              ctx.arc(n.x, n.y, rad * 2.9, 0, Math.PI * 2);
+              ctx.arc(n.x, n.y, rad * 3.1, 0, Math.PI * 2);
               ctx.fill();
 
-              // Crisp dark hub body + vibrant double ring
-              ctx.fillStyle = '#0c0e13';
+              // Luminous golden orb + crisp inner highlight
+              ctx.fillStyle = '#0e0b08';
               ctx.beginPath();
               ctx.arc(n.x, n.y, rad, 0, Math.PI * 2);
               ctx.fill();
-              ctx.strokeStyle = rgba(n.color, n.curAlpha);
-              ctx.lineWidth = isHov ? 2.8 : 2.1;
+              ctx.strokeStyle = isExp || isHov ? rgba(IVORY, n.curAlpha) : rgba(GOLD, n.curAlpha);
+              ctx.lineWidth = isExp || isHov ? 2.4 : 1.7;
               ctx.stroke();
 
-              // Pillar index inside hub
-              ctx.fillStyle = isHov ? '#fffaf0' : rgba(n.color, n.curAlpha);
-              ctx.font = '600 12px ui-monospace, SFMono-Regular, Menlo, monospace';
+              ctx.fillStyle = isExp || isHov ? rgba(IVORY, n.curAlpha) : rgba(GOLD, n.curAlpha * 0.92);
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, rad * 0.34, 0, Math.PI * 2);
+              ctx.fill();
+
+              if (isExp) {
+                ctx.strokeStyle = 'rgba(244, 190, 87, 0.55)';
+                ctx.lineWidth = 1.1;
+                ctx.beginPath();
+                ctx.arc(n.x, n.y, rad + 7 + Math.sin(mapT * 2.2) * 1.4, 0, Math.PI * 2);
+                ctx.stroke();
+              }
+
+              // Single clean serif name cleanly offset from hub
+              const ly = n.y > cy + 40 ? n.y - rad - 16 : n.y + rad + 20;
+              ctx.font = '400 15.5px "LM Roman", "Crimson Pro", Georgia, serif';
               ctx.textAlign = 'center';
               ctx.textBaseline = 'middle';
-              ctx.fillText(n.label.slice(0, 2), n.x, n.y + 0.5);
-
-              // Label plate cleanly offset above/below hub
-              const ly = n.y < cy - 40 ? n.y + rad + 18 : (n.y > cy + 40 ? n.y - rad - 26 : n.y + rad + 18);
-              ctx.font = '500 13.5px "LM Roman", "Crimson Pro", Georgia, serif';
-              ctx.fillStyle = `rgba(245,242,236,${n.curAlpha.toFixed(3)})`;
-              ctx.fillText(n.label.slice(5), n.x, ly);
-              ctx.font = '500 10px ui-monospace, SFMono-Regular, Menlo, monospace';
-              ctx.fillStyle = rgba(n.color, n.curAlpha * 0.92);
-              ctx.fillText(n.sub, n.x, ly + 14);
+              ctx.fillStyle = isExp || isHov
+                ? `rgba(255, 245, 220, ${n.curAlpha.toFixed(3)})`
+                : `rgba(245, 242, 236, ${(n.curAlpha * 0.94).toFixed(3)})`;
+              ctx.fillText(n.label, n.x, ly);
             });
 
-            // 6. Center Medallion: PILLAR 00 — Swapnil's Live About Portrait (Soul & Core)
+            // 6. Center Medallion: The Scientist (Swapnil's live transparent About portrait)
+            const coreExp = expandedPillar === 'scientist';
             const coreHov = hoverNode && hoverNode.tier === 0;
-            const cr = CORE.r * (coreHov ? 1.06 : 1);
-            const coreAura = ctx.createRadialGradient(cx, cy, cr * 0.5, cx, cy, cr * 2.15);
-            coreAura.addColorStop(0, 'rgba(235, 181, 104, 0.42)');
-            coreAura.addColorStop(0.45, 'rgba(84, 186, 145, 0.16)');
-            coreAura.addColorStop(1, 'rgba(235, 181, 104, 0)');
+            const cr = CORE.r * (coreExp || coreHov ? 1.05 : 1);
+            const coreAura = ctx.createRadialGradient(cx, cy, cr * 0.48, cx, cy, cr * 2.25);
+            coreAura.addColorStop(0, 'rgba(255, 238, 190, 0.44)');
+            coreAura.addColorStop(0.45, 'rgba(232, 152, 46, 0.16)');
+            coreAura.addColorStop(1, 'rgba(232, 152, 46, 0)');
             ctx.fillStyle = coreAura;
             ctx.beginPath();
-            ctx.arc(cx, cy, cr * 2.15, 0, Math.PI * 2);
+            ctx.arc(cx, cy, cr * 2.25, 0, Math.PI * 2);
             ctx.fill();
 
-            // Rotating outer precision astrolabe ring
+            // Rotating precision golden astrolabe rings
             ctx.save();
             ctx.translate(cx, cy);
-            ctx.rotate(mapT * 0.16);
-            ctx.strokeStyle = 'rgba(235, 181, 104, 0.52)';
-            ctx.lineWidth = 1.4;
-            ctx.setLineDash([14, 10]);
+            ctx.rotate(mapT * 0.14);
+            ctx.strokeStyle = 'rgba(244, 190, 87, 0.52)';
+            ctx.lineWidth = 1.25;
+            ctx.setLineDash([16, 12]);
             ctx.beginPath();
             ctx.arc(0, 0, cr + 10, 0, Math.PI * 2);
             ctx.stroke();
-            ctx.rotate(-mapT * 0.28);
-            ctx.strokeStyle = 'rgba(84, 186, 145, 0.36)';
-            ctx.lineWidth = 1;
-            ctx.setLineDash([5, 9]);
+            ctx.rotate(-mapT * 0.25);
+            ctx.strokeStyle = 'rgba(244, 190, 87, 0.24)';
+            ctx.lineWidth = 0.9;
+            ctx.setLineDash([4, 10]);
             ctx.beginPath();
             ctx.arc(0, 0, cr + 18, 0, Math.PI * 2);
             ctx.stroke();
@@ -1790,9 +1862,9 @@
             ctx.closePath();
             ctx.clip();
             const matGrad = ctx.createRadialGradient(cx, cy - 10, 6, cx, cy, cr);
-            matGrad.addColorStop(0, '#2a2216');
-            matGrad.addColorStop(0.55, '#131a17');
-            matGrad.addColorStop(1, '#08090c');
+            matGrad.addColorStop(0, '#2a2013');
+            matGrad.addColorStop(0.58, '#14100b');
+            matGrad.addColorStop(1, '#070605');
             ctx.fillStyle = matGrad;
             ctx.fillRect(cx - cr, cy - cr, cr * 2, cr * 2);
             if (portraitReady) {
@@ -1804,30 +1876,18 @@
             }
             ctx.restore();
 
-            // Crisp gold bezel
-            ctx.strokeStyle = coreHov ? '#fff5dc' : '#ebb568';
-            ctx.lineWidth = coreHov ? 2.8 : 2.2;
+            ctx.strokeStyle = coreExp || coreHov ? IVORY : GOLD;
+            ctx.lineWidth = coreExp || coreHov ? 2.6 : 2.0;
             ctx.beginPath();
             ctx.arc(cx, cy, cr, 0, Math.PI * 2);
             ctx.stroke();
 
-            // Center caption pill below medallion
-            ctx.fillStyle = 'rgba(8, 9, 11, 0.88)';
-            ctx.strokeStyle = 'rgba(235, 181, 104, 0.45)';
-            ctx.lineWidth = 1;
-            const pw = 186, ph = 34;
-            ctx.beginPath();
-            ctx.roundRect(cx - pw / 2, cy + cr + 12, pw, ph, 3);
-            ctx.fill();
-            ctx.stroke();
+            // Single clean serif title beneath portrait medallion
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
-            ctx.font = '600 9.5px ui-monospace, SFMono-Regular, Menlo, monospace';
-            ctx.fillStyle = '#ebb568';
-            ctx.fillText('PILLAR 00 · SOUL & CORE', cx, cy + cr + 23);
-            ctx.font = '500 12px "LM Roman", "Crimson Pro", Georgia, serif';
-            ctx.fillStyle = '#f5f2ec';
-            ctx.fillText('Swapnil Kumar Singh', cx, cy + cr + 37);
+            ctx.font = '400 16px "LM Roman", "Crimson Pro", Georgia, serif';
+            ctx.fillStyle = '#fff5dc';
+            ctx.fillText('The Scientist', cx, cy + cr + 26);
 
             if (!reduced) {
               pillarMapRafId = requestAnimationFrame(drawPillarMap);
