@@ -607,13 +607,15 @@ def _execute_single_telegram_command(ops_dir: pathlib.Path, raw_text: str) -> tu
         return periastra_scientist_bot.handle_scientist_message(ops_dir, txt)
 
     if cmd == "/meet" and len(parts) >= 3:
+        import periastra_scientist_bot
+
         time_str = parts[1].strip()
         title = " ".join(parts[2:]).strip()
         pl = load_scientist_planner(ops_dir)
         pl["meetings"].append(
             {
                 "id": f"m-{int(dt.datetime.now(dt.timezone.utc).timestamp())}",
-                "date": dt.date.today().isoformat(),
+                "date": periastra_scientist_bot._now_cet().date().isoformat(),
                 "time": time_str,
                 "title": title,
                 "participant": "",

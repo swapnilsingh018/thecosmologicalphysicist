@@ -1513,7 +1513,7 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             ops_dir = pathlib.Path(tmp)
             periastra_os.bootstrap_skilltree(ops_dir)
-            today = _dt.date.today()
+            today = sb._now_cet().date()
             today_day = sb.WEEKDAYS[today.weekday()]
 
             # 1. Natural-language weekly timetable feeding (no slash needed)
