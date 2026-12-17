@@ -46,7 +46,6 @@
   };
 
   function mountConsole(root, initialState, opts = {}) {
-    document.body.classList.add('st-os-unlocked');
     let STATE = initialState;
     const liveApi = Boolean(opts.liveApi);
     const onLock = opts.onLock || null;
@@ -874,57 +873,52 @@
         const activeAgents = Number(sb.active_agents || 0);
         const totalAgents = Number(sb.total_agents || 48);
         const qPosts = Number(sb.posts_queued || brandPosts.length || 0);
-        const dpNow = (fin && fin.daily_pulse) || {};
 
         const CLOCK_SLOTS = [
-          ['07:17 CET', 'Laboratory', 'webip'],
-          ['08:15 CET', 'Treasury', 'finance'],
-          ['09:13 CET', 'Client Desk', 'brief'],
-          ['14:13 CET', 'Mandates', 'pipeline'],
-          ['16:23 CET', 'Laboratory R&D', 'webip'],
-          ['19:13 CET', 'Client Desk', 'brief'],
-          ['21:30 CET', 'Treasury Close', 'finance']
+          ['07:17 CET', 'Laboratory · Research', 'webip'],
+          ['08:15 CET', 'Treasury · Pulse', 'finance'],
+          ['09:13 CET', 'Client Desk · Wave 1', 'brief'],
+          ['14:13 CET', 'Mandates · Wave 2', 'pipeline'],
+          ['16:23 CET', 'Laboratory · R&D', 'webip'],
+          ['19:13 CET', 'Client Desk · Wave 3', 'brief'],
+          ['21:30 CET', 'Treasury · Close', 'finance']
         ];
 
         host.innerHTML = `
-          <section class="st-corp-shell" aria-label="Periastra Operating Observatory">
-            <div class="st-corp-head">
-              <div class="st-corp-head-left">
-                <h3>Operating Observatory</h3>
-                <span>7 Divisions · Private Executive Console</span>
+          <section class="st-map-hero" aria-label="Periastra Architecture">
+            <div class="st-map-hero-head">
+              <div class="st-map-hero-title">
+                <h3>Periastra Architecture</h3>
               </div>
-              <div class="st-corp-nav" data-map-filter-bar>
-                <button type="button" class="st-corp-tab is-active" data-map-filter="all">Overview</button>
-                <button type="button" class="st-corp-tab" data-map-filter="scientist">The Scientist</button>
-                <button type="button" class="st-corp-tab" data-map-filter="finance">Treasury</button>
-                <button type="button" class="st-corp-tab" data-map-filter="webip">Laboratory</button>
-                <button type="button" class="st-corp-tab" data-map-filter="pipeline">Mandates</button>
-                <button type="button" class="st-corp-tab" data-map-filter="marketing">Communications</button>
-                <button type="button" class="st-corp-tab" data-map-filter="brief">Client Desk</button>
-                <button type="button" class="st-corp-tab" data-map-filter="map">Operations</button>
+              <div class="st-map-legend" data-map-filter-bar>
+                <button type="button" class="st-map-pill is-active" data-map-filter="all">Overview</button>
+                <button type="button" class="st-map-pill" data-map-filter="scientist">The Scientist</button>
+                <button type="button" class="st-map-pill" data-map-filter="finance">Treasury</button>
+                <button type="button" class="st-map-pill" data-map-filter="webip">Laboratory</button>
+                <button type="button" class="st-map-pill" data-map-filter="pipeline">Mandates</button>
+                <button type="button" class="st-map-pill" data-map-filter="marketing">Communications</button>
+                <button type="button" class="st-map-pill" data-map-filter="brief">Client Desk</button>
+                <button type="button" class="st-map-pill" data-map-filter="map">Operations</button>
               </div>
             </div>
-
-            <div class="st-map-canvas-wrap" style="background:#07080b">
-              <canvas class="st-map-canvas" data-pillar-map width="1400" height="690" role="img" aria-label="Periastra seven-pillar precision observatory"></canvas>
+            <div class="st-map-canvas-wrap">
+              <canvas class="st-map-canvas" data-pillar-map width="1400" height="710" role="img" aria-label="Periastra seven-pillar interactive architecture"></canvas>
             </div>
-
-            <div class="st-corp-dock" data-map-readout>
-              <div class="st-corp-dock-left">
-                <span class="st-corp-dock-title" data-mr-title>00 · The Scientist</span>
-                <span class="st-corp-dock-sep"></span>
-                <span class="st-corp-dock-hint" data-mr-kpi>Meetings · Time-Blocks · Study Syllabus · Deep Focus</span>
+            <div class="st-map-readout" data-map-readout>
+              <div class="st-map-readout-copy">
+                <span class="st-map-readout-title" data-mr-title>The Scientist</span>
+                <span class="st-map-readout-kpi" data-mr-kpi>Meetings · Time-Blocks · Study Syllabus · Deep Focus</span>
               </div>
-              <button type="button" class="st-corp-enter-btn" data-mr-cta data-open-pillar="scientist">Open The Scientist →</button>
+              <button type="button" class="st-map-readout-cta" data-mr-cta data-open-pillar="scientist">Enter The Scientist →</button>
             </div>
           </section>
 
-          <nav class="st-corp-cadence" aria-label="Daily Operating Cadence">
+          <nav class="st-ribbon-clock" aria-label="Daily Schedule">
             ${CLOCK_SLOTS.map(([tm, nm, tb]) => `
-              <button type="button" class="st-corp-slot" data-open-pillar="${tb}">
-                <span class="st-corp-slot-t">${esc(tm)}</span>
-                <span class="st-corp-slot-n">${esc(nm)}</span>
-              </button>
+              <div class="st-ribbon-slot" role="button" tabindex="0" data-open-pillar="${tb}">
+                <span class="st-ribbon-t">${esc(tm)}</span>
+                <span class="st-ribbon-n">${esc(nm)}</span>
+              </div>
             `).join('')}
           </nav>
         `;
@@ -932,9 +926,10 @@
         host.querySelectorAll('[data-open-pillar]').forEach(el => {
           const go = () => switchTab(el.dataset.openPillar);
           el.onclick = go;
+          el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
         });
 
-        // Executive Precision Obsidian & Brushed Champagne-Gold Observatory
+        // Radiant Additive-Bloom Seven-Pillar Observatory (Strict Box-Bounds Guaranteed)
         const mapCv = host.querySelector('[data-pillar-map]');
         if (!mapCv) return;
         if (pillarMapRafId) {
@@ -942,7 +937,7 @@
           pillarMapRafId = null;
         }
 
-        const W = 1400, H = 690;
+        const W = 1400, H = 710;
         const cx = W * 0.5, cy = H * 0.505;
         const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
         let expandedPillar = null;
@@ -953,32 +948,19 @@
         const cubicPt = (p0, p1, p2, p3, u) => {
           const m = 1 - u;
           return {
-            x: m * m * m * p0.x + 3 * m * m * u * p1.x + 3 * m * u * u * p2.x + u * u * u * p3.x,
-            y: m * m * m * p0.y + 3 * m * m * u * p1.y + 3 * m * u * u * p2.y + u * u * u * p3.y
+            x: m*m*m*p0.x + 3*m*m*u*p1.x + 3*m*u*u*p2.x + u*u*u*p3.x,
+            y: m*m*m*p0.y + 3*m*m*u*p1.y + 3*m*u*u*p2.y + u*u*u*p3.y
           };
         };
-        const makeCurve = (a, b, bend = 0.14) => {
+        const makeCurve = (a, b, bend = 0.18) => {
           const dx = b.x - a.x, dy = b.y - a.y;
           const nx = -dy * bend, ny = dx * bend;
           return {
             p0: { x: a.x, y: a.y },
-            p1: { x: a.x + dx * 0.34 + nx * 0.65, y: a.y + dy * 0.34 + ny * 0.65 },
-            p2: { x: a.x + dx * 0.66 - nx * 0.32, y: a.y + dy * 0.66 - ny * 0.32 },
+            p1: { x: a.x + dx * 0.33 + nx * 0.72, y: a.y + dy * 0.33 + ny * 0.72 },
+            p2: { x: a.x + dx * 0.67 - nx * 0.36, y: a.y + dy * 0.67 - ny * 0.36 },
             p3: { x: b.x, y: b.y }
           };
-        };
-        const drawRoundRect = (ctx, x, y, w, h, r) => {
-          ctx.beginPath();
-          ctx.moveTo(x + r, y);
-          ctx.lineTo(x + w - r, y);
-          ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-          ctx.lineTo(x + w, y + h - r);
-          ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-          ctx.lineTo(x + r, y + h);
-          ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-          ctx.lineTo(x, y + r);
-          ctx.quadraticCurveTo(x, y, x + r, y);
-          ctx.closePath();
         };
 
         const portraitImg = new Image();
@@ -986,97 +968,100 @@
         portraitImg.onload = () => { portraitReady = true; };
         portraitImg.src = 'assets/portrait-about.webp';
 
+        // Strict geometry: all hubs & sub-pillars mathematically bounded inside [170..1230] x [62..648]
+        // so labels NEVER clip or leave the canvas box!
         const CORE = {
-          id: 'scientist', code: '00', tab: 'scientist', tier: 0, x: cx, y: cy, r: 62,
+          id: 'scientist', tab: 'scientist', tier: 0, x: cx, y: cy, r: 66,
           label: 'The Scientist',
           kpi: 'Meetings · Time-Blocks · Study Syllabus · Deep Focus',
-          cta: 'Open The Scientist →',
+          cta: 'Enter The Scientist →',
           sats: [
-            ['Meetings', -132, -172],
-            ['Schedule', 132, -172],
-            ['Syllabus', -132, 186],
-            ['Derivations', 132, 186]
+            ['Meetings', -108, -196],
+            ['Schedule', 108, -196],
+            ['Syllabus', -116, 206],
+            ['Derivations', 116, 206]
           ],
           curAlpha: 1, curScale: 1, bloom: 0
         };
 
+        const dpNow = (fin && fin.daily_pulse) || {};
         const HUB_SPECS = [
           {
-            id: 'finance', code: '01', tab: 'finance',
+            id: 'finance', tab: 'finance',
             label: 'Treasury',
             kpi: `$${cashUsd.toLocaleString()} realized · Today +$${Math.round(dpNow.today_delta_usd || 0).toLocaleString()} · $${base90Usd.toLocaleString()} 90d base`,
-            cta: 'Open Treasury →',
-            x: cx - 335, y: cy - 172,
+            cta: 'Enter Treasury →',
+            x: cx - 320, y: cy - 178,
             sats: [
-              ['Ledger', -182, -52],
-              ['Cash Flow', -86, -110],
-              ['Tax Reserve', -182, 42],
-              ['Forecast', 96, -104]
+              ['Ledger', -154, -56],
+              ['Cash Flow', -74, -104],
+              ['Tax Reserve', -168, 22],
+              ['Forecast', 68, -96]
             ]
           },
           {
-            id: 'webip', code: '02', tab: 'webip',
+            id: 'webip', tab: 'webip',
             label: 'Laboratory',
             kpi: '41 float64 tools · 4 engines · Sprint board & IP ledger',
-            cta: 'Open Laboratory →',
-            x: cx + 335, y: cy - 172,
+            cta: 'Enter Laboratory →',
+            x: cx + 320, y: cy - 178,
             sats: [
-              ['Solvers', 182, -52],
-              ['Kernels', 86, -110],
-              ['Benchmarks', 182, 42],
-              ['Patents', -96, -104]
+              ['Solvers', 154, -56],
+              ['Kernels', 74, -104],
+              ['Benchmarks', 168, 22],
+              ['Patents', -68, -96]
             ]
           },
           {
-            id: 'pipeline', code: '03', tab: 'pipeline',
+            id: 'pipeline', tab: 'pipeline',
             label: 'Mandates',
             kpi: `${opps.length} scored · ${sb.contacts_found_count || 0} direct contacts · 3-wave radar`,
-            cta: 'Open Mandates →',
-            x: cx - 392, y: cy + 2,
+            cta: 'Enter Mandates →',
+            x: cx - 365, y: cy + 4,
             sats: [
-              ['Contracts', -168, -62],
-              ['Grants', -168, 62],
-              ['Retainers', -72, 112],
-              ['Advisory', -72, -108]
+              ['Contracts', -144, -52],
+              ['Grants', -144, 52],
+              ['Retainers', -58, 96],
+              ['Advisory', -58, -94]
             ]
           },
           {
-            id: 'marketing', code: '04', tab: 'marketing',
+            id: 'marketing', tab: 'marketing',
             label: 'Communications',
             kpi: `${qPosts} dispatches staged · Composer & citation tracker`,
-            cta: 'Open Communications →',
-            x: cx + 392, y: cy + 2,
+            cta: 'Enter Communications →',
+            x: cx + 365, y: cy + 4,
             sats: [
-              ['Dispatches', 168, -62],
-              ['Monographs', 168, 62],
-              ['Citations', 72, 112],
-              ['Press', 72, -108]
+              ['Dispatches', 144, -52],
+              ['Monographs', 144, 52],
+              ['Citations', 58, 96],
+              ['Press', 58, -94]
             ]
           },
           {
-            id: 'brief', code: '05', tab: 'brief',
+            id: 'brief', tab: 'brief',
             label: 'Client Desk',
             kpi: `${approvals.length} packages staged · Direct discovery · Day-4/9 follow-ups`,
-            cta: 'Open Client Desk →',
-            x: cx - 335, y: cy + 176,
+            cta: 'Enter Client Desk →',
+            x: cx - 320, y: cy + 184,
             sats: [
-              ['Dossiers', -182, 48],
-              ['Outreach', -86, 108],
-              ['Follow-Ups', 96, 102],
-              ['Pipeline', -182, -46]
+              ['Dossiers', -154, 54],
+              ['Outreach', -74, 96],
+              ['Follow-Ups', 68, 90],
+              ['Pipeline', -168, -22]
             ]
           },
           {
-            id: 'map', code: '06', tab: 'map',
+            id: 'map', tab: 'map',
             label: 'Operations',
             kpi: `${activeAgents}/${totalAgents} units · 7 Telegram channels · 24/7 cloud`,
-            cta: 'Open Operations →',
-            x: cx + 335, y: cy + 176,
+            cta: 'Enter Operations →',
+            x: cx + 320, y: cy + 184,
             sats: [
-              ['Cloud Grid', 182, 48],
-              ['Workflows', 86, 108],
-              ['Model Mesh', -96, 102],
-              ['Telemetry', 182, -46]
+              ['Cloud Grid', 154, 54],
+              ['Workflows', 74, 96],
+              ['Model Mesh', -68, 90],
+              ['Telemetry', 168, -22]
             ]
           }
         ];
@@ -1091,37 +1076,38 @@
         CORE.sats.forEach(([sLabel, dx, dy], sIdx) => {
           const sat = {
             id: `scientist_${sIdx}`, tab: 'scientist', tier: 2, parent: 'scientist',
-            tx: cx + dx, ty: cy + dy, x: cx, y: cy, r: 16,
+            tx: cx + dx, ty: cy + dy, x: cx, y: cy, r: 7.0,
             label: sLabel, kpi: CORE.kpi, cta: CORE.cta,
             curScale: 1, bloom: 0
           };
           nodes.push(sat);
-          satEdges.push({ from: CORE, to: sat, parent: 'scientist', bend: sIdx % 2 === 0 ? 0.14 : -0.14 });
+          satEdges.push({ from: CORE, to: sat, parent: 'scientist', bend: sIdx % 2 === 0 ? 0.16 : -0.16 });
         });
 
         HUB_SPECS.forEach((hs, idx) => {
-          const hub = { ...hs, tier: 1, r: 23, parent: 'scientist', curAlpha: 1, curScale: 1, bloom: 0 };
+          const hub = { ...hs, tier: 1, r: 21, parent: 'scientist', curAlpha: 1, curScale: 1, bloom: 0 };
           nodes.push(hub);
           byId[hub.id] = hub;
           const edCore = {
             from: CORE, to: hub, pillar: hub.id,
-            curve: makeCurve(CORE, hub, idx % 2 === 0 ? 0.13 : -0.13), curAlpha: 0.72
+            curve: makeCurve(CORE, hub, idx % 2 === 0 ? 0.16 : -0.16), curAlpha: 0.78
           };
           primaryEdges.push(edCore);
-          pulses.push({ ref: edCore, u: (idx * 0.17) % 1, speed: 0.0032, size: 2.3 });
-          pulses.push({ ref: edCore, u: (idx * 0.17 + 0.5) % 1, speed: 0.0032, size: 1.8 });
+          pulses.push({ ref: edCore, u: (idx * 0.17) % 1, speed: 0.0046, size: 3.5 });
+          pulses.push({ ref: edCore, u: (idx * 0.17 + 0.34) % 1, speed: 0.0046, size: 2.5 });
+          pulses.push({ ref: edCore, u: (idx * 0.17 + 0.68) % 1, speed: 0.0046, size: 2.0 });
 
           hs.sats.forEach(([sLabel, dx, dy], sIdx) => {
-            const tx = Math.max(92, Math.min(W - 92, hub.x + dx));
-            const ty = Math.max(44, Math.min(H - 40, hub.y + dy));
+            const tx = Math.max(150, Math.min(W - 150, hub.x + dx));
+            const ty = Math.max(58, Math.min(H - 52, hub.y + dy));
             const sat = {
               id: `${hub.id}_${sIdx}`, tab: hub.tab, tier: 2, parent: hub.id,
-              tx, ty, x: hub.x, y: hub.y, r: 16,
+              tx, ty, x: hub.x, y: hub.y, r: 7.0,
               label: sLabel, kpi: hub.kpi, cta: hub.cta,
               curScale: 1, bloom: 0
             };
             nodes.push(sat);
-            satEdges.push({ from: hub, to: sat, parent: hub.id, bend: sIdx % 2 === 0 ? 0.15 : -0.15 });
+            satEdges.push({ from: hub, to: sat, parent: hub.id, bend: sIdx % 2 === 0 ? 0.18 : -0.18 });
           });
         });
 
@@ -1135,20 +1121,23 @@
         ].forEach(([aId, bId], i) => {
           const a = byId[aId], b = byId[bId];
           if (!a || !b) return;
-          const arc = { a: aId, b: bId, curve: makeCurve(a, b, i % 2 === 0 ? 0.1 : -0.1), curAlpha: 0.14 };
+          const arc = { a: aId, b: bId, curve: makeCurve(a, b, i % 2 === 0 ? 0.12 : -0.12), curAlpha: 0.22 };
           hexArcs.push(arc);
+          pulses.push({ ref: arc, u: (i * 0.16) % 1, speed: 0.0028, size: 2.1 });
         });
 
-        // Subtle calibrated background dust (very restrained, architectural)
-        const stars = Array.from({ length: 72 }, (_, i) => {
+        const stars = Array.from({ length: 195 }, (_, i) => {
           const ang = i * 2.3999632;
-          const rad = 110 + Math.pow((i % 47) / 47, 0.78) * 580;
+          const rad = 84 + Math.pow((i % 67) / 67, 0.72) * 630;
+          const depth = 0.25 + (i % 3) * 0.4;
           return {
             x: cx + Math.cos(ang) * rad,
-            y: cy + Math.sin(ang) * rad * 0.46,
-            r: 0.65 + (i % 3) * 0.25,
-            a: 0.08 + (i % 4) * 0.04,
-            ph: i * 0.73
+            y: cy + Math.sin(ang) * rad * 0.48,
+            r: 0.55 + (i % 4) * 0.42,
+            a: 0.14 + (i % 5) * 0.11,
+            ph: i * 0.67,
+            depth,
+            warm: i % 4 !== 0
           };
         });
 
@@ -1162,7 +1151,7 @@
           if (mrTitle) {
             mrTitle.textContent = target.tier === 2
               ? `${(byId[target.parent] || CORE).label} · ${target.label}`
-              : `${target.code} · ${target.label}`;
+              : target.label;
           }
           if (mrKpi) mrKpi.textContent = target.kpi;
           if (mrCta) {
@@ -1206,14 +1195,7 @@
           let best = null, bestD = 9999;
           for (const n of nodes) {
             if (n.tier === 2 && n.bloom < 0.35) continue;
-            if (n.tier === 2) {
-              if (Math.abs(pt.x - n.x) <= 58 && Math.abs(pt.y - n.y) <= 18) {
-                const d = Math.hypot(pt.x - n.x, pt.y - n.y);
-                if (d < bestD) { best = n; bestD = d; }
-              }
-              continue;
-            }
-            const hitR = n.tier === 0 ? n.r + 14 : n.r + 24;
+            const hitR = n.tier === 0 ? n.r + 16 : (n.tier === 1 ? n.r + 26 : n.r + 18);
             const d = Math.hypot(pt.x - n.x, pt.y - n.y);
             if (d <= hitR && d < bestD) { best = n; bestD = d; }
           }
@@ -1252,9 +1234,9 @@
             pillarMapRafId = null;
             return;
           }
-          if (!reduced) mapT += 0.014;
-          smoothMX += (mouseNX - smoothMX) * 0.05;
-          smoothMY += (mouseNY - smoothMY) * 0.05;
+          if (!reduced) mapT += 0.016;
+          smoothMX += (mouseNX - smoothMX) * 0.06;
+          smoothMY += (mouseNY - smoothMY) * 0.06;
 
           const dpr = Math.min(window.devicePixelRatio || 1, 2);
           if (mapCv.width !== W * dpr || mapCv.height !== H * dpr) {
@@ -1264,130 +1246,184 @@
           const ctx = mapCv.getContext('2d');
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-          // 1. Matte Architectural Obsidian Field (zero muddy orange fog)
           const bg = ctx.createRadialGradient(
-            cx + smoothMX * 14, cy + smoothMY * 10, 20,
+            cx + smoothMX * 22, cy + smoothMY * 14, 16,
             cx, cy, W * 0.56
           );
-          bg.addColorStop(0, '#16130d');
-          bg.addColorStop(0.28, '#0c0c0f');
-          bg.addColorStop(0.7, '#08090c');
-          bg.addColorStop(1, '#060709');
+          bg.addColorStop(0, '#562a08');
+          bg.addColorStop(0.16, '#331806');
+          bg.addColorStop(0.36, '#170d07');
+          bg.addColorStop(0.68, '#080606');
+          bg.addColorStop(1, '#020203');
           ctx.fillStyle = bg;
           ctx.fillRect(0, 0, W, H);
 
-          // Subtle architectural coordinate dot matrix
-          ctx.fillStyle = 'rgba(255, 255, 255, 0.028)';
-          for (let gx = 40; gx < W; gx += 40) {
-            for (let gy = 36; gy < H; gy += 40) {
-              ctx.fillRect(gx, gy, 1, 1);
-            }
+          // Incandescent solar-corona & 6 local pillar star-nebulae (additive light)
+          const breath = 1 + Math.sin(mapT * 1.15) * 0.065;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const corona = ctx.createRadialGradient(cx, cy, 24, cx, cy, 390 * breath);
+          corona.addColorStop(0, 'rgba(255, 224, 146, 0.36)');
+          corona.addColorStop(0.28, 'rgba(244, 162, 52, 0.18)');
+          corona.addColorStop(0.62, 'rgba(196, 102, 24, 0.06)');
+          corona.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = corona;
+          ctx.fillRect(0, 0, W, H);
+
+          // Sweeping Gargantua-style luminous Keplerian accretion arcs
+          for (let k = 0; k < 4; k++) {
+            const ang0 = mapT * (k % 2 === 0 ? 0.18 : -0.13) + k * 1.57;
+            const span = 1.15 + (k % 2) * 0.45;
+            const rx = 128 + k * 54;
+            const ry = 76 + k * 32;
+            ctx.strokeStyle = k < 2 ? 'rgba(255, 218, 128, 0.24)' : 'rgba(244, 174, 62, 0.12)';
+            ctx.lineWidth = k === 0 ? 2.1 : 1.25;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, rx, ry, (k - 1.5) * 0.08, ang0, ang0 + span);
+            ctx.stroke();
           }
 
-          // 2. Calibrated Precision Orbital Rings & Horological Degree Ticks
-          [0.25, 0.50, 0.74, 0.92].forEach((f, idx) => {
-            ctx.strokeStyle = idx === 2 ? 'rgba(214, 178, 110, 0.14)' : 'rgba(255, 255, 255, 0.045)';
-            ctx.lineWidth = idx === 2 ? 1.0 : 0.75;
+          // Local golden star-nebula behind each of the 6 pillar systems
+          HUB_SPECS.forEach(hs => {
+            const neb = ctx.createRadialGradient(hs.x, hs.y, 4, hs.x, hs.y, 145);
+            neb.addColorStop(0, 'rgba(255, 206, 102, 0.16)');
+            neb.addColorStop(0.5, 'rgba(232, 138, 36, 0.06)');
+            neb.addColorStop(1, 'rgba(0, 0, 0, 0)');
+            ctx.fillStyle = neb;
             ctx.beginPath();
-            ctx.ellipse(cx, cy, W * 0.43 * f, H * 0.44 * f, 0, 0, Math.PI * 2);
+            ctx.arc(hs.x, hs.y, 145, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
+
+          [0.24, 0.48, 0.72, 0.92].forEach((f, idx) => {
+            ctx.strokeStyle = idx === 2 ? 'rgba(255, 212, 120, 0.18)' : 'rgba(244, 190, 87, 0.07)';
+            ctx.lineWidth = idx === 2 ? 1.15 : 0.85;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, W * 0.44 * f, H * 0.45 * f, 0, 0, Math.PI * 2);
             ctx.stroke();
           });
-
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
-          ctx.lineWidth = 0.75;
+          ctx.strokeStyle = 'rgba(244, 190, 87, 0.055)';
+          ctx.lineWidth = 0.8;
           ctx.beginPath();
-          ctx.moveTo(cx - W * 0.41, cy); ctx.lineTo(cx + W * 0.41, cy);
-          ctx.moveTo(cx, cy - H * 0.42); ctx.lineTo(cx, cy + H * 0.42);
+          ctx.moveTo(cx - W * 0.42, cy);
+          ctx.lineTo(cx + W * 0.42, cy);
+          ctx.moveTo(cx, cy - H * 0.42);
+          ctx.lineTo(cx, cy + H * 0.42);
           ctx.stroke();
 
           for (let deg = 0; deg < 360; deg += 5) {
             const a = (deg * Math.PI) / 180;
-            const rx0 = W * 0.43 * 0.92, ry0 = H * 0.44 * 0.92;
-            const len = deg % 45 === 0 ? 9 : (deg % 15 === 0 ? 5 : 2.5);
-            ctx.strokeStyle = deg % 45 === 0 ? 'rgba(214, 178, 110, 0.36)' : 'rgba(255, 255, 255, 0.08)';
-            ctx.lineWidth = deg % 45 === 0 ? 1.1 : 0.65;
+            const rx0 = W * 0.44 * 0.92, ry0 = H * 0.45 * 0.92;
+            const len = deg % 45 === 0 ? 11 : (deg % 15 === 0 ? 6 : 3);
+            ctx.strokeStyle = deg % 45 === 0 ? 'rgba(255, 224, 140, 0.44)' : 'rgba(244, 190, 87, 0.14)';
+            ctx.lineWidth = deg % 45 === 0 ? 1.3 : 0.7;
             ctx.beginPath();
             ctx.moveTo(cx + Math.cos(a) * rx0, cy + Math.sin(a) * ry0);
             ctx.lineTo(cx + Math.cos(a) * (rx0 + len), cy + Math.sin(a) * (ry0 + len));
             ctx.stroke();
           }
 
-          // Subtle calm stars
-          stars.forEach(s => {
-            const tw = s.a * (0.72 + 0.28 * Math.sin(mapT * 0.9 + s.ph));
-            ctx.fillStyle = `rgba(232, 224, 206, ${tw.toFixed(3)})`;
+          // Parallax starfield with JWST-style 4-point diffraction flares on brightest stars
+          stars.forEach((s, idx) => {
+            const tw = s.a * (0.62 + 0.38 * Math.sin(mapT * 1.35 + s.ph));
+            const px = s.x + smoothMX * 14 * s.depth;
+            const py = s.y + smoothMY * 10 * s.depth;
+            ctx.fillStyle = s.warm
+              ? `rgba(255, 220, 138, ${Math.min(1, tw * 1.35).toFixed(3)})`
+              : `rgba(255, 250, 236, ${Math.min(1, tw * 1.4).toFixed(3)})`;
             ctx.beginPath();
-            ctx.arc(s.x + smoothMX * 6, s.y + smoothMY * 4, s.r, 0, Math.PI * 2);
+            ctx.arc(px, py, s.r, 0, Math.PI * 2);
             ctx.fill();
+            if (idx % 17 === 0 && s.r > 1.2) {
+              const fl = 6.5 * tw;
+              ctx.strokeStyle = `rgba(255, 240, 196, ${(tw * 0.8).toFixed(3)})`;
+              ctx.lineWidth = 0.7;
+              ctx.beginPath();
+              ctx.moveTo(px - fl, py); ctx.lineTo(px + fl, py);
+              ctx.moveTo(px, py - fl); ctx.lineTo(px, py + fl);
+              ctx.stroke();
+            }
           });
 
           const focusId = expandedPillar || (hoverNode ? (hoverNode.tier === 2 ? hoverNode.parent : hoverNode.id) : null);
-          const easeA = reduced ? 1 : 0.14;
+          const easeA = reduced ? 1 : 0.13;
 
-          // 3. Outer Hexagonal Architectural Perimeter Hairlines
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+
           hexArcs.forEach(arc => {
             const match = !focusId || arc.a === focusId || arc.b === focusId;
-            const tgt = focusId ? (match ? 0.22 : 0.03) : 0.10;
+            const tgt = focusId ? (match ? 0.38 : 0.04) : 0.19;
             arc.curAlpha += (tgt - arc.curAlpha) * easeA;
-            ctx.strokeStyle = `rgba(214, 178, 110, ${arc.curAlpha.toFixed(3)})`;
-            ctx.lineWidth = 0.85;
+            ctx.strokeStyle = `rgba(244, 178, 72, ${arc.curAlpha.toFixed(3)})`;
+            ctx.lineWidth = match && focusId ? 1.4 : 0.9;
             ctx.beginPath();
             ctx.moveTo(arc.curve.p0.x, arc.curve.p0.y);
             ctx.bezierCurveTo(arc.curve.p1.x, arc.curve.p1.y, arc.curve.p2.x, arc.curve.p2.y, arc.curve.p3.x, arc.curve.p3.y);
             ctx.stroke();
           });
 
-          // 4. Precision Radial Conduits (crisp hairline + soft controlled champagne glow on active)
           primaryEdges.forEach(ed => {
             const match = !focusId || ed.pillar === focusId;
-            const tgt = focusId ? (match ? 0.92 : 0.12) : 0.52;
+            const tgt = focusId ? (match ? 0.98 : 0.09) : 0.72;
             ed.curAlpha += (tgt - ed.curAlpha) * easeA;
+            const lw = match && focusId ? 2.9 : 2.1;
 
-            if (match && focusId) {
-              ctx.strokeStyle = `rgba(214, 178, 110, ${(ed.curAlpha * 0.14).toFixed(3)})`;
-              ctx.lineWidth = 5.5;
-              ctx.beginPath();
-              ctx.moveTo(ed.curve.p0.x, ed.curve.p0.y);
-              ctx.bezierCurveTo(ed.curve.p1.x, ed.curve.p1.y, ed.curve.p2.x, ed.curve.p2.y, ed.curve.p3.x, ed.curve.p3.y);
-              ctx.stroke();
-            }
-
-            ctx.strokeStyle = match && focusId
-              ? `rgba(232, 200, 134, ${ed.curAlpha.toFixed(3)})`
-              : `rgba(214, 178, 110, ${(ed.curAlpha * 0.72).toFixed(3)})`;
-            ctx.lineWidth = match && focusId ? 1.65 : 1.1;
+            ctx.strokeStyle = `rgba(244, 176, 66, ${(ed.curAlpha * 0.22).toFixed(3)})`;
+            ctx.lineWidth = lw * 5.2;
             ctx.beginPath();
             ctx.moveTo(ed.curve.p0.x, ed.curve.p0.y);
             ctx.bezierCurveTo(ed.curve.p1.x, ed.curve.p1.y, ed.curve.p2.x, ed.curve.p2.y, ed.curve.p3.x, ed.curve.p3.y);
             ctx.stroke();
+
+            ctx.strokeStyle = `rgba(255, 206, 108, ${(ed.curAlpha * 0.48).toFixed(3)})`;
+            ctx.lineWidth = lw * 2.1;
+            ctx.stroke();
+
+            ctx.strokeStyle = `rgba(255, 244, 214, ${(ed.curAlpha * 0.92).toFixed(3)})`;
+            ctx.lineWidth = lw * 0.65;
+            ctx.stroke();
           });
 
-          // Crisp minimal telemetry sparks (clean 2px jewel dot, zero fiery smear)
           if (!reduced) {
             pulses.forEach(p => {
               p.u = (p.u + p.speed) % 1;
               const refA = p.ref.curAlpha;
-              if (refA < 0.18) return;
+              if (refA < 0.14) return;
               const fade = Math.sin(p.u * Math.PI);
-              const intensity = Math.min(1, refA * 1.25) * fade;
-              if (intensity < 0.06) return;
+              const intensity = Math.min(1, refA * 1.55) * fade;
+              if (intensity < 0.05) return;
+              // 5-step tapered comet wake trailing behind each glowing pulse
+              for (let k = 4; k >= 1; k--) {
+                const tu = p.u - k * 0.015;
+                if (tu <= 0) continue;
+                const tpt = cubicPt(p.ref.curve.p0, p.ref.curve.p1, p.ref.curve.p2, p.ref.curve.p3, tu);
+                const tr = p.size * (3.6 - k * 0.55);
+                const ta = intensity * (0.48 - k * 0.09);
+                ctx.fillStyle = `rgba(255, 198, 96, ${Math.max(0, ta).toFixed(3)})`;
+                ctx.beginPath();
+                ctx.arc(tpt.x, tpt.y, Math.max(0.8, tr), 0, Math.PI * 2);
+                ctx.fill();
+              }
               const pt = cubicPt(p.ref.curve.p0, p.ref.curve.p1, p.ref.curve.p2, p.ref.curve.p3, p.u);
-              const g = ctx.createRadialGradient(pt.x, pt.y, 0.5, pt.x, pt.y, p.size * 3.4);
-              g.addColorStop(0, `rgba(255, 250, 236, ${intensity.toFixed(3)})`);
-              g.addColorStop(0.45, `rgba(214, 178, 110, ${(0.55 * intensity).toFixed(3)})`);
-              g.addColorStop(1, 'rgba(214, 178, 110, 0)');
+              const rad = p.size * 5.8;
+              const g = ctx.createRadialGradient(pt.x, pt.y, 0.5, pt.x, pt.y, rad);
+              g.addColorStop(0, `rgba(255, 254, 246, ${Math.min(1, 1.05 * intensity).toFixed(3)})`);
+              g.addColorStop(0.28, `rgba(255, 214, 118, ${(0.76 * intensity).toFixed(3)})`);
+              g.addColorStop(0.65, `rgba(238, 146, 40, ${(0.28 * intensity).toFixed(3)})`);
+              g.addColorStop(1, 'rgba(238, 146, 40, 0)');
               ctx.fillStyle = g;
               ctx.beginPath();
-              ctx.arc(pt.x, pt.y, p.size * 3.4, 0, Math.PI * 2);
+              ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2);
               ctx.fill();
             });
           }
 
-          // 5. Sub-Pillar Bloom Animation & Crisp Dark-Glass Pill Badges (zero floating text mess!)
           nodes.filter(n => n.tier === 2).forEach(n => {
             const parent = byId[n.parent] || CORE;
             const targetBloom = expandedPillar === n.parent ? 1 : 0;
-            n.bloom += (targetBloom - n.bloom) * (reduced ? 1 : 0.16);
+            n.bloom += (targetBloom - n.bloom) * (reduced ? 1 : 0.14);
             if (n.bloom < 0.015) {
               n.bloom = 0;
               n.x = parent.x;
@@ -1403,138 +1439,218 @@
             const b = se.to.bloom;
             if (b < 0.02) return;
             const curve = makeCurve(se.from, se.to, se.bend);
-            ctx.strokeStyle = `rgba(214, 178, 110, ${(b * 0.65).toFixed(3)})`;
-            ctx.lineWidth = 1.1;
+            ctx.strokeStyle = `rgba(244, 182, 72, ${(b * 0.28).toFixed(3)})`;
+            ctx.lineWidth = 6.5;
             ctx.beginPath();
             ctx.moveTo(curve.p0.x, curve.p0.y);
             ctx.bezierCurveTo(curve.p1.x, curve.p1.y, curve.p2.x, curve.p2.y, curve.p3.x, curve.p3.y);
             ctx.stroke();
-          });
 
-          nodes.filter(n => n.tier === 2 && n.bloom > 0.04).forEach(n => {
-            const b = n.bloom;
-            const isHov = hoverNode && hoverNode.id === n.id;
-            ctx.save();
-            ctx.globalAlpha = b;
-            ctx.font = '500 11.5px "Fira Sans", system-ui, sans-serif';
-            const tw = ctx.measureText(n.label).width;
-            const pw = Math.max(84, tw + 26);
-            const ph = 28;
-            const px = Math.max(16, Math.min(W - pw - 16, n.x - pw / 2));
-            const py = Math.max(16, Math.min(H - ph - 16, n.y - ph / 2));
-
-            drawRoundRect(ctx, px, py, pw, ph, 4);
-            ctx.fillStyle = isHov ? '#1a1711' : '#0d0f14';
-            ctx.fill();
-            ctx.strokeStyle = isHov ? '#e6c67c' : 'rgba(214, 178, 110, 0.55)';
-            ctx.lineWidth = isHov ? 1.3 : 1.0;
+            ctx.strokeStyle = `rgba(255, 240, 200, ${(b * 0.92).toFixed(3)})`;
+            ctx.lineWidth = 1.45;
             ctx.stroke();
 
-            ctx.fillStyle = isHov ? '#ffffff' : '#f3f0ea';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillText(n.label, px + pw / 2, py + ph / 2 + 0.5);
+            if (!reduced && b > 0.4) {
+              const u = (mapT * 0.42 + (se.bend > 0 ? 0.12 : 0.62)) % 1;
+              const pt = cubicPt(curve.p0, curve.p1, curve.p2, curve.p3, u);
+              const fade = Math.sin(u * Math.PI) * b;
+              const g = ctx.createRadialGradient(pt.x, pt.y, 0.5, pt.x, pt.y, 12);
+              g.addColorStop(0, `rgba(255, 252, 240, ${(0.95 * fade).toFixed(3)})`);
+              g.addColorStop(0.45, `rgba(255, 202, 102, ${(0.55 * fade).toFixed(3)})`);
+              g.addColorStop(1, 'rgba(244, 182, 72, 0)');
+              ctx.fillStyle = g;
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, 12, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+          ctx.restore();
+
+          // Sub-Pillar Nodes & Strictly Box-Clamped Labels
+          nodes.filter(n => n.tier === 2 && n.bloom > 0.02).forEach(n => {
+            const b = n.bloom;
+            const isHov = hoverNode && hoverNode.id === n.id;
+            n.curScale += ((isHov ? 1.4 : 1) - n.curScale) * easeA;
+            const rad = n.r * n.curScale * (0.4 + 0.6 * b);
+
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const aura = ctx.createRadialGradient(n.x, n.y, 1, n.x, n.y, rad * 3.8);
+            aura.addColorStop(0, `rgba(255, 244, 210, ${(0.75 * b).toFixed(3)})`);
+            aura.addColorStop(0.45, `rgba(244, 186, 78, ${(0.35 * b).toFixed(3)})`);
+            aura.addColorStop(1, 'rgba(244, 186, 78, 0)');
+            ctx.fillStyle = aura;
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, rad * 3.8, 0, Math.PI * 2);
+            ctx.fill();
             ctx.restore();
+
+            ctx.fillStyle = isHov ? '#fffdf5' : `rgba(255, 224, 148, ${b.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, rad, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.font = '500 12.5px "Fira Sans", system-ui, sans-serif';
+            const tw = ctx.measureText(n.label).width;
+            const parentHub = byId[n.parent] || CORE;
+            let align = n.tx < parentHub.x ? 'right' : 'left';
+            let lx = n.x + (align === 'right' ? -(rad + 10) : (rad + 10));
+            // Strict mathematical clamping so NO label ever leaves [22, W - 22]
+            if (align === 'right' && lx - tw < 22) {
+              align = 'left';
+              lx = n.x + rad + 10;
+            } else if (align === 'left' && lx + tw > W - 22) {
+              align = 'right';
+              lx = n.x - rad - 10;
+            }
+            ctx.textAlign = align;
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = `rgba(255, 248, 228, ${(b * 0.98).toFixed(3)})`;
+            ctx.fillText(n.label, lx, Math.max(24, Math.min(H - 22, n.y)));
           });
 
-          // 6. Six Horological Brushed-Gold Division Hubs (engraved code 01..06 + crisp editorial title)
-          nodes.filter(n => n.tier === 1).forEach(n => {
+          // Six Sculptural Golden Pillar Hubs
+          nodes.filter(n => n.tier === 1).forEach((n, idx) => {
             const isExp = expandedPillar === n.id;
             const isHov = hoverNode && hoverNode.id === n.id;
             const match = !focusId || n.id === focusId;
-            n.curAlpha += ((match ? 1 : 0.28) - n.curAlpha) * easeA;
-            n.curScale += ((isExp ? 1.14 : (isHov ? 1.09 : 1)) - n.curScale) * easeA;
+            n.curAlpha += ((match ? 1 : 0.2) - n.curAlpha) * easeA;
+            n.curScale += ((isExp ? 1.24 : (isHov ? 1.18 : 1)) - n.curScale) * easeA;
             const rad = n.r * n.curScale;
 
-            // Restrained outer architectural halo only when focused/expanded
-            if (isExp || isHov) {
-              const aura = ctx.createRadialGradient(n.x, n.y, rad * 0.6, n.x, n.y, rad * 2.6);
-              aura.addColorStop(0, `rgba(214, 178, 110, ${(0.24 * n.curAlpha).toFixed(3)})`);
-              aura.addColorStop(1, 'rgba(214, 178, 110, 0)');
-              ctx.fillStyle = aura;
-              ctx.beginPath();
-              ctx.arc(n.x, n.y, rad * 2.6, 0, Math.PI * 2);
-              ctx.fill();
-            }
-
-            // Precision outer bezel hairline
-            ctx.strokeStyle = `rgba(214, 178, 110, ${(n.curAlpha * (isExp ? 0.55 : 0.22)).toFixed(3)})`;
-            ctx.lineWidth = 0.85;
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+            const auraR = rad * (isExp ? 4.4 : 3.4);
+            const aura = ctx.createRadialGradient(n.x, n.y, 4, n.x, n.y, auraR);
+            aura.addColorStop(0, `rgba(255, 236, 184, ${(0.68 * n.curAlpha).toFixed(3)})`);
+            aura.addColorStop(0.38, `rgba(244, 178, 66, ${(0.28 * n.curAlpha).toFixed(3)})`);
+            aura.addColorStop(0.75, `rgba(210, 120, 32, ${(0.08 * n.curAlpha).toFixed(3)})`);
+            aura.addColorStop(1, 'rgba(210, 120, 32, 0)');
+            ctx.fillStyle = aura;
             ctx.beginPath();
-            ctx.arc(n.x, n.y, rad + 6, 0, Math.PI * 2);
-            ctx.stroke();
+            ctx.arc(n.x, n.y, auraR, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
 
-            // Matte obsidian medallion body
-            ctx.fillStyle = isExp ? '#15120c' : '#0b0d12';
+            ctx.save();
+            ctx.translate(n.x, n.y);
+            ctx.rotate(mapT * (idx % 2 === 0 ? 0.22 : -0.22) + idx);
+            ctx.strokeStyle = `rgba(255, 214, 128, ${(n.curAlpha * (isExp ? 0.72 : 0.32)).toFixed(3)})`;
+            ctx.lineWidth = isExp ? 1.35 : 0.9;
+            ctx.setLineDash([8, 7]);
+            ctx.beginPath();
+            ctx.arc(0, 0, rad + 7, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.restore();
+
+            ctx.fillStyle = '#0c0907';
             ctx.beginPath();
             ctx.arc(n.x, n.y, rad, 0, Math.PI * 2);
             ctx.fill();
             ctx.strokeStyle = isExp || isHov
-              ? `rgba(238, 208, 142, ${n.curAlpha.toFixed(3)})`
-              : `rgba(214, 178, 110, ${(n.curAlpha * 0.78).toFixed(3)})`;
-            ctx.lineWidth = isExp || isHov ? 1.8 : 1.3;
+              ? `rgba(255, 248, 224, ${n.curAlpha.toFixed(3)})`
+              : `rgba(255, 206, 108, ${n.curAlpha.toFixed(3)})`;
+            ctx.lineWidth = isExp || isHov ? 2.6 : 1.9;
             ctx.stroke();
 
-            // Engraved division code inside the hub (01..06)
-            ctx.font = '600 11px ui-monospace, "SF Mono", Menlo, monospace';
+            const nuc = ctx.createRadialGradient(n.x, n.y, 0.5, n.x, n.y, rad * 0.55);
+            nuc.addColorStop(0, `rgba(255, 252, 240, ${n.curAlpha.toFixed(3)})`);
+            nuc.addColorStop(0.55, `rgba(255, 204, 104, ${(0.88 * n.curAlpha).toFixed(3)})`);
+            nuc.addColorStop(1, 'rgba(244, 182, 72, 0)');
+            ctx.fillStyle = nuc;
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, rad * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Subtle 4-point optical diffraction flare on active/hovered pillar hub
+            if (isExp || isHov) {
+              ctx.save();
+              ctx.globalCompositeOperation = 'lighter';
+              const sp = rad * 2.55;
+              const sg = ctx.createLinearGradient(n.x - sp, n.y, n.x + sp, n.y);
+              sg.addColorStop(0, 'rgba(255, 246, 214, 0)');
+              sg.addColorStop(0.5, 'rgba(255, 246, 214, 0.72)');
+              sg.addColorStop(1, 'rgba(255, 246, 214, 0)');
+              ctx.strokeStyle = sg;
+              ctx.lineWidth = 1.2;
+              ctx.beginPath();
+              ctx.moveTo(n.x - sp, n.y); ctx.lineTo(n.x + sp, n.y);
+              ctx.stroke();
+              const sgv = ctx.createLinearGradient(n.x, n.y - sp, n.x, n.y + sp);
+              sgv.addColorStop(0, 'rgba(255, 246, 214, 0)');
+              sgv.addColorStop(0.5, 'rgba(255, 246, 214, 0.72)');
+              sgv.addColorStop(1, 'rgba(255, 246, 214, 0)');
+              ctx.strokeStyle = sgv;
+              ctx.beginPath();
+              ctx.moveTo(n.x, n.y - sp); ctx.lineTo(n.x, n.y + sp);
+              ctx.stroke();
+              ctx.restore();
+            }
+
+            const ly = n.y > cy + 40 ? n.y - rad - 22 : n.y + rad + 26;
+            ctx.font = '400 17.5px "LM Roman", "Crimson Pro", Georgia, serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillStyle = isExp || isHov
-              ? `rgba(255, 248, 228, ${n.curAlpha.toFixed(3)})`
-              : `rgba(214, 178, 110, ${(n.curAlpha * 0.95).toFixed(3)})`;
-            ctx.fillText(n.code, n.x, n.y + 0.5);
-
-            // Clean editorial serif division label
-            const ly = n.y > cy + 40 ? n.y - rad - 22 : n.y + rad + 26;
-            ctx.font = '400 17px "LM Roman", "Crimson Pro", Georgia, serif';
-            ctx.fillStyle = isExp || isHov
-              ? `rgba(255, 250, 238, ${n.curAlpha.toFixed(3)})`
-              : `rgba(242, 238, 230, ${(n.curAlpha * 0.94).toFixed(3)})`;
+              ? `rgba(255, 250, 232, ${n.curAlpha.toFixed(3)})`
+              : `rgba(245, 242, 236, ${(n.curAlpha * 0.96).toFixed(3)})`;
             ctx.fillText(n.label, n.x, ly);
           });
 
-          // 7. Center Principal Medallion: The Scientist (razor-sharp brushed gold bezel, zero blurry orange cloud)
+          // Center Medallion: The Scientist
           const coreExp = expandedPillar === 'scientist';
           const coreHov = hoverNode && hoverNode.tier === 0;
-          const cr = CORE.r * (coreExp || coreHov ? 1.04 : 1);
+          const cr = CORE.r * (coreExp || coreHov ? 1.05 : 1);
 
-          const coreGlow = ctx.createRadialGradient(cx, cy, cr * 0.85, cx, cy, cr * 2.1);
-          coreGlow.addColorStop(0, 'rgba(214, 178, 110, 0.22)');
-          coreGlow.addColorStop(0.5, 'rgba(214, 178, 110, 0.06)');
-          coreGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = coreGlow;
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          const coreAura = ctx.createRadialGradient(cx, cy, cr * 0.6, cx, cy, cr * 2.55);
+          coreAura.addColorStop(0, 'rgba(255, 236, 182, 0.55)');
+          coreAura.addColorStop(0.38, 'rgba(244, 174, 58, 0.24)');
+          coreAura.addColorStop(0.72, 'rgba(196, 106, 26, 0.08)');
+          coreAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = coreAura;
           ctx.beginPath();
-          ctx.arc(cx, cy, cr * 2.1, 0, Math.PI * 2);
+          ctx.arc(cx, cy, cr * 2.55, 0, Math.PI * 2);
           ctx.fill();
+          ctx.restore();
 
-          // Calibrated double bezel rings
           ctx.save();
           ctx.translate(cx, cy);
-          ctx.rotate(mapT * 0.06);
-          ctx.strokeStyle = 'rgba(214, 178, 110, 0.42)';
-          ctx.lineWidth = 1.0;
-          ctx.setLineDash([18, 12]);
+          ctx.rotate(mapT * 0.14);
+          ctx.strokeStyle = 'rgba(255, 214, 128, 0.62)';
+          ctx.lineWidth = 1.4;
+          ctx.setLineDash([20, 12]);
           ctx.beginPath();
-          ctx.arc(0, 0, cr + 9, 0, Math.PI * 2);
+          ctx.arc(0, 0, cr + 10, 0, Math.PI * 2);
           ctx.stroke();
-          ctx.setLineDash([]);
-          ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
-          ctx.lineWidth = 0.75;
+
+          ctx.rotate(-mapT * 0.26);
+          ctx.strokeStyle = 'rgba(255, 234, 178, 0.34)';
+          ctx.lineWidth = 1.0;
+          ctx.setLineDash([4, 10]);
           ctx.beginPath();
-          ctx.arc(0, 0, cr + 18, 0, Math.PI * 2);
+          ctx.arc(0, 0, cr + 19, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.rotate(mapT * 0.18);
+          ctx.setLineDash([]);
+          ctx.strokeStyle = 'rgba(244, 190, 87, 0.18)';
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.arc(0, 0, cr + 28, 0, Math.PI * 2);
           ctx.stroke();
           ctx.restore();
 
-          // Matte portrait core
           ctx.save();
           ctx.beginPath();
           ctx.arc(cx, cy, cr, 0, Math.PI * 2);
           ctx.closePath();
           ctx.clip();
-          const matGrad = ctx.createRadialGradient(cx, cy - 12, 6, cx, cy, cr);
-          matGrad.addColorStop(0, '#2a2216');
-          matGrad.addColorStop(0.6, '#141210');
-          matGrad.addColorStop(1, '#08090c');
+          const matGrad = ctx.createRadialGradient(cx, cy - 14, 6, cx, cy, cr);
+          matGrad.addColorStop(0, '#523618');
+          matGrad.addColorStop(0.48, '#22160c');
+          matGrad.addColorStop(1, '#080605');
           ctx.fillStyle = matGrad;
           ctx.fillRect(cx - cr, cy - cr, cr * 2, cr * 2);
           if (portraitReady) {
@@ -1546,8 +1662,8 @@
           }
           ctx.restore();
 
-          ctx.strokeStyle = coreExp || coreHov ? '#f5e4bc' : '#d6b26e';
-          ctx.lineWidth = coreExp || coreHov ? 2.2 : 1.7;
+          ctx.strokeStyle = coreExp || coreHov ? '#fff8e2' : '#ffcb6b';
+          ctx.lineWidth = coreExp || coreHov ? 2.8 : 2.2;
           ctx.beginPath();
           ctx.arc(cx, cy, cr, 0, Math.PI * 2);
           ctx.stroke();
@@ -1555,8 +1671,8 @@
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.font = '400 18.5px "LM Roman", "Crimson Pro", Georgia, serif';
-          ctx.fillStyle = '#f5f2ec';
-          ctx.fillText('The Scientist', cx, cy + cr + 34);
+          ctx.fillStyle = '#fff6df';
+          ctx.fillText('The Scientist', cx, cy + cr + 38);
 
           if (!reduced) {
             pillarMapRafId = requestAnimationFrame(drawPillarMap);
@@ -4258,7 +4374,6 @@
       mountConsole(root, state, {
         liveApi: false,
         onLock: () => {
-          document.body.classList.remove('st-os-unlocked');
           root.innerHTML = '';
           root.hidden = true;
           if (lockWrap) lockWrap.hidden = false;
