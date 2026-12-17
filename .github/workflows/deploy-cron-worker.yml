@@ -80,11 +80,11 @@ jobs:
             fi
           done
           if [ -n "$WORKER_URL" ] && [ -n "$CRON_TRIGGER_SECRET" ] && [ -n "$TG_WEBHOOK_SECRET" ]; then
-            echo "Checking Worker health on ${WORKER_URL}/health..."
-            curl -fsS "${WORKER_URL}/health"
+            echo "Checking Worker health on ${WORKER_URL}/health (waiting for edge TLS if newly provisioned)..."
+            curl -fsS --retry 10 --retry-all-errors --retry-delay 6 "${WORKER_URL}/health"
             echo ""
             echo "Registering instant Telegram webhooks on ${WORKER_URL}..."
-            REG_OUT="$(curl -fsS -X POST "${WORKER_URL}/admin/register-webhook" -H "Authorization: Bearer ${CRON_TRIGGER_SECRET}")"
+            REG_OUT="$(curl -fsS --retry 5 --retry-all-errors --retry-delay 4 -X POST "${WORKER_URL}/admin/register-webhook" -H "Authorization: Bearer ${CRON_TRIGGER_SECRET}")"
             echo "$REG_OUT"
             echo "### Periastra Cloud Gateway Deployed" >> "$GITHUB_STEP_SUMMARY"
             echo "- **Worker URL:** \`${WORKER_URL}\`" >> "$GITHUB_STEP_SUMMARY"

@@ -1852,10 +1852,29 @@
           }
           const data = await res.json();
           if (data && data.ok && data.scientist_planner) {
-            saveLocalStore(planKey, data.scientist_planner);
-            STATE.scientist_planner = data.scientist_planner;
+            const remote = data.scientist_planner;
+            const local = loadLocalStore(planKey, null);
+            const remoteEmpty =
+              !Object.keys(remote.token_completions || {}).length &&
+              !(remote.meetings || []).length &&
+              !(remote.priorities || []).length &&
+              !(remote.productivity_log || []).length;
+            const localHasData =
+              local &&
+              (Object.keys(local.token_completions || {}).length ||
+                (local.meetings || []).length ||
+                (local.priorities || []).length ||
+                (local.productivity_log || []).length);
+            if (remoteEmpty && localHasData) {
+              STATE.scientist_planner = local;
+              pushCloudEphemeris(local);
+              cloudSyncStatus = 'Cloud live';
+            } else {
+              saveLocalStore(planKey, remote);
+              STATE.scientist_planner = remote;
+              cloudSyncStatus = 'Cloud live';
+            }
             if (data.vanguard_daily && data.vanguard_daily.domain) STATE.vanguard_daily = data.vanguard_daily;
-            cloudSyncStatus = 'Cloud live';
             if (activeTab === 'scientist') renderScientistView();
           }
         } catch {
@@ -2498,13 +2517,14 @@
         const cloudSyncBtn = host.querySelector('[data-cloud-sync-btn]');
         if (cloudSyncBtn) {
           cloudSyncBtn.onclick = () => {
-            const cur = getCloudSyncCfg() || { url: '', token: '' };
+            const cur = getCloudSyncCfg() || { url: 'https://periastra-exact-cron.periastra-swapnil.workers.dev', token: '' };
+            const defaultUrl = cur.url || 'https://periastra-exact-cron.periastra-swapnil.workers.dev';
             openFormModal(
               'Live Two-Way Cloud Sync (os.html ↔ Telegram)',
               `<div class="wide" style="font-size:0.78rem;line-height:1.55;color:#d8d2c6;background:rgba(84,186,145,0.08);border:1px solid rgba(84,186,145,0.28);padding:10px 12px;border-radius:8px">
                  Links your browser directly to your private Cloudflare Worker gateway so every <strong>+0.5 / +1 / +1.5</strong> click, deliverable, priority, and meeting on <code>os.html</code> is immediately counted in your Telegram queries and Monday 06:00 Weekly Report.
                </div>
-               <label class="wide">Cloudflare Worker URL<input name="url" type="url" value="${esc(cur.url)}" placeholder="https://periastra-exact-cron.<your-subdomain>.workers.dev" required></label>
+               <label class="wide">Cloudflare Worker URL<input name="url" type="url" value="${esc(defaultUrl)}" placeholder="https://periastra-exact-cron.periastra-swapnil.workers.dev" required></label>
                <label class="wide">OS Sync Token (stored locally in this browser only)<input name="token" type="password" value="${esc(cur.token)}" placeholder="Paste your OS_SYNC_TOKEN" required></label>`,
               'Save & Sync Now',
               async obj => {
