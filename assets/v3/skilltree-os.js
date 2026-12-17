@@ -46,6 +46,7 @@
   };
 
   function mountConsole(root, initialState, opts = {}) {
+    document.body.classList.add('st-os-unlocked');
     let STATE = initialState;
     const liveApi = Boolean(opts.liveApi);
     const onLock = opts.onLock || null;
@@ -873,812 +874,269 @@
         const activeAgents = Number(sb.active_agents || 0);
         const totalAgents = Number(sb.total_agents || 48);
         const qPosts = Number(sb.posts_queued || brandPosts.length || 0);
+        const dpNow = (fin && fin.daily_pulse) || {};
 
         const CLOCK_SLOTS = [
-          ['07:17 CET', 'Laboratory · Research', 'webip'],
-          ['08:15 CET', 'Treasury · Pulse', 'finance'],
-          ['09:13 CET', 'Client Desk · Wave 1', 'brief'],
-          ['14:13 CET', 'Mandates · Wave 2', 'pipeline'],
-          ['16:23 CET', 'Laboratory · R&D', 'webip'],
-          ['19:13 CET', 'Client Desk · Wave 3', 'brief'],
-          ['21:30 CET', 'Treasury · Close', 'finance']
+          ['07:17 CET', 'Laboratory', 'webip'],
+          ['08:15 CET', 'Treasury', 'finance'],
+          ['09:13 CET', 'Client Desk', 'brief'],
+          ['14:13 CET', 'Mandates', 'pipeline'],
+          ['16:23 CET', 'Laboratory R&D', 'webip'],
+          ['19:13 CET', 'Client Desk', 'brief'],
+          ['21:30 CET', 'Treasury Close', 'finance']
         ];
 
+        const DIVISIONS = {
+          scientist: {
+            id: 'scientist', code: '00', label: 'The Scientist',
+            metric: 'Schedule · Meetings · Syllabus · Deep Focus',
+            subs: ['Meetings', 'Schedule', 'Syllabus', 'Derivations']
+          },
+          finance: {
+            id: 'finance', code: '01', label: 'Treasury',
+            metric: `$${cashUsd.toLocaleString()} realized · Today +$${Math.round(dpNow.today_delta_usd || 0).toLocaleString()} · $${base90Usd.toLocaleString()} 90d`,
+            subs: ['Ledger', 'Cash Flow', 'Tax Reserve', 'Forecast']
+          },
+          webip: {
+            id: 'webip', code: '02', label: 'Laboratory',
+            metric: '41 float64 tools · 4 engines · Sprint & IP ledger',
+            subs: ['Solvers', 'Kernels', 'Benchmarks', 'Patents']
+          },
+          pipeline: {
+            id: 'pipeline', code: '03', label: 'Mandates',
+            metric: `${opps.length} scored · ${sb.contacts_found_count || 0} direct contacts`,
+            subs: ['Contracts', 'Grants', 'Retainers', 'Advisory']
+          },
+          marketing: {
+            id: 'marketing', code: '04', label: 'Communications',
+            metric: `${qPosts} dispatches staged · Monographs`,
+            subs: ['Dispatches', 'Monographs', 'Citations', 'Press']
+          },
+          brief: {
+            id: 'brief', code: '05', label: 'Client Desk',
+            metric: `${approvals.length} packages staged · Day-4/9 follow-ups`,
+            subs: ['Dossiers', 'Outreach', 'Follow-Ups', 'Pipeline']
+          },
+          map: {
+            id: 'map', code: '06', label: 'Operations',
+            metric: `${activeAgents}/${totalAgents} units · 7 Telegram channels`,
+            subs: ['Cloud Grid', 'Workflows', 'Model Mesh', 'Telemetry']
+          }
+        };
+
+        const LEFT_IDS = ['finance', 'pipeline', 'brief'];
+        const RIGHT_IDS = ['webip', 'marketing', 'map'];
+        const ALL_ORDER = ['scientist', 'finance', 'webip', 'pipeline', 'marketing', 'brief', 'map'];
+
+        const renderCard = id => {
+          const d = DIVISIONS[id];
+          return `
+            <button type="button" class="st-corp-node" data-corp-node="${d.id}">
+              <div class="st-corp-node-top">
+                <span class="st-corp-code">DIVISION ${d.code}</span>
+                <span class="st-corp-arrow">→</span>
+              </div>
+              <div class="st-corp-name">${esc(d.label)}</div>
+              <div class="st-corp-metric">${esc(d.metric)}</div>
+            </button>
+          `;
+        };
+
         host.innerHTML = `
-          <section class="st-map-hero" aria-label="Periastra Architecture">
-            <div class="st-map-hero-head">
-              <div class="st-map-hero-title">
-                <h3>Periastra Architecture</h3>
+          <section class="st-corp-shell" aria-label="Periastra Corporate Architecture">
+            <div class="st-corp-head">
+              <div class="st-corp-head-left">
+                <h3>Operating Architecture</h3>
+                <span>7 Divisions · Private Executive Console</span>
               </div>
-              <div class="st-map-legend" data-map-filter-bar>
-                <button type="button" class="st-map-pill is-active" data-map-filter="all">Overview</button>
-                <button type="button" class="st-map-pill" data-map-filter="scientist">The Scientist</button>
-                <button type="button" class="st-map-pill" data-map-filter="finance">Treasury</button>
-                <button type="button" class="st-map-pill" data-map-filter="webip">Laboratory</button>
-                <button type="button" class="st-map-pill" data-map-filter="pipeline">Mandates</button>
-                <button type="button" class="st-map-pill" data-map-filter="marketing">Communications</button>
-                <button type="button" class="st-map-pill" data-map-filter="brief">Client Desk</button>
-                <button type="button" class="st-map-pill" data-map-filter="map">Operations</button>
+              <div class="st-corp-nav" data-map-filter-bar>
+                <button type="button" class="st-corp-tab is-active" data-map-filter="all">Overview</button>
+                ${ALL_ORDER.map(id => `<button type="button" class="st-corp-tab" data-map-filter="${id}">${esc(DIVISIONS[id].label)}</button>`).join('')}
               </div>
             </div>
-            <div class="st-map-canvas-wrap">
-              <canvas class="st-map-canvas" data-pillar-map width="1400" height="710" role="img" aria-label="Periastra seven-pillar interactive architecture"></canvas>
-            </div>
-            <div class="st-map-readout" data-map-readout>
-              <div class="st-map-readout-copy">
-                <span class="st-map-readout-title" data-mr-title>The Scientist</span>
-                <span class="st-map-readout-kpi" data-mr-kpi>Meetings · Time-Blocks · Study Syllabus · Deep Focus</span>
+
+            <div class="st-corp-stage" data-corp-stage>
+              <svg class="st-corp-svg" data-corp-svg aria-hidden="true"></svg>
+              <div class="st-corp-grid">
+                <div class="st-corp-col st-corp-col--left">
+                  <div class="st-corp-col-lbl">Capital &amp; Commercial</div>
+                  ${LEFT_IDS.map(renderCard).join('')}
+                </div>
+
+                <button type="button" class="st-corp-core" data-corp-node="scientist">
+                  <div class="st-corp-portrait">
+                    <img src="assets/portrait-about.webp" alt="Swapnil Kumar Singh">
+                  </div>
+                  <span class="st-corp-core-code">00 · Principal Core</span>
+                  <div class="st-corp-core-name">The Scientist</div>
+                  <div class="st-corp-core-sub">${esc(STATE.owner || 'Swapnil Kumar Singh')}</div>
+                </button>
+
+                <div class="st-corp-col st-corp-col--right">
+                  <div class="st-corp-col-lbl">Research &amp; Operations</div>
+                  ${RIGHT_IDS.map(renderCard).join('')}
+                </div>
               </div>
-              <button type="button" class="st-map-readout-cta" data-mr-cta data-open-pillar="scientist">Enter The Scientist →</button>
             </div>
+
+            <div class="st-corp-dock" data-corp-dock></div>
           </section>
 
-          <nav class="st-ribbon-clock" aria-label="Daily Schedule">
+          <nav class="st-corp-cadence" aria-label="Daily Operating Cadence">
             ${CLOCK_SLOTS.map(([tm, nm, tb]) => `
-              <div class="st-ribbon-slot" role="button" tabindex="0" data-open-pillar="${tb}">
-                <span class="st-ribbon-t">${esc(tm)}</span>
-                <span class="st-ribbon-n">${esc(nm)}</span>
-              </div>
+              <button type="button" class="st-corp-slot" data-open-pillar="${tb}">
+                <span class="st-corp-slot-t">${esc(tm)}</span>
+                <span class="st-corp-slot-n">${esc(nm)}</span>
+              </button>
             `).join('')}
           </nav>
         `;
 
-        host.querySelectorAll('[data-open-pillar]').forEach(el => {
-          const go = () => switchTab(el.dataset.openPillar);
-          el.onclick = go;
-          el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
-        });
+        let selectedId = null;
+        let hoverId = null;
 
-        // Radiant Additive-Bloom Seven-Pillar Observatory (Strict Box-Bounds Guaranteed)
-        const mapCv = host.querySelector('[data-pillar-map]');
-        if (!mapCv) return;
-        if (pillarMapRafId) {
-          cancelAnimationFrame(pillarMapRafId);
-          pillarMapRafId = null;
+        const stageEl = host.querySelector('[data-corp-stage]');
+        const svgEl = host.querySelector('[data-corp-svg]');
+        const dockEl = host.querySelector('[data-corp-dock]');
+
+        function drawConduits() {
+          if (!stageEl || !svgEl) return;
+          const sr = stageEl.getBoundingClientRect();
+          if (sr.width < 200) return;
+          svgEl.setAttribute('viewBox', `0 0 ${sr.width.toFixed(1)} ${sr.height.toFixed(1)}`);
+          const coreEl = stageEl.querySelector('[data-corp-node="scientist"]');
+          if (!coreEl) return;
+          const cr = coreEl.getBoundingClientRect();
+          const coreLeft = cr.left - sr.left;
+          const coreRight = cr.right - sr.left;
+          const coreCy = cr.top - sr.top + cr.height / 2;
+          const focus = hoverId || selectedId;
+          const offsets = [-54, 0, 54];
+          const paths = [];
+
+          const addBus = (id, side, idx) => {
+            const el = stageEl.querySelector(`[data-corp-node="${id}"]`);
+            if (!el) return;
+            const r = el.getBoundingClientRect();
+            const isLeft = side === 'left';
+            const x0 = isLeft ? (r.right - sr.left) : (r.left - sr.left);
+            const y0 = r.top - sr.top + r.height / 2;
+            const x1 = isLeft ? coreLeft : coreRight;
+            const y1 = coreCy + offsets[idx];
+            const midX = x0 + (x1 - x0) * 0.5;
+            const dy = y1 - y0;
+            const rad = Math.min(10, Math.abs(dy) * 0.45, Math.abs(x1 - x0) * 0.25);
+            let dStr;
+            if (Math.abs(dy) < 2) {
+              dStr = `M ${x0.toFixed(1)} ${y0.toFixed(1)} H ${x1.toFixed(1)}`;
+            } else {
+              const sgnX = x1 > x0 ? 1 : -1;
+              const sgnY = dy > 0 ? 1 : -1;
+              dStr = [
+                `M ${x0.toFixed(1)} ${y0.toFixed(1)}`,
+                `H ${(midX - sgnX * rad).toFixed(1)}`,
+                `Q ${midX.toFixed(1)} ${y0.toFixed(1)} ${midX.toFixed(1)} ${(y0 + sgnY * rad).toFixed(1)}`,
+                `V ${(y1 - sgnY * rad).toFixed(1)}`,
+                `Q ${midX.toFixed(1)} ${y1.toFixed(1)} ${(midX + sgnX * rad).toFixed(1)} ${y1.toFixed(1)}`,
+                `H ${x1.toFixed(1)}`
+              ].join(' ');
+            }
+            const active = focus === id || focus === 'scientist';
+            const stroke = active ? '#d6b26e' : (focus ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.14)');
+            const width = active ? '1.5' : '1';
+            const pinFill = active ? '#d6b26e' : (focus ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.28)');
+            paths.push(`<path d="${dStr}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round"/>`);
+            paths.push(`<circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="2.5" fill="${pinFill}"/>`);
+            paths.push(`<circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="2.5" fill="${pinFill}"/>`);
+          };
+
+          LEFT_IDS.forEach((id, i) => addBus(id, 'left', i));
+          RIGHT_IDS.forEach((id, i) => addBus(id, 'right', i));
+          svgEl.innerHTML = paths.join('');
         }
 
-        const W = 1400, H = 710;
-        const cx = W * 0.5, cy = H * 0.505;
-        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
-        let expandedPillar = null;
-        let hoverNode = null;
-        let mapT = 0;
-        let mouseNX = 0, mouseNY = 0, smoothMX = 0, smoothMY = 0;
-
-        const cubicPt = (p0, p1, p2, p3, u) => {
-          const m = 1 - u;
-          return {
-            x: m*m*m*p0.x + 3*m*m*u*p1.x + 3*m*u*u*p2.x + u*u*u*p3.x,
-            y: m*m*m*p0.y + 3*m*m*u*p1.y + 3*m*u*u*p2.y + u*u*u*p3.y
-          };
-        };
-        const makeCurve = (a, b, bend = 0.18) => {
-          const dx = b.x - a.x, dy = b.y - a.y;
-          const nx = -dy * bend, ny = dx * bend;
-          return {
-            p0: { x: a.x, y: a.y },
-            p1: { x: a.x + dx * 0.33 + nx * 0.72, y: a.y + dy * 0.33 + ny * 0.72 },
-            p2: { x: a.x + dx * 0.67 - nx * 0.36, y: a.y + dy * 0.67 - ny * 0.36 },
-            p3: { x: b.x, y: b.y }
-          };
-        };
-
-        const portraitImg = new Image();
-        let portraitReady = false;
-        portraitImg.onload = () => { portraitReady = true; };
-        portraitImg.src = 'assets/portrait-about.webp';
-
-        // Strict geometry: all hubs & sub-pillars mathematically bounded inside [170..1230] x [62..648]
-        // so labels NEVER clip or leave the canvas box!
-        const CORE = {
-          id: 'scientist', tab: 'scientist', tier: 0, x: cx, y: cy, r: 66,
-          label: 'The Scientist',
-          kpi: 'Meetings · Time-Blocks · Study Syllabus · Deep Focus',
-          cta: 'Enter The Scientist →',
-          sats: [
-            ['Meetings', -108, -196],
-            ['Schedule', 108, -196],
-            ['Syllabus', -116, 206],
-            ['Derivations', 116, 206]
-          ],
-          curAlpha: 1, curScale: 1, bloom: 0
-        };
-
-        const dpNow = (fin && fin.daily_pulse) || {};
-        const HUB_SPECS = [
-          {
-            id: 'finance', tab: 'finance',
-            label: 'Treasury',
-            kpi: `$${cashUsd.toLocaleString()} realized · Today +$${Math.round(dpNow.today_delta_usd || 0).toLocaleString()} · $${base90Usd.toLocaleString()} 90d base`,
-            cta: 'Enter Treasury →',
-            x: cx - 320, y: cy - 178,
-            sats: [
-              ['Ledger', -154, -56],
-              ['Cash Flow', -74, -104],
-              ['Tax Reserve', -168, 22],
-              ['Forecast', 68, -96]
-            ]
-          },
-          {
-            id: 'webip', tab: 'webip',
-            label: 'Laboratory',
-            kpi: '41 float64 tools · 4 engines · Sprint board & IP ledger',
-            cta: 'Enter Laboratory →',
-            x: cx + 320, y: cy - 178,
-            sats: [
-              ['Solvers', 154, -56],
-              ['Kernels', 74, -104],
-              ['Benchmarks', 168, 22],
-              ['Patents', -68, -96]
-            ]
-          },
-          {
-            id: 'pipeline', tab: 'pipeline',
-            label: 'Mandates',
-            kpi: `${opps.length} scored · ${sb.contacts_found_count || 0} direct contacts · 3-wave radar`,
-            cta: 'Enter Mandates →',
-            x: cx - 365, y: cy + 4,
-            sats: [
-              ['Contracts', -144, -52],
-              ['Grants', -144, 52],
-              ['Retainers', -58, 96],
-              ['Advisory', -58, -94]
-            ]
-          },
-          {
-            id: 'marketing', tab: 'marketing',
-            label: 'Communications',
-            kpi: `${qPosts} dispatches staged · Composer & citation tracker`,
-            cta: 'Enter Communications →',
-            x: cx + 365, y: cy + 4,
-            sats: [
-              ['Dispatches', 144, -52],
-              ['Monographs', 144, 52],
-              ['Citations', 58, 96],
-              ['Press', 58, -94]
-            ]
-          },
-          {
-            id: 'brief', tab: 'brief',
-            label: 'Client Desk',
-            kpi: `${approvals.length} packages staged · Direct discovery · Day-4/9 follow-ups`,
-            cta: 'Enter Client Desk →',
-            x: cx - 320, y: cy + 184,
-            sats: [
-              ['Dossiers', -154, 54],
-              ['Outreach', -74, 96],
-              ['Follow-Ups', 68, 90],
-              ['Pipeline', -168, -22]
-            ]
-          },
-          {
-            id: 'map', tab: 'map',
-            label: 'Operations',
-            kpi: `${activeAgents}/${totalAgents} units · 7 Telegram channels · 24/7 cloud`,
-            cta: 'Enter Operations →',
-            x: cx + 320, y: cy + 184,
-            sats: [
-              ['Cloud Grid', 154, 54],
-              ['Workflows', 74, 96],
-              ['Model Mesh', -68, 90],
-              ['Telemetry', 168, -22]
-            ]
-          }
-        ];
-
-        const nodes = [CORE];
-        const primaryEdges = [];
-        const satEdges = [];
-        const hexArcs = [];
-        const pulses = [];
-        const byId = { scientist: CORE };
-
-        CORE.sats.forEach(([sLabel, dx, dy], sIdx) => {
-          const sat = {
-            id: `scientist_${sIdx}`, tab: 'scientist', tier: 2, parent: 'scientist',
-            tx: cx + dx, ty: cy + dy, x: cx, y: cy, r: 7.0,
-            label: sLabel, kpi: CORE.kpi, cta: CORE.cta,
-            curScale: 1, bloom: 0
-          };
-          nodes.push(sat);
-          satEdges.push({ from: CORE, to: sat, parent: 'scientist', bend: sIdx % 2 === 0 ? 0.16 : -0.16 });
-        });
-
-        HUB_SPECS.forEach((hs, idx) => {
-          const hub = { ...hs, tier: 1, r: 21, parent: 'scientist', curAlpha: 1, curScale: 1, bloom: 0 };
-          nodes.push(hub);
-          byId[hub.id] = hub;
-          const edCore = {
-            from: CORE, to: hub, pillar: hub.id,
-            curve: makeCurve(CORE, hub, idx % 2 === 0 ? 0.16 : -0.16), curAlpha: 0.78
-          };
-          primaryEdges.push(edCore);
-          pulses.push({ ref: edCore, u: (idx * 0.17) % 1, speed: 0.0046, size: 3.5 });
-          pulses.push({ ref: edCore, u: (idx * 0.17 + 0.34) % 1, speed: 0.0046, size: 2.5 });
-          pulses.push({ ref: edCore, u: (idx * 0.17 + 0.68) % 1, speed: 0.0046, size: 2.0 });
-
-          hs.sats.forEach(([sLabel, dx, dy], sIdx) => {
-            const tx = Math.max(150, Math.min(W - 150, hub.x + dx));
-            const ty = Math.max(58, Math.min(H - 52, hub.y + dy));
-            const sat = {
-              id: `${hub.id}_${sIdx}`, tab: hub.tab, tier: 2, parent: hub.id,
-              tx, ty, x: hub.x, y: hub.y, r: 7.0,
-              label: sLabel, kpi: hub.kpi, cta: hub.cta,
-              curScale: 1, bloom: 0
-            };
-            nodes.push(sat);
-            satEdges.push({ from: hub, to: sat, parent: hub.id, bend: sIdx % 2 === 0 ? 0.18 : -0.18 });
-          });
-        });
-
-        [
-          ['finance', 'webip'],
-          ['webip', 'marketing'],
-          ['marketing', 'map'],
-          ['map', 'brief'],
-          ['brief', 'pipeline'],
-          ['pipeline', 'finance']
-        ].forEach(([aId, bId], i) => {
-          const a = byId[aId], b = byId[bId];
-          if (!a || !b) return;
-          const arc = { a: aId, b: bId, curve: makeCurve(a, b, i % 2 === 0 ? 0.12 : -0.12), curAlpha: 0.22 };
-          hexArcs.push(arc);
-          pulses.push({ ref: arc, u: (i * 0.16) % 1, speed: 0.0028, size: 2.1 });
-        });
-
-        const stars = Array.from({ length: 195 }, (_, i) => {
-          const ang = i * 2.3999632;
-          const rad = 84 + Math.pow((i % 67) / 67, 0.72) * 630;
-          const depth = 0.25 + (i % 3) * 0.4;
-          return {
-            x: cx + Math.cos(ang) * rad,
-            y: cy + Math.sin(ang) * rad * 0.48,
-            r: 0.55 + (i % 4) * 0.42,
-            a: 0.14 + (i % 5) * 0.11,
-            ph: i * 0.67,
-            depth,
-            warm: i % 4 !== 0
-          };
-        });
-
-        const mrTitle = host.querySelector('[data-mr-title]');
-        const mrKpi = host.querySelector('[data-mr-kpi]');
-        const mrCta = host.querySelector('[data-mr-cta]');
-
-        function updateReadout(node) {
-          const target = node || (expandedPillar ? byId[expandedPillar] : CORE);
-          if (!target) return;
-          if (mrTitle) {
-            mrTitle.textContent = target.tier === 2
-              ? `${(byId[target.parent] || CORE).label} · ${target.label}`
-              : target.label;
-          }
-          if (mrKpi) mrKpi.textContent = target.kpi;
-          if (mrCta) {
-            mrCta.textContent = target.cta;
-            mrCta.dataset.openPillar = target.tab;
-            mrCta.onclick = () => switchTab(target.tab);
-          }
-        }
-        updateReadout(CORE);
-
-        function setExpanded(pillarId) {
-          expandedPillar = pillarId === 'all' ? null : pillarId;
+        function updateSelectionUI() {
+          const focus = selectedId;
           host.querySelectorAll('[data-map-filter]').forEach(b => {
-            const key = b.dataset.mapFilter;
-            b.classList.toggle('is-active', (!expandedPillar && key === 'all') || key === expandedPillar);
+            const k = b.dataset.mapFilter;
+            b.classList.toggle('is-active', (!focus && k === 'all') || k === focus);
           });
-          updateReadout(expandedPillar ? byId[expandedPillar] : CORE);
+          host.querySelectorAll('[data-corp-node]').forEach(el => {
+            const id = el.dataset.corpNode;
+            el.classList.toggle('is-selected', focus === id);
+            el.classList.toggle('is-dimmed', Boolean(focus && focus !== id && id !== 'scientist'));
+          });
+
+          if (!focus) {
+            dockEl.innerHTML = `
+              <div class="st-corp-dock-left">
+                <span class="st-corp-dock-title">Periastra Executive Console</span>
+                <span class="st-corp-dock-sep"></span>
+                <span class="st-corp-dock-hint">7 Divisions · 41 Float64 Solvers · 24/7 Cloud</span>
+              </div>
+              <button type="button" class="st-corp-enter-btn" data-mr-cta data-open-pillar="scientist">Enter The Scientist →</button>
+            `;
+          } else {
+            const d = DIVISIONS[focus];
+            dockEl.innerHTML = `
+              <div class="st-corp-dock-left">
+                <span class="st-corp-dock-title">${esc(d.code)} · ${esc(d.label)}</span>
+                <span class="st-corp-dock-sep"></span>
+                <div class="st-corp-sublist">
+                  ${d.subs.map(s => `<button type="button" class="st-corp-subchip" data-open-pillar="${d.id}">${esc(s)}</button>`).join('')}
+                </div>
+              </div>
+              <button type="button" class="st-corp-enter-btn" data-mr-cta data-open-pillar="${d.id}">Open ${esc(d.label)} →</button>
+            `;
+          }
+
+          dockEl.querySelectorAll('[data-open-pillar]').forEach(btn => {
+            btn.onclick = () => switchTab(btn.dataset.openPillar);
+          });
+          drawConduits();
         }
+
+        host.querySelectorAll('[data-corp-node]').forEach(el => {
+          const id = el.dataset.corpNode;
+          el.addEventListener('mouseenter', () => { hoverId = id; drawConduits(); });
+          el.addEventListener('mouseleave', () => { hoverId = null; drawConduits(); });
+          el.onclick = () => {
+            if (selectedId === id) {
+              switchTab(id);
+            } else {
+              selectedId = id;
+              updateSelectionUI();
+            }
+          };
+        });
 
         host.querySelectorAll('[data-map-filter]').forEach(btn => {
           btn.onclick = () => {
             const key = btn.dataset.mapFilter;
-            if (key !== 'all' && expandedPillar === key) {
+            if (key === 'all') {
+              selectedId = null;
+              updateSelectionUI();
+            } else if (selectedId === key) {
               switchTab(key);
             } else {
-              setExpanded(key);
+              selectedId = key;
+              updateSelectionUI();
             }
           };
         });
 
-        function getMouseWorld(evt) {
-          const rect = mapCv.getBoundingClientRect();
-          const x = ((evt.clientX - rect.left) / rect.width) * W;
-          const y = ((evt.clientY - rect.top) / rect.height) * H;
-          mouseNX = (x - cx) / (W * 0.5);
-          mouseNY = (y - cy) / (H * 0.5);
-          return { x, y };
-        }
-
-        function hitTest(pt) {
-          let best = null, bestD = 9999;
-          for (const n of nodes) {
-            if (n.tier === 2 && n.bloom < 0.35) continue;
-            const hitR = n.tier === 0 ? n.r + 16 : (n.tier === 1 ? n.r + 26 : n.r + 18);
-            const d = Math.hypot(pt.x - n.x, pt.y - n.y);
-            if (d <= hitR && d < bestD) { best = n; bestD = d; }
-          }
-          return best;
-        }
-
-        mapCv.addEventListener('mousemove', evt => {
-          const best = hitTest(getMouseWorld(evt));
-          if (best !== hoverNode) {
-            hoverNode = best;
-            mapCv.style.cursor = best ? 'pointer' : 'default';
-            updateReadout(best || (expandedPillar ? byId[expandedPillar] : CORE));
-          }
-        });
-        mapCv.addEventListener('mouseleave', () => {
-          hoverNode = null;
-          mouseNX = 0;
-          mouseNY = 0;
-          updateReadout(expandedPillar ? byId[expandedPillar] : CORE);
-        });
-        mapCv.addEventListener('click', evt => {
-          const best = hitTest(getMouseWorld(evt));
-          if (!best) {
-            setExpanded('all');
-            return;
-          }
-          if (best.tier === 2 || expandedPillar === best.id) {
-            switchTab(best.tab);
-          } else {
-            setExpanded(best.id);
-          }
+        host.querySelectorAll('.st-corp-cadence [data-open-pillar]').forEach(el => {
+          el.onclick = () => switchTab(el.dataset.openPillar);
         });
 
-        function drawPillarMap() {
-          if (!document.body.contains(mapCv) || activeTab !== 'pillars') {
-            pillarMapRafId = null;
-            return;
-          }
-          if (!reduced) mapT += 0.016;
-          smoothMX += (mouseNX - smoothMX) * 0.06;
-          smoothMY += (mouseNY - smoothMY) * 0.06;
-
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          if (mapCv.width !== W * dpr || mapCv.height !== H * dpr) {
-            mapCv.width = W * dpr;
-            mapCv.height = H * dpr;
-          }
-          const ctx = mapCv.getContext('2d');
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-          const bg = ctx.createRadialGradient(
-            cx + smoothMX * 22, cy + smoothMY * 14, 16,
-            cx, cy, W * 0.56
-          );
-          bg.addColorStop(0, '#562a08');
-          bg.addColorStop(0.16, '#331806');
-          bg.addColorStop(0.36, '#170d07');
-          bg.addColorStop(0.68, '#080606');
-          bg.addColorStop(1, '#020203');
-          ctx.fillStyle = bg;
-          ctx.fillRect(0, 0, W, H);
-
-          // Incandescent solar-corona & 6 local pillar star-nebulae (additive light)
-          const breath = 1 + Math.sin(mapT * 1.15) * 0.065;
-          ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          const corona = ctx.createRadialGradient(cx, cy, 24, cx, cy, 390 * breath);
-          corona.addColorStop(0, 'rgba(255, 224, 146, 0.36)');
-          corona.addColorStop(0.28, 'rgba(244, 162, 52, 0.18)');
-          corona.addColorStop(0.62, 'rgba(196, 102, 24, 0.06)');
-          corona.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = corona;
-          ctx.fillRect(0, 0, W, H);
-
-          // Sweeping Gargantua-style luminous Keplerian accretion arcs
-          for (let k = 0; k < 4; k++) {
-            const ang0 = mapT * (k % 2 === 0 ? 0.18 : -0.13) + k * 1.57;
-            const span = 1.15 + (k % 2) * 0.45;
-            const rx = 128 + k * 54;
-            const ry = 76 + k * 32;
-            ctx.strokeStyle = k < 2 ? 'rgba(255, 218, 128, 0.24)' : 'rgba(244, 174, 62, 0.12)';
-            ctx.lineWidth = k === 0 ? 2.1 : 1.25;
-            ctx.beginPath();
-            ctx.ellipse(cx, cy, rx, ry, (k - 1.5) * 0.08, ang0, ang0 + span);
-            ctx.stroke();
-          }
-
-          // Local golden star-nebula behind each of the 6 pillar systems
-          HUB_SPECS.forEach(hs => {
-            const neb = ctx.createRadialGradient(hs.x, hs.y, 4, hs.x, hs.y, 145);
-            neb.addColorStop(0, 'rgba(255, 206, 102, 0.16)');
-            neb.addColorStop(0.5, 'rgba(232, 138, 36, 0.06)');
-            neb.addColorStop(1, 'rgba(0, 0, 0, 0)');
-            ctx.fillStyle = neb;
-            ctx.beginPath();
-            ctx.arc(hs.x, hs.y, 145, 0, Math.PI * 2);
-            ctx.fill();
-          });
-          ctx.restore();
-
-          [0.24, 0.48, 0.72, 0.92].forEach((f, idx) => {
-            ctx.strokeStyle = idx === 2 ? 'rgba(255, 212, 120, 0.18)' : 'rgba(244, 190, 87, 0.07)';
-            ctx.lineWidth = idx === 2 ? 1.15 : 0.85;
-            ctx.beginPath();
-            ctx.ellipse(cx, cy, W * 0.44 * f, H * 0.45 * f, 0, 0, Math.PI * 2);
-            ctx.stroke();
-          });
-          ctx.strokeStyle = 'rgba(244, 190, 87, 0.055)';
-          ctx.lineWidth = 0.8;
-          ctx.beginPath();
-          ctx.moveTo(cx - W * 0.42, cy);
-          ctx.lineTo(cx + W * 0.42, cy);
-          ctx.moveTo(cx, cy - H * 0.42);
-          ctx.lineTo(cx, cy + H * 0.42);
-          ctx.stroke();
-
-          for (let deg = 0; deg < 360; deg += 5) {
-            const a = (deg * Math.PI) / 180;
-            const rx0 = W * 0.44 * 0.92, ry0 = H * 0.45 * 0.92;
-            const len = deg % 45 === 0 ? 11 : (deg % 15 === 0 ? 6 : 3);
-            ctx.strokeStyle = deg % 45 === 0 ? 'rgba(255, 224, 140, 0.44)' : 'rgba(244, 190, 87, 0.14)';
-            ctx.lineWidth = deg % 45 === 0 ? 1.3 : 0.7;
-            ctx.beginPath();
-            ctx.moveTo(cx + Math.cos(a) * rx0, cy + Math.sin(a) * ry0);
-            ctx.lineTo(cx + Math.cos(a) * (rx0 + len), cy + Math.sin(a) * (ry0 + len));
-            ctx.stroke();
-          }
-
-          // Parallax starfield with JWST-style 4-point diffraction flares on brightest stars
-          stars.forEach((s, idx) => {
-            const tw = s.a * (0.62 + 0.38 * Math.sin(mapT * 1.35 + s.ph));
-            const px = s.x + smoothMX * 14 * s.depth;
-            const py = s.y + smoothMY * 10 * s.depth;
-            ctx.fillStyle = s.warm
-              ? `rgba(255, 220, 138, ${Math.min(1, tw * 1.35).toFixed(3)})`
-              : `rgba(255, 250, 236, ${Math.min(1, tw * 1.4).toFixed(3)})`;
-            ctx.beginPath();
-            ctx.arc(px, py, s.r, 0, Math.PI * 2);
-            ctx.fill();
-            if (idx % 17 === 0 && s.r > 1.2) {
-              const fl = 6.5 * tw;
-              ctx.strokeStyle = `rgba(255, 240, 196, ${(tw * 0.8).toFixed(3)})`;
-              ctx.lineWidth = 0.7;
-              ctx.beginPath();
-              ctx.moveTo(px - fl, py); ctx.lineTo(px + fl, py);
-              ctx.moveTo(px, py - fl); ctx.lineTo(px, py + fl);
-              ctx.stroke();
-            }
-          });
-
-          const focusId = expandedPillar || (hoverNode ? (hoverNode.tier === 2 ? hoverNode.parent : hoverNode.id) : null);
-          const easeA = reduced ? 1 : 0.13;
-
-          ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-
-          hexArcs.forEach(arc => {
-            const match = !focusId || arc.a === focusId || arc.b === focusId;
-            const tgt = focusId ? (match ? 0.38 : 0.04) : 0.19;
-            arc.curAlpha += (tgt - arc.curAlpha) * easeA;
-            ctx.strokeStyle = `rgba(244, 178, 72, ${arc.curAlpha.toFixed(3)})`;
-            ctx.lineWidth = match && focusId ? 1.4 : 0.9;
-            ctx.beginPath();
-            ctx.moveTo(arc.curve.p0.x, arc.curve.p0.y);
-            ctx.bezierCurveTo(arc.curve.p1.x, arc.curve.p1.y, arc.curve.p2.x, arc.curve.p2.y, arc.curve.p3.x, arc.curve.p3.y);
-            ctx.stroke();
-          });
-
-          primaryEdges.forEach(ed => {
-            const match = !focusId || ed.pillar === focusId;
-            const tgt = focusId ? (match ? 0.98 : 0.09) : 0.72;
-            ed.curAlpha += (tgt - ed.curAlpha) * easeA;
-            const lw = match && focusId ? 2.9 : 2.1;
-
-            ctx.strokeStyle = `rgba(244, 176, 66, ${(ed.curAlpha * 0.22).toFixed(3)})`;
-            ctx.lineWidth = lw * 5.2;
-            ctx.beginPath();
-            ctx.moveTo(ed.curve.p0.x, ed.curve.p0.y);
-            ctx.bezierCurveTo(ed.curve.p1.x, ed.curve.p1.y, ed.curve.p2.x, ed.curve.p2.y, ed.curve.p3.x, ed.curve.p3.y);
-            ctx.stroke();
-
-            ctx.strokeStyle = `rgba(255, 206, 108, ${(ed.curAlpha * 0.48).toFixed(3)})`;
-            ctx.lineWidth = lw * 2.1;
-            ctx.stroke();
-
-            ctx.strokeStyle = `rgba(255, 244, 214, ${(ed.curAlpha * 0.92).toFixed(3)})`;
-            ctx.lineWidth = lw * 0.65;
-            ctx.stroke();
-          });
-
-          if (!reduced) {
-            pulses.forEach(p => {
-              p.u = (p.u + p.speed) % 1;
-              const refA = p.ref.curAlpha;
-              if (refA < 0.14) return;
-              const fade = Math.sin(p.u * Math.PI);
-              const intensity = Math.min(1, refA * 1.55) * fade;
-              if (intensity < 0.05) return;
-              // 5-step tapered comet wake trailing behind each glowing pulse
-              for (let k = 4; k >= 1; k--) {
-                const tu = p.u - k * 0.015;
-                if (tu <= 0) continue;
-                const tpt = cubicPt(p.ref.curve.p0, p.ref.curve.p1, p.ref.curve.p2, p.ref.curve.p3, tu);
-                const tr = p.size * (3.6 - k * 0.55);
-                const ta = intensity * (0.48 - k * 0.09);
-                ctx.fillStyle = `rgba(255, 198, 96, ${Math.max(0, ta).toFixed(3)})`;
-                ctx.beginPath();
-                ctx.arc(tpt.x, tpt.y, Math.max(0.8, tr), 0, Math.PI * 2);
-                ctx.fill();
-              }
-              const pt = cubicPt(p.ref.curve.p0, p.ref.curve.p1, p.ref.curve.p2, p.ref.curve.p3, p.u);
-              const rad = p.size * 5.8;
-              const g = ctx.createRadialGradient(pt.x, pt.y, 0.5, pt.x, pt.y, rad);
-              g.addColorStop(0, `rgba(255, 254, 246, ${Math.min(1, 1.05 * intensity).toFixed(3)})`);
-              g.addColorStop(0.28, `rgba(255, 214, 118, ${(0.76 * intensity).toFixed(3)})`);
-              g.addColorStop(0.65, `rgba(238, 146, 40, ${(0.28 * intensity).toFixed(3)})`);
-              g.addColorStop(1, 'rgba(238, 146, 40, 0)');
-              ctx.fillStyle = g;
-              ctx.beginPath();
-              ctx.arc(pt.x, pt.y, rad, 0, Math.PI * 2);
-              ctx.fill();
-            });
-          }
-
-          nodes.filter(n => n.tier === 2).forEach(n => {
-            const parent = byId[n.parent] || CORE;
-            const targetBloom = expandedPillar === n.parent ? 1 : 0;
-            n.bloom += (targetBloom - n.bloom) * (reduced ? 1 : 0.14);
-            if (n.bloom < 0.015) {
-              n.bloom = 0;
-              n.x = parent.x;
-              n.y = parent.y;
-              return;
-            }
-            const e = 1 - Math.pow(1 - n.bloom, 3);
-            n.x = parent.x + (n.tx - parent.x) * e;
-            n.y = parent.y + (n.ty - parent.y) * e;
-          });
-
-          satEdges.forEach(se => {
-            const b = se.to.bloom;
-            if (b < 0.02) return;
-            const curve = makeCurve(se.from, se.to, se.bend);
-            ctx.strokeStyle = `rgba(244, 182, 72, ${(b * 0.28).toFixed(3)})`;
-            ctx.lineWidth = 6.5;
-            ctx.beginPath();
-            ctx.moveTo(curve.p0.x, curve.p0.y);
-            ctx.bezierCurveTo(curve.p1.x, curve.p1.y, curve.p2.x, curve.p2.y, curve.p3.x, curve.p3.y);
-            ctx.stroke();
-
-            ctx.strokeStyle = `rgba(255, 240, 200, ${(b * 0.92).toFixed(3)})`;
-            ctx.lineWidth = 1.45;
-            ctx.stroke();
-
-            if (!reduced && b > 0.4) {
-              const u = (mapT * 0.42 + (se.bend > 0 ? 0.12 : 0.62)) % 1;
-              const pt = cubicPt(curve.p0, curve.p1, curve.p2, curve.p3, u);
-              const fade = Math.sin(u * Math.PI) * b;
-              const g = ctx.createRadialGradient(pt.x, pt.y, 0.5, pt.x, pt.y, 12);
-              g.addColorStop(0, `rgba(255, 252, 240, ${(0.95 * fade).toFixed(3)})`);
-              g.addColorStop(0.45, `rgba(255, 202, 102, ${(0.55 * fade).toFixed(3)})`);
-              g.addColorStop(1, 'rgba(244, 182, 72, 0)');
-              ctx.fillStyle = g;
-              ctx.beginPath();
-              ctx.arc(pt.x, pt.y, 12, 0, Math.PI * 2);
-              ctx.fill();
-            }
-          });
-          ctx.restore();
-
-          // Sub-Pillar Nodes & Strictly Box-Clamped Labels
-          nodes.filter(n => n.tier === 2 && n.bloom > 0.02).forEach(n => {
-            const b = n.bloom;
-            const isHov = hoverNode && hoverNode.id === n.id;
-            n.curScale += ((isHov ? 1.4 : 1) - n.curScale) * easeA;
-            const rad = n.r * n.curScale * (0.4 + 0.6 * b);
-
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            const aura = ctx.createRadialGradient(n.x, n.y, 1, n.x, n.y, rad * 3.8);
-            aura.addColorStop(0, `rgba(255, 244, 210, ${(0.75 * b).toFixed(3)})`);
-            aura.addColorStop(0.45, `rgba(244, 186, 78, ${(0.35 * b).toFixed(3)})`);
-            aura.addColorStop(1, 'rgba(244, 186, 78, 0)');
-            ctx.fillStyle = aura;
-            ctx.beginPath();
-            ctx.arc(n.x, n.y, rad * 3.8, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-
-            ctx.fillStyle = isHov ? '#fffdf5' : `rgba(255, 224, 148, ${b.toFixed(3)})`;
-            ctx.beginPath();
-            ctx.arc(n.x, n.y, rad, 0, Math.PI * 2);
-            ctx.fill();
-
-            ctx.font = '500 12.5px "Fira Sans", system-ui, sans-serif';
-            const tw = ctx.measureText(n.label).width;
-            const parentHub = byId[n.parent] || CORE;
-            let align = n.tx < parentHub.x ? 'right' : 'left';
-            let lx = n.x + (align === 'right' ? -(rad + 10) : (rad + 10));
-            // Strict mathematical clamping so NO label ever leaves [22, W - 22]
-            if (align === 'right' && lx - tw < 22) {
-              align = 'left';
-              lx = n.x + rad + 10;
-            } else if (align === 'left' && lx + tw > W - 22) {
-              align = 'right';
-              lx = n.x - rad - 10;
-            }
-            ctx.textAlign = align;
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = `rgba(255, 248, 228, ${(b * 0.98).toFixed(3)})`;
-            ctx.fillText(n.label, lx, Math.max(24, Math.min(H - 22, n.y)));
-          });
-
-          // Six Sculptural Golden Pillar Hubs
-          nodes.filter(n => n.tier === 1).forEach((n, idx) => {
-            const isExp = expandedPillar === n.id;
-            const isHov = hoverNode && hoverNode.id === n.id;
-            const match = !focusId || n.id === focusId;
-            n.curAlpha += ((match ? 1 : 0.2) - n.curAlpha) * easeA;
-            n.curScale += ((isExp ? 1.24 : (isHov ? 1.18 : 1)) - n.curScale) * easeA;
-            const rad = n.r * n.curScale;
-
-            ctx.save();
-            ctx.globalCompositeOperation = 'lighter';
-            const auraR = rad * (isExp ? 4.4 : 3.4);
-            const aura = ctx.createRadialGradient(n.x, n.y, 4, n.x, n.y, auraR);
-            aura.addColorStop(0, `rgba(255, 236, 184, ${(0.68 * n.curAlpha).toFixed(3)})`);
-            aura.addColorStop(0.38, `rgba(244, 178, 66, ${(0.28 * n.curAlpha).toFixed(3)})`);
-            aura.addColorStop(0.75, `rgba(210, 120, 32, ${(0.08 * n.curAlpha).toFixed(3)})`);
-            aura.addColorStop(1, 'rgba(210, 120, 32, 0)');
-            ctx.fillStyle = aura;
-            ctx.beginPath();
-            ctx.arc(n.x, n.y, auraR, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.restore();
-
-            ctx.save();
-            ctx.translate(n.x, n.y);
-            ctx.rotate(mapT * (idx % 2 === 0 ? 0.22 : -0.22) + idx);
-            ctx.strokeStyle = `rgba(255, 214, 128, ${(n.curAlpha * (isExp ? 0.72 : 0.32)).toFixed(3)})`;
-            ctx.lineWidth = isExp ? 1.35 : 0.9;
-            ctx.setLineDash([8, 7]);
-            ctx.beginPath();
-            ctx.arc(0, 0, rad + 7, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-
-            ctx.fillStyle = '#0c0907';
-            ctx.beginPath();
-            ctx.arc(n.x, n.y, rad, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.strokeStyle = isExp || isHov
-              ? `rgba(255, 248, 224, ${n.curAlpha.toFixed(3)})`
-              : `rgba(255, 206, 108, ${n.curAlpha.toFixed(3)})`;
-            ctx.lineWidth = isExp || isHov ? 2.6 : 1.9;
-            ctx.stroke();
-
-            const nuc = ctx.createRadialGradient(n.x, n.y, 0.5, n.x, n.y, rad * 0.55);
-            nuc.addColorStop(0, `rgba(255, 252, 240, ${n.curAlpha.toFixed(3)})`);
-            nuc.addColorStop(0.55, `rgba(255, 204, 104, ${(0.88 * n.curAlpha).toFixed(3)})`);
-            nuc.addColorStop(1, 'rgba(244, 182, 72, 0)');
-            ctx.fillStyle = nuc;
-            ctx.beginPath();
-            ctx.arc(n.x, n.y, rad * 0.55, 0, Math.PI * 2);
-            ctx.fill();
-
-            // Subtle 4-point optical diffraction flare on active/hovered pillar hub
-            if (isExp || isHov) {
-              ctx.save();
-              ctx.globalCompositeOperation = 'lighter';
-              const sp = rad * 2.55;
-              const sg = ctx.createLinearGradient(n.x - sp, n.y, n.x + sp, n.y);
-              sg.addColorStop(0, 'rgba(255, 246, 214, 0)');
-              sg.addColorStop(0.5, 'rgba(255, 246, 214, 0.72)');
-              sg.addColorStop(1, 'rgba(255, 246, 214, 0)');
-              ctx.strokeStyle = sg;
-              ctx.lineWidth = 1.2;
-              ctx.beginPath();
-              ctx.moveTo(n.x - sp, n.y); ctx.lineTo(n.x + sp, n.y);
-              ctx.stroke();
-              const sgv = ctx.createLinearGradient(n.x, n.y - sp, n.x, n.y + sp);
-              sgv.addColorStop(0, 'rgba(255, 246, 214, 0)');
-              sgv.addColorStop(0.5, 'rgba(255, 246, 214, 0.72)');
-              sgv.addColorStop(1, 'rgba(255, 246, 214, 0)');
-              ctx.strokeStyle = sgv;
-              ctx.beginPath();
-              ctx.moveTo(n.x, n.y - sp); ctx.lineTo(n.x, n.y + sp);
-              ctx.stroke();
-              ctx.restore();
-            }
-
-            const ly = n.y > cy + 40 ? n.y - rad - 22 : n.y + rad + 26;
-            ctx.font = '400 17.5px "LM Roman", "Crimson Pro", Georgia, serif';
-            ctx.textAlign = 'center';
-            ctx.textBaseline = 'middle';
-            ctx.fillStyle = isExp || isHov
-              ? `rgba(255, 250, 232, ${n.curAlpha.toFixed(3)})`
-              : `rgba(245, 242, 236, ${(n.curAlpha * 0.96).toFixed(3)})`;
-            ctx.fillText(n.label, n.x, ly);
-          });
-
-          // Center Medallion: The Scientist
-          const coreExp = expandedPillar === 'scientist';
-          const coreHov = hoverNode && hoverNode.tier === 0;
-          const cr = CORE.r * (coreExp || coreHov ? 1.05 : 1);
-
-          ctx.save();
-          ctx.globalCompositeOperation = 'lighter';
-          const coreAura = ctx.createRadialGradient(cx, cy, cr * 0.6, cx, cy, cr * 2.55);
-          coreAura.addColorStop(0, 'rgba(255, 236, 182, 0.55)');
-          coreAura.addColorStop(0.38, 'rgba(244, 174, 58, 0.24)');
-          coreAura.addColorStop(0.72, 'rgba(196, 106, 26, 0.08)');
-          coreAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
-          ctx.fillStyle = coreAura;
-          ctx.beginPath();
-          ctx.arc(cx, cy, cr * 2.55, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-
-          ctx.save();
-          ctx.translate(cx, cy);
-          ctx.rotate(mapT * 0.14);
-          ctx.strokeStyle = 'rgba(255, 214, 128, 0.62)';
-          ctx.lineWidth = 1.4;
-          ctx.setLineDash([20, 12]);
-          ctx.beginPath();
-          ctx.arc(0, 0, cr + 10, 0, Math.PI * 2);
-          ctx.stroke();
-
-          ctx.rotate(-mapT * 0.26);
-          ctx.strokeStyle = 'rgba(255, 234, 178, 0.34)';
-          ctx.lineWidth = 1.0;
-          ctx.setLineDash([4, 10]);
-          ctx.beginPath();
-          ctx.arc(0, 0, cr + 19, 0, Math.PI * 2);
-          ctx.stroke();
-
-          ctx.rotate(mapT * 0.18);
-          ctx.setLineDash([]);
-          ctx.strokeStyle = 'rgba(244, 190, 87, 0.18)';
-          ctx.lineWidth = 0.8;
-          ctx.beginPath();
-          ctx.arc(0, 0, cr + 28, 0, Math.PI * 2);
-          ctx.stroke();
-          ctx.restore();
-
-          ctx.save();
-          ctx.beginPath();
-          ctx.arc(cx, cy, cr, 0, Math.PI * 2);
-          ctx.closePath();
-          ctx.clip();
-          const matGrad = ctx.createRadialGradient(cx, cy - 14, 6, cx, cy, cr);
-          matGrad.addColorStop(0, '#523618');
-          matGrad.addColorStop(0.48, '#22160c');
-          matGrad.addColorStop(1, '#080605');
-          ctx.fillStyle = matGrad;
-          ctx.fillRect(cx - cr, cy - cr, cr * 2, cr * 2);
-          if (portraitReady) {
-            const iw = portraitImg.naturalWidth || 1122;
-            const ih = portraitImg.naturalHeight || 1402;
-            const drawW = cr * 2.08;
-            const drawH = drawW * (ih / iw);
-            ctx.drawImage(portraitImg, cx - drawW / 2, cy - cr * 0.92, drawW, drawH);
-          }
-          ctx.restore();
-
-          ctx.strokeStyle = coreExp || coreHov ? '#fff8e2' : '#ffcb6b';
-          ctx.lineWidth = coreExp || coreHov ? 2.8 : 2.2;
-          ctx.beginPath();
-          ctx.arc(cx, cy, cr, 0, Math.PI * 2);
-          ctx.stroke();
-
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.font = '400 18.5px "LM Roman", "Crimson Pro", Georgia, serif';
-          ctx.fillStyle = '#fff6df';
-          ctx.fillText('The Scientist', cx, cy + cr + 38);
-
-          if (!reduced) {
-            pillarMapRafId = requestAnimationFrame(drawPillarMap);
-          }
+        updateSelectionUI();
+        requestAnimationFrame(drawConduits);
+        if (typeof ResizeObserver !== 'undefined') {
+          const ro = new ResizeObserver(() => drawConduits());
+          ro.observe(stageEl);
+        } else {
+          window.addEventListener('resize', drawConduits, { passive: true });
         }
-        drawPillarMap();
       }
 
       function loadLocalStore(key, fallback) {
@@ -4374,6 +3832,7 @@
       mountConsole(root, state, {
         liveApi: false,
         onLock: () => {
+          document.body.classList.remove('st-os-unlocked');
           root.innerHTML = '';
           root.hidden = true;
           if (lockWrap) lockWrap.hidden = false;

@@ -2250,3 +2250,394 @@
   .st-exec-grid-2, .st-exec-grid-3, .st-tier-box { grid-template-columns: 1fr; }
   .st-timer-box { align-items: flex-start; width: 100%; }
 }
+
+/* =====================================================================
+   Full-Bleed Minimalist Corporate Shell (Hides Public Site Chrome on os.html)
+   ===================================================================== */
+body.st-os-unlocked > header,
+body.st-os-unlocked > footer,
+body.st-os-unlocked .site-header,
+body.st-os-unlocked .site-footer,
+body.st-os-unlocked .skip-link {
+  display: none !important;
+}
+body.st-os-unlocked {
+  background: #08090c !important;
+}
+body.st-os-unlocked main {
+  padding-top: 0 !important;
+  margin-top: 0 !important;
+}
+body.st-os-unlocked .st-os-root {
+  border-top: none;
+  padding: 20px 0 36px;
+  background: #08090c;
+}
+
+/* =====================================================================
+   Corporate Architectural Topology Map (Swiss Editorial · Zero Clutter)
+   ===================================================================== */
+.st-corp-shell {
+  background: #0b0c10;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 14px;
+}
+.st-corp-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 13px 22px;
+  background: #0d0f14;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+}
+.st-corp-head-left {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+}
+.st-corp-head-left h3 {
+  margin: 0;
+  font-family: var(--st-sans);
+  font-size: 0.82rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f3f0ea;
+}
+.st-corp-head-left span {
+  font-family: var(--st-mono);
+  font-size: 0.68rem;
+  color: #7c828f;
+}
+.st-corp-nav {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.st-corp-tab {
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #8f95a3;
+  font-family: var(--st-sans);
+  font-size: 0.72rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: color 0.14s ease, border-color 0.14s ease, background-color 0.14s ease;
+}
+.st-corp-tab:hover {
+  color: #f3f0ea;
+  background: rgba(255, 255, 255, 0.03);
+}
+.st-corp-tab.is-active {
+  color: #f3f0ea;
+  border-color: rgba(214, 178, 110, 0.45);
+  background: rgba(214, 178, 110, 0.08);
+}
+
+.st-corp-stage {
+  position: relative;
+  padding: 38px 32px;
+  background-color: #090a0e;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+.st-corp-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+.st-corp-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(240px, 1fr) 268px minmax(240px, 1fr);
+  column-gap: clamp(44px, 6vw, 96px);
+  align-items: center;
+  min-height: 430px;
+}
+.st-corp-col {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.st-corp-col-lbl {
+  font-family: var(--st-mono);
+  font-size: 0.61rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #666c79;
+  padding: 0 2px 2px;
+}
+.st-corp-col--right .st-corp-col-lbl {
+  text-align: right;
+}
+
+/* Division Node Cards */
+.st-corp-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: 16px 18px;
+  text-align: left;
+  background: #0d0f14;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 6px;
+  color: #f3f0ea;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, opacity 0.18s ease, transform 0.14s ease;
+}
+.st-corp-node:hover {
+  border-color: rgba(255, 255, 255, 0.22);
+  background: #11141b;
+  transform: translateY(-1px);
+}
+.st-corp-node.is-selected {
+  border-color: rgba(214, 178, 110, 0.72);
+  background: linear-gradient(180deg, rgba(214, 178, 110, 0.07), rgba(13, 15, 20, 0.98));
+}
+.st-corp-node.is-dimmed {
+  opacity: 0.42;
+}
+.st-corp-node-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.st-corp-code {
+  font-family: var(--st-mono);
+  font-size: 0.64rem;
+  letter-spacing: 0.1em;
+  color: #8a909e;
+}
+.st-corp-node.is-selected .st-corp-code {
+  color: #d6b26e;
+}
+.st-corp-arrow {
+  font-family: var(--st-mono);
+  font-size: 0.74rem;
+  color: #666c79;
+  transition: transform 0.14s ease, color 0.14s ease;
+}
+.st-corp-node:hover .st-corp-arrow,
+.st-corp-node.is-selected .st-corp-arrow {
+  color: #d6b26e;
+  transform: translateX(2px);
+}
+.st-corp-name {
+  font-family: var(--st-display);
+  font-size: 1.22rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  color: #f4f1ea;
+  line-height: 1.2;
+}
+.st-corp-metric {
+  font-family: var(--st-mono);
+  font-size: 0.69rem;
+  color: #8f95a3;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Center Executive Core Card */
+.st-corp-core {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  padding: 28px 22px 24px;
+  background: #0e1016;
+  border: 1px solid rgba(214, 178, 110, 0.3);
+  border-radius: 8px;
+  color: #f4f1ea;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+}
+.st-corp-core:hover {
+  border-color: rgba(214, 178, 110, 0.6);
+  background: #12151d;
+  transform: translateY(-1px);
+}
+.st-corp-core.is-selected {
+  border-color: #d6b26e;
+  background: linear-gradient(180deg, rgba(214, 178, 110, 0.085), #0e1016 70%);
+}
+.st-corp-core.is-dimmed {
+  opacity: 0.72;
+}
+.st-corp-portrait {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1.5px solid rgba(214, 178, 110, 0.65);
+  background: #14171f;
+  flex-shrink: 0;
+}
+.st-corp-portrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 14%;
+  display: block;
+}
+.st-corp-core-code {
+  font-family: var(--st-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #d6b26e;
+  margin-top: 2px;
+}
+.st-corp-core-name {
+  font-family: var(--st-display);
+  font-size: 1.4rem;
+  font-weight: 400;
+  color: #f5f2ec;
+  line-height: 1.15;
+}
+.st-corp-core-sub {
+  font-family: var(--st-sans);
+  font-size: 0.75rem;
+  color: #8f95a3;
+}
+
+/* Executive Selection Dock (Sub-Pillars Appear ONLY After Clicking) */
+.st-corp-dock {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 15px 22px;
+  background: #0d0f14;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+  min-height: 60px;
+}
+.st-corp-dock-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.st-corp-dock-title {
+  font-family: var(--st-display);
+  font-size: 1.05rem;
+  color: #f4f1ea;
+  white-space: nowrap;
+}
+.st-corp-dock-sep {
+  width: 1px;
+  height: 16px;
+  background: rgba(255, 255, 255, 0.12);
+}
+.st-corp-sublist {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.st-corp-subchip {
+  padding: 4px 10px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.025);
+  color: #d7d2c8;
+  font-family: var(--st-mono);
+  font-size: 0.68rem;
+  cursor: pointer;
+  transition: border-color 0.14s ease, color 0.14s ease, background-color 0.14s ease;
+}
+.st-corp-subchip:hover {
+  border-color: rgba(214, 178, 110, 0.6);
+  color: #fffaf0;
+  background: rgba(214, 178, 110, 0.1);
+}
+.st-corp-dock-hint {
+  font-family: var(--st-mono);
+  font-size: 0.7rem;
+  color: #7c828f;
+}
+.st-corp-enter-btn {
+  padding: 7px 16px;
+  border-radius: 5px;
+  border: 1px solid rgba(244, 241, 234, 0.85);
+  background: #f4f1ea;
+  color: #090a0e;
+  font-family: var(--st-sans);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 0.14s ease, transform 0.12s ease;
+}
+.st-corp-enter-btn:hover {
+  background: #ffffff;
+  transform: translateY(-1px);
+}
+
+/* Understated Single-Line Operating Cadence Footer */
+.st-corp-cadence {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 10px 16px;
+  background: #0b0c10;
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 6px;
+}
+.st-corp-slot {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+.st-corp-slot:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+.st-corp-slot-t {
+  font-family: var(--st-mono);
+  font-size: 0.66rem;
+  color: #d6b26e;
+  font-variant-numeric: tabular-nums;
+}
+.st-corp-slot-n {
+  font-family: var(--st-sans);
+  font-size: 0.71rem;
+  color: #9aa0ad;
+}
+.st-corp-slot:hover .st-corp-slot-n {
+  color: #f3f0ea;
+}
+
+@media (max-width: 1020px) {
+  .st-corp-stage { padding: 24px 18px; }
+  .st-corp-grid { grid-template-columns: 1fr; gap: 18px; min-height: auto; }
+  .st-corp-svg { display: none; }
+  .st-corp-col--right .st-corp-col-lbl { text-align: left; }
+}
