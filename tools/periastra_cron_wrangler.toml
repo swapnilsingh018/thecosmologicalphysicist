@@ -1,6 +1,12 @@
 name = "periastra-exact-cron"
 main = "periastra_cron_worker.js"
-compatibility_date = "2026-12-01"
+compatibility_date = "2026-12-17"
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
 
 [triggers]
 crons = [
