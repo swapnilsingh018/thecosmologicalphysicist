@@ -348,7 +348,7 @@
             </div>
 
             ${liveApi ? `
-              <div class="st-live-bar" data-live-bar ${activeTab === 'pillars' ? 'hidden' : ''}>
+              <div class="st-live-bar" data-live-bar ${(activeTab === 'pillars' || activeTab === 'scientist') ? 'hidden' : ''}>
                 <div class="st-live-actions">
                   <button type="button" class="st-sm-btn is-primary" data-live-daily-refresh title="Prune reviewed/deleted/stale leads, discover fresh opportunities & verify MX emails">Daily Refresh</button>
                   <button type="button" class="st-sm-btn" data-live-six-agents title="Run the 6 real multi-step LangGraph tool-calling agents (Lead Hunter, Teardown/Proof, SOW+Critic, Inbox Closer, Authority, CFO)">Run 6 Real Agents</button>
@@ -860,7 +860,7 @@
         const fStrip = q('[data-st-filters]');
         if (fStrip) fStrip.hidden = name !== 'map';
         const lBar = q('[data-live-bar]');
-        if (lBar) lBar.hidden = name === 'pillars';
+        if (lBar) lBar.hidden = (name === 'pillars' || name === 'scientist');
         const schedEl = q('[data-subpillar-sched]');
         const meta = PILLAR_META[name] || null;
         if (schedEl) schedEl.textContent = meta ? meta.sched : '';
@@ -1815,7 +1815,7 @@
       let selectedTimetableDay = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()];
 
       let selectedVanguardTab = 'basics';
-      let selectedDeskTab = 'priorities';
+      let selectedDeskTab = 'outputs';
 
       function localDateIso(offsetDays = 0) {
         const d = new Date(Date.now() + offsetDays * 86400000);
@@ -1829,16 +1829,29 @@
         const host = q('[data-scientist-root]');
         if (!host) return;
         const planKey = 'periastra_scientist_planner_v7';
+        const now = new Date();
         const todayIso = localDateIso(0);
-        const todayWd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()];
+        const hrNow = now.getHours();
+        const greeting = hrNow < 12 ? 'Good morning' : (hrNow < 18 ? 'Good afternoon' : 'Good evening');
+        const dateHeading = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase();
+        const wdShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+        const todayWd = wdShort[now.getDay()];
         const emptyTT = { Mon: [], Tue: [], Wed: [], Thu: [], Fri: [], Sat: [], Sun: [] };
 
         const TRACK_SPECS = [
-          { id: 'principia', name: 'Principia', sub: 'Physics Foundations', dailyTarget: 6.0, wkTarget: 36.0, acc: 'accent-gold' },
-          { id: 'horizon', name: 'Horizon', sub: 'Astrophysics & Cosmology', dailyTarget: 2.5, wkTarget: 15.0, acc: 'accent-violet' },
-          { id: 'vanguard', name: 'Vanguard', sub: 'Frontier Tech & Engineering', dailyTarget: 1.0, wkTarget: 7.0, acc: 'accent-cyan' },
-          { id: 'night_desk', name: 'Night Desk', sub: 'AI Evaluation & Mandates', dailyTarget: 5.0, wkTarget: 28.0, acc: 'accent-emerald' }
+          { id: 'principia', name: 'Principia', sub: 'Physics Foundations', dailyTarget: 6.0, wkTarget: 36.0, color: '#ebb568' },
+          { id: 'horizon', name: 'Horizon', sub: 'Astrophysics & Cosmology', dailyTarget: 2.5, wkTarget: 15.0, color: '#a78bfa' },
+          { id: 'vanguard', name: 'Vanguard', sub: 'Frontier Tech & Engineering', dailyTarget: 1.0, wkTarget: 7.0, color: '#67c4f0' },
+          { id: 'night_desk', name: 'Night Desk', sub: 'AI Evaluation & Mandates', dailyTarget: 5.0, wkTarget: 28.0, color: '#54ba91' }
         ];
+        const fmtTgt = n => (Math.abs(n - Math.round(n)) < 0.01 ? `${Math.round(n)}h` : `${n.toFixed(1)}h`);
+        const trackColorOf = cat => {
+          const c = String(cat || '').toLowerCase();
+          if (c.includes('night') || c.includes('meet')) return '#54ba91';
+          if (c.includes('vanguard')) return '#67c4f0';
+          if (c.includes('horizon')) return '#a78bfa';
+          return '#ebb568';
+        };
 
         const defaultPlan = STATE.scientist_planner && typeof STATE.scientist_planner === 'object'
           ? STATE.scientist_planner
@@ -1869,8 +1882,9 @@
 
         // Strict daily renewal: today's hours ONLY read from today's local date key (`todayIso`)
         const weekDates = Array.from({ length: 7 }, (_, i) => localDateIso(-i));
+        const chronoDates = weekDates.slice().reverse();
         const todayMap = planner.token_completions[todayIso] || {};
-        let trackHrsToday = 0, weekTrackHrs = 0, weekTargetHrs = 0;
+        let trackHrsToday = 0, weekTrackHrs = 0, dailyTargetTotal = 0;
 
         const trackStats = TRACK_SPECS.map(sp => {
           const hrsToday = Math.max(0, Number(todayMap[sp.id] || 0));
@@ -1879,7 +1893,7 @@
           const wkPct = sp.wkTarget > 0 ? Math.min(100, Math.round((wkHrs / sp.wkTarget) * 100)) : 0;
           trackHrsToday += hrsToday;
           weekTrackHrs += wkHrs;
-          weekTargetHrs += sp.wkTarget;
+          dailyTargetTotal += sp.dailyTarget;
           return { ...sp, hrsToday, wkHrs, todayPct, wkPct };
         });
 
@@ -1893,10 +1907,78 @@
         const loggedWeekHrs = weekEntries.reduce((a, b) => a + Number(b.hours || 0), 0);
         const weekHrs = Math.max(loggedWeekHrs, weekTrackHrs);
         const weekOuts = weekEntries.filter(e => (e.output || '').trim()).length;
+        const dailyPacePct = dailyTargetTotal > 0 ? Math.min(100, Math.round((todayHrs / dailyTargetTotal) * 100)) : 0;
 
         const oneLinePulse = todayHrs > 0
-          ? `Today: ${todayHrs.toFixed(1)}h invested → ${todayOuts} deliverable${todayOuts === 1 ? '' : 's'} shipped · 7-day total: ${weekHrs.toFixed(1)}h`
-          : `${todayWd} · Fresh day · ${weekHrs.toFixed(1)}h logged over last 7 days (${weekOuts} deliverable${weekOuts === 1 ? '' : 's'})`;
+          ? `${todayHrs.toFixed(1)}h invested today · ${todayOuts} deliverable${todayOuts === 1 ? '' : 's'} shipped · ${weekHrs.toFixed(1)}h across 7 days`
+          : `${todayWd} · Fresh slate · ${weekHrs.toFixed(1)}h logged over last 7 days (${weekOuts} deliverable${weekOuts === 1 ? '' : 's'})`;
+
+        // Build 7-day stacked SVG bar chart data (chronological: 6 days ago -> Today)
+        const daySeries = chronoDates.map((iso, idx) => {
+          const dm = planner.token_completions[iso] || {};
+          const segs = TRACK_SPECS.map(sp => ({
+            id: sp.id,
+            color: sp.color,
+            hrs: Math.max(0, Number(dm[sp.id] || 0))
+          }));
+          const sumTracks = segs.reduce((a, s) => a + s.hrs, 0);
+          const logSum = planner.productivity_log
+            .filter(e => e.date === iso)
+            .reduce((a, e) => a + Math.max(0, Number(e.hours || 0)), 0);
+          const total = Math.max(sumTracks, logSum);
+          const extra = Math.max(0, total - sumTracks);
+          if (extra > 0.01) segs[0].hrs += extra;
+          const dObj = new Date(iso + 'T12:00:00');
+          return {
+            iso,
+            label: idx === 6 ? 'Today' : wdShort[dObj.getDay()],
+            isToday: idx === 6,
+            segs,
+            total
+          };
+        });
+        const maxDay = Math.max(8, Math.ceil(Math.max(...daySeries.map(d => d.total), 0) / 2) * 2);
+        const chartW = 360, chartH = 178, padL = 28, padR = 12, padT = 22, padB = 26;
+        const plotW = chartW - padL - padR;
+        const plotH = chartH - padT - padB;
+        const colW = plotW / 7;
+        const barW = 22;
+
+        const yGridVals = [0, Math.round(maxDay / 2), maxDay];
+        const gridSvg = yGridVals.map(v => {
+          const y = padT + plotH - (v / maxDay) * plotH;
+          return `
+            <line x1="${padL}" y1="${y.toFixed(1)}" x2="${chartW - padR}" y2="${y.toFixed(1)}"
+              stroke="rgba(245,242,236,${v === 0 ? '0.11' : '0.05'})" stroke-width="1" ${v > 0 ? 'stroke-dasharray="2 3"' : ''}/>
+            <text x="${padL - 6}" y="${(y + 3).toFixed(1)}" text-anchor="end" fill="#6f6a62" font-size="9" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">${v}h</text>
+          `;
+        }).join('');
+
+        const barsSvg = daySeries.map((d, i) => {
+          const cx = padL + colW * i + colW / 2;
+          const bx = cx - barW / 2;
+          const todayBg = d.isToday
+            ? `<rect x="${(cx - colW * 0.42).toFixed(1)}" y="${padT}" width="${(colW * 0.84).toFixed(1)}" height="${plotH}" rx="4" fill="rgba(235,181,104,0.032)"/>`
+            : '';
+          let stackSvg = '';
+          if (d.total > 0.01) {
+            let curY = padT + plotH;
+            const nonZero = d.segs.filter(s => s.hrs > 0.01);
+            nonZero.forEach((seg, sIdx) => {
+              const segH = Math.max(2, (seg.hrs / maxDay) * plotH);
+              const y = curY - segH;
+              const isTop = sIdx === nonZero.length - 1;
+              stackSvg += `<rect x="${bx.toFixed(1)}" y="${y.toFixed(1)}" width="${barW}" height="${segH.toFixed(1)}" rx="${isTop ? 3 : 1}" fill="${seg.color}" fill-opacity="${d.isToday ? '0.94' : '0.68'}"/>`;
+              curY = y - 1;
+            });
+            const topY = Math.max(12, padT + plotH - (d.total / maxDay) * plotH - 6);
+            stackSvg += `<text x="${cx.toFixed(1)}" y="${topY.toFixed(1)}" text-anchor="middle" fill="${d.isToday ? '#f5e4bc' : '#9c968b'}" font-size="9.5" font-weight="${d.isToday ? '600' : '400'}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">${d.total.toFixed(1)}</text>`;
+          } else {
+            stackSvg = `<rect x="${bx.toFixed(1)}" y="${(padT + plotH - 3).toFixed(1)}" width="${barW}" height="3" rx="1.5" fill="rgba(245,242,236,${d.isToday ? '0.2' : '0.08'})"/>`;
+          }
+          const lbl = `<text x="${cx.toFixed(1)}" y="${chartH - 7}" text-anchor="middle" fill="${d.isToday ? '#f5f2ec' : '#767168'}" font-size="10" font-weight="${d.isToday ? '500' : '400'}" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">${d.label}</text>`;
+          return todayBg + stackSvg + lbl;
+        }).join('');
 
         // Vanguard Daily Frontier Tech Sub-Pillar state
         const van = (STATE.vanguard_daily && STATE.vanguard_daily.domain) ? STATE.vanguard_daily : {
@@ -1914,190 +1996,213 @@
         const vanNews = Array.isArray(van.news) ? van.news : [];
         const vanBodyHtml = selectedVanguardTab === 'news'
           ? (vanNews.length
-              ? `<div class="st-van-news">${vanNews.map(n => `
-                  <a href="${esc(n.url)}" target="_blank" rel="noopener">
-                    <span><strong>${esc(n.title)}</strong></span>
-                    <span class="st-panel-meta" style="flex-shrink:0">${esc(n.source || 'Live')} · ${esc(n.date || '')}</span>
+              ? `<div class="st-van-feed">${vanNews.map(n => `
+                  <a class="st-van-item" href="${esc(n.url)}" target="_blank" rel="noopener">
+                    <span class="st-van-item-title">${esc(n.title)}</span>
+                    <span class="st-van-item-meta">${esc(n.source || 'Live')} · ${esc(n.date || '')}</span>
                   </a>
                 `).join('')}</div>`
-              : `<div class="st-sci-empty" style="margin:0">Live arXiv &amp; engineering feeds populate daily at 18:30 CET</div>`)
-          : `<div class="st-van-body">${esc(vanLevels[selectedVanguardTab] || vanLevels.basics || '')}${selectedVanguardTab === 'advanced' && vanLevels.leverage ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(245,242,236,0.08);color:#ffd98a;font-size:0.8rem"><strong>Leverage:</strong> ${esc(vanLevels.leverage)}</div>` : ''}</div>`;
+              : `<div class="st-eph-empty">Live arXiv &amp; deep-tech engineering feeds sync daily at 18:30 CET.</div>`)
+          : `<div class="st-van-prose"><p>${esc(vanLevels[selectedVanguardTab] || vanLevels.basics || '')}</p>${selectedVanguardTab === 'advanced' && vanLevels.leverage ? `<div class="st-van-callout"><span>Engineering Leverage</span>${esc(vanLevels.leverage)}</div>` : ''}</div>`;
 
-        const tagClass = cat => {
-          const c = String(cat || '').toLowerCase();
-          if (c.includes('meet') || c.includes('night')) return 'is-meeting';
-          if (c.includes('vanguard')) return 'is-campus';
-          if (c.includes('horizon')) return 'is-lab';
-          return '';
-        };
         const openPriorities = planner.priorities.filter(p => !p.done).length;
         const openMeetings = planner.meetings.filter(m => !m.done).length;
+        const ringR = 16;
+        const ringC = +(2 * Math.PI * ringR).toFixed(2);
 
         host.innerHTML = `
-          <div class="st-panel st-sci-hero" style="margin-bottom:16px">
-            <div style="display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap">
-              <div style="display:flex;gap:18px;align-items:center;flex:1;min-width:280px">
-                <div class="st-portrait-mat" style="width:84px;flex-shrink:0">
-                  <img src="assets/portrait-about.webp" alt="Swapnil Kumar Singh">
-                </div>
-                <div style="flex:1;min-width:220px">
-                  <span class="st-pillar-code">00 · EPHEMERIS · CHIEF OF STAFF</span>
-                  <h3 class="st-soul-title" style="margin:4px 0 4px">Swapnil Kumar Singh</h3>
-                  <div class="st-pulse-strip" data-sci-pulse>${esc(oneLinePulse)}</div>
-                </div>
+          <section class="st-eph-shell" aria-label="Ephemeris Daily Studio">
+            <header class="st-eph-header">
+              <div class="st-eph-head-left">
+                <div class="st-eph-eyebrow">${esc(dateHeading)} · EPHEMERIS</div>
+                <h2 class="st-eph-heading">${esc(greeting)}, Swapnil</h2>
+                <div class="st-eph-pulse" data-sci-pulse>${esc(oneLinePulse)}</div>
               </div>
-              <div class="st-sci-badges">
-                <div style="display:flex;align-items:center;gap:12px">
-                  <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">
-                    <span class="st-ros-tag">Mon 06:00 · Weekly</span>
-                    <span class="st-ros-tag is-meeting">Daily 07:00 · Morning</span>
-                    <span class="st-ros-tag is-campus">Daily 18:30 · Vanguard</span>
+              <div class="st-eph-head-right">
+                <div class="st-eph-kpis">
+                  <div class="st-eph-kpi">
+                    <span>Today</span>
+                    <strong>${todayHrs.toFixed(1)}<small>h</small></strong>
                   </div>
-                  <img class="st-pillar-banner-av" src="assets/avatars/ephemeris.jpg" alt="Ephemeris" title="Ephemeris · Chief of Staff">
+                  <div class="st-eph-kpi">
+                    <span>7-Day</span>
+                    <strong>${weekHrs.toFixed(1)}<small>h</small></strong>
+                  </div>
+                  <div class="st-eph-kpi">
+                    <span>Shipped</span>
+                    <strong>${todayOuts}</strong>
+                  </div>
+                </div>
+                <div class="st-eph-head-actions">
+                  <button type="button" class="st-eph-ghost" data-copy-weekly>Weekly Report</button>
+                  <span class="st-eph-cadence-note">Auto-renews daily · 06:00 Mon · 07:00 · 18:30 CET</span>
                 </div>
               </div>
-            </div>
-          </div>
+            </header>
 
-          <section class="st-eph-grid" aria-label="Daily Focus Studio">
-            ${trackStats.map(tr => `
-              <article class="st-eph-card ${tr.acc}">
-                <div class="st-eph-top">
-                  <div>
-                    <div class="st-eph-title">${esc(tr.name)}</div>
-                    <div class="st-eph-sub">${esc(tr.sub)}</div>
-                  </div>
-                  <div class="st-eph-stat">
-                    <span class="st-eph-num">${tr.hrsToday.toFixed(1)}h</span><span class="st-eph-den">/ ${tr.dailyTarget.toFixed(0)}h</span>
-                  </div>
+            <section class="st-eph-stage" aria-label="Focus Tracks and Weekly Cadence">
+              <div class="st-eph-tracks">
+                <div class="st-eph-pane-bar">
+                  <span>Focus Tracks</span>
+                  <span>Daily · 7-Day</span>
                 </div>
-                <div class="st-eph-bar"><div class="st-eph-fill" style="width:${tr.todayPct}%"></div></div>
-                <div class="st-eph-foot">
-                  <div class="st-token-pills">
-                    <button type="button" class="st-tok-btn" data-hr-add="${tr.id}" data-hr-delta="0.5">+0.5h</button>
-                    <button type="button" class="st-tok-btn" data-hr-add="${tr.id}" data-hr-delta="1">+1h</button>
-                    <button type="button" class="st-tok-btn" data-hr-add="${tr.id}" data-hr-delta="1.5">+1.5h</button>
-                    ${tr.hrsToday > 0 ? `<button type="button" class="st-tok-btn" data-hr-add="${tr.id}" data-hr-delta="-0.5" title="Undo 0.5h">−</button>` : ''}
+                <div class="st-trk-list">
+                  ${trackStats.map(tr => {
+                    const offset = +(ringC * (1 - tr.todayPct / 100)).toFixed(2);
+                    return `
+                      <div class="st-trk-row" style="--trk-c:${tr.color}">
+                        <div class="st-trk-main">
+                          <svg class="st-trk-ring" width="40" height="40" viewBox="0 0 40 40" aria-hidden="true">
+                            <circle cx="20" cy="20" r="${ringR}" fill="none" stroke="rgba(245,242,236,0.08)" stroke-width="2.3"/>
+                            <circle cx="20" cy="20" r="${ringR}" fill="none" stroke="${tr.color}" stroke-width="2.3" stroke-linecap="round"
+                              stroke-dasharray="${ringC}" stroke-dashoffset="${offset}" transform="rotate(-90 20 20)"/>
+                            ${tr.todayPct > 0
+                              ? `<text x="20" y="23.5" text-anchor="middle" fill="#f5f2ec" font-size="8.5" font-family="ui-monospace, SFMono-Regular, Menlo, monospace">${tr.todayPct}%</text>`
+                              : `<circle cx="20" cy="20" r="2.2" fill="${tr.color}" fill-opacity="0.55"/>`}
+                          </svg>
+                          <div class="st-trk-meta">
+                            <div class="st-trk-name">${esc(tr.name)}</div>
+                            <div class="st-trk-sub">${esc(tr.sub)}</div>
+                          </div>
+                        </div>
+                        <div class="st-trk-val">
+                          <strong>${tr.hrsToday.toFixed(1)}h</strong><span>/ ${fmtTgt(tr.dailyTarget)}</span>
+                        </div>
+                        <div class="st-stepper" role="group" aria-label="Log hours for ${esc(tr.name)}">
+                          <button type="button" class="st-step-btn" data-hr-add="${tr.id}" data-hr-delta="0.5">+0.5</button>
+                          <button type="button" class="st-step-btn" data-hr-add="${tr.id}" data-hr-delta="1">+1</button>
+                          <button type="button" class="st-step-btn" data-hr-add="${tr.id}" data-hr-delta="1.5">+1.5</button>
+                          <button type="button" class="st-step-btn is-undo" data-hr-add="${tr.id}" data-hr-delta="-0.5" title="Subtract 0.5h" ${tr.hrsToday <= 0 ? 'disabled' : ''}>−</button>
+                        </div>
+                        <div class="st-trk-wk">
+                          <span>${tr.wkHrs.toFixed(1)}h / ${fmtTgt(tr.wkTarget)}</span>
+                          <div class="st-trk-wkbar"><i style="width:${tr.wkPct}%;background:${tr.color}"></i></div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              </div>
+
+              <div class="st-eph-chart-pane">
+                <div class="st-eph-pane-bar">
+                  <span>7-Day Cadence</span>
+                  <span>${weekHrs.toFixed(1)}h total · ${dailyPacePct}% today</span>
+                </div>
+                <div class="st-eph-chart-wrap">
+                  <svg class="st-eph-chart" viewBox="0 0 ${chartW} ${chartH}" role="img" aria-label="7-day logged focus hours chart">
+                    ${gridSvg}
+                    ${barsSvg}
+                  </svg>
+                </div>
+                <div class="st-eph-legend">
+                  ${TRACK_SPECS.map(sp => `<span><i style="background:${sp.color}"></i>${esc(sp.name)}</span>`).join('')}
+                </div>
+              </div>
+            </section>
+
+            <section class="st-eph-lower">
+              <article class="st-eph-surface" aria-label="Vanguard Frontier Tech Daily Report">
+                <div class="st-eph-surface-head">
+                  <div>
+                    <div class="st-van-kicker">Vanguard · Frontier Tech · 18:30 CET</div>
+                    <h3 class="st-van-title">${esc(van.domain)}</h3>
                   </div>
-                  <span class="st-eph-wk">7d: ${tr.wkHrs.toFixed(1)}h / ${tr.wkTarget.toFixed(0)}h</span>
+                  ${liveApi ? '<button type="button" class="st-eph-ghost" data-van-refresh>Sync</button>' : ''}
+                </div>
+                <div class="st-uline-tabs" role="tablist">
+                  <button type="button" class="st-uline-tab ${selectedVanguardTab === 'basics' ? 'is-active' : ''}" data-van-tab="basics">Basics</button>
+                  <button type="button" class="st-uline-tab ${selectedVanguardTab === 'intermediate' ? 'is-active' : ''}" data-van-tab="intermediate">Architecture</button>
+                  <button type="button" class="st-uline-tab ${selectedVanguardTab === 'advanced' ? 'is-active' : ''}" data-van-tab="advanced">Advanced</button>
+                  <button type="button" class="st-uline-tab ${selectedVanguardTab === 'news' ? 'is-active' : ''}" data-van-tab="news">News <span class="st-tab-ct">${vanNews.length}</span></button>
+                </div>
+                <div class="st-eph-surface-body">
+                  ${vanBodyHtml}
                 </div>
               </article>
-            `).join('')}
-          </section>
 
-          <section class="st-van-card" aria-label="Vanguard Frontier Tech Daily Report">
-            <div class="st-van-head">
-              <div>
-                <span class="st-pillar-code" style="color:#8cd0ff">VANGUARD · FRONTIER TECH &amp; ENGINEERING · 18:30 CET</span>
-                <h3 class="st-van-domain">${esc(van.domain)}</h3>
-              </div>
-              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-                <div class="st-seg-tabs" role="tablist">
-                  <button type="button" class="st-seg-btn ${selectedVanguardTab === 'basics' ? 'is-active' : ''}" data-van-tab="basics">01 Basics</button>
-                  <button type="button" class="st-seg-btn ${selectedVanguardTab === 'intermediate' ? 'is-active' : ''}" data-van-tab="intermediate">02 Architecture</button>
-                  <button type="button" class="st-seg-btn ${selectedVanguardTab === 'advanced' ? 'is-active' : ''}" data-van-tab="advanced">03 Advanced</button>
-                  <button type="button" class="st-seg-btn ${selectedVanguardTab === 'news' ? 'is-active' : ''}" data-van-tab="news">04 News (${vanNews.length})</button>
+              <article class="st-eph-surface st-eph-desk" aria-label="Daily Outputs, Priorities and Meetings">
+                <div class="st-uline-tabs st-desk-tabs" role="tablist">
+                  <button type="button" class="st-uline-tab ${selectedDeskTab === 'outputs' ? 'is-active' : ''}" data-desk-tab="outputs">Outputs <span class="st-tab-ct">${todayEntries.length}</span></button>
+                  <button type="button" class="st-uline-tab ${selectedDeskTab === 'priorities' ? 'is-active' : ''}" data-desk-tab="priorities">Priorities <span class="st-tab-ct">${openPriorities}</span></button>
+                  <button type="button" class="st-uline-tab ${selectedDeskTab === 'meetings' ? 'is-active' : ''}" data-desk-tab="meetings">Meetings <span class="st-tab-ct">${openMeetings}</span></button>
                 </div>
-                ${liveApi ? '<button type="button" class="st-sm-btn" data-van-refresh>Refresh</button>' : ''}
-              </div>
-            </div>
-            ${vanBodyHtml}
-          </section>
 
-          <div class="st-exec-grid-2">
-            <section class="st-panel st-sci-panel">
-              <div class="st-panel-head">
-                <h3 class="st-panel-title">Today's Shipped Outputs (${esc(todayIso)})</h3>
-                <button type="button" class="st-sm-btn" data-copy-weekly>Copy Weekly Report</button>
-              </div>
-              <div class="st-plan-list" style="margin-bottom:10px">
-                ${todayEntries.length ? todayEntries.slice().reverse().map(e => `
-                  <div class="st-plan-row">
-                    <div class="st-plan-left">
-                      <span class="st-plan-time">${Number(e.hours || 0).toFixed(1)}h</span>
-                      <span class="st-ros-tag ${tagClass(e.category)}">${esc(e.category || 'Horizon')}</span>
-                      <div class="st-plan-text">${esc(e.output)}</div>
-                    </div>
+                ${selectedDeskTab === 'outputs' ? `
+                  <div class="st-desk-body">
+                    ${todayEntries.length ? todayEntries.slice().reverse().map(e => `
+                      <div class="st-desk-row">
+                        <span class="st-desk-dot" style="background:${trackColorOf(e.category)}"></span>
+                        <div class="st-desk-content">
+                          <div class="st-desk-text">${esc(e.output)}</div>
+                          <div class="st-desk-sub">${esc(e.category || 'Principia')}</div>
+                        </div>
+                        <span class="st-desk-val">${Number(e.hours || 0).toFixed(1)}h</span>
+                      </div>
+                    `).join('') : '<div class="st-eph-empty">No deliverables logged today.</div>'}
                   </div>
-                `).join('') : '<div class="st-sci-empty" style="margin:0">No outputs logged today</div>'}
-              </div>
-              <form class="st-inline-form" data-prod-form>
-                <input name="hours" type="number" step="0.5" min="0.5" max="16" value="1.5" aria-label="Hours" style="width:66px" required>
-                <input name="output" type="text" placeholder="Deliverable shipped" aria-label="Deliverable" style="flex:2;min-width:140px" required>
-                <select name="category" aria-label="Track" style="width:116px">
-                  <option value="Principia">Principia</option>
-                  <option value="Horizon">Horizon</option>
-                  <option value="Vanguard">Vanguard</option>
-                  <option value="Night Desk">Night Desk</option>
-                </select>
-                <button type="submit" class="st-sm-btn is-primary">+ Log</button>
-              </form>
-            </section>
-
-            <section class="st-panel st-sci-panel">
-              <div class="st-panel-head">
-                <div class="st-seg-tabs">
-                  <button type="button" class="st-seg-btn ${selectedDeskTab === 'priorities' ? 'is-active' : ''}" data-desk-tab="priorities">Priorities (${openPriorities})</button>
-                  <button type="button" class="st-seg-btn ${selectedDeskTab === 'meetings' ? 'is-active' : ''}" data-desk-tab="meetings">Meetings (${openMeetings})</button>
-                </div>
-                <span class="st-panel-meta">Synced to 07:00 Brief</span>
-              </div>
-              ${selectedDeskTab === 'priorities' ? `
-                <div class="st-plan-list" style="margin-bottom:10px">
-                  ${planner.priorities.length ? planner.priorities.map((pr, idx) => `
-                    <div class="st-plan-row ${pr.done ? 'is-done' : ''}">
-                      <div class="st-plan-left">
-                        <input type="checkbox" data-pri-toggle="${idx}" ${pr.done ? 'checked' : ''} aria-label="Toggle priority">
-                        <span class="st-ros-tag ${tagClass(pr.track)}">${esc(pr.track || 'Principia')}</span>
-                        <div style="min-width:0">
-                          <div class="st-plan-text">${esc(pr.title)}</div>
-                          ${pr.due ? `<div class="st-plan-sub">${esc(pr.due)}</div>` : ''}
+                  <form class="st-desk-composer" data-prod-form>
+                    <input name="hours" type="number" step="0.5" min="0.5" max="16" value="1.5" aria-label="Hours" class="st-in-num" required>
+                    <input name="output" type="text" placeholder="Log deliverable shipped today..." aria-label="Deliverable" class="st-in-grow" required>
+                    <select name="category" aria-label="Track" class="st-in-sel">
+                      <option value="Principia">Principia</option>
+                      <option value="Horizon">Horizon</option>
+                      <option value="Vanguard">Vanguard</option>
+                      <option value="Night Desk">Night Desk</option>
+                    </select>
+                    <button type="submit" class="st-desk-submit">Log</button>
+                  </form>
+                ` : selectedDeskTab === 'priorities' ? `
+                  <div class="st-desk-body">
+                    ${planner.priorities.length ? planner.priorities.map((pr, idx) => `
+                      <div class="st-desk-row ${pr.done ? 'is-done' : ''}">
+                        <button type="button" class="st-chk-btn ${pr.done ? 'is-checked' : ''}" data-pri-toggle="${idx}" aria-label="Toggle priority">${pr.done ? '✓' : ''}</button>
+                        <span class="st-desk-dot" style="background:${trackColorOf(pr.track)}"></span>
+                        <div class="st-desk-content">
+                          <div class="st-desk-text">${esc(pr.title)}</div>
+                          <div class="st-desk-sub">${esc(pr.track || 'Principia')}${pr.due ? ` · Due ${esc(pr.due)}` : ''}</div>
                         </div>
+                        <button type="button" class="st-desk-del" data-pri-del="${idx}" title="Remove">×</button>
                       </div>
-                      <button type="button" class="st-sm-btn is-danger" data-pri-del="${idx}" title="Remove">✕</button>
-                    </div>
-                  `).join('') : '<div class="st-sci-empty" style="margin:0">No active priorities</div>'}
-                </div>
-                <form class="st-inline-form" data-pri-form>
-                  <input name="title" type="text" placeholder="Exam or priority" aria-label="Priority" style="flex:2;min-width:130px" required>
-                  <input name="due" type="date" aria-label="Target date" style="width:128px">
-                  <select name="track" aria-label="Track" style="width:110px">
-                    <option value="Principia">Principia</option>
-                    <option value="Horizon">Horizon</option>
-                    <option value="Vanguard">Vanguard</option>
-                    <option value="Night Desk">Night Desk</option>
-                  </select>
-                  <button type="submit" class="st-sm-btn is-primary">+ Add</button>
-                </form>
-              ` : `
-                <div class="st-plan-list" style="margin-bottom:10px">
-                  ${planner.meetings.length ? planner.meetings.map((m, idx) => `
-                    <div class="st-plan-row ${m.done ? 'is-done' : ''}">
-                      <div class="st-plan-left">
-                        <input type="checkbox" data-mtg-toggle="${idx}" ${m.done ? 'checked' : ''} aria-label="Toggle meeting">
-                        <span class="st-plan-time">${esc(m.date || todayIso)} · ${esc(m.time || '--:--')}</span>
-                        <div style="min-width:0">
-                          <div class="st-plan-text">${esc(m.title)}</div>
-                          ${m.location ? `<div class="st-plan-sub">${esc(m.location)}</div>` : ''}
+                    `).join('') : '<div class="st-eph-empty">No active priorities or upcoming exams.</div>'}
+                  </div>
+                  <form class="st-desk-composer" data-pri-form>
+                    <input name="title" type="text" placeholder="Add exam or priority..." aria-label="Priority" class="st-in-grow" required>
+                    <input name="due" type="date" aria-label="Target date" class="st-in-date">
+                    <select name="track" aria-label="Track" class="st-in-sel">
+                      <option value="Principia">Principia</option>
+                      <option value="Horizon">Horizon</option>
+                      <option value="Vanguard">Vanguard</option>
+                      <option value="Night Desk">Night Desk</option>
+                    </select>
+                    <button type="submit" class="st-desk-submit">Add</button>
+                  </form>
+                ` : `
+                  <div class="st-desk-body">
+                    ${planner.meetings.length ? planner.meetings.map((m, idx) => `
+                      <div class="st-desk-row ${m.done ? 'is-done' : ''}">
+                        <button type="button" class="st-chk-btn ${m.done ? 'is-checked' : ''}" data-mtg-toggle="${idx}" aria-label="Toggle meeting">${m.done ? '✓' : ''}</button>
+                        <div class="st-desk-content">
+                          <div class="st-desk-text">${esc(m.title)}</div>
+                          <div class="st-desk-sub">${esc(m.date || todayIso)} · ${esc(m.time || '--:--')}${m.location ? ` · ${esc(m.location)}` : ''}</div>
                         </div>
+                        <button type="button" class="st-desk-del" data-mtg-del="${idx}" title="Remove">×</button>
                       </div>
-                      <button type="button" class="st-sm-btn is-danger" data-mtg-del="${idx}" title="Remove">✕</button>
-                    </div>
-                  `).join('') : '<div class="st-sci-empty" style="margin:0">No upcoming meetings</div>'}
-                </div>
-                <form class="st-inline-form" data-mtg-form>
-                  <input name="date" type="date" value="${esc(todayIso)}" aria-label="Date" style="width:124px" required>
-                  <input name="time" type="text" placeholder="Time" aria-label="Time" style="width:64px" required>
-                  <input name="title" type="text" placeholder="Meeting" aria-label="Meeting" style="flex:2;min-width:110px" required>
-                  <input name="location" type="text" placeholder="Place" aria-label="Location" style="width:90px">
-                  <button type="submit" class="st-sm-btn is-primary">+ Add</button>
-                </form>
-              `}
+                    `).join('') : '<div class="st-eph-empty">No meetings scheduled.</div>'}
+                  </div>
+                  <form class="st-desk-composer" data-mtg-form>
+                    <input name="date" type="date" value="${esc(todayIso)}" aria-label="Date" class="st-in-date" required>
+                    <input name="time" type="text" placeholder="14:00" aria-label="Time" class="st-in-time" required>
+                    <input name="title" type="text" placeholder="Meeting title..." aria-label="Meeting" class="st-in-grow" required>
+                    <button type="submit" class="st-desk-submit">Add</button>
+                  </form>
+                `}
+              </article>
             </section>
-          </div>
+          </section>
         `;
 
-        // Instant tactile hour logging (+0.5h / +1h / +1.5h / −) — auto-renews daily by local calendar date
+        // Instant tactile hour logging (+0.5 / +1 / +1.5 / −) — auto-renews daily by local calendar date
         host.querySelectorAll('[data-hr-add]').forEach(btn => {
           btn.onclick = () => {
             const tid = btn.dataset.hrAdd;
@@ -2126,14 +2231,18 @@
           };
         }
 
-        // Desk right-column switcher (Priorities | Meetings)
+        // Desk right-column switcher (Outputs | Priorities | Meetings)
         host.querySelectorAll('[data-desk-tab]').forEach(btn => {
           btn.onclick = () => { selectedDeskTab = btn.dataset.deskTab; renderScientistView(); };
         });
 
         // Priorities CRUD
-        host.querySelectorAll('[data-pri-toggle]').forEach(cb => {
-          cb.onchange = () => { planner.priorities[Number(cb.dataset.priToggle)].done = cb.checked; persistPlanner(planner); };
+        host.querySelectorAll('[data-pri-toggle]').forEach(btn => {
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.priToggle);
+            planner.priorities[idx].done = !planner.priorities[idx].done;
+            persistPlanner(planner);
+          };
         });
         host.querySelectorAll('[data-pri-del]').forEach(btn => {
           btn.onclick = () => { planner.priorities.splice(Number(btn.dataset.priDel), 1); persistPlanner(planner); };
@@ -2180,16 +2289,24 @@
         if (copyWeeklyBtn) {
           copyWeeklyBtn.onclick = async () => {
             const reportTxt = `00 · Ephemeris — Weekly Executive Report (${todayIso})\n${oneLinePulse}\n\n` +
-              trackStats.map(tr => `- ${tr.name}: ${tr.wkHrs.toFixed(1)}h / ${tr.wkTarget.toFixed(0)}h (${tr.wkPct}%)`).join('\n') +
+              trackStats.map(tr => `- ${tr.name}: ${tr.wkHrs.toFixed(1)}h / ${fmtTgt(tr.wkTarget)} (${tr.wkPct}%)`).join('\n') +
               `\n\nShipped Deliverables (7 Days):\n` +
               (weekEntries.length ? weekEntries.slice(-12).map(e => `- ${e.date} (${e.hours}h · ${e.category}): ${e.output}`).join('\n') : '- None logged yet');
-            try { await navigator.clipboard.writeText(reportTxt); copyWeeklyBtn.textContent = 'Copied ✓'; } catch {}
+            try {
+              await navigator.clipboard.writeText(reportTxt);
+              copyWeeklyBtn.textContent = 'Copied ✓';
+              setTimeout(() => { copyWeeklyBtn.textContent = 'Weekly Report'; }, 1800);
+            } catch {}
           };
         }
 
         // Meetings CRUD
-        host.querySelectorAll('[data-mtg-toggle]').forEach(cb => {
-          cb.onchange = () => { planner.meetings[Number(cb.dataset.mtgToggle)].done = cb.checked; persistPlanner(planner); };
+        host.querySelectorAll('[data-mtg-toggle]').forEach(btn => {
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.mtgToggle);
+            planner.meetings[idx].done = !planner.meetings[idx].done;
+            persistPlanner(planner);
+          };
         });
         host.querySelectorAll('[data-mtg-del]').forEach(btn => {
           btn.onclick = () => { planner.meetings.splice(Number(btn.dataset.mtgDel), 1); persistPlanner(planner); };
@@ -2205,7 +2322,7 @@
               time: String(fd.get('time') || '').trim(),
               title: String(fd.get('title') || '').trim(),
               participant: '',
-              location: String(fd.get('location') || 'Video').trim(),
+              location: '',
               done: false
             });
             persistPlanner(planner);

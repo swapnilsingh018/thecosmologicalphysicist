@@ -626,7 +626,7 @@ def _execute_single_telegram_command(ops_dir: pathlib.Path, raw_text: str) -> tu
                     "id": f"s-{int(dt.datetime.now(dt.timezone.utc).timestamp())}",
                     "topic": topic,
                     "progress": pct,
-                    "target": "Self-paced research syllabus",
+                    "target": "Research syllabus",
                 }
             )
         save_scientist_planner(ops_dir, pl)
