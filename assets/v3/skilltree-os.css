@@ -3649,3 +3649,64 @@
   background: #0d0e12;
   border-color: rgba(245, 242, 236, 0.1);
 }
+
+/* Pillar 01 · Aurum — Flagship Minimalist Executive Ring Strip & 7-Day Velocity */
+.st-aurum-rings {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+.st-aurum-ring-card {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 13px 15px;
+  background: #0a0b0e;
+  border: 1px solid rgba(245, 242, 236, 0.085);
+  border-radius: 10px;
+}
+.st-aurum-ring-svg {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+}
+.st-aurum-ring-meta { min-width: 0; flex: 1; }
+.st-aurum-ring-lbl {
+  font-family: var(--st-mono);
+  font-size: 0.66rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #8b857b;
+}
+.st-aurum-ring-val {
+  font-family: var(--st-mono);
+  font-size: 1.18rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: #f5f2ec;
+  line-height: 1.25;
+  margin-top: 2px;
+}
+.st-aurum-ring-sub {
+  font-size: 0.72rem;
+  color: #9a948a;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.st-aurum-7d-grid {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+@media (max-width: 1080px) {
+  .st-aurum-rings { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-aurum-7d-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 620px) {
+  .st-aurum-rings { grid-template-columns: 1fr; }
+}

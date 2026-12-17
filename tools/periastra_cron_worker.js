@@ -80,6 +80,20 @@ export const CRON_ROUTES = {
     workflow: 'weekly-sync.yml',
     ref: 'main',
     inputs: {}
+  },
+  '58 18 * * *': {
+    label: '01 · Aurum Daily 20:00 CET Evening Treasury Pulse',
+    repo: CLOUD_REPO,
+    workflow: 'aurum-treasury-bot.yml',
+    ref: 'main',
+    inputs: { mode: 'daily' }
+  },
+  '58 17 * * 0': {
+    label: '01 · Aurum Sunday 19:00 CET Weekly CFO Cash Statement',
+    repo: CLOUD_REPO,
+    workflow: 'aurum-treasury-bot.yml',
+    ref: 'main',
+    inputs: { mode: 'weekly' }
   }
 };
 
@@ -634,7 +648,9 @@ const WORKFLOW_ALIASES = {
   site_rd: '23 15 * * *',
   vanguard: '58 17 * * *',
   wave3: '13 18 * * *',
-  citations: '29 5 * * 0'
+  citations: '29 5 * * 0',
+  aurum_daily: '58 18 * * *',
+  aurum_weekly: '58 17 * * 0'
 };
 
 const FINANCE_KEYBOARD = {

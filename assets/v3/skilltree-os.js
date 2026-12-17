@@ -3086,6 +3086,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button type="button" class="st-eph-ghost" data-atlas-run="morning">Run 07:00 Morning Brief</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="vanguard">Run 19:00 Vanguard</button>
+              <button type="button" class="st-eph-ghost" data-atlas-run="aurum_daily">Run 20:00 Aurum Pulse</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="weekly">Run Weekly Report</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="wave1">Run Wave 1 Radar</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="wave2">Run Wave 2 Radar</button>
@@ -4850,72 +4851,141 @@
         const effMtdRealized = Number(dp.mtd_usd || bk.bucket_1_confirmed_cash_usd || 0) + localMtdIn;
         const effMtdExp = Number(dp.expenses_mtd_usd || 0) + localMtdExp;
         const effConfirmedCash = Number(bk.bucket_1_confirmed_cash_usd ?? s.dec_confirmed_usd ?? 0) + localAllIn;
+        const eff90dBase = Math.max(Number(bk.forecast_90d_base_usd ?? s.forecast_90d_base_usd ?? 0), qtrDyn);
+        const effConfirmedEur = Math.round(effConfirmedCash * 0.92);
+        const liveForfPct = Math.min(100, Math.round((effConfirmedEur / 85000) * 1000) / 10);
+        const liveTaxVaultEur = Math.max(Number(dp.italy_tax_vault_eur || 0), Math.round(effConfirmedEur * 0.22));
+        const ringSvg = (pct, color) => {
+          const r = 17;
+          const circ = 2 * Math.PI * r;
+          const clamped = Math.max(4, Math.min(100, Number(pct || 0)));
+          const offset = circ * (1 - clamped / 100);
+          return `<svg class="st-aurum-ring-svg" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${r}" fill="none" stroke="rgba(245,242,236,0.09)" stroke-width="3.2"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="${color}" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"/></svg>`;
+        };
+        const last7DaysFin = Array.from({ length: 7 }, (_, i) => {
+          const iso = localDateIso(i - 6);
+          const lbl = new Date(iso + 'T12:00:00Z').toLocaleDateString('en-US', { weekday: 'short' });
+          const inc = liveLedger.entries.filter(e => e.date === iso && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+          const exp = liveLedger.entries.filter(e => e.date === iso && e.kind === 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+          return { iso, lbl, inc, exp };
+        });
+        const maxDayFin = Math.max(100, ...last7DaysFin.map(d => Math.max(d.inc, d.exp)));
+        const cash7dSvg = `
+          <svg viewBox="0 0 360 112" style="width:100%;height:112px;display:block" aria-label="7-Day Cash Velocity">
+            ${last7DaysFin.map((d, i) => {
+              const x = 12 + i * 50;
+              const hIn = Math.max(d.inc > 0 ? 6 : 2, Math.round((d.inc / maxDayFin) * 72));
+              const hEx = d.exp > 0 ? Math.max(4, Math.round((d.exp / maxDayFin) * 72)) : 0;
+              return `
+                <rect x="${x}" y="${86 - hIn}" width="24" height="${hIn}" rx="3" fill="${d.inc > 0 ? '#54ba91' : 'rgba(245,242,236,0.08)'}"></rect>
+                ${hEx > 0 ? `<rect x="${x + 26}" y="${86 - hEx}" width="8" height="${hEx}" rx="2" fill="#e06d5b"></rect>` : ''}
+                ${d.inc > 0 ? `<text x="${x + 12}" y="${81 - hIn}" text-anchor="middle" fill="#f5f2ec" font-family="JetBrains Mono,monospace" font-size="8.5">$${Math.round(d.inc)}</text>` : ''}
+                <text x="${x + 14}" y="102" text-anchor="middle" fill="#8b857b" font-family="JetBrains Mono,monospace" font-size="9">${esc(d.lbl)}</text>
+              `;
+            }).join('')}
+          </svg>
+        `;
         container.innerHTML = `
           ${pillarBannerHtml('finance', `${fmtUsd(effConfirmedCash || cashUsd)} realized`)}
-          <div class="st-rev-strip" style="margin-bottom:10px">
-            <div class="st-kpi"><span class="st-kpi-lbl">Today's Delta</span><div class="st-kpi-val" style="color:#54ba91" data-fin-today-delta>+${fmtUsd(effTodayDelta)}</div><div class="st-kpi-sub">Live /paid · /task · os.html</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">7-Day Velocity</span><div class="st-kpi-val">${fmtUsd(eff7dVel)}</div><div class="st-kpi-sub">Rolling 7-day realized receipts</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">MTD Realized</span><div class="st-kpi-val" style="color:#ebb568">${fmtUsd(effMtdRealized)}</div><div class="st-kpi-sub">Expenses MTD: ${fmtUsd(effMtdExp)}</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">Blended Task Rate</span><div class="st-kpi-val" data-tier-blended>${fmtUsd(blendedRate)}</div><div class="st-kpi-sub" data-tier-weekly>${fmtUsd(weeklyDyn)}/wk · 90d ~${fmtUsd(qtrDyn)}</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">Italy Tax Reserve</span><div class="st-kpi-val">${fmtEur(dp.italy_tax_vault_eur || 0)}</div><div class="st-kpi-sub">INPS + 5% Forfettario vault</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">Realized Hourly</span><div class="st-kpi-val">${dp.realized_hourly_usd ? '$' + Number(dp.realized_hourly_usd).toFixed(0) + '/h' : '—'}</div><div class="st-kpi-sub">Confirmed cash / logged hrs</div></div>
+
+          <div class="st-aurum-rings">
+            <div class="st-aurum-ring-card">
+              ${ringSvg(weeklyDyn > 0 ? (eff7dVel / weeklyDyn) * 100 : 12, '#54ba91')}
+              <div class="st-aurum-ring-meta">
+                <div class="st-aurum-ring-lbl">Today &amp; 7-Day Cash</div>
+                <div class="st-aurum-ring-val" style="color:#54ba91" data-fin-today-delta>+${fmtUsd(effTodayDelta)}</div>
+                <div class="st-aurum-ring-sub">7d ${fmtUsd(eff7dVel)} · MTD ${fmtUsd(effMtdRealized)}</div>
+              </div>
+            </div>
+            <div class="st-aurum-ring-card">
+              ${ringSvg(liveForfPct, '#ebb568')}
+              <div class="st-aurum-ring-meta">
+                <div class="st-aurum-ring-lbl">Forfettario €85k Cap</div>
+                <div class="st-aurum-ring-val">${fmtEur(effConfirmedEur)}</div>
+                <div class="st-aurum-ring-sub">${liveForfPct}% confirmed · ${s.forfettario_cap_pct || 0}% Yr1 proj</div>
+              </div>
+            </div>
+            <div class="st-aurum-ring-card">
+              ${ringSvg(effMtdRealized > 0 ? Math.min(100, (liveTaxVaultEur / Math.max(1, effConfirmedEur)) * 100 * 3) : 22, '#ebb568')}
+              <div class="st-aurum-ring-meta">
+                <div class="st-aurum-ring-lbl">Italy Tax Vault (22%)</div>
+                <div class="st-aurum-ring-val">${fmtEur(liveTaxVaultEur)}</div>
+                <div class="st-aurum-ring-sub">INPS + 5% reserve · Exp ${fmtUsd(effMtdExp)}</div>
+              </div>
+            </div>
+            <div class="st-aurum-ring-card">
+              ${ringSvg(Math.min(100, (blendedRate / Math.max(1, tierCfg.hard)) * 100), '#54ba91')}
+              <div class="st-aurum-ring-meta">
+                <div class="st-aurum-ring-lbl">Dynamic Run-Rate</div>
+                <div class="st-aurum-ring-val" data-tier-blended>${fmtUsd(blendedRate)}</div>
+                <div class="st-aurum-ring-sub" data-tier-weekly>${fmtUsd(weeklyDyn)}/wk · 90d ~${fmtUsd(eff90dBase)}</div>
+              </div>
+            </div>
           </div>
 
-          <div class="st-rev-strip">
-            <div class="st-kpi"><span class="st-kpi-lbl">1. Confirmed Cash</span><div class="st-kpi-val" style="color:#54ba91">${fmtUsd(effConfirmedCash)}</div><div class="st-kpi-sub">Top source: ${bk.single_platform_concentration_pct || 0}% concentration</div></div>
+          <div class="st-rev-strip" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px">
+            <div class="st-kpi"><span class="st-kpi-lbl">1. Confirmed Cash</span><div class="st-kpi-val" style="color:#54ba91">${fmtUsd(effConfirmedCash)}</div><div class="st-kpi-sub">${bk.single_platform_concentration_pct || 0}% top source · ${dp.realized_hourly_usd ? '$' + Number(dp.realized_hourly_usd).toFixed(0) + '/h' : 'live'}</div></div>
             <div class="st-kpi"><span class="st-kpi-lbl">2. Signed Backlog</span><div class="st-kpi-val">${fmtUsd(bk.bucket_2_signed_backlog_usd ?? s.signed_backlog_usd)}</div><div class="st-kpi-sub">Contracted milestones remaining</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">3. 90-Day Base Cash</span><div class="st-kpi-val" style="color:#ebb568">${fmtUsd(bk.forecast_90d_base_usd ?? s.forecast_90d_base_usd)}</div><div class="st-kpi-sub">Bear ${fmtUsd(bk.forecast_90d_bear_usd)} .. Bull ${fmtUsd(bk.forecast_90d_bull_usd)}</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">4. Sent Outbound Funnel</span><div class="st-kpi-val">${fmtUsd(bk.bucket_4_empirical_outbound_funnel_usd || 0)}</div><div class="st-kpi-sub">${bk.empirical_sent_count || 0} sent · unsent = $0</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">Realistic Year-1 Net</span><div class="st-kpi-val">${fmtEur(s.yr1_net_eur)}</div><div class="st-kpi-sub">${fmtUsd(s.yr1_gross_usd)} gross · ${bk.platform_duty_cycle_pct || 65}% duty cycle</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">5-Yr Conservative P50</span><div class="st-kpi-val">${fmtUsd(s.five_yr_cum_net_p50_usd)}</div><div class="st-kpi-sub">P10 ${fmtUsd(s.five_yr_cum_net_p10_usd)} .. P90 ${fmtUsd(s.five_yr_cum_net_p90_usd)}</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">3. Sent Outbound Funnel</span><div class="st-kpi-val">${fmtUsd(bk.bucket_4_empirical_outbound_funnel_usd || 0)}</div><div class="st-kpi-sub">${bk.empirical_sent_count || 0} sent · unsent = $0</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">4. Year-1 Net / 5-Yr P50</span><div class="st-kpi-val" style="color:#ebb568">${fmtEur(s.yr1_net_eur)}</div><div class="st-kpi-sub">5-Yr P50 ${fmtUsd(s.five_yr_cum_net_p50_usd)}</div></div>
           </div>
 
-          <section class="st-panel" style="margin-bottom:14px">
-            <div class="st-panel-head">
-              <div>
-                <h3 class="st-panel-title">Dynamic Task Tier-Mix Forecaster &amp; Italy Forfettario Guard (${s.forfettario_cap_pct || 0}% of €85,000)</h3>
-                <span class="st-panel-meta">Log daily payouts, Easy ($${tierCfg.easy}) / Medium ($${tierCfg.med}) / Hard ($${tierCfg.hard}) tasks &amp; expenses live</span>
+          <div class="st-aurum-7d-grid">
+            <section class="st-panel">
+              <div class="st-panel-head">
+                <div>
+                  <h3 class="st-panel-title">Dynamic Task Tier-Mix Forecaster</h3>
+                  <span class="st-panel-meta">Easy ($${tierCfg.easy}) / Medium ($${tierCfg.med}) / Hard ($${tierCfg.hard}) · Syncs live to cloud &amp; 20:00 Aurum pulse</span>
+                </div>
+                <div style="display:flex;gap:7px;flex-wrap:wrap">
+                  <button type="button" class="st-eph-ghost" data-fin-quick-pay>+ Log Payout</button>
+                  <button type="button" class="st-eph-ghost" data-fin-quick-task>+ Log Task Tier</button>
+                  <button type="button" class="st-eph-ghost" data-fin-quick-exp>+ Log Expense</button>
+                  ${liveApi ? '<button type="button" class="st-sm-btn is-primary" data-fin-sync>Sync From Gmail</button>' : ''}
+                  ${liveApi ? '<button type="button" class="st-sm-btn" data-fin-add-proj>+ Add Project</button>' : ''}
+                  ${liveApi ? '<button type="button" class="st-sm-btn" data-fin-cfo>CFO Review</button>' : ''}
+                </div>
               </div>
-              <div style="display:flex;gap:7px;flex-wrap:wrap">
-                <button type="button" class="st-eph-ghost" data-fin-quick-pay>+ Log Payout</button>
-                <button type="button" class="st-eph-ghost" data-fin-quick-task>+ Log Task Tier</button>
-                <button type="button" class="st-eph-ghost" data-fin-quick-exp>+ Log Expense</button>
-                ${liveApi ? '<button type="button" class="st-sm-btn is-primary" data-fin-sync>Sync From Gmail</button>' : ''}
-                ${liveApi ? '<button type="button" class="st-sm-btn" data-fin-add-proj>+ Add Project</button>' : ''}
-                ${liveApi ? '<button type="button" class="st-sm-btn" data-fin-cfo>CFO Review</button>' : ''}
+              <div class="st-tier-box">
+                <div class="st-tier-cell">
+                  <span>Tasks / Week</span>
+                  <strong data-tm-tpw-lbl>${tierCfg.tpw}</strong>
+                  <input type="range" min="0.5" max="6" step="0.5" value="${tierCfg.tpw}" data-tm="tpw" style="accent-color:#ebb568">
+                </div>
+                <div class="st-tier-cell">
+                  <span>Medium Share ($${tierCfg.med})</span>
+                  <strong data-tm-med-lbl>${tierCfg.wMed}%</strong>
+                  <input type="range" min="0" max="80" step="5" value="${tierCfg.wMed}" data-tm="wMed" style="accent-color:#ebb568">
+                </div>
+                <div class="st-tier-cell">
+                  <span>Hard Share ($${tierCfg.hard})</span>
+                  <strong data-tm-hard-lbl>${tierCfg.wHard}%</strong>
+                  <input type="range" min="0" max="70" step="5" value="${tierCfg.wHard}" data-tm="wHard" style="accent-color:#ebb568">
+                </div>
+                <div class="st-tier-cell">
+                  <span>Easy Share ($${tierCfg.easy})</span>
+                  <strong data-tm-easy-lbl>${wEasy}%</strong>
+                  <span style="color:#54ba91" data-tm-out>Blended: ${fmtUsd(blendedRate)} · ${fmtUsd(weeklyDyn)}/wk</span>
+                </div>
               </div>
-            </div>
-            <div class="st-gauge" style="margin-bottom:12px"><div class="st-gauge-fill" style="width:${Math.min(100, s.forfettario_cap_pct || 0)}%"></div></div>
-            <div class="st-tier-box">
-              <div class="st-tier-cell">
-                <span>Tasks / Week</span>
-                <strong data-tm-tpw-lbl>${tierCfg.tpw}</strong>
-                <input type="range" min="0.5" max="6" step="0.5" value="${tierCfg.tpw}" data-tm="tpw" style="accent-color:#ebb568">
+              ${liveApi ? `
+                <div class="st-fin-sliders" style="margin-top:10px">
+                  <label class="st-fin-sl"><span>Evaluations / Wk: <strong data-lbl-tpw>${cfg.micro1_tasks_per_week || 2}</strong></span><input type="range" min="0" max="5" step="0.5" value="${cfg.micro1_tasks_per_week || 2}" data-sl="micro1_tasks_per_week"></label>
+                  <label class="st-fin-sl"><span>Weekly Billable Hrs: <strong data-lbl-hrs>${cfg.weekly_hours || 18}h</strong></span><input type="range" min="8" max="40" step="1" value="${cfg.weekly_hours || 18}" data-sl="weekly_hours"></label>
+                  <label class="st-fin-sl"><span>Skill &amp; Proof Growth: <strong data-lbl-sk>${Number(cfg.skill_growth_mult || 1.15).toFixed(2)}x</strong></span><input type="range" min="0.7" max="1.8" step="0.05" value="${cfg.skill_growth_mult || 1.15}" data-sl="skill_growth_mult"></label>
+                  <label class="st-fin-sl"><span>Reply-to-Close Rate: <strong data-lbl-cr>${Math.round((cfg.reply_conv_rate || 0.28) * 100)}%</strong></span><input type="range" min="0.10" max="0.55" step="0.02" value="${cfg.reply_conv_rate || 0.28}" data-sl="reply_conv_rate"></label>
+                  <label class="st-fin-sl"><span>Discount Rate (WACC): <strong data-lbl-wa>${Math.round((cfg.wacc_discount_rate || 0.10) * 100)}%</strong></span><input type="range" min="0.06" max="0.18" step="0.01" value="${cfg.wacc_discount_rate || 0.10}" data-sl="wacc_discount_rate"></label>
+                </div>
+              ` : ''}
+            </section>
+            <section class="st-panel">
+              <div class="st-panel-head">
+                <h3 class="st-panel-title">7-Day Live Cash Velocity</h3>
+                <span class="st-panel-meta">${liveLedger.entries.length} cloud entries · <span style="color:#54ba91">■ In</span> <span style="color:#e06d5b">■ Exp</span></span>
               </div>
-              <div class="st-tier-cell">
-                <span>Medium Share ($${tierCfg.med})</span>
-                <strong data-tm-med-lbl>${tierCfg.wMed}%</strong>
-                <input type="range" min="0" max="80" step="5" value="${tierCfg.wMed}" data-tm="wMed" style="accent-color:#ebb568">
-              </div>
-              <div class="st-tier-cell">
-                <span>Hard Share ($${tierCfg.hard})</span>
-                <strong data-tm-hard-lbl>${tierCfg.wHard}%</strong>
-                <input type="range" min="0" max="70" step="5" value="${tierCfg.wHard}" data-tm="wHard" style="accent-color:#ebb568">
-              </div>
-              <div class="st-tier-cell">
-                <span>Easy Share ($${tierCfg.easy})</span>
-                <strong data-tm-easy-lbl>${wEasy}%</strong>
-                <span style="color:#54ba91" data-tm-out>Blended: ${fmtUsd(blendedRate)} · ${fmtUsd(weeklyDyn)}/wk</span>
-              </div>
-            </div>
-            <div class="st-fin-sliders">
-              <label class="st-fin-sl"><span>Evaluations / Wk: <strong data-lbl-tpw>${cfg.micro1_tasks_per_week || 2}</strong></span><input type="range" min="0" max="5" step="0.5" value="${cfg.micro1_tasks_per_week || 2}" data-sl="micro1_tasks_per_week" ${liveApi ? '' : 'disabled'}></label>
-              <label class="st-fin-sl"><span>Weekly Billable Hrs: <strong data-lbl-hrs>${cfg.weekly_hours || 18}h</strong></span><input type="range" min="8" max="40" step="1" value="${cfg.weekly_hours || 18}" data-sl="weekly_hours" ${liveApi ? '' : 'disabled'}></label>
-              <label class="st-fin-sl"><span>Skill &amp; Proof Growth: <strong data-lbl-sk>${Number(cfg.skill_growth_mult || 1.15).toFixed(2)}x</strong></span><input type="range" min="0.7" max="1.8" step="0.05" value="${cfg.skill_growth_mult || 1.15}" data-sl="skill_growth_mult" ${liveApi ? '' : 'disabled'}></label>
-              <label class="st-fin-sl"><span>Reply-to-Close Rate: <strong data-lbl-cr>${Math.round((cfg.reply_conv_rate || 0.28) * 100)}%</strong></span><input type="range" min="0.10" max="0.55" step="0.02" value="${cfg.reply_conv_rate || 0.28}" data-sl="reply_conv_rate" ${liveApi ? '' : 'disabled'}></label>
-              <label class="st-fin-sl"><span>Discount Rate (WACC): <strong data-lbl-wa>${Math.round((cfg.wacc_discount_rate || 0.10) * 100)}%</strong></span><input type="range" min="0.06" max="0.18" step="0.01" value="${cfg.wacc_discount_rate || 0.10}" data-sl="wacc_discount_rate" ${liveApi ? '' : 'disabled'}></label>
-            </div>
-          </section>
+              ${cash7dSvg}
+            </section>
+          </div>
 
           <div class="st-fin-charts">
             <section class="st-panel">

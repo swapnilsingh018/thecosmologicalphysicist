@@ -282,6 +282,10 @@ console.log('TEST_CRON_WORKER_PASS: all 6 real-time webhook, website-sync, renew
   assert.equal(matchesCron('58 5 * * *', new Date('2026-12-22T05:58:00Z')), true);
   // Daily 17:58 UTC (18:58 CET) -> 19:00 Vanguard Report
   assert.equal(matchesCron('58 17 * * *', new Date('2026-12-22T17:58:00Z')), true);
+  // Daily 18:58 UTC (19:58 CET) -> 20:00 Aurum Evening Treasury Pulse
+  assert.equal(matchesCron('58 18 * * *', new Date('2026-12-22T18:58:00Z')), true);
+  // Sunday 17:58 UTC (18:58 CET) -> Aurum Weekly CFO Statement
+  assert.equal(matchesCron('58 17 * * 0', new Date('2026-12-20T17:58:00Z')), true);
   // Sunday 05:29 UTC -> Weekly Sync
   assert.equal(matchesCron('29 5 * * 0', new Date('2026-12-20T05:29:00Z')), true);
   // Verify scheduled() dispatches exactly 1 workflow on 05:58 UTC and 0 on 05:59 UTC
