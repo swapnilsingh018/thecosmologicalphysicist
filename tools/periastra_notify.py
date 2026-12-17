@@ -169,28 +169,9 @@ PILLAR_BOTS: list[dict[str, str]] = [
 ]
 
 DEFAULT_SCIENTIST_PLANNER: dict[str, Any] = {
-    "meetings": [
-        {
-            "id": "m-1",
-            "date": "",
-            "time": "15:00",
-            "title": "Technical scoping call",
-            "participant": "External engineering lead",
-            "location": "Video",
-            "done": False,
-        }
-    ],
-    "time_blocks": [
-        {"id": "b-1", "start": "08:30", "end": "11:00", "task": "Deep theoretical derivation & PDE verification", "category": "Research", "done": False},
-        {"id": "b-2", "start": "11:15", "end": "13:00", "task": "Numerical solver implementation & benchmark tests", "category": "Laboratory", "done": False},
-        {"id": "b-3", "start": "14:30", "end": "16:30", "task": "Client deliverables & technical evaluations", "category": "Execution", "done": False},
-        {"id": "b-4", "start": "17:00", "end": "18:30", "task": "Literature study & manuscript revision", "category": "Study", "done": False},
-    ],
-    "study_tracks": [
-        {"id": "s-1", "topic": "Cosmological Perturbation Theory & Effective Field Theory", "progress": 72, "target": "Weekly problem sets & derivation notes"},
-        {"id": "s-2", "topic": "Discrete Adjoints & Conjugate Heat Transfer FVM", "progress": 84, "target": "3D sensitivity verification"},
-        {"id": "s-3", "topic": "Conformal Uncertainty & Physics-Guided RLVR", "progress": 68, "target": "Anti-gaming verifier benchmarks"},
-    ],
+    "meetings": [],
+    "time_blocks": [],
+    "study_tracks": [],
     "notes": "",
 }
 

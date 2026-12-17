@@ -1583,6 +1583,20 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             self.assertEqual(c_w, 200)
             self.assertIn("Weekly Executive Report", r_w["result"]["markdown"])
 
+            # 9. Clean template bulk-import workflow
+            imp = sb.import_schedule_template(
+                ops_dir,
+                {
+                    "weekly_timetable": {"Mon": [{"start": "09:30", "end": "11:30", "title": "Cosmology Lecture", "location": "Polo Scientifico", "category": "Campus"}]},
+                    "meetings": [{"date": today.isoformat(), "time": "16:00", "title": "Supervisor Sync", "location": "Dept"}],
+                    "time_blocks": [{"start": "13:00", "end": "15:00", "task": "Adjoint derivation", "category": "Research"}],
+                },
+                replace=True,
+            )
+            self.assertEqual(len(imp["weekly_timetable"]["Mon"]), 1)
+            self.assertEqual(len(imp["meetings"]), 1)
+            self.assertEqual(len(imp["time_blocks"]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

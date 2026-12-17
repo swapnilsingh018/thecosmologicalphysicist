@@ -1698,66 +1698,30 @@
       function renderScientistView() {
         const host = q('[data-scientist-root]');
         if (!host) return;
-        const planKey = 'periastra_scientist_planner_v3';
+        const planKey = 'periastra_scientist_planner_v4';
         const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
         const todayIso = new Date().toISOString().slice(0, 10);
         const todayWd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()];
-        const defaultTT = {
-          Mon: [
-            { id: 'tt-mon-1', start: '09:00', end: '11:00', title: 'Deep Theoretical Research & Derivations', location: 'Desk', category: 'Research' },
-            { id: 'tt-mon-2', start: '14:00', end: '16:00', title: 'University Lectures / Seminar Block', location: 'Campus', category: 'Campus' }
-          ],
-          Tue: [
-            { id: 'tt-tue-1', start: '09:00', end: '11:30', title: 'Numerical Solver & Verification Sprint', location: 'Laboratory', category: 'Laboratory' },
-            { id: 'tt-tue-2', start: '15:00', end: '17:00', title: 'Client Deliverables & Technical Evaluations', location: 'Desk', category: 'Execution' }
-          ],
-          Wed: [
-            { id: 'tt-wed-1', start: '09:00', end: '11:00', title: 'Cosmology & Field Theory Study Block', location: 'Campus', category: 'Study' },
-            { id: 'tt-wed-2', start: '14:30', end: '16:30', title: 'Multiphysics R&D & Benchmark Testing', location: 'Laboratory', category: 'Laboratory' }
-          ],
-          Thu: [
-            { id: 'tt-thu-1', start: '09:00', end: '11:30', title: 'Deep Physics Calculation & Manuscript Work', location: 'Desk', category: 'Research' },
-            { id: 'tt-thu-2', start: '15:00', end: '17:00', title: 'Scoping Calls & Strategic Outreach Review', location: 'Video', category: 'Execution' }
-          ],
-          Fri: [
-            { id: 'tt-fri-1', start: '09:00', end: '11:00', title: 'Weekly Solver Audit & Code Verification', location: 'Laboratory', category: 'Laboratory' },
-            { id: 'tt-fri-2', start: '14:00', end: '16:00', title: 'Campus Lab / Study Review', location: 'Campus', category: 'Campus' }
-          ],
-          Sat: [
-            { id: 'tt-sat-1', start: '10:00', end: '12:30', title: 'Uninterrupted Deep Research & Reading', location: 'Desk', category: 'Research' }
-          ],
-          Sun: [
-            { id: 'tt-sun-1', start: '17:00', end: '18:30', title: 'Weekly Executive Review & Next-Week Plan', location: 'Desk', category: 'Review' }
-          ]
-        };
+        const emptyTT = { Mon: [], Tue: [], Wed: [], Thu: [], Fri: [], Sat: [], Sun: [] };
 
-        const defaultPlan = STATE.scientist_planner && (STATE.scientist_planner.time_blocks || STATE.scientist_planner.meetings)
+        const defaultPlan = STATE.scientist_planner && typeof STATE.scientist_planner === 'object'
           ? STATE.scientist_planner
           : {
-              meetings: [
-                { id: 'm-1', date: todayIso, time: '15:00', title: 'Technical scoping call', participant: 'Engineering lead', location: 'Video', done: false }
-              ],
-              time_blocks: [
-                { id: 'b-1', start: '08:30', end: '11:00', task: 'Deep theoretical derivation & PDE verification', category: 'Research', done: false },
-                { id: 'b-2', start: '11:15', end: '13:00', task: 'Numerical solver implementation & benchmark tests', category: 'Laboratory', done: false },
-                { id: 'b-3', start: '14:30', end: '16:30', task: 'Client deliverables & technical evaluations', category: 'Execution', done: false },
-                { id: 'b-4', start: '17:00', end: '18:30', task: 'Literature study & manuscript revision', category: 'Study', done: false }
-              ],
-              study_tracks: [
-                { id: 's-1', topic: 'Cosmological Perturbation Theory & Effective Field Theory', progress: 72, target: 'Weekly problem sets & derivation notes' },
-                { id: 's-2', topic: 'Discrete Adjoints & Conjugate Heat Transfer FVM', progress: 84, target: '3D sensitivity verification' },
-                { id: 's-3', topic: 'Conformal Uncertainty & Physics-Guided RLVR', progress: 68, target: 'Anti-gaming verifier benchmarks' }
-              ],
-              weekly_timetable: defaultTT,
+              meetings: [],
+              time_blocks: [],
+              study_tracks: [],
+              weekly_timetable: emptyTT,
               productivity_log: [],
-              notes: '# Active Derivation & Calculation Notes\n- Cosmology: Redshift-binned H0 covariance diagnostics + Bianchi IX bounce dynamics\n- Multiphysics: 32-Hi HBM4 CHT adjoint topology + 18 K Kapitza thermal resistance\n- Scientific AI: 5-gate Physical IPT invariance bounds & split-conformal error certificates'
+              notes: ''
             };
         const planner = liveApi && STATE.scientist_planner ? JSON.parse(JSON.stringify(STATE.scientist_planner)) : loadLocalStore(planKey, defaultPlan);
         planner.meetings = planner.meetings || [];
         planner.time_blocks = planner.time_blocks || [];
         planner.study_tracks = planner.study_tracks || [];
         planner.productivity_log = planner.productivity_log || [];
-        planner.weekly_timetable = planner.weekly_timetable && Object.keys(planner.weekly_timetable).length ? planner.weekly_timetable : JSON.parse(JSON.stringify(defaultTT));
+        planner.weekly_timetable = planner.weekly_timetable && typeof planner.weekly_timetable === 'object'
+          ? planner.weekly_timetable
+          : JSON.parse(JSON.stringify(emptyTT));
         WEEKDAYS.forEach(d => { if (!Array.isArray(planner.weekly_timetable[d])) planner.weekly_timetable[d] = []; });
 
         const persistPlanner = async (next) => {
@@ -1774,10 +1738,10 @@
           return m ? (Number(m[1]) * 60 + Number(m[2])) : 1499;
         };
 
-        // Compute live Chronological Run-of-Show for Today (Timetable + Meetings + Blocks + Conflict Check)
+        // Compute live Chronological Run-of-Show for Today (Timetable + Meetings + Daily Time-Blocker)
         const runOfShow = [];
         (planner.weekly_timetable[todayWd] || []).forEach(sl => {
-          runOfShow.push({ source: 'timetable', start: sl.start || '09:00', end: sl.end || '', title: sl.title, location: sl.location || 'Campus', category: sl.category || 'Timetable', done: false });
+          runOfShow.push({ source: 'timetable', start: sl.start || '09:00', end: sl.end || '', title: sl.title, location: sl.location || 'Campus / Desk', category: sl.category || 'Timetable', done: false });
         });
         planner.meetings.forEach(m => {
           if (!m.date || m.date === todayIso) {
@@ -1785,7 +1749,7 @@
           }
         });
         planner.time_blocks.forEach(b => {
-          runOfShow.push({ source: 'block', start: b.start || '09:00', end: b.end || '', title: b.task, location: 'Desk', category: b.category || 'Research', done: Boolean(b.done) });
+          runOfShow.push({ source: 'block', start: b.start || '09:00', end: b.end || '', title: b.task, location: 'Desk', category: b.category || 'Focus', done: Boolean(b.done) });
         });
         runOfShow.sort((a, b) => toMin(a.start) - toMin(b.start));
         for (let i = 0; i < runOfShow.length; i++) {
@@ -1822,30 +1786,26 @@
         const oneLinePulse = todayHrs > 0
           ? `Today: ${todayHrs.toFixed(1)}h invested → ${todayOuts} tangible output${todayOuts === 1 ? '' : 's'} shipped · 7-day total: ${weekHrs.toFixed(1)}h (${weekOuts} deliverable${weekOuts === 1 ? '' : 's'} · ${deepPct}% deep focus)`
           : (weekHrs > 0
-              ? `7-day pace: ${weekHrs.toFixed(1)}h invested → ${weekOuts} deliverable${weekOuts === 1 ? '' : 's'} shipped (${deepPct}% deep focus) · Log today's first output below or via Telegram /done`
-              : `07:00 Daily Assistant ready · Log your first work block below or message Telegram "Done 2.5h <output>" to activate your live output-to-time curve.`);
+              ? `7-day pace: ${weekHrs.toFixed(1)}h invested → ${weekOuts} deliverable${weekOuts === 1 ? '' : 's'} shipped (${deepPct}% deep focus)`
+              : `Template ready — feed your weekly timetable & schedule, then log daily hours vs. outputs to activate your live pulse.`);
 
         const weeklyNarrative = weekHrs > 0
-          ? `Over the past 7 days you invested ${weekHrs.toFixed(1)} focused hours and shipped ${weekOuts} concrete deliverable${weekOuts === 1 ? '' : 's'} (${(weekOuts / Math.max(0.5, weekHrs)).toFixed(2)} outputs/hr, ${deepPct}% deep-focus ratio). Today (${todayWd}) holds ${runOfShow.length} scheduled slots across campus, research, and execution.`
-          : `Your weekly executive report builds automatically as you log completed blocks here or reply to your Scientist Telegram bot ("Done 3h verified HBM4 adjoint"). Every Sunday at 19:00 CET it compiles your full time-to-output briefing automatically.`;
+          ? `Over the past 7 days you invested ${weekHrs.toFixed(1)} focused hours and shipped ${weekOuts} concrete deliverable${weekOuts === 1 ? '' : 's'} (${(weekOuts / Math.max(0.5, weekHrs)).toFixed(2)} outputs/hr, ${deepPct}% deep-focus ratio). Today (${todayWd}) holds ${runOfShow.length} scheduled slot${runOfShow.length === 1 ? '' : 's'}.`
+          : `Compelling weekly executive report generates automatically every Sunday at 19:00 CET from your logged work hours and shipped outputs — tracking time invested against concrete deliverables.`;
 
         const sciBot = (STATE.pillar_bots || []).find(b => b.id === 'scientist');
-        const botBadge = sciBot && sciBot.dedicated ? 'Dedicated Bot Active' : 'Master Relay Active · Add TELEGRAM_BOT_SCIENTIST for dedicated chat';
+        const botBadge = sciBot && sciBot.dedicated ? 'Dedicated Scientist Bot Active' : 'Master Relay Active · Ready for TELEGRAM_BOT_SCIENTIST';
 
-        const fmtClock = sec => {
-          const m = Math.floor(sec / 60);
-          const s = sec % 60;
-          return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
-        };
         const doneBlocks = planner.time_blocks.filter(b => b.done).length;
         const pctBlocks = planner.time_blocks.length ? Math.round((doneBlocks / planner.time_blocks.length) * 100) : 0;
         const daySlots = planner.weekly_timetable[selectedTimetableDay] || [];
+        const totalWeeklySlots = WEEKDAYS.reduce((acc, d) => acc + (planner.weekly_timetable[d] || []).length, 0);
 
         host.innerHTML = `
           <div class="st-panel" style="margin-bottom:14px">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap">
               <div style="display:flex;gap:18px;align-items:center;flex:1;min-width:280px">
-                <div class="st-portrait-mat" style="width:92px;flex-shrink:0">
+                <div class="st-portrait-mat" style="width:86px;flex-shrink:0">
                   <img src="assets/portrait-about.webp" alt="Swapnil Kumar Singh">
                 </div>
                 <div style="flex:1;min-width:220px">
@@ -1854,30 +1814,24 @@
                   <div class="st-pulse-strip" data-sci-pulse>${esc(oneLinePulse)}</div>
                 </div>
               </div>
-              <div class="st-timer-box" style="flex-shrink:0">
-                <span class="st-pillar-code">DEEP-WORK FOCUS TIMER</span>
-                <div class="st-timer-clock" data-focus-clock>${fmtClock(focusSecondsLeft)}</div>
-                <div class="st-timer-row">
-                  <button type="button" class="st-sm-btn" data-focus-set="25">25m</button>
-                  <button type="button" class="st-sm-btn" data-focus-set="50">50m</button>
-                  <button type="button" class="st-sm-btn" data-focus-set="90">90m</button>
-                  <button type="button" class="st-sm-btn is-primary" data-focus-toggle>${focusRunning ? 'Pause' : 'Start'}</button>
-                  <button type="button" class="st-sm-btn" data-focus-reset>Reset</button>
-                </div>
+              <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex-shrink:0">
+                <span class="st-ros-tag">07:00 CET Daily Morning Brief</span>
+                <span class="st-ros-tag is-meeting">Sun 19:00 CET Weekly Report</span>
+                <span class="st-panel-meta">${totalWeeklySlots} weekly slots · ${planner.meetings.length} meetings · ${planner.time_blocks.length} daily blocks</span>
               </div>
             </div>
           </div>
 
           <div class="st-tg-assist-bar">
-            <span><strong>Two-Way Telegram Assistant (${esc(botBadge)})</strong> · 07:00 CET Daily Brief · Sun 19:00 Weekly Report</span>
-            <span>Try: <code>/today</code> · <code>/weekly</code> · <code>Mon 10:00-12:00 Class at Polo</code> · <code>Meeting tomorrow 15:00 ...</code> · <code>Done 2.5h ...</code></span>
+            <span><strong>Two-Way Telegram Workflow (${esc(botBadge)})</strong></span>
+            <span>Commands: <code>/today</code> · <code>/weekly</code> · <code>Mon 10:00-12:00 Class at Polo</code> · <code>Meeting tomorrow 15:00 ...</code> · <code>Done 2.5h ...</code></span>
           </div>
 
           <div class="st-exec-grid-2">
             <section class="st-panel">
               <div class="st-panel-head">
                 <h3 class="st-panel-title">Today's 07:00 Run-of-Show (${esc(todayWd)})</h3>
-                <span class="st-panel-meta">${esc(todayIso)} · ${runOfShow.length} merged slots</span>
+                <span class="st-panel-meta">${esc(todayIso)} · ${runOfShow.length} slot${runOfShow.length === 1 ? '' : 's'}</span>
               </div>
               <div class="st-plan-list">
                 ${runOfShow.length ? runOfShow.map(item => `
@@ -1892,7 +1846,7 @@
                     </div>
                     ${item.conflict ? '<span class="st-ros-tag is-conflict">CONFLICT</span>' : ''}
                   </div>
-                `).join('') : '<div class="st-kpi-sub" style="padding:8px 0">Clear day — protect deep research hours.</div>'}
+                `).join('') : '<div class="st-kpi-sub" style="padding:14px 2px">Template ready — awaiting your weekly timetable, meetings, and daily time-blocker slots.</div>'}
               </div>
             </section>
 
@@ -1921,7 +1875,7 @@
               </div>
               <form class="st-inline-form" data-prod-form>
                 <input name="hours" type="number" step="0.5" min="0.5" max="16" value="2.0" style="width:68px" required>
-                <input name="output" type="text" placeholder="Concrete output shipped (e.g. Verified Kerr shadow equations)" style="flex:2;min-width:150px" required>
+                <input name="output" type="text" placeholder="Concrete output shipped today" style="flex:2;min-width:150px" required>
                 <select name="category" style="width:106px">
                   <option value="Research">Research</option>
                   <option value="Laboratory">Laboratory</option>
@@ -1936,7 +1890,7 @@
           <section class="st-panel" style="margin-bottom:16px">
             <div class="st-panel-head">
               <h3 class="st-panel-title">Weekly Recurring Timetable (${esc(selectedTimetableDay)})</h3>
-              <span class="st-panel-meta">Feeds automatically into every morning's 07:00 Telegram briefing</span>
+              <span class="st-panel-meta">Feeds automatically into every morning's 07:00 briefing</span>
             </div>
             <div class="st-day-pills">
               ${WEEKDAYS.map(d => `
@@ -1956,13 +1910,13 @@
                   </div>
                   <button type="button" class="st-sm-btn is-danger" data-tt-del="${idx}" title="Remove slot">✕</button>
                 </div>
-              `).join('') : `<div class="st-kpi-sub" style="padding:8px 0">No recurring timetable slots on ${esc(selectedTimetableDay)}. Add classes, campus visits, or standing blocks below.</div>`}
+              `).join('') : `<div class="st-kpi-sub" style="padding:10px 2px">No recurring slots set for ${esc(selectedTimetableDay)} yet — ready for your weekly timetable.</div>`}
             </div>
             <form class="st-inline-form" data-tt-form>
               <input name="start" type="text" placeholder="10:00" style="width:66px" required>
               <input name="end" type="text" placeholder="12:00" style="width:66px" required>
-              <input name="title" type="text" placeholder="Lecture, lab, college class, or standing research slot" style="flex:2;min-width:160px" required>
-              <input name="location" type="text" placeholder="Location (e.g. Polo Scientifico)" style="flex:1;min-width:120px" required>
+              <input name="title" type="text" placeholder="Class, campus visit, lab, or recurring slot" style="flex:2;min-width:160px" required>
+              <input name="location" type="text" placeholder="Location" style="flex:1;min-width:120px" required>
               <select name="category" style="width:106px">
                 <option value="Campus">Campus</option>
                 <option value="Research">Research</option>
@@ -1993,7 +1947,7 @@
                     </div>
                     <button type="button" class="st-sm-btn is-danger" data-mtg-del="${idx}" title="Remove">✕</button>
                   </div>
-                `).join('') : '<div class="st-kpi-sub" style="padding:8px 0">No meetings scheduled.</div>'}
+                `).join('') : '<div class="st-kpi-sub" style="padding:10px 2px">No meetings scheduled yet — convey any email invite via Telegram or add here.</div>'}
               </div>
               <form class="st-inline-form" data-mtg-form>
                 <input name="date" type="date" value="${esc(todayIso)}" style="width:128px" required>
@@ -2006,29 +1960,29 @@
 
             <section class="st-panel">
               <div class="st-panel-head">
-                <h3 class="st-panel-title">Daily Work &amp; Research Blocks</h3>
+                <h3 class="st-panel-title">Daily Time-Blocker Scheduler</h3>
                 <span class="st-panel-meta">${doneBlocks}/${planner.time_blocks.length} complete (${pctBlocks}%) · Telegram /block</span>
               </div>
               <div class="st-study-bar" style="margin-bottom:10px"><div class="st-study-fill" style="width:${pctBlocks}%"></div></div>
               <div class="st-plan-list">
-                ${planner.time_blocks.map((b, idx) => `
+                ${planner.time_blocks.length ? planner.time_blocks.map((b, idx) => `
                   <div class="st-plan-row ${b.done ? 'is-done' : ''}">
                     <div class="st-plan-left">
                       <input type="checkbox" data-blk-toggle="${idx}" ${b.done ? 'checked' : ''} aria-label="Toggle block">
                       <span class="st-plan-time">${esc(b.start)}–${esc(b.end)}</span>
                       <div style="min-width:0">
                         <div class="st-plan-text">${esc(b.task)}</div>
-                        <div class="st-plan-sub">${esc(b.category || 'Deep Work')}</div>
+                        <div class="st-plan-sub">${esc(b.category || 'Focus')}</div>
                       </div>
                     </div>
                     <button type="button" class="st-sm-btn is-danger" data-blk-del="${idx}" title="Remove">✕</button>
                   </div>
-                `).join('')}
+                `).join('') : '<div class="st-kpi-sub" style="padding:10px 2px">Clean slate — waiting for your daily time-blocker slots.</div>'}
               </div>
               <form class="st-inline-form" data-blk-form>
                 <input name="start" type="text" placeholder="09:00" style="width:66px" required>
                 <input name="end" type="text" placeholder="11:00" style="width:66px" required>
-                <input name="task" type="text" placeholder="Assign work or research task" style="flex:2;min-width:130px" required>
+                <input name="task" type="text" placeholder="Assign work or research block" style="flex:2;min-width:130px" required>
                 <select name="category" style="width:108px">
                   <option value="Research">Research</option>
                   <option value="Laboratory">Laboratory</option>
@@ -2039,89 +1993,7 @@
               </form>
             </section>
           </div>
-
-          <div class="st-exec-grid-2">
-            <section class="st-panel">
-              <div class="st-panel-head">
-                <h3 class="st-panel-title">Study &amp; Research Syllabus</h3>
-                <span class="st-panel-meta">${planner.study_tracks.length} active tracks · Telegram /study</span>
-              </div>
-              <div class="st-plan-list">
-                ${planner.study_tracks.map((s, idx) => `
-                  <div class="st-study-row">
-                    <div class="st-study-top">
-                      <strong>${esc(s.topic)}</strong>
-                      <span class="st-plan-time" data-study-pct="${idx}">${Number(s.progress || 0)}%</span>
-                    </div>
-                    <div class="st-study-bar"><div class="st-study-fill" style="width:${Math.min(100, Math.max(0, Number(s.progress || 0)))}%"></div></div>
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
-                      <input type="range" min="0" max="100" step="2" value="${Number(s.progress || 0)}" data-study-range="${idx}" style="flex:1;accent-color:#ebb568">
-                      <button type="button" class="st-sm-btn is-danger" data-study-del="${idx}">✕</button>
-                    </div>
-                  </div>
-                `).join('')}
-              </div>
-              <form class="st-inline-form" data-study-form>
-                <input name="topic" type="text" placeholder="New study track or textbook chapter" style="flex:2;min-width:160px" required>
-                <input name="progress" type="number" min="0" max="100" value="10" style="width:70px">
-                <button type="submit" class="st-sm-btn is-primary">+ Track</button>
-              </form>
-            </section>
-
-            <section class="st-panel">
-              <div class="st-panel-head">
-                <h3 class="st-panel-title">Private Derivation Scratchpad</h3>
-                <div style="display:flex;gap:8px;align-items:center">
-                  <span class="st-panel-meta" data-sci-saved>Auto-saved</span>
-                  <button type="button" class="st-sm-btn" data-sci-export>Export JSON</button>
-                </div>
-              </div>
-              <textarea class="st-notebook-area" style="min-height:240px" data-sci-notebook>${esc(planner.notes || '')}</textarea>
-            </section>
-          </div>
         `;
-
-        // Deep-work focus timer wiring
-        const clockEl = host.querySelector('[data-focus-clock]');
-        const toggleBtn = host.querySelector('[data-focus-toggle]');
-        host.querySelectorAll('[data-focus-set]').forEach(b => {
-          b.onclick = () => {
-            if (focusTimerId) { clearInterval(focusTimerId); focusTimerId = null; }
-            focusRunning = false;
-            focusSecondsLeft = Number(b.dataset.focusSet) * 60;
-            if (clockEl) clockEl.textContent = fmtClock(focusSecondsLeft);
-            if (toggleBtn) toggleBtn.textContent = 'Start';
-          };
-        });
-        if (toggleBtn) {
-          toggleBtn.onclick = () => {
-            if (focusRunning) {
-              clearInterval(focusTimerId); focusTimerId = null; focusRunning = false;
-              toggleBtn.textContent = 'Start';
-            } else {
-              focusRunning = true; toggleBtn.textContent = 'Pause';
-              focusTimerId = setInterval(() => {
-                focusSecondsLeft = Math.max(0, focusSecondsLeft - 1);
-                const c = root.querySelector('[data-focus-clock]');
-                if (c) c.textContent = fmtClock(focusSecondsLeft);
-                if (focusSecondsLeft === 0) {
-                  clearInterval(focusTimerId); focusTimerId = null; focusRunning = false;
-                  const tb = root.querySelector('[data-focus-toggle]');
-                  if (tb) tb.textContent = 'Start';
-                }
-              }, 1000);
-            }
-          };
-        }
-        const resetBtn = host.querySelector('[data-focus-reset]');
-        if (resetBtn) {
-          resetBtn.onclick = () => {
-            if (focusTimerId) { clearInterval(focusTimerId); focusTimerId = null; }
-            focusRunning = false; focusSecondsLeft = 50 * 60;
-            if (clockEl) clockEl.textContent = fmtClock(focusSecondsLeft);
-            if (toggleBtn) toggleBtn.textContent = 'Start';
-          };
-        }
 
         // Weekly Timetable day switcher & CRUD
         host.querySelectorAll('[data-tt-day]').forEach(btn => {
@@ -2228,59 +2100,6 @@
               done: false
             });
             persistPlanner(planner);
-          };
-        }
-
-        // Study syllabus events
-        host.querySelectorAll('[data-study-range]').forEach(rng => {
-          rng.onchange = () => {
-            planner.study_tracks[Number(rng.dataset.studyRange)].progress = Number(rng.value);
-            persistPlanner(planner);
-          };
-        });
-        host.querySelectorAll('[data-study-del]').forEach(btn => {
-          btn.onclick = () => { planner.study_tracks.splice(Number(btn.dataset.studyDel), 1); persistPlanner(planner); };
-        });
-        const studyForm = host.querySelector('[data-study-form]');
-        if (studyForm) {
-          studyForm.onsubmit = e => {
-            e.preventDefault();
-            const fd = new FormData(studyForm);
-            planner.study_tracks.push({
-              id: 's-' + Date.now(),
-              topic: String(fd.get('topic') || '').trim(),
-              progress: Math.max(0, Math.min(100, Number(fd.get('progress') || 0))),
-              target: 'Active research syllabus'
-            });
-            persistPlanner(planner);
-          };
-        }
-
-        // Scratchpad & export
-        const nb = host.querySelector('[data-sci-notebook]');
-        if (nb) {
-          let nbTimer = null;
-          nb.addEventListener('input', () => {
-            planner.notes = nb.value;
-            saveLocalStore(planKey, planner);
-            const s = host.querySelector('[data-sci-saved]');
-            if (s) s.textContent = 'Saved ' + new Date().toLocaleTimeString();
-            if (liveApi) {
-              clearTimeout(nbTimer);
-              nbTimer = setTimeout(() => {
-                fetch('/api/scientist-planner', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(planner) }).catch(() => {});
-              }, 700);
-            }
-          });
-        }
-        const expBtn = host.querySelector('[data-sci-export]');
-        if (expBtn) {
-          expBtn.onclick = () => {
-            const blob = new Blob([JSON.stringify(planner, null, 2)], { type: 'application/json' });
-            const url = URL.createObjectURL(blob);
-            const a = document.createElement('a');
-            a.href = url; a.download = `scientist-planner-${new Date().toISOString().slice(0, 10)}.json`;
-            a.click(); URL.revokeObjectURL(url);
           };
         }
       }

@@ -55,33 +55,95 @@ WEEKDAY_FULL = {
 }
 
 DEFAULT_WEEKLY_TIMETABLE: dict[str, list[dict[str, Any]]] = {
-    "Mon": [
-        {"id": "tt-mon-1", "start": "09:00", "end": "11:00", "title": "Deep Theoretical Research & Derivations", "location": "Desk", "category": "Research"},
-        {"id": "tt-mon-2", "start": "14:00", "end": "16:00", "title": "University Lectures / Seminar Block", "location": "Campus", "category": "Campus"},
-    ],
-    "Tue": [
-        {"id": "tt-tue-1", "start": "09:00", "end": "11:30", "title": "Numerical Solver & Verification Sprint", "location": "Laboratory", "category": "Laboratory"},
-        {"id": "tt-tue-2", "start": "15:00", "end": "17:00", "title": "Client Deliverables & Technical Evaluations", "location": "Desk", "category": "Execution"},
-    ],
-    "Wed": [
-        {"id": "tt-wed-1", "start": "09:00", "end": "11:00", "title": "Cosmology & Field Theory Study Block", "location": "Campus", "category": "Study"},
-        {"id": "tt-wed-2", "start": "14:30", "end": "16:30", "title": "Multiphysics R&D & Benchmark Testing", "location": "Laboratory", "category": "Laboratory"},
-    ],
-    "Thu": [
-        {"id": "tt-thu-1", "start": "09:00", "end": "11:30", "title": "Deep Physics Calculation & Manuscript Work", "location": "Desk", "category": "Research"},
-        {"id": "tt-thu-2", "start": "15:00", "end": "17:00", "title": "Scoping Calls & Strategic Outreach Review", "location": "Video", "category": "Execution"},
-    ],
-    "Fri": [
-        {"id": "tt-fri-1", "start": "09:00", "end": "11:00", "title": "Weekly Solver Audit & Code Verification", "location": "Laboratory", "category": "Laboratory"},
-        {"id": "tt-fri-2", "start": "14:00", "end": "16:00", "title": "Campus Lab / Study Review", "location": "Campus", "category": "Campus"},
-    ],
-    "Sat": [
-        {"id": "tt-sat-1", "start": "10:00", "end": "12:30", "title": "Uninterrupted Deep Research & Reading", "location": "Desk", "category": "Research"},
-    ],
-    "Sun": [
-        {"id": "tt-sun-1", "start": "17:00", "end": "18:30", "title": "Weekly Executive Review & Next-Week Plan", "location": "Desk", "category": "Review"},
-    ],
+    "Mon": [],
+    "Tue": [],
+    "Wed": [],
+    "Thu": [],
+    "Fri": [],
+    "Sat": [],
+    "Sun": [],
 }
+
+
+def import_schedule_template(
+    ops_dir: pathlib.Path,
+    payload: dict[str, Any],
+    *,
+    replace: bool = True,
+) -> dict[str, Any]:
+    """Bulk-load a structured weekly timetable, meetings, and daily time-blocks into Pillar 00."""
+    cur = load_scientist_state(ops_dir)
+    if replace:
+        tt: dict[str, list[dict[str, Any]]] = {d: [] for d in WEEKDAYS}
+        meetings: list[dict[str, Any]] = []
+        blocks: list[dict[str, Any]] = []
+    else:
+        tt = {d: list(cur["weekly_timetable"].get(d) or []) for d in WEEKDAYS}
+        meetings = list(cur.get("meetings") or [])
+        blocks = list(cur.get("time_blocks") or [])
+
+    if isinstance(payload.get("weekly_timetable"), dict):
+        for raw_day, slots in payload["weekly_timetable"].items():
+            wd = WEEKDAY_FULL.get(str(raw_day).strip().lower())
+            if not wd or not isinstance(slots, list):
+                continue
+            for idx, s in enumerate(slots):
+                if not isinstance(s, dict):
+                    continue
+                tt[wd].append(
+                    {
+                        "id": str(s.get("id") or f"tt-{wd.lower()}-{idx+1}"),
+                        "start": str(s.get("start") or "09:00").strip(),
+                        "end": str(s.get("end") or "").strip(),
+                        "title": str(s.get("title") or "").strip(),
+                        "location": str(s.get("location") or "Campus / Desk").strip(),
+                        "category": str(s.get("category") or "Timetable").strip(),
+                    }
+                )
+            tt[wd].sort(key=lambda x: _time_to_min(x.get("start", "")))
+
+    if isinstance(payload.get("meetings"), list):
+        for idx, m in enumerate(payload["meetings"]):
+            if not isinstance(m, dict):
+                continue
+            meetings.append(
+                {
+                    "id": str(m.get("id") or f"m-imp-{idx+1}"),
+                    "date": str(m.get("date") or _now_cet().date().isoformat()).strip()[:10],
+                    "time": str(m.get("time") or "15:00").strip(),
+                    "title": str(m.get("title") or "Meeting").strip(),
+                    "participant": str(m.get("participant") or "").strip(),
+                    "location": str(m.get("location") or "Video").strip(),
+                    "done": bool(m.get("done")),
+                }
+            )
+
+    if isinstance(payload.get("time_blocks"), list):
+        for idx, b in enumerate(payload["time_blocks"]):
+            if not isinstance(b, dict):
+                continue
+            blocks.append(
+                {
+                    "id": str(b.get("id") or f"b-imp-{idx+1}"),
+                    "start": str(b.get("start") or "09:00").strip(),
+                    "end": str(b.get("end") or "").strip(),
+                    "task": str(b.get("task") or b.get("title") or "").strip(),
+                    "category": str(b.get("category") or "Research").strip(),
+                    "done": bool(b.get("done")),
+                }
+            )
+
+    return save_scientist_state(
+        ops_dir,
+        {
+            "weekly_timetable": tt,
+            "meetings": meetings,
+            "time_blocks": blocks,
+            "study_tracks": cur.get("study_tracks") or [],
+            "productivity_log": cur.get("productivity_log") or [],
+            "notes": cur.get("notes") or "",
+        },
+    )
 
 
 def _now_cet() -> dt.datetime:
@@ -469,15 +531,19 @@ def compile_weekly_executive_report(ops_dir: pathlib.Path, ref_date: dt.date | N
 
     lines.append("")
     lines.append("## Next Week's Timetable Anchor")
+    has_tt = False
     for d in WEEKDAYS:
         slots = tt.get(d) or []
         if slots:
+            has_tt = True
             parts_d = []
             for s in slots[:3]:
                 t_raw = str(s.get("title") or "").strip()
                 t_clean = (t_raw[:48].rsplit(" ", 1)[0] + "…") if len(t_raw) > 50 else t_raw
                 parts_d.append(f"{s.get('start','')} {t_clean} ({s.get('location','')})")
             lines.append(f"- **{d}:** " + " · ".join(parts_d))
+    if not has_tt:
+        lines.append("- Template ready — feed your weekly timetable slots to populate.")
 
     if tracks:
         lines.append("")
@@ -769,14 +835,64 @@ def poll_scientist_bot(ops_dir: pathlib.Path, allow_network: bool = True) -> dic
     return {"ok": True, "mode": "polled", "processed": len(actions), "last_update_id": max_uid, "actions": actions}
 
 
+def register_telegram_command_menu(ops_dir: pathlib.Path, allow_network: bool = True) -> dict[str, Any]:
+    """Register Telegram's native `/` clickable command menu on active Scientist & Master bots."""
+    if not allow_network:
+        return {"ok": False, "mode": "offline"}
+    sci_cmds = [
+        {"command": "today", "description": "07:00 Run-of-Show & Productivity Pulse"},
+        {"command": "weekly", "description": "Weekly Executive Productivity Report"},
+        {"command": "timetable", "description": "Add weekly slot (Mon 10:00-12:00 Class at Polo)"},
+        {"command": "meet", "description": "Schedule meeting or email event (15:00 Call)"},
+        {"command": "done", "description": "Log hours & output (2.5 Derived Kerr shadows)"},
+        {"command": "block", "description": "Add daily deep-work block (09:00-11:00 Research)"},
+        {"command": "study", "description": "Update study syllabus % (Cosmology 85)"},
+        {"command": "help", "description": "Show natural-language & slash commands"},
+    ]
+    master_cmds = sci_cmds[:-1] + [
+        {"command": "cash", "description": "Live daily cash delta & 90-day Treasury pulse"},
+        {"command": "paid", "description": "Log real cash payout (12 Mercor bonus)"},
+        {"command": "task", "description": "Log completed tier task (medium 2)"},
+        {"command": "expense", "description": "Log expense (45 Cloud GPU)"},
+        {"command": "status", "description": "Full Periastra executive scoreboard"},
+        {"command": "help", "description": "Show all Periastra Telegram commands"},
+    ]
+    results: dict[str, Any] = {}
+    for key, cmds in (("TELEGRAM_BOT_SCIENTIST", sci_cmds), ("TELEGRAM_BOT_TOKEN", master_cmds)):
+        tok = periastra_notify._env_or_secret(ops_dir, key)
+        if not tok:
+            continue
+        try:
+            res = periastra_notify._post_json(
+                f"https://api.telegram.org/bot{tok}/setMyCommands",
+                {"commands": cmds},
+            )
+            results[key] = {"ok": bool(res.get("ok")), "count": len(cmds)}
+        except Exception as exc:
+            results[key] = {"ok": False, "error": str(exc)[:140]}
+    return {"ok": bool(results) and all(v.get("ok") for v in results.values()), "bots": results}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Periastra Pillar 00 — The Scientist Daily Executive Assistant.")
     parser.add_argument("--ops-dir", type=pathlib.Path, default=ROOT / "ops")
     parser.add_argument("--mode", choices=["morning", "weekly", "poll", "both"], default="morning")
+    parser.add_argument("--setup-menu", action="store_true", help="Register native Telegram `/` command menu.")
+    parser.add_argument("--import-template", type=pathlib.Path, default=None, help="Bulk-import JSON schedule template.")
     parser.add_argument("--offline", action="store_true", help="Compile briefs without sending Telegram messages.")
     args = parser.parse_args(argv)
 
     out: dict[str, Any] = {"ok": True, "mode": args.mode}
+    if args.import_template:
+        tpl_payload = json.loads(args.import_template.read_text(encoding="utf-8"))
+        saved_tpl = import_schedule_template(args.ops_dir, tpl_payload, replace=True)
+        out["imported"] = {
+            "timetable_days": {d: len(saved_tpl["weekly_timetable"].get(d) or []) for d in WEEKDAYS},
+            "meetings": len(saved_tpl.get("meetings") or []),
+            "time_blocks": len(saved_tpl.get("time_blocks") or []),
+        }
+    if args.setup_menu and not args.offline:
+        out["menu"] = register_telegram_command_menu(args.ops_dir, allow_network=True)
     if args.mode in ("poll", "morning", "weekly", "both"):
         out["poll"] = poll_scientist_bot(args.ops_dir, allow_network=not args.offline)
     if args.mode in ("morning", "both"):
