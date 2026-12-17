@@ -886,100 +886,37 @@
           ['21:30 CET', 'Treasury Close', 'finance']
         ];
 
-        const DIVISIONS = {
-          scientist: {
-            id: 'scientist', code: '00', label: 'The Scientist',
-            metric: 'Schedule · Meetings · Syllabus · Deep Focus',
-            subs: ['Meetings', 'Schedule', 'Syllabus', 'Derivations']
-          },
-          finance: {
-            id: 'finance', code: '01', label: 'Treasury',
-            metric: `$${cashUsd.toLocaleString()} realized · Today +$${Math.round(dpNow.today_delta_usd || 0).toLocaleString()} · $${base90Usd.toLocaleString()} 90d`,
-            subs: ['Ledger', 'Cash Flow', 'Tax Reserve', 'Forecast']
-          },
-          webip: {
-            id: 'webip', code: '02', label: 'Laboratory',
-            metric: '41 float64 tools · 4 engines · Sprint & IP ledger',
-            subs: ['Solvers', 'Kernels', 'Benchmarks', 'Patents']
-          },
-          pipeline: {
-            id: 'pipeline', code: '03', label: 'Mandates',
-            metric: `${opps.length} scored · ${sb.contacts_found_count || 0} direct contacts`,
-            subs: ['Contracts', 'Grants', 'Retainers', 'Advisory']
-          },
-          marketing: {
-            id: 'marketing', code: '04', label: 'Communications',
-            metric: `${qPosts} dispatches staged · Monographs`,
-            subs: ['Dispatches', 'Monographs', 'Citations', 'Press']
-          },
-          brief: {
-            id: 'brief', code: '05', label: 'Client Desk',
-            metric: `${approvals.length} packages staged · Day-4/9 follow-ups`,
-            subs: ['Dossiers', 'Outreach', 'Follow-Ups', 'Pipeline']
-          },
-          map: {
-            id: 'map', code: '06', label: 'Operations',
-            metric: `${activeAgents}/${totalAgents} units · 7 Telegram channels`,
-            subs: ['Cloud Grid', 'Workflows', 'Model Mesh', 'Telemetry']
-          }
-        };
-
-        const LEFT_IDS = ['finance', 'pipeline', 'brief'];
-        const RIGHT_IDS = ['webip', 'marketing', 'map'];
-        const ALL_ORDER = ['scientist', 'finance', 'webip', 'pipeline', 'marketing', 'brief', 'map'];
-
-        const renderCard = id => {
-          const d = DIVISIONS[id];
-          return `
-            <button type="button" class="st-corp-node" data-corp-node="${d.id}">
-              <div class="st-corp-node-top">
-                <span class="st-corp-code">DIVISION ${d.code}</span>
-                <span class="st-corp-arrow">→</span>
-              </div>
-              <div class="st-corp-name">${esc(d.label)}</div>
-              <div class="st-corp-metric">${esc(d.metric)}</div>
-            </button>
-          `;
-        };
-
         host.innerHTML = `
-          <section class="st-corp-shell" aria-label="Periastra Corporate Architecture">
+          <section class="st-corp-shell" aria-label="Periastra Operating Observatory">
             <div class="st-corp-head">
               <div class="st-corp-head-left">
-                <h3>Operating Architecture</h3>
+                <h3>Operating Observatory</h3>
                 <span>7 Divisions · Private Executive Console</span>
               </div>
               <div class="st-corp-nav" data-map-filter-bar>
                 <button type="button" class="st-corp-tab is-active" data-map-filter="all">Overview</button>
-                ${ALL_ORDER.map(id => `<button type="button" class="st-corp-tab" data-map-filter="${id}">${esc(DIVISIONS[id].label)}</button>`).join('')}
+                <button type="button" class="st-corp-tab" data-map-filter="scientist">The Scientist</button>
+                <button type="button" class="st-corp-tab" data-map-filter="finance">Treasury</button>
+                <button type="button" class="st-corp-tab" data-map-filter="webip">Laboratory</button>
+                <button type="button" class="st-corp-tab" data-map-filter="pipeline">Mandates</button>
+                <button type="button" class="st-corp-tab" data-map-filter="marketing">Communications</button>
+                <button type="button" class="st-corp-tab" data-map-filter="brief">Client Desk</button>
+                <button type="button" class="st-corp-tab" data-map-filter="map">Operations</button>
               </div>
             </div>
 
-            <div class="st-corp-stage" data-corp-stage>
-              <svg class="st-corp-svg" data-corp-svg aria-hidden="true"></svg>
-              <div class="st-corp-grid">
-                <div class="st-corp-col st-corp-col--left">
-                  <div class="st-corp-col-lbl">Capital &amp; Commercial</div>
-                  ${LEFT_IDS.map(renderCard).join('')}
-                </div>
-
-                <button type="button" class="st-corp-core" data-corp-node="scientist">
-                  <div class="st-corp-portrait">
-                    <img src="assets/portrait-about.webp" alt="Swapnil Kumar Singh">
-                  </div>
-                  <span class="st-corp-core-code">00 · Principal Core</span>
-                  <div class="st-corp-core-name">The Scientist</div>
-                  <div class="st-corp-core-sub">${esc(STATE.owner || 'Swapnil Kumar Singh')}</div>
-                </button>
-
-                <div class="st-corp-col st-corp-col--right">
-                  <div class="st-corp-col-lbl">Research &amp; Operations</div>
-                  ${RIGHT_IDS.map(renderCard).join('')}
-                </div>
-              </div>
+            <div class="st-map-canvas-wrap" style="background:#07080b">
+              <canvas class="st-map-canvas" data-pillar-map width="1400" height="690" role="img" aria-label="Periastra seven-pillar precision observatory"></canvas>
             </div>
 
-            <div class="st-corp-dock" data-corp-dock></div>
+            <div class="st-corp-dock" data-map-readout>
+              <div class="st-corp-dock-left">
+                <span class="st-corp-dock-title" data-mr-title>00 · The Scientist</span>
+                <span class="st-corp-dock-sep"></span>
+                <span class="st-corp-dock-hint" data-mr-kpi>Meetings · Time-Blocks · Study Syllabus · Deep Focus</span>
+              </div>
+              <button type="button" class="st-corp-enter-btn" data-mr-cta data-open-pillar="scientist">Open The Scientist →</button>
+            </div>
           </section>
 
           <nav class="st-corp-cadence" aria-label="Daily Operating Cadence">
@@ -992,151 +929,640 @@
           </nav>
         `;
 
-        let selectedId = null;
-        let hoverId = null;
+        host.querySelectorAll('[data-open-pillar]').forEach(el => {
+          const go = () => switchTab(el.dataset.openPillar);
+          el.onclick = go;
+        });
 
-        const stageEl = host.querySelector('[data-corp-stage]');
-        const svgEl = host.querySelector('[data-corp-svg]');
-        const dockEl = host.querySelector('[data-corp-dock]');
+        // Executive Precision Obsidian & Brushed Champagne-Gold Observatory
+        const mapCv = host.querySelector('[data-pillar-map]');
+        if (!mapCv) return;
+        if (pillarMapRafId) {
+          cancelAnimationFrame(pillarMapRafId);
+          pillarMapRafId = null;
+        }
 
-        function drawConduits() {
-          if (!stageEl || !svgEl) return;
-          const sr = stageEl.getBoundingClientRect();
-          if (sr.width < 200) return;
-          svgEl.setAttribute('viewBox', `0 0 ${sr.width.toFixed(1)} ${sr.height.toFixed(1)}`);
-          const coreEl = stageEl.querySelector('[data-corp-node="scientist"]');
-          if (!coreEl) return;
-          const cr = coreEl.getBoundingClientRect();
-          const coreLeft = cr.left - sr.left;
-          const coreRight = cr.right - sr.left;
-          const coreCy = cr.top - sr.top + cr.height / 2;
-          const focus = hoverId || selectedId;
-          const offsets = [-54, 0, 54];
-          const paths = [];
+        const W = 1400, H = 690;
+        const cx = W * 0.5, cy = H * 0.505;
+        const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let expandedPillar = null;
+        let hoverNode = null;
+        let mapT = 0;
+        let mouseNX = 0, mouseNY = 0, smoothMX = 0, smoothMY = 0;
 
-          const addBus = (id, side, idx) => {
-            const el = stageEl.querySelector(`[data-corp-node="${id}"]`);
-            if (!el) return;
-            const r = el.getBoundingClientRect();
-            const isLeft = side === 'left';
-            const x0 = isLeft ? (r.right - sr.left) : (r.left - sr.left);
-            const y0 = r.top - sr.top + r.height / 2;
-            const x1 = isLeft ? coreLeft : coreRight;
-            const y1 = coreCy + offsets[idx];
-            const midX = x0 + (x1 - x0) * 0.5;
-            const dy = y1 - y0;
-            const rad = Math.min(10, Math.abs(dy) * 0.45, Math.abs(x1 - x0) * 0.25);
-            let dStr;
-            if (Math.abs(dy) < 2) {
-              dStr = `M ${x0.toFixed(1)} ${y0.toFixed(1)} H ${x1.toFixed(1)}`;
-            } else {
-              const sgnX = x1 > x0 ? 1 : -1;
-              const sgnY = dy > 0 ? 1 : -1;
-              dStr = [
-                `M ${x0.toFixed(1)} ${y0.toFixed(1)}`,
-                `H ${(midX - sgnX * rad).toFixed(1)}`,
-                `Q ${midX.toFixed(1)} ${y0.toFixed(1)} ${midX.toFixed(1)} ${(y0 + sgnY * rad).toFixed(1)}`,
-                `V ${(y1 - sgnY * rad).toFixed(1)}`,
-                `Q ${midX.toFixed(1)} ${y1.toFixed(1)} ${(midX + sgnX * rad).toFixed(1)} ${y1.toFixed(1)}`,
-                `H ${x1.toFixed(1)}`
-              ].join(' ');
-            }
-            const active = focus === id || focus === 'scientist';
-            const stroke = active ? '#d6b26e' : (focus ? 'rgba(255,255,255,0.06)' : 'rgba(255,255,255,0.14)');
-            const width = active ? '1.5' : '1';
-            const pinFill = active ? '#d6b26e' : (focus ? 'rgba(255,255,255,0.12)' : 'rgba(255,255,255,0.28)');
-            paths.push(`<path d="${dStr}" fill="none" stroke="${stroke}" stroke-width="${width}" stroke-linecap="round"/>`);
-            paths.push(`<circle cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="2.5" fill="${pinFill}"/>`);
-            paths.push(`<circle cx="${x1.toFixed(1)}" cy="${y1.toFixed(1)}" r="2.5" fill="${pinFill}"/>`);
+        const cubicPt = (p0, p1, p2, p3, u) => {
+          const m = 1 - u;
+          return {
+            x: m * m * m * p0.x + 3 * m * m * u * p1.x + 3 * m * u * u * p2.x + u * u * u * p3.x,
+            y: m * m * m * p0.y + 3 * m * m * u * p1.y + 3 * m * u * u * p2.y + u * u * u * p3.y
           };
+        };
+        const makeCurve = (a, b, bend = 0.14) => {
+          const dx = b.x - a.x, dy = b.y - a.y;
+          const nx = -dy * bend, ny = dx * bend;
+          return {
+            p0: { x: a.x, y: a.y },
+            p1: { x: a.x + dx * 0.34 + nx * 0.65, y: a.y + dy * 0.34 + ny * 0.65 },
+            p2: { x: a.x + dx * 0.66 - nx * 0.32, y: a.y + dy * 0.66 - ny * 0.32 },
+            p3: { x: b.x, y: b.y }
+          };
+        };
+        const drawRoundRect = (ctx, x, y, w, h, r) => {
+          ctx.beginPath();
+          ctx.moveTo(x + r, y);
+          ctx.lineTo(x + w - r, y);
+          ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+          ctx.lineTo(x + w, y + h - r);
+          ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+          ctx.lineTo(x + r, y + h);
+          ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+          ctx.lineTo(x, y + r);
+          ctx.quadraticCurveTo(x, y, x + r, y);
+          ctx.closePath();
+        };
 
-          LEFT_IDS.forEach((id, i) => addBus(id, 'left', i));
-          RIGHT_IDS.forEach((id, i) => addBus(id, 'right', i));
-          svgEl.innerHTML = paths.join('');
-        }
+        const portraitImg = new Image();
+        let portraitReady = false;
+        portraitImg.onload = () => { portraitReady = true; };
+        portraitImg.src = 'assets/portrait-about.webp';
 
-        function updateSelectionUI() {
-          const focus = selectedId;
-          host.querySelectorAll('[data-map-filter]').forEach(b => {
-            const k = b.dataset.mapFilter;
-            b.classList.toggle('is-active', (!focus && k === 'all') || k === focus);
-          });
-          host.querySelectorAll('[data-corp-node]').forEach(el => {
-            const id = el.dataset.corpNode;
-            el.classList.toggle('is-selected', focus === id);
-            el.classList.toggle('is-dimmed', Boolean(focus && focus !== id && id !== 'scientist'));
-          });
+        const CORE = {
+          id: 'scientist', code: '00', tab: 'scientist', tier: 0, x: cx, y: cy, r: 62,
+          label: 'The Scientist',
+          kpi: 'Meetings · Time-Blocks · Study Syllabus · Deep Focus',
+          cta: 'Open The Scientist →',
+          sats: [
+            ['Meetings', -132, -172],
+            ['Schedule', 132, -172],
+            ['Syllabus', -132, 186],
+            ['Derivations', 132, 186]
+          ],
+          curAlpha: 1, curScale: 1, bloom: 0
+        };
 
-          if (!focus) {
-            dockEl.innerHTML = `
-              <div class="st-corp-dock-left">
-                <span class="st-corp-dock-title">Periastra Executive Console</span>
-                <span class="st-corp-dock-sep"></span>
-                <span class="st-corp-dock-hint">7 Divisions · 41 Float64 Solvers · 24/7 Cloud</span>
-              </div>
-              <button type="button" class="st-corp-enter-btn" data-mr-cta data-open-pillar="scientist">Enter The Scientist →</button>
-            `;
-          } else {
-            const d = DIVISIONS[focus];
-            dockEl.innerHTML = `
-              <div class="st-corp-dock-left">
-                <span class="st-corp-dock-title">${esc(d.code)} · ${esc(d.label)}</span>
-                <span class="st-corp-dock-sep"></span>
-                <div class="st-corp-sublist">
-                  ${d.subs.map(s => `<button type="button" class="st-corp-subchip" data-open-pillar="${d.id}">${esc(s)}</button>`).join('')}
-                </div>
-              </div>
-              <button type="button" class="st-corp-enter-btn" data-mr-cta data-open-pillar="${d.id}">Open ${esc(d.label)} →</button>
-            `;
+        const HUB_SPECS = [
+          {
+            id: 'finance', code: '01', tab: 'finance',
+            label: 'Treasury',
+            kpi: `$${cashUsd.toLocaleString()} realized · Today +$${Math.round(dpNow.today_delta_usd || 0).toLocaleString()} · $${base90Usd.toLocaleString()} 90d base`,
+            cta: 'Open Treasury →',
+            x: cx - 335, y: cy - 172,
+            sats: [
+              ['Ledger', -182, -52],
+              ['Cash Flow', -86, -110],
+              ['Tax Reserve', -182, 42],
+              ['Forecast', 96, -104]
+            ]
+          },
+          {
+            id: 'webip', code: '02', tab: 'webip',
+            label: 'Laboratory',
+            kpi: '41 float64 tools · 4 engines · Sprint board & IP ledger',
+            cta: 'Open Laboratory →',
+            x: cx + 335, y: cy - 172,
+            sats: [
+              ['Solvers', 182, -52],
+              ['Kernels', 86, -110],
+              ['Benchmarks', 182, 42],
+              ['Patents', -96, -104]
+            ]
+          },
+          {
+            id: 'pipeline', code: '03', tab: 'pipeline',
+            label: 'Mandates',
+            kpi: `${opps.length} scored · ${sb.contacts_found_count || 0} direct contacts · 3-wave radar`,
+            cta: 'Open Mandates →',
+            x: cx - 392, y: cy + 2,
+            sats: [
+              ['Contracts', -168, -62],
+              ['Grants', -168, 62],
+              ['Retainers', -72, 112],
+              ['Advisory', -72, -108]
+            ]
+          },
+          {
+            id: 'marketing', code: '04', tab: 'marketing',
+            label: 'Communications',
+            kpi: `${qPosts} dispatches staged · Composer & citation tracker`,
+            cta: 'Open Communications →',
+            x: cx + 392, y: cy + 2,
+            sats: [
+              ['Dispatches', 168, -62],
+              ['Monographs', 168, 62],
+              ['Citations', 72, 112],
+              ['Press', 72, -108]
+            ]
+          },
+          {
+            id: 'brief', code: '05', tab: 'brief',
+            label: 'Client Desk',
+            kpi: `${approvals.length} packages staged · Direct discovery · Day-4/9 follow-ups`,
+            cta: 'Open Client Desk →',
+            x: cx - 335, y: cy + 176,
+            sats: [
+              ['Dossiers', -182, 48],
+              ['Outreach', -86, 108],
+              ['Follow-Ups', 96, 102],
+              ['Pipeline', -182, -46]
+            ]
+          },
+          {
+            id: 'map', code: '06', tab: 'map',
+            label: 'Operations',
+            kpi: `${activeAgents}/${totalAgents} units · 7 Telegram channels · 24/7 cloud`,
+            cta: 'Open Operations →',
+            x: cx + 335, y: cy + 176,
+            sats: [
+              ['Cloud Grid', 182, 48],
+              ['Workflows', 86, 108],
+              ['Model Mesh', -96, 102],
+              ['Telemetry', 182, -46]
+            ]
           }
+        ];
 
-          dockEl.querySelectorAll('[data-open-pillar]').forEach(btn => {
-            btn.onclick = () => switchTab(btn.dataset.openPillar);
+        const nodes = [CORE];
+        const primaryEdges = [];
+        const satEdges = [];
+        const hexArcs = [];
+        const pulses = [];
+        const byId = { scientist: CORE };
+
+        CORE.sats.forEach(([sLabel, dx, dy], sIdx) => {
+          const sat = {
+            id: `scientist_${sIdx}`, tab: 'scientist', tier: 2, parent: 'scientist',
+            tx: cx + dx, ty: cy + dy, x: cx, y: cy, r: 16,
+            label: sLabel, kpi: CORE.kpi, cta: CORE.cta,
+            curScale: 1, bloom: 0
+          };
+          nodes.push(sat);
+          satEdges.push({ from: CORE, to: sat, parent: 'scientist', bend: sIdx % 2 === 0 ? 0.14 : -0.14 });
+        });
+
+        HUB_SPECS.forEach((hs, idx) => {
+          const hub = { ...hs, tier: 1, r: 23, parent: 'scientist', curAlpha: 1, curScale: 1, bloom: 0 };
+          nodes.push(hub);
+          byId[hub.id] = hub;
+          const edCore = {
+            from: CORE, to: hub, pillar: hub.id,
+            curve: makeCurve(CORE, hub, idx % 2 === 0 ? 0.13 : -0.13), curAlpha: 0.72
+          };
+          primaryEdges.push(edCore);
+          pulses.push({ ref: edCore, u: (idx * 0.17) % 1, speed: 0.0032, size: 2.3 });
+          pulses.push({ ref: edCore, u: (idx * 0.17 + 0.5) % 1, speed: 0.0032, size: 1.8 });
+
+          hs.sats.forEach(([sLabel, dx, dy], sIdx) => {
+            const tx = Math.max(92, Math.min(W - 92, hub.x + dx));
+            const ty = Math.max(44, Math.min(H - 40, hub.y + dy));
+            const sat = {
+              id: `${hub.id}_${sIdx}`, tab: hub.tab, tier: 2, parent: hub.id,
+              tx, ty, x: hub.x, y: hub.y, r: 16,
+              label: sLabel, kpi: hub.kpi, cta: hub.cta,
+              curScale: 1, bloom: 0
+            };
+            nodes.push(sat);
+            satEdges.push({ from: hub, to: sat, parent: hub.id, bend: sIdx % 2 === 0 ? 0.15 : -0.15 });
           });
-          drawConduits();
-        }
+        });
 
-        host.querySelectorAll('[data-corp-node]').forEach(el => {
-          const id = el.dataset.corpNode;
-          el.addEventListener('mouseenter', () => { hoverId = id; drawConduits(); });
-          el.addEventListener('mouseleave', () => { hoverId = null; drawConduits(); });
-          el.onclick = () => {
-            if (selectedId === id) {
-              switchTab(id);
-            } else {
-              selectedId = id;
-              updateSelectionUI();
-            }
+        [
+          ['finance', 'webip'],
+          ['webip', 'marketing'],
+          ['marketing', 'map'],
+          ['map', 'brief'],
+          ['brief', 'pipeline'],
+          ['pipeline', 'finance']
+        ].forEach(([aId, bId], i) => {
+          const a = byId[aId], b = byId[bId];
+          if (!a || !b) return;
+          const arc = { a: aId, b: bId, curve: makeCurve(a, b, i % 2 === 0 ? 0.1 : -0.1), curAlpha: 0.14 };
+          hexArcs.push(arc);
+        });
+
+        // Subtle calibrated background dust (very restrained, architectural)
+        const stars = Array.from({ length: 72 }, (_, i) => {
+          const ang = i * 2.3999632;
+          const rad = 110 + Math.pow((i % 47) / 47, 0.78) * 580;
+          return {
+            x: cx + Math.cos(ang) * rad,
+            y: cy + Math.sin(ang) * rad * 0.46,
+            r: 0.65 + (i % 3) * 0.25,
+            a: 0.08 + (i % 4) * 0.04,
+            ph: i * 0.73
           };
         });
+
+        const mrTitle = host.querySelector('[data-mr-title]');
+        const mrKpi = host.querySelector('[data-mr-kpi]');
+        const mrCta = host.querySelector('[data-mr-cta]');
+
+        function updateReadout(node) {
+          const target = node || (expandedPillar ? byId[expandedPillar] : CORE);
+          if (!target) return;
+          if (mrTitle) {
+            mrTitle.textContent = target.tier === 2
+              ? `${(byId[target.parent] || CORE).label} · ${target.label}`
+              : `${target.code} · ${target.label}`;
+          }
+          if (mrKpi) mrKpi.textContent = target.kpi;
+          if (mrCta) {
+            mrCta.textContent = target.cta;
+            mrCta.dataset.openPillar = target.tab;
+            mrCta.onclick = () => switchTab(target.tab);
+          }
+        }
+        updateReadout(CORE);
+
+        function setExpanded(pillarId) {
+          expandedPillar = pillarId === 'all' ? null : pillarId;
+          host.querySelectorAll('[data-map-filter]').forEach(b => {
+            const key = b.dataset.mapFilter;
+            b.classList.toggle('is-active', (!expandedPillar && key === 'all') || key === expandedPillar);
+          });
+          updateReadout(expandedPillar ? byId[expandedPillar] : CORE);
+        }
 
         host.querySelectorAll('[data-map-filter]').forEach(btn => {
           btn.onclick = () => {
             const key = btn.dataset.mapFilter;
-            if (key === 'all') {
-              selectedId = null;
-              updateSelectionUI();
-            } else if (selectedId === key) {
+            if (key !== 'all' && expandedPillar === key) {
               switchTab(key);
             } else {
-              selectedId = key;
-              updateSelectionUI();
+              setExpanded(key);
             }
           };
         });
 
-        host.querySelectorAll('.st-corp-cadence [data-open-pillar]').forEach(el => {
-          el.onclick = () => switchTab(el.dataset.openPillar);
+        function getMouseWorld(evt) {
+          const rect = mapCv.getBoundingClientRect();
+          const x = ((evt.clientX - rect.left) / rect.width) * W;
+          const y = ((evt.clientY - rect.top) / rect.height) * H;
+          mouseNX = (x - cx) / (W * 0.5);
+          mouseNY = (y - cy) / (H * 0.5);
+          return { x, y };
+        }
+
+        function hitTest(pt) {
+          let best = null, bestD = 9999;
+          for (const n of nodes) {
+            if (n.tier === 2 && n.bloom < 0.35) continue;
+            if (n.tier === 2) {
+              if (Math.abs(pt.x - n.x) <= 58 && Math.abs(pt.y - n.y) <= 18) {
+                const d = Math.hypot(pt.x - n.x, pt.y - n.y);
+                if (d < bestD) { best = n; bestD = d; }
+              }
+              continue;
+            }
+            const hitR = n.tier === 0 ? n.r + 14 : n.r + 24;
+            const d = Math.hypot(pt.x - n.x, pt.y - n.y);
+            if (d <= hitR && d < bestD) { best = n; bestD = d; }
+          }
+          return best;
+        }
+
+        mapCv.addEventListener('mousemove', evt => {
+          const best = hitTest(getMouseWorld(evt));
+          if (best !== hoverNode) {
+            hoverNode = best;
+            mapCv.style.cursor = best ? 'pointer' : 'default';
+            updateReadout(best || (expandedPillar ? byId[expandedPillar] : CORE));
+          }
+        });
+        mapCv.addEventListener('mouseleave', () => {
+          hoverNode = null;
+          mouseNX = 0;
+          mouseNY = 0;
+          updateReadout(expandedPillar ? byId[expandedPillar] : CORE);
+        });
+        mapCv.addEventListener('click', evt => {
+          const best = hitTest(getMouseWorld(evt));
+          if (!best) {
+            setExpanded('all');
+            return;
+          }
+          if (best.tier === 2 || expandedPillar === best.id) {
+            switchTab(best.tab);
+          } else {
+            setExpanded(best.id);
+          }
         });
 
-        updateSelectionUI();
-        requestAnimationFrame(drawConduits);
-        if (typeof ResizeObserver !== 'undefined') {
-          const ro = new ResizeObserver(() => drawConduits());
-          ro.observe(stageEl);
-        } else {
-          window.addEventListener('resize', drawConduits, { passive: true });
+        function drawPillarMap() {
+          if (!document.body.contains(mapCv) || activeTab !== 'pillars') {
+            pillarMapRafId = null;
+            return;
+          }
+          if (!reduced) mapT += 0.014;
+          smoothMX += (mouseNX - smoothMX) * 0.05;
+          smoothMY += (mouseNY - smoothMY) * 0.05;
+
+          const dpr = Math.min(window.devicePixelRatio || 1, 2);
+          if (mapCv.width !== W * dpr || mapCv.height !== H * dpr) {
+            mapCv.width = W * dpr;
+            mapCv.height = H * dpr;
+          }
+          const ctx = mapCv.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+          // 1. Matte Architectural Obsidian Field (zero muddy orange fog)
+          const bg = ctx.createRadialGradient(
+            cx + smoothMX * 14, cy + smoothMY * 10, 20,
+            cx, cy, W * 0.56
+          );
+          bg.addColorStop(0, '#16130d');
+          bg.addColorStop(0.28, '#0c0c0f');
+          bg.addColorStop(0.7, '#08090c');
+          bg.addColorStop(1, '#060709');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, W, H);
+
+          // Subtle architectural coordinate dot matrix
+          ctx.fillStyle = 'rgba(255, 255, 255, 0.028)';
+          for (let gx = 40; gx < W; gx += 40) {
+            for (let gy = 36; gy < H; gy += 40) {
+              ctx.fillRect(gx, gy, 1, 1);
+            }
+          }
+
+          // 2. Calibrated Precision Orbital Rings & Horological Degree Ticks
+          [0.25, 0.50, 0.74, 0.92].forEach((f, idx) => {
+            ctx.strokeStyle = idx === 2 ? 'rgba(214, 178, 110, 0.14)' : 'rgba(255, 255, 255, 0.045)';
+            ctx.lineWidth = idx === 2 ? 1.0 : 0.75;
+            ctx.beginPath();
+            ctx.ellipse(cx, cy, W * 0.43 * f, H * 0.44 * f, 0, 0, Math.PI * 2);
+            ctx.stroke();
+          });
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.035)';
+          ctx.lineWidth = 0.75;
+          ctx.beginPath();
+          ctx.moveTo(cx - W * 0.41, cy); ctx.lineTo(cx + W * 0.41, cy);
+          ctx.moveTo(cx, cy - H * 0.42); ctx.lineTo(cx, cy + H * 0.42);
+          ctx.stroke();
+
+          for (let deg = 0; deg < 360; deg += 5) {
+            const a = (deg * Math.PI) / 180;
+            const rx0 = W * 0.43 * 0.92, ry0 = H * 0.44 * 0.92;
+            const len = deg % 45 === 0 ? 9 : (deg % 15 === 0 ? 5 : 2.5);
+            ctx.strokeStyle = deg % 45 === 0 ? 'rgba(214, 178, 110, 0.36)' : 'rgba(255, 255, 255, 0.08)';
+            ctx.lineWidth = deg % 45 === 0 ? 1.1 : 0.65;
+            ctx.beginPath();
+            ctx.moveTo(cx + Math.cos(a) * rx0, cy + Math.sin(a) * ry0);
+            ctx.lineTo(cx + Math.cos(a) * (rx0 + len), cy + Math.sin(a) * (ry0 + len));
+            ctx.stroke();
+          }
+
+          // Subtle calm stars
+          stars.forEach(s => {
+            const tw = s.a * (0.72 + 0.28 * Math.sin(mapT * 0.9 + s.ph));
+            ctx.fillStyle = `rgba(232, 224, 206, ${tw.toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(s.x + smoothMX * 6, s.y + smoothMY * 4, s.r, 0, Math.PI * 2);
+            ctx.fill();
+          });
+
+          const focusId = expandedPillar || (hoverNode ? (hoverNode.tier === 2 ? hoverNode.parent : hoverNode.id) : null);
+          const easeA = reduced ? 1 : 0.14;
+
+          // 3. Outer Hexagonal Architectural Perimeter Hairlines
+          hexArcs.forEach(arc => {
+            const match = !focusId || arc.a === focusId || arc.b === focusId;
+            const tgt = focusId ? (match ? 0.22 : 0.03) : 0.10;
+            arc.curAlpha += (tgt - arc.curAlpha) * easeA;
+            ctx.strokeStyle = `rgba(214, 178, 110, ${arc.curAlpha.toFixed(3)})`;
+            ctx.lineWidth = 0.85;
+            ctx.beginPath();
+            ctx.moveTo(arc.curve.p0.x, arc.curve.p0.y);
+            ctx.bezierCurveTo(arc.curve.p1.x, arc.curve.p1.y, arc.curve.p2.x, arc.curve.p2.y, arc.curve.p3.x, arc.curve.p3.y);
+            ctx.stroke();
+          });
+
+          // 4. Precision Radial Conduits (crisp hairline + soft controlled champagne glow on active)
+          primaryEdges.forEach(ed => {
+            const match = !focusId || ed.pillar === focusId;
+            const tgt = focusId ? (match ? 0.92 : 0.12) : 0.52;
+            ed.curAlpha += (tgt - ed.curAlpha) * easeA;
+
+            if (match && focusId) {
+              ctx.strokeStyle = `rgba(214, 178, 110, ${(ed.curAlpha * 0.14).toFixed(3)})`;
+              ctx.lineWidth = 5.5;
+              ctx.beginPath();
+              ctx.moveTo(ed.curve.p0.x, ed.curve.p0.y);
+              ctx.bezierCurveTo(ed.curve.p1.x, ed.curve.p1.y, ed.curve.p2.x, ed.curve.p2.y, ed.curve.p3.x, ed.curve.p3.y);
+              ctx.stroke();
+            }
+
+            ctx.strokeStyle = match && focusId
+              ? `rgba(232, 200, 134, ${ed.curAlpha.toFixed(3)})`
+              : `rgba(214, 178, 110, ${(ed.curAlpha * 0.72).toFixed(3)})`;
+            ctx.lineWidth = match && focusId ? 1.65 : 1.1;
+            ctx.beginPath();
+            ctx.moveTo(ed.curve.p0.x, ed.curve.p0.y);
+            ctx.bezierCurveTo(ed.curve.p1.x, ed.curve.p1.y, ed.curve.p2.x, ed.curve.p2.y, ed.curve.p3.x, ed.curve.p3.y);
+            ctx.stroke();
+          });
+
+          // Crisp minimal telemetry sparks (clean 2px jewel dot, zero fiery smear)
+          if (!reduced) {
+            pulses.forEach(p => {
+              p.u = (p.u + p.speed) % 1;
+              const refA = p.ref.curAlpha;
+              if (refA < 0.18) return;
+              const fade = Math.sin(p.u * Math.PI);
+              const intensity = Math.min(1, refA * 1.25) * fade;
+              if (intensity < 0.06) return;
+              const pt = cubicPt(p.ref.curve.p0, p.ref.curve.p1, p.ref.curve.p2, p.ref.curve.p3, p.u);
+              const g = ctx.createRadialGradient(pt.x, pt.y, 0.5, pt.x, pt.y, p.size * 3.4);
+              g.addColorStop(0, `rgba(255, 250, 236, ${intensity.toFixed(3)})`);
+              g.addColorStop(0.45, `rgba(214, 178, 110, ${(0.55 * intensity).toFixed(3)})`);
+              g.addColorStop(1, 'rgba(214, 178, 110, 0)');
+              ctx.fillStyle = g;
+              ctx.beginPath();
+              ctx.arc(pt.x, pt.y, p.size * 3.4, 0, Math.PI * 2);
+              ctx.fill();
+            });
+          }
+
+          // 5. Sub-Pillar Bloom Animation & Crisp Dark-Glass Pill Badges (zero floating text mess!)
+          nodes.filter(n => n.tier === 2).forEach(n => {
+            const parent = byId[n.parent] || CORE;
+            const targetBloom = expandedPillar === n.parent ? 1 : 0;
+            n.bloom += (targetBloom - n.bloom) * (reduced ? 1 : 0.16);
+            if (n.bloom < 0.015) {
+              n.bloom = 0;
+              n.x = parent.x;
+              n.y = parent.y;
+              return;
+            }
+            const e = 1 - Math.pow(1 - n.bloom, 3);
+            n.x = parent.x + (n.tx - parent.x) * e;
+            n.y = parent.y + (n.ty - parent.y) * e;
+          });
+
+          satEdges.forEach(se => {
+            const b = se.to.bloom;
+            if (b < 0.02) return;
+            const curve = makeCurve(se.from, se.to, se.bend);
+            ctx.strokeStyle = `rgba(214, 178, 110, ${(b * 0.65).toFixed(3)})`;
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.moveTo(curve.p0.x, curve.p0.y);
+            ctx.bezierCurveTo(curve.p1.x, curve.p1.y, curve.p2.x, curve.p2.y, curve.p3.x, curve.p3.y);
+            ctx.stroke();
+          });
+
+          nodes.filter(n => n.tier === 2 && n.bloom > 0.04).forEach(n => {
+            const b = n.bloom;
+            const isHov = hoverNode && hoverNode.id === n.id;
+            ctx.save();
+            ctx.globalAlpha = b;
+            ctx.font = '500 11.5px "Fira Sans", system-ui, sans-serif';
+            const tw = ctx.measureText(n.label).width;
+            const pw = Math.max(84, tw + 26);
+            const ph = 28;
+            const px = Math.max(16, Math.min(W - pw - 16, n.x - pw / 2));
+            const py = Math.max(16, Math.min(H - ph - 16, n.y - ph / 2));
+
+            drawRoundRect(ctx, px, py, pw, ph, 4);
+            ctx.fillStyle = isHov ? '#1a1711' : '#0d0f14';
+            ctx.fill();
+            ctx.strokeStyle = isHov ? '#e6c67c' : 'rgba(214, 178, 110, 0.55)';
+            ctx.lineWidth = isHov ? 1.3 : 1.0;
+            ctx.stroke();
+
+            ctx.fillStyle = isHov ? '#ffffff' : '#f3f0ea';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(n.label, px + pw / 2, py + ph / 2 + 0.5);
+            ctx.restore();
+          });
+
+          // 6. Six Horological Brushed-Gold Division Hubs (engraved code 01..06 + crisp editorial title)
+          nodes.filter(n => n.tier === 1).forEach(n => {
+            const isExp = expandedPillar === n.id;
+            const isHov = hoverNode && hoverNode.id === n.id;
+            const match = !focusId || n.id === focusId;
+            n.curAlpha += ((match ? 1 : 0.28) - n.curAlpha) * easeA;
+            n.curScale += ((isExp ? 1.14 : (isHov ? 1.09 : 1)) - n.curScale) * easeA;
+            const rad = n.r * n.curScale;
+
+            // Restrained outer architectural halo only when focused/expanded
+            if (isExp || isHov) {
+              const aura = ctx.createRadialGradient(n.x, n.y, rad * 0.6, n.x, n.y, rad * 2.6);
+              aura.addColorStop(0, `rgba(214, 178, 110, ${(0.24 * n.curAlpha).toFixed(3)})`);
+              aura.addColorStop(1, 'rgba(214, 178, 110, 0)');
+              ctx.fillStyle = aura;
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, rad * 2.6, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
+            // Precision outer bezel hairline
+            ctx.strokeStyle = `rgba(214, 178, 110, ${(n.curAlpha * (isExp ? 0.55 : 0.22)).toFixed(3)})`;
+            ctx.lineWidth = 0.85;
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, rad + 6, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Matte obsidian medallion body
+            ctx.fillStyle = isExp ? '#15120c' : '#0b0d12';
+            ctx.beginPath();
+            ctx.arc(n.x, n.y, rad, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = isExp || isHov
+              ? `rgba(238, 208, 142, ${n.curAlpha.toFixed(3)})`
+              : `rgba(214, 178, 110, ${(n.curAlpha * 0.78).toFixed(3)})`;
+            ctx.lineWidth = isExp || isHov ? 1.8 : 1.3;
+            ctx.stroke();
+
+            // Engraved division code inside the hub (01..06)
+            ctx.font = '600 11px ui-monospace, "SF Mono", Menlo, monospace';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillStyle = isExp || isHov
+              ? `rgba(255, 248, 228, ${n.curAlpha.toFixed(3)})`
+              : `rgba(214, 178, 110, ${(n.curAlpha * 0.95).toFixed(3)})`;
+            ctx.fillText(n.code, n.x, n.y + 0.5);
+
+            // Clean editorial serif division label
+            const ly = n.y > cy + 40 ? n.y - rad - 22 : n.y + rad + 26;
+            ctx.font = '400 17px "LM Roman", "Crimson Pro", Georgia, serif';
+            ctx.fillStyle = isExp || isHov
+              ? `rgba(255, 250, 238, ${n.curAlpha.toFixed(3)})`
+              : `rgba(242, 238, 230, ${(n.curAlpha * 0.94).toFixed(3)})`;
+            ctx.fillText(n.label, n.x, ly);
+          });
+
+          // 7. Center Principal Medallion: The Scientist (razor-sharp brushed gold bezel, zero blurry orange cloud)
+          const coreExp = expandedPillar === 'scientist';
+          const coreHov = hoverNode && hoverNode.tier === 0;
+          const cr = CORE.r * (coreExp || coreHov ? 1.04 : 1);
+
+          const coreGlow = ctx.createRadialGradient(cx, cy, cr * 0.85, cx, cy, cr * 2.1);
+          coreGlow.addColorStop(0, 'rgba(214, 178, 110, 0.22)');
+          coreGlow.addColorStop(0.5, 'rgba(214, 178, 110, 0.06)');
+          coreGlow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+          ctx.fillStyle = coreGlow;
+          ctx.beginPath();
+          ctx.arc(cx, cy, cr * 2.1, 0, Math.PI * 2);
+          ctx.fill();
+
+          // Calibrated double bezel rings
+          ctx.save();
+          ctx.translate(cx, cy);
+          ctx.rotate(mapT * 0.06);
+          ctx.strokeStyle = 'rgba(214, 178, 110, 0.42)';
+          ctx.lineWidth = 1.0;
+          ctx.setLineDash([18, 12]);
+          ctx.beginPath();
+          ctx.arc(0, 0, cr + 9, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.09)';
+          ctx.lineWidth = 0.75;
+          ctx.beginPath();
+          ctx.arc(0, 0, cr + 18, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+
+          // Matte portrait core
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+          ctx.closePath();
+          ctx.clip();
+          const matGrad = ctx.createRadialGradient(cx, cy - 12, 6, cx, cy, cr);
+          matGrad.addColorStop(0, '#2a2216');
+          matGrad.addColorStop(0.6, '#141210');
+          matGrad.addColorStop(1, '#08090c');
+          ctx.fillStyle = matGrad;
+          ctx.fillRect(cx - cr, cy - cr, cr * 2, cr * 2);
+          if (portraitReady) {
+            const iw = portraitImg.naturalWidth || 1122;
+            const ih = portraitImg.naturalHeight || 1402;
+            const drawW = cr * 2.08;
+            const drawH = drawW * (ih / iw);
+            ctx.drawImage(portraitImg, cx - drawW / 2, cy - cr * 0.92, drawW, drawH);
+          }
+          ctx.restore();
+
+          ctx.strokeStyle = coreExp || coreHov ? '#f5e4bc' : '#d6b26e';
+          ctx.lineWidth = coreExp || coreHov ? 2.2 : 1.7;
+          ctx.beginPath();
+          ctx.arc(cx, cy, cr, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.font = '400 18.5px "LM Roman", "Crimson Pro", Georgia, serif';
+          ctx.fillStyle = '#f5f2ec';
+          ctx.fillText('The Scientist', cx, cy + cr + 34);
+
+          if (!reduced) {
+            pillarMapRafId = requestAnimationFrame(drawPillarMap);
+          }
         }
+        drawPillarMap();
       }
 
       function loadLocalStore(key, fallback) {
