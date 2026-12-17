@@ -262,14 +262,35 @@
       const activeConns = (STATE.connections || []).filter(c => c.status === 'connected').length;
 
       const PILLAR_META = {
-        scientist: { code: '00 · CORE', title: 'Ephemeris', sched: 'Daily schedule & output' },
-        finance:   { code: '01 · PILLAR', title: 'Aurum', sched: 'Cash flow & capital' },
-        webip:     { code: '02 · PILLAR', title: 'Aether', sched: 'Solvers, research & IP' },
-        pipeline:  { code: '03 · PILLAR', title: 'Parallax', sched: 'Mandates & deal radar' },
-        marketing: { code: '04 · PILLAR', title: 'Pulsar', sched: 'Voice, essays & reach' },
-        brief:     { code: '05 · PILLAR', title: 'Zenith', sched: 'Client desk & closing' },
-        map:       { code: '06 · PILLAR', title: 'Atlas', sched: 'Cloud fleet & telemetry' },
-        playbooks: { code: 'MANUALS', title: 'Playbooks', sched: '48 Specifications' }
+        scientist: { code: '00 · CORE', title: 'Ephemeris', role: 'Chief of Staff', handle: '@swapnil_ephemeris_bot', avatar: 'assets/avatars/ephemeris.jpg', desc: 'Weekly timetable, 07:00 Run-of-Show, meetings & daily output pulse.', sched: 'Daily schedule & output' },
+        finance:   { code: '01 · PILLAR', title: 'Aurum', role: 'Chief Financial Officer', handle: '@swapnil_aurum_bot', avatar: 'assets/avatars/aurum.jpg', desc: 'Daily cash flow, payouts, expenses, tax reserve & 90-day forecast.', sched: 'Cash flow & capital' },
+        webip:     { code: '02 · PILLAR', title: 'Aether', role: 'Principal R&D Director', handle: '@swapnil_aether_bot', avatar: 'assets/avatars/aether.jpg', desc: '41 numerical solvers, daily R&D upgrades, arXiv briefs & IP ledger.', sched: 'Solvers, research & IP' },
+        pipeline:  { code: '03 · PILLAR', title: 'Parallax', role: 'Head of Deal Intelligence', handle: '@swapnil_parallax_bot', avatar: 'assets/avatars/parallax.jpg', desc: '3-wave deep-tech contract radar, grants & high-fit mandate scoring.', sched: 'Mandates & deal radar' },
+        marketing: { code: '04 · PILLAR', title: 'Pulsar', role: 'Director of Communications', handle: '@swapnil_pulsar_bot', avatar: 'assets/avatars/pulsar.jpg', desc: 'Technical dispatches, manuscripts, citations & scientific authority.', sched: 'Voice, essays & reach' },
+        brief:     { code: '05 · PILLAR', title: 'Zenith', role: 'Managing Partner, Client Desk', handle: '@swapnil_zenith_bot', avatar: 'assets/avatars/zenith.jpg', desc: '1-page PoV briefs, verified decision-makers & Day-4/9 follow-ups.', sched: 'Client desk & closing' },
+        map:       { code: '06 · PILLAR', title: 'Atlas', role: 'Chief Operating Officer', handle: '@swapnil_atlas_bot', avatar: 'assets/avatars/atlas.jpg', desc: '48-agent cloud fleet, model failover mesh & 24/7 telemetry.', sched: 'Cloud fleet & telemetry' },
+        playbooks: { code: 'MANUALS', title: 'Playbooks', role: 'Operating Manual', handle: '', avatar: '', desc: '48 documented workflow specifications.', sched: '48 Specifications' }
+      };
+
+      const pillarBannerHtml = (key, livePill) => {
+        const m = PILLAR_META[key];
+        if (!m || !m.avatar) return '';
+        return `
+          <div class="st-pillar-banner">
+            <div class="st-pillar-banner-left">
+              <img class="st-pillar-banner-av" src="${esc(m.avatar)}" alt="${esc(m.title)}">
+              <div style="min-width:0">
+                <span class="st-pillar-code">${esc(m.code)} · ${esc(m.role)}</span>
+                <h3 class="st-pillar-banner-title">${esc(m.title)}</h3>
+                <p class="st-pillar-banner-desc">${esc(m.desc)}</p>
+              </div>
+            </div>
+            <div class="st-pillar-banner-right">
+              ${livePill ? `<span class="st-ros-tag">${esc(livePill)}</span>` : ''}
+              ${m.handle ? `<span class="st-panel-meta">${esc(m.handle)}</span>` : ''}
+            </div>
+          </div>
+        `;
       };
 
       const curPillar = PILLAR_META[activeTab] || null;
@@ -446,6 +467,7 @@
             </div>
 
             <div class="st-view" data-view="brief" ${activeTab !== 'brief' ? 'hidden' : ''}>
+              ${pillarBannerHtml('brief', `${approvals.length} packages staged`)}
               <div class="st-panel">
                 <div class="st-panel-head">
                   <div>
@@ -467,6 +489,7 @@
             </div>
 
             <div class="st-view" data-view="pipeline" ${activeTab !== 'pipeline' ? 'hidden' : ''}>
+              ${pillarBannerHtml('pipeline', `${opps.length} scored · ${sb.contacts_found_count || 0} contacts`)}
               <div class="st-physics-grid" data-pipe-physics></div>
               <section class="st-panel">
                 <div class="st-panel-head">
@@ -914,6 +937,53 @@
             </div>
           </section>
 
+          <section class="st-exec-roster" aria-label="Executive Team">
+            <article class="st-exec-anchor" role="button" tabindex="0" data-open-pillar="scientist">
+              <div>
+                <div class="st-exec-top">
+                  <img class="st-exec-av" src="assets/avatars/ephemeris.jpg" alt="Ephemeris">
+                  <div style="min-width:0">
+                    <div class="st-exec-name">00 · Ephemeris</div>
+                    <div class="st-exec-role">Chief of Staff</div>
+                  </div>
+                </div>
+                <p class="st-exec-desc">Weekly timetable, 07:00 Run-of-Show, meetings &amp; daily output pulse.</p>
+              </div>
+              <div class="st-exec-foot">
+                <span>@swapnil_ephemeris_bot</span>
+                <strong>07:00 CET Brief →</strong>
+              </div>
+            </article>
+
+            <div class="st-exec-six">
+              ${[
+                ['finance', '01 · Aurum', 'Chief Financial Officer', 'assets/avatars/aurum.jpg', '@swapnil_aurum_bot', 'Daily cash flow, payouts, expenses, tax reserve & 90-day forecast.', `$${cashUsd.toLocaleString()} cash`, 'accent-gold'],
+                ['webip', '02 · Aether', 'Principal R&D Director', 'assets/avatars/aether.jpg', '@swapnil_aether_bot', '41 numerical solvers, daily R&D upgrades, arXiv briefs & IP ledger.', '41 solvers', 'accent-violet'],
+                ['pipeline', '03 · Parallax', 'Head of Deal Intelligence', 'assets/avatars/parallax.jpg', '@swapnil_parallax_bot', '3-wave deep-tech contract radar, grants & high-fit mandate scoring.', `${opps.length} scored`, 'accent-cyan'],
+                ['marketing', '04 · Pulsar', 'Director of Communications', 'assets/avatars/pulsar.jpg', '@swapnil_pulsar_bot', 'Technical dispatches, manuscripts, citations & scientific authority.', `${qPosts} staged`, 'accent-amber'],
+                ['brief', '05 · Zenith', 'Client Desk Partner', 'assets/avatars/zenith.jpg', '@swapnil_zenith_bot', '1-page PoV briefs, verified decision-makers & Day-4/9 follow-ups.', `${approvals.length} packages`, 'accent-emerald'],
+                ['map', '06 · Atlas', 'Chief Operating Officer', 'assets/avatars/atlas.jpg', '@swapnil_atlas_bot', '48-agent cloud fleet, model failover mesh & 24/7 telemetry.', `${activeAgents}/${totalAgents} units`, 'accent-platinum']
+              ].map(([tabKey, name, role, av, handle, desc, stat, acc]) => `
+                <article class="st-exec-card ${acc}" role="button" tabindex="0" data-open-pillar="${tabKey}">
+                  <div>
+                    <div class="st-exec-top">
+                      <img class="st-exec-av" src="${av}" alt="${esc(name)}">
+                      <div style="min-width:0">
+                        <div class="st-exec-name">${esc(name)}</div>
+                        <div class="st-exec-role">${esc(role)}</div>
+                      </div>
+                    </div>
+                    <p class="st-exec-desc">${esc(desc)}</p>
+                  </div>
+                  <div class="st-exec-foot">
+                    <span>${esc(handle)}</span>
+                    <strong>${esc(stat)} →</strong>
+                  </div>
+                </article>
+              `).join('')}
+            </div>
+          </section>
+
           <nav class="st-ribbon-clock" aria-label="Daily Schedule">
             ${CLOCK_SLOTS.map(([tm, nm, tb]) => `
               <div class="st-ribbon-slot" role="button" tabindex="0" data-open-pillar="${tb}">
@@ -968,6 +1038,22 @@
         let portraitReady = false;
         portraitImg.onload = () => { portraitReady = true; };
         portraitImg.src = 'assets/portrait-about.webp';
+
+        // Preload all 6 bespoke executive avatar photos for the surrounding Observatory medallions
+        const HUB_AVATARS = {
+          finance: 'assets/avatars/aurum.jpg',
+          webip: 'assets/avatars/aether.jpg',
+          pipeline: 'assets/avatars/parallax.jpg',
+          marketing: 'assets/avatars/pulsar.jpg',
+          brief: 'assets/avatars/zenith.jpg',
+          map: 'assets/avatars/atlas.jpg'
+        };
+        const hubImgs = {};
+        Object.entries(HUB_AVATARS).forEach(([k, src]) => {
+          const im = new Image();
+          im.onload = () => { hubImgs[k] = im; };
+          im.src = src;
+        });
 
         // Strict geometry: all hubs & sub-pillars mathematically bounded inside [170..1230] x [62..648]
         // so labels NEVER clip or leave the canvas box!
@@ -1093,7 +1179,7 @@
         });
 
         HUB_SPECS.forEach((hs, idx) => {
-          const hub = { ...hs, tier: 1, r: 21, parent: 'scientist', curAlpha: 1, curScale: 1, bloom: 0 };
+          const hub = { ...hs, tier: 1, r: 30, parent: 'scientist', curAlpha: 1, curScale: 1, bloom: 0 };
           nodes.push(hub);
           byId[hub.id] = hub;
           const edCore = {
@@ -1551,24 +1637,40 @@
             ctx.stroke();
             ctx.restore();
 
-            ctx.fillStyle = '#0c0907';
+            ctx.fillStyle = '#070607';
             ctx.beginPath();
             ctx.arc(n.x, n.y, rad, 0, Math.PI * 2);
             ctx.fill();
+
+            // Embed bespoke sculptural executive avatar inside each of the 6 surrounding medallions
+            const hImg = hubImgs[n.id];
+            if (hImg) {
+              ctx.save();
+              ctx.globalAlpha = Math.max(0.28, n.curAlpha);
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, Math.max(2, rad - 1.5), 0, Math.PI * 2);
+              ctx.closePath();
+              ctx.clip();
+              ctx.drawImage(hImg, n.x - rad, n.y - rad, rad * 2, rad * 2);
+              ctx.restore();
+            } else {
+              const nuc = ctx.createRadialGradient(n.x, n.y, 0.5, n.x, n.y, rad * 0.55);
+              nuc.addColorStop(0, `rgba(255, 252, 240, ${n.curAlpha.toFixed(3)})`);
+              nuc.addColorStop(0.55, `rgba(255, 204, 104, ${(0.88 * n.curAlpha).toFixed(3)})`);
+              nuc.addColorStop(1, 'rgba(244, 182, 72, 0)');
+              ctx.fillStyle = nuc;
+              ctx.beginPath();
+              ctx.arc(n.x, n.y, rad * 0.55, 0, Math.PI * 2);
+              ctx.fill();
+            }
+
             ctx.strokeStyle = isExp || isHov
               ? `rgba(255, 248, 224, ${n.curAlpha.toFixed(3)})`
               : `rgba(255, 206, 108, ${n.curAlpha.toFixed(3)})`;
             ctx.lineWidth = isExp || isHov ? 2.6 : 1.9;
-            ctx.stroke();
-
-            const nuc = ctx.createRadialGradient(n.x, n.y, 0.5, n.x, n.y, rad * 0.55);
-            nuc.addColorStop(0, `rgba(255, 252, 240, ${n.curAlpha.toFixed(3)})`);
-            nuc.addColorStop(0.55, `rgba(255, 204, 104, ${(0.88 * n.curAlpha).toFixed(3)})`);
-            nuc.addColorStop(1, 'rgba(244, 182, 72, 0)');
-            ctx.fillStyle = nuc;
             ctx.beginPath();
-            ctx.arc(n.x, n.y, rad * 0.55, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.arc(n.x, n.y, rad, 0, Math.PI * 2);
+            ctx.stroke();
 
             // Subtle 4-point optical diffraction flare on active/hovered pillar hub
             if (isExp || isHov) {
@@ -1839,8 +1941,13 @@
                 </div>
               </div>
               <div class="st-sci-badges">
-                <span class="st-ros-tag">07:00 CET Morning Brief</span>
-                <span class="st-ros-tag is-meeting">Sun 19:00 Weekly Report</span>
+                <div style="display:flex;align-items:center;gap:10px">
+                  <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">
+                    <span class="st-ros-tag">07:00 CET Morning Brief</span>
+                    <span class="st-ros-tag is-meeting">Sun 19:00 Weekly Report</span>
+                  </div>
+                  <img class="st-pillar-banner-av" src="assets/avatars/ephemeris.jpg" alt="Ephemeris" title="Ephemeris · Chief of Staff">
+                </div>
                 <span class="st-panel-meta">${totalWeeklySlots} weekly · ${planner.meetings.length} meetings · ${planner.time_blocks.length} blocks</span>
               </div>
             </div>
@@ -2159,6 +2266,7 @@
         ];
 
         host.innerHTML = `
+          ${pillarBannerHtml('webip', '41 float64 tools · 4 engines')}
           <div class="st-editorial-grid-2" style="margin-bottom:16px">
             ${products.map(([name, sub, spec]) => `
               <div class="st-track-card">
@@ -2274,6 +2382,7 @@
         ]);
 
         host.innerHTML = `
+          ${pillarBannerHtml('marketing', `${brandItems.length} staged dispatches`)}
           <div class="st-exec-grid-2">
             <section class="st-panel">
               <div class="st-panel-head">
@@ -2464,6 +2573,7 @@
         const provHealth = hb.provider_health || {};
         const provKeys = Object.keys(provHealth);
         host.innerHTML = `
+          ${pillarBannerHtml('map', `${sb.active_agents || 0}/${sb.total_agents || 48} units`)}
           <section class="st-panel st-sci-panel" style="margin-bottom:14px">
             <div class="st-panel-head">
               <h3 class="st-panel-title">Executive Leadership Roster · 7 Dedicated Pillar Bots</h3>
@@ -4024,6 +4134,7 @@
         const weeklyDyn = Math.round(blendedRate * tierCfg.tpw);
         const qtrDyn = Math.round(weeklyDyn * 13 * 0.7);
         container.innerHTML = `
+          ${pillarBannerHtml('finance', `${fmtUsd(bk.bucket_1_confirmed_cash_usd || cashUsd)} realized`)}
           <div class="st-rev-strip" style="margin-bottom:10px">
             <div class="st-kpi"><span class="st-kpi-lbl">Today's Delta</span><div class="st-kpi-val" style="color:#54ba91">+${fmtUsd(dp.today_delta_usd || 0)}</div><div class="st-kpi-sub">Telegram /paid · /task · Gmail sync</div></div>
             <div class="st-kpi"><span class="st-kpi-lbl">7-Day Velocity</span><div class="st-kpi-val">${fmtUsd(dp.last_7d_usd || 0)}</div><div class="st-kpi-sub">Rolling 7-day realized receipts</div></div>
