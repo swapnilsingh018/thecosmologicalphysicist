@@ -1,23 +1,12 @@
 name = "periastra-exact-cron"
 main = "periastra_cron_worker.js"
-compatibility_date = "2026-12-17"
+compatibility_date = "2026-01-01"
+workers_dev = true
 
 [observability]
 enabled = true
 
-[observability.traces]
-enabled = true
-
+# Single 1-minute tick (uses 1 of 5 Cloudflare Free Tier cron slots & ~1.4% of daily requests)
+# Internal exact-minute router in scheduled() dispatches all 9 workflows + :00/:30 meeting reminders.
 [triggers]
-crons = [
-  "58 4 * * 1",
-  "58 5 * * *",
-  "17 6 * * *",
-  "13 8 * * *",
-  "13 13 * * *",
-  "23 15 * * *",
-  "58 17 * * *",
-  "13 18 * * *",
-  "29 5 * * 0",
-  "*/30 * * * *"
-]
+crons = ["* * * * *"]

@@ -16,7 +16,7 @@ const __dir = path.dirname(fileURLToPath(import.meta.url));
 const workerSrc = fs.readFileSync(path.join(__dir, 'periastra_cron_worker.js'), 'utf8');
 const mod = await import(`data:text/javascript;base64,${Buffer.from(workerSrc, 'utf8').toString('base64')}`);
 const worker = mod.default;
-const { processEphemerisInput, findDueMeetings } = mod;
+const { processEphemerisInput, findDueMeetings, matchesCron } = mod;
 
 // In-memory mock of GitHub Contents API + Telegram Bot API
 const ghFiles = new Map();
@@ -46,7 +46,7 @@ globalThis.fetch = async (url, opts = {}) => {
     if (u.endsWith('/answerCallbackQuery')) tgCallbacks.push(body);
     return new Response(JSON.stringify({ ok: true, result: { message_id: tgSent.length } }), { status: 200 });
   }
-  return new Response('{}', { status: 204 });
+  return new Response(null, { status: 204 });
 };
 
 const env = {
@@ -271,4 +271,30 @@ console.log('TEST_CRON_WORKER_PASS: all 6 real-time webhook, website-sync, renew
     assert.equal(rj.mutated, true);
   }
   console.log('TEST_ALL_7_PILLARS_GATEWAY_PASS');
+}
+
+// 8. Unified 1-minute tick exact-cron matcher (Cloudflare Free Tier 1-cron limit compliant)
+{
+  // Monday 04:58 UTC (05:58 CET) -> Weekly Ephemeris Report
+  assert.equal(matchesCron('58 4 * * 1', new Date('2026-12-21T04:58:00Z')), true);
+  assert.equal(matchesCron('58 4 * * 1', new Date('2026-12-22T04:58:00Z')), false); // Tuesday
+  // Daily 05:58 UTC (06:58 CET) -> Morning Brief
+  assert.equal(matchesCron('58 5 * * *', new Date('2026-12-22T05:58:00Z')), true);
+  // Daily 17:58 UTC (18:58 CET) -> 19:00 Vanguard Report
+  assert.equal(matchesCron('58 17 * * *', new Date('2026-12-22T17:58:00Z')), true);
+  // Sunday 05:29 UTC -> Weekly Sync
+  assert.equal(matchesCron('29 5 * * 0', new Date('2026-12-20T05:29:00Z')), true);
+  // Verify scheduled() dispatches exactly 1 workflow on 05:58 UTC and 0 on 05:59 UTC
+  let dispatches = 0;
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (url, opts) => {
+    if (String(url).includes('/actions/workflows/')) dispatches++;
+    return origFetch(url, opts);
+  };
+  await worker.scheduled({ cron: '* * * * *', scheduledTime: Date.parse('2026-12-22T05:58:00Z') }, env);
+  assert.equal(dispatches, 1);
+  await worker.scheduled({ cron: '* * * * *', scheduledTime: Date.parse('2026-12-22T05:59:00Z') }, env);
+  assert.equal(dispatches, 1);
+  globalThis.fetch = origFetch;
+  console.log('TEST_UNIFIED_SINGLE_CRON_PASS');
 }

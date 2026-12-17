@@ -44,9 +44,34 @@ jobs:
             echo "CLOUDFLARE_API_TOKEN secret not set yet — skipping Cloudflare deploy cleanly."
             exit 0
           fi
+          # Ensure account has a workers.dev subdomain before non-interactive CI deploy
+          SUB_STATUS="$(curl -s -o /tmp/cf_sub.json -w '%{http_code}' \
+            -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+            "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/subdomain" || echo 000)"
+          if [ "$SUB_STATUS" = "404" ]; then
+            echo "No workers.dev subdomain found — registering periastra-swapnil..."
+            for candidate in periastra-swapnil periastra-ops-2b50; do
+              REG_CODE="$(curl -s -o /tmp/cf_sub_reg.json -w '%{http_code}' -X PUT \
+                -H "Authorization: Bearer ${CLOUDFLARE_API_TOKEN}" \
+                -H "Content-Type: application/json" \
+                -d "{\"subdomain\":\"${candidate}\"}" \
+                "https://api.cloudflare.com/client/v4/accounts/${CLOUDFLARE_ACCOUNT_ID}/workers/subdomain" || echo 000)"
+              if [ "$REG_CODE" = "200" ]; then
+                echo "Registered workers.dev subdomain: ${candidate}"
+                break
+              fi
+            done
+          fi
           cd tools
+          set +e
           DEPLOY_OUT="$(npx --yes wrangler@latest deploy -c periastra_cron_wrangler.toml 2>&1)"
+          DEPLOY_RC=$?
+          set -e
           echo "$DEPLOY_OUT"
+          if [ "$DEPLOY_RC" -ne 0 ]; then
+            echo "::error::wrangler deploy failed with exit code ${DEPLOY_RC}"
+            exit "$DEPLOY_RC"
+          fi
           WORKER_URL="$(printf '%s\n' "$DEPLOY_OUT" | grep -Eo 'https://[a-zA-Z0-9._-]+\.workers\.dev' | head -n 1 || true)"
           for sec_name in GH_DISPATCH_PAT TELEGRAM_BOT_TOKEN TELEGRAM_BOT_SCIENTIST TELEGRAM_BOT_TREASURY TELEGRAM_BOT_LABORATORY TELEGRAM_BOT_MANDATES TELEGRAM_BOT_COMMUNICATIONS TELEGRAM_BOT_CLIENT_DESK TELEGRAM_BOT_OPERATIONS TELEGRAM_CHAT_ID TG_WEBHOOK_SECRET OS_SYNC_TOKEN CRON_TRIGGER_SECRET; do
             sec_val="${!sec_name}"
@@ -55,10 +80,13 @@ jobs:
             fi
           done
           if [ -n "$WORKER_URL" ] && [ -n "$CRON_TRIGGER_SECRET" ] && [ -n "$TG_WEBHOOK_SECRET" ]; then
-            echo "Registering instant Telegram webhooks on ${WORKER_URL}..."
-            curl -fsS -X POST "${WORKER_URL}/admin/register-webhook" -H "Authorization: Bearer ${CRON_TRIGGER_SECRET}"
+            echo "Checking Worker health on ${WORKER_URL}/health..."
+            curl -fsS "${WORKER_URL}/health"
             echo ""
+            echo "Registering instant Telegram webhooks on ${WORKER_URL}..."
+            REG_OUT="$(curl -fsS -X POST "${WORKER_URL}/admin/register-webhook" -H "Authorization: Bearer ${CRON_TRIGGER_SECRET}")"
+            echo "$REG_OUT"
             echo "### Periastra Cloud Gateway Deployed" >> "$GITHUB_STEP_SUMMARY"
             echo "- **Worker URL:** \`${WORKER_URL}\`" >> "$GITHUB_STEP_SUMMARY"
-            echo "- **Telegram Webhooks:** Registered automatically (\`/tg/scientist\` + any configured pillar bots)" >> "$GITHUB_STEP_SUMMARY"
+            echo "- **Telegram Webhooks:** \`${REG_OUT}\`" >> "$GITHUB_STEP_SUMMARY"
           fi

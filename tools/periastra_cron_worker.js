@@ -808,21 +808,56 @@ function corsHeadersFor(request) {
   return base;
 }
 
+function cronFieldMatches(field, value) {
+  if (field === '*') return true;
+  if (field.startsWith('*/')) {
+    const step = Number(field.slice(2));
+    return Number.isFinite(step) && step > 0 && value % step === 0;
+  }
+  return field.split(',').some(part => Number(part.trim()) === value);
+}
+
+export function matchesCron(expr, utcDate) {
+  const parts = String(expr || '').trim().split(/\s+/);
+  if (parts.length !== 5) return false;
+  const [m, h, dom, mon, dow] = parts;
+  return (
+    cronFieldMatches(m, utcDate.getUTCMinutes()) &&
+    cronFieldMatches(h, utcDate.getUTCHours()) &&
+    cronFieldMatches(dom, utcDate.getUTCDate()) &&
+    cronFieldMatches(mon, utcDate.getUTCMonth() + 1) &&
+    cronFieldMatches(dow, utcDate.getUTCDay())
+  );
+}
+
 export default {
   async scheduled(event, env, ctx) {
     const runTask = async () => {
-      if (event.cron === '*/30 * * * *') {
-        const rem = await runEdgeMeetingReminders(env);
-        console.log(JSON.stringify({ ts: new Date().toISOString(), cron: event.cron, ...rem }));
+      const fireDate = new Date((event && event.scheduledTime) || Date.now());
+      if (event && event.cron === '*/30 * * * *') {
+        const rem = await runEdgeMeetingReminders(env, fireDate);
+        console.log(JSON.stringify({ ts: fireDate.toISOString(), cron: event.cron, ...rem }));
         return;
       }
-      const route = CRON_ROUTES[event.cron];
-      if (!route) {
-        console.log(`Unmapped cron expression: ${event.cron}`);
+      if (event && event.cron && CRON_ROUTES[event.cron]) {
+        const res = await dispatchWorkflow(env, CRON_ROUTES[event.cron]);
+        console.log(JSON.stringify({ ts: fireDate.toISOString(), cron: event.cron, ...res }));
         return;
       }
-      const res = await dispatchWorkflow(env, route);
-      console.log(JSON.stringify({ ts: new Date().toISOString(), cron: event.cron, ...res }));
+      const matched = [];
+      for (const [expr, route] of Object.entries(CRON_ROUTES)) {
+        if (matchesCron(expr, fireDate)) {
+          const res = await dispatchWorkflow(env, route);
+          matched.push({ expr, ...res });
+        }
+      }
+      if (fireDate.getUTCMinutes() === 0 || fireDate.getUTCMinutes() === 30) {
+        const rem = await runEdgeMeetingReminders(env, fireDate);
+        matched.push({ expr: '*/30 * * * *', ...rem });
+      }
+      if (matched.length > 0) {
+        console.log(JSON.stringify({ ts: fireDate.toISOString(), cron: (event && event.cron) || '* * * * *', dispatched: matched }));
+      }
     };
     const task = runTask();
     if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(task);
