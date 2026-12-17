@@ -29,6 +29,12 @@ jobs:
           GH_DISPATCH_PAT: ${{ secrets.GH_DISPATCH_PAT }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_BOT_SCIENTIST: ${{ secrets.TELEGRAM_BOT_SCIENTIST }}
+          TELEGRAM_BOT_TREASURY: ${{ secrets.TELEGRAM_BOT_TREASURY }}
+          TELEGRAM_BOT_LABORATORY: ${{ secrets.TELEGRAM_BOT_LABORATORY }}
+          TELEGRAM_BOT_MANDATES: ${{ secrets.TELEGRAM_BOT_MANDATES }}
+          TELEGRAM_BOT_COMMUNICATIONS: ${{ secrets.TELEGRAM_BOT_COMMUNICATIONS }}
+          TELEGRAM_BOT_CLIENT_DESK: ${{ secrets.TELEGRAM_BOT_CLIENT_DESK }}
+          TELEGRAM_BOT_OPERATIONS: ${{ secrets.TELEGRAM_BOT_OPERATIONS }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           TG_WEBHOOK_SECRET: ${{ secrets.TG_WEBHOOK_SECRET }}
           OS_SYNC_TOKEN: ${{ secrets.OS_SYNC_TOKEN }}
@@ -40,7 +46,7 @@ jobs:
           fi
           cd tools
           npx --yes wrangler@latest deploy -c periastra_cron_wrangler.toml
-          for sec_name in GH_DISPATCH_PAT TELEGRAM_BOT_TOKEN TELEGRAM_BOT_SCIENTIST TELEGRAM_CHAT_ID TG_WEBHOOK_SECRET OS_SYNC_TOKEN CRON_TRIGGER_SECRET; do
+          for sec_name in GH_DISPATCH_PAT TELEGRAM_BOT_TOKEN TELEGRAM_BOT_SCIENTIST TELEGRAM_BOT_TREASURY TELEGRAM_BOT_LABORATORY TELEGRAM_BOT_MANDATES TELEGRAM_BOT_COMMUNICATIONS TELEGRAM_BOT_CLIENT_DESK TELEGRAM_BOT_OPERATIONS TELEGRAM_CHAT_ID TG_WEBHOOK_SECRET OS_SYNC_TOKEN CRON_TRIGGER_SECRET; do
             sec_val="${!sec_name}"
             if [ -n "$sec_val" ]; then
               printf '%s' "$sec_val" | npx --yes wrangler@latest secret put "$sec_name" -c periastra_cron_wrangler.toml

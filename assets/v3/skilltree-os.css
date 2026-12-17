@@ -3591,3 +3591,61 @@
 @media (max-width: 720px) {
   .st-prod-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+/* Unified Swiss-Minimalist Harmony Across ALL 7 Pillars (00 Ephemeris -> 06 Atlas) */
+.st-pillar-ed-head {
+  margin-bottom: 18px;
+  align-items: center;
+}
+.st-pillar-ed-left {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-width: 240px;
+  flex: 1;
+}
+.st-pillar-ed-desc {
+  font-family: var(--st-sans);
+  font-size: 0.82rem;
+  color: #9a948a;
+  line-height: 1.45;
+}
+.st-pillar-ed-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.st-pillar-ed-stat {
+  font-family: var(--st-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: #f4dfac;
+  padding: 5px 11px;
+  border-radius: 6px;
+  border: 1px solid rgba(235, 181, 104, 0.25);
+  background: rgba(235, 181, 104, 0.06);
+}
+.st-os-root .st-panel,
+.st-os-root .st-track-card,
+.st-os-root .st-kpi {
+  background: #0a0b0e;
+  border: 1px solid rgba(245, 242, 236, 0.085);
+  border-radius: 10px;
+  box-shadow: none;
+}
+.st-os-root .st-bot-card {
+  background: rgba(255, 255, 255, 0.015);
+  border: 1px solid rgba(245, 242, 236, 0.075);
+  border-radius: 8px;
+}
+.st-os-root .st-inline-form input,
+.st-os-root .st-inline-form select,
+.st-os-root .st-wf-search {
+  color-scheme: dark;
+  border-radius: 6px;
+  background: #0d0e12;
+  border-color: rgba(245, 242, 236, 0.1);
+}

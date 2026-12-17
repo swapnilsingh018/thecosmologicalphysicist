@@ -615,6 +615,109 @@ export function processEphemerisInput(plannerRaw, input, nowDate = new Date()) {
   };
 }
 
+const PILLAR_WEBHOOK_MAP = {
+  scientist: { code: '00', name: 'Ephemeris', env: 'TELEGRAM_BOT_SCIENTIST', file: 'ops/scientist_planner.json' },
+  finance: { code: '01', name: 'Aurum', env: 'TELEGRAM_BOT_TREASURY', file: 'ops/finance/live_ledger.json' },
+  laboratory: { code: '02', name: 'Aether', env: 'TELEGRAM_BOT_LABORATORY', file: 'ops/pillar_state/laboratory.json' },
+  mandates: { code: '03', name: 'Parallax', env: 'TELEGRAM_BOT_MANDATES', file: 'ops/pillar_state/mandates.json' },
+  communications: { code: '04', name: 'Pulsar', env: 'TELEGRAM_BOT_COMMUNICATIONS', file: 'ops/pillar_state/communications.json' },
+  client_desk: { code: '05', name: 'Zenith', env: 'TELEGRAM_BOT_CLIENT_DESK', file: 'ops/pillar_state/client_desk.json' },
+  operations: { code: '06', name: 'Atlas', env: 'TELEGRAM_BOT_OPERATIONS', file: 'ops/pillar_state/operations.json' }
+};
+
+export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = new Date()) {
+  const cet = cetNow(nowDate);
+  const todayIso = isoDateFromUtcDate(cet);
+  const txt = String(text || '').trim();
+  const parts = txt.split(/\s+/);
+  const cmd = txt.startsWith('/') ? parts[0].split('@')[0].toLowerCase() : '';
+  const spec = PILLAR_WEBHOOK_MAP[pillarKey] || { code: '06', name: 'Atlas' };
+
+  if (pillarKey === 'finance') {
+    const ledger = rawState && typeof rawState === 'object' ? { entries: [], ...rawState } : { entries: [] };
+    if (!Array.isArray(ledger.entries)) ledger.entries = [];
+    const tierRates = { easy: 440, medium: 750, hard: 1150 };
+
+    if (cmd === '/paid' && parts.length >= 2) {
+      const amt = Math.max(0, Number(parts[1].replace(/[$,€]/g, '')) || 0);
+      const note = parts.slice(2).join(' ').trim() || 'Realized payout';
+      if (amt > 0) {
+        ledger.entries.push({ id: `pay-${Date.now()}`, date: todayIso, kind: 'payout', amount_usd: amt, note });
+        const todayNet = ledger.entries.filter(e => e.date === todayIso).reduce((a, e) => a + (e.kind === 'expense' ? -Number(e.amount_usd || 0) : Number(e.amount_usd || 0)), 0);
+        return {
+          state: ledger,
+          mutated: true,
+          action: 'paid',
+          replyHtml: `<b>01 · Aurum — Payout Logged</b>\n• <code>+$${amt.toFixed(2)}</code> — ${escHtml(note)}\n• <b>Today's Net Delta:</b> <code>${todayNet >= 0 ? '+' : ''}$${todayNet.toFixed(2)}</code>`
+        };
+      }
+    }
+    if (cmd === '/task' && parts.length >= 2) {
+      const tier = parts[1].toLowerCase();
+      const count = Math.max(1, Number(parts[2] || 1) || 1);
+      const unit = tierRates[tier] || 440;
+      const amt = unit * count;
+      ledger.entries.push({ id: `tsk-${Date.now()}`, date: todayIso, kind: 'task', tier, count, amount_usd: amt, note: `${count}× ${tier} evaluation task` });
+      return {
+        state: ledger,
+        mutated: true,
+        action: 'task',
+        replyHtml: `<b>01 · Aurum — Task Tier Logged</b>\n• <code>${count}× ${escHtml(tier)}</code> (<code>+$${amt.toLocaleString()}</code> @ $${unit})\n• Synced to live Treasury &amp; 90-day forecast.`
+      };
+    }
+    if (cmd === '/expense' && parts.length >= 2) {
+      const amt = Math.max(0, Number(parts[1].replace(/[$,€]/g, '')) || 0);
+      const note = parts.slice(2).join(' ').trim() || 'Operating expense';
+      if (amt > 0) {
+        ledger.entries.push({ id: `exp-${Date.now()}`, date: todayIso, kind: 'expense', amount_usd: amt, note });
+        return {
+          state: ledger,
+          mutated: true,
+          action: 'expense',
+          replyHtml: `<b>01 · Aurum — Expense Logged</b>\n• <code>-$${amt.toFixed(2)}</code> — ${escHtml(note)}`
+        };
+      }
+    }
+    const todayIn = ledger.entries.filter(e => e.date === todayIso && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+    const todayOut = ledger.entries.filter(e => e.date === todayIso && e.kind === 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+    const totalIn = ledger.entries.filter(e => e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+    const totalOut = ledger.entries.filter(e => e.kind === 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+    return {
+      state: ledger,
+      mutated: false,
+      action: 'cash_pulse',
+      replyHtml:
+        `<b>01 · Aurum — Live Treasury Pulse (${todayIso})</b>\n` +
+        `• <b>Today:</b> <code>+$${todayIn.toFixed(2)}</code> in · <code>-$${todayOut.toFixed(2)}</code> out\n` +
+        `• <b>Live Ledger Net:</b> <code>$${(totalIn - totalOut).toFixed(2)}</code> (${ledger.entries.length} entries)\n` +
+        `<i>Commands: <code>/paid 12 Mercor</code> · <code>/task medium 2</code> · <code>/expense 25 GPU</code> · <code>/cash</code></i>`
+    };
+  }
+
+  // Unified structured capture & status handler for Pillars 02–06 (Aether, Parallax, Pulsar, Zenith, Atlas)
+  const st = rawState && typeof rawState === 'object' ? { items: [], ...rawState } : { items: [] };
+  if (!Array.isArray(st.items)) st.items = [];
+  if (cmd === '/start' || cmd === '/help' || cmd === '/status') {
+    const openCt = st.items.filter(i => !i.done).length;
+    return {
+      state: st,
+      mutated: false,
+      action: 'status',
+      replyHtml:
+        `<b>${spec.code} · ${spec.name} — Real-Time Desk (${todayIso})</b>\n` +
+        `• <b>Tracked Items:</b> <code>${openCt}</code> active / <code>${st.items.length}</code> total\n` +
+        `• Send any note, task, sprint, draft, or lead update here to sync it straight into <code>os.html</code> &amp; <code>periastra-cloud-ops</code>.`
+    };
+  }
+  st.items.unshift({ id: `${pillarKey}-${Date.now()}`, date: todayIso, text: txt.slice(0, 260), done: false });
+  return {
+    state: st,
+    mutated: true,
+    action: 'capture',
+    replyHtml: `<b>${spec.code} · ${spec.name} — Synced</b>\n• ${escHtml(txt.slice(0, 180))}\n• Saved to cloud ledger (<code>${st.items.length}</code> items).`
+  };
+}
+
 export function findDueMeetings(plannerRaw, nowDate = new Date()) {
   const planner = normalizePlanner(plannerRaw);
   const cet = cetNow(nowDate);
@@ -784,6 +887,40 @@ export default {
       }
     }
 
+    // 1b. Unified Live Sync API for ALL 7 Pillars (`GET/POST /api/pillar/<pillarKey>`)
+    const mPillarApi = url.pathname.match(/^\/api\/pillar\/([a-z_]+)$/);
+    if (mPillarApi && PILLAR_WEBHOOK_MAP[mPillarApi[1]]) {
+      const pKey = mPillarApi[1];
+      const spec = PILLAR_WEBHOOK_MAP[pKey];
+      const origin = (request.headers.get('Origin') || '').trim();
+      if (origin && !ALLOWED_CORS_ORIGINS.has(origin)) {
+        return new Response(JSON.stringify({ ok: false, error: 'Forbidden origin' }), { status: 403, headers: SEC_HEADERS });
+      }
+      const expected = (env.OS_SYNC_TOKEN || env.CRON_TRIGGER_SECRET || '').trim();
+      const got = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+      if (!expected || !(await timingSafeEqualStr(got, expected))) {
+        return new Response(JSON.stringify({ ok: false, error: 'Unauthorized' }), { status: 401, headers: cors });
+      }
+      try {
+        if (request.method === 'GET') {
+          const r = await readOpsJson(env, spec.file, pKey === 'finance' ? { entries: [] } : { items: [] });
+          return new Response(JSON.stringify({ ok: true, pillar: pKey, data: r.data, synced_utc: new Date().toISOString() }), { status: 200, headers: cors });
+        }
+        if (request.method === 'POST') {
+          const body = await request.json().catch(() => null);
+          if (!body || typeof body !== 'object') {
+            return new Response(JSON.stringify({ ok: false, error: 'Invalid JSON body' }), { status: 400, headers: cors });
+          }
+          const payload = body.data && typeof body.data === 'object' ? body.data : body;
+          const { sha } = await readOpsJson(env, spec.file, {});
+          await writeOpsJson(env, spec.file, payload, sha, `chore(${pKey}): live sync from os.html [skip ci]`);
+          return new Response(JSON.stringify({ ok: true, pillar: pKey, data: payload, synced_utc: new Date().toISOString() }), { status: 200, headers: cors });
+        }
+      } catch (err) {
+        return new Response(JSON.stringify({ ok: false, error: redactSecretText(err) }), { status: 502, headers: cors });
+      }
+    }
+
     // 2. Real-Time Instant Telegram Webhook (`POST /tg/scientist`)
     if (request.method === 'POST' && url.pathname === '/tg/scientist') {
       const expectedSec = (env.TG_WEBHOOK_SECRET || '').trim();
@@ -850,26 +987,70 @@ export default {
       }
     }
 
-    // 3. Authenticated Admin Webhook Registration (`POST /admin/register-webhook`)
+    // 2b. Unified Real-Time Telegram Webhooks for Pillars 01–06 (`POST /tg/<pillarKey>`)
+    const mPillarTg = url.pathname.match(/^\/tg\/([a-z_]+)$/);
+    if (request.method === 'POST' && mPillarTg && mPillarTg[1] !== 'scientist' && PILLAR_WEBHOOK_MAP[mPillarTg[1]]) {
+      const pKey = mPillarTg[1];
+      const spec = PILLAR_WEBHOOK_MAP[pKey];
+      const expectedSec = (env.TG_WEBHOOK_SECRET || '').trim();
+      const gotSec = (request.headers.get('X-Telegram-Bot-Api-Secret-Token') || '').trim();
+      if (!expectedSec || !(await timingSafeEqualStr(gotSec, expectedSec))) {
+        return new Response(JSON.stringify({ ok: false, error: 'Unauthorized webhook' }), { status: 401, headers: SEC_HEADERS });
+      }
+      const botTok = (env[spec.env] || env.TELEGRAM_BOT_TOKEN || '').trim();
+      const ownerChatId = (env.TELEGRAM_CHAT_ID || '').trim();
+      const upd = await request.json().catch(() => ({}));
+      const msg = upd.message || upd.edited_message || null;
+      const chat = (msg && msg.chat) || {};
+      const sender = (msg && msg.from) || {};
+      const authorized =
+        Boolean(ownerChatId) &&
+        msg &&
+        msg.text &&
+        String(chat.id || '') === ownerChatId &&
+        (!chat.type || String(chat.type).toLowerCase() === 'private') &&
+        (!sender.id || String(sender.id) === ownerChatId);
+      if (!authorized) {
+        return new Response(JSON.stringify({ ok: true, ignored: true }), { status: 200, headers: SEC_HEADERS });
+      }
+      try {
+        const { data, sha } = await readOpsJson(env, spec.file, pKey === 'finance' ? { entries: [] } : { items: [] });
+        const res = processPillarTelegramInput(pKey, data, msg.text);
+        if (res.mutated) {
+          await writeOpsJson(env, spec.file, res.state, sha, `chore(${pKey}): telegram ${res.action} [skip ci]`);
+        }
+        if (res.replyHtml) await sendTelegramMessage(botTok, ownerChatId, res.replyHtml);
+        return new Response(JSON.stringify({ ok: true, pillar: pKey, action: res.action, mutated: res.mutated }), { status: 200, headers: SEC_HEADERS });
+      } catch (err) {
+        return new Response(JSON.stringify({ ok: false, error: redactSecretText(err) }), { status: 200, headers: SEC_HEADERS });
+      }
+    }
+
+    // 3. Authenticated Admin Webhook Registration (`POST /admin/register-webhook`) — registers ALL configured pillar bots!
     if (request.method === 'POST' && url.pathname === '/admin/register-webhook') {
       const expected = (env.CRON_TRIGGER_SECRET || '').trim();
       const got = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
       if (!expected || !(await timingSafeEqualStr(got, expected))) {
         return new Response(JSON.stringify({ ok: false, error: 'Unauthorized' }), { status: 401, headers: SEC_HEADERS });
       }
-      const botTok = (env.TELEGRAM_BOT_SCIENTIST || '').trim();
       const whSec = (env.TG_WEBHOOK_SECRET || '').trim();
-      if (!botTok || !whSec) {
-        return new Response(JSON.stringify({ ok: false, error: 'Missing TELEGRAM_BOT_SCIENTIST or TG_WEBHOOK_SECRET' }), { status: 400, headers: SEC_HEADERS });
+      if (!whSec) {
+        return new Response(JSON.stringify({ ok: false, error: 'Missing TG_WEBHOOK_SECRET' }), { status: 400, headers: SEC_HEADERS });
       }
-      const webhookUrl = `${url.origin}/tg/scientist`;
-      const resp = await fetch(`https://api.telegram.org/bot${botTok}/setWebhook`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ url: webhookUrl, secret_token: whSec, allowed_updates: ['message', 'edited_message', 'callback_query'] })
-      });
-      const out = await resp.json().catch(() => ({}));
-      return new Response(JSON.stringify({ ok: Boolean(out.ok), webhook_url: webhookUrl, telegram: out }), { status: 200, headers: SEC_HEADERS });
+      const results = {};
+      for (const [pKey, spec] of Object.entries(PILLAR_WEBHOOK_MAP)) {
+        const tok = (env[spec.env] || '').trim();
+        if (!tok) continue;
+        const webhookUrl = `${url.origin}/tg/${pKey}`;
+        const resp = await fetch(`https://api.telegram.org/bot${tok}/setWebhook`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: webhookUrl, secret_token: whSec, allowed_updates: ['message', 'edited_message', 'callback_query'] })
+        });
+        const out = await resp.json().catch(() => ({}));
+        results[pKey] = { ok: Boolean(out.ok), webhook_url: webhookUrl };
+      }
+      return new Response(JSON.stringify({ ok: Object.keys(results).length > 0, registered: results }), { status: 200, headers: SEC_HEADERS });
     }
 
     // 4. Manual Authenticated Workflow Dispatch (`POST /dispatch`)

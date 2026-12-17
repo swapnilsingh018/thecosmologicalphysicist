@@ -283,20 +283,20 @@
         const m = PILLAR_META[key];
         if (!m || !m.avatar) return '';
         return `
-          <div class="st-pillar-banner">
-            <div class="st-pillar-banner-left">
+          <header class="st-eph-header st-pillar-ed-head">
+            <div class="st-pillar-ed-left">
               <img class="st-pillar-banner-av" src="${esc(m.avatar)}" alt="${esc(m.title)}">
               <div style="min-width:0">
-                <span class="st-pillar-code">${esc(m.code)} · ${esc(m.role)}</span>
-                <h3 class="st-pillar-banner-title">${esc(m.title)}</h3>
-                <p class="st-pillar-banner-desc">${esc(m.desc)}</p>
+                <div class="st-eph-eyebrow">${esc(m.code)} · ${esc(m.role)}</div>
+                <h2 class="st-eph-heading" style="margin:4px 0 4px">${esc(m.title)}</h2>
+                <div class="st-pillar-ed-desc">${esc(m.desc)}</div>
               </div>
             </div>
-            <div class="st-pillar-banner-right">
-              ${livePill ? `<span class="st-ros-tag">${esc(livePill)}</span>` : ''}
-              ${m.handle ? `<span class="st-panel-meta">${esc(m.handle)}</span>` : ''}
+            <div class="st-pillar-ed-right">
+              ${livePill ? `<span class="st-pillar-ed-stat">${esc(livePill)}</span>` : ''}
+              ${m.handle ? `<span class="st-eph-cadence-note">${esc(m.handle)}</span>` : ''}
             </div>
-          </div>
+          </header>
         `;
       };
 
@@ -355,7 +355,7 @@
             </div>
 
             ${liveApi ? `
-              <div class="st-live-bar" data-live-bar ${(activeTab === 'pillars' || activeTab === 'scientist') ? 'hidden' : ''}>
+              <div class="st-live-bar" data-live-bar ${(['pillars', 'scientist', 'finance', 'webip', 'marketing'].includes(activeTab)) ? 'hidden' : ''}>
                 <div class="st-live-actions">
                   <button type="button" class="st-sm-btn is-primary" data-live-daily-refresh title="Prune reviewed/deleted/stale leads, discover fresh opportunities & verify MX emails">Daily Refresh</button>
                   <button type="button" class="st-sm-btn" data-live-six-agents title="Run the 6 real multi-step LangGraph tool-calling agents (Lead Hunter, Teardown/Proof, SOW+Critic, Inbox Closer, Authority, CFO)">Run 6 Real Agents</button>
@@ -867,7 +867,7 @@
         const fStrip = q('[data-st-filters]');
         if (fStrip) fStrip.hidden = name !== 'map';
         const lBar = q('[data-live-bar]');
-        if (lBar) lBar.hidden = (name === 'pillars' || name === 'scientist');
+        if (lBar) lBar.hidden = ['pillars', 'scientist', 'finance', 'webip', 'marketing'].includes(name);
         const schedEl = q('[data-subpillar-sched]');
         const meta = PILLAR_META[name] || null;
         if (schedEl) schedEl.textContent = meta ? meta.sched : '';
@@ -4452,6 +4452,41 @@
 
         const bk = fin.buckets || {};
         const dp = fin.daily_pulse || {};
+        const finLedgerKey = 'periastra_finance_live_ledger_v1';
+        const liveLedger = loadLocalStore(finLedgerKey, { entries: [] });
+        liveLedger.entries = Array.isArray(liveLedger.entries) ? liveLedger.entries : [];
+        const todayIsoFin = localDateIso(0);
+        const sevenAgoFin = localDateIso(-6);
+        const monthPrefixFin = todayIsoFin.slice(0, 7);
+
+        const pushCloudFinance = (nextLedger) => {
+          const cfg = getCloudSyncCfg();
+          if (!cfg || liveApi) return;
+          fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/pillar/finance`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.token}` },
+            body: JSON.stringify({ data: nextLedger })
+          }).catch(() => {});
+        };
+
+        const localTodayIn = liveLedger.entries.filter(e => e.date === todayIsoFin && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+        const local7dIn = liveLedger.entries.filter(e => String(e.date || '') >= sevenAgoFin && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+        const localMtdIn = liveLedger.entries.filter(e => String(e.date || '').startsWith(monthPrefixFin) && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+        const localMtdExp = liveLedger.entries.filter(e => String(e.date || '').startsWith(monthPrefixFin) && e.kind === 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+        const localAllIn = liveLedger.entries.filter(e => e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+        const mergedPayouts = [
+          ...liveLedger.entries.filter(e => e.kind !== 'expense').slice().reverse().map(e => ({
+            payout_date: e.date,
+            description: e.note || 'Logged entry',
+            project_slug: e.kind === 'task' ? `tier:${e.tier || 'task'}` : 'live-entry',
+            gross_usd: Number(e.amount_usd || 0),
+            fee_usd: 0,
+            net_usd: Number(e.amount_usd || 0),
+            status: 'logged'
+          })),
+          ...payouts
+        ];
+
         const tierKey = 'periastra_treasury_tiermix_v1';
         const tierCfg = loadLocalStore(tierKey, {
           easy: Number(cfg.tier_easy_usd || 440),
@@ -4465,19 +4500,24 @@
         const blendedRate = Math.round((wEasy / 100) * tierCfg.easy + (tierCfg.wMed / 100) * tierCfg.med + (tierCfg.wHard / 100) * tierCfg.hard);
         const weeklyDyn = Math.round(blendedRate * tierCfg.tpw);
         const qtrDyn = Math.round(weeklyDyn * 13 * 0.7);
+        const effTodayDelta = Number(dp.today_delta_usd || 0) + localTodayIn;
+        const eff7dVel = Number(dp.last_7d_usd || 0) + local7dIn;
+        const effMtdRealized = Number(dp.mtd_usd || bk.bucket_1_confirmed_cash_usd || 0) + localMtdIn;
+        const effMtdExp = Number(dp.expenses_mtd_usd || 0) + localMtdExp;
+        const effConfirmedCash = Number(bk.bucket_1_confirmed_cash_usd ?? s.dec_confirmed_usd ?? 0) + localAllIn;
         container.innerHTML = `
-          ${pillarBannerHtml('finance', `${fmtUsd(bk.bucket_1_confirmed_cash_usd || cashUsd)} realized`)}
+          ${pillarBannerHtml('finance', `${fmtUsd(effConfirmedCash || cashUsd)} realized`)}
           <div class="st-rev-strip" style="margin-bottom:10px">
-            <div class="st-kpi"><span class="st-kpi-lbl">Today's Delta</span><div class="st-kpi-val" style="color:#54ba91">+${fmtUsd(dp.today_delta_usd || 0)}</div><div class="st-kpi-sub">Telegram /paid · /task · Gmail sync</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">7-Day Velocity</span><div class="st-kpi-val">${fmtUsd(dp.last_7d_usd || 0)}</div><div class="st-kpi-sub">Rolling 7-day realized receipts</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">MTD Realized</span><div class="st-kpi-val" style="color:#ebb568">${fmtUsd(dp.mtd_usd || bk.bucket_1_confirmed_cash_usd)}</div><div class="st-kpi-sub">Expenses MTD: ${fmtUsd(dp.expenses_mtd_usd || 0)}</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">Today's Delta</span><div class="st-kpi-val" style="color:#54ba91" data-fin-today-delta>+${fmtUsd(effTodayDelta)}</div><div class="st-kpi-sub">Live /paid · /task · os.html</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">7-Day Velocity</span><div class="st-kpi-val">${fmtUsd(eff7dVel)}</div><div class="st-kpi-sub">Rolling 7-day realized receipts</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">MTD Realized</span><div class="st-kpi-val" style="color:#ebb568">${fmtUsd(effMtdRealized)}</div><div class="st-kpi-sub">Expenses MTD: ${fmtUsd(effMtdExp)}</div></div>
             <div class="st-kpi"><span class="st-kpi-lbl">Blended Task Rate</span><div class="st-kpi-val" data-tier-blended>${fmtUsd(blendedRate)}</div><div class="st-kpi-sub" data-tier-weekly>${fmtUsd(weeklyDyn)}/wk · 90d ~${fmtUsd(qtrDyn)}</div></div>
             <div class="st-kpi"><span class="st-kpi-lbl">Italy Tax Reserve</span><div class="st-kpi-val">${fmtEur(dp.italy_tax_vault_eur || 0)}</div><div class="st-kpi-sub">INPS + 5% Forfettario vault</div></div>
             <div class="st-kpi"><span class="st-kpi-lbl">Realized Hourly</span><div class="st-kpi-val">${dp.realized_hourly_usd ? '$' + Number(dp.realized_hourly_usd).toFixed(0) + '/h' : '—'}</div><div class="st-kpi-sub">Confirmed cash / logged hrs</div></div>
           </div>
 
           <div class="st-rev-strip">
-            <div class="st-kpi"><span class="st-kpi-lbl">1. Confirmed Cash</span><div class="st-kpi-val" style="color:#54ba91">${fmtUsd(bk.bucket_1_confirmed_cash_usd ?? s.dec_confirmed_usd)}</div><div class="st-kpi-sub">Top source: ${bk.single_platform_concentration_pct || 0}% concentration</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">1. Confirmed Cash</span><div class="st-kpi-val" style="color:#54ba91">${fmtUsd(effConfirmedCash)}</div><div class="st-kpi-sub">Top source: ${bk.single_platform_concentration_pct || 0}% concentration</div></div>
             <div class="st-kpi"><span class="st-kpi-lbl">2. Signed Backlog</span><div class="st-kpi-val">${fmtUsd(bk.bucket_2_signed_backlog_usd ?? s.signed_backlog_usd)}</div><div class="st-kpi-sub">Contracted milestones remaining</div></div>
             <div class="st-kpi"><span class="st-kpi-lbl">3. 90-Day Base Cash</span><div class="st-kpi-val" style="color:#ebb568">${fmtUsd(bk.forecast_90d_base_usd ?? s.forecast_90d_base_usd)}</div><div class="st-kpi-sub">Bear ${fmtUsd(bk.forecast_90d_bear_usd)} .. Bull ${fmtUsd(bk.forecast_90d_bull_usd)}</div></div>
             <div class="st-kpi"><span class="st-kpi-lbl">4. Sent Outbound Funnel</span><div class="st-kpi-val">${fmtUsd(bk.bucket_4_empirical_outbound_funnel_usd || 0)}</div><div class="st-kpi-sub">${bk.empirical_sent_count || 0} sent · unsent = $0</div></div>
@@ -4489,12 +4529,13 @@
             <div class="st-panel-head">
               <div>
                 <h3 class="st-panel-title">Dynamic Task Tier-Mix Forecaster &amp; Italy Forfettario Guard (${s.forfettario_cap_pct || 0}% of €85,000)</h3>
-                <span class="st-panel-meta">Model Easy ($${tierCfg.easy}) / Medium ($${tierCfg.med}) / Hard ($${tierCfg.hard}) task upgrades live — works online &amp; offline</span>
+                <span class="st-panel-meta">Log daily payouts, Easy ($${tierCfg.easy}) / Medium ($${tierCfg.med}) / Hard ($${tierCfg.hard}) tasks &amp; expenses live</span>
               </div>
               <div style="display:flex;gap:7px;flex-wrap:wrap">
+                <button type="button" class="st-eph-ghost" data-fin-quick-pay>+ Log Payout</button>
+                <button type="button" class="st-eph-ghost" data-fin-quick-task>+ Log Task Tier</button>
+                <button type="button" class="st-eph-ghost" data-fin-quick-exp>+ Log Expense</button>
                 ${liveApi ? '<button type="button" class="st-sm-btn is-primary" data-fin-sync>Sync From Gmail</button>' : ''}
-                ${liveApi ? '<button type="button" class="st-sm-btn" data-fin-add-pay>+ Log Payout</button>' : ''}
-                ${liveApi ? '<button type="button" class="st-sm-btn" data-fin-add-exp>+ Log Expense</button>' : ''}
                 ${liveApi ? '<button type="button" class="st-sm-btn" data-fin-add-proj>+ Add Project</button>' : ''}
                 ${liveApi ? '<button type="button" class="st-sm-btn" data-fin-cfo>CFO Review</button>' : ''}
               </div>
@@ -4640,13 +4681,13 @@
             <section class="st-panel">
               <div class="st-panel-head">
                 <h3 class="st-panel-title">Verified Payouts &amp; Approved Tasks Ledger</h3>
-                <span class="st-panel-meta">${payouts.length} logged entries · Total ${fmtUsd(s.total_confirmed_usd)}</span>
+                <span class="st-panel-meta">${mergedPayouts.length} logged entries · Total ${fmtUsd(Number(s.total_confirmed_usd || 0) + localAllIn)}</span>
               </div>
               <div class="st-opp-table-wrap">
                 <table class="st-opp-table">
                   <thead><tr><th>Date</th><th>Description</th><th>Gross</th><th>Fee</th><th>Net</th><th>Status</th></tr></thead>
                   <tbody>
-                    ${payouts.map(p => `
+                    ${mergedPayouts.map(p => `
                       <tr>
                         <td style="font-family:var(--st-mono);white-space:nowrap">${esc(p.payout_date)}</td>
                         <td>${esc(p.description)}<div class="st-health-meta">${esc(p.project_slug)}${p.original_currency === 'EUR' ? ' · €' + Number(p.original_gross).toFixed(2) : ''}</div></td>
@@ -4703,6 +4744,73 @@
             };
           }
         });
+
+        // Daily-Live Aurum Logging (works on BOTH static os.html + Cloudflare Sync AND local live API!)
+        const qPayBtn = container.querySelector('[data-fin-quick-pay]');
+        if (qPayBtn) {
+          qPayBtn.onclick = () => openFormModal(
+            '01 · Aurum — Log Realized Payout',
+            `<label>Amount USD ($)<input name="amount_usd" type="number" step="0.5" min="0.5" value="12" required></label>
+             <label>Date<input name="date" type="date" value="${esc(todayIsoFin)}" required></label>
+             <label class="wide">Source / Note<input name="note" placeholder="e.g. Mercor payout, micro1 bonus, milestone" required></label>`,
+            'Log Payout',
+            async obj => {
+              const amt = Number(obj.amount_usd || 0);
+              if (liveApi) {
+                await apiPost('/api/finance-payout', { project_slug: 'micro1-physics', gross: amt, currency: 'USD', fee_pct: 0, payout_date: obj.date, description: obj.note });
+              } else {
+                liveLedger.entries.push({ id: `pay-${Date.now()}`, date: obj.date || todayIsoFin, kind: 'payout', amount_usd: amt, note: obj.note });
+                saveLocalStore(finLedgerKey, liveLedger);
+                pushCloudFinance(liveLedger);
+                renderFinanceView();
+              }
+            }
+          );
+        }
+        const qTaskBtn = container.querySelector('[data-fin-quick-task]');
+        if (qTaskBtn) {
+          qTaskBtn.onclick = () => openFormModal(
+            '01 · Aurum — Log Completed Task Tier',
+            `<label>Difficulty Tier<select name="tier"><option value="easy">Easy ($${tierCfg.easy})</option><option value="medium" selected>Medium ($${tierCfg.med})</option><option value="hard">Hard ($${tierCfg.hard})</option></select></label>
+             <label>Count<input name="count" type="number" min="1" max="20" value="1" required></label>
+             <label class="wide">Date<input name="date" type="date" value="${esc(todayIsoFin)}" required></label>`,
+            'Log Task',
+            async obj => {
+              const tier = String(obj.tier || 'medium');
+              const cnt = Math.max(1, Number(obj.count || 1));
+              const unit = tier === 'hard' ? tierCfg.hard : (tier === 'easy' ? tierCfg.easy : tierCfg.med);
+              const amt = unit * cnt;
+              if (liveApi) {
+                await apiPost('/api/finance-payout', { project_slug: 'micro1-physics', gross: amt, currency: 'USD', fee_pct: 0, payout_date: obj.date, description: `${cnt}× ${tier} evaluation task` });
+              } else {
+                liveLedger.entries.push({ id: `tsk-${Date.now()}`, date: obj.date || todayIsoFin, kind: 'task', tier, count: cnt, amount_usd: amt, note: `${cnt}× ${tier} evaluation task` });
+                saveLocalStore(finLedgerKey, liveLedger);
+                pushCloudFinance(liveLedger);
+                renderFinanceView();
+              }
+            }
+          );
+        }
+        const qExpBtn = container.querySelector('[data-fin-quick-exp]');
+        if (qExpBtn) {
+          qExpBtn.onclick = () => openFormModal(
+            '01 · Aurum — Log Operating Expense',
+            `<label>Amount USD ($)<input name="amount_usd" type="number" step="0.5" min="0.5" value="25" required></label>
+             <label>Category<input name="category" value="Cloud Compute" required></label>
+             <label class="wide">Date<input name="date" type="date" value="${esc(todayIsoFin)}" required></label>`,
+            'Log Expense',
+            async obj => {
+              if (liveApi) {
+                await apiPost('/api/finance-expense', obj);
+              } else {
+                liveLedger.entries.push({ id: `exp-${Date.now()}`, date: obj.date || todayIsoFin, kind: 'expense', amount_usd: Number(obj.amount_usd || 0), note: obj.category });
+                saveLocalStore(finLedgerKey, liveLedger);
+                pushCloudFinance(liveLedger);
+                renderFinanceView();
+              }
+            }
+          );
+        }
 
         if (liveApi) {
           const expBtn = container.querySelector('[data-fin-add-exp]');

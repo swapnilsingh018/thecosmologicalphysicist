@@ -51,7 +51,9 @@ globalThis.fetch = async (url, opts = {}) => {
 
 const env = {
   GH_DISPATCH_PAT: 'ghp_mockpat12345678901234567890',
+  TELEGRAM_BOT_TOKEN: '9145897792:mockmaster1234567890123456',
   TELEGRAM_BOT_SCIENTIST: '9217022504:mocktoken123456789012345678',
+  TELEGRAM_BOT_TREASURY: '9217022505:mockaurum123456789012345678',
   TELEGRAM_CHAT_ID: '9007432082',
   TG_WEBHOOK_SECRET: 'whsec_test_99887766',
   OS_SYNC_TOKEN: 'ossync_test_445566',
@@ -210,3 +212,63 @@ const env = {
 }
 
 console.log('TEST_CRON_WORKER_PASS: all 6 real-time webhook, website-sync, renewal & reminder stress checks passed.');
+
+// 7. Unified 7-Pillar Gateway Stress Check (01 Aurum Finance + 02-06 Pillars + Bulk Webhook Registration)
+{
+  const finPaid = await worker.fetch(
+    new Request('https://worker.example/tg/finance', {
+      method: 'POST',
+      headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        update_id: 10,
+        message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: '/paid 12 Mercor bonus' }
+      })
+    }),
+    env
+  );
+  assert.equal(finPaid.status, 200);
+  assert.ok(tgSent.at(-1).text.includes('+$12.00'), tgSent.at(-1).text);
+
+  const finTask = await worker.fetch(
+    new Request('https://worker.example/tg/finance', {
+      method: 'POST',
+      headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        update_id: 11,
+        message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: '/task medium 2' }
+      })
+    }),
+    env
+  );
+  assert.equal(finTask.status, 200);
+  assert.ok(tgSent.at(-1).text.includes('+$1,500'), tgSent.at(-1).text);
+
+  const finApi = await worker.fetch(
+    new Request('https://worker.example/api/pillar/finance', {
+      method: 'GET',
+      headers: { Origin: 'https://www.swapnilsingh.co.in', Authorization: `Bearer ${env.OS_SYNC_TOKEN}` }
+    }),
+    env
+  );
+  assert.equal(finApi.status, 200);
+  const finData = await finApi.json();
+  assert.equal(finData.data.entries.length, 2);
+
+  for (const pKey of ['laboratory', 'mandates', 'communications', 'client_desk', 'operations']) {
+    const r = await worker.fetch(
+      new Request(`https://worker.example/tg/${pKey}`, {
+        method: 'POST',
+        headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          update_id: 20,
+          message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: `Test live sync for ${pKey}` }
+        })
+      }),
+      env
+    );
+    assert.equal(r.status, 200);
+    const rj = await r.json();
+    assert.equal(rj.mutated, true);
+  }
+  console.log('TEST_ALL_7_PILLARS_GATEWAY_PASS');
+}
