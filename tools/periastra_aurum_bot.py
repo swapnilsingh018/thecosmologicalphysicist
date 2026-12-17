@@ -41,12 +41,15 @@ AURUM_INLINE_KEYBOARD = {
     "inline_keyboard": [
         [
             {"text": "+ Easy ($440)", "callback_data": "fin:task:easy:1"},
-            {"text": "+ Medium ($750)", "callback_data": "fin:task:medium:1"},
-            {"text": "+ Hard ($1,150)", "callback_data": "fin:task:hard:1"},
+            {"text": "+ Med ($750)", "callback_data": "fin:task:medium:1"},
         ],
         [
-            {"text": "Cash Pulse", "callback_data": "fin:cash"},
-            {"text": "Undo Last", "callback_data": "fin:undo"},
+            {"text": "+ Hard ($1,150)", "callback_data": "fin:task:hard:1"},
+            {"text": "+ Frontier ($1,500)", "callback_data": "fin:task:frontier:1"},
+        ],
+        [
+            {"text": "Upgrade Last → Frontier", "callback_data": "fin:reclassify:frontier"},
+            {"text": "Earnings Summary", "callback_data": "fin:cash"},
         ],
     ]
 }
@@ -87,13 +90,18 @@ def compute_live_treasury_pulse(ops_dir: pathlib.Path, ref_date: dt.date | None 
     tier_easy = float(tcfg.get("easy") or cfg.get("tier_easy_usd") or 440.0)
     tier_med = float(tcfg.get("med") or cfg.get("tier_medium_usd") or 750.0)
     tier_hard = float(tcfg.get("hard") or cfg.get("tier_hard_usd") or 1150.0)
+    tier_frontier = float(tcfg.get("frontier") or cfg.get("tier_frontier_usd") or 1500.0)
     tpw = float(tcfg.get("tpw") or cfg.get("micro1_tasks_per_week") or 2.0)
-    w_med = float(tcfg.get("wMed") if tcfg.get("wMed") is not None else round(float(cfg.get("tier_mix_medium") or 0.35) * 100))
+    w_med = float(tcfg.get("wMed") if tcfg.get("wMed") is not None else round(float(cfg.get("tier_mix_medium") or 0.30) * 100))
     w_hard = float(tcfg.get("wHard") if tcfg.get("wHard") is not None else round(float(cfg.get("tier_mix_hard") or 0.20) * 100))
-    w_easy = max(0.0, 100.0 - w_med - w_hard)
-    blended_rate = round((w_easy / 100.0) * tier_easy + (w_med / 100.0) * tier_med + (w_hard / 100.0) * tier_hard, 2)
+    w_front = float(tcfg.get("wFront") if tcfg.get("wFront") is not None else 15.0)
+    w_easy = max(0.0, 100.0 - w_med - w_hard - w_front)
+    blended_rate = round(
+        (w_easy / 100.0) * tier_easy + (w_med / 100.0) * tier_med + (w_hard / 100.0) * tier_hard + (w_front / 100.0) * tier_frontier,
+        2,
+    )
     weekly_runrate = round(blended_rate * tpw, 2)
-    forecast_90d_live = round(weekly_runrate * 13.0 * 0.70, 2)
+    forecast_90d_live = round(weekly_runrate * 13.0 * 0.78, 2)
 
     live_today_in = sum(float(e.get("amount_usd") or 0) for e in entries if e.get("date") == today_iso and e.get("kind") != "expense")
     live_today_out = sum(float(e.get("amount_usd") or 0) for e in entries if e.get("date") == today_iso and e.get("kind") == "expense")
@@ -120,7 +128,7 @@ def compute_live_treasury_pulse(ops_dir: pathlib.Path, ref_date: dt.date | None 
     tax_vault_eur = round(confirmed_eur * ITALY_TAX_RESERVE_RATE, 2)
     weekly_tax_transfer_eur = round(max(0.0, (rolling_7d_in - rolling_7d_out) * EUR_PER_USD * ITALY_TAX_RESERVE_RATE), 2)
 
-    tier_counts = {"easy": 0, "medium": 0, "hard": 0}
+    tier_counts = {"easy": 0, "medium": 0, "hard": 0, "frontier": 0}
     for e in entries:
         if e.get("kind") == "task" and str(e.get("date") or "") >= seven_ago_iso:
             tk = str(e.get("tier") or "").lower()
@@ -199,7 +207,7 @@ def compile_weekly_cfo_statement(ops_dir: pathlib.Path, ref_date: dt.date | None
         f"<b>01 · Aurum — Weekly CFO Statement (Ending {html.escape(p['date'])})</b>\n\n"
         f"<b>1. 7-Day Realized Cash Flow</b>\n"
         f"• Receipts: <code>+${p['rolling_7d_in_usd']:,.2f}</code> · Expenses: <code>-${p['rolling_7d_out_usd']:,.2f}</code>\n"
-        f"• Task Mix Logged (7d): <code>{tc['easy']}</code> Easy · <code>{tc['medium']}</code> Medium · <code>{tc['hard']}</code> Hard\n\n"
+        f"• Task Mix Logged (7d): <code>{tc['easy']}</code> Easy · <code>{tc['medium']}</code> Med · <code>{tc['hard']}</code> Hard · <code>{tc['frontier']}</code> Frontier\n\n"
         f"<b>2. Italy Forfettario &amp; Tax Reserve Action</b>\n"
         f"• Confirmed Cap Used: <code>€{p['forfettario_confirmed_eur']:,.0f}</code> / €85,000 (<code>{p['forfettario_cap_pct']}%</code>)\n"
         f"• Recommended Tax Vault Transfer This Week: <code>€{p['weekly_tax_transfer_eur']:,.2f}</code> (Cumulative Vault: <code>€{p['tax_vault_eur']:,.0f}</code>)\n\n"
@@ -210,7 +218,7 @@ def compile_weekly_cfo_statement(ops_dir: pathlib.Path, ref_date: dt.date | None
     md_msg = (
         f"# 01 · Aurum — Weekly CFO Statement ({p['date']})\n\n"
         f"- **7-Day Receipts:** +${p['rolling_7d_in_usd']:,.2f} | **Expenses:** -${p['rolling_7d_out_usd']:,.2f}\n"
-        f"- **Task Mix (7d):** {tc['easy']} Easy / {tc['medium']} Medium / {tc['hard']} Hard\n"
+        f"- **Task Mix (7d):** {tc['easy']} Easy / {tc['medium']} Med / {tc['hard']} Hard / {tc['frontier']} Frontier\n"
         f"- **Weekly Tax Vault Transfer (22%):** EUR {p['weekly_tax_transfer_eur']:,.2f} (Cumulative: EUR {p['tax_vault_eur']:,.0f})\n"
         f"- **Forfettario Cap:** EUR {p['forfettario_confirmed_eur']:,.0f} / EUR 85,000 ({p['forfettario_cap_pct']}%)\n"
         f"- **90-Day Base Forecast:** ${p['forecast_90d_usd']:,.0f}\n"

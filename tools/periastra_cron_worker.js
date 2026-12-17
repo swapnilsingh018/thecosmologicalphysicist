@@ -653,19 +653,74 @@ const WORKFLOW_ALIASES = {
   aurum_weekly: '58 17 * * 0'
 };
 
+const FINANCE_TIER_RATES = { easy: 440, medium: 750, hard: 1150, frontier: 1500 };
+
 const FINANCE_KEYBOARD = {
   inline_keyboard: [
     [
       { text: '+ Easy ($440)', callback_data: 'fin:task:easy:1' },
-      { text: '+ Medium ($750)', callback_data: 'fin:task:medium:1' },
-      { text: '+ Hard ($1,150)', callback_data: 'fin:task:hard:1' }
+      { text: '+ Med ($750)', callback_data: 'fin:task:medium:1' }
     ],
     [
-      { text: 'Cash Pulse', callback_data: 'fin:cash' },
+      { text: '+ Hard ($1,150)', callback_data: 'fin:task:hard:1' },
+      { text: '+ Frontier ($1,500)', callback_data: 'fin:task:frontier:1' }
+    ],
+    [
+      { text: 'Upgrade Last → Frontier', callback_data: 'fin:reclassify:frontier' },
+      { text: 'Earnings Summary', callback_data: 'fin:cash' }
+    ],
+    [
       { text: 'Undo Last', callback_data: 'fin:undo' }
     ]
   ]
 };
+
+function computeFinanceSummary(ledger, todayIso) {
+  const entries = Array.isArray(ledger.entries) ? ledger.entries : [];
+  const tcfg = (ledger.tier_cfg && typeof ledger.tier_cfg === 'object') ? ledger.tier_cfg : {};
+  const rates = {
+    easy: Number(tcfg.easy || FINANCE_TIER_RATES.easy),
+    medium: Number(tcfg.med || FINANCE_TIER_RATES.medium),
+    hard: Number(tcfg.hard || FINANCE_TIER_RATES.hard),
+    frontier: Number(tcfg.frontier || FINANCE_TIER_RATES.frontier)
+  };
+  const sevenAgo = addDaysIso(todayIso, -6);
+  const monthPrefix = todayIso.slice(0, 7);
+  // Monday of current week
+  const dtNow = new Date(`${todayIso}T12:00:00Z`);
+  const dow = (dtNow.getUTCDay() + 6) % 7; // 0=Mon..6=Sun
+  const weekStart = addDaysIso(todayIso, -dow);
+  const sumIn = fn => entries.filter(e => e.kind !== 'expense' && fn(e)).reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+  const sumOut = fn => entries.filter(e => e.kind === 'expense' && fn(e)).reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+
+  const todayIn = sumIn(e => e.date === todayIso);
+  const todayOut = sumOut(e => e.date === todayIso);
+  const weekIn = sumIn(e => String(e.date || '') >= weekStart);
+  const weekOut = sumOut(e => String(e.date || '') >= weekStart);
+  const rolling7dIn = sumIn(e => String(e.date || '') >= sevenAgo);
+  const monthIn = sumIn(e => String(e.date || '').startsWith(monthPrefix));
+  const monthOut = sumOut(e => String(e.date || '').startsWith(monthPrefix));
+  const totalIn = sumIn(() => true);
+  const totalOut = sumOut(() => true);
+
+  const tpw = Number(tcfg.tpw || 2);
+  const wMed = Number(tcfg.wMed ?? 30);
+  const wHard = Number(tcfg.wHard ?? 20);
+  const wFront = Number(tcfg.wFront ?? 15);
+  const wEasy = Math.max(0, 100 - wMed - wHard - wFront);
+  const sliderBlended = Math.round(
+    (wEasy / 100) * rates.easy + (wMed / 100) * rates.medium + (wHard / 100) * rates.hard + (wFront / 100) * rates.frontier
+  );
+  const weeklyPace = Math.max(Math.round(sliderBlended * tpw), Math.round(rolling7dIn));
+  const monthProj = Math.max(Math.round(monthIn), Math.round(weeklyPace * 4.33));
+  const qtrProj = Math.round(weeklyPace * 13 * 0.78);
+  const yr1ProjUsd = Math.round(weeklyPace * 52 * 0.72);
+  const taxVaultEur = Math.round(totalIn * 0.92 * 0.22);
+  return {
+    rates, todayIn, todayOut, weekIn, weekOut, rolling7dIn, monthIn, monthOut,
+    totalIn, totalOut, weeklyPace, monthProj, qtrProj, yr1ProjUsd, taxVaultEur, count: entries.length
+  };
+}
 
 export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = new Date()) {
   const cet = cetNow(nowDate);
@@ -678,18 +733,89 @@ export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = 
   if (pillarKey === 'finance') {
     const ledger = rawState && typeof rawState === 'object' ? { entries: [], ...rawState } : { entries: [] };
     if (!Array.isArray(ledger.entries)) ledger.entries = [];
-    const tierRates = { easy: 440, medium: 750, hard: 1150 };
+    const tcfg = (ledger.tier_cfg && typeof ledger.tier_cfg === 'object') ? ledger.tier_cfg : {};
+    const tierRates = {
+      easy: Number(tcfg.easy || FINANCE_TIER_RATES.easy),
+      medium: Number(tcfg.med || FINANCE_TIER_RATES.medium),
+      hard: Number(tcfg.hard || FINANCE_TIER_RATES.hard),
+      frontier: Number(tcfg.frontier || FINANCE_TIER_RATES.frontier)
+    };
 
     if (cmd === '/undo' || txt === 'fin:undo') {
       if (!ledger.entries.length) {
         return { state: ledger, mutated: false, action: 'undo_empty', replyHtml: '<b>01 · Aurum</b> — Live ledger is already empty.', replyMarkup: FINANCE_KEYBOARD };
       }
       const removed = ledger.entries.pop();
+      const s = computeFinanceSummary(ledger, todayIso);
       return {
         state: ledger,
         mutated: true,
         action: 'undo',
-        replyHtml: `<b>01 · Aurum — Reverted Last Entry</b>\n• Removed: <code>$${Number(removed.amount_usd || 0).toFixed(2)}</code> (${escHtml(removed.note || removed.kind || 'entry')})`,
+        toast: 'Reverted last entry',
+        replyHtml:
+          `<b>01 · Aurum — Reverted Last Entry</b>\n` +
+          `• Removed: <code>$${Number(removed.amount_usd || 0).toFixed(2)}</code> (${escHtml(removed.note || removed.kind || 'entry')})\n` +
+          `• <b>Week:</b> <code>$${s.weekIn.toLocaleString()}</code> · <b>Month:</b> <code>$${s.monthIn.toLocaleString()}</code>`,
+        replyMarkup: FINANCE_KEYBOARD
+      };
+    }
+
+    // Reclassification: `fin:reclassify:frontier`, `/reclassify frontier`, `/upgrade frontier`, or natural "reclassified to frontier" / "upgraded from 440 to 1500"
+    const natReclass = !cmd && txt.match(/\b(?:reclassif\w*|upgrad\w*|bumped|promoted|moved)\b.*?\b(easy|medium|hard|frontier|\$?\d+(?:\.\d+)?)\b/i);
+    if (txt.startsWith('fin:reclassify:') || cmd === '/reclassify' || cmd === '/upgrade' || natReclass) {
+      const targetRaw = txt.startsWith('fin:reclassify:')
+        ? txt.split(':')[2]
+        : (natReclass ? natReclass[1] : (parts.length >= 3 && /^(last|\d+)$/i.test(parts[1]) ? parts[2] : (parts[1] || 'frontier')));
+      const targetTok = String(targetRaw || 'frontier').toLowerCase().replace(/[$,€]/g, '');
+      const isNamedTier = Object.prototype.hasOwnProperty.call(tierRates, targetTok);
+      const customNum = Number(targetTok);
+      const newUnit = isNamedTier ? tierRates[targetTok] : (Number.isFinite(customNum) && customNum > 0 ? customNum : tierRates.frontier);
+      const newTierLabel = isNamedTier ? targetTok : 'custom';
+
+      // Find most recent non-expense entry (prefer task entries)
+      let targetIdx = -1;
+      for (let i = ledger.entries.length - 1; i >= 0; i--) {
+        if (ledger.entries[i].kind === 'task') { targetIdx = i; break; }
+      }
+      if (targetIdx < 0) {
+        for (let i = ledger.entries.length - 1; i >= 0; i--) {
+          if (ledger.entries[i].kind !== 'expense') { targetIdx = i; break; }
+        }
+      }
+      if (targetIdx < 0) {
+        return {
+          state: ledger,
+          mutated: false,
+          action: 'reclassify_empty',
+          toast: 'No task to reclassify',
+          replyHtml: '<b>01 · Aurum</b> — No logged task or payout found yet to reclassify. Log one first with <code>/task easy 1</code> or tap below.',
+          replyMarkup: FINANCE_KEYBOARD
+        };
+      }
+      const entry = ledger.entries[targetIdx];
+      const oldAmt = Number(entry.amount_usd || 0);
+      const oldTier = entry.tier || entry.kind || 'entry';
+      const cnt = Math.max(1, Number(entry.count || 1) || 1);
+      const newAmt = isNamedTier ? newUnit * cnt : newUnit;
+      const delta = newAmt - oldAmt;
+      entry.reclassified_from = oldTier;
+      entry.tier = newTierLabel;
+      entry.amount_usd = newAmt;
+      entry.note = isNamedTier
+        ? `${cnt}× ${newTierLabel} task (reclassified from ${oldTier})`
+        : `${entry.note || 'Entry'} (reclassified → $${newAmt})`;
+      entry.updated_date = todayIso;
+      const s = computeFinanceSummary(ledger, todayIso);
+      return {
+        state: ledger,
+        mutated: true,
+        action: 'reclassify',
+        toast: `Reclassified → $${newAmt}`,
+        replyHtml:
+          `<b>01 · Aurum — Reclassified Live!</b>\n` +
+          `• <code>${escHtml(String(oldTier))} ($${oldAmt.toLocaleString()})</code> → <b><code>${escHtml(newTierLabel)} ($${newAmt.toLocaleString()})</code></b> (<code>${delta >= 0 ? '+' : ''}$${delta.toLocaleString()}</code>)\n` +
+          `• <b>This Week:</b> <code>$${s.weekIn.toLocaleString()}</code> · <b>This Month:</b> <code>$${s.monthIn.toLocaleString()}</code>\n` +
+          `• <b>Updated Projections:</b> <code>$${s.weeklyPace.toLocaleString()}/wk</code> · <code>$${s.monthProj.toLocaleString()}/mo</code> · 90d <code>$${s.qtrProj.toLocaleString()}</code>`,
         replyMarkup: FINANCE_KEYBOARD
       };
     }
@@ -699,19 +825,24 @@ export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = 
       const count = Math.max(1, Number(cntStr || 1) || 1);
       const unit = tierRates[tier] || 440;
       const amt = unit * count;
-      ledger.entries.push({ id: `tsk-${Date.now()}`, date: todayIso, kind: 'task', tier, count, amount_usd: amt, note: `${count}× ${tier} evaluation task` });
+      ledger.entries.push({ id: `tsk-${Date.now()}`, date: todayIso, kind: 'task', tier, count, amount_usd: amt, note: `${count}× ${tier} task` });
+      const s = computeFinanceSummary(ledger, todayIso);
       return {
         state: ledger,
         mutated: true,
         action: 'task',
         toast: `+$${amt} (${tier})`,
-        replyHtml: `<b>01 · Aurum — Task Tier Logged</b>\n• <code>${count}× ${escHtml(tier)}</code> (<code>+$${amt.toLocaleString()}</code> @ $${unit})\n• Synced to live Treasury &amp; <code>os.html</code>.`,
+        replyHtml:
+          `<b>01 · Aurum — Task Logged</b>\n` +
+          `• <code>${count}× ${escHtml(tier)}</code> (<code>+$${amt.toLocaleString()}</code> @ $${unit.toLocaleString()})\n` +
+          `• <b>Today:</b> <code>+$${s.todayIn.toLocaleString()}</code> · <b>Week:</b> <code>$${s.weekIn.toLocaleString()}</code> · <b>Month:</b> <code>$${s.monthIn.toLocaleString()}</code>\n` +
+          `• <b>Projected:</b> <code>$${s.monthProj.toLocaleString()}/mo</code> · 90d <code>$${s.qtrProj.toLocaleString()}</code>`,
         replyMarkup: FINANCE_KEYBOARD
       };
     }
 
-    // Natural language payout capture: e.g. "Mercor paid $12" or "paid 12 Mercor"
-    const natPaid = !cmd && txt.match(/(?:paid|received|earned|payout)\s*\$?(\d+(?:\.\d+)?)\s*(.*)|(.+?)\s+(?:paid|paying|sent)\s+(?:me\s+)?\$?(\d+(?:\.\d+)?)/i);
+    // Natural language payout capture: e.g. "Mercor paid $12", "paid 12 Mercor", "earned $1500 frontier"
+    const natPaid = !cmd && txt.match(/(?:paid|received|earned|payout|got|logged)\s*\$?(\d+(?:\.\d+)?)\s*(.*)|(.+?)\s+(?:paid|paying|sent)\s+(?:me\s+)?\$?(\d+(?:\.\d+)?)/i);
     if ((cmd === '/paid' && parts.length >= 2) || natPaid) {
       const amt = cmd === '/paid'
         ? Math.max(0, Number(parts[1].replace(/[$,€]/g, '')) || 0)
@@ -720,13 +851,25 @@ export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = 
         ? (parts.slice(2).join(' ').trim() || 'Realized payout')
         : ((natPaid[2] || natPaid[3] || '').trim() || 'Realized payout');
       if (amt > 0) {
-        ledger.entries.push({ id: `pay-${Date.now()}`, date: todayIso, kind: 'payout', amount_usd: amt, note });
-        const todayNet = ledger.entries.filter(e => e.date === todayIso).reduce((a, e) => a + (e.kind === 'expense' ? -Number(e.amount_usd || 0) : Number(e.amount_usd || 0)), 0);
+        const isFrontier = /frontier/i.test(note);
+        ledger.entries.push({
+          id: `pay-${Date.now()}`,
+          date: todayIso,
+          kind: isFrontier ? 'task' : 'payout',
+          ...(isFrontier ? { tier: 'frontier', count: 1 } : {}),
+          amount_usd: amt,
+          note
+        });
+        const s = computeFinanceSummary(ledger, todayIso);
         return {
           state: ledger,
           mutated: true,
           action: 'paid',
-          replyHtml: `<b>01 · Aurum — Payout Logged</b>\n• <code>+$${amt.toFixed(2)}</code> — ${escHtml(note)}\n• <b>Today's Net Delta:</b> <code>${todayNet >= 0 ? '+' : ''}$${todayNet.toFixed(2)}</code>`,
+          replyHtml:
+            `<b>01 · Aurum — Earning Logged</b>\n` +
+            `• <code>+$${amt.toLocaleString(undefined, { minimumFractionDigits: amt % 1 ? 2 : 0, maximumFractionDigits: 2 })}</code> — ${escHtml(note)}\n` +
+            `• <b>Today:</b> <code>+$${s.todayIn.toLocaleString()}</code> · <b>Week:</b> <code>$${s.weekIn.toLocaleString()}</code> · <b>Month:</b> <code>$${s.monthIn.toLocaleString()}</code>\n` +
+            `• <b>Projected Pace:</b> <code>$${s.weeklyPace.toLocaleString()}/wk</code> · <code>$${s.monthProj.toLocaleString()}/mo</code>`,
           replyMarkup: FINANCE_KEYBOARD
         };
       }
@@ -734,14 +877,19 @@ export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = 
     if (cmd === '/task' && parts.length >= 2) {
       const tier = parts[1].toLowerCase();
       const count = Math.max(1, Number(parts[2] || 1) || 1);
-      const unit = tierRates[tier] || 440;
+      const unit = tierRates[tier] || (Number(tier.replace(/[$,€]/g, '')) || 440);
+      const tierName = tierRates[tier] ? tier : 'custom';
       const amt = unit * count;
-      ledger.entries.push({ id: `tsk-${Date.now()}`, date: todayIso, kind: 'task', tier, count, amount_usd: amt, note: `${count}× ${tier} evaluation task` });
+      ledger.entries.push({ id: `tsk-${Date.now()}`, date: todayIso, kind: 'task', tier: tierName, count, amount_usd: amt, note: `${count}× ${tierName} task` });
+      const s = computeFinanceSummary(ledger, todayIso);
       return {
         state: ledger,
         mutated: true,
         action: 'task',
-        replyHtml: `<b>01 · Aurum — Task Tier Logged</b>\n• <code>${count}× ${escHtml(tier)}</code> (<code>+$${amt.toLocaleString()}</code> @ $${unit})\n• Synced to live Treasury &amp; 90-day forecast.`,
+        replyHtml:
+          `<b>01 · Aurum — Task Tier Logged</b>\n` +
+          `• <code>${count}× ${escHtml(tierName)}</code> (<code>+$${amt.toLocaleString()}</code> @ $${unit.toLocaleString()})\n` +
+          `• <b>Week:</b> <code>$${s.weekIn.toLocaleString()}</code> · <b>Month:</b> <code>$${s.monthIn.toLocaleString()}</code> · <b>90d Proj:</b> <code>$${s.qtrProj.toLocaleString()}</code>`,
         replyMarkup: FINANCE_KEYBOARD
       };
     }
@@ -750,28 +898,31 @@ export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = 
       const note = parts.slice(2).join(' ').trim() || 'Operating expense';
       if (amt > 0) {
         ledger.entries.push({ id: `exp-${Date.now()}`, date: todayIso, kind: 'expense', amount_usd: amt, note });
+        const s = computeFinanceSummary(ledger, todayIso);
         return {
           state: ledger,
           mutated: true,
           action: 'expense',
-          replyHtml: `<b>01 · Aurum — Expense Logged</b>\n• <code>-$${amt.toFixed(2)}</code> — ${escHtml(note)}`,
+          replyHtml:
+            `<b>01 · Aurum — Expense Logged</b>\n` +
+            `• <code>-$${amt.toFixed(2)}</code> — ${escHtml(note)}\n` +
+            `• <b>Month Net:</b> <code>$${(s.monthIn - s.monthOut).toLocaleString()}</code>`,
           replyMarkup: FINANCE_KEYBOARD
         };
       }
     }
-    const todayIn = ledger.entries.filter(e => e.date === todayIso && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
-    const todayOut = ledger.entries.filter(e => e.date === todayIso && e.kind === 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
-    const totalIn = ledger.entries.filter(e => e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
-    const totalOut = ledger.entries.filter(e => e.kind === 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+    const s = computeFinanceSummary(ledger, todayIso);
     return {
       state: ledger,
       mutated: false,
       action: 'cash_pulse',
       replyHtml:
         `<b>01 · Aurum — Live Treasury Pulse (${todayIso})</b>\n` +
-        `• <b>Today:</b> <code>+$${todayIn.toFixed(2)}</code> in · <code>-$${todayOut.toFixed(2)}</code> out\n` +
-        `• <b>Live Ledger Net:</b> <code>$${(totalIn - totalOut).toFixed(2)}</code> (${ledger.entries.length} entries)\n` +
-        `<i>Commands: <code>/paid 12 Mercor</code> · <code>/task medium 2</code> · <code>/expense 25 GPU</code> · <code>/undo</code></i>`,
+        `• <b>Today:</b> <code>+$${s.todayIn.toLocaleString()}</code> in · <code>-$${s.todayOut.toLocaleString()}</code> out\n` +
+        `• <b>This Week:</b> <code>$${s.weekIn.toLocaleString()}</code> · <b>This Month:</b> <code>$${s.monthIn.toLocaleString()}</code>\n` +
+        `• <b>Live Projections:</b> <code>$${s.weeklyPace.toLocaleString()}/wk</code> · <code>$${s.monthProj.toLocaleString()}/mo</code> · 90d <code>$${s.qtrProj.toLocaleString()}</code>\n` +
+        `• <b>Italy Tax Vault (22%):</b> <code>€${s.taxVaultEur.toLocaleString()}</code> (${s.count} live entries)\n` +
+        `<i>Commands: <code>/paid 12 Mercor</code> · <code>/task frontier 1</code> · <code>/reclassify frontier</code> · <code>/expense 25 GPU</code> · <code>/undo</code></i>`,
       replyMarkup: FINANCE_KEYBOARD
     };
   }

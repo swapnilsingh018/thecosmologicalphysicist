@@ -227,7 +227,7 @@ console.log('TEST_CRON_WORKER_PASS: all 6 real-time webhook, website-sync, renew
     env
   );
   assert.equal(finPaid.status, 200);
-  assert.ok(tgSent.at(-1).text.includes('+$12.00'), tgSent.at(-1).text);
+  assert.ok(tgSent.at(-1).text.includes('+$12'), tgSent.at(-1).text);
 
   const finTask = await worker.fetch(
     new Request('https://worker.example/tg/finance', {
@@ -353,6 +353,33 @@ console.log('TEST_CRON_WORKER_PASS: all 6 real-time webhook, website-sync, renew
   );
   assert.equal(undoRes.status, 200);
   assert.ok(tgSent.at(-1).text.includes('Reverted Last Entry'), tgSent.at(-1).text);
+
+  // Reclassification test: Easy ($440) -> Frontier ($1,500) (+$1,060 delta!)
+  await worker.fetch(
+    new Request('https://worker.example/tg/finance', {
+      method: 'POST',
+      headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        update_id: 33,
+        message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: '/task easy 1' }
+      })
+    }),
+    env
+  );
+  const reclassRes = await worker.fetch(
+    new Request('https://worker.example/tg/finance', {
+      method: 'POST',
+      headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        update_id: 34,
+        message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: 'Task got reclassified to frontier' }
+      })
+    }),
+    env
+  );
+  assert.equal(reclassRes.status, 200);
+  assert.ok(tgSent.at(-1).text.includes('+$1,060'), tgSent.at(-1).text);
+  assert.ok(tgSent.at(-1).text.includes('$1,500'), tgSent.at(-1).text);
 
   // Structured /sprint, /draft, /milestone
   for (const [pKey, cmdTxt, expectWord] of [
