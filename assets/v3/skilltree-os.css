@@ -1,19 +1,19 @@
 /* Periastra Operations Architecture — Uniform Editorial Design System (Synced with site.css v3) */
 .st-os-root {
-  --st-bg: var(--bg, #08090b);
-  --st-bg-elev: var(--stage-bg, #0a0b0e);
-  --st-panel: var(--surface, #111318);
-  --st-panel-solid: var(--surface, #111318);
-  --st-well: var(--stage-bg, #0a0b0e);
-  --st-line: var(--rule, rgba(245, 242, 236, 0.095));
-  --st-line-top: var(--rule-2, rgba(245, 242, 236, 0.16));
-  --st-line-hi: rgba(235, 181, 104, 0.42);
+  --st-bg: var(--bg, #050507);
+  --st-bg-elev: var(--stage-bg, #090a0d);
+  --st-panel: var(--surface, #0f1116);
+  --st-panel-solid: var(--surface, #0f1116);
+  --st-well: var(--stage-bg, #07080b);
+  --st-line: var(--rule, rgba(245, 242, 236, 0.085));
+  --st-line-top: var(--rule-2, rgba(245, 242, 236, 0.14));
+  --st-line-hi: rgba(244, 190, 87, 0.45);
   --st-ink: var(--ink, #f5f2ec);
   --st-ink2: var(--ink-2, #b3aea4);
   --st-ink3: var(--ink-3, #7d7870);
-  --st-brass: var(--disk, #ebb568);
-  --st-gold: var(--disk, #ebb568);
-  --st-brass-soft: rgba(235, 181, 104, 0.09);
+  --st-brass: var(--disk, #f4be57);
+  --st-gold: var(--disk, #f4be57);
+  --st-brass-soft: rgba(244, 190, 87, 0.1);
   --st-green: var(--accent-emerald, #54ba91);
   --st-green-soft: rgba(84, 186, 145, 0.12);
   --st-cyan: var(--accent-cyan, #68c5e8);
@@ -29,7 +29,7 @@
   background-color: var(--st-bg);
   background-image: none;
   border-top: 1px solid var(--st-line);
-  padding: 28px 0 72px;
+  padding: 18px 0 40px;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
 }
@@ -37,9 +37,9 @@
 .st-os-root [hidden] { display: none !important; }
 
 .st-os-wrap {
-  max-width: var(--page, 76rem);
+  max-width: 86rem;
   margin: 0 auto;
-  padding: 0 var(--gutter, clamp(1.25rem, 4.5vw, 3.5rem));
+  padding: 0 clamp(1rem, 3vw, 2.25rem);
 }
 
 /* Header & Executive Navigation */
@@ -1243,24 +1243,25 @@
    7-PILLAR EXECUTIVE COMMAND DECK — Uniform Swiss-Editorial Layout (site.css v3)
    ============================================================================ */
 
+/* Slim Sovereign Header Bar (Zero Clutter) */
 .st-cmd-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
-  gap: 18px 28px;
-  padding: 8px 0 22px;
+  gap: 12px 24px;
+  padding: 4px 0 14px;
   border-bottom: 1px solid var(--st-line);
-  margin-bottom: 22px;
+  margin-bottom: 14px;
 }
-.st-cmd-brand { display: flex; flex-direction: column; gap: 6px; text-align: left; }
+.st-cmd-brand { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; text-align: left; }
 .st-cmd-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   font-family: var(--st-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.14em;
+  font-size: 0.66rem;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
   color: var(--st-gold);
 }
@@ -1268,11 +1269,28 @@
   margin: 0;
   font-family: var(--st-display);
   font-weight: 400;
-  font-size: clamp(1.85rem, 3vw, 2.55rem);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  font-size: clamp(1.35rem, 2.1vw, 1.7rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
   color: var(--st-ink);
 }
+.st-cmd-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.st-cmd-metrics {
+  display: inline-flex;
+  align-items: center;
+  gap: 16px;
+  font-family: var(--st-mono);
+  font-size: 0.72rem;
+  color: var(--st-ink2);
+  font-variant-numeric: tabular-nums;
+}
+.st-cmd-metrics strong { color: var(--st-gold); font-weight: 600; }
+.st-cmd-metrics span { color: var(--st-ink); }
 .st-cmd-sub {
   margin: 0;
   font-family: var(--st-serif);
@@ -1815,84 +1833,80 @@
   color: var(--st-ink3);
 }
 
-/* Hero Neural 7-Pillar Command Map (Lab-grade interactive canvas) */
+/* Full-Stage Radiant Living Command Map */
 .st-map-hero {
   position: relative;
-  margin-bottom: 24px;
-  background: #060709;
-  border: 1px solid var(--st-line-top);
+  margin-bottom: 14px;
+  background: #040303;
+  border: 1px solid rgba(244, 190, 87, 0.22);
   border-radius: 4px;
   overflow: hidden;
-  box-shadow: inset 0 1px 0 rgba(255, 248, 236, 0.08), 0 24px 58px -28px rgba(0, 0, 0, 0.95);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 245, 220, 0.08),
+    0 28px 70px -28px rgba(0, 0, 0, 0.98),
+    0 0 60px -36px rgba(244, 190, 87, 0.22);
 }
 .st-map-hero-head {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px 18px;
-  padding: 14px 20px;
-  background: linear-gradient(180deg, rgba(17, 19, 24, 0.96) 0%, rgba(10, 11, 14, 0.92) 100%);
-  border-bottom: 1px solid var(--st-line);
+  gap: 10px 16px;
+  padding: 11px 18px;
+  background: rgba(8, 7, 6, 0.92);
+  border-bottom: 1px solid rgba(244, 190, 87, 0.12);
 }
 .st-map-hero-title {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
+  align-items: baseline;
+  gap: 12px;
 }
 .st-map-hero-title h3 {
   margin: 0;
   font-family: var(--st-display);
   font-weight: 400;
-  font-size: 1.24rem;
+  font-size: 1.05rem;
   color: var(--st-ink);
 }
 .st-map-hero-title span {
   font-family: var(--st-mono);
-  font-size: 0.66rem;
-  letter-spacing: 0.1em;
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--st-gold);
+  color: var(--st-ink3);
 }
 .st-map-legend {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
 }
 .st-map-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 4px 9px;
+  gap: 5px;
+  padding: 4px 10px;
   border-radius: 2px;
-  border: 1px solid var(--st-line);
-  background: rgba(245, 242, 236, 0.025);
+  border: 1px solid rgba(245, 242, 236, 0.09);
+  background: transparent;
   color: var(--st-ink2);
   font-family: var(--st-mono);
-  font-size: 0.65rem;
+  font-size: 0.66rem;
   cursor: pointer;
-  transition: border-color 0.16s ease, color 0.16s ease, background-color 0.16s ease;
+  transition: border-color 0.18s ease, color 0.18s ease, background-color 0.18s ease;
 }
 .st-map-pill:hover,
 .st-map-pill.is-active {
-  color: var(--st-ink);
-  border-color: rgba(235, 181, 104, 0.65);
-  background: rgba(235, 181, 104, 0.1);
-}
-.st-map-swatch {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--st-gold);
-  box-shadow: 0 0 6px rgba(235, 181, 104, 0.65);
+  color: #fff6df;
+  border-color: rgba(244, 190, 87, 0.72);
+  background: rgba(244, 190, 87, 0.11);
 }
 .st-map-canvas-wrap {
   position: relative;
   width: 100%;
-  aspect-ratio: 1320 / 610;
-  min-height: 440px;
-  background: #050608;
+  aspect-ratio: 1400 / 710;
+  min-height: 540px;
+  background: #040303;
 }
 .st-map-canvas {
   display: block;
@@ -1906,50 +1920,75 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px 18px;
-  padding: 12px 20px;
-  background: linear-gradient(180deg, rgba(10, 11, 14, 0.94) 0%, rgba(17, 19, 24, 0.98) 100%);
-  border-top: 1px solid var(--st-line);
+  padding: 12px 18px;
+  background: rgba(8, 7, 6, 0.96);
+  border-top: 1px solid rgba(244, 190, 87, 0.14);
 }
 .st-map-readout-copy {
   display: flex;
   flex-wrap: wrap;
   align-items: baseline;
-  gap: 8px 14px;
+  gap: 8px 16px;
   min-width: 0;
-}
-.st-map-readout-code {
-  font-family: var(--st-mono);
-  font-size: 0.68rem;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  color: var(--st-gold);
 }
 .st-map-readout-title {
   font-family: var(--st-display);
-  font-size: 1.05rem;
-  color: var(--st-ink);
+  font-size: 1.15rem;
+  color: #fff6df;
 }
-.st-map-readout-desc {
-  font-family: var(--st-serif);
-  font-size: 0.94rem;
-  color: var(--st-ink2);
+.st-map-readout-kpi {
+  font-family: var(--st-mono);
+  font-size: 0.74rem;
+  color: var(--st-gold);
+  font-variant-numeric: tabular-nums;
 }
 .st-map-readout-cta {
-  padding: 6px 13px;
+  padding: 7px 16px;
   border-radius: 3px;
-  border: 1px solid var(--st-line-hi);
-  background: var(--st-brass-soft);
-  color: var(--st-ink);
+  border: 1px solid rgba(244, 190, 87, 0.68);
+  background: rgba(244, 190, 87, 0.12);
+  color: #fff6df;
   font-family: var(--st-sans);
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
+  transition: background-color 0.16s ease, box-shadow 0.16s ease;
 }
-.st-map-readout-cta:hover { background: rgba(235, 181, 104, 0.2); }
+.st-map-readout-cta:hover {
+  background: rgba(244, 190, 87, 0.24);
+  box-shadow: 0 0 22px -6px rgba(244, 190, 87, 0.55);
+}
 
+/* Ultra-Slim Schedule Ribbon Below Map */
+.st-ribbon-clock {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 1px;
+  background: var(--st-line);
+  border: 1px solid var(--st-line);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.st-ribbon-slot {
+  padding: 9px 11px;
+  background: #0a0908;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  cursor: pointer;
+  transition: background-color 0.16s ease;
+}
+.st-ribbon-slot:hover { background: #14100b; }
+.st-ribbon-t { font-family: var(--st-mono); font-size: 0.66rem; color: var(--st-gold); }
+.st-ribbon-n { font-family: var(--st-sans); font-size: 0.72rem; color: var(--st-ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+@media (max-width: 900px) {
+  .st-ribbon-clock { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media (max-width: 720px) {
-  .st-map-canvas-wrap { aspect-ratio: 4 / 3; min-height: 320px; }
+  .st-map-canvas-wrap { aspect-ratio: 4 / 3; min-height: 360px; }
+  .st-ribbon-clock { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 @media (max-width: 1120px) {
