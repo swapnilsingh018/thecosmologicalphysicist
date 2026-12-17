@@ -934,12 +934,22 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
         "autonomous_runs": _safe_autonomous_runs(ops_dir),
         "finance": fin_snap,
         "scientist_planner": _safe_scientist_planner(ops_dir),
+        "vanguard_daily": _safe_vanguard_daily(ops_dir),
         "pillar_bots": _safe_pillar_bots(ops_dir),
         "cloud_heartbeat": _safe_cloud_heartbeat(ops_dir),
         "pending_approvals": pending_approvals,
         "agent_log": logs,
         "workflows": workflows_payload,
     }
+
+
+def _safe_vanguard_daily(ops_dir: pathlib.Path) -> dict[str, Any]:
+    try:
+        import periastra_vanguard
+
+        return periastra_vanguard.load_vanguard_state(ops_dir)
+    except Exception:
+        return {}
 
 
 def _safe_scientist_planner(ops_dir: pathlib.Path) -> dict[str, Any]:
@@ -1455,6 +1465,15 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
             )
             build_dashboard(ops_dir)
             return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/vanguard-refresh":
+            import periastra_vanguard
+
+            rep = periastra_vanguard.compile_vanguard_evening_report(
+                ops_dir,
+                allow_network=bool(body.get("allow_network", True)),
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": rep, "state": collect_os_state(ops_dir)}
         if path == "/api/scientist-weekly-report":
             import periastra_scientist_bot
 

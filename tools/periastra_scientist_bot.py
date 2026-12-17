@@ -814,7 +814,14 @@ def handle_scientist_message(ops_dir: pathlib.Path, raw_text: str) -> tuple[str,
         rep = compile_weekly_executive_report(ops_dir)
         return "weekly", periastra_notify._markdown_to_telegram_html(rep["markdown"])
 
-    # 3b. Atomic Token Check-Off (/token principia|horizon|vanguard|ai|freelance [optional output])
+    # 3b. Vanguard Evening Frontier Tech Report on demand (/vanguard)
+    if cmd == "/vanguard" or re.search(r"\b(vanguard|frontier tech|frontier report|evening brief)\b", low):
+        import periastra_vanguard
+
+        vrep = periastra_vanguard.compile_vanguard_evening_report(ops_dir, allow_network=False)
+        return "vanguard", periastra_notify._markdown_to_telegram_html(vrep["markdown"])
+
+    # 3c. Atomic Token Check-Off (/token principia|horizon|vanguard|ai|freelance [optional output])
     if cmd == "/token" and len(parts) >= 2:
         t_key = parts[1].strip()
         out_desc = " ".join(parts[2:]).strip()
@@ -989,8 +996,50 @@ def handle_scientist_message(ops_dir: pathlib.Path, raw_text: str) -> tuple[str,
     )
 
 
+EPHEMERIS_QUICK_LOG_KEYBOARD: dict[str, Any] = {
+    "inline_keyboard": [
+        [
+            {"text": "+0.5h Principia", "callback_data": "log:principia:0.5"},
+            {"text": "+1h Principia", "callback_data": "log:principia:1.0"},
+            {"text": "+1h Horizon", "callback_data": "log:horizon:1.0"},
+        ],
+        [
+            {"text": "+1h Vanguard", "callback_data": "log:vanguard:1.0"},
+            {"text": "+1h Night Desk", "callback_data": "log:night_desk:1.0"},
+            {"text": "Vanguard Report", "callback_data": "cmd:vanguard"},
+        ],
+    ]
+}
+
+
+def handle_scientist_callback(ops_dir: pathlib.Path, cb_data: str) -> tuple[str, str]:
+    """Process 1-tap Telegram inline buttons (`log:<track>:<hours>` or `cmd:vanguard`)."""
+    raw = str(cb_data or "").strip()
+    if raw == "cmd:vanguard":
+        import periastra_vanguard
+
+        vrep = periastra_vanguard.compile_vanguard_evening_report(ops_dir, allow_network=False)
+        return "vanguard", periastra_notify._markdown_to_telegram_html(vrep["markdown"])
+    if raw.startswith("log:"):
+        bits = raw.split(":")
+        if len(bits) >= 3:
+            tid = bits[1].strip()
+            try:
+                hrs = float(bits[2])
+            except ValueError:
+                hrs = 1.0
+            res = toggle_or_add_token(ops_dir, tid, delta=hrs)
+            rq = res["rolling_quotas"]
+            bar = " · ".join(f"{t['name']} {t['hours_today']:.1f}h" for t in rq["tracks"])
+            return (
+                "callback_log",
+                f"<b>+{hrs:.1f}h Logged · {html.escape(res['track'])}</b>\n• <b>Today:</b> {html.escape(bar)}\n• <b>7-Day Rolling:</b> <code>{rq['week_token_hours']:.1f}h</code>",
+            )
+    return "ignored", ""
+
+
 def poll_scientist_bot(ops_dir: pathlib.Path, allow_network: bool = True) -> dict[str, Any]:
-    """Poll the dedicated Scientist Telegram bot (`TELEGRAM_BOT_SCIENTIST`) for two-way natural messages."""
+    """Poll the dedicated Ephemeris Telegram bot (`TELEGRAM_BOT_SCIENTIST`) for messages & 1-tap callbacks."""
     tok = periastra_notify._env_or_secret(ops_dir, "TELEGRAM_BOT_SCIENTIST")
     owner_chat_id = periastra_notify._env_or_secret(ops_dir, "TELEGRAM_CHAT_ID")
     if not allow_network or not tok or not owner_chat_id:
@@ -1014,10 +1063,31 @@ def poll_scientist_bot(ops_dir: pathlib.Path, allow_network: bool = True) -> dic
     max_uid = last_uid
     actions: list[dict[str, Any]] = []
     send_url = f"https://api.telegram.org/bot{tok}/sendMessage"
+    ans_url = f"https://api.telegram.org/bot{tok}/answerCallbackQuery"
     for upd in updates:
         uid = int(upd.get("update_id") or 0)
         if uid > max_uid:
             max_uid = uid
+        cb = upd.get("callback_query") or {}
+        if cb:
+            cb_cid = str(((cb.get("message") or {}).get("chat") or {}).get("id") or "")
+            cb_data = str(cb.get("data") or "").strip()
+            if cb_cid == str(owner_chat_id) and cb_data:
+                act, reply_html = handle_scientist_callback(ops_dir, cb_data)
+                actions.append({"update_id": uid, "text": cb_data[:64], "action": act})
+                try:
+                    periastra_notify._post_json(ans_url, {"callback_query_id": str(cb.get("id") or ""), "text": "Logged"})
+                except Exception:
+                    pass
+                if reply_html:
+                    try:
+                        periastra_notify._post_json(
+                            send_url,
+                            {"chat_id": owner_chat_id, "text": reply_html, "parse_mode": "HTML", "disable_web_page_preview": True},
+                        )
+                    except Exception:
+                        pass
+            continue
         msg = upd.get("message") or upd.get("edited_message") or {}
         cid = str((msg.get("chat") or {}).get("id") or "")
         if cid != str(owner_chat_id):
@@ -1091,9 +1161,9 @@ def register_telegram_command_menu(ops_dir: pathlib.Path, allow_network: bool = 
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Periastra Pillar 00 — The Scientist Daily Executive Assistant.")
+    parser = argparse.ArgumentParser(description="Periastra Pillar 00 — Ephemeris Chief of Staff & Vanguard Evening Report.")
     parser.add_argument("--ops-dir", type=pathlib.Path, default=ROOT / "ops")
-    parser.add_argument("--mode", choices=["morning", "weekly", "poll", "both"], default="morning")
+    parser.add_argument("--mode", choices=["morning", "weekly", "vanguard", "poll", "both"], default="morning")
     parser.add_argument("--setup-menu", action="store_true", help="Register native Telegram `/` command menu.")
     parser.add_argument("--import-template", type=pathlib.Path, default=None, help="Bulk-import JSON schedule template.")
     parser.add_argument("--offline", action="store_true", help="Compile briefs without sending Telegram messages.")
@@ -1110,14 +1180,18 @@ def main(argv: list[str] | None = None) -> int:
         }
     if args.setup_menu and not args.offline:
         out["menu"] = register_telegram_command_menu(args.ops_dir, allow_network=True)
-    if args.mode in ("poll", "morning", "weekly", "both"):
+    if args.mode in ("poll", "morning", "weekly", "vanguard", "both"):
         out["poll"] = poll_scientist_bot(args.ops_dir, allow_network=not args.offline)
     if args.mode in ("morning", "both"):
         brief = compile_morning_executive_brief(args.ops_dir)
         out["morning_brief"] = {k: brief[k] for k in ("date", "subject", "one_line_pulse", "run_of_show_count", "conflicts", "md_path")}
         if not args.offline:
             out["morning_delivery"] = periastra_notify.send_pillar_telegram(
-                args.ops_dir, "scientist", brief["subject"], brief["markdown"]
+                args.ops_dir,
+                "scientist",
+                brief["subject"],
+                brief["markdown"],
+                reply_markup=EPHEMERIS_QUICK_LOG_KEYBOARD,
             )
     if args.mode in ("weekly", "both"):
         rep = compile_weekly_executive_report(args.ops_dir)
@@ -1125,6 +1199,21 @@ def main(argv: list[str] | None = None) -> int:
         if not args.offline:
             out["weekly_delivery"] = periastra_notify.send_pillar_telegram(
                 args.ops_dir, "scientist", rep["subject"], rep["markdown"]
+            )
+    if args.mode in ("vanguard", "both"):
+        import periastra_vanguard
+
+        vrep = periastra_vanguard.compile_vanguard_evening_report(args.ops_dir, allow_network=not args.offline)
+        out["vanguard_report"] = {
+            "as_of": vrep["as_of"],
+            "domain": vrep["domain"],
+            "news_count": len(vrep["news"]),
+            "provider": vrep["provider"],
+            "md_path": vrep["md_path"],
+        }
+        if not args.offline:
+            out["vanguard_delivery"] = periastra_notify.send_pillar_telegram(
+                args.ops_dir, "scientist", vrep["subject"], vrep["markdown"]
             )
     print(json.dumps(out, indent=2, ensure_ascii=False))
     return 0

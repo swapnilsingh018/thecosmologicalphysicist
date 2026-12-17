@@ -1487,7 +1487,7 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
         worker_js = (ROOT / "tools" / "periastra_cron_worker.js").read_text(encoding="utf-8")
         wrangler_toml = (ROOT / "tools" / "periastra_cron_wrangler.toml").read_text(encoding="utf-8")
         toml_crons = re.findall(r'"([^"\n]+)"', wrangler_toml.split("[triggers]", 1)[1])
-        self.assertEqual(len(toml_crons), 8)
+        self.assertEqual(len(toml_crons), 9)
         for expr in toml_crons:
             self.assertIn(f"'{expr}'", worker_js, f"Cron {expr} missing from CRON_ROUTES in periastra_cron_worker.js")
 
@@ -1604,6 +1604,22 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             c_tk, r_tk = periastra_os.dispatch_api_post(ops_dir, "/api/scientist-token", {"track_id": "horizon", "delta": 1})
             self.assertEqual(c_tk, 200)
             self.assertGreaterEqual(r_tk["result"]["rolling_quotas"]["tokens_done_today"], 2)
+
+            # 11. Vanguard Evening Frontier Tech Sub-Pillar (Basics -> Advanced) + 1-tap Telegram callback
+            import periastra_vanguard
+
+            vrep = periastra_vanguard.compile_vanguard_evening_report(ops_dir, allow_network=False)
+            self.assertIn("First Principles (Basics)", vrep["markdown"])
+            self.assertIn("State-of-the-Art & Open Bottlenecks (Advanced)", vrep["markdown"])
+            self.assertTrue(pathlib.Path(vrep["md_path"]).exists())
+
+            act_cb, rep_cb = sb.handle_scientist_callback(ops_dir, "log:principia:0.5")
+            self.assertEqual(act_cb, "callback_log")
+            self.assertIn("+0.5h Logged", rep_cb)
+
+            c_vr, r_vr = periastra_os.dispatch_api_post(ops_dir, "/api/vanguard-refresh", {"allow_network": False})
+            self.assertEqual(c_vr, 200)
+            self.assertIn("vanguard_daily", r_vr["state"])
 
 
 if __name__ == "__main__":

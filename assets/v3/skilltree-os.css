@@ -2788,6 +2788,181 @@
   outline: none;
   border-color: rgba(244, 184, 74, 0.55);
 }
+
+/* Redesigned Minimalist Pillar 00 (Ephemeris) — 2x2 Focus Studio + Vanguard Editorial Reader */
+.st-eph-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 16px;
+}
+.st-eph-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 20px 22px;
+  border-radius: 7px;
+  background: linear-gradient(165deg, rgba(25, 22, 20, 0.94), rgba(11, 10, 12, 0.98));
+  border: 1px solid rgba(245, 242, 236, 0.08);
+  border-top: 2px solid rgba(235, 181, 104, 0.48);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease;
+}
+.st-eph-card.accent-gold { border-top-color: #f4b84a; }
+.st-eph-card.accent-violet { border-top-color: #b794f4; }
+.st-eph-card.accent-cyan { border-top-color: #6bc4ff; }
+.st-eph-card.accent-emerald { border-top-color: #5ee3ab; }
+.st-eph-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(235, 181, 104, 0.3);
+}
+.st-eph-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.st-eph-title {
+  font-family: var(--st-serif);
+  font-size: 1.32rem;
+  font-weight: 400;
+  color: #fff9ee;
+  line-height: 1.15;
+}
+.st-eph-sub {
+  margin-top: 4px;
+  font-family: var(--st-mono);
+  font-size: 0.67rem;
+  color: var(--st-ink3);
+}
+.st-eph-stat {
+  text-align: right;
+  line-height: 1;
+}
+.st-eph-num {
+  font-family: var(--st-mono);
+  font-size: 1.72rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: #fff9ee;
+}
+.st-eph-den {
+  font-family: var(--st-mono);
+  font-size: 0.76rem;
+  color: var(--st-ink3);
+  margin-left: 3px;
+}
+.st-eph-bar {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  margin-bottom: 15px;
+}
+.st-eph-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f4b84a, #5ee3ab);
+  transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.st-eph-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.st-eph-wk {
+  font-family: var(--st-mono);
+  font-size: 0.68rem;
+  color: var(--st-ink3);
+}
+.st-van-card {
+  margin-bottom: 16px;
+  padding: 20px 22px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, rgba(22, 20, 21, 0.94), rgba(11, 10, 12, 0.98));
+  border: 1px solid rgba(107, 196, 255, 0.2);
+  border-top: 2px solid #6bc4ff;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42);
+}
+.st-van-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.st-van-domain {
+  margin: 4px 0 0;
+  font-family: var(--st-serif);
+  font-size: 1.2rem;
+  font-weight: 400;
+  color: #fff8ea;
+}
+.st-seg-tabs {
+  display: inline-flex;
+  gap: 5px;
+  padding: 3px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(245, 242, 236, 0.08);
+}
+.st-seg-btn {
+  padding: 5px 11px;
+  border-radius: 4px;
+  border: none;
+  background: transparent;
+  color: var(--st-ink3);
+  font-family: var(--st-mono);
+  font-size: 0.68rem;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+.st-seg-btn:hover { color: #fff8ea; }
+.st-seg-btn.is-active {
+  background: rgba(244, 184, 74, 0.18);
+  color: #ffe3a6;
+}
+.st-van-body {
+  font-family: var(--st-sans);
+  font-size: 0.88rem;
+  line-height: 1.7;
+  color: #e9e3d7;
+  padding: 14px 16px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.02);
+  border-left: 2px solid #6bc4ff;
+}
+.st-van-news {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.st-van-news a {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 9px 12px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.025);
+  border: 1px solid rgba(245, 242, 236, 0.07);
+  color: #f4efe4;
+  text-decoration: none;
+  font-size: 0.82rem;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+.st-van-news a:hover {
+  border-color: rgba(107, 196, 255, 0.5);
+  background: rgba(107, 196, 255, 0.06);
+}
+@media (max-width: 820px) {
+  .st-eph-grid { grid-template-columns: 1fr; }
+}
 @media (max-width: 1120px) {
   .st-exec-roster { grid-template-columns: 1fr; }
   .st-exec-six { grid-template-columns: repeat(2, minmax(0, 1fr)); }

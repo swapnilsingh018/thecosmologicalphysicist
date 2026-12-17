@@ -62,6 +62,13 @@ export const CRON_ROUTES = {
     ref: 'main',
     inputs: { max_turns: '55' }
   },
+  '28 17 * * *': {
+    label: '00 · Ephemeris / Vanguard Daily 18:30 Evening Frontier Report',
+    repo: 'periastra-cloud-ops',
+    workflow: 'scientist-daily-assistant.yml',
+    ref: 'main',
+    inputs: { mode: 'vanguard' }
+  },
   '13 18 * * *': {
     label: 'Periastra Cloud 6-Agent Pipeline (Wave 3 · Evening)',
     repo: 'periastra-cloud-ops',

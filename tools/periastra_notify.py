@@ -277,6 +277,7 @@ def send_telegram_dispatch(
     body_md: str,
     *,
     token_override: str = "",
+    reply_markup: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Push clickable executive dispatch to your phone via Telegram Bot API (100% free)."""
     token = token_override.strip() or _env_or_secret(ops_dir, "TELEGRAM_BOT_TOKEN")
@@ -285,37 +286,35 @@ def send_telegram_dispatch(
         return {"ok": False, "channel": "telegram", "mode": "unconfigured"}
 
     url = f"https://api.telegram.org/bot{token}/sendMessage"
-    # Keep mobile message concise and safely under Telegram's strict 4096-char HTML limit
     full_md = f"**{subject}**\n\n{body_md}"
     chunks = _split_chunks(full_md, max_len=2600)[:4]
     sent_ids: list[int] = []
-    for chunk in chunks:
+    for idx, chunk in enumerate(chunks):
         tg_html = _markdown_to_telegram_html(chunk)
         if len(tg_html) > 4000:
             tg_html = tg_html[:3980].rsplit("\n", 1)[0]
+        payload: dict[str, Any] = {
+            "chat_id": chat_id,
+            "text": tg_html,
+            "parse_mode": "HTML",
+            "disable_web_page_preview": True,
+        }
+        if reply_markup and idx == len(chunks) - 1:
+            payload["reply_markup"] = reply_markup
         try:
-            code, data = _post_json(
-                url,
-                {
-                    "chat_id": chat_id,
-                    "text": tg_html,
-                    "parse_mode": "HTML",
-                    "disable_web_page_preview": True,
-                },
-            )
+            code, data = _post_json(url, payload)
             if code == 200 and data.get("ok"):
                 sent_ids.append(int((data.get("result") or {}).get("message_id") or 0))
         except Exception as exc:
-            # Fallback to plain text if Telegram rejects any HTML entity/tag
             try:
-                code2, data2 = _post_json(
-                    url,
-                    {
-                        "chat_id": chat_id,
-                        "text": chunk[:3980],
-                        "disable_web_page_preview": True,
-                    },
-                )
+                fb: dict[str, Any] = {
+                    "chat_id": chat_id,
+                    "text": chunk[:3980],
+                    "disable_web_page_preview": True,
+                }
+                if reply_markup and idx == len(chunks) - 1:
+                    fb["reply_markup"] = reply_markup
+                code2, data2 = _post_json(url, fb)
                 if code2 == 200 and data2.get("ok"):
                     sent_ids.append(int((data2.get("result") or {}).get("message_id") or 0))
                     continue
@@ -330,19 +329,21 @@ def send_pillar_telegram(
     pillar_id: str,
     subject: str,
     body_md: str,
+    *,
+    reply_markup: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Route a Telegram alert through a pillar's dedicated bot (or master relay with clean pillar tag)."""
     spec = next((b for b in PILLAR_BOTS if b["id"] == pillar_id), None)
     if not spec:
-        return send_telegram_dispatch(ops_dir, subject, body_md)
+        return send_telegram_dispatch(ops_dir, subject, body_md, reply_markup=reply_markup)
     dedicated_tok = _env_or_secret(ops_dir, spec["env"])
     if dedicated_tok:
-        res = send_telegram_dispatch(ops_dir, subject, body_md, token_override=dedicated_tok)
+        res = send_telegram_dispatch(ops_dir, subject, body_md, token_override=dedicated_tok, reply_markup=reply_markup)
         res["pillar"] = pillar_id
         res["bot_mode"] = "dedicated_bot"
         return res
     tagged_subject = f"[{spec['code']} · {spec['name']}] {subject}"
-    res = send_telegram_dispatch(ops_dir, tagged_subject, body_md)
+    res = send_telegram_dispatch(ops_dir, tagged_subject, body_md, reply_markup=reply_markup)
     res["pillar"] = pillar_id
     res["bot_mode"] = "master_relay"
     return res
@@ -568,7 +569,7 @@ def _execute_single_telegram_command(ops_dir: pathlib.Path, raw_text: str) -> tu
             ),
         )
 
-    if cmd in ("/today", "/agenda", "/weekly", "/timetable", "/tt", "/done", "/token", "/s"):
+    if cmd in ("/today", "/agenda", "/weekly", "/timetable", "/tt", "/done", "/token", "/vanguard", "/s"):
         import periastra_scientist_bot
 
         return periastra_scientist_bot.handle_scientist_message(ops_dir, txt)
@@ -812,10 +813,33 @@ def process_telegram_commands(ops_dir: pathlib.Path, allow_network: bool = True)
         updates = data.get("result") or []
         max_uid = last_uid
         send_url = f"https://api.telegram.org/bot{token}/sendMessage"
+        ans_url = f"https://api.telegram.org/bot{token}/answerCallbackQuery"
         for upd in updates:
             uid = int(upd.get("update_id") or 0)
             if uid > max_uid:
                 max_uid = uid
+            cb = upd.get("callback_query") or {}
+            if cb:
+                cb_cid = str(((cb.get("message") or {}).get("chat") or {}).get("id") or "")
+                cb_data = str(cb.get("data") or "").strip()
+                if cb_cid == str(owner_chat_id) and cb_data:
+                    import periastra_scientist_bot
+
+                    act, reply_html = periastra_scientist_bot.handle_scientist_callback(ops_dir, cb_data)
+                    actions.append({"bot": bot_key, "update_id": uid, "command": cb_data[:64], "action": act})
+                    try:
+                        _post_json(ans_url, {"callback_query_id": str(cb.get("id") or ""), "text": "Logged"})
+                    except Exception:
+                        pass
+                    if reply_html:
+                        try:
+                            _post_json(
+                                send_url,
+                                {"chat_id": owner_chat_id, "text": reply_html, "parse_mode": "HTML", "disable_web_page_preview": True},
+                            )
+                        except Exception:
+                            pass
+                continue
             msg = upd.get("message") or upd.get("edited_message") or {}
             cid = str((msg.get("chat") or {}).get("id") or "")
             if cid != str(owner_chat_id):

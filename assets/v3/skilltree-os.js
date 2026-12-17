@@ -1814,20 +1814,30 @@
 
       let selectedTimetableDay = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()];
 
+      let selectedVanguardTab = 'basics';
+      let selectedDeskTab = 'priorities';
+
+      function localDateIso(offsetDays = 0) {
+        const d = new Date(Date.now() + offsetDays * 86400000);
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
       function renderScientistView() {
         const host = q('[data-scientist-root]');
         if (!host) return;
-        const planKey = 'periastra_scientist_planner_v6';
-        const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-        const todayIso = new Date().toISOString().slice(0, 10);
+        const planKey = 'periastra_scientist_planner_v7';
+        const todayIso = localDateIso(0);
         const todayWd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()];
         const emptyTT = { Mon: [], Tue: [], Wed: [], Thu: [], Fri: [], Sat: [], Sun: [] };
 
         const TRACK_SPECS = [
-          { id: 'principia', name: 'Principia', sub: 'Physics Foundations & Exam Preparation', dailyTarget: 6.0, wkTarget: 36.0, acc: 'accent-gold' },
-          { id: 'horizon', name: 'Horizon', sub: 'Astrophysics & Cosmology Research', dailyTarget: 2.5, wkTarget: 15.0, acc: 'accent-violet' },
-          { id: 'vanguard', name: 'Vanguard', sub: 'Frontier Technologies & Engineering', dailyTarget: 1.0, wkTarget: 7.0, acc: 'accent-cyan' },
-          { id: 'night_desk', name: 'Night Desk', sub: 'AI Evaluation & Client Work', dailyTarget: 5.0, wkTarget: 28.0, acc: 'accent-emerald' }
+          { id: 'principia', name: 'Principia', sub: 'Physics Foundations', dailyTarget: 6.0, wkTarget: 36.0, acc: 'accent-gold' },
+          { id: 'horizon', name: 'Horizon', sub: 'Astrophysics & Cosmology', dailyTarget: 2.5, wkTarget: 15.0, acc: 'accent-violet' },
+          { id: 'vanguard', name: 'Vanguard', sub: 'Frontier Tech & Engineering', dailyTarget: 1.0, wkTarget: 7.0, acc: 'accent-cyan' },
+          { id: 'night_desk', name: 'Night Desk', sub: 'AI Evaluation & Mandates', dailyTarget: 5.0, wkTarget: 28.0, acc: 'accent-emerald' }
         ];
 
         const defaultPlan = STATE.scientist_planner && typeof STATE.scientist_planner === 'object'
@@ -1845,11 +1855,8 @@
         const planner = liveApi && STATE.scientist_planner ? JSON.parse(JSON.stringify(STATE.scientist_planner)) : loadLocalStore(planKey, defaultPlan);
         planner.meetings = planner.meetings || [];
         planner.priorities = planner.priorities || [];
-        planner.focus_notes = planner.focus_notes && typeof planner.focus_notes === 'object' ? planner.focus_notes : {};
         planner.productivity_log = planner.productivity_log || [];
         planner.token_completions = planner.token_completions && typeof planner.token_completions === 'object' ? planner.token_completions : {};
-        planner.weekly_timetable = planner.weekly_timetable && typeof planner.weekly_timetable === 'object' ? planner.weekly_timetable : JSON.parse(JSON.stringify(emptyTT));
-        WEEKDAYS.forEach(d => { if (!Array.isArray(planner.weekly_timetable[d])) planner.weekly_timetable[d] = []; });
 
         const persistPlanner = (next) => {
           saveLocalStore(planKey, next);
@@ -1860,13 +1867,8 @@
           }
         };
 
-        const toMin = s => {
-          const m = String(s || '').match(/(\d{1,2})[:.](\d{2})/);
-          return m ? (Number(m[1]) * 60 + Number(m[2])) : 1499;
-        };
-
-        // Compute Adaptive Track Hours (Today + 7-Day Rolling)
-        const weekDates = Array.from({ length: 7 }, (_, i) => new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
+        // Strict daily renewal: today's hours ONLY read from today's local date key (`todayIso`)
+        const weekDates = Array.from({ length: 7 }, (_, i) => localDateIso(-i));
         const todayMap = planner.token_completions[todayIso] || {};
         let trackHrsToday = 0, weekTrackHrs = 0, weekTargetHrs = 0;
 
@@ -1878,10 +1880,10 @@
           trackHrsToday += hrsToday;
           weekTrackHrs += wkHrs;
           weekTargetHrs += sp.wkTarget;
-          return { ...sp, hrsToday, wkHrs, todayPct, wkPct, note: String(planner.focus_notes[sp.id] || '') };
+          return { ...sp, hrsToday, wkHrs, todayPct, wkPct };
         });
 
-        // Productivity Log + Live 1-Line Pulse
+        // Today's outputs (auto-renews every morning) + 7-day rolling report totals
         const sevenAgo = weekDates[weekDates.length - 1];
         const todayEntries = planner.productivity_log.filter(e => e.date === todayIso);
         const weekEntries = planner.productivity_log.filter(e => String(e.date || '') >= sevenAgo);
@@ -1891,211 +1893,211 @@
         const loggedWeekHrs = weekEntries.reduce((a, b) => a + Number(b.hours || 0), 0);
         const weekHrs = Math.max(loggedWeekHrs, weekTrackHrs);
         const weekOuts = weekEntries.filter(e => (e.output || '').trim()).length;
-        const rollingPct = weekTargetHrs > 0 ? Math.min(100, Math.round((weekHrs / weekTargetHrs) * 100)) : 0;
-        const openPriorities = planner.priorities.filter(p => !p.done).length;
 
         const oneLinePulse = todayHrs > 0
-          ? `Today: ${todayHrs.toFixed(1)}h invested → ${todayOuts} tangible output${todayOuts === 1 ? '' : 's'} shipped · 7-day rolling: ${weekHrs.toFixed(1)}h`
-          : (weekHrs > 0
-              ? `7-Day Rolling: ${weekHrs.toFixed(1)}h invested → ${weekOuts} deliverable${weekOuts === 1 ? '' : 's'} shipped`
-              : `Daily Pulse · 0.0h logged today · ${openPriorities} active priorit${openPriorities === 1 ? 'y' : 'ies'} · Self-paced across all 4 tracks`);
+          ? `Today: ${todayHrs.toFixed(1)}h invested → ${todayOuts} deliverable${todayOuts === 1 ? '' : 's'} shipped · 7-day total: ${weekHrs.toFixed(1)}h`
+          : `${todayWd} · Fresh day · ${weekHrs.toFixed(1)}h logged over last 7 days (${weekOuts} deliverable${weekOuts === 1 ? '' : 's'})`;
 
-        const weeklyNarrative = weekHrs > 0
-          ? `Rolling 7-day balance stands at ${weekHrs.toFixed(1)}h across your 4 core tracks (${rollingPct}% of ${weekTargetHrs.toFixed(0)}h weekly pace) with ${weekOuts} verified deliverable${weekOuts === 1 ? '' : 's'} shipped.`
-          : `Monday 06:00 CET Weekly Report distills your 7-day rolling hours, shipped deliverables, and upcoming priorities into a single executive ledger.`;
+        // Vanguard Daily Frontier Tech Sub-Pillar state
+        const van = (STATE.vanguard_daily && STATE.vanguard_daily.domain) ? STATE.vanguard_daily : {
+          as_of: todayIso,
+          domain: 'Post-Quantum Cryptography (ML-KEM & Lattice Security)',
+          levels: {
+            basics: 'Classical public-key cryptography (RSA, ECC) breaks in polynomial time under Shor’s algorithm on a fault-tolerant quantum computer. Post-quantum cryptography replaces those primitives with lattice and hash-based problems believed hard for both classical and quantum machines.',
+            intermediate: 'NIST FIPS 203 (ML-KEM) and FIPS 204 (ML-DSA) rest on Module Learning With Errors: recovering short secret s from b = A·s + e (mod q) over polynomial ring Z_q[X]/(X^n+1), accelerated via O(n log n) Number Theoretic Transforms.',
+            advanced: 'Key open engineering bottlenecks center on hybrid TLS 1.3 handshake packet fragmentation (1,088-byte ML-KEM-768 ciphertexts vs. 32-byte X25519), masked constant-time silicon resistant to EM side-channels, and migrating long-lived root certificates.',
+            leverage: 'High-value engineering edge: hardware-accelerated NTT kernels, side-channel verification, and zero-trust PQC migration across scientific HPC clusters.'
+          },
+          news: []
+        };
+        const vanLevels = van.levels || {};
+        const vanNews = Array.isArray(van.news) ? van.news : [];
+        const vanBodyHtml = selectedVanguardTab === 'news'
+          ? (vanNews.length
+              ? `<div class="st-van-news">${vanNews.map(n => `
+                  <a href="${esc(n.url)}" target="_blank" rel="noopener">
+                    <span><strong>${esc(n.title)}</strong></span>
+                    <span class="st-panel-meta" style="flex-shrink:0">${esc(n.source || 'Live')} · ${esc(n.date || '')}</span>
+                  </a>
+                `).join('')}</div>`
+              : `<div class="st-sci-empty" style="margin:0">Live arXiv &amp; engineering feeds populate daily at 18:30 CET</div>`)
+          : `<div class="st-van-body">${esc(vanLevels[selectedVanguardTab] || vanLevels.basics || '')}${selectedVanguardTab === 'advanced' && vanLevels.leverage ? `<div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(245,242,236,0.08);color:#ffd98a;font-size:0.8rem"><strong>Leverage:</strong> ${esc(vanLevels.leverage)}</div>` : ''}</div>`;
 
-        const sciBot = (STATE.pillar_bots || []).find(b => b.id === 'scientist');
-        const botLabel = sciBot && sciBot.dedicated ? 'Ephemeris Dedicated Bot Live (@swapnil_ephemeris_bot)' : 'Ephemeris Two-Way Relay Live';
         const tagClass = cat => {
           const c = String(cat || '').toLowerCase();
           if (c.includes('meet') || c.includes('night')) return 'is-meeting';
-          if (c.includes('camp') || c.includes('vanguard')) return 'is-campus';
-          if (c.includes('lab') || c.includes('horizon')) return 'is-lab';
+          if (c.includes('vanguard')) return 'is-campus';
+          if (c.includes('horizon')) return 'is-lab';
           return '';
         };
+        const openPriorities = planner.priorities.filter(p => !p.done).length;
+        const openMeetings = planner.meetings.filter(m => !m.done).length;
 
         host.innerHTML = `
-          <div class="st-panel st-sci-hero" style="margin-bottom:14px">
+          <div class="st-panel st-sci-hero" style="margin-bottom:16px">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap">
               <div style="display:flex;gap:18px;align-items:center;flex:1;min-width:280px">
-                <div class="st-portrait-mat" style="width:88px;flex-shrink:0">
+                <div class="st-portrait-mat" style="width:84px;flex-shrink:0">
                   <img src="assets/portrait-about.webp" alt="Swapnil Kumar Singh">
                 </div>
                 <div style="flex:1;min-width:220px">
-                  <span class="st-pillar-code">00 · EPHEMERIS · ADAPTIVE DAILY OPERATING DESK</span>
+                  <span class="st-pillar-code">00 · EPHEMERIS · CHIEF OF STAFF</span>
                   <h3 class="st-soul-title" style="margin:4px 0 4px">Swapnil Kumar Singh</h3>
                   <div class="st-pulse-strip" data-sci-pulse>${esc(oneLinePulse)}</div>
                 </div>
               </div>
               <div class="st-sci-badges">
-                <div style="display:flex;align-items:center;gap:10px">
+                <div style="display:flex;align-items:center;gap:12px">
                   <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">
-                    <span class="st-ros-tag">Mon 06:00 Weekly Report</span>
-                    <span class="st-ros-tag is-meeting">Daily 07:00 Morning Brief</span>
+                    <span class="st-ros-tag">Mon 06:00 · Weekly</span>
+                    <span class="st-ros-tag is-meeting">Daily 07:00 · Morning</span>
+                    <span class="st-ros-tag is-campus">Daily 18:30 · Vanguard</span>
                   </div>
                   <img class="st-pillar-banner-av" src="assets/avatars/ephemeris.jpg" alt="Ephemeris" title="Ephemeris · Chief of Staff">
                 </div>
-                <span class="st-panel-meta">Self-paced · Zero fixed clocks · Variable-ready</span>
               </div>
             </div>
           </div>
 
-          <div class="st-tg-assist-bar">
-            <span style="display:flex;align-items:center;gap:8px"><span class="st-dot connected"></span><strong>${esc(botLabel)}</strong></span>
-            <div class="st-tg-chips">
-              <span class="st-ros-tag is-meeting">Flexible Pace</span>
-              <span class="st-ros-tag is-campus">Dynamic Priorities</span>
-              <span class="st-ros-tag">7-Day Rolling Balance</span>
-            </div>
-          </div>
-
-          <div class="st-exec-grid-2">
-            <section class="st-panel st-sci-panel">
-              <div class="st-panel-head">
-                <h3 class="st-panel-title">Today's 4-Track Adaptive Focus (${esc(todayWd)})</h3>
-                <span class="st-panel-meta">${todayHrs.toFixed(1)}h logged · Your timing</span>
-              </div>
-              <div class="st-token-list">
-                ${trackStats.map(tr => `
-                  <div class="st-token-row ${tr.acc}" style="flex-direction:column;align-items:stretch;gap:8px">
-                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
-                      <div class="st-token-info">
-                        <div class="st-token-name">${esc(tr.name)} <span class="st-panel-meta" style="margin-left:6px">${tr.hrsToday.toFixed(1)}h / ${tr.dailyTarget.toFixed(1)}h</span></div>
-                        <div class="st-token-sub">${esc(tr.sub)}</div>
-                      </div>
-                      <div class="st-token-pills">
-                        <button type="button" class="st-tok-btn" data-hr-add="${tr.id}" data-hr-delta="0.5">+0.5h</button>
-                        <button type="button" class="st-tok-btn" data-hr-add="${tr.id}" data-hr-delta="1">+1h</button>
-                        <button type="button" class="st-tok-btn" data-hr-add="${tr.id}" data-hr-delta="1.5">+1.5h</button>
-                        ${tr.hrsToday > 0 ? `<button type="button" class="st-tok-btn" data-hr-add="${tr.id}" data-hr-delta="-0.5" title="Subtract 0.5h">−</button>` : ''}
-                      </div>
-                    </div>
-                    <div class="st-quota-bar"><div class="st-quota-fill" style="width:${tr.todayPct}%"></div></div>
-                    <input type="text" class="st-focus-note-input" data-focus-note="${tr.id}" value="${esc(tr.note)}" placeholder="Current focus (optional — exam, chapter, paper, or project)" aria-label="${esc(tr.name)} current focus">
+          <section class="st-eph-grid" aria-label="Daily Focus Studio">
+            ${trackStats.map(tr => `
+              <article class="st-eph-card ${tr.acc}">
+                <div class="st-eph-top">
+                  <div>
+                    <div class="st-eph-title">${esc(tr.name)}</div>
+                    <div class="st-eph-sub">${esc(tr.sub)}</div>
                   </div>
-                `).join('')}
-              </div>
-            </section>
-
-            <section class="st-panel st-sci-panel">
-              <div class="st-panel-head">
-                <h3 class="st-panel-title">Daily Time-vs-Output &amp; Monday 06:00 Weekly Report</h3>
-                <button type="button" class="st-sm-btn" data-copy-weekly>Copy Weekly Brief</button>
-              </div>
-              <div class="st-prod-kpis">
-                <div class="st-prod-kpi is-gold"><span>Today Hrs</span><strong>${todayHrs.toFixed(1)}h</strong></div>
-                <div class="st-prod-kpi is-emerald"><span>Outputs</span><strong style="color:#6ee7b7">${todayOuts}</strong></div>
-                <div class="st-prod-kpi is-cyan"><span>7-Day Rolling</span><strong style="color:#9ad4ff">${weekHrs.toFixed(1)}h</strong></div>
-                <div class="st-prod-kpi is-gold"><span>Priorities</span><strong>${openPriorities}</strong></div>
-              </div>
-              <div class="st-weekly-narrative">${esc(weeklyNarrative)}</div>
-              <div class="st-plan-list" style="max-height:175px;overflow:auto;margin-bottom:8px">
-                ${planner.productivity_log.slice(-5).reverse().map(e => `
-                  <div class="st-plan-row">
-                    <div class="st-plan-left">
-                      <span class="st-plan-time">${esc(e.date)} · ${Number(e.hours || 0).toFixed(1)}h</span>
-                      <span class="st-ros-tag ${tagClass(e.category)}">${esc(e.category || 'Horizon')}</span>
-                      <div class="st-plan-text">${esc(e.output)}</div>
-                    </div>
+                  <div class="st-eph-stat">
+                    <span class="st-eph-num">${tr.hrsToday.toFixed(1)}h</span><span class="st-eph-den">/ ${tr.dailyTarget.toFixed(0)}h</span>
                   </div>
-                `).join('')}
-              </div>
-              <form class="st-inline-form" data-prod-form>
-                <input name="hours" type="number" step="0.5" min="0.5" max="16" value="1.5" aria-label="Hours invested" style="width:68px" required>
-                <input name="output" type="text" placeholder="Output shipped" aria-label="Output shipped" style="flex:2;min-width:150px" required>
-                <select name="category" aria-label="Track" style="width:118px">
-                  <option value="Principia">Principia</option>
-                  <option value="Horizon">Horizon</option>
-                  <option value="Vanguard">Vanguard</option>
-                  <option value="Night Desk">Night Desk</option>
-                </select>
-                <button type="submit" class="st-sm-btn is-primary">+ Log Output</button>
-              </form>
-            </section>
-          </div>
-
-          <section class="st-panel st-sci-panel" style="margin-bottom:16px">
-            <div class="st-panel-head">
-              <h3 class="st-panel-title">Upcoming Exams, Deadlines &amp; Dynamic Priorities</h3>
-              <span class="st-panel-meta">${openPriorities} active · Surfaced in 07:00 Morning Brief</span>
-            </div>
-            <div class="st-plan-list">
-              ${planner.priorities.length ? planner.priorities.map((pr, idx) => `
-                <div class="st-plan-row ${pr.done ? 'is-done' : ''}">
-                  <div class="st-plan-left">
-                    <input type="checkbox" data-pri-toggle="${idx}" ${pr.done ? 'checked' : ''} aria-label="Toggle priority">
-                    <span class="st-ros-tag ${tagClass(pr.track)}">${esc(pr.track || 'Principia')}</span>
-                    <div style="min-width:0">
-                      <div class="st-plan-text">${esc(pr.title)}</div>
-                      ${pr.due ? `<div class="st-plan-sub">Target: ${esc(pr.due)}</div>` : ''}
-                    </div>
-                  </div>
-                  <button type="button" class="st-sm-btn is-danger" data-pri-del="${idx}" title="Remove">✕</button>
                 </div>
-              `).join('') : '<div class="st-sci-empty">No upcoming exams or deadlines added</div>'}
+                <div class="st-eph-bar"><div class="st-eph-fill" style="width:${tr.todayPct}%"></div></div>
+                <div class="st-eph-foot">
+                  <div class="st-token-pills">
+                    <button type="button" class="st-tok-btn" data-hr-add="${tr.id}" data-hr-delta="0.5">+0.5h</button>
+                    <button type="button" class="st-tok-btn" data-hr-add="${tr.id}" data-hr-delta="1">+1h</button>
+                    <button type="button" class="st-tok-btn" data-hr-add="${tr.id}" data-hr-delta="1.5">+1.5h</button>
+                    ${tr.hrsToday > 0 ? `<button type="button" class="st-tok-btn" data-hr-add="${tr.id}" data-hr-delta="-0.5" title="Undo 0.5h">−</button>` : ''}
+                  </div>
+                  <span class="st-eph-wk">7d: ${tr.wkHrs.toFixed(1)}h / ${tr.wkTarget.toFixed(0)}h</span>
+                </div>
+              </article>
+            `).join('')}
+          </section>
+
+          <section class="st-van-card" aria-label="Vanguard Frontier Tech Daily Report">
+            <div class="st-van-head">
+              <div>
+                <span class="st-pillar-code" style="color:#8cd0ff">VANGUARD · FRONTIER TECH &amp; ENGINEERING · 18:30 CET</span>
+                <h3 class="st-van-domain">${esc(van.domain)}</h3>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+                <div class="st-seg-tabs" role="tablist">
+                  <button type="button" class="st-seg-btn ${selectedVanguardTab === 'basics' ? 'is-active' : ''}" data-van-tab="basics">01 Basics</button>
+                  <button type="button" class="st-seg-btn ${selectedVanguardTab === 'intermediate' ? 'is-active' : ''}" data-van-tab="intermediate">02 Architecture</button>
+                  <button type="button" class="st-seg-btn ${selectedVanguardTab === 'advanced' ? 'is-active' : ''}" data-van-tab="advanced">03 Advanced</button>
+                  <button type="button" class="st-seg-btn ${selectedVanguardTab === 'news' ? 'is-active' : ''}" data-van-tab="news">04 News (${vanNews.length})</button>
+                </div>
+                ${liveApi ? '<button type="button" class="st-sm-btn" data-van-refresh>Refresh</button>' : ''}
+              </div>
             </div>
-            <form class="st-inline-form" data-pri-form>
-              <input name="title" type="text" placeholder="Exam, deadline, or priority focus" aria-label="Priority title" style="flex:2;min-width:180px" required>
-              <input name="due" type="date" aria-label="Target date" style="width:132px">
-              <select name="track" aria-label="Track" style="width:118px">
-                <option value="Principia">Principia</option>
-                <option value="Horizon">Horizon</option>
-                <option value="Vanguard">Vanguard</option>
-                <option value="Night Desk">Night Desk</option>
-              </select>
-              <button type="submit" class="st-sm-btn is-primary">+ Add Priority</button>
-            </form>
+            ${vanBodyHtml}
           </section>
 
           <div class="st-exec-grid-2">
             <section class="st-panel st-sci-panel">
               <div class="st-panel-head">
-                <h3 class="st-panel-title">Scheduled Meetings &amp; Fixed Events</h3>
-                <span class="st-panel-meta">${planner.meetings.filter(m => !m.done).length} upcoming</span>
+                <h3 class="st-panel-title">Today's Shipped Outputs (${esc(todayIso)})</h3>
+                <button type="button" class="st-sm-btn" data-copy-weekly>Copy Weekly Report</button>
               </div>
-              <div class="st-plan-list">
-                ${planner.meetings.length ? planner.meetings.map((m, idx) => `
-                  <div class="st-plan-row ${m.done ? 'is-done' : ''}">
+              <div class="st-plan-list" style="margin-bottom:10px">
+                ${todayEntries.length ? todayEntries.slice().reverse().map(e => `
+                  <div class="st-plan-row">
                     <div class="st-plan-left">
-                      <input type="checkbox" data-mtg-toggle="${idx}" ${m.done ? 'checked' : ''} aria-label="Toggle meeting">
-                      <span class="st-plan-time">${esc(m.date || todayIso)} · ${esc(m.time || '--:--')}</span>
-                      <div style="min-width:0">
-                        <div class="st-plan-text">${esc(m.title)}</div>
-                        ${m.location || m.participant ? `<div class="st-plan-sub">${esc(m.location || '')}${m.participant ? ' · ' + esc(m.participant) : ''}</div>` : ''}
-                      </div>
+                      <span class="st-plan-time">${Number(e.hours || 0).toFixed(1)}h</span>
+                      <span class="st-ros-tag ${tagClass(e.category)}">${esc(e.category || 'Horizon')}</span>
+                      <div class="st-plan-text">${esc(e.output)}</div>
                     </div>
-                    <button type="button" class="st-sm-btn is-danger" data-mtg-del="${idx}" title="Remove">✕</button>
                   </div>
-                `).join('') : '<div class="st-sci-empty">No upcoming meetings</div>'}
+                `).join('') : '<div class="st-sci-empty" style="margin:0">No outputs logged today</div>'}
               </div>
-              <form class="st-inline-form" data-mtg-form>
-                <input name="date" type="date" value="${esc(todayIso)}" aria-label="Date" style="width:128px" required>
-                <input name="time" type="text" placeholder="Time" aria-label="Time" style="width:68px" required>
-                <input name="title" type="text" placeholder="Event title" aria-label="Event title" style="flex:2;min-width:120px" required>
-                <input name="location" type="text" placeholder="Location" aria-label="Location" style="flex:1;min-width:95px">
-                <button type="submit" class="st-sm-btn is-primary">+ Add</button>
+              <form class="st-inline-form" data-prod-form>
+                <input name="hours" type="number" step="0.5" min="0.5" max="16" value="1.5" aria-label="Hours" style="width:66px" required>
+                <input name="output" type="text" placeholder="Deliverable shipped" aria-label="Deliverable" style="flex:2;min-width:140px" required>
+                <select name="category" aria-label="Track" style="width:116px">
+                  <option value="Principia">Principia</option>
+                  <option value="Horizon">Horizon</option>
+                  <option value="Vanguard">Vanguard</option>
+                  <option value="Night Desk">Night Desk</option>
+                </select>
+                <button type="submit" class="st-sm-btn is-primary">+ Log</button>
               </form>
             </section>
 
             <section class="st-panel st-sci-panel">
               <div class="st-panel-head">
-                <h3 class="st-panel-title">7-Day Rolling Focus Balance</h3>
-                <span class="st-panel-meta">${weekTrackHrs.toFixed(1)}h / ${weekTargetHrs.toFixed(0)}h weekly (${rollingPct}%)</span>
-              </div>
-              ${trackStats.map(tr => `
-                <div class="st-quota-row">
-                  <div class="st-quota-head">
-                    <span>${esc(tr.name)}</span>
-                    <span>${tr.wkHrs.toFixed(1)}h / ${tr.wkTarget.toFixed(0)}h (${tr.wkPct}%)</span>
-                  </div>
-                  <div class="st-quota-bar"><div class="st-quota-fill" style="width:${tr.wkPct}%"></div></div>
+                <div class="st-seg-tabs">
+                  <button type="button" class="st-seg-btn ${selectedDeskTab === 'priorities' ? 'is-active' : ''}" data-desk-tab="priorities">Priorities (${openPriorities})</button>
+                  <button type="button" class="st-seg-btn ${selectedDeskTab === 'meetings' ? 'is-active' : ''}" data-desk-tab="meetings">Meetings (${openMeetings})</button>
                 </div>
-              `).join('')}
+                <span class="st-panel-meta">Synced to 07:00 Brief</span>
+              </div>
+              ${selectedDeskTab === 'priorities' ? `
+                <div class="st-plan-list" style="margin-bottom:10px">
+                  ${planner.priorities.length ? planner.priorities.map((pr, idx) => `
+                    <div class="st-plan-row ${pr.done ? 'is-done' : ''}">
+                      <div class="st-plan-left">
+                        <input type="checkbox" data-pri-toggle="${idx}" ${pr.done ? 'checked' : ''} aria-label="Toggle priority">
+                        <span class="st-ros-tag ${tagClass(pr.track)}">${esc(pr.track || 'Principia')}</span>
+                        <div style="min-width:0">
+                          <div class="st-plan-text">${esc(pr.title)}</div>
+                          ${pr.due ? `<div class="st-plan-sub">${esc(pr.due)}</div>` : ''}
+                        </div>
+                      </div>
+                      <button type="button" class="st-sm-btn is-danger" data-pri-del="${idx}" title="Remove">✕</button>
+                    </div>
+                  `).join('') : '<div class="st-sci-empty" style="margin:0">No active priorities</div>'}
+                </div>
+                <form class="st-inline-form" data-pri-form>
+                  <input name="title" type="text" placeholder="Exam or priority" aria-label="Priority" style="flex:2;min-width:130px" required>
+                  <input name="due" type="date" aria-label="Target date" style="width:128px">
+                  <select name="track" aria-label="Track" style="width:110px">
+                    <option value="Principia">Principia</option>
+                    <option value="Horizon">Horizon</option>
+                    <option value="Vanguard">Vanguard</option>
+                    <option value="Night Desk">Night Desk</option>
+                  </select>
+                  <button type="submit" class="st-sm-btn is-primary">+ Add</button>
+                </form>
+              ` : `
+                <div class="st-plan-list" style="margin-bottom:10px">
+                  ${planner.meetings.length ? planner.meetings.map((m, idx) => `
+                    <div class="st-plan-row ${m.done ? 'is-done' : ''}">
+                      <div class="st-plan-left">
+                        <input type="checkbox" data-mtg-toggle="${idx}" ${m.done ? 'checked' : ''} aria-label="Toggle meeting">
+                        <span class="st-plan-time">${esc(m.date || todayIso)} · ${esc(m.time || '--:--')}</span>
+                        <div style="min-width:0">
+                          <div class="st-plan-text">${esc(m.title)}</div>
+                          ${m.location ? `<div class="st-plan-sub">${esc(m.location)}</div>` : ''}
+                        </div>
+                      </div>
+                      <button type="button" class="st-sm-btn is-danger" data-mtg-del="${idx}" title="Remove">✕</button>
+                    </div>
+                  `).join('') : '<div class="st-sci-empty" style="margin:0">No upcoming meetings</div>'}
+                </div>
+                <form class="st-inline-form" data-mtg-form>
+                  <input name="date" type="date" value="${esc(todayIso)}" aria-label="Date" style="width:124px" required>
+                  <input name="time" type="text" placeholder="Time" aria-label="Time" style="width:64px" required>
+                  <input name="title" type="text" placeholder="Meeting" aria-label="Meeting" style="flex:2;min-width:110px" required>
+                  <input name="location" type="text" placeholder="Place" aria-label="Location" style="width:90px">
+                  <button type="submit" class="st-sm-btn is-primary">+ Add</button>
+                </form>
+              `}
             </section>
           </div>
         `;
 
-        // Instant flexible hour increment/decrement (+0.5h / +1h / +1.5h / -0.5h)
+        // Instant tactile hour logging (+0.5h / +1h / +1.5h / −) — auto-renews daily by local calendar date
         host.querySelectorAll('[data-hr-add]').forEach(btn => {
           btn.onclick = () => {
             const tid = btn.dataset.hrAdd;
@@ -2108,22 +2110,28 @@
           };
         });
 
-        // Inline dynamic focus note per track (saves on blur/Enter without jarring re-render while typing)
-        host.querySelectorAll('[data-focus-note]').forEach(inp => {
-          const saveNote = () => {
-            const tid = inp.dataset.focusNote;
-            planner.focus_notes[tid] = inp.value.trim();
-            saveLocalStore(planKey, planner);
-            STATE.scientist_planner = planner;
-            if (liveApi) {
-              fetch('/api/scientist-planner', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(planner) }).catch(() => {});
-            }
+        // Vanguard Basics -> Advanced tab switcher + live refresh
+        host.querySelectorAll('[data-van-tab]').forEach(btn => {
+          btn.onclick = () => { selectedVanguardTab = btn.dataset.vanTab; renderScientistView(); };
+        });
+        const vanRefBtn = host.querySelector('[data-van-refresh]');
+        if (vanRefBtn && liveApi) {
+          vanRefBtn.onclick = async () => {
+            vanRefBtn.textContent = 'Syncing...';
+            try {
+              const r = await apiPost('/api/vanguard-refresh', { allow_network: true });
+              if (r && r.state && r.state.vanguard_daily) STATE.vanguard_daily = r.state.vanguard_daily;
+            } catch {}
+            renderScientistView();
           };
-          inp.addEventListener('blur', saveNote);
-          inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
+        }
+
+        // Desk right-column switcher (Priorities | Meetings)
+        host.querySelectorAll('[data-desk-tab]').forEach(btn => {
+          btn.onclick = () => { selectedDeskTab = btn.dataset.deskTab; renderScientistView(); };
         });
 
-        // Dynamic Priorities & Exams CRUD
+        // Priorities CRUD
         host.querySelectorAll('[data-pri-toggle]').forEach(cb => {
           cb.onchange = () => { planner.priorities[Number(cb.dataset.priToggle)].done = cb.checked; persistPlanner(planner); };
         });
@@ -2146,52 +2154,24 @@
           };
         }
 
-        // Weekly Timetable day switcher & CRUD
-        host.querySelectorAll('[data-tt-day]').forEach(btn => {
-          btn.onclick = () => { selectedTimetableDay = btn.dataset.ttDay; renderScientistView(); };
-        });
-        host.querySelectorAll('[data-tt-del]').forEach(btn => {
-          btn.onclick = () => {
-            planner.weekly_timetable[selectedTimetableDay].splice(Number(btn.dataset.ttDel), 1);
-            persistPlanner(planner);
-          };
-        });
-        const ttForm = host.querySelector('[data-tt-form]');
-        if (ttForm) {
-          ttForm.onsubmit = e => {
-            e.preventDefault();
-            const fd = new FormData(ttForm);
-            planner.weekly_timetable[selectedTimetableDay].push({
-              id: 'tt-' + Date.now(),
-              start: String(fd.get('start') || '').trim(),
-              end: String(fd.get('end') || '').trim(),
-              title: String(fd.get('title') || '').trim(),
-              location: String(fd.get('location') || 'Campus').trim(),
-              category: String(fd.get('category') || 'Campus')
-            });
-            planner.weekly_timetable[selectedTimetableDay].sort((a, b) => toMin(a.start) - toMin(b.start));
-            persistPlanner(planner);
-          };
-        }
-
-        // Daily Productivity Output Log + Copy Weekly Brief
+        // Daily Output Log + Copy Weekly Report
         const prodForm = host.querySelector('[data-prod-form]');
         if (prodForm) {
-          prodForm.onsubmit = async e => {
+          prodForm.onsubmit = e => {
             e.preventDefault();
             const fd = new FormData(prodForm);
+            const hrsVal = Number(fd.get('hours') || 1);
+            const catVal = String(fd.get('category') || 'Principia');
             const entry = {
               id: 'p-' + Date.now(),
               date: todayIso,
-              hours: Number(fd.get('hours') || 1),
+              hours: hrsVal,
               output: String(fd.get('output') || '').trim(),
-              category: String(fd.get('category') || 'Research')
+              category: catVal
             };
             planner.productivity_log.push(entry);
             if (liveApi) {
-              try {
-                await fetch('/api/scientist-productivity', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) });
-              } catch {}
+              fetch('/api/scientist-productivity', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) }).catch(() => {});
             }
             persistPlanner(planner);
           };
@@ -2199,13 +2179,15 @@
         const copyWeeklyBtn = host.querySelector('[data-copy-weekly]');
         if (copyWeeklyBtn) {
           copyWeeklyBtn.onclick = async () => {
-            const reportTxt = `00 · The Scientist — Weekly Executive Report (${todayIso})\n${oneLinePulse}\n\n${weeklyNarrative}\n\nRecent Shipped Outputs:\n` +
-              planner.productivity_log.slice(-10).map(e => `- ${e.date} (${e.hours}h · ${e.category}): ${e.output}`).join('\n');
+            const reportTxt = `00 · Ephemeris — Weekly Executive Report (${todayIso})\n${oneLinePulse}\n\n` +
+              trackStats.map(tr => `- ${tr.name}: ${tr.wkHrs.toFixed(1)}h / ${tr.wkTarget.toFixed(0)}h (${tr.wkPct}%)`).join('\n') +
+              `\n\nShipped Deliverables (7 Days):\n` +
+              (weekEntries.length ? weekEntries.slice(-12).map(e => `- ${e.date} (${e.hours}h · ${e.category}): ${e.output}`).join('\n') : '- None logged yet');
             try { await navigator.clipboard.writeText(reportTxt); copyWeeklyBtn.textContent = 'Copied ✓'; } catch {}
           };
         }
 
-        // Meeting planner events
+        // Meetings CRUD
         host.querySelectorAll('[data-mtg-toggle]').forEach(cb => {
           cb.onchange = () => { planner.meetings[Number(cb.dataset.mtgToggle)].done = cb.checked; persistPlanner(planner); };
         });
@@ -2224,30 +2206,6 @@
               title: String(fd.get('title') || '').trim(),
               participant: '',
               location: String(fd.get('location') || 'Video').trim(),
-              done: false
-            });
-            persistPlanner(planner);
-          };
-        }
-
-        // Time-block events
-        host.querySelectorAll('[data-blk-toggle]').forEach(cb => {
-          cb.onchange = () => { planner.time_blocks[Number(cb.dataset.blkToggle)].done = cb.checked; persistPlanner(planner); };
-        });
-        host.querySelectorAll('[data-blk-del]').forEach(btn => {
-          btn.onclick = () => { planner.time_blocks.splice(Number(btn.dataset.blkDel), 1); persistPlanner(planner); };
-        });
-        const blkForm = host.querySelector('[data-blk-form]');
-        if (blkForm) {
-          blkForm.onsubmit = e => {
-            e.preventDefault();
-            const fd = new FormData(blkForm);
-            planner.time_blocks.push({
-              id: 'b-' + Date.now(),
-              start: String(fd.get('start') || '').trim(),
-              end: String(fd.get('end') || '').trim(),
-              task: String(fd.get('task') || '').trim(),
-              category: String(fd.get('category') || 'Research'),
               done: false
             });
             persistPlanner(planner);
