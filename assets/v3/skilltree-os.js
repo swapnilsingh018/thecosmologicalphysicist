@@ -594,13 +594,13 @@
             ? `<div class="wide" style="font-size:0.78rem;line-height:1.5;color:#ffd2c9;background:rgba(224,109,91,0.14);border:1px solid rgba(224,109,91,0.45);padding:9px 12px;border-radius:8px"><strong>Action Needed:</strong> ${esc(gm.password_issue)}</div>`
             : '';
           openFormModal(
-            gm.smtp_ready ? 'Gmail Direct Send Linked ✓ (smtp.gmail.com:465)' : 'Link Your Gmail for Instant 1-Click Send From Console',
+            gm.smtp_ready ? 'Gmail Direct Send Linked ✓ (smtp.gmail.com:465)' : 'Link Gmail SMTP for Direct Send From Console',
             `${issueBanner}
              <div class="wide" style="font-size:0.78rem;line-height:1.55;color:#d8d2c6;background:rgba(84,186,145,0.08);border:1px solid rgba(84,186,145,0.28);padding:10px 12px;border-radius:8px">
                <strong>1-minute setup (free &amp; 100% local in gitignored ops/secrets.json):</strong><br>
                1. Open <a class="st-link-inline" href="https://myaccount.google.com/apppasswords" target="_blank" rel="noopener">Google App Passwords ↗</a> (sign in to <strong>${esc(gm.address || 'swapnilsingh.ph@gmail.com')}</strong> with 2-Step Verification ON).<br>
                2. Name it <code>Periastra OS</code>, click <strong>Create</strong>, and copy the 16-character password.<br>
-               3. Paste it below and click <strong>Connect &amp; Verify Gmail</strong> — after that, clicking <strong>Send Email</strong> sends immediately from your Gmail!
+               3. Paste it below and click <strong>Connect &amp; Verify Gmail</strong> to enable direct sending from the console.
              </div>
              <label class="wide">Gmail Address<input name="address" type="email" value="${esc(gm.address || 'swapnilsingh.ph@gmail.com')}" required></label>
              <label class="wide">16-Character Google App Password (spaces automatically removed)<input name="app_password" type="password" placeholder="${gm.smtp_ready ? '•••••••• (already linked — paste a new one to rotate)' : 'e.g. abcd efgh ijkl mnop'}" required></label>`,
@@ -609,7 +609,7 @@
               setToast('Testing live Gmail SMTP login (smtp.gmail.com:465)...');
               const r = await apiPost('/api/gmail-connect', obj);
               if (r && r.result && r.result.ok) {
-                setToast(`Gmail linked & verified (${r.result.address})! Clicking Send Email now sends directly from your Gmail.`);
+                setToast(`Gmail linked & verified (${r.result.address}). Direct sending enabled.`);
               }
             }
           );
@@ -768,8 +768,8 @@
         };
         q('[data-live-ask]').onclick = () => openFormModal(
           'Autonomous Tool-Calling CEO Supervisor (LangGraph + Live Tools)',
-          `<label class="wide">Give your autonomous CEO agent a mission (it dynamically calls live freelance/finance/RAG/physics/SOW tools on its own)
-             <textarea name="mission" rows="4" placeholder="e.g. Inspect my real December earnings, find the highest-ROI open freelance CFD/thermal gig, read its live job page, match my closest workbench proof, and generate a 1-Page PoV SOW." required></textarea>
+          `<label class="wide">Autonomous CEO Mission (calls live freelance, finance, RAG, physics, and SOW tools)
+             <textarea name="mission" rows="4" placeholder="e.g. Inspect December earnings, find the highest-ROI open CFD/thermal mandate, read its live listing, match the closest workbench proof, and generate a 1-Page PoV SOW." required></textarea>
            </label>`,
           'Launch Autonomous Agent',
           async obj => {
@@ -972,13 +972,13 @@
         const CORE = {
           id: 'scientist', tab: 'scientist', tier: 0, x: cx, y: cy, r: 68,
           label: 'The Scientist',
-          kpi: 'Cosmology · Multiphysics · Conservation AI · Florence',
+          kpi: 'Cosmology · Multiphysics · Conservation AI · Derivations',
           cta: 'Enter The Scientist →',
           sats: [
             ['Cosmology', -168, -124],
             ['Multiphysics', 168, -124],
             ['Scientific AI', -176, 128],
-            ['Florence MS', 176, 128]
+            ['Derivations', 176, 128]
           ],
           curAlpha: 1, curScale: 1, bloom: 0
         };
@@ -1000,7 +1000,7 @@
           {
             id: 'webip', tab: 'webip',
             label: 'Research & IP',
-            kpi: '92 pages · 37 solvers · 4 float64 engines · Daily arXiv',
+            kpi: '41+ float64 solvers · 4 flagship studios · 105 pages · Daily arXiv',
             cta: 'Enter Research & IP →',
             x: cx + 348, y: cy - 192,
             sats: [
@@ -1636,16 +1636,16 @@
                 <img src="assets/portrait-about.webp" alt="Swapnil Kumar Singh">
               </div>
               <div>
-                <span class="st-pillar-code">PROTECTED INTELLECTUAL SANCTUARY · ZERO ADMIN LEAKAGE</span>
-                <h3 class="st-soul-title" style="margin:6px 0 8px">Swapnil Kumar Singh — Scientist &amp; Engineer</h3>
-                <p class="st-soul-lede">All company automations (Pillars 01–06) exist to protect this core: high-physics research, intense mathematical calculation, first-principles engineering design, and your MS at the University of Florence.</p>
+                <span class="st-pillar-code">PRINCIPAL CORE · COMPUTATIONAL PHYSICS &amp; MULTIPHYSICS ENGINEERING</span>
+                <h3 class="st-soul-title" style="margin:6px 0 8px">Swapnil Kumar Singh</h3>
+                <p class="st-soul-lede">Computational physicist and mechanical engineer working across early-universe cosmology, multiphysics CFD and heat transfer, and conservation-law scientific AI. Every autonomous pillar in Periastra exists to protect deep mathematical calculation, first-principles research, and verifiable engineering.</p>
                 <div class="st-track-links" style="margin-top:12px">
                   <a href="cosmology.html" target="_blank" rel="noopener">Cosmology ↗</a>
                   <a href="engineering.html" target="_blank" rel="noopener">Engineering ↗</a>
                   <a href="quantum-worlds.html" target="_blank" rel="noopener">Quantum Worlds ↗</a>
                   <a href="research-notes.html" target="_blank" rel="noopener">Daily Research Notes ↗</a>
                   <a href="publications.html" target="_blank" rel="noopener">Publications ↗</a>
-                  <a href="workbench.html" target="_blank" rel="noopener">37-Tool Workbench ↗</a>
+                  <a href="workbench.html" target="_blank" rel="noopener">41+ Solver Workbench ↗</a>
                 </div>
               </div>
             </div>
@@ -1689,11 +1689,11 @@
             <div class="st-track-card">
               <div>
                 <span class="st-pillar-code">TRACK D · MATHEMATICAL CALCULATION</span>
-                <h4 style="margin-top:6px">First-Principles Derivations &amp; Florence MS</h4>
-                <p style="margin-top:6px">Variational derivations, nonlinear PDE stability bounds, deep brainstorming sessions, and University of Florence graduate research — insulated from operational friction by autonomous cloud execution.</p>
+                <h4 style="margin-top:6px">Variational Derivations &amp; First-Principles Synthesis</h4>
+                <p style="margin-top:6px">Nonlinear PDE stability bounds, variational field equations, symmetry analysis, and graduate cosmology research in Florence — insulated from operational noise by autonomous cloud execution.</p>
               </div>
               <div class="st-track-links">
-                <button type="button" class="st-sm-btn" data-sci-jump-fin>Open Treasury &amp; Capital Velocity →</button>
+                <button type="button" class="st-sm-btn" data-sci-jump-fin>Open Treasury →</button>
               </div>
             </div>
           </div>
@@ -1763,10 +1763,10 @@
               </div>
               <div class="st-track-card">
                 <div><span class="st-pillar-code">16:23 CET DAILY</span><h4 style="margin-top:5px">Autonomous Site R&amp;D Engineer</h4><p style="margin-top:5px">Ships backlog workbench tools &amp; physics upgrades, runs Playwright visual checks + 7 blocking quality gates, commits and deploys to swapnilsingh.co.in.</p></div>
-                <div class="st-track-links"><a href="workbench.html" target="_blank" rel="noopener">Open 37-Tool Workbench ↗</a></div>
+                <div class="st-track-links"><a href="workbench.html" target="_blank" rel="noopener">Open 41+ Solver Workbench ↗</a></div>
               </div>
               <div class="st-track-card">
-                <div><span class="st-pillar-code">SUN 06:29 CET</span><h4 style="margin-top:5px">Weekly Scholar &amp; Citation Sync</h4><p style="margin-top:5px">Synchronizes INSPIRE-HEP &amp; arXiv publication records, citation telemetry, and sitemap indexes cleanly across all 92 pages.</p></div>
+                <div><span class="st-pillar-code">SUN 06:29 CET</span><h4 style="margin-top:5px">Weekly Scholar &amp; Citation Sync</h4><p style="margin-top:5px">Synchronizes INSPIRE-HEP &amp; arXiv publication records, citation telemetry, and sitemap indexes cleanly across all 105 published HTML pages.</p></div>
                 <div class="st-track-links"><a href="publications.html" target="_blank" rel="noopener">Publications ↗</a></div>
               </div>
             </div>
@@ -2277,7 +2277,7 @@
                   if (first && first.email) {
                     setToast(`Found ${first.email} (${first.source}${first.mx_verified ? ', MX ✓' : ''}).`);
                   } else {
-                    setToast('No public hiring email found on listing; you can enter one manually or apply on the Original Listing link.');
+                    setToast('No public hiring email found on listing — enter manually or apply via the Original Listing link.');
                   }
                 }
               } catch (e) { setToast('Find Email: ' + e.message); }
@@ -3286,7 +3286,7 @@
             <div class="st-panel-head">
               <div>
                 <h3 class="st-panel-title">Live Quantitative Controls &amp; Florence Italy Forfettario Cap (${s.forfettario_cap_pct || 0}% of €85,000)</h3>
-                <span class="st-panel-meta">Coupled dynamically to your real Gmail payouts, Upwork/Singularity/micro1 projects, and CRM reply rate (Mercor excluded)</span>
+                <span class="st-panel-meta">Coupled dynamically to live Gmail payouts, Upwork/Singularity/micro1 projects, and CRM reply rate</span>
               </div>
               <div style="display:flex;gap:7px;flex-wrap:wrap">
                 ${liveApi ? '<button type="button" class="st-sm-btn is-primary" data-fin-sync>Sync From Gmail</button>' : ''}
@@ -3510,7 +3510,7 @@
           if (cfoBtn) {
             cfoBtn.onclick = async () => {
               try {
-                setToast('Free LLM CFO analyzing your live cash-flow, tax regime, and 5-yr Monte Carlo...');
+                setToast('CFO model analyzing live cash-flow, tax regime, and 5-yr Monte Carlo...');
                 const r = await apiPost('/api/finance-cfo', {});
                 if (r && r.result) openModal(`Quantitative CFO Review [${r.result.provider}:${r.result.model}]`, r.result.text, `Latency: ${r.result.latency_ms}ms`);
               } catch (e) { setToast('CFO Review: ' + e.message); }
