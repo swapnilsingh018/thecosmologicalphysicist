@@ -2,7 +2,7 @@
 """
 Periastra Pillar 00 Sub-Pillar — Vanguard: Daily Frontier Technologies & Engineering Intelligence.
 
-Automated daily evening briefing (18:30 CET) delivered inside Pillar 00 (00 · Ephemeris)
+Automated daily evening briefing (19:00 CET) delivered inside Pillar 00 (00 · Ephemeris)
 and synced into `ops/vanguard_daily.json` + `ops/digests/vanguard_evening_report.md`.
 
 Capabilities (100% free public APIs + local periastra_llm failover, zero paid dependencies):
@@ -748,7 +748,7 @@ def compile_vanguard_evening_report(
         for n in news:
             lines.append(f"- **[{n['source']} · {n['date']}]** [{n['title']}]({n['url']}) — {n['takeaway']}")
     else:
-        lines.append("- Offline compilation mode — live arXiv & frontier engineering links populate automatically on the 18:30 CET cloud run.")
+        lines.append("- Offline compilation mode — live arXiv & frontier engineering links populate automatically on the 19:00 CET cloud run.")
 
     md = "\n".join(lines).strip()
 
@@ -773,7 +773,7 @@ def compile_vanguard_evening_report(
         "equation": dom["equation"],
         "metrics": dom["metrics"],
         "players": dom["players"],
-        "subject": f"18:30 Vanguard Report ({day_label}) — {dom['domain']}",
+        "subject": f"19:00 Vanguard Report ({day_label}) — {dom['domain']}",
         "levels": levels,
         "basics_takeaways": dom["basics_takeaways"],
         "intermediate_stack": dom["intermediate_stack"],

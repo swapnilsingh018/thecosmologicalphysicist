@@ -2032,7 +2032,7 @@
                   <span class="st-van-item-meta">${esc(n.source || 'Live')} · ${esc(n.date || '')}</span>
                 </a>
               `).join('')}</div>`
-            : `<div class="st-eph-empty">${isTodayVan ? 'Live arXiv &amp; deep-tech engineering feeds populate daily at 18:30 CET.' : 'Live arXiv &amp; HN radar attaches to today’s scheduled 18:30 CET domain.'}</div>`;
+            : `<div class="st-eph-empty">${isTodayVan ? 'Live arXiv &amp; deep-tech engineering feeds populate daily at 19:00 CET.' : 'Live arXiv &amp; HN radar attaches to today’s scheduled 19:00 CET domain.'}</div>`;
         } else if (selectedVanguardTab === 'intermediate') {
           vanBodyHtml = `
             <div class="st-van-prose">
@@ -2058,8 +2058,17 @@
           `;
         }
 
-        const openPriorities = planner.priorities.filter(p => !p.done).length;
-        const openMeetings = planner.meetings.filter(m => !m.done).length;
+        // Automatic daily rollover: prior days' completed priorities & past meetings clear from today's desk while staying archived for the Weekly Report
+        const visiblePriorities = planner.priorities
+          .map((pr, idx) => ({ pr, idx }))
+          .filter(({ pr }) => !pr.done || !pr.completed_on || String(pr.completed_on) >= todayIso);
+        const visibleMeetings = planner.meetings
+          .map((m, idx) => ({ m, idx }))
+          .filter(({ m }) => !m.date || String(m.date) >= todayIso);
+        const openPriorities = visiblePriorities.filter(({ pr }) => !pr.done).length;
+        const openMeetings = visibleMeetings.filter(({ m }) => !m.done).length;
+        const weekMeetingsArchive = planner.meetings.filter(m => String(m.date || '') >= sevenAgo && String(m.date || '') <= todayIso);
+        const weekClosedPriorities = planner.priorities.filter(p => p.done && String(p.completed_on || todayIso) >= sevenAgo);
         const ringR = 16;
         const ringC = +(2 * Math.PI * ringR).toFixed(2);
 
@@ -2088,7 +2097,7 @@
                 </div>
                 <div class="st-eph-head-actions">
                   <button type="button" class="st-eph-ghost" data-copy-weekly>Weekly Report</button>
-                  <span class="st-eph-cadence-note">Auto-renews daily · 06:00 Mon · 07:00 · 18:30 CET</span>
+                  <span class="st-eph-cadence-note">Auto-renews daily · 06:00 Mon · 07:00 · 19:00 CET</span>
                 </div>
               </div>
             </header>
@@ -2158,7 +2167,7 @@
               <article class="st-eph-surface" aria-label="Vanguard Frontier Tech Daily Report">
                 <div class="st-eph-surface-head">
                   <div style="min-width:0;flex:1">
-                    <div class="st-van-kicker">Vanguard · Frontier Tech · 18:30 CET${isTodayVan ? '' : ' · Library'}</div>
+                    <div class="st-van-kicker">Vanguard · Frontier Tech · 19:00 CET${isTodayVan ? '' : ' · Library'}</div>
                     <h3 class="st-van-title">${esc(van.domain)}</h3>
                   </div>
                   <div class="st-van-controls">
@@ -2221,7 +2230,7 @@
                   </form>
                 ` : selectedDeskTab === 'priorities' ? `
                   <div class="st-desk-body">
-                    ${planner.priorities.length ? planner.priorities.map((pr, idx) => `
+                    ${visiblePriorities.length ? visiblePriorities.map(({ pr, idx }) => `
                       <div class="st-desk-row ${pr.done ? 'is-done' : ''}">
                         <button type="button" class="st-chk-btn ${pr.done ? 'is-checked' : ''}" data-pri-toggle="${idx}" aria-label="Toggle priority">${pr.done ? '✓' : ''}</button>
                         <span class="st-desk-dot" style="background:${trackColorOf(pr.track)}"></span>
@@ -2246,7 +2255,7 @@
                   </form>
                 ` : `
                   <div class="st-desk-body">
-                    ${planner.meetings.length ? planner.meetings.map((m, idx) => `
+                    ${visibleMeetings.length ? visibleMeetings.map(({ m, idx }) => `
                       <div class="st-desk-row ${m.done ? 'is-done' : ''}">
                         <button type="button" class="st-chk-btn ${m.done ? 'is-checked' : ''}" data-mtg-toggle="${idx}" aria-label="Toggle meeting">${m.done ? '✓' : ''}</button>
                         <div class="st-desk-content">
@@ -2255,7 +2264,7 @@
                         </div>
                         <button type="button" class="st-desk-del" data-mtg-del="${idx}" title="Remove">×</button>
                       </div>
-                    `).join('') : '<div class="st-eph-empty">No meetings scheduled.</div>'}
+                    `).join('') : '<div class="st-eph-empty">No upcoming meetings scheduled.</div>'}
                   </div>
                   <form class="st-desk-composer" data-mtg-form>
                     <input name="date" type="date" value="${esc(todayIso)}" aria-label="Date" class="st-in-date" required>
@@ -2319,7 +2328,7 @@
             openModal(
               `Vanguard Monograph · ${van.short || van.domain}`,
               fullMd,
-              `18:30 CET · Basics → Architecture → Advanced`,
+              `19:00 CET · Basics → Architecture → Advanced`,
               [{
                 label: 'Copy Markdown',
                 cls: 'st-sm-btn is-primary',
@@ -2350,11 +2359,13 @@
           btn.onclick = () => { selectedDeskTab = btn.dataset.deskTab; renderScientistView(); };
         });
 
-        // Priorities CRUD
+        // Priorities CRUD (records completed_on so done items auto-roll off tomorrow while archiving for the Weekly Report)
         host.querySelectorAll('[data-pri-toggle]').forEach(btn => {
           btn.onclick = () => {
             const idx = Number(btn.dataset.priToggle);
-            planner.priorities[idx].done = !planner.priorities[idx].done;
+            const nextDone = !planner.priorities[idx].done;
+            planner.priorities[idx].done = nextDone;
+            planner.priorities[idx].completed_on = nextDone ? todayIso : '';
             persistPlanner(planner);
           };
         });
@@ -2402,10 +2413,17 @@
         const copyWeeklyBtn = host.querySelector('[data-copy-weekly]');
         if (copyWeeklyBtn) {
           copyWeeklyBtn.onclick = async () => {
+            const mtgSec = weekMeetingsArchive.length
+              ? `\n\nMeetings & Schedule (7 Days):\n` + weekMeetingsArchive.slice(-10).map(m => `- ${m.done ? '✓' : '•'} ${m.date || ''} ${m.time || ''} — ${m.title}`).join('\n')
+              : '';
+            const priSec = weekClosedPriorities.length
+              ? `\n\nPriorities Closed (7 Days):\n` + weekClosedPriorities.slice(-10).map(p => `- ✓ ${p.track || 'Focus'}: ${p.title}`).join('\n')
+              : '';
             const reportTxt = `00 · Ephemeris — Weekly Executive Report (${todayIso})\n${oneLinePulse}\n\n` +
               trackStats.map(tr => `- ${tr.name}: ${tr.wkHrs.toFixed(1)}h / ${fmtTgt(tr.wkTarget)} (${tr.wkPct}%)`).join('\n') +
               `\n\nShipped Deliverables (7 Days):\n` +
-              (weekEntries.length ? weekEntries.slice(-12).map(e => `- ${e.date} (${e.hours}h · ${e.category}): ${e.output}`).join('\n') : '- None logged yet');
+              (weekEntries.length ? weekEntries.slice(-12).map(e => `- ${e.date} (${e.hours}h · ${e.category}): ${e.output}`).join('\n') : '- None logged yet') +
+              mtgSec + priSec;
             try {
               await navigator.clipboard.writeText(reportTxt);
               copyWeeklyBtn.textContent = 'Copied ✓';

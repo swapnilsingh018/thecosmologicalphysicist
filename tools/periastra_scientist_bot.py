@@ -690,6 +690,14 @@ def compile_weekly_executive_report(ops_dir: pathlib.Path, ref_date: dt.date | N
     log = [e for e in (st.get("productivity_log") or []) if str(e.get("date") or "") >= week_start.isoformat()]
     tt = st.get("weekly_timetable") or {}
     priorities = [p for p in (st.get("priorities") or []) if not p.get("done")]
+    closed_priorities = [
+        p for p in (st.get("priorities") or [])
+        if p.get("done") and str(p.get("completed_on") or today.isoformat()) >= week_start.isoformat()
+    ]
+    week_meetings = [
+        m for m in (st.get("meetings") or [])
+        if week_start.isoformat() <= str(m.get("date") or "") <= today.isoformat()
+    ]
 
     hrs = max(pm["week_hours"], rq["week_token_hours"])
     outs = pm["week_outputs"]
@@ -721,6 +729,20 @@ def compile_weekly_executive_report(ops_dir: pathlib.Path, ref_date: dt.date | N
             lines.append(f"- `{e['date']}` (`{float(e.get('hours') or 0):.1f}h` · {e.get('category','Focus')}): {e.get('output') or 'Focused session'}")
     else:
         lines.append("- Ready for your first logged output.")
+
+    if week_meetings:
+        lines.append("")
+        lines.append("## Meetings & Schedule Logged This Week")
+        for m in week_meetings[-10:]:
+            st_mark = "✓" if m.get("done") else "•"
+            loc = f" · {m['location']}" if m.get("location") else ""
+            lines.append(f"- {st_mark} `{m.get('date','')} {m.get('time','')}` — {m.get('title','')}{loc}")
+
+    if closed_priorities:
+        lines.append("")
+        lines.append("## Priorities Closed This Week")
+        for pr in closed_priorities[-8:]:
+            lines.append(f"- ✓ **{pr.get('track','Focus')}:** {pr.get('title','')}")
 
     if priorities:
         lines.append("")
@@ -787,7 +809,8 @@ def handle_scientist_message(ops_dir: pathlib.Path, raw_text: str) -> tuple[str,
         return (
             "help",
             (
-                "<b>00 · The Scientist — Personal Executive Assistant</b>\n"
+                "<b>00 · Ephemeris — Chief of Staff</b>\n"
+                "<i>07:00 Morning Schedule · 19:00 Vanguard Frontier Tech · Mon 06:00 Weekly Report</i>\n"
                 "Talk to me naturally or use quick commands:\n"
                 "• <code>/today</code> — Today's 07:00 Run-of-Show &amp; Productivity Pulse\n"
                 "• <code>/weekly</code> — Compelling Weekly Executive Productivity Report\n"
