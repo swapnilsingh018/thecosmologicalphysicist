@@ -438,7 +438,7 @@ def compile_morning_executive_brief(ops_dir: pathlib.Path, target_date: dt.date 
     campus_today = [x for x in run_of_show if x["source"] == "timetable"]
 
     lines: list[str] = [
-        f"# 00 · The Scientist — Morning Executive Brief ({day_label})",
+        f"# 00 · Ephemeris — Morning Executive Brief ({day_label})",
         f"**Productivity Pulse:** {pm['one_line_pulse']}",
         "",
         f"Good morning Swapnil. Today is **{wd}** — you have **{len(campus_today)} scheduled timetable slot(s)** and **{len(mtgs_today)} meeting(s)** on deck.",
@@ -475,7 +475,7 @@ def compile_morning_executive_brief(ops_dir: pathlib.Path, target_date: dt.date 
     return {
         "date": day.isoformat(),
         "weekday": wd,
-        "subject": f"07:00 Scientist Brief ({day_label}) · {len(run_of_show)} Slots",
+        "subject": f"07:00 Ephemeris Brief ({day_label}) · {len(run_of_show)} Slots",
         "markdown": md,
         "one_line_pulse": pm["one_line_pulse"],
         "run_of_show_count": len(run_of_show),
@@ -507,7 +507,7 @@ def compile_weekly_executive_report(ops_dir: pathlib.Path, ref_date: dt.date | N
     )
 
     lines: list[str] = [
-        f"# 00 · The Scientist — Weekly Executive Report ({week_start.isoformat()} → {today.isoformat()})",
+        f"# 00 · Ephemeris — Weekly Executive Report ({week_start.isoformat()} → {today.isoformat()})",
         f"**Executive Summary:** `{hrs:.1f}h` invested → `{outs}` tangible output(s) shipped · **{pm['deep_focus_pct']}% deep focus** · `{pm['streak_days']}-day` consistency streak.",
         "",
         f"_{verdict}_",
@@ -558,7 +558,7 @@ def compile_weekly_executive_report(ops_dir: pathlib.Path, ref_date: dt.date | N
     return {
         "week_start": week_start.isoformat(),
         "week_end": today.isoformat(),
-        "subject": f"Weekly Scientist Report ({week_start.strftime('%d %b')}–{today.strftime('%d %b')}) · {hrs:.1f}h · {outs} Outputs",
+        "subject": f"Weekly Ephemeris Report ({week_start.strftime('%d %b')}–{today.strftime('%d %b')}) · {hrs:.1f}h · {outs} Outputs",
         "markdown": md,
         "metrics": pm,
         "md_path": str(out_p),

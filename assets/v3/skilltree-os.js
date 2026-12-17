@@ -262,13 +262,13 @@
       const activeConns = (STATE.connections || []).filter(c => c.status === 'connected').length;
 
       const PILLAR_META = {
-        scientist: { code: '00 · CORE', title: 'The Scientist', sched: 'Schedule · Study · Focus' },
-        finance:   { code: '01 · PILLAR', title: 'Treasury', sched: '08:15 · 21:30 CET' },
-        webip:     { code: '02 · PILLAR', title: 'Laboratory', sched: '07:17 · 16:23 CET' },
-        pipeline:  { code: '03 · PILLAR', title: 'Mandates', sched: '09:13 · 14:13 · 19:13 CET' },
-        marketing: { code: '04 · PILLAR', title: 'Communications', sched: 'Daily · Automated' },
-        brief:     { code: '05 · PILLAR', title: 'Client Desk', sched: '09:13 · 14:13 · 19:13 CET' },
-        map:       { code: '06 · PILLAR', title: 'Operations', sched: '24/7 Cloud · 7 Bots' },
+        scientist: { code: '00 · CORE', title: 'Ephemeris', sched: 'Daily schedule & output' },
+        finance:   { code: '01 · PILLAR', title: 'Aurum', sched: 'Cash flow & capital' },
+        webip:     { code: '02 · PILLAR', title: 'Aether', sched: 'Solvers, research & IP' },
+        pipeline:  { code: '03 · PILLAR', title: 'Parallax', sched: 'Mandates & deal radar' },
+        marketing: { code: '04 · PILLAR', title: 'Pulsar', sched: 'Voice, essays & reach' },
+        brief:     { code: '05 · PILLAR', title: 'Zenith', sched: 'Client desk & closing' },
+        map:       { code: '06 · PILLAR', title: 'Atlas', sched: 'Cloud fleet & telemetry' },
         playbooks: { code: 'MANUALS', title: 'Playbooks', sched: '48 Specifications' }
       };
 
@@ -305,13 +305,13 @@
             <nav class="st-pillar-nav" aria-label="Periastra Pillars" data-st-tabs ${activeTab === 'pillars' ? 'hidden' : ''}>
               <div class="st-pillar-nav-group">
                 <button type="button" class="st-back-btn" data-back-deck>← Map</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'scientist' ? 'is-active' : ''}" data-tab="scientist">The Scientist</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'finance' ? 'is-active' : ''}" data-tab="finance">Treasury</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'webip' ? 'is-active' : ''}" data-tab="webip">Laboratory</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'pipeline' ? 'is-active' : ''}" data-tab="pipeline">Mandates</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'marketing' ? 'is-active' : ''}" data-tab="marketing">Communications</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'brief' ? 'is-active' : ''}" data-tab="brief">Client Desk</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'map' ? 'is-active' : ''}" data-tab="map">Operations</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'scientist' ? 'is-active' : ''}" data-tab="scientist">Ephemeris</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'finance' ? 'is-active' : ''}" data-tab="finance">Aurum</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'webip' ? 'is-active' : ''}" data-tab="webip">Aether</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'pipeline' ? 'is-active' : ''}" data-tab="pipeline">Parallax</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'marketing' ? 'is-active' : ''}" data-tab="marketing">Pulsar</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'brief' ? 'is-active' : ''}" data-tab="brief">Zenith</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'map' ? 'is-active' : ''}" data-tab="map">Atlas</button>
               </div>
               <span class="st-pillar-sched" data-subpillar-sched>${curPillar ? esc(curPillar.sched) : ''}</span>
             </nav>
@@ -875,14 +875,14 @@
         const qPosts = Number(sb.posts_queued || brandPosts.length || 0);
 
         const CLOCK_SLOTS = [
-          ['07:00 CET', 'The Scientist · Brief', 'scientist'],
-          ['07:17 CET', 'Laboratory · Research', 'webip'],
-          ['08:15 CET', 'Treasury · Pulse', 'finance'],
-          ['09:13 CET', 'Client Desk · Wave 1', 'brief'],
-          ['14:13 CET', 'Mandates · Wave 2', 'pipeline'],
-          ['16:23 CET', 'Laboratory · R&D', 'webip'],
-          ['19:13 CET', 'Client Desk · Wave 3', 'brief'],
-          ['21:30 CET', 'Treasury · Close', 'finance']
+          ['07:00 CET', 'Ephemeris · Brief', 'scientist'],
+          ['07:17 CET', 'Aether · Research', 'webip'],
+          ['08:15 CET', 'Aurum · Pulse', 'finance'],
+          ['09:13 CET', 'Zenith · Wave 1', 'brief'],
+          ['14:13 CET', 'Parallax · Wave 2', 'pipeline'],
+          ['16:23 CET', 'Aether · R&D', 'webip'],
+          ['19:13 CET', 'Zenith · Wave 3', 'brief'],
+          ['21:30 CET', 'Aurum · Close', 'finance']
         ];
 
         host.innerHTML = `
@@ -893,13 +893,13 @@
               </div>
               <div class="st-map-legend" data-map-filter-bar>
                 <button type="button" class="st-map-pill is-active" data-map-filter="all">Overview</button>
-                <button type="button" class="st-map-pill" data-map-filter="scientist">The Scientist</button>
-                <button type="button" class="st-map-pill" data-map-filter="finance">Treasury</button>
-                <button type="button" class="st-map-pill" data-map-filter="webip">Laboratory</button>
-                <button type="button" class="st-map-pill" data-map-filter="pipeline">Mandates</button>
-                <button type="button" class="st-map-pill" data-map-filter="marketing">Communications</button>
-                <button type="button" class="st-map-pill" data-map-filter="brief">Client Desk</button>
-                <button type="button" class="st-map-pill" data-map-filter="map">Operations</button>
+                <button type="button" class="st-map-pill" data-map-filter="scientist">Ephemeris</button>
+                <button type="button" class="st-map-pill" data-map-filter="finance">Aurum</button>
+                <button type="button" class="st-map-pill" data-map-filter="webip">Aether</button>
+                <button type="button" class="st-map-pill" data-map-filter="pipeline">Parallax</button>
+                <button type="button" class="st-map-pill" data-map-filter="marketing">Pulsar</button>
+                <button type="button" class="st-map-pill" data-map-filter="brief">Zenith</button>
+                <button type="button" class="st-map-pill" data-map-filter="map">Atlas</button>
               </div>
             </div>
             <div class="st-map-canvas-wrap">
@@ -907,10 +907,10 @@
             </div>
             <div class="st-map-readout" data-map-readout>
               <div class="st-map-readout-copy">
-                <span class="st-map-readout-title" data-mr-title>The Scientist</span>
-                <span class="st-map-readout-kpi" data-mr-kpi>Weekly Timetable · 07:00 Brief · Productivity Pulse · Meetings</span>
+                <span class="st-map-readout-title" data-mr-title>Ephemeris</span>
+                <span class="st-map-readout-kpi" data-mr-kpi>Daily schedule &amp; output · 07:00 Brief · Weekly Timetable</span>
               </div>
-              <button type="button" class="st-map-readout-cta" data-mr-cta data-open-pillar="scientist">Enter The Scientist →</button>
+              <button type="button" class="st-map-readout-cta" data-mr-cta data-open-pillar="scientist">Enter Ephemeris →</button>
             </div>
           </section>
 
@@ -973,9 +973,10 @@
         // so labels NEVER clip or leave the canvas box!
         const CORE = {
           id: 'scientist', tab: 'scientist', tier: 0, x: cx, y: cy, r: 66,
-          label: 'The Scientist',
-          kpi: 'Weekly Timetable · 07:00 Brief · Productivity Pulse · Meetings',
-          cta: 'Enter The Scientist →',
+          label: 'Ephemeris',
+          sub: 'Daily schedule & output',
+          kpi: 'Daily schedule & output · 07:00 Brief · Weekly Timetable',
+          cta: 'Enter Ephemeris →',
           sats: [
             ['Timetable', -108, -196],
             ['07:00 Brief', 108, -196],
@@ -989,9 +990,10 @@
         const HUB_SPECS = [
           {
             id: 'finance', tab: 'finance',
-            label: 'Treasury',
+            label: 'Aurum',
+            sub: 'Cash flow & capital',
             kpi: `$${cashUsd.toLocaleString()} realized · Today +$${Math.round(dpNow.today_delta_usd || 0).toLocaleString()} · $${base90Usd.toLocaleString()} 90d base`,
-            cta: 'Enter Treasury →',
+            cta: 'Enter Aurum →',
             x: cx - 320, y: cy - 178,
             sats: [
               ['Ledger', -154, -56],
@@ -1002,9 +1004,10 @@
           },
           {
             id: 'webip', tab: 'webip',
-            label: 'Laboratory',
+            label: 'Aether',
+            sub: 'Solvers, research & IP',
             kpi: '41 float64 tools · 4 engines · Sprint board & IP ledger',
-            cta: 'Enter Laboratory →',
+            cta: 'Enter Aether →',
             x: cx + 320, y: cy - 178,
             sats: [
               ['Solvers', 154, -56],
@@ -1015,9 +1018,10 @@
           },
           {
             id: 'pipeline', tab: 'pipeline',
-            label: 'Mandates',
+            label: 'Parallax',
+            sub: 'Mandates & deal radar',
             kpi: `${opps.length} scored · ${sb.contacts_found_count || 0} direct contacts · 3-wave radar`,
-            cta: 'Enter Mandates →',
+            cta: 'Enter Parallax →',
             x: cx - 365, y: cy + 4,
             sats: [
               ['Contracts', -144, -52],
@@ -1028,9 +1032,10 @@
           },
           {
             id: 'marketing', tab: 'marketing',
-            label: 'Communications',
+            label: 'Pulsar',
+            sub: 'Voice, essays & reach',
             kpi: `${qPosts} dispatches staged · Composer & citation tracker`,
-            cta: 'Enter Communications →',
+            cta: 'Enter Pulsar →',
             x: cx + 365, y: cy + 4,
             sats: [
               ['Dispatches', 144, -52],
@@ -1041,9 +1046,10 @@
           },
           {
             id: 'brief', tab: 'brief',
-            label: 'Client Desk',
+            label: 'Zenith',
+            sub: 'Client desk & closing',
             kpi: `${approvals.length} packages staged · Direct discovery · Day-4/9 follow-ups`,
-            cta: 'Enter Client Desk →',
+            cta: 'Enter Zenith →',
             x: cx - 320, y: cy + 184,
             sats: [
               ['Dossiers', -154, 54],
@@ -1054,9 +1060,10 @@
           },
           {
             id: 'map', tab: 'map',
-            label: 'Operations',
+            label: 'Atlas',
+            sub: 'Cloud fleet & telemetry',
             kpi: `${activeAgents}/${totalAgents} units · 7 Telegram channels · 24/7 cloud`,
-            cta: 'Enter Operations →',
+            cta: 'Enter Atlas →',
             x: cx + 320, y: cy + 184,
             sats: [
               ['Cloud Grid', 154, 54],
@@ -1588,7 +1595,7 @@
               ctx.restore();
             }
 
-            const ly = n.y > cy + 40 ? n.y - rad - 22 : n.y + rad + 26;
+            const ly = n.y > cy + 40 ? n.y - rad - 36 : n.y + rad + 25;
             ctx.font = '400 17.5px "LM Roman", "Crimson Pro", Georgia, serif';
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
@@ -1596,6 +1603,13 @@
               ? `rgba(255, 250, 232, ${n.curAlpha.toFixed(3)})`
               : `rgba(245, 242, 236, ${(n.curAlpha * 0.96).toFixed(3)})`;
             ctx.fillText(n.label, n.x, ly);
+            if (n.sub) {
+              ctx.font = '400 10.5px "Fira Sans", system-ui, sans-serif';
+              ctx.fillStyle = isExp || isHov
+                ? `rgba(255, 224, 152, ${(n.curAlpha * 0.9).toFixed(3)})`
+                : `rgba(222, 206, 178, ${(n.curAlpha * 0.64).toFixed(3)})`;
+              ctx.fillText(n.sub, n.x, ly + 16);
+            }
           });
 
           // Center Medallion: The Scientist
@@ -1673,7 +1687,10 @@
           ctx.textBaseline = 'middle';
           ctx.font = '400 18.5px "LM Roman", "Crimson Pro", Georgia, serif';
           ctx.fillStyle = '#fff6df';
-          ctx.fillText('The Scientist', cx, cy + cr + 38);
+          ctx.fillText('Ephemeris', cx, cy + cr + 34);
+          ctx.font = '400 11px "Fira Sans", system-ui, sans-serif';
+          ctx.fillStyle = 'rgba(255, 224, 152, 0.74)';
+          ctx.fillText('Daily schedule & output', cx, cy + cr + 51);
 
           if (!reduced) {
             pillarMapRafId = requestAnimationFrame(drawPillarMap);
@@ -1816,7 +1833,7 @@
                   <img src="assets/portrait-about.webp" alt="Swapnil Kumar Singh">
                 </div>
                 <div style="flex:1;min-width:220px">
-                  <span class="st-pillar-code">00 · THE SCIENTIST · EXECUTIVE DAILY DESK</span>
+                  <span class="st-pillar-code">00 · EPHEMERIS · DAILY SCHEDULE &amp; OUTPUT</span>
                   <h3 class="st-soul-title" style="margin:4px 0 4px">Swapnil Kumar Singh</h3>
                   <div class="st-pulse-strip" data-sci-pulse>${esc(oneLinePulse)}</div>
                 </div>
@@ -2431,32 +2448,41 @@
       function renderOpsTelemetry() {
         const host = q('[data-ops-telemetry]');
         if (!host) return;
-        const bots = (STATE.pillar_bots && STATE.pillar_bots.length) ? STATE.pillar_bots : [
-          { code: '00', name: 'The Scientist', env: 'TELEGRAM_BOT_SCIENTIST', purpose: 'Meeting planner, time-blocks & study syllabus', mode: 'master_relay', dedicated: false },
-          { code: '01', name: 'Treasury', env: 'TELEGRAM_BOT_TREASURY', purpose: 'Daily cash deltas, tier mix, expenses & tax reserve', mode: 'master_relay', dedicated: false },
-          { code: '02', name: 'Laboratory', env: 'TELEGRAM_BOT_LABORATORY', purpose: 'Daily R&D upgrades, solver verification & IP ledger', mode: 'master_relay', dedicated: false },
-          { code: '03', name: 'Mandates', env: 'TELEGRAM_BOT_MANDATES', purpose: 'Contract radar, grant deadlines & advisory roles', mode: 'master_relay', dedicated: false },
-          { code: '04', name: 'Communications', env: 'TELEGRAM_BOT_COMMUNICATIONS', purpose: 'Technical dispatches, monographs & citation syncs', mode: 'master_relay', dedicated: false },
-          { code: '05', name: 'Client Desk', env: 'TELEGRAM_BOT_CLIENT_DESK', purpose: 'Executive briefings, outreach dossiers & Day-4/9 follow-ups', mode: 'master_relay', dedicated: false },
-          { code: '06', name: 'Operations', env: 'TELEGRAM_BOT_OPERATIONS', purpose: 'Cloud heartbeats, LLM circuit breaker & 48-workflow status', mode: 'master_relay', dedicated: false }
+        const fallbackBots = [
+          { code: '00', name: 'Ephemeris', role: 'Chief of Staff', handle: '@swapnil_ephemeris_bot', avatar: 'assets/avatars/ephemeris.jpg', env: 'TELEGRAM_BOT_SCIENTIST', purpose: 'Chief of Staff — weekly timetable, 07:00 Run-of-Show, meetings & daily output pulse.', mode: 'master_relay', dedicated: false },
+          { code: '01', name: 'Aurum', role: 'Chief Financial Officer', handle: '@swapnil_aurum_bot', avatar: 'assets/avatars/aurum.jpg', env: 'TELEGRAM_BOT_TREASURY', purpose: 'Chief Financial Officer — daily cash flow, payouts, expenses, tax reserve & 90d forecast.', mode: 'master_relay', dedicated: false },
+          { code: '02', name: 'Aether', role: 'Principal R&D Director', handle: '@swapnil_aether_bot', avatar: 'assets/avatars/aether.jpg', env: 'TELEGRAM_BOT_LABORATORY', purpose: 'Principal R&D Director — 41 numerical solvers, daily R&D upgrades, arXiv briefs & IP.', mode: 'master_relay', dedicated: false },
+          { code: '03', name: 'Parallax', role: 'Head of Deal Intelligence', handle: '@swapnil_parallax_bot', avatar: 'assets/avatars/parallax.jpg', env: 'TELEGRAM_BOT_MANDATES', purpose: 'Head of Deal Intelligence — 3-wave contract radar, grants & deep-tech mandate scoring.', mode: 'master_relay', dedicated: false },
+          { code: '04', name: 'Pulsar', role: 'Director of Communications', handle: '@swapnil_pulsar_bot', avatar: 'assets/avatars/pulsar.jpg', env: 'TELEGRAM_BOT_COMMUNICATIONS', purpose: 'Director of Communications — technical dispatches, citations & scientific authority.', mode: 'master_relay', dedicated: false },
+          { code: '05', name: 'Zenith', role: 'Managing Partner, Client Desk', handle: '@swapnil_zenith_bot', avatar: 'assets/avatars/zenith.jpg', env: 'TELEGRAM_BOT_CLIENT_DESK', purpose: 'Client Desk Partner — 1-page PoV briefs, verified contacts & Day-4/9 follow-ups.', mode: 'master_relay', dedicated: false },
+          { code: '06', name: 'Atlas', role: 'Chief Operating Officer', handle: '@swapnil_atlas_bot', avatar: 'assets/avatars/atlas.jpg', env: 'TELEGRAM_BOT_OPERATIONS', purpose: 'Chief Operating Officer — 48-agent cloud fleet, model failover & 24/7 heartbeats.', mode: 'master_relay', dedicated: false }
         ];
+        const bots = (STATE.pillar_bots && STATE.pillar_bots.length)
+          ? STATE.pillar_bots.map((b, i) => ({ ...fallbackBots[i], ...b, avatar: b.avatar || (fallbackBots[i] && fallbackBots[i].avatar) || '', role: b.role || (fallbackBots[i] && fallbackBots[i].role) || '', handle: b.handle || (fallbackBots[i] && fallbackBots[i].handle) || '' }))
+          : fallbackBots;
         const hb = STATE.cloud_heartbeat || {};
         const provHealth = hb.provider_health || {};
         const provKeys = Object.keys(provHealth);
         host.innerHTML = `
-          <section class="st-panel" style="margin-bottom:14px">
+          <section class="st-panel st-sci-panel" style="margin-bottom:14px">
             <div class="st-panel-head">
-              <h3 class="st-panel-title">7-Pillar Telegram Bot Routing Matrix</h3>
-              <span class="st-panel-meta">${bots.filter(b => b.dedicated).length} dedicated · ${bots.filter(b => !b.dedicated && b.mode === 'master_relay').length} master relay · Commands: /agenda /cash /paid /task /expense /meet /block /study</span>
+              <h3 class="st-panel-title">Executive Leadership Roster · 7 Dedicated Pillar Bots</h3>
+              <span class="st-panel-meta">${bots.filter(b => b.dedicated).length} dedicated · ${bots.filter(b => !b.dedicated && b.mode === 'master_relay').length} relay active</span>
             </div>
             <div class="st-bot-grid">
               ${bots.map(b => `
                 <div class="st-bot-card ${b.dedicated ? 'is-dedicated' : ''}">
-                  <div class="st-bot-top">
-                    <span>${esc(b.code)} · ${esc(b.name)}</span>
-                    <span class="st-badge ${b.dedicated ? 'st-b-done' : 'st-b-active'}">${b.dedicated ? 'dedicated' : (b.mode === 'master_relay' ? 'relay active' : 'standby')}</span>
+                  <div class="st-bot-head">
+                    ${b.avatar ? `<img class="st-bot-avatar" src="${esc(b.avatar)}" alt="${esc(b.name)}" loading="lazy">` : ''}
+                    <div style="min-width:0;flex:1">
+                      <div class="st-bot-top">
+                        <span>${esc(b.code)} · ${esc(b.name)}</span>
+                        <span class="st-badge ${b.dedicated ? 'st-b-done' : 'st-b-active'}">${b.dedicated ? 'dedicated' : (b.mode === 'master_relay' ? 'relay' : 'standby')}</span>
+                      </div>
+                      <div class="st-bot-role">${esc(b.role || '')}</div>
+                      ${b.handle ? `<div class="st-bot-env" style="margin:2px 0 0">${esc(b.handle)}</div>` : ''}
+                    </div>
                   </div>
-                  <div class="st-bot-env">${esc(b.env)}</div>
                   <div class="st-bot-desc">${esc(b.purpose)}</div>
                 </div>
               `).join('')}
