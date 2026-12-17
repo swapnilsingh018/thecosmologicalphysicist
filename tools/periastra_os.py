@@ -1443,6 +1443,18 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
             )
             build_dashboard(ops_dir)
             return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/scientist-token":
+            import periastra_scientist_bot
+
+            res = periastra_scientist_bot.toggle_or_add_token(
+                ops_dir,
+                track_id=str(body.get("track_id") or ""),
+                delta=int(body.get("delta") if body.get("delta") is not None else 1),
+                date_str=str(body.get("date") or ""),
+                output=str(body.get("output") or ""),
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
         if path == "/api/scientist-weekly-report":
             import periastra_scientist_bot
 

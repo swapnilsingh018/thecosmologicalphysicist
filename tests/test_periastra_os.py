@@ -1597,6 +1597,14 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             self.assertEqual(len(imp["meetings"]), 1)
             self.assertEqual(len(imp["time_blocks"]), 1)
 
+            # 10. Hybrid Anchor + Atomic Token Budget (/token command + /api/scientist-token)
+            act_tk, rep_tk = periastra_notify._execute_single_telegram_command(ops_dir, "/token principia Cosmology chapter 3")
+            self.assertEqual(act_tk, "token")
+            self.assertIn("Principia", rep_tk)
+            c_tk, r_tk = periastra_os.dispatch_api_post(ops_dir, "/api/scientist-token", {"track_id": "horizon", "delta": 1})
+            self.assertEqual(c_tk, 200)
+            self.assertGreaterEqual(r_tk["result"]["rolling_quotas"]["tokens_done_today"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()

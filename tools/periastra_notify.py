@@ -568,7 +568,7 @@ def _execute_single_telegram_command(ops_dir: pathlib.Path, raw_text: str) -> tu
             ),
         )
 
-    if cmd in ("/today", "/agenda", "/weekly", "/timetable", "/tt", "/done", "/s"):
+    if cmd in ("/today", "/agenda", "/weekly", "/timetable", "/tt", "/done", "/token", "/s"):
         import periastra_scientist_bot
 
         return periastra_scientist_bot.handle_scientist_message(ops_dir, txt)

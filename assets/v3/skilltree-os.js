@@ -1817,11 +1817,30 @@
       function renderScientistView() {
         const host = q('[data-scientist-root]');
         if (!host) return;
-        const planKey = 'periastra_scientist_planner_v4';
+        const planKey = 'periastra_scientist_planner_v5';
         const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
         const todayIso = new Date().toISOString().slice(0, 10);
         const todayWd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()];
+        const isSun = todayWd === 'Sun';
         const emptyTT = { Mon: [], Tue: [], Wed: [], Thu: [], Fri: [], Sat: [], Sun: [] };
+
+        const DEFAULT_ROT = {
+          Mon: { principia: ['Cosmology', 'ML for Physicists'], vanguard: 'Post-Quantum & Cryptography' },
+          Tue: { principia: ['Relativistic Astrophysics', 'Astrophysics'], vanguard: 'Quantum Computing & Hardware' },
+          Wed: { principia: ['Cosmology (Problem Sets)', 'ML for Physicists (Code)'], vanguard: 'Frontier Multiphysics & AI' },
+          Thu: { principia: ['Relativistic Astrophysics', 'Astrophysics'], vanguard: 'Post-Quantum & Cryptography' },
+          Fri: { principia: ['Cosmology', 'ML for Physicists'], vanguard: 'Quantum Computing & Hardware' },
+          Sat: { principia: ['Relativistic Astrophysics', 'Astrophysics (Synthesis)'], vanguard: 'Frontier Multiphysics & AI' },
+          Sun: { principia: ['4-Subject Synthesis & Problem Sets'], vanguard: 'Deep Frontier Architecture Build' }
+        };
+
+        const TOKEN_SPECS = [
+          { id: 'principia', name: 'Principia', sub: 'UniFi 4-Subject Core', zone: 'daylight', nMonSat: 4, nSun: 2, hrs: 1.5, lbl: '90m', wkTarget: 39.0, acc: 'accent-gold' },
+          { id: 'horizon', name: 'Horizon', sub: 'Astrophysics & Cosmology Research', zone: 'daylight', nMonSat: 2, nSun: 2, hrs: 1.25, lbl: '75m', wkTarget: 16.5, acc: 'accent-violet' },
+          { id: 'vanguard', name: 'Vanguard', sub: 'Post-Quantum, Quantum & Frontier Tech', zone: 'daylight', nMonSat: 1, nSun: 2, hrs: 1.0, lbl: '60m', wkTarget: 8.0, acc: 'accent-cyan' },
+          { id: 'night_ai', name: 'Night Desk · AI Eval', sub: 'AI Training & Physics Evaluation', zone: 'night', nMonSat: 2, nSun: 0, hrs: 1.5, lbl: '90m', wkTarget: 18.0, acc: 'accent-emerald' },
+          { id: 'night_freelance', name: 'Night Desk · Mandates', sub: 'Singularity, Kolabtree & Upwork', zone: 'night', nMonSat: 1, nSun: 0, hrs: 2.0, lbl: '120m', wkTarget: 10.0, acc: 'accent-amber' }
+        ];
 
         const defaultPlan = STATE.scientist_planner && typeof STATE.scientist_planner === 'object'
           ? STATE.scientist_planner
@@ -1830,26 +1849,27 @@
               time_blocks: [],
               study_tracks: [],
               weekly_timetable: emptyTT,
+              weekly_rotation: DEFAULT_ROT,
+              token_completions: {},
               productivity_log: [],
               notes: ''
             };
         const planner = liveApi && STATE.scientist_planner ? JSON.parse(JSON.stringify(STATE.scientist_planner)) : loadLocalStore(planKey, defaultPlan);
         planner.meetings = planner.meetings || [];
         planner.time_blocks = planner.time_blocks || [];
-        planner.study_tracks = planner.study_tracks || [];
         planner.productivity_log = planner.productivity_log || [];
-        planner.weekly_timetable = planner.weekly_timetable && typeof planner.weekly_timetable === 'object'
-          ? planner.weekly_timetable
-          : JSON.parse(JSON.stringify(emptyTT));
+        planner.token_completions = planner.token_completions && typeof planner.token_completions === 'object' ? planner.token_completions : {};
+        planner.weekly_rotation = planner.weekly_rotation && typeof planner.weekly_rotation === 'object' ? { ...DEFAULT_ROT, ...planner.weekly_rotation } : JSON.parse(JSON.stringify(DEFAULT_ROT));
+        planner.weekly_timetable = planner.weekly_timetable && typeof planner.weekly_timetable === 'object' ? planner.weekly_timetable : JSON.parse(JSON.stringify(emptyTT));
         WEEKDAYS.forEach(d => { if (!Array.isArray(planner.weekly_timetable[d])) planner.weekly_timetable[d] = []; });
 
-        const persistPlanner = async (next) => {
+        const persistPlanner = (next) => {
           saveLocalStore(planKey, next);
           STATE.scientist_planner = next;
-          if (liveApi) {
-            try { await fetch('/api/scientist-planner', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) }); } catch {}
-          }
           renderScientistView();
+          if (liveApi) {
+            fetch('/api/scientist-planner', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) }).catch(() => {});
+          }
         };
 
         const toMin = s => {
@@ -1857,75 +1877,106 @@
           return m ? (Number(m[1]) * 60 + Number(m[2])) : 1499;
         };
 
-        // Compute live Chronological Run-of-Show for Today (Timetable + Meetings + Daily Time-Blocker)
-        const runOfShow = [];
+        // Hard-Clock Commitments for Today (Meetings + Fixed Campus Slots only)
+        const hardClock = [];
         (planner.weekly_timetable[todayWd] || []).forEach(sl => {
-          runOfShow.push({ source: 'timetable', start: sl.start || '09:00', end: sl.end || '', title: sl.title, location: sl.location || 'Campus / Desk', category: sl.category || 'Timetable', done: false });
+          hardClock.push({ source: 'timetable', start: sl.start || '09:00', end: sl.end || '', title: sl.title, location: sl.location || 'Campus', category: sl.category || 'Campus', done: false });
         });
         planner.meetings.forEach(m => {
           if (!m.date || m.date === todayIso) {
-            runOfShow.push({ source: 'meeting', start: m.time || '15:00', end: '', title: m.title, location: m.location || 'Video', category: 'Meeting', done: Boolean(m.done) });
+            hardClock.push({ source: 'meeting', start: m.time || '15:00', end: '', title: m.title, location: m.location || 'Video', category: 'Meeting', done: Boolean(m.done) });
           }
         });
-        planner.time_blocks.forEach(b => {
-          runOfShow.push({ source: 'block', start: b.start || '09:00', end: b.end || '', title: b.task, location: 'Desk', category: b.category || 'Focus', done: Boolean(b.done) });
-        });
-        runOfShow.sort((a, b) => toMin(a.start) - toMin(b.start));
-        for (let i = 0; i < runOfShow.length; i++) {
-          runOfShow[i].conflict = false;
-          if (runOfShow[i].source === 'block') continue;
-          const si = toMin(runOfShow[i].start);
-          const ei = runOfShow[i].end ? toMin(runOfShow[i].end) : si + 45;
+        hardClock.sort((a, b) => toMin(a.start) - toMin(b.start));
+        for (let i = 0; i < hardClock.length; i++) {
+          hardClock[i].conflict = false;
+          const si = toMin(hardClock[i].start);
+          const ei = hardClock[i].end ? toMin(hardClock[i].end) : si + 45;
           for (let j = 0; j < i; j++) {
-            if (runOfShow[j].source === 'block') continue;
-            const sj = toMin(runOfShow[j].start);
-            const ej = runOfShow[j].end ? toMin(runOfShow[j].end) : sj + 45;
+            const sj = toMin(hardClock[j].start);
+            const ej = hardClock[j].end ? toMin(hardClock[j].end) : sj + 45;
             if (si < ej && sj < ei) {
-              runOfShow[i].conflict = true;
-              runOfShow[j].conflict = true;
+              hardClock[i].conflict = true;
+              hardClock[j].conflict = true;
             }
           }
         }
 
-        // Compute live 7-Day Productivity Pulse & Executive Weekly Narrative
-        const sevenAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10);
+        // Compute Today's Atomic Token Progress + 7-Day Rolling Quota Ledger
+        const weekDates = Array.from({ length: 7 }, (_, i) => new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
+        const todayTokMap = planner.token_completions[todayIso] || {};
+        let tokDoneToday = 0, tokTargetToday = 0, tokHrsToday = 0, weekTokHrs = 0, weekTargetHrs = 0;
+        const rotToday = planner.weekly_rotation[todayWd] || DEFAULT_ROT[todayWd];
+        const rotSelected = planner.weekly_rotation[selectedTimetableDay] || DEFAULT_ROT[selectedTimetableDay];
+
+        const trackStats = TOKEN_SPECS.map(sp => {
+          const target = isSun ? sp.nSun : sp.nMonSat;
+          const done = Math.max(0, Number(todayTokMap[sp.id] || 0));
+          const wkCount = weekDates.reduce((acc, d) => acc + Math.max(0, Number((planner.token_completions[d] || {})[sp.id] || 0)), 0);
+          const wkHrs = wkCount * sp.hrs;
+          const wkPct = sp.wkTarget > 0 ? Math.min(100, Math.round((wkHrs / sp.wkTarget) * 100)) : 0;
+          tokDoneToday += Math.min(done, target);
+          tokTargetToday += target;
+          tokHrsToday += done * sp.hrs;
+          weekTokHrs += wkHrs;
+          weekTargetHrs += sp.wkTarget;
+          const dynamicSub = sp.id === 'principia'
+            ? (rotToday.principia || []).join(' · ')
+            : (sp.id === 'vanguard' ? rotToday.vanguard : sp.sub);
+          return { ...sp, target, done, wkHrs, wkPct, dynamicSub };
+        });
+
+        // Compute Productivity Log + Live 1-Line Pulse
+        const sevenAgo = weekDates[weekDates.length - 1];
         const todayEntries = planner.productivity_log.filter(e => e.date === todayIso);
         const weekEntries = planner.productivity_log.filter(e => String(e.date || '') >= sevenAgo);
-        const todayHrs = todayEntries.reduce((a, b) => a + Number(b.hours || 0), 0);
+        const loggedTodayHrs = todayEntries.reduce((a, b) => a + Number(b.hours || 0), 0);
+        const todayHrs = Math.max(loggedTodayHrs, tokHrsToday);
         const todayOuts = todayEntries.filter(e => (e.output || '').trim()).length;
-        const weekHrs = weekEntries.reduce((a, b) => a + Number(b.hours || 0), 0);
+        const loggedWeekHrs = weekEntries.reduce((a, b) => a + Number(b.hours || 0), 0);
+        const weekHrs = Math.max(loggedWeekHrs, weekTokHrs);
         const weekOuts = weekEntries.filter(e => (e.output || '').trim()).length;
-        const catTotals = {};
-        weekEntries.forEach(e => {
-          const c = e.category || 'Deep Work';
-          catTotals[c] = (catTotals[c] || 0) + Number(e.hours || 0);
-        });
-        const deepHrs = Object.entries(catTotals).reduce((a, [k, v]) => a + (/research|lab|study|deep|exec/i.test(k) ? v : 0), 0);
-        const deepPct = weekHrs > 0 ? Math.round((deepHrs / weekHrs) * 100) : 0;
+        const rollingPct = weekTargetHrs > 0 ? Math.min(100, Math.round((weekHrs / weekTargetHrs) * 100)) : 0;
+
         const oneLinePulse = todayHrs > 0
-          ? `Today: ${todayHrs.toFixed(1)}h invested → ${todayOuts} tangible output${todayOuts === 1 ? '' : 's'} shipped · 7-day total: ${weekHrs.toFixed(1)}h (${weekOuts} deliverable${weekOuts === 1 ? '' : 's'} · ${deepPct}% deep focus)`
+          ? `Today: ${todayHrs.toFixed(1)}h invested (${tokDoneToday}/${tokTargetToday} tokens) → ${todayOuts} tangible output${todayOuts === 1 ? '' : 's'} shipped · 7-day rolling: ${weekHrs.toFixed(1)}h`
           : (weekHrs > 0
-              ? `7-Day Pace: ${weekHrs.toFixed(1)}h invested → ${weekOuts} deliverable${weekOuts === 1 ? '' : 's'} shipped (${deepPct}% deep focus)`
-              : `Daily Pulse · 0.0h invested today · 0 deliverables logged · ${runOfShow.length} slot${runOfShow.length === 1 ? '' : 's'} on deck`);
+              ? `7-Day Rolling: ${weekHrs.toFixed(1)}h / ${weekTargetHrs.toFixed(0)}h (${rollingPct}%) · ${weekOuts} deliverable${weekOuts === 1 ? '' : 's'} shipped`
+              : `Daily Pulse · ${tokDoneToday}/${tokTargetToday} atomic tokens · ${hardClock.length} hard commitment${hardClock.length === 1 ? '' : 's'} · Flexible Home & Library mode`);
 
         const weeklyNarrative = weekHrs > 0
-          ? `Over the last 7 days you put ${weekHrs.toFixed(1)} focused hours into execution and shipped ${weekOuts} verified deliverable${weekOuts === 1 ? '' : 's'} (${(weekOuts / Math.max(0.5, weekHrs)).toFixed(2)} outputs/hr · ${deepPct}% deep-focus ratio).`
-          : `Executive Weekly Report compiles every Sunday at 19:00 CET — distilling hours invested, deep-focus ratio, and shipped outputs into a single performance ledger.`;
+          ? `Rolling 7-day balance stands at ${weekHrs.toFixed(1)}h across Principia, Horizon, Vanguard & Night Desk (${rollingPct}% of ${weekTargetHrs.toFixed(0)}h target) with ${weekOuts} verified deliverable${weekOuts === 1 ? '' : 's'} shipped.`
+          : `Monday 06:00 CET Weekly Report compiles your 7-day rolling quota balance across all 4 tracks alongside next week's full UniFi subject rotation.`;
 
         const sciBot = (STATE.pillar_bots || []).find(b => b.id === 'scientist');
-        const botLabel = sciBot && sciBot.dedicated ? 'Dedicated Scientist Bot Live' : 'Telegram Two-Way Relay Live';
+        const botLabel = sciBot && sciBot.dedicated ? 'Ephemeris Dedicated Bot Live (@swapnil_ephemeris_bot)' : 'Ephemeris Two-Way Relay Live';
         const tagClass = cat => {
           const c = String(cat || '').toLowerCase();
-          if (c.includes('meet')) return 'is-meeting';
-          if (c.includes('camp')) return 'is-campus';
-          if (c.includes('lab')) return 'is-lab';
+          if (c.includes('meet') || c.includes('night') || c.includes('ai')) return 'is-meeting';
+          if (c.includes('camp') || c.includes('vanguard')) return 'is-campus';
+          if (c.includes('lab') || c.includes('horizon')) return 'is-lab';
           return '';
         };
 
-        const doneBlocks = planner.time_blocks.filter(b => b.done).length;
-        const pctBlocks = planner.time_blocks.length ? Math.round((doneBlocks / planner.time_blocks.length) * 100) : 0;
         const daySlots = planner.weekly_timetable[selectedTimetableDay] || [];
-        const totalWeeklySlots = WEEKDAYS.reduce((acc, d) => acc + (planner.weekly_timetable[d] || []).length, 0);
+        const renderTokenRow = tr => {
+          const count = Math.max(tr.target, tr.done);
+          const pills = count > 0
+            ? Array.from({ length: count }, (_, idx) => {
+                const filled = idx < tr.done;
+                return `<button type="button" class="st-tok-btn ${filled ? 'is-done' : ''}" data-tok-click="${tr.id}" data-tok-idx="${idx + 1}" title="Toggle ${tr.lbl} token">${filled ? '✓ ' : ''}${tr.lbl}</button>`;
+              }).join('')
+            : `<span class="st-panel-meta">Rest day</span>`;
+          return `
+            <div class="st-token-row ${tr.acc}">
+              <div class="st-token-info">
+                <div class="st-token-name">${esc(tr.name)} <span class="st-panel-meta" style="margin-left:6px">${(tr.done * tr.hrs).toFixed(1)}h / ${(tr.target * tr.hrs).toFixed(1)}h</span></div>
+                <div class="st-token-sub">${esc(tr.dynamicSub)}</div>
+              </div>
+              <div class="st-token-pills">${pills}</div>
+            </div>
+          `;
+        };
 
         host.innerHTML = `
           <div class="st-panel st-sci-hero" style="margin-bottom:14px">
@@ -1935,7 +1986,7 @@
                   <img src="assets/portrait-about.webp" alt="Swapnil Kumar Singh">
                 </div>
                 <div style="flex:1;min-width:220px">
-                  <span class="st-pillar-code">00 · EPHEMERIS · DAILY SCHEDULE &amp; OUTPUT</span>
+                  <span class="st-pillar-code">00 · EPHEMERIS · HYBRID ANCHOR + ATOMIC TOKEN DESK</span>
                   <h3 class="st-soul-title" style="margin:4px 0 4px">Swapnil Kumar Singh</h3>
                   <div class="st-pulse-strip" data-sci-pulse>${esc(oneLinePulse)}</div>
                 </div>
@@ -1943,12 +1994,12 @@
               <div class="st-sci-badges">
                 <div style="display:flex;align-items:center;gap:10px">
                   <div style="display:flex;flex-direction:column;gap:5px;align-items:flex-end">
-                    <span class="st-ros-tag">07:00 CET Morning Brief</span>
-                    <span class="st-ros-tag is-meeting">Sun 19:00 Weekly Report</span>
+                    <span class="st-ros-tag">Mon 06:00 Weekly Report</span>
+                    <span class="st-ros-tag is-meeting">Daily 07:00 Morning Brief</span>
                   </div>
                   <img class="st-pillar-banner-av" src="assets/avatars/ephemeris.jpg" alt="Ephemeris" title="Ephemeris · Chief of Staff">
                 </div>
-                <span class="st-panel-meta">${totalWeeklySlots} weekly · ${planner.meetings.length} meetings · ${planner.time_blocks.length} blocks</span>
+                <span class="st-panel-meta">Wake ~09:00 · Morgagni ~19:30 · Sleep ~02:15</span>
               </div>
             </div>
           </div>
@@ -1956,66 +2007,64 @@
           <div class="st-tg-assist-bar">
             <span style="display:flex;align-items:center;gap:8px"><span class="st-dot connected"></span><strong>${esc(botLabel)}</strong></span>
             <div class="st-tg-chips">
-              <span class="st-ros-tag is-meeting">Two-Way Sync</span>
-              <span class="st-ros-tag is-campus">Conflict Guard</span>
-              <span class="st-ros-tag">Output Ledger</span>
+              <span class="st-ros-tag is-meeting">Atomic Tokens</span>
+              <span class="st-ros-tag is-campus">Home / Library Fluid</span>
+              <span class="st-ros-tag">7-Day Rolling Balance</span>
             </div>
           </div>
 
           <div class="st-exec-grid-2">
             <section class="st-panel st-sci-panel">
               <div class="st-panel-head">
-                <h3 class="st-panel-title">Today's 07:00 Run-of-Show (${esc(todayWd)})</h3>
-                <span class="st-panel-meta">${esc(todayIso)} · ${runOfShow.length} slot${runOfShow.length === 1 ? '' : 's'}</span>
+                <h3 class="st-panel-title">Today's 3-Zone Atomic Token Board (${esc(todayWd)})</h3>
+                <span class="st-panel-meta">${tokDoneToday}/${tokTargetToday} tokens · Click to complete</span>
               </div>
-              <div class="st-plan-list">
-                ${runOfShow.length ? runOfShow.map(item => `
-                  <div class="st-plan-row ${item.done ? 'is-done' : ''}">
-                    <div class="st-plan-left">
-                      <span class="st-plan-time">${esc(item.start)}${item.end ? '–' + esc(item.end) : ''}</span>
-                      <span class="st-ros-tag ${item.source === 'meeting' ? 'is-meeting' : tagClass(item.category)}">${esc(item.category)}</span>
-                      <div style="min-width:0">
-                        <div class="st-plan-text">${esc(item.title)}</div>
-                        <div class="st-plan-sub">${esc(item.location)}</div>
-                      </div>
-                    </div>
-                    ${item.conflict ? '<span class="st-ros-tag is-conflict">CONFLICT</span>' : ''}
-                  </div>
-                `).join('') : `<div class="st-sci-empty">No slots scheduled for ${esc(todayWd)}</div>`}
+              <div class="st-zone-label"><span>Zone 1 · Daylight Focus</span><span>Home or Library · ~09:30–19:30</span></div>
+              <div class="st-token-list">
+                ${trackStats.filter(t => t.zone === 'daylight').map(renderTokenRow).join('')}
+              </div>
+              <div class="st-anchor-strip">
+                <span><strong>Zone 2 · Morgagni Anchor</strong> · ~19:30–21:00</span>
+                <span>Dinner &amp; Next-Day Lunch Reset · Viale Morgagni</span>
+              </div>
+              <div class="st-zone-label"><span>Zone 3 · Night Desk</span><span>Post-Morgagni → 02:00</span></div>
+              <div class="st-token-list">
+                ${trackStats.filter(t => t.zone === 'night').map(renderTokenRow).join('')}
               </div>
             </section>
 
             <section class="st-panel st-sci-panel">
               <div class="st-panel-head">
-                <h3 class="st-panel-title">Daily Time-vs-Output &amp; Weekly Executive Report</h3>
+                <h3 class="st-panel-title">Daily Time-vs-Output &amp; Monday 06:00 Weekly Report</h3>
                 <button type="button" class="st-sm-btn" data-copy-weekly>Copy Weekly Brief</button>
               </div>
               <div class="st-prod-kpis">
+                <div class="st-prod-kpi is-gold"><span>Tokens Today</span><strong>${tokDoneToday}/${tokTargetToday}</strong></div>
                 <div class="st-prod-kpi is-gold"><span>Today Hrs</span><strong>${todayHrs.toFixed(1)}h</strong></div>
-                <div class="st-prod-kpi is-emerald"><span>Today Outputs</span><strong style="color:#6ee7b7">${todayOuts}</strong></div>
-                <div class="st-prod-kpi is-gold"><span>7-Day Hrs</span><strong style="color:#ffd479">${weekHrs.toFixed(1)}h</strong></div>
-                <div class="st-prod-kpi is-cyan"><span>Deep Focus</span><strong style="color:#9ad4ff">${deepPct}%</strong></div>
+                <div class="st-prod-kpi is-emerald"><span>Outputs</span><strong style="color:#6ee7b7">${todayOuts}</strong></div>
+                <div class="st-prod-kpi is-cyan"><span>7-Day Rolling</span><strong style="color:#9ad4ff">${weekHrs.toFixed(1)}h</strong></div>
               </div>
               <div class="st-weekly-narrative">${esc(weeklyNarrative)}</div>
-              <div class="st-plan-list" style="max-height:140px;overflow:auto;margin-bottom:8px">
+              <div class="st-plan-list" style="max-height:150px;overflow:auto;margin-bottom:8px">
                 ${planner.productivity_log.slice(-5).reverse().map(e => `
                   <div class="st-plan-row">
                     <div class="st-plan-left">
                       <span class="st-plan-time">${esc(e.date)} · ${Number(e.hours || 0).toFixed(1)}h</span>
-                      <span class="st-ros-tag ${tagClass(e.category)}">${esc(e.category || 'Work')}</span>
+                      <span class="st-ros-tag ${tagClass(e.category)}">${esc(e.category || 'Horizon')}</span>
                       <div class="st-plan-text">${esc(e.output)}</div>
                     </div>
                   </div>
                 `).join('')}
               </div>
               <form class="st-inline-form" data-prod-form>
-                <input name="hours" type="number" step="0.5" min="0.5" max="16" value="2.0" aria-label="Hours invested" style="width:68px" required>
+                <input name="hours" type="number" step="0.5" min="0.5" max="16" value="1.5" aria-label="Hours invested" style="width:68px" required>
                 <input name="output" type="text" placeholder="Output shipped" aria-label="Output shipped" style="flex:2;min-width:150px" required>
-                <select name="category" aria-label="Category" style="width:106px">
-                  <option value="Research">Research</option>
-                  <option value="Laboratory">Laboratory</option>
-                  <option value="Execution">Execution</option>
-                  <option value="Study">Study</option>
+                <select name="category" aria-label="Track" style="width:122px">
+                  <option value="Principia">Principia</option>
+                  <option value="Horizon">Horizon</option>
+                  <option value="Vanguard">Vanguard</option>
+                  <option value="Night Desk · AI Eval">AI Eval</option>
+                  <option value="Night Desk · Mandates">Freelance</option>
                 </select>
                 <button type="submit" class="st-sm-btn is-primary">+ Log Output</button>
               </form>
@@ -2024,40 +2073,43 @@
 
           <section class="st-panel st-sci-panel" style="margin-bottom:16px">
             <div class="st-panel-head">
-              <h3 class="st-panel-title">Weekly Recurring Timetable (${esc(selectedTimetableDay)})</h3>
-              <span class="st-panel-meta">Auto-synced to 07:00 Morning Brief</span>
+              <h3 class="st-panel-title">7-Day Subject Rotation &amp; Hard-Clock Commitments (${esc(selectedTimetableDay)})</h3>
+              <span class="st-panel-meta">Synced to Mon 06:00 &amp; Daily 07:00 Briefs</span>
             </div>
             <div class="st-day-pills">
               ${WEEKDAYS.map(d => `
                 <button type="button" class="st-day-pill ${selectedTimetableDay === d ? 'is-active' : ''} ${todayWd === d ? 'is-today' : ''}" data-tt-day="${d}">${d} (${(planner.weekly_timetable[d] || []).length})</button>
               `).join('')}
             </div>
+            <div class="st-rot-banner">
+              <span><strong>Principia (${esc(selectedTimetableDay)}):</strong> ${esc((rotSelected.principia || []).join(' · '))}</span>
+              <span><strong>Vanguard:</strong> ${esc(rotSelected.vanguard || '')}</span>
+            </div>
             <div class="st-plan-list">
               ${daySlots.length ? daySlots.map((sl, idx) => `
                 <div class="st-plan-row">
                   <div class="st-plan-left">
                     <span class="st-plan-time">${esc(sl.start)}${sl.end ? '–' + esc(sl.end) : ''}</span>
-                    <span class="st-ros-tag ${tagClass(sl.category)}">${esc(sl.category || 'Timetable')}</span>
+                    <span class="st-ros-tag ${tagClass(sl.category)}">${esc(sl.category || 'Campus')}</span>
                     <div style="min-width:0">
                       <div class="st-plan-text">${esc(sl.title)}</div>
-                      <div class="st-plan-sub">${esc(sl.location || 'Campus / Desk')}</div>
+                      <div class="st-plan-sub">${esc(sl.location || 'Campus')}</div>
                     </div>
                   </div>
                   <button type="button" class="st-sm-btn is-danger" data-tt-del="${idx}" title="Remove slot">✕</button>
                 </div>
-              `).join('') : `<div class="st-sci-empty">Open schedule for ${esc(selectedTimetableDay)}</div>`}
+              `).join('') : `<div class="st-sci-empty">No fixed campus lectures on ${esc(selectedTimetableDay)} — full Home &amp; Library flexibility</div>`}
             </div>
             <form class="st-inline-form" data-tt-form>
               <input name="start" type="text" placeholder="Start" aria-label="Start time" style="width:66px" required>
               <input name="end" type="text" placeholder="End" aria-label="End time" style="width:66px" required>
-              <input name="title" type="text" placeholder="Session title" aria-label="Session title" style="flex:2;min-width:160px" required>
+              <input name="title" type="text" placeholder="Fixed lecture or campus commitment" aria-label="Session title" style="flex:2;min-width:160px" required>
               <input name="location" type="text" placeholder="Location" aria-label="Location" style="flex:1;min-width:120px" required>
               <select name="category" aria-label="Category" style="width:106px">
                 <option value="Campus">Campus</option>
-                <option value="Research">Research</option>
-                <option value="Laboratory">Laboratory</option>
-                <option value="Study">Study</option>
-                <option value="Execution">Execution</option>
+                <option value="Principia">Principia</option>
+                <option value="Horizon">Horizon</option>
+                <option value="Vanguard">Vanguard</option>
               </select>
               <button type="submit" class="st-sm-btn is-primary">+ Add ${esc(selectedTimetableDay)} Slot</button>
             </form>
@@ -2066,7 +2118,7 @@
           <div class="st-exec-grid-2">
             <section class="st-panel st-sci-panel">
               <div class="st-panel-head">
-                <h3 class="st-panel-title">Meetings &amp; Email Events</h3>
+                <h3 class="st-panel-title">Hard Meetings &amp; Email Events</h3>
                 <span class="st-panel-meta">${planner.meetings.filter(m => !m.done).length} upcoming</span>
               </div>
               <div class="st-plan-list">
@@ -2095,40 +2147,35 @@
 
             <section class="st-panel st-sci-panel">
               <div class="st-panel-head">
-                <h3 class="st-panel-title">Daily Time-Blocker Scheduler</h3>
-                <span class="st-panel-meta">${doneBlocks}/${planner.time_blocks.length} complete (${pctBlocks}%)</span>
+                <h3 class="st-panel-title">7-Day Rolling Quota Ledger</h3>
+                <span class="st-panel-meta">${weekTokHrs.toFixed(1)}h / ${weekTargetHrs.toFixed(0)}h weekly (${rollingPct}%)</span>
               </div>
-              <div class="st-study-bar" style="margin-bottom:10px"><div class="st-study-fill" style="width:${pctBlocks}%"></div></div>
-              <div class="st-plan-list">
-                ${planner.time_blocks.length ? planner.time_blocks.map((b, idx) => `
-                  <div class="st-plan-row ${b.done ? 'is-done' : ''}">
-                    <div class="st-plan-left">
-                      <input type="checkbox" data-blk-toggle="${idx}" ${b.done ? 'checked' : ''} aria-label="Toggle block">
-                      <span class="st-plan-time">${esc(b.start)}–${esc(b.end)}</span>
-                      <div style="min-width:0">
-                        <div class="st-plan-text">${esc(b.task)}</div>
-                        <div class="st-plan-sub">${esc(b.category || 'Focus')}</div>
-                      </div>
-                    </div>
-                    <button type="button" class="st-sm-btn is-danger" data-blk-del="${idx}" title="Remove">✕</button>
+              ${trackStats.map(tr => `
+                <div class="st-quota-row">
+                  <div class="st-quota-head">
+                    <span>${esc(tr.name)}</span>
+                    <span>${tr.wkHrs.toFixed(1)}h / ${tr.wkTarget.toFixed(1)}h (${tr.wkPct}%)</span>
                   </div>
-                `).join('') : '<div class="st-sci-empty">No daily blocks assigned</div>'}
-              </div>
-              <form class="st-inline-form" data-blk-form>
-                <input name="start" type="text" placeholder="Start" aria-label="Start time" style="width:66px" required>
-                <input name="end" type="text" placeholder="End" aria-label="End time" style="width:66px" required>
-                <input name="task" type="text" placeholder="Block title" aria-label="Block title" style="flex:2;min-width:130px" required>
-                <select name="category" aria-label="Category" style="width:108px">
-                  <option value="Research">Research</option>
-                  <option value="Laboratory">Laboratory</option>
-                  <option value="Execution">Execution</option>
-                  <option value="Study">Study</option>
-                </select>
-                <button type="submit" class="st-sm-btn is-primary">+ Block</button>
-              </form>
+                  <div class="st-quota-bar"><div class="st-quota-fill" style="width:${tr.wkPct}%"></div></div>
+                </div>
+              `).join('')}
             </section>
           </div>
         `;
+
+        // 1-Click Atomic Token Toggle wiring (instant optimistic UI + background sync)
+        host.querySelectorAll('[data-tok-click]').forEach(btn => {
+          btn.onclick = () => {
+            const tid = btn.dataset.tokClick;
+            const idx = Number(btn.dataset.tokIdx || 1);
+            const dayMap = { ...(planner.token_completions[todayIso] || {}) };
+            const cur = Number(dayMap[tid] || 0);
+            const nextVal = idx <= cur ? idx - 1 : idx;
+            dayMap[tid] = nextVal;
+            planner.token_completions[todayIso] = dayMap;
+            persistPlanner(planner);
+          };
+        });
 
         // Weekly Timetable day switcher & CRUD
         host.querySelectorAll('[data-tt-day]').forEach(btn => {

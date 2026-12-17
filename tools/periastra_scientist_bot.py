@@ -64,6 +64,80 @@ DEFAULT_WEEKLY_TIMETABLE: dict[str, list[dict[str, Any]]] = {
     "Sun": [],
 }
 
+HYBRID_TOKEN_SPEC: list[dict[str, Any]] = [
+    {
+        "id": "principia",
+        "name": "Principia",
+        "subtitle": "UniFi 4-Subject Core",
+        "zone": "daylight",
+        "tokens_mon_sat": 4,
+        "tokens_sun": 2,
+        "token_hours": 1.5,
+        "weekly_target_hours": 39.0,
+        "accent": "gold",
+    },
+    {
+        "id": "horizon",
+        "name": "Horizon",
+        "subtitle": "Astrophysics & Cosmology Research",
+        "zone": "daylight",
+        "tokens_mon_sat": 2,
+        "tokens_sun": 2,
+        "token_hours": 1.25,
+        "weekly_target_hours": 16.5,
+        "accent": "violet",
+    },
+    {
+        "id": "vanguard",
+        "name": "Vanguard",
+        "subtitle": "Post-Quantum, Quantum & Frontier Tech",
+        "zone": "daylight",
+        "tokens_mon_sat": 1,
+        "tokens_sun": 2,
+        "token_hours": 1.0,
+        "weekly_target_hours": 8.0,
+        "accent": "cyan",
+    },
+    {
+        "id": "night_ai",
+        "name": "Night Desk · AI Eval",
+        "subtitle": "AI Training & Physics Evaluation",
+        "zone": "night",
+        "tokens_mon_sat": 2,
+        "tokens_sun": 0,
+        "token_hours": 1.5,
+        "weekly_target_hours": 18.0,
+        "accent": "emerald",
+    },
+    {
+        "id": "night_freelance",
+        "name": "Night Desk · Mandates",
+        "subtitle": "Singularity, Kolabtree & Upwork",
+        "zone": "night",
+        "tokens_mon_sat": 1,
+        "tokens_sun": 0,
+        "token_hours": 2.0,
+        "weekly_target_hours": 10.0,
+        "accent": "amber",
+    },
+]
+
+DEFAULT_WEEKLY_ROTATION: dict[str, dict[str, Any]] = {
+    "Mon": {"principia": ["Cosmology", "ML for Physicists"], "vanguard": "Post-Quantum & Cryptography"},
+    "Tue": {"principia": ["Relativistic Astrophysics", "Astrophysics"], "vanguard": "Quantum Computing & Hardware"},
+    "Wed": {"principia": ["Cosmology (Problem Sets)", "ML for Physicists (Code)"], "vanguard": "Frontier Multiphysics & AI"},
+    "Thu": {"principia": ["Relativistic Astrophysics", "Astrophysics"], "vanguard": "Post-Quantum & Cryptography"},
+    "Fri": {"principia": ["Cosmology", "ML for Physicists"], "vanguard": "Quantum Computing & Hardware"},
+    "Sat": {"principia": ["Relativistic Astrophysics", "Astrophysics (Synthesis)"], "vanguard": "Frontier Multiphysics & AI"},
+    "Sun": {"principia": ["4-Subject Synthesis & Problem Sets"], "vanguard": "Deep Frontier Architecture Build"},
+}
+
+DEFAULT_ANCHORS: list[dict[str, str]] = [
+    {"id": "wake", "time": "~09:00", "label": "Morning Wake & Ephemeris Brief", "place": "Home"},
+    {"id": "morgagni", "time": "~19:30–21:00", "label": "Morgagni Dinner & Lunch Carry-Back Reset", "place": "Viale Morgagni"},
+    {"id": "sleep", "time": "~02:15", "label": "Protected Sleep Window", "place": "Home"},
+]
+
 
 def import_schedule_template(
     ops_dir: pathlib.Path,
@@ -175,42 +249,188 @@ def load_scientist_state(ops_dir: pathlib.Path) -> dict[str, Any]:
         weekly_tt = json.loads(json.dumps(DEFAULT_WEEKLY_TIMETABLE))
 
     prod_log = list(raw.get("productivity_log") or [])
+    tok_comp = raw.get("token_completions") if isinstance(raw.get("token_completions"), dict) else {}
+    rot_raw = raw.get("weekly_rotation") if isinstance(raw.get("weekly_rotation"), dict) else {}
+    weekly_rot: dict[str, dict[str, Any]] = {}
+    for d in WEEKDAYS:
+        weekly_rot[d] = dict(rot_raw.get(d) or DEFAULT_WEEKLY_ROTATION[d])
+    anchors = list(raw.get("anchors") or DEFAULT_ANCHORS)
     out = {
         "meetings": list(base.get("meetings") or []),
         "time_blocks": list(base.get("time_blocks") or []),
         "study_tracks": list(base.get("study_tracks") or []),
         "weekly_timetable": weekly_tt,
+        "weekly_rotation": weekly_rot,
+        "anchors": anchors,
+        "token_spec": HYBRID_TOKEN_SPEC,
+        "token_completions": tok_comp,
         "productivity_log": prod_log[-120:],
         "notes": str(base.get("notes") or ""),
         "updated_at": str(raw.get("updated_at") or base.get("updated_at") or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")),
     }
     out["productivity_summary"] = compute_productivity_metrics(out)
+    out["rolling_quotas"] = compute_rolling_token_quotas(out)
     out["today_schedule"] = build_day_run_of_show(out, _now_cet().date())
     return out
 
 
 def save_scientist_state(ops_dir: pathlib.Path, data: dict[str, Any]) -> dict[str, Any]:
-    """Persist full Pillar 00 executive state (preserving weekly_timetable & productivity_log)."""
+    """Persist full Pillar 00 executive state (preserving hybrid token budgets, timetable & productivity_log)."""
     cur = load_scientist_state(ops_dir)
     weekly_tt = cur["weekly_timetable"]
     if isinstance(data.get("weekly_timetable"), dict):
         weekly_tt = {d: list(data["weekly_timetable"].get(d) or []) for d in WEEKDAYS}
 
+    weekly_rot = cur["weekly_rotation"]
+    if isinstance(data.get("weekly_rotation"), dict):
+        weekly_rot = {d: dict(data["weekly_rotation"].get(d) or DEFAULT_WEEKLY_ROTATION[d]) for d in WEEKDAYS}
+
+    tok_comp = cur["token_completions"]
+    if isinstance(data.get("token_completions"), dict):
+        # Retain most recent 45 days cleanly
+        keys_sorted = sorted(str(k)[:10] for k in data["token_completions"].keys())[-45:]
+        tok_comp = {k: dict(data["token_completions"][k] or {}) for k in keys_sorted if isinstance(data["token_completions"].get(k), dict)}
+
+    anchors = list(data["anchors"]) if isinstance(data.get("anchors"), list) else cur["anchors"]
     prod_log = list(data["productivity_log"]) if isinstance(data.get("productivity_log"), list) else cur["productivity_log"]
     out = {
         "meetings": list(data["meetings"]) if isinstance(data.get("meetings"), list) else cur["meetings"],
         "time_blocks": list(data["time_blocks"]) if isinstance(data.get("time_blocks"), list) else cur["time_blocks"],
         "study_tracks": list(data["study_tracks"]) if isinstance(data.get("study_tracks"), list) else cur["study_tracks"],
         "weekly_timetable": weekly_tt,
+        "weekly_rotation": weekly_rot,
+        "anchors": anchors,
+        "token_completions": tok_comp,
         "productivity_log": prod_log[-120:],
         "notes": str(data["notes"]) if "notes" in data else cur["notes"],
         "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
     }
     ops_dir.mkdir(parents=True, exist_ok=True)
     (ops_dir / "scientist_planner.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    out["token_spec"] = HYBRID_TOKEN_SPEC
     out["productivity_summary"] = compute_productivity_metrics(out)
+    out["rolling_quotas"] = compute_rolling_token_quotas(out)
     out["today_schedule"] = build_day_run_of_show(out, _now_cet().date())
     return out
+
+
+def compute_rolling_token_quotas(state: dict[str, Any], ref_date: dt.date | None = None) -> dict[str, Any]:
+    """Compute today's atomic token progress + 7-day rolling quota balance per track."""
+    today = ref_date or _now_cet().date()
+    today_iso = today.isoformat()
+    is_sun = today.weekday() == 6
+    week_days = [(today - dt.timedelta(days=i)).isoformat() for i in range(7)]
+    comp = state.get("token_completions") or {}
+    today_map = comp.get(today_iso) if isinstance(comp.get(today_iso), dict) else {}
+
+    tracks_out: list[dict[str, Any]] = []
+    tot_done_today = 0
+    tot_target_today = 0
+    tot_hrs_today = 0.0
+    tot_week_hrs = 0.0
+    tot_week_target = 0.0
+
+    for spec in HYBRID_TOKEN_SPEC:
+        tid = spec["id"]
+        target_today = int(spec["tokens_sun"] if is_sun else spec["tokens_mon_sat"])
+        done_today = max(0, int(today_map.get(tid) or 0))
+        hrs_per = float(spec["token_hours"])
+        week_tokens = sum(max(0, int((comp.get(d) or {}).get(tid) or 0)) for d in week_days if isinstance(comp.get(d), dict))
+        week_hrs = round(week_tokens * hrs_per, 2)
+        week_target = float(spec["weekly_target_hours"])
+        pct_week = round(min(100.0, (week_hrs / week_target) * 100.0)) if week_target > 0 else 0
+
+        tot_done_today += min(done_today, target_today) if target_today > 0 else done_today
+        tot_target_today += target_today
+        tot_hrs_today += done_today * hrs_per
+        tot_week_hrs += week_hrs
+        tot_week_target += week_target
+
+        tracks_out.append(
+            {
+                "id": tid,
+                "name": spec["name"],
+                "subtitle": spec["subtitle"],
+                "zone": spec["zone"],
+                "accent": spec["accent"],
+                "token_hours": hrs_per,
+                "done_today": done_today,
+                "target_today": target_today,
+                "hours_today": round(done_today * hrs_per, 2),
+                "week_hours": week_hrs,
+                "weekly_target_hours": week_target,
+                "week_pct": pct_week,
+            }
+        )
+
+    return {
+        "as_of": today_iso,
+        "tokens_done_today": tot_done_today,
+        "tokens_target_today": tot_target_today,
+        "token_hours_today": round(tot_hrs_today, 2),
+        "week_token_hours": round(tot_week_hrs, 2),
+        "week_target_hours": round(tot_week_target, 2),
+        "tracks": tracks_out,
+    }
+
+
+def toggle_or_add_token(
+    ops_dir: pathlib.Path,
+    track_id: str,
+    *,
+    delta: int = 1,
+    date_str: str = "",
+    output: str = "",
+) -> dict[str, Any]:
+    """Increment/decrement an atomic token on a track and optionally log a concrete output."""
+    tid = str(track_id or "").strip().lower()
+    alias = {
+        "unifi": "principia",
+        "study": "principia",
+        "physics": "principia",
+        "research": "horizon",
+        "astro": "horizon",
+        "cosmo": "horizon",
+        "frontier": "vanguard",
+        "quantum": "vanguard",
+        "ai": "night_ai",
+        "micro1": "night_ai",
+        "eval": "night_ai",
+        "freelance": "night_freelance",
+        "singularity": "night_freelance",
+        "mandates": "night_freelance",
+    }
+    tid = alias.get(tid, tid)
+    spec = next((s for s in HYBRID_TOKEN_SPEC if s["id"] == tid), None)
+    if not spec:
+        raise ValueError(f"Unknown token track: {track_id}")
+    st = load_scientist_state(ops_dir)
+    day_iso = (date_str or _now_cet().date().isoformat())[:10]
+    day_map = dict((st.get("token_completions") or {}).get(day_iso) or {})
+    cur_n = int(day_map.get(tid) or 0)
+    nxt_n = max(0, min(12, cur_n + int(delta)))
+    day_map[tid] = nxt_n
+    comp = dict(st.get("token_completions") or {})
+    comp[day_iso] = day_map
+    st["token_completions"] = comp
+    if delta > 0 and output.strip():
+        st["productivity_log"].append(
+            {
+                "id": f"p-{int(dt.datetime.now(dt.timezone.utc).timestamp())}",
+                "date": day_iso,
+                "hours": round(float(spec["token_hours"]) * int(delta), 2),
+                "output": output.strip()[:220],
+                "category": spec["name"],
+            }
+        )
+    saved = save_scientist_state(ops_dir, st)
+    return {
+        "track": spec["name"],
+        "track_id": tid,
+        "count_today": nxt_n,
+        "rolling_quotas": saved["rolling_quotas"],
+        "productivity_summary": saved["productivity_summary"],
+    }
 
 
 def _time_to_min(hhmm: str) -> int:
@@ -436,18 +656,22 @@ def compile_morning_executive_brief(ops_dir: pathlib.Path, target_date: dt.date 
     conflicts = [x for x in run_of_show if x.get("conflict")]
     mtgs_today = [x for x in run_of_show if x["source"] == "meeting" and not x.get("done")]
     campus_today = [x for x in run_of_show if x["source"] == "timetable"]
+    rq = compute_rolling_token_quotas(st, day)
+    rot_today = (st.get("weekly_rotation") or {}).get(wd) or DEFAULT_WEEKLY_ROTATION[wd]
+    princ_subjects = " · ".join(rot_today.get("principia") or [])
+    vanguard_topic = str(rot_today.get("vanguard") or "Frontier Tech")
 
     lines: list[str] = [
         f"# 00 · Ephemeris — Morning Executive Brief ({day_label})",
         f"**Productivity Pulse:** {pm['one_line_pulse']}",
         "",
-        f"Good morning Swapnil. Today is **{wd}** — you have **{len(campus_today)} scheduled timetable slot(s)** and **{len(mtgs_today)} meeting(s)** on deck.",
+        f"Good morning Swapnil. Today is **{wd}** — **{rq['tokens_target_today']} atomic tokens** across your 3 flexible zones, plus **{len(campus_today)} fixed slot(s)** and **{len(mtgs_today)} meeting(s)**.",
     ]
     if conflicts:
-        lines.append(f"- **Schedule Alert:** {len(conflicts)} overlapping slot(s) detected — review times below before leaving.")
+        lines.append(f"- **Schedule Alert:** {len(conflicts)} overlapping hard-clock commitment(s) detected — review times below.")
 
     lines.append("")
-    lines.append("## Today's Chronological Run-of-Show")
+    lines.append("## Today's Chronological Run-of-Show & Anchors")
     if run_of_show:
         for item in run_of_show:
             span = f"{item['start']}–{item['end']}" if item.get("end") else item["start"]
@@ -456,17 +680,19 @@ def compile_morning_executive_brief(ops_dir: pathlib.Path, target_date: dt.date 
             tag = "MEETING" if item["source"] == "meeting" else item.get("category", "Block").upper()
             lines.append(f"- `{span}` **[{tag}]** {item['title']}{loc}{flag}")
     else:
-        lines.append("- Open calendar — protect 4+ hours for high-leverage theoretical derivations.")
-
-    if tracks:
-        avg_pct = round(sum(int(t.get("progress") or 0) for t in tracks) / len(tracks))
-        lowest = min(tracks, key=lambda t: int(t.get("progress") or 0))
-        lines.append("")
-        lines.append(f"## Study & Mastery Momentum (Avg {avg_pct}%)")
-        lines.append(f"- **Focus Lever Today:** Push **{lowest['topic']}** (`{int(lowest.get('progress') or 0)}%`) forward by +5% today.")
+        lines.append("- Clear hard calendar — full autonomy across Home & Library.")
+    lines.append("- `~19:30–21:00` **[ANCHOR]** Morgagni Dinner & Lunch Carry-Back Reset · _Viale Morgagni_")
 
     lines.append("")
-    lines.append("_Reply naturally anytime (e.g. `Meeting tomorrow 15:00 with Prof. Conti at Dept`, `Tue 10:00-12:00 QFT class at Polo`, or `Done 3h verified HBM4 adjoint`)._")
+    lines.append("## Today's Atomic Token Budget (Location-Free)")
+    lines.append(f"- **Daylight · Principia (`{rq['tracks'][0]['target_today']} × 90m`):** {princ_subjects}")
+    lines.append(f"- **Daylight · Horizon (`{rq['tracks'][1]['target_today']} × 75m`):** Astrophysics & Cosmology Research")
+    lines.append(f"- **Daylight · Vanguard (`{rq['tracks'][2]['target_today']} × 60m`):** {vanguard_topic}")
+    if rq["tracks"][3]["target_today"] or rq["tracks"][4]["target_today"]:
+        lines.append(f"- **Night Desk (Post-Morgagni → 02:00):** `{rq['tracks'][3]['target_today']} × 90m` AI Eval + `{rq['tracks'][4]['target_today']} × 120m` Freelance Mandates")
+
+    lines.append("")
+    lines.append("_Reply anytime: `Done 1.5h Cosmology`, `/token principia`, or `Meeting tomorrow 15:00 with Prof. Conti at Dept`._")
     md = "\n".join(lines).strip()
 
     out_p = ops_dir / "digests" / "scientist_morning_brief.md"
@@ -475,7 +701,7 @@ def compile_morning_executive_brief(ops_dir: pathlib.Path, target_date: dt.date 
     return {
         "date": day.isoformat(),
         "weekday": wd,
-        "subject": f"07:00 Ephemeris Brief ({day_label}) · {len(run_of_show)} Slots",
+        "subject": f"07:00 Ephemeris Brief ({day_label}) · {rq['tokens_target_today']} Tokens",
         "markdown": md,
         "one_line_pulse": pm["one_line_pulse"],
         "run_of_show_count": len(run_of_show),
@@ -485,24 +711,25 @@ def compile_morning_executive_brief(ops_dir: pathlib.Path, target_date: dt.date 
 
 
 def compile_weekly_executive_report(ops_dir: pathlib.Path, ref_date: dt.date | None = None) -> dict[str, Any]:
-    """Compile a compelling narrative Weekly Executive Productivity & Timetable Report."""
+    """Compile Monday 06:00 CET Weekly Executive Report + Upcoming 7-Day Rotation."""
     st = load_scientist_state(ops_dir)
     today = ref_date or _now_cet().date()
     week_start = today - dt.timedelta(days=6)
     pm = compute_productivity_metrics(st, today)
+    rq = compute_rolling_token_quotas(st, today)
     log = [e for e in (st.get("productivity_log") or []) if str(e.get("date") or "") >= week_start.isoformat()]
-    tracks = st.get("study_tracks") or []
     tt = st.get("weekly_timetable") or {}
+    rot = st.get("weekly_rotation") or DEFAULT_WEEKLY_ROTATION
 
-    hrs = pm["week_hours"]
+    hrs = max(pm["week_hours"], rq["week_token_hours"])
     outs = pm["week_outputs"]
     verdict = (
-        "High-leverage execution week — strong conversion of focused hours into concrete deliverables."
+        "High-leverage execution week — strong conversion of atomic focus tokens into concrete deliverables."
         if hrs >= 25 and outs >= 5
         else (
-            "Solid momentum — tighten daily logging and protect uninterrupted 2-hour morning blocks next week."
+            "Solid rolling momentum — protect daylight Principia tokens before Morgagni reset and log outputs nightly at 02:00."
             if hrs > 0
-            else "No completed output blocks logged yet this week — message `/done 2.5 <output>` after each deep-work session."
+            else "Clean week ahead — complete your daily atomic tokens and reply `Done 1.5h <output>` to populate next Monday's 06:00 scorecard."
         )
     )
 
@@ -512,14 +739,10 @@ def compile_weekly_executive_report(ops_dir: pathlib.Path, ref_date: dt.date | N
         "",
         f"_{verdict}_",
         "",
-        "## Time Allocation (7 Days)",
+        "## 7-Day Rolling Token Quota Balance",
     ]
-    if pm["by_category"]:
-        for cat, chrs in sorted(pm["by_category"].items(), key=lambda kv: -kv[1]):
-            share = round((chrs / max(0.1, hrs)) * 100)
-            lines.append(f"- **{cat}:** `{chrs:.1f}h` ({share}%)")
-    else:
-        lines.append("- No hours logged yet — reply `Done 2h <work>` anytime.")
+    for tr in rq["tracks"]:
+        lines.append(f"- **{tr['name']}:** `{tr['week_hours']:.1f}h / {tr['weekly_target_hours']:.1f}h` ({tr['week_pct']}%)")
 
     lines.append("")
     lines.append("## Shipped Outputs This Week")
@@ -531,25 +754,20 @@ def compile_weekly_executive_report(ops_dir: pathlib.Path, ref_date: dt.date | N
 
     lines.append("")
     lines.append("## Next Week's Timetable Anchor")
-    has_tt = False
     for d in WEEKDAYS:
-        slots = tt.get(d) or []
-        if slots:
-            has_tt = True
+        rd = rot.get(d) or DEFAULT_WEEKLY_ROTATION[d]
+        p_txt = " + ".join(rd.get("principia") or [])
+        v_txt = str(rd.get("vanguard") or "")
+        fixed = tt.get(d) or []
+        fixed_txt = ""
+        if fixed:
             parts_d = []
-            for s in slots[:3]:
+            for s in fixed[:2]:
                 t_raw = str(s.get("title") or "").strip()
-                t_clean = (t_raw[:48].rsplit(" ", 1)[0] + "…") if len(t_raw) > 50 else t_raw
+                t_clean = (t_raw[:44].rsplit(" ", 1)[0] + "…") if len(t_raw) > 46 else t_raw
                 parts_d.append(f"{s.get('start','')} {t_clean} ({s.get('location','')})")
-            lines.append(f"- **{d}:** " + " · ".join(parts_d))
-    if not has_tt:
-        lines.append("- Template ready — feed your weekly timetable slots to populate.")
-
-    if tracks:
-        lines.append("")
-        lines.append("## Study Syllabus Standing")
-        for t in tracks[:5]:
-            lines.append(f"- {t['topic']}: `{int(t.get('progress') or 0)}%`")
+            fixed_txt = " · Fixed: " + ", ".join(parts_d)
+        lines.append(f"- **{d}:** Principia ({p_txt}) · Vanguard ({v_txt}){fixed_txt}")
 
     md = "\n".join(lines).strip()
     out_p = ops_dir / "digests" / "scientist_weekly_report.md"
@@ -558,9 +776,10 @@ def compile_weekly_executive_report(ops_dir: pathlib.Path, ref_date: dt.date | N
     return {
         "week_start": week_start.isoformat(),
         "week_end": today.isoformat(),
-        "subject": f"Weekly Ephemeris Report ({week_start.strftime('%d %b')}–{today.strftime('%d %b')}) · {hrs:.1f}h · {outs} Outputs",
+        "subject": f"Monday 06:00 Ephemeris Weekly Report ({week_start.strftime('%d %b')}–{today.strftime('%d %b')}) · {hrs:.1f}h · {outs} Outputs",
         "markdown": md,
         "metrics": pm,
+        "rolling_quotas": rq,
         "md_path": str(out_p),
     }
 
@@ -619,17 +838,44 @@ def handle_scientist_message(ops_dir: pathlib.Path, raw_text: str) -> tuple[str,
         rep = compile_weekly_executive_report(ops_dir)
         return "weekly", periastra_notify._markdown_to_telegram_html(rep["markdown"])
 
+    # 3b. Atomic Token Check-Off (/token principia|horizon|vanguard|ai|freelance [optional output])
+    if cmd == "/token" and len(parts) >= 2:
+        t_key = parts[1].strip()
+        out_desc = " ".join(parts[2:]).strip()
+        try:
+            res = toggle_or_add_token(ops_dir, t_key, delta=1, output=out_desc)
+            rq = res["rolling_quotas"]
+            bar = " · ".join(f"{t['name'].split(' · ')[-1]} {t['done_today']}/{t['target_today']}" for t in rq["tracks"])
+            return (
+                "token",
+                f"<b>Token Completed</b> · {html.escape(res['track'])} (<code>{res['count_today']}</code> today)\n• <b>Today:</b> {html.escape(bar)}",
+            )
+        except ValueError:
+            return "invalid", "Usage: <code>/token principia|horizon|vanguard|ai|freelance [optional output]</code>"
+
     # 4. Log Productive Hours + Output (/done or "Done 2.5h ..." / "Worked 3h on ...")
     m_done = re.match(r"^(?:/done|done|finished|completed|worked|logged)\s+(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hours?)?\b\s*(.*)$", txt, re.I)
     if m_done:
         hrs = float(m_done.group(1))
         desc = m_done.group(2).strip() or "Focused deep-work session"
-        cat = "Research" if re.search(r"\b(cosmology|physics|deriv\w*|bianchi|kerr|quantum|relativity|gravity|math|equation|manuscript|paper|theory|proof|thesis)\b", desc, re.I) else (
-            "Laboratory" if re.search(r"\b(solver|code|adjoint|cfd|rlvr|workbench|openfoam|test)\b", desc, re.I) else (
-                "Study" if re.search(r"\b(study|lecture|class|exam|course|read)\b", desc, re.I) else "Execution"
-            )
-        )
+        if re.search(r"\b(unifi|ml for phys|relativistic|astrophys|principia|lecture|class|exam|study|problem set)\b", desc, re.I):
+            cat, tid = "Principia", "principia"
+        elif re.search(r"\b(post-quantum|quantum comput|vanguard|frontier|qkd|cryo|chip)\b", desc, re.I):
+            cat, tid = "Vanguard", "vanguard"
+        elif re.search(r"\b(micro1|mercor|ai train|rlvr|eval|prompt|rubric)\b", desc, re.I):
+            cat, tid = "Night Desk · AI Eval", "night_ai"
+        elif re.search(r"\b(singularity|kolabtree|upwork|client|freelance|sow|contract)\b", desc, re.I):
+            cat, tid = "Night Desk · Mandates", "night_freelance"
+        else:
+            cat, tid = "Horizon", "horizon"
         res = log_productivity_entry(ops_dir, hrs, desc, category=cat)
+        # Also increment corresponding atomic token count cleanly
+        try:
+            spec = next(s for s in HYBRID_TOKEN_SPEC if s["id"] == tid)
+            tok_n = max(1, round(hrs / float(spec["token_hours"])))
+            toggle_or_add_token(ops_dir, tid, delta=tok_n)
+        except Exception:
+            pass
         pm = res["summary"]
         return (
             "done",

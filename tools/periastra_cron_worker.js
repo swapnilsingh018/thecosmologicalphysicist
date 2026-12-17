@@ -20,8 +20,15 @@
 const OWNER = 'swapnilsingh018';
 
 export const CRON_ROUTES = {
+  '58 4 * * 1': {
+    label: '00 · Ephemeris Monday 06:00 AM Weekly Report & Schedule',
+    repo: 'periastra-cloud-ops',
+    workflow: 'scientist-daily-assistant.yml',
+    ref: 'main',
+    inputs: { mode: 'weekly' }
+  },
   '58 5 * * *': {
-    label: 'Pillar 00 — The Scientist 07:00 AM Morning Brief',
+    label: '00 · Ephemeris Daily 07:00 AM Morning Brief',
     repo: 'periastra-cloud-ops',
     workflow: 'scientist-daily-assistant.yml',
     ref: 'main',
@@ -61,13 +68,6 @@ export const CRON_ROUTES = {
     workflow: 'periastra-cloud-agents.yml',
     ref: 'main',
     inputs: { wave: '3', top_n: '2' }
-  },
-  '0 18 * * 0': {
-    label: 'Pillar 00 — The Scientist Weekly Executive Report',
-    repo: 'periastra-cloud-ops',
-    workflow: 'scientist-daily-assistant.yml',
-    ref: 'main',
-    inputs: { mode: 'weekly' }
   },
   '29 5 * * 0': {
     label: 'Weekly INSPIRE & arXiv Citation Sync',
