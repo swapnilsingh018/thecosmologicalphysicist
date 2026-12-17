@@ -1786,15 +1786,22 @@
         const oneLinePulse = todayHrs > 0
           ? `Today: ${todayHrs.toFixed(1)}h invested → ${todayOuts} tangible output${todayOuts === 1 ? '' : 's'} shipped · 7-day total: ${weekHrs.toFixed(1)}h (${weekOuts} deliverable${weekOuts === 1 ? '' : 's'} · ${deepPct}% deep focus)`
           : (weekHrs > 0
-              ? `7-day pace: ${weekHrs.toFixed(1)}h invested → ${weekOuts} deliverable${weekOuts === 1 ? '' : 's'} shipped (${deepPct}% deep focus)`
-              : `Template ready — feed your weekly timetable & schedule, then log daily hours vs. outputs to activate your live pulse.`);
+              ? `7-Day Pace: ${weekHrs.toFixed(1)}h invested → ${weekOuts} deliverable${weekOuts === 1 ? '' : 's'} shipped (${deepPct}% deep focus)`
+              : `Daily Pulse · 0.0h invested today · 0 deliverables logged · ${runOfShow.length} slot${runOfShow.length === 1 ? '' : 's'} on deck`);
 
         const weeklyNarrative = weekHrs > 0
-          ? `Over the past 7 days you invested ${weekHrs.toFixed(1)} focused hours and shipped ${weekOuts} concrete deliverable${weekOuts === 1 ? '' : 's'} (${(weekOuts / Math.max(0.5, weekHrs)).toFixed(2)} outputs/hr, ${deepPct}% deep-focus ratio). Today (${todayWd}) holds ${runOfShow.length} scheduled slot${runOfShow.length === 1 ? '' : 's'}.`
-          : `Compelling weekly executive report generates automatically every Sunday at 19:00 CET from your logged work hours and shipped outputs — tracking time invested against concrete deliverables.`;
+          ? `Over the last 7 days you put ${weekHrs.toFixed(1)} focused hours into execution and shipped ${weekOuts} verified deliverable${weekOuts === 1 ? '' : 's'} (${(weekOuts / Math.max(0.5, weekHrs)).toFixed(2)} outputs/hr · ${deepPct}% deep-focus ratio).`
+          : `Executive Weekly Report compiles every Sunday at 19:00 CET — distilling hours invested, deep-focus ratio, and shipped outputs into a single performance ledger.`;
 
         const sciBot = (STATE.pillar_bots || []).find(b => b.id === 'scientist');
-        const botBadge = sciBot && sciBot.dedicated ? 'Dedicated Scientist Bot Active' : 'Master Relay Active · Ready for TELEGRAM_BOT_SCIENTIST';
+        const botLabel = sciBot && sciBot.dedicated ? 'Dedicated Scientist Bot Live' : 'Telegram Two-Way Relay Live';
+        const tagClass = cat => {
+          const c = String(cat || '').toLowerCase();
+          if (c.includes('meet')) return 'is-meeting';
+          if (c.includes('camp')) return 'is-campus';
+          if (c.includes('lab')) return 'is-lab';
+          return '';
+        };
 
         const doneBlocks = planner.time_blocks.filter(b => b.done).length;
         const pctBlocks = planner.time_blocks.length ? Math.round((doneBlocks / planner.time_blocks.length) * 100) : 0;
@@ -1802,33 +1809,37 @@
         const totalWeeklySlots = WEEKDAYS.reduce((acc, d) => acc + (planner.weekly_timetable[d] || []).length, 0);
 
         host.innerHTML = `
-          <div class="st-panel" style="margin-bottom:14px">
+          <div class="st-panel st-sci-hero" style="margin-bottom:14px">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:22px;flex-wrap:wrap">
               <div style="display:flex;gap:18px;align-items:center;flex:1;min-width:280px">
-                <div class="st-portrait-mat" style="width:86px;flex-shrink:0">
+                <div class="st-portrait-mat" style="width:88px;flex-shrink:0">
                   <img src="assets/portrait-about.webp" alt="Swapnil Kumar Singh">
                 </div>
                 <div style="flex:1;min-width:220px">
-                  <span class="st-pillar-code">00 · THE SCIENTIST · PERSONAL DAILY ASSISTANT</span>
+                  <span class="st-pillar-code">00 · THE SCIENTIST · EXECUTIVE DAILY DESK</span>
                   <h3 class="st-soul-title" style="margin:4px 0 4px">Swapnil Kumar Singh</h3>
                   <div class="st-pulse-strip" data-sci-pulse>${esc(oneLinePulse)}</div>
                 </div>
               </div>
-              <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end;flex-shrink:0">
-                <span class="st-ros-tag">07:00 CET Daily Morning Brief</span>
-                <span class="st-ros-tag is-meeting">Sun 19:00 CET Weekly Report</span>
-                <span class="st-panel-meta">${totalWeeklySlots} weekly slots · ${planner.meetings.length} meetings · ${planner.time_blocks.length} daily blocks</span>
+              <div class="st-sci-badges">
+                <span class="st-ros-tag">07:00 CET Morning Brief</span>
+                <span class="st-ros-tag is-meeting">Sun 19:00 Weekly Report</span>
+                <span class="st-panel-meta">${totalWeeklySlots} weekly · ${planner.meetings.length} meetings · ${planner.time_blocks.length} blocks</span>
               </div>
             </div>
           </div>
 
           <div class="st-tg-assist-bar">
-            <span><strong>Two-Way Telegram Workflow (${esc(botBadge)})</strong></span>
-            <span>Commands: <code>/today</code> · <code>/weekly</code> · <code>Mon 10:00-12:00 Class at Polo</code> · <code>Meeting tomorrow 15:00 ...</code> · <code>Done 2.5h ...</code></span>
+            <span style="display:flex;align-items:center;gap:8px"><span class="st-dot connected"></span><strong>${esc(botLabel)}</strong></span>
+            <div class="st-tg-chips">
+              <span class="st-ros-tag is-meeting">Two-Way Sync</span>
+              <span class="st-ros-tag is-campus">Conflict Guard</span>
+              <span class="st-ros-tag">Output Ledger</span>
+            </div>
           </div>
 
           <div class="st-exec-grid-2">
-            <section class="st-panel">
+            <section class="st-panel st-sci-panel">
               <div class="st-panel-head">
                 <h3 class="st-panel-title">Today's 07:00 Run-of-Show (${esc(todayWd)})</h3>
                 <span class="st-panel-meta">${esc(todayIso)} · ${runOfShow.length} slot${runOfShow.length === 1 ? '' : 's'}</span>
@@ -1838,7 +1849,7 @@
                   <div class="st-plan-row ${item.done ? 'is-done' : ''}">
                     <div class="st-plan-left">
                       <span class="st-plan-time">${esc(item.start)}${item.end ? '–' + esc(item.end) : ''}</span>
-                      <span class="st-ros-tag ${item.source === 'meeting' ? 'is-meeting' : ''}">${esc(item.category)}</span>
+                      <span class="st-ros-tag ${item.source === 'meeting' ? 'is-meeting' : tagClass(item.category)}">${esc(item.category)}</span>
                       <div style="min-width:0">
                         <div class="st-plan-text">${esc(item.title)}</div>
                         <div class="st-plan-sub">${esc(item.location)}</div>
@@ -1846,20 +1857,20 @@
                     </div>
                     ${item.conflict ? '<span class="st-ros-tag is-conflict">CONFLICT</span>' : ''}
                   </div>
-                `).join('') : '<div class="st-kpi-sub" style="padding:14px 2px">Template ready — awaiting your weekly timetable, meetings, and daily time-blocker slots.</div>'}
+                `).join('') : `<div class="st-sci-empty">No slots scheduled for ${esc(todayWd)}</div>`}
               </div>
             </section>
 
-            <section class="st-panel">
+            <section class="st-panel st-sci-panel">
               <div class="st-panel-head">
                 <h3 class="st-panel-title">Daily Time-vs-Output &amp; Weekly Executive Report</h3>
                 <button type="button" class="st-sm-btn" data-copy-weekly>Copy Weekly Brief</button>
               </div>
               <div class="st-prod-kpis">
-                <div class="st-prod-kpi"><span>Today Hrs</span><strong>${todayHrs.toFixed(1)}h</strong></div>
-                <div class="st-prod-kpi"><span>Today Outputs</span><strong style="color:#54ba91">${todayOuts}</strong></div>
-                <div class="st-prod-kpi"><span>7-Day Hrs</span><strong style="color:#ebb568">${weekHrs.toFixed(1)}h</strong></div>
-                <div class="st-prod-kpi"><span>Deep Focus</span><strong>${deepPct}%</strong></div>
+                <div class="st-prod-kpi is-gold"><span>Today Hrs</span><strong>${todayHrs.toFixed(1)}h</strong></div>
+                <div class="st-prod-kpi is-emerald"><span>Today Outputs</span><strong style="color:#6ee7b7">${todayOuts}</strong></div>
+                <div class="st-prod-kpi is-gold"><span>7-Day Hrs</span><strong style="color:#ffd479">${weekHrs.toFixed(1)}h</strong></div>
+                <div class="st-prod-kpi is-cyan"><span>Deep Focus</span><strong style="color:#9ad4ff">${deepPct}%</strong></div>
               </div>
               <div class="st-weekly-narrative">${esc(weeklyNarrative)}</div>
               <div class="st-plan-list" style="max-height:140px;overflow:auto;margin-bottom:8px">
@@ -1867,16 +1878,16 @@
                   <div class="st-plan-row">
                     <div class="st-plan-left">
                       <span class="st-plan-time">${esc(e.date)} · ${Number(e.hours || 0).toFixed(1)}h</span>
-                      <span class="st-ros-tag">${esc(e.category || 'Work')}</span>
+                      <span class="st-ros-tag ${tagClass(e.category)}">${esc(e.category || 'Work')}</span>
                       <div class="st-plan-text">${esc(e.output)}</div>
                     </div>
                   </div>
                 `).join('')}
               </div>
               <form class="st-inline-form" data-prod-form>
-                <input name="hours" type="number" step="0.5" min="0.5" max="16" value="2.0" style="width:68px" required>
-                <input name="output" type="text" placeholder="Concrete output shipped today" style="flex:2;min-width:150px" required>
-                <select name="category" style="width:106px">
+                <input name="hours" type="number" step="0.5" min="0.5" max="16" value="2.0" aria-label="Hours invested" style="width:68px" required>
+                <input name="output" type="text" placeholder="Output shipped" aria-label="Output shipped" style="flex:2;min-width:150px" required>
+                <select name="category" aria-label="Category" style="width:106px">
                   <option value="Research">Research</option>
                   <option value="Laboratory">Laboratory</option>
                   <option value="Execution">Execution</option>
@@ -1887,10 +1898,10 @@
             </section>
           </div>
 
-          <section class="st-panel" style="margin-bottom:16px">
+          <section class="st-panel st-sci-panel" style="margin-bottom:16px">
             <div class="st-panel-head">
               <h3 class="st-panel-title">Weekly Recurring Timetable (${esc(selectedTimetableDay)})</h3>
-              <span class="st-panel-meta">Feeds automatically into every morning's 07:00 briefing</span>
+              <span class="st-panel-meta">Auto-synced to 07:00 Morning Brief</span>
             </div>
             <div class="st-day-pills">
               ${WEEKDAYS.map(d => `
@@ -1902,7 +1913,7 @@
                 <div class="st-plan-row">
                   <div class="st-plan-left">
                     <span class="st-plan-time">${esc(sl.start)}${sl.end ? '–' + esc(sl.end) : ''}</span>
-                    <span class="st-ros-tag">${esc(sl.category || 'Timetable')}</span>
+                    <span class="st-ros-tag ${tagClass(sl.category)}">${esc(sl.category || 'Timetable')}</span>
                     <div style="min-width:0">
                       <div class="st-plan-text">${esc(sl.title)}</div>
                       <div class="st-plan-sub">${esc(sl.location || 'Campus / Desk')}</div>
@@ -1910,14 +1921,14 @@
                   </div>
                   <button type="button" class="st-sm-btn is-danger" data-tt-del="${idx}" title="Remove slot">✕</button>
                 </div>
-              `).join('') : `<div class="st-kpi-sub" style="padding:10px 2px">No recurring slots set for ${esc(selectedTimetableDay)} yet — ready for your weekly timetable.</div>`}
+              `).join('') : `<div class="st-sci-empty">Open schedule for ${esc(selectedTimetableDay)}</div>`}
             </div>
             <form class="st-inline-form" data-tt-form>
-              <input name="start" type="text" placeholder="10:00" style="width:66px" required>
-              <input name="end" type="text" placeholder="12:00" style="width:66px" required>
-              <input name="title" type="text" placeholder="Class, campus visit, lab, or recurring slot" style="flex:2;min-width:160px" required>
-              <input name="location" type="text" placeholder="Location" style="flex:1;min-width:120px" required>
-              <select name="category" style="width:106px">
+              <input name="start" type="text" placeholder="Start" aria-label="Start time" style="width:66px" required>
+              <input name="end" type="text" placeholder="End" aria-label="End time" style="width:66px" required>
+              <input name="title" type="text" placeholder="Session title" aria-label="Session title" style="flex:2;min-width:160px" required>
+              <input name="location" type="text" placeholder="Location" aria-label="Location" style="flex:1;min-width:120px" required>
+              <select name="category" aria-label="Category" style="width:106px">
                 <option value="Campus">Campus</option>
                 <option value="Research">Research</option>
                 <option value="Laboratory">Laboratory</option>
@@ -1929,10 +1940,10 @@
           </section>
 
           <div class="st-exec-grid-2">
-            <section class="st-panel">
+            <section class="st-panel st-sci-panel">
               <div class="st-panel-head">
                 <h3 class="st-panel-title">Meetings &amp; Email Events</h3>
-                <span class="st-panel-meta">${planner.meetings.filter(m => !m.done).length} upcoming · Telegram /meet</span>
+                <span class="st-panel-meta">${planner.meetings.filter(m => !m.done).length} upcoming</span>
               </div>
               <div class="st-plan-list">
                 ${planner.meetings.length ? planner.meetings.map((m, idx) => `
@@ -1947,21 +1958,21 @@
                     </div>
                     <button type="button" class="st-sm-btn is-danger" data-mtg-del="${idx}" title="Remove">✕</button>
                   </div>
-                `).join('') : '<div class="st-kpi-sub" style="padding:10px 2px">No meetings scheduled yet — convey any email invite via Telegram or add here.</div>'}
+                `).join('') : '<div class="st-sci-empty">No upcoming meetings</div>'}
               </div>
               <form class="st-inline-form" data-mtg-form>
-                <input name="date" type="date" value="${esc(todayIso)}" style="width:128px" required>
-                <input name="time" type="text" placeholder="15:30" style="width:68px" required>
-                <input name="title" type="text" placeholder="Meeting or event" style="flex:2;min-width:120px" required>
-                <input name="location" type="text" placeholder="Location / Video" style="flex:1;min-width:95px">
+                <input name="date" type="date" value="${esc(todayIso)}" aria-label="Date" style="width:128px" required>
+                <input name="time" type="text" placeholder="Time" aria-label="Time" style="width:68px" required>
+                <input name="title" type="text" placeholder="Event title" aria-label="Event title" style="flex:2;min-width:120px" required>
+                <input name="location" type="text" placeholder="Location" aria-label="Location" style="flex:1;min-width:95px">
                 <button type="submit" class="st-sm-btn is-primary">+ Add</button>
               </form>
             </section>
 
-            <section class="st-panel">
+            <section class="st-panel st-sci-panel">
               <div class="st-panel-head">
                 <h3 class="st-panel-title">Daily Time-Blocker Scheduler</h3>
-                <span class="st-panel-meta">${doneBlocks}/${planner.time_blocks.length} complete (${pctBlocks}%) · Telegram /block</span>
+                <span class="st-panel-meta">${doneBlocks}/${planner.time_blocks.length} complete (${pctBlocks}%)</span>
               </div>
               <div class="st-study-bar" style="margin-bottom:10px"><div class="st-study-fill" style="width:${pctBlocks}%"></div></div>
               <div class="st-plan-list">
@@ -1977,13 +1988,13 @@
                     </div>
                     <button type="button" class="st-sm-btn is-danger" data-blk-del="${idx}" title="Remove">✕</button>
                   </div>
-                `).join('') : '<div class="st-kpi-sub" style="padding:10px 2px">Clean slate — waiting for your daily time-blocker slots.</div>'}
+                `).join('') : '<div class="st-sci-empty">No daily blocks assigned</div>'}
               </div>
               <form class="st-inline-form" data-blk-form>
-                <input name="start" type="text" placeholder="09:00" style="width:66px" required>
-                <input name="end" type="text" placeholder="11:00" style="width:66px" required>
-                <input name="task" type="text" placeholder="Assign work or research block" style="flex:2;min-width:130px" required>
-                <select name="category" style="width:108px">
+                <input name="start" type="text" placeholder="Start" aria-label="Start time" style="width:66px" required>
+                <input name="end" type="text" placeholder="End" aria-label="End time" style="width:66px" required>
+                <input name="task" type="text" placeholder="Block title" aria-label="Block title" style="flex:2;min-width:130px" required>
+                <select name="category" aria-label="Category" style="width:108px">
                   <option value="Research">Research</option>
                   <option value="Laboratory">Laboratory</option>
                   <option value="Execution">Execution</option>
