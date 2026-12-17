@@ -282,6 +282,7 @@
       const pillarBannerHtml = (key, livePill) => {
         const m = PILLAR_META[key];
         if (!m || !m.avatar) return '';
+        const synced = Boolean(!liveApi && getCloudSyncCfg && getCloudSyncCfg());
         return `
           <header class="st-eph-header st-pillar-ed-head">
             <div class="st-pillar-ed-left">
@@ -295,6 +296,7 @@
             <div class="st-pillar-ed-right">
               ${livePill ? `<span class="st-pillar-ed-stat">${esc(livePill)}</span>` : ''}
               ${m.handle ? `<span class="st-eph-cadence-note">${esc(m.handle)}</span>` : ''}
+              ${!liveApi ? `<button type="button" class="st-eph-ghost" data-global-cloud-sync style="margin-top:4px;font-size:11px;padding:4px 10px">${synced ? 'Cloud Live ✓' : 'Connect Sync'}</button>` : ''}
             </div>
           </header>
         `;
@@ -589,7 +591,7 @@
       const openFormModal = (title, fieldsHtml, submitLabel, onSubmit) => {
         q('[data-st-mtitle]').textContent = title;
         q('[data-st-mbody]').innerHTML = `<form id="st-dyn-form" class="st-form-grid">${fieldsHtml}</form>`;
-        q('[data-st-mmeta]').textContent = 'Writes directly to local ops/ state';
+        q('[data-st-mmeta]').textContent = liveApi ? 'Writes directly to local ops/ state' : 'Syncs two-way with Cloudflare Cloud Gateway & browser storage';
         const box = q('[data-st-mactions]');
         box.innerHTML = '';
         const b = document.createElement('button');
@@ -1830,11 +1832,131 @@
       let cloudSyncStatus = '';
       let midnightWatcherId = null;
 
+      const DEFAULT_WORKER_URL = 'https://periastra-exact-cron.periastra-swapnil.workers.dev';
+      const cloudPillarFetched = {};
+      const cloudPillarTimers = {};
+      let cloudSummaryState = null;
+      let cloudSummaryFetched = false;
+
       function getCloudSyncCfg() {
         const stored = loadLocalStore('periastra_cloud_sync_v1', null);
         if (stored && stored.url && stored.token) return stored;
         if (STATE.cloud_sync && STATE.cloud_sync.url && STATE.cloud_sync.token) return STATE.cloud_sync;
         return null;
+      }
+
+      function pushCloudPillar(pKey, payload) {
+        const cfg = getCloudSyncCfg();
+        if (!cfg || liveApi) return;
+        if (cloudPillarTimers[pKey]) clearTimeout(cloudPillarTimers[pKey]);
+        cloudPillarTimers[pKey] = setTimeout(async () => {
+          try {
+            const res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/pillar/${encodeURIComponent(pKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.token}` },
+              body: JSON.stringify({ data: payload })
+            });
+            if (res.ok) {
+              root.querySelectorAll('[data-global-cloud-sync]').forEach(b => { b.textContent = 'Cloud Live ✓'; });
+            }
+          } catch {}
+        }, 260);
+      }
+
+      async function pullCloudPillar(pKey, hasLocalFn, onRemote) {
+        const cfg = getCloudSyncCfg();
+        if (!cfg || liveApi || cloudPillarFetched[pKey]) return;
+        cloudPillarFetched[pKey] = true;
+        try {
+          const res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/pillar/${encodeURIComponent(pKey)}`, {
+            headers: { Authorization: `Bearer ${cfg.token}` },
+            cache: 'no-store'
+          });
+          if (!res.ok) return;
+          const out = await res.json();
+          if (out && out.ok && out.data && typeof out.data === 'object') {
+            onRemote(out.data, Boolean(hasLocalFn && hasLocalFn()));
+          }
+        } catch {}
+      }
+
+      async function pullCloudSummary(onLoaded) {
+        const cfg = getCloudSyncCfg();
+        if (!cfg || liveApi || cloudSummaryFetched) return;
+        cloudSummaryFetched = true;
+        try {
+          const res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/pillars/summary`, {
+            headers: { Authorization: `Bearer ${cfg.token}` },
+            cache: 'no-store'
+          });
+          if (!res.ok) return;
+          const out = await res.json();
+          if (out && out.ok) {
+            cloudSummaryState = out;
+            if (onLoaded) onLoaded(out);
+          }
+        } catch {}
+      }
+
+      async function triggerCloudWorkflow(alias, btn) {
+        const cfg = getCloudSyncCfg();
+        if (!cfg) {
+          openCloudSyncModal();
+          return;
+        }
+        const orig = btn ? btn.textContent : '';
+        if (btn) { btn.disabled = true; btn.textContent = 'Triggering...'; }
+        try {
+          const res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/dispatch`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.token}` },
+            body: JSON.stringify({ alias })
+          });
+          const out = await res.json().catch(() => ({}));
+          if (res.ok && out.ok) {
+            if (btn) btn.textContent = 'Dispatched ✓';
+            setToast(`Cloud pipeline "${alias}" triggered live.`);
+          } else {
+            if (btn) btn.textContent = `Err ${res.status}`;
+            setToast(`Dispatch error (${res.status}): ${out.error || 'check token'}`);
+          }
+        } catch (err) {
+          if (btn) btn.textContent = 'Offline';
+          setToast('Cloud dispatch failed: ' + err.message);
+        } finally {
+          if (btn) setTimeout(() => { btn.disabled = false; btn.textContent = orig; }, 2200);
+        }
+      }
+
+      function openCloudSyncModal() {
+        const cur = getCloudSyncCfg() || { url: DEFAULT_WORKER_URL, token: '' };
+        const defaultUrl = cur.url || DEFAULT_WORKER_URL;
+        openFormModal(
+          'Live Two-Way Cloud Sync (All 7 Pillars ↔ Telegram)',
+          `<div class="wide" style="font-size:0.78rem;line-height:1.55;color:#d8d2c6;background:rgba(84,186,145,0.08);border:1px solid rgba(84,186,145,0.28);padding:10px 12px;border-radius:8px">
+             Links your browser directly to your private Cloudflare Worker gateway so every click, payout, sprint, mandate, dispatch, milestone, and meeting across all <strong>7 Pillars</strong> syncs two-way with Telegram &amp; GitHub cloud ledgers.
+           </div>
+           <label class="wide">Cloudflare Worker URL<input name="url" type="url" value="${esc(defaultUrl)}" placeholder="${DEFAULT_WORKER_URL}" required></label>
+           <label class="wide">OS Sync Token (stored locally in this browser only)<input name="token" type="password" value="${esc(cur.token)}" placeholder="Paste your OS_SYNC_TOKEN" required></label>`,
+          'Save & Sync All 7 Pillars',
+          async obj => {
+            const cleanUrl = String(obj.url || '').trim().replace(/\/+$/, '');
+            const cleanTok = String(obj.token || '').trim();
+            saveLocalStore('periastra_cloud_sync_v1', { url: cleanUrl, token: cleanTok });
+            cloudSyncFetched = false;
+            cloudSummaryFetched = false;
+            Object.keys(cloudPillarFetched).forEach(k => delete cloudPillarFetched[k]);
+            await pullCloudEphemeris('periastra_scientist_planner_v2');
+            if (activeTab === 'scientist') renderScientistView();
+            else if (activeTab === 'finance') renderFinanceView();
+            else if (activeTab === 'webip') renderWebIpView();
+            else if (activeTab === 'pipeline') renderPipelineView();
+            else if (activeTab === 'marketing') renderMarketingView();
+            else if (activeTab === 'brief') renderBriefView();
+            else if (activeTab === 'map') renderOpsTelemetry();
+            setToast('All 7 Pillars connected to Cloud Gateway.');
+          }
+        );
       }
 
       async function pullCloudEphemeris(planKey) {
@@ -2516,27 +2638,7 @@
         }
         const cloudSyncBtn = host.querySelector('[data-cloud-sync-btn]');
         if (cloudSyncBtn) {
-          cloudSyncBtn.onclick = () => {
-            const cur = getCloudSyncCfg() || { url: 'https://periastra-exact-cron.periastra-swapnil.workers.dev', token: '' };
-            const defaultUrl = cur.url || 'https://periastra-exact-cron.periastra-swapnil.workers.dev';
-            openFormModal(
-              'Live Two-Way Cloud Sync (os.html ↔ Telegram)',
-              `<div class="wide" style="font-size:0.78rem;line-height:1.55;color:#d8d2c6;background:rgba(84,186,145,0.08);border:1px solid rgba(84,186,145,0.28);padding:10px 12px;border-radius:8px">
-                 Links your browser directly to your private Cloudflare Worker gateway so every <strong>+0.5 / +1 / +1.5</strong> click, deliverable, priority, and meeting on <code>os.html</code> is immediately counted in your Telegram queries and Monday 06:00 Weekly Report.
-               </div>
-               <label class="wide">Cloudflare Worker URL<input name="url" type="url" value="${esc(defaultUrl)}" placeholder="https://periastra-exact-cron.periastra-swapnil.workers.dev" required></label>
-               <label class="wide">OS Sync Token (stored locally in this browser only)<input name="token" type="password" value="${esc(cur.token)}" placeholder="Paste your OS_SYNC_TOKEN" required></label>`,
-              'Save & Sync Now',
-              async obj => {
-                const cleanUrl = String(obj.url || '').trim().replace(/\/+$/, '');
-                const cleanTok = String(obj.token || '').trim();
-                saveLocalStore('periastra_cloud_sync_v1', { url: cleanUrl, token: cleanTok });
-                cloudSyncFetched = true;
-                await pullCloudEphemeris(planKey);
-                renderScientistView();
-              }
-            );
-          };
+          cloudSyncBtn.onclick = () => openCloudSyncModal();
         }
 
         const copyWeeklyBtn = host.querySelector('[data-copy-weekly]');
@@ -2680,16 +2782,31 @@
           </section>
         `;
 
+        const syncLabCloud = () => pushCloudPillar('laboratory', { sprints, ip_assets: ipRows });
+        pullCloudPillar('laboratory', () => false, (remote) => {
+          let changed = false;
+          if (Array.isArray(remote.sprints) && remote.sprints.length) {
+            saveLocalStore(sprintKey, remote.sprints);
+            changed = true;
+          }
+          if (Array.isArray(remote.ip_assets) && remote.ip_assets.length) {
+            saveLocalStore(ipKey, remote.ip_assets);
+            changed = true;
+          }
+          if (changed && activeTab === 'webip') renderWebIpView();
+        });
+
         host.querySelectorAll('[data-sp-cycle]').forEach(btn => {
           btn.onclick = () => {
             const it = sprints[Number(btn.dataset.spCycle)];
             it.stage = stages[(stages.indexOf(it.stage) + 1) % stages.length];
             saveLocalStore(sprintKey, sprints);
+            syncLabCloud();
             renderWebIpView();
           };
         });
         host.querySelectorAll('[data-sp-del]').forEach(btn => {
-          btn.onclick = () => { sprints.splice(Number(btn.dataset.spDel), 1); saveLocalStore(sprintKey, sprints); renderWebIpView(); };
+          btn.onclick = () => { sprints.splice(Number(btn.dataset.spDel), 1); saveLocalStore(sprintKey, sprints); syncLabCloud(); renderWebIpView(); };
         });
         const spForm = host.querySelector('[data-sp-form]');
         if (spForm) {
@@ -2698,6 +2815,7 @@
             const fd = new FormData(spForm);
             sprints.unshift({ id: 'rd-' + Date.now(), title: String(fd.get('title') || '').trim(), track: String(fd.get('track') || '').trim(), stage: 'Backlog' });
             saveLocalStore(sprintKey, sprints);
+            syncLabCloud();
             renderWebIpView();
           };
         }
@@ -2713,6 +2831,7 @@
               track: String(fd.get('track') || '').trim()
             });
             saveLocalStore(ipKey, ipRows);
+            syncLabCloud();
             renderWebIpView();
           };
         }
@@ -2841,6 +2960,22 @@
         if (cCopy && cBody) {
           cCopy.onclick = async () => { try { await navigator.clipboard.writeText(cBody.value); cCopy.textContent = 'Copied ✓'; } catch {} };
         }
+        const syncCommCloud = () => pushCloudPillar('communications', { dispatches: customDispatches, manuscripts });
+        pullCloudPillar('communications', () => customDispatches.length > 0, (remote, hasLocal) => {
+          let changed = false;
+          if (Array.isArray(remote.dispatches) && remote.dispatches.length) {
+            saveLocalStore(customKey, remote.dispatches);
+            changed = true;
+          } else if (hasLocal && (!remote.dispatches || !remote.dispatches.length)) {
+            syncCommCloud();
+          }
+          if (Array.isArray(remote.manuscripts) && remote.manuscripts.length) {
+            saveLocalStore(msKey, remote.manuscripts);
+            changed = true;
+          }
+          if (changed && activeTab === 'marketing') renderMarketingView();
+        });
+
         const cForm = host.querySelector('[data-comm-form]');
         if (cForm) {
           cForm.onsubmit = e => {
@@ -2853,6 +2988,7 @@
               status: 'Draft'
             });
             saveLocalStore(customKey, customDispatches);
+            syncCommCloud();
             renderMarketingView();
           };
         }
@@ -2861,6 +2997,7 @@
             const it = customDispatches[Number(btn.dataset.cdCycle)];
             it.status = dStages[(dStages.indexOf(it.status || 'Draft') + 1) % dStages.length];
             saveLocalStore(customKey, customDispatches);
+            syncCommCloud();
             renderMarketingView();
           };
         });
@@ -2871,18 +3008,19 @@
           };
         });
         host.querySelectorAll('[data-cd-del]').forEach(btn => {
-          btn.onclick = () => { customDispatches.splice(Number(btn.dataset.cdDel), 1); saveLocalStore(customKey, customDispatches); renderMarketingView(); };
+          btn.onclick = () => { customDispatches.splice(Number(btn.dataset.cdDel), 1); saveLocalStore(customKey, customDispatches); syncCommCloud(); renderMarketingView(); };
         });
         host.querySelectorAll('[data-ms-cycle]').forEach(btn => {
           btn.onclick = () => {
             const it = manuscripts[Number(btn.dataset.msCycle)];
             it.stage = mStages[(mStages.indexOf(it.stage) + 1) % mStages.length];
             saveLocalStore(msKey, manuscripts);
+            syncCommCloud();
             renderMarketingView();
           };
         });
         host.querySelectorAll('[data-ms-del]').forEach(btn => {
-          btn.onclick = () => { manuscripts.splice(Number(btn.dataset.msDel), 1); saveLocalStore(msKey, manuscripts); renderMarketingView(); };
+          btn.onclick = () => { manuscripts.splice(Number(btn.dataset.msDel), 1); saveLocalStore(msKey, manuscripts); syncCommCloud(); renderMarketingView(); };
         });
         const msForm = host.querySelector('[data-ms-form]');
         if (msForm) {
@@ -2891,6 +3029,7 @@
             const fd = new FormData(msForm);
             manuscripts.push({ title: String(fd.get('title') || '').trim(), venue: String(fd.get('venue') || '').trim(), stage: 'Drafting' });
             saveLocalStore(msKey, manuscripts);
+            syncCommCloud();
             renderMarketingView();
           };
         }
@@ -2918,14 +3057,42 @@
           { code: '05', name: 'Zenith', role: 'Managing Partner, Client Desk', handle: '@swapnil_zenith_bot', avatar: 'assets/avatars/zenith.jpg', env: 'TELEGRAM_BOT_CLIENT_DESK', purpose: 'Client Desk Partner — 1-page PoV briefs, verified contacts & Day-4/9 follow-ups.', mode: 'master_relay', dedicated: false },
           { code: '06', name: 'Atlas', role: 'Chief Operating Officer', handle: '@swapnil_atlas_bot', avatar: 'assets/avatars/atlas.jpg', env: 'TELEGRAM_BOT_OPERATIONS', purpose: 'Chief Operating Officer — 48-agent cloud fleet, model failover & 24/7 heartbeats.', mode: 'master_relay', dedicated: false }
         ];
-        const bots = (STATE.pillar_bots && STATE.pillar_bots.length)
+        const bots = ((STATE.pillar_bots && STATE.pillar_bots.length)
           ? STATE.pillar_bots.map((b, i) => ({ ...fallbackBots[i], ...b, avatar: b.avatar || (fallbackBots[i] && fallbackBots[i].avatar) || '', role: b.role || (fallbackBots[i] && fallbackBots[i].role) || '', handle: b.handle || (fallbackBots[i] && fallbackBots[i].handle) || '' }))
-          : fallbackBots;
+          : fallbackBots).map((b, i) => {
+            const keyOrder = ['scientist', 'finance', 'laboratory', 'mandates', 'communications', 'client_desk', 'operations'];
+            const liveB = cloudSummaryState && cloudSummaryState.bots && cloudSummaryState.bots[keyOrder[i]];
+            if (liveB) {
+              return { ...b, dedicated: Boolean(liveB.dedicated), mode: liveB.mode || b.mode };
+            }
+            return b;
+          });
+        const opsKey = 'periastra_ops_log_v1';
+        const opsItems = loadLocalStore(opsKey, []);
         const hb = STATE.cloud_heartbeat || {};
         const provHealth = hb.provider_health || {};
         const provKeys = Object.keys(provHealth);
+        const gatewayConnected = Boolean(!liveApi && getCloudSyncCfg());
         host.innerHTML = `
           ${pillarBannerHtml('map', `${sb.active_agents || 0}/${sb.total_agents || 48} units`)}
+          <section class="st-panel" style="margin-bottom:14px">
+            <div class="st-panel-head">
+              <div>
+                <h3 class="st-panel-title">24/7 Cloud Gateway &amp; Remote Pipeline Control</h3>
+                <span class="st-panel-meta">${cloudSummaryState ? `Gateway Online · ${cloudSummaryState.cron_routes} exact-minute routes · 1-cron Free Tier` : (gatewayConnected ? 'Connected to Cloudflare Edge Gateway' : 'Click Connect Sync above to enable 1-click remote pipeline runs')}</span>
+              </div>
+              <span class="st-badge ${cloudSummaryState || gatewayConnected ? 'st-b-done' : 'st-b-active'}">${cloudSummaryState ? 'edge live ✓' : (gatewayConnected ? 'sync ready' : 'local')}</span>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button type="button" class="st-eph-ghost" data-atlas-run="morning">Run 07:00 Morning Brief</button>
+              <button type="button" class="st-eph-ghost" data-atlas-run="vanguard">Run 19:00 Vanguard</button>
+              <button type="button" class="st-eph-ghost" data-atlas-run="weekly">Run Weekly Report</button>
+              <button type="button" class="st-eph-ghost" data-atlas-run="wave1">Run Wave 1 Radar</button>
+              <button type="button" class="st-eph-ghost" data-atlas-run="wave2">Run Wave 2 Radar</button>
+              <button type="button" class="st-eph-ghost" data-atlas-run="wave3">Run Wave 3 Radar</button>
+              <button type="button" class="st-eph-ghost" data-atlas-run="rd">Run Daily R&amp;D</button>
+            </div>
+          </section>
           <section class="st-panel st-sci-panel" style="margin-bottom:14px">
             <div class="st-panel-head">
               <h3 class="st-panel-title">Executive Leadership Roster · 7 Dedicated Pillar Bots</h3>
@@ -2939,7 +3106,7 @@
                     <div style="min-width:0;flex:1">
                       <div class="st-bot-top">
                         <span>${esc(b.code)} · ${esc(b.name)}</span>
-                        <span class="st-badge ${b.dedicated ? 'st-b-done' : 'st-b-active'}">${b.dedicated ? 'dedicated' : (b.mode === 'master_relay' ? 'relay' : 'standby')}</span>
+                        <span class="st-badge ${b.dedicated ? 'st-b-done' : 'st-b-active'}">${b.dedicated ? 'dedicated ✓' : (b.mode === 'master_relay' ? 'relay' : 'standby')}</span>
                       </div>
                       <div class="st-bot-role">${esc(b.role || '')}</div>
                       ${b.handle ? `<div class="st-bot-env" style="margin:2px 0 0">${esc(b.handle)}</div>` : ''}
@@ -2949,6 +3116,30 @@
                 </div>
               `).join('')}
             </div>
+          </section>
+          <section class="st-panel" style="margin-bottom:14px">
+            <div class="st-panel-head">
+              <h3 class="st-panel-title">Operations &amp; Fleet Action Log</h3>
+              <span class="st-panel-meta">${opsItems.filter(x => !x.done).length} open · Two-way synced with /tg/operations</span>
+            </div>
+            <div class="st-plan-list">
+              ${opsItems.length ? opsItems.map((it, idx) => `
+                <div class="st-plan-row">
+                  <div class="st-plan-left">
+                    <button type="button" class="st-stage-chip" data-ops-tog="${idx}">${it.done ? 'Done ✓' : 'Open'}</button>
+                    <div style="min-width:0">
+                      <div class="st-plan-text" style="${it.done ? 'text-decoration:line-through;opacity:0.55' : ''}">${esc(it.text || it.title || '')}</div>
+                      <div class="st-plan-sub">${esc(it.date || '')}</div>
+                    </div>
+                  </div>
+                  <button type="button" class="st-sm-btn is-danger" data-ops-del="${idx}">✕</button>
+                </div>
+              `).join('') : '<div class="st-kpi-sub" style="padding:6px 2px">No open fleet incidents or ops tasks.</div>'}
+            </div>
+            <form class="st-inline-form" data-ops-form>
+              <input name="text" type="text" placeholder="Log ops task, bot token rollout, or infrastructure check" style="flex:2;min-width:200px" required>
+              <button type="submit" class="st-sm-btn is-primary">+ Log Ops Item</button>
+            </form>
           </section>
           ${hb.completed_utc ? `
             <section class="st-panel" style="margin-bottom:14px">
@@ -2965,6 +3156,48 @@
             </section>
           ` : ''}
         `;
+
+        pullCloudSummary(() => { if (activeTab === 'map') renderOpsTelemetry(); });
+        pullCloudPillar('operations', () => opsItems.length > 0, (remote, hasLocal) => {
+          if (Array.isArray(remote.items) && remote.items.length) {
+            saveLocalStore(opsKey, remote.items);
+            if (activeTab === 'map') renderOpsTelemetry();
+          } else if (hasLocal) {
+            pushCloudPillar('operations', { items: opsItems });
+          }
+        });
+
+        host.querySelectorAll('[data-atlas-run]').forEach(btn => {
+          btn.onclick = () => triggerCloudWorkflow(btn.dataset.atlasRun, btn);
+        });
+        host.querySelectorAll('[data-ops-tog]').forEach(btn => {
+          btn.onclick = () => {
+            const it = opsItems[Number(btn.dataset.opsTog)];
+            it.done = !it.done;
+            saveLocalStore(opsKey, opsItems);
+            pushCloudPillar('operations', { items: opsItems });
+            renderOpsTelemetry();
+          };
+        });
+        host.querySelectorAll('[data-ops-del]').forEach(btn => {
+          btn.onclick = () => {
+            opsItems.splice(Number(btn.dataset.opsDel), 1);
+            saveLocalStore(opsKey, opsItems);
+            pushCloudPillar('operations', { items: opsItems });
+            renderOpsTelemetry();
+          };
+        });
+        const opsForm = host.querySelector('[data-ops-form]');
+        if (opsForm) {
+          opsForm.onsubmit = e => {
+            e.preventDefault();
+            const fd = new FormData(opsForm);
+            opsItems.unshift({ id: 'ops-' + Date.now(), date: localDateIso(0), text: String(fd.get('text') || '').trim(), done: false });
+            saveLocalStore(opsKey, opsItems);
+            pushCloudPillar('operations', { items: opsItems });
+            renderOpsTelemetry();
+          };
+        }
       }
       // Inputs + Dock
       q('[data-st-inputs]').innerHTML = STATE.connections.map(c => `
@@ -3068,7 +3301,46 @@
               </div>
             </div>
           `).join('');
-          deskEl.innerHTML = (cashHtml || pkgHtml) ? `
+          const clKey = 'periastra_client_milestones_v1';
+          const clStages = ['Scoped', 'In Progress', 'Delivered', 'Invoiced'];
+          const clMilestones = loadLocalStore(clKey, []);
+          const syncClientCloud = () => pushCloudPillar('client_desk', { milestones: clMilestones });
+          pullCloudPillar('client_desk', () => clMilestones.length > 0, (remote, hasLocal) => {
+            if (Array.isArray(remote.milestones) && remote.milestones.length) {
+              saveLocalStore(clKey, remote.milestones);
+              if (activeTab === 'brief') renderBriefView();
+            } else if (hasLocal) {
+              syncClientCloud();
+            }
+          });
+          const clDeskHtml = `
+            <section class="st-panel" style="margin-top:12px">
+              <div class="st-panel-head">
+                <h3 class="st-panel-title">Active Client Milestones &amp; SOW Deliverables</h3>
+                <span class="st-panel-meta">${clMilestones.filter(m => m.stage !== 'Invoiced').length} active · Two-way synced with /tg/client_desk</span>
+              </div>
+              <div class="st-plan-list">
+                ${clMilestones.length ? clMilestones.map((m, idx) => `
+                  <div class="st-plan-row">
+                    <div class="st-plan-left">
+                      <button type="button" class="st-stage-chip" data-cl-cycle="${idx}" title="Advance milestone stage">${esc(m.stage || 'In Progress')}</button>
+                      <div style="min-width:0">
+                        <div class="st-plan-text">${esc(m.title)}</div>
+                        <div class="st-plan-sub">${esc(m.client || 'Client Desk')}${m.date ? ' · ' + esc(m.date) : ''}</div>
+                      </div>
+                    </div>
+                    <button type="button" class="st-sm-btn is-danger" data-cl-del="${idx}">✕</button>
+                  </div>
+                `).join('') : '<div class="st-kpi-sub" style="padding:4px 2px">No custom client milestones logged yet. Add one below or send <code>/milestone ...</code> on Telegram.</div>'}
+              </div>
+              <form class="st-inline-form" data-cl-form>
+                <input name="title" type="text" placeholder="Deliverable or milestone (e.g. Stage 2 thermodynamic model)" style="flex:2;min-width:180px" required>
+                <input name="client" type="text" placeholder="Client / Engagement" style="width:150px">
+                <button type="submit" class="st-sm-btn is-primary">+ Add Milestone</button>
+              </form>
+            </section>
+          `;
+          deskEl.innerHTML = ((cashHtml || pkgHtml) ? `
             <div style="border:1px solid rgba(84,186,145,.32);background:rgba(84,186,145,.05);border-radius:10px;padding:12px 14px">
               <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:8px">
                 <strong style="color:#f4f0e8;font-size:13.5px">CEO Morning Desk — 15-Min Money Moves (Zero Bot Noise · Zero Auto-Send)</strong>
@@ -3077,7 +3349,41 @@
               ${cashHtml ? `<div style="margin-bottom:10px">${cashHtml}</div>` : ''}
               ${pkgHtml ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:10px">${pkgHtml}</div>` : ''}
             </div>
-          ` : '';
+          ` : '') + clDeskHtml;
+          deskEl.querySelectorAll('[data-cl-cycle]').forEach(btn => {
+            btn.onclick = () => {
+              const it = clMilestones[Number(btn.dataset.clCycle)];
+              it.stage = clStages[(clStages.indexOf(it.stage || 'In Progress') + 1) % clStages.length];
+              saveLocalStore(clKey, clMilestones);
+              syncClientCloud();
+              renderBriefView();
+            };
+          });
+          deskEl.querySelectorAll('[data-cl-del]').forEach(btn => {
+            btn.onclick = () => {
+              clMilestones.splice(Number(btn.dataset.clDel), 1);
+              saveLocalStore(clKey, clMilestones);
+              syncClientCloud();
+              renderBriefView();
+            };
+          });
+          const clForm = deskEl.querySelector('[data-cl-form]');
+          if (clForm) {
+            clForm.onsubmit = e => {
+              e.preventDefault();
+              const fd = new FormData(clForm);
+              clMilestones.unshift({
+                id: 'cl-' + Date.now(),
+                title: String(fd.get('title') || '').trim(),
+                client: String(fd.get('client') || '').trim() || 'Direct',
+                stage: 'In Progress',
+                date: localDateIso(0)
+              });
+              saveLocalStore(clKey, clMilestones);
+              syncClientCloud();
+              renderBriefView();
+            };
+          }
           deskEl.onclick = e => {
             const cbtn = e.target.closest('[data-copy-ceo-pkg]');
             if (!cbtn) return;
@@ -3672,16 +3978,26 @@
           if (fitSlider) fitSlider.onchange = () => { oppMinFit = Number(fitSlider.value); renderPipelineView(); };
           const sortSel = oppsEl.querySelector('[data-opp-sort]');
           if (sortSel) sortSel.onchange = () => { oppSortBy = sortSel.value; renderPipelineView(); };
+          const syncMandatesCloud = () => pushCloudPillar('mandates', { grants });
+          pullCloudPillar('mandates', () => grants.length > 0, (remote, hasLocal) => {
+            if (Array.isArray(remote.grants) && remote.grants.length) {
+              saveLocalStore(grantKey, remote.grants);
+              if (activeTab === 'pipeline') renderPipelineView();
+            } else if (hasLocal) {
+              syncMandatesCloud();
+            }
+          });
           oppsEl.querySelectorAll('[data-gr-cycle]').forEach(btn => {
             btn.onclick = () => {
               const it = grants[Number(btn.dataset.grCycle)];
               it.stage = gStages[(gStages.indexOf(it.stage) + 1) % gStages.length];
               saveLocalStore(grantKey, grants);
+              syncMandatesCloud();
               renderPipelineView();
             };
           });
           oppsEl.querySelectorAll('[data-gr-del]').forEach(btn => {
-            btn.onclick = () => { grants.splice(Number(btn.dataset.grDel), 1); saveLocalStore(grantKey, grants); renderPipelineView(); };
+            btn.onclick = () => { grants.splice(Number(btn.dataset.grDel), 1); saveLocalStore(grantKey, grants); syncMandatesCloud(); renderPipelineView(); };
           });
           const grForm = oppsEl.querySelector('[data-gr-form]');
           if (grForm) {
@@ -3690,6 +4006,7 @@
               const fd = new FormData(grForm);
               grants.push({ title: String(fd.get('title') || '').trim(), deadline: String(fd.get('deadline') || '').trim(), funding: String(fd.get('funding') || '').trim(), stage: 'Watching' });
               saveLocalStore(grantKey, grants);
+              syncMandatesCloud();
               renderPipelineView();
             };
           }
@@ -4479,15 +4796,32 @@
         const sevenAgoFin = localDateIso(-6);
         const monthPrefixFin = todayIsoFin.slice(0, 7);
 
+        const tierKey = 'periastra_treasury_tiermix_v1';
+        const tierCfg = loadLocalStore(tierKey, {
+          easy: Number(cfg.tier_easy_usd || 440),
+          med: Number(cfg.tier_medium_usd || 750),
+          hard: Number(cfg.tier_hard_usd || 1150),
+          tpw: Number(cfg.micro1_tasks_per_week || 2),
+          wMed: Math.round(Number(cfg.tier_mix_medium || 0.35) * 100),
+          wHard: Math.round(Number(cfg.tier_mix_hard || 0.20) * 100)
+        });
+
         const pushCloudFinance = (nextLedger) => {
-          const cfg = getCloudSyncCfg();
-          if (!cfg || liveApi) return;
-          fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/pillar/finance`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.token}` },
-            body: JSON.stringify({ data: nextLedger })
-          }).catch(() => {});
+          pushCloudPillar('finance', { ...nextLedger, tier_cfg: tierCfg });
         };
+
+        pullCloudPillar('finance', () => liveLedger.entries.length > 0, (remote, hasLocal) => {
+          const remoteEntries = Array.isArray(remote.entries) ? remote.entries : [];
+          if (remoteEntries.length) {
+            saveLocalStore(finLedgerKey, { entries: remoteEntries });
+            if (remote.tier_cfg && typeof remote.tier_cfg === 'object') {
+              saveLocalStore(tierKey, { ...tierCfg, ...remote.tier_cfg });
+            }
+            if (activeTab === 'finance') renderFinanceView();
+          } else if (hasLocal) {
+            pushCloudFinance(liveLedger);
+          }
+        });
 
         const localTodayIn = liveLedger.entries.filter(e => e.date === todayIsoFin && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
         const local7dIn = liveLedger.entries.filter(e => String(e.date || '') >= sevenAgoFin && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
@@ -4496,6 +4830,7 @@
         const localAllIn = liveLedger.entries.filter(e => e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
         const mergedPayouts = [
           ...liveLedger.entries.filter(e => e.kind !== 'expense').slice().reverse().map(e => ({
+            live_id: e.id || '',
             payout_date: e.date,
             description: e.note || 'Logged entry',
             project_slug: e.kind === 'task' ? `tier:${e.tier || 'task'}` : 'live-entry',
@@ -4506,16 +4841,6 @@
           })),
           ...payouts
         ];
-
-        const tierKey = 'periastra_treasury_tiermix_v1';
-        const tierCfg = loadLocalStore(tierKey, {
-          easy: Number(cfg.tier_easy_usd || 440),
-          med: Number(cfg.tier_medium_usd || 750),
-          hard: Number(cfg.tier_hard_usd || 1150),
-          tpw: Number(cfg.micro1_tasks_per_week || 2),
-          wMed: Math.round(Number(cfg.tier_mix_medium || 0.35) * 100),
-          wHard: Math.round(Number(cfg.tier_mix_hard || 0.20) * 100)
-        });
         const wEasy = Math.max(0, 100 - tierCfg.wMed - tierCfg.wHard);
         const blendedRate = Math.round((wEasy / 100) * tierCfg.easy + (tierCfg.wMed / 100) * tierCfg.med + (tierCfg.wHard / 100) * tierCfg.hard);
         const weeklyDyn = Math.round(blendedRate * tierCfg.tpw);
@@ -4714,7 +5039,7 @@
                         <td style="font-family:var(--st-mono)">$${Number(p.gross_usd).toFixed(2)}</td>
                         <td style="font-family:var(--st-mono);color:#e06d5b">$${Number(p.fee_usd).toFixed(2)}</td>
                         <td style="font-family:var(--st-mono);color:#54ba91">$${Number(p.net_usd).toFixed(2)}</td>
-                        <td><span class="st-badge st-b-done">${esc(p.status)}</span></td>
+                        <td><span class="st-badge st-b-done">${esc(p.status)}</span>${p.live_id ? ` <button type="button" class="st-sm-btn is-danger" data-fin-del-live="${esc(p.live_id)}" title="Remove live entry" style="padding:1px 6px;margin-left:4px">✕</button>` : ''}</td>
                       </tr>
                     `).join('')}
                   </tbody>
@@ -4749,6 +5074,7 @@
             setTxt('[data-tm-out]', `Blended: ${fmtUsd(bl)} · ${fmtUsd(wk)}/wk`);
             setTxt('[data-tier-blended]', fmtUsd(bl));
             setTxt('[data-tier-weekly]', `${fmtUsd(wk)}/wk · 90d ~${fmtUsd(q90)}`);
+            if (!liveApi) pushCloudFinance(liveLedger);
           };
           if (liveApi) {
             sl.onchange = async () => {
@@ -4763,6 +5089,16 @@
               } catch {}
             };
           }
+        });
+
+        container.querySelectorAll('[data-fin-del-live]').forEach(btn => {
+          btn.onclick = () => {
+            const lid = btn.dataset.finDelLive;
+            liveLedger.entries = liveLedger.entries.filter(e => String(e.id || '') !== lid);
+            saveLocalStore(finLedgerKey, liveLedger);
+            pushCloudFinance(liveLedger);
+            renderFinanceView();
+          };
         });
 
         // Daily-Live Aurum Logging (works on BOTH static os.html + Cloudflare Sync AND local live API!)
@@ -4964,6 +5300,10 @@
         }
       }
 
+      q('.st-os-root').addEventListener('click', e => {
+        const gSync = e.target.closest('[data-global-cloud-sync]');
+        if (gSync) openCloudSyncModal();
+      });
       q('[data-st-filters]').addEventListener('click', e => {
         const btn = e.target.closest('[data-f]');
         if (!btn) return;

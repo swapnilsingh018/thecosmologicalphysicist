@@ -1185,7 +1185,13 @@ def poll_scientist_bot(ops_dir: pathlib.Path, allow_network: bool = True) -> dic
         req = urllib.request.Request(url, headers={"User-Agent": "PeriastraScientist/1.0"})
         with urllib.request.urlopen(req, timeout=12) as resp:
             data = json.loads(resp.read().decode("utf-8", errors="replace"))
+    except urllib.error.HTTPError as exc:
+        if exc.code == 409:
+            return {"ok": True, "mode": "webhook_active", "processed": 0, "actions": []}
+        return {"ok": False, "mode": "error", "error": periastra_notify.redact_secrets(exc)[:180], "processed": 0, "actions": []}
     except Exception as exc:
+        if "409" in str(exc):
+            return {"ok": True, "mode": "webhook_active", "processed": 0, "actions": []}
         return {"ok": False, "mode": "error", "error": periastra_notify.redact_secrets(exc)[:180], "processed": 0, "actions": []}
 
     updates = data.get("result") or []

@@ -298,3 +298,109 @@ console.log('TEST_CRON_WORKER_PASS: all 6 real-time webhook, website-sync, renew
   globalThis.fetch = origFetch;
   console.log('TEST_UNIFIED_SINGLE_CRON_PASS');
 }
+
+// 9. Rich 7-Pillar Commands, Natural Payout, Inline Finance Callbacks, /api/pillars/summary & /api/dispatch
+{
+  // Natural language payout in Aurum
+  const natRes = await worker.fetch(
+    new Request('https://worker.example/tg/finance', {
+      method: 'POST',
+      headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        update_id: 30,
+        message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: 'Mercor paid $18.50 today' }
+      })
+    }),
+    env
+  );
+  assert.equal(natRes.status, 200);
+  assert.ok(tgSent.at(-1).text.includes('+$18.50'), tgSent.at(-1).text);
+
+  // 1-tap inline Finance task button & /undo
+  const finCb = await worker.fetch(
+    new Request('https://worker.example/tg/finance', {
+      method: 'POST',
+      headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        update_id: 31,
+        callback_query: {
+          id: 'cb-fin-1',
+          from: { id: 9007432082 },
+          message: { chat: { id: 9007432082, type: 'private' } },
+          data: 'fin:task:hard:1'
+        }
+      })
+    }),
+    env
+  );
+  assert.equal(finCb.status, 200);
+  assert.ok(tgSent.at(-1).text.includes('+$1,150'), tgSent.at(-1).text);
+
+  const undoRes = await worker.fetch(
+    new Request('https://worker.example/tg/finance', {
+      method: 'POST',
+      headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        update_id: 32,
+        message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: '/undo' }
+      })
+    }),
+    env
+  );
+  assert.equal(undoRes.status, 200);
+  assert.ok(tgSent.at(-1).text.includes('Reverted Last Entry'), tgSent.at(-1).text);
+
+  // Structured /sprint, /draft, /milestone
+  for (const [pKey, cmdTxt, expectWord] of [
+    ['laboratory', '/sprint Cryo-TPMS adjoint benchmark', 'R&amp;D Sprint Added'],
+    ['communications', '/draft Why Physics Verifiers Beat LLM Judges', 'Dispatch Staged'],
+    ['client_desk', '/milestone Singularity Stage 2 delivery', 'Client Milestone Synced']
+  ]) {
+    const r = await worker.fetch(
+      new Request(`https://worker.example/tg/${pKey}`, {
+        method: 'POST',
+        headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          update_id: 35,
+          message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: cmdTxt }
+        })
+      }),
+      env
+    );
+    assert.equal(r.status, 200);
+    assert.ok(tgSent.at(-1).text.includes(expectWord), tgSent.at(-1).text);
+  }
+
+  // GET /api/pillars/summary (auth + live bot status)
+  const sumRes = await worker.fetch(
+    new Request('https://worker.example/api/pillars/summary', {
+      method: 'GET',
+      headers: { Origin: 'https://www.swapnilsingh.co.in', Authorization: `Bearer ${env.OS_SYNC_TOKEN}` }
+    }),
+    env
+  );
+  assert.equal(sumRes.status, 200);
+  const sumJson = await sumRes.json();
+  assert.equal(sumJson.bots.scientist.dedicated, true);
+  assert.equal(sumJson.bots.finance.dedicated, true);
+  assert.equal(sumJson.bots.operations.mode, 'master_relay');
+
+  // POST /api/dispatch (remote trigger from 06 · Atlas)
+  const dispRes = await worker.fetch(
+    new Request('https://worker.example/api/dispatch', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://www.swapnilsingh.co.in',
+        Authorization: `Bearer ${env.OS_SYNC_TOKEN}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ alias: 'vanguard' })
+    }),
+    env
+  );
+  assert.equal(dispRes.status, 200);
+  const dispJson = await dispRes.json();
+  assert.equal(dispJson.ok, true);
+  assert.equal(dispJson.workflow, 'scientist-daily-assistant.yml');
+  console.log('TEST_7_PILLAR_COMMANDS_AND_DISPATCH_PASS');
+}

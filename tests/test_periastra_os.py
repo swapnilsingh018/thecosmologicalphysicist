@@ -1487,9 +1487,12 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
         worker_js = (ROOT / "tools" / "periastra_cron_worker.js").read_text(encoding="utf-8")
         wrangler_toml = (ROOT / "tools" / "periastra_cron_wrangler.toml").read_text(encoding="utf-8")
         toml_crons = re.findall(r'"([^"\n]+)"', wrangler_toml.split("[triggers]", 1)[1])
-        self.assertEqual(len(toml_crons), 10)
-        for expr in toml_crons:
+        self.assertGreaterEqual(len(toml_crons), 1)
+        self.assertLessEqual(len(toml_crons), 5, "Cloudflare Free Tier allows at most 5 cron triggers")
+        self.assertIn("* * * * *", toml_crons)
+        for expr in ("58 4 * * 1", "58 5 * * *", "17 6 * * *", "13 8 * * *", "13 13 * * *", "23 15 * * *", "58 17 * * *", "13 18 * * *", "29 5 * * 0"):
             self.assertIn(f"'{expr}'", worker_js, f"Cron {expr} missing from CRON_ROUTES in periastra_cron_worker.js")
+        self.assertIn("export function matchesCron", worker_js)
 
         # All scheduled GitHub workflows must be pure Unix LF with zero UTF-8 BOM
         for wf in ("daily-research-and-products.yml", "daily-site-rd-upgrade.yml", "weekly-sync.yml"):
