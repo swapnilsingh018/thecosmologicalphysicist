@@ -256,14 +256,14 @@
       const activeConns = (STATE.connections || []).filter(c => c.status === 'connected').length;
 
       const PILLAR_META = {
-        scientist: { code: 'PILLAR 00', title: 'The Scientist', sched: 'Protected Core' },
-        finance:   { code: 'PILLAR 01', title: 'Treasury', sched: '08:15 · 21:30 CET' },
-        webip:     { code: 'PILLAR 02', title: 'Research & IP', sched: '07:17 · 16:23 CET' },
-        pipeline:  { code: 'PILLAR 03', title: 'Opportunities', sched: '09:13 · 14:13 · 19:13 CET' },
-        marketing: { code: 'PILLAR 04', title: 'Authority', sched: 'Daily · Automated' },
-        brief:     { code: 'PILLAR 05', title: 'Deal Flow', sched: '09:13 · 14:13 · 19:13 CET' },
-        map:       { code: 'PILLAR 06', title: 'Infrastructure', sched: '24/7 Cloud CI' },
-        playbooks: { code: 'PLAYBOOKS', title: 'Documented Workflows', sched: '48 Specifications' }
+        scientist: { code: 'CORE', title: 'The Scientist', sched: 'Deep Work' },
+        finance:   { code: 'PILLAR 01', title: 'Capital', sched: '08:15 · 21:30 CET' },
+        webip:     { code: 'PILLAR 02', title: 'Invention', sched: '07:17 · 16:23 CET' },
+        pipeline:  { code: 'PILLAR 03', title: 'Mandates', sched: '09:13 · 14:13 · 19:13 CET' },
+        marketing: { code: 'PILLAR 04', title: 'Influence', sched: 'Daily · Automated' },
+        brief:     { code: 'PILLAR 05', title: 'Origination', sched: '09:13 · 14:13 · 19:13 CET' },
+        map:       { code: 'PILLAR 06', title: 'Autonomy', sched: '24/7 Cloud' },
+        playbooks: { code: 'PLAYBOOKS', title: 'Specifications', sched: '48 Manuals' }
       };
 
       const curPillar = PILLAR_META[activeTab] || null;
@@ -298,14 +298,14 @@
 
             <nav class="st-pillar-nav" aria-label="Periastra Pillars" data-st-tabs ${activeTab === 'pillars' ? 'hidden' : ''}>
               <div class="st-pillar-nav-group">
-                <button type="button" class="st-pnav-btn ${activeTab === 'pillars' ? 'is-active' : ''}" data-tab="pillars">← Command Map</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'pillars' ? 'is-active' : ''}" data-tab="pillars">← Map</button>
                 <button type="button" class="st-pnav-btn ${activeTab === 'scientist' ? 'is-active' : ''}" data-tab="scientist">The Scientist</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'finance' ? 'is-active' : ''}" data-tab="finance">Treasury</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'webip' ? 'is-active' : ''}" data-tab="webip">Research &amp; IP</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'pipeline' ? 'is-active' : ''}" data-tab="pipeline">Opportunities</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'marketing' ? 'is-active' : ''}" data-tab="marketing">Authority</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'brief' ? 'is-active' : ''}" data-tab="brief">Deal Flow</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'map' ? 'is-active' : ''}" data-tab="map">Infrastructure</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'finance' ? 'is-active' : ''}" data-tab="finance">Capital</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'webip' ? 'is-active' : ''}" data-tab="webip">Invention</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'pipeline' ? 'is-active' : ''}" data-tab="pipeline">Mandates</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'marketing' ? 'is-active' : ''}" data-tab="marketing">Influence</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'brief' ? 'is-active' : ''}" data-tab="brief">Origination</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'map' ? 'is-active' : ''}" data-tab="map">Autonomy</button>
               </div>
             </nav>
 
@@ -875,46 +875,45 @@
         const qPosts = Number(sb.posts_queued || brandPosts.length || 0);
 
         const CLOCK_SLOTS = [
-          ['07:17 CET', 'Daily Research', 'webip'],
-          ['08:15 CET', 'Morning Treasury', 'finance'],
-          ['09:13 CET', 'Wave 1 · Agents', 'brief'],
-          ['14:13 CET', 'Wave 2 · Radar', 'pipeline'],
-          ['16:23 CET', 'Site R&D', 'webip'],
-          ['19:13 CET', 'Wave 3 · EU', 'brief'],
-          ['21:30 CET', 'Evening Close', 'finance']
+          ['07:17 CET', 'Invention · Research', 'webip'],
+          ['08:15 CET', 'Capital · Pulse', 'finance'],
+          ['09:13 CET', 'Origination · Wave 1', 'brief'],
+          ['14:13 CET', 'Mandates · Wave 2', 'pipeline'],
+          ['16:23 CET', 'Invention · R&D', 'webip'],
+          ['19:13 CET', 'Origination · Wave 3', 'brief'],
+          ['21:30 CET', 'Capital · Close', 'finance']
         ];
 
         host.innerHTML = `
-          <section class="st-map-hero" aria-label="Periastra Seven-Pillar Living Architecture">
+          <section class="st-map-hero" aria-label="Periastra Architecture">
             <div class="st-map-hero-head">
               <div class="st-map-hero-title">
-                <h3>Periastra Living Architecture</h3>
-                <span>Click a pillar to bloom · Click again to enter</span>
+                <h3>Periastra Architecture</h3>
               </div>
               <div class="st-map-legend" data-map-filter-bar>
                 <button type="button" class="st-map-pill is-active" data-map-filter="all">Overview</button>
                 <button type="button" class="st-map-pill" data-map-filter="scientist">The Scientist</button>
-                <button type="button" class="st-map-pill" data-map-filter="finance">Treasury</button>
-                <button type="button" class="st-map-pill" data-map-filter="webip">Research &amp; IP</button>
-                <button type="button" class="st-map-pill" data-map-filter="pipeline">Opportunities</button>
-                <button type="button" class="st-map-pill" data-map-filter="marketing">Authority</button>
-                <button type="button" class="st-map-pill" data-map-filter="brief">Deal Flow</button>
-                <button type="button" class="st-map-pill" data-map-filter="map">Infrastructure</button>
+                <button type="button" class="st-map-pill" data-map-filter="finance">Capital</button>
+                <button type="button" class="st-map-pill" data-map-filter="webip">Invention</button>
+                <button type="button" class="st-map-pill" data-map-filter="pipeline">Mandates</button>
+                <button type="button" class="st-map-pill" data-map-filter="marketing">Influence</button>
+                <button type="button" class="st-map-pill" data-map-filter="brief">Origination</button>
+                <button type="button" class="st-map-pill" data-map-filter="map">Autonomy</button>
               </div>
             </div>
             <div class="st-map-canvas-wrap">
-              <canvas class="st-map-canvas" data-pillar-map width="1400" height="710" role="img" aria-label="Interactive seven-pillar living observatory map centered on Swapnil Kumar Singh"></canvas>
+              <canvas class="st-map-canvas" data-pillar-map width="1400" height="710" role="img" aria-label="Periastra seven-pillar interactive architecture"></canvas>
             </div>
             <div class="st-map-readout" data-map-readout>
               <div class="st-map-readout-copy">
                 <span class="st-map-readout-title" data-mr-title>The Scientist</span>
-                <span class="st-map-readout-kpi" data-mr-kpi>Cosmology · Multiphysics · Conservation AI · Florence</span>
+                <span class="st-map-readout-kpi" data-mr-kpi>Cosmology · Multiphysics · Scientific AI · Derivations</span>
               </div>
               <button type="button" class="st-map-readout-cta" data-mr-cta data-open-pillar="scientist">Enter The Scientist →</button>
             </div>
           </section>
 
-          <nav class="st-ribbon-clock" aria-label="Daily Autonomous Schedule">
+          <nav class="st-ribbon-clock" aria-label="Daily Schedule">
             ${CLOCK_SLOTS.map(([tm, nm, tb]) => `
               <div class="st-ribbon-slot" role="button" tabindex="0" data-open-pillar="${tb}">
                 <span class="st-ribbon-t">${esc(tm)}</span>
@@ -930,7 +929,7 @@
           el.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } };
         });
 
-        // Radiant Additive-Bloom Seven-Pillar Living Observatory Map
+        // Radiant Additive-Bloom Seven-Pillar Observatory (Strict Box-Bounds Guaranteed)
         const mapCv = host.querySelector('[data-pillar-map]');
         if (!mapCv) return;
         if (pillarMapRafId) {
@@ -953,13 +952,13 @@
             y: m*m*m*p0.y + 3*m*m*u*p1.y + 3*m*u*u*p2.y + u*u*u*p3.y
           };
         };
-        const makeCurve = (a, b, bend = 0.2) => {
+        const makeCurve = (a, b, bend = 0.18) => {
           const dx = b.x - a.x, dy = b.y - a.y;
           const nx = -dy * bend, ny = dx * bend;
           return {
             p0: { x: a.x, y: a.y },
-            p1: { x: a.x + dx * 0.33 + nx * 0.75, y: a.y + dy * 0.33 + ny * 0.75 },
-            p2: { x: a.x + dx * 0.67 - nx * 0.38, y: a.y + dy * 0.67 - ny * 0.38 },
+            p1: { x: a.x + dx * 0.33 + nx * 0.72, y: a.y + dy * 0.33 + ny * 0.72 },
+            p2: { x: a.x + dx * 0.67 - nx * 0.36, y: a.y + dy * 0.67 - ny * 0.36 },
             p3: { x: b.x, y: b.y }
           };
         };
@@ -969,16 +968,18 @@
         portraitImg.onload = () => { portraitReady = true; };
         portraitImg.src = 'assets/portrait-about.webp';
 
+        // Strict geometry: all hubs & sub-pillars mathematically bounded inside [170..1230] x [62..648]
+        // so labels NEVER clip or leave the canvas box!
         const CORE = {
-          id: 'scientist', tab: 'scientist', tier: 0, x: cx, y: cy, r: 68,
+          id: 'scientist', tab: 'scientist', tier: 0, x: cx, y: cy, r: 66,
           label: 'The Scientist',
-          kpi: 'Cosmology · Multiphysics · Conservation AI · Derivations',
+          kpi: 'Cosmology · Multiphysics · Scientific AI · Derivations',
           cta: 'Enter The Scientist →',
           sats: [
-            ['Cosmology', -168, -124],
-            ['Multiphysics', 168, -124],
-            ['Scientific AI', -176, 128],
-            ['Derivations', 176, 128]
+            ['Cosmology', -108, -196],
+            ['Multiphysics', 108, -196],
+            ['Scientific AI', -116, 206],
+            ['Derivations', 116, 206]
           ],
           curAlpha: 1, curScale: 1, bloom: 0
         };
@@ -986,80 +987,80 @@
         const HUB_SPECS = [
           {
             id: 'finance', tab: 'finance',
-            label: 'Treasury',
+            label: 'Capital',
             kpi: `$${cashUsd.toLocaleString()} realized · $${base90Usd.toLocaleString()} 90d base · €${backlogEur.toLocaleString()} backlog`,
-            cta: 'Enter Treasury →',
-            x: cx - 348, y: cy - 192,
+            cta: 'Enter Capital →',
+            x: cx - 320, y: cy - 178,
             sats: [
-              ['Live Ledger', -196, -70],
-              ['micro1 Tiers', -96, -118],
-              ['Tax Vault', -216, 18],
-              ['Forecast', 74, -108]
+              ['Ledger', -154, -56],
+              ['Yield', -74, -104],
+              ['Tax Vault', -168, 22],
+              ['Forecast', 68, -96]
             ]
           },
           {
             id: 'webip', tab: 'webip',
-            label: 'Research & IP',
-            kpi: '41+ float64 solvers · 4 flagship studios · 105 pages · Daily arXiv',
-            cta: 'Enter Research & IP →',
-            x: cx + 348, y: cy - 192,
+            label: 'Invention',
+            kpi: '41+ float64 solvers · 4 flagship studios · Daily verification',
+            cta: 'Enter Invention →',
+            x: cx + 320, y: cy - 178,
             sats: [
-              ['Daily Notes', 196, -70],
-              ['Flagships', 96, -118],
-              ['Workbench', 216, 18],
-              ['Patents', -74, -108]
+              ['Solvers', 154, -56],
+              ['Kernels', 74, -104],
+              ['Research', 168, 22],
+              ['Patents', -68, -96]
             ]
           },
           {
             id: 'pipeline', tab: 'pipeline',
-            label: 'Opportunities',
-            kpi: `${opps.length} scored · ${sb.contacts_found_count || 0} MX emails · 3-wave radar`,
-            cta: 'Enter Opportunities →',
-            x: cx - 425, y: cy + 6,
+            label: 'Mandates',
+            kpi: `${opps.length} scored · ${sb.contacts_found_count || 0} direct contacts · 3-wave radar`,
+            cta: 'Enter Mandates →',
+            x: cx - 365, y: cy + 4,
             sats: [
-              ['3-Wave Radar', -184, -56],
-              ['Grants', -184, 54],
-              ['ATS Boards', -86, 102],
-              ['Freelance', -86, -98]
+              ['Contracts', -144, -52],
+              ['Grants', -144, 52],
+              ['Ventures', -58, 96],
+              ['Advisory', -58, -94]
             ]
           },
           {
             id: 'marketing', tab: 'marketing',
-            label: 'Authority',
-            kpi: `${qPosts} dispatches ready · 3 flagship strips · Weekly INSPIRE`,
-            cta: 'Enter Authority →',
-            x: cx + 425, y: cy + 6,
+            label: 'Influence',
+            kpi: `${qPosts} dispatches staged · Automated proof & citations`,
+            cta: 'Enter Influence →',
+            x: cx + 365, y: cy + 4,
             sats: [
-              ['Dispatches', 184, -56],
-              ['Newsroom', 184, 54],
-              ['INSPIRE Sync', 86, 102],
-              ['Proof Strips', 86, -98]
+              ['Dispatches', 144, -52],
+              ['Monographs', 144, 52],
+              ['Citations', 58, 96],
+              ['Press', 58, -94]
             ]
           },
           {
             id: 'brief', tab: 'brief',
-            label: 'Deal Flow',
-            kpi: `${approvals.length} packages ready · GitHub leads · Day-4/9 bumps`,
-            cta: 'Enter Deal Flow →',
-            x: cx - 348, y: cy + 198,
+            label: 'Origination',
+            kpi: `${approvals.length} packages staged · Direct discovery · Follow-up engine`,
+            cta: 'Enter Origination →',
+            x: cx - 320, y: cy + 184,
             sats: [
-              ['Morning Desk', -196, 62],
-              ['GitHub Leads', -96, 108],
-              ['Follow-Ups', 74, 102],
-              ['Drafts', -216, -18]
+              ['Briefs', -154, 54],
+              ['Outreach', -74, 96],
+              ['Follow-Ups', 68, 90],
+              ['Pipeline', -168, -22]
             ]
           },
           {
             id: 'map', tab: 'map',
-            label: 'Infrastructure',
-            kpi: `${activeAgents}/${totalAgents} fleet · LLM circuit breaker · 24/7 Telegram`,
-            cta: 'Enter Infrastructure →',
-            x: cx + 348, y: cy + 198,
+            label: 'Autonomy',
+            kpi: `${activeAgents}/${totalAgents} active units · Multi-model mesh · 24/7 cloud`,
+            cta: 'Enter Autonomy →',
+            x: cx + 320, y: cy + 184,
             sats: [
-              ['Cloud CI', 196, 62],
-              ['48 Agents', 96, 108],
-              ['LLM Router', -74, 102],
-              ['Telegram', 216, -18]
+              ['Cloud Grid', 154, 54],
+              ['Agents', 74, 96],
+              ['Model Mesh', -68, 90],
+              ['Telemetry', 168, -22]
             ]
           }
         ];
@@ -1074,16 +1075,16 @@
         CORE.sats.forEach(([sLabel, dx, dy], sIdx) => {
           const sat = {
             id: `scientist_${sIdx}`, tab: 'scientist', tier: 2, parent: 'scientist',
-            tx: cx + dx, ty: cy + dy, x: cx, y: cy, r: 7.2,
+            tx: cx + dx, ty: cy + dy, x: cx, y: cy, r: 7.0,
             label: sLabel, kpi: CORE.kpi, cta: CORE.cta,
             curScale: 1, bloom: 0
           };
           nodes.push(sat);
-          satEdges.push({ from: CORE, to: sat, parent: 'scientist', bend: sIdx % 2 === 0 ? 0.17 : -0.17 });
+          satEdges.push({ from: CORE, to: sat, parent: 'scientist', bend: sIdx % 2 === 0 ? 0.16 : -0.16 });
         });
 
         HUB_SPECS.forEach((hs, idx) => {
-          const hub = { ...hs, tier: 1, r: 22, parent: 'scientist', curAlpha: 1, curScale: 1, bloom: 0 };
+          const hub = { ...hs, tier: 1, r: 21, parent: 'scientist', curAlpha: 1, curScale: 1, bloom: 0 };
           nodes.push(hub);
           byId[hub.id] = hub;
           const edCore = {
@@ -1091,26 +1092,24 @@
             curve: makeCurve(CORE, hub, idx % 2 === 0 ? 0.16 : -0.16), curAlpha: 0.78
           };
           primaryEdges.push(edCore);
-          // 3 staggered luminous comet pulses per primary conduit
-          pulses.push({ ref: edCore, u: (idx * 0.17) % 1, speed: 0.0046, size: 3.6 });
+          pulses.push({ ref: edCore, u: (idx * 0.17) % 1, speed: 0.0046, size: 3.5 });
           pulses.push({ ref: edCore, u: (idx * 0.17 + 0.34) % 1, speed: 0.0046, size: 2.5 });
           pulses.push({ ref: edCore, u: (idx * 0.17 + 0.68) % 1, speed: 0.0046, size: 2.0 });
 
           hs.sats.forEach(([sLabel, dx, dy], sIdx) => {
-            const tx = Math.max(82, Math.min(W - 82, hub.x + dx));
-            const ty = Math.max(44, Math.min(H - 38, hub.y + dy));
+            const tx = Math.max(150, Math.min(W - 150, hub.x + dx));
+            const ty = Math.max(58, Math.min(H - 52, hub.y + dy));
             const sat = {
               id: `${hub.id}_${sIdx}`, tab: hub.tab, tier: 2, parent: hub.id,
-              tx, ty, x: hub.x, y: hub.y, r: 7.2,
+              tx, ty, x: hub.x, y: hub.y, r: 7.0,
               label: sLabel, kpi: hub.kpi, cta: hub.cta,
               curScale: 1, bloom: 0
             };
             nodes.push(sat);
-            satEdges.push({ from: hub, to: sat, parent: hub.id, bend: sIdx % 2 === 0 ? 0.19 : -0.19 });
+            satEdges.push({ from: hub, to: sat, parent: hub.id, bend: sIdx % 2 === 0 ? 0.18 : -0.18 });
           });
         });
 
-        // Sacred-hexagon outer filaments tying all 6 pillars into one living field
         [
           ['finance', 'webip'],
           ['webip', 'marketing'],
@@ -1126,14 +1125,13 @@
           pulses.push({ ref: arc, u: (i * 0.16) % 1, speed: 0.0028, size: 2.1 });
         });
 
-        // 3-layer parallax starfield
         const stars = Array.from({ length: 195 }, (_, i) => {
           const ang = i * 2.3999632;
-          const rad = 84 + Math.pow((i % 67) / 67, 0.72) * 640;
+          const rad = 84 + Math.pow((i % 67) / 67, 0.72) * 630;
           const depth = 0.25 + (i % 3) * 0.4;
           return {
             x: cx + Math.cos(ang) * rad,
-            y: cy + Math.sin(ang) * rad * 0.49,
+            y: cy + Math.sin(ang) * rad * 0.48,
             r: 0.55 + (i % 4) * 0.42,
             a: 0.14 + (i % 5) * 0.11,
             ph: i * 0.67,
@@ -1247,7 +1245,6 @@
           const ctx = mapCv.getContext('2d');
           ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-          // 1. Deep radiant solar-corona observatory backdrop
           const bg = ctx.createRadialGradient(
             cx + smoothMX * 18, cy + smoothMY * 12, 18,
             cx, cy, W * 0.56
@@ -1260,7 +1257,6 @@
           ctx.fillStyle = bg;
           ctx.fillRect(0, 0, W, H);
 
-          // Subtle breathing equatorial lensing bloom
           const breath = 1 + Math.sin(mapT * 1.1) * 0.06;
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
@@ -1273,28 +1269,26 @@
           ctx.fillRect(0, 0, W, H);
           ctx.restore();
 
-          // 2. Precision astrolabe ellipses + degree scale + sweeping faint meridian arcs
-          [0.24, 0.48, 0.72, 0.94].forEach((f, idx) => {
+          [0.24, 0.48, 0.72, 0.92].forEach((f, idx) => {
             ctx.strokeStyle = idx === 2 ? 'rgba(255, 206, 114, 0.14)' : 'rgba(244, 190, 87, 0.055)';
             ctx.lineWidth = idx === 2 ? 1.1 : 0.85;
             ctx.beginPath();
             ctx.ellipse(cx, cy, W * 0.44 * f, H * 0.45 * f, 0, 0, Math.PI * 2);
             ctx.stroke();
           });
-          // Delicate equatorial meridian curves
           ctx.strokeStyle = 'rgba(244, 190, 87, 0.045)';
           ctx.lineWidth = 0.8;
           ctx.beginPath();
-          ctx.moveTo(cx - W * 0.44, cy);
-          ctx.lineTo(cx + W * 0.44, cy);
-          ctx.moveTo(cx, cy - H * 0.44);
-          ctx.lineTo(cx, cy + H * 0.44);
+          ctx.moveTo(cx - W * 0.42, cy);
+          ctx.lineTo(cx + W * 0.42, cy);
+          ctx.moveTo(cx, cy - H * 0.42);
+          ctx.lineTo(cx, cy + H * 0.42);
           ctx.stroke();
 
           for (let deg = 0; deg < 360; deg += 5) {
             const a = (deg * Math.PI) / 180;
-            const rx0 = W * 0.44 * 0.94, ry0 = H * 0.45 * 0.94;
-            const len = deg % 45 === 0 ? 11 : (deg % 15 === 0 ? 6 : 3);
+            const rx0 = W * 0.44 * 0.92, ry0 = H * 0.45 * 0.92;
+            const len = deg % 45 === 0 ? 10 : (deg % 15 === 0 ? 5.5 : 2.8);
             ctx.strokeStyle = deg % 45 === 0 ? 'rgba(255, 214, 128, 0.36)' : 'rgba(244, 190, 87, 0.11)';
             ctx.lineWidth = deg % 45 === 0 ? 1.2 : 0.7;
             ctx.beginPath();
@@ -1303,7 +1297,6 @@
             ctx.stroke();
           }
 
-          // 3. Three-layer parallax starfield
           stars.forEach(s => {
             const tw = s.a * (0.62 + 0.38 * Math.sin(mapT * 1.25 + s.ph));
             const px = s.x + smoothMX * 14 * s.depth;
@@ -1319,13 +1312,11 @@
           const focusId = expandedPillar || (hoverNode ? (hoverNode.tier === 2 ? hoverNode.parent : hoverNode.id) : null);
           const easeA = reduced ? 1 : 0.13;
 
-          // 4. ADDITIVE LIGHT-BLOOM PASS (Conduits, Hex Field, Pulses & Bloomed Sub-Pillars)
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
 
-          // Outer sacred hexagon orbital weave
           hexArcs.forEach(arc => {
-            const match = !focusId || focusId === 'scientist' || arc.a === focusId || arc.b === focusId;
+            const match = !focusId || arc.a === focusId || arc.b === focusId;
             const tgt = focusId ? (match ? 0.38 : 0.04) : 0.19;
             arc.curAlpha += (tgt - arc.curAlpha) * easeA;
             ctx.strokeStyle = `rgba(244, 178, 72, ${arc.curAlpha.toFixed(3)})`;
@@ -1336,14 +1327,12 @@
             ctx.stroke();
           });
 
-          // Primary molten-gold conduits (Core -> 6 Pillars)
           primaryEdges.forEach(ed => {
-            const match = !focusId || focusId === 'scientist' || ed.pillar === focusId;
+            const match = !focusId || ed.pillar === focusId;
             const tgt = focusId ? (match ? 0.98 : 0.09) : 0.72;
             ed.curAlpha += (tgt - ed.curAlpha) * easeA;
             const lw = match && focusId ? 2.9 : 2.1;
 
-            // Wide radiant bloom
             ctx.strokeStyle = `rgba(244, 176, 66, ${(ed.curAlpha * 0.22).toFixed(3)})`;
             ctx.lineWidth = lw * 5.2;
             ctx.beginPath();
@@ -1351,18 +1340,15 @@
             ctx.bezierCurveTo(ed.curve.p1.x, ed.curve.p1.y, ed.curve.p2.x, ed.curve.p2.y, ed.curve.p3.x, ed.curve.p3.y);
             ctx.stroke();
 
-            // Mid molten gold glow
             ctx.strokeStyle = `rgba(255, 206, 108, ${(ed.curAlpha * 0.48).toFixed(3)})`;
             ctx.lineWidth = lw * 2.1;
             ctx.stroke();
 
-            // Hot starlight filament core
             ctx.strokeStyle = `rgba(255, 244, 214, ${(ed.curAlpha * 0.92).toFixed(3)})`;
             ctx.lineWidth = lw * 0.65;
             ctx.stroke();
           });
 
-          // Luminous comet-tailed action potentials
           if (!reduced) {
             pulses.forEach(p => {
               p.u = (p.u + p.speed) % 1;
@@ -1385,7 +1371,6 @@
             });
           }
 
-          // Click-to-Bloom Sub-Pillars (ONLY appear after clicking a pillar)
           nodes.filter(n => n.tier === 2).forEach(n => {
             const parent = byId[n.parent] || CORE;
             const targetBloom = expandedPillar === n.parent ? 1 : 0;
@@ -1432,7 +1417,7 @@
           });
           ctx.restore();
 
-          // 5. Sub-Pillar Nodes & Crisp Labels (when bloomed)
+          // Sub-Pillar Nodes & Strictly Box-Clamped Labels
           nodes.filter(n => n.tier === 2 && n.bloom > 0.02).forEach(n => {
             const b = n.bloom;
             const isHov = hoverNode && hoverNode.id === n.id;
@@ -1457,25 +1442,33 @@
             ctx.fill();
 
             ctx.font = '500 12.5px "Fira Sans", system-ui, sans-serif';
+            const tw = ctx.measureText(n.label).width;
             const parentHub = byId[n.parent] || CORE;
-            const align = n.tx < parentHub.x ? 'right' : 'left';
+            let align = n.tx < parentHub.x ? 'right' : 'left';
+            let lx = n.x + (align === 'right' ? -(rad + 10) : (rad + 10));
+            // Strict mathematical clamping so NO label ever leaves [22, W - 22]
+            if (align === 'right' && lx - tw < 22) {
+              align = 'left';
+              lx = n.x + rad + 10;
+            } else if (align === 'left' && lx + tw > W - 22) {
+              align = 'right';
+              lx = n.x - rad - 10;
+            }
             ctx.textAlign = align;
             ctx.textBaseline = 'middle';
-            const lx = n.x + (align === 'right' ? -(rad + 10) : (rad + 10));
             ctx.fillStyle = `rgba(255, 248, 228, ${(b * 0.98).toFixed(3)})`;
-            ctx.fillText(n.label, lx, n.y);
+            ctx.fillText(n.label, lx, Math.max(24, Math.min(H - 22, n.y)));
           });
 
-          // 6. Six Sculptural Golden Pillar Hubs (ONE single clean name each)
+          // Six Sculptural Golden Pillar Hubs
           nodes.filter(n => n.tier === 1).forEach((n, idx) => {
             const isExp = expandedPillar === n.id;
             const isHov = hoverNode && hoverNode.id === n.id;
-            const match = !focusId || focusId === 'scientist' || n.id === focusId;
+            const match = !focusId || n.id === focusId;
             n.curAlpha += ((match ? 1 : 0.2) - n.curAlpha) * easeA;
             n.curScale += ((isExp ? 1.24 : (isHov ? 1.18 : 1)) - n.curScale) * easeA;
             const rad = n.r * n.curScale;
 
-            // Additive solar-gold halo
             ctx.save();
             ctx.globalCompositeOperation = 'lighter';
             const auraR = rad * (isExp ? 4.4 : 3.4);
@@ -1490,7 +1483,6 @@
             ctx.fill();
             ctx.restore();
 
-            // Rotating precision micro-ring around each hub
             ctx.save();
             ctx.translate(n.x, n.y);
             ctx.rotate(mapT * (idx % 2 === 0 ? 0.22 : -0.22) + idx);
@@ -1502,7 +1494,6 @@
             ctx.stroke();
             ctx.restore();
 
-            // Obsidian-glass orb + molten-gold ring + bright starlight nucleus
             ctx.fillStyle = '#0c0907';
             ctx.beginPath();
             ctx.arc(n.x, n.y, rad, 0, Math.PI * 2);
@@ -1522,7 +1513,6 @@
             ctx.arc(n.x, n.y, rad * 0.55, 0, Math.PI * 2);
             ctx.fill();
 
-            // ONE crisp serif name per pillar
             const ly = n.y > cy + 40 ? n.y - rad - 22 : n.y + rad + 26;
             ctx.font = '400 17.5px "LM Roman", "Crimson Pro", Georgia, serif';
             ctx.textAlign = 'center';
@@ -1533,12 +1523,11 @@
             ctx.fillText(n.label, n.x, ly);
           });
 
-          // 7. Center Observatory Medallion: The Scientist (Live About Portrait Cutout)
+          // Center Medallion: The Scientist
           const coreExp = expandedPillar === 'scientist';
           const coreHov = hoverNode && hoverNode.tier === 0;
           const cr = CORE.r * (coreExp || coreHov ? 1.05 : 1);
 
-          // Additive solar-corona ring behind portrait
           ctx.save();
           ctx.globalCompositeOperation = 'lighter';
           const coreAura = ctx.createRadialGradient(cx, cy, cr * 0.6, cx, cy, cr * 2.55);
@@ -1552,7 +1541,6 @@
           ctx.fill();
           ctx.restore();
 
-          // Triple counter-rotating golden astrolabe bezels
           ctx.save();
           ctx.translate(cx, cy);
           ctx.rotate(mapT * 0.14);
@@ -1580,7 +1568,6 @@
           ctx.stroke();
           ctx.restore();
 
-          // Warm amber-lit portrait medallion + live transparent About WebP cutout
           ctx.save();
           ctx.beginPath();
           ctx.arc(cx, cy, cr, 0, Math.PI * 2);
@@ -1607,7 +1594,6 @@
           ctx.arc(cx, cy, cr, 0, Math.PI * 2);
           ctx.stroke();
 
-          // ONE clean iconic serif title beneath portrait
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
           ctx.font = '400 18.5px "LM Roman", "Crimson Pro", Georgia, serif';
@@ -1620,6 +1606,7 @@
         }
         drawPillarMap();
       }
+
       function renderScientistView() {
         const host = q('[data-scientist-root]');
         if (!host) return;
@@ -1627,25 +1614,22 @@
         let savedNote = '';
         try { savedNote = localStorage.getItem(noteKey) || ''; } catch {}
         if (!savedNote) {
-          savedNote = '# Active Derivation & Calculation Checkpoints\n- Cosmology: Redshift-binned H0 covariance diagnostics + Stilling-Eversion Bianchi IX\n- Multiphysics: 32-Hi HBM4 CHT adjoint topology + 18 K Kapitza thermal jump\n- Verification: 5-gate Physical IPT invariance bounds for RLVR environments';
+          savedNote = '# Active Derivation & Calculation Notes\n- Cosmology: Redshift-binned H0 covariance diagnostics + Bianchi IX bounce dynamics\n- Multiphysics: 32-Hi HBM4 CHT adjoint topology + 18 K Kapitza thermal resistance\n- Scientific AI: 5-gate Physical IPT invariance bounds & split-conformal error certificates';
         }
         host.innerHTML = `
           <div class="st-panel" style="margin-bottom:18px">
-            <div style="display:grid;grid-template-columns:180px 1fr;gap:24px;align-items:center">
-              <div class="st-portrait-mat" style="max-width:180px">
+            <div class="st-sci-hero">
+              <div class="st-portrait-mat" style="max-width:168px">
                 <img src="assets/portrait-about.webp" alt="Swapnil Kumar Singh">
               </div>
               <div>
-                <span class="st-pillar-code">PRINCIPAL CORE · COMPUTATIONAL PHYSICS &amp; MULTIPHYSICS ENGINEERING</span>
+                <span class="st-pillar-code">PRINCIPAL CORE · PHYSICS &amp; MULTIPHYSICS</span>
                 <h3 class="st-soul-title" style="margin:6px 0 8px">Swapnil Kumar Singh</h3>
-                <p class="st-soul-lede">Computational physicist and mechanical engineer working across early-universe cosmology, multiphysics CFD and heat transfer, and conservation-law scientific AI. Every autonomous pillar in Periastra exists to protect deep mathematical calculation, first-principles research, and verifiable engineering.</p>
+                <p class="st-soul-lede">Computational physicist and mechanical engineer working across early-universe cosmology, continuum multiphysics, and conservation-law scientific AI.</p>
                 <div class="st-track-links" style="margin-top:12px">
-                  <a href="cosmology.html" target="_blank" rel="noopener">Cosmology ↗</a>
-                  <a href="engineering.html" target="_blank" rel="noopener">Engineering ↗</a>
-                  <a href="quantum-worlds.html" target="_blank" rel="noopener">Quantum Worlds ↗</a>
-                  <a href="research-notes.html" target="_blank" rel="noopener">Daily Research Notes ↗</a>
-                  <a href="publications.html" target="_blank" rel="noopener">Publications ↗</a>
-                  <a href="workbench.html" target="_blank" rel="noopener">41+ Solver Workbench ↗</a>
+                  <button type="button" class="st-sm-btn" data-sci-jump="webip">Invention &amp; R&amp;D →</button>
+                  <button type="button" class="st-sm-btn" data-sci-jump="finance">Capital →</button>
+                  <button type="button" class="st-sm-btn" data-sci-jump="map">Autonomy →</button>
                 </div>
               </div>
             </div>
@@ -1654,60 +1638,45 @@
           <div class="st-editorial-grid-2" style="margin-bottom:18px">
             <div class="st-track-card">
               <div>
-                <span class="st-pillar-code">TRACK A · FUNDAMENTAL PHYSICS</span>
-                <h4 style="margin-top:6px">Early-Universe Cosmology &amp; Gravitation</h4>
-                <p style="margin-top:6px">String/supergravity inflation, non-singular bounce &amp; PBH/SIGW spectra, redshift-running H₀ Bayesian inference, FRB lensing, and quantum-deformed phase-space gravity.</p>
-              </div>
-              <div class="st-track-links">
-                <a href="cosmology.html" target="_blank" rel="noopener">Open Cosmology Hub ↗</a>
-                <a href="https://inspirehep.net/authors/2052015" target="_blank" rel="noopener">INSPIRE-HEP ↗</a>
+                <span class="st-pillar-code">01 · COSMOLOGY &amp; GRAVITATION</span>
+                <h4 style="margin-top:6px">Early-Universe &amp; Relativistic Astrophysics</h4>
+                <p style="margin-top:6px">String and supergravity inflation, non-singular bounce &amp; PBH/SIGW spectra, redshift-running H₀ Bayesian inference, FRB lensing, and quantum-deformed phase-space gravity.</p>
               </div>
             </div>
             <div class="st-track-card">
               <div>
-                <span class="st-pillar-code">TRACK B · MULTIPHYSICS ENGINEERING</span>
+                <span class="st-pillar-code">02 · MULTIPHYSICS ENGINEERING</span>
                 <h4 style="margin-top:6px">CFD, Liquid Cooling, Cryogenics &amp; Aeroacoustics</h4>
                 <p style="margin-top:6px">Conjugate heat transfer twins, 18 K cryogenic TPMS manifolds, 32-Hi HBM4 thermal co-design, bio-inspired aeroacoustics, ammonia-hydrogen combustion, and FEM topology.</p>
               </div>
-              <div class="st-track-links">
-                <a href="engineering.html" target="_blank" rel="noopener">Open Engineering Hub ↗</a>
-                <a href="gpu-datacenter-physics.html" target="_blank" rel="noopener">DiffCool-3D ↗</a>
+            </div>
+            <div class="st-track-card">
+              <div>
+                <span class="st-pillar-code">03 · SCIENTIFIC AI</span>
+                <h4 style="margin-top:6px">Conservation-Law Operators &amp; Verifiers</h4>
+                <p style="margin-top:6px">Hard finite-volume projection (Π_FVM), divergence-free MAC curl projectors, split-conformal OOD certificates, and anti-gaming 5-gate physics verifiers.</p>
               </div>
             </div>
             <div class="st-track-card">
               <div>
-                <span class="st-pillar-code">TRACK C · CERTIFIED SCIENTIFIC AI</span>
-                <h4 style="margin-top:6px">Conservation-Law Neural Operators &amp; RLVR</h4>
-                <p style="margin-top:6px">Hard finite-volume projection (Π_FVM), divergence-free MAC curl projectors, split-conformal OOD error certificates, and anti-gaming 5-gate physics RLVR verifiers.</p>
-              </div>
-              <div class="st-track-links">
-                <a href="pnn.html" target="_blank" rel="noopener">Periastra PNN ↗</a>
-                <a href="rlvr.html" target="_blank" rel="noopener">Periastra RLVR ↗</a>
-                <a href="lawbench.html" target="_blank" rel="noopener">LawBench ↗</a>
-              </div>
-            </div>
-            <div class="st-track-card">
-              <div>
-                <span class="st-pillar-code">TRACK D · MATHEMATICAL CALCULATION</span>
-                <h4 style="margin-top:6px">Variational Derivations &amp; First-Principles Synthesis</h4>
-                <p style="margin-top:6px">Nonlinear PDE stability bounds, variational field equations, symmetry analysis, and graduate cosmology research in Florence — insulated from operational noise by autonomous cloud execution.</p>
-              </div>
-              <div class="st-track-links">
-                <button type="button" class="st-sm-btn" data-sci-jump-fin>Open Treasury →</button>
+                <span class="st-pillar-code">04 · DERIVATIONS</span>
+                <h4 style="margin-top:6px">Variational Mechanics &amp; Synthesis</h4>
+                <p style="margin-top:6px">Nonlinear PDE stability bounds, variational field equations, symmetry reductions, and first-principles analytical derivations.</p>
               </div>
             </div>
           </div>
 
           <section class="st-panel">
             <div class="st-panel-head">
-              <h3 class="st-panel-title">Private Derivation &amp; Brainstorming Scratchpad</h3>
-              <span class="st-panel-meta" data-sci-saved>Saved locally in this browser</span>
+              <h3 class="st-panel-title">Private Derivation Scratchpad</h3>
+              <span class="st-panel-meta" data-sci-saved>Stored locally</span>
             </div>
             <textarea class="st-notebook-area" data-sci-notebook>${esc(savedNote)}</textarea>
           </section>
         `;
-        const jumpFin = host.querySelector('[data-sci-jump-fin]');
-        if (jumpFin) jumpFin.onclick = () => switchTab('finance');
+        host.querySelectorAll('[data-sci-jump]').forEach(btn => {
+          btn.onclick = () => switchTab(btn.dataset.sciJump);
+        });
         const nb = host.querySelector('[data-sci-notebook]');
         if (nb) {
           nb.addEventListener('input', () => {
@@ -1724,28 +1693,25 @@
         const host = q('[data-webip-root]');
         if (!host) return;
         const products = [
-          ['Periastra CoolOps', 'coolops.html', 'Liquid-Cooling Twin & STEP CAD', '0 overheat hrs across 259 simulated facilities · 0.02% energy balance · 0/600 fuzz 5xx'],
-          ['Periastra PNN', 'pnn.html', 'Certified Hybrid Physics Neural Nets', '7.60×10⁻¹⁵ 1st-law closure · 0/200 unsafe false clears vs 43/200 Soft-PINN'],
-          ['Periastra RLVR', 'rlvr.html', 'Anti-Gaming Physics Verifiers', '9 parametric physics envs · 0/190 red-team bypasses vs 60% naive grader'],
-          ['Periastra Guard & LawBench', 'lawbench.html', 'Conservation-Law Runtime', '646 C++ FVM cases · 2.7×10⁻¹⁷ MAC divergence · −28.5% cryo OOD RMSE']
+          ['Liquid-Cooling Twin & STEP CAD', 'Thermal Infrastructure', '0 overheat hrs across 259 simulated facilities · 0.02% energy balance · 0/600 fuzz 5xx'],
+          ['Certified Hybrid Physics Neural Nets', 'Neural Surrogates', '7.60×10⁻¹⁵ 1st-law closure · 0/200 unsafe false clears vs 43/200 Soft-PINN'],
+          ['Anti-Gaming Physics Verifiers', 'RLVR Suite', '9 parametric physics envs · 0/190 red-team bypasses vs 60% naive grader'],
+          ['Conservation-Law Runtime', 'Verification Engine', '646 C++ FVM cases · 2.7×10⁻¹⁷ MAC divergence · −28.5% cryo OOD RMSE']
         ];
         const ipRows = [
-          ['5-Gate Physical IPT RLVR Grader', 'Scientific AI / RLVR', 'Live Kernel + PyPI-ready', 'Patent / Commercial License Track'],
-          ['Differentiable Π_FVM & MAC Curl Projector', 'Certified Neural Surrogates', 'Verified float64 (10⁻¹⁷)', 'Open Core + Enterprise Guard'],
-          ['32-Hi HBM4 Adjoint CHT & Cryo-TPMS Manifold', 'Thermal & Cooling Hardware', 'Watertight STEP + FVM', 'Hardware Validation Stage 1'],
-          ['Daily arXiv Float64 Verification Ledger', 'Public Technical Authority', 'Live 07:17 CET Automated', 'SVG + BibTeX + ScholarlyArticle']
+          ['5-Gate Physical IPT Grader', 'Scientific AI', 'Float64 Verified', 'Commercial License / Patent Track'],
+          ['Differentiable Π_FVM & MAC Curl Projector', 'Certified Surrogates', 'Float64 (10⁻¹⁷)', 'Core Runtime IP'],
+          ['32-Hi HBM4 Adjoint CHT & Cryo-TPMS Manifold', 'Thermal Hardware', 'Watertight STEP + FVM', 'Hardware Validation Stage 1'],
+          ['Daily Float64 Preprint Verification Ledger', 'Automated Research', '07:17 CET Automated', 'Signed SHA-256 Telemetry']
         ];
         host.innerHTML = `
           <div class="st-editorial-grid-2" style="margin-bottom:18px">
-            ${products.map(([name, href, sub, spec]) => `
+            ${products.map(([name, sub, spec]) => `
               <div class="st-track-card">
                 <div>
                   <span class="st-pillar-code">${esc(sub)}</span>
                   <h4 style="margin-top:6px">${esc(name)}</h4>
                   <p style="margin-top:6px">${esc(spec)}</p>
-                </div>
-                <div class="st-track-links">
-                  <a href="${href}" target="_blank" rel="noopener">Open Live Product Page ↗</a>
                 </div>
               </div>
             `).join('')}
@@ -1753,33 +1719,30 @@
 
           <section class="st-panel" style="margin-bottom:18px">
             <div class="st-panel-head">
-              <h3 class="st-panel-title">Autonomous Website &amp; R&amp;D Pipelines (thecosmologicalphysicist)</h3>
-              <span class="st-panel-meta">7 Permanent Blocking CI Shields Active</span>
+              <h3 class="st-panel-title">Autonomous R&amp;D Cadence</h3>
+              <span class="st-panel-meta">7 Blocking Quality Shields · 41+ Float64 Solvers</span>
             </div>
             <div class="st-editorial-grid-3">
               <div class="st-track-card">
-                <div><span class="st-pillar-code">07:17 CET DAILY</span><h4 style="margin-top:5px">Daily Research &amp; Telemetry</h4><p style="margin-top:5px">Fetches fresh arXiv physics papers, runs 4 float64 engines, renders obsidian/gold SVG + BibTeX + JSON-LD, updates RLVR leaderboard, and alerts Telegram.</p></div>
-                <div class="st-track-links"><a href="research-notes.html" target="_blank" rel="noopener">View Research Notes ↗</a></div>
+                <div><span class="st-pillar-code">07:17 CET DAILY</span><h4 style="margin-top:5px">Preprint Verification</h4><p style="margin-top:5px">Selects fresh physics preprints, executes all 4 float64 engines, renders signed verification telemetry, and updates benchmark logs.</p></div>
               </div>
               <div class="st-track-card">
-                <div><span class="st-pillar-code">16:23 CET DAILY</span><h4 style="margin-top:5px">Autonomous Site R&amp;D Engineer</h4><p style="margin-top:5px">Ships backlog workbench tools &amp; physics upgrades, runs Playwright visual checks + 7 blocking quality gates, commits and deploys to swapnilsingh.co.in.</p></div>
-                <div class="st-track-links"><a href="workbench.html" target="_blank" rel="noopener">Open 41+ Solver Workbench ↗</a></div>
+                <div><span class="st-pillar-code">16:23 CET DAILY</span><h4 style="margin-top:5px">Autonomous R&amp;D Engineer</h4><p style="margin-top:5px">Builds and verifies backlog solvers and physics modules under browser visual checks and 7 blocking quality gates.</p></div>
               </div>
               <div class="st-track-card">
-                <div><span class="st-pillar-code">SUN 06:29 CET</span><h4 style="margin-top:5px">Weekly Scholar &amp; Citation Sync</h4><p style="margin-top:5px">Synchronizes INSPIRE-HEP &amp; arXiv publication records, citation telemetry, and sitemap indexes cleanly across all 105 published HTML pages.</p></div>
-                <div class="st-track-links"><a href="publications.html" target="_blank" rel="noopener">Publications ↗</a></div>
+                <div><span class="st-pillar-code">SUN 06:29 CET</span><h4 style="margin-top:5px">Weekly Index Sync</h4><p style="margin-top:5px">Synchronizes publication records, citation counts, and structural integrity across all 105 built pages.</p></div>
               </div>
             </div>
           </section>
 
           <section class="st-panel">
             <div class="st-panel-head">
-              <h3 class="st-panel-title">Engineering R&amp;D &amp; Patent / IP Portfolio Tracker</h3>
+              <h3 class="st-panel-title">R&amp;D &amp; Intellectual Property Ledger</h3>
               <span class="st-panel-meta">4 Core Technical Assets</span>
             </div>
             <div class="st-opp-table-wrap">
               <table class="st-table">
-                <thead><tr><th>Technical Asset / Invention</th><th>Domain</th><th>Verification State</th><th>IP / Commercial Track</th></tr></thead>
+                <thead><tr><th>Technical Asset</th><th>Domain</th><th>Verification</th><th>Commercial / IP Track</th></tr></thead>
                 <tbody>
                   ${ipRows.map(([a, d, v, t]) => `<tr><td><strong>${esc(a)}</strong></td><td>${esc(d)}</td><td class="st-mono">${esc(v)}</td><td>${esc(t)}</td></tr>`).join('')}
                 </tbody>
@@ -1796,41 +1759,39 @@
         host.innerHTML = `
           <div class="st-editorial-grid-3" style="margin-bottom:18px">
             <div class="st-track-card">
-              <div><span class="st-pillar-code">CHANNEL 01 · TECHNICAL PROOF</span><h4 style="margin-top:5px">swapnilsingh.co.in &amp; arXiv Notes</h4><p style="margin-top:5px">Track-matched arXiv verification strips live on RLVR, CoolOps, and LawBench with ScholarlyArticle JSON-LD and 1-click BibTeX.</p></div>
-              <div class="st-track-links"><a href="research-notes.html" target="_blank" rel="noopener">Open Archive ↗</a></div>
+              <div><span class="st-pillar-code">CHANNEL 01 · MONOGRAPHS</span><h4 style="margin-top:5px">Verification Notes &amp; Proofs</h4><p style="margin-top:5px">Automated float64 verification telemetry with reproducible receipts and structured citation metadata.</p></div>
             </div>
             <div class="st-track-card">
-              <div><span class="st-pillar-code">CHANNEL 02 · SCIENTIFIC SOCIAL</span><h4 style="margin-top:5px">LinkedIn / X / Substack Queue</h4><p style="margin-top:5px">Technical posts drafted automatically from real float64 verification receipts — zero hype, peer-reviewed tone, 1-click copy.</p></div>
-              <div class="st-track-links"><button type="button" class="st-sm-btn" data-mkt-open-brief>Open Full Review Studio →</button></div>
+              <div><span class="st-pillar-code">CHANNEL 02 · DISPATCHES</span><h4 style="margin-top:5px">Technical Brief Queue</h4><p style="margin-top:5px">Concise engineering dispatches generated directly from real solver runs — zero hype, peer-reviewed tone.</p></div>
+              <div class="st-track-links"><button type="button" class="st-sm-btn" data-mkt-open-brief>Open Origination Studio →</button></div>
             </div>
             <div class="st-track-card">
-              <div><span class="st-pillar-code">CHANNEL 03 · PRESS &amp; CITATIONS</span><h4 style="margin-top:5px">Newsroom &amp; Academic Indexes</h4><p style="margin-top:5px">Automated releases, INSPIRE-HEP / ORCID authority, and GitHub open-kernel proofs targeting deep-tech CTOs and lab leads.</p></div>
-              <div class="st-track-links"><a href="news.html" target="_blank" rel="noopener">Newsroom ↗</a><a href="impact.html" target="_blank" rel="noopener">Impact ↗</a></div>
+              <div><span class="st-pillar-code">CHANNEL 03 · PRESS &amp; CITATIONS</span><h4 style="margin-top:5px">Research Indexing &amp; Releases</h4><p style="margin-top:5px">Weekly bibliographic telemetry and technical release notes compounding long-term scientific authority.</p></div>
             </div>
           </div>
 
           <section class="st-panel">
             <div class="st-panel-head">
-              <h3 class="st-panel-title">Autonomous Brand &amp; Research Dispatch Queue</h3>
-              <span class="st-panel-meta">${brandItems.length} draft(s) ready to copy or publish</span>
+              <h3 class="st-panel-title">Staged Dispatches</h3>
+              <span class="st-panel-meta">${brandItems.length} staged</span>
             </div>
             ${brandItems.length ? `
               <div class="st-editorial-grid-2">
                 ${brandItems.map((item, idx) => `
                   <div class="st-track-card">
                     <div>
-                      <span class="st-pillar-code">DISPATCH #${idx + 1} · ${esc(item.meta || 'Authority Post')}</span>
+                      <span class="st-pillar-code">DISPATCH #${idx + 1} · ${esc(item.meta || 'Technical Brief')}</span>
                       <h4 style="margin-top:6px">${esc(item.title)}</h4>
                       <pre style="margin:10px 0 0;padding:10px;background:#08090b;border:1px solid rgba(245,242,236,0.08);border-radius:3px;font-family:var(--st-mono);font-size:0.72rem;white-space:pre-wrap;color:#b3aea4;max-height:190px;overflow:auto">${esc(extractPostCopy(item.body || ''))}</pre>
                     </div>
                     <div class="st-track-links">
-                      <button type="button" class="st-sm-btn is-primary" data-mkt-copy="${idx}">Copy Post Text</button>
+                      <button type="button" class="st-sm-btn is-primary" data-mkt-copy="${idx}">Copy Text</button>
                       <button type="button" class="st-sm-btn" data-mkt-edit="${idx}">Inspect in Studio →</button>
                     </div>
                   </div>
                 `).join('')}
               </div>
-            ` : '<p class="st-pillar-desc" style="padding:12px 0">No pending brand drafts in the current snapshot. Run the 6 Real Agents or wait for the next automated cycle to generate fresh verification dispatches.</p>'}
+            ` : '<p class="st-pillar-desc" style="padding:12px 0">Queue clear.</p>'}
           </section>
         `;
         const openStudio = host.querySelector('[data-mkt-open-brief]');
@@ -1846,19 +1807,6 @@
           btn.onclick = () => { briefKindFilter = 'brand_queue'; switchTab('brief'); };
         });
       }
-
-      root.querySelectorAll('[data-tab]').forEach(btn => {
-        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-      });
-      q('[data-jump-brief]').onclick = () => switchTab('brief');
-      if (onLock && q('[data-st-lock]')) {
-        q('[data-st-lock]').onclick = () => {
-          if (rafId) cancelAnimationFrame(rafId);
-          if (pillarMapRafId) cancelAnimationFrame(pillarMapRafId);
-          onLock();
-        };
-      }
-
       // Inputs + Dock
       q('[data-st-inputs]').innerHTML = STATE.connections.map(c => `
         <div class="st-input-tile" title="${esc(c.detail)}">
