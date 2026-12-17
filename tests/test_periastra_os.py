@@ -1480,6 +1480,28 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
             self.assertIn("scientist_planner", r2["state"])
             self.assertIn("pillar_bots", r2["state"])
 
+    def test_exact_cron_dispatcher_and_workflow_lf_hygiene(self):
+        import re
+        import trigger_cloud_automations
+
+        worker_js = (ROOT / "tools" / "periastra_cron_worker.js").read_text(encoding="utf-8")
+        wrangler_toml = (ROOT / "tools" / "periastra_cron_wrangler.toml").read_text(encoding="utf-8")
+        toml_crons = re.findall(r'"([^"\n]+)"', wrangler_toml.split("[triggers]", 1)[1])
+        self.assertEqual(len(toml_crons), 6)
+        for expr in toml_crons:
+            self.assertIn(f"'{expr}'", worker_js, f"Cron {expr} missing from CRON_ROUTES in periastra_cron_worker.js")
+
+        # All scheduled GitHub workflows must be pure Unix LF with zero UTF-8 BOM
+        for wf in ("daily-research-and-products.yml", "daily-site-rd-upgrade.yml", "weekly-sync.yml"):
+            raw = (ROOT / ".github" / "workflows" / wf).read_bytes()
+            self.assertFalse(raw.startswith(b"\xef\xbb\xbf"), f"BOM found in {wf}")
+            self.assertNotIn(b"\r\n", raw, f"CRLF found in {wf}")
+
+        # Watchdog CLI pipeline definitions cover all 4 pipelines cleanly
+        self.assertEqual(set(trigger_cloud_automations.PIPELINES.keys()), {"research", "rd", "cloud", "weekly"})
+        res_no_tok = trigger_cloud_automations.dispatch_pipeline("cloud", "")
+        self.assertFalse(res_no_tok["ok"])
+
 
 if __name__ == "__main__":
     unittest.main()

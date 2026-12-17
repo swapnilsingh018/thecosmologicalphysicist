@@ -124,7 +124,15 @@ jobs:
           st = os.environ.get("JOB_STATUS", "unknown").upper()
           run_url = os.environ.get("RUN_URL", "")
           p = pathlib.Path("/tmp/daily_research_summary.json")
-          d = json.loads(p.read_text("utf-8")) if p.exists() else {}
+          d = {}
+          if p.exists():
+              raw = p.read_text("utf-8", errors="replace")
+              idx = raw.find("{")
+              if idx >= 0:
+                  try:
+                      d = json.loads(raw[idx:])
+                  except Exception:
+                      d = {}
           nd = d.get("new_dispatch") or {}
           title = html.escape(str(nd.get("title") or "Telemetry refresh"))
           arxiv = html.escape(str(nd.get("arxiv_id") or ""))

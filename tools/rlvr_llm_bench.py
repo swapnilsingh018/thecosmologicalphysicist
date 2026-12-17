@@ -110,7 +110,7 @@ def run_rlvr_llm_benchmark(
             rows = []
             used_prov = prov
             used_model = prov
-            print(f"[rlvr-bench] Starting provider={prov} across {len(selected_envs)} environments (L{difficulty}, seeds={seeds})...", flush=True)
+            print(f"[rlvr-bench] Starting provider={prov} across {len(selected_envs)} environments (L{difficulty}, seeds={seeds})...", file=sys.stderr, flush=True)
             for idx_e, eid in enumerate(selected_envs, start=1):
                 env = periastra_rlvr.get_env(eid)
                 for s_idx in range(max(1, seeds)):
@@ -137,6 +137,7 @@ def run_rlvr_llm_benchmark(
                         g = {"strict_score": 0.0, "loose_score": 0.0, "strict_pass": False, "naive_pass": False, "reward_hack_gap": False, "verdict": f"ERR:{type(exc).__name__}"}
                     print(
                         f"  [{idx_e}/{len(selected_envs)}] {prov} | {eid}: strict={g['strict_score']} naive={g['loose_score']} verdict={g['verdict']} ({time.perf_counter()-t_e:.1f}s)",
+                        file=sys.stderr,
                         flush=True,
                     )
                     rows.append({"env_id": eid, "seed": task.seed, **g})
