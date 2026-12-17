@@ -1,0 +1,47 @@
+name: Deploy Exact-Second Cloudflare Cron Worker
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "tools/periastra_cron_worker.js"
+      - "tools/periastra_cron_wrangler.toml"
+      - ".github/workflows/deploy-cron-worker.yml"
+
+jobs:
+  deploy-worker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v5
+        with:
+          node-version: "22"
+
+      - name: Deploy Cloudflare Worker & Sync Secrets (Zero Local npx Required)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          GH_DISPATCH_PAT: ${{ secrets.GH_DISPATCH_PAT }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "CLOUDFLARE_API_TOKEN secret not set yet — skipping Cloudflare deploy cleanly."
+            exit 0
+          fi
+          cd tools
+          npx --yes wrangler@latest deploy -c periastra_cron_wrangler.toml
+          if [ -n "$GH_DISPATCH_PAT" ]; then
+            printf '%s' "$GH_DISPATCH_PAT" | npx --yes wrangler@latest secret put GH_DISPATCH_PAT -c periastra_cron_wrangler.toml
+          fi
+          if [ -n "$TELEGRAM_BOT_TOKEN" ]; then
+            printf '%s' "$TELEGRAM_BOT_TOKEN" | npx --yes wrangler@latest secret put TELEGRAM_BOT_TOKEN -c periastra_cron_wrangler.toml
+          fi
+          if [ -n "$TELEGRAM_CHAT_ID" ]; then
+            printf '%s' "$TELEGRAM_CHAT_ID" | npx --yes wrangler@latest secret put TELEGRAM_CHAT_ID -c periastra_cron_wrangler.toml
+          fi
