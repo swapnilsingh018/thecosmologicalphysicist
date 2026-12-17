@@ -45,10 +45,20 @@ jobs:
             exit 0
           fi
           cd tools
-          npx --yes wrangler@latest deploy -c periastra_cron_wrangler.toml
+          DEPLOY_OUT="$(npx --yes wrangler@latest deploy -c periastra_cron_wrangler.toml 2>&1)"
+          echo "$DEPLOY_OUT"
+          WORKER_URL="$(printf '%s\n' "$DEPLOY_OUT" | grep -Eo 'https://[a-zA-Z0-9._-]+\.workers\.dev' | head -n 1 || true)"
           for sec_name in GH_DISPATCH_PAT TELEGRAM_BOT_TOKEN TELEGRAM_BOT_SCIENTIST TELEGRAM_BOT_TREASURY TELEGRAM_BOT_LABORATORY TELEGRAM_BOT_MANDATES TELEGRAM_BOT_COMMUNICATIONS TELEGRAM_BOT_CLIENT_DESK TELEGRAM_BOT_OPERATIONS TELEGRAM_CHAT_ID TG_WEBHOOK_SECRET OS_SYNC_TOKEN CRON_TRIGGER_SECRET; do
             sec_val="${!sec_name}"
             if [ -n "$sec_val" ]; then
               printf '%s' "$sec_val" | npx --yes wrangler@latest secret put "$sec_name" -c periastra_cron_wrangler.toml
             fi
           done
+          if [ -n "$WORKER_URL" ] && [ -n "$CRON_TRIGGER_SECRET" ] && [ -n "$TG_WEBHOOK_SECRET" ]; then
+            echo "Registering instant Telegram webhooks on ${WORKER_URL}..."
+            curl -fsS -X POST "${WORKER_URL}/admin/register-webhook" -H "Authorization: Bearer ${CRON_TRIGGER_SECRET}"
+            echo ""
+            echo "### Periastra Cloud Gateway Deployed" >> "$GITHUB_STEP_SUMMARY"
+            echo "- **Worker URL:** \`${WORKER_URL}\`" >> "$GITHUB_STEP_SUMMARY"
+            echo "- **Telegram Webhooks:** Registered automatically (\`/tg/scientist\` + any configured pillar bots)" >> "$GITHUB_STEP_SUMMARY"
+          fi
