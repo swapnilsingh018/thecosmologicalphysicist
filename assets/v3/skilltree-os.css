@@ -3119,7 +3119,7 @@
   display: grid;
   grid-template-columns: minmax(0, 1.28fr) minmax(340px, 1fr);
   gap: 18px;
-  align-items: stretch;
+  align-items: start;
 }
 .st-eph-surface {
   display: flex;
@@ -3134,7 +3134,140 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 14px;
-  padding: 18px 22px 10px;
+  flex-wrap: wrap;
+  padding: 18px 22px 12px;
+}
+.st-van-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+.st-van-select {
+  height: 29px;
+  padding: 0 9px;
+  border-radius: 6px;
+  border: 1px solid rgba(245, 242, 236, 0.12);
+  background: #0d0e12;
+  color: #ded8cc;
+  font-family: var(--st-mono);
+  font-size: 0.67rem;
+  color-scheme: dark;
+  cursor: pointer;
+}
+.st-van-select:focus {
+  outline: none;
+  border-color: rgba(235, 181, 104, 0.5);
+}
+.st-van-meta-band {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 22px 12px;
+  border-top: 1px solid rgba(245, 242, 236, 0.055);
+  background: rgba(255, 255, 255, 0.012);
+}
+.st-van-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+.st-van-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.st-van-metric span {
+  font-family: var(--st-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: #77726a;
+}
+.st-van-metric strong {
+  font-family: var(--st-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: #f3ede2;
+}
+.st-van-eq {
+  padding-top: 7px;
+  border-top: 1px solid rgba(245, 242, 236, 0.05);
+  font-family: var(--st-mono);
+  font-size: 0.7rem;
+  color: #9dc8e2;
+  letter-spacing: 0.01em;
+  overflow-x: auto;
+  white-space: nowrap;
+}
+.st-van-points {
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(245, 242, 236, 0.065);
+}
+.st-van-points-h {
+  margin-bottom: 8px;
+  font-family: var(--st-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: #878177;
+}
+.st-van-points ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.st-van-points li {
+  position: relative;
+  padding-left: 14px;
+  font-family: var(--st-sans);
+  font-size: 0.82rem;
+  line-height: 1.55;
+  color: #c9c2b5;
+}
+.st-van-points li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 8px;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #ebb568;
+  opacity: 0.85;
+}
+.st-van-players {
+  margin-top: 14px;
+  padding-top: 11px;
+  border-top: 1px solid rgba(245, 242, 236, 0.06);
+  font-family: var(--st-mono);
+  font-size: 0.67rem;
+  color: #9e988d;
+  line-height: 1.5;
+}
+.st-van-players span {
+  display: block;
+  margin-bottom: 3px;
+  font-size: 0.58rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #746f67;
+}
+.st-van-item-main {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.st-van-item-note {
+  font-family: var(--st-sans);
+  font-size: 0.74rem;
+  line-height: 1.45;
+  color: #8a847a;
 }
 .st-van-kicker {
   font-family: var(--st-mono);
@@ -3274,6 +3407,9 @@
 /* Right Desk List + Integrated Composer */
 .st-eph-desk {
   justify-content: space-between;
+  position: sticky;
+  top: 20px;
+  min-height: 300px;
 }
 .st-desk-body {
   flex: 1;
