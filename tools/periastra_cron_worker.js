@@ -81,19 +81,19 @@ export const CRON_ROUTES = {
     ref: 'main',
     inputs: {}
   },
-  '58 18 * * *': {
-    label: '01 · Aurum Daily 20:00 CET Evening Treasury Pulse',
-    repo: CLOUD_REPO,
-    workflow: 'aurum-treasury-bot.yml',
-    ref: 'main',
-    inputs: { mode: 'daily' }
-  },
-  '58 17 * * 0': {
-    label: '01 · Aurum Sunday 19:00 CET Weekly CFO Cash Statement',
+  '58 17 * * 6': {
+    label: '01 · Aurum Saturday 19:00 CET Weekly CFO & Economist Statement',
     repo: CLOUD_REPO,
     workflow: 'aurum-treasury-bot.yml',
     ref: 'main',
     inputs: { mode: 'weekly' }
+  },
+  '58 6 1 * *': {
+    label: '01 · Aurum 1st-of-Month 08:00 CET Monthly Close & Annual Budget Rollup',
+    repo: CLOUD_REPO,
+    workflow: 'aurum-treasury-bot.yml',
+    ref: 'main',
+    inputs: { mode: 'monthly' }
   }
 };
 
@@ -649,14 +649,14 @@ const WORKFLOW_ALIASES = {
   vanguard: '58 17 * * *',
   wave3: '13 18 * * *',
   citations: '29 5 * * 0',
-  aurum_daily: '58 18 * * *',
-  aurum_weekly: '58 17 * * 0'
+  aurum_weekly: '58 17 * * 6',
+  aurum_monthly: '58 6 1 * *'
 };
 
 const FINANCE_KEYBOARD = {
   inline_keyboard: [
     [
-      { text: 'Weekly & Monthly Summary', callback_data: 'fin:cash' },
+      { text: 'Weekly / Monthly / Annual', callback_data: 'fin:cash' },
       { text: 'Undo Last', callback_data: 'fin:undo' }
     ]
   ]
@@ -666,11 +666,13 @@ function computeFinanceSummary(ledger, todayIso) {
   const entries = Array.isArray(ledger.entries) ? ledger.entries : [];
   const sevenAgo = addDaysIso(todayIso, -6);
   const monthPrefix = todayIso.slice(0, 7);
+  const yearPrefix = todayIso.slice(0, 4);
   const dtNow = new Date(`${todayIso}T12:00:00Z`);
   const dow = (dtNow.getUTCDay() + 6) % 7; // 0=Mon..6=Sun
   const weekStart = addDaysIso(todayIso, -dow);
   const dayOfMonth = Math.max(1, dtNow.getUTCDate());
   const daysInMonth = new Date(Date.UTC(dtNow.getUTCFullYear(), dtNow.getUTCMonth() + 1, 0)).getUTCDate();
+  const monthsRemaining = Math.max(1, 12 - (dtNow.getUTCMonth() + 1) + 1);
 
   const sumIn = fn => entries.filter(e => e.kind !== 'expense' && fn(e)).reduce((a, e) => a + Number(e.amount_usd || 0), 0);
   const sumOut = fn => entries.filter(e => e.kind === 'expense' && fn(e)).reduce((a, e) => a + Number(e.amount_usd || 0), 0);
@@ -682,6 +684,8 @@ function computeFinanceSummary(ledger, todayIso) {
   const rolling7dIn = sumIn(e => String(e.date || '') >= sevenAgo);
   const monthIn = sumIn(e => String(e.date || '').startsWith(monthPrefix));
   const monthOut = sumOut(e => String(e.date || '').startsWith(monthPrefix));
+  const ytdIn = sumIn(e => String(e.date || '').startsWith(yearPrefix));
+  const ytdOut = sumOut(e => String(e.date || '').startsWith(yearPrefix));
   const totalIn = sumIn(() => true);
   const totalOut = sumOut(() => true);
 
@@ -690,11 +694,14 @@ function computeFinanceSummary(ledger, todayIso) {
   const weeklyPace = Math.max(observedWeeklyPace, customPace);
   const monthProj = Math.max(Math.round(monthIn), Math.round((monthIn / dayOfMonth) * daysInMonth), Math.round(weeklyPace * 4.33));
   const qtrProj = Math.round(weeklyPace * 13);
-  const yr1ProjUsd = Math.round(weeklyPace * 52);
-  const taxVaultEur = Math.round(totalIn * 0.92 * 0.22);
+  const yr1ProjUsd = Math.max(Math.round(ytdIn), Math.round(weeklyPace * 52));
+  const marginPct = ytdIn > 0 ? Math.round(((ytdIn - ytdOut) / ytdIn) * 1000) / 10 : 100;
+  const confirmedEur = Math.round(totalIn * 0.92);
+  const taxVaultEur = Math.round(confirmedEur * 0.22);
+  const safeMonthlyEur = Math.round(Math.max(0, 85000 - confirmedEur) / monthsRemaining);
   return {
-    todayIn, todayOut, weekIn, weekOut, rolling7dIn, monthIn, monthOut,
-    totalIn, totalOut, weeklyPace, monthProj, qtrProj, yr1ProjUsd, taxVaultEur, count: entries.length
+    todayIn, todayOut, weekIn, weekOut, rolling7dIn, monthIn, monthOut, ytdIn, ytdOut,
+    totalIn, totalOut, weeklyPace, monthProj, qtrProj, yr1ProjUsd, marginPct, taxVaultEur, safeMonthlyEur, count: entries.length
   };
 }
 
@@ -818,12 +825,11 @@ export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = 
       mutated: false,
       action: 'cash_pulse',
       replyHtml:
-        `<b>01 · Aurum — Live Treasury (${todayIso})</b>\n` +
-        `• <b>Today:</b> <code>+$${s.todayIn.toLocaleString()}</code> in · <code>-$${s.todayOut.toLocaleString()}</code> out\n` +
-        `• <b>This Week:</b> <code>$${s.weekIn.toLocaleString()}</code> · <b>This Month:</b> <code>$${s.monthIn.toLocaleString()}</code>\n` +
-        `• <b>Projections:</b> <code>$${s.weeklyPace.toLocaleString()}/wk</code> · <code>$${s.monthProj.toLocaleString()}/mo</code> · 90d <code>$${s.qtrProj.toLocaleString()}</code>\n` +
-        `• <b>Italy Tax Reserve (22%):</b> <code>€${s.taxVaultEur.toLocaleString()}</code> (${s.count} entries)\n` +
-        `<i>Log freely: <code>1500 note</code> · <code>/add 12 note</code> · <code>/edit 1500</code> · <code>/expense 25 note</code> · <code>/undo</code></i>`,
+        `<b>01 · Aurum — Economist Ledger (${todayIso})</b>\n` +
+        `• <b>This Week:</b> <code>$${s.weekIn.toLocaleString()}</code> · <b>This Month:</b> <code>$${s.monthIn.toLocaleString()}</code> · <b>YTD:</b> <code>$${s.ytdIn.toLocaleString()}</code>\n` +
+        `• <b>Margin:</b> <code>${s.marginPct}%</code> · <b>Annualized Pace:</b> <code>$${s.yr1ProjUsd.toLocaleString()}/yr</code> (<code>$${s.monthProj.toLocaleString()}/mo</code>)\n` +
+        `• <b>Italy Tax Vault (22%):</b> <code>€${s.taxVaultEur.toLocaleString()}</code> · <b>Safe Cap Runway:</b> <code>€${s.safeMonthlyEur.toLocaleString()}/mo</code>\n` +
+        `<i>Auto-reports Sat 19:00 CET (weekly) &amp; 1st of month (annual archive). Log freely: <code>12 note</code> · <code>/edit 1500</code> · <code>/expense 25 note</code></i>`,
       replyMarkup: FINANCE_KEYBOARD
     };
   }

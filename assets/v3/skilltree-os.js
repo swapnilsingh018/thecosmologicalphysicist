@@ -3125,7 +3125,7 @@
             <div style="display:flex;gap:8px;flex-wrap:wrap">
               <button type="button" class="st-eph-ghost" data-atlas-run="morning">Run 07:00 Morning Brief</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="vanguard">Run 19:00 Vanguard</button>
-              <button type="button" class="st-eph-ghost" data-atlas-run="aurum_daily">Run 20:00 Aurum Pulse</button>
+              <button type="button" class="st-eph-ghost" data-atlas-run="aurum_weekly">Run Sat Aurum Weekly</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="weekly">Run Weekly Report</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="wave1">Run Wave 1 Radar</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="wave2">Run Wave 2 Radar</button>
@@ -4859,11 +4859,33 @@
           }
         });
 
+        const nowFin = new Date();
+        const dowMonFin = (nowFin.getDay() + 6) % 7;
+        const weekStartFin = localDateIso(-dowMonFin);
+        const yearPrefixFin = todayIsoFin.slice(0, 4);
+        const monthsRemFin = Math.max(1, 12 - (nowFin.getMonth() + 1) + 1);
         const localTodayIn = liveLedger.entries.filter(e => e.date === todayIsoFin && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+        const localWeekIn = liveLedger.entries.filter(e => String(e.date || '') >= weekStartFin && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
         const local7dIn = liveLedger.entries.filter(e => String(e.date || '') >= sevenAgoFin && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
         const localMtdIn = liveLedger.entries.filter(e => String(e.date || '').startsWith(monthPrefixFin) && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
         const localMtdExp = liveLedger.entries.filter(e => String(e.date || '').startsWith(monthPrefixFin) && e.kind === 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+        const localYtdIn = liveLedger.entries.filter(e => String(e.date || '').startsWith(yearPrefixFin) && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+        const localYtdOut = liveLedger.entries.filter(e => String(e.date || '').startsWith(yearPrefixFin) && e.kind === 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
         const localAllIn = liveLedger.entries.filter(e => e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+        // Compute empirical EWMA weekly pace & volatility across active ISO weeks
+        const wkMapFin = {};
+        liveLedger.entries.filter(e => e.kind !== 'expense').forEach(e => {
+          const d0 = new Date((e.date || todayIsoFin) + 'T12:00:00Z');
+          const dMon = new Date(d0.getTime() - ((d0.getUTCDay() + 6) % 7) * 86400000);
+          const wkId = dMon.toISOString().slice(0, 10);
+          wkMapFin[wkId] = (wkMapFin[wkId] || 0) + Number(e.amount_usd || 0);
+        });
+        const wkSeriesFin = Object.keys(wkMapFin).sort().map(k => wkMapFin[k]);
+        const ewmaWkFin = wkSeriesFin.length ? wkSeriesFin.reduce((acc, v, idx) => (idx === 0 ? v : 0.45 * v + 0.55 * acc), 0) : 0;
+        const meanWkFin = wkSeriesFin.length ? wkSeriesFin.reduce((a, b) => a + b, 0) / wkSeriesFin.length : 0;
+        const stdWkFin = wkSeriesFin.length >= 2 ? Math.sqrt(wkSeriesFin.reduce((a, x) => a + (x - meanWkFin) ** 2, 0) / wkSeriesFin.length) : 0;
+        const cvFinPct = meanWkFin > 0 && wkSeriesFin.length >= 2 ? Math.round((stdWkFin / meanWkFin) * 1000) / 10 : 0;
+        const marginFinPct = localYtdIn > 0 ? Math.round(((localYtdIn - localYtdOut) / localYtdIn) * 1000) / 10 : 100;
         const mergedPayouts = [
           ...liveLedger.entries.slice().reverse().map(e => ({
             live_id: e.id || '',
@@ -4885,12 +4907,16 @@
         const effConfirmedCash = Number(bk.bucket_1_confirmed_cash_usd ?? s.dec_confirmed_usd ?? 0) + localAllIn;
         const dayOfMo = Math.max(1, new Date().getDate());
         const daysInMo = new Date(new Date().getFullYear(), new Date().getMonth() + 1, 0).getDate();
-        const obsWeeklyPace = Math.round(Math.max(eff7dVel, (effMtdRealized / dayOfMo) * 7));
+        const obsWeeklyPace = Math.round(Math.max(ewmaWkFin, eff7dVel, (effMtdRealized / dayOfMo) * 7));
         const effWeeklyPace = Math.max(obsWeeklyPace, Math.round(forecastCfg.weekly_target_usd || 0));
         const effMonthProj = Math.max(Math.round(effMtdRealized), Math.round((effMtdRealized / dayOfMo) * daysInMo), Math.round(effWeeklyPace * 4.33));
         const eff90dBase = Math.max(Number(bk.forecast_90d_base_usd ?? s.forecast_90d_base_usd ?? 0), Math.round(effWeeklyPace * 13));
-        const effYr1NetEur = Math.max(Number(s.yr1_net_eur || 0), Math.round(effWeeklyPace * 52 * 0.92 * 0.78));
+        const effAnnualBaseUsd = Math.max(Math.round(localYtdIn), Math.round(effWeeklyPace * 52));
+        const effAnnualConsUsd = Math.max(Math.round(localYtdIn), Math.round((stdWkFin > 0 ? Math.max(0, effWeeklyPace - 0.6 * stdWkFin) : effWeeklyPace * 0.78) * 52));
+        const effAnnualUpUsd = Math.max(effAnnualBaseUsd, Math.round((stdWkFin > 0 ? effWeeklyPace + 0.8 * stdWkFin : effWeeklyPace * 1.25) * 52));
+        const effYr1NetEur = Math.max(Number(s.yr1_net_eur || 0), Math.round(effAnnualBaseUsd * 0.92 * 0.78));
         const effConfirmedEur = Math.round(effConfirmedCash * 0.92);
+        const safeMonthlyCapEur = Math.round(Math.max(0, 85000 - effConfirmedEur) / monthsRemFin);
         const liveForfPct = Math.min(100, Math.round((effConfirmedEur / 85000) * 1000) / 10);
         const liveTaxVaultEur = Math.max(Number(dp.italy_tax_vault_eur || 0), Math.round(effConfirmedEur * 0.22));
         const ringSvg = (pct, color) => {
@@ -4928,19 +4954,19 @@
 
           <div class="st-aurum-rings">
             <div class="st-aurum-ring-card">
-              ${ringSvg(effWeeklyPace > 0 ? (eff7dVel / effWeeklyPace) * 100 : 12, '#54ba91')}
+              ${ringSvg(effWeeklyPace > 0 ? (localWeekIn / effWeeklyPace) * 100 : 12, '#54ba91')}
               <div class="st-aurum-ring-meta">
-                <div class="st-aurum-ring-lbl">Today &amp; 7-Day Cash</div>
-                <div class="st-aurum-ring-val" style="color:#54ba91" data-fin-today-delta>+${fmtUsd(effTodayDelta)}</div>
-                <div class="st-aurum-ring-sub">7d ${fmtUsd(eff7dVel)} · MTD ${fmtUsd(effMtdRealized)}</div>
+                <div class="st-aurum-ring-lbl">This Week · Refreshes Mon</div>
+                <div class="st-aurum-ring-val" style="color:#54ba91" data-fin-today-delta>${fmtUsd(localWeekIn)}</div>
+                <div class="st-aurum-ring-sub">Today +${fmtUsd(effTodayDelta)} · MTD ${fmtUsd(effMtdRealized)}</div>
               </div>
             </div>
             <div class="st-aurum-ring-card">
               ${ringSvg(liveForfPct, '#ebb568')}
               <div class="st-aurum-ring-meta">
-                <div class="st-aurum-ring-lbl">Forfettario €85k Cap</div>
+                <div class="st-aurum-ring-lbl">Forfettario €85k Runway</div>
                 <div class="st-aurum-ring-val">${fmtEur(effConfirmedEur)}</div>
-                <div class="st-aurum-ring-sub">${liveForfPct}% confirmed · ${s.forfettario_cap_pct || 0}% Yr1 proj</div>
+                <div class="st-aurum-ring-sub">${liveForfPct}% used · Safe ${fmtEur(safeMonthlyCapEur)}/mo</div>
               </div>
             </div>
             <div class="st-aurum-ring-card">
@@ -4948,24 +4974,24 @@
               <div class="st-aurum-ring-meta">
                 <div class="st-aurum-ring-lbl">Italy Tax Vault (22%)</div>
                 <div class="st-aurum-ring-val">${fmtEur(liveTaxVaultEur)}</div>
-                <div class="st-aurum-ring-sub">INPS + 5% reserve · Exp ${fmtUsd(effMtdExp)}</div>
+                <div class="st-aurum-ring-sub">Margin ${marginFinPct}% · Exp ${fmtUsd(effMtdExp)}</div>
               </div>
             </div>
             <div class="st-aurum-ring-card">
               ${ringSvg(effMonthProj > 0 ? Math.min(100, (effMtdRealized / effMonthProj) * 100) : 15, '#54ba91')}
               <div class="st-aurum-ring-meta">
-                <div class="st-aurum-ring-lbl">Live Projection</div>
-                <div class="st-aurum-ring-val" data-tier-blended>${fmtUsd(effMonthProj)}/mo</div>
-                <div class="st-aurum-ring-sub" data-tier-weekly>${fmtUsd(effWeeklyPace)}/wk · 90d ~${fmtUsd(eff90dBase)}</div>
+                <div class="st-aurum-ring-lbl">Annual Budget (${yearPrefixFin})</div>
+                <div class="st-aurum-ring-val" data-tier-blended>${fmtUsd(effAnnualBaseUsd)}/yr</div>
+                <div class="st-aurum-ring-sub" data-tier-weekly>${fmtUsd(effMonthProj)}/mo · σ/μ ${cvFinPct}%</div>
               </div>
             </div>
           </div>
 
           <div class="st-rev-strip" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px">
-            <div class="st-kpi"><span class="st-kpi-lbl">1. Confirmed Cash</span><div class="st-kpi-val" style="color:#54ba91">${fmtUsd(effConfirmedCash)}</div><div class="st-kpi-sub">All realized entries synced live</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">2. Signed Backlog</span><div class="st-kpi-val">${fmtUsd(bk.bucket_2_signed_backlog_usd ?? s.signed_backlog_usd)}</div><div class="st-kpi-sub">Contracted milestones remaining</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">3. Sent Outbound Funnel</span><div class="st-kpi-val">${fmtUsd(bk.bucket_4_empirical_outbound_funnel_usd || 0)}</div><div class="st-kpi-sub">${bk.empirical_sent_count || 0} sent · unsent = $0</div></div>
-            <div class="st-kpi"><span class="st-kpi-lbl">4. Live Year-1 Net / 5-Yr P50</span><div class="st-kpi-val" style="color:#ebb568">${fmtEur(effYr1NetEur)}</div><div class="st-kpi-sub">90d ${fmtUsd(eff90dBase)} · 5-Yr ${fmtUsd(s.five_yr_cum_net_p50_usd)}</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">1. Confirmed Cash</span><div class="st-kpi-val" style="color:#54ba91">${fmtUsd(effConfirmedCash)}</div><div class="st-kpi-sub">YTD live ${fmtUsd(localYtdIn)} · Sat 19:00 weekly brief</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">2. EWMA Weekly Pace</span><div class="st-kpi-val">${fmtUsd(effWeeklyPace)}/wk</div><div class="st-kpi-sub">90-Day Est ${fmtUsd(eff90dBase)} · Vol ${cvFinPct}%</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">3. Annual Budget Band</span><div class="st-kpi-val">${fmtUsd(effAnnualConsUsd)}–${fmtUsd(effAnnualUpUsd)}</div><div class="st-kpi-sub">Conservative .. Upside (${yearPrefixFin})</div></div>
+            <div class="st-kpi"><span class="st-kpi-lbl">4. Projected Yr-1 Net</span><div class="st-kpi-val" style="color:#ebb568">${fmtEur(effYr1NetEur)}</div><div class="st-kpi-sub">After 22% vault · Backlog ${fmtUsd(bk.bucket_2_signed_backlog_usd ?? s.signed_backlog_usd)}</div></div>
           </div>
 
           <div class="st-aurum-7d-grid">

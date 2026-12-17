@@ -1,12 +1,19 @@
 #!/usr/bin/env python3
-"""Periastra Pillar 01 — Aurum (Chief Financial Officer) Daily-Live Treasury Engine.
+"""Periastra Pillar 01 — Aurum (Chief Financial Officer & Economist Engine).
 
-Pure free-form variable earnings & expenses ledger:
-  - Zero fixed company names, zero fixed categories, zero forced tiers.
-  - Merges `ops/finance/live_ledger.json` (synced two-way from `os.html` & `@swapnil_aurum_bot`)
-    with baseline `ops/finance.db` snapshot.
-  - Dynamically computes Today, This Week, This Month (MTD), Projected Month-End, 90-Day,
-    Year-1 Net, Italy Forfettario EUR 85k Cap %, and 22% Tax Vault.
+Pure free-form variable earnings & expenses engine with:
+  - Weekly window auto-refresh (Mon–Sun ISO week) + Saturday 19:00 CET Weekly CFO Statement
+  - Monthly window auto-refresh (calendar YYYY-MM) + 1st-of-Month 08:00 CET Monthly Close
+  - Persistent Annual Financial Ledger (`ops/finance/annual_ledger_<YYYY>.json`) archiving
+    closed weeks, closed months, and rolling Economist KPIs:
+      * EWMA Weekly Run-Rate (alpha = 0.45)
+      * Income Volatility (Coefficient of Variation sigma / mu)
+      * Operating Margin & After-Tax Spendable Cash (Italy Forfettario 5% + INPS 22% vault)
+      * Annualized Conservative / Base / Upside Cash-Flow Band
+      * Safe Monthly Runway under Italy's EUR 85,000 Forfettario Ceiling
+
+Zero daily spam — delivers ONLY on Saturday evening (weekly) and the 1st of each month (monthly close),
+plus instant <1s on-demand replies whenever you message @swapnil_aurum_bot.
 """
 
 from __future__ import annotations
@@ -16,6 +23,7 @@ import calendar
 import datetime as dt
 import html
 import json
+import math
 import pathlib
 import sys
 from typing import Any
@@ -35,7 +43,7 @@ ITALY_TAX_RESERVE_RATE = 0.22
 AURUM_INLINE_KEYBOARD = {
     "inline_keyboard": [
         [
-            {"text": "Weekly & Monthly Summary", "callback_data": "fin:cash"},
+            {"text": "Weekly / Monthly / Annual", "callback_data": "fin:cash"},
             {"text": "Undo Last", "callback_data": "fin:undo"},
         ]
     ]
@@ -57,149 +65,294 @@ def load_live_ledger(ops_dir: pathlib.Path) -> dict[str, Any]:
         return {"entries": [], "forecast_cfg": {}}
 
 
-def compute_live_treasury_pulse(ops_dir: pathlib.Path, ref_date: dt.date | None = None) -> dict[str, Any]:
+def _iso_week_key(d: dt.date) -> str:
+    iso = d.isocalendar()
+    return f"{iso.year}-W{iso.week:02d}"
+
+
+def _parse_iso_date(s: str) -> dt.date | None:
+    try:
+        return dt.date.fromisoformat(str(s or "")[:10])
+    except Exception:
+        return None
+
+
+def _ewma(values: list[float], alpha: float = 0.45) -> float:
+    if not values:
+        return 0.0
+    acc = values[0]
+    for v in values[1:]:
+        acc = alpha * v + (1.0 - alpha) * acc
+    return acc
+
+
+def compute_economist_metrics(ops_dir: pathlib.Path, ref_date: dt.date | None = None) -> dict[str, Any]:
     today = ref_date or sb._now_cet().date()
     today_iso = today.isoformat()
+    week_key = _iso_week_key(today)
     week_start_iso = (today - dt.timedelta(days=today.weekday())).isoformat()
-    seven_ago_iso = (today - dt.timedelta(days=6)).isoformat()
-    month_prefix = today_iso[:7]
+    month_key = today_iso[:7]
+    year_str = today_iso[:4]
     days_in_month = calendar.monthrange(today.year, today.month)[1]
     day_of_month = max(1, today.day)
+    months_remaining = max(1, 12 - today.month + 1)
 
     snap = periastra_finance.build_finance_snapshot(ops_dir)
-    s = snap.get("summary") or {}
     bk = snap.get("buckets") or {}
-    dp = snap.get("daily_pulse") or {}
+    s = snap.get("summary") or {}
 
     ledger = load_live_ledger(ops_dir)
     entries = ledger["entries"]
     fcfg = ledger["forecast_cfg"]
 
-    live_today_in = sum(float(e.get("amount_usd") or 0) for e in entries if e.get("date") == today_iso and e.get("kind") != "expense")
-    live_today_out = sum(float(e.get("amount_usd") or 0) for e in entries if e.get("date") == today_iso and e.get("kind") == "expense")
-    live_week_in = sum(float(e.get("amount_usd") or 0) for e in entries if str(e.get("date") or "") >= week_start_iso and e.get("kind") != "expense")
-    live_week_out = sum(float(e.get("amount_usd") or 0) for e in entries if str(e.get("date") or "") >= week_start_iso and e.get("kind") == "expense")
-    live_7d_in = sum(float(e.get("amount_usd") or 0) for e in entries if str(e.get("date") or "") >= seven_ago_iso and e.get("kind") != "expense")
-    live_7d_out = sum(float(e.get("amount_usd") or 0) for e in entries if str(e.get("date") or "") >= seven_ago_iso and e.get("kind") == "expense")
-    live_mtd_in = sum(float(e.get("amount_usd") or 0) for e in entries if str(e.get("date") or "").startswith(month_prefix) and e.get("kind") != "expense")
-    live_mtd_out = sum(float(e.get("amount_usd") or 0) for e in entries if str(e.get("date") or "").startswith(month_prefix) and e.get("kind") == "expense")
-    live_all_in = sum(float(e.get("amount_usd") or 0) for e in entries if e.get("kind") != "expense")
+    # Bucket live entries cleanly by ISO week and calendar month
+    by_week: dict[str, dict[str, float]] = {}
+    by_month: dict[str, dict[str, float]] = {}
+    ytd_in = 0.0
+    ytd_out = 0.0
+    all_in = 0.0
+    all_out = 0.0
+    week_in = 0.0
+    week_out = 0.0
+    month_in = 0.0
+    month_out = 0.0
 
-    today_in = round(float(dp.get("today_delta_usd") or 0.0) + live_today_in, 2)
-    today_out = round(live_today_out, 2)
-    week_in = round(live_week_in, 2)
-    week_out = round(live_week_out, 2)
-    rolling_7d_in = round(float(dp.get("last_7d_usd") or 0.0) + live_7d_in, 2)
-    rolling_7d_out = round(live_7d_out, 2)
-    mtd_in = round(float(dp.get("mtd_usd") or bk.get("bucket_1_confirmed_cash_usd") or 0.0) + live_mtd_in, 2)
-    mtd_exp = round(float(dp.get("expenses_mtd_usd") or 0.0) + live_mtd_out, 2)
-    confirmed_cash = round(float(bk.get("bucket_1_confirmed_cash_usd") or s.get("dec_confirmed_usd") or 0.0) + live_all_in, 2)
+    for e in entries:
+        amt = max(0.0, float(e.get("amount_usd") or 0.0))
+        is_exp = e.get("kind") == "expense"
+        d_str = str(e.get("date") or today_iso)[:10]
+        d_obj = _parse_iso_date(d_str) or today
+        wk = _iso_week_key(d_obj)
+        mk = d_str[:7]
 
-    custom_weekly = float(fcfg.get("weekly_target_usd") or 0.0)
-    observed_weekly = max(rolling_7d_in, round((mtd_in / day_of_month) * 7.0, 2))
-    weekly_runrate = round(max(observed_weekly, custom_weekly), 2)
-    month_proj = round(max(mtd_in, (mtd_in / day_of_month) * days_in_month, weekly_runrate * 4.33), 2)
-    forecast_90d = round(max(float(bk.get("forecast_90d_base_usd") or 0.0), weekly_runrate * 13.0), 2)
-    projected_yr1_usd = round(weekly_runrate * 52.0, 2)
+        w_rec = by_week.setdefault(wk, {"gross_usd": 0.0, "expenses_usd": 0.0, "count": 0.0})
+        m_rec = by_month.setdefault(mk, {"gross_usd": 0.0, "expenses_usd": 0.0, "count": 0.0})
+        if is_exp:
+            w_rec["expenses_usd"] += amt
+            m_rec["expenses_usd"] += amt
+            all_out += amt
+            if d_str.startswith(year_str):
+                ytd_out += amt
+            if d_str >= week_start_iso:
+                week_out += amt
+            if mk == month_key:
+                month_out += amt
+        else:
+            w_rec["gross_usd"] += amt
+            m_rec["gross_usd"] += amt
+            w_rec["count"] += 1
+            m_rec["count"] += 1
+            all_in += amt
+            if d_str.startswith(year_str):
+                ytd_in += amt
+            if d_str >= week_start_iso:
+                week_in += amt
+            if mk == month_key:
+                month_in += amt
 
-    confirmed_eur = round(confirmed_cash * EUR_PER_USD, 2)
-    forfettario_pct = round(min(100.0, (confirmed_eur / FORFETTARIO_CAP_EUR) * 100.0), 1) if FORFETTARIO_CAP_EUR > 0 else 0.0
+    # Ordered weekly gross series for EWMA & volatility (sigma / mu)
+    ordered_weeks = [by_week[k]["gross_usd"] for k in sorted(by_week.keys())]
+    ewma_weekly = round(_ewma(ordered_weeks, alpha=0.45), 2) if ordered_weeks else 0.0
+    mean_weekly = round(sum(ordered_weeks) / len(ordered_weeks), 2) if ordered_weeks else 0.0
+    if len(ordered_weeks) >= 2 and mean_weekly > 0:
+        var = sum((x - mean_weekly) ** 2 for x in ordered_weeks) / len(ordered_weeks)
+        std_weekly = math.sqrt(var)
+        cv_pct = round((std_weekly / mean_weekly) * 100.0, 1)
+    else:
+        std_weekly = 0.0
+        cv_pct = 0.0
+
+    custom_floor = float(fcfg.get("weekly_target_usd") or 0.0)
+    mtd_pace_weekly = round((month_in / day_of_month) * 7.0, 2) if month_in > 0 else 0.0
+    base_weekly = round(max(ewma_weekly, mtd_pace_weekly, custom_floor), 2)
+    cons_weekly = round(max(0.0, base_weekly - 0.6 * std_weekly) if std_weekly > 0 else base_weekly * 0.78, 2)
+    upside_weekly = round(base_weekly + 0.8 * std_weekly if std_weekly > 0 else base_weekly * 1.25, 2)
+
+    month_proj_usd = round(max(month_in, (month_in / day_of_month) * days_in_month, base_weekly * 4.33), 2)
+    qtr_proj_usd = round(base_weekly * 13.0, 2)
+    annual_base_usd = round(max(ytd_in, base_weekly * 52.0), 2)
+    annual_cons_usd = round(max(ytd_in, cons_weekly * 52.0), 2)
+    annual_upside_usd = round(max(annual_base_usd, upside_weekly * 52.0), 2)
+
+    base_confirmed_usd = float(bk.get("bucket_1_confirmed_cash_usd") or s.get("dec_confirmed_usd") or 0.0)
+    confirmed_cash_usd = round(base_confirmed_usd + all_in, 2)
+    ytd_net_usd = round(ytd_in - ytd_out, 2)
+    operating_margin_pct = round(((ytd_in - ytd_out) / ytd_in) * 100.0, 1) if ytd_in > 0 else 100.0
+
+    confirmed_eur = round(confirmed_cash_usd * EUR_PER_USD, 2)
+    forfettario_pct = round(min(100.0, (confirmed_eur / FORFETTARIO_CAP_EUR) * 100.0), 1)
+    forfettario_remaining_eur = round(max(0.0, FORFETTARIO_CAP_EUR - confirmed_eur), 2)
+    safe_monthly_eur = round(forfettario_remaining_eur / months_remaining, 2)
     tax_vault_eur = round(confirmed_eur * ITALY_TAX_RESERVE_RATE, 2)
-    weekly_tax_transfer_eur = round(max(0.0, (rolling_7d_in - rolling_7d_out) * EUR_PER_USD * ITALY_TAX_RESERVE_RATE), 2)
+    spendable_after_tax_eur = round(max(0.0, confirmed_eur - tax_vault_eur - all_out * EUR_PER_USD), 2)
+    weekly_tax_transfer_eur = round(max(0.0, (week_in - week_out) * EUR_PER_USD * ITALY_TAX_RESERVE_RATE), 2)
 
     return {
         "date": today_iso,
-        "today_in_usd": today_in,
-        "today_out_usd": today_out,
-        "today_net_usd": round(today_in - today_out, 2),
-        "week_in_usd": week_in,
-        "week_out_usd": week_out,
-        "rolling_7d_in_usd": rolling_7d_in,
-        "rolling_7d_out_usd": rolling_7d_out,
-        "mtd_in_usd": mtd_in,
-        "mtd_exp_usd": mtd_exp,
-        "confirmed_cash_usd": confirmed_cash,
-        "signed_backlog_usd": round(float(bk.get("bucket_2_signed_backlog_usd") or s.get("signed_backlog_usd") or 0.0), 2),
-        "weekly_runrate_usd": weekly_runrate,
-        "month_projected_usd": month_proj,
-        "forecast_90d_usd": forecast_90d,
-        "projected_yr1_usd": projected_yr1_usd,
+        "week_key": week_key,
+        "month_key": month_key,
+        "year": year_str,
+        "week_in_usd": round(week_in, 2),
+        "week_out_usd": round(week_out, 2),
+        "week_net_usd": round(week_in - week_out, 2),
+        "month_in_usd": round(month_in, 2),
+        "month_out_usd": round(month_out, 2),
+        "month_net_usd": round(month_in - month_out, 2),
+        "ytd_in_usd": round(ytd_in, 2),
+        "ytd_out_usd": round(ytd_out, 2),
+        "ytd_net_usd": ytd_net_usd,
+        "confirmed_cash_usd": confirmed_cash_usd,
+        "operating_margin_pct": operating_margin_pct,
+        "ewma_weekly_usd": ewma_weekly,
+        "volatility_cv_pct": cv_pct,
+        "weekly_runrate_usd": base_weekly,
+        "month_projected_usd": month_proj_usd,
+        "forecast_90d_usd": qtr_proj_usd,
+        "annual_conservative_usd": annual_cons_usd,
+        "annual_base_usd": annual_base_usd,
+        "annual_upside_usd": annual_upside_usd,
         "forfettario_confirmed_eur": confirmed_eur,
         "forfettario_cap_eur": FORFETTARIO_CAP_EUR,
         "forfettario_cap_pct": forfettario_pct,
+        "forfettario_remaining_eur": forfettario_remaining_eur,
+        "safe_monthly_cap_eur": safe_monthly_eur,
         "tax_vault_eur": tax_vault_eur,
+        "spendable_after_tax_eur": spendable_after_tax_eur,
         "weekly_tax_transfer_eur": weekly_tax_transfer_eur,
+        "weekly_buckets": {k: {kk: round(vv, 2) for kk, vv in v.items()} for k, v in sorted(by_week.items())},
+        "monthly_buckets": {k: {kk: round(vv, 2) for kk, vv in v.items()} for k, v in sorted(by_month.items())},
         "live_entries_count": len(entries),
         "recent_entries": entries[-5:][::-1],
     }
 
 
-def compile_daily_pulse(ops_dir: pathlib.Path, ref_date: dt.date | None = None) -> dict[str, Any]:
-    p = compute_live_treasury_pulse(ops_dir, ref_date=ref_date)
-    today_label = dt.date.fromisoformat(p["date"]).strftime("%a, %d %b %Y")
+def persist_annual_ledger(ops_dir: pathlib.Path, metrics: dict[str, Any], mode: str) -> pathlib.Path:
+    """Persist closed weekly/monthly snapshots & rolling annual budget metrics for long-horizon tracking."""
+    fin_dir = ops_dir / "finance"
+    fin_dir.mkdir(parents=True, exist_ok=True)
+    annual_path = fin_dir / f"annual_ledger_{metrics['year']}.json"
+    if annual_path.exists():
+        try:
+            annual = json.loads(annual_path.read_text(encoding="utf-8"))
+        except Exception:
+            annual = {}
+    else:
+        annual = {}
+
+    annual.setdefault("year", metrics["year"])
+    annual.setdefault("weekly_snapshots", {})
+    annual.setdefault("monthly_snapshots", {})
+
+    wk = metrics["week_key"]
+    annual["weekly_snapshots"][wk] = {
+        "closed_date": metrics["date"],
+        "gross_usd": metrics["week_in_usd"],
+        "expenses_usd": metrics["week_out_usd"],
+        "net_usd": metrics["week_net_usd"],
+        "ewma_runrate_usd": metrics["ewma_weekly_usd"],
+        "projected_annual_base_usd": metrics["annual_base_usd"],
+    }
+    mk = metrics["month_key"]
+    annual["monthly_snapshots"][mk] = {
+        "updated_date": metrics["date"],
+        "gross_usd": metrics["month_in_usd"],
+        "expenses_usd": metrics["month_out_usd"],
+        "net_usd": metrics["month_net_usd"],
+        "projected_month_end_usd": metrics["month_projected_usd"],
+        "tax_vault_eur": metrics["tax_vault_eur"],
+    }
+    annual["annual_budget_metrics"] = {
+        "updated_utc": dt.datetime.now(dt.timezone.utc).isoformat(),
+        "last_mode": mode,
+        "ytd_gross_usd": metrics["ytd_in_usd"],
+        "ytd_expenses_usd": metrics["ytd_out_usd"],
+        "ytd_net_usd": metrics["ytd_net_usd"],
+        "operating_margin_pct": metrics["operating_margin_pct"],
+        "ewma_weekly_usd": metrics["ewma_weekly_usd"],
+        "volatility_cv_pct": metrics["volatility_cv_pct"],
+        "annual_band_usd": {
+            "conservative": metrics["annual_conservative_usd"],
+            "base": metrics["annual_base_usd"],
+            "upside": metrics["annual_upside_usd"],
+        },
+        "forfettario_cap_pct": metrics["forfettario_cap_pct"],
+        "safe_monthly_cap_eur": metrics["safe_monthly_cap_eur"],
+        "tax_vault_eur": metrics["tax_vault_eur"],
+        "spendable_after_tax_eur": metrics["spendable_after_tax_eur"],
+    }
+    annual_path.write_text(json.dumps(annual, indent=2) + "\n", encoding="utf-8")
+    return annual_path
+
+
+def compile_weekly_cfo_statement(ops_dir: pathlib.Path, ref_date: dt.date | None = None) -> dict[str, Any]:
+    m = compute_economist_metrics(ops_dir, ref_date=ref_date)
     recent_lines = []
-    for e in p["recent_entries"][:4]:
+    for e in m["recent_entries"][:4]:
         sign = "-" if e.get("kind") == "expense" else "+"
         recent_lines.append(
             f"  • <code>{html.escape(str(e.get('date') or ''))}</code> {sign}<code>${float(e.get('amount_usd') or 0):,.2f}</code> — {html.escape(str(e.get('note') or 'entry'))}"
         )
-    recent_block = ("\n<b>Recent Entries</b>\n" + "\n".join(recent_lines)) if recent_lines else ""
+    recent_block = ("\n<b>Entries Logged</b>\n" + "\n".join(recent_lines) + "\n") if recent_lines else ""
 
     html_msg = (
-        f"<b>01 · Aurum — Evening Treasury Pulse ({html.escape(today_label)})</b>\n\n"
-        f"• <b>Today:</b> <code>+${p['today_in_usd']:,.2f}</code> in · <code>-${p['today_out_usd']:,.2f}</code> out\n"
-        f"• <b>7-Day Total:</b> <code>${p['rolling_7d_in_usd']:,.2f}</code> · <b>This Month (MTD):</b> <code>${p['mtd_in_usd']:,.2f}</code>\n"
-        f"• <b>Confirmed Cash:</b> <code>${p['confirmed_cash_usd']:,.2f}</code>\n"
-        f"• <b>Live Projections:</b> <code>${p['weekly_runrate_usd']:,.0f}/wk</code> · <code>${p['month_projected_usd']:,.0f}/mo</code> · 90d <code>${p['forecast_90d_usd']:,.0f}</code>\n"
-        f"• <b>Italy Cap:</b> <code>€{p['forfettario_confirmed_eur']:,.0f}</code> / €85,000 (<code>{p['forfettario_cap_pct']}%</code>) · <b>Tax Vault (22%):</b> <code>€{p['tax_vault_eur']:,.0f}</code>"
-        f"{recent_block}\n\n"
-        f"<i>Send any amount + note (e.g. <code>440 physics work</code>, <code>12 bonus</code>, <code>/edit 1500</code>, <code>/expense 25 server</code>).</i>"
+        f"<b>01 · Aurum — Saturday Weekly CFO &amp; Economist Brief ({html.escape(m['week_key'])})</b>\n\n"
+        f"<b>1. Weekly &amp; Monthly Realized Cash</b>\n"
+        f"• <b>This Week ({html.escape(m['week_key'])}):</b> <code>+${m['week_in_usd']:,.2f}</code> in · <code>-${m['week_out_usd']:,.2f}</code> out (Net <code>${m['week_net_usd']:,.2f}</code>)\n"
+        f"• <b>This Month ({html.escape(m['month_key'])}):</b> <code>${m['month_in_usd']:,.2f}</code> · Margin: <code>{m['operating_margin_pct']}%</code>\n"
+        f"• <b>Confirmed Cash:</b> <code>${m['confirmed_cash_usd']:,.2f}</code>\n"
+        f"{recent_block}\n"
+        f"<b>2. Economist Projections &amp; Annual Budget ({html.escape(m['year'])})</b>\n"
+        f"• <b>EWMA Weekly Pace:</b> <code>${m['weekly_runrate_usd']:,.0f}/wk</code> (Volatility σ/μ: <code>{m['volatility_cv_pct']}%</code>)\n"
+        f"• <b>Month-End Est:</b> <code>${m['month_projected_usd']:,.0f}</code> · <b>90-Day:</b> <code>${m['forecast_90d_usd']:,.0f}</code>\n"
+        f"• <b>Annual Band:</b> <code>${m['annual_conservative_usd']:,.0f}</code> .. <b><code>${m['annual_base_usd']:,.0f}</code></b> .. <code>${m['annual_upside_usd']:,.0f}</code>\n\n"
+        f"<b>3. Italy Forfettario &amp; Tax Vault</b>\n"
+        f"• Cap Used: <code>€{m['forfettario_confirmed_eur']:,.0f}</code> / €85,000 (<code>{m['forfettario_cap_pct']}%</code>) · Safe Runway: <code>€{m['safe_monthly_cap_eur']:,.0f}/mo</code>\n"
+        f"• Weekly Tax Reserve Transfer (22%): <code>€{m['weekly_tax_transfer_eur']:,.2f}</code> · Total Vault: <code>€{m['tax_vault_eur']:,.0f}</code>\n\n"
+        f"<i>Next week resets cleanly to $0 Monday · Saved to annual ledger {html.escape(m['year'])}.</i>"
     )
     md_msg = (
-        f"# 01 · Aurum — Evening Treasury Pulse ({today_label})\n\n"
-        f"- **Today:** +${p['today_in_usd']:,.2f} / -${p['today_out_usd']:,.2f}\n"
-        f"- **7-Day Total:** ${p['rolling_7d_in_usd']:,.2f} | **MTD:** ${p['mtd_in_usd']:,.2f}\n"
-        f"- **Confirmed Cash:** ${p['confirmed_cash_usd']:,.2f}\n"
-        f"- **Projections:** ${p['weekly_runrate_usd']:,.0f}/wk | ${p['month_projected_usd']:,.0f}/mo | 90d ${p['forecast_90d_usd']:,.0f}\n"
-        f"- **Italy Cap:** EUR {p['forfettario_confirmed_eur']:,.0f} / EUR 85,000 ({p['forfettario_cap_pct']}%) | **Tax Vault (22%):** EUR {p['tax_vault_eur']:,.0f}\n"
+        f"# 01 · Aurum — Weekly CFO & Economist Brief ({m['week_key']})\n\n"
+        f"- **This Week ({m['week_key']}):** +${m['week_in_usd']:,.2f} / -${m['week_out_usd']:,.2f} (Net ${m['week_net_usd']:,.2f})\n"
+        f"- **This Month ({m['month_key']}):** ${m['month_in_usd']:,.2f} | **Operating Margin:** {m['operating_margin_pct']}%\n"
+        f"- **EWMA Weekly Pace:** ${m['weekly_runrate_usd']:,.0f}/wk (CV {m['volatility_cv_pct']}%) | **Month-End Est:** ${m['month_projected_usd']:,.0f}\n"
+        f"- **Annual Budget Band ({m['year']}):** ${m['annual_conservative_usd']:,.0f} / ${m['annual_base_usd']:,.0f} / ${m['annual_upside_usd']:,.0f}\n"
+        f"- **Italy Cap:** EUR {m['forfettario_confirmed_eur']:,.0f} / EUR 85,000 ({m['forfettario_cap_pct']}%) | **Safe Runway:** EUR {m['safe_monthly_cap_eur']:,.0f}/mo\n"
+        f"- **Tax Vault (22%):** EUR {m['tax_vault_eur']:,.0f} | **Weekly Transfer:** EUR {m['weekly_tax_transfer_eur']:,.2f}\n"
     )
-    return {"mode": "daily", "pulse": p, "html": html_msg, "markdown": md_msg, "reply_markup": AURUM_INLINE_KEYBOARD}
+    return {"mode": "weekly", "pulse": m, "html": html_msg, "markdown": md_msg, "reply_markup": AURUM_INLINE_KEYBOARD}
 
 
-def compile_weekly_cfo_statement(ops_dir: pathlib.Path, ref_date: dt.date | None = None) -> dict[str, Any]:
-    p = compute_live_treasury_pulse(ops_dir, ref_date=ref_date)
+def compile_monthly_annual_close(ops_dir: pathlib.Path, ref_date: dt.date | None = None) -> dict[str, Any]:
+    m = compute_economist_metrics(ops_dir, ref_date=ref_date)
     html_msg = (
-        f"<b>01 · Aurum — Weekly CFO Statement (Ending {html.escape(p['date'])})</b>\n\n"
-        f"<b>1. Weekly &amp; Monthly Earnings</b>\n"
-        f"• 7-Day Receipts: <code>+${p['rolling_7d_in_usd']:,.2f}</code> · Expenses: <code>-${p['rolling_7d_out_usd']:,.2f}</code>\n"
-        f"• Month-to-Date (MTD): <code>${p['mtd_in_usd']:,.2f}</code> (Expenses: <code>-${p['mtd_exp_usd']:,.2f}</code>)\n\n"
-        f"<b>2. Dynamic Projections</b>\n"
-        f"• Weekly Pace: <code>${p['weekly_runrate_usd']:,.0f}/wk</code> · Month-End Est: <code>${p['month_projected_usd']:,.0f}</code>\n"
-        f"• 90-Day Projection: <code>${p['forecast_90d_usd']:,.0f}</code> · Annualized: <code>${p['projected_yr1_usd']:,.0f}</code>\n\n"
-        f"<b>3. Italy Forfettario &amp; Tax Reserve</b>\n"
-        f"• Cap Used: <code>€{p['forfettario_confirmed_eur']:,.0f}</code> / €85,000 (<code>{p['forfettario_cap_pct']}%</code>)\n"
-        f"• Recommended Weekly Tax Transfer (22%): <code>€{p['weekly_tax_transfer_eur']:,.2f}</code> (Vault: <code>€{p['tax_vault_eur']:,.0f}</code>)"
+        f"<b>01 · Aurum — Monthly Close &amp; Annual Financial Report ({html.escape(m['month_key'])})</b>\n\n"
+        f"• <b>YTD Gross ({html.escape(m['year'])}):</b> <code>${m['ytd_in_usd']:,.2f}</code> · <b>Expenses:</b> <code>-${m['ytd_out_usd']:,.2f}</code> · <b>Margin:</b> <code>{m['operating_margin_pct']}%</code>\n"
+        f"• <b>Annualized Budget Band:</b> <code>${m['annual_conservative_usd']:,.0f}</code> .. <b><code>${m['annual_base_usd']:,.0f}</code></b> .. <code>${m['annual_upside_usd']:,.0f}</code>\n"
+        f"• <b>Income Volatility (σ/μ):</b> <code>{m['volatility_cv_pct']}%</code> · <b>EWMA Weekly Pace:</b> <code>${m['weekly_runrate_usd']:,.0f}/wk</code>\n"
+        f"• <b>Italy Forfettario Cap:</b> <code>€{m['forfettario_confirmed_eur']:,.0f}</code> / €85,000 (<code>{m['forfettario_cap_pct']}%</code>) · Safe Pace: <code>€{m['safe_monthly_cap_eur']:,.0f}/mo</code>\n"
+        f"• <b>After-Tax Spendable Cash:</b> <code>€{m['spendable_after_tax_eur']:,.0f}</code> · <b>Tax Vault (22%):</b> <code>€{m['tax_vault_eur']:,.0f}</code>\n\n"
+        f"<i>Monthly counter refreshed to $0 for the new month · Snapshot archived in annual ledger {html.escape(m['year'])}.</i>"
     )
     md_msg = (
-        f"# 01 · Aurum — Weekly CFO Statement ({p['date']})\n\n"
-        f"- **7-Day Receipts:** +${p['rolling_7d_in_usd']:,.2f} | **Expenses:** -${p['rolling_7d_out_usd']:,.2f}\n"
-        f"- **MTD:** ${p['mtd_in_usd']:,.2f} | **Month-End Projection:** ${p['month_projected_usd']:,.0f}\n"
-        f"- **90-Day Projection:** ${p['forecast_90d_usd']:,.0f}\n"
-        f"- **Weekly Tax Vault Transfer (22%):** EUR {p['weekly_tax_transfer_eur']:,.2f} (Vault: EUR {p['tax_vault_eur']:,.0f})\n"
-        f"- **Forfettario Cap:** EUR {p['forfettario_confirmed_eur']:,.0f} / EUR 85,000 ({p['forfettario_cap_pct']}%)\n"
+        f"# 01 · Aurum — Monthly Close & Annual Report ({m['month_key']})\n\n"
+        f"- **YTD Gross:** ${m['ytd_in_usd']:,.2f} | **Expenses:** -${m['ytd_out_usd']:,.2f} | **Margin:** {m['operating_margin_pct']}%\n"
+        f"- **Annual Band:** ${m['annual_conservative_usd']:,.0f} / ${m['annual_base_usd']:,.0f} / ${m['annual_upside_usd']:,.0f}\n"
+        f"- **Italy Cap:** EUR {m['forfettario_confirmed_eur']:,.0f} / EUR 85,000 ({m['forfettario_cap_pct']}%) | **Safe Pace:** EUR {m['safe_monthly_cap_eur']:,.0f}/mo\n"
+        f"- **Tax Vault (22%):** EUR {m['tax_vault_eur']:,.0f} | **After-Tax Spendable:** EUR {m['spendable_after_tax_eur']:,.0f}\n"
     )
-    return {"mode": "weekly", "pulse": p, "html": html_msg, "markdown": md_msg, "reply_markup": AURUM_INLINE_KEYBOARD}
+    return {"mode": "monthly", "pulse": m, "html": html_msg, "markdown": md_msg, "reply_markup": AURUM_INLINE_KEYBOARD}
 
 
 def deliver_aurum_brief(
     ops_dir: pathlib.Path,
-    mode: str = "daily",
+    mode: str = "weekly",
     allow_network: bool = True,
     ref_date: dt.date | None = None,
 ) -> dict[str, Any]:
-    report = compile_weekly_cfo_statement(ops_dir, ref_date=ref_date) if mode == "weekly" else compile_daily_pulse(ops_dir, ref_date=ref_date)
+    report = compile_monthly_annual_close(ops_dir, ref_date=ref_date) if mode == "monthly" else compile_weekly_cfo_statement(ops_dir, ref_date=ref_date)
     fin_dir = ops_dir / "finance"
     fin_dir.mkdir(parents=True, exist_ok=True)
+    annual_path = persist_annual_ledger(ops_dir, report["pulse"], mode=mode)
     (fin_dir / "latest_aurum_brief.md").write_text(report["markdown"], encoding="utf-8")
     (fin_dir / "latest_aurum_brief.json").write_text(
         json.dumps({"mode": mode, "generated_utc": dt.datetime.now(dt.timezone.utc).isoformat(), "pulse": report["pulse"]}, indent=2) + "\n",
@@ -213,12 +366,12 @@ def deliver_aurum_brief(
     bot_mode = "dedicated_bot" if dedicated_tok else ("master_relay" if relay_tok else "unconfigured")
 
     if not allow_network or not tok or not chat_id:
-        return {"ok": True, "delivered": False, "bot_mode": bot_mode, "mode": mode, "pulse": report["pulse"]}
+        return {"ok": True, "delivered": False, "bot_mode": bot_mode, "mode": mode, "annual_ledger": str(annual_path), "pulse": report["pulse"]}
 
     send_url = f"https://api.telegram.org/bot{tok}/sendMessage"
     try:
         sb._send_html_safely(send_url, chat_id, report["html"], reply_markup=report["reply_markup"])
-        return {"ok": True, "delivered": True, "bot_mode": bot_mode, "mode": mode, "pulse": report["pulse"]}
+        return {"ok": True, "delivered": True, "bot_mode": bot_mode, "mode": mode, "annual_ledger": str(annual_path), "pulse": report["pulse"]}
     except Exception as exc:
         return {
             "ok": False,
@@ -230,9 +383,9 @@ def deliver_aurum_brief(
 
 
 def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(description="Periastra Pillar 01 — Aurum Daily-Live Treasury Bot")
+    ap = argparse.ArgumentParser(description="Periastra Pillar 01 — Aurum Weekly/Monthly/Annual Economist Bot")
     ap.add_argument("--ops-dir", default="ops")
-    ap.add_argument("--mode", choices=["daily", "weekly"], default="daily")
+    ap.add_argument("--mode", choices=["weekly", "monthly"], default="weekly")
     ap.add_argument("--no-network", action="store_true")
     args = ap.parse_args(argv)
     res = deliver_aurum_brief(pathlib.Path(args.ops_dir), mode=args.mode, allow_network=not args.no_network)
