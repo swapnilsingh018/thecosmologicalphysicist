@@ -1449,7 +1449,7 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
             res = periastra_scientist_bot.toggle_or_add_token(
                 ops_dir,
                 track_id=str(body.get("track_id") or ""),
-                delta=int(body.get("delta") if body.get("delta") is not None else 1),
+                delta=float(body.get("delta") if body.get("delta") is not None else 1.0),
                 date_str=str(body.get("date") or ""),
                 output=str(body.get("output") or ""),
             )

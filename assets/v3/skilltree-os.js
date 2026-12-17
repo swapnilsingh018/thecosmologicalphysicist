@@ -1817,29 +1817,17 @@
       function renderScientistView() {
         const host = q('[data-scientist-root]');
         if (!host) return;
-        const planKey = 'periastra_scientist_planner_v5';
+        const planKey = 'periastra_scientist_planner_v6';
         const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
         const todayIso = new Date().toISOString().slice(0, 10);
         const todayWd = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][new Date().getDay()];
-        const isSun = todayWd === 'Sun';
         const emptyTT = { Mon: [], Tue: [], Wed: [], Thu: [], Fri: [], Sat: [], Sun: [] };
 
-        const DEFAULT_ROT = {
-          Mon: { principia: ['Cosmology', 'ML for Physicists'], vanguard: 'Post-Quantum & Cryptography' },
-          Tue: { principia: ['Relativistic Astrophysics', 'Astrophysics'], vanguard: 'Quantum Computing & Hardware' },
-          Wed: { principia: ['Cosmology (Problem Sets)', 'ML for Physicists (Code)'], vanguard: 'Frontier Multiphysics & AI' },
-          Thu: { principia: ['Relativistic Astrophysics', 'Astrophysics'], vanguard: 'Post-Quantum & Cryptography' },
-          Fri: { principia: ['Cosmology', 'ML for Physicists'], vanguard: 'Quantum Computing & Hardware' },
-          Sat: { principia: ['Relativistic Astrophysics', 'Astrophysics (Synthesis)'], vanguard: 'Frontier Multiphysics & AI' },
-          Sun: { principia: ['4-Subject Synthesis & Problem Sets'], vanguard: 'Deep Frontier Architecture Build' }
-        };
-
-        const TOKEN_SPECS = [
-          { id: 'principia', name: 'Principia', sub: 'UniFi 4-Subject Core', zone: 'daylight', nMonSat: 4, nSun: 2, hrs: 1.5, lbl: '90m', wkTarget: 39.0, acc: 'accent-gold' },
-          { id: 'horizon', name: 'Horizon', sub: 'Astrophysics & Cosmology Research', zone: 'daylight', nMonSat: 2, nSun: 2, hrs: 1.25, lbl: '75m', wkTarget: 16.5, acc: 'accent-violet' },
-          { id: 'vanguard', name: 'Vanguard', sub: 'Post-Quantum, Quantum & Frontier Tech', zone: 'daylight', nMonSat: 1, nSun: 2, hrs: 1.0, lbl: '60m', wkTarget: 8.0, acc: 'accent-cyan' },
-          { id: 'night_ai', name: 'Night Desk · AI Eval', sub: 'AI Training & Physics Evaluation', zone: 'night', nMonSat: 2, nSun: 0, hrs: 1.5, lbl: '90m', wkTarget: 18.0, acc: 'accent-emerald' },
-          { id: 'night_freelance', name: 'Night Desk · Mandates', sub: 'Singularity, Kolabtree & Upwork', zone: 'night', nMonSat: 1, nSun: 0, hrs: 2.0, lbl: '120m', wkTarget: 10.0, acc: 'accent-amber' }
+        const TRACK_SPECS = [
+          { id: 'principia', name: 'Principia', sub: 'Physics Foundations & Exam Preparation', dailyTarget: 6.0, wkTarget: 36.0, acc: 'accent-gold' },
+          { id: 'horizon', name: 'Horizon', sub: 'Astrophysics & Cosmology Research', dailyTarget: 2.5, wkTarget: 15.0, acc: 'accent-violet' },
+          { id: 'vanguard', name: 'Vanguard', sub: 'Frontier Technologies & Engineering', dailyTarget: 1.0, wkTarget: 7.0, acc: 'accent-cyan' },
+          { id: 'night_desk', name: 'Night Desk', sub: 'AI Evaluation & Client Work', dailyTarget: 5.0, wkTarget: 28.0, acc: 'accent-emerald' }
         ];
 
         const defaultPlan = STATE.scientist_planner && typeof STATE.scientist_planner === 'object'
@@ -1847,19 +1835,19 @@
           : {
               meetings: [],
               time_blocks: [],
-              study_tracks: [],
               weekly_timetable: emptyTT,
-              weekly_rotation: DEFAULT_ROT,
+              priorities: [],
+              focus_notes: {},
               token_completions: {},
               productivity_log: [],
               notes: ''
             };
         const planner = liveApi && STATE.scientist_planner ? JSON.parse(JSON.stringify(STATE.scientist_planner)) : loadLocalStore(planKey, defaultPlan);
         planner.meetings = planner.meetings || [];
-        planner.time_blocks = planner.time_blocks || [];
+        planner.priorities = planner.priorities || [];
+        planner.focus_notes = planner.focus_notes && typeof planner.focus_notes === 'object' ? planner.focus_notes : {};
         planner.productivity_log = planner.productivity_log || [];
         planner.token_completions = planner.token_completions && typeof planner.token_completions === 'object' ? planner.token_completions : {};
-        planner.weekly_rotation = planner.weekly_rotation && typeof planner.weekly_rotation === 'object' ? { ...DEFAULT_ROT, ...planner.weekly_rotation } : JSON.parse(JSON.stringify(DEFAULT_ROT));
         planner.weekly_timetable = planner.weekly_timetable && typeof planner.weekly_timetable === 'object' ? planner.weekly_timetable : JSON.parse(JSON.stringify(emptyTT));
         WEEKDAYS.forEach(d => { if (!Array.isArray(planner.weekly_timetable[d])) planner.weekly_timetable[d] = []; });
 
@@ -1877,105 +1865,53 @@
           return m ? (Number(m[1]) * 60 + Number(m[2])) : 1499;
         };
 
-        // Hard-Clock Commitments for Today (Meetings + Fixed Campus Slots only)
-        const hardClock = [];
-        (planner.weekly_timetable[todayWd] || []).forEach(sl => {
-          hardClock.push({ source: 'timetable', start: sl.start || '09:00', end: sl.end || '', title: sl.title, location: sl.location || 'Campus', category: sl.category || 'Campus', done: false });
-        });
-        planner.meetings.forEach(m => {
-          if (!m.date || m.date === todayIso) {
-            hardClock.push({ source: 'meeting', start: m.time || '15:00', end: '', title: m.title, location: m.location || 'Video', category: 'Meeting', done: Boolean(m.done) });
-          }
-        });
-        hardClock.sort((a, b) => toMin(a.start) - toMin(b.start));
-        for (let i = 0; i < hardClock.length; i++) {
-          hardClock[i].conflict = false;
-          const si = toMin(hardClock[i].start);
-          const ei = hardClock[i].end ? toMin(hardClock[i].end) : si + 45;
-          for (let j = 0; j < i; j++) {
-            const sj = toMin(hardClock[j].start);
-            const ej = hardClock[j].end ? toMin(hardClock[j].end) : sj + 45;
-            if (si < ej && sj < ei) {
-              hardClock[i].conflict = true;
-              hardClock[j].conflict = true;
-            }
-          }
-        }
-
-        // Compute Today's Atomic Token Progress + 7-Day Rolling Quota Ledger
+        // Compute Adaptive Track Hours (Today + 7-Day Rolling)
         const weekDates = Array.from({ length: 7 }, (_, i) => new Date(Date.now() - i * 86400000).toISOString().slice(0, 10));
-        const todayTokMap = planner.token_completions[todayIso] || {};
-        let tokDoneToday = 0, tokTargetToday = 0, tokHrsToday = 0, weekTokHrs = 0, weekTargetHrs = 0;
-        const rotToday = planner.weekly_rotation[todayWd] || DEFAULT_ROT[todayWd];
-        const rotSelected = planner.weekly_rotation[selectedTimetableDay] || DEFAULT_ROT[selectedTimetableDay];
+        const todayMap = planner.token_completions[todayIso] || {};
+        let trackHrsToday = 0, weekTrackHrs = 0, weekTargetHrs = 0;
 
-        const trackStats = TOKEN_SPECS.map(sp => {
-          const target = isSun ? sp.nSun : sp.nMonSat;
-          const done = Math.max(0, Number(todayTokMap[sp.id] || 0));
-          const wkCount = weekDates.reduce((acc, d) => acc + Math.max(0, Number((planner.token_completions[d] || {})[sp.id] || 0)), 0);
-          const wkHrs = wkCount * sp.hrs;
+        const trackStats = TRACK_SPECS.map(sp => {
+          const hrsToday = Math.max(0, Number(todayMap[sp.id] || 0));
+          const wkHrs = weekDates.reduce((acc, d) => acc + Math.max(0, Number((planner.token_completions[d] || {})[sp.id] || 0)), 0);
+          const todayPct = sp.dailyTarget > 0 ? Math.min(100, Math.round((hrsToday / sp.dailyTarget) * 100)) : 0;
           const wkPct = sp.wkTarget > 0 ? Math.min(100, Math.round((wkHrs / sp.wkTarget) * 100)) : 0;
-          tokDoneToday += Math.min(done, target);
-          tokTargetToday += target;
-          tokHrsToday += done * sp.hrs;
-          weekTokHrs += wkHrs;
+          trackHrsToday += hrsToday;
+          weekTrackHrs += wkHrs;
           weekTargetHrs += sp.wkTarget;
-          const dynamicSub = sp.id === 'principia'
-            ? (rotToday.principia || []).join(' · ')
-            : (sp.id === 'vanguard' ? rotToday.vanguard : sp.sub);
-          return { ...sp, target, done, wkHrs, wkPct, dynamicSub };
+          return { ...sp, hrsToday, wkHrs, todayPct, wkPct, note: String(planner.focus_notes[sp.id] || '') };
         });
 
-        // Compute Productivity Log + Live 1-Line Pulse
+        // Productivity Log + Live 1-Line Pulse
         const sevenAgo = weekDates[weekDates.length - 1];
         const todayEntries = planner.productivity_log.filter(e => e.date === todayIso);
         const weekEntries = planner.productivity_log.filter(e => String(e.date || '') >= sevenAgo);
         const loggedTodayHrs = todayEntries.reduce((a, b) => a + Number(b.hours || 0), 0);
-        const todayHrs = Math.max(loggedTodayHrs, tokHrsToday);
+        const todayHrs = Math.max(loggedTodayHrs, trackHrsToday);
         const todayOuts = todayEntries.filter(e => (e.output || '').trim()).length;
         const loggedWeekHrs = weekEntries.reduce((a, b) => a + Number(b.hours || 0), 0);
-        const weekHrs = Math.max(loggedWeekHrs, weekTokHrs);
+        const weekHrs = Math.max(loggedWeekHrs, weekTrackHrs);
         const weekOuts = weekEntries.filter(e => (e.output || '').trim()).length;
         const rollingPct = weekTargetHrs > 0 ? Math.min(100, Math.round((weekHrs / weekTargetHrs) * 100)) : 0;
+        const openPriorities = planner.priorities.filter(p => !p.done).length;
 
         const oneLinePulse = todayHrs > 0
-          ? `Today: ${todayHrs.toFixed(1)}h invested (${tokDoneToday}/${tokTargetToday} tokens) → ${todayOuts} tangible output${todayOuts === 1 ? '' : 's'} shipped · 7-day rolling: ${weekHrs.toFixed(1)}h`
+          ? `Today: ${todayHrs.toFixed(1)}h invested → ${todayOuts} tangible output${todayOuts === 1 ? '' : 's'} shipped · 7-day rolling: ${weekHrs.toFixed(1)}h`
           : (weekHrs > 0
-              ? `7-Day Rolling: ${weekHrs.toFixed(1)}h / ${weekTargetHrs.toFixed(0)}h (${rollingPct}%) · ${weekOuts} deliverable${weekOuts === 1 ? '' : 's'} shipped`
-              : `Daily Pulse · ${tokDoneToday}/${tokTargetToday} atomic tokens · ${hardClock.length} hard commitment${hardClock.length === 1 ? '' : 's'} · Flexible Home & Library mode`);
+              ? `7-Day Rolling: ${weekHrs.toFixed(1)}h invested → ${weekOuts} deliverable${weekOuts === 1 ? '' : 's'} shipped`
+              : `Daily Pulse · 0.0h logged today · ${openPriorities} active priorit${openPriorities === 1 ? 'y' : 'ies'} · Self-paced across all 4 tracks`);
 
         const weeklyNarrative = weekHrs > 0
-          ? `Rolling 7-day balance stands at ${weekHrs.toFixed(1)}h across Principia, Horizon, Vanguard & Night Desk (${rollingPct}% of ${weekTargetHrs.toFixed(0)}h target) with ${weekOuts} verified deliverable${weekOuts === 1 ? '' : 's'} shipped.`
-          : `Monday 06:00 CET Weekly Report compiles your 7-day rolling quota balance across all 4 tracks alongside next week's full UniFi subject rotation.`;
+          ? `Rolling 7-day balance stands at ${weekHrs.toFixed(1)}h across your 4 core tracks (${rollingPct}% of ${weekTargetHrs.toFixed(0)}h weekly pace) with ${weekOuts} verified deliverable${weekOuts === 1 ? '' : 's'} shipped.`
+          : `Monday 06:00 CET Weekly Report distills your 7-day rolling hours, shipped deliverables, and upcoming priorities into a single executive ledger.`;
 
         const sciBot = (STATE.pillar_bots || []).find(b => b.id === 'scientist');
         const botLabel = sciBot && sciBot.dedicated ? 'Ephemeris Dedicated Bot Live (@swapnil_ephemeris_bot)' : 'Ephemeris Two-Way Relay Live';
         const tagClass = cat => {
           const c = String(cat || '').toLowerCase();
-          if (c.includes('meet') || c.includes('night') || c.includes('ai')) return 'is-meeting';
+          if (c.includes('meet') || c.includes('night')) return 'is-meeting';
           if (c.includes('camp') || c.includes('vanguard')) return 'is-campus';
           if (c.includes('lab') || c.includes('horizon')) return 'is-lab';
           return '';
-        };
-
-        const daySlots = planner.weekly_timetable[selectedTimetableDay] || [];
-        const renderTokenRow = tr => {
-          const count = Math.max(tr.target, tr.done);
-          const pills = count > 0
-            ? Array.from({ length: count }, (_, idx) => {
-                const filled = idx < tr.done;
-                return `<button type="button" class="st-tok-btn ${filled ? 'is-done' : ''}" data-tok-click="${tr.id}" data-tok-idx="${idx + 1}" title="Toggle ${tr.lbl} token">${filled ? '✓ ' : ''}${tr.lbl}</button>`;
-              }).join('')
-            : `<span class="st-panel-meta">Rest day</span>`;
-          return `
-            <div class="st-token-row ${tr.acc}">
-              <div class="st-token-info">
-                <div class="st-token-name">${esc(tr.name)} <span class="st-panel-meta" style="margin-left:6px">${(tr.done * tr.hrs).toFixed(1)}h / ${(tr.target * tr.hrs).toFixed(1)}h</span></div>
-                <div class="st-token-sub">${esc(tr.dynamicSub)}</div>
-              </div>
-              <div class="st-token-pills">${pills}</div>
-            </div>
-          `;
         };
 
         host.innerHTML = `
@@ -1986,7 +1922,7 @@
                   <img src="assets/portrait-about.webp" alt="Swapnil Kumar Singh">
                 </div>
                 <div style="flex:1;min-width:220px">
-                  <span class="st-pillar-code">00 · EPHEMERIS · HYBRID ANCHOR + ATOMIC TOKEN DESK</span>
+                  <span class="st-pillar-code">00 · EPHEMERIS · ADAPTIVE DAILY OPERATING DESK</span>
                   <h3 class="st-soul-title" style="margin:4px 0 4px">Swapnil Kumar Singh</h3>
                   <div class="st-pulse-strip" data-sci-pulse>${esc(oneLinePulse)}</div>
                 </div>
@@ -1999,7 +1935,7 @@
                   </div>
                   <img class="st-pillar-banner-av" src="assets/avatars/ephemeris.jpg" alt="Ephemeris" title="Ephemeris · Chief of Staff">
                 </div>
-                <span class="st-panel-meta">Wake ~09:00 · Morgagni ~19:30 · Sleep ~02:15</span>
+                <span class="st-panel-meta">Self-paced · Zero fixed clocks · Variable-ready</span>
               </div>
             </div>
           </div>
@@ -2007,8 +1943,8 @@
           <div class="st-tg-assist-bar">
             <span style="display:flex;align-items:center;gap:8px"><span class="st-dot connected"></span><strong>${esc(botLabel)}</strong></span>
             <div class="st-tg-chips">
-              <span class="st-ros-tag is-meeting">Atomic Tokens</span>
-              <span class="st-ros-tag is-campus">Home / Library Fluid</span>
+              <span class="st-ros-tag is-meeting">Flexible Pace</span>
+              <span class="st-ros-tag is-campus">Dynamic Priorities</span>
               <span class="st-ros-tag">7-Day Rolling Balance</span>
             </div>
           </div>
@@ -2016,20 +1952,28 @@
           <div class="st-exec-grid-2">
             <section class="st-panel st-sci-panel">
               <div class="st-panel-head">
-                <h3 class="st-panel-title">Today's 3-Zone Atomic Token Board (${esc(todayWd)})</h3>
-                <span class="st-panel-meta">${tokDoneToday}/${tokTargetToday} tokens · Click to complete</span>
+                <h3 class="st-panel-title">Today's 4-Track Adaptive Focus (${esc(todayWd)})</h3>
+                <span class="st-panel-meta">${todayHrs.toFixed(1)}h logged · Your timing</span>
               </div>
-              <div class="st-zone-label"><span>Zone 1 · Daylight Focus</span><span>Home or Library · ~09:30–19:30</span></div>
               <div class="st-token-list">
-                ${trackStats.filter(t => t.zone === 'daylight').map(renderTokenRow).join('')}
-              </div>
-              <div class="st-anchor-strip">
-                <span><strong>Zone 2 · Morgagni Anchor</strong> · ~19:30–21:00</span>
-                <span>Dinner &amp; Next-Day Lunch Reset · Viale Morgagni</span>
-              </div>
-              <div class="st-zone-label"><span>Zone 3 · Night Desk</span><span>Post-Morgagni → 02:00</span></div>
-              <div class="st-token-list">
-                ${trackStats.filter(t => t.zone === 'night').map(renderTokenRow).join('')}
+                ${trackStats.map(tr => `
+                  <div class="st-token-row ${tr.acc}" style="flex-direction:column;align-items:stretch;gap:8px">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
+                      <div class="st-token-info">
+                        <div class="st-token-name">${esc(tr.name)} <span class="st-panel-meta" style="margin-left:6px">${tr.hrsToday.toFixed(1)}h / ${tr.dailyTarget.toFixed(1)}h</span></div>
+                        <div class="st-token-sub">${esc(tr.sub)}</div>
+                      </div>
+                      <div class="st-token-pills">
+                        <button type="button" class="st-tok-btn" data-hr-add="${tr.id}" data-hr-delta="0.5">+0.5h</button>
+                        <button type="button" class="st-tok-btn" data-hr-add="${tr.id}" data-hr-delta="1">+1h</button>
+                        <button type="button" class="st-tok-btn" data-hr-add="${tr.id}" data-hr-delta="1.5">+1.5h</button>
+                        ${tr.hrsToday > 0 ? `<button type="button" class="st-tok-btn" data-hr-add="${tr.id}" data-hr-delta="-0.5" title="Subtract 0.5h">−</button>` : ''}
+                      </div>
+                    </div>
+                    <div class="st-quota-bar"><div class="st-quota-fill" style="width:${tr.todayPct}%"></div></div>
+                    <input type="text" class="st-focus-note-input" data-focus-note="${tr.id}" value="${esc(tr.note)}" placeholder="Current focus (optional — exam, chapter, paper, or project)" aria-label="${esc(tr.name)} current focus">
+                  </div>
+                `).join('')}
               </div>
             </section>
 
@@ -2039,13 +1983,13 @@
                 <button type="button" class="st-sm-btn" data-copy-weekly>Copy Weekly Brief</button>
               </div>
               <div class="st-prod-kpis">
-                <div class="st-prod-kpi is-gold"><span>Tokens Today</span><strong>${tokDoneToday}/${tokTargetToday}</strong></div>
                 <div class="st-prod-kpi is-gold"><span>Today Hrs</span><strong>${todayHrs.toFixed(1)}h</strong></div>
                 <div class="st-prod-kpi is-emerald"><span>Outputs</span><strong style="color:#6ee7b7">${todayOuts}</strong></div>
                 <div class="st-prod-kpi is-cyan"><span>7-Day Rolling</span><strong style="color:#9ad4ff">${weekHrs.toFixed(1)}h</strong></div>
+                <div class="st-prod-kpi is-gold"><span>Priorities</span><strong>${openPriorities}</strong></div>
               </div>
               <div class="st-weekly-narrative">${esc(weeklyNarrative)}</div>
-              <div class="st-plan-list" style="max-height:150px;overflow:auto;margin-bottom:8px">
+              <div class="st-plan-list" style="max-height:175px;overflow:auto;margin-bottom:8px">
                 ${planner.productivity_log.slice(-5).reverse().map(e => `
                   <div class="st-plan-row">
                     <div class="st-plan-left">
@@ -2059,12 +2003,11 @@
               <form class="st-inline-form" data-prod-form>
                 <input name="hours" type="number" step="0.5" min="0.5" max="16" value="1.5" aria-label="Hours invested" style="width:68px" required>
                 <input name="output" type="text" placeholder="Output shipped" aria-label="Output shipped" style="flex:2;min-width:150px" required>
-                <select name="category" aria-label="Track" style="width:122px">
+                <select name="category" aria-label="Track" style="width:118px">
                   <option value="Principia">Principia</option>
                   <option value="Horizon">Horizon</option>
                   <option value="Vanguard">Vanguard</option>
-                  <option value="Night Desk · AI Eval">AI Eval</option>
-                  <option value="Night Desk · Mandates">Freelance</option>
+                  <option value="Night Desk">Night Desk</option>
                 </select>
                 <button type="submit" class="st-sm-btn is-primary">+ Log Output</button>
               </form>
@@ -2073,52 +2016,41 @@
 
           <section class="st-panel st-sci-panel" style="margin-bottom:16px">
             <div class="st-panel-head">
-              <h3 class="st-panel-title">7-Day Subject Rotation &amp; Hard-Clock Commitments (${esc(selectedTimetableDay)})</h3>
-              <span class="st-panel-meta">Synced to Mon 06:00 &amp; Daily 07:00 Briefs</span>
-            </div>
-            <div class="st-day-pills">
-              ${WEEKDAYS.map(d => `
-                <button type="button" class="st-day-pill ${selectedTimetableDay === d ? 'is-active' : ''} ${todayWd === d ? 'is-today' : ''}" data-tt-day="${d}">${d} (${(planner.weekly_timetable[d] || []).length})</button>
-              `).join('')}
-            </div>
-            <div class="st-rot-banner">
-              <span><strong>Principia (${esc(selectedTimetableDay)}):</strong> ${esc((rotSelected.principia || []).join(' · '))}</span>
-              <span><strong>Vanguard:</strong> ${esc(rotSelected.vanguard || '')}</span>
+              <h3 class="st-panel-title">Upcoming Exams, Deadlines &amp; Dynamic Priorities</h3>
+              <span class="st-panel-meta">${openPriorities} active · Surfaced in 07:00 Morning Brief</span>
             </div>
             <div class="st-plan-list">
-              ${daySlots.length ? daySlots.map((sl, idx) => `
-                <div class="st-plan-row">
+              ${planner.priorities.length ? planner.priorities.map((pr, idx) => `
+                <div class="st-plan-row ${pr.done ? 'is-done' : ''}">
                   <div class="st-plan-left">
-                    <span class="st-plan-time">${esc(sl.start)}${sl.end ? '–' + esc(sl.end) : ''}</span>
-                    <span class="st-ros-tag ${tagClass(sl.category)}">${esc(sl.category || 'Campus')}</span>
+                    <input type="checkbox" data-pri-toggle="${idx}" ${pr.done ? 'checked' : ''} aria-label="Toggle priority">
+                    <span class="st-ros-tag ${tagClass(pr.track)}">${esc(pr.track || 'Principia')}</span>
                     <div style="min-width:0">
-                      <div class="st-plan-text">${esc(sl.title)}</div>
-                      <div class="st-plan-sub">${esc(sl.location || 'Campus')}</div>
+                      <div class="st-plan-text">${esc(pr.title)}</div>
+                      ${pr.due ? `<div class="st-plan-sub">Target: ${esc(pr.due)}</div>` : ''}
                     </div>
                   </div>
-                  <button type="button" class="st-sm-btn is-danger" data-tt-del="${idx}" title="Remove slot">✕</button>
+                  <button type="button" class="st-sm-btn is-danger" data-pri-del="${idx}" title="Remove">✕</button>
                 </div>
-              `).join('') : `<div class="st-sci-empty">No fixed campus lectures on ${esc(selectedTimetableDay)} — full Home &amp; Library flexibility</div>`}
+              `).join('') : '<div class="st-sci-empty">No upcoming exams or deadlines added</div>'}
             </div>
-            <form class="st-inline-form" data-tt-form>
-              <input name="start" type="text" placeholder="Start" aria-label="Start time" style="width:66px" required>
-              <input name="end" type="text" placeholder="End" aria-label="End time" style="width:66px" required>
-              <input name="title" type="text" placeholder="Fixed lecture or campus commitment" aria-label="Session title" style="flex:2;min-width:160px" required>
-              <input name="location" type="text" placeholder="Location" aria-label="Location" style="flex:1;min-width:120px" required>
-              <select name="category" aria-label="Category" style="width:106px">
-                <option value="Campus">Campus</option>
+            <form class="st-inline-form" data-pri-form>
+              <input name="title" type="text" placeholder="Exam, deadline, or priority focus" aria-label="Priority title" style="flex:2;min-width:180px" required>
+              <input name="due" type="date" aria-label="Target date" style="width:132px">
+              <select name="track" aria-label="Track" style="width:118px">
                 <option value="Principia">Principia</option>
                 <option value="Horizon">Horizon</option>
                 <option value="Vanguard">Vanguard</option>
+                <option value="Night Desk">Night Desk</option>
               </select>
-              <button type="submit" class="st-sm-btn is-primary">+ Add ${esc(selectedTimetableDay)} Slot</button>
+              <button type="submit" class="st-sm-btn is-primary">+ Add Priority</button>
             </form>
           </section>
 
           <div class="st-exec-grid-2">
             <section class="st-panel st-sci-panel">
               <div class="st-panel-head">
-                <h3 class="st-panel-title">Hard Meetings &amp; Email Events</h3>
+                <h3 class="st-panel-title">Scheduled Meetings &amp; Fixed Events</h3>
                 <span class="st-panel-meta">${planner.meetings.filter(m => !m.done).length} upcoming</span>
               </div>
               <div class="st-plan-list">
@@ -2147,14 +2079,14 @@
 
             <section class="st-panel st-sci-panel">
               <div class="st-panel-head">
-                <h3 class="st-panel-title">7-Day Rolling Quota Ledger</h3>
-                <span class="st-panel-meta">${weekTokHrs.toFixed(1)}h / ${weekTargetHrs.toFixed(0)}h weekly (${rollingPct}%)</span>
+                <h3 class="st-panel-title">7-Day Rolling Focus Balance</h3>
+                <span class="st-panel-meta">${weekTrackHrs.toFixed(1)}h / ${weekTargetHrs.toFixed(0)}h weekly (${rollingPct}%)</span>
               </div>
               ${trackStats.map(tr => `
                 <div class="st-quota-row">
                   <div class="st-quota-head">
                     <span>${esc(tr.name)}</span>
-                    <span>${tr.wkHrs.toFixed(1)}h / ${tr.wkTarget.toFixed(1)}h (${tr.wkPct}%)</span>
+                    <span>${tr.wkHrs.toFixed(1)}h / ${tr.wkTarget.toFixed(0)}h (${tr.wkPct}%)</span>
                   </div>
                   <div class="st-quota-bar"><div class="st-quota-fill" style="width:${tr.wkPct}%"></div></div>
                 </div>
@@ -2163,19 +2095,56 @@
           </div>
         `;
 
-        // 1-Click Atomic Token Toggle wiring (instant optimistic UI + background sync)
-        host.querySelectorAll('[data-tok-click]').forEach(btn => {
+        // Instant flexible hour increment/decrement (+0.5h / +1h / +1.5h / -0.5h)
+        host.querySelectorAll('[data-hr-add]').forEach(btn => {
           btn.onclick = () => {
-            const tid = btn.dataset.tokClick;
-            const idx = Number(btn.dataset.tokIdx || 1);
+            const tid = btn.dataset.hrAdd;
+            const delta = Number(btn.dataset.hrDelta || 1);
             const dayMap = { ...(planner.token_completions[todayIso] || {}) };
             const cur = Number(dayMap[tid] || 0);
-            const nextVal = idx <= cur ? idx - 1 : idx;
-            dayMap[tid] = nextVal;
+            dayMap[tid] = Math.round(Math.max(0, Math.min(18, cur + delta)) * 10) / 10;
             planner.token_completions[todayIso] = dayMap;
             persistPlanner(planner);
           };
         });
+
+        // Inline dynamic focus note per track (saves on blur/Enter without jarring re-render while typing)
+        host.querySelectorAll('[data-focus-note]').forEach(inp => {
+          const saveNote = () => {
+            const tid = inp.dataset.focusNote;
+            planner.focus_notes[tid] = inp.value.trim();
+            saveLocalStore(planKey, planner);
+            STATE.scientist_planner = planner;
+            if (liveApi) {
+              fetch('/api/scientist-planner', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(planner) }).catch(() => {});
+            }
+          };
+          inp.addEventListener('blur', saveNote);
+          inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
+        });
+
+        // Dynamic Priorities & Exams CRUD
+        host.querySelectorAll('[data-pri-toggle]').forEach(cb => {
+          cb.onchange = () => { planner.priorities[Number(cb.dataset.priToggle)].done = cb.checked; persistPlanner(planner); };
+        });
+        host.querySelectorAll('[data-pri-del]').forEach(btn => {
+          btn.onclick = () => { planner.priorities.splice(Number(btn.dataset.priDel), 1); persistPlanner(planner); };
+        });
+        const priForm = host.querySelector('[data-pri-form]');
+        if (priForm) {
+          priForm.onsubmit = e => {
+            e.preventDefault();
+            const fd = new FormData(priForm);
+            planner.priorities.push({
+              id: 'pr-' + Date.now(),
+              title: String(fd.get('title') || '').trim(),
+              due: String(fd.get('due') || '').trim(),
+              track: String(fd.get('track') || 'Principia'),
+              done: false
+            });
+            persistPlanner(planner);
+          };
+        }
 
         // Weekly Timetable day switcher & CRUD
         host.querySelectorAll('[data-tt-day]').forEach(btn => {
