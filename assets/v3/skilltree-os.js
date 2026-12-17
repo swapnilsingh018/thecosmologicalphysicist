@@ -272,8 +272,6 @@
       const base90Usd = Math.round(sb.forecast_90d_base_usd || 0);
       const bear90Usd = Math.round(sb.forecast_90d_bear_usd || 0);
       const hoursUsed = Number(sb.hours_week || 0);
-      const hoursCap = Number(sb.hours_week_cap || 20);
-      const hoursPct = Math.max(0, Math.min(100, Math.round((hoursUsed / (hoursCap || 20)) * 100)));
       const llmReady = Boolean(STATE.llm && STATE.llm.llm_ready);
       const llmList = llmReady ? (STATE.llm.active_llms || []).join(' · ') : 'Offline';
 
@@ -286,13 +284,13 @@
               <div class="st-cmd-brand">
                 <span class="st-cmd-eyebrow"><span class="st-pulse-dot"></span>Periastra · ${liveApi ? 'Live Command Server' : 'Encrypted Private OS'}</span>
                 <h2 class="st-cmd-title">Periastra Executive Command Deck</h2>
-                <p class="st-cmd-sub">${esc(STATE.owner || 'Swapnil Kumar Singh')} · ${esc(STATE.location || 'Florence, Italy (CET)')} · Seven-Pillar Scientific &amp; Operations Architecture</p>
+                <p class="st-cmd-sub">${esc(STATE.owner || 'Swapnil Kumar Singh')} · ${esc(STATE.location || 'Florence, Italy (CET)')} · First-Principles Physics, Multiphysics Engineering &amp; Autonomous Capital</p>
               </div>
               <div class="st-cmd-telemetry">
-                <div class="st-cmd-stat"><span class="st-cmd-stat-k">Confirmed Cash</span><span class="st-cmd-stat-v is-green">$${cashUsd.toLocaleString()}</span></div>
-                <div class="st-cmd-stat"><span class="st-cmd-stat-k">Weekly Permit Cap</span><span class="st-cmd-stat-v is-gold">${hoursUsed.toFixed(1)}h / ${hoursCap}h</span></div>
-                <div class="st-cmd-stat"><span class="st-cmd-stat-k">Live Radar</span><span class="st-cmd-stat-v">${opps.length} opps · ${leads.length} leads</span></div>
-                <div class="st-cmd-stat"><span class="st-cmd-stat-k">Cloud Workforce</span><span class="st-cmd-stat-v">${sb.active_agents || 0}/${sb.total_agents || 48} · ${activeConns} links</span></div>
+                <div class="st-cmd-stat"><span class="st-cmd-stat-k">Realized Capital</span><span class="st-cmd-stat-v is-gold">$${cashUsd.toLocaleString()}</span></div>
+                <div class="st-cmd-stat"><span class="st-cmd-stat-k">90-Day Base</span><span class="st-cmd-stat-v">$${base90Usd.toLocaleString()}</span></div>
+                <div class="st-cmd-stat"><span class="st-cmd-stat-k">Physics Suite</span><span class="st-cmd-stat-v is-gold">4/4 Float64 · 92p</span></div>
+                <div class="st-cmd-stat"><span class="st-cmd-stat-k">Autonomous Fleet</span><span class="st-cmd-stat-v">${sb.active_agents || 0}/${sb.total_agents || 48} · ${activeConns} links</span></div>
               </div>
             </header>
 
@@ -415,7 +413,6 @@
                     <span class="st-panel-meta">Snapshot ${esc(STATE.generated_at)}</span>
                   </div>
                   <div class="st-kpi-grid" data-st-kpis></div>
-                  <div class="st-gauge"><div class="st-gauge-fill" style="width:${Math.min(100, sb.hours_week_pct)}%"></div></div>
                 </div>
 
                 <div class="st-panel">
@@ -445,7 +442,7 @@
                     <h3 class="st-panel-title">04 · Documented Workflows</h3>
                     <span class="st-panel-meta" data-st-wfcount></span>
                   </div>
-                  <input class="st-wf-search" data-st-search type="search" placeholder="Filter 48 playbooks (e.g. rlvr, openfoam, compute, pricing, visa)...">
+                  <input class="st-wf-search" data-st-search type="search" placeholder="Filter 48 playbooks (e.g. rlvr, openfoam, compute, pricing, cosmology)...">
                   <div class="st-wf-cols" data-st-wfs></div>
                 </div>
               </section>
@@ -819,14 +816,14 @@
           }
         );
         q('[data-live-hours]').onclick = () => openFormModal(
-          'Log Consulting Hours (20h/wk Cap)',
+          'Log Research & Consulting Hours',
           `<label>Hours<input name="hours" type="number" step="0.5" min="0.5" value="2.0" required></label>
-           <label>Client / Platform<input name="client" placeholder="e.g. OpenTrain AI" required></label>
-           <label class="wide">Work Note<input name="note" placeholder="e.g. RLVR PDE verifier review"></label>`,
+           <label>Client / Track<input name="client" placeholder="e.g. micro1 / Singularity INC" required></label>
+           <label class="wide">Work Note<input name="note" placeholder="e.g. RLVR PDE verifier derivation"></label>`,
           'Log Hours',
           async obj => {
             const r = await apiPost('/api/hours', obj);
-            if (r) setToast(`Week total: ${r.result.this_week_hours}h / ${r.result.weekly_cap_hours}h.`);
+            if (r) setToast(`Logged ${obj.hours}h · Week total: ${r.result.this_week_hours}h.`);
           }
         );
       }
@@ -881,60 +878,68 @@
         const failedRuns = Number(sb.failed_runs || 0);
         const llmCalls = Number(sb.llm_calls || 0);
 
-        // SVG 00: Protected Scientist Core Radial Gauge (arc length = 2*pi*44 = 276.46)
-        const arcC = 276.46;
-        const commArc = Math.max(4, Math.min(arcC, (hoursPct / 100) * arcC));
-        const remHours = Math.max(0, hoursCap - hoursUsed);
+        // SVG 00: Cosmic-to-Continuum Research Scale Spectrum (10^-35 m -> 10^26 m)
         const svgSoul = `
-          <svg viewBox="0 0 280 128" role="img" aria-label="Protected research capacity and weekly permit allocation">
-            <rect x="0" y="0" width="280" height="128" fill="none"/>
-            <g transform="translate(64 64)">
-              <circle r="44" fill="none" stroke="rgba(245,242,236,0.09)" stroke-width="6"/>
-              <circle r="44" fill="none" stroke="#54ba91" stroke-width="6" stroke-dasharray="${arcC.toFixed(1)}" stroke-dashoffset="0" opacity="0.28"/>
-              <circle r="44" fill="none" stroke="#ebb568" stroke-width="6" stroke-linecap="butt"
-                stroke-dasharray="${commArc.toFixed(1)} ${(arcC - commArc).toFixed(1)}"
-                transform="rotate(-90)"/>
-              <text x="0" y="-3" text-anchor="middle" fill="#f5f2ec" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="14" font-weight="600">${hoursUsed.toFixed(1)}h</text>
-              <text x="0" y="13" text-anchor="middle" fill="#7d7870" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.5">OF ${hoursCap}H CAP</text>
-            </g>
-            <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="9">
-              <text x="128" y="26" fill="#ebb568" letter-spacing="0.08em">TIME ALLOCATION</text>
-              <line x1="128" y1="33" x2="270" y2="33" stroke="rgba(245,242,236,0.1)"/>
-              <circle cx="133" cy="49" r="3" fill="#54ba91"/>
-              <text x="142" y="52" fill="#b3aea4">Research Core</text>
-              <text x="270" y="52" text-anchor="end" fill="#54ba91">PROTECTED</text>
-              <circle cx="133" cy="69" r="3" fill="#ebb568"/>
-              <text x="142" y="72" fill="#b3aea4">Commercial Used</text>
-              <text x="270" y="72" text-anchor="end" fill="#f5f2ec">${hoursUsed.toFixed(1)}h</text>
-              <circle cx="133" cy="89" r="3" fill="#68c5e8"/>
-              <text x="142" y="92" fill="#b3aea4">Permit Headroom</text>
-              <text x="270" y="92" text-anchor="end" fill="#f5f2ec">${remHours.toFixed(1)}h</text>
-              <line x1="128" y1="103" x2="270" y2="103" stroke="rgba(245,242,236,0.08)"/>
-              <text x="128" y="117" fill="#7d7870" font-size="8.2">4 Disciplines · Florence MS</text>
-            </g>
+          <svg viewBox="0 0 290 156" role="img" aria-label="Research scale spectrum from Planck length to cosmological horizon">
+            <defs>
+              <linearGradient id="stScaleLine" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="rgba(244,190,87,0.35)"/>
+                <stop offset="50%" stop-color="#f4be57"/>
+                <stop offset="100%" stop-color="#fff5dc"/>
+              </linearGradient>
+            </defs>
+            <text x="8" y="15" fill="#ebb568" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="8.2" letter-spacing="0.1em">THE SCALE SPECTRUM · 61 ORDERS OF MAGNITUDE</text>
+            <line x1="8" y1="23" x2="282" y2="23" stroke="rgba(245,242,236,0.09)"/>
+            <!-- Wave envelope across physical regimes -->
+            <path d="M 14 70 C 44 38, 72 96, 108 58 C 142 26, 174 88, 214 52 C 240 32, 260 44, 276 38"
+              fill="none" stroke="rgba(244,190,87,0.35)" stroke-width="1.3"/>
+            <line x1="14" y1="74" x2="276" y2="74" stroke="url(#stScaleLine)" stroke-width="1.6"/>
+            ${[
+              [18, '10⁻³⁵m', 'Planck', 'String'],
+              [70, '10⁻⁹m', 'Cryo 18K', 'Quantum'],
+              [122, '10⁻³m', 'HBM4 CHT', 'Thermal'],
+              [174, '10⁰m', 'CFD / MHD', 'Continuum'],
+              [226, '10⁷m', 'Orbital', 'FRB'],
+              [274, '10²⁶m', 'Horizon', 'CMB']
+            ].map(([x, exp, topL, botL], idx) => `
+              <line x1="${x}" y1="67" x2="${x}" y2="81" stroke="${idx % 2 === 0 ? '#f4be57' : 'rgba(245,242,236,0.55)'}" stroke-width="1.1"/>
+              <circle cx="${x}" cy="74" r="${idx === 2 || idx === 5 ? 3.2 : 2.2}" fill="${idx === 2 || idx === 5 ? '#fff5dc' : '#f4be57'}"/>
+              <text x="${x}" y="94" text-anchor="middle" fill="#ebb568" font-family="ui-monospace,monospace" font-size="7.2">${exp}</text>
+              <text x="${x}" y="106" text-anchor="middle" fill="#f5f2ec" font-family="ui-monospace,monospace" font-size="7">${topL}</text>
+              <text x="${x}" y="116" text-anchor="middle" fill="#7d7870" font-family="ui-monospace,monospace" font-size="6.5">${botL}</text>
+            `).join('')}
+            <line x1="8" y1="128" x2="282" y2="128" stroke="rgba(245,242,236,0.08)"/>
+            <text x="8" y="143" fill="#b3aea4" font-family="ui-monospace,monospace" font-size="7.8">AXIOM: EXACT CONSERVATION · ZERO HAND-WAVING</text>
+            <text x="282" y="143" text-anchor="end" fill="#ebb568" font-family="ui-monospace,monospace" font-size="7.8">FLOAT64</text>
           </svg>`;
 
-        // SVG 01: CFO Cash & 90-Day P10/P50/P90 Fan Chart
+        // SVG 01: Treasury — Smooth Stochastic Capital Trajectory Fan (Monochrome Obsidian & Gold)
         const maxFin = Math.max(1000, base90Usd * 1.35, cashUsd * 2.5);
-        const fy = v => (82 - Math.min(68, (Math.max(0, v) / maxFin) * 66)).toFixed(1);
+        const fy = v => (82 - Math.min(64, (Math.max(0, v) / maxFin) * 62)).toFixed(1);
         const yCash = fy(cashUsd);
         const yBear = fy(cashUsd + bear90Usd);
         const yBase = fy(cashUsd + base90Usd);
-        const yBull = fy(cashUsd + base90Usd * 1.32);
+        const yBull = fy(cashUsd + base90Usd * 1.35);
         const svgCfo = `
-          <svg viewBox="0 0 320 94" role="img" aria-label="Cash ledger and 90-day stochastic trajectory">
+          <svg viewBox="0 0 320 96" role="img" aria-label="Realized capital and 90-day stochastic trajectory">
+            <defs>
+              <linearGradient id="stCfoFan" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0%" stop-color="rgba(244,190,87,0.04)"/>
+                <stop offset="100%" stop-color="rgba(244,190,87,0.22)"/>
+              </linearGradient>
+            </defs>
             <line x1="12" y1="82" x2="308" y2="82" stroke="rgba(245,242,236,0.12)" stroke-width="1"/>
-            <line x1="12" y1="48" x2="308" y2="48" stroke="rgba(245,242,236,0.05)" stroke-dasharray="2 3"/>
-            <line x1="12" y1="16" x2="308" y2="16" stroke="rgba(245,242,236,0.05)" stroke-dasharray="2 3"/>
-            <polygon points="86,${yCash} 195,${((+yCash + +yBull)/2).toFixed(1)} 304,${yBull} 304,${yBear} 195,${((+yCash + +yBear)/2).toFixed(1)}" fill="rgba(235,181,104,0.11)"/>
-            <polyline points="14,76 48,72 86,${yCash}" fill="none" stroke="#54ba91" stroke-width="2"/>
-            <polyline points="86,${yCash} 195,${((+yCash + +yBase)/2).toFixed(1)} 304,${yBase}" fill="none" stroke="#ebb568" stroke-width="1.8" stroke-dasharray="4 3"/>
-            <circle cx="86" cy="${yCash}" r="3.2" fill="#54ba91"/>
-            <circle cx="304" cy="${yBase}" r="2.8" fill="#ebb568"/>
-            <text x="14" y="13" fill="#7d7870" font-family="ui-monospace,monospace" font-size="8.5">ACTUAL LEDGER → 90D P10/P50/P90</text>
-            <text x="306" y="13" text-anchor="end" fill="#ebb568" font-family="ui-monospace,monospace" font-size="8.5">BASE $${base90Usd.toLocaleString()}</text>
-            <text x="14" y="92" fill="#7d7870" font-family="ui-monospace,monospace" font-size="7.5">NOW ($${cashUsd.toLocaleString()})</text>
-            <text x="306" y="92" text-anchor="end" fill="#7d7870" font-family="ui-monospace,monospace" font-size="7.5">+90 DAYS</text>
+            <line x1="12" y1="50" x2="308" y2="50" stroke="rgba(245,242,236,0.05)" stroke-dasharray="2 3"/>
+            <line x1="12" y1="20" x2="308" y2="20" stroke="rgba(245,242,236,0.05)" stroke-dasharray="2 3"/>
+            <path d="M 90 ${yCash} Q 198 ${((+yCash + +yBull) / 2 - 4).toFixed(1)} 304 ${yBull} L 304 ${yBear} Q 198 ${((+yCash + +yBear) / 2 + 2).toFixed(1)} 90 ${yCash} Z" fill="url(#stCfoFan)"/>
+            <path d="M 14 78 Q 52 75 90 ${yCash}" fill="none" stroke="#fff5dc" stroke-width="2"/>
+            <path d="M 90 ${yCash} Q 198 ${((+yCash + +yBase) / 2 - 2).toFixed(1)} 304 ${yBase}" fill="none" stroke="#f4be57" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <circle cx="90" cy="${yCash}" r="3.4" fill="#fff5dc"/>
+            <circle cx="304" cy="${yBase}" r="3.0" fill="#f4be57"/>
+            <text x="12" y="13" fill="#7d7870" font-family="ui-monospace,monospace" font-size="8.2">STOCHASTIC CAPITAL FAN · P10 / P50 / P90</text>
+            <text x="308" y="13" text-anchor="end" fill="#ebb568" font-family="ui-monospace,monospace" font-size="8.2">P50 $${base90Usd.toLocaleString()}</text>
+            <text x="12" y="93" fill="#7d7870" font-family="ui-monospace,monospace" font-size="7.4">REALIZED $${cashUsd.toLocaleString()}</text>
+            <text x="308" y="93" text-anchor="end" fill="#7d7870" font-family="ui-monospace,monospace" font-size="7.4">+90D HORIZON</text>
           </svg>`;
 
         // SVG 02: Website, R&D & 4-Engine Float64 Verification Telemetry
@@ -1057,80 +1062,80 @@
           {
             tab: 'finance', sched: '08:15 · 21:30 CET',
             title: 'Treasury',
-            desc: 'Daily cash ledger across PayPal, Wise, micro1 & direct contracts, Italy Forfettario tax vault, and 5-year stochastic forecast.',
+            desc: 'Live capital ledger, dynamic platform tier velocity, Italian Forfettario tax science, and five-year stochastic trajectories.',
             svg: svgCfo,
             kpis: [
-              ['Confirmed Cash', `$${cashUsd.toLocaleString()}`, 'is-gold'],
+              ['Realized Capital', `$${cashUsd.toLocaleString()}`, 'is-gold'],
               ['90-Day Base', `$${base90Usd.toLocaleString()}`, ''],
               ['Signed Backlog', `€${backlogEur.toLocaleString()}`, ''],
-              ['Tax Regime', 'Forfettario 5%', '']
+              ['Tax Architecture', 'Forfettario 5%', '']
             ],
-            cta: 'Open Treasury'
+            cta: 'Enter Treasury'
           },
           {
             tab: 'webip', sched: '07:17 · 16:23 CET',
             title: 'Research & IP',
-            desc: 'Autonomous daily arXiv verification notes, 37-tool workbench, cooling/heating engineering R&D, and patentable physics kernels.',
+            desc: 'Autonomous daily arXiv float64 cross-checks, certified neural-PDE kernels, 37 browser solvers, and defensible engineering IP.',
             svg: svgWebIp,
             kpis: [
-              ['Published Site', '92 Pages · 37 Tools', 'is-gold'],
-              ['Flagship Kernels', '4 Live Products', ''],
-              ['CI Shields', '7 Blocking Gates', ''],
-              ['Daily Cadence', 'Research + Site R&D', '']
+              ['Published Estate', '92 Pages · 37 Tools', 'is-gold'],
+              ['Flagship Solvers', '4 Certified Kernels', ''],
+              ['Quality Shields', '7 Blocking Gates', ''],
+              ['Daily Cadence', 'arXiv + Site R&D', '']
             ],
-            cta: 'Open Research & IP'
+            cta: 'Enter Research & IP'
           },
           {
             tab: 'pipeline', sched: '09:13 · 14:13 · 19:13 CET',
             title: 'Opportunities',
-            desc: 'Three-wave intelligence scanning high-ticket freelance gigs, scientific grants, fellowships, and remote deep-tech openings.',
+            desc: 'Continuous three-wave intelligence surfacing high-conviction consulting contracts, research grants, and deep-tech mandates.',
             svg: svgRadar,
             kpis: [
-              ['Scored Opps', `${opps.length} tracked`, 'is-gold'],
-              ['High-Fit (≥80)', `${highFitOpps} priority`, ''],
-              ['Verified Emails', `${sb.contacts_found_count || 0} MX`, ''],
-              ['Active Leads', `${leads.length} CRM`, '']
+              ['Scored Mandates', `${opps.length} tracked`, 'is-gold'],
+              ['High-Signal (≥80)', `${highFitOpps} priority`, ''],
+              ['MX-Verified Emails', `${sb.contacts_found_count || 0} direct`, ''],
+              ['Active CRM', `${leads.length} threads`, '']
             ],
-            cta: 'Open Opportunities'
+            cta: 'Enter Opportunities'
           },
           {
             tab: 'marketing', sched: 'Daily · Automated',
             title: 'Authority',
-            desc: 'Scientific distribution across research notes, LinkedIn, X, newsroom releases, INSPIRE-HEP, and public verification proofs.',
+            desc: 'Peer-grade technical dispatches, live arXiv verification strips, newsroom releases, and compounding INSPIRE-HEP reach.',
             svg: svgMkt,
             kpis: [
-              ['Queued Posts', `${qPosts} ready`, 'is-gold'],
-              ['Approved Live', `${appPosts} published`, ''],
-              ['Verification Strip', '3 Product Pages', ''],
+              ['Staged Dispatches', `${qPosts} ready`, 'is-gold'],
+              ['Published Proofs', `${appPosts} live`, ''],
+              ['Product Strips', '3 Live Flagships', ''],
               ['Scholar Sync', 'Sun 06:29 CET', '']
             ],
-            cta: 'Open Authority'
+            cta: 'Enter Authority'
           },
           {
             tab: 'brief', sched: '09:13 · 14:13 · 19:13 CET',
             title: 'Deal Flow',
-            desc: 'CEO Morning Desk, GitHub engineering-lead discovery, tailored PoV briefs, Gmail drafts, and Day-4 / Day-9 follow-up bumps.',
+            desc: 'Executive Morning Desk, direct GitHub maintainer discovery, bespoke PoV briefs, Gmail staging, and Day-4 / Day-9 follow-ups.',
             svg: svgDeal,
             kpis: [
-              ['Review Queue', `${approvals.length} packages`, 'is-gold'],
-              ['Gmail Drafts', `${sb.gmail_drafts_count || 0} staged`, ''],
+              ['Action Packages', `${approvals.length} ready`, 'is-gold'],
+              ['Staged Drafts', `${sb.gmail_drafts_count || 0} in Gmail`, ''],
               ['Sent / Replied', `${sentLeads} / ${repliedLeads}`, ''],
-              ['Auto-Send', 'Zero (Human Gate)', '']
+              ['Execution Policy', 'Human-Verified Only', '']
             ],
-            cta: 'Open Deal Flow'
+            cta: 'Enter Deal Flow'
           },
           {
             tab: 'map', sched: '24/7 Cloud CI',
             title: 'Infrastructure',
-            desc: '48-workflow orbital skill tree, 6 autonomous cloud agents, LLM circuit breaker, signed heartbeat, and Telegram command center.',
+            desc: 'Unattended 24/7 cloud execution, 48 documented workflows, multi-LLM circuit breaker, signed heartbeats, and Telegram control.',
             svg: svgCloud,
             kpis: [
-              ['Active Units', `${activeAgents}/${totalAgents} workflows`, 'is-gold'],
-              ['Real LLM Calls', `${llmCalls} logged`, ''],
-              ['Failed Runs', `${failedRuns} errors`, ''],
-              ['Playbooks', `${workflows.length} specs`, '']
+              ['Autonomous Fleet', `${activeAgents}/${totalAgents} active`, 'is-gold'],
+              ['LLM Invocations', `${llmCalls} traced`, ''],
+              ['System Faults', `${failedRuns} errors`, ''],
+              ['Specifications', `${workflows.length} playbooks`, '']
             ],
-            cta: 'Open Infrastructure'
+            cta: 'Enter Infrastructure'
           }
         ];
 
@@ -1188,26 +1193,26 @@
             <div class="st-soul-copy">
               <div>
                 <div class="st-pillar-meta-row">
-                  <span class="st-pillar-code">Core Pillar</span>
-                  <span class="st-pillar-sched">Protected Time</span>
+                  <span class="st-pillar-code">Intellectual Core</span>
+                  <span class="st-pillar-sched">First Principles · Float64</span>
                 </div>
                 <h3 class="st-soul-title" style="margin-top:8px">The Scientist</h3>
                 <p class="st-soul-lede" style="margin-top:8px">
-                  Intense mathematical calculation, first-principles derivations, and multidisciplinary research spanning early-universe cosmology, relativistic astrophysics, computational fluid dynamics, conjugate heat transfer, and conservation-law scientific AI — kept inviolable as the intellectual core of Periastra.
+                  First-principles mathematics, theoretical cosmology, and continuum multiphysics unified under a single standard: exact conservation, zero hand-waving, and verifiable computation from Planck scales to the cosmic horizon.
                 </p>
               </div>
               <div class="st-discipline-grid">
                 <div class="st-discipline-item"><strong>Cosmology &amp; Gravitation</strong><span>Inflation · ACT/DESI · JWST · Bianchi IX</span></div>
                 <div class="st-discipline-item"><strong>Multiphysics Engineering</strong><span>CFD · CHT Cooling · Aeroacoustics · FEM</span></div>
                 <div class="st-discipline-item"><strong>Conservation-Law SciML</strong><span>Pi_FVM · MAC Curl · Split-Conformal UQ</span></div>
-                <div class="st-discipline-item"><strong>Academic Sanctuary</strong><span>University of Florence MS · Protected Core</span></div>
+                <div class="st-discipline-item"><strong>Mathematical Synthesis</strong><span>Variational PDEs · Florence MS · Deep Work</span></div>
               </div>
             </div>
 
             <div class="st-soul-telemetry">
               <div class="st-soul-svg-box">${svgSoul}</div>
               <div class="st-pillar-open-row">
-                <span>Open The Scientist</span>
+                <span>Enter The Scientist Sanctuary</span>
                 <span class="st-pillar-open-arrow">→</span>
               </div>
             </div>
@@ -1965,12 +1970,12 @@
             </div>
             <div class="st-track-card">
               <div>
-                <span class="st-pillar-code">TRACK D · PERMIT &amp; DEEP-WORK GUARD</span>
-                <h4 style="margin-top:6px">University of Florence MS &amp; Protected Hours</h4>
-                <p style="margin-top:6px">Commercial work strictly capped at ${hoursCap}h/week (${hoursUsed.toFixed(1)}h logged this week; ${Math.max(0, hoursCap - hoursUsed).toFixed(1)}h headroom remaining) so core research and coursework stay protected.</p>
+                <span class="st-pillar-code">TRACK D · MATHEMATICAL CALCULATION</span>
+                <h4 style="margin-top:6px">First-Principles Derivations &amp; Florence MS</h4>
+                <p style="margin-top:6px">Variational derivations, nonlinear PDE stability bounds, deep brainstorming sessions, and University of Florence graduate research — insulated from operational friction by autonomous cloud execution.</p>
               </div>
               <div class="st-track-links">
-                <button type="button" class="st-sm-btn" data-sci-jump-fin>Check Effective €/hr in Pillar 01 →</button>
+                <button type="button" class="st-sm-btn" data-sci-jump-fin>Open Treasury &amp; Capital Velocity →</button>
               </div>
             </div>
           </div>
@@ -2162,7 +2167,7 @@
         ['90-Day Base Cash', `$${(sb.forecast_90d_base_usd || 0).toLocaleString()}`, `Bear $${(sb.forecast_90d_bear_usd || 0).toLocaleString()} · Pipe €${(sb.pipeline_eur || 0).toLocaleString()}`],
         ['Live Opportunities', `${sb.opportunities_scored}`, `${sb.contacts_found_count || 0} emails · ${sb.gmail_drafts_count || 0} drafts`],
         ['Authority Queue', `${sb.posts_queued}`, `${sb.posts_approved} approved`],
-        ['Weekly Hours', `${sb.hours_week}h`, `of ${sb.hours_week_cap}h cap`],
+        ['Logged Focus', `${sb.hours_week || 0}h`, 'tracked this week'],
         ['Workforce Health', `${sb.failed_runs || 0} failed`, `${sb.llm_calls || 0} real LLM calls`]
       ];
       q('[data-st-kpis]').innerHTML = kpis.map(([l, v, s]) => `
@@ -2734,7 +2739,7 @@
               <div class="st-kpi"><span class="st-kpi-lbl">90-Day Base Cash</span><div class="st-kpi-val">$${(sb.forecast_90d_base_usd || 0).toLocaleString()}</div><div class="st-kpi-sub">Bear $${(sb.forecast_90d_bear_usd || 0).toLocaleString()} if micro1 pauses</div></div>
               <div class="st-kpi"><span class="st-kpi-lbl">Verified Contacts</span><div class="st-kpi-val">${sb.contacts_found_count || 0}</div><div class="st-kpi-sub">${sb.gmail_drafts_count || 0} Gmail drafts</div></div>
               <div class="st-kpi"><span class="st-kpi-lbl">Real LLM Calls</span><div class="st-kpi-val">${sb.llm_calls || 0}</div><div class="st-kpi-sub">${(STATE.llm && STATE.llm.active_llms || []).join(', ') || 'none'}</div></div>
-              <div class="st-kpi"><span class="st-kpi-lbl">Weekly Hours</span><div class="st-kpi-val">${sb.hours_week || 0}h</div><div class="st-kpi-sub">of ${sb.hours_week_cap || 20}h cap</div></div>
+              <div class="st-kpi"><span class="st-kpi-lbl">Logged Focus</span><div class="st-kpi-val">${sb.hours_week || 0}h</div><div class="st-kpi-sub">tracked this week</div></div>
             </div>
           `;
           if (!opps.length) {
