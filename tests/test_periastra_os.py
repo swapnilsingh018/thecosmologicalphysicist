@@ -1487,7 +1487,7 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
         worker_js = (ROOT / "tools" / "periastra_cron_worker.js").read_text(encoding="utf-8")
         wrangler_toml = (ROOT / "tools" / "periastra_cron_wrangler.toml").read_text(encoding="utf-8")
         toml_crons = re.findall(r'"([^"\n]+)"', wrangler_toml.split("[triggers]", 1)[1])
-        self.assertEqual(len(toml_crons), 9)
+        self.assertEqual(len(toml_crons), 10)
         for expr in toml_crons:
             self.assertIn(f"'{expr}'", worker_js, f"Cron {expr} missing from CRON_ROUTES in periastra_cron_worker.js")
 

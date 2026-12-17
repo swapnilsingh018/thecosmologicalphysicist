@@ -1824,6 +1824,65 @@
       let selectedVanguardTab = 'basics';
       let selectedVanguardDomain = '';
       let selectedDeskTab = 'outputs';
+      let lastRenderedDayIso = '';
+      let cloudSyncFetched = false;
+      let cloudSyncTimer = null;
+      let cloudSyncStatus = '';
+      let midnightWatcherId = null;
+
+      function getCloudSyncCfg() {
+        const stored = loadLocalStore('periastra_cloud_sync_v1', null);
+        if (stored && stored.url && stored.token) return stored;
+        if (STATE.cloud_sync && STATE.cloud_sync.url && STATE.cloud_sync.token) return STATE.cloud_sync;
+        return null;
+      }
+
+      async function pullCloudEphemeris(planKey) {
+        const cfg = getCloudSyncCfg();
+        if (!cfg || liveApi) return;
+        try {
+          cloudSyncStatus = 'Syncing...';
+          const res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/ephemeris`, {
+            headers: { Authorization: `Bearer ${cfg.token}` },
+            cache: 'no-store'
+          });
+          if (!res.ok) {
+            cloudSyncStatus = `Sync err ${res.status}`;
+            return;
+          }
+          const data = await res.json();
+          if (data && data.ok && data.scientist_planner) {
+            saveLocalStore(planKey, data.scientist_planner);
+            STATE.scientist_planner = data.scientist_planner;
+            if (data.vanguard_daily && data.vanguard_daily.domain) STATE.vanguard_daily = data.vanguard_daily;
+            cloudSyncStatus = 'Cloud live';
+            if (activeTab === 'scientist') renderScientistView();
+          }
+        } catch {
+          cloudSyncStatus = 'Offline (local)';
+        }
+      }
+
+      function pushCloudEphemeris(nextPlanner) {
+        const cfg = getCloudSyncCfg();
+        if (!cfg || liveApi) return;
+        if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
+        cloudSyncStatus = 'Saving...';
+        cloudSyncTimer = setTimeout(async () => {
+          try {
+            const res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/ephemeris`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.token}` },
+              body: JSON.stringify({ scientist_planner: nextPlanner })
+            });
+            cloudSyncStatus = res.ok ? 'Cloud live' : `Sync err ${res.status}`;
+            const badge = root.querySelector('[data-cloud-sync-btn]');
+            if (badge && res.ok) badge.textContent = 'Cloud Live ✓';
+          } catch {
+            cloudSyncStatus = 'Offline (local)';
+          }
+        }, 260);
+      }
 
       function localDateIso(offsetDays = 0) {
         const d = new Date(Date.now() + offsetDays * 86400000);
@@ -1839,6 +1898,20 @@
         const planKey = 'periastra_scientist_planner_v7';
         const now = new Date();
         const todayIso = localDateIso(0);
+        lastRenderedDayIso = todayIso;
+        if (!midnightWatcherId) {
+          midnightWatcherId = setInterval(() => {
+            const curIso = localDateIso(0);
+            if (curIso !== lastRenderedDayIso && activeTab === 'scientist') {
+              renderScientistView();
+            }
+          }, 60000);
+        }
+        const cloudCfg = getCloudSyncCfg();
+        if (cloudCfg && !liveApi && !cloudSyncFetched) {
+          cloudSyncFetched = true;
+          pullCloudEphemeris(planKey);
+        }
         const hrNow = now.getHours();
         const greeting = hrNow < 12 ? 'Good morning' : (hrNow < 18 ? 'Good afternoon' : 'Good evening');
         const dateHeading = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase();
@@ -1885,6 +1958,8 @@
           renderScientistView();
           if (liveApi) {
             fetch('/api/scientist-planner', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) }).catch(() => {});
+          } else {
+            pushCloudEphemeris(next);
           }
         };
 
@@ -2103,7 +2178,10 @@
                   </div>
                 </div>
                 <div class="st-eph-head-actions">
-                  <button type="button" class="st-eph-ghost" data-copy-weekly>Weekly Report</button>
+                  <div style="display:flex;gap:7px;align-items:center">
+                    ${!liveApi ? `<button type="button" class="st-eph-ghost" data-cloud-sync-btn title="Sync os.html clicks with your Telegram bot & Monday Weekly Report">${cloudCfg ? (cloudSyncStatus === 'Cloud live' ? 'Cloud Live ✓' : 'Cloud Sync ✓') : 'Connect Sync'}</button>` : ''}
+                    <button type="button" class="st-eph-ghost" data-copy-weekly>Weekly Report</button>
+                  </div>
                   <span class="st-eph-cadence-note">Auto-renews daily · 06:00 Mon · 07:00 · 19:00 CET</span>
                 </div>
               </div>
@@ -2417,6 +2495,30 @@
             persistPlanner(planner);
           };
         }
+        const cloudSyncBtn = host.querySelector('[data-cloud-sync-btn]');
+        if (cloudSyncBtn) {
+          cloudSyncBtn.onclick = () => {
+            const cur = getCloudSyncCfg() || { url: '', token: '' };
+            openFormModal(
+              'Live Two-Way Cloud Sync (os.html ↔ Telegram)',
+              `<div class="wide" style="font-size:0.78rem;line-height:1.55;color:#d8d2c6;background:rgba(84,186,145,0.08);border:1px solid rgba(84,186,145,0.28);padding:10px 12px;border-radius:8px">
+                 Links your browser directly to your private Cloudflare Worker gateway so every <strong>+0.5 / +1 / +1.5</strong> click, deliverable, priority, and meeting on <code>os.html</code> is immediately counted in your Telegram queries and Monday 06:00 Weekly Report.
+               </div>
+               <label class="wide">Cloudflare Worker URL<input name="url" type="url" value="${esc(cur.url)}" placeholder="https://periastra-exact-cron.<your-subdomain>.workers.dev" required></label>
+               <label class="wide">OS Sync Token (stored locally in this browser only)<input name="token" type="password" value="${esc(cur.token)}" placeholder="Paste your OS_SYNC_TOKEN" required></label>`,
+              'Save & Sync Now',
+              async obj => {
+                const cleanUrl = String(obj.url || '').trim().replace(/\/+$/, '');
+                const cleanTok = String(obj.token || '').trim();
+                saveLocalStore('periastra_cloud_sync_v1', { url: cleanUrl, token: cleanTok });
+                cloudSyncFetched = true;
+                await pullCloudEphemeris(planKey);
+                renderScientistView();
+              }
+            );
+          };
+        }
+
         const copyWeeklyBtn = host.querySelector('[data-copy-weekly]');
         if (copyWeeklyBtn) {
           copyWeeklyBtn.onclick = async () => {

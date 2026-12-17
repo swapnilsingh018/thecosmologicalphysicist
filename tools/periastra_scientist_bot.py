@@ -333,6 +333,7 @@ def compute_rolling_token_quotas(state: dict[str, Any], ref_date: dt.date | None
         "tokens_done_today": round(tot_done_today, 2),
         "tokens_target_today": round(tot_target_today, 2),
         "token_hours_today": round(tot_done_today, 2),
+        "today_token_hours": round(tot_done_today, 2),
         "week_token_hours": round(tot_week_hrs, 2),
         "week_target_hours": round(tot_week_target, 2),
         "tracks": tracks_out,
@@ -823,8 +824,31 @@ def handle_scientist_message(ops_dir: pathlib.Path, raw_text: str) -> tuple[str,
             ),
         )
 
-    # 2. Daily Briefing / Today's Schedule
-    if cmd in ("/today", "/agenda", "/schedule") or re.search(r"^(today|my schedule|what.*today|morning brief|agenda)\b", low):
+    # 2a. Direct Hours / Progress Query ("What was my today's total no. of hrs?", "/hours", "/stats")
+    if cmd in ("/stats", "/hrs", "/progress") or (
+        re.search(r"\b(hours?|hrs?|how much|total.*(hr|hour|time)|progress|summary)\b", low)
+        and not re.match(r"^(?:/done|done|finished|completed|worked|logged|/token|/log)\b", low)
+    ):
+        today = _now_cet().date()
+        st = load_scientist_state(ops_dir)
+        pm = compute_productivity_metrics(st, today)
+        rq = compute_rolling_token_quotas(st, today)
+        today_tot = max(pm["today_hours"], rq["today_token_hours"])
+        week_tot = max(pm["week_hours"], rq["week_token_hours"])
+        lines_h = [
+            f"<b>00 · Ephemeris — Focus Hours ({today.strftime('%a %d %b')})</b>",
+            f"• <b>Today Total:</b> <code>{today_tot:.1f}h</code> ({pm['today_outputs']} deliverable{'s' if pm['today_outputs'] != 1 else ''})",
+            f"• <b>7-Day Rolling:</b> <code>{week_tot:.1f}h</code> ({pm['week_outputs']} deliverables)",
+            "",
+        ]
+        for tr in rq["tracks"]:
+            lines_h.append(
+                f"• <b>{html.escape(tr['name'])}:</b> <code>{tr['hours_today']:.1f}h / {tr['daily_target_hours']:.1f}h</code> today · 7d <code>{tr['week_hours']:.1f}h</code>"
+            )
+        return "hours_query", "\n".join(lines_h)
+
+    # 2b. Daily Briefing / Today's Schedule
+    if cmd in ("/today", "/agenda", "/schedule") or re.search(r"^(today|my schedule|what.*schedule|morning brief|agenda)\b", low):
         brief = compile_morning_executive_brief(ops_dir)
         return ("agenda" if cmd == "/agenda" else "today"), periastra_notify._markdown_to_telegram_html(brief["markdown"])
 
@@ -972,9 +996,28 @@ def handle_scientist_message(ops_dir: pathlib.Path, raw_text: str) -> tuple[str,
             day = day + dt.timedelta(days=1)
         else:
             m_iso = re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", body)
+            m_dmy = re.search(r"\b(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b", body, re.I)
+            m_mdy = re.search(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})\b", body, re.I)
+            mon_map = {"jan": 1, "feb": 2, "mar": 3, "apr": 4, "may": 5, "jun": 6, "jul": 7, "aug": 8, "sep": 9, "oct": 10, "nov": 11, "dec": 12}
             if m_iso:
                 try:
                     day = dt.date.fromisoformat(m_iso.group(1))
+                except ValueError:
+                    pass
+            elif m_dmy:
+                try:
+                    cand = dt.date(day.year, mon_map[m_dmy.group(2).lower()[:3]], int(m_dmy.group(1)))
+                    if cand < day - dt.timedelta(days=7):
+                        cand = dt.date(day.year + 1, cand.month, cand.day)
+                    day = cand
+                except ValueError:
+                    pass
+            elif m_mdy:
+                try:
+                    cand = dt.date(day.year, mon_map[m_mdy.group(1).lower()[:3]], int(m_mdy.group(2)))
+                    if cand < day - dt.timedelta(days=7):
+                        cand = dt.date(day.year + 1, cand.month, cand.day)
+                    day = cand
                 except ValueError:
                     pass
             else:
@@ -1023,6 +1066,7 @@ def handle_scientist_message(ops_dir: pathlib.Path, raw_text: str) -> tuple[str,
                 "participant": "",
                 "location": loc[:60],
                 "done": False,
+                "reminded": False,
             }
         )
         saved = save_scientist_state(ops_dir, st)

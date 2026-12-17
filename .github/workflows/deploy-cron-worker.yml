@@ -28,7 +28,11 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           GH_DISPATCH_PAT: ${{ secrets.GH_DISPATCH_PAT }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_BOT_SCIENTIST: ${{ secrets.TELEGRAM_BOT_SCIENTIST }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          TG_WEBHOOK_SECRET: ${{ secrets.TG_WEBHOOK_SECRET }}
+          OS_SYNC_TOKEN: ${{ secrets.OS_SYNC_TOKEN }}
+          CRON_TRIGGER_SECRET: ${{ secrets.CRON_TRIGGER_SECRET }}
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
             echo "CLOUDFLARE_API_TOKEN secret not set yet — skipping Cloudflare deploy cleanly."
@@ -36,12 +40,9 @@ jobs:
           fi
           cd tools
           npx --yes wrangler@latest deploy -c periastra_cron_wrangler.toml
-          if [ -n "$GH_DISPATCH_PAT" ]; then
-            printf '%s' "$GH_DISPATCH_PAT" | npx --yes wrangler@latest secret put GH_DISPATCH_PAT -c periastra_cron_wrangler.toml
-          fi
-          if [ -n "$TELEGRAM_BOT_TOKEN" ]; then
-            printf '%s' "$TELEGRAM_BOT_TOKEN" | npx --yes wrangler@latest secret put TELEGRAM_BOT_TOKEN -c periastra_cron_wrangler.toml
-          fi
-          if [ -n "$TELEGRAM_CHAT_ID" ]; then
-            printf '%s' "$TELEGRAM_CHAT_ID" | npx --yes wrangler@latest secret put TELEGRAM_CHAT_ID -c periastra_cron_wrangler.toml
-          fi
+          for sec_name in GH_DISPATCH_PAT TELEGRAM_BOT_TOKEN TELEGRAM_BOT_SCIENTIST TELEGRAM_CHAT_ID TG_WEBHOOK_SECRET OS_SYNC_TOKEN CRON_TRIGGER_SECRET; do
+            sec_val="${!sec_name}"
+            if [ -n "$sec_val" ]; then
+              printf '%s' "$sec_val" | npx --yes wrangler@latest secret put "$sec_name" -c periastra_cron_wrangler.toml
+            fi
+          done

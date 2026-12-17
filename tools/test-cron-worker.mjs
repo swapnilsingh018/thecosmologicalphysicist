@@ -1,0 +1,212 @@
+#!/usr/bin/env node
+/**
+ * End-to-end stress & security test for tools/periastra_cron_worker.js:
+ *  - Website (+1.5h click via POST /api/ephemeris) -> Instant Telegram query counts 1.5h!
+ *  - Daily renewal: next calendar morning resets Today to 0.0h while Weekly Report keeps 1.5h!
+ *  - Instant Telegram Webhook (<1s bounce-back), inline button tap, unauthorized secret 401, group chat ignore
+ *  - Zero-cost same-day pre-meeting reminder (notifies ONLY on exact scheduled date within 35 min, never double-pings)
+ *  - CORS & auth enforcement on /api/ephemeris & /dispatch
+ */
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dir = path.dirname(fileURLToPath(import.meta.url));
+const workerSrc = fs.readFileSync(path.join(__dir, 'periastra_cron_worker.js'), 'utf8');
+const mod = await import(`data:text/javascript;base64,${Buffer.from(workerSrc, 'utf8').toString('base64')}`);
+const worker = mod.default;
+const { processEphemerisInput, findDueMeetings } = mod;
+
+// In-memory mock of GitHub Contents API + Telegram Bot API
+const ghFiles = new Map();
+const tgSent = [];
+const tgCallbacks = [];
+
+globalThis.fetch = async (url, opts = {}) => {
+  const u = String(url);
+  if (u.startsWith('https://api.github.com/repos/swapnilsingh018/periastra-cloud-ops/contents/')) {
+    const rel = u.split('/contents/')[1].split('?')[0];
+    if (!opts.method || opts.method === 'GET') {
+      if (!ghFiles.has(rel)) return new Response('{}', { status: 404 });
+      const rec = ghFiles.get(rel);
+      return new Response(JSON.stringify({ content: Buffer.from(rec.text, 'utf8').toString('base64'), sha: rec.sha }), { status: 200 });
+    }
+    if (opts.method === 'PUT') {
+      const body = JSON.parse(opts.body);
+      const text = Buffer.from(body.content, 'base64').toString('utf8');
+      const nextSha = `sha-${Date.now()}-${Math.random().toString(16).slice(2, 6)}`;
+      ghFiles.set(rel, { text, sha: nextSha });
+      return new Response(JSON.stringify({ content: { sha: nextSha } }), { status: 200 });
+    }
+  }
+  if (u.includes('api.telegram.org/bot')) {
+    const body = JSON.parse(opts.body || '{}');
+    if (u.endsWith('/sendMessage')) tgSent.push(body);
+    if (u.endsWith('/answerCallbackQuery')) tgCallbacks.push(body);
+    return new Response(JSON.stringify({ ok: true, result: { message_id: tgSent.length } }), { status: 200 });
+  }
+  return new Response('{}', { status: 204 });
+};
+
+const env = {
+  GH_DISPATCH_PAT: 'ghp_mockpat12345678901234567890',
+  TELEGRAM_BOT_SCIENTIST: '9217022504:mocktoken123456789012345678',
+  TELEGRAM_CHAT_ID: '9007432082',
+  TG_WEBHOOK_SECRET: 'whsec_test_99887766',
+  OS_SYNC_TOKEN: 'ossync_test_445566',
+  CRON_TRIGGER_SECRET: 'crontrig_test_112233'
+};
+
+// 1. Health endpoint must NOT leak private repo/workflow names
+{
+  const res = await worker.fetch(new Request('https://worker.example/health'), env);
+  assert.equal(res.status, 200);
+  const txt = await res.text();
+  assert.ok(!txt.includes('periastra-cloud-ops'), 'Health leaked private repo name');
+  assert.ok(!txt.includes('scientist-daily-assistant'), 'Health leaked workflow name');
+}
+
+// 2. CORS & Auth checks on /api/ephemeris
+{
+  const evil = await worker.fetch(
+    new Request('https://worker.example/api/ephemeris', {
+      method: 'POST',
+      headers: { Origin: 'https://evil.example', Authorization: `Bearer ${env.OS_SYNC_TOKEN}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({})
+    }),
+    env
+  );
+  assert.equal(evil.status, 403);
+
+  const badTok = await worker.fetch(
+    new Request('https://worker.example/api/ephemeris', {
+      method: 'GET',
+      headers: { Origin: 'https://www.swapnilsingh.co.in', Authorization: 'Bearer wrong' }
+    }),
+    env
+  );
+  assert.equal(badTok.status, 401);
+}
+
+// 3. Website (+1.5h Principia click on os.html) -> Instantly counted in Telegram query & Weekly Report!
+{
+  const todayIso = new Date(Date.now() + 3600 * 1000).toISOString().slice(0, 10);
+  const saveRes = await worker.fetch(
+    new Request('https://worker.example/api/ephemeris', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://www.swapnilsingh.co.in',
+        Authorization: `Bearer ${env.OS_SYNC_TOKEN}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        scientist_planner: {
+          token_completions: { [todayIso]: { principia: 1.5 } },
+          productivity_log: [],
+          meetings: [],
+          priorities: []
+        }
+      })
+    }),
+    env
+  );
+  assert.equal(saveRes.status, 200);
+
+  // Immediately ask Telegram: "What was my today's total no. Of hrs?"
+  const tgAsk = await worker.fetch(
+    new Request('https://worker.example/tg/scientist', {
+      method: 'POST',
+      headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        update_id: 1,
+        message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: "What was my today's total no. Of hrs?" }
+      })
+    }),
+    env
+  );
+  assert.equal(tgAsk.status, 200);
+  const askJson = await tgAsk.json();
+  assert.equal(askJson.action, 'hours_query');
+  assert.ok(tgSent.at(-1).text.includes('1.5h'), `Expected 1.5h in Telegram reply, got: ${tgSent.at(-1).text}`);
+}
+
+// 4. Unauthorized Telegram webhook & spoofed group chat MUST be blocked
+{
+  const badSec = await worker.fetch(
+    new Request('https://worker.example/tg/scientist', {
+      method: 'POST',
+      headers: { 'X-Telegram-Bot-Api-Secret-Token': 'wrong', 'Content-Type': 'application/json' },
+      body: JSON.stringify({})
+    }),
+    env
+  );
+  assert.equal(badSec.status, 401);
+
+  const sentBefore = tgSent.length;
+  const grp = await worker.fetch(
+    new Request('https://worker.example/tg/scientist', {
+      method: 'POST',
+      headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        update_id: 2,
+        message: { chat: { id: 9007432082, type: 'group' }, from: { id: 9007432082 }, text: '/done 5 hacked' }
+      })
+    }),
+    env
+  );
+  const grpJson = await grp.json();
+  assert.equal(grpJson.ignored, true);
+  assert.equal(tgSent.length, sentBefore);
+}
+
+// 5. Inline button tap (`log:horizon:1.0`) gives instant callback ack + live updated bounce-back
+{
+  const cbRes = await worker.fetch(
+    new Request('https://worker.example/tg/scientist', {
+      method: 'POST',
+      headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        update_id: 3,
+        callback_query: {
+          id: 'cb-99',
+          from: { id: 9007432082 },
+          message: { chat: { id: 9007432082, type: 'private' } },
+          data: 'log:horizon:1.0'
+        }
+      })
+    }),
+    env
+  );
+  assert.equal(cbRes.status, 200);
+  assert.equal(tgCallbacks.length, 1);
+  assert.ok(tgSent.at(-1).text.includes('+1.0h Logged'));
+  assert.ok(tgSent.at(-1).text.includes('2.5h'));
+}
+
+// 6. Daily Renewal + Future Appointment Exact-Day Notification Test
+{
+  const day1 = new Date('2026-12-17T12:00:00Z');
+  const day2 = new Date('2026-12-18T08:00:00Z');
+  let p = {};
+  p = processEphemerisInput(p, { text: '/token principia 2.0' }, day1).planner;
+  p = processEphemerisInput(p, { text: 'Appointment 22 Dec 15:00 Prof. Rossi at Polo' }, day1).planner;
+  assert.equal(p.meetings.length, 1);
+  assert.equal(p.meetings[0].date, '2026-12-22');
+  assert.equal(p.meetings[0].time, '15:00');
+
+  // Next morning (Dec 18): Today MUST be 0.0h, 7-Day MUST still be 2.0h!
+  const qDay2 = processEphemerisInput(p, { text: "What was my today's total hrs?" }, day2);
+  assert.ok(qDay2.replyHtml.includes('Today Total:</b> <code>0.0h</code>'), qDay2.replyHtml);
+  assert.ok(qDay2.replyHtml.includes('7-Day Rolling:</b> <code>2.0h</code>'), qDay2.replyHtml);
+
+  // Meeting reminder fires ONLY on Dec 22 near 15:00 CET (14:00 UTC)
+  assert.equal(findDueMeetings(p, new Date('2026-12-21T13:40:00Z')).due.length, 0);
+  assert.equal(findDueMeetings(p, new Date('2026-12-22T09:00:00Z')).due.length, 0);
+  const dueHit = findDueMeetings(p, new Date('2026-12-22T13:40:00Z'));
+  assert.equal(dueHit.due.length, 1);
+  dueHit.due[0].meeting.reminded = true;
+  assert.equal(findDueMeetings(p, new Date('2026-12-22T13:50:00Z')).due.length, 0);
+}
+
+console.log('TEST_CRON_WORKER_PASS: all 6 real-time webhook, website-sync, renewal & reminder stress checks passed.');

@@ -1,35 +1,33 @@
 /**
- * Periastra Exact-Second Cloud Cron Dispatcher (Cloudflare Worker, 100% Free Tier).
+ * Periastra Unified Cloud Gateway (Cloudflare Worker — 100% Free Tier, 24/7 Laptop-Off).
  *
- * Solves GitHub Actions free-tier `on: schedule:` cron delays/drops by invoking
- * GitHub's `workflow_dispatch` REST API at the exact scheduled UTC minute:
- *   - 06:17 UTC daily  -> thecosmologicalphysicist / daily-research-and-products.yml
- *   - 08:13 UTC daily  -> periastra-cloud-ops      / periastra-cloud-agents.yml (wave=1)
- *   - 13:13 UTC daily  -> periastra-cloud-ops      / periastra-cloud-agents.yml (wave=2)
- *   - 15:23 UTC daily  -> thecosmologicalphysicist / daily-site-rd-upgrade.yml
- *   - 18:13 UTC daily  -> periastra-cloud-ops      / periastra-cloud-agents.yml (wave=3)
- *   - 05:29 UTC Sunday -> thecosmologicalphysicist / weekly-sync.yml
- *
- * Required Cloudflare Worker Secrets (set via `wrangler secret put`):
- *   - GH_DISPATCH_PAT         : Fine-grained GitHub PAT with Actions: Read & Write on both repos
- *   - TELEGRAM_BOT_TOKEN      : Optional (or TELEGRAM_BOT_OPERATIONS) for failure watchdog alerts
- *   - TELEGRAM_CHAT_ID        : Optional Telegram chat ID (9007432082)
- *   - CRON_TRIGGER_SECRET     : Optional bearer secret for manual POST /dispatch HTTP trigger
+ * Powers ALL 7 Periastra Pillars with one clean, reusable serverless pattern:
+ *   1. Exact-Second Cloud Cron Dispatcher (`scheduled()` -> GitHub `workflow_dispatch`)
+ *   2. Instant Real-Time Telegram Webhooks (`POST /tg/scientist`, extensible to `/tg/<pillar>`)
+ *      -> Sub-second (< 1s) real bounce-back replies & 1-tap inline buttons, reading/writing
+ *         `periastra-cloud-ops/ops/scientist_planner.json` directly via GitHub Contents API.
+ *   3. Live Website Two-Way Sync (`GET/POST /api/ephemeris`)
+ *      -> Every +0.5/+1/+1.5h click, output, priority, or meeting on https://www.swapnilsingh.co.in/os.html
+ *         syncs directly into `periastra-cloud-ops/ops/scientist_planner.json`, so it is 100% counted
+ *         in Telegram queries, daily 07:00 briefs, and the Monday 06:00 Weekly Executive Report.
+ *   4. Zero-Cost Same-Day Pre-Meeting Notifications (every-30-min edge check, 0 GitHub Actions minutes)
+ *      -> Pings @swapnil_ephemeris_bot on the exact scheduled date 0–35 min before any appointment.
  */
 
 const OWNER = 'swapnilsingh018';
+const CLOUD_REPO = 'periastra-cloud-ops';
 
 export const CRON_ROUTES = {
   '58 4 * * 1': {
     label: '00 · Ephemeris Monday 06:00 AM Weekly Report & Schedule',
-    repo: 'periastra-cloud-ops',
+    repo: CLOUD_REPO,
     workflow: 'scientist-daily-assistant.yml',
     ref: 'main',
     inputs: { mode: 'weekly' }
   },
   '58 5 * * *': {
     label: '00 · Ephemeris Daily 07:00 AM Morning Brief',
-    repo: 'periastra-cloud-ops',
+    repo: CLOUD_REPO,
     workflow: 'scientist-daily-assistant.yml',
     ref: 'main',
     inputs: { mode: 'morning' }
@@ -43,14 +41,14 @@ export const CRON_ROUTES = {
   },
   '13 8 * * *': {
     label: 'Periastra Cloud 6-Agent Pipeline (Wave 1 · Morning)',
-    repo: 'periastra-cloud-ops',
+    repo: CLOUD_REPO,
     workflow: 'periastra-cloud-agents.yml',
     ref: 'main',
     inputs: { wave: '1', top_n: '2' }
   },
   '13 13 * * *': {
     label: 'Periastra Cloud 6-Agent Pipeline (Wave 2 · Midday)',
-    repo: 'periastra-cloud-ops',
+    repo: CLOUD_REPO,
     workflow: 'periastra-cloud-agents.yml',
     ref: 'main',
     inputs: { wave: '2', top_n: '2' }
@@ -64,14 +62,14 @@ export const CRON_ROUTES = {
   },
   '58 17 * * *': {
     label: '00 · Ephemeris / Vanguard Daily 19:00 Evening Frontier Report',
-    repo: 'periastra-cloud-ops',
+    repo: CLOUD_REPO,
     workflow: 'scientist-daily-assistant.yml',
     ref: 'main',
     inputs: { mode: 'vanguard' }
   },
   '13 18 * * *': {
     label: 'Periastra Cloud 6-Agent Pipeline (Wave 3 · Evening)',
-    repo: 'periastra-cloud-ops',
+    repo: CLOUD_REPO,
     workflow: 'periastra-cloud-agents.yml',
     ref: 'main',
     inputs: { wave: '3', top_n: '2' }
@@ -84,6 +82,38 @@ export const CRON_ROUTES = {
     inputs: {}
   }
 };
+
+const TRACK_SPECS = [
+  { id: 'principia', name: 'Principia', dailyTarget: 6.0, wkTarget: 36.0 },
+  { id: 'horizon', name: 'Horizon', dailyTarget: 2.5, wkTarget: 15.0 },
+  { id: 'vanguard', name: 'Vanguard', dailyTarget: 1.0, wkTarget: 7.0 },
+  { id: 'night_desk', name: 'Night Desk', dailyTarget: 5.0, wkTarget: 28.0 }
+];
+
+const TRACK_ALIASES = {
+  principia: 'principia', unifi: 'principia', study: 'principia', physics: 'principia', exam: 'principia',
+  horizon: 'horizon', research: 'horizon', astro: 'horizon', cosmo: 'horizon',
+  vanguard: 'vanguard', frontier: 'vanguard', quantum: 'vanguard',
+  night_desk: 'night_desk', night: 'night_desk', ai: 'night_desk', eval: 'night_desk', freelance: 'night_desk', mandates: 'night_desk'
+};
+
+const ALLOWED_CORS_ORIGINS = new Set([
+  'https://www.swapnilsingh.co.in',
+  'https://swapnilsingh.co.in',
+  'http://127.0.0.1:8787',
+  'http://localhost:8787'
+]);
+
+const SEC_HEADERS = {
+  'Content-Type': 'application/json',
+  'Cache-Control': 'no-store',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'no-referrer'
+};
+
+function escHtml(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
 
 function redactSecretText(text) {
   return String(text || '')
@@ -105,32 +135,501 @@ async function timingSafeEqualStr(a, b) {
   return diff === 0;
 }
 
-const SEC_HEADERS = {
-  'Content-Type': 'application/json',
-  'Cache-Control': 'no-store',
-  'X-Content-Type-Options': 'nosniff',
-  'Referrer-Policy': 'no-referrer'
-};
+function cetNow(refDate) {
+  const d = refDate ? new Date(refDate) : new Date();
+  const m = d.getUTCMonth() + 1;
+  const offsetH = m >= 4 && m <= 10 ? 2 : 1;
+  return new Date(d.getTime() + offsetH * 3600 * 1000);
+}
+
+function isoDateFromUtcDate(d) {
+  const y = d.getUTCFullYear();
+  const m = String(d.getUTCMonth() + 1).padStart(2, '0');
+  const day = String(d.getUTCDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function addDaysIso(iso, deltaDays) {
+  const dt = new Date(`${iso}T12:00:00Z`);
+  dt.setUTCDate(dt.getUTCDate() + deltaDays);
+  return isoDateFromUtcDate(dt);
+}
+
+function base64EncodeUtf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function base64DecodeUtf8(b64) {
+  const clean = String(b64 || '').replace(/\s+/g, '');
+  const bin = atob(clean);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+
+function defaultPlannerState() {
+  return {
+    meetings: [],
+    time_blocks: [],
+    weekly_timetable: { Mon: [], Tue: [], Wed: [], Thu: [], Fri: [], Sat: [], Sun: [] },
+    priorities: [],
+    focus_notes: {},
+    token_completions: {},
+    productivity_log: [],
+    notes: ''
+  };
+}
+
+function normalizePlanner(raw) {
+  const base = defaultPlannerState();
+  const obj = raw && typeof raw === 'object' ? raw : {};
+  return {
+    ...base,
+    ...obj,
+    meetings: Array.isArray(obj.meetings) ? obj.meetings : [],
+    time_blocks: Array.isArray(obj.time_blocks) ? obj.time_blocks : [],
+    weekly_timetable: obj.weekly_timetable && typeof obj.weekly_timetable === 'object' ? obj.weekly_timetable : base.weekly_timetable,
+    priorities: Array.isArray(obj.priorities) ? obj.priorities : [],
+    focus_notes: obj.focus_notes && typeof obj.focus_notes === 'object' ? obj.focus_notes : {},
+    token_completions: obj.token_completions && typeof obj.token_completions === 'object' ? obj.token_completions : {},
+    productivity_log: Array.isArray(obj.productivity_log) ? obj.productivity_log : [],
+    notes: typeof obj.notes === 'string' ? obj.notes : ''
+  };
+}
+
+function ghHeaders(pat) {
+  return {
+    Authorization: `Bearer ${pat}`,
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+    'User-Agent': 'Periastra-Cloud-Gateway/2.0',
+    'Content-Type': 'application/json'
+  };
+}
+
+async function readOpsJson(env, repoPath, fallback) {
+  const pat = (env.GH_DISPATCH_PAT || '').trim();
+  if (!pat) return { data: fallback, sha: null, missingPat: true };
+  const url = `https://api.github.com/repos/${OWNER}/${CLOUD_REPO}/contents/${repoPath}?ref=main`;
+  const resp = await fetch(url, { headers: ghHeaders(pat) });
+  if (resp.status === 404) return { data: fallback, sha: null };
+  if (!resp.ok) throw new Error(`GitHub read ${repoPath} failed: HTTP ${resp.status}`);
+  const payload = await resp.json();
+  const text = base64DecodeUtf8(payload.content || '');
+  return { data: JSON.parse(text), sha: payload.sha || null };
+}
+
+async function writeOpsJson(env, repoPath, dataObj, sha, commitMessage) {
+  const pat = (env.GH_DISPATCH_PAT || '').trim();
+  if (!pat) throw new Error('GH_DISPATCH_PAT is not configured');
+  const url = `https://api.github.com/repos/${OWNER}/${CLOUD_REPO}/contents/${repoPath}`;
+  const contentB64 = base64EncodeUtf8(JSON.stringify(dataObj, null, 2) + '\n');
+  let curSha = sha;
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const body = { message: commitMessage, content: contentB64, branch: 'main' };
+    if (curSha) body.sha = curSha;
+    const resp = await fetch(url, { method: 'PUT', headers: ghHeaders(pat), body: JSON.stringify(body) });
+    if (resp.ok) {
+      const out = await resp.json().catch(() => ({}));
+      return { ok: true, sha: (out.content && out.content.sha) || curSha };
+    }
+    if (resp.status === 409 && attempt === 1) {
+      const fresh = await readOpsJson(env, repoPath, dataObj);
+      curSha = fresh.sha;
+      continue;
+    }
+    throw new Error(`GitHub write ${repoPath} failed: HTTP ${resp.status}`);
+  }
+  return { ok: false };
+}
+
+async function sendTelegramMessage(token, chatId, htmlText, replyMarkup = null) {
+  if (!token || !chatId) return { ok: false, skipped: true };
+  const lines = String(htmlText || '').split('\n');
+  const chunks = [];
+  let cur = '';
+  for (const line of lines) {
+    if ((cur + '\n' + line).length > 3600 && cur) {
+      chunks.push(cur.trim());
+      cur = line;
+    } else {
+      cur = cur ? `${cur}\n${line}` : line;
+    }
+  }
+  if (cur.trim()) chunks.push(cur.trim());
+
+  let lastOk = false;
+  for (let i = 0; i < Math.min(chunks.length, 6); i++) {
+    const payload = {
+      chat_id: chatId,
+      text: chunks[i],
+      parse_mode: 'HTML',
+      disable_web_page_preview: true
+    };
+    if (replyMarkup && i === chunks.length - 1) payload.reply_markup = replyMarkup;
+    try {
+      const resp = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      lastOk = resp.ok;
+    } catch (err) {
+      return { ok: false, error: redactSecretText(err) };
+    }
+  }
+  return { ok: lastOk, chunks: chunks.length };
+}
 
 async function notifyTelegram(env, htmlMessage) {
   const token = (env.TELEGRAM_BOT_OPERATIONS || env.TELEGRAM_BOT_TOKEN || '').trim();
   const chatId = (env.TELEGRAM_CHAT_ID || '').trim();
-  if (!token || !chatId) return { ok: false, skipped: true };
-  try {
-    const resp = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: chatId,
-        text: htmlMessage,
-        parse_mode: 'HTML',
-        disable_web_page_preview: true
-      })
-    });
-    return { ok: resp.ok, status: resp.status };
-  } catch (err) {
-    return { ok: false, error: redactSecretText(err) };
+  return sendTelegramMessage(token, chatId, htmlMessage);
+}
+
+function computePlannerStats(planner, todayIso) {
+  const weekDates = Array.from({ length: 7 }, (_, i) => addDaysIso(todayIso, -i));
+  const sevenAgo = weekDates[weekDates.length - 1];
+  const todayMap = planner.token_completions[todayIso] || {};
+  let todayTrackHrs = 0;
+  let weekTrackHrs = 0;
+  const tracks = TRACK_SPECS.map(sp => {
+    const hToday = Math.max(0, Number(todayMap[sp.id] || 0));
+    const hWeek = weekDates.reduce((acc, d) => acc + Math.max(0, Number((planner.token_completions[d] || {})[sp.id] || 0)), 0);
+    todayTrackHrs += hToday;
+    weekTrackHrs += hWeek;
+    return { ...sp, hoursToday: hToday, hoursWeek: hWeek, wkPct: Math.min(100, Math.round((hWeek / sp.wkTarget) * 100)) };
+  });
+  const todayLogs = planner.productivity_log.filter(e => e.date === todayIso);
+  const weekLogs = planner.productivity_log.filter(e => String(e.date || '') >= sevenAgo && String(e.date || '') <= todayIso);
+  const todayLogHrs = todayLogs.reduce((a, b) => a + Number(b.hours || 0), 0);
+  const weekLogHrs = weekLogs.reduce((a, b) => a + Number(b.hours || 0), 0);
+  return {
+    todayIso,
+    sevenAgo,
+    todayHrs: Math.max(todayTrackHrs, todayLogHrs),
+    weekHrs: Math.max(weekTrackHrs, weekLogHrs),
+    todayOuts: todayLogs.filter(e => String(e.output || '').trim()).length,
+    weekOuts: weekLogs.filter(e => String(e.output || '').trim()).length,
+    tracks,
+    todayLogs,
+    weekLogs
+  };
+}
+
+function parseMeetingDate(body, todayIso) {
+  if (/\btomorrow\b/i.test(body)) return addDaysIso(todayIso, 1);
+  const mIso = body.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+  if (mIso) return mIso[1];
+  const monMap = { jan: 1, feb: 2, mar: 3, apr: 4, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12 };
+  const mDmy = body.match(/\b(\d{1,2})\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/i);
+  const mMdy = body.match(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+(\d{1,2})\b/i);
+  if (mDmy || mMdy) {
+    const mon = monMap[(mDmy ? mDmy[2] : mMdy[1]).toLowerCase().slice(0, 3)];
+    const dayNum = Number(mDmy ? mDmy[1] : mMdy[2]);
+    let yr = Number(todayIso.slice(0, 4));
+    let cand = `${yr}-${String(mon).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+    if (cand < addDaysIso(todayIso, -7)) {
+      yr += 1;
+      cand = `${yr}-${String(mon).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
+    }
+    return cand;
   }
+  const wdMap = { sun: 0, sunday: 0, mon: 1, monday: 1, tue: 2, tues: 2, tuesday: 2, wed: 3, wednesday: 3, thu: 4, thur: 4, thurs: 4, thursday: 4, fri: 5, friday: 5, sat: 6, saturday: 6 };
+  for (const [k, idx] of Object.entries(wdMap)) {
+    if (new RegExp(`\\b${k}\\b`, 'i').test(body)) {
+      const curWd = new Date(`${todayIso}T12:00:00Z`).getUTCDay();
+      let delta = (idx - curWd + 7) % 7;
+      if (delta === 0 && /\bnext\b/i.test(body)) delta = 7;
+      return addDaysIso(todayIso, delta);
+    }
+  }
+  return todayIso;
+}
+
+function parseTimeHHMM(body) {
+  const m = body.match(/\b(\d{1,2})[:.](\d{2})(?:\s*(am|pm))?\b|\b(\d{1,2})\s*(am|pm)\b/i);
+  if (!m) return '15:00';
+  let hh = Number(m[1] || m[4]);
+  const mm = m[1] ? Number(m[2]) : 0;
+  const ap = (m[3] || m[5] || '').toLowerCase();
+  if (ap === 'pm' && hh < 12) hh += 12;
+  if (ap === 'am' && hh === 12) hh = 0;
+  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+}
+
+export function processEphemerisInput(plannerRaw, input, nowDate = new Date()) {
+  const planner = normalizePlanner(plannerRaw);
+  const cet = cetNow(nowDate);
+  const todayIso = isoDateFromUtcDate(cet);
+  let mutated = false;
+
+  // 1. Inline callback button taps (`log:<track>:<hours>` or `cmd:vanguard`)
+  if (input.callbackData) {
+    const raw = String(input.callbackData).trim();
+    if (raw === 'cmd:vanguard') {
+      return { planner, mutated: false, action: 'vanguard_cmd', toast: 'Loading Vanguard...', replyHtml: '' };
+    }
+    if (raw.startsWith('log:')) {
+      const [, tidRaw, hrsRaw] = raw.split(':');
+      const tid = TRACK_ALIASES[(tidRaw || '').toLowerCase()] || tidRaw;
+      const spec = TRACK_SPECS.find(s => s.id === tid);
+      const delta = Math.max(-6, Math.min(12, Number(hrsRaw || 1)));
+      if (spec && !Number.isNaN(delta)) {
+        const dayMap = { ...(planner.token_completions[todayIso] || {}) };
+        dayMap[tid] = Math.round(Math.max(0, Math.min(18, Number(dayMap[tid] || 0) + delta)) * 10) / 10;
+        planner.token_completions[todayIso] = dayMap;
+        mutated = true;
+        const st = computePlannerStats(planner, todayIso);
+        const bar = st.tracks.map(t => `${t.name} ${t.hoursToday.toFixed(1)}h`).join(' · ');
+        return {
+          planner,
+          mutated,
+          action: 'callback_log',
+          toast: `+${delta.toFixed(1)}h logged on ${spec.name}`,
+          replyHtml: `<b>+${delta.toFixed(1)}h Logged · ${escHtml(spec.name)}</b>\n• <b>Today (${todayIso}):</b> ${escHtml(bar)}\n• <b>7-Day Rolling:</b> <code>${st.weekHrs.toFixed(1)}h</code>`
+        };
+      }
+    }
+    return { planner, mutated: false, action: 'ignored', toast: 'Done', replyHtml: '' };
+  }
+
+  const txt = String(input.text || '').trim();
+  if (!txt) return { planner, mutated: false, action: 'ignored', replyHtml: '' };
+  const low = txt.toLowerCase();
+  const parts = txt.split(/\s+/);
+  const cmd = txt.startsWith('/') ? parts[0].split('@')[0].toLowerCase() : '';
+
+  if (cmd === '/start' || cmd === '/help' || low === 'help') {
+    return {
+      planner,
+      mutated: false,
+      action: 'help',
+      replyHtml:
+        `<b>00 · Ephemeris — Chief of Staff (Real-Time Cloud)</b>\n` +
+        `<i>07:00 Morning Schedule · 19:00 Vanguard Frontier Tech · Mon 06:00 Weekly Report</i>\n` +
+        `• <code>What was my today's total hrs?</code> or <code>/stats</code> — Live synced hours\n` +
+        `• <code>/done 2.5 Verified Kerr shadow solver</code> — Log hours &amp; deliverable\n` +
+        `• <code>/token principia 1.5</code> — Quick-log focus hours\n` +
+        `• <code>Meeting 22 Dec 15:00 with Prof. Rossi</code> — Schedules &amp; notifies on that day\n` +
+        `• <code>/priority Written Exam 2026-12-28</code> — Add exam or active priority\n` +
+        `• <code>/today</code> · <code>/weekly</code> · <code>/vanguard</code>`
+    };
+  }
+
+  // Hours / Progress Query
+  if (
+    ['/stats', '/hrs', '/progress', '/hours'].includes(cmd) ||
+    (/\b(hours?|hrs?|how much|total.*(hr|hour|time)|progress|summary)\b/i.test(low) &&
+      !/^(?:\/done|done|finished|completed|worked|logged|\/token|\/log)\b/i.test(low))
+  ) {
+    const st = computePlannerStats(planner, todayIso);
+    const lines = [
+      `<b>00 · Ephemeris — Live Focus Hours (${todayIso})</b>`,
+      `• <b>Today Total:</b> <code>${st.todayHrs.toFixed(1)}h</code> (${st.todayOuts} deliverable${st.todayOuts === 1 ? '' : 's'})`,
+      `• <b>7-Day Rolling:</b> <code>${st.weekHrs.toFixed(1)}h</code> (${st.weekOuts} deliverables)`,
+      ''
+    ];
+    for (const tr of st.tracks) {
+      lines.push(`• <b>${escHtml(tr.name)}:</b> <code>${tr.hoursToday.toFixed(1)}h / ${tr.dailyTarget}h</code> today · 7d <code>${tr.hoursWeek.toFixed(1)}h</code>`);
+    }
+    return { planner, mutated: false, action: 'hours_query', replyHtml: lines.join('\n') };
+  }
+
+  // Today's Schedule & Meetings
+  if (['/today', '/agenda', '/schedule'].includes(cmd) || /^(today|my schedule|morning brief|agenda)\b/i.test(low)) {
+    const st = computePlannerStats(planner, todayIso);
+    const todayMtgs = planner.meetings.filter(m => m.date === todayIso && !m.done);
+    const activePris = planner.priorities.filter(p => !p.done);
+    const lines = [
+      `<b>00 · Ephemeris — Today (${todayIso})</b>`,
+      `• <b>Focus Logged Today:</b> <code>${st.todayHrs.toFixed(1)}h</code> · <b>7-Day:</b> <code>${st.weekHrs.toFixed(1)}h</code>`,
+      ''
+    ];
+    lines.push('<b>Meetings Today</b>');
+    if (todayMtgs.length) {
+      for (const m of todayMtgs) lines.push(`• <code>${escHtml(m.time || '--:--')}</code> — ${escHtml(m.title)}${m.location ? ` <i>(${escHtml(m.location)})</i>` : ''}`);
+    } else {
+      lines.push('• No meetings scheduled today.');
+    }
+    if (activePris.length) {
+      lines.push('', '<b>Active Priorities</b>');
+      for (const p of activePris.slice(0, 6)) lines.push(`• <b>${escHtml(p.track || 'Principia')}:</b> ${escHtml(p.title)}${p.due ? ` (${escHtml(p.due)})` : ''}`);
+    }
+    return { planner, mutated: false, action: 'today', replyHtml: lines.join('\n') };
+  }
+
+  // Weekly Report
+  if (['/weekly', '/report', '/week'].includes(cmd) || /\b(weekly report|week report|my week)\b/i.test(low)) {
+    const st = computePlannerStats(planner, todayIso);
+    const wkMtgs = planner.meetings.filter(m => String(m.date || '') >= st.sevenAgo && String(m.date || '') <= todayIso);
+    const lines = [
+      `<b>00 · Ephemeris — Weekly Executive Report (${st.sevenAgo} → ${todayIso})</b>`,
+      `• <b>7-Day Total:</b> <code>${st.weekHrs.toFixed(1)}h</code> · <b>Shipped:</b> <code>${st.weekOuts}</code>`,
+      ''
+    ];
+    for (const tr of st.tracks) {
+      lines.push(`• <b>${escHtml(tr.name)}:</b> <code>${tr.hoursWeek.toFixed(1)}h / ${tr.wkTarget}h</code> (${tr.wkPct}%)`);
+    }
+    if (st.weekLogs.length) {
+      lines.push('', '<b>Shipped Deliverables (7 Days)</b>');
+      for (const e of st.weekLogs.slice(-8)) lines.push(`• <code>${escHtml(e.date)}</code> (${Number(e.hours || 0).toFixed(1)}h): ${escHtml(e.output)}`);
+    }
+    if (wkMtgs.length) {
+      lines.push('', '<b>Meetings Logged (7 Days)</b>');
+      for (const m of wkMtgs.slice(-8)) lines.push(`• <code>${escHtml(m.date)} ${escHtml(m.time || '')}</code> — ${escHtml(m.title)}`);
+    }
+    return { planner, mutated: false, action: 'weekly', replyHtml: lines.join('\n') };
+  }
+
+  // Vanguard on demand
+  if (cmd === '/vanguard' || /\b(vanguard|frontier tech|frontier report|evening brief)\b/i.test(low)) {
+    return { planner, mutated: false, action: 'vanguard_cmd', replyHtml: '' };
+  }
+
+  // Quick focus hours (/token or /log)
+  if ((cmd === '/token' || cmd === '/log') && parts.length >= 2) {
+    const tid = TRACK_ALIASES[parts[1].toLowerCase()] || parts[1].toLowerCase();
+    const spec = TRACK_SPECS.find(s => s.id === tid);
+    if (!spec) {
+      return { planner, mutated: false, action: 'invalid', replyHtml: 'Usage: <code>/token principia|horizon|vanguard|night_desk [hours]</code>' };
+    }
+    let delta = 1.0;
+    let rest = parts.slice(2);
+    if (rest.length && /^\d+(?:\.\d+)?h?$/i.test(rest[0])) {
+      delta = Number(rest[0].replace(/h$/i, ''));
+      rest = rest.slice(1);
+    }
+    const dayMap = { ...(planner.token_completions[todayIso] || {}) };
+    dayMap[tid] = Math.round(Math.max(0, Math.min(18, Number(dayMap[tid] || 0) + delta)) * 10) / 10;
+    planner.token_completions[todayIso] = dayMap;
+    if (rest.length) {
+      planner.productivity_log.push({ id: `p-${Date.now()}`, date: todayIso, hours: delta, output: rest.join(' ').slice(0, 200), category: spec.name });
+    }
+    mutated = true;
+    const st = computePlannerStats(planner, todayIso);
+    return {
+      planner,
+      mutated,
+      action: 'token',
+      replyHtml: `<b>+${delta.toFixed(1)}h Logged · ${escHtml(spec.name)}</b> (<code>${dayMap[tid].toFixed(1)}h</code> today)\n• <b>Today Total:</b> <code>${st.todayHrs.toFixed(1)}h</code> · <b>7-Day:</b> <code>${st.weekHrs.toFixed(1)}h</code>`
+    };
+  }
+
+  // Log Deliverable (/done 2.5 ... or "Done 2h ...")
+  const mDone = txt.match(/^(?:\/done|done|finished|completed|worked|logged)\s+(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hours?)?\b\s*(.*)$/i);
+  if (mDone) {
+    const hrs = Math.min(18, Math.max(0.1, Number(mDone[1])));
+    const desc = (mDone[2] || '').trim() || 'Focused session';
+    let tid = 'horizon', cat = 'Horizon';
+    if (/\b(exam|study|principia|lecture|course|chapter|revision)\b/i.test(desc)) { tid = 'principia'; cat = 'Principia'; }
+    else if (/\b(vanguard|frontier|quantum|post-quantum|hardware|engineering)\b/i.test(desc)) { tid = 'vanguard'; cat = 'Vanguard'; }
+    else if (/\b(night|eval|client|freelance|contract|mandate|task)\b/i.test(desc)) { tid = 'night_desk'; cat = 'Night Desk'; }
+    planner.productivity_log.push({ id: `p-${Date.now()}`, date: todayIso, hours: hrs, output: desc.slice(0, 220), category: cat });
+    const dayMap = { ...(planner.token_completions[todayIso] || {}) };
+    dayMap[tid] = Math.round(Math.max(0, Math.min(18, Number(dayMap[tid] || 0) + hrs)) * 10) / 10;
+    planner.token_completions[todayIso] = dayMap;
+    mutated = true;
+    const st = computePlannerStats(planner, todayIso);
+    return {
+      planner,
+      mutated,
+      action: 'done',
+      replyHtml: `<b>Output Logged</b> · <code>${hrs.toFixed(1)}h</code> (${escHtml(cat)}) — ${escHtml(desc)}\n• <b>Today Total:</b> <code>${st.todayHrs.toFixed(1)}h</code> · <b>7-Day:</b> <code>${st.weekHrs.toFixed(1)}h</code>`
+    };
+  }
+
+  // Add Priority / Upcoming Exam (/priority or /exam)
+  if ((cmd === '/priority' || cmd === '/exam') && parts.length >= 2) {
+    let body = txt.slice(parts[0].length).trim();
+    const mDue = body.match(/\b(20\d{2}-\d{2}-\d{2})\b/);
+    const due = mDue ? mDue[1] : '';
+    if (due) body = body.replace(due, '').replace(/\s+/g, ' ').trim();
+    let track = 'Principia';
+    if (/\b(cosmo|astro|horizon|paper|thesis)\b/i.test(body)) track = 'Horizon';
+    else if (/\b(vanguard|frontier|quantum|pqc)\b/i.test(body)) track = 'Vanguard';
+    else if (/\b(night|client|eval|mandate)\b/i.test(body)) track = 'Night Desk';
+    planner.priorities.push({ id: `pr-${Date.now()}`, title: body.slice(0, 120) || 'Active Priority', due, track, done: false, completed_on: '' });
+    mutated = true;
+    return {
+      planner,
+      mutated,
+      action: 'priority',
+      replyHtml: `<b>Priority Added (${escHtml(track)})</b>\n• ${escHtml(body.slice(0, 120))}${due ? ` · Due <code>${due}</code>` : ''}\n• Synced to your 07:00 Morning Brief &amp; os.html.`
+    };
+  }
+
+  // Schedule Meeting / Appointment on Exact Date (/meet OR natural "Meeting / Appointment ...")
+  if (cmd === '/meet' || /\b(meeting|appointment|event|call|seminar|interview|scheduled)\b/i.test(low)) {
+    const body = cmd === '/meet' ? txt.slice(parts[0].length).trim() : txt;
+    const dateIso = parseMeetingDate(body, todayIso);
+    const timeStr = parseTimeHHMM(body);
+    let loc = 'Video';
+    let cleanTitle = body;
+    const mLoc = body.match(/\s+(?:at|@|in)\s+([^,;]+)$/i);
+    if (mLoc) {
+      loc = mLoc[1].trim().slice(0, 60);
+      cleanTitle = body.slice(0, mLoc.index).trim();
+    }
+    cleanTitle = cleanTitle
+      .replace(/\b(20\d{2}-\d{2}-\d{2}|tomorrow|today|next)\b/gi, '')
+      .replace(/\b\d{1,2}\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b/gi, '')
+      .replace(/\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\s+\d{1,2}\b/gi, '')
+      .replace(/\b\d{1,2}[:.]\d{2}(?:\s*(?:am|pm))?\b|\b\d{1,2}\s*(?:am|pm)\b/gi, '')
+      .replace(/\s+/g, ' ')
+      .replace(/^[\s\-:,.]+|[\s\-:,.]+$/g, '') || 'Scheduled Appointment';
+    planner.meetings.push({
+      id: `m-${Date.now()}`,
+      date: dateIso,
+      time: timeStr,
+      title: cleanTitle.slice(0, 110),
+      participant: '',
+      location: loc,
+      done: false,
+      reminded: false
+    });
+    mutated = true;
+    return {
+      planner,
+      mutated,
+      action: 'meet',
+      replyHtml:
+        `<b>Scheduled on ${dateIso}</b>\n` +
+        `• <code>${timeStr}</code> — ${escHtml(cleanTitle.slice(0, 110))} <i>(${escHtml(loc)})</i>\n` +
+        `• You will be notified on <b>${dateIso}</b> at 07:00 AM and ~30 min before the appointment.`
+    };
+  }
+
+  // Fallback: capture note cleanly & confirm instantly
+  const stamp = `${todayIso} ${String(cet.getUTCHours()).padStart(2, '0')}:${String(cet.getUTCMinutes()).padStart(2, '0')}`;
+  planner.notes = `${(planner.notes || '').trim()}\n- [${stamp}] ${txt}`.trim();
+  mutated = true;
+  return {
+    planner,
+    mutated,
+    action: 'note',
+    replyHtml: `<b>Captured in Ephemeris Desk</b>\n• ${escHtml(txt.slice(0, 180))}\n<i>Try: <code>What was my today's total hrs?</code> · <code>Done 2h ...</code> · <code>Meeting 22 Dec 15:00 ...</code> · <code>/vanguard</code></i>`
+  };
+}
+
+export function findDueMeetings(plannerRaw, nowDate = new Date()) {
+  const planner = normalizePlanner(plannerRaw);
+  const cet = cetNow(nowDate);
+  const todayIso = isoDateFromUtcDate(cet);
+  const nowMin = cet.getUTCHours() * 60 + cet.getUTCMinutes();
+  const due = [];
+  for (const m of planner.meetings) {
+    if (m.done || m.reminded || m.date !== todayIso) continue;
+    const mt = String(m.time || '').match(/^(\d{1,2})[:.](\d{2})/);
+    if (!mt) continue;
+    const mMin = Number(mt[1]) * 60 + Number(mt[2]);
+    const diff = mMin - nowMin;
+    if (diff >= -5 && diff <= 35) due.push({ meeting: m, minutesAway: diff });
+  }
+  return { due, todayIso };
 }
 
 export async function dispatchWorkflow(env, route) {
@@ -149,13 +648,7 @@ export async function dispatchWorkflow(env, route) {
   for (let attempt = 1; attempt <= 2; attempt++) {
     const resp = await fetch(url, {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${pat}`,
-        Accept: 'application/vnd.github+json',
-        'X-GitHub-Api-Version': '2022-11-28',
-        'User-Agent': 'Periastra-Exact-Cron/1.0',
-        'Content-Type': 'application/json'
-      },
+      headers: ghHeaders(pat),
       body: JSON.stringify(payload)
     });
     lastStatus = resp.status;
@@ -171,62 +664,231 @@ export async function dispatchWorkflow(env, route) {
     `<b>[06 · Operations] Cron Dispatch Failed</b>\n` +
       `• Pipeline: <code>${route.repo}/${route.workflow}</code>\n` +
       `• HTTP Status: <code>${lastStatus}</code>\n` +
-      `• Error: <code>${lastText.replace(/[<>&]/g, '')}</code>`
+      `• Error: <code>${escHtml(redactSecretText(lastText))}</code>`
   );
-  return { ok: false, status: lastStatus, error: lastText, repo: route.repo, workflow: route.workflow };
+  return { ok: false, status: lastStatus, error: redactSecretText(lastText), repo: route.repo, workflow: route.workflow };
+}
+
+async function runEdgeMeetingReminders(env, nowDate = new Date()) {
+  const botTok = (env.TELEGRAM_BOT_SCIENTIST || env.TELEGRAM_BOT_TOKEN || '').trim();
+  const chatId = (env.TELEGRAM_CHAT_ID || '').trim();
+  if (!botTok || !chatId || !(env.GH_DISPATCH_PAT || '').trim()) return { ok: false, skipped: true };
+  const { data, sha } = await readOpsJson(env, 'ops/scientist_planner.json', defaultPlannerState());
+  const planner = normalizePlanner(data);
+  const { due, todayIso } = findDueMeetings(planner, nowDate);
+  if (!due.length) return { ok: true, checked: todayIso, reminded: 0 };
+  for (const item of due) {
+    const m = item.meeting;
+    const when = item.minutesAway <= 0 ? 'starting now' : `in ~${item.minutesAway} min`;
+    await sendTelegramMessage(
+      botTok,
+      chatId,
+      `<b>00 · Ephemeris — Appointment Reminder (${when})</b>\n` +
+        `• <code>${escHtml(m.time)}</code> — <b>${escHtml(m.title)}</b>${m.location ? ` <i>(${escHtml(m.location)})</i>` : ''}\n` +
+        `• Date: <code>${todayIso}</code>`
+    );
+    m.reminded = true;
+  }
+  await writeOpsJson(env, 'ops/scientist_planner.json', planner, sha, `chore(ephemeris): mark ${due.length} meeting reminder(s) sent [skip ci]`);
+  return { ok: true, checked: todayIso, reminded: due.length };
+}
+
+function corsHeadersFor(request) {
+  const origin = (request.headers.get('Origin') || '').trim();
+  const base = { ...SEC_HEADERS };
+  if (ALLOWED_CORS_ORIGINS.has(origin)) {
+    base['Access-Control-Allow-Origin'] = origin;
+    base['Access-Control-Allow-Methods'] = 'GET, POST, OPTIONS';
+    base['Access-Control-Allow-Headers'] = 'Authorization, Content-Type';
+    base['Vary'] = 'Origin';
+  }
+  return base;
 }
 
 export default {
   async scheduled(event, env, ctx) {
-    const route = CRON_ROUTES[event.cron];
-    if (!route) {
-      console.log(`Unmapped cron expression: ${event.cron}`);
-      return;
-    }
-    const task = dispatchWorkflow(env, route).then(res => {
+    const runTask = async () => {
+      if (event.cron === '*/30 * * * *') {
+        const rem = await runEdgeMeetingReminders(env);
+        console.log(JSON.stringify({ ts: new Date().toISOString(), cron: event.cron, ...rem }));
+        return;
+      }
+      const route = CRON_ROUTES[event.cron];
+      if (!route) {
+        console.log(`Unmapped cron expression: ${event.cron}`);
+        return;
+      }
+      const res = await dispatchWorkflow(env, route);
       console.log(JSON.stringify({ ts: new Date().toISOString(), cron: event.cron, ...res }));
-    });
-    if (ctx && typeof ctx.waitUntil === 'function') {
-      ctx.waitUntil(task);
-    } else {
-      await task;
-    }
+    };
+    const task = runTask();
+    if (ctx && typeof ctx.waitUntil === 'function') ctx.waitUntil(task);
+    else await task;
   },
 
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === '/health') {
-      return new Response(
-        JSON.stringify({ ok: true, service: 'periastra-exact-cron' }),
-        { headers: SEC_HEADERS }
-      );
+    const cors = corsHeadersFor(request);
+
+    if (request.method === 'OPTIONS' && url.pathname.startsWith('/api/')) {
+      return new Response(null, { status: 204, headers: cors });
     }
 
+    if (url.pathname === '/health') {
+      return new Response(JSON.stringify({ ok: true, service: 'periastra-exact-cron' }), { headers: SEC_HEADERS });
+    }
+
+    // 1. Live Two-Way os.html Sync API (`GET/POST /api/ephemeris`)
+    if (url.pathname === '/api/ephemeris') {
+      const origin = (request.headers.get('Origin') || '').trim();
+      if (origin && !ALLOWED_CORS_ORIGINS.has(origin)) {
+        return new Response(JSON.stringify({ ok: false, error: 'Forbidden origin' }), { status: 403, headers: SEC_HEADERS });
+      }
+      const expected = (env.OS_SYNC_TOKEN || env.CRON_TRIGGER_SECRET || '').trim();
+      const got = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+      const authed = Boolean(expected) && (await timingSafeEqualStr(got, expected));
+      if (!authed) {
+        return new Response(JSON.stringify({ ok: false, error: 'Unauthorized' }), { status: 401, headers: cors });
+      }
+      try {
+        if (request.method === 'GET') {
+          const [plRes, vanRes] = await Promise.all([
+            readOpsJson(env, 'ops/scientist_planner.json', defaultPlannerState()),
+            readOpsJson(env, 'ops/vanguard_daily.json', null)
+          ]);
+          return new Response(
+            JSON.stringify({
+              ok: true,
+              scientist_planner: normalizePlanner(plRes.data),
+              vanguard_daily: vanRes.data || null,
+              synced_utc: new Date().toISOString()
+            }),
+            { status: 200, headers: cors }
+          );
+        }
+        if (request.method === 'POST') {
+          const body = await request.json().catch(() => null);
+          if (!body || typeof body !== 'object') {
+            return new Response(JSON.stringify({ ok: false, error: 'Invalid JSON body' }), { status: 400, headers: cors });
+          }
+          const incoming = normalizePlanner(body.scientist_planner || body);
+          const { sha } = await readOpsJson(env, 'ops/scientist_planner.json', defaultPlannerState());
+          await writeOpsJson(env, 'ops/scientist_planner.json', incoming, sha, 'chore(ephemeris): live sync from os.html [skip ci]');
+          return new Response(
+            JSON.stringify({ ok: true, scientist_planner: incoming, synced_utc: new Date().toISOString() }),
+            { status: 200, headers: cors }
+          );
+        }
+      } catch (err) {
+        return new Response(JSON.stringify({ ok: false, error: redactSecretText(err) }), { status: 502, headers: cors });
+      }
+    }
+
+    // 2. Real-Time Instant Telegram Webhook (`POST /tg/scientist`)
+    if (request.method === 'POST' && url.pathname === '/tg/scientist') {
+      const expectedSec = (env.TG_WEBHOOK_SECRET || '').trim();
+      const gotSec = (request.headers.get('X-Telegram-Bot-Api-Secret-Token') || '').trim();
+      if (!expectedSec || !(await timingSafeEqualStr(gotSec, expectedSec))) {
+        return new Response(JSON.stringify({ ok: false, error: 'Unauthorized webhook' }), { status: 401, headers: SEC_HEADERS });
+      }
+      const botTok = (env.TELEGRAM_BOT_SCIENTIST || env.TELEGRAM_BOT_TOKEN || '').trim();
+      const ownerChatId = (env.TELEGRAM_CHAT_ID || '').trim();
+      const upd = await request.json().catch(() => ({}));
+      const cb = upd.callback_query || null;
+      const msg = upd.message || upd.edited_message || null;
+
+      let chat = null;
+      let sender = null;
+      let input = null;
+      if (cb) {
+        chat = (cb.message && cb.message.chat) || {};
+        sender = cb.from || {};
+        input = { callbackData: cb.data || '' };
+      } else if (msg && msg.text) {
+        chat = msg.chat || {};
+        sender = msg.from || {};
+        input = { text: msg.text };
+      }
+
+      const authorized =
+        Boolean(ownerChatId) &&
+        chat &&
+        String(chat.id || '') === ownerChatId &&
+        (!chat.type || String(chat.type).toLowerCase() === 'private') &&
+        (!sender || !sender.id || String(sender.id) === ownerChatId);
+
+      if (!authorized || !input) {
+        return new Response(JSON.stringify({ ok: true, ignored: true }), { status: 200, headers: SEC_HEADERS });
+      }
+
+      try {
+        const { data, sha } = await readOpsJson(env, 'ops/scientist_planner.json', defaultPlannerState());
+        const res = processEphemerisInput(data, input);
+        if (cb && cb.id && botTok) {
+          await fetch(`https://api.telegram.org/bot${botTok}/answerCallbackQuery`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ callback_query_id: String(cb.id), text: res.toast || 'Logged' })
+          }).catch(() => {});
+        }
+        if (res.mutated) {
+          await writeOpsJson(env, 'ops/scientist_planner.json', res.planner, sha, `chore(ephemeris): telegram ${res.action} [skip ci]`);
+        }
+        if (res.action === 'vanguard_cmd') {
+          const vanRes = await readOpsJson(env, 'ops/vanguard_daily.json', null);
+          const v = vanRes.data;
+          const vHtml = v && v.domain
+            ? `<b>Vanguard · ${escHtml(v.domain)}</b>\n${v.equation ? `<code>${escHtml(v.equation)}</code>\n\n` : '\n'}<b>1. Basics</b>\n${escHtml((v.levels && v.levels.basics) || '')}\n\n<b>2. Architecture</b>\n${escHtml((v.levels && v.levels.intermediate) || '')}\n\n<b>3. Advanced</b>\n${escHtml((v.levels && v.levels.advanced) || '')}\n\n<b>4. Leverage</b>\n${escHtml((v.levels && v.levels.leverage) || '')}`
+            : '<b>Vanguard · 19:00 CET</b>\nToday’s live frontier monograph compiles at 19:00 CET.';
+          await sendTelegramMessage(botTok, ownerChatId, vHtml);
+        } else if (res.replyHtml) {
+          await sendTelegramMessage(botTok, ownerChatId, res.replyHtml);
+        }
+        return new Response(JSON.stringify({ ok: true, action: res.action, mutated: res.mutated }), { status: 200, headers: SEC_HEADERS });
+      } catch (err) {
+        return new Response(JSON.stringify({ ok: false, error: redactSecretText(err) }), { status: 200, headers: SEC_HEADERS });
+      }
+    }
+
+    // 3. Authenticated Admin Webhook Registration (`POST /admin/register-webhook`)
+    if (request.method === 'POST' && url.pathname === '/admin/register-webhook') {
+      const expected = (env.CRON_TRIGGER_SECRET || '').trim();
+      const got = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
+      if (!expected || !(await timingSafeEqualStr(got, expected))) {
+        return new Response(JSON.stringify({ ok: false, error: 'Unauthorized' }), { status: 401, headers: SEC_HEADERS });
+      }
+      const botTok = (env.TELEGRAM_BOT_SCIENTIST || '').trim();
+      const whSec = (env.TG_WEBHOOK_SECRET || '').trim();
+      if (!botTok || !whSec) {
+        return new Response(JSON.stringify({ ok: false, error: 'Missing TELEGRAM_BOT_SCIENTIST or TG_WEBHOOK_SECRET' }), { status: 400, headers: SEC_HEADERS });
+      }
+      const webhookUrl = `${url.origin}/tg/scientist`;
+      const resp = await fetch(`https://api.telegram.org/bot${botTok}/setWebhook`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ url: webhookUrl, secret_token: whSec, allowed_updates: ['message', 'edited_message', 'callback_query'] })
+      });
+      const out = await resp.json().catch(() => ({}));
+      return new Response(JSON.stringify({ ok: Boolean(out.ok), webhook_url: webhookUrl, telegram: out }), { status: 200, headers: SEC_HEADERS });
+    }
+
+    // 4. Manual Authenticated Workflow Dispatch (`POST /dispatch`)
     if (request.method === 'POST' && url.pathname === '/dispatch') {
       const expected = (env.CRON_TRIGGER_SECRET || '').trim();
       const got = (request.headers.get('Authorization') || '').replace(/^Bearer\s+/i, '').trim();
       const authed = Boolean(expected) && (await timingSafeEqualStr(got, expected));
       if (!authed) {
-        return new Response(JSON.stringify({ ok: false, error: 'Unauthorized' }), {
-          status: 401,
-          headers: SEC_HEADERS
-        });
+        return new Response(JSON.stringify({ ok: false, error: 'Unauthorized' }), { status: 401, headers: SEC_HEADERS });
       }
       const body = await request.json().catch(() => ({}));
       const target = Object.values(CRON_ROUTES).find(
         r => r.workflow === body.workflow || `${r.repo}/${r.workflow}` === body.target
       );
       if (!target) {
-        return new Response(JSON.stringify({ ok: false, error: 'Unknown workflow target' }), {
-          status: 404,
-          headers: SEC_HEADERS
-        });
+        return new Response(JSON.stringify({ ok: false, error: 'Unknown workflow target' }), { status: 404, headers: SEC_HEADERS });
       }
       const res = await dispatchWorkflow(env, target);
-      return new Response(JSON.stringify(res, null, 2), {
-        status: res.ok ? 200 : 502,
-        headers: SEC_HEADERS
-      });
+      return new Response(JSON.stringify(res, null, 2), { status: res.ok ? 200 : 502, headers: SEC_HEADERS });
     }
 
     return new Response('OK', {
