@@ -1487,7 +1487,7 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
         worker_js = (ROOT / "tools" / "periastra_cron_worker.js").read_text(encoding="utf-8")
         wrangler_toml = (ROOT / "tools" / "periastra_cron_wrangler.toml").read_text(encoding="utf-8")
         toml_crons = re.findall(r'"([^"\n]+)"', wrangler_toml.split("[triggers]", 1)[1])
-        self.assertEqual(len(toml_crons), 6)
+        self.assertEqual(len(toml_crons), 8)
         for expr in toml_crons:
             self.assertIn(f"'{expr}'", worker_js, f"Cron {expr} missing from CRON_ROUTES in periastra_cron_worker.js")
 
@@ -1501,6 +1501,87 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
         self.assertEqual(set(trigger_cloud_automations.PIPELINES.keys()), {"research", "rd", "cloud", "weekly"})
         res_no_tok = trigger_cloud_automations.dispatch_pipeline("cloud", "")
         self.assertFalse(res_no_tok["ok"])
+
+    def test_scientist_daily_assistant_timetable_nlp_and_weekly_report(self):
+        import datetime as _dt
+        import periastra_notify
+        import periastra_scientist_bot as sb
+
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+            today = _dt.date.today()
+            today_day = sb.WEEKDAYS[today.weekday()]
+
+            # 1. Natural-language weekly timetable feeding (no slash needed)
+            a1, r1 = sb.handle_scientist_message(
+                ops_dir, f"{today_day} 10:00-12:00 Quantum Field Theory at Polo Scientifico"
+            )
+            self.assertEqual(a1, "timetable")
+            self.assertIn("Polo Scientifico", r1)
+
+            # 2. Natural-language meeting scheduling overlapping the lecture -> triggers conflict detection
+            a2, r2 = sb.handle_scientist_message(
+                ops_dir, "Meeting today 11:00 with Prof. Rossi at Physics Dept"
+            )
+            self.assertEqual(a2, "meet")
+            self.assertIn("11:00", r2)
+            self.assertIn("Prof. Rossi", r2)
+
+            # 3. Natural-language tomorrow meeting from email
+            a3, r3 = sb.handle_scientist_message(
+                ops_dir, "Meeting tomorrow 15:30 Thermal CFD sync on Google Meet"
+            )
+            self.assertEqual(a3, "meet")
+            self.assertIn("15:30", r3)
+
+            # 4. Natural-language productivity logging
+            a4, r4 = sb.handle_scientist_message(
+                ops_dir, "Done 3.5h derived Bianchi IX bounce stability"
+            )
+            self.assertEqual(a4, "done")
+            self.assertIn("3.5h", r4)
+            self.assertIn("Bianchi IX", r4)
+
+            # 5. Chronological run-of-show merges timetable + meeting and flags overlap conflict
+            state = sb.load_scientist_state(ops_dir)
+            ros = sb.build_day_run_of_show(state, today)
+            self.assertGreaterEqual(len(ros), 2)
+            self.assertTrue(any(item.get("conflict") for item in ros))
+            self.assertTrue(any("Polo Scientifico" in (item.get("location") or "") for item in ros))
+
+            # 6. Morning 07:00 Executive Brief & Compelling Narrative Weekly Report
+            brief = sb.compile_morning_executive_brief(ops_dir, target_date=today)
+            self.assertIn("Productivity Pulse", brief["markdown"])
+            self.assertIn("Run-of-Show", brief["markdown"])
+            self.assertIn("Polo Scientifico", brief["markdown"])
+            self.assertTrue(pathlib.Path(brief["md_path"]).exists())
+
+            weekly = sb.compile_weekly_executive_report(ops_dir, ref_date=today)
+            self.assertIn("3.5h", weekly["markdown"])
+            self.assertIn("Next Week's Timetable Anchor", weekly["markdown"])
+            self.assertGreaterEqual(weekly["metrics"]["week_outputs"], 1)
+            self.assertTrue(pathlib.Path(weekly["md_path"]).exists())
+
+            # 7. Dedicated Scientist Bot routes plain conversational text via periastra_notify
+            act_conv, rep_conv = periastra_notify._execute_single_telegram_command(
+                ops_dir, "/s Done 1.5h verified adjoint gradient"
+            )
+            self.assertEqual(act_conv, "done")
+            self.assertIn("1.5h", rep_conv)
+
+            # 8. Live API endpoints (/api/scientist-productivity & /api/scientist-weekly-report)
+            c_p, r_p = periastra_os.dispatch_api_post(
+                ops_dir,
+                "/api/scientist-productivity",
+                {"hours": 2.0, "output": "Published Kerr geodesic benchmark", "category": "research"},
+            )
+            self.assertEqual(c_p, 200)
+            self.assertGreaterEqual(r_p["result"]["summary"]["today_hours"], 7.0)
+
+            c_w, r_w = periastra_os.dispatch_api_post(ops_dir, "/api/scientist-weekly-report", {})
+            self.assertEqual(c_w, 200)
+            self.assertIn("Weekly Executive Report", r_w["result"]["markdown"])
 
 
 if __name__ == "__main__":

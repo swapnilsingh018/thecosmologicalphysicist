@@ -944,11 +944,11 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
 
 def _safe_scientist_planner(ops_dir: pathlib.Path) -> dict[str, Any]:
     try:
-        import periastra_notify
+        import periastra_scientist_bot
 
-        return periastra_notify.load_scientist_planner(ops_dir)
+        return periastra_scientist_bot.load_scientist_state(ops_dir)
     except Exception:
-        return {"meetings": [], "time_blocks": [], "study_tracks": [], "notes": ""}
+        return {"meetings": [], "time_blocks": [], "study_tracks": [], "weekly_timetable": {}, "productivity_log": [], "notes": ""}
 
 
 def _safe_pillar_bots(ops_dir: pathlib.Path) -> list[dict[str, Any]]:
@@ -1426,11 +1426,28 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
             build_dashboard(ops_dir)
             return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
         if path == "/api/scientist-planner":
-            import periastra_notify
+            import periastra_scientist_bot
 
-            saved = periastra_notify.save_scientist_planner(ops_dir, body)
+            saved = periastra_scientist_bot.save_scientist_state(ops_dir, body)
             build_dashboard(ops_dir)
             return 200, {"ok": True, "result": saved, "state": collect_os_state(ops_dir)}
+        if path == "/api/scientist-productivity":
+            import periastra_scientist_bot
+
+            res = periastra_scientist_bot.log_productivity_entry(
+                ops_dir,
+                hours=float(body.get("hours") or 0.0),
+                output=str(body.get("output") or ""),
+                category=str(body.get("category") or "Deep Work"),
+                date_str=str(body.get("date") or ""),
+            )
+            build_dashboard(ops_dir)
+            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+        if path == "/api/scientist-weekly-report":
+            import periastra_scientist_bot
+
+            rep = periastra_scientist_bot.compile_weekly_executive_report(ops_dir)
+            return 200, {"ok": True, "result": rep, "state": collect_os_state(ops_dir)}
         if path == "/api/finance-settings":
             import periastra_finance
 

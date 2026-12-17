@@ -1,0 +1,801 @@
+#!/usr/bin/env python3
+"""
+Periastra Pillar 00 — "The Scientist" Personal Executive Daily Assistant & Two-Way Telegram Bot.
+
+Core capabilities (zero external dependencies beyond Python 3.10+ stdlib + local tools/):
+  1. Persistent Executive Memory (`ops/scientist_planner.json`):
+     - `weekly_timetable`: Mon..Sun recurring classes, campus locations, lab hours, standing blocks
+     - `meetings`: One-off scheduled meetings & email-sourced events (with date, time, location)
+     - `time_blocks`: Daily work, research, and study execution blocks
+     - `study_tracks`: Syllabus mastery progress (0-100%)
+     - `productivity_log`: Daily time invested (hours) vs. concrete tangible outputs shipped
+     - `notes`: Private derivation & calculation scratchpad
+  2. Two-Way Conversational Telegram Assistant (`TELEGRAM_BOT_SCIENTIST` with fallback to `TELEGRAM_BOT_TOKEN`):
+     - Understands BOTH crisp slash commands (`/today`, `/timetable`, `/meet`, `/block`, `/done`, `/weekly`, `/study`, `/help`)
+       AND natural conversational messages ("Meeting with Prof. Rossi tomorrow 15:00 at Physics Dept",
+       "Monday 10:00-12:00 Cosmology lecture at Polo Scientifico", "Done 3h adjoint verification").
+     - Automatically detects time conflicts, updates `ops/scientist_planner.json`, and replies immediately.
+  3. Compelling Executive Dispatches (NOT dry bullet notes):
+     - Daily 07:00 Morning Executive Briefing: opens with a 1-line Productivity Pulse, merges today's
+       Weekly Timetable + Meetings + Research/Work blocks into a chronological Run-of-Show with locations
+       and conflict flags, plus top priorities & study momentum.
+     - Weekly Executive Productivity Report: total hours invested, deep-work ratio, outputs shipped,
+       output-per-hour velocity, streak, and next week's timetable preview.
+  4. Optional Gmail Meeting-Invite Auto-Detector: scans recent Gmail snapshot/inbox for meeting invites
+     (Zoom/Meet/Calendar/slot confirmations) and surfaces them cleanly.
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import html
+import json
+import os
+import pathlib
+import re
+import sys
+import urllib.request
+from typing import Any
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+if str(ROOT / "tools") not in sys.path:
+    sys.path.insert(0, str(ROOT / "tools"))
+
+import periastra_notify  # noqa: E402
+
+WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+WEEKDAY_FULL = {
+    "mon": "Mon", "monday": "Mon",
+    "tue": "Tue", "tues": "Tue", "tuesday": "Tue",
+    "wed": "Wed", "wednesday": "Wed",
+    "thu": "Thu", "thur": "Thu", "thurs": "Thu", "thursday": "Thu",
+    "fri": "Fri", "friday": "Fri",
+    "sat": "Sat", "saturday": "Sat",
+    "sun": "Sun", "sunday": "Sun",
+}
+
+DEFAULT_WEEKLY_TIMETABLE: dict[str, list[dict[str, Any]]] = {
+    "Mon": [
+        {"id": "tt-mon-1", "start": "09:00", "end": "11:00", "title": "Deep Theoretical Research & Derivations", "location": "Desk", "category": "Research"},
+        {"id": "tt-mon-2", "start": "14:00", "end": "16:00", "title": "University Lectures / Seminar Block", "location": "Campus", "category": "Campus"},
+    ],
+    "Tue": [
+        {"id": "tt-tue-1", "start": "09:00", "end": "11:30", "title": "Numerical Solver & Verification Sprint", "location": "Laboratory", "category": "Laboratory"},
+        {"id": "tt-tue-2", "start": "15:00", "end": "17:00", "title": "Client Deliverables & Technical Evaluations", "location": "Desk", "category": "Execution"},
+    ],
+    "Wed": [
+        {"id": "tt-wed-1", "start": "09:00", "end": "11:00", "title": "Cosmology & Field Theory Study Block", "location": "Campus", "category": "Study"},
+        {"id": "tt-wed-2", "start": "14:30", "end": "16:30", "title": "Multiphysics R&D & Benchmark Testing", "location": "Laboratory", "category": "Laboratory"},
+    ],
+    "Thu": [
+        {"id": "tt-thu-1", "start": "09:00", "end": "11:30", "title": "Deep Physics Calculation & Manuscript Work", "location": "Desk", "category": "Research"},
+        {"id": "tt-thu-2", "start": "15:00", "end": "17:00", "title": "Scoping Calls & Strategic Outreach Review", "location": "Video", "category": "Execution"},
+    ],
+    "Fri": [
+        {"id": "tt-fri-1", "start": "09:00", "end": "11:00", "title": "Weekly Solver Audit & Code Verification", "location": "Laboratory", "category": "Laboratory"},
+        {"id": "tt-fri-2", "start": "14:00", "end": "16:00", "title": "Campus Lab / Study Review", "location": "Campus", "category": "Campus"},
+    ],
+    "Sat": [
+        {"id": "tt-sat-1", "start": "10:00", "end": "12:30", "title": "Uninterrupted Deep Research & Reading", "location": "Desk", "category": "Research"},
+    ],
+    "Sun": [
+        {"id": "tt-sun-1", "start": "17:00", "end": "18:30", "title": "Weekly Executive Review & Next-Week Plan", "location": "Desk", "category": "Review"},
+    ],
+}
+
+
+def _now_cet() -> dt.datetime:
+    # Europe/Rome standard CET (+1) / CEST (+2 Apr..Oct) lightweight stdlib approximation
+    utc_now = dt.datetime.now(dt.timezone.utc)
+    offset_h = 2 if 4 <= utc_now.month <= 10 else 1
+    return utc_now + dt.timedelta(hours=offset_h)
+
+
+def load_scientist_state(ops_dir: pathlib.Path) -> dict[str, Any]:
+    """Load and normalize the full Pillar 00 executive assistant state."""
+    base = periastra_notify.load_scientist_planner(ops_dir)
+    p = ops_dir / "scientist_planner.json"
+    raw = {}
+    if p.exists():
+        try:
+            loaded = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                raw = loaded
+        except Exception:
+            raw = {}
+
+    tt_raw = raw.get("weekly_timetable")
+    weekly_tt: dict[str, list[dict[str, Any]]] = {}
+    if isinstance(tt_raw, dict) and any(tt_raw.get(d) for d in WEEKDAYS):
+        for d in WEEKDAYS:
+            weekly_tt[d] = list(tt_raw.get(d) or [])
+    else:
+        weekly_tt = json.loads(json.dumps(DEFAULT_WEEKLY_TIMETABLE))
+
+    prod_log = list(raw.get("productivity_log") or [])
+    out = {
+        "meetings": list(base.get("meetings") or []),
+        "time_blocks": list(base.get("time_blocks") or []),
+        "study_tracks": list(base.get("study_tracks") or []),
+        "weekly_timetable": weekly_tt,
+        "productivity_log": prod_log[-120:],
+        "notes": str(base.get("notes") or ""),
+        "updated_at": str(raw.get("updated_at") or base.get("updated_at") or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")),
+    }
+    out["productivity_summary"] = compute_productivity_metrics(out)
+    out["today_schedule"] = build_day_run_of_show(out, _now_cet().date())
+    return out
+
+
+def save_scientist_state(ops_dir: pathlib.Path, data: dict[str, Any]) -> dict[str, Any]:
+    """Persist full Pillar 00 executive state (preserving weekly_timetable & productivity_log)."""
+    cur = load_scientist_state(ops_dir)
+    weekly_tt = cur["weekly_timetable"]
+    if isinstance(data.get("weekly_timetable"), dict):
+        weekly_tt = {d: list(data["weekly_timetable"].get(d) or []) for d in WEEKDAYS}
+
+    prod_log = list(data["productivity_log"]) if isinstance(data.get("productivity_log"), list) else cur["productivity_log"]
+    out = {
+        "meetings": list(data["meetings"]) if isinstance(data.get("meetings"), list) else cur["meetings"],
+        "time_blocks": list(data["time_blocks"]) if isinstance(data.get("time_blocks"), list) else cur["time_blocks"],
+        "study_tracks": list(data["study_tracks"]) if isinstance(data.get("study_tracks"), list) else cur["study_tracks"],
+        "weekly_timetable": weekly_tt,
+        "productivity_log": prod_log[-120:],
+        "notes": str(data["notes"]) if "notes" in data else cur["notes"],
+        "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+    }
+    ops_dir.mkdir(parents=True, exist_ok=True)
+    (ops_dir / "scientist_planner.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    out["productivity_summary"] = compute_productivity_metrics(out)
+    out["today_schedule"] = build_day_run_of_show(out, _now_cet().date())
+    return out
+
+
+def _time_to_min(hhmm: str) -> int:
+    m = re.match(r"^\s*(\d{1,2})[:.](\d{2})", str(hhmm or ""))
+    if not m:
+        return 24 * 60 + 59
+    return max(0, min(23, int(m.group(1)))) * 60 + max(0, min(59, int(m.group(2))))
+
+
+def build_day_run_of_show(state: dict[str, Any], target_date: dt.date | None = None) -> list[dict[str, Any]]:
+    """Fuse weekly recurring timetable + date-matched meetings + daily blocks into one chronological run-of-show."""
+    day = target_date or _now_cet().date()
+    day_iso = day.isoformat()
+    wd = WEEKDAYS[day.weekday()]
+
+    items: list[dict[str, Any]] = []
+    for slot in (state.get("weekly_timetable") or {}).get(wd, []):
+        items.append(
+            {
+                "source": "timetable",
+                "start": str(slot.get("start") or "09:00"),
+                "end": str(slot.get("end") or ""),
+                "title": str(slot.get("title") or ""),
+                "location": str(slot.get("location") or "Campus / Desk"),
+                "category": str(slot.get("category") or "Timetable"),
+                "done": False,
+            }
+        )
+    for m in state.get("meetings") or []:
+        m_date = str(m.get("date") or "").strip()
+        if not m_date or m_date == day_iso:
+            items.append(
+                {
+                    "source": "meeting",
+                    "start": str(m.get("time") or "15:00"),
+                    "end": str(m.get("end") or ""),
+                    "title": str(m.get("title") or "Meeting"),
+                    "location": str(m.get("location") or "Video"),
+                    "participant": str(m.get("participant") or ""),
+                    "category": "Meeting",
+                    "done": bool(m.get("done")),
+                }
+            )
+    for b in state.get("time_blocks") or []:
+        items.append(
+            {
+                "source": "block",
+                "start": str(b.get("start") or "09:00"),
+                "end": str(b.get("end") or ""),
+                "title": str(b.get("task") or ""),
+                "location": "Focus",
+                "category": str(b.get("category") or "Deep Work"),
+                "done": bool(b.get("done")),
+            }
+        )
+
+    items.sort(key=lambda x: (_time_to_min(x["start"]), 0 if x["source"] == "meeting" else 1))
+    # Flag time overlaps ONLY between hard commitments (meeting <-> timetable, meeting <-> meeting, timetable <-> timetable)
+    for i in range(len(items)):
+        items[i]["conflict"] = False
+        if items[i]["source"] == "block":
+            continue
+        s_i = _time_to_min(items[i]["start"])
+        e_i = _time_to_min(items[i]["end"]) if items[i].get("end") else s_i + 45
+        for j in range(i):
+            if items[j]["source"] == "block":
+                continue
+            s_j = _time_to_min(items[j]["start"])
+            e_j = _time_to_min(items[j]["end"]) if items[j].get("end") else s_j + 45
+            if s_i < e_j and s_j < e_i:
+                items[i]["conflict"] = True
+                items[j]["conflict"] = True
+    return items
+
+
+def compute_productivity_metrics(state: dict[str, Any], ref_date: dt.date | None = None) -> dict[str, Any]:
+    """Compute compelling daily & 7-day productivity intelligence: hours invested vs outputs shipped."""
+    today = ref_date or _now_cet().date()
+    today_iso = today.isoformat()
+    yest_iso = (today - dt.timedelta(days=1)).isoformat()
+    week_start = today - dt.timedelta(days=6)
+
+    log = list(state.get("productivity_log") or [])
+    today_entries = [e for e in log if str(e.get("date") or "") == today_iso]
+    yest_entries = [e for e in log if str(e.get("date") or "") == yest_iso]
+    week_entries = [e for e in log if str(e.get("date") or "") >= week_start.isoformat()]
+
+    today_hrs = round(sum(float(e.get("hours") or 0.0) for e in today_entries), 2)
+    today_out = len([e for e in today_entries if str(e.get("output") or "").strip()])
+    yest_hrs = round(sum(float(e.get("hours") or 0.0) for e in yest_entries), 2)
+    yest_out = len([e for e in yest_entries if str(e.get("output") or "").strip()])
+    week_hrs = round(sum(float(e.get("hours") or 0.0) for e in week_entries), 2)
+    week_out = len([e for e in week_entries if str(e.get("output") or "").strip()])
+
+    # Compute active logging streak (consecutive days with >= 0.5h logged)
+    logged_days = {str(e.get("date") or "") for e in log if float(e.get("hours") or 0.0) >= 0.5}
+    streak = 0
+    cursor = today if today_iso in logged_days else (today - dt.timedelta(days=1))
+    while cursor.isoformat() in logged_days:
+        streak += 1
+        cursor -= dt.timedelta(days=1)
+
+    # Category mix across last 7 days
+    by_cat: dict[str, float] = {}
+    for e in week_entries:
+        cat = str(e.get("category") or "Deep Work").strip() or "Deep Work"
+        by_cat[cat] = round(by_cat.get(cat, 0.0) + float(e.get("hours") or 0.0), 2)
+
+    deep_hrs = sum(v for k, v in by_cat.items() if k.lower() in ("research", "laboratory", "deep work", "study", "execution"))
+    deep_ratio = round((deep_hrs / week_hrs) * 100.0) if week_hrs > 0 else 0
+    velocity = round(week_out / week_hrs, 2) if week_hrs > 0 else 0.0
+
+    # Compelling 1-line executive productivity pulse (not dry notes!)
+    if today_hrs > 0:
+        one_liner = (
+            f"Today: {today_hrs:.1f}h invested → {today_out} tangible output{'s' if today_out != 1 else ''} shipped "
+            f"(7d: {week_hrs:.1f}h · {week_out} deliverable{'s' if week_out != 1 else ''} · {streak}d streak)"
+        )
+    elif yest_hrs > 0:
+        one_liner = (
+            f"Yesterday: {yest_hrs:.1f}h invested → {yest_out} output{'s' if yest_out != 1 else ''} shipped · "
+            f"7-day pace: {week_hrs:.1f}h ({deep_ratio}% deep focus · {streak}d streak)"
+        )
+    elif week_hrs > 0:
+        one_liner = f"7-day pace: {week_hrs:.1f}h invested → {week_out} deliverable{'s' if week_out != 1 else ''} shipped ({deep_ratio}% deep focus)"
+    else:
+        one_liner = "Fresh day — log your first block with /done 2.5 <what you shipped> to activate your live output-to-time curve."
+
+    return {
+        "as_of": today_iso,
+        "today_hours": today_hrs,
+        "today_outputs": today_out,
+        "yesterday_hours": yest_hrs,
+        "yesterday_outputs": yest_out,
+        "week_hours": week_hrs,
+        "week_outputs": week_out,
+        "deep_focus_pct": deep_ratio,
+        "outputs_per_hour": velocity,
+        "streak_days": streak,
+        "by_category": by_cat,
+        "one_line_pulse": one_liner,
+    }
+
+
+def log_productivity_entry(
+    ops_dir: pathlib.Path,
+    hours: float,
+    output: str,
+    category: str = "Deep Work",
+    date_str: str = "",
+) -> dict[str, Any]:
+    """Log hours invested + concrete tangible output achieved."""
+    hrs = round(float(hours or 0.0), 2)
+    if hrs <= 0 or hrs > 24:
+        raise ValueError("Hours must be between 0.1 and 24.0")
+    st = load_scientist_state(ops_dir)
+    entry = {
+        "id": f"p-{int(dt.datetime.now(dt.timezone.utc).timestamp())}",
+        "date": (date_str or _now_cet().date().isoformat())[:10],
+        "hours": hrs,
+        "output": str(output or "").strip()[:220],
+        "category": str(category or "Deep Work").strip()[:40],
+        "logged_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+    }
+    st["productivity_log"].append(entry)
+    saved = save_scientist_state(ops_dir, st)
+    return {"ok": True, "entry": entry, "summary": saved["productivity_summary"]}
+
+
+def sync_meetings_from_gmail_snapshot(ops_dir: pathlib.Path) -> int:
+    """Scan ops/inbox/gmail_snapshot.json for scheduled meeting/calendar invites and add new ones."""
+    snap_p = ops_dir / "inbox" / "gmail_snapshot.json"
+    if not snap_p.exists():
+        return 0
+    try:
+        msgs = (json.loads(snap_p.read_text(encoding="utf-8")).get("messages") or [])
+    except Exception:
+        return 0
+    st = load_scientist_state(ops_dir)
+    existing_keys = {f"{m.get('title','').lower()}|{m.get('date','')}" for m in st["meetings"]}
+    added = 0
+    for msg in msgs[:25]:
+        subj = str(msg.get("subject") or "").strip()
+        snip = str(msg.get("snippet") or "").strip()
+        blob = f"{subj} {snip}"
+        if not re.search(r"\b(invitation:|meeting|calendar invite|zoom|google meet|scheduled for|scoping call)\b", blob, re.I):
+            continue
+        tm_m = re.search(r"\b(\d{1,2}:\d{2})\b", blob)
+        time_str = tm_m.group(1) if tm_m else "15:00"
+        title = re.sub(r"^(Invitation|Updated invitation|Re|Fwd):\s*", "", subj, flags=re.I).strip()[:90]
+        today_iso = _now_cet().date().isoformat()
+        key = f"{title.lower()}|{today_iso}"
+        if title and key not in existing_keys:
+            st["meetings"].append(
+                {
+                    "id": f"gm-{str(msg.get('id') or added)[:10]}",
+                    "date": today_iso,
+                    "time": time_str,
+                    "title": title,
+                    "participant": str(msg.get("from") or "")[:60],
+                    "location": "Meet / Email",
+                    "done": False,
+                }
+            )
+            existing_keys.add(key)
+            added += 1
+    if added > 0:
+        save_scientist_state(ops_dir, st)
+    return added
+
+
+def compile_morning_executive_brief(ops_dir: pathlib.Path, target_date: dt.date | None = None) -> dict[str, Any]:
+    """Compile a compelling, Chief-of-Staff 07:00 AM daily briefing (not dry notes)."""
+    sync_meetings_from_gmail_snapshot(ops_dir)
+    st = load_scientist_state(ops_dir)
+    day = target_date or _now_cet().date()
+    wd = WEEKDAYS[day.weekday()]
+    day_label = day.strftime("%A, %d %b %Y")
+    run_of_show = build_day_run_of_show(st, day)
+    pm = compute_productivity_metrics(st, day)
+    tracks = st.get("study_tracks") or []
+
+    conflicts = [x for x in run_of_show if x.get("conflict")]
+    mtgs_today = [x for x in run_of_show if x["source"] == "meeting" and not x.get("done")]
+    campus_today = [x for x in run_of_show if x["source"] == "timetable"]
+
+    lines: list[str] = [
+        f"# 00 · The Scientist — Morning Executive Brief ({day_label})",
+        f"**Productivity Pulse:** {pm['one_line_pulse']}",
+        "",
+        f"Good morning Swapnil. Today is **{wd}** — you have **{len(campus_today)} scheduled timetable slot(s)** and **{len(mtgs_today)} meeting(s)** on deck.",
+    ]
+    if conflicts:
+        lines.append(f"- **Schedule Alert:** {len(conflicts)} overlapping slot(s) detected — review times below before leaving.")
+
+    lines.append("")
+    lines.append("## Today's Chronological Run-of-Show")
+    if run_of_show:
+        for item in run_of_show:
+            span = f"{item['start']}–{item['end']}" if item.get("end") else item["start"]
+            loc = f" · _{item['location']}_" if item.get("location") else ""
+            flag = " **[CONFLICT]**" if item.get("conflict") else ""
+            tag = "MEETING" if item["source"] == "meeting" else item.get("category", "Block").upper()
+            lines.append(f"- `{span}` **[{tag}]** {item['title']}{loc}{flag}")
+    else:
+        lines.append("- Open calendar — protect 4+ hours for high-leverage theoretical derivations.")
+
+    if tracks:
+        avg_pct = round(sum(int(t.get("progress") or 0) for t in tracks) / len(tracks))
+        lowest = min(tracks, key=lambda t: int(t.get("progress") or 0))
+        lines.append("")
+        lines.append(f"## Study & Mastery Momentum (Avg {avg_pct}%)")
+        lines.append(f"- **Focus Lever Today:** Push **{lowest['topic']}** (`{int(lowest.get('progress') or 0)}%`) forward by +5% today.")
+
+    lines.append("")
+    lines.append("_Reply naturally anytime (e.g. `Meeting tomorrow 15:00 with Prof. Conti at Dept`, `Tue 10:00-12:00 QFT class at Polo`, or `Done 3h verified HBM4 adjoint`)._")
+    md = "\n".join(lines).strip()
+
+    out_p = ops_dir / "digests" / "scientist_morning_brief.md"
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    out_p.write_text(md + "\n", encoding="utf-8")
+    return {
+        "date": day.isoformat(),
+        "weekday": wd,
+        "subject": f"07:00 Scientist Brief ({day_label}) · {len(run_of_show)} Slots",
+        "markdown": md,
+        "one_line_pulse": pm["one_line_pulse"],
+        "run_of_show_count": len(run_of_show),
+        "conflicts": len(conflicts),
+        "md_path": str(out_p),
+    }
+
+
+def compile_weekly_executive_report(ops_dir: pathlib.Path, ref_date: dt.date | None = None) -> dict[str, Any]:
+    """Compile a compelling narrative Weekly Executive Productivity & Timetable Report."""
+    st = load_scientist_state(ops_dir)
+    today = ref_date or _now_cet().date()
+    week_start = today - dt.timedelta(days=6)
+    pm = compute_productivity_metrics(st, today)
+    log = [e for e in (st.get("productivity_log") or []) if str(e.get("date") or "") >= week_start.isoformat()]
+    tracks = st.get("study_tracks") or []
+    tt = st.get("weekly_timetable") or {}
+
+    hrs = pm["week_hours"]
+    outs = pm["week_outputs"]
+    verdict = (
+        "High-leverage execution week — strong conversion of focused hours into concrete deliverables."
+        if hrs >= 25 and outs >= 5
+        else (
+            "Solid momentum — tighten daily logging and protect uninterrupted 2-hour morning blocks next week."
+            if hrs > 0
+            else "No completed output blocks logged yet this week — message `/done 2.5 <output>` after each deep-work session."
+        )
+    )
+
+    lines: list[str] = [
+        f"# 00 · The Scientist — Weekly Executive Report ({week_start.isoformat()} → {today.isoformat()})",
+        f"**Executive Summary:** `{hrs:.1f}h` invested → `{outs}` tangible output(s) shipped · **{pm['deep_focus_pct']}% deep focus** · `{pm['streak_days']}-day` consistency streak.",
+        "",
+        f"_{verdict}_",
+        "",
+        "## Time Allocation (7 Days)",
+    ]
+    if pm["by_category"]:
+        for cat, chrs in sorted(pm["by_category"].items(), key=lambda kv: -kv[1]):
+            share = round((chrs / max(0.1, hrs)) * 100)
+            lines.append(f"- **{cat}:** `{chrs:.1f}h` ({share}%)")
+    else:
+        lines.append("- No hours logged yet — reply `Done 2h <work>` anytime.")
+
+    lines.append("")
+    lines.append("## Shipped Outputs This Week")
+    if log:
+        for e in log[-10:]:
+            lines.append(f"- `{e['date']}` (`{float(e.get('hours') or 0):.1f}h` · {e.get('category','Work')}): {e.get('output') or 'Focused work block'}")
+    else:
+        lines.append("- Ready for your first logged output.")
+
+    lines.append("")
+    lines.append("## Next Week's Timetable Anchor")
+    for d in WEEKDAYS:
+        slots = tt.get(d) or []
+        if slots:
+            parts_d = []
+            for s in slots[:3]:
+                t_raw = str(s.get("title") or "").strip()
+                t_clean = (t_raw[:48].rsplit(" ", 1)[0] + "…") if len(t_raw) > 50 else t_raw
+                parts_d.append(f"{s.get('start','')} {t_clean} ({s.get('location','')})")
+            lines.append(f"- **{d}:** " + " · ".join(parts_d))
+
+    if tracks:
+        lines.append("")
+        lines.append("## Study Syllabus Standing")
+        for t in tracks[:5]:
+            lines.append(f"- {t['topic']}: `{int(t.get('progress') or 0)}%`")
+
+    md = "\n".join(lines).strip()
+    out_p = ops_dir / "digests" / "scientist_weekly_report.md"
+    out_p.parent.mkdir(parents=True, exist_ok=True)
+    out_p.write_text(md + "\n", encoding="utf-8")
+    return {
+        "week_start": week_start.isoformat(),
+        "week_end": today.isoformat(),
+        "subject": f"Weekly Scientist Report ({week_start.strftime('%d %b')}–{today.strftime('%d %b')}) · {hrs:.1f}h · {outs} Outputs",
+        "markdown": md,
+        "metrics": pm,
+        "md_path": str(out_p),
+    }
+
+
+def handle_scientist_message(ops_dir: pathlib.Path, raw_text: str) -> tuple[str, str]:
+    """Two-way conversational handler for Pillar 00 (The Scientist) Telegram Bot.
+
+    Accepts BOTH slash commands AND plain conversational sentences about:
+      - Meetings / email invites / events ("Meeting tomorrow 15:00 with Dr. Rossi at Physics Dept")
+      - Weekly timetable slots ("Mon 10:00-12:00 QFT lecture at Polo Scientifico")
+      - Daily completed work & outputs ("Done 3.5h derived Bianchi IX bounce stability")
+      - Schedule / Weekly Report requests ("today", "agenda", "weekly report")
+    Returns (action_key, html_reply).
+    """
+    txt = (raw_text or "").strip()
+    if not txt:
+        return "ignored", ""
+
+    # Strip optional /s prefix if user invoked via master bot
+    if txt.lower().startswith("/s "):
+        txt = txt[3:].strip()
+
+    low = txt.lower()
+    parts = txt.split()
+    cmd = parts[0].split("@", 1)[0].lower() if txt.startswith("/") else ""
+
+    # 1. Help
+    if cmd in ("/help", "/start") or low in ("help", "commands"):
+        return (
+            "help",
+            (
+                "<b>00 · The Scientist — Personal Executive Assistant</b>\n"
+                "Talk to me naturally or use quick commands:\n"
+                "• <code>/today</code> — Today's 07:00 Run-of-Show &amp; Productivity Pulse\n"
+                "• <code>/weekly</code> — Compelling Weekly Executive Productivity Report\n"
+                "• <b>Schedule a meeting / event:</b>\n"
+                "  <code>Meeting tomorrow 15:00 with Prof. Rossi at Physics Dept</code>\n"
+                "  or <code>/meet 15:30 Scoping call</code>\n"
+                "• <b>Feed your Weekly Timetable:</b>\n"
+                "  <code>Mon 10:00-12:00 QFT Lecture at Polo Scientifico</code>\n"
+                "  or <code>/timetable Tue 14:00-16:00 Lab at Campus</code>\n"
+                "• <b>Log time &amp; output (builds your productivity pulse):</b>\n"
+                "  <code>Done 3h verified HBM4 thermal adjoint</code>\n"
+                "  or <code>/done 2.5 Cosmology derivation</code>\n"
+                "• <code>/study Cosmology 85</code> — Update study syllabus %"
+            ),
+        )
+
+    # 2. Daily Briefing / Today's Schedule
+    if cmd in ("/today", "/agenda", "/schedule") or re.search(r"^(today|my schedule|what.*today|morning brief|agenda)\b", low):
+        brief = compile_morning_executive_brief(ops_dir)
+        return ("agenda" if cmd == "/agenda" else "today"), periastra_notify._markdown_to_telegram_html(brief["markdown"])
+
+    # 3. Weekly Executive Productivity Report
+    if cmd in ("/weekly", "/report", "/week") or re.search(r"\b(weekly report|week report|productivity report|my week)\b", low):
+        rep = compile_weekly_executive_report(ops_dir)
+        return "weekly", periastra_notify._markdown_to_telegram_html(rep["markdown"])
+
+    # 4. Log Productive Hours + Output (/done or "Done 2.5h ..." / "Worked 3h on ...")
+    m_done = re.match(r"^(?:/done|done|finished|completed|worked|logged)\s+(\d+(?:\.\d+)?)\s*(?:h|hr|hrs|hours?)?\b\s*(.*)$", txt, re.I)
+    if m_done:
+        hrs = float(m_done.group(1))
+        desc = m_done.group(2).strip() or "Focused deep-work session"
+        cat = "Research" if re.search(r"\b(cosmology|physics|deriv\w*|bianchi|kerr|quantum|relativity|gravity|math|equation|manuscript|paper|theory|proof|thesis)\b", desc, re.I) else (
+            "Laboratory" if re.search(r"\b(solver|code|adjoint|cfd|rlvr|workbench|openfoam|test)\b", desc, re.I) else (
+                "Study" if re.search(r"\b(study|lecture|class|exam|course|read)\b", desc, re.I) else "Execution"
+            )
+        )
+        res = log_productivity_entry(ops_dir, hrs, desc, category=cat)
+        pm = res["summary"]
+        return (
+            "done",
+            (
+                f"<b>Output Logged</b> · <code>{hrs:.1f}h</code> ({html.escape(cat)}) — {html.escape(desc)}\n"
+                f"• <b>Pulse:</b> {html.escape(pm['one_line_pulse'])}"
+            ),
+        )
+
+    # 5. Weekly Timetable Slot (/timetable Mon 10:00-12:00 ... OR "Monday 10:00-12:00 QFT at Polo")
+    tt_body = txt[len(parts[0]):].strip() if cmd in ("/timetable", "/tt") else txt
+    m_tt = re.match(
+        r"^(mon(?:day)?|tue(?:s|sday)?|wed(?:nesday)?|thu(?:r|rs|rsday)?|fri(?:day)?|sat(?:urday)?|sun(?:day)?)\s+"
+        r"(\d{1,2}[:.]\d{2})(?:\s*[-–to]+\s*(\d{1,2}[:.]\d{2}))?\s+(.+)$",
+        tt_body,
+        re.I,
+    )
+    if m_tt:
+        wd = WEEKDAY_FULL[m_tt.group(1).lower()]
+        start_t = m_tt.group(2).replace(".", ":")
+        end_t = (m_tt.group(3) or "").replace(".", ":")
+        rest = m_tt.group(4).strip()
+        loc = "Campus / Desk"
+        title = rest
+        m_loc = re.search(r"\s+(?:at|@|in)\s+([^,;]+)$", rest, re.I)
+        if m_loc:
+            loc = m_loc.group(1).strip()
+            title = rest[: m_loc.start()].strip()
+        cat = "Campus" if re.search(r"\b(class|lecture|college|university|campus|polo|dept|exam|seminar)\b", rest, re.I) else "Research"
+        st = load_scientist_state(ops_dir)
+        st["weekly_timetable"].setdefault(wd, []).append(
+            {
+                "id": f"tt-{wd.lower()}-{int(dt.datetime.now(dt.timezone.utc).timestamp())}",
+                "start": start_t,
+                "end": end_t,
+                "title": title,
+                "location": loc,
+                "category": cat,
+            }
+        )
+        st["weekly_timetable"][wd].sort(key=lambda s: _time_to_min(s.get("start", "")))
+        save_scientist_state(ops_dir, st)
+        span = f"{start_t}–{end_t}" if end_t else start_t
+        return (
+            "timetable",
+            f"<b>Weekly Timetable Updated ({wd})</b>\n• <code>{html.escape(span)}</code> — {html.escape(title)} <i>({html.escape(loc)})</i>\n• Included automatically in every {wd} 07:00 Morning Brief.",
+        )
+
+    # 6. Schedule a Meeting / Event (/meet OR natural "Meeting tomorrow 15:00 with ... at ...")
+    if cmd == "/meet" or re.search(r"\b(meeting|event|call|appointment|seminar|interview|slot|scheduled|email.*meet)\b", low):
+        body = txt[len(parts[0]):].strip() if cmd == "/meet" else txt
+        day = _now_cet().date()
+        if re.search(r"\btomorrow\b", body, re.I):
+            day = day + dt.timedelta(days=1)
+        else:
+            m_iso = re.search(r"\b(20\d{2}-\d{2}-\d{2})\b", body)
+            if m_iso:
+                try:
+                    day = dt.date.fromisoformat(m_iso.group(1))
+                except ValueError:
+                    pass
+            else:
+                for wkey, wshort in WEEKDAY_FULL.items():
+                    if re.search(rf"\b{wkey}\b", body, re.I):
+                        target_idx = WEEKDAYS.index(wshort)
+                        delta = (target_idx - day.weekday()) % 7
+                        if delta == 0 and re.search(r"\bnext\b", body, re.I):
+                            delta = 7
+                        day = day + dt.timedelta(days=delta)
+                        break
+
+        m_tm = re.search(r"\b(\d{1,2})[:.](\d{2})(?:\s*(am|pm))?\b|\b(\d{1,2})\s*(am|pm)\b", body, re.I)
+        if m_tm:
+            if m_tm.group(1):
+                hh, mm = int(m_tm.group(1)), int(m_tm.group(2))
+                ampm = (m_tm.group(3) or "").lower()
+            else:
+                hh, mm = int(m_tm.group(4)), 0
+                ampm = (m_tm.group(5) or "").lower()
+            if ampm == "pm" and hh < 12:
+                hh += 12
+            elif ampm == "am" and hh == 12:
+                hh = 0
+            time_str = f"{hh:02d}:{mm:02d}"
+        else:
+            time_str = "15:00"
+
+        loc = "Video"
+        m_loc = re.search(r"\s+(?:at|@|in)\s+([^,;]+)$", body, re.I)
+        clean_title = body
+        if m_loc:
+            loc = m_loc.group(1).strip()
+            clean_title = body[: m_loc.start()].strip()
+        clean_title = re.sub(r"\b(20\d{2}-\d{2}-\d{2}|tomorrow|today|next)\b", "", clean_title, flags=re.I)
+        clean_title = re.sub(r"\b\d{1,2}[:.]\d{2}(?:\s*(?:am|pm))?\b|\b\d{1,2}\s*(?:am|pm)\b", "", clean_title, flags=re.I)
+        clean_title = re.sub(r"\s+", " ", clean_title).strip(" -:,.") or "Scheduled Meeting"
+
+        st = load_scientist_state(ops_dir)
+        st["meetings"].append(
+            {
+                "id": f"m-{int(dt.datetime.now(dt.timezone.utc).timestamp())}",
+                "date": day.isoformat(),
+                "time": time_str,
+                "title": clean_title[:110],
+                "participant": "",
+                "location": loc[:60],
+                "done": False,
+            }
+        )
+        saved = save_scientist_state(ops_dir, st)
+        ros = build_day_run_of_show(saved, day)
+        has_conflict = any(x.get("conflict") and x["title"] == clean_title[:110] for x in ros)
+        warn = "\n• <b>Conflict Warning:</b> overlaps another slot on that day." if has_conflict else ""
+        return (
+            "meet",
+            (
+                f"<b>Scheduled on {day.strftime('%a %d %b')}</b>\n"
+                f"• <code>{time_str}</code> — {html.escape(clean_title[:110])} <i>({html.escape(loc)})</i>{warn}\n"
+                f"• Added to your 07:00 Morning Brief &amp; Pillar 00 Console."
+            ),
+        )
+
+    # 7. Fall back to standard slash commands (/block, /study, /cash, /paid, /task, /expense, /sent, /skip, /hours)
+    if txt.startswith("/"):
+        return periastra_notify._execute_single_telegram_command(ops_dir, txt)
+
+    # 8. Any other natural note -> append to today's private executive scratchpad + confirm!
+    st = load_scientist_state(ops_dir)
+    stamp = _now_cet().strftime("%Y-%m-%d %H:%M")
+    st["notes"] = (st.get("notes", "").rstrip() + f"\n- [{stamp}] {txt}").strip()
+    save_scientist_state(ops_dir, st)
+    return (
+        "note",
+        (
+            f"<b>Captured in Scientist Desk</b>\n"
+            f"• {html.escape(txt[:180])}\n"
+            f"<i>Tip: Include a day + time (e.g. Mon 10:00-12:00 Class at Polo) to add to your Weekly Timetable, "
+            f"'Meeting tomorrow 15:00 ...' to schedule an event, or 'Done 2h ...' to log productive output.</i>"
+        ),
+    )
+
+
+def poll_scientist_bot(ops_dir: pathlib.Path, allow_network: bool = True) -> dict[str, Any]:
+    """Poll the dedicated Scientist Telegram bot (`TELEGRAM_BOT_SCIENTIST`) for two-way natural messages."""
+    tok = periastra_notify._env_or_secret(ops_dir, "TELEGRAM_BOT_SCIENTIST")
+    owner_chat_id = periastra_notify._env_or_secret(ops_dir, "TELEGRAM_CHAT_ID")
+    if not allow_network or not tok or not owner_chat_id:
+        return {"ok": False, "mode": "skipped_no_dedicated_token", "processed": 0, "actions": []}
+
+    state_p = ops_dir / "telegram_scientist_state.json"
+    st = json.loads(state_p.read_text("utf-8")) if state_p.exists() else {}
+    last_uid = int(st.get("last_update_id") or 0)
+    url = f"https://api.telegram.org/bot{tok}/getUpdates?timeout=0&limit=30"
+    if last_uid > 0:
+        url += f"&offset={last_uid + 1}"
+
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "PeriastraScientist/1.0"})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = json.loads(resp.read().decode("utf-8", errors="replace"))
+    except Exception as exc:
+        return {"ok": False, "mode": "error", "error": str(exc)[:180], "processed": 0, "actions": []}
+
+    updates = data.get("result") or []
+    max_uid = last_uid
+    actions: list[dict[str, Any]] = []
+    send_url = f"https://api.telegram.org/bot{tok}/sendMessage"
+    for upd in updates:
+        uid = int(upd.get("update_id") or 0)
+        if uid > max_uid:
+            max_uid = uid
+        msg = upd.get("message") or upd.get("edited_message") or {}
+        cid = str((msg.get("chat") or {}).get("id") or "")
+        if cid != str(owner_chat_id):
+            continue
+        txt = str(msg.get("text") or "").strip()
+        if not txt:
+            continue
+        act, reply_html = handle_scientist_message(ops_dir, txt)
+        actions.append({"update_id": uid, "text": txt[:64], "action": act})
+        if reply_html:
+            try:
+                periastra_notify._post_json(
+                    send_url,
+                    {"chat_id": owner_chat_id, "text": reply_html, "parse_mode": "HTML", "disable_web_page_preview": True},
+                )
+            except Exception:
+                pass
+
+    if max_uid > last_uid or not state_p.exists():
+        state_p.write_text(
+            json.dumps(
+                {
+                    "last_update_id": max_uid,
+                    "checked_utc": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+                    "processed_last": len(actions),
+                },
+                indent=2,
+            )
+            + "\n",
+            encoding="utf-8",
+        )
+    return {"ok": True, "mode": "polled", "processed": len(actions), "last_update_id": max_uid, "actions": actions}
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Periastra Pillar 00 — The Scientist Daily Executive Assistant.")
+    parser.add_argument("--ops-dir", type=pathlib.Path, default=ROOT / "ops")
+    parser.add_argument("--mode", choices=["morning", "weekly", "poll", "both"], default="morning")
+    parser.add_argument("--offline", action="store_true", help="Compile briefs without sending Telegram messages.")
+    args = parser.parse_args(argv)
+
+    out: dict[str, Any] = {"ok": True, "mode": args.mode}
+    if args.mode in ("poll", "morning", "weekly", "both"):
+        out["poll"] = poll_scientist_bot(args.ops_dir, allow_network=not args.offline)
+    if args.mode in ("morning", "both"):
+        brief = compile_morning_executive_brief(args.ops_dir)
+        out["morning_brief"] = {k: brief[k] for k in ("date", "subject", "one_line_pulse", "run_of_show_count", "conflicts", "md_path")}
+        if not args.offline:
+            out["morning_delivery"] = periastra_notify.send_pillar_telegram(
+                args.ops_dir, "scientist", brief["subject"], brief["markdown"]
+            )
+    if args.mode in ("weekly", "both"):
+        rep = compile_weekly_executive_report(args.ops_dir)
+        out["weekly_report"] = {k: rep[k] for k in ("week_start", "week_end", "subject", "md_path")}
+        if not args.offline:
+            out["weekly_delivery"] = periastra_notify.send_pillar_telegram(
+                args.ops_dir, "scientist", rep["subject"], rep["markdown"]
+            )
+    print(json.dumps(out, indent=2, ensure_ascii=False))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

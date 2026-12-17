@@ -20,6 +20,13 @@
 const OWNER = 'swapnilsingh018';
 
 export const CRON_ROUTES = {
+  '58 5 * * *': {
+    label: 'Pillar 00 — The Scientist 07:00 AM Morning Brief',
+    repo: 'periastra-cloud-ops',
+    workflow: 'scientist-daily-assistant.yml',
+    ref: 'main',
+    inputs: { mode: 'morning' }
+  },
   '17 6 * * *': {
     label: 'Daily Research & Product Telemetry Engine',
     repo: 'thecosmologicalphysicist',
@@ -54,6 +61,13 @@ export const CRON_ROUTES = {
     workflow: 'periastra-cloud-agents.yml',
     ref: 'main',
     inputs: { wave: '3', top_n: '2' }
+  },
+  '0 18 * * 0': {
+    label: 'Pillar 00 — The Scientist Weekly Executive Report',
+    repo: 'periastra-cloud-ops',
+    workflow: 'scientist-daily-assistant.yml',
+    ref: 'main',
+    inputs: { mode: 'weekly' }
   },
   '29 5 * * 0': {
     label: 'Weekly INSPIRE & arXiv Citation Sync',

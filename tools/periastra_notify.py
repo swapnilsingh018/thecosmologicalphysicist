@@ -563,30 +563,10 @@ def _execute_single_telegram_command(ops_dir: pathlib.Path, raw_text: str) -> tu
             ),
         )
 
-    if cmd == "/agenda":
-        pl = load_scientist_planner(ops_dir)
-        today = dt.date.today().isoformat()
-        mtgs = [m for m in pl.get("meetings") or [] if not m.get("done")]
-        blks = pl.get("time_blocks") or []
-        trks = pl.get("study_tracks") or []
-        lines = [f"<b>00 · The Scientist — Daily Agenda ({today})</b>"]
-        if mtgs:
-            lines.append("<b>Meetings</b>")
-            for m in mtgs[:6]:
-                lines.append(f"• <code>{html.escape(str(m.get('time') or '--:--'))}</code> {html.escape(str(m.get('title') or ''))}")
-        if blks:
-            lines.append("<b>Time-Blocks</b>")
-            for b in blks[:6]:
-                mark = "✓" if b.get("done") else "○"
-                lines.append(
-                    f"• {mark} <code>{html.escape(str(b.get('start') or ''))}-{html.escape(str(b.get('end') or ''))}</code> "
-                    f"{html.escape(str(b.get('task') or ''))}"
-                )
-        if trks:
-            lines.append("<b>Study Syllabus</b>")
-            for s in trks[:5]:
-                lines.append(f"• {html.escape(str(s.get('topic') or ''))}: <code>{int(s.get('progress') or 0)}%</code>")
-        return "agenda", "\n".join(lines)
+    if cmd in ("/today", "/agenda", "/weekly", "/timetable", "/tt", "/done", "/s"):
+        import periastra_scientist_bot
+
+        return periastra_scientist_bot.handle_scientist_message(ops_dir, txt)
 
     if cmd == "/meet" and len(parts) >= 3:
         time_str = parts[1].strip()
@@ -836,9 +816,16 @@ def process_telegram_commands(ops_dir: pathlib.Path, allow_network: bool = True)
             if cid != str(owner_chat_id):
                 continue
             txt = str(msg.get("text") or "").strip()
-            if not txt.startswith("/"):
+            if not txt:
                 continue
-            act, reply_html = _execute_single_telegram_command(ops_dir, txt)
+            if bot_key == "scientist":
+                import periastra_scientist_bot
+
+                act, reply_html = periastra_scientist_bot.handle_scientist_message(ops_dir, txt)
+            else:
+                if not txt.startswith("/"):
+                    continue
+                act, reply_html = _execute_single_telegram_command(ops_dir, txt)
             actions.append({"bot": bot_key, "update_id": uid, "command": txt[:64], "action": act})
             if reply_html:
                 try:
