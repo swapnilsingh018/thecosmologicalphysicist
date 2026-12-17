@@ -1,6 +1,30 @@
 {
-  "updated_utc": "2026-12-17T08:39:59Z",
+  "updated_utc": "2026-12-17T13:05:13Z",
   "dispatches": [
+    {
+      "slug": "2026-12-17-analytical-cross-covariances-for-joint",
+      "date": "2026-12-17",
+      "track_id": "cosmology_astro",
+      "track_label": "Cosmology and Fundamental Physics",
+      "title": "Analytical cross-covariances for joint FS and BAO analyses",
+      "dek": "We derive a complete analytical model for the cross-covariance between pre-reconstruction full-shape statistics and post-reconstruction BAO measurements in galaxy clustering.",
+      "arxiv_id": "2612.27132",
+      "arxiv_url": "https://arxiv.org/abs/2612.27132",
+      "paper_title": "Analytical Modeling of Cross-Covariances for Joint Full-Shape and BAO Analyses",
+      "paper_authors": "Giosuè Gambardella, Elena Sarpa, Martin Crocce et al.",
+      "paper_published": "2026-12-16",
+      "problem": "Joint cosmological analyses combine pre-reconstruction full-shape two-point statistics with post-reconstruction BAO measurements from identical density fields. Because the observables share underlying density modes, extracting unbiased cosmological parameters requires precise modeling of their cross-covariance.",
+      "analysis": "The derivation extends prior approximations to the full anisotropic case by treating parallel and perpendicular Alcock-Paczynski parameters separately. It propagates the complete set of nuisance parameters for the BAO template in both Fourier and configuration space. Analytical predictions reproduce the numerical uncertainties from N-body simulations within six percent, yielding reduced chi-squared values between 0.96 and 1.04.",
+      "verification_engine": "periastra-rlvr",
+      "verification_metric": "9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (407 verif/s)",
+      "verification_summary": "Executed local engine periastra-rlvr on 2026-12-17: 9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (407 verif/s). Verification digest SHA-256 prefix: 5fa642f53d4c4cb0.",
+      "receipt_sha256": "5fa642f53d4c4cb0",
+      "assumptions_and_limits": "Validation relies on 300 Minerva N-body outputs at redshift one and 1000 Euclid light-cone mocks spanning redshifts from 0.9 to 1.8. Marginalized posteriors agree within two percent, though systematic residual differences persist specifically in the uncertainty of the Hubble parameter.",
+      "product_href": "research.html",
+      "product_label": "Research Archive and Papers",
+      "workbench_href": "workbench/cosmo-tensions.html",
+      "workbench_label": "Cosmological tensions posterior explorer"
+    },
     {
       "slug": "2026-12-17-high-redshift-cosmic-voids-traced-by",
       "date": "2026-12-17",
