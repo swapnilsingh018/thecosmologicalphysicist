@@ -17,26 +17,30 @@
   var $$ = function (s) { return Array.from(root.querySelectorAll(s)); };
 
   var PRESETS = {
+    aniso_2d: {
+      ic: "gaussian", nx: 48, fo: 0.90, alpha: 1.0, aniso: 0.20, t_end: 0.04, length_m: 1.0
+    },
     stable_cn: {
-      ic: "sine_nyq", nx: 40, fo: 0.42, alpha: 1.0, t_end: 0.05, length_m: 1.0
+      ic: "sine_nyq", nx: 40, fo: 0.42, alpha: 1.0, aniso: 0.25, t_end: 0.05, length_m: 1.0
     },
     ftcs_blowup: {
-      ic: "sine_nyq", nx: 40, fo: 0.65, alpha: 1.0, t_end: 0.05, length_m: 1.0
+      ic: "sine_nyq", nx: 40, fo: 0.65, alpha: 1.0, aniso: 0.25, t_end: 0.05, length_m: 1.0
     },
     step_ringing: {
-      ic: "top_hat", nx: 60, fo: 1.80, alpha: 1.0, t_end: 0.025, length_m: 1.0
+      ic: "top_hat", nx: 60, fo: 1.80, alpha: 1.0, aniso: 0.50, t_end: 0.025, length_m: 1.0
     },
     gaussian_refine: {
-      ic: "gaussian", nx: 56, fo: 0.90, alpha: 1.0, t_end: 0.03, length_m: 1.0
+      ic: "gaussian", nx: 56, fo: 0.90, alpha: 1.0, aniso: 1.0, t_end: 0.03, length_m: 1.0
     }
   };
 
-  var FIELDS = ["ic", "nx", "fo", "alpha", "t_end", "length_m"];
+  var FIELDS = ["ic", "nx", "fo", "alpha", "aniso", "t_end", "length_m"];
   var lastCert = null;
 
   function readParams() {
     var getN = function (id, def, lo, hi) {
-      var v = parseFloat($("#cn-" + id).value);
+      var el = $("#cn-" + id);
+      var v = el ? parseFloat(el.value) : def;
       if (!isFinite(v)) v = def;
       return Math.max(lo, Math.min(hi, v));
     };
@@ -47,6 +51,7 @@
       nx: Math.round(getN("nx", 40, 16, 120)),
       fo: getN("fo", 0.65, 0.10, 2.50),
       alpha: getN("alpha", 1.0, 0.05, 5.0),
+      aniso: getN("aniso", 0.25, 0.10, 4.0),
       t_end: getN("t_end", 0.05, 0.002, 0.5),
       length_m: getN("length_m", 1.0, 0.2, 5.0)
     };
@@ -173,6 +178,132 @@
     return { l2: isFinite(outL2) ? outL2 : Infinity, linf: isFinite(linf) ? linf : Infinity };
   }
 
+  function solveTridiagConst(a, b, c, rhs, out, m, cp, dp) {
+    cp[0] = c / b;
+    dp[0] = rhs[0] / b;
+    for (var r = 1; r < m; r++) {
+      var denom = b - a * cp[r - 1];
+      cp[r] = (r < m - 1) ? (c / denom) : 0.0;
+      dp[r] = (rhs[r] - a * dp[r - 1]) / denom;
+    }
+    out[m - 1] = dp[m - 1];
+    for (var s = m - 2; s >= 0; s--) {
+      out[s] = dp[s] - cp[s] * out[s + 1];
+    }
+  }
+
+  function solve2DADI(p, tActual) {
+    var n2 = 36;
+    var h = p.length_m / n2;
+    var alphaX = p.alpha;
+    var alphaY = p.alpha * p.aniso;
+    var dt2 = (p.fo * h * h) / Math.max(alphaX, alphaY);
+    var nSteps2 = Math.max(2, Math.min(400, Math.round(tActual / dt2)));
+    var dt = tActual / nSteps2;
+    var rx = (0.5 * alphaX * dt) / (h * h);
+    var ry = (0.5 * alphaY * dt) / (h * h);
+
+    var stride = n2 + 1;
+    var T = new Float64Array(stride * stride);
+    var Thalf = new Float64Array(stride * stride);
+
+    // Separable 2D initial condition T(x, y, 0) = f(x) * f(y) so exact 2D Fourier product is closed-form!
+    var f1d = new Float64Array(stride);
+    for (var i = 1; i < n2; i++) {
+      var x = i * h;
+      if (p.ic === "sine_nyq") f1d[i] = Math.sin((Math.PI * x) / p.length_m);
+      else f1d[i] = initialValue(p.ic, x, p.length_m, 0);
+    }
+    for (var j = 1; j < n2; j++) {
+      for (var i2 = 1; i2 < n2; i2++) {
+        T[j * stride + i2] = f1d[i2] * f1d[j];
+      }
+    }
+
+    var m = n2 - 1;
+    var rhs = new Float64Array(m);
+    var sol = new Float64Array(m);
+    var cp = new Float64Array(m);
+    var dp = new Float64Array(m);
+
+    for (var step = 0; step < nSteps2; step++) {
+      // Sweep 1: implicit in x, explicit in y -> Thalf
+      for (var j1 = 1; j1 < n2; j1++) {
+        var rowOff = j1 * stride;
+        var prevRow = (j1 - 1) * stride;
+        var nextRow = (j1 + 1) * stride;
+        for (var ii = 1; ii < n2; ii++) {
+          rhs[ii - 1] = ry * T[prevRow + ii] + (1.0 - 2.0 * ry) * T[rowOff + ii] + ry * T[nextRow + ii];
+        }
+        solveTridiagConst(-rx, 1.0 + 2.0 * rx, -rx, rhs, sol, m, cp, dp);
+        for (var ii2 = 1; ii2 < n2; ii2++) {
+          Thalf[rowOff + ii2] = sol[ii2 - 1];
+        }
+      }
+      // Sweep 2: implicit in y, explicit in x -> T
+      for (var iCol = 1; iCol < n2; iCol++) {
+        for (var jj = 1; jj < n2; jj++) {
+          var idx = jj * stride + iCol;
+          rhs[jj - 1] = rx * Thalf[idx - 1] + (1.0 - 2.0 * rx) * Thalf[idx] + rx * Thalf[idx + 1];
+        }
+        solveTridiagConst(-ry, 1.0 + 2.0 * ry, -ry, rhs, sol, m, cp, dp);
+        for (var jj2 = 1; jj2 < n2; jj2++) {
+          T[jj2 * stride + iCol] = sol[jj2 - 1];
+        }
+      }
+    }
+
+    // Exact 2D separable Fourier solution: U_exact(x, y, t) = u_1D(x, t; alphaX) * u_1D(y, t; alphaY)
+    var coeffs = computeFourierCoeffs(p.ic, p.length_m, 70);
+    var exX = new Float64Array(stride);
+    var exY = new Float64Array(stride);
+    for (var k = 1; k < n2; k++) {
+      exX[k] = evalFourier(coeffs, k * h, tActual, alphaX, p.length_m);
+      exY[k] = evalFourier(coeffs, k * h, tActual, alphaY, p.length_m);
+    }
+
+    var l2Sq = 0.0, linf = 0.0, peak = 0.0;
+    for (var jy = 1; jy < n2; jy++) {
+      for (var ix = 1; ix < n2; ix++) {
+        var val = T[jy * stride + ix];
+        if (val > peak) peak = val;
+        var ex = exX[ix] * exY[jy];
+        var err = Math.abs(val - ex);
+        if (err > linf) linf = err;
+        l2Sq += err * err * h * h;
+      }
+    }
+
+    var mid = Math.floor(n2 / 2);
+    var midX = new Float64Array(stride);
+    var midY = new Float64Array(stride);
+    var midExactX = new Float64Array(stride);
+    var midExactY = new Float64Array(stride);
+    for (var k2 = 0; k2 <= n2; k2++) {
+      midX[k2] = T[mid * stride + k2];
+      midY[k2] = T[k2 * stride + mid];
+      midExactX[k2] = exX[k2] * exY[mid];
+      midExactY[k2] = exX[mid] * exY[k2];
+    }
+
+    return {
+      n2: n2,
+      h: h,
+      dt: dt,
+      nSteps: nSteps2,
+      foX: 2.0 * rx,
+      foY: 2.0 * ry,
+      field: T,
+      midX: midX,
+      midY: midY,
+      midExactX: midExactX,
+      midExactY: midExactY,
+      l2: Math.sqrt(l2Sq),
+      linf: linf,
+      peak: peak
+    };
+  }
+
   function solveAll(p) {
     var dx = p.length_m / p.nx;
     var dtTarget = (p.fo * dx * dx) / p.alpha;
@@ -203,6 +334,9 @@
     }
     var errCNFine = errorNorms(uCNFine, exactFine, dxFine);
     var orderCN = (errCN.l2 > 1e-14 && errCNFine.l2 > 1e-14) ? Math.log(errCN.l2 / errCNFine.l2) / Math.LN2 : 2.0;
+
+    // Coupled 2D Anisotropic Peaceman-Rachford ADI solve at identical horizon tActual
+    var adi2d = solve2DADI(p, tActual);
 
     // Von Neumann amplification spectrum across beta = kappa * dx in [0, pi]
     var spec = [];
@@ -243,6 +377,7 @@
       errBE: errBE,
       errFTCS: errFTCS,
       orderCN: orderCN,
+      adi2d: adi2d,
       spec: spec,
       ftcsNyquistG: ftcsNyquistG,
       cnNyquistG: cnNyquistG,
@@ -376,6 +511,136 @@
     plotSpec("gCNabs", "#f4be57", 2.3, null);
   }
 
+  function heatColor(u) {
+    var t = Math.max(0.0, Math.min(1.0, u));
+    // Smooth thermal palette: obsidian -> cobalt -> teal -> gold -> white-hot
+    var r, g, b;
+    if (t < 0.35) {
+      var k = t / 0.35;
+      r = Math.round(10 + 18 * k);
+      g = Math.round(14 + 62 * k);
+      b = Math.round(28 + 115 * k);
+    } else if (t < 0.72) {
+      var k2 = (t - 0.35) / 0.37;
+      r = Math.round(28 + 195 * k2);
+      g = Math.round(76 + 98 * k2);
+      b = Math.round(143 - 78 * k2);
+    } else {
+      var k3 = (t - 0.72) / 0.28;
+      r = Math.round(223 + 32 * k3);
+      g = Math.round(174 + 68 * k3);
+      b = Math.round(65 + 145 * k3);
+    }
+    return "rgb(" + r + "," + g + "," + b + ")";
+  }
+
+  function drawADICanvas(p, res) {
+    var cv = $("#cn-adi-cv");
+    if (!cv || !res.adi2d) return;
+    var adi = res.adi2d;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = Math.max(320, (cv.parentElement.clientWidth || 680) - 12);
+    var H = 250;
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    cv.style.height = H + "px";
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#080706";
+    ctx.fillRect(0, 0, W, H);
+
+    var padT = 28, padB = 30;
+    var mapSize = Math.min(H - padT - padB, Math.floor(W * 0.40));
+    var mapL = 42;
+    var cell = mapSize / adi.n2;
+    var scaleMax = Math.max(1e-6, adi.peak);
+    var stride = adi.n2 + 1;
+
+    // Left: 2D anisotropic thermal field heatmap
+    for (var jy = 0; jy < adi.n2; jy++) {
+      var py = padT + (adi.n2 - 1 - jy) * cell;
+      for (var ix = 0; ix < adi.n2; ix++) {
+        var v = 0.25 * (
+          adi.field[jy * stride + ix] + adi.field[jy * stride + ix + 1] +
+          adi.field[(jy + 1) * stride + ix] + adi.field[(jy + 1) * stride + ix + 1]
+        );
+        ctx.fillStyle = heatColor(v / scaleMax);
+        ctx.fillRect(mapL + ix * cell, py, Math.ceil(cell + 0.5), Math.ceil(cell + 0.5));
+      }
+    }
+    ctx.strokeStyle = "rgba(255,255,255,0.25)";
+    ctx.strokeRect(mapL, padT, mapSize, mapSize);
+    ctx.setLineDash([3, 3]);
+    ctx.strokeStyle = "rgba(244,190,87,0.55)";
+    ctx.beginPath();
+    ctx.moveTo(mapL, padT + mapSize * 0.5); ctx.lineTo(mapL + mapSize, padT + mapSize * 0.5);
+    ctx.moveTo(mapL + mapSize * 0.5, padT); ctx.lineTo(mapL + mapSize * 0.5, padT + mapSize);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    ctx.fillStyle = "#d49b54";
+    ctx.font = "11px monospace";
+    ctx.textAlign = "left";
+    ctx.fillText("2D Peaceman-Rachford ADI T(x, y) · αy/αx=" + p.aniso.toFixed(2), mapL, 16);
+    ctx.fillStyle = "#9c9284";
+    ctx.font = "10px monospace";
+    ctx.fillText("x=0", mapL, padT + mapSize + 14);
+    ctx.textAlign = "right";
+    ctx.fillText("x=" + p.length_m.toFixed(1), mapL + mapSize, padT + mapSize + 14);
+
+    // Right: Horizontal (y=L/2) vs Vertical (x=L/2) orthogonal midline slices + exact 2D reference
+    var rL = mapL + mapSize + 52;
+    var rR = W - 16;
+    var rT = padT, rB = padT + mapSize;
+    var rW = Math.max(120, rR - rL), rH = rB - rT;
+    var yMax = Math.max(0.05, adi.peak * 1.12);
+    var Xp = function (idx) { return rL + (idx / adi.n2) * rW; };
+    var Yp = function (val) { return rT + (1.0 - Math.max(0.0, Math.min(yMax, val)) / yMax) * rH; };
+
+    ctx.strokeStyle = "rgba(212,155,84,0.14)";
+    ctx.fillStyle = "#9c9284";
+    for (var g = 0; g <= 4; g++) {
+      var gv = (yMax * g) / 4;
+      var gy = Yp(gv);
+      ctx.beginPath(); ctx.moveTo(rL, gy); ctx.lineTo(rR, gy); ctx.stroke();
+      ctx.textAlign = "right";
+      ctx.fillText(gv.toFixed(2), rL - 5, gy + 3);
+    }
+    ctx.strokeStyle = "rgba(255,255,255,0.22)";
+    ctx.beginPath(); ctx.moveTo(rL, rT); ctx.lineTo(rL, rB); ctx.lineTo(rR, rB); ctx.stroke();
+
+    function plotSlice(arr, col, lw, dash) {
+      ctx.save();
+      ctx.strokeStyle = col;
+      ctx.lineWidth = lw;
+      if (dash) ctx.setLineDash(dash);
+      ctx.beginPath();
+      for (var k = 0; k < arr.length; k++) {
+        var px = Xp(k), py2 = Yp(arr[k]);
+        if (k === 0) ctx.moveTo(px, py2); else ctx.lineTo(px, py2);
+      }
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    plotSlice(adi.midExactX, "rgba(110,231,183,0.75)", 2.2, null);
+    plotSlice(adi.midX, "#f4be57", 2.0, [5, 3]);
+    plotSlice(adi.midExactY, "rgba(167,139,250,0.65)", 1.9, null);
+    plotSlice(adi.midY, "#fca5a5", 1.8, [3, 3]);
+
+    ctx.fillStyle = "#d49b54";
+    ctx.font = "11px monospace";
+    ctx.textAlign = "left";
+    ctx.fillText("Midlines: x-slice (gold) vs y-slice (rose) & exact", rL, 16);
+    ctx.fillStyle = "#9c9284";
+    ctx.font = "10px monospace";
+    ctx.fillText("0", rL, rB + 14);
+    ctx.textAlign = "center";
+    ctx.fillText("L/2", rL + rW * 0.5, rB + 14);
+    ctx.textAlign = "right";
+    ctx.fillText("L=" + p.length_m.toFixed(1), rR, rB + 14);
+  }
+
   function buildLatex(p, res) {
     var ftcsLinfStr = !isFinite(res.errFTCS.linf)
       ? "$\\mathrm{Diverged}$ ($>10^{308}$)"
@@ -393,6 +658,7 @@
       "Crank--Nicolson ($\\theta=0.5$) & " + res.errCN.l2.toExponential(3) + " & " + res.errCN.linf.toExponential(3) + " & " + Math.abs(res.cnNyquistG).toFixed(4) + " \\\\",
       "Backward Euler ($\\theta=1.0$) & " + res.errBE.l2.toExponential(3) + " & " + res.errBE.linf.toExponential(3) + " & " + (1.0 / (1.0 + 4.0 * p.fo)).toFixed(4) + " \\\\",
       "Explicit FTCS ($\\theta=0.0$) & " + (isFinite(res.errFTCS.l2) && res.errFTCS.l2 <= 1e4 ? res.errFTCS.l2.toExponential(3) : "$>10^4$") + " & " + ftcsLinfStr + " & " + Math.abs(res.ftcsNyquistG).toFixed(4) + " \\\\",
+      "2D Anisotropic ADI ($\\alpha_y/\\alpha_x=" + p.aniso.toFixed(2) + "$) & " + res.adi2d.l2.toExponential(3) + " & " + res.adi2d.linf.toExponential(3) + " & Uncond. stable \\\\",
       "\\midrule",
       "CN 2-Grid Order ($h \\to h/2$) & \\multicolumn{3}{l}{$p_{\\mathrm{obs}} = " + res.orderCN.toFixed(3) + "$ ($\\Delta x = " + res.dx.toFixed(4) + "$~m, $\\Delta t = " + res.dt.toExponential(3) + "$~s)} \\\\",
       "\\bottomrule",
@@ -437,24 +703,28 @@
     if (pill) {
       if (!res.ftcsStable) {
         pill.className = "of-pill is-warn";
-        pill.textContent = "EXPLICIT FTCS UNSTABLE (Fo = " + p.fo.toFixed(2) + " > 0.50, |G(π)| = " + Math.abs(res.ftcsNyquistG).toFixed(2) + ") · CRANK–NICOLSON UNCONDITIONALLY STABLE";
+        pill.textContent = "Explicit FTCS unstable (Fo = " + p.fo.toFixed(2) + " > 0.50) · CN and 2D ADI unconditionally stable";
       } else if (res.cnNyquistG < -0.45 && p.ic === "top_hat") {
         pill.className = "of-pill is-ok";
-        pill.textContent = "STABLE · NOTE CN HIGH-FREQUENCY RINGING (G(π) = " + res.cnNyquistG.toFixed(2) + ") VS L0-STABLE BACKWARD EULER";
+        pill.textContent = "Stable · note CN Nyquist ringing (G(π) = " + res.cnNyquistG.toFixed(2) + ") vs Backward Euler";
       } else {
         pill.className = "of-pill is-ok";
-        pill.textContent = "ALL INTEGRATORS STABLE (Fo = " + p.fo.toFixed(2) + " ≤ 0.50) · CN O(Δx²) ORDER = " + res.orderCN.toFixed(2);
+        pill.textContent = "All integrators stable (Fo = " + p.fo.toFixed(2) + ") · CN order = " + res.orderCN.toFixed(2) + " · 2D ADI L2 = " + res.adi2d.l2.toExponential(1);
       }
     }
 
     $("#cn-out-cn").textContent = res.errCN.l2.toExponential(2) + " / " + res.errCN.linf.toExponential(2);
     $("#cn-out-be").textContent = res.errBE.l2.toExponential(2) + " / " + res.errBE.linf.toExponential(2);
     $("#cn-out-ftcs").textContent = !isFinite(res.errFTCS.linf)
-      ? "BLOW-UP (> 1e308)"
+      ? "Diverged (> 1e308)"
       : (res.errFTCS.linf > 1e4
-        ? "BLOW-UP (" + res.errFTCS.linf.toExponential(1) + ")"
+        ? "Diverged (" + res.errFTCS.linf.toExponential(1) + ")"
         : res.errFTCS.l2.toExponential(2) + " / " + res.errFTCS.linf.toExponential(2));
     $("#cn-out-ord").textContent = "p = " + res.orderCN.toFixed(3) + " (N=" + p.nx + "→" + (2 * p.nx) + ")";
+    var adiEl = $("#cn-out-adi");
+    if (adiEl) adiEl.textContent = res.adi2d.l2.toExponential(2) + " (N=" + res.adi2d.n2 + "²)";
+    var anisoEl = $("#cn-out-aniso");
+    if (anisoEl) anisoEl.textContent = "αy/αx=" + p.aniso.toFixed(2) + " · Tmax=" + res.adi2d.peak.toFixed(3);
     $("#cn-out-spec").textContent = "|G_FTCS|=" + Math.abs(res.ftcsNyquistG).toFixed(2) + " · G_CN=" + res.cnNyquistG.toFixed(2);
     $("#cn-out-grid").textContent = res.nSteps + " steps · Δt=" + res.dt.toExponential(2) + " s";
 
@@ -462,6 +732,7 @@
     if (texEl) texEl.textContent = buildLatex(p, res);
 
     drawCanvas(p, res);
+    drawADICanvas(p, res);
     updateCert(p, res);
     root._last = { p: p, res: res };
   }
@@ -543,7 +814,10 @@
     if (rafResize) return;
     rafResize = window.requestAnimationFrame(function () {
       rafResize = 0;
-      if (root._last) drawCanvas(root._last.p, root._last.res);
+      if (root._last) {
+        drawCanvas(root._last.p, root._last.res);
+        drawADICanvas(root._last.p, root._last.res);
+      }
     });
   }, { passive: true });
 
