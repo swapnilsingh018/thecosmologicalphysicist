@@ -95,14 +95,21 @@
     }
   }
 
+  // Exact 4th-order Yoshida (1990) symplectic split-operator composition coefficients
+  var CBRT2 = Math.cbrt(2.0);
+  var Y_W1 = 1.0 / (2.0 - CBRT2);
+  var Y_W0 = -CBRT2 / (2.0 - CBRT2);
+  var Y_C = [0.5 * Y_W1, 0.5 * (Y_W0 + Y_W1), 0.5 * (Y_W0 + Y_W1), 0.5 * Y_W1];
+  var Y_D = [Y_W1, Y_W0, Y_W1];
+
   var PRESETS = {
-    rect_tunnel: { kind: "rect", v0: 7.5, width: 1.5, gap: 1.8, omega: 0.5, k0: 3.5, sig0: 2.4, x0: -16.0, t_end: 9.0, dt: 0.005 },
-    double_res: { kind: "double", v0: 5.5, width: 0.6, gap: 1.8, omega: 0.5, k0: 2.75, sig0: 2.5, x0: -16.0, t_end: 14.0, dt: 0.008 },
-    eckart_sech: { kind: "eckart", v0: 7.0, width: 1.2, gap: 1.8, omega: 0.5, k0: 3.4, sig0: 2.5, x0: -16.0, t_end: 9.2, dt: 0.01 },
-    harmonic_glauber: { kind: "harmonic", v0: 7.0, width: 1.2, gap: 1.8, omega: 0.5, k0: 0.0, sig0: 1.0, x0: -8.0, t_end: 6.28, dt: 0.02 }
+    rect_tunnel: { kind: "rect", scheme: "yoshida4", cap: "off", v0: 7.5, width: 1.5, gap: 1.8, omega: 0.5, k0: 3.5, sig0: 2.4, x0: -16.0, t_end: 9.0, dt: 0.008 },
+    double_res: { kind: "double", scheme: "yoshida4", cap: "on", v0: 5.5, width: 0.6, gap: 1.8, omega: 0.5, k0: 2.75, sig0: 2.5, x0: -16.0, t_end: 14.0, dt: 0.01 },
+    eckart_sech: { kind: "eckart", scheme: "yoshida4", cap: "off", v0: 7.0, width: 1.2, gap: 1.8, omega: 0.5, k0: 3.4, sig0: 2.5, x0: -16.0, t_end: 9.2, dt: 0.01 },
+    harmonic_glauber: { kind: "harmonic", scheme: "yoshida4", cap: "off", v0: 7.0, width: 1.2, gap: 1.8, omega: 0.5, k0: 0.0, sig0: 1.0, x0: -8.0, t_end: 6.28, dt: 0.02 }
   };
 
-  var FIELDS = ["kind", "v0", "width", "gap", "omega", "k0", "sig0", "x0", "t_end", "dt"];
+  var FIELDS = ["kind", "scheme", "cap", "v0", "width", "gap", "omega", "k0", "sig0", "x0", "t_end", "dt"];
   var lastSim = null;
   var animTimer = null;
   var scrubFrac = 1.0;
@@ -113,8 +120,12 @@
       if (!isFinite(v)) v = def;
       return Math.max(lo, Math.min(hi, v));
     };
+    var schemeEl = $("#qm-scheme");
+    var capEl = $("#qm-cap");
     return {
       kind: $("#qm-kind").value || "rect",
+      scheme: schemeEl ? schemeEl.value : "yoshida4",
+      cap: capEl ? capEl.value : "off",
       v0: getN("v0", 7.5, 0.5, 25.0),
       width: getN("width", 1.5, 0.3, 6.0),
       gap: getN("gap", 1.8, 0.5, 6.0),
@@ -123,7 +134,7 @@
       sig0: getN("sig0", 2.4, 0.6, 5.0),
       x0: getN("x0", -16.0, -35.0, -4.0),
       t_end: getN("t_end", 9.0, 2.0, 20.0),
-      dt: getN("dt", 0.005, 0.002, 0.04)
+      dt: getN("dt", 0.008, 0.002, 0.04)
     };
   }
 
@@ -238,9 +249,27 @@
   }
 
   function simulate(p) {
-    var steps = Math.max(50, Math.min(3500, Math.round(p.t_end / p.dt)));
+    var steps = Math.max(40, Math.min(2800, Math.round(p.t_end / p.dt)));
     var dt = p.t_end / steps;
     var V = buildPotential(p);
+    var useYoshida = p.scheme === "yoshida4";
+    var useCap = p.cap === "on";
+
+    // Optional quartic Complex Absorbing Potential (CAP) sponge near |x| > 0.78 * (L/2)
+    // Applied symmetrically outside the unitary step so it is strictly contractive even for Yoshida-4.
+    var capHalf = new Float64Array(N);
+    var xCap = 0.78 * (0.5 * L);
+    var capWidth = 0.5 * L - xCap;
+    for (var ic = 0; ic < N; ic++) {
+      var ax = Math.abs(XS[ic]);
+      if (useCap && ax > xCap) {
+        var u = (ax - xCap) / capWidth;
+        var wVal = 3.0 * u * u * u * u;
+        capHalf[ic] = Math.exp(-0.5 * wVal * dt);
+      } else {
+        capHalf[ic] = 1.0;
+      }
+    }
 
     var re = new Float64Array(N);
     var im = new Float64Array(N);
@@ -259,6 +288,7 @@
       im[i2] *= invNorm;
     }
 
+    // Strang 2nd-order operators
     var hvRe = new Float64Array(N);
     var hvIm = new Float64Array(N);
     for (var i3 = 0; i3 < N; i3++) {
@@ -274,7 +304,39 @@
       ftIm[j] = Math.sin(tk);
     }
 
-    var nFrames = 48;
+    // Yoshida 4th-order merged operators (3 FFT pairs/step)
+    var yvRe = null, yvIm = null, ykRe = null, ykIm = null;
+    if (useYoshida) {
+      yvRe = [new Float64Array(N), new Float64Array(N), new Float64Array(N), new Float64Array(N)];
+      yvIm = [new Float64Array(N), new Float64Array(N), new Float64Array(N), new Float64Array(N)];
+      for (var cs = 0; cs < 4; cs++) {
+        for (var iv2 = 0; iv2 < N; iv2++) {
+          var thY = -Y_C[cs] * V[iv2] * dt;
+          yvRe[cs][iv2] = Math.cos(thY);
+          yvIm[cs][iv2] = Math.sin(thY);
+        }
+      }
+      ykRe = [new Float64Array(N), new Float64Array(N), new Float64Array(N)];
+      ykIm = [new Float64Array(N), new Float64Array(N), new Float64Array(N)];
+      for (var ds = 0; ds < 3; ds++) {
+        for (var jk = 0; jk < N; jk++) {
+          var tkY = -0.5 * Y_D[ds] * KS[jk] * KS[jk] * dt;
+          ykRe[ds][jk] = Math.cos(tkY);
+          ykIm[ds][jk] = Math.sin(tkY);
+        }
+      }
+    }
+
+    function applyPhase(rArr, iArr, pr, pi) {
+      for (var q = 0; q < N; q++) {
+        var r0 = rArr[q], i0 = iArr[q];
+        var cr = pr[q], ci = pi[q];
+        rArr[q] = r0 * cr - i0 * ci;
+        iArr[q] = r0 * ci + i0 * cr;
+      }
+    }
+
+    var nFrames = 44;
     var frameStep = Math.max(1, Math.floor(steps / (nFrames - 1)));
     var frames = [];
     var ehrenfest = [];
@@ -292,6 +354,9 @@
         xMean += XS[q] * d * DX;
         vMean += V[q] * d * DX;
       }
+      var safeNorm = normSum > 1e-12 ? normSum : 1.0;
+      xMean /= safeNorm;
+      vMean /= safeNorm;
       var err = Math.abs(normSum - 1.0);
       if (err > maxNormErr) maxNormErr = err;
 
@@ -300,8 +365,7 @@
       var kim = new Float64Array(im);
       fftInPlace(kre, kim, TW_FWD, false);
       var tMean = 0.0, pMean = 0.0;
-      // Parseval factor: sum |F|^2 = N * sum |psi|^2 -> scale by DX / N
-      var kScale = DX / N;
+      var kScale = DX / (N * safeNorm);
       for (var kj = 0; kj < N; kj++) {
         var k = KS[kj];
         var pk = (kre[kj] * kre[kj] + kim[kj] * kim[kj]) * kScale;
@@ -313,31 +377,47 @@
       EEnd = eTot;
 
       var xAna = p.kind === "harmonic" ? p.x0 * Math.cos(p.omega * tNow) : NaN;
-      ehrenfest.push({ t: tNow, x: xMean, p: pMean, e: eTot, normErr: err, xExact: xAna });
-      frames.push({ t: tNow, dens: dens, xMean: xMean, normErr: err });
+      ehrenfest.push({ t: tNow, x: xMean, p: pMean, e: eTot, normErr: err, normSq: normSum, xExact: xAna });
+      frames.push({
+        t: tNow,
+        dens: dens,
+        psiRe: new Float64Array(re),
+        psiIm: new Float64Array(im),
+        xMean: xMean,
+        pMean: pMean,
+        normErr: err,
+        normSq: normSum
+      });
     }
 
     recordObservable(0, 0.0);
     for (var s = 1; s <= steps; s++) {
-      for (var ix = 0; ix < N; ix++) {
-        var r0 = re[ix], i0 = im[ix];
-        var hr = hvRe[ix], hi = hvIm[ix];
-        re[ix] = r0 * hr - i0 * hi;
-        im[ix] = r0 * hi + i0 * hr;
+      if (useCap) {
+        for (var ic1 = 0; ic1 < N; ic1++) {
+          re[ic1] *= capHalf[ic1];
+          im[ic1] *= capHalf[ic1];
+        }
       }
-      fftInPlace(re, im, TW_FWD, false);
-      for (var kj2 = 0; kj2 < N; kj2++) {
-        var kr = re[kj2], ki = im[kj2];
-        var tr = ftRe[kj2], ti = ftIm[kj2];
-        re[kj2] = kr * tr - ki * ti;
-        im[kj2] = kr * ti + ki * tr;
+      if (useYoshida) {
+        applyPhase(re, im, yvRe[0], yvIm[0]);
+        for (var ys = 0; ys < 3; ys++) {
+          fftInPlace(re, im, TW_FWD, false);
+          applyPhase(re, im, ykRe[ys], ykIm[ys]);
+          fftInPlace(re, im, TW_INV, true);
+          applyPhase(re, im, yvRe[ys + 1], yvIm[ys + 1]);
+        }
+      } else {
+        applyPhase(re, im, hvRe, hvIm);
+        fftInPlace(re, im, TW_FWD, false);
+        applyPhase(re, im, ftRe, ftIm);
+        fftInPlace(re, im, TW_INV, true);
+        applyPhase(re, im, hvRe, hvIm);
       }
-      fftInPlace(re, im, TW_INV, true);
-      for (var ix2 = 0; ix2 < N; ix2++) {
-        var r1 = re[ix2], i1 = im[ix2];
-        var hr2 = hvRe[ix2], hi2 = hvIm[ix2];
-        re[ix2] = r1 * hr2 - i1 * hi2;
-        im[ix2] = r1 * hi2 + i1 * hr2;
+      if (useCap) {
+        for (var ic2 = 0; ic2 < N; ic2++) {
+          re[ic2] *= capHalf[ic2];
+          im[ic2] *= capHalf[ic2];
+        }
       }
       if (s % frameStep === 0 || s === steps) {
         if (s !== steps || frames[frames.length - 1].t < p.t_end - 1e-10) {
@@ -399,12 +479,154 @@
     };
   }
 
+  function computeWigner(fr) {
+    var nx = 96;
+    var np = 56;
+    var xMin = -32.0, xMax = 32.0;
+    var pMin = -5.5, pMax = 5.5;
+    var dxW = (xMax - xMin) / (nx - 1);
+    var dpW = (pMax - pMin) / (np - 1);
+    var maxLag = 56;
+    var grid = new Float64Array(nx * np);
+    var maxAbs = 1e-8;
+    var negVol = 0.0;
+    var scale = DX / Math.PI;
+    var re = fr.psiRe, im = fr.psiIm;
+
+    // Precompute phase table cos(2*p*j*DX), sin(2*p*j*DX)
+    var pVals = new Float64Array(np);
+    for (var ip = 0; ip < np; ip++) {
+      pVals[ip] = pMin + ip * dpW;
+    }
+
+    for (var ix = 0; ix < nx; ix++) {
+      var x = xMin + ix * dxW;
+      var i0 = Math.round((x + 0.5 * L) / DX - 0.5);
+      if (i0 < 0 || i0 >= N) continue;
+      var d0 = re[i0] * re[i0] + im[i0] * im[i0];
+
+      // Precompute symmetric lag products cRe[j] + i cIm[j] = psi*(x+y) * psi(x-y)
+      var lagLimit = Math.min(maxLag, i0, N - 1 - i0);
+      var cRe = new Float64Array(lagLimit + 1);
+      var cIm = new Float64Array(lagLimit + 1);
+      for (var j = 1; j <= lagLimit; j++) {
+        var rp = re[i0 + j], ipos = im[i0 + j];
+        var rm = re[i0 - j], ineg = im[i0 - j];
+        // conj(psi_p) * psi_m = (rp - i*ipos)*(rm + i*ineg)
+        cRe[j] = rp * rm + ipos * ineg;
+        cIm[j] = rp * ineg - ipos * rm;
+      }
+
+      for (var ip2 = 0; ip2 < np; ip2++) {
+        var pv = pVals[ip2];
+        var stepAng = 2.0 * pv * DX;
+        var cosStep = Math.cos(stepAng), sinStep = Math.sin(stepAng);
+        var cosJ = 1.0, sinJ = 0.0;
+        var sum = d0;
+        for (var j2 = 1; j2 <= lagLimit; j2++) {
+          var nextCos = cosJ * cosStep - sinJ * sinStep;
+          var nextSin = sinJ * cosStep + cosJ * sinStep;
+          cosJ = nextCos;
+          sinJ = nextSin;
+          sum += 2.0 * (cRe[j2] * cosJ - cIm[j2] * sinJ);
+        }
+        var wVal = scale * sum;
+        grid[ip2 * nx + ix] = wVal;
+        var a = Math.abs(wVal);
+        if (a > maxAbs) maxAbs = a;
+        if (wVal < 0.0) negVol += (-wVal) * dxW * dpW;
+      }
+    }
+    return { nx: nx, np: np, xMin: xMin, xMax: xMax, pMin: pMin, pMax: pMax, grid: grid, maxAbs: maxAbs, negVol: negVol };
+  }
+
+  function drawWigner(sim, wig) {
+    var cv = $("#qm-wigner-cv");
+    if (!cv || !wig) return;
+    var dpr = Math.min(2, window.devicePixelRatio || 1);
+    var W = cv.clientWidth || 680;
+    var H = 215;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) {
+      cv.width = Math.round(W * dpr);
+      cv.height = Math.round(H * dpr);
+    }
+    var ctx = cv.getContext("2d");
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.fillStyle = "#080706";
+    ctx.fillRect(0, 0, W, H);
+
+    var padL = 44, padR = 16, padT = 26, padB = 28;
+    var pW = W - padL - padR;
+    var pH = H - padT - padB;
+    var cellW = pW / wig.nx;
+    var cellH = pH / wig.np;
+    var invMax = 1.0 / Math.max(1e-6, wig.maxAbs);
+
+    for (var ip = 0; ip < wig.np; ip++) {
+      var y = padT + (wig.np - 1 - ip) * cellH;
+      for (var ix = 0; ix < wig.nx; ix++) {
+        var v = wig.grid[ip * wig.nx + ix] * invMax;
+        if (Math.abs(v) < 0.015) continue;
+        var mag = Math.pow(Math.min(1.0, Math.abs(v)), 0.68);
+        if (v > 0) {
+          ctx.fillStyle = "rgba(87, 219, 178, " + (0.08 + 0.9 * mag).toFixed(3) + ")";
+        } else {
+          ctx.fillStyle = "rgba(244, 96, 114, " + (0.10 + 0.9 * mag).toFixed(3) + ")";
+        }
+        ctx.fillRect(padL + ix * cellW, y, Math.ceil(cellW + 0.5), Math.ceil(cellH + 0.5));
+      }
+    }
+
+    // Zero momentum line and x = 0 barrier line
+    var xZero = padL + ((0 - wig.xMin) / (wig.xMax - wig.xMin)) * pW;
+    var pZero = padT + ((wig.pMax - 0) / (wig.pMax - wig.pMin)) * pH;
+    ctx.strokeStyle = "rgba(244,190,87,0.35)";
+    ctx.setLineDash([4, 4]);
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(padL, pZero); ctx.lineTo(padL + pW, pZero);
+    ctx.moveTo(xZero, padT); ctx.lineTo(xZero, padT + pH);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Active frame centroid crosshair (<x>, <p>)
+    var fIdx = Math.max(0, Math.min(sim.frames.length - 1, Math.round(scrubFrac * (sim.frames.length - 1))));
+    var fr = sim.frames[fIdx];
+    if (fr.xMean >= wig.xMin && fr.xMean <= wig.xMax && fr.pMean >= wig.pMin && fr.pMean <= wig.pMax) {
+      var cx = padL + ((fr.xMean - wig.xMin) / (wig.xMax - wig.xMin)) * pW;
+      var cy = padT + ((wig.pMax - fr.pMean) / (wig.pMax - wig.pMin)) * pH;
+      ctx.strokeStyle = "#f4be57";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.5, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.strokeStyle = "rgba(255,255,255,0.22)";
+    ctx.strokeRect(padL, padT, pW, pH);
+
+    ctx.fillStyle = "#f4be57";
+    ctx.font = "600 10.5px ui-monospace, monospace";
+    ctx.fillText("Wigner phase-space W(x, p) · teal > 0 (classical) · crimson < 0 (quantum interference)", padL, 16);
+    ctx.fillStyle = "#b5aca0";
+    ctx.font = "10px ui-monospace, monospace";
+    ctx.fillText("x=" + wig.xMin.toFixed(0), padL, H - 10);
+    ctx.fillText("x=0", xZero - 10, H - 10);
+    ctx.fillText("x=+" + wig.xMax.toFixed(0), padL + pW - 32, H - 10);
+    ctx.fillText("+" + wig.pMax.toFixed(1), 6, padT + 9);
+    ctx.fillText("p=0", 12, pZero + 3);
+    ctx.fillText(wig.pMin.toFixed(1), 6, padT + pH - 2);
+  }
+
   function updateKPIs(sim) {
     var p = sim.params;
     var fIdx = Math.max(0, Math.min(sim.frames.length - 1, Math.round(scrubFrac * (sim.frames.length - 1))));
     var fr = sim.frames[fIdx];
+    var wig = fr.wigner || (fr.wigner = computeWigner(fr));
 
-    $("#qm-out-norm").textContent = sim.maxNormErr.toExponential(2);
+    $("#qm-out-norm").textContent = p.cap === "on"
+      ? "CAP active"
+      : sim.maxNormErr.toExponential(2);
     $("#qm-out-trans").textContent = p.kind === "harmonic"
       ? "x=" + sim.lastObs.x.toFixed(5) + " vs " + sim.lastObs.xExact.toFixed(5)
       : (sim.T_num * 100).toFixed(2) + "% vs " + (sim.T_ana * 100).toFixed(2) + "%";
@@ -413,18 +635,27 @@
       : (sim.R_num * 100).toFixed(2) + "% / " + (sim.W_num * 100).toFixed(2) + "%";
     $("#qm-out-energy").textContent = sim.e0.toFixed(3) + " Ha (Δ=" + sim.eDrift.toExponential(1) + ")";
     $("#qm-out-pos").textContent = "t=" + fr.t.toFixed(2) + " · ⟨x⟩=" + fr.xMean.toFixed(2);
-    $("#qm-out-grid").textContent = "N=" + N + " · Δx=" + DX.toFixed(4) + " · " + sim.steps + " steps";
+    var wigEl = $("#qm-out-wigner");
+    if (wigEl) wigEl.textContent = wig.negVol.toFixed(4);
+    var retEl = $("#qm-out-retained");
+    if (retEl) retEl.textContent = (fr.normSq * 100).toFixed(2) + "%";
+    $("#qm-out-grid").textContent = (p.scheme === "yoshida4" ? "Yoshida-4" : "Strang-2") + " · N=" + N + " · " + sim.steps + " steps";
 
     var pill = $("#qm-status-pill");
-    if (sim.maxNormErr < 1e-12) {
+    if (p.cap === "on") {
+      pill.className = "of-pill is-ok";
+      pill.textContent = "Complex absorbing sponge active (" + (fr.normSq * 100).toFixed(1) + "% norm retained)";
+    } else if (sim.maxNormErr < 1e-12) {
       pill.className = "of-pill is-ok";
       pill.textContent = p.kind === "harmonic"
-        ? "UNITARY COHERENT PROPAGATION VERIFIED"
-        : "UNITARY SPLIT-OPERATOR SCATTERING VERIFIED";
+        ? "Unitary coherent propagation verified"
+        : "Unitary split-operator scattering verified";
     } else {
       pill.className = "of-pill is-warn";
-      pill.textContent = "UNITARITY BOUND EXCEEDED — CHECK Δt OR GRID";
+      pill.textContent = "Unitarity bound exceeded — check Δt or grid";
     }
+
+    drawWigner(sim, wig);
 
     var tSlideVal = $("#qm-scrub-read");
     if (tSlideVal) tSlideVal.textContent = "t = " + fr.t.toFixed(2) + " / " + p.t_end.toFixed(2);
@@ -432,10 +663,11 @@
     var lines = [
       "\\begin{tabular}{@{}lll@{}}",
       "\\toprule",
-      "Observable & Split-Operator FFT & Analytical Reference \\\\",
+      "Observable & Split-Operator FFT (" + (p.scheme === "yoshida4" ? "Yoshida-4" : "Strang-2") + ") & Analytical Reference \\\\",
       "\\midrule",
-      "$L_2$ Unitarity Bound $\\max_t |\\|\\psi\\|_2^2 - 1|$ & \\texttt{" + sim.maxNormErr.toExponential(2) + "} & Exact $0$ \\\\",
-      "Mean Total Energy $\\langle\\hat{H}\\rangle$ & $" + sim.e0.toFixed(4) + "$ & Rel. drift \\texttt{" + sim.eDrift.toExponential(2) + "} \\\\"
+      "$L_2$ Unitarity Bound $\\max_t |\\|\\psi\\|_2^2 - 1|$ & \\texttt{" + sim.maxNormErr.toExponential(2) + "} & " + (p.cap === "on" ? "CAP sponge active" : "Exact $0$") + " \\\\",
+      "Mean Total Energy $\\langle\\hat{H}\\rangle$ & $" + sim.e0.toFixed(4) + "$ & Rel. drift \\texttt{" + sim.eDrift.toExponential(2) + "} \\\\",
+      "Wigner Negativity Volume $\\mathcal{N}_W$ & $" + wig.negVol.toFixed(5) + "$ & $0$ for Gaussian (Hudson) \\\\"
     ];
     if (p.kind === "harmonic") {
       lines.push("Centroid Trajectory $\\langle x(t_{\\mathrm{end}})\\rangle$ & $" + sim.lastObs.x.toFixed(6) + "$ & $" + sim.lastObs.xExact.toFixed(6) + "$ (Ehrenfest) \\\\");
@@ -824,7 +1056,13 @@
   var rzTimer = null;
   window.addEventListener("resize", function () {
     if (rzTimer) cancelAnimationFrame(rzTimer);
-    rzTimer = requestAnimationFrame(function () { if (lastSim) drawCanvas(lastSim); });
+    rzTimer = requestAnimationFrame(function () {
+      if (lastSim) {
+        drawCanvas(lastSim);
+        var fIdx = Math.max(0, Math.min(lastSim.frames.length - 1, Math.round(scrubFrac * (lastSim.frames.length - 1))));
+        drawWigner(lastSim, lastSim.frames[fIdx].wigner);
+      }
+    });
   }, { passive: true });
 
   loadFromQuery();

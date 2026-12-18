@@ -24,7 +24,7 @@ from site_pkg.pages_studio import (
     build_tool_dlc_sizer, build_tool_ev_4c, build_tool_fem_beam, build_tool_fvm_peclet, build_tool_hbm4_bifurcation, build_tool_heat_equation_cn,
     build_tool_lbm_poiseuille, build_tool_mcmc_diagnostics, build_tool_natural_convection, build_tool_openfoam_generator,
     build_tool_openfoam_log, build_tool_pinn_checker, build_tool_pipe_network, build_tool_psychrometric, build_tool_pue_water_tco,
-    build_tool_pump_curve_vfd, build_tool_schrodinger_splitstep, build_tool_stefan_pcm, build_tool_thermal_tim, build_workbench,
+    build_tool_pump_curve_vfd, build_tool_stefan_pcm, build_tool_thermal_tim, build_workbench,
 )
 from site_pkg.tools.adjoint_coldplate import build_tool_adjoint_coldplate
 from site_pkg.tools.cosmo_tensions import build_tool_cosmo_tensions
@@ -36,6 +36,7 @@ from site_pkg.tools.navier_stokes_cavity import build_tool_navier_stokes_cavity
 from site_pkg.tools.neural_pde_ood import build_tool_neural_pde_ood
 from site_pkg.tools.pbh_sigw import build_tool_pbh_sigw
 from site_pkg.tools.rlvr_auditor import build_tool_rlvr_auditor
+from site_pkg.tools.schrodinger_splitstep import build_tool_schrodinger_splitstep
 from site_pkg.tools.shock_tube import build_tool_shock_tube
 from site_pkg.tools.two_phase_chf import build_tool_two_phase_chf
 
