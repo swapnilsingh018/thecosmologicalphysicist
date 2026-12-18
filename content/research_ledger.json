@@ -1,12 +1,13 @@
 {
-  "updated_utc": "2026-12-18T06:23:12Z",
+  "updated_utc": "2026-12-18T13:02:06Z",
   "covered_arxiv_ids": [
     "2611.08491",
     "2612.21690",
     "2612.23607",
     "2612.27132",
     "2612.27141",
-    "2612.28864"
+    "2612.28864",
+    "2612.29096"
   ],
   "covered_slugs": [
     "2026-12-15-pressure-driven-dosing-of-a-passive-scal",
@@ -14,9 +15,17 @@
     "2026-12-16-kink-mode-dynamics-in-tokamak-sawtooth-c",
     "2026-12-17-analytical-cross-covariances-for-joint",
     "2026-12-17-high-redshift-cosmic-voids-traced-by",
-    "2026-12-18-offline-rlvr-via-accuracy-projection"
+    "2026-12-18-offline-rlvr-via-accuracy-projection",
+    "2026-12-18-verifier-diversity-in-reinforcement"
   ],
   "runs": [
+    {
+      "date": "2026-12-18",
+      "track": "sciml_rlvr",
+      "arxiv_id": "2612.29096",
+      "slug": "2026-12-18-verifier-diversity-in-reinforcement",
+      "receipt_sha256": "0e3b4abc187aa582"
+    },
     {
       "date": "2026-12-18",
       "track": "sciml_rlvr",

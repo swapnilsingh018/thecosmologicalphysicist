@@ -1,6 +1,30 @@
 {
-  "updated_utc": "2026-12-18T06:23:12Z",
+  "updated_utc": "2026-12-18T13:02:06Z",
   "dispatches": [
+    {
+      "slug": "2026-12-18-verifier-diversity-in-reinforcement",
+      "date": "2026-12-18",
+      "track_id": "sciml_rlvr",
+      "track_label": "Scientific AI and Physics RLVR",
+      "title": "Verifier diversity in reinforcement learning from execution feedback",
+      "dek": "Effective constraint density determines RLVR performance, as redundant test suites collapse the reward signal and limit policy generalization during code generation.",
+      "arxiv_id": "2612.29096",
+      "arxiv_url": "https://arxiv.org/abs/2612.29096",
+      "paper_title": "Count the constraints, not the tests: verifier diversity in reinforcement learning from execution feedback",
+      "paper_authors": "Vicente Barros, Luis Carlos Casanova Afonso, Jorge Miguel Ferreira da Silva et al.",
+      "paper_published": "2026-12-17",
+      "problem": "RLVR performance is constrained by the actual distinctions a test suite draws rather than the total number of tests. Redundant tests provide identical pass-fail signals, resulting in sparse reward landscapes that impede model convergence.",
+      "analysis": "The authors define effective constraint count by grouping tests based on identical pass-fail columns across sampled programs. Increasing test diversity within the reward function improves single-attempt reliability by preventing gradient collapse on redundant constraints. This approach optimizes the information density of the feedback signal for policy updates.",
+      "verification_engine": "periastra-rlvr",
+      "verification_metric": "9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (383 verif/s)",
+      "verification_summary": "Executed local engine periastra-rlvr on 2026-12-18: 9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (383 verif/s). Verification digest SHA-256 prefix: 0e3b4abc187aa582.",
+      "receipt_sha256": "0e3b4abc187aa582",
+      "assumptions_and_limits": "The analysis assumes a fixed checkpoint and a specific set of 9,535 tasks for evaluation. The findings are limited to code generation tasks using three tests per task.",
+      "product_href": "rlvr.html",
+      "product_label": "Periastra RLVR Studio",
+      "workbench_href": "workbench/rlvr-auditor.html",
+      "workbench_label": "RLVR 5-Gate Invariance Suite"
+    },
     {
       "slug": "2026-12-18-offline-rlvr-via-accuracy-projection",
       "date": "2026-12-18",
