@@ -2025,20 +2025,34 @@
             cloudSummaryFetched = true;
             Object.keys(cloudPillarFetched).forEach(k => delete cloudPillarFetched[k]);
             await pullCloudEphemeris('periastra_scientist_planner_v7');
-            // Immediately sync any existing local Aurum finance entries or baseline edits
+            // Safely union-merge any unlinked local Aurum finance entries/overrides with cloud (zero overwrite!)
             const localFin = loadLocalStore('periastra_finance_live_ledger_v1', { entries: [], base_overrides: {} });
             const hasLocalFin = localFin && ((Array.isArray(localFin.entries) && localFin.entries.length) || (localFin.base_overrides && Object.keys(localFin.base_overrides).length));
             if (hasLocalFin) {
               const rFin = await fetch(`${cleanUrl}/api/pillar/finance`, { headers: { Authorization: `Bearer ${cleanTok}` }, cache: 'no-store' }).then(r => r.json()).catch(() => null);
               const remoteEntries = (rFin && rFin.data && Array.isArray(rFin.data.entries)) ? rFin.data.entries : [];
               const remoteOvs = (rFin && rFin.data && rFin.data.base_overrides && typeof rFin.data.base_overrides === 'object') ? rFin.data.base_overrides : {};
-              if (!remoteEntries.length && !Object.keys(remoteOvs).length) {
-                const localFc = loadLocalStore('periastra_treasury_forecast_v1', { weekly_target_usd: 0 });
-                await fetch(`${cleanUrl}/api/pillar/finance`, {
+              const byId = new Map();
+              remoteEntries.forEach(e => byId.set(String(e.id || `${e.date}|${e.amount_usd}|${e.note}`), e));
+              (localFin.entries || []).forEach(e => {
+                const k = String(e.id || `${e.date}|${e.amount_usd}|${e.note}`);
+                if (!byId.has(k)) byId.set(k, e);
+              });
+              const mergedEntries = Array.from(byId.values());
+              const mergedOvs = { ...remoteOvs, ...(localFin.base_overrides || {}) };
+              const localFc = loadLocalStore('periastra_treasury_forecast_v1', { weekly_target_usd: 0 });
+              const mergedFc = { ...localFc, ...((rFin && rFin.data && rFin.data.forecast_cfg) || {}) };
+              saveLocalStore('periastra_finance_live_ledger_v1', { entries: mergedEntries, base_overrides: mergedOvs });
+              saveLocalStore('periastra_treasury_forecast_v1', mergedFc);
+              if (mergedEntries.length !== remoteEntries.length || Object.keys(mergedOvs).length !== Object.keys(remoteOvs).length) {
+                const pRes = await fetch(`${cleanUrl}/api/pillar/finance`, {
                   method: 'POST',
                   headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cleanTok}` },
-                  body: JSON.stringify({ data: { ...localFin, forecast_cfg: localFc } })
+                  body: JSON.stringify({ data: { entries: mergedEntries, base_overrides: mergedOvs, forecast_cfg: mergedFc, _synced_at: Date.now() } })
                 });
+                if (pRes.ok) setPillarDirty('finance', false);
+              } else {
+                setPillarDirty('finance', false);
               }
             }
             if (activeTab === 'scientist') renderScientistView();
