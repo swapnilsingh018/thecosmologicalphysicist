@@ -28,6 +28,7 @@ from site_pkg.pages_studio import (
 )
 from site_pkg.tools.adjoint_coldplate import build_tool_adjoint_coldplate
 from site_pkg.tools.cosmo_tensions import build_tool_cosmo_tensions
+from site_pkg.tools.hartmann_mhd import build_tool_hartmann_mhd
 from site_pkg.tools.hbm4_thermal import build_tool_hbm4_thermal
 from site_pkg.tools.heat_equation_cn import build_tool_heat_equation_cn
 from site_pkg.tools.hts_quench import build_tool_hts_quench
@@ -93,6 +94,7 @@ def main():
     build_tool_pbh_sigw()
     build_tool_navier_stokes_cavity()
     build_tool_two_phase_chf()
+    build_tool_hartmann_mhd()
     build_diligence()
     build_lawbench()
     build_coolops()

@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en" data-root-prefix="../" data-search-index="../assets/v3/search-index.json?v=201b6eee">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>1D Hartmann MHD liquid-metal duct flow | Periastra Workbench</title>
+  <meta name="description" content="1D Hartmann MHD duct flow solver">
+  <meta name="author" content="Swapnil Kumar Singh">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#070606">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var t=localStorage.getItem("theme")||"dark";document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="canonical" href="https://www.swapnilsingh.co.in/workbench/hartmann-mhd.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Swapnil Kumar Singh">
+  <meta property="og:title" content="1D Hartmann MHD liquid-metal duct flow | Periastra Workbench">
+  <meta property="og:description" content="1D Hartmann MHD duct flow solver">
+  <meta property="og:url" content="https://www.swapnilsingh.co.in/workbench/hartmann-mhd.html">
+  <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="1D Hartmann MHD liquid-metal duct flow | Periastra Workbench">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="1D Hartmann MHD liquid-metal duct flow | Periastra Workbench">
+  <meta name="twitter:description" content="1D Hartmann MHD duct flow solver">
+  <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
+  <link rel="me" href="https://inspirehep.net/authors/2052015">
+  <link rel="me" href="https://orcid.org/0000-0003-1317-4563">
+  <link rel="me" href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">
+  <link rel="me" href="https://github.com/swapnilsingh018">
+  <link rel="me" href="https://www.linkedin.com/in/swapnilsingh018">
+  <link rel="icon" href="../assets/favicon.svg?v=7ab48177" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=012c5be0">
+  <link rel="preload" href="../assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../assets/v3/site.css?v=f83d684c" as="style">
+  <link rel="preload" href="../assets/v3/cinema.css?v=68b3f381" as="style">
+  <link rel="stylesheet" href="../assets/v3/site.css?v=f83d684c">
+  <link rel="stylesheet" href="../assets/v3/kinetics.css?v=de326d41">
+  <link rel="stylesheet" href="../assets/v3/upgrades.css?v=cf7f5bf8">
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=68b3f381">
+  <script defer src="../assets/v3/site.js?v=e0a1c94a"></script>
+  <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
+  <script defer src="../assets/v3/command-palette.js?v=b2dcfa54"></script>
+  <script defer src="../assets/v3/inspire.js?v=81a2a0b2"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/workbench/hartmann-mhd.html#software", "name": "1D Hartmann MHD liquid-metal duct flow", "description": "Browser float64 1D Hartmann MHD duct flow solver coupling velocity and induced magnetic field for finite wall conductance ratio c_w.", "url": "https://www.swapnilsingh.co.in/workbench/hartmann-mhd.html", "applicationCategory": "EngineeringApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "1.0.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}}]}</script>
+  <script defer src="../assets/v3/tool-hartmann-mhd.js?v=37a5132b"></script>
+  <style>
+    .hm-wrap { padding: 4.2rem 0 3.5rem; }
+    .hm-kicker { font-family: var(--font-mono); font-size: .73rem; letter-spacing: .15em; text-transform: uppercase; color: var(--px-accent); margin: 0 0 .5rem; }
+    .hm-grid { display: grid; grid-template-columns: minmax(0, 335px) minmax(0, 1fr); gap: 1.2rem; align-items: start; }
+    @media (max-width: 920px) { .hm-grid { grid-template-columns: minmax(0, 1fr); } }
+    .hm-card { background: var(--px-card); border: 1px solid var(--px-line); border-radius: 12px; padding: 1.15rem 1.2rem; min-width: 0; }
+    .hm-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem .72rem; }
+    .hm-fields label { display: flex; flex-direction: column; gap: .22rem; font-family: var(--font-mono); font-size: .68rem; color: var(--ink-2); }
+    .hm-fields input {
+      background: var(--px-input); border: 1px solid rgba(212, 155, 84, .3); border-radius: 6px; padding: .4rem .5rem;
+      color: var(--px-ink); font-family: var(--font-mono); font-size: .79rem; width: 100%;
+    }
+    .hm-cv-wrap { background: #080706; border: 1px solid var(--px-line); border-radius: 9px; padding: .45rem; margin-bottom: .9rem; }
+    .hm-cv-wrap canvas { width: 100%; display: block; }
+  </style>
+  <link rel="stylesheet" href="../assets/v3/workbench-pro.css?v=55d6df7e">
+  <script defer src="../assets/v3/workbench-pro.js?v=c33ee7da"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html">Swapnil Kumar Singh</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i><span>Menu</span></button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul><li><a href="../research.html">Research</a></li><li><a href="../lab.html">Periastra Labs</a></li><li><a href="../studio.html">Studio</a></li><li><a href="../workbench.html" aria-current="page">Workbench</a></li><li><a href="../about.html">About</a></li><li class="cmd-trigger-item nav-util-start"><button class="cmd-trigger" type="button" data-open-cmdk aria-label="Search site, papers, and solvers (Command K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><kbd>⌘K</kbd></button></li><li class="theme-item"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme"><svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg><svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button></li><li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="../contact.html">Contact</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <section class="hm-wrap" data-hartmann-tool>
+      <div class="wrap">
+        <p class="hm-kicker"><a href="../workbench.html" style="color:var(--px-accent);text-decoration:none">← Offline Workbench</a> · MHD · Hartmann flow</p>
+        <h1 style="margin:0 0 .55rem">1D Hartmann MHD liquid-metal duct flow</h1>
+        <p class="lede" style="max-width:76ch">1D FVM solver for fully developed laminar Hartmann flow in a rectangular duct. Computes velocity <code>u(y)</code> and induced magnetic field <code>b(y)</code> profiles for arbitrary Hartmann number <code>Ha</code> and wall conductance ratio <code>c_w</code>.</p>
+
+        <div class="hm-grid">
+          <div class="hm-card">
+            <div class="hm-fields">
+              <label>Hartmann number (Ha): <input type="number" id="hm-ha" value="5.0" step="0.1" min="0"></label>
+              <label>Wall conductance (c_w): <input type="number" id="hm-cw" value="0.01" step="0.001" min="0"></label>
+            </div>
+          </div>
+          <div class="hm-card">
+            <div class="hm-cv-wrap"><canvas id="hm-cv" aria-label="Hartmann flow velocity and magnetic field profiles"></canvas></div>
+            <div id="hm-out" style="font-family:var(--font-mono);font-size:.75rem;color:var(--ink-2)"></div>
+          </div>
+        </div>
+
+        <div class="hm-card" style="margin-top:1.2rem">
+          <h3 style="margin-top:0">Assumptions and limits</h3>
+          <p style="font-size:.85rem;line-height:1.6;color:var(--ink-2)">Computes steady 1D fully developed laminar Hartmann flow in a rectangular duct with uniform transverse magnetic field B_0 and finite wall conductance ratio c_w. Uses a finite-volume discretization of the coupled velocity u(y) and induced magnetic field b(y) equations. Neglects 3D end effects, fluid inertia, and temperature-dependent property variations. Validated against the closed-form Hartmann velocity profile and the Poiseuille limit as Ha -> 0.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap" style="padding:0 0 2.5rem" aria-labelledby="assumptions-h"><div style="border-top:1px solid var(--px-line);padding-top:1.25rem;max-width:74ch"><h2 id="assumptions-h" style="font-size:1rem;margin:0 0 .45rem;color:var(--px-ink)">Assumptions and limits</h2><p style="font-size:.88rem;line-height:1.62;color:var(--ink-2);margin:0">Computes steady 1D fully developed laminar Hartmann flow in a rectangular duct with uniform transverse magnetic field B_0 and finite wall conductance ratio c_w. Uses a finite-volume discretization of the coupled velocity u(y) and induced magnetic field b(y) equations. Neglects 3D end effects, fluid inertia, and temperature-dependent property variations. Validated against the closed-form Hartmann velocity profile and the Poiseuille limit as Ha -&gt; 0.</p></div></section>
+  </main>
+  <footer class="site-footer" id="contact">
+    <div class="wrap top">
+      <div class="footer-lead">
+        <h2>Swapnil Kumar Singh</h2>
+        <a class="email" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
+      </div>
+      <div><h3>Navigation</h3><ul><li><a href="../research.html">All Research & Publications</a></li><li><a href="../lab.html">Periastra Labs</a></li><li><a href="../essays.html">Technical Essays</a></li><li><a href="../about.html">About</a></li><li><a href="../research-notes.html">Daily Research Notes</a></li><li><a href="../contact.html">Contact & Advisory</a></li><li><a href="../private.html">PI & Client Dossier</a></li><li><a href="../os.html">Operations OS (Private)</a></li></ul></div>
+      <div><h3>Periastra Labs</h3><ul><li><a href="../studio.html">Periastra Studio (Live 3D IDE)</a></li><li><a href="../workbench.html">Offline Workbench (41 tools)</a></li><li><a href="../diligence.html">Technical Verification Dossier</a></li><li><a href="../coolops.html">Periastra CoolOps AI-DC</a></li><li><a href="../lawbench.html">Periastra Guard &amp; LawBench</a></li><li><a href="../quantum-cfd-ml.html">Cryo-TPMS CFD × PC-UFNO</a></li><li><a href="../fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a></li><li><a href="../quantum-worlds.html">Quantum Worlds (QM → QG)</a></li></ul></div>
+      <div><h3>Profiles</h3><ul><li><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></li><li><a href="https://arxiv.org/search/?searchtype=author&amp;query=Singh%2C+Swapnil+Kumar">arXiv</a></li><li><a href="https://orcid.org/0000-0003-1317-4563">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">Google Scholar</a></li><li><a href="https://github.com/swapnilsingh018">GitHub</a></li><li><a href="https://www.linkedin.com/in/swapnilsingh018">LinkedIn</a></li></ul></div>
+    </div>
+    <div class="wrap bottom">
+      <span>© 2026 Swapnil Kumar Singh · Florence, Italy</span>
+      <span class="footer-small"><a href="../privacy.html">Privacy</a><a class="os-lock-pill" href="../os.html">Private OS</a></span>
+    </div>
+  </footer>
+</body>
+</html>
