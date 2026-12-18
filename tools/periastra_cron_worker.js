@@ -298,7 +298,7 @@ async function writeOpsJson(env, repoPath, dataObj, sha, commitMessage, prevRawT
       const out = await resp.json().catch(() => ({}));
       return { ok: true, sha: (out.content && out.content.sha) || curSha };
     }
-    if (resp.status === 409 && attempt < 3) {
+    if ((resp.status === 409 || resp.status === 422) && attempt < 3) {
       const fresh = await readOpsJson(env, repoPath, dataObj);
       if (fresh.rawText === nextText) return { ok: true, sha: fresh.sha, unchanged: true };
       curSha = fresh.sha;
@@ -339,7 +339,22 @@ async function sendTelegramMessage(token, chatId, htmlText, replyMarkup = null) 
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload)
       });
-      lastOk = resp.ok;
+      if (resp.ok) {
+        lastOk = true;
+      } else {
+        const plainPayload = {
+          chat_id: chatId,
+          text: chunks[i].replace(/<[^>]+>/g, ''),
+          disable_web_page_preview: true
+        };
+        if (replyMarkup && i === chunks.length - 1) plainPayload.reply_markup = replyMarkup;
+        const resp2 = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(plainPayload)
+        });
+        lastOk = resp2.ok;
+      }
     } catch (err) {
       return { ok: false, error: redactSecretText(err) };
     }

@@ -51,6 +51,7 @@ def run_cloud_cycle(
     allow_network: bool = True,
     notify: bool = True,
     agents: list[str] | None = None,
+    dedup: bool = False,
 ) -> dict[str, Any]:
     t_start = time.perf_counter()
     periastra_os.bootstrap_skilltree(ops_dir, force=False)
@@ -91,14 +92,20 @@ def run_cloud_cycle(
     # 4. Deliver polished CEO Morning Desk ONLY on morning Wave 1 (never spam at night, never hijack Ephemeris/Aurum bots)
     delivery: dict[str, Any] = {"ok": False, "delivered_channels": [], "results": {}, "pillar_alerts": {}}
     should_notify_wave = str(wave).lower() in ("1", "all")
+    slot_k = f"atlas:ceo_desk:{ceo_desk['date']}"
     if notify and allow_network and should_notify_wave:
-        delivery = periastra_notify.deliver_cloud_dispatch(
-            ops_dir=ops_dir,
-            subject=f"CEO Morning Desk ({ceo_desk['date']}) · Cash ${ceo_desk['cash_scoreboard']['confirmed_cash_usd']:,.0f} · {len(ceo_desk['ready_packages'])} Ready Moves",
-            dispatch_md=ceo_desk["markdown"],
-            cloud_brief_md="",
-        )
-        delivery["pillar_alerts"] = {}
+        if dedup and periastra_notify.was_slot_delivered(ops_dir, slot_k):
+            delivery = {"ok": True, "delivered_channels": [], "skipped": "already_delivered", "slot": slot_k, "pillar_alerts": {}}
+        else:
+            delivery = periastra_notify.deliver_cloud_dispatch(
+                ops_dir=ops_dir,
+                subject=f"CEO Morning Desk ({ceo_desk['date']}) · Cash ${ceo_desk['cash_scoreboard']['confirmed_cash_usd']:,.0f} · {len(ceo_desk['ready_packages'])} Ready Moves",
+                dispatch_md=ceo_desk["markdown"],
+                cloud_brief_md="",
+            )
+            delivery["pillar_alerts"] = {}
+            if delivery.get("ok"):
+                periastra_notify.mark_slot_delivered(ops_dir, slot_k)
     elif notify and allow_network:
         delivery = {"ok": True, "delivered_channels": [], "skipped": f"silent_background_wave_{wave}", "pillar_alerts": {}}
 
@@ -189,6 +196,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--agents", default="", help="Optional comma-separated subset of the 6 agent IDs.")
     parser.add_argument("--offline", action="store_true", help="Run deterministic offline check (for CI tests).")
     parser.add_argument("--no-notify", action="store_true", help="Skip external Telegram/Resend/Webhook notifications.")
+    parser.add_argument("--dedup", action="store_true", help="Skip morning Atlas delivery if already sent today.")
     args = parser.parse_args(argv)
 
     agent_list = [a.strip() for a in args.agents.split(",") if a.strip()] or None
@@ -199,6 +207,7 @@ def main(argv: list[str] | None = None) -> int:
         allow_network=not args.offline,
         notify=not args.no_notify,
         agents=agent_list,
+        dedup=args.dedup,
     )
     print(json.dumps(res, indent=2, ensure_ascii=False))
     return 0

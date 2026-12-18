@@ -447,10 +447,21 @@ FRONTIER_DOMAINS: list[dict[str, Any]] = [
 ]
 
 
-def _now_cet() -> dt.datetime:
-    utc_now = dt.datetime.now(dt.timezone.utc)
-    offset_h = 2 if 4 <= utc_now.month <= 10 else 1
-    return utc_now + dt.timedelta(hours=offset_h)
+def _now_cet(utc_ref: dt.datetime | None = None) -> dt.datetime:
+    """Exact Europe/Rome wall-clock time matching Cloudflare Worker cetNow() and os.html."""
+    utc_now = (utc_ref or dt.datetime.now(dt.timezone.utc)).astimezone(dt.timezone.utc)
+    try:
+        from zoneinfo import ZoneInfo
+
+        return utc_now.astimezone(ZoneInfo("Europe/Rome"))
+    except Exception:
+        y = utc_now.year
+        mar31 = dt.datetime(y, 3, 31, 1, 0, tzinfo=dt.timezone.utc)
+        dst_start = mar31 - dt.timedelta(days=(mar31.weekday() + 1) % 7)
+        oct31 = dt.datetime(y, 10, 31, 1, 0, tzinfo=dt.timezone.utc)
+        dst_end = oct31 - dt.timedelta(days=(oct31.weekday() + 1) % 7)
+        offset_h = 2 if dst_start <= utc_now < dst_end else 1
+        return utc_now.astimezone(dt.timezone(dt.timedelta(hours=offset_h)))
 
 
 def _http_get(url: str, timeout: int = 12) -> str:
