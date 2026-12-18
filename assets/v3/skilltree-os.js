@@ -1885,10 +1885,13 @@
       let selectedVanguardDomain = '';
       let selectedDeskTab = 'outputs';
       let lastRenderedDayIso = '';
-      let cloudSyncFetched = false;
+      let cloudSyncLastFetchedAt = 0;
       let cloudSyncTimer = null;
       let cloudSyncStatus = '';
       let midnightWatcherId = null;
+      let liveSyncPollId = null;
+      let liveSyncHooksBound = false;
+      const CLOUD_FRESH_TTL_MS = 8000;
 
       const DEFAULT_WORKER_URL = 'https://periastra-exact-cron.periastra-swapnil.workers.dev';
       const cloudPillarFetched = {};
@@ -1974,10 +1977,12 @@
         }
       }
 
-      async function pullCloudPillar(pKey, hasLocalFn, onRemote, flushLocalFn = null) {
+      async function pullCloudPillar(pKey, hasLocalFn, onRemote, flushLocalFn = null, force = false) {
         const cfg = getCloudSyncCfg();
-        if (!cfg || liveApi || cloudPillarFetched[pKey]) return;
-        cloudPillarFetched[pKey] = true;
+        if (!cfg || liveApi) return;
+        const lastAt = Number(cloudPillarFetched[pKey] || 0);
+        if (!force && lastAt && (Date.now() - lastAt) < CLOUD_FRESH_TTL_MS) return;
+        cloudPillarFetched[pKey] = Date.now();
         if (isPillarDirty(pKey)) {
           if (typeof flushLocalFn === 'function') flushLocalFn();
           return;
@@ -2071,10 +2076,10 @@
             const sumData = await testRes.json().catch(() => null);
             if (sumData && sumData.ok) cloudSummaryState = sumData;
             saveLocalStore('periastra_cloud_sync_v1', { url: cleanUrl, token: cleanTok });
-            cloudSyncFetched = false;
+            cloudSyncLastFetchedAt = 0;
             cloudSummaryFetched = true;
             Object.keys(cloudPillarFetched).forEach(k => delete cloudPillarFetched[k]);
-            await pullCloudEphemeris('periastra_scientist_planner_v7');
+            await pullCloudEphemeris('periastra_scientist_planner_v7', true);
             // Safely union-merge any unlinked local Aurum finance entries/overrides with cloud (zero overwrite!)
             const localFin = loadLocalStore('periastra_finance_live_ledger_v1', { entries: [], base_overrides: {} });
             const hasLocalFin = localFin && ((Array.isArray(localFin.entries) && localFin.entries.length) || (localFin.base_overrides && Object.keys(localFin.base_overrides).length));
@@ -2119,9 +2124,11 @@
         );
       }
 
-      async function pullCloudEphemeris(planKey) {
+      async function pullCloudEphemeris(planKey, force = false) {
         const cfg = getCloudSyncCfg();
         if (!cfg || liveApi) return;
+        if (!force && cloudSyncLastFetchedAt && (Date.now() - cloudSyncLastFetchedAt) < CLOUD_FRESH_TTL_MS) return;
+        cloudSyncLastFetchedAt = Date.now();
         if (isPillarDirty('ephemeris')) {
           const localPending = loadLocalStore(planKey, null);
           if (localPending) pushCloudEphemeris(localPending);
@@ -2250,9 +2257,8 @@
           }, 60000);
         }
         const cloudCfg = getCloudSyncCfg();
-        if (cloudCfg && !liveApi && !cloudSyncFetched) {
-          cloudSyncFetched = true;
-          pullCloudEphemeris(planKey);
+        if (cloudCfg && !liveApi) {
+          pullCloudEphemeris(planKey, false);
         }
         const hrNow = rome.hour;
         const greeting = hrNow < 12 ? 'Good morning' : (hrNow < 18 ? 'Good afternoon' : 'Good evening');
@@ -6235,9 +6241,36 @@
       renderOpsTelemetry();
       renderArchitecture();
       renderWorkflowList();
+      const syncActiveAcrossDevices = (force = false) => {
+        if (liveApi || !getCloudSyncCfg()) return;
+        pullCloudEphemeris('periastra_scientist_planner_v7', force);
+        if (force) {
+          Object.keys(cloudPillarFetched).forEach(k => delete cloudPillarFetched[k]);
+        }
+        if (activeTab === 'scientist') renderScientistView();
+        else if (activeTab === 'finance') renderFinanceView();
+        else if (activeTab === 'webip') renderWebIpView();
+        else if (activeTab === 'pipeline') renderPipelineView();
+        else if (activeTab === 'marketing') renderMarketingView();
+        else if (activeTab === 'brief') renderBriefView();
+        else if (activeTab === 'map') renderOpsTelemetry();
+      };
+      // Live cross-device refresh when switching back to this tab/device (phone, iPad, Mac, Windows) or every 45s
+      if (!liveApi && !liveSyncHooksBound) {
+        liveSyncHooksBound = true;
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible') syncActiveAcrossDevices(false);
+        });
+        window.addEventListener('focus', () => {
+          syncActiveAcrossDevices(false);
+        });
+        liveSyncPollId = setInterval(() => {
+          if (document.visibilityState === 'visible') syncActiveAcrossDevices(false);
+        }, 45000);
+      }
       if (!liveApi && getCloudSyncCfg()) {
-        // Auto-sync Ephemeris & Aurum immediately on unlock so all 7 pillars stay live across devices
-        pullCloudEphemeris('periastra_scientist_planner_v7');
+        // Auto-sync Ephemeris & Aurum immediately on unlock so all 7 pillars stay live across any device (mobile, iPad, laptop)
+        pullCloudEphemeris('periastra_scientist_planner_v7', true);
         const initFin = loadLocalStore('periastra_finance_live_ledger_v1', { entries: [], base_overrides: {} });
         const initFc = loadLocalStore('periastra_treasury_forecast_v1', { weekly_target_usd: 0 });
         pullCloudPillar(
@@ -6262,7 +6295,8 @@
               pushCloudPillar('finance', { ...initFin, forecast_cfg: initFc }, false);
             }
           },
-          () => pushCloudPillar('finance', { ...initFin, forecast_cfg: initFc }, true)
+          () => pushCloudPillar('finance', { ...initFin, forecast_cfg: initFc }, true),
+          true
         );
       }
       if (activeTab === 'scientist') renderScientistView();
