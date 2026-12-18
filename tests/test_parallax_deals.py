@@ -58,6 +58,16 @@ class TestParallaxDeals(unittest.TestCase):
             self.assertIn("Thermal CHT Surrogate Contract", rep["html"])
             self.assertIn("man:adv:0", json.dumps(rep["reply_markup"]))
 
+            # Verify delivery_ledger idempotency guard skips duplicate scheduled runs
+            import tools.periastra_notify as pn
+            slot_k = "parallax:digest:2026-12-21"
+            self.assertFalse(pn.was_slot_delivered(ops, slot_k))
+            pn.mark_slot_delivered(ops, slot_k)
+            self.assertTrue(pn.was_slot_delivered(ops, slot_k))
+            dup = parallax_bot.deliver_parallax_brief(ops, allow_network=True, ref_date=dt.date(2026, 12, 21), dedup=True)
+            self.assertTrue(dup["ok"])
+            self.assertEqual(dup.get("skipped"), "already_delivered")
+
 
 if __name__ == "__main__":
     unittest.main()

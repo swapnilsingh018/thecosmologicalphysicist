@@ -1292,6 +1292,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--setup-menu", action="store_true", help="Register native Telegram `/` command menu.")
     parser.add_argument("--import-template", type=pathlib.Path, default=None, help="Bulk-import JSON schedule template.")
     parser.add_argument("--offline", action="store_true", help="Compile briefs without sending Telegram messages.")
+    parser.add_argument("--dedup", action="store_true", help="Skip sending if this schedule slot was already delivered (fallback guard).")
     args = parser.parse_args(argv)
 
     out: dict[str, Any] = {"ok": True, "mode": args.mode}
@@ -1310,21 +1311,35 @@ def main(argv: list[str] | None = None) -> int:
     if args.mode in ("morning", "both"):
         brief = compile_morning_executive_brief(args.ops_dir)
         out["morning_brief"] = {k: brief[k] for k in ("date", "subject", "one_line_pulse", "run_of_show_count", "conflicts", "md_path")}
+        slot_k = f"ephemeris:morning:{brief['date']}"
         if not args.offline:
-            out["morning_delivery"] = periastra_notify.send_pillar_telegram(
-                args.ops_dir,
-                "scientist",
-                brief["subject"],
-                brief["markdown"],
-                reply_markup=EPHEMERIS_QUICK_LOG_KEYBOARD,
-            )
+            if args.dedup and periastra_notify.was_slot_delivered(args.ops_dir, slot_k):
+                out["morning_delivery"] = {"ok": True, "skipped": "already_delivered", "slot": slot_k}
+            else:
+                res = periastra_notify.send_pillar_telegram(
+                    args.ops_dir,
+                    "scientist",
+                    brief["subject"],
+                    brief["markdown"],
+                    reply_markup=EPHEMERIS_QUICK_LOG_KEYBOARD,
+                )
+                out["morning_delivery"] = res
+                if res.get("ok"):
+                    periastra_notify.mark_slot_delivered(args.ops_dir, slot_k)
     if args.mode in ("weekly", "both"):
         rep = compile_weekly_executive_report(args.ops_dir)
         out["weekly_report"] = {k: rep[k] for k in ("week_start", "week_end", "subject", "md_path")}
+        slot_k = f"ephemeris:weekly:{rep['week_start']}"
         if not args.offline:
-            out["weekly_delivery"] = periastra_notify.send_pillar_telegram(
-                args.ops_dir, "scientist", rep["subject"], rep["markdown"]
-            )
+            if args.dedup and periastra_notify.was_slot_delivered(args.ops_dir, slot_k):
+                out["weekly_delivery"] = {"ok": True, "skipped": "already_delivered", "slot": slot_k}
+            else:
+                res = periastra_notify.send_pillar_telegram(
+                    args.ops_dir, "scientist", rep["subject"], rep["markdown"]
+                )
+                out["weekly_delivery"] = res
+                if res.get("ok"):
+                    periastra_notify.mark_slot_delivered(args.ops_dir, slot_k)
     if args.mode in ("vanguard", "both"):
         import periastra_vanguard
 
@@ -1336,10 +1351,17 @@ def main(argv: list[str] | None = None) -> int:
             "provider": vrep["provider"],
             "md_path": vrep["md_path"],
         }
+        slot_k = f"ephemeris:vanguard:{vrep['as_of']}"
         if not args.offline:
-            out["vanguard_delivery"] = periastra_notify.send_pillar_telegram(
-                args.ops_dir, "scientist", vrep["subject"], vrep["markdown"]
-            )
+            if args.dedup and periastra_notify.was_slot_delivered(args.ops_dir, slot_k):
+                out["vanguard_delivery"] = {"ok": True, "skipped": "already_delivered", "slot": slot_k}
+            else:
+                res = periastra_notify.send_pillar_telegram(
+                    args.ops_dir, "scientist", vrep["subject"], vrep["markdown"]
+                )
+                out["vanguard_delivery"] = res
+                if res.get("ok"):
+                    periastra_notify.mark_slot_delivered(args.ops_dir, slot_k)
     print(json.dumps(out, indent=2, ensure_ascii=False))
     return 0
 

@@ -270,6 +270,42 @@ def save_scientist_planner(ops_dir: pathlib.Path, data: dict[str, Any]) -> dict[
     return out
 
 
+def _delivery_ledger_path(ops_dir: pathlib.Path) -> pathlib.Path:
+    return ops_dir / "pillar_state" / "delivery_ledger.json"
+
+
+def was_slot_delivered(ops_dir: pathlib.Path, slot_key: str) -> bool:
+    """Return True if a scheduled dispatch slot was already delivered (prevents Cloudflare+GitHub duplicates)."""
+    p = _delivery_ledger_path(ops_dir)
+    if not p.exists():
+        return False
+    try:
+        raw = json.loads(p.read_text(encoding="utf-8"))
+        slots = raw.get("slots") if isinstance(raw, dict) else {}
+        return isinstance(slots, dict) and slot_key in slots
+    except Exception:
+        return False
+
+
+def mark_slot_delivered(ops_dir: pathlib.Path, slot_key: str) -> None:
+    """Record a delivered schedule slot in ops/pillar_state/delivery_ledger.json (keeps last 120 slots)."""
+    p = _delivery_ledger_path(ops_dir)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    slots: dict[str, str] = {}
+    if p.exists():
+        try:
+            raw = json.loads(p.read_text(encoding="utf-8"))
+            if isinstance(raw, dict) and isinstance(raw.get("slots"), dict):
+                slots = dict(raw["slots"])
+        except Exception:
+            slots = {}
+    slots[slot_key] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    if len(slots) > 120:
+        for old_k in sorted(slots, key=lambda k: slots[k])[:-120]:
+            slots.pop(old_k, None)
+    p.write_text(json.dumps({"slots": slots}, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+
+
 def get_pillar_bot_matrix(ops_dir: pathlib.Path) -> list[dict[str, Any]]:
     """Return routing status for all 7 pillar Telegram bots (never exposes secrets)."""
     master_ok = bool(_env_or_secret(ops_dir, "TELEGRAM_BOT_TOKEN"))

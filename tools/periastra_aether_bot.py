@@ -133,6 +133,7 @@ def deliver_aether_brief(
     ops_dir: pathlib.Path,
     allow_network: bool = True,
     ref_date: dt.date | None = None,
+    dedup: bool = False,
 ) -> dict[str, Any]:
     report = compile_weekly_lab_digest(ops_dir, ref_date=ref_date)
     st_dir = ops_dir / "pillar_state"
@@ -149,12 +150,17 @@ def deliver_aether_brief(
     chat_id = periastra_notify._env_or_secret(ops_dir, "TELEGRAM_CHAT_ID")
     bot_mode = "dedicated_bot" if dedicated_tok else ("master_relay" if relay_tok else "unconfigured")
 
+    slot_k = f"aether:weekly:{report['metrics']['week_key']}"
+    if dedup and periastra_notify.was_slot_delivered(ops_dir, slot_k):
+        return {"ok": True, "delivered": False, "skipped": "already_delivered", "slot": slot_k, "bot_mode": bot_mode, "metrics": report["metrics"]}
+
     if not allow_network or not tok or not chat_id:
         return {"ok": True, "delivered": False, "bot_mode": bot_mode, "metrics": report["metrics"]}
 
     send_url = f"https://api.telegram.org/bot{tok}/sendMessage"
     try:
         sb._send_html_safely(send_url, chat_id, report["html"], reply_markup=report["reply_markup"])
+        periastra_notify.mark_slot_delivered(ops_dir, slot_k)
         return {"ok": True, "delivered": True, "bot_mode": bot_mode, "metrics": report["metrics"]}
     except Exception as exc:
         return {
@@ -169,8 +175,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Periastra Pillar 02 — Aether Weekly Laboratory & IP Digest Bot")
     ap.add_argument("--ops-dir", default="ops")
     ap.add_argument("--no-network", action="store_true")
+    ap.add_argument("--dedup", action="store_true")
     args = ap.parse_args(argv)
-    res = deliver_aether_brief(pathlib.Path(args.ops_dir), allow_network=not args.no_network)
+    res = deliver_aether_brief(pathlib.Path(args.ops_dir), allow_network=not args.no_network, dedup=args.dedup)
     print(json.dumps(res, indent=2))
     return 0 if res.get("ok") else 1
 

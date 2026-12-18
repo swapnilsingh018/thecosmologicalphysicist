@@ -3218,21 +3218,27 @@
         if (cCopy && cBody) {
           cCopy.onclick = async () => { try { await navigator.clipboard.writeText(cBody.value); cCopy.textContent = 'Copied ✓'; } catch {} };
         }
-        const syncCommCloud = () => pushCloudPillar('communications', { dispatches: customDispatches, manuscripts });
-        pullCloudPillar('communications', () => customDispatches.length > 0, (remote, hasLocal) => {
-          let changed = false;
-          if (Array.isArray(remote.dispatches) && remote.dispatches.length) {
-            saveLocalStore(customKey, remote.dispatches);
-            changed = true;
-          } else if (hasLocal && (!remote.dispatches || !remote.dispatches.length)) {
-            syncCommCloud();
-          }
-          if (Array.isArray(remote.manuscripts) && remote.manuscripts.length) {
-            saveLocalStore(msKey, remote.manuscripts);
-            changed = true;
-          }
-          if (changed && activeTab === 'marketing') renderMarketingView();
-        });
+        const syncCommCloud = (immediate = true) => pushCloudPillar('communications', { dispatches: customDispatches, manuscripts }, immediate);
+        pullCloudPillar(
+          'communications',
+          () => customDispatches.length > 0 || manuscripts.length > 0,
+          (remote, hasLocal) => {
+            let changed = false;
+            if (Array.isArray(remote.dispatches) && remote.dispatches.length && JSON.stringify(remote.dispatches) !== JSON.stringify(customDispatches)) {
+              saveLocalStore(customKey, remote.dispatches);
+              changed = true;
+            }
+            if (Array.isArray(remote.manuscripts) && remote.manuscripts.length && JSON.stringify(remote.manuscripts) !== JSON.stringify(manuscripts)) {
+              saveLocalStore(msKey, remote.manuscripts);
+              changed = true;
+            }
+            if (!changed && hasLocal && !Array.isArray(remote.dispatches) && !Array.isArray(remote.manuscripts)) {
+              syncCommCloud(false);
+            }
+            if (changed && activeTab === 'marketing') renderMarketingView();
+          },
+          () => syncCommCloud(true)
+        );
 
         const cForm = host.querySelector('[data-comm-form]');
         if (cForm) {
@@ -3419,14 +3425,21 @@
         `;
 
         pullCloudSummary(() => { if (activeTab === 'map') renderOpsTelemetry(); });
-        pullCloudPillar('operations', () => opsItems.length > 0, (remote, hasLocal) => {
-          if (Array.isArray(remote.items) && remote.items.length) {
-            saveLocalStore(opsKey, remote.items);
-            if (activeTab === 'map') renderOpsTelemetry();
-          } else if (hasLocal) {
-            pushCloudPillar('operations', { items: opsItems });
-          }
-        });
+        pullCloudPillar(
+          'operations',
+          () => opsItems.length > 0,
+          (remote, hasLocal) => {
+            if (Array.isArray(remote.items) && remote.items.length) {
+              if (JSON.stringify(remote.items) !== JSON.stringify(opsItems)) {
+                saveLocalStore(opsKey, remote.items);
+                if (activeTab === 'map') renderOpsTelemetry();
+              }
+            } else if (hasLocal && !Array.isArray(remote.items)) {
+              pushCloudPillar('operations', { items: opsItems }, false);
+            }
+          },
+          () => pushCloudPillar('operations', { items: opsItems }, true)
+        );
 
         host.querySelectorAll('[data-atlas-run]').forEach(btn => {
           btn.onclick = () => triggerCloudWorkflow(btn.dataset.atlasRun, btn);
@@ -3436,7 +3449,7 @@
             const it = opsItems[Number(btn.dataset.opsTog)];
             it.done = !it.done;
             saveLocalStore(opsKey, opsItems);
-            pushCloudPillar('operations', { items: opsItems });
+            pushCloudPillar('operations', { items: opsItems }, true);
             renderOpsTelemetry();
           };
         });
@@ -3444,7 +3457,7 @@
           btn.onclick = () => {
             opsItems.splice(Number(btn.dataset.opsDel), 1);
             saveLocalStore(opsKey, opsItems);
-            pushCloudPillar('operations', { items: opsItems });
+            pushCloudPillar('operations', { items: opsItems }, true);
             renderOpsTelemetry();
           };
         });
@@ -3455,7 +3468,7 @@
             const fd = new FormData(opsForm);
             opsItems.unshift({ id: 'ops-' + Date.now(), date: localDateIso(0), text: String(fd.get('text') || '').trim(), done: false });
             saveLocalStore(opsKey, opsItems);
-            pushCloudPillar('operations', { items: opsItems });
+            pushCloudPillar('operations', { items: opsItems }, true);
             renderOpsTelemetry();
           };
         }
@@ -3565,15 +3578,22 @@
           const clKey = 'periastra_client_milestones_v1';
           const clStages = ['Scoped', 'In Progress', 'Delivered', 'Invoiced'];
           const clMilestones = loadLocalStore(clKey, []);
-          const syncClientCloud = () => pushCloudPillar('client_desk', { milestones: clMilestones });
-          pullCloudPillar('client_desk', () => clMilestones.length > 0, (remote, hasLocal) => {
-            if (Array.isArray(remote.milestones) && remote.milestones.length) {
-              saveLocalStore(clKey, remote.milestones);
-              if (activeTab === 'brief') renderBriefView();
-            } else if (hasLocal) {
-              syncClientCloud();
-            }
-          });
+          const syncClientCloud = (immediate = true) => pushCloudPillar('client_desk', { milestones: clMilestones }, immediate);
+          pullCloudPillar(
+            'client_desk',
+            () => clMilestones.length > 0,
+            (remote, hasLocal) => {
+              if (Array.isArray(remote.milestones) && remote.milestones.length) {
+                if (JSON.stringify(remote.milestones) !== JSON.stringify(clMilestones)) {
+                  saveLocalStore(clKey, remote.milestones);
+                  if (activeTab === 'brief') renderBriefView();
+                }
+              } else if (hasLocal && !Array.isArray(remote.milestones)) {
+                syncClientCloud(false);
+              }
+            },
+            () => syncClientCloud(true)
+          );
           const clDeskHtml = `
             <section class="st-panel" style="margin-top:12px">
               <div class="st-panel-head">
@@ -5885,19 +5905,32 @@
       renderWorkflowList();
       if (!liveApi && getCloudSyncCfg()) {
         // Auto-sync Ephemeris & Aurum immediately on unlock so all 7 pillars stay live across devices
-        pullCloudEphemeris('periastra_scientist_planner_v2');
+        pullCloudEphemeris('periastra_scientist_planner_v7');
         const initFin = loadLocalStore('periastra_finance_live_ledger_v1', { entries: [], base_overrides: {} });
-        pullCloudPillar('finance', () => (Array.isArray(initFin.entries) && initFin.entries.length > 0) || (initFin.base_overrides && Object.keys(initFin.base_overrides).length > 0), (remote, hasLocal) => {
-          const rEntries = Array.isArray(remote.entries) ? remote.entries : [];
-          const rOvs = (remote.base_overrides && typeof remote.base_overrides === 'object') ? remote.base_overrides : {};
-          if (rEntries.length || Object.keys(rOvs).length) {
-            saveLocalStore('periastra_finance_live_ledger_v1', { entries: rEntries, base_overrides: rOvs });
-            if (activeTab === 'finance') renderFinanceView();
-          } else if (hasLocal) {
-            const initFc = loadLocalStore('periastra_treasury_forecast_v1', { weekly_target_usd: 0 });
-            pushCloudPillar('finance', { ...initFin, forecast_cfg: initFc }, false);
-          }
-        });
+        const initFc = loadLocalStore('periastra_treasury_forecast_v1', { weekly_target_usd: 0 });
+        pullCloudPillar(
+          'finance',
+          () => (Array.isArray(initFin.entries) && initFin.entries.length > 0) || (initFin.base_overrides && Object.keys(initFin.base_overrides).length > 0),
+          (remote, hasLocal) => {
+            const rEntries = Array.isArray(remote.entries) ? remote.entries : [];
+            const rOvs = (remote.base_overrides && typeof remote.base_overrides === 'object') ? remote.base_overrides : {};
+            const nextLedger = { entries: rEntries, base_overrides: rOvs };
+            if (rEntries.length || Object.keys(rOvs).length) {
+              const prevJson = JSON.stringify({ entries: initFin.entries || [], base_overrides: initFin.base_overrides || {} });
+              const nextJson = JSON.stringify(nextLedger);
+              const nextFc = remote.forecast_cfg && typeof remote.forecast_cfg === 'object' ? { ...initFc, ...remote.forecast_cfg } : initFc;
+              const fcChanged = JSON.stringify(initFc) !== JSON.stringify(nextFc);
+              if (prevJson !== nextJson || fcChanged) {
+                saveLocalStore('periastra_finance_live_ledger_v1', nextLedger);
+                if (fcChanged) saveLocalStore('periastra_treasury_forecast_v1', nextFc);
+                if (activeTab === 'finance') renderFinanceView();
+              }
+            } else if (hasLocal && !Array.isArray(remote.entries)) {
+              pushCloudPillar('finance', { ...initFin, forecast_cfg: initFc }, false);
+            }
+          },
+          () => pushCloudPillar('finance', { ...initFin, forecast_cfg: initFc }, true)
+        );
       }
       if (activeTab === 'scientist') renderScientistView();
       if (activeTab === 'webip') renderWebIpView();
