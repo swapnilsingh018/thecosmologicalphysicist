@@ -1738,11 +1738,12 @@ def build_privacy():
 
 
 def build_404():
+    pub_total = len(pubs["articles"]) + len(pubs["preprints"]) + len(pubs["in_review"]) + len(pubs["talks"])
     body = f"""
     <div class="wrap lost">
       <p class="code" aria-hidden="true">404</p>
       <h1>There is nothing at this address.</h1>
-      <p>This path may have moved or been archived. Jump directly to Periastra Labs production engines, technical advisory services, or press <kbd>⌘K</kbd> / <kbd>/</kbd> to search across all 46 pages and 33 publications.</p>
+      <p>This path may have moved or been archived. Jump directly to Periastra Labs production engines, technical advisory services, or press <kbd>⌘K</kbd> / <kbd>/</kbd> to search across all {workbench_tool_count()} solvers, {len(PROJECTS)} case studies, and {pub_total} publications.</p>
       <div class="actions">
         <a class="btn btn-primary" href="/services.html#architecture-matrix">Explore Services &amp; Matrix →</a>
         <button class="btn" type="button" data-open-cmdk>Search Site (⌘K / /)</button>

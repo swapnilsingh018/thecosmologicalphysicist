@@ -516,7 +516,7 @@ periastra-rlvr serve --host 127.0.0.1 --port 8090"""
             software=[{
                 "name": "Periastra RLVR",
                 "path": "rlvr.html",
-                "version": "0.1.0",
+                "version": "0.4.0",
                 "description": "Anti-reward-hacking Physics & Industrial RLVR verification engine with 9 parametrically infinite environments, 5-gate Physical IPT, AST/subprocess sandboxing, and SHA-256 receipts for TRL GRPO and Prime Intellect verifiers.",
                 "languages": ["Python"],
                 "sameAs": [gh_pkg, "https://pypi.org/project/periastra-rlvr/"],

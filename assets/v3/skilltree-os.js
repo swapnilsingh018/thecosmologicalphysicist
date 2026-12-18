@@ -267,7 +267,7 @@
       const workflows = STATE.workflows || [];
       const leads = STATE.leads || [];
       const activeConns = (STATE.connections || []).filter(c => c.status === 'connected').length;
-      const wbSolvers = Number(STATE.workbench_tool_count || (STATE.scoreboard && STATE.scoreboard.workbench_tools) || 42);
+      const wbSolvers = Number(STATE.workbench_tool_count || (STATE.scoreboard && STATE.scoreboard.workbench_tools) || 44);
 
       const PILLAR_META = {
         scientist: { code: '00 · CORE', title: 'Ephemeris', role: 'Chief of Staff', handle: '@swapnil_ephemeris_bot', avatar: 'assets/avatars/ephemeris.jpg', desc: 'Weekly timetable, 07:00 Run-of-Show, meetings & daily output pulse.', sched: 'Daily schedule & output' },

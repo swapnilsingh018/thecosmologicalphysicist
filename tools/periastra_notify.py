@@ -177,7 +177,7 @@ PILLAR_BOTS: list[dict[str, str]] = [
         "handle": "@swapnil_aether_bot",
         "avatar": "assets/avatars/aether.jpg",
         "env": "TELEGRAM_BOT_LABORATORY",
-        "purpose": f"Principal R&D Director — {(len(list((pathlib.Path(__file__).resolve().parents[1] / 'workbench').glob('*.html'))) + 4) if (pathlib.Path(__file__).resolve().parents[1] / 'workbench').exists() else 42} numerical solvers, daily R&D upgrades, arXiv briefs & IP.",
+        "purpose": f"Principal R&D Director — {(len(list((pathlib.Path(__file__).resolve().parents[1] / 'workbench').glob('*.html'))) + 4) if ((pathlib.Path(__file__).resolve().parents[1] / 'workbench').exists() and list((pathlib.Path(__file__).resolve().parents[1] / 'workbench').glob('*.html'))) else 44} numerical solvers, daily R&D upgrades, arXiv briefs & IP.",
     },
     {
         "id": "mandates",

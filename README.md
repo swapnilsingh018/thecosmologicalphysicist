@@ -1,6 +1,6 @@
 # Periastra Labs & `swapnilsingh.co.in`
 
-**Computational Physics, Multiphysics Simulation & Certified Scientific ML** — the public portfolio, **57 interactive browser physics workbenches**, reproducible C++17 / OpenFOAM / PyTorch thermal digital twin, and open-core verification engines by **Swapnil Kumar Singh** (University of Florence, CET).
+**Computational Physics, Multiphysics Simulation & Certified Scientific ML** — the public portfolio, **44 interactive browser physics workbenches**, reproducible C++17 / OpenFOAM / PyTorch thermal digital twin, and open-core verification engines by **Swapnil Kumar Singh** (University of Florence, CET).
 
 [![Check site](https://github.com/swapnilsingh018/thecosmologicalphysicist/actions/workflows/static.yml/badge.svg)](https://github.com/swapnilsingh018/thecosmologicalphysicist/actions/workflows/static.yml)
 [![Live Site](https://img.shields.io/badge/Live%20Site-swapnilsingh.co.in-d49b54.svg)](https://www.swapnilsingh.co.in/)
@@ -29,7 +29,7 @@
 
 ## Verification & Tests
 
-Run the full 162-test physics, workbench, and site verification suite locally:
+Run the full 210-test physics, workbench, and site verification suite locally:
 
 ```sh
 python3 -m unittest discover -s tests -v

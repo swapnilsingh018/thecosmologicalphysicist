@@ -39,7 +39,7 @@ def get_workbench_tool_count() -> int:
 
         return int(_site_common.workbench_tool_count())
     except Exception:
-        return 42
+        return 44
 
 
 _WB_TOOL_COUNT = get_workbench_tool_count()

@@ -80,7 +80,7 @@ def compute_aether_metrics(ops_dir: pathlib.Path, ref_date: dt.date | None = Non
     done_sprints = stage_counts.get("Verified", 0) + stage_counts.get("Shipped", 0)
     completion_pct = round((done_sprints / total_sprints) * 100.0, 1) if total_sprints > 0 else 0.0
     wb_dir = TOOLS_DIR.parent / "workbench"
-    wb_count = (len(list(wb_dir.glob("*.html"))) + 4) if wb_dir.exists() else 42
+    wb_count = (len(list(wb_dir.glob("*.html"))) + 4) if (wb_dir.exists() and list(wb_dir.glob("*.html"))) else 44
 
     return {
         "date": today_iso,
