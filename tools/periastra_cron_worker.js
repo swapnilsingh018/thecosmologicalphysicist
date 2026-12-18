@@ -684,17 +684,24 @@ function computeFinanceSummary(ledger, todayIso) {
 
   const sumIn = fn => entries.filter(e => e.kind !== 'expense' && fn(e)).reduce((a, e) => a + Number(e.amount_usd || 0), 0);
   const sumOut = fn => entries.filter(e => e.kind === 'expense' && fn(e)).reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+  const ovs = (ledger.base_overrides && typeof ledger.base_overrides === 'object') ? Object.values(ledger.base_overrides) : [];
+  const sumOvDelta = fn => ovs.reduce((acc, ov) => {
+    if (!ov || !fn(ov)) return acc;
+    const orig = Number(ov.orig_amount_usd || 0);
+    const next = ov.deleted ? 0 : Number(ov.amount_usd ?? orig);
+    return acc + (next - orig);
+  }, 0);
 
-  const todayIn = sumIn(e => e.date === todayIso);
+  const todayIn = sumIn(e => e.date === todayIso) + sumOvDelta(o => o.date === todayIso);
   const todayOut = sumOut(e => e.date === todayIso);
-  const weekIn = sumIn(e => String(e.date || '') >= weekStart);
+  const weekIn = sumIn(e => String(e.date || '') >= weekStart) + sumOvDelta(o => String(o.date || '') >= weekStart);
   const weekOut = sumOut(e => String(e.date || '') >= weekStart);
-  const rolling7dIn = sumIn(e => String(e.date || '') >= sevenAgo);
-  const monthIn = sumIn(e => String(e.date || '').startsWith(monthPrefix));
+  const rolling7dIn = sumIn(e => String(e.date || '') >= sevenAgo) + sumOvDelta(o => String(o.date || '') >= sevenAgo);
+  const monthIn = sumIn(e => String(e.date || '').startsWith(monthPrefix)) + sumOvDelta(o => String(o.date || '').startsWith(monthPrefix));
   const monthOut = sumOut(e => String(e.date || '').startsWith(monthPrefix));
-  const ytdIn = sumIn(e => String(e.date || '').startsWith(yearPrefix));
+  const ytdIn = sumIn(e => String(e.date || '').startsWith(yearPrefix)) + sumOvDelta(o => String(o.date || '').startsWith(yearPrefix));
   const ytdOut = sumOut(e => String(e.date || '').startsWith(yearPrefix));
-  const totalIn = sumIn(() => true);
+  const totalIn = sumIn(() => true) + sumOvDelta(() => true);
   const totalOut = sumOut(() => true);
 
   const customPace = Number((ledger.forecast_cfg && ledger.forecast_cfg.weekly_target_usd) || 0);

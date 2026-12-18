@@ -1978,12 +1978,14 @@
             cloudSummaryFetched = true;
             Object.keys(cloudPillarFetched).forEach(k => delete cloudPillarFetched[k]);
             await pullCloudEphemeris('periastra_scientist_planner_v2');
-            // Immediately sync any existing local Aurum finance entries (e.g. $12 logged before connecting)
-            const localFin = loadLocalStore('periastra_finance_live_ledger_v1', { entries: [] });
-            if (localFin && Array.isArray(localFin.entries) && localFin.entries.length) {
+            // Immediately sync any existing local Aurum finance entries or baseline edits
+            const localFin = loadLocalStore('periastra_finance_live_ledger_v1', { entries: [], base_overrides: {} });
+            const hasLocalFin = localFin && ((Array.isArray(localFin.entries) && localFin.entries.length) || (localFin.base_overrides && Object.keys(localFin.base_overrides).length));
+            if (hasLocalFin) {
               const rFin = await fetch(`${cleanUrl}/api/pillar/finance`, { headers: { Authorization: `Bearer ${cleanTok}` }, cache: 'no-store' }).then(r => r.json()).catch(() => null);
               const remoteEntries = (rFin && rFin.data && Array.isArray(rFin.data.entries)) ? rFin.data.entries : [];
-              if (!remoteEntries.length) {
+              const remoteOvs = (rFin && rFin.data && rFin.data.base_overrides && typeof rFin.data.base_overrides === 'object') ? rFin.data.base_overrides : {};
+              if (!remoteEntries.length && !Object.keys(remoteOvs).length) {
                 const localFc = loadLocalStore('periastra_treasury_forecast_v1', { weekly_target_usd: 0 });
                 await fetch(`${cleanUrl}/api/pillar/finance`, {
                   method: 'POST',
@@ -4950,8 +4952,9 @@
         const bk = fin.buckets || {};
         const dp = fin.daily_pulse || {};
         const finLedgerKey = 'periastra_finance_live_ledger_v1';
-        const liveLedger = loadLocalStore(finLedgerKey, { entries: [] });
+        const liveLedger = loadLocalStore(finLedgerKey, { entries: [], base_overrides: {} });
         liveLedger.entries = Array.isArray(liveLedger.entries) ? liveLedger.entries : [];
+        liveLedger.base_overrides = (liveLedger.base_overrides && typeof liveLedger.base_overrides === 'object') ? liveLedger.base_overrides : {};
         const todayIsoFin = localDateIso(0);
         const sevenAgoFin = localDateIso(-6);
         const monthPrefixFin = todayIsoFin.slice(0, 7);
@@ -4966,10 +4969,11 @@
           pushCloudPillar('finance', { ...nextLedger, forecast_cfg: forecastCfg }, immediate);
         };
 
-        pullCloudPillar('finance', () => liveLedger.entries.length > 0, (remote, hasLocal) => {
+        pullCloudPillar('finance', () => liveLedger.entries.length > 0 || Object.keys(liveLedger.base_overrides).length > 0, (remote, hasLocal) => {
           const remoteEntries = Array.isArray(remote.entries) ? remote.entries : [];
-          if (remoteEntries.length) {
-            saveLocalStore(finLedgerKey, { entries: remoteEntries });
+          const remoteOvs = (remote.base_overrides && typeof remote.base_overrides === 'object') ? remote.base_overrides : {};
+          if (remoteEntries.length || Object.keys(remoteOvs).length) {
+            saveLocalStore(finLedgerKey, { entries: remoteEntries, base_overrides: remoteOvs });
             if (remote.forecast_cfg && typeof remote.forecast_cfg === 'object') {
               saveLocalStore(fcKey, { ...forecastCfg, ...remote.forecast_cfg });
             }
@@ -4979,19 +4983,67 @@
           }
         });
 
+        const baseKeyOf = p => (p.id != null ? `id:${p.id}` : `${p.payout_date || ''}|${p.description || ''}`);
+        let baseDeltaAll = 0, baseDeltaToday = 0, baseDeltaWeek = 0, baseDelta7d = 0, baseDeltaMtd = 0, baseDeltaYtd = 0;
         const nowFin = new Date();
         const dowMonFin = (nowFin.getDay() + 6) % 7;
         const weekStartFin = localDateIso(-dowMonFin);
         const yearPrefixFin = todayIsoFin.slice(0, 4);
         const monthsRemFin = Math.max(1, 12 - (nowFin.getMonth() + 1) + 1);
-        const localTodayIn = liveLedger.entries.filter(e => e.date === todayIsoFin && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
-        const localWeekIn = liveLedger.entries.filter(e => String(e.date || '') >= weekStartFin && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
-        const local7dIn = liveLedger.entries.filter(e => String(e.date || '') >= sevenAgoFin && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
-        const localMtdIn = liveLedger.entries.filter(e => String(e.date || '').startsWith(monthPrefixFin) && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+
+        const resolvedBasePayouts = [];
+        payouts.forEach(p => {
+          const bkId = baseKeyOf(p);
+          const ov = liveLedger.base_overrides[bkId];
+          const origGross = Number(p.gross_usd || 0);
+          const origNet = Number(p.net_usd != null ? p.net_usd : origGross);
+          const fee = Number(p.fee_usd || 0);
+          if (ov && ov.deleted) {
+            const delta = -origNet;
+            const dStr = String(ov.date || p.payout_date || '');
+            baseDeltaAll += delta;
+            if (dStr === todayIsoFin) baseDeltaToday += delta;
+            if (dStr >= weekStartFin) baseDeltaWeek += delta;
+            if (dStr >= sevenAgoFin) baseDelta7d += delta;
+            if (dStr.startsWith(monthPrefixFin)) baseDeltaMtd += delta;
+            if (dStr.startsWith(yearPrefixFin)) baseDeltaYtd += delta;
+            return;
+          }
+          const effGross = ov && ov.amount_usd != null ? Number(ov.amount_usd) : origGross;
+          const effNet = ov && ov.amount_usd != null ? Math.max(0, effGross - fee) : origNet;
+          const effDate = (ov && ov.date) ? ov.date : p.payout_date;
+          const effDesc = (ov && ov.description) ? ov.description : p.description;
+          const delta = effNet - origNet;
+          if (delta !== 0) {
+            const dStr = String(effDate || '');
+            baseDeltaAll += delta;
+            if (dStr === todayIsoFin) baseDeltaToday += delta;
+            if (dStr >= weekStartFin) baseDeltaWeek += delta;
+            if (dStr >= sevenAgoFin) baseDelta7d += delta;
+            if (dStr.startsWith(monthPrefixFin)) baseDeltaMtd += delta;
+            if (dStr.startsWith(yearPrefixFin)) baseDeltaYtd += delta;
+          }
+          resolvedBasePayouts.push({
+            ...p,
+            base_key: bkId,
+            orig_gross_usd: origGross,
+            orig_net_usd: origNet,
+            payout_date: effDate,
+            description: effDesc,
+            gross_usd: effGross,
+            net_usd: effNet,
+            status: ov ? 'edited' : (p.status || 'approved')
+          });
+        });
+
+        const localTodayIn = liveLedger.entries.filter(e => e.date === todayIsoFin && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0) + baseDeltaToday;
+        const localWeekIn = liveLedger.entries.filter(e => String(e.date || '') >= weekStartFin && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0) + baseDeltaWeek;
+        const local7dIn = liveLedger.entries.filter(e => String(e.date || '') >= sevenAgoFin && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0) + baseDelta7d;
+        const localMtdIn = liveLedger.entries.filter(e => String(e.date || '').startsWith(monthPrefixFin) && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0) + baseDeltaMtd;
         const localMtdExp = liveLedger.entries.filter(e => String(e.date || '').startsWith(monthPrefixFin) && e.kind === 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
-        const localYtdIn = liveLedger.entries.filter(e => String(e.date || '').startsWith(yearPrefixFin) && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+        const localYtdIn = liveLedger.entries.filter(e => String(e.date || '').startsWith(yearPrefixFin) && e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0) + baseDeltaYtd;
         const localYtdOut = liveLedger.entries.filter(e => String(e.date || '').startsWith(yearPrefixFin) && e.kind === 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
-        const localAllIn = liveLedger.entries.filter(e => e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0);
+        const localAllIn = liveLedger.entries.filter(e => e.kind !== 'expense').reduce((a, e) => a + Number(e.amount_usd || 0), 0) + baseDeltaAll;
         // Compute empirical EWMA weekly pace & volatility across active ISO weeks
         const wkMapFin = {};
         liveLedger.entries.filter(e => e.kind !== 'expense').forEach(e => {
@@ -5018,7 +5070,7 @@
             net_usd: e.kind === 'expense' ? -Number(e.amount_usd || 0) : Number(e.amount_usd || 0),
             status: e.kind === 'expense' ? 'expense' : 'logged'
           })),
-          ...payouts
+          ...resolvedBasePayouts
         ];
         const effTodayDelta = Number(dp.today_delta_usd || 0) + localTodayIn;
         const eff7dVel = Number(dp.last_7d_usd || 0) + local7dIn;
@@ -5284,11 +5336,14 @@
                         <td style="font-family:var(--st-mono);color:#e06d5b">$${Number(p.fee_usd).toFixed(2)}</td>
                         <td style="font-family:var(--st-mono);color:#54ba91">$${Number(p.net_usd).toFixed(2)}</td>
                         <td style="white-space:nowrap">
+                          <span class="st-badge ${p.live_kind === 'expense' ? 'st-b-active' : 'st-b-done'}">${esc(p.status)}</span>
                           ${p.live_id ? `
-                            <span class="st-badge ${p.live_kind === 'expense' ? 'st-b-active' : 'st-b-done'}">${esc(p.status)}</span>
                             <button type="button" class="st-sm-btn" data-fin-edit-live="${esc(p.live_id)}" title="Edit amount, date, or note" style="padding:1px 7px;margin-left:4px">Edit</button>
                             <button type="button" class="st-sm-btn is-danger" data-fin-del-live="${esc(p.live_id)}" title="Remove entry" style="padding:1px 6px;margin-left:3px">✕</button>
-                          ` : `<span class="st-badge st-b-done">${esc(p.status)}</span>`}
+                          ` : `
+                            <button type="button" class="st-sm-btn" data-fin-edit-base="${esc(p.base_key)}" title="Edit amount, date, or description (updates totals everywhere)" style="padding:1px 7px;margin-left:4px">Edit</button>
+                            <button type="button" class="st-sm-btn is-danger" data-fin-del-base="${esc(p.base_key)}" title="Remove entry" style="padding:1px 6px;margin-left:3px">✕</button>
+                          `}
                         </td>
                       </tr>
                     `).join('')}
@@ -5371,6 +5426,54 @@
             liveLedger.entries = liveLedger.entries.filter(e => String(e.id || '') !== lid);
             saveLocalStore(finLedgerKey, liveLedger);
             pushCloudFinance(liveLedger);
+            renderFinanceView();
+          };
+        });
+
+        // Universal Edit & Delete for ALL baseline payout entries (syncs deltas everywhere!)
+        container.querySelectorAll('[data-fin-edit-base]').forEach(btn => {
+          btn.onclick = () => {
+            const bkey = btn.dataset.finEditBase;
+            const row = resolvedBasePayouts.find(x => x.base_key === bkey);
+            if (!row) return;
+            openFormModal(
+              '01 · Aurum — Edit Entry (Syncs Everywhere)',
+              `<label>Amount USD ($)<input name="amount_usd" type="number" step="0.5" min="0.5" value="${esc(row.gross_usd)}" required></label>
+               <label>Date<input name="date" type="date" value="${esc(row.payout_date || todayIsoFin)}" required></label>
+               <label class="wide">Description / Note<input name="description" value="${esc(row.description || '')}" required></label>`,
+              'Save & Sync Everywhere',
+              async obj => {
+                const newAmt = Number(obj.amount_usd || row.gross_usd);
+                liveLedger.base_overrides[bkey] = {
+                  amount_usd: newAmt,
+                  orig_amount_usd: row.orig_net_usd,
+                  date: obj.date || row.payout_date,
+                  description: String(obj.description || '').trim() || row.description,
+                  deleted: false,
+                  updated_date: todayIsoFin
+                };
+                saveLocalStore(finLedgerKey, liveLedger);
+                pushCloudFinance(liveLedger, true);
+                renderFinanceView();
+              }
+            );
+          };
+        });
+        container.querySelectorAll('[data-fin-del-base]').forEach(btn => {
+          btn.onclick = () => {
+            const bkey = btn.dataset.finDelBase;
+            const row = resolvedBasePayouts.find(x => x.base_key === bkey);
+            if (!row) return;
+            liveLedger.base_overrides[bkey] = {
+              amount_usd: 0,
+              orig_amount_usd: row.orig_net_usd,
+              date: row.payout_date,
+              description: row.description,
+              deleted: true,
+              updated_date: todayIsoFin
+            };
+            saveLocalStore(finLedgerKey, liveLedger);
+            pushCloudFinance(liveLedger, true);
             renderFinanceView();
           };
         });
@@ -5572,11 +5675,12 @@
       if (!liveApi && getCloudSyncCfg()) {
         // Auto-sync Ephemeris & Aurum immediately on unlock so all 7 pillars stay live across devices
         pullCloudEphemeris('periastra_scientist_planner_v2');
-        const initFin = loadLocalStore('periastra_finance_live_ledger_v1', { entries: [] });
-        pullCloudPillar('finance', () => Array.isArray(initFin.entries) && initFin.entries.length > 0, (remote, hasLocal) => {
+        const initFin = loadLocalStore('periastra_finance_live_ledger_v1', { entries: [], base_overrides: {} });
+        pullCloudPillar('finance', () => (Array.isArray(initFin.entries) && initFin.entries.length > 0) || (initFin.base_overrides && Object.keys(initFin.base_overrides).length > 0), (remote, hasLocal) => {
           const rEntries = Array.isArray(remote.entries) ? remote.entries : [];
-          if (rEntries.length) {
-            saveLocalStore('periastra_finance_live_ledger_v1', { entries: rEntries });
+          const rOvs = (remote.base_overrides && typeof remote.base_overrides === 'object') ? remote.base_overrides : {};
+          if (rEntries.length || Object.keys(rOvs).length) {
+            saveLocalStore('periastra_finance_live_ledger_v1', { entries: rEntries, base_overrides: rOvs });
             if (activeTab === 'finance') renderFinanceView();
           } else if (hasLocal) {
             const initFc = loadLocalStore('periastra_treasury_forecast_v1', { weekly_target_usd: 0 });

@@ -60,9 +60,10 @@ def load_live_ledger(ops_dir: pathlib.Path) -> dict[str, Any]:
             return {"entries": [], "forecast_cfg": {}}
         entries = raw.get("entries") if isinstance(raw.get("entries"), list) else []
         forecast_cfg = raw.get("forecast_cfg") if isinstance(raw.get("forecast_cfg"), dict) else {}
-        return {"entries": entries, "forecast_cfg": forecast_cfg}
+        base_overrides = raw.get("base_overrides") if isinstance(raw.get("base_overrides"), dict) else {}
+        return {"entries": entries, "forecast_cfg": forecast_cfg, "base_overrides": base_overrides}
     except Exception:
-        return {"entries": [], "forecast_cfg": {}}
+        return {"entries": [], "forecast_cfg": {}, "base_overrides": {}}
 
 
 def _iso_week_key(d: dt.date) -> str:
@@ -104,6 +105,7 @@ def compute_economist_metrics(ops_dir: pathlib.Path, ref_date: dt.date | None = 
     ledger = load_live_ledger(ops_dir)
     entries = ledger["entries"]
     fcfg = ledger["forecast_cfg"]
+    base_overrides = ledger.get("base_overrides") or {}
 
     # Bucket live entries cleanly by ISO week and calendar month
     by_week: dict[str, dict[str, float]] = {}
@@ -149,6 +151,31 @@ def compute_economist_metrics(ops_dir: pathlib.Path, ref_date: dt.date | None = 
                 week_in += amt
             if mk == month_key:
                 month_in += amt
+
+    # Apply baseline entry edits/deletes (`base_overrides`) consistently everywhere
+    for ov in base_overrides.values():
+        if not isinstance(ov, dict):
+            continue
+        orig = float(ov.get("orig_amount_usd") or 0.0)
+        new_amt = 0.0 if ov.get("deleted") else float(ov.get("amount_usd") if ov.get("amount_usd") is not None else orig)
+        delta = new_amt - orig
+        if abs(delta) < 1e-9:
+            continue
+        d_str = str(ov.get("date") or today_iso)[:10]
+        d_obj = _parse_iso_date(d_str) or today
+        wk = _iso_week_key(d_obj)
+        mk = d_str[:7]
+        w_rec = by_week.setdefault(wk, {"gross_usd": 0.0, "expenses_usd": 0.0, "count": 0.0})
+        m_rec = by_month.setdefault(mk, {"gross_usd": 0.0, "expenses_usd": 0.0, "count": 0.0})
+        w_rec["gross_usd"] = max(0.0, w_rec["gross_usd"] + delta)
+        m_rec["gross_usd"] = max(0.0, m_rec["gross_usd"] + delta)
+        all_in += delta
+        if d_str.startswith(year_str):
+            ytd_in += delta
+        if d_str >= week_start_iso:
+            week_in += delta
+        if mk == month_key:
+            month_in += delta
 
     # Ordered weekly gross series for EWMA & volatility (sigma / mu)
     ordered_weeks = [by_week[k]["gross_usd"] for k in sorted(by_week.keys())]
