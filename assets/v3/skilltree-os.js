@@ -2115,6 +2115,8 @@
               saveLocalStore(planKey, remote);
               STATE.scientist_planner = remote;
               cloudSyncStatus = 'Cloud live';
+              const badge = root.querySelector('[data-cloud-sync-btn]');
+              if (badge) badge.textContent = 'Cloud Live ✓';
               if (data.vanguard_daily && data.vanguard_daily.domain) STATE.vanguard_daily = data.vanguard_daily;
               if (activeTab === 'scientist' && prevJson !== nextJson) renderScientistView();
               return;
