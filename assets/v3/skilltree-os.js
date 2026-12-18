@@ -1841,6 +1841,8 @@
       const DEFAULT_WORKER_URL = 'https://periastra-exact-cron.periastra-swapnil.workers.dev';
       const cloudPillarFetched = {};
       const cloudPillarTimers = {};
+      const pillarWriteSeq = {};
+      let ephemerisWriteSeq = 0;
       let cloudSummaryState = null;
       let cloudSummaryFetched = false;
 
@@ -1854,6 +1856,7 @@
       function pushCloudPillar(pKey, payload, immediate = false) {
         const cfg = getCloudSyncCfg();
         if (liveApi) return;
+        pillarWriteSeq[pKey] = (pillarWriteSeq[pKey] || 0) + 1;
         if (!cfg) {
           if (immediate) setToast('Saved in browser only — click "Connect Sync" (top right) once to save to Cloud & Telegram.');
           return;
@@ -1888,13 +1891,16 @@
         const cfg = getCloudSyncCfg();
         if (!cfg || liveApi || cloudPillarFetched[pKey]) return;
         cloudPillarFetched[pKey] = true;
+        const startSeq = pillarWriteSeq[pKey] || 0;
         try {
           const res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/pillar/${encodeURIComponent(pKey)}`, {
             headers: { Authorization: `Bearer ${cfg.token}` },
             cache: 'no-store'
           });
           if (!res.ok) return;
+          if ((pillarWriteSeq[pKey] || 0) !== startSeq) return; // Never overwrite a newer local mutation
           const out = await res.json();
+          if ((pillarWriteSeq[pKey] || 0) !== startSeq) return;
           if (out && out.ok && out.data && typeof out.data === 'object') {
             onRemote(out.data, Boolean(hasLocalFn && hasLocalFn()));
           }
@@ -2011,6 +2017,7 @@
       async function pullCloudEphemeris(planKey) {
         const cfg = getCloudSyncCfg();
         if (!cfg || liveApi) return;
+        const startSeq = ephemerisWriteSeq;
         try {
           cloudSyncStatus = 'Syncing...';
           const res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/ephemeris`, {
@@ -2021,7 +2028,9 @@
             cloudSyncStatus = `Sync err ${res.status}`;
             return;
           }
+          if (ephemerisWriteSeq !== startSeq) return;
           const data = await res.json();
+          if (ephemerisWriteSeq !== startSeq) return;
           if (data && data.ok && data.scientist_planner) {
             const remote = data.scientist_planner;
             const local = loadLocalStore(planKey, null);
@@ -2055,7 +2064,12 @@
 
       function pushCloudEphemeris(nextPlanner) {
         const cfg = getCloudSyncCfg();
-        if (!cfg || liveApi) return;
+        if (liveApi) return;
+        ephemerisWriteSeq += 1;
+        if (!cfg) {
+          setToast('Saved in browser only — click "Connect Sync" once to save to Cloud & Telegram.');
+          return;
+        }
         if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
         cloudSyncStatus = 'Saving...';
         cloudSyncTimer = setTimeout(async () => {
@@ -2068,10 +2082,12 @@
             cloudSyncStatus = res.ok ? 'Cloud live' : `Sync err ${res.status}`;
             const badge = root.querySelector('[data-cloud-sync-btn]');
             if (badge && res.ok) badge.textContent = 'Cloud Live ✓';
+            if (res.ok) setToast('Synced to Cloud & Telegram ✓');
+            else setToast(`Cloud Sync Error (${res.status})`);
           } catch {
             cloudSyncStatus = 'Offline (local)';
           }
-        }, 260);
+        }, 120);
       }
 
       function localDateIso(offsetDays = 0) {

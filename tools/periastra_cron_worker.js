@@ -233,23 +233,27 @@ function ghHeaders(pat) {
 
 async function readOpsJson(env, repoPath, fallback) {
   const pat = (env.GH_DISPATCH_PAT || '').trim();
-  if (!pat) return { data: fallback, sha: null, missingPat: true };
+  if (!pat) return { data: fallback, sha: null, missingPat: true, rawText: '' };
   const url = `https://api.github.com/repos/${OWNER}/${CLOUD_REPO}/contents/${repoPath}?ref=main`;
-  const resp = await fetch(url, { headers: ghHeaders(pat) });
-  if (resp.status === 404) return { data: fallback, sha: null };
+  const resp = await fetch(url, { headers: { ...ghHeaders(pat), 'Cache-Control': 'no-cache' }, cache: 'no-store' });
+  if (resp.status === 404) return { data: fallback, sha: null, rawText: '' };
   if (!resp.ok) throw new Error(`GitHub read ${repoPath} failed: HTTP ${resp.status}`);
   const payload = await resp.json();
   const text = base64DecodeUtf8(payload.content || '');
-  return { data: JSON.parse(text), sha: payload.sha || null };
+  return { data: JSON.parse(text), sha: payload.sha || null, rawText: text };
 }
 
-async function writeOpsJson(env, repoPath, dataObj, sha, commitMessage) {
+async function writeOpsJson(env, repoPath, dataObj, sha, commitMessage, prevRawText = null) {
   const pat = (env.GH_DISPATCH_PAT || '').trim();
   if (!pat) throw new Error('GH_DISPATCH_PAT is not configured');
+  const nextText = JSON.stringify(dataObj, null, 2) + '\n';
+  if (typeof prevRawText === 'string' && prevRawText === nextText) {
+    return { ok: true, sha, unchanged: true };
+  }
   const url = `https://api.github.com/repos/${OWNER}/${CLOUD_REPO}/contents/${repoPath}`;
-  const contentB64 = base64EncodeUtf8(JSON.stringify(dataObj, null, 2) + '\n');
+  const contentB64 = base64EncodeUtf8(nextText);
   let curSha = sha;
-  for (let attempt = 1; attempt <= 2; attempt++) {
+  for (let attempt = 1; attempt <= 3; attempt++) {
     const body = { message: commitMessage, content: contentB64, branch: 'main' };
     if (curSha) body.sha = curSha;
     const resp = await fetch(url, { method: 'PUT', headers: ghHeaders(pat), body: JSON.stringify(body) });
@@ -257,8 +261,9 @@ async function writeOpsJson(env, repoPath, dataObj, sha, commitMessage) {
       const out = await resp.json().catch(() => ({}));
       return { ok: true, sha: (out.content && out.content.sha) || curSha };
     }
-    if (resp.status === 409 && attempt === 1) {
+    if (resp.status === 409 && attempt < 3) {
       const fresh = await readOpsJson(env, repoPath, dataObj);
+      if (fresh.rawText === nextText) return { ok: true, sha: fresh.sha, unchanged: true };
       curSha = fresh.sha;
       continue;
     }
@@ -1258,8 +1263,8 @@ export default {
             return new Response(JSON.stringify({ ok: false, error: 'Invalid JSON body' }), { status: 400, headers: cors });
           }
           const incoming = normalizePlanner(body.scientist_planner || body);
-          const { sha } = await readOpsJson(env, 'ops/scientist_planner.json', defaultPlannerState());
-          await writeOpsJson(env, 'ops/scientist_planner.json', incoming, sha, 'chore(ephemeris): live sync from os.html [skip ci]');
+          const { sha, rawText } = await readOpsJson(env, 'ops/scientist_planner.json', defaultPlannerState());
+          await writeOpsJson(env, 'ops/scientist_planner.json', incoming, sha, 'chore(ephemeris): live sync from os.html [skip ci]', rawText);
           return new Response(
             JSON.stringify({ ok: true, scientist_planner: incoming, synced_utc: new Date().toISOString() }),
             { status: 200, headers: cors }
@@ -1295,8 +1300,8 @@ export default {
             return new Response(JSON.stringify({ ok: false, error: 'Invalid JSON body' }), { status: 400, headers: cors });
           }
           const payload = body.data && typeof body.data === 'object' ? body.data : body;
-          const { sha } = await readOpsJson(env, spec.file, {});
-          await writeOpsJson(env, spec.file, payload, sha, `chore(${pKey}): live sync from os.html [skip ci]`);
+          const { sha, rawText } = await readOpsJson(env, spec.file, {});
+          await writeOpsJson(env, spec.file, payload, sha, `chore(${pKey}): live sync from os.html [skip ci]`, rawText);
           return new Response(JSON.stringify({ ok: true, pillar: pKey, data: payload, synced_utc: new Date().toISOString() }), { status: 200, headers: cors });
         }
       } catch (err) {
