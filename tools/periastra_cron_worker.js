@@ -165,9 +165,15 @@ async function timingSafeEqualStr(a, b) {
 
 function cetNow(refDate) {
   const d = refDate ? new Date(refDate) : new Date();
-  const m = d.getUTCMonth() + 1;
-  const offsetH = m >= 4 && m <= 10 ? 2 : 1;
-  return new Date(d.getTime() + offsetH * 3600 * 1000);
+  const y = d.getUTCFullYear();
+  // Exact EU DST rule (Europe/Rome): last Sunday of March 01:00 UTC -> last Sunday of October 01:00 UTC
+  const mar31 = new Date(Date.UTC(y, 2, 31, 1, 0, 0));
+  const dstStart = Date.UTC(y, 2, 31 - mar31.getUTCDay(), 1, 0, 0);
+  const oct31 = new Date(Date.UTC(y, 9, 31, 1, 0, 0));
+  const dstEnd = Date.UTC(y, 9, 31 - oct31.getUTCDay(), 1, 0, 0);
+  const ts = d.getTime();
+  const offsetH = ts >= dstStart && ts < dstEnd ? 2 : 1;
+  return new Date(ts + offsetH * 3600 * 1000);
 }
 
 function isoDateFromUtcDate(d) {
@@ -708,17 +714,18 @@ function computeFinanceSummary(ledger, todayIso) {
     return acc + (next - orig);
   }, 0);
 
-  const todayIn = sumIn(e => e.date === todayIso) + sumOvDelta(o => o.date === todayIso);
-  const todayOut = sumOut(e => e.date === todayIso);
-  const weekIn = sumIn(e => String(e.date || '') >= weekStart) + sumOvDelta(o => String(o.date || '') >= weekStart);
-  const weekOut = sumOut(e => String(e.date || '') >= weekStart);
-  const rolling7dIn = sumIn(e => String(e.date || '') >= sevenAgo) + sumOvDelta(o => String(o.date || '') >= sevenAgo);
-  const monthIn = sumIn(e => String(e.date || '').startsWith(monthPrefix)) + sumOvDelta(o => String(o.date || '').startsWith(monthPrefix));
-  const monthOut = sumOut(e => String(e.date || '').startsWith(monthPrefix));
-  const ytdIn = sumIn(e => String(e.date || '').startsWith(yearPrefix)) + sumOvDelta(o => String(o.date || '').startsWith(yearPrefix));
-  const ytdOut = sumOut(e => String(e.date || '').startsWith(yearPrefix));
-  const totalIn = sumIn(() => true) + sumOvDelta(() => true);
-  const totalOut = sumOut(() => true);
+  const r2 = v => Math.round((Number(v) || 0) * 100) / 100;
+  const todayIn = r2(sumIn(e => e.date === todayIso) + sumOvDelta(o => o.date === todayIso));
+  const todayOut = r2(sumOut(e => e.date === todayIso));
+  const weekIn = r2(sumIn(e => String(e.date || '') >= weekStart) + sumOvDelta(o => String(o.date || '') >= weekStart));
+  const weekOut = r2(sumOut(e => String(e.date || '') >= weekStart));
+  const rolling7dIn = r2(sumIn(e => String(e.date || '') >= sevenAgo) + sumOvDelta(o => String(o.date || '') >= sevenAgo));
+  const monthIn = r2(sumIn(e => String(e.date || '').startsWith(monthPrefix)) + sumOvDelta(o => String(o.date || '').startsWith(monthPrefix)));
+  const monthOut = r2(sumOut(e => String(e.date || '').startsWith(monthPrefix)));
+  const ytdIn = r2(sumIn(e => String(e.date || '').startsWith(yearPrefix)) + sumOvDelta(o => String(o.date || '').startsWith(yearPrefix)));
+  const ytdOut = r2(sumOut(e => String(e.date || '').startsWith(yearPrefix)));
+  const totalIn = r2(sumIn(() => true) + sumOvDelta(() => true));
+  const totalOut = r2(sumOut(() => true));
 
   const customPace = Number((ledger.forecast_cfg && ledger.forecast_cfg.weekly_target_usd) || 0);
   const observedWeeklyPace = Math.round(Math.max(rolling7dIn, (monthIn / dayOfMonth) * 7));
@@ -1401,6 +1408,8 @@ export default {
           );
         }
         if (request.method === 'POST') {
+          const cl = Number(request.headers.get('Content-Length') || 0);
+          if (cl > 256000) return new Response(JSON.stringify({ ok: false, error: 'Payload too large' }), { status: 413, headers: cors });
           const body = await request.json().catch(() => null);
           if (!body || typeof body !== 'object') {
             return new Response(JSON.stringify({ ok: false, error: 'Invalid JSON body' }), { status: 400, headers: cors });
@@ -1438,6 +1447,8 @@ export default {
           return new Response(JSON.stringify({ ok: true, pillar: pKey, data: r.data, synced_utc: new Date().toISOString() }), { status: 200, headers: cors });
         }
         if (request.method === 'POST') {
+          const cl = Number(request.headers.get('Content-Length') || 0);
+          if (cl > 256000) return new Response(JSON.stringify({ ok: false, error: 'Payload too large' }), { status: 413, headers: cors });
           const body = await request.json().catch(() => null);
           if (!body || typeof body !== 'object') {
             return new Response(JSON.stringify({ ok: false, error: 'Invalid JSON body' }), { status: 400, headers: cors });
@@ -1529,10 +1540,10 @@ export default {
         chat = (cb.message && cb.message.chat) || {};
         sender = cb.from || {};
         input = { callbackData: cb.data || '' };
-      } else if (msg && msg.text) {
+      } else if (msg && (msg.text || msg.caption)) {
         chat = msg.chat || {};
         sender = msg.from || {};
-        input = { text: msg.text };
+        input = { text: String(msg.text || msg.caption || '') };
       }
 
       const authorized =
@@ -1592,7 +1603,7 @@ export default {
       const msg = upd.message || upd.edited_message || null;
       const chat = (cb && cb.message && cb.message.chat) || (msg && msg.chat) || {};
       const sender = (cb && cb.from) || (msg && msg.from) || {};
-      const rawInputText = cb ? String(cb.data || '') : String((msg && msg.text) || '');
+      const rawInputText = cb ? String(cb.data || '') : String((msg && (msg.text || msg.caption)) || '');
       const authorized =
         Boolean(ownerChatId) &&
         Boolean(rawInputText) &&

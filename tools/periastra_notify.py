@@ -229,24 +229,36 @@ DEFAULT_SCIENTIST_PLANNER: dict[str, Any] = {
 }
 
 
+def _cet_today_iso() -> str:
+    """Return today's date in Europe/Rome (exact EU DST rule)."""
+    now_utc = dt.datetime.now(dt.timezone.utc)
+    y = now_utc.year
+    # Last Sunday of March 01:00 UTC -> Last Sunday of October 01:00 UTC
+    mar31 = dt.datetime(y, 3, 31, 1, 0, tzinfo=dt.timezone.utc)
+    dst_start = mar31 - dt.timedelta(days=(mar31.weekday() + 1) % 7)
+    oct31 = dt.datetime(y, 10, 31, 1, 0, tzinfo=dt.timezone.utc)
+    dst_end = oct31 - dt.timedelta(days=(oct31.weekday() + 1) % 7)
+    offset = 2 if dst_start <= now_utc < dst_end else 1
+    return (now_utc + dt.timedelta(hours=offset)).date().isoformat()
+
+
 def load_scientist_planner(ops_dir: pathlib.Path) -> dict[str, Any]:
-    """Load Pillar 00 (The Scientist) meetings, daily time-blocks, study syllabus & notes."""
+    """Load Pillar 00 (The Scientist) planner while preserving ALL Ephemeris keys."""
     p = ops_dir / "scientist_planner.json"
     if p.exists():
         try:
             raw = json.loads(p.read_text(encoding="utf-8"))
             if isinstance(raw, dict):
-                merged = {
-                    "meetings": list(raw.get("meetings") or []),
-                    "time_blocks": list(raw.get("time_blocks") or []),
-                    "study_tracks": list(raw.get("study_tracks") or []),
-                    "notes": str(raw.get("notes") or ""),
-                    "updated_at": str(raw.get("updated_at") or ""),
-                }
+                merged = dict(raw)
+                merged["meetings"] = list(raw.get("meetings") or [])
+                merged["time_blocks"] = list(raw.get("time_blocks") or [])
+                merged["study_tracks"] = list(raw.get("study_tracks") or [])
+                merged["notes"] = str(raw.get("notes") or "")
+                merged["updated_at"] = str(raw.get("updated_at") or "")
                 return merged
         except Exception:
             pass
-    today = dt.date.today().isoformat()
+    today = _cet_today_iso()
     base = json.loads(json.dumps(DEFAULT_SCIENTIST_PLANNER))
     for m in base["meetings"]:
         if not m.get("date"):
@@ -256,15 +268,18 @@ def load_scientist_planner(ops_dir: pathlib.Path) -> dict[str, Any]:
 
 
 def save_scientist_planner(ops_dir: pathlib.Path, data: dict[str, Any]) -> dict[str, Any]:
-    """Persist Pillar 00 (The Scientist) planner state into ops/scientist_planner.json."""
+    """Persist Pillar 00 planner state without dropping weekly_timetable, priorities, or token_completions."""
     cur = load_scientist_planner(ops_dir)
-    out = {
-        "meetings": list(data["meetings"]) if isinstance(data.get("meetings"), list) else cur["meetings"],
-        "time_blocks": list(data["time_blocks"]) if isinstance(data.get("time_blocks"), list) else cur["time_blocks"],
-        "study_tracks": list(data["study_tracks"]) if isinstance(data.get("study_tracks"), list) else cur["study_tracks"],
-        "notes": str(data["notes"]) if "notes" in data else cur["notes"],
-        "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-    }
+    out = dict(cur)
+    if isinstance(data, dict):
+        for k, v in data.items():
+            if k not in ("meetings", "time_blocks", "study_tracks", "notes", "updated_at"):
+                out[k] = v
+    out["meetings"] = list(data["meetings"]) if isinstance(data.get("meetings"), list) else cur["meetings"]
+    out["time_blocks"] = list(data["time_blocks"]) if isinstance(data.get("time_blocks"), list) else cur["time_blocks"]
+    out["study_tracks"] = list(data["study_tracks"]) if isinstance(data.get("study_tracks"), list) else cur["study_tracks"]
+    out["notes"] = str(data["notes"]) if "notes" in data else cur["notes"]
+    out["updated_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     ops_dir.mkdir(parents=True, exist_ok=True)
     (ops_dir / "scientist_planner.json").write_text(json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return out

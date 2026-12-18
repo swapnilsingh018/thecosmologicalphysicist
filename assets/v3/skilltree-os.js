@@ -1910,7 +1910,7 @@
         const cfg = getCloudSyncCfg();
         if (liveApi) return;
         pillarWriteSeq[pKey] = (pillarWriteSeq[pKey] || 0) + 1;
-        pillarLatestPayload[pKey] = JSON.parse(JSON.stringify(payload));
+        pillarLatestPayload[pKey] = { ...JSON.parse(JSON.stringify(payload)), _synced_at: Date.now() };
         setPillarDirty(pKey, true);
         if (!cfg) {
           if (immediate) setToast('Saved in browser only — click "Connect Sync" (top right) once to save to Cloud & Telegram.');
@@ -2991,15 +2991,16 @@
           () => sprints.length > 0 || ipRows.length > 0,
           (remote, hasLocal) => {
             let changed = false;
-            if (Array.isArray(remote.sprints) && remote.sprints.length && JSON.stringify(remote.sprints) !== JSON.stringify(sprints)) {
+            const hasCloudSync = Boolean(remote._synced_at);
+            if (Array.isArray(remote.sprints) && (remote.sprints.length || hasCloudSync) && JSON.stringify(remote.sprints) !== JSON.stringify(sprints)) {
               saveLocalStore(sprintKey, remote.sprints);
               changed = true;
             }
-            if (Array.isArray(remote.ip_assets) && remote.ip_assets.length && JSON.stringify(remote.ip_assets) !== JSON.stringify(ipRows)) {
+            if (Array.isArray(remote.ip_assets) && (remote.ip_assets.length || hasCloudSync) && JSON.stringify(remote.ip_assets) !== JSON.stringify(ipRows)) {
               saveLocalStore(ipKey, remote.ip_assets);
               changed = true;
             }
-            if (!changed && hasLocal && !Array.isArray(remote.sprints) && !Array.isArray(remote.ip_assets)) {
+            if (!changed && hasLocal && !hasCloudSync && !Array.isArray(remote.sprints) && !Array.isArray(remote.ip_assets)) {
               syncLabCloud(false);
             }
             if (changed && activeTab === 'webip') renderWebIpView();
@@ -3224,15 +3225,16 @@
           () => customDispatches.length > 0 || manuscripts.length > 0,
           (remote, hasLocal) => {
             let changed = false;
-            if (Array.isArray(remote.dispatches) && remote.dispatches.length && JSON.stringify(remote.dispatches) !== JSON.stringify(customDispatches)) {
+            const hasCloudSync = Boolean(remote._synced_at);
+            if (Array.isArray(remote.dispatches) && (remote.dispatches.length || hasCloudSync) && JSON.stringify(remote.dispatches) !== JSON.stringify(customDispatches)) {
               saveLocalStore(customKey, remote.dispatches);
               changed = true;
             }
-            if (Array.isArray(remote.manuscripts) && remote.manuscripts.length && JSON.stringify(remote.manuscripts) !== JSON.stringify(manuscripts)) {
+            if (Array.isArray(remote.manuscripts) && (remote.manuscripts.length || hasCloudSync) && JSON.stringify(remote.manuscripts) !== JSON.stringify(manuscripts)) {
               saveLocalStore(msKey, remote.manuscripts);
               changed = true;
             }
-            if (!changed && hasLocal && !Array.isArray(remote.dispatches) && !Array.isArray(remote.manuscripts)) {
+            if (!changed && hasLocal && !hasCloudSync && !Array.isArray(remote.dispatches) && !Array.isArray(remote.manuscripts)) {
               syncCommCloud(false);
             }
             if (changed && activeTab === 'marketing') renderMarketingView();
@@ -3429,12 +3431,13 @@
           'operations',
           () => opsItems.length > 0,
           (remote, hasLocal) => {
-            if (Array.isArray(remote.items) && remote.items.length) {
+            const hasCloudSync = Boolean(remote._synced_at);
+            if (Array.isArray(remote.items) && (remote.items.length || hasCloudSync)) {
               if (JSON.stringify(remote.items) !== JSON.stringify(opsItems)) {
                 saveLocalStore(opsKey, remote.items);
                 if (activeTab === 'map') renderOpsTelemetry();
               }
-            } else if (hasLocal && !Array.isArray(remote.items)) {
+            } else if (hasLocal && !hasCloudSync && !Array.isArray(remote.items)) {
               pushCloudPillar('operations', { items: opsItems }, false);
             }
           },
@@ -3583,12 +3586,13 @@
             'client_desk',
             () => clMilestones.length > 0,
             (remote, hasLocal) => {
-              if (Array.isArray(remote.milestones) && remote.milestones.length) {
+              const hasCloudSync = Boolean(remote._synced_at);
+              if (Array.isArray(remote.milestones) && (remote.milestones.length || hasCloudSync)) {
                 if (JSON.stringify(remote.milestones) !== JSON.stringify(clMilestones)) {
                   saveLocalStore(clKey, remote.milestones);
                   if (activeTab === 'brief') renderBriefView();
                 }
-              } else if (hasLocal && !Array.isArray(remote.milestones)) {
+              } else if (hasLocal && !hasCloudSync && !Array.isArray(remote.milestones)) {
                 syncClientCloud(false);
               }
             },
@@ -4144,14 +4148,15 @@
           'mandates',
           () => grants.length > 0,
           (remote, hasLocal) => {
-            if (Array.isArray(remote.grants) && remote.grants.length) {
+            const hasCloudSync = Boolean(remote._synced_at);
+            if (Array.isArray(remote.grants) && (remote.grants.length || hasCloudSync)) {
               const prevJson = JSON.stringify(grants);
               const nextJson = JSON.stringify(remote.grants);
               if (prevJson !== nextJson) {
                 saveLocalStore(grantKey, remote.grants);
                 if (activeTab === 'pipeline') renderPipelineView();
               }
-            } else if (hasLocal && !Array.isArray(remote.grants)) {
+            } else if (hasLocal && !hasCloudSync && !Array.isArray(remote.grants)) {
               syncMandatesCloud(false);
             }
           },
@@ -5197,7 +5202,8 @@
             const remoteEntries = Array.isArray(remote.entries) ? remote.entries : [];
             const remoteOvs = (remote.base_overrides && typeof remote.base_overrides === 'object') ? remote.base_overrides : {};
             const nextLedger = { entries: remoteEntries, base_overrides: remoteOvs };
-            if (remoteEntries.length || Object.keys(remoteOvs).length) {
+            const hasCloudSync = Boolean(remote._synced_at);
+            if (remoteEntries.length || Object.keys(remoteOvs).length || hasCloudSync) {
               const prevJson = JSON.stringify({ entries: liveLedger.entries, base_overrides: liveLedger.base_overrides });
               const nextJson = JSON.stringify(nextLedger);
               const nextFc = remote.forecast_cfg && typeof remote.forecast_cfg === 'object' ? { ...forecastCfg, ...remote.forecast_cfg } : forecastCfg;
@@ -5207,7 +5213,7 @@
                 if (fcChanged) saveLocalStore(fcKey, nextFc);
                 if (activeTab === 'finance') renderFinanceView();
               }
-            } else if (hasLocal && !Array.isArray(remote.entries)) {
+            } else if (hasLocal && !hasCloudSync && !Array.isArray(remote.entries)) {
               pushCloudFinance(liveLedger, false);
             }
           },
@@ -5413,7 +5419,7 @@
                 </div>
               </div>
               <form class="st-inline-form" data-fin-inline-form style="margin-bottom:12px">
-                <input name="amount_usd" type="number" step="0.5" min="0.5" placeholder="Amount ($)" style="width:120px" required>
+                <input name="amount_usd" type="number" step="0.01" min="0.01" placeholder="Amount ($)" style="width:120px" required>
                 <input name="date" type="date" value="${esc(todayIsoFin)}" style="width:142px" required>
                 <input name="note" type="text" placeholder="Source or note (any freelance, bonus, project, etc.)" style="flex:2;min-width:180px" required>
                 <button type="submit" class="st-sm-btn is-primary">+ Add</button>
@@ -5617,12 +5623,13 @@
             forecastCfg.weekly_target_usd = Number(fcSlider.value || 0);
             const wkEff = Math.max(obsWeeklyPace, forecastCfg.weekly_target_usd);
             const moEff = Math.max(Math.round(effMtdRealized), Math.round((effMtdRealized / dayOfMo) * daysInMo), Math.round(wkEff * 4.33));
+            const annEff = Math.max(Math.round(localYtdIn), Math.round(wkEff * 52));
             const q90 = Math.round(wkEff * 13);
             saveLocalStore(fcKey, forecastCfg);
             const setTxt = (s2, t2) => { const el = container.querySelector(s2); if (el) el.textContent = t2; };
             setTxt('[data-fc-lbl]', forecastCfg.weekly_target_usd > 0 ? `${fmtUsd(forecastCfg.weekly_target_usd)}/wk floor` : `Auto from realized pace (${fmtUsd(obsWeeklyPace)}/wk)`);
-            setTxt('[data-tier-blended]', `${fmtUsd(moEff)}/mo`);
-            setTxt('[data-tier-weekly]', `${fmtUsd(wkEff)}/wk · 90d ~${fmtUsd(q90)}`);
+            setTxt('[data-tier-blended]', `${fmtUsd(annEff)}/yr`);
+            setTxt('[data-tier-weekly]', `${fmtUsd(moEff)}/mo · 90d ~${fmtUsd(q90)}`);
             if (!liveApi) pushCloudFinance(liveLedger, false);
           };
         }
@@ -5634,7 +5641,7 @@
             if (!entry) return;
             openFormModal(
               '01 · Aurum — Edit Entry',
-              `<label>Amount USD ($)<input name="amount_usd" type="number" step="0.5" min="0.5" value="${esc(entry.amount_usd)}" required></label>
+              `<label>Amount USD ($)<input name="amount_usd" type="number" step="0.01" min="0.01" value="${esc(entry.amount_usd)}" required></label>
                <label>Date<input name="date" type="date" value="${esc(entry.date || todayIsoFin)}" required></label>
                <label class="wide">Note<input name="note" value="${esc(entry.note || '')}" required></label>`,
               'Save Update',
@@ -5669,7 +5676,7 @@
             if (!row) return;
             openFormModal(
               '01 · Aurum — Edit Entry (Syncs Everywhere)',
-              `<label>Amount USD ($)<input name="amount_usd" type="number" step="0.5" min="0.5" value="${esc(row.gross_usd)}" required></label>
+              `<label>Amount USD ($)<input name="amount_usd" type="number" step="0.01" min="0.01" value="${esc(row.gross_usd)}" required></label>
                <label>Date<input name="date" type="date" value="${esc(row.payout_date || todayIsoFin)}" required></label>
                <label class="wide">Description / Note<input name="description" value="${esc(row.description || '')}" required></label>`,
               'Save & Sync Everywhere',
@@ -5677,7 +5684,7 @@
                 const newAmt = Number(obj.amount_usd || row.gross_usd);
                 liveLedger.base_overrides[bkey] = {
                   amount_usd: newAmt,
-                  orig_amount_usd: row.orig_net_usd,
+                  orig_amount_usd: row.orig_gross_usd,
                   date: obj.date || row.payout_date,
                   description: String(obj.description || '').trim() || row.description,
                   deleted: false,
@@ -5714,7 +5721,7 @@
         if (qPayBtn) {
           qPayBtn.onclick = () => openFormModal(
             '01 · Aurum — Log Earning',
-            `<label>Amount USD ($)<input name="amount_usd" type="number" step="0.5" min="0.5" placeholder="e.g. 440 or 1500" required></label>
+            `<label>Amount USD ($)<input name="amount_usd" type="number" step="0.01" min="0.01" placeholder="e.g. 12.75 or 1500" required></label>
              <label>Date<input name="date" type="date" value="${esc(todayIsoFin)}" required></label>
              <label class="wide">Note<input name="note" placeholder="Any source, work, or description" required></label>`,
             'Log Earning',
@@ -5736,7 +5743,7 @@
         if (qExpBtn) {
           qExpBtn.onclick = () => openFormModal(
             '01 · Aurum — Log Operating Expense',
-            `<label>Amount USD ($)<input name="amount_usd" type="number" step="0.5" min="0.5" value="25" required></label>
+            `<label>Amount USD ($)<input name="amount_usd" type="number" step="0.01" min="0.01" value="25" required></label>
              <label>Category<input name="category" value="Cloud Compute" required></label>
              <label class="wide">Date<input name="date" type="date" value="${esc(todayIsoFin)}" required></label>`,
             'Log Expense',
@@ -5915,7 +5922,8 @@
             const rEntries = Array.isArray(remote.entries) ? remote.entries : [];
             const rOvs = (remote.base_overrides && typeof remote.base_overrides === 'object') ? remote.base_overrides : {};
             const nextLedger = { entries: rEntries, base_overrides: rOvs };
-            if (rEntries.length || Object.keys(rOvs).length) {
+            const hasCloudSync = Boolean(remote._synced_at);
+            if (rEntries.length || Object.keys(rOvs).length || hasCloudSync) {
               const prevJson = JSON.stringify({ entries: initFin.entries || [], base_overrides: initFin.base_overrides || {} });
               const nextJson = JSON.stringify(nextLedger);
               const nextFc = remote.forecast_cfg && typeof remote.forecast_cfg === 'object' ? { ...initFc, ...remote.forecast_cfg } : initFc;
@@ -5925,7 +5933,7 @@
                 if (fcChanged) saveLocalStore('periastra_treasury_forecast_v1', nextFc);
                 if (activeTab === 'finance') renderFinanceView();
               }
-            } else if (hasLocal && !Array.isArray(remote.entries)) {
+            } else if (hasLocal && !hasCloudSync && !Array.isArray(remote.entries)) {
               pushCloudPillar('finance', { ...initFin, forecast_cfg: initFc }, false);
             }
           },

@@ -439,3 +439,50 @@ console.log('TEST_CRON_WORKER_PASS: all 6 real-time webhook, website-sync, renew
   }
   console.log('TEST_PARALLAX_MANDATES_PASS');
 }
+
+// 11. Microscopic Edge Cases: Float Precision, Captioned Photo Messages & Payload Size Guard
+{
+  const capRes = await worker.fetch(
+    new Request('https://worker.example/tg/finance', {
+      method: 'POST',
+      headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        update_id: 50,
+        message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, caption: '12.10 invoice A' }
+      })
+    }),
+    env
+  );
+  assert.equal(capRes.status, 200);
+  assert.ok(tgSent.at(-1).text.includes('+$12.1'), tgSent.at(-1).text);
+
+  const capRes2 = await worker.fetch(
+    new Request('https://worker.example/tg/finance', {
+      method: 'POST',
+      headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        update_id: 51,
+        message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: '0.20 micro adjustment' }
+      })
+    }),
+    env
+  );
+  assert.equal(capRes2.status, 200);
+  assert.ok(!tgSent.at(-1).text.includes('000000000000'), tgSent.at(-1).text);
+
+  const bigRes = await worker.fetch(
+    new Request('https://worker.example/api/pillar/finance', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://www.swapnilsingh.co.in',
+        Authorization: `Bearer ${env.OS_SYNC_TOKEN}`,
+        'Content-Type': 'application/json',
+        'Content-Length': '300000'
+      },
+      body: '{}'
+    }),
+    env
+  );
+  assert.equal(bigRes.status, 413);
+  console.log('TEST_MICROSCOPIC_EDGE_CASES_PASS');
+}
