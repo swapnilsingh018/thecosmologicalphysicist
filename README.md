@@ -4,7 +4,7 @@
 
 [![Check site](https://github.com/swapnilsingh018/thecosmologicalphysicist/actions/workflows/static.yml/badge.svg)](https://github.com/swapnilsingh018/thecosmologicalphysicist/actions/workflows/static.yml)
 [![Live Site](https://img.shields.io/badge/Live%20Site-swapnilsingh.co.in-d49b54.svg)](https://www.swapnilsingh.co.in/)
-[![Workbenches](https://img.shields.io/badge/Interactive%20Workbenches-57%20Solvers-181513.svg)](https://www.swapnilsingh.co.in/workbench.html)
+[![Workbenches](https://img.shields.io/badge/Interactive%20Workbenches-44%20Solvers-181513.svg)](https://www.swapnilsingh.co.in/workbench.html)
 [![Tests](https://img.shields.io/badge/Automated%20Physics%20Tests-162%20Passing-57bfa1.svg)](#verification--tests)
 [![PyPI periastra-rlvr](https://img.shields.io/pypi/v/periastra-rlvr?label=periastra-rlvr&color=57bfa1)](https://pypi.org/project/periastra-rlvr/)
 [![PyPI periastra-coolops](https://img.shields.io/pypi/v/periastra-coolops?label=periastra-coolops&color=57bfa1)](https://pypi.org/project/periastra-coolops/)
@@ -15,7 +15,7 @@
 
 | Directory | Contents & Verification Scope | Live Companion |
 | :--- | :--- | :--- |
-| **`workbench/`** | **57 interactive browser multiphysics & engineering solvers** (adjoint cold-plate topology, Navier-Stokes cavity, two-phase CHF, DLC rack sizer, EV 4C runaway, Stefan phase change, shock tube Riemann, Kerr raytracer, conformal UQ, CFD GCI, etc.) | [Workbench Index →](https://www.swapnilsingh.co.in/workbench.html) |
+| **`workbench/`** | **44 interactive browser multiphysics & engineering solvers** (adjoint cold-plate topology, Hartmann MHD, HMC leapfrog, Navier-Stokes cavity, two-phase CHF, DLC rack sizer, EV 4C runaway, Stefan phase change, shock tube Riemann, Kerr raytracer, conformal UQ, CFD GCI, etc.) | [Workbench Index →](https://www.swapnilsingh.co.in/workbench.html) |
 | **`thermal-twin/`** | Reproducible **C++17 FVM CHT solver**, PyTorch PINN/FNO conservation-projected surrogates (0.057% mean energy residual, `< 0.65 C` vs OpenFOAM), EKF/MCMC fault inversion, and MPC controller | [Thermal Digital Twin →](https://www.swapnilsingh.co.in/projects/thermal-digital-twin.html) |
 | **`periastra-rlvr/`** | Anti-reward-hacking physics & industrial RLVR verification engine (`0 / 950` red-team cheats passed vs `614 / 950` naive graders) | [RLVR Studio →](https://www.swapnilsingh.co.in/rlvr.html) |
 | **`periastra-coolops/`** | Liquid-cooling digital twin, 10-fault diagnosis, read-only Modbus-TCP/Redfish adapters, and OpenFOAM `chtMultiRegionFoam` LHS generator (`PHYSICAL_FACILITY_VALIDATED = False`) | [CoolOps Twin →](https://www.swapnilsingh.co.in/coolops.html) |

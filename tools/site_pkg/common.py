@@ -97,6 +97,16 @@ _SHORT_TOOL_LABELS = {
     "workbench/hts-quench.html": "20 T REBCO HTS Quench MIITS",
     "workbench/ev-4c-runaway.html": "EV 21700 4C Arrhenius Runaway",
     "workbench/kepler-symplectic.html": "Symplectic vs. RK4 Kepler Orbit",
+    "workbench/pbh-sigw.html": "Scalar-Induced GWs & PBH Spectrum",
+    "workbench/kerr-shadow-raytracer.html": "Kerr Black Hole Shadow Raytracer",
+    "workbench/hartmann-mhd.html": "1D Hartmann MHD Liquid-Metal Duct",
+    "workbench/hmc-leapfrog.html": "Hamiltonian Monte Carlo Leapfrog",
+    "workbench/adjoint-coldplate-topo.html": "Adjoint Cold-Plate Topology",
+    "workbench/navier-stokes-cavity.html": "2D Navier–Stokes Cavity CFD",
+    "workbench/two-phase-chf.html": "Two-Phase Flow Boiling & CHF",
+    "workbench/hbm4-bifurcation-lab.html": "HBM4 Saddle-Node Bifurcation Lab",
+    "workbench/neural-pde-ood.html": "Neural PDE OOD & Π_FVM Lab",
+    "workbench/cosmo-tensions.html": "Cosmological Tensions & FLRW",
 }
 
 
@@ -119,11 +129,12 @@ def _tool_directory_bucket(href, title, kw=""):
 
 
 def workbench_tool_count():
-    wb_items = [x for x in _SEARCH_ITEMS if x.get("href", "").startswith("workbench/")]
-    if wb_items:
-        return len(wb_items) + 4  # + Studio, Diligence, CoolOps, PNN
+    """Canonical total interactive workbench solvers: all unique workbench/*.html files + 4 flagship tools (Studio, Diligence, CoolOps, PNN)."""
+    wb_hrefs = {x.get("href", "") for x in _SEARCH_ITEMS if x.get("href", "").startswith("workbench/")}
     wb_dir = ROOT / "workbench"
-    return (len(list(wb_dir.glob("*.html"))) if wb_dir.exists() else 29) + 4
+    if wb_dir.exists():
+        wb_hrefs.update(f"workbench/{p.name}" for p in wb_dir.glob("*.html"))
+    return (len(wb_hrefs) if wb_hrefs else 40) + 4  # + Studio, Diligence, CoolOps, PNN
 
 
 def workbench_directory_band(section_id="all-tools"):
@@ -586,7 +597,10 @@ def build_search_index():
         {"group": "Periastra Labs", "title": "Periastra Studio — Live 3D Float64 Multiphysics IDE", "sub": "Zero-upload live 3D hardware-coupled multiphysics IDE with split-curtain comparison, fault injection & WebCrypto SHA-256 receipts (GB200, HBM4, HTS Quench, EV 4C)", "tag": "Studio", "href": "studio.html", "keywords": "periastra studio live 3d ide multiphysics float64 diff field gb200 hbm4 quench ev battery"},
         {"group": "Engineering Tools", "title": "Offline Engineering Tools Workbench", "sub": "Zero-upload browser-native float64 calculators & analyzers: Roache CFD GCI, OpenFOAM, BMS conservation diagnostics & SciML verifiers", "tag": "Tools", "href": "workbench.html", "keywords": "workbench engineering tools calculators offline client side cfd openfoam bms"},
         {"group": "Engineering Tools", "title": "Adjoint topology optimisation of a cold plate", "sub": "2D Darcy-Brinkman CHT PDE + Helmholtz density filter + smooth Heaviside projection with chain-rule reverse-mode adjoint sensitivities", "tag": "Tool", "href": "workbench/adjoint-coldplate-topo.html", "keywords": "adjoint topology optimization helmholtz filter heaviside projection differentiable cfd cold plate darcy brinkman microchannel svg"},
+        {"group": "Engineering Tools", "title": "1D Hartmann MHD liquid-metal duct flow", "sub": "FVM coupled velocity and induced magnetic field for finite wall conductance ratio c_w, Hartmann profile and Poiseuille limit", "tag": "Tool", "href": "workbench/hartmann-mhd.html", "keywords": "hartmann mhd liquid metal duct fusion magnetohydrodynamics wall conductance fvm poiseuille"},
+        {"group": "Engineering Tools", "title": "Scalar-induced gravitational waves and PBHs", "sub": "Float64 Kohri-Terada radiation-era transfer kernel computing Omega_GW(f), resonant peak f_res, PBH mass fraction f(M) & PTA/LISA curves", "tag": "Tool", "href": "workbench/pbh-sigw.html", "keywords": "scalar induced gravitational waves sigw pbh primordial black holes kohri terada pta lisa cosmology power spectrum"},
         {"group": "Engineering Tools", "title": "Kerr black hole shadow raytracer", "sub": "Float64 RK4 Boyer-Lindquist null geodesics, Page-Thorne (1974) thin-disk flux, Cunningham redshift g, Bardeen shadow curve & EHT fringes", "tag": "Tool", "href": "workbench/kerr-shadow-raytracer.html", "keywords": "kerr black hole geodesic raytracer general relativity page thorne cunningham bardeen shadow eht photon ring m87 sgra"},
+        {"group": "Engineering Tools", "title": "Hamiltonian Monte Carlo leapfrog sampler", "sub": "Time-reversible leapfrog HMC vs Random-Walk Metropolis on correlated Gaussian, Rosenbrock, and funnel posteriors with ESS and split-Rhat", "tag": "Tool", "href": "workbench/hmc-leapfrog.html", "keywords": "hamiltonian monte carlo hmc leapfrog mcmc symplectic bayesian rosenbrock funnel ess rhat"},
         {"group": "Engineering Tools", "title": "2D lid-driven cavity Navier-Stokes solver", "sub": "Staggered MAC projection solver with 2D DCT-II Neumann pressure solve (||div u||_inf < 1e-10), streamlines & Ghia (1982) benchmark", "tag": "Tool", "href": "workbench/navier-stokes-cavity.html", "keywords": "navier stokes lid driven cavity cfd mac projection dct poisson ghia 1982 incompressible vorticity streamlines"},
         {"group": "Engineering Tools", "title": "Two-phase microchannel flow boiling and CHF", "sub": "Lockhart-Martinelli pressure drop, Chen/Kandlikar boiling HTC, equilibrium quality & Katto-Ohno (1984) critical heat flux", "tag": "Tool", "href": "workbench/two-phase-chf.html", "keywords": "two phase microchannel flow boiling chf critical heat flux lockhart martinelli kandlikar chen katto ohno r134a hfe7100"},
         {"group": "Engineering Tools", "title": "HBM4 saddle-node thermal bifurcation solver", "sub": "Keller pseudo-arclength S-curve continuation through det(J)=0, IFT fold sensitivities dQ_crit/dR_TSV & 3D TSV cutaway", "tag": "Tool", "href": "workbench/hbm4-bifurcation-lab.html", "keywords": "hbm4 32hi bifurcation saddle node keller pseudo arclength implicit function theorem ift fold sensitivity tsv runaway"},
@@ -690,6 +704,28 @@ def build_search_index():
             "href": href,
             "keywords": " ".join(p.get("authors", [])) + " " + (p.get("arxiv") or "") + " " + (p.get("venue") or ""),
         })
+    # Auto-discover any newly added workbench/*.html files not yet manually listed in idx so counts never drift
+    wb_dir = ROOT / "workbench"
+    if wb_dir.exists():
+        known_wb = {it.get("href", "") for it in idx}
+        for wb_p in sorted(wb_dir.glob("*.html")):
+            href = f"workbench/{wb_p.name}"
+            if href in known_wb:
+                continue
+            raw_html = wb_p.read_text("utf8", errors="ignore")
+            t_m = re.search(r"<title>(.*?)</title>", raw_html, re.S | re.I)
+            d_m = re.search(r'<meta\s+name="description"\s+content="([^"]+)"', raw_html, re.I)
+            title = (t_m.group(1).split("—")[0].split("|")[0].strip() if t_m else wb_p.stem.replace("-", " ").title())
+            sub = d_m.group(1).strip() if d_m else "Browser float64 interactive solver"
+            idx.append({
+                "group": "Engineering Tools",
+                "title": title,
+                "sub": sub[:160],
+                "tag": "Tool",
+                "href": href,
+                "keywords": f"{wb_p.stem.replace('-', ' ')} {title} {sub[:100]}".lower(),
+            })
+            known_wb.add(href)
     _SEARCH_ITEMS.clear()
     _SEARCH_ITEMS.extend(idx)
     (ROOT / "assets/v3/search-index.json").write_text(json.dumps({"items": idx}, ensure_ascii=False, separators=(",", ":")), "utf8", newline="\n")

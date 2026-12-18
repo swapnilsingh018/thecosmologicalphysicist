@@ -63,7 +63,7 @@
     <div class="cmdk-dialog" role="dialog" aria-modal="true" aria-label="Search site, publications, solvers and actions">
       <div class="cmdk-head">
         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
-        <input class="cmdk-input" type="search" placeholder="Search 46 pages, CoolOps, PNN, RLVR, Guard, scope sprints, 33 papers, arXiv…" autocomplete="off" spellcheck="false">
+        <input class="cmdk-input" type="search" placeholder="Search 44 solvers, CoolOps, PNN, RLVR, Guard, scope sprints, 33 papers, arXiv…" autocomplete="off" spellcheck="false">
         <button class="cmdk-esc" type="button" data-cmdk-close>ESC</button>
       </div>
       <ul class="cmdk-list" role="listbox"></ul>
@@ -90,7 +90,12 @@
       const r = await fetch(indexUrl);
       if (r.ok) {
         const data = await r.json();
-        items = [...(data.items || []), ...ACTIONS];
+        const raw = data.items || [];
+        const wbN = raw.filter(it => it && typeof it.href === 'string' && it.href.startsWith('workbench/')).length + 4;
+        if (input && wbN > 4) {
+          input.placeholder = `Search ${raw.length} entries, ${wbN} solvers, CoolOps, PNN, RLVR, Guard, arXiv…`;
+        }
+        items = [...raw, ...ACTIONS];
         return items;
       }
     } catch {}

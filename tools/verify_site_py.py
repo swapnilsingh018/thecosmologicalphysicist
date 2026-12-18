@@ -474,6 +474,38 @@ def main() -> int:
                     issues.append(f"{rel}: CSS text-transform:uppercase on <dt> corrupts lowercase Greek symbol in {dt_txt!r}")
                     break
 
+    # Canonical workbench tool count consistency gate (single source of truth across site, search index, and console)
+    wb_dir = ROOT / "workbench"
+    if wb_dir.exists():
+        wb_disk = sorted(f"workbench/{p.name}" for p in wb_dir.glob("*.html"))
+        expected_total = len(wb_disk) + 4  # + Studio, Diligence, CoolOps, PNN
+        si_path = ROOT / "assets/v3/search-index.json"
+        if si_path.exists():
+            try:
+                si_items = json.loads(si_path.read_text("utf8")).get("items", [])
+                si_wb = {it.get("href", "") for it in si_items if str(it.get("href", "")).startswith("workbench/")}
+                missing_si = sorted(set(wb_disk) - si_wb)
+                if missing_si:
+                    issues.append(f"assets/v3/search-index.json: missing workbench tools {missing_si}")
+            except Exception as exc:
+                issues.append(f"assets/v3/search-index.json: unreadable ({exc})")
+        wb_index = ROOT / "workbench.html"
+        if wb_index.exists():
+            wb_html = wb_index.read_text("utf8", errors="ignore")
+            missing_cards = [h for h in wb_disk if f'href="{h}"' not in wb_html]
+            if missing_cards:
+                issues.append(f"workbench.html: missing live_tools cards for {missing_cards}")
+            if f"{expected_total} Solvers." not in wb_html:
+                issues.append(f"workbench.html: expected '{expected_total} Solvers.' heading to match {len(wb_disk)} workbench files + 4 flagship tools")
+        for pg_name, needle in (
+            ("index.html", f"{expected_total} Offline Tools"),
+            ("lab.html", f"{expected_total} Live Tools"),
+            ("studio.html", f"{expected_total} Live Tools"),
+        ):
+            pg_p = ROOT / pg_name
+            if pg_p.exists() and needle not in pg_p.read_text("utf8", errors="ignore"):
+                issues.append(f"{pg_name}: missing canonical workbench count marker {needle!r}")
+
     if report_style:
         for line in style_issues:
             print(line)

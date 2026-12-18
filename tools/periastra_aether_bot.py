@@ -4,7 +4,7 @@
 Merges:
   1. `ops/pillar_state/laboratory.json` (real-time R&D sprints, stage transitions, and IP
      disclosure assets synced two-way from `os.html` & `@swapnil_aether_bot`).
-  2. Live 41-solver verification telemetry & autonomous R&D ledger.
+  2. Live float64 workbench solver verification telemetry & autonomous R&D ledger.
 
 Delivers:
   - Weekly Sunday 18:00 CET R&D & IP Executive Digest (zero daily spam!)
@@ -79,10 +79,13 @@ def compute_aether_metrics(ops_dir: pathlib.Path, ref_date: dt.date | None = Non
     total_sprints = len(sprints)
     done_sprints = stage_counts.get("Verified", 0) + stage_counts.get("Shipped", 0)
     completion_pct = round((done_sprints / total_sprints) * 100.0, 1) if total_sprints > 0 else 0.0
+    wb_dir = TOOLS_DIR.parent / "workbench"
+    wb_count = (len(list(wb_dir.glob("*.html"))) + 4) if wb_dir.exists() else 42
 
     return {
         "date": today_iso,
         "week_key": week_key,
+        "workbench_solvers_count": wb_count,
         "total_sprints": total_sprints,
         "active_sprints": stage_counts.get("Active", 0),
         "verified_sprints": stage_counts.get("Verified", 0),
@@ -115,7 +118,7 @@ def compile_weekly_lab_digest(ops_dir: pathlib.Path, ref_date: dt.date | None = 
     html_msg = (
         f"<b>02 · Aether — Weekly Laboratory &amp; IP Digest ({html.escape(m['week_key'])})</b>\n\n"
         f"• <b>R&amp;D Sprints:</b> <code>{m['active_sprints']}</code> active · <code>{m['verified_sprints']}</code> verified · <code>{m['shipped_sprints']}</code> shipped ({m['completion_pct']}%)\n"
-        f"• <b>IP Disclosure Assets:</b> <code>{m['ip_assets_count']}</code> logged · <b>Workbench:</b> <code>41</code> float64 solvers online\n\n"
+        f"• <b>IP Disclosure Assets:</b> <code>{m['ip_assets_count']}</code> logged · <b>Workbench:</b> <code>{m['workbench_solvers_count']}</code> float64 solvers online\n\n"
         + (f"<b>Active &amp; Queued Sprints</b>\n" + "\n".join(active_lines) + "\n\n" if active_lines else "")
         + (f"<b>Verified &amp; Shipped</b>\n" + "\n".join(shipped_lines) + "\n\n" if shipped_lines else "")
         + (f"<b>IP &amp; Method Ledger</b>\n" + "\n".join(ip_lines) + "\n\n" if ip_lines else "")
@@ -124,7 +127,7 @@ def compile_weekly_lab_digest(ops_dir: pathlib.Path, ref_date: dt.date | None = 
     md_msg = (
         f"# 02 · Aether — Weekly Laboratory & IP Digest ({m['week_key']})\n\n"
         f"- **Sprints:** {m['active_sprints']} active | {m['verified_sprints']} verified | {m['shipped_sprints']} shipped ({m['completion_pct']}%)\n"
-        f"- **IP Assets:** {m['ip_assets_count']} tracked | **Solvers:** 41 float64 online\n"
+        f"- **IP Assets:** {m['ip_assets_count']} tracked | **Solvers:** {m['workbench_solvers_count']} float64 online\n"
     )
     return {"mode": "weekly", "metrics": m, "html": html_msg, "markdown": md_msg, "reply_markup": AETHER_INLINE_KEYBOARD}
 

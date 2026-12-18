@@ -267,11 +267,12 @@
       const workflows = STATE.workflows || [];
       const leads = STATE.leads || [];
       const activeConns = (STATE.connections || []).filter(c => c.status === 'connected').length;
+      const wbSolvers = Number(STATE.workbench_tool_count || (STATE.scoreboard && STATE.scoreboard.workbench_tools) || 42);
 
       const PILLAR_META = {
         scientist: { code: '00 · CORE', title: 'Ephemeris', role: 'Chief of Staff', handle: '@swapnil_ephemeris_bot', avatar: 'assets/avatars/ephemeris.jpg', desc: 'Weekly timetable, 07:00 Run-of-Show, meetings & daily output pulse.', sched: 'Daily schedule & output' },
         finance:   { code: '01 · PILLAR', title: 'Aurum', role: 'Chief Financial Officer', handle: '@swapnil_aurum_bot', avatar: 'assets/avatars/aurum.jpg', desc: 'Daily cash flow, payouts, expenses, tax reserve & 90-day forecast.', sched: 'Cash flow & capital' },
-        webip:     { code: '02 · PILLAR', title: 'Aether', role: 'Principal R&D Director', handle: '@swapnil_aether_bot', avatar: 'assets/avatars/aether.jpg', desc: '41 numerical solvers, daily R&D upgrades, arXiv briefs & IP ledger.', sched: 'Solvers, research & IP' },
+        webip:     { code: '02 · PILLAR', title: 'Aether', role: 'Principal R&D Director', handle: '@swapnil_aether_bot', avatar: 'assets/avatars/aether.jpg', desc: `${wbSolvers} numerical solvers, daily R&D upgrades, arXiv briefs & IP ledger.`, sched: 'Solvers, research & IP' },
         pipeline:  { code: '03 · PILLAR', title: 'Parallax', role: 'Head of Deal Intelligence', handle: '@swapnil_parallax_bot', avatar: 'assets/avatars/parallax.jpg', desc: '3-wave deep-tech contract radar, grants & high-fit mandate scoring.', sched: 'Mandates & deal radar' },
         marketing: { code: '04 · PILLAR', title: 'Pulsar', role: 'Director of Communications', handle: '@swapnil_pulsar_bot', avatar: 'assets/avatars/pulsar.jpg', desc: 'Technical dispatches, manuscripts, citations & scientific authority.', sched: 'Voice, essays & reach' },
         brief:     { code: '05 · PILLAR', title: 'Zenith', role: 'Managing Partner, Client Desk', handle: '@swapnil_zenith_bot', avatar: 'assets/avatars/zenith.jpg', desc: '1-page PoV briefs, verified decision-makers & Day-4/9 follow-ups.', sched: 'Client desk & closing' },
@@ -975,7 +976,7 @@
             <div class="st-exec-six">
               ${[
                 ['finance', '01 · Aurum', 'Chief Financial Officer', 'assets/avatars/aurum.jpg', '@swapnil_aurum_bot', 'Daily cash flow, payouts, expenses, tax reserve & 90-day forecast.', `$${cashUsd.toLocaleString()} cash`, 'accent-gold'],
-                ['webip', '02 · Aether', 'Principal R&D Director', 'assets/avatars/aether.jpg', '@swapnil_aether_bot', '41 numerical solvers, daily R&D upgrades, arXiv briefs & IP ledger.', '41 solvers', 'accent-violet'],
+                ['webip', '02 · Aether', 'Principal R&D Director', 'assets/avatars/aether.jpg', '@swapnil_aether_bot', `${wbSolvers} numerical solvers, daily R&D upgrades, arXiv briefs & IP ledger.`, `${wbSolvers} solvers`, 'accent-violet'],
                 ['pipeline', '03 · Parallax', 'Head of Deal Intelligence', 'assets/avatars/parallax.jpg', '@swapnil_parallax_bot', '3-wave deep-tech contract radar, grants & high-fit mandate scoring.', `${opps.length} scored`, 'accent-cyan'],
                 ['marketing', '04 · Pulsar', 'Director of Communications', 'assets/avatars/pulsar.jpg', '@swapnil_pulsar_bot', 'Technical dispatches, manuscripts, citations & scientific authority.', `${qPosts} staged`, 'accent-amber'],
                 ['brief', '05 · Zenith', 'Client Desk Partner', 'assets/avatars/zenith.jpg', '@swapnil_zenith_bot', '1-page PoV briefs, verified decision-makers & Day-4/9 follow-ups.', `${approvals.length} packages`, 'accent-emerald'],
@@ -1109,7 +1110,7 @@
             id: 'webip', tab: 'webip',
             label: 'Aether',
             sub: 'Solvers, research & IP',
-            kpi: '41 float64 tools · 4 engines · Sprint board & IP ledger',
+            kpi: `${wbSolvers} float64 tools · 4 engines · Sprint board & IP ledger`,
             cta: 'Enter Aether →',
             x: cx + 320, y: cy - 178,
             sats: [
@@ -2907,11 +2908,11 @@
         const ipKey = 'periastra_lab_ip_v1';
         const stages = ['Backlog', 'Active', 'Verified', 'Shipped'];
         const sprints = loadLocalStore(sprintKey, [
-          { id: 'rd-1', title: 'Universal Workbench Telemetry & SHA-256 Receipt Engine', track: '41 Tools', stage: 'Shipped' },
+          { id: 'rd-1', title: 'Universal Workbench Telemetry & SHA-256 Receipt Engine', track: `${wbSolvers} Tools`, stage: 'Shipped' },
           { id: 'rd-2', title: '32-Hi HBM4 Adjoint CHT & Cryogenic TPMS Manifold Benchmark', track: 'Thermal CHT', stage: 'Active' },
           { id: 'rd-3', title: '5-Gate Physical IPT Anti-Gaming RLVR Grader v2', track: 'Scientific AI', stage: 'Verified' },
           { id: 'rd-4', title: 'Bianchi IX Non-Singular Bounce & SIGW Spectrum Verification', track: 'Cosmology', stage: 'Backlog' }
-        ]);
+        ]).map(sp => (sp && sp.id === 'rd-1' && /^\d+\s+Tools$/i.test(String(sp.track || ''))) ? { ...sp, track: `${wbSolvers} Tools` } : sp);
         const ipRows = loadLocalStore(ipKey, [
           { asset: '5-Gate Physical IPT Grader', domain: 'Scientific AI', verification: 'Float64 Verified', track: 'Commercial License / Patent Track' },
           { asset: 'Differentiable Π_FVM & MAC Curl Projector', domain: 'Certified Surrogates', verification: 'Float64 (10⁻¹⁷)', track: 'Core Runtime IP' },
@@ -2938,7 +2939,7 @@
         };
 
         host.innerHTML = `
-          ${pillarBannerHtml('webip', `${activeCt} active · ${ipRows.length} IP assets · 41 solvers`)}
+          ${pillarBannerHtml('webip', `${activeCt} active · ${ipRows.length} IP assets · ${wbSolvers} solvers`)}
 
           <div class="st-aurum-rings">
             <div class="st-aurum-ring-card">
@@ -2969,7 +2970,7 @@
               ${labRing(100, '#54ba91')}
               <div class="st-aurum-ring-meta">
                 <div class="st-aurum-ring-lbl">Numerical Workbench</div>
-                <div class="st-aurum-ring-val">41 Solvers</div>
+                <div class="st-aurum-ring-val">${wbSolvers} Solvers</div>
                 <div class="st-aurum-ring-sub">Float64 verified · 07:17 telemetry</div>
               </div>
             </div>
@@ -3474,7 +3475,7 @@
         const fallbackBots = [
           { code: '00', name: 'Ephemeris', role: 'Chief of Staff', handle: '@swapnil_ephemeris_bot', avatar: 'assets/avatars/ephemeris.jpg', env: 'TELEGRAM_BOT_SCIENTIST', purpose: 'Chief of Staff — weekly timetable, 07:00 Run-of-Show, meetings & daily output pulse.', mode: 'master_relay', dedicated: false },
           { code: '01', name: 'Aurum', role: 'Chief Financial Officer', handle: '@swapnil_aurum_bot', avatar: 'assets/avatars/aurum.jpg', env: 'TELEGRAM_BOT_TREASURY', purpose: 'Chief Financial Officer — daily cash flow, payouts, expenses, tax reserve & 90d forecast.', mode: 'master_relay', dedicated: false },
-          { code: '02', name: 'Aether', role: 'Principal R&D Director', handle: '@swapnil_aether_bot', avatar: 'assets/avatars/aether.jpg', env: 'TELEGRAM_BOT_LABORATORY', purpose: 'Principal R&D Director — 41 numerical solvers, daily R&D upgrades, arXiv briefs & IP.', mode: 'master_relay', dedicated: false },
+          { code: '02', name: 'Aether', role: 'Principal R&D Director', handle: '@swapnil_aether_bot', avatar: 'assets/avatars/aether.jpg', env: 'TELEGRAM_BOT_LABORATORY', purpose: `Principal R&D Director — ${wbSolvers} numerical solvers, daily R&D upgrades, arXiv briefs & IP.`, mode: 'master_relay', dedicated: false },
           { code: '03', name: 'Parallax', role: 'Head of Deal Intelligence', handle: '@swapnil_parallax_bot', avatar: 'assets/avatars/parallax.jpg', env: 'TELEGRAM_BOT_MANDATES', purpose: 'Head of Deal Intelligence — 3-wave contract radar, grants & deep-tech mandate scoring.', mode: 'master_relay', dedicated: false },
           { code: '04', name: 'Pulsar', role: 'Director of Communications', handle: '@swapnil_pulsar_bot', avatar: 'assets/avatars/pulsar.jpg', env: 'TELEGRAM_BOT_COMMUNICATIONS', purpose: 'Director of Communications — technical dispatches, citations & scientific authority.', mode: 'master_relay', dedicated: false },
           { code: '05', name: 'Zenith', role: 'Managing Partner, Client Desk', handle: '@swapnil_zenith_bot', avatar: 'assets/avatars/zenith.jpg', env: 'TELEGRAM_BOT_CLIENT_DESK', purpose: 'Client Desk Partner — 1-page PoV briefs, verified contacts & Day-4/9 follow-ups.', mode: 'master_relay', dedicated: false },

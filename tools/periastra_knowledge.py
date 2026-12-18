@@ -4,7 +4,7 @@ Periastra Verified Knowledge Registry & 4-Track Domain Intelligence.
 
 Single source of verified truth grounded in Swapnil Kumar Singh's real work:
   - 4 open-core engines (periastra-rlvr, periastra-guard/PNN, periastra-coolops, periastra-adjoint-cht)
-  - 37 float64 browser workbenches + C++17/OpenFOAM solvers + 15+ physics/cosmology papers
+  - 44 float64 browser workbenches + C++17/OpenFOAM solvers + 15+ physics/cosmology papers
   - Exact verified numbers (never cross-contaminated across domains, zero invented claims)
   - Strict Italy student permit guard (<= 20 hrs/week) & CoolOps honesty rule
     (`PHYSICAL_FACILITY_VALIDATED = False`, `READ_ONLY_ADVISORY`)

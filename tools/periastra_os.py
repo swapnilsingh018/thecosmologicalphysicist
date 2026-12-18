@@ -26,6 +26,24 @@ if str(TOOLS_DIR) not in sys.path:
 import ops_sync  # noqa: E402
 import ops_workflow  # noqa: E402
 
+
+def get_workbench_tool_count() -> int:
+    """Single source of truth for interactive browser workbench solvers (workbench/*.html + 4 flagship workbenches)."""
+    wb_dir = ROOT / "workbench"
+    if wb_dir.exists():
+        wb_n = len(list(wb_dir.glob("*.html")))
+        if wb_n > 0:
+            return wb_n + 4
+    try:
+        from site_pkg import common as _site_common
+
+        return int(_site_common.workbench_tool_count())
+    except Exception:
+        return 42
+
+
+_WB_TOOL_COUNT = get_workbench_tool_count()
+
 CLUSTERS: list[dict[str, Any]] = [
     {
         "code": "01",
@@ -58,7 +76,7 @@ CLUSTERS: list[dict[str, Any]] = [
         "description": "High-status, zero-desperation peer technical notes anchored by verified proofs and strict human approval.",
         "agents": [
             ("proof-matcher", "Proof Matcher", 1, "active", "Per shortlisted lead", ["Free LLM", "sqlite-vec"], False,
-             "Select the single closest verified URL from knowledge/proof-matrix.md (one of 4 Periastra engines, 36 browser tools, or 25 case studies) matching the prospect's exact physics."),
+             f"Select the single closest verified URL from knowledge/proof-matrix.md (one of 4 Periastra engines, {_WB_TOOL_COUNT} browser tools, or 25 case studies) matching the prospect's exact physics."),
             ("micro-demo-generator", "Micro-Demo Runner", 2, "active", "Top leads (>=85)", ["Free LLM", "Adjoint-CHT"], False,
              "Run a fast 30-second domain check (e.g., periastra-rlvr HackBench audit or cold-plate thermal margin note) to attach concrete numerical evidence."),
             ("peer-note-drafter", "Peer Note Drafter", 1, "active", "Per shortlisted lead", ["LangGraph", "Free LLM", "Gmail Drafts"], True,
@@ -108,7 +126,7 @@ CLUSTERS: list[dict[str, Any]] = [
             ("linkedin-x-drafter", "LinkedIn & X Drafter", 1, "active", "Tue/Fri 09:10 CET", ["Free LLM", "Style Gate"], True,
              "Draft calm first-person engineering breakdowns gated by tools/style_banned.txt (0 hype words, 0 exclamation marks, 0 emojis, explicit assumptions and limits)."),
             ("show-hn-reddit-adapter", "Show HN & r/CFD Adapter", 2, "active", "Per major release", ["Free LLM", "Style Gate"], True,
-             "Adapt major open-source milestones (36 offline float64 tools, periastra-adjoint-cht, periastra-rlvr) for Hacker News Show HN, r/CFD, r/OpenFOAM, and r/MachineLearning."),
+             f"Adapt major open-source milestones ({_WB_TOOL_COUNT} offline float64 tools, periastra-adjoint-cht, periastra-rlvr) for Hacker News Show HN, r/CFD, r/OpenFOAM, and r/MachineLearning."),
             ("paper-to-industry-bridge", "Paper-to-Industry Translator", 2, "active", "Per new arXiv paper", ["Free LLM", "arXiv"], True,
              "Translate cosmology/MCMC inference papers into accessible industrial uncertainty-quantification and covariance calibration notes."),
             ("publishing-scheduler", "Publishing Queue Agent", 2, "active", "On Human Approval", ["Free LLM", "APScheduler"], True,
@@ -156,7 +174,7 @@ CLUSTERS: list[dict[str, Any]] = [
             ("cv-auto-exporter", "Auto-Synced Capabilities CV", 1, "active", "On Morning Run", ["Free LLM", "content/*.json"], False,
              "Generates ops/cv/swapnil_kumar_singh_cv.md directly from content/*.json so your CV never goes stale."),
             ("ci-verification-guard", "211-Test CI Guard", 1, "active", "Every push (Live)", ["Free LLM", "GitHub Actions"], False,
-             "Blocks any broken link, style violation, or failed physics invariant across Guard, RLVR, CoolOps, Adjoint-CHT, Ops, and 36 Workbench suites."),
+             f"Blocks any broken link, style violation, or failed physics invariant across Guard, RLVR, CoolOps, Adjoint-CHT, Ops, and {_WB_TOOL_COUNT} Workbench suites."),
         ],
     },
     {
@@ -919,7 +937,9 @@ def collect_os_state(ops_dir: pathlib.Path) -> dict[str, Any]:
             "hours_week_pct": hours_summary["weekly_pct"],
             "hours_year": hours_summary["this_year_hours"],
             "hours_year_cap": hours_summary["annual_cap_hours"],
+            "workbench_tools": get_workbench_tool_count(),
         },
+        "workbench_tool_count": get_workbench_tool_count(),
         "connections": _default_connections(ops_dir),
         "clusters": clusters_payload,
         "knowledge": kb_items,
