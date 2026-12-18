@@ -3125,8 +3125,52 @@
           { title: 'Redshift-Binned H0 Covariance Diagnostics & Early-Universe Bounds', venue: 'Cosmology Research Paper', stage: 'Under Review' }
         ]);
 
+        const pubDispCt = customDispatches.filter(d => d.status === 'Published').length;
+        const activeMsCt = manuscripts.filter(m => m.stage !== 'Published').length;
+        const commRing = (pct, color) => {
+          const r = 17;
+          const circ = 2 * Math.PI * r;
+          const clamped = Math.max(4, Math.min(100, Number(pct || 0)));
+          const offset = circ * (1 - clamped / 100);
+          return `<svg class="st-aurum-ring-svg" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${r}" fill="none" stroke="rgba(245,242,236,0.09)" stroke-width="3.2"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="${color}" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"/></svg>`;
+        };
+
         host.innerHTML = `
-          ${pillarBannerHtml('marketing', `${brandItems.length} staged dispatches`)}
+          ${pillarBannerHtml('marketing', `${brandItems.length + customDispatches.length} staged · ${manuscripts.length} manuscripts`)}
+          <div class="st-aurum-rings">
+            <div class="st-aurum-ring-card">
+              ${commRing(Math.min(100, (brandItems.length + customDispatches.length) * 18), '#54ba91')}
+              <div class="st-aurum-ring-meta">
+                <div class="st-aurum-ring-lbl">Staged Dispatches</div>
+                <div class="st-aurum-ring-val" style="color:#54ba91">${brandItems.length + customDispatches.length}</div>
+                <div class="st-aurum-ring-sub">${customDispatches.length} custom · Synced to Telegram</div>
+              </div>
+            </div>
+            <div class="st-aurum-ring-card">
+              ${commRing(customDispatches.length ? (pubDispCt / customDispatches.length) * 100 : 12, '#ebb568')}
+              <div class="st-aurum-ring-meta">
+                <div class="st-aurum-ring-lbl">Published Authority</div>
+                <div class="st-aurum-ring-val">${pubDispCt}</div>
+                <div class="st-aurum-ring-sub">Saved permanently in ledger</div>
+              </div>
+            </div>
+            <div class="st-aurum-ring-card">
+              ${commRing(manuscripts.length ? (activeMsCt / manuscripts.length) * 100 : 15, '#ebb568')}
+              <div class="st-aurum-ring-meta">
+                <div class="st-aurum-ring-lbl">Active Manuscripts</div>
+                <div class="st-aurum-ring-val">${activeMsCt} / ${manuscripts.length}</div>
+                <div class="st-aurum-ring-sub">Sun 06:29 INSPIRE/arXiv sync</div>
+              </div>
+            </div>
+            <div class="st-aurum-ring-card">
+              ${commRing(100, '#54ba91')}
+              <div class="st-aurum-ring-meta">
+                <div class="st-aurum-ring-lbl">Authority Cadence</div>
+                <div class="st-aurum-ring-val">Wed 18:00</div>
+                <div class="st-aurum-ring-sub">Weekly CET brief · Zero daily spam</div>
+              </div>
+            </div>
+          </div>
           <div class="st-exec-grid-2">
             <section class="st-panel">
               <div class="st-panel-head">
@@ -3168,7 +3212,10 @@
                         <div class="st-plan-sub">${esc(m.venue)}</div>
                       </div>
                     </div>
-                    <button type="button" class="st-sm-btn is-danger" data-ms-del="${idx}">✕</button>
+                    <div style="display:flex;gap:4px;flex-shrink:0">
+                      <button type="button" class="st-sm-btn" data-ms-edit="${idx}" style="padding:2px 7px">Edit</button>
+                      <button type="button" class="st-sm-btn is-danger" data-ms-del="${idx}">✕</button>
+                    </div>
                   </div>
                 `).join('')}
               </div>
@@ -3191,7 +3238,7 @@
                   <div class="st-track-card">
                     <div>
                       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-                        <span class="st-pillar-code">${esc(cd.channel)} · LOCAL</span>
+                        <span class="st-pillar-code">${esc(cd.channel)} · CLOUD</span>
                         <button type="button" class="st-stage-chip" data-cd-cycle="${idx}">${esc(cd.status || 'Draft')}</button>
                       </div>
                       <h4 style="margin-top:6px">${esc(cd.title)}</h4>
@@ -3199,6 +3246,7 @@
                     </div>
                     <div class="st-track-links">
                       <button type="button" class="st-sm-btn is-primary" data-cd-copy="${idx}">Copy Text</button>
+                      <button type="button" class="st-sm-btn" data-cd-edit="${idx}">Edit</button>
                       <button type="button" class="st-sm-btn is-danger" data-cd-del="${idx}">Delete</button>
                     </div>
                   </div>
@@ -3287,6 +3335,29 @@
             if (it) try { await navigator.clipboard.writeText(it.body); btn.textContent = 'Copied ✓'; } catch {}
           };
         });
+        host.querySelectorAll('[data-cd-edit]').forEach(btn => {
+          btn.onclick = () => {
+            const it = customDispatches[Number(btn.dataset.cdEdit)];
+            if (!it) return;
+            openFormModal(
+              '04 · Pulsar — Edit Dispatch',
+              `<label class="wide">Headline<input name="title" value="${esc(it.title || '')}" required></label>
+               <label>Channel<input name="channel" value="${esc(it.channel || 'LinkedIn')}"></label>
+               <label>Stage<select name="status">${dStages.map(st => `<option value="${st}" ${(it.status || 'Draft') === st ? 'selected' : ''}>${st}</option>`).join('')}</select></label>
+               <label class="wide">Draft Copy<textarea name="body" rows="5">${esc(it.body || '')}</textarea></label>`,
+              'Save Dispatch',
+              async obj => {
+                it.title = String(obj.title || '').trim() || it.title;
+                it.channel = String(obj.channel || '').trim() || 'LinkedIn';
+                it.status = obj.status || it.status || 'Draft';
+                it.body = String(obj.body || '').trim();
+                saveLocalStore(customKey, customDispatches);
+                syncCommCloud(true);
+                renderMarketingView();
+              }
+            );
+          };
+        });
         host.querySelectorAll('[data-cd-del]').forEach(btn => {
           btn.onclick = () => { customDispatches.splice(Number(btn.dataset.cdDel), 1); saveLocalStore(customKey, customDispatches); syncCommCloud(); renderMarketingView(); };
         });
@@ -3297,6 +3368,27 @@
             saveLocalStore(msKey, manuscripts);
             syncCommCloud();
             renderMarketingView();
+          };
+        });
+        host.querySelectorAll('[data-ms-edit]').forEach(btn => {
+          btn.onclick = () => {
+            const it = manuscripts[Number(btn.dataset.msEdit)];
+            if (!it) return;
+            openFormModal(
+              '04 · Pulsar — Edit Manuscript',
+              `<label class="wide">Title<input name="title" value="${esc(it.title || '')}" required></label>
+               <label>Venue / Preprint<input name="venue" value="${esc(it.venue || '')}"></label>
+               <label>Stage<select name="stage">${mStages.map(st => `<option value="${st}" ${(it.stage || 'Drafting') === st ? 'selected' : ''}>${st}</option>`).join('')}</select></label>`,
+              'Save Manuscript',
+              async obj => {
+                it.title = String(obj.title || '').trim() || it.title;
+                it.venue = String(obj.venue || '').trim() || 'Preprint';
+                it.stage = obj.stage || it.stage || 'Drafting';
+                saveLocalStore(msKey, manuscripts);
+                syncCommCloud(true);
+                renderMarketingView();
+              }
+            );
           };
         });
         host.querySelectorAll('[data-ms-del]').forEach(btn => {
@@ -3335,7 +3427,7 @@
           { code: '03', name: 'Parallax', role: 'Head of Deal Intelligence', handle: '@swapnil_parallax_bot', avatar: 'assets/avatars/parallax.jpg', env: 'TELEGRAM_BOT_MANDATES', purpose: 'Head of Deal Intelligence — 3-wave contract radar, grants & deep-tech mandate scoring.', mode: 'master_relay', dedicated: false },
           { code: '04', name: 'Pulsar', role: 'Director of Communications', handle: '@swapnil_pulsar_bot', avatar: 'assets/avatars/pulsar.jpg', env: 'TELEGRAM_BOT_COMMUNICATIONS', purpose: 'Director of Communications — technical dispatches, citations & scientific authority.', mode: 'master_relay', dedicated: false },
           { code: '05', name: 'Zenith', role: 'Managing Partner, Client Desk', handle: '@swapnil_zenith_bot', avatar: 'assets/avatars/zenith.jpg', env: 'TELEGRAM_BOT_CLIENT_DESK', purpose: 'Client Desk Partner — 1-page PoV briefs, verified contacts & Day-4/9 follow-ups.', mode: 'master_relay', dedicated: false },
-          { code: '06', name: 'Atlas', role: 'Chief Operating Officer', handle: '@swapnil_atlas_bot', avatar: 'assets/avatars/atlas.jpg', env: 'TELEGRAM_BOT_OPERATIONS', purpose: 'Chief Operating Officer — 48-agent cloud fleet, model failover & 24/7 heartbeats.', mode: 'master_relay', dedicated: false }
+          { code: '06', name: 'Atlas', role: 'Chief Operating Officer', handle: '@periastra_swapnil_bot', avatar: 'assets/avatars/atlas.jpg', env: 'TELEGRAM_BOT_OPERATIONS', purpose: 'Chief Operating Officer — 7-bot fleet, 1D→3D R&D & CoolOps upgrades, Sun 20:00 CET ops report.', mode: 'dedicated_webhook', dedicated: false }
         ];
         const bots = ((STATE.pillar_bots && STATE.pillar_bots.length)
           ? STATE.pillar_bots.map((b, i) => ({ ...fallbackBots[i], ...b, avatar: b.avatar || (fallbackBots[i] && fallbackBots[i].avatar) || '', role: b.role || (fallbackBots[i] && fallbackBots[i].role) || '', handle: b.handle || (fallbackBots[i] && fallbackBots[i].handle) || '' }))
@@ -3353,8 +3445,51 @@
         const provHealth = hb.provider_health || {};
         const provKeys = Object.keys(provHealth);
         const gatewayConnected = Boolean(!liveApi && getCloudSyncCfg());
+        const dedicatedCt = bots.filter(b => b.dedicated).length;
+        const openOpsCt = opsItems.filter(x => !x.done).length;
+        const opsRing = (pct, color) => {
+          const r = 17;
+          const circ = 2 * Math.PI * r;
+          const clamped = Math.max(4, Math.min(100, Number(pct || 0)));
+          const offset = circ * (1 - clamped / 100);
+          return `<svg class="st-aurum-ring-svg" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${r}" fill="none" stroke="rgba(245,242,236,0.09)" stroke-width="3.2"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="${color}" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"/></svg>`;
+        };
         host.innerHTML = `
-          ${pillarBannerHtml('map', `${sb.active_agents || 0}/${sb.total_agents || 48} units`)}
+          ${pillarBannerHtml('map', `${dedicatedCt}/7 dedicated bots · ${cloudSummaryState ? cloudSummaryState.cron_routes : 16} routes`)}
+          <div class="st-aurum-rings">
+            <div class="st-aurum-ring-card">
+              ${opsRing((dedicatedCt / 7) * 100, '#54ba91')}
+              <div class="st-aurum-ring-meta">
+                <div class="st-aurum-ring-lbl">Dedicated Bot Fleet</div>
+                <div class="st-aurum-ring-val" style="color:#54ba91">${dedicatedCt} / 7</div>
+                <div class="st-aurum-ring-sub">Sub-second webhooks · Zero dupes</div>
+              </div>
+            </div>
+            <div class="st-aurum-ring-card">
+              ${opsRing(100, '#ebb568')}
+              <div class="st-aurum-ring-meta">
+                <div class="st-aurum-ring-lbl">Cloud Cron Router</div>
+                <div class="st-aurum-ring-val">${cloudSummaryState ? cloudSummaryState.cron_routes : 16} Routes</div>
+                <div class="st-aurum-ring-sub">1-cron Free Tier · 24/7 Laptop-Off</div>
+              </div>
+            </div>
+            <div class="st-aurum-ring-card">
+              ${opsRing(opsItems.length ? Math.min(100, (openOpsCt / opsItems.length) * 100) : 10, '#ebb568')}
+              <div class="st-aurum-ring-meta">
+                <div class="st-aurum-ring-lbl">Operations Queue</div>
+                <div class="st-aurum-ring-val">${openOpsCt} Open</div>
+                <div class="st-aurum-ring-sub">Completed items auto-prune weekly</div>
+              </div>
+            </div>
+            <div class="st-aurum-ring-card">
+              ${opsRing(100, '#54ba91')}
+              <div class="st-aurum-ring-meta">
+                <div class="st-aurum-ring-lbl">Daily R&amp;D Engine</div>
+                <div class="st-aurum-ring-val">16:23 CET</div>
+                <div class="st-aurum-ring-sub">1D→3D Solvers + CoolOps · 11 gates</div>
+              </div>
+            </div>
+          </div>
           <section class="st-panel" style="margin-bottom:14px">
             <div class="st-panel-head">
               <div>
@@ -3364,22 +3499,50 @@
               <span class="st-badge ${cloudSummaryState || gatewayConnected ? 'st-b-done' : 'st-b-active'}">${cloudSummaryState ? 'edge live ✓' : (gatewayConnected ? 'sync ready' : 'local')}</span>
             </div>
             <div style="display:flex;gap:8px;flex-wrap:wrap">
-              <button type="button" class="st-eph-ghost" data-atlas-run="morning">Run 07:00 Morning Brief</button>
+              <button type="button" class="st-eph-ghost" data-atlas-run="morning">Run 07:00 Ephemeris</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="vanguard">Run 19:00 Vanguard</button>
-              <button type="button" class="st-eph-ghost" data-atlas-run="aurum_weekly">Run Sat Aurum Weekly</button>
-              <button type="button" class="st-eph-ghost" data-atlas-run="aether_weekly">Run Sun Aether R&amp;D</button>
+              <button type="button" class="st-eph-ghost" data-atlas-run="aurum_weekly">Run Sat Aurum</button>
+              <button type="button" class="st-eph-ghost" data-atlas-run="aether_weekly">Run Sun Aether</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="parallax_digest">Run Mon/Thu Parallax</button>
-              <button type="button" class="st-eph-ghost" data-atlas-run="weekly">Run Weekly Report</button>
+              <button type="button" class="st-eph-ghost" data-atlas-run="pulsar_weekly">Run Wed Pulsar</button>
+              <button type="button" class="st-eph-ghost" data-atlas-run="zenith_checkin">Run Tue/Fri Zenith</button>
+              <button type="button" class="st-eph-ghost" data-atlas-run="atlas_weekly">Run Sun Atlas Ops</button>
+              <button type="button" class="st-eph-ghost" data-atlas-run="site_rd">Run 1D→3D Site R&amp;D</button>
+              <button type="button" class="st-eph-ghost" data-atlas-run="rd">Run Solver Telemetry</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="wave1">Run Wave 1 Radar</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="wave2">Run Wave 2 Radar</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="wave3">Run Wave 3 Radar</button>
-              <button type="button" class="st-eph-ghost" data-atlas-run="rd">Run Daily R&amp;D</button>
+              <button type="button" class="st-eph-ghost" data-atlas-run="weekly">Run Mon Weekly</button>
+            </div>
+          </section>
+          <section class="st-panel" style="margin-bottom:14px">
+            <div class="st-panel-head">
+              <h3 class="st-panel-title">Smart Data Retention vs. Auto-Refresh Policy</h3>
+              <span class="st-panel-meta">Permanent ledgers archived · Transient daily slates refreshed cleanly</span>
+            </div>
+            <div class="st-rev-strip" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:0">
+              <div class="st-kpi">
+                <span class="st-kpi-lbl" style="color:#54ba91">Archived Permanently (Never Lost)</span>
+                <div class="st-kpi-sub" style="margin-top:6px;line-height:1.6;color:#d8d2c6">
+                  • <strong>00 Ephemeris:</strong> 7-day rolling hours, outputs, timetable &amp; future meetings<br>
+                  • <strong>01 Aurum:</strong> Full live ledger, edits &amp; annual tax/budget archive (<code>annual_ledger_&lt;YYYY&gt;.json</code>)<br>
+                  • <strong>02–05 Pillars:</strong> IP ledger, custom mandates, published dispatches, manuscripts &amp; client milestones
+                </div>
+              </div>
+              <div class="st-kpi">
+                <span class="st-kpi-lbl" style="color:#ebb568">Auto-Refreshed Automatically</span>
+                <div class="st-kpi-sub" style="margin-top:6px;line-height:1.6;color:#d8d2c6">
+                  • <strong>Daily Midnight:</strong> Today’s Ephemeris slate resets to <code>0.0h</code> · Vanguard monograph rotates<br>
+                  • <strong>Mon / 1st of Month:</strong> Aurum “This Week” &amp; “This Month” reset to <code>$0</code> after archiving<br>
+                  • <strong>Daily / Weekly:</strong> 3-wave radar signals, 1D→3D Site R&amp;D queue &amp; completed transient ops items auto-prune
+                </div>
+              </div>
             </div>
           </section>
           <section class="st-panel st-sci-panel" style="margin-bottom:14px">
             <div class="st-panel-head">
               <h3 class="st-panel-title">Executive Leadership Roster · 7 Dedicated Pillar Bots</h3>
-              <span class="st-panel-meta">${bots.filter(b => b.dedicated).length} dedicated · ${bots.filter(b => !b.dedicated && b.mode === 'master_relay').length} relay active</span>
+              <span class="st-panel-meta">${dedicatedCt} dedicated · ${bots.filter(b => !b.dedicated && b.mode === 'master_relay').length} relay active</span>
             </div>
             <div class="st-bot-grid">
               ${bots.map(b => `
@@ -3403,7 +3566,10 @@
           <section class="st-panel" style="margin-bottom:14px">
             <div class="st-panel-head">
               <h3 class="st-panel-title">Operations &amp; Fleet Action Log</h3>
-              <span class="st-panel-meta">${opsItems.filter(x => !x.done).length} open · Two-way synced with /tg/operations</span>
+              <div style="display:flex;align-items:center;gap:8px">
+                <span class="st-panel-meta">${openOpsCt} open · Two-way synced with @periastra_swapnil_bot</span>
+                ${opsItems.some(x => x.done) ? '<button type="button" class="st-sm-btn" data-ops-prune>Prune Done</button>' : ''}
+              </div>
             </div>
             <div class="st-plan-list">
               ${opsItems.length ? opsItems.map((it, idx) => `
@@ -3415,7 +3581,10 @@
                       <div class="st-plan-sub">${esc(it.date || '')}</div>
                     </div>
                   </div>
-                  <button type="button" class="st-sm-btn is-danger" data-ops-del="${idx}">✕</button>
+                  <div style="display:flex;gap:4px;flex-shrink:0">
+                    <button type="button" class="st-sm-btn" data-ops-edit="${idx}" style="padding:2px 7px">Edit</button>
+                    <button type="button" class="st-sm-btn is-danger" data-ops-del="${idx}">✕</button>
+                  </div>
                 </div>
               `).join('') : '<div class="st-kpi-sub" style="padding:6px 2px">No open fleet incidents or ops tasks.</div>'}
             </div>
@@ -3470,6 +3639,34 @@
             renderOpsTelemetry();
           };
         });
+        host.querySelectorAll('[data-ops-edit]').forEach(btn => {
+          btn.onclick = () => {
+            const it = opsItems[Number(btn.dataset.opsEdit)];
+            if (!it) return;
+            openFormModal(
+              '06 · Atlas — Edit Ops Item',
+              `<label class="wide">Task / Note<input name="text" value="${esc(it.text || it.title || '')}" required></label>
+               <label>Date<input name="date" type="date" value="${esc(it.date || localDateIso(0))}"></label>`,
+              'Save Ops Item',
+              async obj => {
+                it.text = String(obj.text || '').trim() || it.text;
+                it.date = obj.date || it.date;
+                saveLocalStore(opsKey, opsItems);
+                pushCloudPillar('operations', { items: opsItems }, true);
+                renderOpsTelemetry();
+              }
+            );
+          };
+        });
+        const pruneBtn = host.querySelector('[data-ops-prune]');
+        if (pruneBtn) {
+          pruneBtn.onclick = () => {
+            const remaining = opsItems.filter(x => !x.done);
+            saveLocalStore(opsKey, remaining);
+            pushCloudPillar('operations', { items: remaining }, true);
+            renderOpsTelemetry();
+          };
+        }
         host.querySelectorAll('[data-ops-del]').forEach(btn => {
           btn.onclick = () => {
             opsItems.splice(Number(btn.dataset.opsDel), 1);
@@ -3612,11 +3809,54 @@
             },
             () => syncClientCloud(true)
           );
+          const zenActiveCt = clMilestones.filter(m => m.stage !== 'Invoiced').length;
+          const zenDoneCt = clMilestones.filter(m => m.stage === 'Delivered' || m.stage === 'Invoiced').length;
+          const zenRing = (pct, color) => {
+            const r = 17;
+            const circ = 2 * Math.PI * r;
+            const clamped = Math.max(4, Math.min(100, Number(pct || 0)));
+            const offset = circ * (1 - clamped / 100);
+            return `<svg class="st-aurum-ring-svg" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${r}" fill="none" stroke="rgba(245,242,236,0.09)" stroke-width="3.2"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="${color}" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"/></svg>`;
+          };
           const clDeskHtml = `
+            <div class="st-aurum-rings" style="margin-bottom:12px">
+              <div class="st-aurum-ring-card">
+                ${zenRing(clMilestones.length ? (zenActiveCt / clMilestones.length) * 100 : 12, '#54ba91')}
+                <div class="st-aurum-ring-meta">
+                  <div class="st-aurum-ring-lbl">Active Milestones</div>
+                  <div class="st-aurum-ring-val" style="color:#54ba91">${zenActiveCt}</div>
+                  <div class="st-aurum-ring-sub">${clMilestones.length} total · Two-way Telegram sync</div>
+                </div>
+              </div>
+              <div class="st-aurum-ring-card">
+                ${zenRing(clMilestones.length ? (zenDoneCt / clMilestones.length) * 100 : 10, '#ebb568')}
+                <div class="st-aurum-ring-meta">
+                  <div class="st-aurum-ring-lbl">Delivered &amp; Invoiced</div>
+                  <div class="st-aurum-ring-val">${zenDoneCt}</div>
+                  <div class="st-aurum-ring-sub">Persisted permanently in cloud</div>
+                </div>
+              </div>
+              <div class="st-aurum-ring-card">
+                ${zenRing(Math.min(100, (pkgs.length + approvals.length) * 10), '#ebb568')}
+                <div class="st-aurum-ring-meta">
+                  <div class="st-aurum-ring-lbl">Client Approval Queue</div>
+                  <div class="st-aurum-ring-val">${approvals.length} Ready</div>
+                  <div class="st-aurum-ring-sub">${pkgs.length} copy-paste packages</div>
+                </div>
+              </div>
+              <div class="st-aurum-ring-card">
+                ${zenRing(100, '#54ba91')}
+                <div class="st-aurum-ring-meta">
+                  <div class="st-aurum-ring-lbl">Client Check-Ins</div>
+                  <div class="st-aurum-ring-val">Tue &amp; Fri</div>
+                  <div class="st-aurum-ring-sub">10:00 CET brief · Zero daily spam</div>
+                </div>
+              </div>
+            </div>
             <section class="st-panel" style="margin-top:12px">
               <div class="st-panel-head">
                 <h3 class="st-panel-title">Active Client Milestones &amp; SOW Deliverables</h3>
-                <span class="st-panel-meta">${clMilestones.filter(m => m.stage !== 'Invoiced').length} active · Two-way synced with /tg/client_desk</span>
+                <span class="st-panel-meta">${zenActiveCt} active · Two-way synced with @swapnil_zenith_bot</span>
               </div>
               <div class="st-plan-list">
                 ${clMilestones.length ? clMilestones.map((m, idx) => `
@@ -3628,9 +3868,12 @@
                         <div class="st-plan-sub">${esc(m.client || 'Client Desk')}${m.date ? ' · ' + esc(m.date) : ''}</div>
                       </div>
                     </div>
-                    <button type="button" class="st-sm-btn is-danger" data-cl-del="${idx}">✕</button>
+                    <div style="display:flex;gap:4px;flex-shrink:0">
+                      <button type="button" class="st-sm-btn" data-cl-edit="${idx}" style="padding:2px 7px">Edit</button>
+                      <button type="button" class="st-sm-btn is-danger" data-cl-del="${idx}">✕</button>
+                    </div>
                   </div>
-                `).join('') : '<div class="st-kpi-sub" style="padding:4px 2px">No custom client milestones logged yet. Add one below or send <code>/milestone ...</code> on Telegram.</div>'}
+                `).join('') : '<div class="st-kpi-sub" style="padding:4px 2px">No custom client milestones logged yet. Add one below or message @swapnil_zenith_bot.</div>'}
               </div>
               <form class="st-inline-form" data-cl-form>
                 <input name="title" type="text" placeholder="Deliverable or milestone (e.g. Stage 2 thermodynamic model)" style="flex:2;min-width:180px" required>
@@ -3656,6 +3899,29 @@
               saveLocalStore(clKey, clMilestones);
               syncClientCloud();
               renderBriefView();
+            };
+          });
+          deskEl.querySelectorAll('[data-cl-edit]').forEach(btn => {
+            btn.onclick = () => {
+              const it = clMilestones[Number(btn.dataset.clEdit)];
+              if (!it) return;
+              openFormModal(
+                '05 · Zenith — Edit Client Milestone',
+                `<label class="wide">Deliverable / Milestone<input name="title" value="${esc(it.title || '')}" required></label>
+                 <label>Client / Engagement<input name="client" value="${esc(it.client || '')}"></label>
+                 <label>Date<input name="date" type="date" value="${esc(it.date || localDateIso(0))}"></label>
+                 <label class="wide">Stage<select name="stage">${clStages.map(st => `<option value="${st}" ${(it.stage || 'In Progress') === st ? 'selected' : ''}>${st}</option>`).join('')}</select></label>`,
+                'Save Milestone',
+                async obj => {
+                  it.title = String(obj.title || '').trim() || it.title;
+                  it.client = String(obj.client || '').trim() || 'Direct';
+                  it.date = obj.date || it.date;
+                  it.stage = obj.stage || it.stage || 'In Progress';
+                  saveLocalStore(clKey, clMilestones);
+                  syncClientCloud(true);
+                  renderBriefView();
+                }
+              );
             };
           });
           deskEl.querySelectorAll('[data-cl-del]').forEach(btn => {

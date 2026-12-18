@@ -75,6 +75,8 @@ ALLOW_PATH_PATTERNS = (
     re.compile(r"^content/[a-z0-9_-]+\.json$"),
     re.compile(r"^periastra-adjoint-cht/periastra_adjoint_cht/[a-z0-9_]+\.py$"),
     re.compile(r"^periastra-adjoint-cht/tests/test_[a-z0-9_]+\.py$"),
+    re.compile(r"^periastra-coolops/periastra_coolops/[a-z0-9_]+\.py$"),
+    re.compile(r"^periastra-coolops/tests/test_[a-z0-9_]+\.py$"),
 )
 
 ENGINEER_TOOL_SCHEMAS: list[dict[str, Any]] = [

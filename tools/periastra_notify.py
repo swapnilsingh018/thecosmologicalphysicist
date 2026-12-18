@@ -891,6 +891,11 @@ def process_telegram_commands(ops_dir: pathlib.Path, allow_network: bool = True)
             req = urllib.request.Request(url, headers={"User-Agent": "PeriastraCloud/8.0"})
             with urllib.request.urlopen(req, timeout=12) as resp:
                 data = json.loads(resp.read().decode("utf-8", errors="replace"))
+        except urllib.error.HTTPError as exc:
+            if exc.code == 409:
+                continue  # Live Cloudflare Edge webhook active for this bot
+            errors.append(f"{bot_key}: {redact_secrets(exc)[:120]}")
+            continue
         except Exception as exc:
             errors.append(f"{bot_key}: {redact_secrets(exc)[:120]}")
             continue

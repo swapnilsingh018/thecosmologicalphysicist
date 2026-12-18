@@ -94,6 +94,42 @@ jobs:
           git pull --rebase --autostash origin main
           git push origin main
 
+      - name: Notify 02 Aether Bot on Verified Breakthrough Ship
+        if: steps.engineer.outcome == 'success' && steps.final_gates.outcome == 'success'
+        env:
+          TELEGRAM_BOT_LABORATORY: ${{ secrets.TELEGRAM_BOT_LABORATORY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          BOT_TOK="${TELEGRAM_BOT_LABORATORY:-$TELEGRAM_BOT_TOKEN}"
+          if [ -z "$BOT_TOK" ] || [ -z "$TELEGRAM_CHAT_ID" ] || [ ! -f /tmp/engineer_result.json ]; then
+            exit 0
+          fi
+          python3 - <<'PY'
+          import json, os, urllib.request, html
+          d = json.load(open("/tmp/engineer_result.json"))
+          subj = d.get("commit_subject") or "Shipped daily physics upgrade"
+          item_id = (d.get("item") or {}).get("item_id") or "backlog"
+          msg = (
+              f"<b>02 · Aether — Daily Autonomous R&amp;D Shipped ✓</b>\n"
+              f"• <b>Item:</b> <code>{html.escape(str(item_id))}</code>\n"
+              f"• <b>Upgrade:</b> {html.escape(str(subj))}\n"
+              f"• <b>Verification:</b> All 11 independent physics, build &amp; Playwright gates passed."
+          )
+          tok = os.environ.get("TELEGRAM_BOT_LABORATORY") or os.environ.get("TELEGRAM_BOT_TOKEN")
+          cid = os.environ.get("TELEGRAM_CHAT_ID")
+          req = urllib.request.Request(
+              f"https://api.telegram.org/bot{tok}/sendMessage",
+              data=json.dumps({"chat_id": cid, "text": msg, "parse_mode": "HTML", "disable_web_page_preview": True}).encode(),
+              headers={"Content-Type": "application/json"},
+              method="POST",
+          )
+          try:
+              urllib.request.urlopen(req, timeout=15).read()
+          except Exception as exc:
+              print("Aether ship notify skipped:", type(exc).__name__)
+          PY
+
       - name: Quarantine failure and protect live site
         if: steps.engineer.outcome != 'success' || steps.final_gates.outcome != 'success'
         env:

@@ -108,6 +108,27 @@ export const CRON_ROUTES = {
     workflow: 'parallax-deals-bot.yml',
     ref: 'main',
     inputs: {}
+  },
+  '58 16 * * 3': {
+    label: '04 · Pulsar Wednesday 18:00 CET Weekly Authority & Citations Digest',
+    repo: CLOUD_REPO,
+    workflow: 'pulsar-comms-bot.yml',
+    ref: 'main',
+    inputs: {}
+  },
+  '58 8 * * 2,5': {
+    label: '05 · Zenith Tue & Fri 10:00 CET Client Desk & Milestones Check-In',
+    repo: CLOUD_REPO,
+    workflow: 'zenith-client-bot.yml',
+    ref: 'main',
+    inputs: {}
+  },
+  '58 18 * * 0': {
+    label: '06 · Atlas Sunday 20:00 CET Weekly Fleet Health & R&D Upgrade Report',
+    repo: CLOUD_REPO,
+    workflow: 'atlas-ops-bot.yml',
+    ref: 'main',
+    inputs: {}
   }
 };
 
@@ -680,7 +701,10 @@ const WORKFLOW_ALIASES = {
   aurum_weekly: '58 17 * * 6',
   aurum_monthly: '58 6 1 * *',
   aether_weekly: '58 16 * * 0',
-  parallax_digest: '28 8 * * 1,4'
+  parallax_digest: '28 8 * * 1,4',
+  pulsar_weekly: '58 16 * * 3',
+  zenith_checkin: '58 8 * * 2,5',
+  atlas_weekly: '58 18 * * 0'
 };
 
 const FINANCE_KEYBOARD = {
@@ -1129,28 +1153,229 @@ export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = 
     }
   }
 
-  // Unified structured capture, completion & dispatch handler for Pillars 04–06 (Pulsar, Zenith, Atlas)
+  // Dedicated Pillar 04 · Pulsar Communications & Authority handler (`/tg/communications`)
+  if (pillarKey === 'communications') {
+    const PULSAR_KB = {
+      inline_keyboard: [
+        [
+          { text: 'Authority Summary', callback_data: 'com:status' },
+          { text: 'Advance Top Draft', callback_data: 'com:adv_d:0' }
+        ],
+        [
+          { text: 'Advance Top Paper', callback_data: 'com:adv_m:0' },
+          { text: 'Undo Last', callback_data: 'com:undo' }
+        ]
+      ]
+    };
+    const dStages = ['Draft', 'Ready', 'Published'];
+    const mStages = ['Drafting', 'Preprint', 'Under Review', 'Published'];
+    const stCom = rawState && typeof rawState === 'object' ? { dispatches: [], manuscripts: [], items: [], ...rawState } : { dispatches: [], manuscripts: [], items: [] };
+    if (!Array.isArray(stCom.dispatches)) stCom.dispatches = [];
+    if (!Array.isArray(stCom.manuscripts)) stCom.manuscripts = [];
+    if (!Array.isArray(stCom.items)) stCom.items = [];
+
+    const comSummaryHtml = () => {
+      const queued = stCom.dispatches.filter(d => d.status !== 'Published');
+      const pubD = stCom.dispatches.filter(d => d.status === 'Published');
+      const activeM = stCom.manuscripts.filter(m => m.stage !== 'Published');
+      const dPrev = queued.slice(0, 3).map((d, i) => `  ${i + 1}. [${escHtml(d.status || 'Draft')}] <b>${escHtml((d.title || '').slice(0, 75))}</b> <i>(${escHtml(d.channel || 'LinkedIn')})</i>`).join('\n');
+      const mPrev = activeM.slice(0, 3).map((m, i) => `  • [${escHtml(m.stage || 'Drafting')}] ${escHtml((m.title || '').slice(0, 75))}`).join('\n');
+      return (
+        `<b>04 · Pulsar — Scientific Authority Desk (${todayIso})</b>\n` +
+        `• <b>Dispatches:</b> <code>${queued.length}</code> staged · <code>${pubD.length}</code> published\n` +
+        `• <b>Manuscripts:</b> <code>${activeM.length}</code> active / <code>${stCom.manuscripts.length}</code> total · Digest: Wed <code>18:00 CET</code>\n` +
+        (dPrev ? `${dPrev}\n` : '') +
+        (mPrev ? `${mPrev}\n` : '') +
+        `<i>Commands: <code>/draft Title | LinkedIn</code> · <code>/paper Title | Venue</code> · <code>/advance 1</code> · <code>/publish 1</code> · <code>/undo</code></i>`
+      );
+    };
+
+    if (cmd === '/undo' || txt === 'com:undo') {
+      if (!stCom.dispatches.length) return { state: stCom, mutated: false, action: 'undo_empty', toast: 'Empty', replyHtml: '<b>04 · Pulsar</b> — No dispatches to remove.', replyMarkup: PULSAR_KB };
+      const rem = stCom.dispatches.shift();
+      return { state: stCom, mutated: true, action: 'undo', toast: 'Removed draft', replyHtml: `<b>04 · Pulsar — Removed Dispatch</b>\n• ${escHtml(rem.title || 'Dispatch')}`, replyMarkup: PULSAR_KB };
+    }
+    if (txt.startsWith('com:adv_d:') || cmd === '/advance') {
+      const idx = txt.startsWith('com:adv_d:') ? Math.max(0, Number(txt.split(':')[2]) || 0) : Math.max(0, (Number(parts[1]) || 1) - 1);
+      const open = stCom.dispatches.filter(d => d.status !== 'Published');
+      const target = open[idx] || stCom.dispatches[idx];
+      if (target) {
+        const ci = Math.max(0, dStages.indexOf(target.status || 'Draft'));
+        target.status = dStages[(ci + 1) % dStages.length];
+        return { state: stCom, mutated: true, action: 'advance', toast: `-> ${target.status}`, replyHtml: `<b>04 · Pulsar — Dispatch Updated</b>\n• <code>${escHtml(target.status)}</code> — ${escHtml(target.title)}\n` + comSummaryHtml(), replyMarkup: PULSAR_KB };
+      }
+      return { state: stCom, mutated: false, action: 'status', toast: 'No drafts', replyHtml: comSummaryHtml(), replyMarkup: PULSAR_KB };
+    }
+    if (txt.startsWith('com:adv_m:')) {
+      const idx = Math.max(0, Number(txt.split(':')[2]) || 0);
+      const open = stCom.manuscripts.filter(m => m.stage !== 'Published');
+      const target = open[idx] || stCom.manuscripts[idx];
+      if (target) {
+        const ci = Math.max(0, mStages.indexOf(target.stage || 'Drafting'));
+        target.stage = mStages[(ci + 1) % mStages.length];
+        return { state: stCom, mutated: true, action: 'advance_paper', toast: `-> ${target.stage}`, replyHtml: `<b>04 · Pulsar — Manuscript Stage Updated</b>\n• <code>${escHtml(target.stage)}</code> — ${escHtml(target.title)}\n` + comSummaryHtml(), replyMarkup: PULSAR_KB };
+      }
+      return { state: stCom, mutated: false, action: 'status', toast: 'No papers', replyHtml: comSummaryHtml(), replyMarkup: PULSAR_KB };
+    }
+    if (cmd === '/publish' || cmd === '/done') {
+      const idx = Math.max(0, (Number(parts[1]) || 1) - 1);
+      const open = stCom.dispatches.filter(d => d.status !== 'Published');
+      if (open[idx]) {
+        open[idx].status = 'Published';
+        return { state: stCom, mutated: true, action: 'publish', replyHtml: `<b>04 · Pulsar — Published ✓</b>\n• ${escHtml(open[idx].title)}`, replyMarkup: PULSAR_KB };
+      }
+    }
+    if (cmd === '/paper' && parts.length >= 2) {
+      const [tPart, vPart] = parts.slice(1).join(' ').split('|').map(x => x.trim());
+      stCom.manuscripts.unshift({ id: `ms-${Date.now()}`, title: (tPart || parts.slice(1).join(' ')).slice(0, 160), venue: (vPart || 'arXiv / Journal').slice(0, 80), stage: 'Drafting' });
+      return { state: stCom, mutated: true, action: 'paper', replyHtml: `<b>04 · Pulsar — Manuscript Tracked</b>\n• [Drafting] <b>${escHtml(tPart || parts.slice(1).join(' '))}</b>\n• Synced to <code>os.html</code> &amp; Wed 18:00 Digest.`, replyMarkup: PULSAR_KB };
+    }
+    if (cmd === '/start' || cmd === '/help' || cmd === '/status' || txt === 'com:status' || /^(?:status|summary|pulsar|drafts|papers)$/i.test(txt)) {
+      return { state: stCom, mutated: false, action: 'status', replyHtml: comSummaryHtml(), replyMarkup: PULSAR_KB };
+    }
+    const rawDraft = (cmd === '/draft' ? parts.slice(1).join(' ') : txt).trim();
+    if (rawDraft) {
+      const [tPart, chPart, bodyPart] = rawDraft.split('|').map(x => x.trim());
+      stCom.dispatches.unshift({ id: `cd-${Date.now()}`, title: (tPart || rawDraft).slice(0, 160), channel: (chPart || 'LinkedIn').slice(0, 40), body: (bodyPart || '').slice(0, 600), status: 'Draft' });
+      return { state: stCom, mutated: true, action: 'draft', replyHtml: `<b>04 · Pulsar — Dispatch Staged</b>\n• [Draft] <b>${escHtml((tPart || rawDraft).slice(0, 160))}</b> <i>(${escHtml(chPart || 'LinkedIn')})</i>\n• Synced to <code>os.html</code> &amp; Wed 18:00 Digest.`, replyMarkup: PULSAR_KB };
+    }
+  }
+
+  // Dedicated Pillar 05 · Zenith Client Desk & Deliverables handler (`/tg/client_desk`)
+  if (pillarKey === 'client_desk') {
+    const ZENITH_KB = {
+      inline_keyboard: [
+        [
+          { text: 'Client Desk Summary', callback_data: 'zen:status' },
+          { text: 'Advance Top Milestone', callback_data: 'zen:adv:0' }
+        ],
+        [
+          { text: 'Undo Last Milestone', callback_data: 'zen:undo' }
+        ]
+      ]
+    };
+    const cStages = ['Scoped', 'In Progress', 'Delivered', 'Invoiced'];
+    const stZen = rawState && typeof rawState === 'object' ? { milestones: [], items: [], ...rawState } : { milestones: [], items: [] };
+    if (!Array.isArray(stZen.milestones)) stZen.milestones = [];
+    if (!Array.isArray(stZen.items)) stZen.items = [];
+
+    const zenSummaryHtml = () => {
+      const active = stZen.milestones.filter(m => m.stage !== 'Invoiced');
+      const invoiced = stZen.milestones.filter(m => m.stage === 'Invoiced');
+      const preview = active.slice(0, 5).map((m, i) => `  ${i + 1}. [${escHtml(m.stage || 'In Progress')}] <b>${escHtml((m.title || '').slice(0, 80))}</b>${m.client ? ` <i>(${escHtml(m.client)})</i>` : ''}`).join('\n');
+      return (
+        `<b>05 · Zenith — Client Desk (${todayIso})</b>\n` +
+        `• <b>Active Milestones:</b> <code>${active.length}</code> · <b>Invoiced:</b> <code>${invoiced.length}</code>\n` +
+        `• <b>Check-In Cadence:</b> Tue &amp; Fri <code>10:00 CET</code>\n` +
+        (preview ? `${preview}\n` : '') +
+        `<i>Commands: send <code>Deliverable | Client</code> · <code>/deliver ...</code> · <code>/advance 1</code> · <code>/invoice 1</code> · <code>/undo</code></i>`
+      );
+    };
+
+    if (cmd === '/undo' || txt === 'zen:undo') {
+      if (!stZen.milestones.length) return { state: stZen, mutated: false, action: 'undo_empty', toast: 'Empty', replyHtml: '<b>05 · Zenith</b> — No milestones to remove.', replyMarkup: ZENITH_KB };
+      const rem = stZen.milestones.shift();
+      return { state: stZen, mutated: true, action: 'undo', toast: 'Removed milestone', replyHtml: `<b>05 · Zenith — Removed</b>\n• ${escHtml(rem.title || 'Milestone')}`, replyMarkup: ZENITH_KB };
+    }
+    if (txt.startsWith('zen:adv:') || cmd === '/advance') {
+      const idx = txt.startsWith('zen:adv:') ? Math.max(0, Number(txt.split(':')[2]) || 0) : Math.max(0, (Number(parts[1]) || 1) - 1);
+      const open = stZen.milestones.filter(m => m.stage !== 'Invoiced');
+      const target = open[idx] || stZen.milestones[idx];
+      if (target) {
+        const ci = Math.max(0, cStages.indexOf(target.stage || 'In Progress'));
+        target.stage = cStages[(ci + 1) % cStages.length];
+        return { state: stZen, mutated: true, action: 'advance', toast: `-> ${target.stage}`, replyHtml: `<b>05 · Zenith — Milestone Advanced</b>\n• <code>${escHtml(target.stage)}</code> — ${escHtml(target.title)}\n` + zenSummaryHtml(), replyMarkup: ZENITH_KB };
+      }
+      return { state: stZen, mutated: false, action: 'status', toast: 'No milestones', replyHtml: zenSummaryHtml(), replyMarkup: ZENITH_KB };
+    }
+    if (cmd === '/invoice' || cmd === '/done') {
+      const idx = Math.max(0, (Number(parts[1]) || 1) - 1);
+      const open = stZen.milestones.filter(m => m.stage !== 'Invoiced');
+      if (open[idx]) {
+        open[idx].stage = 'Invoiced';
+        return { state: stZen, mutated: true, action: 'invoice', replyHtml: `<b>05 · Zenith — Invoiced ✓</b>\n• ${escHtml(open[idx].title)}\n` + zenSummaryHtml(), replyMarkup: ZENITH_KB };
+      }
+    }
+    if (cmd === '/start' || cmd === '/help' || cmd === '/status' || txt === 'zen:status' || /^(?:status|summary|zenith|clients|milestones)$/i.test(txt)) {
+      return { state: stZen, mutated: false, action: 'status', replyHtml: zenSummaryHtml(), replyMarkup: ZENITH_KB };
+    }
+    const rawMil = ((cmd === '/milestone' || cmd === '/deliver') ? parts.slice(1).join(' ') : txt).trim();
+    if (rawMil) {
+      const [tPart, clPart] = rawMil.split('|').map(x => x.trim());
+      stZen.milestones.unshift({
+        id: `cl-${Date.now()}`,
+        title: (tPart || rawMil).slice(0, 160),
+        client: (clPart || 'Client Desk').slice(0, 60),
+        stage: cmd === '/deliver' ? 'Delivered' : 'In Progress',
+        date: todayIso
+      });
+      return {
+        state: stZen,
+        mutated: true,
+        action: 'milestone',
+        replyHtml: `<b>05 · Zenith — Client Milestone Synced</b>\n• [${cmd === '/deliver' ? 'Delivered' : 'In Progress'}] <b>${escHtml((tPart || rawMil).slice(0, 160))}</b>${clPart ? ` <i>(${escHtml(clPart)})</i>` : ''}\n• Synced to <code>os.html</code> &amp; Tue/Fri 10:00 Check-In.`,
+        replyMarkup: ZENITH_KB
+      };
+    }
+  }
+
+  // Dedicated Pillar 06 · Atlas COO, Fleet Control & Auto-Pruning Ops handler (`/tg/operations`)
+  const ATLAS_KB = {
+    inline_keyboard: [
+      [
+        { text: 'Fleet & Ops Summary', callback_data: 'ops:status' },
+        { text: 'Run Daily Site R&D', callback_data: 'ops:run:site_rd' }
+      ],
+      [
+        { text: 'Run Wave 1 Radar', callback_data: 'ops:run:wave1' },
+        { text: 'Prune Done Items', callback_data: 'ops:prune' }
+      ]
+    ]
+  };
   const st = rawState && typeof rawState === 'object' ? { items: [], ...rawState } : { items: [] };
   if (!Array.isArray(st.items)) st.items = [];
 
-  if (pillarKey === 'operations' && cmd === '/run' && parts.length >= 2) {
-    const alias = parts[1].toLowerCase();
+  if (txt.startsWith('ops:run:') || (cmd === '/run' && parts.length >= 2)) {
+    const alias = txt.startsWith('ops:run:') ? txt.split(':')[2].toLowerCase() : parts[1].toLowerCase();
     const cronKey = WORKFLOW_ALIASES[alias];
     if (cronKey && CRON_ROUTES[cronKey]) {
       return {
         state: st,
         mutated: false,
         action: 'dispatch_request',
+        toast: `Dispatched ${alias}`,
         dispatchRoute: CRON_ROUTES[cronKey],
-        replyHtml: `<b>06 · Atlas — Dispatched</b>\n• Pipeline: <code>${escHtml(CRON_ROUTES[cronKey].label)}</code>`
+        replyHtml: `<b>06 · Atlas — Pipeline Dispatched ✓</b>\n• <code>${escHtml(CRON_ROUTES[cronKey].label)}</code>`,
+        replyMarkup: ATLAS_KB
       };
     }
     return {
       state: st,
       mutated: false,
       action: 'run_help',
-      replyHtml: `<b>06 · Atlas — Unknown Target</b>\n<i>Valid targets: <code>${Object.keys(WORKFLOW_ALIASES).join('</code>, <code>')}</code></i>`
+      replyHtml: `<b>06 · Atlas — Unknown Target</b>\n<i>Valid targets: <code>${Object.keys(WORKFLOW_ALIASES).join('</code>, <code>')}</code></i>`,
+      replyMarkup: ATLAS_KB
     };
+  }
+
+  if (cmd === '/prune' || txt === 'ops:prune') {
+    const before = st.items.length;
+    st.items = st.items.filter(i => !i.done);
+    const removed = before - st.items.length;
+    return {
+      state: st,
+      mutated: removed > 0,
+      action: 'prune',
+      toast: `Pruned ${removed}`,
+      replyHtml: `<b>06 · Atlas — Ops Queue Refreshed</b>\n• Cleared <code>${removed}</code> completed transient item(s) · <code>${st.items.length}</code> open remaining.`,
+      replyMarkup: ATLAS_KB
+    };
+  }
+
+  if (cmd === '/undo') {
+    if (!st.items.length) return { state: st, mutated: false, action: 'undo_empty', replyHtml: '<b>06 · Atlas</b> — Ops queue empty.', replyMarkup: ATLAS_KB };
+    const rem = st.items.shift();
+    return { state: st, mutated: true, action: 'undo', replyHtml: `<b>06 · Atlas — Removed Ops Item</b>\n• ${escHtml(rem.text || rem.title || 'Item')}`, replyMarkup: ATLAS_KB };
   }
 
   if (cmd === '/done' && parts.length >= 2) {
@@ -1162,54 +1387,26 @@ export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = 
         state: st,
         mutated: true,
         action: 'done',
-        replyHtml: `<b>${spec.code} · ${spec.name} — Completed</b>\n• ✓ ${escHtml(openItems[idx].text || openItems[idx].title || 'Item')}`
+        replyHtml: `<b>${spec.code} · ${spec.name} — Completed</b>\n• ✓ ${escHtml(openItems[idx].text || openItems[idx].title || 'Item')}`,
+        replyMarkup: ATLAS_KB
       };
     }
   }
 
-  if (pillarKey === 'communications' && (cmd === '/draft' || cmd === '/paper') && parts.length >= 2) {
-    const bodyTxt = parts.slice(1).join(' ').trim();
-    if (cmd === '/draft') {
-      if (!Array.isArray(st.dispatches)) st.dispatches = [];
-      st.dispatches.unshift({ id: `cd-${Date.now()}`, title: bodyTxt.slice(0, 160), channel: 'X / LinkedIn', stage: 'Draft' });
-      return { state: st, mutated: true, action: 'draft', replyHtml: `<b>04 · Pulsar — Dispatch Staged</b>\n• ${escHtml(bodyTxt.slice(0, 160))}` };
-    }
-    if (!Array.isArray(st.manuscripts)) st.manuscripts = [];
-    st.manuscripts.unshift({ id: `ms-${Date.now()}`, title: bodyTxt.slice(0, 160), venue: 'arXiv / Journal', stage: 'Drafting' });
-    return { state: st, mutated: true, action: 'paper', replyHtml: `<b>04 · Pulsar — Manuscript Tracked</b>\n• ${escHtml(bodyTxt.slice(0, 160))}` };
-  }
-
-  if (pillarKey === 'client_desk' && (cmd === '/milestone' || cmd === '/deliver') && parts.length >= 2) {
-    const bodyTxt = parts.slice(1).join(' ').trim();
-    if (!Array.isArray(st.milestones)) st.milestones = [];
-    st.milestones.unshift({
-      id: `cl-${Date.now()}`,
-      title: bodyTxt.slice(0, 160),
-      stage: cmd === '/deliver' ? 'Delivered' : 'In Progress',
-      date: todayIso
-    });
-    return { state: st, mutated: true, action: 'milestone', replyHtml: `<b>05 · Zenith — Client Milestone Synced</b>\n• ${escHtml(bodyTxt.slice(0, 160))}` };
-  }
-
-  if (cmd === '/start' || cmd === '/help' || cmd === '/status') {
+  if (cmd === '/start' || cmd === '/help' || cmd === '/status' || txt === 'ops:status' || /^(?:status|summary|atlas|ops|fleet)$/i.test(txt)) {
     const openItems = st.items.filter(i => !i.done);
     const listPreview = openItems.slice(0, 5).map((it, i) => `  ${i + 1}. ${escHtml((it.text || it.title || '').slice(0, 80))}`).join('\n');
-    const hintMap = {
-      laboratory: '<code>/sprint ...</code> · <code>/ip ...</code> · <code>/done 1</code>',
-      mandates: 'Send mandate/grant notes · <code>/done 1</code>',
-      communications: '<code>/draft ...</code> · <code>/paper ...</code> · <code>/done 1</code>',
-      client_desk: '<code>/milestone ...</code> · <code>/deliver ...</code> · <code>/done 1</code>',
-      operations: '<code>/run morning</code> · <code>/run vanguard</code> · <code>/run wave1</code> · <code>/done 1</code>'
-    };
     return {
       state: st,
       mutated: false,
       action: 'status',
       replyHtml:
-        `<b>${spec.code} · ${spec.name} — Real-Time Desk (${todayIso})</b>\n` +
-        `• <b>Active Items:</b> <code>${openItems.length}</code> / <code>${st.items.length}</code> total\n` +
+        `<b>06 · Atlas — COO &amp; 7-Bot Fleet Desk (${todayIso})</b>\n` +
+        `• <b>Open Ops Items:</b> <code>${openItems.length}</code> / <code>${st.items.length}</code> total · <b>Cron Routes:</b> <code>${Object.keys(CRON_ROUTES).length}</code>\n` +
+        `• <b>Digest Cadence:</b> Sun <code>20:00 CET</code> · Daily 1D→3D Site R&amp;D: <code>16:23 CET</code>\n` +
         (listPreview ? `${listPreview}\n` : '') +
-        `<i>Commands: ${hintMap[pillarKey] || 'Send any update to sync live'}</i>`
+        `<i>Commands: <code>/run site_rd</code> · <code>/run wave1</code> · <code>/run morning</code> · <code>/done 1</code> · <code>/prune</code></i>`,
+      replyMarkup: ATLAS_KB
     };
   }
   st.items.unshift({ id: `${pillarKey}-${Date.now()}`, date: todayIso, text: txt.slice(0, 260), done: false });
@@ -1217,7 +1414,8 @@ export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = 
     state: st,
     mutated: true,
     action: 'capture',
-    replyHtml: `<b>${spec.code} · ${spec.name} — Synced</b>\n• ${escHtml(txt.slice(0, 180))}\n• Saved to cloud ledger (<code>${st.items.length}</code> items).`
+    replyHtml: `<b>${spec.code} · ${spec.name} — Synced</b>\n• ${escHtml(txt.slice(0, 180))}\n• Saved to cloud ledger (<code>${st.items.length}</code> items).`,
+    replyMarkup: ATLAS_KB
   };
 }
 
@@ -1476,7 +1674,7 @@ export default {
       }
       const botStatus = {};
       for (const [pKey, spec] of Object.entries(PILLAR_WEBHOOK_MAP)) {
-        const hasDedicated = Boolean((env[spec.env] || '').trim());
+        const hasDedicated = Boolean((env[spec.env] || '').trim()) || (pKey === 'operations' && Boolean((env.TELEGRAM_BOT_TOKEN || '').trim()));
         botStatus[pKey] = {
           code: spec.code,
           name: spec.name,
@@ -1649,7 +1847,7 @@ export default {
       }
       const results = {};
       for (const [pKey, spec] of Object.entries(PILLAR_WEBHOOK_MAP)) {
-        const tok = (env[spec.env] || '').trim();
+        const tok = (env[spec.env] || (pKey === 'operations' ? env.TELEGRAM_BOT_TOKEN : '') || '').trim();
         if (!tok) continue;
         const webhookUrl = `${url.origin}/tg/${pKey}`;
         const resp = await fetch(`https://api.telegram.org/bot${tok}/setWebhook`, {

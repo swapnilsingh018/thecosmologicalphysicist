@@ -388,7 +388,8 @@ console.log('TEST_CRON_WORKER_PASS: all 6 real-time webhook, website-sync, renew
   const sumJson = await sumRes.json();
   assert.equal(sumJson.bots.scientist.dedicated, true);
   assert.equal(sumJson.bots.finance.dedicated, true);
-  assert.equal(sumJson.bots.operations.mode, 'master_relay');
+  assert.equal(sumJson.bots.operations.dedicated, true);
+  assert.equal(sumJson.bots.operations.mode, 'dedicated_webhook');
 
   // POST /api/dispatch (remote trigger from 06 · Atlas)
   const dispRes = await worker.fetch(
@@ -485,4 +486,41 @@ console.log('TEST_CRON_WORKER_PASS: all 6 real-time webhook, website-sync, renew
   );
   assert.equal(bigRes.status, 413);
   console.log('TEST_MICROSCOPIC_EDGE_CASES_PASS');
+}
+
+// 12. Pillars 04 Pulsar, 05 Zenith & 06 Atlas Dedicated Webhooks + Non-Spammy Crons
+{
+  assert.equal(matchesCron('58 16 * * 3', new Date('2026-12-23T16:58:00Z')), true);  // Wed Pulsar
+  assert.equal(matchesCron('58 16 * * 3', new Date('2026-12-24T16:58:00Z')), false); // Thu
+  assert.equal(matchesCron('58 8 * * 2,5', new Date('2026-12-22T08:58:00Z')), true); // Tue Zenith
+  assert.equal(matchesCron('58 8 * * 2,5', new Date('2026-12-25T08:58:00Z')), true); // Fri Zenith
+  assert.equal(matchesCron('58 18 * * 0', new Date('2026-12-20T18:58:00Z')), true); // Sun Atlas
+
+  for (const [pKey, txt, expectWord] of [
+    ['communications', '/draft Why 3D CHT Beats 1D | LinkedIn', 'Dispatch Staged'],
+    ['communications', '/advance 1', 'Dispatch Updated'],
+    ['communications', '/paper Non-Singular Bounce | arXiv', 'Manuscript Tracked'],
+    ['client_desk', '/milestone Stage 2 Thermal Model | Direct Client', 'Client Milestone Synced'],
+    ['client_desk', '/advance 1', 'Milestone Advanced'],
+    ['client_desk', '/invoice 1', 'Invoiced'],
+    ['operations', 'Check 3D solver CI', 'Synced'],
+    ['operations', '/done 1', 'Completed'],
+    ['operations', '/prune', 'Ops Queue Refreshed'],
+    ['operations', '/run site_rd', 'Pipeline Dispatched']
+  ]) {
+    const r = await worker.fetch(
+      new Request(`https://worker.example/tg/${pKey}`, {
+        method: 'POST',
+        headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          update_id: 60,
+          message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: txt }
+        })
+      }),
+      env
+    );
+    assert.equal(r.status, 200);
+    assert.ok(tgSent.at(-1).text.includes(expectWord), tgSent.at(-1).text);
+  }
+  console.log('TEST_FINAL_PILLARS_04_05_06_PASS');
 }
