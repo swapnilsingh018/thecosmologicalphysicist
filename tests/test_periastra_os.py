@@ -1490,7 +1490,7 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
         self.assertGreaterEqual(len(toml_crons), 1)
         self.assertLessEqual(len(toml_crons), 5, "Cloudflare Free Tier allows at most 5 cron triggers")
         self.assertIn("* * * * *", toml_crons)
-        for expr in ("58 4 * * 1", "58 5 * * *", "17 6 * * *", "13 8 * * *", "13 13 * * *", "23 15 * * *", "58 17 * * *", "13 18 * * *", "29 5 * * 0"):
+        for expr in ("58 4 * * 1", "58 5 * * *", "17 6 * * *", "45 7 * * *", "13 13 * * *", "23 15 * * *", "58 17 * * *", "13 18 * * *", "29 5 * * 0"):
             self.assertIn(f"'{expr}'", worker_js, f"Cron {expr} missing from CRON_ROUTES in periastra_cron_worker.js")
         self.assertIn("export function matchesCron", worker_js)
 

@@ -487,15 +487,35 @@ def compute_productivity_metrics(state: dict[str, Any], ref_date: dt.date | None
     yest_entries = [e for e in log if str(e.get("date") or "") == yest_iso]
     week_entries = [e for e in log if str(e.get("date") or "") >= week_start.isoformat()]
 
-    today_hrs = round(sum(float(e.get("hours") or 0.0) for e in today_entries), 2)
+    tok = state.get("token_completions") if isinstance(state.get("token_completions"), dict) else {}
+
+    def _day_tok_hrs(iso_key: str) -> float:
+        dm = tok.get(iso_key)
+        if not isinstance(dm, dict):
+            return 0.0
+        return round(sum(max(0.0, float(v or 0.0)) for v in dm.values()), 2)
+
+    today_log_hrs = round(sum(float(e.get("hours") or 0.0) for e in today_entries), 2)
+    today_hrs = round(max(today_log_hrs, _day_tok_hrs(today_iso)), 2)
     today_out = len([e for e in today_entries if str(e.get("output") or "").strip()])
-    yest_hrs = round(sum(float(e.get("hours") or 0.0) for e in yest_entries), 2)
+    yest_log_hrs = round(sum(float(e.get("hours") or 0.0) for e in yest_entries), 2)
+    yest_hrs = round(max(yest_log_hrs, _day_tok_hrs(yest_iso)), 2)
     yest_out = len([e for e in yest_entries if str(e.get("output") or "").strip()])
-    week_hrs = round(sum(float(e.get("hours") or 0.0) for e in week_entries), 2)
+
+    # 7-day rolling total takes max(productivity_log, token_completions) per day (no double-counting, no missed +1h clicks)
+    week_days = [(today - dt.timedelta(days=i)).isoformat() for i in range(7)]
+    week_hrs = 0.0
+    for d_iso in week_days:
+        d_log = sum(float(e.get("hours") or 0.0) for e in log if str(e.get("date") or "") == d_iso)
+        week_hrs += max(d_log, _day_tok_hrs(d_iso))
+    week_hrs = round(week_hrs, 2)
     week_out = len([e for e in week_entries if str(e.get("output") or "").strip()])
 
-    # Compute active logging streak (consecutive days with >= 0.5h logged)
+    # Compute active logging streak (consecutive days with >= 0.5h logged in either log or track tokens)
     logged_days = {str(e.get("date") or "") for e in log if float(e.get("hours") or 0.0) >= 0.5}
+    for d_iso in tok.keys():
+        if _day_tok_hrs(str(d_iso)) >= 0.5:
+            logged_days.add(str(d_iso))
     streak = 0
     cursor = today if today_iso in logged_days else (today - dt.timedelta(days=1))
     while cursor.isoformat() in logged_days:
@@ -661,7 +681,9 @@ def compile_morning_executive_brief(ops_dir: pathlib.Path, target_date: dt.date 
     lines.append("## 4-Track Adaptive Daily Focus (Your Timing)")
     for tr in rq["tracks"]:
         note = f" — _{focus_notes[tr['id']]}_" if focus_notes.get(tr["id"]) else ""
-        lines.append(f"- **{tr['name']}** (`{tr['daily_target_hours']:.1f}h` flexible target · 7d: `{tr['week_hours']:.1f}h/{tr['weekly_target_hours']:.0f}h`){note}")
+        today_h = float(tr.get("hours_today") or 0.0)
+        today_tag = f"Today: `{today_h:.1f}h` · " if today_h > 0 else ""
+        lines.append(f"- **{tr['name']}** ({today_tag}target `{tr['daily_target_hours']:.1f}h` · 7d: `{tr['week_hours']:.1f}h/{tr['weekly_target_hours']:.0f}h`){note}")
 
     lines.append("")
     lines.append("_Log anytime: `Done 2h <what you shipped>` or `Meeting tomorrow 15:00 <title> at <place>`._")

@@ -679,6 +679,58 @@ def _try_llm_synthesis(
     return None, "deterministic"
 
 
+def _clean_telegram_math(text: str) -> str:
+    """Convert raw LaTeX dollar-sign math emitted by LLMs into clean Unicode readable in Telegram."""
+    s = str(text or "")
+    if "$" not in s and "\\" not in s:
+        return s
+    replacements = [
+        (r"\\dot\{m\}", "ṁ"),
+        (r"\\dot\{Q\}", "Q̇"),
+        (r"\\Delta\s*", "Δ"),
+        (r"\\nabla\s*", "∇"),
+        (r"\\approx\s*", "≈"),
+        (r"\\sim\s*", "~"),
+        (r"\\times\s*", "×"),
+        (r"\\cdot\s*", "·"),
+        (r"\\le\b|\\leq\b", "≤"),
+        (r"\\ge\b|\\geq\b", "≥"),
+        (r"\\pm\b", "±"),
+        (r"\\infty\b", "∞"),
+        (r"\\alpha\b", "α"),
+        (r"\\beta\b", "β"),
+        (r"\\gamma\b", "γ"),
+        (r"\\lambda\b", "λ"),
+        (r"\\mu\b", "μ"),
+        (r"\\pi\b", "π"),
+        (r"\\rho\b", "ρ"),
+        (r"\\sigma\b", "σ"),
+        (r"\\tau\b", "τ"),
+        (r"\\phi\b", "φ"),
+        (r"\\omega\b", "ω"),
+        (r"\\Omega\b", "Ω"),
+        (r"\\varepsilon\b|\\epsilon\b", "ε"),
+        (r"\\eta\b", "η"),
+        (r"\\text\{([^}]*)\}", r"\1"),
+        (r"\\mathrm\{([^}]*)\}", r"\1"),
+        (r"\\mathbf\{([^}]*)\}", r"\1"),
+        (r"\^2\b|\^\{2\}", "²"),
+        (r"\^3\b|\^\{3\}", "³"),
+        (r"\^4\b|\^\{4\}", "⁴"),
+        (r"\^\{-1\}", "⁻¹"),
+        (r"_\{([^}]+)\}", r"_\1"),
+    ]
+    def _clean_inline(m: re.Match[str]) -> str:
+        inner = m.group(1)
+        for pat, rep in replacements:
+            inner = re.sub(pat, rep, inner)
+        inner = re.sub(r"[{}]", "", inner)
+        return inner.strip()
+    s = re.sub(r"\$\$([^$]+)\$\$", _clean_inline, s)
+    s = re.sub(r"\$([^$\n]{1,120})\$", _clean_inline, s)
+    return s
+
+
 def compile_vanguard_evening_report(
     ops_dir: pathlib.Path,
     *,
@@ -711,7 +763,8 @@ def compile_vanguard_evening_report(
         "advanced": dom["advanced"],
         "leverage": dom["leverage"],
     }
-    open_problems = (llm_out or {}).get("open_problems") or dom["open_problems"]
+    levels = {k: _clean_telegram_math(v) for k, v in levels.items()}
+    open_problems = [_clean_telegram_math(p) for p in ((llm_out or {}).get("open_problems") or dom["open_problems"])]
     metric_line = " · ".join(f"{m['label']}: {m['value']}" for m in dom["metrics"])
 
     lines: list[str] = [

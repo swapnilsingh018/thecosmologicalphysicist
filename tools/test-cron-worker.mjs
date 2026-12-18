@@ -524,3 +524,87 @@ console.log('TEST_CRON_WORKER_PASS: all 6 real-time webhook, website-sync, renew
   }
   console.log('TEST_FINAL_PILLARS_04_05_06_PASS');
 }
+
+// 13. Regression Guard: Stale-tab POST never wipes today's 00:00-03:00 hours; /cancel not saved; Atlas answers hours; Wave 1 pre-09:00 CET
+{
+  assert.equal(matchesCron('45 7 * * *', new Date('2026-12-18T07:45:00Z')), true);
+  assert.equal(matchesCron('45 7 * * *', new Date('2026-12-18T08:13:00Z')), false);
+
+  const todayIso = new Date(Date.now() + 3600 * 1000).toISOString().slice(0, 10);
+  // Seed today's 3.0h 00:00-03:00 Night Desk session in cloud
+  const seedRes = await worker.fetch(
+    new Request('https://worker.example/api/ephemeris', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://www.swapnilsingh.co.in',
+        Authorization: `Bearer ${env.OS_SYNC_TOKEN}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        scientist_planner: {
+          token_completions: { [todayIso]: { night_desk: 3 } },
+          productivity_log: [{ id: 'p-nd', date: todayIso, hours: 3, output: '00:00-03:00 Night Desk', category: 'Night Desk' }]
+        }
+      })
+    }),
+    env
+  );
+  assert.equal(seedRes.status, 200);
+
+  // Stale browser tab from yesterday posts ONLY yesterday's key -> today's 3.0h MUST survive!
+  const staleRes = await worker.fetch(
+    new Request('https://worker.example/api/ephemeris', {
+      method: 'POST',
+      headers: {
+        Origin: 'https://www.swapnilsingh.co.in',
+        Authorization: `Bearer ${env.OS_SYNC_TOKEN}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        scientist_planner: {
+          token_completions: { '2026-12-17': { vanguard: 5 } }
+        }
+      })
+    }),
+    env
+  );
+  assert.equal(staleRes.status, 200);
+  const staleData = await staleRes.json();
+  assert.equal(staleData.scientist_planner.token_completions[todayIso].night_desk, 3, 'Today 00:00-03:00 hours were wiped by stale tab!');
+  assert.equal(staleData.scientist_planner.token_completions['2026-12-17'].vanguard, 5);
+
+  // /cancel on Aether must NOT create a sprint
+  const cancelRes = await worker.fetch(
+    new Request('https://worker.example/tg/laboratory', {
+      method: 'POST',
+      headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        update_id: 91,
+        message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: '/cancel' }
+      })
+    }),
+    env
+  );
+  assert.equal(cancelRes.status, 200);
+  const cancelJson = await cancelRes.json();
+  assert.equal(cancelJson.mutated, false, '/cancel should never mutate Aether sprints');
+
+  // Hours question sent to Atlas must answer live hours (3.0h) instead of logging an ops item
+  const atlasHrs = await worker.fetch(
+    new Request('https://worker.example/tg/operations', {
+      method: 'POST',
+      headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        update_id: 92,
+        message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: "What was my today's total no. Of hrs?" }
+      })
+    }),
+    env
+  );
+  assert.equal(atlasHrs.status, 200);
+  const atlasJson = await atlasHrs.json();
+  assert.equal(atlasJson.mutated, false, 'Hours question on Atlas should not mutate ops queue');
+  assert.equal(atlasJson.action, 'hours_query_routed');
+  assert.ok(tgSent.at(-1).text.includes('3.0h'), `Expected live 3.0h from Atlas hours routing, got: ${tgSent.at(-1).text}`);
+  console.log('TEST_TIMEZONE_MERGE_AND_TELEGRAM_UX_PASS');
+}

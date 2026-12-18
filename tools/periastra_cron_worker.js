@@ -39,8 +39,8 @@ export const CRON_ROUTES = {
     ref: 'main',
     inputs: { run_llm_bench: 'true' }
   },
-  '13 8 * * *': {
-    label: 'Periastra Cloud 6-Agent Pipeline (Wave 1 · Morning)',
+  '45 7 * * *': {
+    label: 'Periastra Cloud 6-Agent Pipeline (Wave 1 · 08:45 CET Morning)',
     repo: CLOUD_REPO,
     workflow: 'periastra-cloud-agents.yml',
     ref: 'main',
@@ -692,7 +692,7 @@ const WORKFLOW_ALIASES = {
   weekly: '58 4 * * 1',
   morning: '58 5 * * *',
   rd: '17 6 * * *',
-  wave1: '13 8 * * *',
+  wave1: '45 7 * * *',
   wave2: '13 13 * * *',
   site_rd: '23 15 * * *',
   vanguard: '58 17 * * *',
@@ -986,7 +986,7 @@ export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = 
       };
     }
 
-    if (cmd === '/start' || cmd === '/help' || cmd === '/status' || txt === 'lab:status' || /^(?:status|summary|lab|sprints)$/i.test(txt)) {
+    if (cmd === '/start' || cmd === '/help' || cmd === '/status' || txt === 'lab:status' || /^(?:status|summary|lab|sprints)$/i.test(txt) || (cmd && cmd !== '/sprint')) {
       return { state: lab, mutated: false, action: 'status', replyHtml: labSummaryHtml(), replyMarkup: AETHER_KB };
     }
 
@@ -1129,7 +1129,7 @@ export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = 
       }
     }
 
-    if (cmd === '/start' || cmd === '/help' || cmd === '/status' || txt === 'man:status' || /^(?:status|summary|deals|grants|mandates)$/i.test(txt)) {
+    if (cmd === '/start' || cmd === '/help' || cmd === '/status' || txt === 'man:status' || /^(?:status|summary|deals|grants|mandates)$/i.test(txt) || (cmd && !['/grant', '/mandate', '/deal'].includes(cmd))) {
       return { state: stMan, mutated: false, action: 'status', replyHtml: manSummaryHtml(), replyMarkup: PARALLAX_KB };
     }
 
@@ -1230,7 +1230,7 @@ export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = 
       stCom.manuscripts.unshift({ id: `ms-${Date.now()}`, title: (tPart || parts.slice(1).join(' ')).slice(0, 160), venue: (vPart || 'arXiv / Journal').slice(0, 80), stage: 'Drafting' });
       return { state: stCom, mutated: true, action: 'paper', replyHtml: `<b>04 · Pulsar — Manuscript Tracked</b>\n• [Drafting] <b>${escHtml(tPart || parts.slice(1).join(' '))}</b>\n• Synced to <code>os.html</code> &amp; Wed 18:00 Digest.`, replyMarkup: PULSAR_KB };
     }
-    if (cmd === '/start' || cmd === '/help' || cmd === '/status' || txt === 'com:status' || /^(?:status|summary|pulsar|drafts|papers)$/i.test(txt)) {
+    if (cmd === '/start' || cmd === '/help' || cmd === '/status' || txt === 'com:status' || /^(?:status|summary|pulsar|drafts|papers)$/i.test(txt) || (cmd && cmd !== '/draft')) {
       return { state: stCom, mutated: false, action: 'status', replyHtml: comSummaryHtml(), replyMarkup: PULSAR_KB };
     }
     const rawDraft = (cmd === '/draft' ? parts.slice(1).join(' ') : txt).trim();
@@ -1296,7 +1296,7 @@ export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = 
         return { state: stZen, mutated: true, action: 'invoice', replyHtml: `<b>05 · Zenith — Invoiced ✓</b>\n• ${escHtml(open[idx].title)}\n` + zenSummaryHtml(), replyMarkup: ZENITH_KB };
       }
     }
-    if (cmd === '/start' || cmd === '/help' || cmd === '/status' || txt === 'zen:status' || /^(?:status|summary|zenith|clients|milestones)$/i.test(txt)) {
+    if (cmd === '/start' || cmd === '/help' || cmd === '/status' || txt === 'zen:status' || /^(?:status|summary|zenith|clients|milestones)$/i.test(txt) || (cmd && !['/milestone', '/deliver'].includes(cmd))) {
       return { state: stZen, mutated: false, action: 'status', replyHtml: zenSummaryHtml(), replyMarkup: ZENITH_KB };
     }
     const rawMil = ((cmd === '/milestone' || cmd === '/deliver') ? parts.slice(1).join(' ') : txt).trim();
@@ -1393,7 +1393,7 @@ export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = 
     }
   }
 
-  if (cmd === '/start' || cmd === '/help' || cmd === '/status' || txt === 'ops:status' || /^(?:status|summary|atlas|ops|fleet)$/i.test(txt)) {
+  if (cmd === '/start' || cmd === '/help' || cmd === '/status' || txt === 'ops:status' || /^(?:status|summary|atlas|ops|fleet)$/i.test(txt) || Boolean(cmd)) {
     const openItems = st.items.filter(i => !i.done);
     const listPreview = openItems.slice(0, 5).map((it, i) => `  ${i + 1}. ${escHtml((it.text || it.title || '').slice(0, 80))}`).join('\n');
     return {
@@ -1406,6 +1406,15 @@ export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = 
         `• <b>Digest Cadence:</b> Sun <code>20:00 CET</code> · Daily 1D→3D Site R&amp;D: <code>16:23 CET</code>\n` +
         (listPreview ? `${listPreview}\n` : '') +
         `<i>Commands: <code>/run site_rd</code> · <code>/run wave1</code> · <code>/run morning</code> · <code>/done 1</code> · <code>/prune</code></i>`,
+      replyMarkup: ATLAS_KB
+    };
+  }
+  if (/(?:how\s+many|total\s+(?:no\.?\s*of\s*)?|today'?s?)\s*(?:hrs?|hours?)/i.test(txt)) {
+    return {
+      state: st,
+      mutated: false,
+      action: 'redirect_hours_query',
+      replyHtml: `<b>06 · Atlas → 00 · Ephemeris</b>\n• Fetching live hours from <code>@swapnil_ephemeris_bot</code>...`,
       replyMarkup: ATLAS_KB
     };
   }
@@ -1613,7 +1622,15 @@ export default {
             return new Response(JSON.stringify({ ok: false, error: 'Invalid JSON body' }), { status: 400, headers: cors });
           }
           const incoming = normalizePlanner(body.scientist_planner || body);
-          const { sha, rawText } = await readOpsJson(env, 'ops/scientist_planner.json', defaultPlannerState());
+          const { data: existingRaw, sha, rawText } = await readOpsJson(env, 'ops/scientist_planner.json', defaultPlannerState());
+          const existing = normalizePlanner(existingRaw);
+          // Non-destructive day-key merge: preserve other calendar days logged via Telegram/other devices
+          // so a stale tab from yesterday can NEVER wipe today's 00:00–03:00 hours.
+          const mergedTok = { ...existing.token_completions };
+          for (const [dayKey, dayMap] of Object.entries(incoming.token_completions || {})) {
+            if (dayMap && typeof dayMap === 'object') mergedTok[dayKey] = dayMap;
+          }
+          incoming.token_completions = mergedTok;
           await writeOpsJson(env, 'ops/scientist_planner.json', incoming, sha, 'chore(ephemeris): live sync from os.html [skip ci]', rawText);
           return new Response(
             JSON.stringify({ ok: true, scientist_planner: incoming, synced_utc: new Date().toISOString() }),
@@ -1826,6 +1843,17 @@ export default {
         }
         if (res.mutated) {
           await writeOpsJson(env, spec.file, res.state, sha, `chore(${pKey}): telegram ${res.action} [skip ci]`);
+        }
+        if (res.action === 'redirect_hours_query' && pKey === 'operations') {
+          const plRes = await readOpsJson(env, 'ops/scientist_planner.json', defaultPlannerState());
+          const ephReply = processEphemerisInput(plRes.data, { text: rawInputText });
+          await sendTelegramMessage(
+            botTok,
+            ownerChatId,
+            (ephReply.replyHtml || '<b>00 · Ephemeris</b> — 0.0h logged today.') + '\n<i>Tip: log hours anytime directly in @swapnil_ephemeris_bot.</i>',
+            res.replyMarkup || null
+          );
+          return new Response(JSON.stringify({ ok: true, pillar: pKey, action: 'hours_query_routed', mutated: false }), { status: 200, headers: SEC_HEADERS });
         }
         if (res.replyHtml) await sendTelegramMessage(botTok, ownerChatId, res.replyHtml, res.replyMarkup || null);
         return new Response(JSON.stringify({ ok: true, pillar: pKey, action: res.action, mutated: res.mutated }), { status: 200, headers: SEC_HEADERS });

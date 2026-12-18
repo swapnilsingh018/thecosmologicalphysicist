@@ -2183,12 +2183,36 @@
         cloudSyncTimer = setTimeout(() => drainEphemerisQueue(), 90);
       }
 
+      function romeNowParts(offsetDays = 0) {
+        const ref = new Date(Date.now() + offsetDays * 86400000);
+        try {
+          const fmt = new Intl.DateTimeFormat('en-CA', {
+            timeZone: 'Europe/Rome',
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+            hour: '2-digit',
+            hourCycle: 'h23',
+            weekday: 'short'
+          });
+          const parts = {};
+          fmt.formatToParts(ref).forEach(p => { parts[p.type] = p.value; });
+          return {
+            iso: `${parts.year}-${parts.month}-${parts.day}`,
+            hour: Number(parts.hour || 0),
+            weekday: String(parts.weekday || 'Mon').slice(0, 3)
+          };
+        } catch {
+          const y = ref.getFullYear();
+          const m = String(ref.getMonth() + 1).padStart(2, '0');
+          const day = String(ref.getDate()).padStart(2, '0');
+          const wdShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+          return { iso: `${y}-${m}-${day}`, hour: ref.getHours(), weekday: wdShort[ref.getDay()] };
+        }
+      }
+
       function localDateIso(offsetDays = 0) {
-        const d = new Date(Date.now() + offsetDays * 86400000);
-        const y = d.getFullYear();
-        const m = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        return `${y}-${m}-${day}`;
+        return romeNowParts(offsetDays).iso;
       }
 
       function renderScientistView() {
@@ -2196,7 +2220,8 @@
         if (!host) return;
         const planKey = 'periastra_scientist_planner_v7';
         const now = new Date();
-        const todayIso = localDateIso(0);
+        const rome = romeNowParts(0);
+        const todayIso = rome.iso;
         lastRenderedDayIso = todayIso;
         if (!midnightWatcherId) {
           midnightWatcherId = setInterval(() => {
@@ -2211,11 +2236,11 @@
           cloudSyncFetched = true;
           pullCloudEphemeris(planKey);
         }
-        const hrNow = now.getHours();
+        const hrNow = rome.hour;
         const greeting = hrNow < 12 ? 'Good morning' : (hrNow < 18 ? 'Good afternoon' : 'Good evening');
-        const dateHeading = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase();
+        const dateHeading = now.toLocaleDateString('en-GB', { timeZone: 'Europe/Rome', weekday: 'long', day: 'numeric', month: 'long' }).toUpperCase();
         const wdShort = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-        const todayWd = wdShort[now.getDay()];
+        const todayWd = rome.weekday;
         const emptyTT = { Mon: [], Tue: [], Wed: [], Thu: [], Fri: [], Sat: [], Sun: [] };
 
         const TRACK_SPECS = [

@@ -88,44 +88,19 @@ def run_cloud_cycle(
         allow_network=allow_network,
     )
 
-    # 4. Deliver polished CEO Morning Desk to Client Desk bot + optional pillar-dedicated alerts (Treasury & Scientist)
+    # 4. Deliver polished CEO Morning Desk ONLY on morning Wave 1 (never spam at night, never hijack Ephemeris/Aurum bots)
     delivery: dict[str, Any] = {"ok": False, "delivered_channels": [], "results": {}, "pillar_alerts": {}}
-    if notify and allow_network:
+    should_notify_wave = str(wave).lower() in ("1", "all")
+    if notify and allow_network and should_notify_wave:
         delivery = periastra_notify.deliver_cloud_dispatch(
             ops_dir=ops_dir,
             subject=f"CEO Morning Desk ({ceo_desk['date']}) · Cash ${ceo_desk['cash_scoreboard']['confirmed_cash_usd']:,.0f} · {len(ceo_desk['ready_packages'])} Ready Moves",
             dispatch_md=ceo_desk["markdown"],
             cloud_brief_md="",
         )
-        # If dedicated pillar bots are configured, also send crisp pillar-native pulses directly to them
-        pillar_alerts: dict[str, Any] = {}
-        try:
-            import periastra_finance
-
-            fin = periastra_finance.build_finance_snapshot(ops_dir)
-            dp = fin.get("daily_pulse") or {}
-            if periastra_notify._env_or_secret(ops_dir, "TELEGRAM_BOT_TREASURY"):
-                t_md = (
-                    f"- Today's Delta: `${float(dp.get('today_delta_usd', 0)):,.2f}`\n"
-                    f"- 7-Day Velocity: `${float(dp.get('last_7d_usd', 0)):,.2f}` · MTD: `${float(dp.get('mtd_usd', 0)):,.2f}`\n"
-                    f"- Dynamic Blended Task Rate: `${float(dp.get('dynamic_blended_task_usd', 0)):,.0f}` · Weekly Potential: `${float(dp.get('dynamic_weekly_potential_usd', 0)):,.0f}`\n"
-                    f"- Italy Tax Reserve: `€{float(dp.get('italy_tax_vault_eur', 0)):,.0f}`"
-                )
-                pillar_alerts["treasury"] = periastra_notify.send_pillar_telegram(
-                    ops_dir, "treasury", f"Daily Treasury Pulse ({ceo_desk['date']})", t_md
-                )
-            if periastra_notify._env_or_secret(ops_dir, "TELEGRAM_BOT_SCIENTIST"):
-                pl = periastra_notify.load_scientist_planner(ops_dir)
-                mtgs = [m for m in pl.get("meetings") or [] if not m.get("done")]
-                blks = pl.get("time_blocks") or []
-                s_lines = [f"- `{m.get('time','--:--')}` {m.get('title','')}" for m in mtgs[:5]]
-                s_lines += [f"- Block `{b.get('start','')}-{b.get('end','')}` {b.get('task','')}" for b in blks[:4]]
-                pillar_alerts["scientist"] = periastra_notify.send_pillar_telegram(
-                    ops_dir, "scientist", f"Daily Agenda ({ceo_desk['date']})", "\n".join(s_lines) or "- Clear deep-work day."
-                )
-        except Exception:
-            pass
-        delivery["pillar_alerts"] = pillar_alerts
+        delivery["pillar_alerts"] = {}
+    elif notify and allow_network:
+        delivery = {"ok": True, "delivered_channels": [], "skipped": f"silent_background_wave_{wave}", "pillar_alerts": {}}
 
     periastra_os.append_agent_log(
         ops_dir,
