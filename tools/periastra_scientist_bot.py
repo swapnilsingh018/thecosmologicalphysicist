@@ -1170,23 +1170,43 @@ def handle_scientist_callback(ops_dir: pathlib.Path, cb_data: str) -> tuple[str,
     return "ignored", ""
 
 
-def _send_html_safely(send_url: str, chat_id: str, reply_html: str) -> None:
-    """Send Telegram HTML safely in <=3800-char line-aligned chunks so long Vanguard/Weekly replies never hit 400 MESSAGE_TOO_LONG."""
-    for chunk in periastra_notify._split_chunks(reply_html, max_len=3700)[:6]:
+def _send_html_safely(
+    send_url: str,
+    chat_id: str,
+    reply_html: str,
+    *,
+    reply_markup: dict[str, Any] | None = None,
+) -> None:
+    """Send Telegram HTML safely in <=3700-char line-aligned chunks, attaching optional inline reply_markup to the final chunk."""
+    chunks = periastra_notify._split_chunks(reply_html, max_len=3700)[:6]
+    if not chunks:
+        return
+    last_idx = len(chunks) - 1
+    for idx, chunk in enumerate(chunks):
+        payload: dict[str, Any] = {
+            "chat_id": chat_id,
+            "text": chunk,
+            "parse_mode": "HTML",
+            "disable_web_page_preview": True,
+        }
+        if reply_markup and idx == last_idx:
+            payload["reply_markup"] = reply_markup
         try:
-            periastra_notify._post_json(
-                send_url,
-                {"chat_id": chat_id, "text": chunk, "parse_mode": "HTML", "disable_web_page_preview": True},
-            )
+            status, body = periastra_notify._post_json(send_url, payload)
+            if status >= 400 or (isinstance(body, dict) and body.get("ok") is False):
+                raise RuntimeError(f"Telegram HTML send failed ({status}): {body}")
         except Exception:
-            try:
-                plain = re.sub(r"<[^>]+>", "", chunk)[:3900]
-                periastra_notify._post_json(
-                    send_url,
-                    {"chat_id": chat_id, "text": plain, "disable_web_page_preview": True},
-                )
-            except Exception:
-                pass
+            plain = re.sub(r"<[^>]+>", "", chunk)[:3900]
+            fallback: dict[str, Any] = {
+                "chat_id": chat_id,
+                "text": plain,
+                "disable_web_page_preview": True,
+            }
+            if reply_markup and idx == last_idx:
+                fallback["reply_markup"] = reply_markup
+            status2, body2 = periastra_notify._post_json(send_url, fallback)
+            if status2 >= 400 or (isinstance(body2, dict) and body2.get("ok") is False):
+                raise RuntimeError(f"Telegram plain fallback failed ({status2}): {body2}")
 
 
 def poll_scientist_bot(ops_dir: pathlib.Path, allow_network: bool = True) -> dict[str, Any]:
