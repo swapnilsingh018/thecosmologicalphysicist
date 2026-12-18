@@ -47,10 +47,10 @@ class _QuietHandler(http.server.SimpleHTTPRequestHandler):
         return
 
 
-def _start_static_server(root: pathlib.Path) -> tuple[socketserver.TCPServer, int]:
+def _start_static_server(root: pathlib.Path) -> tuple[http.server.ThreadingHTTPServer, int]:
     handler = functools.partial(_QuietHandler, directory=str(root))
-    socketserver.TCPServer.allow_reuse_address = True
-    httpd = socketserver.TCPServer(("127.0.0.1", 0), handler)
+    http.server.ThreadingHTTPServer.allow_reuse_address = True
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
     port = int(httpd.server_address[1])
     t = threading.Thread(target=httpd.serve_forever, daemon=True)
     t.start()

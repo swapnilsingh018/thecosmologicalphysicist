@@ -368,14 +368,14 @@
             <p class="wb-specs">ECM + Arrhenius SEI · Thermal Derating · CSV &amp; JSON</p>
             <a class="wb-launch" href="workbench/ev-4c-runaway.html">Launch →</a>
           </div>
-        </article><article class="wb-card is-live" data-wb-card data-wb-cats="frontier" data-wb-text="Aerospace · Orbital Symplectic vs. RK4 Kepler orbit propagator Live float64 comparison of Störmer–Verlet Symplectic vs. Explicit Euler &amp; RK4 across 5–250 eccentric orbits — verifies angular momentum conservation (&lt; 1e-14) and bounded energy on 2D trajectories. Velocity Verlet vs RK4 · &lt; 1e-14 |ΔL/L0| · JSON Record">
+        </article><article class="wb-card is-live" data-wb-card data-wb-cats="frontier" data-wb-text="Aerospace · Orbital Kepler symplectic and 1PN orbit propagator Live float64 fourth-order Yoshida and Velocity Verlet symplectic propagator vs. Euler and RK4 across eccentric Newtonian and 1PN Schwarzschild orbits — verifies &lt; 1e-12 angular momentum conservation and Einstein perihelion precession. Yoshida-4 &amp; Verlet · 1PN Precession · &lt; 1e-12 |ΔL/L0|">
           <div>
             <div class="wb-card-top"><span class="wb-cat">Aerospace · Orbital</span><span class="wb-dot-live"><i aria-hidden="true"></i>LIVE</span></div>
-            <h2><a href="workbench/kepler-symplectic.html">Symplectic vs. RK4 Kepler orbit propagator</a></h2>
-            <p>Live float64 comparison of Störmer–Verlet Symplectic vs. Explicit Euler &amp; RK4 across 5–250 eccentric orbits — verifies angular momentum conservation (&lt; 1e-14) and bounded energy on 2D trajectories.</p>
+            <h2><a href="workbench/kepler-symplectic.html">Kepler symplectic and 1PN orbit propagator</a></h2>
+            <p>Live float64 fourth-order Yoshida and Velocity Verlet symplectic propagator vs. Euler and RK4 across eccentric Newtonian and 1PN Schwarzschild orbits — verifies &lt; 1e-12 angular momentum conservation and Einstein perihelion precession.</p>
           </div>
           <div class="wb-card-foot">
-            <p class="wb-specs">Velocity Verlet vs RK4 · &lt; 1e-14 |ΔL/L0| · JSON Record</p>
+            <p class="wb-specs">Yoshida-4 &amp; Verlet · 1PN Precession · &lt; 1e-12 |ΔL/L0|</p>
             <a class="wb-launch" href="workbench/kepler-symplectic.html">Launch →</a>
           </div>
         </article><article class="wb-card is-live" data-wb-card data-wb-cats="thermal" data-wb-text="ASHRAE · Psychrometrics ASHRAE psychrometric and free-cooling chart Interactive browser float64 psychrometric chart with ASHRAE A1 recommended polygon, W17–W45 dew-point safety floor, Alduchov–Eskridge saturation curves, Stull wet-bulb isotherms, altitude correction, and 6-hub 365-day climate overlay. Click-to-probe chart · 6 global climate hubs · JSON export">
@@ -478,14 +478,14 @@
             <p class="wb-specs">3D Laplace Spreading · QMC +/-3σ P95 · LaTeX &amp; SHA-256</p>
             <a class="wb-launch" href="workbench/thermal-tim-stackup.html">Launch →</a>
           </div>
-        </article><article class="wb-card is-live" data-wb-card data-wb-cats="sciml" data-wb-text="Numerical PDEs · Stability Crank–Nicolson vs. FTCS diffusion stability solver Parabolic diffusion solver comparing Crank–Nicolson, Backward Euler, and Explicit FTCS against Fourier eigenseries across Fo ∈ [0.1, 2.5] — plots |G(κΔx)| amplification spectra, 2-grid convergence order p_obs, and LaTeX convergence tables. Thomas Tridiagonal · Von Neumann |G(κΔx)| · LaTeX &amp; SHA-256">
+        </article><article class="wb-card is-live" data-wb-card data-wb-cats="sciml" data-wb-text="Numerical PDEs · Stability Heat diffusion Crank-Nicolson and 2D ADI 1D Crank–Nicolson, Backward Euler, and Explicit FTCS stability lab paired with a 2D anisotropic Peaceman–Rachford ADI thermal conduction solver benchmarked against exact 2D Fourier eigenmodes. 1D Von Neumann · 2D Anisotropic ADI · LaTeX &amp; SHA-256">
           <div>
             <div class="wb-card-top"><span class="wb-cat">Numerical PDEs · Stability</span><span class="wb-dot-live"><i aria-hidden="true"></i>LIVE</span></div>
-            <h2><a href="workbench/heat-equation-cn.html">Crank–Nicolson vs. FTCS diffusion stability solver</a></h2>
-            <p>Parabolic diffusion solver comparing Crank–Nicolson, Backward Euler, and Explicit FTCS against Fourier eigenseries across Fo ∈ [0.1, 2.5] — plots |G(κΔx)| amplification spectra, 2-grid convergence order p_obs, and LaTeX convergence tables.</p>
+            <h2><a href="workbench/heat-equation-cn.html">Heat diffusion Crank-Nicolson and 2D ADI</a></h2>
+            <p>1D Crank–Nicolson, Backward Euler, and Explicit FTCS stability lab paired with a 2D anisotropic Peaceman–Rachford ADI thermal conduction solver benchmarked against exact 2D Fourier eigenmodes.</p>
           </div>
           <div class="wb-card-foot">
-            <p class="wb-specs">Thomas Tridiagonal · Von Neumann |G(κΔx)| · LaTeX &amp; SHA-256</p>
+            <p class="wb-specs">1D Von Neumann · 2D Anisotropic ADI · LaTeX &amp; SHA-256</p>
             <a class="wb-launch" href="workbench/heat-equation-cn.html">Launch →</a>
           </div>
         </article><article class="wb-card is-live" data-wb-card data-wb-cats="cfd" data-wb-text="CFD · Finite volume 1D convection-diffusion FVM Peclet and TVD lab Patankar analytical solution vs. Central-Differencing, First-Order Upwind, Hybrid, and TVD van-Leer/Minmod/Superbee MUSCL FVM schemes across grid Peclet numbers Pe_Δ, verifying Scarborough positivity and flux closure. Scarborough Bound · TVD MUSCL · LaTeX, CSV &amp; SHA-256">
@@ -528,14 +528,14 @@
             <p class="wb-specs">D2Q9 Guo Forcing · TRT Λ=3/16 · LaTeX &amp; SHA-256</p>
             <a class="wb-launch" href="workbench/lbm-poiseuille-d2q9.html">Launch →</a>
           </div>
-        </article><article class="wb-card is-live" data-wb-card data-wb-cats="sciml frontier" data-wb-text="Quantum dynamics · Spectral 1D split-operator Fourier Schrödinger wavepacket lab Pure browser float64 unitary Strang-split FFT propagator evaluating Gaussian wavepacket tunneling across rectangular, resonant double-barrier, and Eckart potentials alongside coherent harmonic oscillator Ehrenfest trajectories. Unitary FFT |‖ψ‖²−1|&lt;1e-13 · T(E) Analytical · LaTeX &amp; SHA-256">
+        </article><article class="wb-card is-live" data-wb-card data-wb-cats="sciml frontier" data-wb-text="Quantum dynamics · Spectral Schrödinger split-step and Wigner lab Browser float64 fourth-order Yoshida and Strang split-operator FFT propagator with optional quartic complex absorbing boundary and live Wigner phase-space quasi-probability W(x, p) map. Yoshida-4 FFT · Quartic CAP · Wigner W(x,p)">
           <div>
             <div class="wb-card-top"><span class="wb-cat">Quantum dynamics · Spectral</span><span class="wb-dot-live"><i aria-hidden="true"></i>LIVE</span></div>
-            <h2><a href="workbench/schrodinger-splitstep.html">1D split-operator Fourier Schrödinger wavepacket lab</a></h2>
-            <p>Pure browser float64 unitary Strang-split FFT propagator evaluating Gaussian wavepacket tunneling across rectangular, resonant double-barrier, and Eckart potentials alongside coherent harmonic oscillator Ehrenfest trajectories.</p>
+            <h2><a href="workbench/schrodinger-splitstep.html">Schrödinger split-step and Wigner lab</a></h2>
+            <p>Browser float64 fourth-order Yoshida and Strang split-operator FFT propagator with optional quartic complex absorbing boundary and live Wigner phase-space quasi-probability W(x, p) map.</p>
           </div>
           <div class="wb-card-foot">
-            <p class="wb-specs">Unitary FFT |‖ψ‖²−1|&lt;1e-13 · T(E) Analytical · LaTeX &amp; SHA-256</p>
+            <p class="wb-specs">Yoshida-4 FFT · Quartic CAP · Wigner W(x,p)</p>
             <a class="wb-launch" href="workbench/schrodinger-splitstep.html">Launch →</a>
           </div>
         </article><article class="wb-card is-live" data-wb-card data-wb-cats="cfd" data-wb-text="Gas dynamics · Riemann Euler 1D Euler gas-dynamics Sod shock-tube solver Newton–Raphson Rankine–Hugoniot Riemann solver paired with 2nd-order MUSCL-HLLC (van Leer) and Rusanov conservative FVM Euler integrators resolving shocks, contacts, and rarefaction fans. Riemann · MUSCL-HLLC · LaTeX, CSV &amp; SHA-256">
