@@ -41,6 +41,7 @@ from site_pkg.tools.rlvr_auditor import build_tool_rlvr_auditor
 from site_pkg.tools.schrodinger_splitstep import build_tool_schrodinger_splitstep
 from site_pkg.tools.shock_tube import build_tool_shock_tube
 from site_pkg.tools.two_phase_chf import build_tool_two_phase_chf
+from site_pkg.tools.hmc_leapfrog import build_tool_hmc_leapfrog
 
 
 def main():
@@ -94,6 +95,7 @@ def main():
     build_tool_pbh_sigw()
     build_tool_navier_stokes_cavity()
     build_tool_two_phase_chf()
+    build_tool_hmc_leapfrog()
     build_tool_hartmann_mhd()
     build_diligence()
     build_lawbench()
