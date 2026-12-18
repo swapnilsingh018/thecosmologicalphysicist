@@ -2766,9 +2766,118 @@
           ['Conservation-Law Runtime', 'Verification Engine', '646 C++ FVM cases · 2.7×10⁻¹⁷ MAC divergence']
         ];
 
+        const activeCt = sprints.filter(x => x.stage === 'Active').length;
+        const verifiedShippedCt = sprints.filter(x => x.stage === 'Verified' || x.stage === 'Shipped').length;
+        const shipPct = sprints.length ? Math.round((verifiedShippedCt / sprints.length) * 100) : 0;
+        const labRing = (pct, color) => {
+          const r = 17;
+          const circ = 2 * Math.PI * r;
+          const clamped = Math.max(4, Math.min(100, Number(pct || 0)));
+          const offset = circ * (1 - clamped / 100);
+          return `<svg class="st-aurum-ring-svg" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${r}" fill="none" stroke="rgba(245,242,236,0.09)" stroke-width="3.2"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="${color}" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"/></svg>`;
+        };
+
         host.innerHTML = `
-          ${pillarBannerHtml('webip', '41 float64 tools · 4 engines')}
-          <div class="st-editorial-grid-2" style="margin-bottom:16px">
+          ${pillarBannerHtml('webip', `${activeCt} active · ${ipRows.length} IP assets · 41 solvers`)}
+
+          <div class="st-aurum-rings">
+            <div class="st-aurum-ring-card">
+              ${labRing(sprints.length ? (activeCt / sprints.length) * 100 : 12, '#54ba91')}
+              <div class="st-aurum-ring-meta">
+                <div class="st-aurum-ring-lbl">Active R&amp;D Sprints</div>
+                <div class="st-aurum-ring-val" style="color:#54ba91">${activeCt}</div>
+                <div class="st-aurum-ring-sub">${sprints.length} total · Sun 18:00 weekly brief</div>
+              </div>
+            </div>
+            <div class="st-aurum-ring-card">
+              ${labRing(shipPct, '#ebb568')}
+              <div class="st-aurum-ring-meta">
+                <div class="st-aurum-ring-lbl">Verified &amp; Shipped</div>
+                <div class="st-aurum-ring-val">${verifiedShippedCt} / ${sprints.length}</div>
+                <div class="st-aurum-ring-sub">${shipPct}% completion rate</div>
+              </div>
+            </div>
+            <div class="st-aurum-ring-card">
+              ${labRing(Math.min(100, ipRows.length * 18), '#ebb568')}
+              <div class="st-aurum-ring-meta">
+                <div class="st-aurum-ring-lbl">IP &amp; Method Ledger</div>
+                <div class="st-aurum-ring-val">${ipRows.length}</div>
+                <div class="st-aurum-ring-sub">Synced live to cloud &amp; Telegram</div>
+              </div>
+            </div>
+            <div class="st-aurum-ring-card">
+              ${labRing(100, '#54ba91')}
+              <div class="st-aurum-ring-meta">
+                <div class="st-aurum-ring-lbl">Numerical Workbench</div>
+                <div class="st-aurum-ring-val">41 Solvers</div>
+                <div class="st-aurum-ring-sub">Float64 verified · 07:17 telemetry</div>
+              </div>
+            </div>
+          </div>
+
+          <section class="st-panel" style="margin-bottom:14px">
+            <div class="st-panel-head">
+              <h3 class="st-panel-title">Interactive R&amp;D Sprint Board</h3>
+              <span class="st-panel-meta">${activeCt} active · ${verifiedShippedCt} verified/shipped · Click stage chip to advance</span>
+            </div>
+            <div class="st-plan-list">
+              ${sprints.length ? sprints.map((sp, idx) => `
+                <div class="st-plan-row">
+                  <div class="st-plan-left">
+                    <button type="button" class="st-stage-chip" data-sp-cycle="${idx}" title="Advance stage">${esc(sp.stage)}</button>
+                    <div style="min-width:0">
+                      <div class="st-plan-text">${esc(sp.title)}</div>
+                      <div class="st-plan-sub">${esc(sp.track || 'R&D')}</div>
+                    </div>
+                  </div>
+                  <div style="display:flex;gap:4px;flex-shrink:0">
+                    <button type="button" class="st-sm-btn" data-sp-edit="${idx}" title="Edit sprint" style="padding:2px 7px">Edit</button>
+                    <button type="button" class="st-sm-btn is-danger" data-sp-del="${idx}">✕</button>
+                  </div>
+                </div>
+              `).join('') : '<div class="st-kpi-sub" style="padding:8px 2px">No R&amp;D sprints logged yet. Add one below or message @swapnil_aether_bot.</div>'}
+            </div>
+            <form class="st-inline-form" data-sp-form>
+              <input name="title" type="text" placeholder="Add any solver, paper, derivation, or R&amp;D sprint..." style="flex:2;min-width:180px" required>
+              <input name="track" type="text" placeholder="Area (optional)" style="width:140px">
+              <button type="submit" class="st-sm-btn is-primary">+ Add Sprint</button>
+            </form>
+          </section>
+
+          <section class="st-panel" style="margin-bottom:14px">
+            <div class="st-panel-head">
+              <h3 class="st-panel-title">Intellectual Property &amp; Method Disclosure Ledger</h3>
+              <span class="st-panel-meta">${ipRows.length} tracked assets · Two-way synced with cloud &amp; /tg/laboratory</span>
+            </div>
+            <div class="st-opp-table-wrap">
+              <table class="st-opp-table">
+                <thead><tr><th>Technical Asset</th><th>Domain</th><th>Verification</th><th>IP / Commercial Track</th><th></th></tr></thead>
+                <tbody>
+                  ${ipRows.map((r, idx) => `
+                    <tr>
+                      <td><strong>${esc(r.asset)}</strong></td>
+                      <td>${esc(r.domain)}</td>
+                      <td style="font-family:var(--st-mono)">${esc(r.verification)}</td>
+                      <td>${esc(r.track)}</td>
+                      <td style="white-space:nowrap">
+                        <button type="button" class="st-sm-btn" data-ip-edit="${idx}" style="padding:1px 7px">Edit</button>
+                        <button type="button" class="st-sm-btn is-danger" data-ip-del="${idx}" style="padding:1px 6px;margin-left:3px">✕</button>
+                      </td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+            <form class="st-inline-form" data-ip-form>
+              <input name="asset" type="text" placeholder="Invention, code engine, or method title" style="flex:2;min-width:160px" required>
+              <input name="domain" type="text" placeholder="Domain" style="flex:1;min-width:100px">
+              <input name="verification" type="text" placeholder="Verification" style="flex:1;min-width:110px">
+              <input name="track" type="text" placeholder="Status / track" style="flex:1;min-width:110px">
+              <button type="submit" class="st-sm-btn is-primary">+ Log IP</button>
+            </form>
+          </section>
+
+          <div class="st-editorial-grid-2">
             ${products.map(([name, sub, spec]) => `
               <div class="st-track-card">
                 <div>
@@ -2779,58 +2888,10 @@
               </div>
             `).join('')}
           </div>
-
-          <section class="st-panel" style="margin-bottom:16px">
-            <div class="st-panel-head">
-              <h3 class="st-panel-title">Interactive R&amp;D Sprint Board</h3>
-              <span class="st-panel-meta">${sprints.filter(x => x.stage === 'Active').length} active · ${sprints.filter(x => x.stage === 'Shipped').length} shipped · Click stage pill to advance</span>
-            </div>
-            <div class="st-plan-list">
-              ${sprints.map((sp, idx) => `
-                <div class="st-plan-row">
-                  <div class="st-plan-left">
-                    <button type="button" class="st-stage-chip" data-sp-cycle="${idx}" title="Advance stage">${esc(sp.stage)}</button>
-                    <div style="min-width:0">
-                      <div class="st-plan-text">${esc(sp.title)}</div>
-                      <div class="st-plan-sub">${esc(sp.track)}</div>
-                    </div>
-                  </div>
-                  <button type="button" class="st-sm-btn is-danger" data-sp-del="${idx}">✕</button>
-                </div>
-              `).join('')}
-            </div>
-            <form class="st-inline-form" data-sp-form>
-              <input name="title" type="text" placeholder="New solver, engine upgrade, or benchmark sprint" style="flex:2;min-width:180px" required>
-              <input name="track" type="text" placeholder="Domain (e.g. CFD, RLVR)" style="width:140px" required>
-              <button type="submit" class="st-sm-btn is-primary">+ Add Sprint</button>
-            </form>
-          </section>
-
-          <section class="st-panel">
-            <div class="st-panel-head">
-              <h3 class="st-panel-title">Patent &amp; Intellectual Property Disclosure Ledger</h3>
-              <span class="st-panel-meta">${ipRows.length} Core Technical Assets · 41 Live Float64 Solvers</span>
-            </div>
-            <div class="st-opp-table-wrap">
-              <table class="st-opp-table">
-                <thead><tr><th>Technical Asset</th><th>Domain</th><th>Verification</th><th>Commercial / IP Track</th></tr></thead>
-                <tbody>
-                  ${ipRows.map(r => `<tr><td><strong>${esc(r.asset)}</strong></td><td>${esc(r.domain)}</td><td style="font-family:var(--st-mono)">${esc(r.verification)}</td><td>${esc(r.track)}</td></tr>`).join('')}
-                </tbody>
-              </table>
-            </div>
-            <form class="st-inline-form" data-ip-form>
-              <input name="asset" type="text" placeholder="Invention / method title" style="flex:2;min-width:160px" required>
-              <input name="domain" type="text" placeholder="Domain" style="flex:1;min-width:100px" required>
-              <input name="verification" type="text" placeholder="Verification status" style="flex:1;min-width:110px" required>
-              <input name="track" type="text" placeholder="IP / license track" style="flex:1;min-width:110px" required>
-              <button type="submit" class="st-sm-btn is-primary">+ Log IP</button>
-            </form>
-          </section>
         `;
 
-        const syncLabCloud = () => pushCloudPillar('laboratory', { sprints, ip_assets: ipRows });
-        pullCloudPillar('laboratory', () => false, (remote) => {
+        const syncLabCloud = (immediate = true) => pushCloudPillar('laboratory', { sprints, ip_assets: ipRows }, immediate);
+        pullCloudPillar('laboratory', () => sprints.length > 0 || ipRows.length > 0, (remote, hasLocal) => {
           let changed = false;
           if (Array.isArray(remote.sprints) && remote.sprints.length) {
             saveLocalStore(sprintKey, remote.sprints);
@@ -2840,6 +2901,9 @@
             saveLocalStore(ipKey, remote.ip_assets);
             changed = true;
           }
+          if (!changed && hasLocal && (!remote.sprints || !remote.sprints.length)) {
+            syncLabCloud(false);
+          }
           if (changed && activeTab === 'webip') renderWebIpView();
         });
 
@@ -2848,24 +2912,71 @@
             const it = sprints[Number(btn.dataset.spCycle)];
             it.stage = stages[(stages.indexOf(it.stage) + 1) % stages.length];
             saveLocalStore(sprintKey, sprints);
-            syncLabCloud();
+            syncLabCloud(true);
             renderWebIpView();
           };
         });
+        host.querySelectorAll('[data-sp-edit]').forEach(btn => {
+          btn.onclick = () => {
+            const it = sprints[Number(btn.dataset.spEdit)];
+            if (!it) return;
+            openFormModal(
+              '02 · Aether — Edit R&D Sprint',
+              `<label class="wide">Title<input name="title" value="${esc(it.title || '')}" required></label>
+               <label>Area / Track<input name="track" value="${esc(it.track || '')}"></label>
+               <label>Stage<select name="stage">${stages.map(st => `<option value="${st}" ${it.stage === st ? 'selected' : ''}>${st}</option>`).join('')}</select></label>`,
+              'Save Sprint',
+              async obj => {
+                it.title = String(obj.title || '').trim() || it.title;
+                it.track = String(obj.track || '').trim() || 'R&D';
+                it.stage = obj.stage || it.stage;
+                saveLocalStore(sprintKey, sprints);
+                syncLabCloud(true);
+                renderWebIpView();
+              }
+            );
+          };
+        });
         host.querySelectorAll('[data-sp-del]').forEach(btn => {
-          btn.onclick = () => { sprints.splice(Number(btn.dataset.spDel), 1); saveLocalStore(sprintKey, sprints); syncLabCloud(); renderWebIpView(); };
+          btn.onclick = () => { sprints.splice(Number(btn.dataset.spDel), 1); saveLocalStore(sprintKey, sprints); syncLabCloud(true); renderWebIpView(); };
         });
         const spForm = host.querySelector('[data-sp-form]');
         if (spForm) {
           spForm.onsubmit = e => {
             e.preventDefault();
             const fd = new FormData(spForm);
-            sprints.unshift({ id: 'rd-' + Date.now(), title: String(fd.get('title') || '').trim(), track: String(fd.get('track') || '').trim(), stage: 'Backlog' });
+            sprints.unshift({ id: 'rd-' + Date.now(), title: String(fd.get('title') || '').trim(), track: String(fd.get('track') || '').trim() || 'R&D', stage: 'Active' });
             saveLocalStore(sprintKey, sprints);
-            syncLabCloud();
+            syncLabCloud(true);
             renderWebIpView();
           };
         }
+        host.querySelectorAll('[data-ip-edit]').forEach(btn => {
+          btn.onclick = () => {
+            const it = ipRows[Number(btn.dataset.ipEdit)];
+            if (!it) return;
+            openFormModal(
+              '02 · Aether — Edit IP Disclosure Asset',
+              `<label class="wide">Asset Title<input name="asset" value="${esc(it.asset || '')}" required></label>
+               <label>Domain<input name="domain" value="${esc(it.domain || '')}"></label>
+               <label>Verification<input name="verification" value="${esc(it.verification || '')}"></label>
+               <label class="wide">IP / Commercial Track<input name="track" value="${esc(it.track || '')}"></label>`,
+              'Save IP Asset',
+              async obj => {
+                it.asset = String(obj.asset || '').trim() || it.asset;
+                it.domain = String(obj.domain || '').trim() || 'R&D';
+                it.verification = String(obj.verification || '').trim() || 'Logged';
+                it.track = String(obj.track || '').trim() || 'IP Disclosure';
+                saveLocalStore(ipKey, ipRows);
+                syncLabCloud(true);
+                renderWebIpView();
+              }
+            );
+          };
+        });
+        host.querySelectorAll('[data-ip-del]').forEach(btn => {
+          btn.onclick = () => { ipRows.splice(Number(btn.dataset.ipDel), 1); saveLocalStore(ipKey, ipRows); syncLabCloud(true); renderWebIpView(); };
+        });
         const ipForm = host.querySelector('[data-ip-form]');
         if (ipForm) {
           ipForm.onsubmit = e => {
@@ -2873,12 +2984,12 @@
             const fd = new FormData(ipForm);
             ipRows.push({
               asset: String(fd.get('asset') || '').trim(),
-              domain: String(fd.get('domain') || '').trim(),
-              verification: String(fd.get('verification') || '').trim(),
-              track: String(fd.get('track') || '').trim()
+              domain: String(fd.get('domain') || '').trim() || 'R&D',
+              verification: String(fd.get('verification') || '').trim() || 'Logged',
+              track: String(fd.get('track') || '').trim() || 'IP Disclosure'
             });
             saveLocalStore(ipKey, ipRows);
-            syncLabCloud();
+            syncLabCloud(true);
             renderWebIpView();
           };
         }
@@ -3134,6 +3245,7 @@
               <button type="button" class="st-eph-ghost" data-atlas-run="morning">Run 07:00 Morning Brief</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="vanguard">Run 19:00 Vanguard</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="aurum_weekly">Run Sat Aurum Weekly</button>
+              <button type="button" class="st-eph-ghost" data-atlas-run="aether_weekly">Run Sun Aether R&amp;D</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="weekly">Run Weekly Report</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="wave1">Run Wave 1 Radar</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="wave2">Run Wave 2 Radar</button>

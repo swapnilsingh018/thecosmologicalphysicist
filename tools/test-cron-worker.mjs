@@ -288,6 +288,9 @@ console.log('TEST_CRON_WORKER_PASS: all 6 real-time webhook, website-sync, renew
   // 1st of Month 06:58 UTC (07:58 CET) -> Aurum Monthly Close & Annual Budget Rollup
   assert.equal(matchesCron('58 6 1 * *', new Date('2027-01-01T06:58:00Z')), true);
   assert.equal(matchesCron('58 6 1 * *', new Date('2027-01-02T06:58:00Z')), false);
+  // Sunday 16:58 UTC (17:58 CET) -> Aether Weekly Laboratory & IP Digest
+  assert.equal(matchesCron('58 16 * * 0', new Date('2026-12-20T16:58:00Z')), true);
+  assert.equal(matchesCron('58 16 * * 0', new Date('2026-12-21T16:58:00Z')), false);
   // Sunday 05:29 UTC -> Weekly Sync
   assert.equal(matchesCron('29 5 * * 0', new Date('2026-12-20T05:29:00Z')), true);
   // Verify scheduled() dispatches exactly 1 workflow on 05:58 UTC and 0 on 05:59 UTC
@@ -350,9 +353,11 @@ console.log('TEST_CRON_WORKER_PASS: all 6 real-time webhook, website-sync, renew
   assert.equal(undoRes.status, 200);
   assert.ok(tgSent.at(-1).text.includes('Removed Last Entry'), tgSent.at(-1).text);
 
-  // Structured /sprint, /draft, /milestone
+  // Structured /sprint, /ip, /advance, /draft, /milestone
   for (const [pKey, cmdTxt, expectWord] of [
-    ['laboratory', '/sprint Cryo-TPMS adjoint benchmark', 'R&amp;D Sprint Added'],
+    ['laboratory', '/sprint Cryo-TPMS adjoint benchmark | Thermal', 'R&amp;D Sprint Added'],
+    ['laboratory', '/ip Differentiable FVM Projector | SciML', 'IP Asset Logged'],
+    ['laboratory', '/advance 1', 'Stage Updated'],
     ['communications', '/draft Why Physics Verifiers Beat LLM Judges', 'Dispatch Staged'],
     ['client_desk', '/milestone Singularity Stage 2 delivery', 'Client Milestone Synced']
   ]) {

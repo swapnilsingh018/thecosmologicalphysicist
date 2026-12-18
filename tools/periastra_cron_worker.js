@@ -94,6 +94,13 @@ export const CRON_ROUTES = {
     workflow: 'aurum-treasury-bot.yml',
     ref: 'main',
     inputs: { mode: 'monthly' }
+  },
+  '58 16 * * 0': {
+    label: '02 · Aether Sunday 18:00 CET Weekly Laboratory & IP Digest',
+    repo: CLOUD_REPO,
+    workflow: 'aether-rd-bot.yml',
+    ref: 'main',
+    inputs: {}
   }
 };
 
@@ -650,7 +657,8 @@ const WORKFLOW_ALIASES = {
   wave3: '13 18 * * *',
   citations: '29 5 * * 0',
   aurum_weekly: '58 17 * * 6',
-  aurum_monthly: '58 6 1 * *'
+  aurum_monthly: '58 6 1 * *',
+  aether_weekly: '58 16 * * 0'
 };
 
 const FINANCE_KEYBOARD = {
@@ -834,7 +842,120 @@ export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = 
     };
   }
 
-  // Unified structured capture, completion & dispatch handler for Pillars 02–06 (Aether, Parallax, Pulsar, Zenith, Atlas)
+  // Dedicated Pillar 02 · Aether Laboratory & IP real-time handler (`/tg/laboratory`)
+  if (pillarKey === 'laboratory') {
+    const AETHER_KB = {
+      inline_keyboard: [
+        [
+          { text: 'Lab & IP Summary', callback_data: 'lab:status' },
+          { text: 'Ship Top Sprint', callback_data: 'lab:ship:0' }
+        ],
+        [
+          { text: 'Undo Last Sprint', callback_data: 'lab:undo' }
+        ]
+      ]
+    };
+    const stages = ['Backlog', 'Active', 'Verified', 'Shipped'];
+    const lab = rawState && typeof rawState === 'object' ? { sprints: [], ip_assets: [], items: [], ...rawState } : { sprints: [], ip_assets: [], items: [] };
+    if (!Array.isArray(lab.sprints)) lab.sprints = [];
+    if (!Array.isArray(lab.ip_assets)) lab.ip_assets = [];
+    if (!Array.isArray(lab.items)) lab.items = [];
+
+    const labSummaryHtml = () => {
+      const active = lab.sprints.filter(s => s.stage === 'Active' || s.stage === 'Backlog');
+      const shipped = lab.sprints.filter(s => s.stage === 'Verified' || s.stage === 'Shipped');
+      const preview = active.slice(0, 4).map((s, i) => `  ${i + 1}. [${escHtml(s.stage || 'Active')}] ${escHtml((s.title || '').slice(0, 90))}`).join('\n');
+      return (
+        `<b>02 · Aether — Laboratory &amp; IP (${todayIso})</b>\n` +
+        `• <b>Sprints:</b> <code>${active.length}</code> active/queued · <code>${shipped.length}</code> verified/shipped\n` +
+        `• <b>IP Assets:</b> <code>${lab.ip_assets.length}</code> logged · <b>41 Float64 Solvers</b> online\n` +
+        (preview ? `${preview}\n` : '') +
+        `<i>Commands: send any sprint text · <code>/ip asset | domain</code> · <code>/advance 1</code> · <code>/done 1</code> · <code>/undo</code></i>`
+      );
+    };
+
+    if (cmd === '/undo' || txt === 'lab:undo') {
+      if (!lab.sprints.length) {
+        return { state: lab, mutated: false, action: 'undo_empty', toast: 'No sprints', replyHtml: '<b>02 · Aether</b> — No sprints to remove.', replyMarkup: AETHER_KB };
+      }
+      const rem = lab.sprints.shift();
+      return { state: lab, mutated: true, action: 'undo', toast: 'Removed sprint', replyHtml: `<b>02 · Aether — Removed Sprint</b>\n• ${escHtml(rem.title || 'Sprint')}`, replyMarkup: AETHER_KB };
+    }
+
+    if (txt.startsWith('lab:ship:') || cmd === '/done' || cmd === '/ship') {
+      const idx = txt.startsWith('lab:ship:') ? Math.max(0, Number(txt.split(':')[2]) || 0) : Math.max(0, (Number(parts[1]) || 1) - 1);
+      const open = lab.sprints.filter(s => s.stage !== 'Shipped');
+      if (open[idx]) {
+        open[idx].stage = 'Shipped';
+        return {
+          state: lab,
+          mutated: true,
+          action: 'ship',
+          toast: 'Shipped ✓',
+          replyHtml: `<b>02 · Aether — Sprint Shipped ✓</b>\n• ${escHtml(open[idx].title)}\n` + labSummaryHtml(),
+          replyMarkup: AETHER_KB
+        };
+      }
+      return { state: lab, mutated: false, action: 'status', toast: 'No open sprints', replyHtml: labSummaryHtml(), replyMarkup: AETHER_KB };
+    }
+
+    if (cmd === '/advance' && parts.length >= 2) {
+      const idx = Math.max(0, (Number(parts[1]) || 1) - 1);
+      if (lab.sprints[idx]) {
+        const curIdx = Math.max(0, stages.indexOf(lab.sprints[idx].stage || 'Backlog'));
+        lab.sprints[idx].stage = stages[(curIdx + 1) % stages.length];
+        return {
+          state: lab,
+          mutated: true,
+          action: 'advance',
+          replyHtml: `<b>02 · Aether — Stage Updated</b>\n• <code>${escHtml(lab.sprints[idx].stage)}</code> — ${escHtml(lab.sprints[idx].title)}`,
+          replyMarkup: AETHER_KB
+        };
+      }
+    }
+
+    if (cmd === '/ip' && parts.length >= 2) {
+      const rawIp = parts.slice(1).join(' ').trim();
+      const [asset, domain, verif, track] = rawIp.split('|').map(x => x.trim());
+      lab.ip_assets.push({
+        asset: (asset || rawIp).slice(0, 140),
+        domain: (domain || 'R&D').slice(0, 80),
+        verification: (verif || 'Logged').slice(0, 80),
+        track: (track || 'IP Disclosure').slice(0, 80)
+      });
+      return {
+        state: lab,
+        mutated: true,
+        action: 'ip',
+        replyHtml: `<b>02 · Aether — IP Asset Logged</b>\n• <b>${escHtml(asset || rawIp)}</b> <i>(${escHtml(domain || 'R&D')})</i>\n• Synced to <code>os.html</code> &amp; cloud ledger (<code>${lab.ip_assets.length}</code> assets).`,
+        replyMarkup: AETHER_KB
+      };
+    }
+
+    if (cmd === '/start' || cmd === '/help' || cmd === '/status' || txt === 'lab:status' || /^(?:status|summary|lab|sprints)$/i.test(txt)) {
+      return { state: lab, mutated: false, action: 'status', replyHtml: labSummaryHtml(), replyMarkup: AETHER_KB };
+    }
+
+    const sprintTitle = (cmd === '/sprint' ? parts.slice(1).join(' ') : txt).trim();
+    if (sprintTitle) {
+      const [titlePart, trackPart] = sprintTitle.split('|').map(x => x.trim());
+      lab.sprints.unshift({
+        id: `rd-${Date.now()}`,
+        title: (titlePart || sprintTitle).slice(0, 180),
+        track: (trackPart || 'R&D').slice(0, 60),
+        stage: 'Active'
+      });
+      return {
+        state: lab,
+        mutated: true,
+        action: 'sprint',
+        replyHtml: `<b>02 · Aether — R&amp;D Sprint Added</b>\n• [Active] ${escHtml((titlePart || sprintTitle).slice(0, 180))}\n• Synced to <code>os.html</code> &amp; Sunday 18:00 Lab Digest (<code>${lab.sprints.length}</code> sprints).`,
+        replyMarkup: AETHER_KB
+      };
+    }
+  }
+
+  // Unified structured capture, completion & dispatch handler for Pillars 03–06 (Parallax, Pulsar, Zenith, Atlas)
   const st = rawState && typeof rawState === 'object' ? { items: [], ...rawState } : { items: [] };
   if (!Array.isArray(st.items)) st.items = [];
 
