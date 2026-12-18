@@ -101,6 +101,13 @@ export const CRON_ROUTES = {
     workflow: 'aether-rd-bot.yml',
     ref: 'main',
     inputs: {}
+  },
+  '28 8 * * 1,4': {
+    label: '03 · Parallax Mon & Thu 09:30 CET Deal & Mandate Executive Digest',
+    repo: CLOUD_REPO,
+    workflow: 'parallax-deals-bot.yml',
+    ref: 'main',
+    inputs: {}
   }
 };
 
@@ -235,7 +242,10 @@ async function readOpsJson(env, repoPath, fallback) {
   const pat = (env.GH_DISPATCH_PAT || '').trim();
   if (!pat) return { data: fallback, sha: null, missingPat: true, rawText: '' };
   const url = `https://api.github.com/repos/${OWNER}/${CLOUD_REPO}/contents/${repoPath}?ref=main`;
-  const resp = await fetch(url, { headers: { ...ghHeaders(pat), 'Cache-Control': 'no-cache' }, cache: 'no-store' });
+  const resp = await fetch(url, {
+    headers: { ...ghHeaders(pat), 'Cache-Control': 'no-cache, no-store, max-age=0', Pragma: 'no-cache' },
+    cf: { cacheTtl: 0 }
+  });
   if (resp.status === 404) return { data: fallback, sha: null, rawText: '' };
   if (!resp.ok) throw new Error(`GitHub read ${repoPath} failed: HTTP ${resp.status}`);
   const payload = await resp.json();
@@ -663,7 +673,8 @@ const WORKFLOW_ALIASES = {
   citations: '29 5 * * 0',
   aurum_weekly: '58 17 * * 6',
   aurum_monthly: '58 6 1 * *',
-  aether_weekly: '58 16 * * 0'
+  aether_weekly: '58 16 * * 0',
+  parallax_digest: '28 8 * * 1,4'
 };
 
 const FINANCE_KEYBOARD = {
@@ -967,7 +978,151 @@ export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = 
     }
   }
 
-  // Unified structured capture, completion & dispatch handler for Pillars 03–06 (Parallax, Pulsar, Zenith, Atlas)
+  // Dedicated Pillar 03 · Parallax Deal & Mandate Intelligence handler (`/tg/mandates`)
+  if (pillarKey === 'mandates') {
+    const PARALLAX_KB = {
+      inline_keyboard: [
+        [
+          { text: 'Mandates & Grants', callback_data: 'man:status' },
+          { text: 'Advance Top', callback_data: 'man:adv:0' }
+        ],
+        [
+          { text: 'Run Wave 1 Radar', callback_data: 'man:wave1' },
+          { text: 'Undo Last', callback_data: 'man:undo' }
+        ]
+      ]
+    };
+    const mStages = ['Watching', 'Drafting', 'Submitted', 'Shortlisted', 'Won'];
+    const stMan = rawState && typeof rawState === 'object' ? { grants: [], items: [], ...rawState } : { grants: [], items: [] };
+    if (!Array.isArray(stMan.grants)) stMan.grants = [];
+    if (!Array.isArray(stMan.items)) stMan.items = [];
+
+    const manSummaryHtml = () => {
+      const active = stMan.grants.filter(g => g.stage !== 'Won');
+      const won = stMan.grants.filter(g => g.stage === 'Won');
+      const preview = active.slice(0, 5).map((g, i) =>
+        `  ${i + 1}. [${escHtml(g.stage || 'Watching')}] <b>${escHtml((g.title || '').slice(0, 80))}</b>` +
+        `${g.deadline ? ` · <code>${escHtml(g.deadline)}</code>` : ''}${g.funding ? ` · ${escHtml(g.funding)}` : ''}`
+      ).join('\n');
+      return (
+        `<b>03 · Parallax — Deal &amp; Mandate Desk (${todayIso})</b>\n` +
+        `• <b>Active Mandates / Grants:</b> <code>${active.length}</code> · <b>Won:</b> <code>${won.length}</code>\n` +
+        `• <b>Digest Cadence:</b> Mon &amp; Thu <code>09:30 CET</code> · 3-Wave Cloud Radar online\n` +
+        (preview ? `${preview}\n` : '') +
+        `<i>Commands: send <code>Title | Deadline | Value</code> · <code>/advance 1</code> · <code>/won 1</code> · <code>/edit 1 ...</code> · <code>/run wave1</code></i>`
+      );
+    };
+
+    if (txt === 'man:wave1' || (cmd === '/run' && parts.length >= 2)) {
+      const alias = txt === 'man:wave1' ? 'wave1' : parts[1].toLowerCase();
+      const allowed = ['wave1', 'wave2', 'wave3', 'parallax_digest'];
+      if (allowed.includes(alias) && WORKFLOW_ALIASES[alias] && CRON_ROUTES[WORKFLOW_ALIASES[alias]]) {
+        const route = CRON_ROUTES[WORKFLOW_ALIASES[alias]];
+        return {
+          state: stMan,
+          mutated: false,
+          action: 'dispatch_request',
+          toast: `Dispatched ${alias}`,
+          dispatchRoute: route,
+          replyHtml: `<b>03 · Parallax — Cloud Radar Dispatched</b>\n• Pipeline: <code>${escHtml(route.label)}</code>`,
+          replyMarkup: PARALLAX_KB
+        };
+      }
+      return {
+        state: stMan,
+        mutated: false,
+        action: 'run_help',
+        replyHtml: `<b>03 · Parallax</b> — Valid targets: <code>wave1</code>, <code>wave2</code>, <code>wave3</code>, <code>parallax_digest</code>`,
+        replyMarkup: PARALLAX_KB
+      };
+    }
+
+    if (cmd === '/undo' || txt === 'man:undo') {
+      if (!stMan.grants.length) {
+        return { state: stMan, mutated: false, action: 'undo_empty', toast: 'Empty', replyHtml: '<b>03 · Parallax</b> — No mandates to remove.', replyMarkup: PARALLAX_KB };
+      }
+      const rem = stMan.grants.shift();
+      return { state: stMan, mutated: true, action: 'undo', toast: 'Removed mandate', replyHtml: `<b>03 · Parallax — Removed</b>\n• ${escHtml(rem.title || 'Mandate')}`, replyMarkup: PARALLAX_KB };
+    }
+
+    if (txt.startsWith('man:adv:') || cmd === '/advance') {
+      const idx = txt.startsWith('man:adv:') ? Math.max(0, Number(txt.split(':')[2]) || 0) : Math.max(0, (Number(parts[1]) || 1) - 1);
+      const open = stMan.grants.filter(g => g.stage !== 'Won');
+      const target = open[idx] || stMan.grants[idx];
+      if (target) {
+        const ci = Math.max(0, mStages.indexOf(target.stage || 'Watching'));
+        target.stage = mStages[(ci + 1) % mStages.length];
+        return {
+          state: stMan,
+          mutated: true,
+          action: 'advance',
+          toast: `Stage -> ${target.stage}`,
+          replyHtml: `<b>03 · Parallax — Stage Advanced</b>\n• <code>${escHtml(target.stage)}</code> — ${escHtml(target.title)}\n` + manSummaryHtml(),
+          replyMarkup: PARALLAX_KB
+        };
+      }
+      return { state: stMan, mutated: false, action: 'status', toast: 'No mandates', replyHtml: manSummaryHtml(), replyMarkup: PARALLAX_KB };
+    }
+
+    if (cmd === '/done' || cmd === '/won') {
+      const idx = Math.max(0, (Number(parts[1]) || 1) - 1);
+      const open = stMan.grants.filter(g => g.stage !== 'Won');
+      if (open[idx]) {
+        open[idx].stage = 'Won';
+        return {
+          state: stMan,
+          mutated: true,
+          action: 'won',
+          replyHtml: `<b>03 · Parallax — Mandate Won ✓</b>\n• ${escHtml(open[idx].title)}\n` + manSummaryHtml(),
+          replyMarkup: PARALLAX_KB
+        };
+      }
+      return { state: stMan, mutated: false, action: 'status', replyHtml: manSummaryHtml(), replyMarkup: PARALLAX_KB };
+    }
+
+    if (cmd === '/edit' && parts.length >= 3) {
+      const idx = Math.max(0, (Number(parts[1]) || 1) - 1);
+      if (stMan.grants[idx]) {
+        const rest = parts.slice(2).join(' ').trim();
+        const [tPart, dPart, fPart] = rest.split('|').map(x => x.trim());
+        if (tPart) stMan.grants[idx].title = tPart.slice(0, 160);
+        if (dPart) stMan.grants[idx].deadline = dPart.slice(0, 60);
+        if (fPart) stMan.grants[idx].funding = fPart.slice(0, 80);
+        return {
+          state: stMan,
+          mutated: true,
+          action: 'edit',
+          replyHtml: `<b>03 · Parallax — Mandate Updated</b>\n• ${escHtml(stMan.grants[idx].title)} · <code>${escHtml(stMan.grants[idx].deadline || 'Rolling')}</code> · ${escHtml(stMan.grants[idx].funding || 'Open')}`,
+          replyMarkup: PARALLAX_KB
+        };
+      }
+    }
+
+    if (cmd === '/start' || cmd === '/help' || cmd === '/status' || txt === 'man:status' || /^(?:status|summary|deals|grants|mandates)$/i.test(txt)) {
+      return { state: stMan, mutated: false, action: 'status', replyHtml: manSummaryHtml(), replyMarkup: PARALLAX_KB };
+    }
+
+    const rawBody = ((cmd === '/grant' || cmd === '/mandate' || cmd === '/deal') ? parts.slice(1).join(' ') : txt).trim();
+    if (rawBody) {
+      const [titlePart, deadlinePart, fundingPart] = rawBody.split('|').map(x => x.trim());
+      stMan.grants.unshift({
+        id: `man-${Date.now()}`,
+        title: (titlePart || rawBody).slice(0, 160),
+        deadline: (deadlinePart || 'Rolling').slice(0, 60),
+        funding: (fundingPart || 'Variable').slice(0, 80),
+        stage: 'Watching'
+      });
+      return {
+        state: stMan,
+        mutated: true,
+        action: 'grant',
+        replyHtml: `<b>03 · Parallax — Mandate Tracked</b>\n• [Watching] <b>${escHtml((titlePart || rawBody).slice(0, 160))}</b>${deadlinePart ? ` · <code>${escHtml(deadlinePart)}</code>` : ''}${fundingPart ? ` · ${escHtml(fundingPart)}` : ''}\n• Synced to <code>os.html</code> &amp; Mon/Thu 09:30 Digest (<code>${stMan.grants.length}</code> tracked).`,
+        replyMarkup: PARALLAX_KB
+      };
+    }
+  }
+
+  // Unified structured capture, completion & dispatch handler for Pillars 04–06 (Pulsar, Zenith, Atlas)
   const st = rawState && typeof rawState === 'object' ? { items: [], ...rawState } : { items: [] };
   if (!Array.isArray(st.items)) st.items = [];
 
@@ -1003,18 +1158,6 @@ export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = 
         replyHtml: `<b>${spec.code} · ${spec.name} — Completed</b>\n• ✓ ${escHtml(openItems[idx].text || openItems[idx].title || 'Item')}`
       };
     }
-  }
-
-  if (pillarKey === 'laboratory' && (cmd === '/sprint' || cmd === '/ip') && parts.length >= 2) {
-    const bodyTxt = parts.slice(1).join(' ').trim();
-    if (cmd === '/sprint') {
-      if (!Array.isArray(st.sprints)) st.sprints = [];
-      st.sprints.unshift({ id: `rd-${Date.now()}`, title: bodyTxt.slice(0, 160), track: 'R&D', stage: 'Active' });
-      return { state: st, mutated: true, action: 'sprint', replyHtml: `<b>02 · Aether — R&amp;D Sprint Added</b>\n• ${escHtml(bodyTxt.slice(0, 160))}` };
-    }
-    if (!Array.isArray(st.ip_assets)) st.ip_assets = [];
-    st.ip_assets.push({ asset: bodyTxt.slice(0, 140), domain: 'Core IP', verification: 'Logged', track: 'Disclosure Track' });
-    return { state: st, mutated: true, action: 'ip', replyHtml: `<b>02 · Aether — IP Asset Logged</b>\n• ${escHtml(bodyTxt.slice(0, 140))}` };
   }
 
   if (pillarKey === 'communications' && (cmd === '/draft' || cmd === '/paper') && parts.length >= 2) {

@@ -409,3 +409,33 @@ console.log('TEST_CRON_WORKER_PASS: all 6 real-time webhook, website-sync, renew
   assert.equal(dispJson.workflow, 'scientist-daily-assistant.yml');
   console.log('TEST_7_PILLAR_COMMANDS_AND_DISPATCH_PASS');
 }
+
+// 10. Pillar 03 · Parallax Dedicated Webhook & Mon/Thu 09:30 CET Cron Stress Test
+{
+  assert.equal(matchesCron('28 8 * * 1,4', new Date('2026-12-21T08:28:00Z')), true);  // Mon
+  assert.equal(matchesCron('28 8 * * 1,4', new Date('2026-12-24T08:28:00Z')), true);  // Thu
+  assert.equal(matchesCron('28 8 * * 1,4', new Date('2026-12-22T08:28:00Z')), false); // Tue
+
+  for (const [txt, expectWord] of [
+    ['/grant EU Horizon Deep-Tech | Oct 2027 | €250k', 'Mandate Tracked'],
+    ['/advance 1', 'Stage Advanced'],
+    ['/edit 1 EU Horizon SciML Consortium | Nov 2027 | €300k', 'Mandate Updated'],
+    ['/won 1', 'Mandate Won'],
+    ['/undo', 'Removed']
+  ]) {
+    const r = await worker.fetch(
+      new Request('https://worker.example/tg/mandates', {
+        method: 'POST',
+        headers: { 'X-Telegram-Bot-Api-Secret-Token': env.TG_WEBHOOK_SECRET, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          update_id: 40,
+          message: { chat: { id: 9007432082, type: 'private' }, from: { id: 9007432082 }, text: txt }
+        })
+      }),
+      env
+    );
+    assert.equal(r.status, 200);
+    assert.ok(tgSent.at(-1).text.includes(expectWord), tgSent.at(-1).text);
+  }
+  console.log('TEST_PARALLAX_MANDATES_PASS');
+}

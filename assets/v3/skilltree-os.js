@@ -505,18 +505,20 @@
 
             <div class="st-view" data-view="pipeline" ${activeTab !== 'pipeline' ? 'hidden' : ''}>
               ${pillarBannerHtml('pipeline', `${opps.length} scored · ${sb.contacts_found_count || 0} contacts`)}
-              <div class="st-physics-grid" data-pipe-physics></div>
+              <div data-pipe-rings></div>
+              <div data-pipe-mandates style="margin-bottom:14px"></div>
               <section class="st-panel">
                 <div class="st-panel-head">
                   <h3 class="st-panel-title">Live Opportunity Radar · Scored &amp; Proof-Matched</h3>
                   <span class="st-panel-meta">${(STATE.opportunities || []).length} tracked · ${(STATE.leads || []).length} active leads</span>
                 </div>
                 <div class="st-opp-controls">
-                  <input class="st-wf-search" style="margin:0;flex:1;min-width:220px" data-opp-search type="search" value="${esc(oppSearchTerm)}" placeholder="Filter opportunities by org, source, domain, or title (e.g. Proxima, Freelancer, CFD, RLVR)...">
+                  <input class="st-wf-search" style="margin:0;flex:1;min-width:220px" data-opp-search type="search" value="${esc(oppSearchTerm)}" placeholder="Filter opportunities by org, source, domain, or title (e.g. CFD, RLVR, grant, fellowship)...">
                   ${liveApi ? '<button type="button" class="st-sm-btn is-primary" data-pipe-scan>Scan Live Free APIs Now</button>' : ''}
                 </div>
                 <div class="st-opp-table-wrap" data-pipe-opps></div>
               </section>
+              <div class="st-physics-grid" data-pipe-physics style="margin-top:14px"></div>
               <section class="st-panel" style="margin-top:14px">
                 <div class="st-panel-head">
                   <h3 class="st-panel-title">Free LLM Router &amp; Deep-Tech GTM SaaS Stack</h3>
@@ -1842,9 +1844,22 @@
       const cloudPillarFetched = {};
       const cloudPillarTimers = {};
       const pillarWriteSeq = {};
+      const pillarLatestPayload = {};
+      const pillarSyncInFlight = {};
+      const pillarPendingSync = {};
       let ephemerisWriteSeq = 0;
+      let ephemerisLatestPayload = null;
+      let ephemerisSyncInFlight = false;
+      let ephemerisPendingSync = false;
       let cloudSummaryState = null;
       let cloudSummaryFetched = false;
+
+      function isPillarDirty(pKey) {
+        return Boolean(loadLocalStore(`periastra_dirty_${pKey}`, false));
+      }
+      function setPillarDirty(pKey, flag) {
+        saveLocalStore(`periastra_dirty_${pKey}`, Boolean(flag));
+      }
 
       function getCloudSyncCfg() {
         const stored = loadLocalStore('periastra_cloud_sync_v1', null);
@@ -1853,44 +1868,70 @@
         return null;
       }
 
+      async function drainPillarQueue(pKey, immediate) {
+        const cfg = getCloudSyncCfg();
+        if (!cfg || liveApi) return;
+        if (pillarSyncInFlight[pKey]) {
+          pillarPendingSync[pKey] = true;
+          return;
+        }
+        pillarSyncInFlight[pKey] = true;
+        try {
+          do {
+            pillarPendingSync[pKey] = false;
+            const seqAtStart = pillarWriteSeq[pKey] || 0;
+            const snap = pillarLatestPayload[pKey];
+            if (!snap) break;
+            const bodyStr = JSON.stringify({ data: snap });
+            const res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/pillar/${encodeURIComponent(pKey)}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.token}` },
+              body: bodyStr,
+              keepalive: bodyStr.length < 55000
+            });
+            if (res.ok) {
+              if ((pillarWriteSeq[pKey] || 0) === seqAtStart) setPillarDirty(pKey, false);
+              root.querySelectorAll('[data-global-cloud-sync]').forEach(b => { b.textContent = 'Cloud Live ✓'; });
+              if (immediate && !pillarPendingSync[pKey]) setToast('Synced to Cloud & Telegram ✓');
+            } else {
+              const errJson = await res.json().catch(() => ({}));
+              setToast(`Cloud Sync Error (${res.status}): ${errJson.error || 'check Connect Sync token'}`);
+              break;
+            }
+          } while (pillarPendingSync[pKey]);
+        } catch (err) {
+          setToast(`Cloud Sync Offline: ${err.message || 'network error'}`);
+        } finally {
+          pillarSyncInFlight[pKey] = false;
+        }
+      }
+
       function pushCloudPillar(pKey, payload, immediate = false) {
         const cfg = getCloudSyncCfg();
         if (liveApi) return;
         pillarWriteSeq[pKey] = (pillarWriteSeq[pKey] || 0) + 1;
+        pillarLatestPayload[pKey] = JSON.parse(JSON.stringify(payload));
+        setPillarDirty(pKey, true);
         if (!cfg) {
           if (immediate) setToast('Saved in browser only — click "Connect Sync" (top right) once to save to Cloud & Telegram.');
           return;
         }
         if (cloudPillarTimers[pKey]) clearTimeout(cloudPillarTimers[pKey]);
-        const doPost = async () => {
-          try {
-            const res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/pillar/${encodeURIComponent(pKey)}`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.token}` },
-              body: JSON.stringify({ data: payload })
-            });
-            if (res.ok) {
-              root.querySelectorAll('[data-global-cloud-sync]').forEach(b => { b.textContent = 'Cloud Live ✓'; });
-              if (immediate) setToast('Synced to Cloud & Telegram ✓');
-            } else {
-              const errJson = await res.json().catch(() => ({}));
-              setToast(`Cloud Sync Error (${res.status}): ${errJson.error || 'check Connect Sync token'}`);
-            }
-          } catch (err) {
-            setToast(`Cloud Sync Offline: ${err.message || 'network error'}`);
-          }
-        };
         if (immediate) {
-          doPost();
+          drainPillarQueue(pKey, true);
         } else {
-          cloudPillarTimers[pKey] = setTimeout(doPost, 260);
+          cloudPillarTimers[pKey] = setTimeout(() => drainPillarQueue(pKey, false), 220);
         }
       }
 
-      async function pullCloudPillar(pKey, hasLocalFn, onRemote) {
+      async function pullCloudPillar(pKey, hasLocalFn, onRemote, flushLocalFn = null) {
         const cfg = getCloudSyncCfg();
         if (!cfg || liveApi || cloudPillarFetched[pKey]) return;
         cloudPillarFetched[pKey] = true;
+        if (isPillarDirty(pKey)) {
+          if (typeof flushLocalFn === 'function') flushLocalFn();
+          return;
+        }
         const startSeq = pillarWriteSeq[pKey] || 0;
         try {
           const res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/pillar/${encodeURIComponent(pKey)}`, {
@@ -1898,9 +1939,9 @@
             cache: 'no-store'
           });
           if (!res.ok) return;
-          if ((pillarWriteSeq[pKey] || 0) !== startSeq) return; // Never overwrite a newer local mutation
+          if ((pillarWriteSeq[pKey] || 0) !== startSeq || isPillarDirty(pKey)) return; // Never overwrite a newer local mutation
           const out = await res.json();
-          if ((pillarWriteSeq[pKey] || 0) !== startSeq) return;
+          if ((pillarWriteSeq[pKey] || 0) !== startSeq || isPillarDirty(pKey)) return;
           if (out && out.ok && out.data && typeof out.data === 'object') {
             onRemote(out.data, Boolean(hasLocalFn && hasLocalFn()));
           }
@@ -1983,7 +2024,7 @@
             cloudSyncFetched = false;
             cloudSummaryFetched = true;
             Object.keys(cloudPillarFetched).forEach(k => delete cloudPillarFetched[k]);
-            await pullCloudEphemeris('periastra_scientist_planner_v2');
+            await pullCloudEphemeris('periastra_scientist_planner_v7');
             // Immediately sync any existing local Aurum finance entries or baseline edits
             const localFin = loadLocalStore('periastra_finance_live_ledger_v1', { entries: [], base_overrides: {} });
             const hasLocalFin = localFin && ((Array.isArray(localFin.entries) && localFin.entries.length) || (localFin.base_overrides && Object.keys(localFin.base_overrides).length));
@@ -2017,6 +2058,11 @@
       async function pullCloudEphemeris(planKey) {
         const cfg = getCloudSyncCfg();
         if (!cfg || liveApi) return;
+        if (isPillarDirty('ephemeris')) {
+          const localPending = loadLocalStore(planKey, null);
+          if (localPending) pushCloudEphemeris(localPending);
+          return;
+        }
         const startSeq = ephemerisWriteSeq;
         try {
           cloudSyncStatus = 'Syncing...';
@@ -2028,9 +2074,9 @@
             cloudSyncStatus = `Sync err ${res.status}`;
             return;
           }
-          if (ephemerisWriteSeq !== startSeq) return;
+          if (ephemerisWriteSeq !== startSeq || isPillarDirty('ephemeris')) return;
           const data = await res.json();
-          if (ephemerisWriteSeq !== startSeq) return;
+          if (ephemerisWriteSeq !== startSeq || isPillarDirty('ephemeris')) return;
           if (data && data.ok && data.scientist_planner) {
             const remote = data.scientist_planner;
             const local = loadLocalStore(planKey, null);
@@ -2050,9 +2096,14 @@
               pushCloudEphemeris(local);
               cloudSyncStatus = 'Cloud live';
             } else {
+              const prevJson = JSON.stringify(local || {});
+              const nextJson = JSON.stringify(remote);
               saveLocalStore(planKey, remote);
               STATE.scientist_planner = remote;
               cloudSyncStatus = 'Cloud live';
+              if (data.vanguard_daily && data.vanguard_daily.domain) STATE.vanguard_daily = data.vanguard_daily;
+              if (activeTab === 'scientist' && prevJson !== nextJson) renderScientistView();
+              return;
             }
             if (data.vanguard_daily && data.vanguard_daily.domain) STATE.vanguard_daily = data.vanguard_daily;
             if (activeTab === 'scientist') renderScientistView();
@@ -2062,32 +2113,58 @@
         }
       }
 
+      async function drainEphemerisQueue() {
+        const cfg = getCloudSyncCfg();
+        if (!cfg || liveApi) return;
+        if (ephemerisSyncInFlight) {
+          ephemerisPendingSync = true;
+          return;
+        }
+        ephemerisSyncInFlight = true;
+        try {
+          do {
+            ephemerisPendingSync = false;
+            const seqAtStart = ephemerisWriteSeq;
+            const snap = ephemerisLatestPayload;
+            if (!snap) break;
+            const bodyStr = JSON.stringify({ scientist_planner: snap });
+            const res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/ephemeris`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.token}` },
+              body: bodyStr,
+              keepalive: bodyStr.length < 55000
+            });
+            cloudSyncStatus = res.ok ? 'Cloud live' : `Sync err ${res.status}`;
+            if (res.ok) {
+              if (ephemerisWriteSeq === seqAtStart) setPillarDirty('ephemeris', false);
+              const badge = root.querySelector('[data-cloud-sync-btn]');
+              if (badge) badge.textContent = 'Cloud Live ✓';
+              if (!ephemerisPendingSync) setToast('Synced to Cloud & Telegram ✓');
+            } else {
+              setToast(`Cloud Sync Error (${res.status})`);
+              break;
+            }
+          } while (ephemerisPendingSync);
+        } catch {
+          cloudSyncStatus = 'Offline (local)';
+        } finally {
+          ephemerisSyncInFlight = false;
+        }
+      }
+
       function pushCloudEphemeris(nextPlanner) {
         const cfg = getCloudSyncCfg();
         if (liveApi) return;
         ephemerisWriteSeq += 1;
+        ephemerisLatestPayload = JSON.parse(JSON.stringify(nextPlanner));
+        setPillarDirty('ephemeris', true);
         if (!cfg) {
           setToast('Saved in browser only — click "Connect Sync" once to save to Cloud & Telegram.');
           return;
         }
         if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
         cloudSyncStatus = 'Saving...';
-        cloudSyncTimer = setTimeout(async () => {
-          try {
-            const res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/ephemeris`, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.token}` },
-              body: JSON.stringify({ scientist_planner: nextPlanner })
-            });
-            cloudSyncStatus = res.ok ? 'Cloud live' : `Sync err ${res.status}`;
-            const badge = root.querySelector('[data-cloud-sync-btn]');
-            if (badge && res.ok) badge.textContent = 'Cloud Live ✓';
-            if (res.ok) setToast('Synced to Cloud & Telegram ✓');
-            else setToast(`Cloud Sync Error (${res.status})`);
-          } catch {
-            cloudSyncStatus = 'Offline (local)';
-          }
-        }, 120);
+        cloudSyncTimer = setTimeout(() => drainEphemerisQueue(), 90);
       }
 
       function localDateIso(offsetDays = 0) {
@@ -2909,21 +2986,26 @@
         `;
 
         const syncLabCloud = (immediate = true) => pushCloudPillar('laboratory', { sprints, ip_assets: ipRows }, immediate);
-        pullCloudPillar('laboratory', () => sprints.length > 0 || ipRows.length > 0, (remote, hasLocal) => {
-          let changed = false;
-          if (Array.isArray(remote.sprints) && remote.sprints.length) {
-            saveLocalStore(sprintKey, remote.sprints);
-            changed = true;
-          }
-          if (Array.isArray(remote.ip_assets) && remote.ip_assets.length) {
-            saveLocalStore(ipKey, remote.ip_assets);
-            changed = true;
-          }
-          if (!changed && hasLocal && (!remote.sprints || !remote.sprints.length)) {
-            syncLabCloud(false);
-          }
-          if (changed && activeTab === 'webip') renderWebIpView();
-        });
+        pullCloudPillar(
+          'laboratory',
+          () => sprints.length > 0 || ipRows.length > 0,
+          (remote, hasLocal) => {
+            let changed = false;
+            if (Array.isArray(remote.sprints) && remote.sprints.length && JSON.stringify(remote.sprints) !== JSON.stringify(sprints)) {
+              saveLocalStore(sprintKey, remote.sprints);
+              changed = true;
+            }
+            if (Array.isArray(remote.ip_assets) && remote.ip_assets.length && JSON.stringify(remote.ip_assets) !== JSON.stringify(ipRows)) {
+              saveLocalStore(ipKey, remote.ip_assets);
+              changed = true;
+            }
+            if (!changed && hasLocal && !Array.isArray(remote.sprints) && !Array.isArray(remote.ip_assets)) {
+              syncLabCloud(false);
+            }
+            if (changed && activeTab === 'webip') renderWebIpView();
+          },
+          () => syncLabCloud(true)
+        );
 
         host.querySelectorAll('[data-sp-cycle]').forEach(btn => {
           btn.onclick = () => {
@@ -3264,6 +3346,7 @@
               <button type="button" class="st-eph-ghost" data-atlas-run="vanguard">Run 19:00 Vanguard</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="aurum_weekly">Run Sat Aurum Weekly</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="aether_weekly">Run Sun Aether R&amp;D</button>
+              <button type="button" class="st-eph-ghost" data-atlas-run="parallax_digest">Run Mon/Thu Parallax</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="weekly">Run Weekly Report</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="wave1">Run Wave 1 Radar</button>
               <button type="button" class="st-eph-ghost" data-atlas-run="wave2">Run Wave 2 Radar</button>
@@ -4016,11 +4099,191 @@
       }
 
       function renderPipelineView() {
+        const ringsEl = q('[data-pipe-rings]');
+        const mandatesEl = q('[data-pipe-mandates]');
         const physEl = q('[data-pipe-physics]');
         const oppsEl = q('[data-pipe-opps]');
         const healthEl = q('[data-pipe-health]');
         const sb = STATE.scoreboard || {};
         const receipts = STATE.physics_receipts || [];
+        const allOpps = (STATE.opportunities || []).filter(o => o.crm_stage !== 'archived' && o.status !== 'rejected');
+        const highFitCt = allOpps.filter(o => Number(o.fit_score || 0) >= 80).length;
+        const verifiedContactsCt = Number(sb.contacts_found_count || allOpps.filter(o => o.mx_verified || o.contact_email).length || 0);
+
+        const grantKey = 'periastra_mandates_grants_v1';
+        const gStages = ['Watching', 'Drafting', 'Submitted', 'Shortlisted', 'Won'];
+        const grants = loadLocalStore(grantKey, [
+          { id: 'man-seed-1', title: 'EU Horizon Deep-Tech / Scientific AI Consortium', deadline: 'Rolling 2027', funding: '€150k–€500k', stage: 'Watching' },
+          { id: 'man-seed-2', title: 'Marie Skłodowska-Curie / Research Fellowship Track', deadline: 'Sep 2027', funding: '24 mo', stage: 'Watching' }
+        ]);
+        const activeGrantsCt = grants.filter(g => g.stage !== 'Won').length;
+        const wonGrantsCt = grants.filter(g => g.stage === 'Won').length;
+        const syncMandatesCloud = (immediate = true) => pushCloudPillar('mandates', { grants }, immediate);
+
+        pullCloudPillar(
+          'mandates',
+          () => grants.length > 0,
+          (remote, hasLocal) => {
+            if (Array.isArray(remote.grants) && remote.grants.length) {
+              const prevJson = JSON.stringify(grants);
+              const nextJson = JSON.stringify(remote.grants);
+              if (prevJson !== nextJson) {
+                saveLocalStore(grantKey, remote.grants);
+                if (activeTab === 'pipeline') renderPipelineView();
+              }
+            } else if (hasLocal && !Array.isArray(remote.grants)) {
+              syncMandatesCloud(false);
+            }
+          },
+          () => syncMandatesCloud(true)
+        );
+
+        const manRing = (pct, color) => {
+          const r = 17;
+          const circ = 2 * Math.PI * r;
+          const clamped = Math.max(4, Math.min(100, Number(pct || 0)));
+          const offset = circ * (1 - clamped / 100);
+          return `<svg class="st-aurum-ring-svg" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="${r}" fill="none" stroke="rgba(245,242,236,0.09)" stroke-width="3.2"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="${color}" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${offset.toFixed(1)}"/></svg>`;
+        };
+
+        if (ringsEl) {
+          ringsEl.innerHTML = `
+            <div class="st-aurum-rings">
+              <div class="st-aurum-ring-card">
+                ${manRing(allOpps.length ? (highFitCt / allOpps.length) * 100 : 12, '#54ba91')}
+                <div class="st-aurum-ring-meta">
+                  <div class="st-aurum-ring-lbl">High-Fit Deals (&ge;80)</div>
+                  <div class="st-aurum-ring-val" style="color:#54ba91">${highFitCt}</div>
+                  <div class="st-aurum-ring-sub">${allOpps.length} scored · Real pipe €${(sb.pipeline_eur || 0).toLocaleString()}</div>
+                </div>
+              </div>
+              <div class="st-aurum-ring-card">
+                ${manRing(allOpps.length ? Math.min(100, (verifiedContactsCt / Math.max(1, allOpps.length)) * 100) : 14, '#ebb568')}
+                <div class="st-aurum-ring-meta">
+                  <div class="st-aurum-ring-lbl">Verified MX Contacts</div>
+                  <div class="st-aurum-ring-val">${verifiedContactsCt}</div>
+                  <div class="st-aurum-ring-sub">${sb.gmail_drafts_count || 0} drafts ready</div>
+                </div>
+              </div>
+              <div class="st-aurum-ring-card">
+                ${manRing(grants.length ? Math.min(100, ((wonGrantsCt + activeGrantsCt * 0.5) / Math.max(1, grants.length)) * 100) : 10, '#ebb568')}
+                <div class="st-aurum-ring-meta">
+                  <div class="st-aurum-ring-lbl">Mandates &amp; Grants</div>
+                  <div class="st-aurum-ring-val">${activeGrantsCt} Active</div>
+                  <div class="st-aurum-ring-sub">${wonGrantsCt} won · Synced live to Telegram</div>
+                </div>
+              </div>
+              <div class="st-aurum-ring-card">
+                ${manRing(100, '#54ba91')}
+                <div class="st-aurum-ring-meta">
+                  <div class="st-aurum-ring-lbl">3-Wave Cloud Radar</div>
+                  <div class="st-aurum-ring-val">Mon &amp; Thu</div>
+                  <div class="st-aurum-ring-sub">09:30 CET digest · 3 daily waves</div>
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        if (mandatesEl) {
+          mandatesEl.innerHTML = `
+            <section class="st-panel">
+              <div class="st-panel-head">
+                <div>
+                  <h3 class="st-panel-title">Active Mandates, Grants &amp; Custom Deals Desk</h3>
+                  <span class="st-panel-meta">${grants.length} tracked · Click stage chip to advance · Two-way synced with @swapnil_parallax_bot</span>
+                </div>
+                <span class="st-badge st-b-done">${wonGrantsCt} won</span>
+              </div>
+              <div class="st-plan-list">
+                ${grants.length ? grants.map((g, idx) => `
+                  <div class="st-plan-row">
+                    <div class="st-plan-left">
+                      <button type="button" class="st-stage-chip" data-gr-cycle="${idx}" title="Click to advance stage">${esc(g.stage || 'Watching')}</button>
+                      <span class="st-plan-time">${esc(g.deadline || 'Rolling')}</span>
+                      <div style="min-width:0">
+                        <div class="st-plan-text">${esc(g.title)}</div>
+                        <div class="st-plan-sub">${esc(g.funding || 'Variable')}</div>
+                      </div>
+                    </div>
+                    <div style="display:flex;gap:4px;flex-shrink:0">
+                      <button type="button" class="st-sm-btn" data-gr-edit="${idx}" title="Edit mandate, deadline, or value" style="padding:2px 7px">Edit</button>
+                      <button type="button" class="st-sm-btn is-danger" data-gr-del="${idx}" title="Remove mandate">✕</button>
+                    </div>
+                  </div>
+                `).join('') : '<div class="st-kpi-sub" style="padding:8px 2px">No custom mandates or grants tracked yet. Add any lead, grant, RFP, or fellowship below or message @swapnil_parallax_bot.</div>'}
+              </div>
+              <form class="st-inline-form" data-gr-form>
+                <input name="title" type="text" placeholder="Add any contract, grant, fellowship, RFP, or direct lead..." style="flex:2;min-width:180px" required>
+                <input name="deadline" type="text" placeholder="Deadline / Date" style="width:126px">
+                <input name="funding" type="text" placeholder="Est. Value / Notes" style="width:140px">
+                <button type="submit" class="st-sm-btn is-primary">+ Add Mandate</button>
+              </form>
+            </section>
+          `;
+          mandatesEl.querySelectorAll('[data-gr-cycle]').forEach(btn => {
+            btn.onclick = () => {
+              const it = grants[Number(btn.dataset.grCycle)];
+              if (!it) return;
+              const ci = Math.max(0, gStages.indexOf(it.stage || 'Watching'));
+              it.stage = gStages[(ci + 1) % gStages.length];
+              saveLocalStore(grantKey, grants);
+              syncMandatesCloud(true);
+              renderPipelineView();
+            };
+          });
+          mandatesEl.querySelectorAll('[data-gr-edit]').forEach(btn => {
+            btn.onclick = () => {
+              const it = grants[Number(btn.dataset.grEdit)];
+              if (!it) return;
+              openFormModal(
+                '03 · Parallax — Edit Mandate / Grant',
+                `<label class="wide">Title<input name="title" value="${esc(it.title || '')}" required></label>
+                 <label>Deadline / Target Date<input name="deadline" value="${esc(it.deadline || '')}"></label>
+                 <label>Est. Value / Notes<input name="funding" value="${esc(it.funding || '')}"></label>
+                 <label class="wide">Stage<select name="stage">${gStages.map(st => `<option value="${st}" ${(it.stage || 'Watching') === st ? 'selected' : ''}>${st}</option>`).join('')}</select></label>`,
+                'Save Mandate',
+                async obj => {
+                  it.title = String(obj.title || '').trim() || it.title;
+                  it.deadline = String(obj.deadline || '').trim() || 'Rolling';
+                  it.funding = String(obj.funding || '').trim() || 'Variable';
+                  it.stage = obj.stage || it.stage || 'Watching';
+                  saveLocalStore(grantKey, grants);
+                  syncMandatesCloud(true);
+                  renderPipelineView();
+                }
+              );
+            };
+          });
+          mandatesEl.querySelectorAll('[data-gr-del]').forEach(btn => {
+            btn.onclick = () => {
+              grants.splice(Number(btn.dataset.grDel), 1);
+              saveLocalStore(grantKey, grants);
+              syncMandatesCloud(true);
+              renderPipelineView();
+            };
+          });
+          const grForm = mandatesEl.querySelector('[data-gr-form]');
+          if (grForm) {
+            grForm.onsubmit = e => {
+              e.preventDefault();
+              const fd = new FormData(grForm);
+              const title = String(fd.get('title') || '').trim();
+              if (!title) return;
+              grants.unshift({
+                id: 'man-' + Date.now(),
+                title,
+                deadline: String(fd.get('deadline') || '').trim() || 'Rolling',
+                funding: String(fd.get('funding') || '').trim() || 'Variable',
+                stage: 'Watching'
+              });
+              saveLocalStore(grantKey, grants);
+              syncMandatesCloud(true);
+              renderPipelineView();
+            };
+          }
+        }
+
         if (physEl) {
           physEl.innerHTML = receipts.map(p => `
             <div class="st-physics-card ${p.verified ? 'is-ok' : ''}">
@@ -4042,8 +4305,7 @@
           if (s.includes('retainer') || s.includes('trainer') || s.includes('eval') || s.includes('rlvr')) return 'retainers';
           return 'contracts';
         };
-        const opps = (STATE.opportunities || [])
-          .filter(o => o.crm_stage !== 'archived' && o.status !== 'rejected')
+        const opps = allOpps
           .filter(o => Number(o.fit_score || 0) >= oppMinFit)
           .filter(o => oppCatFilter === 'all' || classifyCat(o) === oppCatFilter)
           .filter(o => !needle || `${o.title} ${o.org} ${o.source} ${o.contact_name || ''} ${o.contact_email || ''} ${o.matched_domains}`.toLowerCase().includes(needle))
@@ -4054,12 +4316,6 @@
           });
 
         const stages = ['signal', 'contact_found', 'gmail_drafted', 'sent', 'call_booked', 'proposal_sow', 'won', 'archived'];
-        const grantKey = 'periastra_mandates_grants_v1';
-        const gStages = ['Watching', 'Drafting', 'Submitted', 'Awarded'];
-        const grants = loadLocalStore(grantKey, [
-          { title: 'EU Horizon Deep-Tech / Scientific AI Consortium', deadline: 'Rolling 2027', funding: '€150k–€500k', stage: 'Watching' },
-          { title: 'Marie Skłodowska-Curie / Research Fellowship Track', deadline: 'Sep 2027', funding: '24 mo', stage: 'Watching' }
-        ]);
         if (oppsEl) {
           const filterBar = `
             <div class="st-fit-bar">
@@ -4077,49 +4333,10 @@
               </select>
             </div>
           `;
-          const revStrip = `
-            <div class="st-rev-strip">
-              <div class="st-kpi"><span class="st-kpi-lbl">Real Weighted Pipe</span><div class="st-kpi-val">€${(sb.pipeline_eur || 0).toLocaleString()}</div><div class="st-kpi-sub">signed + sent only (${opps.length} shown)</div></div>
-              <div class="st-kpi"><span class="st-kpi-lbl">Confirmed Cash</span><div class="st-kpi-val" style="color:#54ba91">€${(sb.won_eur || 0).toLocaleString()}</div><div class="st-kpi-sub">$${Math.round(sb.confirmed_cash_usd || 0).toLocaleString()} verified paid</div></div>
-              <div class="st-kpi"><span class="st-kpi-lbl">90-Day Base Cash</span><div class="st-kpi-val">$${(sb.forecast_90d_base_usd || 0).toLocaleString()}</div><div class="st-kpi-sub">Bear $${(sb.forecast_90d_bear_usd || 0).toLocaleString()} conservative floor</div></div>
-              <div class="st-kpi"><span class="st-kpi-lbl">Verified Contacts</span><div class="st-kpi-val">${sb.contacts_found_count || 0}</div><div class="st-kpi-sub">${sb.gmail_drafts_count || 0} Gmail drafts</div></div>
-              <div class="st-kpi"><span class="st-kpi-lbl">Real LLM Calls</span><div class="st-kpi-val">${sb.llm_calls || 0}</div><div class="st-kpi-sub">${(STATE.llm && STATE.llm.active_llms || []).join(', ') || 'none'}</div></div>
-              <div class="st-kpi"><span class="st-kpi-lbl">Logged Focus</span><div class="st-kpi-val">${sb.hours_week || 0}h</div><div class="st-kpi-sub">tracked this week</div></div>
-            </div>
-          `;
-          const grantPanel = `
-            <div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--st-line)">
-              <div class="st-panel-head" style="margin-bottom:8px">
-                <h4 class="st-panel-title" style="font-size:0.86rem">Grant &amp; Fellowship Tracker</h4>
-                <span class="st-panel-meta">${grants.length} tracked · Click stage pill to cycle</span>
-              </div>
-              <div class="st-plan-list">
-                ${grants.map((g, idx) => `
-                  <div class="st-plan-row">
-                    <div class="st-plan-left">
-                      <button type="button" class="st-stage-chip" data-gr-cycle="${idx}">${esc(g.stage)}</button>
-                      <span class="st-plan-time">${esc(g.deadline)}</span>
-                      <div style="min-width:0">
-                        <div class="st-plan-text">${esc(g.title)}</div>
-                        <div class="st-plan-sub">${esc(g.funding)}</div>
-                      </div>
-                    </div>
-                    <button type="button" class="st-sm-btn is-danger" data-gr-del="${idx}">✕</button>
-                  </div>
-                `).join('')}
-              </div>
-              <form class="st-inline-form" data-gr-form>
-                <input name="title" type="text" placeholder="Grant, fellowship, or RFP name" style="flex:2;min-width:160px" required>
-                <input name="deadline" type="text" placeholder="Deadline" style="width:110px" required>
-                <input name="funding" type="text" placeholder="Value / Duration" style="width:120px" required>
-                <button type="submit" class="st-sm-btn is-primary">+ Track Grant</button>
-              </form>
-            </div>
-          `;
           if (!opps.length) {
-            oppsEl.innerHTML = revStrip + filterBar + '<div class="st-kpi-sub" style="padding:10px">No opportunities match current filters. Lower Min Fit or switch category above.</div>' + grantPanel;
+            oppsEl.innerHTML = filterBar + '<div class="st-kpi-sub" style="padding:10px">No scored opportunities match current filters. Lower Min Fit or switch category above.</div>';
           } else {
-            oppsEl.innerHTML = revStrip + filterBar + `
+            oppsEl.innerHTML = filterBar + `
               <table class="st-opp-table">
                 <thead><tr><th>Fit</th><th>Lead &amp; Decision-Maker</th><th>Est. €</th><th>Stage</th><th>Proof</th><th>Action</th></tr></thead>
                 <tbody>
@@ -4149,45 +4366,13 @@
                   `).join('')}
                 </tbody>
               </table>
-            ` + grantPanel;
+            `;
           }
           oppsEl.querySelectorAll('[data-opp-cat]').forEach(b => { b.onclick = () => { oppCatFilter = b.dataset.oppCat; renderPipelineView(); }; });
           const fitSlider = oppsEl.querySelector('[data-opp-fit]');
           if (fitSlider) fitSlider.onchange = () => { oppMinFit = Number(fitSlider.value); renderPipelineView(); };
           const sortSel = oppsEl.querySelector('[data-opp-sort]');
           if (sortSel) sortSel.onchange = () => { oppSortBy = sortSel.value; renderPipelineView(); };
-          const syncMandatesCloud = () => pushCloudPillar('mandates', { grants });
-          pullCloudPillar('mandates', () => grants.length > 0, (remote, hasLocal) => {
-            if (Array.isArray(remote.grants) && remote.grants.length) {
-              saveLocalStore(grantKey, remote.grants);
-              if (activeTab === 'pipeline') renderPipelineView();
-            } else if (hasLocal) {
-              syncMandatesCloud();
-            }
-          });
-          oppsEl.querySelectorAll('[data-gr-cycle]').forEach(btn => {
-            btn.onclick = () => {
-              const it = grants[Number(btn.dataset.grCycle)];
-              it.stage = gStages[(gStages.indexOf(it.stage) + 1) % gStages.length];
-              saveLocalStore(grantKey, grants);
-              syncMandatesCloud();
-              renderPipelineView();
-            };
-          });
-          oppsEl.querySelectorAll('[data-gr-del]').forEach(btn => {
-            btn.onclick = () => { grants.splice(Number(btn.dataset.grDel), 1); saveLocalStore(grantKey, grants); syncMandatesCloud(); renderPipelineView(); };
-          });
-          const grForm = oppsEl.querySelector('[data-gr-form]');
-          if (grForm) {
-            grForm.onsubmit = e => {
-              e.preventDefault();
-              const fd = new FormData(grForm);
-              grants.push({ title: String(fd.get('title') || '').trim(), deadline: String(fd.get('deadline') || '').trim(), funding: String(fd.get('funding') || '').trim(), stage: 'Watching' });
-              saveLocalStore(grantKey, grants);
-              syncMandatesCloud();
-              renderPipelineView();
-            };
-          }
           oppsEl.querySelectorAll('[data-stage-id]').forEach(sel => {
             sel.onchange = async () => {
               try {
@@ -4985,19 +5170,29 @@
           pushCloudPillar('finance', { ...nextLedger, forecast_cfg: forecastCfg }, immediate);
         };
 
-        pullCloudPillar('finance', () => liveLedger.entries.length > 0 || Object.keys(liveLedger.base_overrides).length > 0, (remote, hasLocal) => {
-          const remoteEntries = Array.isArray(remote.entries) ? remote.entries : [];
-          const remoteOvs = (remote.base_overrides && typeof remote.base_overrides === 'object') ? remote.base_overrides : {};
-          if (remoteEntries.length || Object.keys(remoteOvs).length) {
-            saveLocalStore(finLedgerKey, { entries: remoteEntries, base_overrides: remoteOvs });
-            if (remote.forecast_cfg && typeof remote.forecast_cfg === 'object') {
-              saveLocalStore(fcKey, { ...forecastCfg, ...remote.forecast_cfg });
+        pullCloudPillar(
+          'finance',
+          () => liveLedger.entries.length > 0 || Object.keys(liveLedger.base_overrides).length > 0,
+          (remote, hasLocal) => {
+            const remoteEntries = Array.isArray(remote.entries) ? remote.entries : [];
+            const remoteOvs = (remote.base_overrides && typeof remote.base_overrides === 'object') ? remote.base_overrides : {};
+            const nextLedger = { entries: remoteEntries, base_overrides: remoteOvs };
+            if (remoteEntries.length || Object.keys(remoteOvs).length) {
+              const prevJson = JSON.stringify({ entries: liveLedger.entries, base_overrides: liveLedger.base_overrides });
+              const nextJson = JSON.stringify(nextLedger);
+              const nextFc = remote.forecast_cfg && typeof remote.forecast_cfg === 'object' ? { ...forecastCfg, ...remote.forecast_cfg } : forecastCfg;
+              const fcChanged = JSON.stringify(forecastCfg) !== JSON.stringify(nextFc);
+              if (prevJson !== nextJson || fcChanged) {
+                saveLocalStore(finLedgerKey, nextLedger);
+                if (fcChanged) saveLocalStore(fcKey, nextFc);
+                if (activeTab === 'finance') renderFinanceView();
+              }
+            } else if (hasLocal && !Array.isArray(remote.entries)) {
+              pushCloudFinance(liveLedger, false);
             }
-            if (activeTab === 'finance') renderFinanceView();
-          } else if (hasLocal) {
-            pushCloudFinance(liveLedger);
-          }
-        });
+          },
+          () => pushCloudFinance(liveLedger, true)
+        );
 
         const baseKeyOf = p => (p.id != null ? `id:${p.id}` : `${p.payout_date || ''}|${p.description || ''}`);
         let baseDeltaAll = 0, baseDeltaToday = 0, baseDeltaWeek = 0, baseDelta7d = 0, baseDeltaMtd = 0, baseDeltaYtd = 0;
