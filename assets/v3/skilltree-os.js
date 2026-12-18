@@ -315,6 +315,12 @@
 
       root.innerHTML = `
         <div class="st-os-root">
+          ${!liveApi && !getCloudSyncCfg() ? `
+            <div data-sync-banner style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:9px 14px;margin-bottom:12px;border-radius:8px;border:1px solid rgba(235,181,104,0.38);background:rgba(235,181,104,0.08);font-size:0.78rem;color:#f4dfac">
+              <span><strong>Browser-Only Mode:</strong> Link your Cloud Gateway once (5 sec) so every entry across all 7 pillars saves automatically to GitHub Cloud &amp; Telegram reports.</span>
+              <button type="button" class="st-sm-btn is-primary" data-global-cloud-sync>Connect Cloud Sync →</button>
+            </div>
+          ` : ''}
           <div class="st-os-wrap">
             <header class="st-cmd-header">
               <div class="st-cmd-brand">
@@ -1993,6 +1999,8 @@
             else if (activeTab === 'marketing') renderMarketingView();
             else if (activeTab === 'brief') renderBriefView();
             else if (activeTab === 'map') renderOpsTelemetry();
+            const bnr = root.querySelector('[data-sync-banner]');
+            if (bnr) bnr.remove();
             setToast('Cloud Gateway verified & synced across all 7 Pillars ✓');
           }
         );
@@ -5449,6 +5457,21 @@
       renderOpsTelemetry();
       renderArchitecture();
       renderWorkflowList();
+      if (!liveApi && getCloudSyncCfg()) {
+        // Auto-sync Ephemeris & Aurum immediately on unlock so all 7 pillars stay live across devices
+        pullCloudEphemeris('periastra_scientist_planner_v2');
+        const initFin = loadLocalStore('periastra_finance_live_ledger_v1', { entries: [] });
+        pullCloudPillar('finance', () => Array.isArray(initFin.entries) && initFin.entries.length > 0, (remote, hasLocal) => {
+          const rEntries = Array.isArray(remote.entries) ? remote.entries : [];
+          if (rEntries.length) {
+            saveLocalStore('periastra_finance_live_ledger_v1', { entries: rEntries });
+            if (activeTab === 'finance') renderFinanceView();
+          } else if (hasLocal) {
+            const initFc = loadLocalStore('periastra_treasury_forecast_v1', { weekly_target_usd: 0 });
+            pushCloudPillar('finance', { ...initFin, forecast_cfg: initFc }, false);
+          }
+        });
+      }
       if (activeTab === 'scientist') renderScientistView();
       if (activeTab === 'webip') renderWebIpView();
       if (activeTab === 'marketing') renderMarketingView();

@@ -213,10 +213,15 @@ def decrypt_payload_bytes(password: str, blob: bytes) -> dict:
 
 
 def encrypt_skilltree_state(ops_dir: pathlib.Path, out_path: pathlib.Path, password: str) -> dict:
+    import periastra_notify
     import periastra_os  # local module in tools/
 
     periastra_os.bootstrap_skilltree(ops_dir, force=False)
     state = periastra_os.collect_os_state(ops_dir)
+    sync_tok = periastra_notify._env_or_secret(ops_dir, "OS_SYNC_TOKEN")
+    worker_url = periastra_notify._env_or_secret(ops_dir, "CLOUDFLARE_WORKER_URL") or "https://periastra-exact-cron.periastra-swapnil.workers.dev"
+    if sync_tok:
+        state["cloud_sync"] = {"url": worker_url.rstrip("/"), "token": sync_tok}
     blob = encrypt_payload_bytes(password, state)
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_bytes(blob)
