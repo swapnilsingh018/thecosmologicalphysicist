@@ -1,6 +1,30 @@
 {
-  "updated_utc": "2026-12-17T13:05:13Z",
+  "updated_utc": "2026-12-18T06:23:12Z",
   "dispatches": [
+    {
+      "slug": "2026-12-18-offline-rlvr-via-accuracy-projection",
+      "date": "2026-12-18",
+      "track_id": "sciml_rlvr",
+      "track_label": "Scientific AI and Physics RLVR",
+      "title": "Offline RLVR via accuracy projection",
+      "dek": "We analyze APEX (arXiv:2612.28864), framing offline reinforcement learning with verifiable rewards as a Bernoulli density-ratio estimation problem on logged reference rollouts.",
+      "arxiv_id": "2612.28864",
+      "arxiv_url": "https://arxiv.org/abs/2612.28864",
+      "paper_title": "APEX: Accuracy Projection from Verifier-Labeled Experience for Offline RLVR",
+      "paper_authors": "Junbin Qiu, Yao Shu",
+      "paper_published": "2026-12-17",
+      "problem": "Offline RLVR pipelines reuse cached responses and binary verifier labels without active exploration. Qiu and Shu prove that standard imitation weights and rejection sampling fail to isolate the exact policy target induced by binary-verifier RLVR.",
+      "analysis": "The authors identify the target as the accuracy-optimal reference projection, which operates as the zero-temperature limit of KL-regularized policy optimization. This formulation transforms verifier feedback into a Bernoulli density-ratio problem where correct responses define the target support and incorrect samples isolate reference mass for removal. The resulting finite-sample bound scales inversely with group size and correct-response fraction.",
+      "verification_engine": "periastra-rlvr",
+      "verification_metric": "9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (555 verif/s)",
+      "verification_summary": "Executed local engine periastra-rlvr on 2026-12-18: 9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (555 verif/s). Verification digest SHA-256 prefix: 52f2c014746c75af.",
+      "receipt_sha256": "52f2c014746c75af",
+      "assumptions_and_limits": "The framework assumes stationary logged reference rollouts within the support of the behavior policy. The derived bounds apply strictly to binary verifier feedback environments.",
+      "product_href": "rlvr.html",
+      "product_label": "Periastra RLVR Studio",
+      "workbench_href": "workbench/rlvr-auditor.html",
+      "workbench_label": "RLVR 5-Gate Invariance Suite"
+    },
     {
       "slug": "2026-12-17-analytical-cross-covariances-for-joint",
       "date": "2026-12-17",

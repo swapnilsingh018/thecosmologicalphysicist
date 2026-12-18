@@ -1,20 +1,29 @@
 {
-  "updated_utc": "2026-12-17T13:05:13Z",
+  "updated_utc": "2026-12-18T06:23:12Z",
   "covered_arxiv_ids": [
     "2611.08491",
     "2612.21690",
     "2612.23607",
     "2612.27132",
-    "2612.27141"
+    "2612.27141",
+    "2612.28864"
   ],
   "covered_slugs": [
     "2026-12-15-pressure-driven-dosing-of-a-passive-scal",
     "2026-12-15-saddle-node-stability-and-conservation-checks",
     "2026-12-16-kink-mode-dynamics-in-tokamak-sawtooth-c",
     "2026-12-17-analytical-cross-covariances-for-joint",
-    "2026-12-17-high-redshift-cosmic-voids-traced-by"
+    "2026-12-17-high-redshift-cosmic-voids-traced-by",
+    "2026-12-18-offline-rlvr-via-accuracy-projection"
   ],
   "runs": [
+    {
+      "date": "2026-12-18",
+      "track": "sciml_rlvr",
+      "arxiv_id": "2612.28864",
+      "slug": "2026-12-18-offline-rlvr-via-accuracy-projection",
+      "receipt_sha256": "52f2c014746c75af"
+    },
     {
       "date": "2026-12-17",
       "track": "cosmology_astro",
