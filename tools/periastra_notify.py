@@ -214,7 +214,7 @@ PILLAR_BOTS: list[dict[str, str]] = [
         "code": "06",
         "name": "Atlas",
         "role": "Chief Operating Officer",
-        "handle": "@swapnil_atlas_bot",
+        "handle": "@periastra_swapnil_bot",
         "avatar": "assets/avatars/atlas.jpg",
         "env": "TELEGRAM_BOT_OPERATIONS",
         "purpose": "Chief Operating Officer — 48-agent cloud fleet, model failover & 24/7 heartbeats.",

@@ -1,7 +1,8 @@
 import fs from "node:fs";
 import path from "node:path";
+import { fileURLToPath } from "node:url";
 
-const root = new URL("../", import.meta.url).pathname;
+const root = fileURLToPath(new URL("../", import.meta.url));
 const htmlFiles = [];
 const publicTextFiles = [];
 function visit(dir) {
@@ -24,10 +25,10 @@ for (const file of publicTextFiles) {
     issues.push(path.relative(root, file) + ": platform branding or attribution found");
   }
 }
-const paths = new Set(htmlFiles.map(f => path.relative(root, f)));
+const paths = new Set(htmlFiles.map(f => path.relative(root, f).replace(/\\/g, "/")));
 for (const file of htmlFiles) {
   const html = fs.readFileSync(file, "utf8");
-  const rel = path.relative(root, file);
+  const rel = path.relative(root, file).replace(/\\/g, "/");
   const isRedirect = /http-equiv="refresh"/.test(html);
   if (rel === "404.html" || isRedirect) {
     if (!html.includes('name="robots" content="noindex')) issues.push(rel + ": must be noindex");

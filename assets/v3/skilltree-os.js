@@ -275,7 +275,7 @@
         pipeline:  { code: '03 · PILLAR', title: 'Parallax', role: 'Head of Deal Intelligence', handle: '@swapnil_parallax_bot', avatar: 'assets/avatars/parallax.jpg', desc: '3-wave deep-tech contract radar, grants & high-fit mandate scoring.', sched: 'Mandates & deal radar' },
         marketing: { code: '04 · PILLAR', title: 'Pulsar', role: 'Director of Communications', handle: '@swapnil_pulsar_bot', avatar: 'assets/avatars/pulsar.jpg', desc: 'Technical dispatches, manuscripts, citations & scientific authority.', sched: 'Voice, essays & reach' },
         brief:     { code: '05 · PILLAR', title: 'Zenith', role: 'Managing Partner, Client Desk', handle: '@swapnil_zenith_bot', avatar: 'assets/avatars/zenith.jpg', desc: '1-page PoV briefs, verified decision-makers & Day-4/9 follow-ups.', sched: 'Client desk & closing' },
-        map:       { code: '06 · PILLAR', title: 'Atlas', role: 'Chief Operating Officer', handle: '@swapnil_atlas_bot', avatar: 'assets/avatars/atlas.jpg', desc: '48-agent cloud fleet, model failover mesh & 24/7 telemetry.', sched: 'Cloud fleet & telemetry' },
+        map:       { code: '06 · PILLAR', title: 'Atlas', role: 'Chief Operating Officer', handle: '@periastra_swapnil_bot', avatar: 'assets/avatars/atlas.jpg', desc: '48-agent cloud fleet, model failover mesh & 24/7 telemetry.', sched: 'Cloud fleet & telemetry' },
         playbooks: { code: 'MANUALS', title: 'Playbooks', role: 'Operating Manual', handle: '', avatar: '', desc: '48 documented workflow specifications.', sched: '48 Specifications' }
       };
 
@@ -979,7 +979,7 @@
                 ['pipeline', '03 · Parallax', 'Head of Deal Intelligence', 'assets/avatars/parallax.jpg', '@swapnil_parallax_bot', '3-wave deep-tech contract radar, grants & high-fit mandate scoring.', `${opps.length} scored`, 'accent-cyan'],
                 ['marketing', '04 · Pulsar', 'Director of Communications', 'assets/avatars/pulsar.jpg', '@swapnil_pulsar_bot', 'Technical dispatches, manuscripts, citations & scientific authority.', `${qPosts} staged`, 'accent-amber'],
                 ['brief', '05 · Zenith', 'Client Desk Partner', 'assets/avatars/zenith.jpg', '@swapnil_zenith_bot', '1-page PoV briefs, verified decision-makers & Day-4/9 follow-ups.', `${approvals.length} packages`, 'accent-emerald'],
-                ['map', '06 · Atlas', 'Chief Operating Officer', 'assets/avatars/atlas.jpg', '@swapnil_atlas_bot', '48-agent cloud fleet, model failover mesh & 24/7 telemetry.', `${activeAgents}/${totalAgents} units`, 'accent-platinum']
+                ['map', '06 · Atlas', 'Chief Operating Officer', 'assets/avatars/atlas.jpg', '@periastra_swapnil_bot', '48-agent cloud fleet, model failover mesh & 24/7 telemetry.', `${activeAgents}/${totalAgents} units`, 'accent-platinum']
               ].map(([tabKey, name, role, av, handle, desc, stat, acc]) => `
                 <article class="st-exec-card ${acc}" role="button" tabindex="0" data-open-pillar="${tabKey}">
                   <div>
