@@ -1857,6 +1857,7 @@ export default {
           await dispatchWorkflow(env, res.dispatchRoute);
         }
         if (res.mutated) {
+          if (res.state && typeof res.state === 'object') res.state._synced_at = Date.now();
           await writeOpsJson(env, spec.file, res.state, sha, `chore(${pKey}): telegram ${res.action} [skip ci]`);
         }
         if (res.action === 'redirect_hours_query' && pKey === 'operations') {
