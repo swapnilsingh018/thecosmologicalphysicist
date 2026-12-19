@@ -232,6 +232,8 @@ def load_scientist_state(ops_dir: pathlib.Path) -> dict[str, Any]:
 
     prod_log = list(raw.get("productivity_log") or [])
     tok_comp = raw.get("token_completions") if isinstance(raw.get("token_completions"), dict) else {}
+    track_ts = raw.get("track_updated_at") if isinstance(raw.get("track_updated_at"), dict) else {}
+    deleted_ids = [str(x) for x in (raw.get("deleted_ids") or []) if str(x).strip()][-150:]
     priorities = list(raw.get("priorities") or [])
     focus_notes = raw.get("focus_notes") if isinstance(raw.get("focus_notes"), dict) else {}
     out = {
@@ -243,6 +245,8 @@ def load_scientist_state(ops_dir: pathlib.Path) -> dict[str, Any]:
         "focus_notes": focus_notes,
         "token_spec": HYBRID_TOKEN_SPEC,
         "token_completions": tok_comp,
+        "track_updated_at": track_ts,
+        "deleted_ids": deleted_ids,
         "productivity_log": prod_log[-120:],
         "notes": str(base.get("notes") or ""),
         "updated_at": str(raw.get("updated_at") or base.get("updated_at") or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")),
@@ -265,6 +269,15 @@ def save_scientist_state(ops_dir: pathlib.Path, data: dict[str, Any]) -> dict[st
         keys_sorted = sorted(str(k)[:10] for k in data["token_completions"].keys())[-45:]
         tok_comp = {k: dict(data["token_completions"][k] or {}) for k in keys_sorted if isinstance(data["token_completions"].get(k), dict)}
 
+    track_ts = cur.get("track_updated_at") if isinstance(cur.get("track_updated_at"), dict) else {}
+    if isinstance(data.get("track_updated_at"), dict):
+        ts_keys = sorted(str(k)[:10] for k in data["track_updated_at"].keys())[-45:]
+        track_ts = {k: dict(data["track_updated_at"][k] or {}) for k in ts_keys if isinstance(data["track_updated_at"].get(k), dict)}
+
+    deleted_ids = cur.get("deleted_ids") if isinstance(cur.get("deleted_ids"), list) else []
+    if isinstance(data.get("deleted_ids"), list):
+        deleted_ids = [str(x) for x in data["deleted_ids"] if str(x).strip()][-150:]
+
     priorities = list(data["priorities"]) if isinstance(data.get("priorities"), list) else cur["priorities"]
     focus_notes = dict(data["focus_notes"]) if isinstance(data.get("focus_notes"), dict) else cur["focus_notes"]
     prod_log = list(data["productivity_log"]) if isinstance(data.get("productivity_log"), list) else cur["productivity_log"]
@@ -276,6 +289,8 @@ def save_scientist_state(ops_dir: pathlib.Path, data: dict[str, Any]) -> dict[st
         "priorities": priorities[-40:],
         "focus_notes": focus_notes,
         "token_completions": tok_comp,
+        "track_updated_at": track_ts,
+        "deleted_ids": deleted_ids,
         "productivity_log": prod_log[-120:],
         "notes": str(data["notes"]) if "notes" in data else cur["notes"],
         "updated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
@@ -391,25 +406,294 @@ def toggle_or_add_token(
     comp = dict(st.get("token_completions") or {})
     comp[day_iso] = day_map
     st["token_completions"] = comp
+    now_ms = int(dt.datetime.now(dt.timezone.utc).timestamp() * 1000)
+    ts_all = dict(st.get("track_updated_at") or {})
+    ts_day = dict(ts_all.get(day_iso) or {})
+    ts_day[tid] = now_ms
+    ts_all[day_iso] = ts_day
+    st["track_updated_at"] = ts_all
     if float(delta) > 0 and output.strip():
         st["productivity_log"].append(
             {
-                "id": f"p-{int(dt.datetime.now(dt.timezone.utc).timestamp())}",
+                "id": f"p-{now_ms}",
                 "date": day_iso,
                 "hours": round(float(delta), 2),
                 "output": output.strip()[:220],
                 "category": spec["name"],
+                "_updated_at": now_ms,
             }
         )
     saved = save_scientist_state(ops_dir, st)
     return {
         "track": spec["name"],
         "track_id": tid,
+        "date": day_iso,
+        "changed_at": now_ms,
         "hours_today": nxt_h,
         "count_today": nxt_h,
         "rolling_quotas": saved["rolling_quotas"],
         "productivity_summary": saved["productivity_summary"],
     }
+
+
+DEFAULT_CLOUD_WORKER_URL = "https://periastra-exact-cron.periastra-swapnil.workers.dev"
+
+
+def _merge_by_id_list(
+    existing_list: list[dict[str, Any]],
+    incoming_list: list[dict[str, Any]],
+    deleted_set: set[str],
+    key_fn,
+    cap: int,
+) -> list[dict[str, Any]]:
+    by_id: dict[str, dict[str, Any]] = {}
+    order: list[str] = []
+
+    def _add(item: Any, is_incoming: bool) -> None:
+        if not isinstance(item, dict):
+            return
+        iid = str(item.get("id") or key_fn(item)).strip()
+        if not iid or iid in deleted_set:
+            return
+        if iid not in by_id:
+            by_id[iid] = dict(item)
+            order.append(iid)
+            return
+        prev = by_id[iid]
+        prev_ts = int(prev.get("_updated_at") or 0)
+        cur_ts = int(item.get("_updated_at") or 0)
+        if (is_incoming and cur_ts >= prev_ts) or (not is_incoming and cur_ts > prev_ts):
+            merged = dict(prev)
+            merged.update(item)
+            by_id[iid] = merged
+
+    for it in existing_list or []:
+        _add(it, False)
+    for it in incoming_list or []:
+        _add(it, True)
+    return [by_id[k] for k in order][-cap:]
+
+
+def merge_scientist_states(
+    existing: dict[str, Any],
+    incoming: dict[str, Any],
+    *,
+    changed_day: str = "",
+    changed_track: str = "",
+    changed_at: int = 0,
+    deleted_ids: list[str] | None = None,
+) -> dict[str, Any]:
+    """Non-destructive per-day, per-track CRDT merge matching the Cloudflare Worker gateway."""
+    ex = existing if isinstance(existing, dict) else {}
+    inc = incoming if isinstance(incoming, dict) else {}
+    c_day = str(changed_day or "").strip()[:10]
+    c_track = str(changed_track or "").strip()
+    c_at = int(changed_at or 0) or int(dt.datetime.now(dt.timezone.utc).timestamp() * 1000)
+
+    del_set: set[str] = set()
+    for src in (ex.get("deleted_ids") or [], inc.get("deleted_ids") or [], deleted_ids or []):
+        for x in src:
+            sx = str(x).strip()
+            if sx:
+                del_set.add(sx)
+
+    ex_tok = ex.get("token_completions") if isinstance(ex.get("token_completions"), dict) else {}
+    inc_tok = inc.get("token_completions") if isinstance(inc.get("token_completions"), dict) else {}
+    ex_ts_all = ex.get("track_updated_at") if isinstance(ex.get("track_updated_at"), dict) else {}
+    inc_ts_all = inc.get("track_updated_at") if isinstance(inc.get("track_updated_at"), dict) else {}
+
+    all_days = sorted(
+        k for k in set(list(ex_tok.keys()) + list(inc_tok.keys())) if re.match(r"^\d{4}-\d{2}-\d{2}$", str(k))
+    )[-45:]
+
+    merged_tok: dict[str, dict[str, float]] = {}
+    merged_ts: dict[str, dict[str, int]] = {}
+    for day_key in all_days:
+        ex_day = ex_tok.get(day_key) if isinstance(ex_tok.get(day_key), dict) else {}
+        inc_day = inc_tok.get(day_key) if isinstance(inc_tok.get(day_key), dict) else {}
+        ex_ts_day = ex_ts_all.get(day_key) if isinstance(ex_ts_all.get(day_key), dict) else {}
+        inc_ts_day = inc_ts_all.get(day_key) if isinstance(inc_ts_all.get(day_key), dict) else {}
+        out_day: dict[str, float] = {}
+        out_ts_day: dict[str, int] = {}
+        for tid in set(list(ex_day.keys()) + list(inc_day.keys())):
+            has_ex = tid in ex_day
+            has_inc = tid in inc_day
+            ex_val = round(max(0.0, min(18.0, float(ex_day.get(tid) or 0.0))), 1)
+            inc_val = round(max(0.0, min(18.0, float(inc_day.get(tid) or 0.0))), 1)
+            ex_ts = int(ex_ts_day.get(tid) or 0)
+            inc_ts = int(inc_ts_day.get(tid) or 0)
+            if c_day and c_track and day_key == c_day and tid == c_track and inc_ts < c_at:
+                inc_ts = c_at
+
+            if has_inc and inc_ts > 0 and inc_ts >= ex_ts:
+                out_day[tid] = inc_val
+                out_ts_day[tid] = inc_ts
+            elif has_ex and ex_ts > inc_ts:
+                out_day[tid] = ex_val
+                out_ts_day[tid] = ex_ts
+            elif has_inc and not has_ex:
+                out_day[tid] = inc_val
+                if inc_ts > 0:
+                    out_ts_day[tid] = inc_ts
+            elif has_ex and not has_inc:
+                out_day[tid] = ex_val
+                if ex_ts > 0:
+                    out_ts_day[tid] = ex_ts
+            else:
+                out_day[tid] = max(ex_val, inc_val)
+                max_ts = max(ex_ts, inc_ts)
+                if max_ts > 0:
+                    out_ts_day[tid] = max_ts
+        if out_day:
+            merged_tok[day_key] = out_day
+        if out_ts_day:
+            merged_ts[day_key] = out_ts_day
+
+    merged_prod = _merge_by_id_list(
+        list(ex.get("productivity_log") or []),
+        list(inc.get("productivity_log") or []),
+        del_set,
+        lambda it: f"{it.get('date', '')}|{it.get('hours', 0)}|{str(it.get('output', '')).strip()}",
+        120,
+    )
+    merged_mtgs = _merge_by_id_list(
+        list(ex.get("meetings") or []),
+        list(inc.get("meetings") or []),
+        del_set,
+        lambda it: f"{it.get('date', '')}|{it.get('time', '')}|{str(it.get('title', '')).strip()}",
+        80,
+    )
+    merged_pris = _merge_by_id_list(
+        list(ex.get("priorities") or []),
+        list(inc.get("priorities") or []),
+        del_set,
+        lambda it: f"{it.get('track', '')}|{it.get('due', '')}|{str(it.get('title', '')).strip()}",
+        40,
+    )
+
+    inc_tt = inc.get("weekly_timetable") if isinstance(inc.get("weekly_timetable"), dict) else {}
+    has_inc_tt = any(isinstance(v, list) and v for v in inc_tt.values())
+    weekly_tt = inc_tt if has_inc_tt else (ex.get("weekly_timetable") or DEFAULT_WEEKLY_TIMETABLE)
+
+    merged = dict(ex)
+    merged.update(inc)
+    merged["weekly_timetable"] = weekly_tt
+    merged["focus_notes"] = {**(ex.get("focus_notes") or {}), **(inc.get("focus_notes") or {})}
+    merged["notes"] = str(inc.get("notes") or ex.get("notes") or "")
+    merged["token_completions"] = merged_tok
+    merged["track_updated_at"] = merged_ts
+    merged["deleted_ids"] = sorted(del_set)[-150:]
+    merged["productivity_log"] = merged_prod
+    merged["meetings"] = merged_mtgs
+    merged["priorities"] = merged_pris
+    merged["updated_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
+    return merged
+
+
+def get_cloud_sync_config(ops_dir: pathlib.Path) -> tuple[str, str]:
+    """Return (worker_url, sync_token) from ops/secrets.json (or env vars if enabled)."""
+    if os.environ.get("PERIASTRA_DISABLE_CLOUD_SYNC", "").strip() == "1":
+        return "", ""
+    url = ""
+    tok = ""
+    sec_p = ops_dir / "secrets.json"
+    if sec_p.exists():
+        try:
+            sec = json.loads(sec_p.read_text(encoding="utf-8"))
+            if isinstance(sec, dict):
+                url = str(sec.get("CLOUDFLARE_WORKER_URL") or "").strip().rstrip("/")
+                tok = str(sec.get("OS_SYNC_TOKEN") or sec.get("CRON_TRIGGER_SECRET") or "").strip()
+        except Exception:
+            pass
+    if not tok:
+        tok = str(os.environ.get("OS_SYNC_TOKEN") or os.environ.get("CRON_TRIGGER_SECRET") or "").strip()
+    if not url:
+        url = str(os.environ.get("CLOUDFLARE_WORKER_URL") or "").strip().rstrip("/") or DEFAULT_CLOUD_WORKER_URL
+    if not tok:
+        return "", ""
+    return url, tok
+
+
+def sync_scientist_with_cloud(
+    ops_dir: pathlib.Path,
+    *,
+    mode: str = "pull",
+    payload: dict[str, Any] | None = None,
+    changed_day: str = "",
+    changed_track: str = "",
+    changed_at: int = 0,
+    deleted_ids: list[str] | None = None,
+    timeout: float = 6.0,
+) -> dict[str, Any]:
+    """Two-way bridge between local ops/scientist_planner.json and Cloudflare Worker /api/ephemeris."""
+    worker_url, sync_token = get_cloud_sync_config(ops_dir)
+    if not worker_url or not sync_token:
+        return {"ok": False, "skipped": True, "reason": "OS_SYNC_TOKEN not configured"}
+    now_ms = int(dt.datetime.now(dt.timezone.utc).timestamp() * 1000)
+    endpoint = f"{worker_url}/api/ephemeris?_t={now_ms}"
+    headers = {
+        "Authorization": f"Bearer {sync_token}",
+        "User-Agent": "Periastra-Local-OS/2.0",
+        "Cache-Control": "no-cache",
+    }
+    try:
+        if mode == "push":
+            local_state = payload if isinstance(payload, dict) else load_scientist_state(ops_dir)
+            clean_planner = {
+                k: v
+                for k, v in local_state.items()
+                if k not in ("token_spec", "productivity_summary", "rolling_quotas", "today_schedule")
+            }
+            req_body: dict[str, Any] = {
+                "scientist_planner": clean_planner,
+                "changed_day": str(changed_day or "")[:10],
+                "changed_track": str(changed_track or ""),
+                "changed_at": int(changed_at or now_ms),
+                "deleted_ids": list(deleted_ids or []),
+            }
+            headers["Content-Type"] = "application/json"
+            req = urllib.request.Request(
+                endpoint,
+                data=json.dumps(req_body, ensure_ascii=False).encode("utf-8"),
+                headers=headers,
+                method="POST",
+            )
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                out = json.loads(resp.read().decode("utf-8"))
+            if isinstance(out, dict) and out.get("ok") and isinstance(out.get("scientist_planner"), dict):
+                saved = save_scientist_state(ops_dir, out["scientist_planner"])
+                return {
+                    "ok": True,
+                    "mode": "push",
+                    "synced_utc": out.get("synced_utc") or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+                    "scientist_planner": saved,
+                }
+            return {"ok": False, "mode": "push", "error": str((out or {}).get("error") or "Invalid gateway response")}
+
+        req = urllib.request.Request(endpoint, headers=headers, method="GET")
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            out = json.loads(resp.read().decode("utf-8"))
+        if isinstance(out, dict) and out.get("ok") and isinstance(out.get("scientist_planner"), dict):
+            local_cur = load_scientist_state(ops_dir)
+            merged = merge_scientist_states(local_cur, out["scientist_planner"])
+            saved = save_scientist_state(ops_dir, merged)
+            if isinstance(out.get("vanguard_daily"), dict) and out["vanguard_daily"].get("domain"):
+                try:
+                    (ops_dir / "vanguard_daily.json").write_text(
+                        json.dumps(out["vanguard_daily"], indent=2, ensure_ascii=False) + "\n",
+                        encoding="utf-8",
+                    )
+                except Exception:
+                    pass
+            return {
+                "ok": True,
+                "mode": "pull",
+                "synced_utc": out.get("synced_utc") or dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+                "scientist_planner": saved,
+            }
+        return {"ok": False, "mode": "pull", "error": str((out or {}).get("error") or "Invalid gateway response")}
+    except Exception as exc:
+        return {"ok": False, "mode": mode, "error": str(exc)[:180]}
 
 
 def _time_to_min(hhmm: str) -> int:

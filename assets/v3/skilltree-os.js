@@ -1887,12 +1887,13 @@
       let selectedDeskTab = 'outputs';
       let lastRenderedDayIso = '';
       let cloudSyncLastFetchedAt = 0;
+      let cloudSyncLastOkAt = 0;
       let cloudSyncTimer = null;
       let cloudSyncStatus = '';
       let midnightWatcherId = null;
       let liveSyncPollId = null;
       let liveSyncHooksBound = false;
-      const CLOUD_FRESH_TTL_MS = 8000;
+      const CLOUD_FRESH_TTL_MS = 3000;
 
       const DEFAULT_WORKER_URL = 'https://periastra-exact-cron.periastra-swapnil.workers.dev';
       const cloudPillarFetched = {};
@@ -1903,10 +1904,136 @@
       const pillarPendingSync = {};
       let ephemerisWriteSeq = 0;
       let ephemerisLatestPayload = null;
+      let ephemerisLatestMeta = null;
       let ephemerisSyncInFlight = false;
       let ephemerisPendingSync = false;
       let cloudSummaryState = null;
       let cloudSummaryFetched = false;
+
+      function formatSyncTime(ms) {
+        if (!ms) return '';
+        try {
+          return new Date(ms).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+        } catch {
+          return '';
+        }
+      }
+
+      function syncBadgeLabel(hasCfg) {
+        if (!hasCfg && !liveApi) return 'Connect Sync';
+        if (cloudSyncStatus === 'Syncing...' || cloudSyncStatus === 'Saving...') return cloudSyncStatus;
+        if (cloudSyncStatus && (cloudSyncStatus.startsWith('Sync err') || cloudSyncStatus.startsWith('Offline'))) return cloudSyncStatus;
+        if (cloudSyncStatus === 'Cloud live' || cloudSyncLastOkAt) {
+          const t = formatSyncTime(cloudSyncLastOkAt);
+          return t ? `Cloud Live · ${t} ✓` : 'Cloud Live ✓';
+        }
+        return liveApi ? 'Cloud Bridge Ready' : 'Cloud Ready';
+      }
+
+      function refreshSyncBadges() {
+        const hasCfg = Boolean(getCloudSyncCfg());
+        const lbl = syncBadgeLabel(hasCfg);
+        root.querySelectorAll('[data-cloud-sync-btn]').forEach(b => { b.textContent = lbl; });
+      }
+
+      function tryRecoverCloudToken(status) {
+        if (status !== 401) return false;
+        const stored = loadLocalStore('periastra_cloud_sync_v1', null);
+        if (STATE.cloud_sync && STATE.cloud_sync.url && STATE.cloud_sync.token) {
+          if (!stored || stored.token !== STATE.cloud_sync.token || stored.url !== STATE.cloud_sync.url) {
+            saveLocalStore('periastra_cloud_sync_v1', { url: STATE.cloud_sync.url, token: STATE.cloud_sync.token });
+            return true;
+          }
+        }
+        return false;
+      }
+
+      function mergeByIdClient(existingList, incomingList, deletedSet, keyFn, cap) {
+        const map = new Map();
+        const order = [];
+        const add = (it, isInc) => {
+          if (!it || typeof it !== 'object') return;
+          const id = String(it.id || keyFn(it));
+          if (!id || deletedSet.has(id)) return;
+          if (!map.has(id)) {
+            map.set(id, it);
+            order.push(id);
+            return;
+          }
+          const prev = map.get(id);
+          const prevTs = Number(prev._updated_at || 0);
+          const curTs = Number(it._updated_at || 0);
+          if ((isInc && curTs >= prevTs) || (!isInc && curTs > prevTs)) {
+            map.set(id, { ...prev, ...it });
+          }
+        };
+        for (const it of existingList || []) add(it, false);
+        for (const it of incomingList || []) add(it, true);
+        return order.map(id => map.get(id)).slice(-cap);
+      }
+
+      function mergePlannerClient(existingRaw, incomingRaw) {
+        const ex = existingRaw && typeof existingRaw === 'object' ? existingRaw : {};
+        const inc = incomingRaw && typeof incomingRaw === 'object' ? incomingRaw : {};
+        const deletedSet = new Set([
+          ...((Array.isArray(ex.deleted_ids) ? ex.deleted_ids : []).map(String)),
+          ...((Array.isArray(inc.deleted_ids) ? inc.deleted_ids : []).map(String))
+        ]);
+        const exTok = ex.token_completions && typeof ex.token_completions === 'object' ? ex.token_completions : {};
+        const incTok = inc.token_completions && typeof inc.token_completions === 'object' ? inc.token_completions : {};
+        const exTsAll = ex.track_updated_at && typeof ex.track_updated_at === 'object' ? ex.track_updated_at : {};
+        const incTsAll = inc.track_updated_at && typeof inc.track_updated_at === 'object' ? inc.track_updated_at : {};
+        const allDays = Array.from(new Set([...Object.keys(exTok), ...Object.keys(incTok)])).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-45);
+        const mergedTok = {};
+        const mergedTs = {};
+        for (const dayKey of allDays) {
+          const exDay = exTok[dayKey] && typeof exTok[dayKey] === 'object' ? exTok[dayKey] : {};
+          const incDay = incTok[dayKey] && typeof incTok[dayKey] === 'object' ? incTok[dayKey] : {};
+          const exTsDay = exTsAll[dayKey] && typeof exTsAll[dayKey] === 'object' ? exTsAll[dayKey] : {};
+          const incTsDay = incTsAll[dayKey] && typeof incTsAll[dayKey] === 'object' ? incTsAll[dayKey] : {};
+          const outDay = {};
+          const outTsDay = {};
+          for (const tid of new Set([...Object.keys(exDay), ...Object.keys(incDay)])) {
+            const hasEx = Object.prototype.hasOwnProperty.call(exDay, tid);
+            const hasInc = Object.prototype.hasOwnProperty.call(incDay, tid);
+            const exVal = Math.round(Math.max(0, Math.min(18, Number(exDay[tid] || 0))) * 10) / 10;
+            const incVal = Math.round(Math.max(0, Math.min(18, Number(incDay[tid] || 0))) * 10) / 10;
+            const exTs = Number(exTsDay[tid] || 0);
+            const incTs = Number(incTsDay[tid] || 0);
+            if (hasInc && incTs > 0 && incTs >= exTs) {
+              outDay[tid] = incVal;
+              outTsDay[tid] = incTs;
+            } else if (hasEx && exTs > incTs) {
+              outDay[tid] = exVal;
+              outTsDay[tid] = exTs;
+            } else if (hasInc && !hasEx) {
+              outDay[tid] = incVal;
+              if (incTs > 0) outTsDay[tid] = incTs;
+            } else if (hasEx && !hasInc) {
+              outDay[tid] = exVal;
+              if (exTs > 0) outTsDay[tid] = exTs;
+            } else {
+              outDay[tid] = Math.max(exVal, incVal);
+              const mx = Math.max(exTs, incTs);
+              if (mx > 0) outTsDay[tid] = mx;
+            }
+          }
+          if (Object.keys(outDay).length) mergedTok[dayKey] = outDay;
+          if (Object.keys(outTsDay).length) mergedTs[dayKey] = outTsDay;
+        }
+        return {
+          ...ex,
+          ...inc,
+          token_completions: mergedTok,
+          track_updated_at: mergedTs,
+          deleted_ids: Array.from(deletedSet).slice(-150),
+          productivity_log: mergeByIdClient(ex.productivity_log, inc.productivity_log, deletedSet, it => `${it.date || ''}|${it.hours || 0}|${String(it.output || '').trim()}`, 120),
+          meetings: mergeByIdClient(ex.meetings, inc.meetings, deletedSet, it => `${it.date || ''}|${it.time || ''}|${String(it.title || '').trim()}`, 80),
+          priorities: mergeByIdClient(ex.priorities, inc.priorities, deletedSet, it => `${it.track || ''}|${it.due || ''}|${String(it.title || '').trim()}`, 40),
+          focus_notes: { ...(ex.focus_notes || {}), ...(inc.focus_notes || {}) },
+          notes: inc.notes || ex.notes || ''
+        };
+      }
 
       function isPillarDirty(pKey) {
         return Boolean(loadLocalStore(`periastra_dirty_${pKey}`, false));
@@ -2126,32 +2253,94 @@
       }
 
       async function pullCloudEphemeris(planKey, force = false) {
-        const cfg = getCloudSyncCfg();
-        if (!cfg || liveApi) return;
-        if (!force && cloudSyncLastFetchedAt && (Date.now() - cloudSyncLastFetchedAt) < CLOUD_FRESH_TTL_MS) return;
-        cloudSyncLastFetchedAt = Date.now();
-        if (isPillarDirty('ephemeris')) {
-          const localPending = loadLocalStore(planKey, null);
-          if (localPending) pushCloudEphemeris(localPending);
+        if (liveApi) {
+          if (!force && cloudSyncLastFetchedAt && (Date.now() - cloudSyncLastFetchedAt) < CLOUD_FRESH_TTL_MS) return;
+          cloudSyncLastFetchedAt = Date.now();
+          try {
+            cloudSyncStatus = 'Syncing...';
+            refreshSyncBadges();
+            const res = await fetch('/api/cloud-sync-now', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ force: Boolean(force) }),
+              cache: 'no-store'
+            });
+            const data = await res.json().catch(() => null);
+            if (res.ok && data && data.state && data.state.scientist_planner) {
+              const prevJson = JSON.stringify(STATE.scientist_planner || {});
+              STATE.scientist_planner = data.state.scientist_planner;
+              if (data.state.vanguard_daily && data.state.vanguard_daily.domain) STATE.vanguard_daily = data.state.vanguard_daily;
+              saveLocalStore(planKey, STATE.scientist_planner);
+              if (data.cloud_sync && data.cloud_sync.ok) {
+                cloudSyncStatus = 'Cloud live';
+                cloudSyncLastOkAt = Date.now();
+              } else if (data.cloud_sync && data.cloud_sync.skipped) {
+                cloudSyncStatus = 'Local only';
+              } else {
+                cloudSyncStatus = 'Offline (local)';
+              }
+              refreshSyncBadges();
+              if (activeTab === 'scientist' && prevJson !== JSON.stringify(STATE.scientist_planner)) renderScientistView();
+              if (force && data.cloud_sync && data.cloud_sync.ok) setToast('Synced with Cloud, Mobile & Telegram ✓');
+            }
+          } catch {
+            cloudSyncStatus = 'Offline (local)';
+            refreshSyncBadges();
+          }
           return;
         }
+        let cfg = getCloudSyncCfg();
+        if (!cfg) return;
+        if (!force && cloudSyncLastFetchedAt && (Date.now() - cloudSyncLastFetchedAt) < CLOUD_FRESH_TTL_MS) return;
+        cloudSyncLastFetchedAt = Date.now();
+        const wasDirty = isPillarDirty('ephemeris');
         const startSeq = ephemerisWriteSeq;
         try {
           cloudSyncStatus = 'Syncing...';
-          const res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/ephemeris`, {
+          refreshSyncBadges();
+          let res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/ephemeris?_t=${Date.now()}`, {
             headers: { Authorization: `Bearer ${cfg.token}` },
             cache: 'no-store'
           });
+          if (res.status === 401 && tryRecoverCloudToken(401)) {
+            cfg = getCloudSyncCfg();
+            res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/ephemeris?_t=${Date.now()}`, {
+              headers: { Authorization: `Bearer ${cfg.token}` },
+              cache: 'no-store'
+            });
+          }
           if (!res.ok) {
             cloudSyncStatus = `Sync err ${res.status}`;
+            refreshSyncBadges();
+            if (force) setToast(`Cloud Sync Error (${res.status}) — check Connect Sync token`);
             return;
           }
-          if (ephemerisWriteSeq !== startSeq || isPillarDirty('ephemeris')) return;
           const data = await res.json();
-          if (ephemerisWriteSeq !== startSeq || isPillarDirty('ephemeris')) return;
           if (data && data.ok && data.scientist_planner) {
             const remote = data.scientist_planner;
             const local = loadLocalStore(planKey, null);
+            const prevJson = JSON.stringify(local || {});
+            // If user clicked a button mid-fetch or had pending local edits, merge non-destructively instead of dropping remote or locking out!
+            if (ephemerisWriteSeq !== startSeq || wasDirty) {
+              const merged = mergePlannerClient(remote, local || {});
+              saveLocalStore(planKey, merged);
+              STATE.scientist_planner = merged;
+              cloudSyncStatus = 'Cloud live';
+              cloudSyncLastOkAt = Date.now();
+              if (data.vanguard_daily && data.vanguard_daily.domain) STATE.vanguard_daily = data.vanguard_daily;
+              if (JSON.stringify(merged.token_completions || {}) !== JSON.stringify(remote.token_completions || {}) ||
+                  (merged.productivity_log || []).length !== (remote.productivity_log || []).length ||
+                  (merged.meetings || []).length !== (remote.meetings || []).length ||
+                  (merged.priorities || []).length !== (remote.priorities || []).length) {
+                pushCloudEphemeris(merged, ephemerisLatestMeta || {});
+              } else {
+                setPillarDirty('ephemeris', false);
+              }
+              refreshSyncBadges();
+              if (activeTab === 'scientist' && prevJson !== JSON.stringify(merged)) renderScientistView();
+              if (force) setToast('Merged & synced with Cloud ✓');
+              return;
+            }
             const remoteEmpty =
               !Object.keys(remote.token_completions || {}).length &&
               !(remote.meetings || []).length &&
@@ -2165,30 +2354,34 @@
                 (local.productivity_log || []).length);
             if (remoteEmpty && localHasData) {
               STATE.scientist_planner = local;
-              pushCloudEphemeris(local);
+              pushCloudEphemeris(local, {});
               cloudSyncStatus = 'Cloud live';
+              cloudSyncLastOkAt = Date.now();
             } else {
-              const prevJson = JSON.stringify(local || {});
               const nextJson = JSON.stringify(remote);
               saveLocalStore(planKey, remote);
               STATE.scientist_planner = remote;
               cloudSyncStatus = 'Cloud live';
-              const badge = root.querySelector('[data-cloud-sync-btn]');
-              if (badge) badge.textContent = 'Cloud Live ✓';
+              cloudSyncLastOkAt = Date.now();
+              refreshSyncBadges();
               if (data.vanguard_daily && data.vanguard_daily.domain) STATE.vanguard_daily = data.vanguard_daily;
               if (activeTab === 'scientist' && prevJson !== nextJson) renderScientistView();
+              if (force) setToast('Synced latest hours from Cloud ✓');
               return;
             }
+            refreshSyncBadges();
             if (data.vanguard_daily && data.vanguard_daily.domain) STATE.vanguard_daily = data.vanguard_daily;
             if (activeTab === 'scientist') renderScientistView();
           }
         } catch {
           cloudSyncStatus = 'Offline (local)';
+          refreshSyncBadges();
+          if (force) setToast('Cloud Sync Offline — check network connection');
         }
       }
 
       async function drainEphemerisQueue() {
-        const cfg = getCloudSyncCfg();
+        let cfg = getCloudSyncCfg();
         if (!cfg || liveApi) return;
         if (ephemerisSyncInFlight) {
           ephemerisPendingSync = true;
@@ -2200,37 +2393,68 @@
             ephemerisPendingSync = false;
             const seqAtStart = ephemerisWriteSeq;
             const snap = ephemerisLatestPayload;
+            const meta = ephemerisLatestMeta || {};
             if (!snap) break;
-            const bodyStr = JSON.stringify({ scientist_planner: snap });
-            const res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/ephemeris`, {
+            const bodyObj = {
+              scientist_planner: snap,
+              changed_day: meta.changed_day || '',
+              changed_track: meta.changed_track || '',
+              changed_at: meta.changed_at || Date.now(),
+              deleted_ids: Array.isArray(meta.deleted_ids) ? meta.deleted_ids : []
+            };
+            const bodyStr = JSON.stringify(bodyObj);
+            let res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/ephemeris`, {
               method: 'POST',
               headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.token}` },
               body: bodyStr,
               keepalive: bodyStr.length < 55000
             });
+            if (res.status === 401 && tryRecoverCloudToken(401)) {
+              cfg = getCloudSyncCfg();
+              res = await fetch(`${String(cfg.url).replace(/\/+$/, '')}/api/ephemeris`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cfg.token}` },
+                body: bodyStr,
+                keepalive: bodyStr.length < 55000
+              });
+            }
             cloudSyncStatus = res.ok ? 'Cloud live' : `Sync err ${res.status}`;
             if (res.ok) {
-              if (ephemerisWriteSeq === seqAtStart) setPillarDirty('ephemeris', false);
-              const badge = root.querySelector('[data-cloud-sync-btn]');
-              if (badge) badge.textContent = 'Cloud Live ✓';
-              if (!ephemerisPendingSync) setToast('Synced to Cloud & Telegram ✓');
+              cloudSyncLastOkAt = Date.now();
+              const out = await res.json().catch(() => null);
+              if (ephemerisWriteSeq === seqAtStart) {
+                setPillarDirty('ephemeris', false);
+                if (out && out.ok && out.scientist_planner) {
+                  const prevJson = JSON.stringify(STATE.scientist_planner || {});
+                  saveLocalStore('periastra_scientist_planner_v7', out.scientist_planner);
+                  STATE.scientist_planner = out.scientist_planner;
+                  if (activeTab === 'scientist' && prevJson !== JSON.stringify(out.scientist_planner)) {
+                    renderScientistView();
+                  }
+                }
+              }
+              refreshSyncBadges();
+              if (!ephemerisPendingSync) setToast('Synced to Cloud, Mobile & Telegram ✓');
             } else {
+              refreshSyncBadges();
               setToast(`Cloud Sync Error (${res.status})`);
               break;
             }
           } while (ephemerisPendingSync);
         } catch {
           cloudSyncStatus = 'Offline (local)';
+          refreshSyncBadges();
         } finally {
           ephemerisSyncInFlight = false;
         }
       }
 
-      function pushCloudEphemeris(nextPlanner) {
+      function pushCloudEphemeris(nextPlanner, meta = {}) {
         const cfg = getCloudSyncCfg();
         if (liveApi) return;
         ephemerisWriteSeq += 1;
         ephemerisLatestPayload = JSON.parse(JSON.stringify(nextPlanner));
+        ephemerisLatestMeta = { ...(meta || {}), changed_at: (meta && meta.changed_at) || Date.now() };
         setPillarDirty('ephemeris', true);
         if (!cfg) {
           setToast('Saved in browser only — click "Connect Sync" once to save to Cloud & Telegram.');
@@ -2238,6 +2462,7 @@
         }
         if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
         cloudSyncStatus = 'Saving...';
+        refreshSyncBadges();
         cloudSyncTimer = setTimeout(() => drainEphemerisQueue(), 90);
       }
 
@@ -2258,7 +2483,7 @@
           }, 60000);
         }
         const cloudCfg = getCloudSyncCfg();
-        if (cloudCfg && !liveApi) {
+        if (cloudCfg || liveApi) {
           pullCloudEphemeris(planKey, false);
         }
         const hrNow = rome.hour;
@@ -2300,15 +2525,48 @@
         planner.priorities = planner.priorities || [];
         planner.productivity_log = planner.productivity_log || [];
         planner.token_completions = planner.token_completions && typeof planner.token_completions === 'object' ? planner.token_completions : {};
+        planner.track_updated_at = planner.track_updated_at && typeof planner.track_updated_at === 'object' ? planner.track_updated_at : {};
+        planner.deleted_ids = Array.isArray(planner.deleted_ids) ? planner.deleted_ids : [];
 
-        const persistPlanner = (next) => {
+        const persistPlanner = (next, meta = {}) => {
           saveLocalStore(planKey, next);
           STATE.scientist_planner = next;
           renderScientistView();
           if (liveApi) {
-            fetch('/api/scientist-planner', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(next) }).catch(() => {});
+            cloudSyncStatus = 'Saving...';
+            refreshSyncBadges();
+            fetch('/api/scientist-planner', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ ...next, _sync_meta: meta || {} })
+            })
+              .then(r => r.json())
+              .then(d => {
+                if (d && d.state && d.state.scientist_planner) {
+                  const prevJson = JSON.stringify(STATE.scientist_planner || {});
+                  STATE.scientist_planner = d.state.scientist_planner;
+                  saveLocalStore(planKey, d.state.scientist_planner);
+                  if (activeTab === 'scientist' && prevJson !== JSON.stringify(d.state.scientist_planner)) {
+                    renderScientistView();
+                  }
+                }
+                if (d && d.cloud_sync && d.cloud_sync.ok) {
+                  cloudSyncStatus = 'Cloud live';
+                  cloudSyncLastOkAt = Date.now();
+                  refreshSyncBadges();
+                  setToast('Synced to Cloud, Mobile & Telegram ✓');
+                } else if (d && d.cloud_sync && !d.cloud_sync.skipped) {
+                  cloudSyncStatus = 'Offline (local)';
+                  refreshSyncBadges();
+                  setToast('Saved locally (cloud sync retry on reconnect)');
+                }
+              })
+              .catch(() => {
+                cloudSyncStatus = 'Offline (local)';
+                refreshSyncBadges();
+              });
           } else {
-            pushCloudEphemeris(next);
+            pushCloudEphemeris(next, meta || {});
           }
         };
 
@@ -2527,8 +2785,9 @@
                   </div>
                 </div>
                 <div class="st-eph-head-actions">
-                  <div style="display:flex;gap:7px;align-items:center">
-                    ${!liveApi ? `<button type="button" class="st-eph-ghost" data-cloud-sync-btn title="Sync os.html clicks with your Telegram bot & Monday Weekly Report">${cloudCfg ? (cloudSyncStatus === 'Cloud live' ? 'Cloud Live ✓' : 'Cloud Sync ✓') : 'Connect Sync'}</button>` : ''}
+                  <div style="display:flex;gap:7px;align-items:center;flex-wrap:wrap">
+                    <button type="button" class="st-eph-ghost" data-sync-now-btn title="Pull &amp; merge latest hours across Laptop, MacBook, Mobile &amp; Telegram">Sync Now ↻</button>
+                    ${!liveApi ? `<button type="button" class="st-eph-ghost" data-cloud-sync-btn title="Configure or verify two-way Cloud Sync gateway">${esc(syncBadgeLabel(Boolean(cloudCfg)))}</button>` : `<span class="st-eph-ghost" data-cloud-sync-btn style="cursor:default;opacity:0.9">${esc(syncBadgeLabel(true))}</span>`}
                     <button type="button" class="st-eph-ghost" data-copy-weekly>Weekly Report</button>
                   </div>
                   <span class="st-eph-cadence-note">Auto-renews daily · 06:00 Mon · 07:00 · 19:00 CET</span>
@@ -2717,11 +2976,14 @@
           btn.onclick = () => {
             const tid = btn.dataset.hrAdd;
             const delta = Number(btn.dataset.hrDelta || 1);
+            const nowMs = Date.now();
             const dayMap = { ...(planner.token_completions[todayIso] || {}) };
             const cur = Number(dayMap[tid] || 0);
             dayMap[tid] = Math.round(Math.max(0, Math.min(18, cur + delta)) * 10) / 10;
             planner.token_completions[todayIso] = dayMap;
-            persistPlanner(planner);
+            planner.track_updated_at = planner.track_updated_at || {};
+            planner.track_updated_at[todayIso] = { ...(planner.track_updated_at[todayIso] || {}), [tid]: nowMs };
+            persistPlanner(planner, { changed_day: todayIso, changed_track: tid, changed_at: nowMs });
           };
         });
 
@@ -2800,23 +3062,32 @@
             const nextDone = !planner.priorities[idx].done;
             planner.priorities[idx].done = nextDone;
             planner.priorities[idx].completed_on = nextDone ? todayIso : '';
+            planner.priorities[idx]._updated_at = Date.now();
             persistPlanner(planner);
           };
         });
         host.querySelectorAll('[data-pri-del]').forEach(btn => {
-          btn.onclick = () => { planner.priorities.splice(Number(btn.dataset.priDel), 1); persistPlanner(planner); };
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.priDel);
+            const removed = planner.priorities.splice(idx, 1)[0];
+            const delIds = removed && removed.id ? [String(removed.id)] : [];
+            if (delIds.length) planner.deleted_ids = [...(planner.deleted_ids || []), ...delIds].slice(-150);
+            persistPlanner(planner, { deleted_ids: delIds });
+          };
         });
         const priForm = host.querySelector('[data-pri-form]');
         if (priForm) {
           priForm.onsubmit = e => {
             e.preventDefault();
             const fd = new FormData(priForm);
+            const nowMs = Date.now();
             planner.priorities.push({
-              id: 'pr-' + Date.now(),
+              id: 'pr-' + nowMs,
               title: String(fd.get('title') || '').trim(),
               due: String(fd.get('due') || '').trim(),
               track: String(fd.get('track') || 'Principia'),
-              done: false
+              done: false,
+              _updated_at: nowMs
             });
             persistPlanner(planner);
           };
@@ -2830,22 +3101,31 @@
             const fd = new FormData(prodForm);
             const hrsVal = Number(fd.get('hours') || 1);
             const catVal = String(fd.get('category') || 'Principia');
+            const nowMs = Date.now();
             const entry = {
-              id: 'p-' + Date.now(),
+              id: 'p-' + nowMs,
               date: todayIso,
               hours: hrsVal,
               output: String(fd.get('output') || '').trim(),
-              category: catVal
+              category: catVal,
+              _updated_at: nowMs
             };
             planner.productivity_log.push(entry);
-            if (liveApi) {
-              fetch('/api/scientist-productivity', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(entry) }).catch(() => {});
-            }
             persistPlanner(planner);
           };
         }
+        const syncNowBtn = host.querySelector('[data-sync-now-btn]');
+        if (syncNowBtn) {
+          syncNowBtn.onclick = () => {
+            if (!liveApi && !getCloudSyncCfg()) {
+              openCloudSyncModal();
+              return;
+            }
+            pullCloudEphemeris(planKey, true);
+          };
+        }
         const cloudSyncBtn = host.querySelector('[data-cloud-sync-btn]');
-        if (cloudSyncBtn) {
+        if (cloudSyncBtn && !liveApi) {
           cloudSyncBtn.onclick = () => openCloudSyncModal();
         }
 
@@ -2876,25 +3156,34 @@
           btn.onclick = () => {
             const idx = Number(btn.dataset.mtgToggle);
             planner.meetings[idx].done = !planner.meetings[idx].done;
+            planner.meetings[idx]._updated_at = Date.now();
             persistPlanner(planner);
           };
         });
         host.querySelectorAll('[data-mtg-del]').forEach(btn => {
-          btn.onclick = () => { planner.meetings.splice(Number(btn.dataset.mtgDel), 1); persistPlanner(planner); };
+          btn.onclick = () => {
+            const idx = Number(btn.dataset.mtgDel);
+            const removed = planner.meetings.splice(idx, 1)[0];
+            const delIds = removed && removed.id ? [String(removed.id)] : [];
+            if (delIds.length) planner.deleted_ids = [...(planner.deleted_ids || []), ...delIds].slice(-150);
+            persistPlanner(planner, { deleted_ids: delIds });
+          };
         });
         const mtgForm = host.querySelector('[data-mtg-form]');
         if (mtgForm) {
           mtgForm.onsubmit = e => {
             e.preventDefault();
             const fd = new FormData(mtgForm);
+            const nowMs = Date.now();
             planner.meetings.push({
-              id: 'm-' + Date.now(),
+              id: 'm-' + nowMs,
               date: String(fd.get('date') || todayIso).trim(),
               time: String(fd.get('time') || '').trim(),
               title: String(fd.get('title') || '').trim(),
               participant: '',
               location: '',
-              done: false
+              done: false,
+              _updated_at: nowMs
             });
             persistPlanner(planner);
           };
@@ -6243,31 +6532,39 @@
       renderArchitecture();
       renderWorkflowList();
       const syncActiveAcrossDevices = (force = false) => {
-        if (liveApi || !getCloudSyncCfg()) return;
+        if (!liveApi && !getCloudSyncCfg()) return;
         pullCloudEphemeris('periastra_scientist_planner_v7', force);
-        if (force) {
-          Object.keys(cloudPillarFetched).forEach(k => delete cloudPillarFetched[k]);
+        if (!liveApi) {
+          if (force) {
+            Object.keys(cloudPillarFetched).forEach(k => delete cloudPillarFetched[k]);
+          }
+          if (activeTab === 'scientist') renderScientistView();
+          else if (activeTab === 'finance') renderFinanceView();
+          else if (activeTab === 'webip') renderWebIpView();
+          else if (activeTab === 'pipeline') renderPipelineView();
+          else if (activeTab === 'marketing') renderMarketingView();
+          else if (activeTab === 'brief') renderBriefView();
+          else if (activeTab === 'map') renderOpsTelemetry();
         }
-        if (activeTab === 'scientist') renderScientistView();
-        else if (activeTab === 'finance') renderFinanceView();
-        else if (activeTab === 'webip') renderWebIpView();
-        else if (activeTab === 'pipeline') renderPipelineView();
-        else if (activeTab === 'marketing') renderMarketingView();
-        else if (activeTab === 'brief') renderBriefView();
-        else if (activeTab === 'map') renderOpsTelemetry();
       };
-      // Live cross-device refresh when switching back to this tab/device (phone, iPad, Mac, Windows) or every 45s
-      if (!liveApi && !liveSyncHooksBound) {
+      // Live cross-device refresh when switching back to this tab/device (phone Safari BFCache, Mac, Windows) or every 20s
+      if (!liveSyncHooksBound) {
         liveSyncHooksBound = true;
         document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible') syncActiveAcrossDevices(false);
+          if (document.visibilityState === 'visible') syncActiveAcrossDevices(true);
+        });
+        window.addEventListener('pageshow', () => {
+          syncActiveAcrossDevices(true);
+        });
+        window.addEventListener('online', () => {
+          syncActiveAcrossDevices(true);
         });
         window.addEventListener('focus', () => {
           syncActiveAcrossDevices(false);
         });
         liveSyncPollId = setInterval(() => {
           if (document.visibilityState === 'visible') syncActiveAcrossDevices(false);
-        }, 45000);
+        }, 20000);
       }
       if (!liveApi && getCloudSyncCfg()) {
         // Auto-sync Ephemeris & Aurum immediately on unlock so all 7 pillars stay live across any device (mobile, iPad, laptop)

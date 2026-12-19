@@ -1754,6 +1754,91 @@ class TestPeriastraSkillTreeOS(unittest.TestCase):
                 srv.shutdown()
                 srv.server_close()
 
+    def test_cross_device_hours_merge_and_local_cloud_bridge(self):
+        from unittest import mock
+        import periastra_scientist_bot
+
+        # 1. MacBook logs Principia 2.5h, Mobile logs Night Desk 1.5h on SAME day -> BOTH preserved
+        mac_state = {
+            "token_completions": {"2026-12-20": {"principia": 2.5}},
+            "track_updated_at": {"2026-12-20": {"principia": 1000}},
+            "productivity_log": [{"id": "p-mac", "date": "2026-12-20", "hours": 2.5, "output": "MacBook derivation"}],
+            "meetings": [{"id": "m-1", "date": "2026-12-20", "time": "15:00", "title": "Advisor sync", "done": False}],
+            "priorities": [{"id": "pr-1", "title": "Written exam", "done": False}],
+            "deleted_ids": [],
+        }
+        mobile_state = {
+            "token_completions": {"2026-12-20": {"night_desk": 1.5}},
+            "track_updated_at": {"2026-12-20": {"night_desk": 2000}},
+            "productivity_log": [{"id": "p-mob", "date": "2026-12-20", "hours": 1.5, "output": "Mobile eval"}],
+            "meetings": [],
+            "priorities": [],
+            "deleted_ids": [],
+        }
+        merged = periastra_scientist_bot.merge_scientist_states(
+            mac_state, mobile_state, changed_day="2026-12-20", changed_track="night_desk", changed_at=2000
+        )
+        self.assertEqual(merged["token_completions"]["2026-12-20"]["principia"], 2.5)
+        self.assertEqual(merged["token_completions"]["2026-12-20"]["night_desk"], 1.5)
+        self.assertEqual({x["id"] for x in merged["productivity_log"]}, {"p-mac", "p-mob"})
+        self.assertEqual(len(merged["meetings"]), 1)
+
+        # 2. Intentional undo (-0.5h -> 0.0h) with newer timestamp wins cleanly
+        undo_state = {
+            "token_completions": {"2026-12-20": {"principia": 0.0, "night_desk": 1.5}},
+            "track_updated_at": {"2026-12-20": {"principia": 3000, "night_desk": 2000}},
+            "deleted_ids": ["pr-1"],
+        }
+        after_undo = periastra_scientist_bot.merge_scientist_states(
+            merged, undo_state, changed_day="2026-12-20", changed_track="principia", changed_at=3000, deleted_ids=["pr-1"]
+        )
+        self.assertEqual(after_undo["token_completions"]["2026-12-20"]["principia"], 0.0)
+        self.assertEqual(after_undo["token_completions"]["2026-12-20"]["night_desk"], 1.5)
+        self.assertEqual(after_undo["priorities"], [])
+
+        # 3. Stale legacy client without track_updated_at NEVER wipes newer hours
+        stale_mobile = {"token_completions": {"2026-12-20": {"night_desk": 0.0}}}
+        protected = periastra_scientist_bot.merge_scientist_states(after_undo, stale_mobile)
+        self.assertEqual(protected["token_completions"]["2026-12-20"]["night_desk"], 1.5)
+
+        # 4. Local console POST /api/scientist-planner & /api/cloud-sync-now bridge cleanly to cloud
+        with tempfile.TemporaryDirectory() as tmp:
+            ops_dir = pathlib.Path(tmp)
+            periastra_os.bootstrap_skilltree(ops_dir)
+            calls = []
+
+            def fake_sync(od, **kwargs):
+                calls.append(kwargs)
+                return {
+                    "ok": True,
+                    "mode": kwargs.get("mode", "pull"),
+                    "synced_utc": "2026-12-20T10:00:00Z",
+                    "scientist_planner": periastra_scientist_bot.load_scientist_state(od),
+                }
+
+            with mock.patch.object(periastra_scientist_bot, "sync_scientist_with_cloud", side_effect=fake_sync):
+                code, res = periastra_os.dispatch_api_post(
+                    ops_dir,
+                    "/api/scientist-planner",
+                    {
+                        "token_completions": {"2026-12-20": {"principia": 2.0}},
+                        "track_updated_at": {"2026-12-20": {"principia": 5000}},
+                        "_sync_meta": {"changed_day": "2026-12-20", "changed_track": "principia", "changed_at": 5000},
+                    },
+                )
+                self.assertEqual(code, 200)
+                self.assertTrue(res["cloud_sync"]["ok"])
+                self.assertEqual(calls[-1]["mode"], "push")
+                self.assertEqual(calls[-1]["changed_track"], "principia")
+
+                with mock.patch.object(
+                    periastra_scientist_bot, "get_cloud_sync_config", return_value=("https://example.workers.dev", "tok")
+                ):
+                    code2, res2 = periastra_os.dispatch_api_post(ops_dir, "/api/cloud-sync-now", {})
+                    self.assertEqual(code2, 200)
+                    self.assertTrue(res2["ok"])
+                    self.assertEqual(calls[-1]["mode"], "pull")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -233,6 +233,8 @@ function defaultPlannerState() {
     priorities: [],
     focus_notes: {},
     token_completions: {},
+    track_updated_at: {},
+    deleted_ids: [],
     productivity_log: [],
     notes: ''
   };
@@ -250,8 +252,139 @@ function normalizePlanner(raw) {
     priorities: Array.isArray(obj.priorities) ? obj.priorities : [],
     focus_notes: obj.focus_notes && typeof obj.focus_notes === 'object' ? obj.focus_notes : {},
     token_completions: obj.token_completions && typeof obj.token_completions === 'object' ? obj.token_completions : {},
+    track_updated_at: obj.track_updated_at && typeof obj.track_updated_at === 'object' ? obj.track_updated_at : {},
+    deleted_ids: Array.isArray(obj.deleted_ids) ? obj.deleted_ids.map(x => String(x)).filter(Boolean).slice(-150) : [],
     productivity_log: Array.isArray(obj.productivity_log) ? obj.productivity_log : [],
     notes: typeof obj.notes === 'string' ? obj.notes : ''
+  };
+}
+
+function mergeByIdList(existingList, incomingList, deletedSet, keyFn, cap) {
+  const map = new Map();
+  const order = [];
+  const addOrUpdate = (item, isIncoming) => {
+    if (!item || typeof item !== 'object') return;
+    const id = String(item.id || keyFn(item));
+    if (!id || deletedSet.has(id)) return;
+    if (!map.has(id)) {
+      map.set(id, item);
+      order.push(id);
+      return;
+    }
+    const prev = map.get(id);
+    const prevTs = Number(prev._updated_at || 0);
+    const curTs = Number(item._updated_at || 0);
+    if (isIncoming && curTs >= prevTs) {
+      map.set(id, { ...prev, ...item });
+    } else if (!isIncoming && curTs > prevTs) {
+      map.set(id, { ...prev, ...item });
+    }
+  };
+  for (const it of existingList || []) addOrUpdate(it, false);
+  for (const it of incomingList || []) addOrUpdate(it, true);
+  return order.map(id => map.get(id)).slice(-cap);
+}
+
+export function mergePlannerStates(existingRaw, incomingRaw, meta = {}) {
+  const existing = normalizePlanner(existingRaw);
+  const incoming = normalizePlanner(incomingRaw);
+  const changedDay = String(meta.changed_day || '').trim().slice(0, 10);
+  const changedTrack = String(meta.changed_track || '').trim();
+  const changedAt = Number(meta.changed_at || 0) || Date.now();
+
+  const deletedSet = new Set([
+    ...(existing.deleted_ids || []),
+    ...(incoming.deleted_ids || []),
+    ...((Array.isArray(meta.deleted_ids) ? meta.deleted_ids : []).map(x => String(x)).filter(Boolean))
+  ]);
+
+  // Per-day, per-track non-destructive merge:
+  // - Explicit newer track_updated_at (or active changed_day+changed_track mutation) wins (supports intentional -0.5 undo!)
+  // - Untouched tracks on the same day NEVER get wiped by a stale device
+  // - Legacy clients without track_updated_at take Math.max(existing, incoming) so stale tabs never erase newer hours
+  const allDays = Array.from(new Set([
+    ...Object.keys(existing.token_completions || {}),
+    ...Object.keys(incoming.token_completions || {})
+  ])).filter(k => /^\d{4}-\d{2}-\d{2}$/.test(k)).sort().slice(-45);
+
+  const mergedTok = {};
+  const mergedTrackTs = {};
+  for (const dayKey of allDays) {
+    const exDay = (existing.token_completions && typeof existing.token_completions[dayKey] === 'object') ? existing.token_completions[dayKey] : {};
+    const incDay = (incoming.token_completions && typeof incoming.token_completions[dayKey] === 'object') ? incoming.token_completions[dayKey] : {};
+    const exTsDay = (existing.track_updated_at && typeof existing.track_updated_at[dayKey] === 'object') ? existing.track_updated_at[dayKey] : {};
+    const incTsDay = (incoming.track_updated_at && typeof incoming.track_updated_at[dayKey] === 'object') ? incoming.track_updated_at[dayKey] : {};
+    const tracks = new Set([...Object.keys(exDay), ...Object.keys(incDay)]);
+    const outDay = {};
+    const outTsDay = {};
+    for (const tid of tracks) {
+      const hasEx = Object.prototype.hasOwnProperty.call(exDay, tid);
+      const hasInc = Object.prototype.hasOwnProperty.call(incDay, tid);
+      const exVal = Math.round(Math.max(0, Math.min(18, Number(exDay[tid] || 0))) * 10) / 10;
+      const incVal = Math.round(Math.max(0, Math.min(18, Number(incDay[tid] || 0))) * 10) / 10;
+      const exTs = Number(exTsDay[tid] || 0);
+      let incTs = Number(incTsDay[tid] || 0);
+      const isDirectEdit = Boolean(changedDay && changedTrack && dayKey === changedDay && tid === changedTrack);
+      if (isDirectEdit && incTs < changedAt) incTs = changedAt;
+
+      if (hasInc && incTs > 0 && incTs >= exTs) {
+        outDay[tid] = incVal;
+        outTsDay[tid] = incTs;
+      } else if (hasEx && exTs > incTs) {
+        outDay[tid] = exVal;
+        outTsDay[tid] = exTs;
+      } else if (hasInc && !hasEx) {
+        outDay[tid] = incVal;
+        if (incTs > 0) outTsDay[tid] = incTs;
+      } else if (hasEx && !hasInc) {
+        outDay[tid] = exVal;
+        if (exTs > 0) outTsDay[tid] = exTs;
+      } else {
+        outDay[tid] = Math.max(exVal, incVal);
+        const maxTs = Math.max(exTs, incTs);
+        if (maxTs > 0) outTsDay[tid] = maxTs;
+      }
+    }
+    if (Object.keys(outDay).length) mergedTok[dayKey] = outDay;
+    if (Object.keys(outTsDay).length) mergedTrackTs[dayKey] = outTsDay;
+  }
+
+  const mergedProd = mergeByIdList(
+    existing.productivity_log,
+    incoming.productivity_log,
+    deletedSet,
+    it => `${it.date || ''}|${it.hours || 0}|${String(it.output || '').trim()}`,
+    120
+  );
+  const mergedMtgs = mergeByIdList(
+    existing.meetings,
+    incoming.meetings,
+    deletedSet,
+    it => `${it.date || ''}|${it.time || ''}|${String(it.title || '').trim()}`,
+    80
+  );
+  const mergedPris = mergeByIdList(
+    existing.priorities,
+    incoming.priorities,
+    deletedSet,
+    it => `${it.track || ''}|${it.due || ''}|${String(it.title || '').trim()}`,
+    40
+  );
+
+  const hasIncTT = incoming.weekly_timetable && Object.values(incoming.weekly_timetable).some(v => Array.isArray(v) && v.length);
+  return {
+    ...existing,
+    ...incoming,
+    weekly_timetable: hasIncTT ? incoming.weekly_timetable : existing.weekly_timetable,
+    focus_notes: { ...(existing.focus_notes || {}), ...(incoming.focus_notes || {}) },
+    notes: incoming.notes ? incoming.notes : existing.notes,
+    token_completions: mergedTok,
+    track_updated_at: mergedTrackTs,
+    deleted_ids: Array.from(deletedSet).slice(-150),
+    productivity_log: mergedProd,
+    meetings: mergedMtgs,
+    priorities: mergedPris,
+    updated_at: new Date().toISOString()
   };
 }
 
@@ -268,16 +401,42 @@ function ghHeaders(pat) {
 async function readOpsJson(env, repoPath, fallback) {
   const pat = (env.GH_DISPATCH_PAT || '').trim();
   if (!pat) return { data: fallback, sha: null, missingPat: true, rawText: '' };
-  const url = `https://api.github.com/repos/${OWNER}/${CLOUD_REPO}/contents/${repoPath}?ref=main`;
+  const url = `https://api.github.com/repos/${OWNER}/${CLOUD_REPO}/contents/${repoPath}?ref=main&_t=${Date.now()}`;
   const resp = await fetch(url, {
     headers: { ...ghHeaders(pat), 'Cache-Control': 'no-cache, no-store, max-age=0', Pragma: 'no-cache' },
-    cf: { cacheTtl: 0 }
+    cf: { cacheTtl: 0, cacheEverything: false }
   });
   if (resp.status === 404) return { data: fallback, sha: null, rawText: '' };
   if (!resp.ok) throw new Error(`GitHub read ${repoPath} failed: HTTP ${resp.status}`);
   const payload = await resp.json();
   const text = base64DecodeUtf8(payload.content || '');
   return { data: JSON.parse(text), sha: payload.sha || null, rawText: text };
+}
+
+async function writeOpsJsonMerged(env, repoPath, mergeFn, fallback, commitMessage) {
+  const pat = (env.GH_DISPATCH_PAT || '').trim();
+  if (!pat) throw new Error('GH_DISPATCH_PAT is not configured');
+  const url = `https://api.github.com/repos/${OWNER}/${CLOUD_REPO}/contents/${repoPath}`;
+  for (let attempt = 1; attempt <= 4; attempt++) {
+    const fresh = await readOpsJson(env, repoPath, fallback);
+    const mergedObj = mergeFn(fresh.data);
+    const nextText = JSON.stringify(mergedObj, null, 2) + '\n';
+    if (typeof fresh.rawText === 'string' && fresh.rawText === nextText) {
+      return { ok: true, sha: fresh.sha, unchanged: true, data: mergedObj };
+    }
+    const body = { message: commitMessage, content: base64EncodeUtf8(nextText), branch: 'main' };
+    if (fresh.sha) body.sha = fresh.sha;
+    const resp = await fetch(url, { method: 'PUT', headers: ghHeaders(pat), body: JSON.stringify(body) });
+    if (resp.ok) {
+      const out = await resp.json().catch(() => ({}));
+      return { ok: true, sha: (out.content && out.content.sha) || fresh.sha, data: mergedObj };
+    }
+    if ((resp.status === 409 || resp.status === 422) && attempt < 4) {
+      continue;
+    }
+    throw new Error(`GitHub write ${repoPath} failed: HTTP ${resp.status}`);
+  }
+  return { ok: false, data: fallback };
 }
 
 async function writeOpsJson(env, repoPath, dataObj, sha, commitMessage, prevRawText = null) {
@@ -460,6 +619,7 @@ export function processEphemerisInput(plannerRaw, input, nowDate = new Date()) {
         const dayMap = { ...(planner.token_completions[todayIso] || {}) };
         dayMap[tid] = Math.round(Math.max(0, Math.min(18, Number(dayMap[tid] || 0) + delta)) * 10) / 10;
         planner.token_completions[todayIso] = dayMap;
+        planner.track_updated_at[todayIso] = { ...(planner.track_updated_at[todayIso] || {}), [tid]: Date.now() };
         mutated = true;
         const st = computePlannerStats(planner, todayIso);
         const bar = st.tracks.map(t => `${t.name} ${t.hoursToday.toFixed(1)}h`).join(' · ');
@@ -584,8 +744,9 @@ export function processEphemerisInput(plannerRaw, input, nowDate = new Date()) {
     const dayMap = { ...(planner.token_completions[todayIso] || {}) };
     dayMap[tid] = Math.round(Math.max(0, Math.min(18, Number(dayMap[tid] || 0) + delta)) * 10) / 10;
     planner.token_completions[todayIso] = dayMap;
+    planner.track_updated_at[todayIso] = { ...(planner.track_updated_at[todayIso] || {}), [tid]: Date.now() };
     if (rest.length) {
-      planner.productivity_log.push({ id: `p-${Date.now()}`, date: todayIso, hours: delta, output: rest.join(' ').slice(0, 200), category: spec.name });
+      planner.productivity_log.push({ id: `p-${Date.now()}`, date: todayIso, hours: delta, output: rest.join(' ').slice(0, 200), category: spec.name, _updated_at: Date.now() });
     }
     mutated = true;
     const st = computePlannerStats(planner, todayIso);
@@ -606,10 +767,11 @@ export function processEphemerisInput(plannerRaw, input, nowDate = new Date()) {
     if (/\b(exam|study|principia|lecture|course|chapter|revision)\b/i.test(desc)) { tid = 'principia'; cat = 'Principia'; }
     else if (/\b(vanguard|frontier|quantum|post-quantum|hardware|engineering)\b/i.test(desc)) { tid = 'vanguard'; cat = 'Vanguard'; }
     else if (/\b(night|eval|client|freelance|contract|mandate|task)\b/i.test(desc)) { tid = 'night_desk'; cat = 'Night Desk'; }
-    planner.productivity_log.push({ id: `p-${Date.now()}`, date: todayIso, hours: hrs, output: desc.slice(0, 220), category: cat });
+    planner.productivity_log.push({ id: `p-${Date.now()}`, date: todayIso, hours: hrs, output: desc.slice(0, 220), category: cat, _updated_at: Date.now() });
     const dayMap = { ...(planner.token_completions[todayIso] || {}) };
     dayMap[tid] = Math.round(Math.max(0, Math.min(18, Number(dayMap[tid] || 0) + hrs)) * 10) / 10;
     planner.token_completions[todayIso] = dayMap;
+    planner.track_updated_at[todayIso] = { ...(planner.track_updated_at[todayIso] || {}), [tid]: Date.now() };
     mutated = true;
     const st = computePlannerStats(planner, todayIso);
     return {
@@ -937,7 +1099,7 @@ export function processPillarTelegramInput(pillarKey, rawState, text, nowDate = 
       return (
         `<b>02 · Aether — Laboratory &amp; IP (${todayIso})</b>\n` +
         `• <b>Sprints:</b> <code>${active.length}</code> active/queued · <code>${shipped.length}</code> verified/shipped\n` +
-        `• <b>IP Assets:</b> <code>${lab.ip_assets.length}</code> logged · <b>41 Float64 Solvers</b> online\n` +
+        `• <b>IP Assets:</b> <code>${lab.ip_assets.length}</code> logged · <b>44 Float64 Solvers</b> online\n` +
         (preview ? `${preview}\n` : '') +
         `<i>Commands: send any sprint text · <code>/ip asset | domain</code> · <code>/advance 1</code> · <code>/done 1</code> · <code>/undo</code></i>`
       );
@@ -1637,18 +1799,21 @@ export default {
             return new Response(JSON.stringify({ ok: false, error: 'Invalid JSON body' }), { status: 400, headers: cors });
           }
           const incoming = normalizePlanner(body.scientist_planner || body);
-          const { data: existingRaw, sha, rawText } = await readOpsJson(env, 'ops/scientist_planner.json', defaultPlannerState());
-          const existing = normalizePlanner(existingRaw);
-          // Non-destructive day-key merge: preserve other calendar days logged via Telegram/other devices
-          // so a stale tab from yesterday can NEVER wipe today's 00:00–03:00 hours.
-          const mergedTok = { ...existing.token_completions };
-          for (const [dayKey, dayMap] of Object.entries(incoming.token_completions || {})) {
-            if (dayMap && typeof dayMap === 'object') mergedTok[dayKey] = dayMap;
-          }
-          incoming.token_completions = mergedTok;
-          await writeOpsJson(env, 'ops/scientist_planner.json', incoming, sha, 'chore(ephemeris): live sync from os.html [skip ci]', rawText);
+          const meta = {
+            changed_day: body.changed_day || (body._sync_meta && body._sync_meta.changed_day) || '',
+            changed_track: body.changed_track || (body._sync_meta && body._sync_meta.changed_track) || '',
+            changed_at: body.changed_at || (body._sync_meta && body._sync_meta.changed_at) || 0,
+            deleted_ids: body.deleted_ids || (body._sync_meta && body._sync_meta.deleted_ids) || []
+          };
+          const writeRes = await writeOpsJsonMerged(
+            env,
+            'ops/scientist_planner.json',
+            freshExisting => mergePlannerStates(freshExisting, incoming, meta),
+            defaultPlannerState(),
+            'chore(ephemeris): live sync from os.html [skip ci]'
+          );
           return new Response(
-            JSON.stringify({ ok: true, scientist_planner: incoming, synced_utc: new Date().toISOString() }),
+            JSON.stringify({ ok: true, scientist_planner: writeRes.data, synced_utc: new Date().toISOString() }),
             { status: 200, headers: cors }
           );
         }

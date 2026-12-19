@@ -972,6 +972,28 @@ def _safe_vanguard_daily(ops_dir: pathlib.Path) -> dict[str, Any]:
         return {}
 
 
+_LAST_CLOUD_PULL_AT: dict[str, float] = {}
+
+
+def _maybe_pull_cloud_ephemeris(ops_dir: pathlib.Path, *, force: bool = False, min_interval_sec: float = 20.0) -> dict[str, Any]:
+    """Pull latest cloud Ephemeris hours/outputs into local ops_dir (throttled & fail-safe offline)."""
+    try:
+        import time
+        import periastra_scientist_bot
+
+        key = str(ops_dir.resolve())
+        now_t = time.monotonic()
+        if not force and (now_t - _LAST_CLOUD_PULL_AT.get(key, 0.0)) < min_interval_sec:
+            return {"ok": True, "cached": True}
+        url, tok = periastra_scientist_bot.get_cloud_sync_config(ops_dir)
+        if not url or not tok:
+            return {"ok": False, "skipped": True}
+        _LAST_CLOUD_PULL_AT[key] = now_t
+        return periastra_scientist_bot.sync_scientist_with_cloud(ops_dir, mode="pull", timeout=4.5)
+    except Exception as exc:
+        return {"ok": False, "error": str(exc)[:160]}
+
+
 def _safe_scientist_planner(ops_dir: pathlib.Path) -> dict[str, Any]:
     try:
         import periastra_scientist_bot
@@ -1458,9 +1480,22 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
         if path == "/api/scientist-planner":
             import periastra_scientist_bot
 
-            saved = periastra_scientist_bot.save_scientist_state(ops_dir, body)
+            meta = body.get("_sync_meta") if isinstance(body.get("_sync_meta"), dict) else {}
+            clean_body = {k: v for k, v in body.items() if k != "_sync_meta"}
+            saved = periastra_scientist_bot.save_scientist_state(ops_dir, clean_body)
+            cloud_res = periastra_scientist_bot.sync_scientist_with_cloud(
+                ops_dir,
+                mode="push",
+                payload=saved,
+                changed_day=str(meta.get("changed_day") or ""),
+                changed_track=str(meta.get("changed_track") or ""),
+                changed_at=int(meta.get("changed_at") or 0),
+                deleted_ids=meta.get("deleted_ids") if isinstance(meta.get("deleted_ids"), list) else None,
+            )
+            if cloud_res.get("ok") and isinstance(cloud_res.get("scientist_planner"), dict):
+                saved = cloud_res["scientist_planner"]
             build_dashboard(ops_dir)
-            return 200, {"ok": True, "result": saved, "state": collect_os_state(ops_dir)}
+            return 200, {"ok": True, "result": saved, "cloud_sync": cloud_res, "state": collect_os_state(ops_dir)}
         if path == "/api/scientist-productivity":
             import periastra_scientist_bot
 
@@ -1471,8 +1506,9 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
                 category=str(body.get("category") or "Deep Work"),
                 date_str=str(body.get("date") or ""),
             )
+            cloud_res = periastra_scientist_bot.sync_scientist_with_cloud(ops_dir, mode="push")
             build_dashboard(ops_dir)
-            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+            return 200, {"ok": True, "result": res, "cloud_sync": cloud_res, "state": collect_os_state(ops_dir)}
         if path == "/api/scientist-token":
             import periastra_scientist_bot
 
@@ -1483,8 +1519,23 @@ def dispatch_api_post(ops_dir: pathlib.Path, path: str, body: dict[str, Any]) ->
                 date_str=str(body.get("date") or ""),
                 output=str(body.get("output") or ""),
             )
+            cloud_res = periastra_scientist_bot.sync_scientist_with_cloud(
+                ops_dir,
+                mode="push",
+                changed_day=str(res.get("date") or ""),
+                changed_track=str(res.get("track_id") or ""),
+                changed_at=int(res.get("changed_at") or 0),
+            )
             build_dashboard(ops_dir)
-            return 200, {"ok": True, "result": res, "state": collect_os_state(ops_dir)}
+            return 200, {"ok": True, "result": res, "cloud_sync": cloud_res, "state": collect_os_state(ops_dir)}
+        if path == "/api/cloud-sync-now":
+            import periastra_scientist_bot
+
+            res = _maybe_pull_cloud_ephemeris(ops_dir, force=True)
+            if body.get("push_after_pull") and res.get("ok"):
+                res = periastra_scientist_bot.sync_scientist_with_cloud(ops_dir, mode="push")
+            build_dashboard(ops_dir)
+            return 200, {"ok": bool(res.get("ok")), "cloud_sync": res, "state": collect_os_state(ops_dir)}
         if path == "/api/vanguard-refresh":
             import periastra_vanguard
 
@@ -1928,6 +1979,7 @@ def create_dashboard_server(ops_dir: pathlib.Path, host: str = "127.0.0.1", port
             qtok = self._query_token()
             cookie_hdr = f"periastra_tok={req_token}; HttpOnly; SameSite=Strict; Path=/" if (req_token and qtok and hmac.compare_digest(qtok, req_token)) else ""
             if path in ("/", "/index.html", "/dashboard.html"):
+                _maybe_pull_cloud_ephemeris(ops_dir, force=False)
                 state = collect_os_state(ops_dir)
                 self._send_html(200, periastra_dashboard.render_dashboard_html(state), set_cookie=cookie_hdr)
                 return
@@ -1969,6 +2021,7 @@ def create_dashboard_server(ops_dir: pathlib.Path, host: str = "127.0.0.1", port
                 self._send_json(404, {"error": "PoV Brief not found"})
                 return
             if path == "/api/state":
+                _maybe_pull_cloud_ephemeris(ops_dir, force=False)
                 self._send_json(200, collect_os_state(ops_dir))
                 return
             if path == "/api/live-status":
