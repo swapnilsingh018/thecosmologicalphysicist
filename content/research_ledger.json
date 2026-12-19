@@ -1,9 +1,10 @@
 {
-  "updated_utc": "2026-12-18T13:02:06Z",
+  "updated_utc": "2026-12-19T06:21:54Z",
   "covered_arxiv_ids": [
     "2611.08491",
     "2612.21690",
     "2612.23607",
+    "2612.24937",
     "2612.27132",
     "2612.27141",
     "2612.28864",
@@ -16,9 +17,17 @@
     "2026-12-17-analytical-cross-covariances-for-joint",
     "2026-12-17-high-redshift-cosmic-voids-traced-by",
     "2026-12-18-offline-rlvr-via-accuracy-projection",
-    "2026-12-18-verifier-diversity-in-reinforcement"
+    "2026-12-18-verifier-diversity-in-reinforcement",
+    "2026-12-19-adjoint-cht-benchmarking-for-heat-sink"
   ],
   "runs": [
+    {
+      "date": "2026-12-19",
+      "track": "cooling_cht",
+      "arxiv_id": "2612.24937",
+      "slug": "2026-12-19-adjoint-cht-benchmarking-for-heat-sink",
+      "receipt_sha256": "213bd8b3e4c38363"
+    },
     {
       "date": "2026-12-18",
       "track": "sciml_rlvr",

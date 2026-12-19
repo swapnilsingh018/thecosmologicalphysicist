@@ -1,6 +1,30 @@
 {
-  "updated_utc": "2026-12-18T13:02:06Z",
+  "updated_utc": "2026-12-19T06:21:54Z",
   "dispatches": [
+    {
+      "slug": "2026-12-19-adjoint-cht-benchmarking-for-heat-sink",
+      "date": "2026-12-19",
+      "track_id": "cooling_cht",
+      "track_label": "Liquid Cooling and Adjoint CHT",
+      "title": "Adjoint CHT benchmarking for heat sink topology optimization",
+      "dek": "Conduction-based topology optimization avoids flow simulation costs but yields bulky geometries. Constraint tuning enables Pareto-optimal forced-convection performance validated by wind tunnel experiments.",
+      "arxiv_id": "2612.24937",
+      "arxiv_url": "https://arxiv.org/abs/2612.24937",
+      "paper_title": "Topology Optimization of Air-Cooled Heat Sinks: Design Strategies, Numerical Simulation, and Experimental Validation",
+      "paper_authors": "Serouj Djabraian, Fabian Teichmann, Sebastian Müller",
+      "paper_published": "2026-12-15",
+      "problem": "Topology optimization using pure heat conduction avoids fluid flow coupling but creates geometries with insufficient wetted surface area. Djabraian et al. evaluate conduction-derived designs against conventional plate and pin fin heat sinks using conjugate heat transfer simulations and wind tunnel tests.",
+      "analysis": "Unconstrained conduction formulations produce non-optimal thermal resistance under forced convection due to missing boundary layer feedback. Enforcing maximum length-scale constraints and anisotropic penalties forces surface-area generation that aligns with conjugate heat transfer requirements. The localized Darcy-Brinkman adjoint gradient verification achieved a maximum relative error of 5.93e-09 against central finite differences, confirming accurate sensitivity analysis for the flow field.",
+      "verification_engine": "periastra-adjoint-cht",
+      "verification_metric": "8x8 filtered Darcy-Brinkman adjoint vs central FD max rel error 5.93e-09 (< 1e-5)",
+      "verification_summary": "Executed local engine periastra-adjoint-cht on 2026-12-19: 8x8 filtered Darcy-Brinkman adjoint vs central FD max rel error 5.93e-09 (< 1e-5). Verification digest SHA-256 prefix: 213bd8b3e4c38363.",
+      "receipt_sha256": "213bd8b3e4c38363",
+      "assumptions_and_limits": "Solid volume fractions remain fixed across all compared design iterations to isolate geometric efficiency. The experimental validation is restricted to AlSi12 investment-cast samples tested under specific wind tunnel velocity profiles.",
+      "product_href": "coolops.html",
+      "product_label": "Periastra CoolOps Control Room",
+      "workbench_href": "workbench/adjoint-coldplate-topo.html",
+      "workbench_label": "Adjoint cold-plate topology solver"
+    },
     {
       "slug": "2026-12-18-verifier-diversity-in-reinforcement",
       "date": "2026-12-18",
