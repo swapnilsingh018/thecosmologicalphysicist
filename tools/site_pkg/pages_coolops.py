@@ -597,7 +597,7 @@ assert verify_certificate(econ["certificate"])[0]"""
         <div class="wrap">
           <div class="rlvr-sec-head">
             <h2 id="h-diligence">{COOLOPS_VER} Simulation Qualification Suite, SIL OT Stack &amp; Monte Carlo</h2>
-            <span class="rlvr-sec-tag">Release {COOLOPS_VER} · Simulated Pre-Hardware Suite · 14/14 Software/SIL Gates · 37/37 Unit Tests (incl. U/Z Multi-Rack Manifold N+1) · <code>periastra-coolops qualify</code></span>
+            <span class="rlvr-sec-tag">Release {COOLOPS_VER} · Simulated Pre-Hardware Suite · 14/14 Software/SIL Gates · 42/42 Unit Tests (Multi-Rack Pod MPC, U/Z N+1, Sub-Second Burst, Live Modbus/Redfish &amp; /metrics) · <code>periastra-coolops pod-mpc</code></span>
           </div>
           <p class="rlvr-intro"><em>All results in this section are computational software simulations (<code>physical_facility_validated: false</code>; no physical PLC or data-center hardware attached).</em> Evaluated across <code>10,000</code> simulated operating-envelope scenarios (5,000 LHS + 2,800 7-tier boundary + 2,200 stratified) with <code>0</code> simulated unsafe actuator writes, <code>99.0%</code> simulated 95% PI coverage, <code>16/16</code> simulated multi-fault cases, <code>17/17</code> telemetry + <code>8/8</code> RBAC/WAL software checks, <code>10/10</code> fail-closed overload simulations (<code>3.36 ms</code> local P99), <code>8/8</code> software-in-the-loop (SIL) Modbus-TCP interlock checks, and <code>10/10</code> executable software demos (<code>Tests A&ndash;J</code>).</p>
 
