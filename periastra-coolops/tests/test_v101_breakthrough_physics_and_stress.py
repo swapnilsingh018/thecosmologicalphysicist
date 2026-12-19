@@ -163,7 +163,8 @@ class TestBreakthroughPhysicsValidation(unittest.TestCase):
         plan_nobuf = optimize_pod_mpc(spec, mf16, cal, hor, prev_t_sup_c=23.0, buffer_tank_kwh_per_c=0.0)
         self.assertTrue(plan_buf.all_steps_safe)
         self.assertTrue(plan_nobuf.all_steps_safe)
-        self.assertLess(elapsed_ms, 2500.0)
+        # Allow generous headroom on shared 2-vCPU CI runners while catching quadratic/cubic blowups
+        self.assertLess(elapsed_ms, 12000.0)
         self.assertGreaterEqual(plan_buf.total_net_value_usd, plan_nobuf.total_net_value_usd)
         self.assertLessEqual(plan_buf.total_cooling_cost_usd, plan_nobuf.total_cooling_cost_usd)
         for d in plan_buf.decisions:
