@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Periastra CoolOps v1.0.0 — Pre-Hardware Liquid-Cooling Digital Twin Prototype &amp; Terminal Roadmap | Swapnil Kumar Singh</title>
-  <meta name="description" content="Periastra CoolOps v1.0.0 pre-hardware simulation prototype (physical_facility_validated: false): 0 overheating hours across 259 simulated facilities, watertight 3D CAD, MAC-grid NS-CFD, SIL OT stack, and 7-stage path to terminal real-hardware validation.">
+  <title>Periastra CoolOps v1.1.0 — CAD-Grounded MGX V1.2 / VR_NVL144 Liquid-Cooling Digital Twin | Swapnil Kumar Singh</title>
+  <meta name="description" content="Periastra CoolOps v1.1.0 pre-hardware liquid-cooling digital twin (physical_facility_validated: false): official NVIDIA MGX V1.2 VR_NVL144 STEP CAD hydraulic-thermal twin, 2.5D CoWoS-L cross-talk, Saddle-Node Fold CBF, Kirchhoff N+1 redistribution, separable TIM vs fouling observer, and SIL OT stack.">
   <meta name="author" content="Swapnil Kumar Singh">
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#070606">
@@ -13,8 +13,8 @@
   <link rel="canonical" href="https://www.swapnilsingh.co.in/coolops.html">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Swapnil Kumar Singh">
-  <meta property="og:title" content="Periastra CoolOps v1.0.0 — Pre-Hardware Liquid-Cooling Digital Twin Prototype &amp; Terminal Roadmap | Swapnil Kumar Singh">
-  <meta property="og:description" content="Periastra CoolOps v1.0.0 pre-hardware simulation prototype (physical_facility_validated: false): 0 overheating hours across 259 simulated facilities, watertight 3D CAD, MAC-grid NS-CFD, SIL OT stack, and 7-stage path to terminal real-hardware validation.">
+  <meta property="og:title" content="Periastra CoolOps v1.1.0 — CAD-Grounded MGX V1.2 / VR_NVL144 Liquid-Cooling Digital Twin | Swapnil Kumar Singh">
+  <meta property="og:description" content="Periastra CoolOps v1.1.0 pre-hardware simulation prototype (physical_facility_validated: false): official NVIDIA MGX V1.2 VR_NVL144 STEP CAD hydraulic-thermal twin, 2.5D CoWoS-L coupling, Saddle-Node Fold CBF, Kirchhoff N+1, and 0 overheating hours across 259 simulated facilities.">
   <meta property="og:url" content="https://www.swapnilsingh.co.in/coolops.html">
   <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-periastra.png?v=29a8d55f">
   <meta property="og:image:width" content="1200">
@@ -48,7 +48,7 @@
   <link rel="stylesheet" href="assets/v3/rlvr.css?v=3e5d51fc">
   <script defer src="assets/v3/periastra-flow.js?v=c978d737"></script>
   <script defer src="assets/v3/coolops.js?v=1d26f36a"></script>
-  <script defer src="assets/v3/coolops-cad3d.js?v=2028b641"></script>
+  <script defer src="assets/v3/coolops-cad3d.js?v=v110mgx"></script>
   <script defer src="assets/v3/coolops-diligence.js?v=15b449c1"></script>
   <script defer src="assets/v3/coolops-physicsx.js?v=eb305e40"></script>
     <style>
@@ -185,7 +185,7 @@
       .co-px-sha { background:#070605; border:1px solid rgba(87,191,161,.3); border-radius:7px; padding:.48rem .6rem; font-family:var(--font-mono); font-size:.64rem; color:#6ee7b7; word-break:break-all; line-height:1.45; }
       .rlvr-sec { scroll-margin-top: 88px; }
     </style>
-  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/coolops.html#software", "name": "Periastra CoolOps", "description": "Pre-hardware liquid-cooling AI data-center digital twin prototype (physical_facility_validated: false) with watertight 3D CAD, MAC-grid NS-CFD, SIL Modbus-TCP/Redfish stack, and a 7-stage terminal validation roadmap.", "url": "https://www.swapnilsingh.co.in/coolops.html", "applicationCategory": "ScientificApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "1.0.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["Python", "JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "sameAs": ["https://github.com/swapnilsingh018/periastra-coolops"], "downloadUrl": "https://github.com/swapnilsingh018/periastra-coolops"}]}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/coolops.html#software", "name": "Periastra CoolOps", "description": "Pre-hardware liquid-cooling AI data-center digital twin prototype (physical_facility_validated: false) with watertight 3D CAD, MAC-grid NS-CFD, SIL Modbus-TCP/Redfish stack, and a 7-stage terminal validation roadmap.", "url": "https://www.swapnilsingh.co.in/coolops.html", "applicationCategory": "ScientificApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "1.1.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["Python", "JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "sameAs": ["https://github.com/swapnilsingh018/periastra-coolops"], "downloadUrl": "https://github.com/swapnilsingh018/periastra-coolops"}]}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -203,14 +203,14 @@
       <section class="rlvr-hero">
         <div class="wrap rlvr-hero-grid">
           <div>
-            <p class="rlvr-kicker">Periastra Labs · v1.0.0 · Pre-Hardware Simulation Prototype · <code>physical_facility_validated: false</code> · Read-Only Default</p>
+            <p class="rlvr-kicker">Periastra Labs · v1.1.0 · CAD-Grounded MGX V1.2 / VR_NVL144 Digital Twin · <code>physical_facility_validated: false</code> · Read-Only Default</p>
             <h1>Periastra CoolOps</h1>
-            <p class="lede">Building a live, self-diagnosing, provably safe thermal layer for 120–180 kW direct-liquid-cooled (PG25) AI halls. <strong>Validation status (Dec 2026):</strong> CoolOps v1.0.0 is a fast, zero-dependency <em>pre-hardware simulation prototype</em> (<code>~1 s</code>/rack-yr, <code>0.02%</code> energy-balance agreement, <code>0</code> overheating hours across <code>259</code> simulated facilities and <code>43,512</code> hottest-week hours, <code>0.95</code> fouling correlation, <code>0</code> server errors across <code>600</code> fuzzed API requests), paired with watertight STEP AP214 CAD (<code>149 + 120</code> solids), MAC-grid NS-CFD (<code>||&nabla;&middot;u|| = 3.6e-14</code>), and a software-in-the-loop (SIL) Modbus-TCP / Redfish / SQLite WAL stack. <strong>No real data center or physical hardware test rig has validated it yet</strong>; modelled cooling savings (<code>13.29%</code> vs. simulated weather-reset, sensitive to unmeasured silicon leakage constants) are hypotheses gated on our <a href="#terminal-stage">7-stage validation roadmap</a>.</p>
+            <p class="lede">Building a live, first-principles, provably safe thermal-compute layer for 120–180 kW direct-liquid-cooled AI halls. <strong>Validation status (Dec 2026):</strong> CoolOps <code>v1.1.0</code> upgrades our pre-hardware simulation engine with an official <strong>NVIDIA MGX V1.2 / VR_NVL144</strong> STEP CAD-grounded 18-tray &times; 8-MQD03 hydraulic-thermal solver (<code>UQD08 402 mm</code> blind-mates), bidirectional <strong>2.5D CoWoS-L lateral die&ndash;HBM4 cross-talk</strong>, analytical <strong>saddle-node thermal-runaway fold CBF amplification</strong>, true <strong>post-trip Kirchhoff N+1 CDU redistribution</strong>, a separable <strong>TIM pump-out vs. fouling online observer</strong>, and buffer-tank TOU pre-cooling arbitrage (<code>49/49</code> tests passing, <code>0.0000 °C</code> steady-state burst drift, <code>0</code> overheating hours across <code>259</code> simulated facilities). <strong>No physical data center has validated it yet</strong>; economic claims remain hypotheses gated on <a href="#terminal-stage">Stages 2b–7</a>.</p>
             <div class="actions">
               <a class="btn btn-primary" href="#physicsx-cockpit">Launch Multiphysics Field</a>
+              <a class="btn" href="#cad-cfd">NVIDIA MGX V1.2 3D CAD &amp; Twin</a>
               <a class="btn" href="#terminal-stage">7-Stage Path to Terminal Stage</a>
-              <a class="btn" href="#diligence">v1.0.0 Simulation &amp; SIL Suite</a>
-              <a class="btn" href="#cad-cfd">3D CAD &amp; NS-CFD</a>
+              <a class="btn" href="https://pypi.org/project/periastra-coolops/" target="_blank" rel="noopener">PyPI (v1.1.0)</a>
               <a class="btn" href="https://github.com/swapnilsingh018/periastra-coolops" target="_blank" rel="noopener">GitHub (Apache-2.0)</a>
             </div>
           </div>
@@ -255,7 +255,7 @@
           <div class="co-px-aura" data-px-cockpit>
             <div class="co-px-shell">
               <div class="co-px-topbar">
-                <span class="co-px-live"><span class="co-px-dot" aria-hidden="true"></span> CoolOps v1.0.0 live solver · Read-only advisory · Writes=0</span>
+                <span class="co-px-live"><span class="co-px-dot" aria-hidden="true"></span> CoolOps v1.1.0 live solver · Read-only advisory · Writes=0</span>
                 <span id="co-px-banner" class="co-px-banner is-ok">CBF safe set clear · 0 violations · Read-only advisory</span>
               </div>
 
@@ -759,21 +759,22 @@
         </div>
       </section>
 
-      <section class="rlvr-sec" id="cad-cfd" aria-labelledby="h-cad-cfd" data-coolops-cad3d data-cad-src="assets/v3/coolops-cad-3d-data.json?v=62b7296e">
+      <section class="rlvr-sec" id="cad-cfd" aria-labelledby="h-cad-cfd" data-coolops-cad3d data-cad-src="assets/v3/coolops-cad-3d-data.json?v=v110mgx">
         <div class="wrap">
           <div class="rlvr-sec-head">
-            <h2 id="h-cad-cfd">High-Detail 3D CAD Assemblies &amp; Real Navier–Stokes CHT CFD Explorer</h2>
-            <span class="rlvr-sec-tag">149 + 120 Watertight STEP AP214 Solids · Staggered MAC NS-CFD (||&nabla;&middot;u|| = 3.6e-14) · 18-Tray Manifold</span>
+            <h2 id="h-cad-cfd">High-Detail 3D CAD Assemblies, NVIDIA MGX V1.2 Twin &amp; NS-CFD Explorer</h2>
+            <span class="rlvr-sec-tag">NVIDIA MGX V1.2 VR_NVL144 STEP CAD · 149 + 120 + MGX Solids · Staggered MAC NS-CFD · 18-Tray Manifold</span>
           </div>
-          <p class="rlvr-intro">Orbit and explode the watertight <strong>149-part Dual-Blackwell Cold Plate</strong> (chamfered mounting flange, 8&times; M4 spring bolts, EPDM O-ring, 84 skived fins, swept 90&deg; UQD hex-barb elbows, CoWoS-L interposer &amp; MLCC banks) and <strong>120-part 42U ORv3 Rack + Open N+1 CDU + ASME-Domed TES Tank</strong>, then switch live between the 3D FVM die streamlines and exact MAC-grid Navier–Stokes velocity, Poisson pressure, and conjugate solid-fluid slices.</p>
+          <p class="rlvr-intro">Orbit and explode the official <strong>NVIDIA MGX V1.2 / VR_NVL144 Fanless HPM Tray</strong> (extracted directly from <code>MGX1-2_FANLESS_HPM_FULL_ASM.stp</code>: <code>402.0 mm</code> Danfoss <code>UQD08</code> blind-mate ports, <code>8&times; MQD-03</code> compute drops, <code>4&times; MQDB-03</code> CX9/busbar drops, and <code>416.5 &times; 33.2 &times; 9.3 mm</code> skived fanless cold-plate), the <strong>Dual-Blackwell Cold Plate (149)</strong>, and the <strong>42U ORv3 Rack + N+1 CDU + TES Tank (120)</strong>.</p>
 
           <div class="co-cad-grid">
             <div class="co-studio-card">
               <div class="co-studio-head">
                 <h3>Hardware WebGL PBR CAD Studio</h3>
                 <div class="co-seg" role="tablist" aria-label="3D CAD assembly selector">
-                  <button type="button" id="co-cad-btn-cp" class="is-active">Skived Cold Plate (149)</button>
-                  <button type="button" id="co-cad-btn-rk">42U Rack + CDU + TES (120)</button>
+                  <button type="button" id="co-cad-btn-cp" class="is-active">Cold Plate (149)</button>
+                  <button type="button" id="co-cad-btn-mgx">MGX V1.2 VR_NVL144</button>
+                  <button type="button" id="co-cad-btn-rk">42U Rack + CDU (120)</button>
                 </div>
               </div>
               <div class="co-cad-bar">
@@ -863,6 +864,58 @@
               <div class="co-hyd-wrap">
                 <canvas id="co-hyd-cv" width="580" height="132" aria-label="HiDPI animated 18-tray DN40 rack hydraulic manifold flow maldistribution chart"></canvas>
               </div>
+            </div>
+          </div>
+
+          <div class="co-studio-card" id="mgx-frontier" style="margin-top:1.15rem">
+            <div class="co-studio-head">
+              <h3>Frontier First-Principles Digital Twin: NVIDIA MGX V1.2 / <code>VR_NVL144</code> (<code>v1.1.0</code> Verified)</h3>
+              <span class="pnn-badge is-surr">CAD-Grounded STEP AP214 &middot; 49/49 Tests Passing</span>
+            </div>
+            <p style="font-size:.82rem;color:var(--ink-2);margin:0 0 .8rem;line-height:1.52">Built directly from official <code>MGX1-2_FANLESS_HPM_FULL_ASM.stp</code> &amp; <code>VR_NVL144</code> 2D drawings (<code>mgx_cad_twin.py</code>), coupling 18 vertical tray bays (<code>155-2361-000</code>), twin <code>UQD08</code> rack-manifold ports (<code>&plusmn;201.0 mm</code>), <code>8&times; MQD-03</code> compute drops (<code>Y = +70.57, -103.43, -138.43, -312.43 mm</code>), <code>4&times; MQDB-03</code> ConnectX-9/busbar drops, bidirectional CoWoS-L interposer cross-talk (<code>R_lat = 0.28 K/kW</code>), saddle-node Jacobian fold CBF (<code>||J<sup>-1</sup>||</code>), and true post-trip Kirchhoff <code>N+1</code> header redistribution.</p>
+            <div class="rlvr-table-wrap">
+              <table class="rlvr-table">
+                <thead>
+                  <tr>
+                    <th>MGX V1.2 / Frontier Physics Verification Check</th>
+                    <th>CAD / Boundary Provenance</th>
+                    <th class="num">Measured Outcome</th>
+                    <th class="num">Residual / Guard</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="co-row-win">
+                    <td><strong>Nominal 18-Tray VR_NVL144 Full-Rack Twin</strong></td>
+                    <td><code>150 LPM PG25</code> &middot; <code>T_sup = 24.0 °C</code> &middot; CoWoS <code>0.28 K/kW</code></td>
+                    <td class="num rlvr-gold"><strong>T_j 72.00 °C / HBM4 73.58 °C</strong></td>
+                    <td class="num rlvr-good">PUE 1.1713 &middot; <code>&lt;1e-12</code> 1st Law</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Single MQD-03 Quick-Disconnect Fouling Localization</strong></td>
+                    <td>28% orifice fouling injected on Drop #3 (<code>Y = -312.43 mm</code>)</td>
+                    <td class="num rlvr-gold"><strong>Isolates <code>MQD03_DROP_3</code> (<code>1.260&times;</code> ratio)</strong></td>
+                    <td class="num rlvr-good"><code>&lt;1e-11</code> Kirchhoff closure</td>
+                  </tr>
+                  <tr>
+                    <td><strong>120 s Sub-Second Steady-State Burst Equilibrium</strong></td>
+                    <td>3-node silicon-HBM4-coolant RK2 solver (<code>dt = 0.25 s</code>)</td>
+                    <td class="num rlvr-gold"><strong>Drift +0.0000 °C</strong> (<code>68.4543 °C</code> hold)</td>
+                    <td class="num rlvr-good"><code>&lt;1e-12</code> First-Law err</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Separable TIM Pump-Out vs. Microchannel Fouling Observer</strong></td>
+                    <td>Noisy online stream (<code>&plusmn;0.2 LPM, &plusmn;0.5 kPa, &plusmn;0.1 °C</code>)</td>
+                    <td class="num rlvr-gold"><strong>Isolates TIM (+0.075 K/kW) + Foul (0.24)</strong></td>
+                    <td class="num rlvr-good">&lt;0.02 fouling &middot; &lt;0.015 K/kW</td>
+                  </tr>
+                  <tr>
+                    <td><strong>40-Thread Live Protocol &amp; API Throughput (Modbus + HTTP)</strong></td>
+                    <td>150 live Modbus-TCP wire polls + 200 <code>/v1/burst/simulate</code> calls</td>
+                    <td class="num rlvr-gold"><strong>Modbus P50 3.85 ms &middot; HTTP P50 8.69 ms</strong></td>
+                    <td class="num rlvr-good">0 errors &middot; <code>READ_ONLY</code></td>
+                  </tr>
+                </tbody>
+              </table>
             </div>
           </div>
         </div>

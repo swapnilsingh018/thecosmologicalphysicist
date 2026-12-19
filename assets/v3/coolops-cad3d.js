@@ -11,6 +11,7 @@
 
   const btnCP = host.querySelector("#co-cad-btn-cp");
   const btnRK = host.querySelector("#co-cad-btn-rk");
+  const btnMGX = host.querySelector("#co-cad-btn-mgx");
   const btnXray = host.querySelector("#co-cad-btn-xray");
   const btnSpin = host.querySelector("#co-cad-btn-spin");
   const btnIso = host.querySelector("#co-cad-btn-iso");
@@ -116,7 +117,7 @@
   // ---------- Hardware WebGL PBR Studio Engine ----------
   let gl = null;
   let progSolid = null, progFloor = null;
-  let glMeshes = { coldplate: null, rack: null };
+  let glMeshes = { coldplate: null, rack: null, mgx: null };
   let floorBuf = null;
 
   const VS_SOLID = `
@@ -308,13 +309,13 @@
     gl.depthFunc(gl.LEQUAL);
 
     const mesh = glMeshes[activeModel];
-    const dist = (activeModel === "coldplate" ? 1.52 : 1.78) / zoom;
+    const dist = (activeModel === "coldplate" ? 1.52 : activeModel === "mgx" ? 1.58 : 1.78) / zoom;
     const eye = [
       dist * Math.cos(pitch) * Math.cos(yaw),
       dist * Math.cos(pitch) * Math.sin(yaw),
       dist * Math.sin(pitch) + 0.04,
     ];
-    const target = [0, 0, activeModel === "coldplate" ? 0.02 * explode : 0.0];
+    const target = [0, 0, activeModel === "rack" ? 0.0 : 0.02 * explode];
     const proj = mat4Perspective(34 * Math.PI / 180, W / Math.max(H, 1), 0.05, 25.0);
     const view = mat4LookAt(eye, target, [0, 0, 1]);
     const mvp = mat4Mul(proj, view);
@@ -324,7 +325,7 @@
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
     gl.depthMask(false);
     gl.useProgram(progFloor);
-    const floorZ = mesh.z_floor - 0.025 - (activeModel === "coldplate" ? 0.12 * explode : 0.0);
+    const floorZ = mesh.z_floor - 0.025 - (activeModel !== "rack" ? 0.12 * explode : 0.0);
     const floorShift = new Float32Array([
       1, 0, 0, 0,  0, 1, 0, 0,  0, 0, 1, 0,  0, 0, floorZ, 1,
     ]);
@@ -348,12 +349,12 @@
     const uRgh = gl.getUniformLocation(progSolid, "uRoughness");
     const uAlp = gl.getUniformLocation(progSolid, "uAlpha");
 
-    const zScale = activeModel === "coldplate" ? 0.44 : 0.14;
+    const zScale = activeModel === "rack" ? 0.14 : 0.44;
     const transparentBatches = [];
 
     gl.disable(gl.BLEND);
     for (const b of mesh.batches) {
-      if (activeModel === "coldplate" && xrayLid && b.lid) {
+      if (activeModel !== "rack" && xrayLid && b.lid) {
         transparentBatches.push(b);
         continue;
       }
@@ -398,9 +399,13 @@
     }
 
     if (cadHud) {
-      cadHud.textContent = activeModel === "coldplate"
-        ? `WebGL PBR · GB200 Cold Plate (149 solids, 84 channels) · ${xrayLid ? "X-Ray Lid" : "Solid Lid"} · Explode ${Math.round(explode * 100)}%`
-        : `WebGL PBR · 42U ORv3 Rack + Open N+1 CDU + Domed TES (120 solids) · Explode ${Math.round(explode * 100)}%`;
+      if (activeModel === "coldplate") {
+        cadHud.textContent = `WebGL PBR · GB200 Cold Plate (149 solids, 84 channels) · ${xrayLid ? "X-Ray Lid" : "Solid Lid"} · Explode ${Math.round(explode * 100)}%`;
+      } else if (activeModel === "mgx") {
+        cadHud.textContent = `WebGL PBR · NVIDIA MGX V1.2 VR_NVL144 Fanless HPM Tray (UQD08 402 mm · 8x MQD03 · CoWoS-L) · ${xrayLid ? "X-Ray Lid" : "Solid Lid"} · Explode ${Math.round(explode * 100)}%`;
+      } else {
+        cadHud.textContent = `WebGL PBR · 42U ORv3 Rack + Open N+1 CDU + Domed TES (120 solids) · Explode ${Math.round(explode * 100)}%`;
+      }
     }
   }
 
@@ -791,20 +796,23 @@
     }, { passive: false });
   }
 
-  if (btnCP) btnCP.addEventListener("click", () => {
-    activeModel = "coldplate";
-    tPitch = 0.50; tZoom = 1.18;
-    btnCP.classList.add("is-active");
-    if (btnRK) btnRK.classList.remove("is-active");
-    if (btnXray) btnXray.style.display = "";
-  });
-  if (btnRK) btnRK.addEventListener("click", () => {
-    activeModel = "rack";
-    tYaw = -2.18; tPitch = 0.28; tZoom = 0.78;
-    btnRK.classList.add("is-active");
-    if (btnCP) btnCP.classList.remove("is-active");
-    if (btnXray) btnXray.style.display = "none";
-  });
+  function selectCadModel(mode) {
+    activeModel = mode;
+    if (mode === "rack") {
+      tYaw = -2.18; tPitch = 0.28; tZoom = 0.78;
+    } else if (mode === "mgx") {
+      tYaw = -0.68; tPitch = 0.54; tZoom = 1.22;
+    } else {
+      tYaw = -0.62; tPitch = 0.50; tZoom = 1.18;
+    }
+    if (btnCP) btnCP.classList.toggle("is-active", mode === "coldplate");
+    if (btnRK) btnRK.classList.toggle("is-active", mode === "rack");
+    if (btnMGX) btnMGX.classList.toggle("is-active", mode === "mgx");
+    if (btnXray) btnXray.style.display = mode === "rack" ? "none" : "";
+  }
+  if (btnCP) btnCP.addEventListener("click", () => selectCadModel("coldplate"));
+  if (btnRK) btnRK.addEventListener("click", () => selectCadModel("rack"));
+  if (btnMGX) btnMGX.addEventListener("click", () => selectCadModel("mgx"));
   if (btnXray) btnXray.addEventListener("click", () => {
     xrayLid = !xrayLid;
     btnXray.classList.toggle("is-active", xrayLid);
@@ -846,6 +854,7 @@
       if (initWebGL()) {
         glMeshes.coldplate = uploadAssembly(DATA.cad.coldplate_gl);
         glMeshes.rack = uploadAssembly(DATA.cad.rack_gl);
+        if (DATA.cad.mgx_gl) glMeshes.mgx = uploadAssembly(DATA.cad.mgx_gl);
       }
       if (!rafId) rafId = window.requestAnimationFrame(tick);
     })
