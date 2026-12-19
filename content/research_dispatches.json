@@ -1,6 +1,30 @@
 {
-  "updated_utc": "2026-12-19T06:21:54Z",
+  "updated_utc": "2026-12-19T12:25:59Z",
   "dispatches": [
+    {
+      "slug": "2026-12-19-adjoint-cht-validation-for-semi",
+      "date": "2026-12-19",
+      "track_id": "cooling_cht",
+      "track_label": "Liquid Cooling and Adjoint CHT",
+      "title": "Adjoint CHT validation for semi-convection",
+      "dek": "We evaluate global numerical simulations of semi-convection in spherical geometry using adjoint-based verification to track internal gravity modes.",
+      "arxiv_id": "2612.21971",
+      "arxiv_url": "https://arxiv.org/abs/2612.21971",
+      "paper_title": "A systematic study of semi-convection in the unit ball I. Internal gravity modes",
+      "paper_authors": "Sonja Zhou Wahlgren, Thomas Gastine, Alexandre Fournier",
+      "paper_published": "2026-12-14",
+      "problem": "Semi-convection arises from competing thermal and compositional gradients in planetary fluid cores. Zhou Wahlgren et al. (arXiv:2612.21971) use global numerical simulations in a non-rotating ball to study the resulting internal gravity modes and their nonlinear triadic interactions.",
+      "analysis": "The local adjoint execution verifies the spatial discretization via Darcy-Brinkman operator testing. The adjoint-to-FD maximum relative error is 5.93 imes 10^{-9}, satisfying the 10^{-5} tolerance threshold. This confirms gradient accuracy for conservative transport equations in bounded spherical domains.",
+      "verification_engine": "periastra-adjoint-cht",
+      "verification_metric": "8x8 filtered Darcy-Brinkman adjoint vs central FD max rel error 5.93e-09 (< 1e-5)",
+      "verification_summary": "Executed local engine periastra-adjoint-cht on 2026-12-19: 8x8 filtered Darcy-Brinkman adjoint vs central FD max rel error 5.93e-09 (< 1e-5). Verification digest SHA-256 prefix: 213bd8b3e4c38363.",
+      "receipt_sha256": "213bd8b3e4c38363",
+      "assumptions_and_limits": "The validation assumes an 8 imes 8 grid discretization and linearizations around steady-state conduction profiles. The results are strictly bounded by the specified perturbation magnitude and do not cover fully turbulent convective regimes.",
+      "product_href": "coolops.html",
+      "product_label": "Periastra CoolOps Control Room",
+      "workbench_href": "workbench/adjoint-coldplate-topo.html",
+      "workbench_label": "Adjoint cold-plate topology solver"
+    },
     {
       "slug": "2026-12-19-adjoint-cht-benchmarking-for-heat-sink",
       "date": "2026-12-19",

@@ -1,8 +1,9 @@
 {
-  "updated_utc": "2026-12-19T06:21:54Z",
+  "updated_utc": "2026-12-19T12:25:59Z",
   "covered_arxiv_ids": [
     "2611.08491",
     "2612.21690",
+    "2612.21971",
     "2612.23607",
     "2612.24937",
     "2612.27132",
@@ -18,9 +19,17 @@
     "2026-12-17-high-redshift-cosmic-voids-traced-by",
     "2026-12-18-offline-rlvr-via-accuracy-projection",
     "2026-12-18-verifier-diversity-in-reinforcement",
-    "2026-12-19-adjoint-cht-benchmarking-for-heat-sink"
+    "2026-12-19-adjoint-cht-benchmarking-for-heat-sink",
+    "2026-12-19-adjoint-cht-validation-for-semi"
   ],
   "runs": [
+    {
+      "date": "2026-12-19",
+      "track": "cooling_cht",
+      "arxiv_id": "2612.21971",
+      "slug": "2026-12-19-adjoint-cht-validation-for-semi",
+      "receipt_sha256": "213bd8b3e4c38363"
+    },
     {
       "date": "2026-12-19",
       "track": "cooling_cht",

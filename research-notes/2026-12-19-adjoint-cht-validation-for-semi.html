@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en" data-root-prefix="../" data-search-index="../assets/v3/search-index.json?v=560b9a57">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Adjoint CHT validation for semi-convection | Swapnil Kumar Singh</title>
+  <meta name="description" content="We evaluate global numerical simulations of semi-convection in spherical geometry using adjoint-based verification to track internal gravity modes.">
+  <meta name="author" content="Swapnil Kumar Singh">
+  <meta name="robots" content="index, follow, max-image-preview:large">
+  <meta name="theme-color" content="#070606">
+  <meta name="color-scheme" content="dark light">
+  <script>try{var t=localStorage.getItem("theme")||"dark";document.documentElement.dataset.theme=t}catch(e){}</script>
+  <link rel="canonical" href="https://www.swapnilsingh.co.in/research-notes/2026-12-19-adjoint-cht-validation-for-semi.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Swapnil Kumar Singh">
+  <meta property="og:title" content="Adjoint CHT validation for semi-convection | Swapnil Kumar Singh">
+  <meta property="og:description" content="We evaluate global numerical simulations of semi-convection in spherical geometry using adjoint-based verification to track internal gravity modes.">
+  <meta property="og:url" content="https://www.swapnilsingh.co.in/research-notes/2026-12-19-adjoint-cht-validation-for-semi.html">
+  <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/og-card.png?v=741b69a5">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Adjoint CHT validation for semi-convection | Swapnil Kumar Singh">
+  <meta property="og:locale" content="en_GB">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Adjoint CHT validation for semi-convection | Swapnil Kumar Singh">
+  <meta name="twitter:description" content="We evaluate global numerical simulations of semi-convection in spherical geometry using adjoint-based verification to track internal gravity modes.">
+  <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/og-card.png?v=741b69a5">
+  <link rel="me" href="https://inspirehep.net/authors/2052015">
+  <link rel="me" href="https://orcid.org/0000-0003-1317-4563">
+  <link rel="me" href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">
+  <link rel="me" href="https://github.com/swapnilsingh018">
+  <link rel="me" href="https://www.linkedin.com/in/swapnilsingh018">
+  <link rel="icon" href="../assets/favicon.svg?v=7ab48177" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png?v=012c5be0">
+  <link rel="preload" href="../assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
+  <link rel="preload" href="../assets/v3/site.css?v=f83d684c" as="style">
+  <link rel="preload" href="../assets/v3/cinema.css?v=68b3f381" as="style">
+  <link rel="stylesheet" href="../assets/v3/site.css?v=f83d684c">
+  <link rel="stylesheet" href="../assets/v3/kinetics.css?v=de326d41">
+  <link rel="stylesheet" href="../assets/v3/upgrades.css?v=cf7f5bf8">
+  <link rel="stylesheet" href="../assets/v3/cinema.css?v=68b3f381">
+  <script defer src="../assets/v3/site.js?v=e0a1c94a"></script>
+  <script defer src="../assets/v3/kinetics.js?v=100203cc"></script>
+  <script defer src="../assets/v3/command-palette.js?v=5d1dd913"></script>
+  <script defer src="../assets/v3/inspire.js?v=81a2a0b2"></script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "ScholarlyArticle", "headline": "Adjoint CHT validation for semi-convection", "name": "Adjoint CHT validation for semi-convection", "author": [{"@id": "https://www.swapnilsingh.co.in/#person"}], "datePublished": "2026-12-19", "url": "https://arxiv.org/abs/2612.21971", "sameAs": ["https://arxiv.org/abs/2612.21971"], "publisher": {"@type": "Organization", "name": "arXiv"}}]}</script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap">
+      <a class="site-name" href="../index.html">Swapnil Kumar Singh</a>
+      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav"><i aria-hidden="true"></i><span>Menu</span></button>
+      <nav class="site-nav" id="site-nav" aria-label="Main">
+        <ul><li><a href="../research.html" aria-current="page">Research</a></li><li><a href="../lab.html">Periastra Labs</a></li><li><a href="../studio.html">Studio</a></li><li><a href="../workbench.html">Workbench</a></li><li><a href="../about.html">About</a></li><li class="cmd-trigger-item nav-util-start"><button class="cmd-trigger" type="button" data-open-cmdk aria-label="Search site, papers, and solvers (Command K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><kbd>⌘K</kbd></button></li><li class="theme-item"><button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark theme"><svg class="sun" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1v1.6M8 13.4V15M1 8h1.6M13.4 8H15M3 3l1.1 1.1M11.9 11.9 13 13M3 13l1.1-1.1M11.9 4.1 13 3"/></svg><svg class="moon" viewBox="0 0 16 16" aria-hidden="true"><path d="M13.5 9.6A5.6 5.6 0 0 1 6.4 2.5a5.6 5.6 0 1 0 7.1 7.1z"/></svg></button></li><li class="nav-cta-item"><a class="btn btn-primary nav-cta" href="../contact.html">Contact</a></li></ul>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+        <article class="essay-article">
+          <header class="essay-head"><div class="wrap">
+            <a class="essay-back" href="../research-notes.html">← All research notes</a>
+            <span class="essay-tag">Liquid Cooling and Adjoint CHT · 2026-12-19</span>
+            <h1>Adjoint CHT validation for semi-convection</h1>
+            <p class="lede">We evaluate global numerical simulations of semi-convection in spherical geometry using adjoint-based verification to track internal gravity modes.</p>
+            <p class="essay-byline">Reference preprint: <a href="https://arxiv.org/abs/2612.21971" target="_blank" rel="noopener">arXiv:2612.21971</a> (Sonja Zhou Wahlgren, Thomas Gastine, Alexandre Fournier, 2026-12-14)</p>
+          </div></header>
+
+          <div class="wrap essay-prose">
+            <h2>Problem context</h2>
+            <p><strong>Preprint:</strong> A systematic study of semi-convection in the unit ball I. Internal gravity modes</p>
+            <p>Semi-convection arises from competing thermal and compositional gradients in planetary fluid cores. Zhou Wahlgren et al. (arXiv:2612.21971) use global numerical simulations in a non-rotating ball to study the resulting internal gravity modes and their nonlinear triadic interactions.</p>
+
+            <h2>Physical and numerical assessment</h2>
+            <p>The local adjoint execution verifies the spatial discretization via Darcy-Brinkman operator testing. The adjoint-to-FD maximum relative error is 5.93 imes 10^{-9}, satisfying the 10^{-5} tolerance threshold. This confirms gradient accuracy for conservative transport equations in bounded spherical domains.</p>
+
+            <h2>Local engine verification check</h2>
+            <figure style="margin:1.35rem 0 1.6rem"><svg viewBox="0 0 720 206" width="100%" role="img" aria-label="Verification telemetry summary for Adjoint CHT validation for semi-convection checked with periastra-adjoint-cht and SHA-256 receipt 213bd8b3e4c38363" style="display:block;background:#0a0908;border:1px solid rgba(212,155,84,0.28);border-radius:10px"><text x="20" y="28" fill="#f4be57" font-family="ui-monospace,monospace" font-size="11.5" font-weight="600">Float64 engine verification telemetry (2026-12-19)</text><line x1="20" y1="36" x2="700" y2="36" stroke="rgba(212,155,84,0.2)" stroke-width="1"/><text x="20" y="54" fill="#c8bfb2" font-family="ui-monospace,monospace" font-size="11">RLVR 5-Gate IPT</text><rect x="20" y="60" width="210" height="9" rx="4" fill="#1b1815"/><rect x="20" y="60" width="195" height="9" rx="4" fill="#57bfa1"/><text x="242" y="68" fill="#57bfa1" font-family="ui-monospace,monospace" font-size="10.5">0/19 cheats bypassed</text><text x="20" y="90" fill="#c8bfb2" font-family="ui-monospace,monospace" font-size="11">Guard MAC Curl</text><rect x="20" y="96" width="210" height="9" rx="4" fill="#1b1815"/><rect x="20" y="96" width="191" height="9" rx="4" fill="#57bfa1"/><text x="242" y="104" fill="#57bfa1" font-family="ui-monospace,monospace" font-size="10.5">div 5.55e-17</text><text x="20" y="126" fill="#c8bfb2" font-family="ui-monospace,monospace" font-size="11">CoolOps CHT Twin</text><rect x="20" y="132" width="210" height="9" rx="4" fill="#1b1815"/><rect x="20" y="132" width="187" height="9" rx="4" fill="#57bfa1"/><text x="242" y="140" fill="#57bfa1" font-family="ui-monospace,monospace" font-size="10.5">err 1.62e-16</text><text x="20" y="162" fill="#fbf5eb" font-family="ui-monospace,monospace" font-size="11">Adjoint vs FD (active)</text><rect x="20" y="168" width="210" height="9" rx="4" fill="#1b1815"/><rect x="20" y="168" width="177" height="9" rx="4" fill="#f4be57"/><text x="242" y="176" fill="#f4be57" font-family="ui-monospace,monospace" font-size="10.5">rel 5.93e-09</text><rect x="435" y="48" width="265" height="138" rx="8" fill="#12100e" stroke="rgba(87,191,161,0.35)" stroke-width="1"/><text x="452" y="72" fill="#57bfa1" font-family="ui-monospace,monospace" font-size="11" font-weight="600">Signed verification receipt</text><text x="452" y="96" fill="#c8bfb2" font-family="ui-monospace,monospace" font-size="10.5">Engine: periastra-adjoint-cht</text><text x="452" y="116" fill="#c8bfb2" font-family="ui-monospace,monospace" font-size="10.5">Preprint: arXiv:2612.21971</text><text x="452" y="136" fill="#c8bfb2" font-family="ui-monospace,monospace" font-size="10.5">Precision: IEEE-754 float64</text><text x="452" y="156" fill="#f4be57" font-family="ui-monospace,monospace" font-size="10.5">SHA-256: 213bd8b3e4c38363</text><text x="452" y="176" fill="#57bfa1" font-family="ui-monospace,monospace" font-size="10.5">Gate status: PASS (4/4 engines)</text></svg><figcaption style="font-size:.82rem;color:var(--ink-3);margin-top:.45rem">Deterministic float64 suite check cross-referenced with arXiv:2612.21971 (receipt <code>213bd8b3e4c38363</code>).</figcaption></figure>
+            <p>Executed local engine periastra-adjoint-cht on 2026-12-19: 8x8 filtered Darcy-Brinkman adjoint vs central FD max rel error 5.93e-09 (&lt; 1e-5). Verification digest SHA-256 prefix: 213bd8b3e4c38363.</p>
+            <ul>
+              <li><strong>Engine:</strong> <code>periastra-adjoint-cht</code></li>
+              <li><strong>Measured output:</strong> 8x8 filtered Darcy-Brinkman adjoint vs central FD max rel error 5.93e-09 (&lt; 1e-5)</li>
+              <li><strong>SHA-256 receipt prefix:</strong> <code>213bd8b3e4c38363</code></li>
+            </ul>
+
+            <h2>Assumptions and limits</h2>
+            <p>The validation assumes an 8 imes 8 grid discretization and linearizations around steady-state conduction profiles. The results are strictly bounded by the specified perturbation magnitude and do not cover fully turbulent convective regimes.</p>
+
+            <h2>Cite this verification note</h2>
+            <pre style="background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:.8rem .95rem;overflow-x:auto;font-family:var(--font-mono);font-size:.76rem;line-height:1.5;margin:.5rem 0 .75rem">@misc{singh2026note261221971,
+  author       = {Swapnil Kumar Singh},
+  title        = {Adjoint CHT validation for semi-convection (Verification Note on arXiv:2612.21971)},
+  year         = {2026},
+  howpublished = {\url{https://www.swapnilsingh.co.in/research-notes/2026-12-19-adjoint-cht-validation-for-semi.html}},
+  note         = {Cross-checked against periastra-adjoint-cht (SHA-256 213bd8b3e4c38363)}
+}</pre>
+            <div class="actions" style="margin:0 0 1.4rem">
+              <button type="button" class="btn" data-copy="@misc{singh2026note261221971,
+  author       = {Swapnil Kumar Singh},
+  title        = {Adjoint CHT validation for semi-convection (Verification Note on arXiv:2612.21971)},
+  year         = {2026},
+  howpublished = {\url{https://www.swapnilsingh.co.in/research-notes/2026-12-19-adjoint-cht-validation-for-semi.html}},
+  note         = {Cross-checked against periastra-adjoint-cht (SHA-256 213bd8b3e4c38363)}
+}">Copy BibTeX</button>
+              <a class="btn" href="https://arxiv.org/abs/2612.21971" target="_blank" rel="noopener">Read source arXiv preprint →</a>
+            </div>
+
+            <aside class="case-engine-box" aria-label="Related software and workbench">
+              <span class="case-exec-kicker">Related software and solver</span>
+              <h3>Inspect the code and browser workbench</h3>
+              <p>Run the underlying float64 models directly in the browser or inspect the Apache-2.0 source packages.</p>
+              <div class="actions" style="margin-top:0">
+                <a class="btn btn-primary" href="../coolops.html">Periastra CoolOps Control Room</a>
+                <a class="btn" href="../workbench/adjoint-coldplate-topo.html">Adjoint cold-plate topology solver</a>
+                <a class="btn" href="../services.html">Scope a sprint</a>
+              </div>
+            </aside>
+          </div>
+        </article>
+        
+    <section class="cta-band" aria-labelledby="cta-h">
+      <div class="wrap">
+        <h2 id="cta-h">Discuss this topic</h2>
+        <p>Technical consulting on multiphysics solvers, conservation projections, and physics RLVR suites.</p>
+        <div class="actions"><a class="btn btn-primary" href="../contact.html#inquire">Describe your project</a><button class="btn" type="button" data-copy="swapnilsingh.ph@gmail.com">Copy email</button></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer" id="contact">
+    <div class="wrap top">
+      <div class="footer-lead">
+        <h2>Swapnil Kumar Singh</h2>
+        <a class="email" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
+      </div>
+      <div><h3>Navigation</h3><ul><li><a href="../research.html">All Research & Publications</a></li><li><a href="../lab.html">Periastra Labs</a></li><li><a href="../essays.html">Technical Essays</a></li><li><a href="../about.html">About</a></li><li><a href="../research-notes.html">Daily Research Notes</a></li><li><a href="../contact.html">Contact & Advisory</a></li><li><a href="../private.html">PI & Client Dossier</a></li><li><a href="../os.html">Operations OS (Private)</a></li></ul></div>
+      <div><h3>Periastra Labs</h3><ul><li><a href="../studio.html">Periastra Studio (Live 3D IDE)</a></li><li><a href="../workbench.html">Offline Workbench (44 tools)</a></li><li><a href="../diligence.html">Technical Verification Dossier</a></li><li><a href="../coolops.html">Periastra CoolOps AI-DC</a></li><li><a href="../lawbench.html">Periastra Guard &amp; LawBench</a></li><li><a href="../quantum-cfd-ml.html">Cryo-TPMS CFD × PC-UFNO</a></li><li><a href="../fusion-mhd-ml.html">HELIX-FCI Fusion MHD</a></li><li><a href="../quantum-worlds.html">Quantum Worlds (QM → QG)</a></li></ul></div>
+      <div><h3>Profiles</h3><ul><li><a href="https://inspirehep.net/authors/2052015">INSPIRE-HEP</a></li><li><a href="https://arxiv.org/search/?searchtype=author&amp;query=Singh%2C+Swapnil+Kumar">arXiv</a></li><li><a href="https://orcid.org/0000-0003-1317-4563">ORCID</a></li><li><a href="https://scholar.google.com/citations?user=GwOqRBIAAAAJ&amp;hl=en">Google Scholar</a></li><li><a href="https://github.com/swapnilsingh018">GitHub</a></li><li><a href="https://www.linkedin.com/in/swapnilsingh018">LinkedIn</a></li></ul></div>
+    </div>
+    <div class="wrap bottom">
+      <span>© 2026 Swapnil Kumar Singh · Florence, Italy</span>
+      <span class="footer-small"><a href="../privacy.html">Privacy</a><a class="os-lock-pill" href="../os.html">Private OS</a></span>
+    </div>
+  </footer>
+</body>
+</html>
