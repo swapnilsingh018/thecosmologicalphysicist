@@ -9,6 +9,7 @@ dist/
 .cloudflare/
 .wrangler/
 web/public/assets/
+web/public/research/
 web/src/generated/
 .openai/
 

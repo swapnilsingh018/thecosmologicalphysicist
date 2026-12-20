@@ -75,6 +75,18 @@ function rewriteHtmlAttributes(html, pageRelDir) {
   return out;
 }
 
+function decodeHtmlEntities(str) {
+  return String(str || '')
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'")
+    .replace(/&mdash;/g, '—')
+    .replace(/&ndash;/g, '–')
+    .replace(/&nbsp;/g, ' ');
+}
+
 const htmlFiles = walkHtml(repoRoot).sort();
 const pages = {};
 const redirects = {};
@@ -105,16 +117,20 @@ for (const file of htmlFiles) {
   const slug = route === '/' ? '' : route.slice(1);
 
   const headMatch = raw.match(/<head[^>]*>([\s\S]*?)<\/head>/i);
+  const bodyOpenMatch = raw.match(/<body([^>]*)>/i);
+  const bodyClassMatch = bodyOpenMatch ? bodyOpenMatch[1].match(/\bclass=["']([^"']*)["']/i) : null;
+  const bodyClass = bodyClassMatch ? bodyClassMatch[1].trim() : '';
+  const bodyMatch = raw.match(/<body\b[^>]*>([\s\S]*?)<\/body>/i);
   const mainMatch = raw.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i);
   const footerMatch = raw.match(/<footer\b[^>]*>([\s\S]*?)<\/footer>/i);
   const titleMatch = raw.match(/<title[^>]*>([\s\S]*?)<\/title>/i);
+  const usesSiteHeader = /<nav\b[^>]*id=["']site-nav["']/i.test(raw);
   const headerTransparent = /<header\b[^>]*data-transparent/i.test(raw);
   const searchIdxMatch = raw.match(/data-search-index="([^"]+)"/i);
 
-  if (!mainMatch) continue;
+  if (!mainMatch && !bodyMatch) continue;
 
   // Preserve exact <head> metadata, stylesheets, page-specific <style>, JSON-LD, and simulation <script defer>
-  // (excluding charset, viewport, title, inline theme script, and site.js header handler duplicated cleanly by SiteShell)
   let headInner = headMatch ? headMatch[1] : '';
   headInner = headInner
     .replace(/<meta\s+charset=[^>]*>/gi, '')
@@ -122,28 +138,31 @@ for (const file of htmlFiles) {
     .replace(/<title[^>]*>[\s\S]*?<\/title>/gi, '')
     .replace(/<script>\s*try\{var t=localStorage\.getItem\("theme"\)[\s\S]*?<\/script>/gi, '');
 
-  // Rewrite relative asset/page URLs inside head, main, and footer
+  // Rewrite relative asset/page URLs inside head, main, body, and footer
   headInner = rewriteHtmlAttributes(headInner, relDir);
-  // Rewrite canonical to match clean modern URL
   const canonicalTarget = route === '/' ? 'https://www.swapnilsingh.co.in/' : `https://www.swapnilsingh.co.in${route}`;
   headInner = headInner.replace(
     /<link\s+rel="canonical"\s+href="[^"]*">/gi,
     `<link rel="canonical" href="${canonicalTarget}">`
   );
 
-  const mainHtml = rewriteHtmlAttributes(mainMatch[1], relDir);
-  const footerHtml = footerMatch ? rewriteHtmlAttributes(footerMatch[1], relDir) : '';
+  const mainHtml = mainMatch ? rewriteHtmlAttributes(mainMatch[1], relDir) : '';
+  const rawBodyHtml = !usesSiteHeader && bodyMatch ? rewriteHtmlAttributes(bodyMatch[1], relDir) : '';
+  const footerHtml = usesSiteHeader && footerMatch ? rewriteHtmlAttributes(footerMatch[1], relDir) : '';
   const searchIndex = searchIdxMatch ? resolveInternalUrl(searchIdxMatch[1], relDir) : '/assets/v3/search-index.json';
 
   pages[route] = {
     route,
     slug,
     legacyRel: rel,
-    title: titleMatch ? titleMatch[1].trim() : 'Swapnil Kumar Singh',
+    title: titleMatch ? decodeHtmlEntities(titleMatch[1].trim()) : 'Swapnil Kumar Singh',
+    bodyClass,
+    usesSiteHeader,
     headerTransparent,
     searchIndex,
     headInner: headInner.trim(),
     mainHtml: mainHtml.trim(),
+    rawBodyHtml: rawBodyHtml.trim(),
     footerHtml: footerHtml.trim(),
   };
 

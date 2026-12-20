@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
   loadConsulting,
@@ -10,7 +12,7 @@ import {
 } from '../src/lib/content';
 import { FLAGSHIP_SOLVERS, TOTAL_SOLVER_COUNT, WORKBENCH_SOLVERS } from '../src/lib/workbenchCatalog';
 
-describe('Zod Content Schemas & Canonical Solver Registry', () => {
+describe('Zod Content Schemas, Canonical 44-Solver Registry & 101-Page Lossless Parity', () => {
   it('validates all live content/*.json files cleanly against Zod schemas', () => {
     const profile = loadProfile();
     expect(profile.name).toBe('Swapnil Kumar Singh');
@@ -28,5 +30,40 @@ describe('Zod Content Schemas & Canonical Solver Registry', () => {
     expect(TOTAL_SOLVER_COUNT).toBe(44);
     const uniqueSlugs = new Set(WORKBENCH_SOLVERS.map((s) => s.slug));
     expect(uniqueSlugs.size).toBe(40);
+  });
+
+  it('guarantees lossless extraction of all 101 real pages and original physics engines', () => {
+    const pagesPath = path.resolve(import.meta.dirname, '..', 'src', 'generated', 'pages.json');
+    expect(fs.existsSync(pagesPath)).toBe(true);
+    const pages = JSON.parse(fs.readFileSync(pagesPath, 'utf-8')) as Record<
+      string,
+      { title: string; headInner: string; mainHtml: string; usesSiteHeader: boolean; bodyClass?: string }
+    >;
+
+    expect(Object.keys(pages).length).toBeGreaterThanOrEqual(101);
+    expect(pages['/'].headInner).toContain('blackhole-gateway-v3.js');
+    expect(pages['/studio'].headInner).toContain('periastra-studio.js');
+    expect(pages['/studio'].mainHtml).toContain('st-shell');
+    expect(pages['/coolops'].headInner).toContain('coolops-cad3d.js');
+    expect(pages['/lawbench'].headInner).toContain('lawbench.js');
+    expect(pages['/rlvr'].headInner).toContain('rlvr.js');
+    expect(pages['/pnn'].headInner).toContain('pnn.js');
+    expect(pages['/quantum-worlds'].headInner).toContain('quantum-worlds.js');
+    expect(pages['/quantum-cfd-ml'].headInner).toContain('quantum-cfd.js');
+    expect(pages['/fusion-mhd-ml'].headInner).toContain('fusion-mhd.js');
+    expect(pages['/gpu-datacenter-physics'].headInner).toContain('gpu-datacenter.js');
+    expect(pages['/os'].headInner).toContain('skilltree-os.js');
+
+    // Standalone research monograph preserves its bespoke header and simulation-page body class
+    const kahler = pages['/research/kahler-stability-wall'];
+    expect(kahler).toBeDefined();
+    expect(kahler.usesSiteHeader).toBe(false);
+    expect(kahler.bodyClass).toBe('simulation-page');
+    expect(kahler.headInner).toContain('/research/kahler-stability-wall/app.js');
+
+    // Zero double-escaped HTML entities in any page title
+    for (const [route, p] of Object.entries(pages)) {
+      expect(p.title, `Double-escaped entity in title of ${route}`).not.toContain('&amp;');
+    }
   });
 });

@@ -10,7 +10,7 @@
     "build": "npm run sync:all && astro build",
     "preview": "astro preview",
     "check": "npm run sync:all && astro check && tsc --noEmit",
-    "test": "vitest run",
+    "test": "npm run sync:all && vitest run",
     "test:watch": "vitest",
     "cf:deploy": "npm run build && npx --yes cf deploy"
   },
