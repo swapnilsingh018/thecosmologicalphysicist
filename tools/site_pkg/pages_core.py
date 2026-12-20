@@ -1671,7 +1671,7 @@ def build_private():
         <label for="pw">Access code</label>
         <div class="private-row"><input id="pw" type="password" required minlength="10" autocomplete="current-password"><button class="btn btn-primary" type="submit">Open dossier</button></div>
         <p class="private-status" data-private-status aria-live="polite"></p>
-      <p class="private-request">Need an access key? <a href="contact.html?area=Technical%20review&amp;timeline=Within%202%20weeks&amp;summary=Requesting%20an%20access%20passphrase%20for%20the%20encrypted%20PI%20%26%20Client%20Dossier.%0A%0AOrganisation%20%2F%20purpose%3A%20#inquire">Request access key →</a> or open the <a href="os.html">Operations OS map →</a></p>
+      <p class="private-request">Need an access key? <a href="contact.html?area=Technical%20review&amp;timeline=Within%202%20weeks&amp;summary=Requesting%20an%20access%20passphrase%20for%20the%20encrypted%20PI%20%26%20Client%20Dossier.%0A%0AOrganisation%20%2F%20purpose%3A%20#inquire">Request access key →</a> · <a href="coolops-vault.html">Open CoolOps Executive Vault →</a> · <a href="os.html">Operations OS →</a></p>
       </form>
       <div class="dossier-preview" aria-label="What is inside the encrypted dossier">
         <article class="dossier-card"><h3>Solver Workflows</h3><p>Interactive flow graphs, convergence gates, and C++/OpenFOAM/PyTorch recipes.</p></article>
