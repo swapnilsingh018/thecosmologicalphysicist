@@ -8,7 +8,7 @@ def build_coolops_vault():
     <section class="page-head private-head cv-shell" data-cv-gate>
       <div class="wrap">
         <div class="cv-gate">
-          <div class="cv-sec-badge">ZERO-KNOWLEDGE VAULT · PBKDF2-HMAC-SHA256 (600,000 ROUNDS) + AES-256-GCM</div>
+          <div class="cv-sec-badge">Zero-Knowledge Security &middot; PBKDF2-HMAC-SHA256 (600,000 rounds) + AES-256-GCM</div>
           <h1>Periastra CoolOps Confidential Dossier</h1>
           <p class="lede">Encrypted archive housing the 134-page Complete Technical Treatise PDF, 8-Slide Executive Acquisition Deck (PPT), 14-Page V&amp;V Simulation Report, full interactive physics &amp; software monograph, and live dynamical simulators.</p>
           <form class="private-form" data-cv-form autocomplete="off">
@@ -23,7 +23,7 @@ def build_coolops_vault():
           <div class="cv-specs-grid" aria-label="Contents protected inside encrypted vault">
             <article class="cv-spec-card">
               <h3>134-Page Technical PDF &amp; PPT</h3>
-              <p>Direct inline viewing &amp; one-click encrypted Blob download for Treatise, PPT Deck, and V&amp;V Report.</p>
+              <p>Direct inline viewing &amp; encrypted Blob download for Treatise, PPT Deck, and V&amp;V Report.</p>
             </article>
             <article class="cv-spec-card">
               <h3>First-Principles Monograph</h3>
@@ -46,7 +46,7 @@ def build_coolops_vault():
       <div class="cv-topbar">
         <div class="wrap">
           <div class="cv-topbar-inner">
-            <span class="cv-topbar-meta" data-cv-meta>CONFIDENTIAL</span>
+            <span class="cv-topbar-meta" data-cv-meta>Confidential Review</span>
             <div style="display:flex;align-items:center;gap:.8rem;flex-wrap:wrap">
               <span style="font-size:.78rem;color:var(--ink-2);font-family:monospace" data-cv-timer>Auto-lock 15:00</span>
               <button class="btn" type="button" onclick="window.print()">Print Monograph</button>
