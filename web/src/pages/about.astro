@@ -1,0 +1,78 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadProfile } from '../lib/content';
+
+const profile = loadProfile();
+---
+
+<BaseLayout title="About & Curriculum Vitae" description={profile.lede}>
+  <div class="max-w-4xl space-y-12">
+    <header class="space-y-4">
+      <span class="pill-badge">Florence, Italy · Computational Physics &amp; Engineering</span>
+      <h1 class="font-serif-editorial text-4xl sm:text-5xl font-semibold">{profile.name}</h1>
+      <div class="space-y-3 text-base text-[var(--ink-2)] leading-relaxed">
+        {profile.bio.map((para) => <p>{para}</p>)}
+      </div>
+      <div class="flex flex-wrap gap-2.5 pt-2">
+        {profile.links.map((l) => (
+          <a href={l.href} target="_blank" rel="noreferrer" class="btn-ghost !text-xs">
+            {l.label} ↗
+          </a>
+        ))}
+      </div>
+    </header>
+
+    <section class="space-y-4">
+      <h2 class="font-serif-editorial text-2xl sm:text-3xl font-semibold">Education</h2>
+      <div class="grid gap-4 md:grid-cols-2">
+        {profile.education.map((edu) => (
+          <div class="surface-card p-5 space-y-1.5">
+            <div class="font-mono-tech text-xs text-[var(--gold)]">{edu.dates}</div>
+            <h3 class="font-serif-editorial text-xl font-semibold">{edu.degree}</h3>
+            <div class="text-xs text-[var(--ink-3)]">{edu.place}</div>
+            {edu.detail && <p class="text-sm text-[var(--ink-2)] pt-1">{edu.detail}</p>}
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section class="space-y-4">
+      <h2 class="font-serif-editorial text-2xl sm:text-3xl font-semibold">Research Appointments</h2>
+      <div class="space-y-3">
+        {profile.appointments.map((app) => (
+          <div class="surface-card p-5 space-y-1.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-serif-editorial text-lg font-semibold text-[var(--ink)]">{app.role} — {app.org}</h3>
+              <span class="font-mono-tech text-xs text-[var(--gold)]">{app.dates}</span>
+            </div>
+            <div class="text-xs font-mono-tech text-[var(--ink-3)]">{app.place}</div>
+            <p class="text-sm text-[var(--ink-2)]">{app.text}</p>
+            {app.project && (
+              <a href={`/projects/${app.project}`} class="inline-block pt-1 text-xs font-mono-tech text-[var(--cyan)] hover:underline">
+                Inspect research dossier →
+              </a>
+            )}
+          </div>
+        ))}
+      </div>
+    </section>
+
+    {profile.engineering.length > 0 && (
+      <section class="space-y-4">
+        <h2 class="font-serif-editorial text-2xl sm:text-3xl font-semibold">Engineering Leadership</h2>
+        <div class="space-y-3">
+          {profile.engineering.map((eng) => (
+            <div class="surface-card p-5 space-y-1.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <h3 class="font-serif-editorial text-lg font-semibold text-[var(--ink)]">{eng.role} — {eng.org}</h3>
+                <span class="font-mono-tech text-xs text-[var(--emerald)]">{eng.dates}</span>
+              </div>
+              <div class="text-xs font-mono-tech text-[var(--ink-3)]">{eng.place}</div>
+              <p class="text-sm text-[var(--ink-2)]">{eng.text}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+  </div>
+</BaseLayout>

@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadResearchDispatches } from '../../lib/content';
+
+const { dispatches, updated_utc } = loadResearchDispatches();
+---
+
+<BaseLayout title="Daily Research Notes" description="Automated daily physics preprint verification dispatches with SHA-256 execution receipts.">
+  <div class="space-y-8">
+    <header class="max-w-3xl space-y-3">
+      <span class="pill-badge">Automated Daily Verification Ledger</span>
+      <h1 class="font-serif-editorial text-4xl sm:text-5xl font-semibold">Daily Research Notes</h1>
+      <p class="text-[var(--ink-2)]">
+        Recent arXiv preprints audited directly against our local Float64 verification engines (<code class="text-[var(--gold)]">periastra-guard</code>, <code class="text-[var(--gold)]">periastra-rlvr</code>, <code class="text-[var(--gold)]">periastra-coolops</code>, <code class="text-[var(--gold)]">periastra-adjoint-cht</code>). Updated {updated_utc.slice(0, 10)}.
+      </p>
+    </header>
+
+    <div class="grid gap-4 md:grid-cols-2">
+      {dispatches.map((d) => (
+        <a href={`/research-notes/${d.slug}`} class="surface-card p-5 space-y-2.5 group flex flex-col justify-between">
+          <div class="space-y-2">
+            <div class="flex items-center justify-between font-mono-tech text-[11px]">
+              <span class="text-[var(--cyan)]">{d.track_label}</span>
+              <span class="text-[var(--ink-3)]">{d.date} · arXiv:{d.arxiv_id}</span>
+            </div>
+            <h2 class="font-serif-editorial text-xl font-semibold text-[var(--ink)] group-hover:text-[var(--gold)] transition-colors">
+              {d.title}
+            </h2>
+            <p class="text-sm text-[var(--ink-2)]">{d.dek}</p>
+          </div>
+          <div class="pt-3 border-t border-[var(--line)] flex items-center justify-between font-mono-tech text-[11px] text-[var(--ink-3)]">
+            <span class="text-[var(--emerald)]">{d.verification_engine}</span>
+            <span>SHA-256: {d.receipt_sha256}</span>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

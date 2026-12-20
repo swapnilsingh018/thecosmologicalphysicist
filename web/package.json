@@ -1,0 +1,43 @@
+{
+  "name": "swapnilsingh-web",
+  "type": "module",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Modern Astro 7 + React 19 + TypeScript + Cloudflare Workers platform for swapnilsingh.co.in & Periastra Labs",
+  "scripts": {
+    "sync:assets": "node scripts/sync-assets.mjs",
+    "dev": "node scripts/sync-assets.mjs && astro dev",
+    "build": "node scripts/sync-assets.mjs && astro build",
+    "preview": "astro preview",
+    "check": "astro check && tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "cf:types": "wrangler types",
+    "cf:deploy": "npm run build && npx --yes cf deploy"
+  },
+  "dependencies": {
+    "@astrojs/cloudflare": "^15.0.0",
+    "@astrojs/react": "^7.1.10",
+    "@astrojs/sitemap": "^3.7.8",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.2",
+    "lucide-react": "^1.94.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "recharts": "^3.11.3",
+    "tailwindcss": "^4.3.5",
+    "three": "^0.187.0",
+    "zod": "^3.25.0",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.6",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@types/three": "^0.187.0",
+    "typescript": "^5.8.3",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.176.0"
+  }
+}

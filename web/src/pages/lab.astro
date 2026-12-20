@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadPeriastraLab } from '../lib/content';
+import { TOTAL_SOLVER_COUNT } from '../lib/workbenchCatalog';
+
+const lab = loadPeriastraLab();
+---
+
+<BaseLayout title="Periastra Labs" description="Verified multiphysics twins, conservation-law SciML, anti-gaming RLVR verifiers, and 44 browser Float64 solvers.">
+  <div class="space-y-10">
+    <header class="max-w-3xl space-y-3">
+      <span class="pill-badge">{lab.brand} · {lab.descriptor}</span>
+      <h1 class="font-serif-editorial text-4xl sm:text-5xl font-semibold">Periastra Labs Systems</h1>
+      <p class="text-[var(--ink-2)] text-base sm:text-lg">
+        Open-source numerical engines, conservation-exact neural operators, and {TOTAL_SOLVER_COUNT} interactive browser solvers built on machine-precision physics invariants.
+      </p>
+      <div class="flex flex-wrap gap-3 pt-2">
+        <a href="/workbench" class="btn-gold">Launch {TOTAL_SOLVER_COUNT}-Tool Workbench →</a>
+        <a href="/studio" class="btn-ghost">Open 3D Studio</a>
+      </div>
+    </header>
+
+    <div class="grid gap-5 md:grid-cols-2">
+      {lab.portals.map((p) => (
+        <a href={p.href} class="surface-card p-6 flex flex-col justify-between gap-4 group">
+          <div class="space-y-2.5">
+            <div class="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--gold)]">{p.tag}</div>
+            <h2 class="font-serif-editorial text-2xl font-semibold text-[var(--ink)] group-hover:text-[var(--gold)] transition-colors">
+              {p.title}
+            </h2>
+            <p class="text-sm text-[var(--ink-2)] leading-relaxed">{p.summary}</p>
+          </div>
+          <div class="space-y-3 pt-3 border-t border-[var(--line)]">
+            <div class="grid grid-cols-3 gap-2">
+              {p.specs.map(([k, v]) => (
+                <div>
+                  <div class="text-[10px] font-mono-tech uppercase text-[var(--ink-3)]">{k}</div>
+                  <div class="text-xs font-mono-tech text-[var(--ink)]">{v}</div>
+                </div>
+              ))}
+            </div>
+            <div class="text-xs font-mono-tech text-[var(--gold)]">{p.cta}</div>
+          </div>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

@@ -1,0 +1,21 @@
+---
+import FlagshipShell from '../components/labs/FlagshipShell.astro';
+import { loadDailyTelemetry } from '../lib/content';
+
+const eng = loadDailyTelemetry().engines['periastra-coolops'];
+---
+
+<FlagshipShell
+  title={`Periastra CoolOps v${eng?.version ?? '1.1.0'} — AI-DC Liquid-Cooling Twin`}
+  badge="Pre-Hardware Simulation Prototype · MGX V1.2 VR_NVL144"
+  lede="Liquid-cooling digital twin with 0 overheating hours across 259 simulated facilities, 0.02% energy balance agreement, watertight STEP CAD, and SIL Modbus-TCP/Redfish stack."
+  specs={[
+    ['Simulated Stress Test', '0 Overheat Hrs · 259 Facilities'],
+    ['First-Law Closure', '1.62×10⁻¹⁶ Rel Error'],
+    ['Validation Gate', 'Stage 1 Active · Read-Only'],
+  ]}
+  receiptMetric={eng?.summary_metric}
+  receiptSha={eng?.receipt_sha256}
+  solverSlug="coldplate-designer"
+  show3d={true}
+/>

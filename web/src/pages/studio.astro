@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import HeroFieldCanvas from '../components/labs/HeroFieldCanvas';
+import InteractiveSolverApp from '../components/workbench/InteractiveSolverApp';
+import { WORKBENCH_SOLVERS } from '../lib/workbenchCatalog';
+
+const coldplate = WORKBENCH_SOLVERS.find((s) => s.slug === 'coldplate-designer')!;
+---
+
+<BaseLayout
+  title="Periastra Studio — Live 3D Multiphysics IDE"
+  description="Interactive WebGL 3D multiphysics field visualization and coupled Float64 cold-plate CHT studio."
+>
+  <div class="space-y-10">
+    <header class="max-w-3xl space-y-3">
+      <span class="pill-badge">Three.js 0.187 WebGL · Float64 CHT Kernel</span>
+      <h1 class="font-serif-editorial text-4xl sm:text-5xl font-semibold">Periastra 3D Studio</h1>
+      <p class="text-[var(--ink-2)] text-base sm:text-lg">
+        Real-time GPU surface fields paired with machine-precision Float64 conjugate heat transfer and first-law energy conservation checks.
+      </p>
+    </header>
+
+    <HeroFieldCanvas client:load />
+
+    <section class="space-y-4">
+      <h2 class="font-serif-editorial text-2xl sm:text-3xl font-semibold">Coupled Microchannel Cold-Plate Solver</h2>
+      <InteractiveSolverApp client:load solver={coldplate} />
+    </section>
+  </div>
+</BaseLayout>

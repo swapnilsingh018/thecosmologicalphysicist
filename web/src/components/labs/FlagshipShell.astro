@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import HeroFieldCanvas from './HeroFieldCanvas';
+import InteractiveSolverApp from '../workbench/InteractiveSolverApp';
+import { WORKBENCH_SOLVERS } from '../../lib/workbenchCatalog';
+
+interface Props {
+  title: string;
+  badge: string;
+  lede: string;
+  specs: Array<[string, string]>;
+  receiptMetric?: string;
+  receiptSha?: string;
+  solverSlug?: string;
+  show3d?: boolean;
+}
+
+const { title, badge, lede, specs, receiptMetric, receiptSha, solverSlug, show3d = false } = Astro.props;
+const solver = solverSlug ? WORKBENCH_SOLVERS.find((s) => s.slug === solverSlug) : undefined;
+---
+
+<BaseLayout title={title} description={lede}>
+  <div class="space-y-10">
+    <header class="max-w-4xl space-y-4">
+      <a href="/lab" class="text-xs font-mono-tech text-[var(--gold)] hover:underline">← Back to Periastra Labs</a>
+      <div><span class="pill-badge">{badge}</span></div>
+      <h1 class="font-serif-editorial text-4xl sm:text-5xl font-semibold leading-tight">{title}</h1>
+      <p class="text-base sm:text-lg text-[var(--ink-2)] leading-relaxed">{lede}</p>
+    </header>
+
+    <div class="grid gap-4 sm:grid-cols-3">
+      {specs.map(([k, v]) => (
+        <div class="surface-card p-5">
+          <div class="font-mono-tech text-[11px] uppercase text-[var(--ink-3)]">{k}</div>
+          <div class="mt-1 font-mono-tech text-xl font-bold text-[var(--gold)]">{v}</div>
+        </div>
+      ))}
+    </div>
+
+    {receiptMetric && (
+      <section class="surface-card p-5 border-l-2 border-l-[var(--emerald)] space-y-1">
+        <div class="font-mono-tech text-[11px] uppercase text-[var(--emerald)]">Live Daily Verification Receipt</div>
+        <p class="font-mono-tech text-xs text-[var(--ink)]">{receiptMetric}</p>
+        {receiptSha && <p class="font-mono-tech text-[11px] text-[var(--ink-3)]">SHA-256 Digest: {receiptSha}</p>}
+      </section>
+    )}
+
+    {show3d && <HeroFieldCanvas client:visible />}
+
+    {solver && (
+      <section class="space-y-4">
+        <h2 class="font-serif-editorial text-2xl sm:text-3xl font-semibold">Interactive Float64 Verification Bench</h2>
+        <InteractiveSolverApp client:visible solver={solver} />
+      </section>
+    )}
+  </div>
+</BaseLayout>

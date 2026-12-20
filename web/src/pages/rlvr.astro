@@ -1,0 +1,20 @@
+---
+import FlagshipShell from '../components/labs/FlagshipShell.astro';
+import { loadDailyTelemetry } from '../lib/content';
+
+const eng = loadDailyTelemetry().engines['periastra-rlvr'];
+---
+
+<FlagshipShell
+  title="Periastra RLVR — Anti-Gaming Physics Verifiers"
+  badge="5-Gate Physical IPT · TRL GRPO & Prime Intellect"
+  lede="9 parametrically infinite industrial and physics RLVR environments (3D-HBM4, EV 4C batteries, LEO Kepler orbits, CHT FVM, MAC MHD, Bayesian UQ) catching 100% of reward-hacking cheats."
+  specs={[
+    ['Red-Team Cheat Pass', '0 / 190 (0.0%)'],
+    ['Naive Grader Fooled', '114 / 190 (60.0%)'],
+    ['Throughput', '536 verif/s'],
+  ]}
+  receiptMetric={eng?.summary_metric}
+  receiptSha={eng?.receipt_sha256}
+  solverSlug="rlvr-auditor"
+/>

@@ -1,0 +1,71 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadResearchDispatches, normalizeLegacyHref } from '../../lib/content';
+
+export function getStaticPaths() {
+  const { dispatches } = loadResearchDispatches();
+  return dispatches.map((note) => ({
+    params: { slug: note.slug },
+    props: { note },
+  }));
+}
+
+const { note } = Astro.props;
+---
+
+<BaseLayout title={note.title} description={note.dek}>
+  <article class="max-w-3xl space-y-7">
+    <div class="space-y-3">
+      <a href="/research-notes" class="text-xs font-mono-tech text-[var(--gold)] hover:underline">← All Daily Research Notes</a>
+      <div class="flex flex-wrap items-center gap-2 font-mono-tech text-xs text-[var(--ink-3)]">
+        <span class="pill-badge">{note.track_label}</span>
+        <span>{note.date}</span>
+        <span>·</span>
+        <a href={note.arxiv_url} target="_blank" rel="noreferrer" class="text-[var(--cyan)] hover:underline">
+          arXiv:{note.arxiv_id}
+        </a>
+      </div>
+      <h1 class="font-serif-editorial text-3xl sm:text-5xl font-semibold leading-tight">{note.title}</h1>
+      <p class="text-lg text-[var(--ink-2)]">{note.dek}</p>
+    </div>
+
+    <section class="surface-card p-5 space-y-2">
+      <div class="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--emerald)]">
+        Executable Verification Receipt · {note.verification_engine}
+      </div>
+      <p class="font-mono-tech text-xs text-[var(--ink)]">{note.verification_metric}</p>
+      <p class="font-mono-tech text-[11px] text-[var(--ink-3)]">SHA-256 Digest: {note.receipt_sha256}</p>
+    </section>
+
+    <section class="space-y-2">
+      <h2 class="font-serif-editorial text-2xl font-semibold">Target Paper &amp; Problem</h2>
+      <p class="text-xs font-mono-tech text-[var(--ink-3)]">
+        {note.paper_title} — {note.paper_authors}
+      </p>
+      <p class="text-[var(--ink-2)] leading-relaxed">{note.problem}</p>
+    </section>
+
+    <section class="space-y-2">
+      <h2 class="font-serif-editorial text-2xl font-semibold">Numerical &amp; Physical Analysis</h2>
+      <p class="text-[var(--ink-2)] leading-relaxed">{note.analysis}</p>
+    </section>
+
+    <section class="space-y-2">
+      <h2 class="font-serif-editorial text-2xl font-semibold">Assumptions and Limits</h2>
+      <p class="text-sm text-[var(--ink-3)] leading-relaxed">{note.assumptions_and_limits}</p>
+    </section>
+
+    <div class="flex flex-wrap gap-3 pt-4 border-t border-[var(--line)]">
+      {note.workbench_href && (
+        <a href={normalizeLegacyHref(note.workbench_href)} class="btn-gold">
+          Open {note.workbench_label ?? 'Related Solver'} →
+        </a>
+      )}
+      {note.product_href && (
+        <a href={normalizeLegacyHref(note.product_href)} class="btn-ghost">
+          {note.product_label ?? 'Inspect Engine'}
+        </a>
+      )}
+    </div>
+  </article>
+</BaseLayout>

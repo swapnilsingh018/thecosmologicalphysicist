@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadProjects, normalizeLegacyHref } from '../lib/content';
+
+const data = loadProjects();
+---
+
+<BaseLayout title="Research & Projects" description="Early-universe cosmology, astrophysics, and multiphysics engineering research by Swapnil Kumar Singh.">
+  <div class="space-y-10">
+    <header class="max-w-3xl space-y-3">
+      <span class="pill-badge">Research Portfolio</span>
+      <h1 class="font-serif-editorial text-4xl sm:text-5xl font-semibold">Research &amp; Engineering Dossiers</h1>
+      <p class="text-[var(--ink-2)] text-base sm:text-lg">
+        Early-universe cosmology, relativistic astrophysics, and conservation-verified computational fluid dynamics &amp; thermal systems.
+      </p>
+    </header>
+
+    {data.fields.map((field) => {
+      const items = data.projects.filter((p) => p.field === field.id);
+      return (
+        <section class="space-y-4 pt-4 border-t border-[var(--line)]">
+          <div class="max-w-2xl">
+            <h2 class="font-serif-editorial text-2xl sm:text-3xl font-semibold text-[var(--ink)]">{field.title}</h2>
+            <p class="text-sm text-[var(--ink-3)] mt-1">{field.intro}</p>
+          </div>
+          <div class="grid gap-4 md:grid-cols-2">
+            {items.map((proj) => {
+              const target = proj.href ? normalizeLegacyHref(proj.href) : `/projects/${proj.slug}`;
+              return (
+                <a href={target} class="surface-card p-5 flex flex-col justify-between gap-3 group">
+                  <div class="space-y-2">
+                    <div class="flex items-center justify-between text-[11px] font-mono-tech text-[var(--ink-3)]">
+                      <span class="text-[var(--gold)]">{proj.institution ?? field.title}</span>
+                      <span>{proj.period ?? ''}</span>
+                    </div>
+                    <h3 class="font-serif-editorial text-xl font-semibold text-[var(--ink)] group-hover:text-[var(--gold)] transition-colors">
+                      {proj.title}
+                    </h3>
+                    {proj.headline && <p class="text-xs font-mono-tech text-[var(--emerald)]">{proj.headline}</p>}
+                    <p class="text-sm text-[var(--ink-2)] line-clamp-3">{proj.summary}</p>
+                  </div>
+                  {proj.tools && (
+                    <div class="pt-2 border-t border-[var(--line)] text-[11px] font-mono-tech text-[var(--ink-3)] truncate">
+                      {proj.tools}
+                    </div>
+                  )}
+                </a>
+              );
+            })}
+          </div>
+        </section>
+      );
+    })}
+  </div>
+</BaseLayout>

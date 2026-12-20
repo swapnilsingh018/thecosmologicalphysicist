@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { loadProjects, normalizeLegacyHref } from '../lib/content';
+
+const { projects } = loadProjects();
+const eng = projects.filter((p) => p.field === 'engineering' || p.kind === 'engineering');
+---
+
+<BaseLayout title="Engineering Work & Systems" description="Selected thermal, CFD, structural, and space-systems engineering work by Swapnil Kumar Singh.">
+  <div class="space-y-8">
+    <header class="max-w-3xl space-y-3">
+      <span class="pill-badge">Engineering &amp; Multiphysics Systems</span>
+      <h1 class="font-serif-editorial text-4xl sm:text-5xl font-semibold">Engineering Portfolio</h1>
+      <p class="text-[var(--ink-2)]">
+        Liquid-cooling digital twins, 3D-HBM4 electro-thermal co-design, cryogenic TPMS CFD, fusion MHD, and wind-tunnel validated aerodynamics.
+      </p>
+    </header>
+
+    <div class="grid gap-5 md:grid-cols-2">
+      {eng.map((p) => (
+        <a href={p.href ? normalizeLegacyHref(p.href) : `/projects/${p.slug}`} class="surface-card p-6 space-y-2.5 group">
+          <div class="font-mono-tech text-[11px] text-[var(--gold)]">{p.institution ?? 'Engineering'} · {p.period ?? ''}</div>
+          <h2 class="font-serif-editorial text-2xl font-semibold group-hover:text-[var(--gold)] transition-colors">{p.title}</h2>
+          {p.headline && <p class="text-xs font-mono-tech text-[var(--emerald)]">{p.headline}</p>}
+          <p class="text-sm text-[var(--ink-2)] line-clamp-3">{p.summary}</p>
+        </a>
+      ))}
+    </div>
+  </div>
+</BaseLayout>

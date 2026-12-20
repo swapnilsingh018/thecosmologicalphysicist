@@ -7,7 +7,7 @@ const htmlFiles = [];
 const publicTextFiles = [];
 function visit(dir) {
   for (const item of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (item.name.startsWith(".") || item.name === "tools" || item.name === "tests" || item.name === "ops") continue;
+    if (item.name.startsWith(".") || item.name === "tools" || item.name === "tests" || item.name === "ops" || item.name === "web" || item.name === "node_modules" || item.name === "dist") continue;
     const full = path.join(dir, item.name);
     if (item.isDirectory()) visit(full);
     else {

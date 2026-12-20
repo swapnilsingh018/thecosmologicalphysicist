@@ -1,0 +1,72 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { loadProjects } from '../../lib/content';
+
+export function getStaticPaths() {
+  const { projects } = loadProjects();
+  return projects.map((project) => ({
+    params: { slug: project.slug },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+---
+
+<BaseLayout title={project.title} description={project.summary}>
+  <article class="max-w-4xl space-y-8">
+    <div class="space-y-3">
+      <a href="/research" class="text-xs font-mono-tech text-[var(--gold)] hover:underline">← Back to Research</a>
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono-tech text-[var(--ink-3)]">
+        <span class="pill-badge">{project.field}</span>
+        {project.institution && <span>{project.institution}</span>}
+        {project.period && <span>· {project.period}</span>}
+      </div>
+      <h1 class="font-serif-editorial text-3xl sm:text-5xl font-semibold leading-tight">{project.title}</h1>
+      {project.headline && <p class="text-base font-mono-tech text-[var(--emerald)]">{project.headline}</p>}
+    </div>
+
+    {project.results && project.results.length > 0 && (
+      <div class="grid gap-4 sm:grid-cols-3">
+        {project.results.map(([val, desc]) => (
+          <div class="surface-card p-4">
+            <div class="font-mono-tech text-2xl font-bold text-[var(--gold)]">{val}</div>
+            <p class="mt-1 text-xs text-[var(--ink-2)]">{desc}</p>
+          </div>
+        ))}
+      </div>
+    )}
+
+    {project.question && (
+      <section class="surface-card p-5 border-l-2 border-l-[var(--gold)]">
+        <div class="font-mono-tech text-[11px] uppercase tracking-wider text-[var(--gold)] mb-1">Research Question</div>
+        <p class="text-[var(--ink)] font-serif-editorial text-lg">{project.question}</p>
+      </section>
+    )}
+
+    <section class="space-y-3">
+      <h2 class="font-serif-editorial text-2xl font-semibold">Technical Overview</h2>
+      <p class="text-[var(--ink-2)] leading-relaxed">{project.summary}</p>
+    </section>
+
+    {project.approach && project.approach.length > 0 && (
+      <section class="space-y-3">
+        <h2 class="font-serif-editorial text-2xl font-semibold">Methodology &amp; Verification</h2>
+        <ul class="space-y-2.5 text-sm text-[var(--ink-2)] list-disc pl-5">
+          {project.approach.map((item) => (
+            <li>{item}</li>
+          ))}
+        </ul>
+      </section>
+    )}
+
+    <div class="flex flex-wrap items-center justify-between gap-4 pt-6 border-t border-[var(--line)] text-xs font-mono-tech text-[var(--ink-3)]">
+      {project.tools && <span>Stack: {project.tools}</span>}
+      {project.repo && (
+        <a href={project.repo} target="_blank" rel="noreferrer" class="btn-ghost !text-xs">
+          Inspect Source on GitHub →
+        </a>
+      )}
+    </div>
+  </article>
+</BaseLayout>

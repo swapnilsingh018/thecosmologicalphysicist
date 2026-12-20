@@ -1,0 +1,16 @@
+---
+import FlagshipShell from '../components/labs/FlagshipShell.astro';
+---
+
+<FlagshipShell
+  title="Cryo-TPMS CFD × PC-UFNO"
+  badge="18 K Cryogenic CFD × SciML"
+  lede="Helical Gyroid-Tesla manifold, cut-wall Multigrid Navier-Stokes with 18 K Kapitza interface jumps, and first-law Physics-Constrained U-Net Fourier Neural Operator delivering 509× speedup."
+  specs={[
+    ['Cryo Regime', '18–100 K Helium'],
+    ['Operator Speedup', '509× PC-UFNO'],
+    ['OOD AUROC', '0.947 Certified'],
+  ]}
+  solverSlug="shock-tube-sod"
+  show3d={true}
+/>

@@ -1,0 +1,147 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: "Crimson Pro";
+  src: url("/assets/fonts/crimson-pro.woff") format("woff");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Latin Modern Roman";
+  src: url("/assets/fonts/lm-roman-10.woff") format("woff");
+  font-display: swap;
+}
+
+:root,
+[data-theme="dark"] {
+  --bg: #080707;
+  --bg-elev: #11100f;
+  --bg-card: #161412;
+  --bg-card-hover: #1d1a17;
+  --ink: #f5f2ec;
+  --ink-2: #c9c2b6;
+  --ink-3: #8c857a;
+  --line: rgba(245, 240, 232, 0.095);
+  --line-strong: rgba(235, 181, 104, 0.34);
+  --gold: #ebb568;
+  --gold-soft: rgba(235, 181, 104, 0.12);
+  --emerald: #54ba91;
+  --cyan: #67c4f0;
+  --violet: #a78bfa;
+  --rose: #e87c7c;
+  --shadow: 0 18px 46px rgba(0, 0, 0, 0.42);
+}
+
+[data-theme="light"] {
+  --bg: #f8f5ef;
+  --bg-elev: #ffffff;
+  --bg-card: #fdfbf7;
+  --bg-card-hover: #f3ede2;
+  --ink: #161412;
+  --ink-2: #443f38;
+  --ink-3: #6e675e;
+  --line: rgba(22, 20, 18, 0.11);
+  --line-strong: rgba(164, 109, 27, 0.38);
+  --gold: #a46d1b;
+  --gold-soft: rgba(164, 109, 27, 0.1);
+  --emerald: #1f7a57;
+  --cyan: #1c6e97;
+  --violet: #6246b8;
+  --rose: #b83b3b;
+  --shadow: 0 14px 36px rgba(22, 20, 18, 0.08);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background:
+      radial-gradient(1200px 600px at 14% -8%, rgba(235, 181, 104, 0.075), transparent 55%),
+      radial-gradient(900px 540px at 88% 4%, rgba(103, 196, 240, 0.045), transparent 55%),
+      var(--bg);
+    color: var(--ink);
+    line-height: 1.65;
+  }
+
+  h1, h2, h3, .font-serif-editorial {
+    font-family: "Crimson Pro", "Latin Modern Roman", Georgia, serif;
+    letter-spacing: -0.015em;
+  }
+
+  code, pre, .font-mono-tech {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+}
+
+.surface-card {
+  background: var(--bg-card);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  transition: border-color 180ms ease, transform 180ms ease, background-color 180ms ease;
+}
+
+.surface-card:hover {
+  border-color: var(--line-strong);
+}
+
+.pill-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  background: var(--gold);
+  color: #110f0d;
+  font-weight: 600;
+  font-size: 0.9rem;
+  transition: filter 160ms ease, transform 160ms ease;
+}
+
+.btn-gold:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 0.88rem;
+  transition: border-color 160ms ease, background-color 160ms ease;
+}
+
+.btn-ghost:hover {
+  border-color: var(--line-strong);
+  background: var(--gold-soft);
+}
