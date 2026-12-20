@@ -5,14 +5,13 @@
   "private": true,
   "description": "Modern Astro 7 + React 19 + TypeScript + Cloudflare Workers platform for swapnilsingh.co.in & Periastra Labs",
   "scripts": {
-    "sync:assets": "node scripts/sync-assets.mjs",
-    "dev": "node scripts/sync-assets.mjs && astro dev",
-    "build": "node scripts/sync-assets.mjs && astro build",
+    "sync:all": "node scripts/sync-assets.mjs && node scripts/sync-pages.mjs",
+    "dev": "npm run sync:all && astro dev",
+    "build": "npm run sync:all && astro build",
     "preview": "astro preview",
-    "check": "astro check && tsc --noEmit",
+    "check": "npm run sync:all && astro check && tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "cf:types": "wrangler types",
     "cf:deploy": "npm run build && npx --yes cf deploy"
   },
   "dependencies": {

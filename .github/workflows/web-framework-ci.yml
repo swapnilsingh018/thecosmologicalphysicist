@@ -7,6 +7,12 @@ on:
     paths:
       - "web/**"
       - "content/**"
+      - "assets/**"
+      - "*.html"
+      - "workbench/**"
+      - "projects/**"
+      - "essays/**"
+      - "research-notes/**"
       - ".github/workflows/web-framework-ci.yml"
   pull_request:
     paths:

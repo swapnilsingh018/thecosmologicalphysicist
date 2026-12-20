@@ -1,13 +1,22 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import react from '@astrojs/react';
 import cloudflare from '@astrojs/cloudflare';
 import sitemap from '@astrojs/sitemap';
-import tailwindcss from '@tailwindcss/vite';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const redirectsFile = path.join(__dirname, 'src', 'generated', 'redirects.json');
+const generatedRedirects = fs.existsSync(redirectsFile)
+  ? JSON.parse(fs.readFileSync(redirectsFile, 'utf-8'))
+  : {};
 
 export default defineConfig({
   site: 'https://www.swapnilsingh.co.in',
   output: 'static',
   session: false,
+  trailingSlash: 'never',
   adapter: cloudflare({
     imageService: 'compile',
   }),
@@ -17,45 +26,5 @@ export default defineConfig({
       filter: (page) => !page.includes('/os') && !page.includes('/private') && !page.includes('/404'),
     }),
   ],
-  vite: {
-    plugins: [tailwindcss()],
-    build: {
-      chunkSizeWarningLimit: 900,
-    },
-  },
-  redirects: {
-    '/ai-cooling-cfd.html': '/coolops',
-    '/consulting.html': '/services',
-    '/cosmology.html': '/research',
-    '/computation.html': '/workbench',
-    '/engineering.html': '/work',
-    '/cv.html': '/about',
-    '/ideas.html': '/essays',
-    '/impact.html': '/research',
-    '/os.html': '/os',
-    '/lab.html': '/lab',
-    '/research.html': '/research',
-    '/publications.html': '/publications',
-    '/workbench.html': '/workbench',
-    '/studio.html': '/studio',
-    '/about.html': '/about',
-    '/contact.html': '/contact',
-    '/services.html': '/services',
-    '/work.html': '/work',
-    '/essays.html': '/essays',
-    '/research-notes.html': '/research-notes',
-    '/coolops.html': '/coolops',
-    '/lawbench.html': '/lawbench',
-    '/rlvr.html': '/rlvr',
-    '/pnn.html': '/pnn',
-    '/quantum-worlds.html': '/quantum-worlds',
-    '/quantum-lab.html': '/quantum-lab',
-    '/quantum-cfd-ml.html': '/quantum-cfd-ml',
-    '/fusion-mhd-ml.html': '/fusion-mhd-ml',
-    '/gpu-datacenter-physics.html': '/gpu-datacenter-physics',
-    '/diligence.html': '/diligence',
-    '/solutions.html': '/solutions',
-    '/privacy.html': '/privacy',
-    '/private.html': '/private',
-  },
+  redirects: generatedRedirects,
 });

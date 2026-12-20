@@ -1,18 +1,9 @@
 ---
-import BaseLayout from '../layouts/BaseLayout.astro';
-import { TOTAL_SOLVER_COUNT } from '../lib/workbenchCatalog';
+import SiteShell, { type CompiledPage } from '../layouts/SiteShell.astro';
+import pagesData from '../generated/pages.json';
+
+const pages = pagesData as Record<string, CompiledPage>;
+const notFoundPage = pages['/404'];
 ---
 
-<BaseLayout title="Page Not Found" noindex={true}>
-  <div class="max-w-xl py-16 space-y-5">
-    <span class="pill-badge">HTTP 404</span>
-    <h1 class="font-serif-editorial text-4xl sm:text-5xl font-semibold">Route Not Found</h1>
-    <p class="text-[var(--ink-2)]">
-      The requested page could not be located. Try searching with <kbd class="font-mono-tech text-[var(--gold)]">⌘K</kbd> or jump directly to Periastra Labs.
-    </p>
-    <div class="flex flex-wrap gap-3 pt-2">
-      <a href="/" class="btn-gold">Return Home</a>
-      <a href="/workbench" class="btn-ghost">Open {TOTAL_SOLVER_COUNT}-Tool Workbench</a>
-    </div>
-  </div>
-</BaseLayout>
+<SiteShell page={notFoundPage} />

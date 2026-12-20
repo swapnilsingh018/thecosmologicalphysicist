@@ -1,0 +1,18 @@
+---
+import SiteShell, { type CompiledPage } from '../layouts/SiteShell.astro';
+import pagesData from '../generated/pages.json';
+
+export function getStaticPaths() {
+  const pages = pagesData as Record<string, CompiledPage>;
+  return Object.values(pages)
+    .filter((p) => p.route !== '/' && p.route !== '/404')
+    .map((page) => ({
+      params: { slug: page.slug },
+      props: { page },
+    }));
+}
+
+const { page } = Astro.props;
+---
+
+<SiteShell page={page} />

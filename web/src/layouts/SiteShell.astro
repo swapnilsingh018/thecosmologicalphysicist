@@ -1,0 +1,64 @@
+---
+import SiteHeader from '../components/SiteHeader';
+
+export interface CompiledPage {
+  route: string;
+  slug: string;
+  legacyRel: string;
+  title: string;
+  headerTransparent: boolean;
+  searchIndex: string;
+  headInner: string;
+  mainHtml: string;
+  footerHtml: string;
+}
+
+interface Props {
+  page: CompiledPage;
+}
+
+const { page } = Astro.props;
+---
+<!doctype html>
+<html lang="en" data-root-prefix="/" data-search-index={page.searchIndex}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{page.title}</title>
+    <script is:inline>
+      try {
+        var t = localStorage.getItem('theme') || 'dark';
+        document.documentElement.dataset.theme = t;
+      } catch (e) {}
+      // Normalize any relative "assets/..." or "../assets/..." fetch calls inside simulation JS
+      // so every physics engine & JSON dataset loads cleanly on both /route and /route/ URLs.
+      (function () {
+        if (typeof window === 'undefined' || !window.fetch || window.__periastraFetchPatched) return;
+        window.__periastraFetchPatched = true;
+        var origFetch = window.fetch.bind(window);
+        window.fetch = function (input, init) {
+          try {
+            if (typeof input === 'string') {
+              var cleaned = input.replace(/^(?:\.\.\/)+assets\//, '/assets/').replace(/^assets\//, '/assets/');
+              if (cleaned !== input) return origFetch(cleaned, init);
+            }
+          } catch (e) {}
+          return origFetch(input, init);
+        };
+      })();
+    </script>
+    <Fragment set:html={page.headInner} />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <SiteHeader currentPath={page.route} transparent={page.headerTransparent} />
+    <main id="main">
+      <Fragment set:html={page.mainHtml} />
+    </main>
+    {page.footerHtml && (
+      <footer class="site-footer" id="contact">
+        <Fragment set:html={page.footerHtml} />
+      </footer>
+    )}
+  </body>
+</html>

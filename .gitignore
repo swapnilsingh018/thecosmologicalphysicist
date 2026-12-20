@@ -9,6 +9,7 @@ dist/
 .cloudflare/
 .wrangler/
 web/public/assets/
+web/src/generated/
 .openai/
 
 # Local releases and editor instructions
