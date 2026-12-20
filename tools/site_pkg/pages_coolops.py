@@ -370,6 +370,31 @@ assert verify_certificate(econ["certificate"])[0]"""
       .co-px-kpis dt { font-family:var(--font-mono); font-size:.6rem; color:var(--ink-3); letter-spacing:.03em; }
       .co-px-kpis dd { margin:.16rem 0 0; font-family:var(--font-mono); font-size:.82rem; font-weight:700; color:#f4be57; font-variant-numeric:tabular-nums; }
       .co-px-sha { background:#070605; border:1px solid rgba(87,191,161,.3); border-radius:7px; padding:.48rem .6rem; font-family:var(--font-mono); font-size:.64rem; color:#6ee7b7; word-break:break-all; line-height:1.45; }
+      .co-vault-btn {
+        position:relative; display:inline-flex !important; align-items:center; gap:.52rem;
+        background:linear-gradient(135deg, #1f170d 0%, #0e0b08 100%) !important;
+        border:1px solid rgba(244,190,87,.72) !important;
+        color:#ffe29e !important;
+        box-shadow:0 0 18px rgba(244,190,87,.16), inset 0 1px 0 rgba(255,226,158,.14);
+        font-weight:600 !important;
+        transition:transform .16s ease, box-shadow .16s ease, border-color .16s ease;
+      }
+      .co-vault-btn:hover {
+        transform:translateY(-1px);
+        border-color:#ffe29e !important;
+        box-shadow:0 4px 24px rgba(244,190,87,.3), inset 0 1px 0 rgba(255,226,158,.28);
+      }
+      .co-vault-btn svg { width:15px; height:15px; flex:none; stroke:#f4be57; fill:none; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+      .co-vault-tag {
+        font-family:var(--font-mono); font-size:.64rem; letter-spacing:.06em;
+        padding:.12rem .38rem; border-radius:3px;
+        background:rgba(244,190,87,.16); color:#f4be57; border:1px solid rgba(244,190,87,.38);
+      }
+      :root[data-theme="light"] .co-vault-btn {
+        background:linear-gradient(135deg, #181410 0%, #2a1e12 100%) !important;
+        color:#fff5dc !important;
+        box-shadow:0 4px 14px rgba(166,74,18,.22);
+      }
       .rlvr-sec { scroll-margin-top: 88px; }
     </style>"""
 
@@ -383,6 +408,11 @@ assert verify_certificate(econ["certificate"])[0]"""
             <p class="lede">Building a live, first-principles, provably safe thermal-compute layer for 120–180 kW direct-liquid-cooled (PG25 &amp; DI Water) AI halls. <strong>Validation status (Dec 2026):</strong> CoolOps {COOLOPS_VER} embeds our <strong>3D FVM-CHT Reverse-Engineered Physics Engine</strong> trained on 36 LHS <code>67,200</code>-cell 3D CHT runs and verified blind on 24 held-out calibration + extreme stress corners (<code>0.996 °C</code> blind GPU MAE, <code>0.846 °C</code> HBM4 MAE, <code>0.296 kPa</code> &Delta;P MAE, <code>0/60</code> false thermal runaways, <code>5/5</code> SAFE closed-loop plant control vs. <code>92.36 °C</code> PI / <code>105.40 °C</code> ASHRAE / <code>86.63 °C</code> 22 °C violations under 2550 W compound fouling) alongside our official <strong>NVIDIA MGX V1.2 / VR_NVL144</strong> STEP CAD twin, bidirectional <strong>CoWoS-L</strong> coupling, fold CBF, and Kirchhoff N+1 redistribution (<code>53/53</code> tests passing, ASME V&amp;V 20 3-grid <code>1.68%</code> GCI &amp; <code>1.73e-10</code> First-Law closure on <code>145,800</code> cells). <strong>No real data center has validated it yet</strong>; modelled cooling savings (<code>{dd_s['sw_only_vs_modern_dcim_cooling_savings_pct']:.2f}%</code> vs. simulated weather-reset) remain hypotheses gated on our <a href="#terminal-stage">7-stage validation roadmap</a>.</p>
             <div class="actions">
               <a class="btn btn-primary" href="#physicsx-cockpit">Launch Multiphysics Field</a>
+              <a class="btn co-vault-btn" href="coolops-vault.html">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>Confidential Executive Vault</span>
+                <span class="co-vault-tag">AES-256 · PDF &amp; PPT</span>
+              </a>
               <a class="btn" href="#cad-cfd">NVIDIA MGX V1.2 3D CAD &amp; Twin</a>
               <a class="btn" href="#terminal-stage">7-Stage Path to Terminal Stage</a>
               <a class="btn" href="https://pypi.org/project/periastra-coolops/" target="_blank" rel="noopener">PyPI ({COOLOPS_VER})</a>
@@ -587,6 +617,10 @@ assert verify_certificate(econ["certificate"])[0]"""
 
           <div class="actions" style="margin-top:1.1rem">
             <a class="btn btn-primary" href="diligence.html#stage3-pack">Generate Stage 3 Partner Onboarding Protocol →</a>
+            <a class="btn co-vault-btn" href="coolops-vault.html">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              <span>Open Confidential Treatise &amp; Deck Vault →</span>
+            </a>
             <a class="btn" href="workbench/bms-auditor.html">Open Local BMS Conservation Diagnostics →</a>
             <a class="btn" href="contact.html?preset=coolops#inquire">Partner Under NDA →</a>
           </div>
