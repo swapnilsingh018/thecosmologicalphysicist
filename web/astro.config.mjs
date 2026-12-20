@@ -17,6 +17,10 @@ export default defineConfig({
   output: 'static',
   session: false,
   trailingSlash: 'never',
+  prefetch: {
+    prefetchAll: false,
+    defaultStrategy: 'hover',
+  },
   adapter: cloudflare({
     imageService: 'compile',
   }),

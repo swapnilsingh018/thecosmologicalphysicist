@@ -145,6 +145,10 @@ for (const file of htmlFiles) {
     /<link\s+rel="canonical"\s+href="[^"]*">/gi,
     `<link rel="canonical" href="${canonicalTarget}">`
   );
+  headInner = headInner.replace(
+    /<meta\s+property="og:url"\s+content="[^"]*">/gi,
+    `<meta property="og:url" content="${canonicalTarget}">`
+  );
 
   const mainHtml = mainMatch ? rewriteHtmlAttributes(mainMatch[1], relDir) : '';
   const rawBodyHtml = !usesSiteHeader && bodyMatch ? rewriteHtmlAttributes(bodyMatch[1], relDir) : '';

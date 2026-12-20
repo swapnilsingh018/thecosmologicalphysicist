@@ -21,7 +21,7 @@ export default function SiteHeader({ currentPath, transparent = false }: SiteHea
       {...(transparent ? { 'data-transparent': '' } : {})}
     >
       <div className="wrap">
-        <a className="site-name" href="/">
+        <a className="site-name" href="/" data-astro-prefetch>
           Swapnil Kumar Singh
         </a>
 
@@ -41,6 +41,7 @@ export default function SiteHeader({ currentPath, transparent = false }: SiteHea
               <li key={item.href}>
                 <a
                   href={item.href}
+                  data-astro-prefetch
                   aria-current={isCurrent(item.href) ? 'page' : undefined}
                 >
                   {item.label}
@@ -81,7 +82,7 @@ export default function SiteHeader({ currentPath, transparent = false }: SiteHea
             </li>
 
             <li className="nav-cta-item">
-              <a className="btn btn-primary nav-cta" href="/contact">
+              <a className="btn btn-primary nav-cta" href="/contact" data-astro-prefetch>
                 Contact
               </a>
             </li>

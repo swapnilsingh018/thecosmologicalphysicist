@@ -76,10 +76,36 @@ describe('Zod Content Schemas, Canonical 44-Solver Registry & 101-Page Lossless 
     const headers = fs.readFileSync(path.join(webRoot, 'public', '_headers'), 'utf-8');
     expect(headers).toContain('X-Content-Type-Options: nosniff');
     expect(headers).toContain('X-Robots-Tag: noindex, nofollow');
+    expect(headers).toContain('/assets/private/*');
 
     expect(fs.existsSync(path.join(webRoot, 'public', 'CITATION.cff'))).toBe(true);
 
     const astroCfg = fs.readFileSync(path.join(webRoot, 'astro.config.mjs'), 'utf-8');
     expect(astroCfg).toContain("'/sitemap.xml': '/sitemap-index.xml'");
+    expect(astroCfg).toContain('prefetch:');
+
+    // Search index has zero internal .html href hops while preserving exact 40 workbench entries
+    const searchIdx = JSON.parse(
+      fs.readFileSync(path.join(webRoot, 'public', 'assets', 'v3', 'search-index.json'), 'utf-8')
+    ) as { items: Array<{ href?: string }> };
+    expect(Array.isArray(searchIdx.items)).toBe(true);
+    const wbItems = searchIdx.items.filter((i) => typeof i.href === 'string' && i.href.startsWith('workbench/'));
+    expect(wbItems.length).toBe(40);
+    for (const item of searchIdx.items) {
+      if (item.href && !item.href.startsWith('http://') && !item.href.startsWith('https://')) {
+        expect(item.href, `Internal .html leak in search-index.json: ${item.href}`).not.toContain('.html');
+      }
+    }
+
+    // Zero .html suffixes in og:url across all 101 compiled pages
+    const pages = JSON.parse(
+      fs.readFileSync(path.join(webRoot, 'src', 'generated', 'pages.json'), 'utf-8')
+    ) as Record<string, { headInner: string }>;
+    for (const [route, p] of Object.entries(pages)) {
+      const ogUrl = p.headInner.match(/<meta\s+property="og:url"\s+content="([^"]*)"/i);
+      if (ogUrl) {
+        expect(ogUrl[1], `Legacy .html in og:url of ${route}`).not.toContain('.html');
+      }
+    }
   });
 });
