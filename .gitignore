@@ -10,6 +10,7 @@ dist/
 .wrangler/
 web/public/assets/
 web/public/research/
+web/public/CITATION.cff
 web/src/generated/
 .openai/
 

@@ -12,7 +12,10 @@ on:
       - "workbench/**"
       - "projects/**"
       - "essays/**"
+      - "research/**"
       - "research-notes/**"
+      - "robots.txt"
+      - "CITATION.cff"
       - ".github/workflows/web-framework-ci.yml"
   pull_request:
     paths:

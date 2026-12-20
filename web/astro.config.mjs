@@ -26,5 +26,8 @@ export default defineConfig({
       filter: (page) => !page.includes('/os') && !page.includes('/private') && !page.includes('/404'),
     }),
   ],
-  redirects: generatedRedirects,
+  redirects: {
+    ...generatedRedirects,
+    '/sitemap.xml': '/sitemap-index.xml',
+  },
 });

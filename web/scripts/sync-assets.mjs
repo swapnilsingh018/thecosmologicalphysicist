@@ -44,6 +44,13 @@ syncDir(
   true
 );
 
+// 2b. Sync academic citation metadata
+const citationSrc = path.join(repoRoot, 'CITATION.cff');
+const citationDst = path.join(webPublic, 'CITATION.cff');
+if (fs.existsSync(citationSrc)) {
+  fs.copyFileSync(citationSrc, citationDst);
+}
+
 // 3. Rewrite web/public/assets/v3/search-index.json URLs cleanly to modern routes (no .html hop)
 const searchIdxPath = path.join(webPublic, 'assets', 'v3', 'search-index.json');
 if (fs.existsSync(searchIdxPath)) {

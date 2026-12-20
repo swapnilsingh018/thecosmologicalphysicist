@@ -66,4 +66,20 @@ describe('Zod Content Schemas, Canonical 44-Solver Registry & 101-Page Lossless 
       expect(p.title, `Double-escaped entity in title of ${route}`).not.toContain('&amp;');
     }
   });
+
+  it('includes production robots.txt, CITATION.cff, edge headers, and sitemap redirect', () => {
+    const webRoot = path.resolve(import.meta.dirname, '..');
+    const robots = fs.readFileSync(path.join(webRoot, 'public', 'robots.txt'), 'utf-8');
+    expect(robots).toContain('Disallow: /os');
+    expect(robots).toContain('Sitemap: https://www.swapnilsingh.co.in/sitemap-index.xml');
+
+    const headers = fs.readFileSync(path.join(webRoot, 'public', '_headers'), 'utf-8');
+    expect(headers).toContain('X-Content-Type-Options: nosniff');
+    expect(headers).toContain('X-Robots-Tag: noindex, nofollow');
+
+    expect(fs.existsSync(path.join(webRoot, 'public', 'CITATION.cff'))).toBe(true);
+
+    const astroCfg = fs.readFileSync(path.join(webRoot, 'astro.config.mjs'), 'utf-8');
+    expect(astroCfg).toContain("'/sitemap.xml': '/sitemap-index.xml'");
+  });
 });

@@ -149,6 +149,7 @@ const TRACK_ALIASES = {
 const ALLOWED_CORS_ORIGINS = new Set([
   'https://www.swapnilsingh.co.in',
   'https://swapnilsingh.co.in',
+  'https://swapnilsingh-web.periastra-swapnil.workers.dev',
   'http://127.0.0.1:8787',
   'http://localhost:8787'
 ]);
