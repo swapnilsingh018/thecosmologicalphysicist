@@ -25,13 +25,13 @@
     },
     "periastra-coolops": {
       "status": "pass",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "physical_facility_validated": false,
       "advisory_mode": "READ_ONLY_ADVISORY",
-      "t_wall_max_c": 76.53,
-      "dp_kpa": 5.58,
-      "energy_closure_rel_err": 1.624e-16,
-      "summary_metric": "v1.1.0 MGX V1.2 VR_NVL144 STEP twin (physical_facility_validated=false); 1400 W CHT T_max 76.53 C, dP 5.58 kPa, First-Law err 1.62e-16",
+      "t_wall_max_c": 64.41,
+      "dp_kpa": 5.0,
+      "energy_closure_rel_err": 1.73e-10,
+      "summary_metric": "v1.2.0 3D FVM-CHT Reverse-Eng (physical_facility_validated=false); 145.8k-cell GCI 1.68%, blind GPU MAE 0.996 C, 5/5 SAFE plant control",
       "receipt_sha256": "f7fdb53927b83837"
     },
     "periastra-adjoint-cht": {
@@ -48,8 +48,8 @@
   "pypi_packages": [
     {
       "package": "periastra-coolops",
-      "local_version": "1.1.0",
-      "pypi_version": "1.0.0",
+      "local_version": "1.2.0",
+      "pypi_version": "1.1.0",
       "status": "ready_to_publish"
     },
     {

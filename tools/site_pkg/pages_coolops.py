@@ -380,7 +380,7 @@ assert verify_certificate(econ["certificate"])[0]"""
           <div>
             <p class="rlvr-kicker">Periastra Labs · {COOLOPS_VER} · Pre-Hardware Simulation Prototype · <code>physical_facility_validated: false</code> · Read-Only Default</p>
             <h1>Periastra CoolOps</h1>
-            <p class="lede">Building a live, first-principles, provably safe thermal-compute layer for 120–180 kW direct-liquid-cooled (PG25) AI halls. <strong>Validation status (Dec 2026):</strong> CoolOps {COOLOPS_VER} upgrades our pre-hardware simulation engine with an official <strong>NVIDIA MGX V1.2 / VR_NVL144</strong> STEP CAD-grounded 18-tray &times; 8-MQD03 hydraulic-thermal solver (<code>UQD08 402 mm</code> blind-mates), bidirectional <strong>2.5D CoWoS-L lateral die&ndash;HBM4 cross-talk</strong>, analytical <strong>saddle-node thermal-runaway fold CBF amplification</strong>, true <strong>post-trip Kirchhoff N+1 CDU redistribution</strong>, a separable <strong>TIM pump-out vs. fouling online observer</strong>, and buffer-tank TOU pre-cooling arbitrage (<code>49/49</code> tests passing, <code>0.0000 °C</code> steady-state burst drift, <code>0</code> overheating hours across <code>259</code> simulated facilities, <code>0.02%</code> energy balance), paired with MAC-grid NS-CFD (<code>||&nabla;&middot;u|| = {ns['max_velocity_divergence']:.1e}</code>) and SIL Modbus-TCP / Redfish / SQLite WAL. <strong>No real data center has validated it yet</strong>; modelled cooling savings (<code>{dd_s['sw_only_vs_modern_dcim_cooling_savings_pct']:.2f}%</code> vs. simulated weather-reset) remain hypotheses gated on our <a href="#terminal-stage">7-stage validation roadmap</a>.</p>
+            <p class="lede">Building a live, first-principles, provably safe thermal-compute layer for 120–180 kW direct-liquid-cooled (PG25 &amp; DI Water) AI halls. <strong>Validation status (Dec 2026):</strong> CoolOps {COOLOPS_VER} embeds our <strong>3D FVM-CHT Reverse-Engineered Physics Engine</strong> trained on 36 LHS <code>67,200</code>-cell 3D CHT runs and verified blind on 24 held-out calibration + extreme stress corners (<code>0.996 °C</code> blind GPU MAE, <code>0.846 °C</code> HBM4 MAE, <code>0.296 kPa</code> &Delta;P MAE, <code>0/60</code> false thermal runaways, <code>5/5</code> SAFE closed-loop plant control vs. <code>92.36 °C</code> PI / <code>105.40 °C</code> ASHRAE / <code>86.63 °C</code> 22 °C violations under 2550 W compound fouling) alongside our official <strong>NVIDIA MGX V1.2 / VR_NVL144</strong> STEP CAD twin, bidirectional <strong>CoWoS-L</strong> coupling, fold CBF, and Kirchhoff N+1 redistribution (<code>53/53</code> tests passing, ASME V&amp;V 20 3-grid <code>1.68%</code> GCI &amp; <code>1.73e-10</code> First-Law closure on <code>145,800</code> cells). <strong>No real data center has validated it yet</strong>; modelled cooling savings (<code>{dd_s['sw_only_vs_modern_dcim_cooling_savings_pct']:.2f}%</code> vs. simulated weather-reset) remain hypotheses gated on our <a href="#terminal-stage">7-stage validation roadmap</a>.</p>
             <div class="actions">
               <a class="btn btn-primary" href="#physicsx-cockpit">Launch Multiphysics Field</a>
               <a class="btn" href="#cad-cfd">NVIDIA MGX V1.2 3D CAD &amp; Twin</a>
@@ -597,7 +597,7 @@ assert verify_certificate(econ["certificate"])[0]"""
         <div class="wrap">
           <div class="rlvr-sec-head">
             <h2 id="h-diligence">{COOLOPS_VER} Simulation Qualification Suite, SIL OT Stack &amp; Monte Carlo</h2>
-            <span class="rlvr-sec-tag">Release {COOLOPS_VER} · Simulated Pre-Hardware Suite · 14/14 Software/SIL Gates · 42/42 Unit Tests (Multi-Rack Pod MPC, U/Z N+1, Sub-Second Burst, Live Modbus/Redfish &amp; /metrics) · <code>periastra-coolops pod-mpc</code></span>
+            <span class="rlvr-sec-tag">Release {COOLOPS_VER} · Simulated Pre-Hardware Suite · 14/14 Software/SIL Gates · 53/53 Unit Tests (3D Reverse-Eng Physics, Multi-Rack Pod MPC, U/Z N+1, Sub-Second Burst, Live Modbus/Redfish &amp; /metrics) · <code>periastra-coolops pod-mpc</code></span>
           </div>
           <p class="rlvr-intro"><em>All results in this section are computational software simulations (<code>physical_facility_validated: false</code>; no physical PLC or data-center hardware attached).</em> Evaluated across <code>10,000</code> simulated operating-envelope scenarios (5,000 LHS + 2,800 7-tier boundary + 2,200 stratified) with <code>0</code> simulated unsafe actuator writes, <code>99.0%</code> simulated 95% PI coverage, <code>16/16</code> simulated multi-fault cases, <code>17/17</code> telemetry + <code>8/8</code> RBAC/WAL software checks, <code>10/10</code> fail-closed overload simulations (<code>3.36 ms</code> local P99), <code>8/8</code> software-in-the-loop (SIL) Modbus-TCP interlock checks, and <code>10/10</code> executable software demos (<code>Tests A&ndash;J</code>).</p>
 
@@ -1026,15 +1026,15 @@ assert verify_certificate(econ["certificate"])[0]"""
 
           <div class="co-studio-card" id="mgx-twin-ledger" style="margin-top:1.15rem">
             <div class="co-studio-head">
-              <h3>First-Principles Digital Twin: NVIDIA MGX V1.2 / <code>VR_NVL144</code> (<code>{COOLOPS_VER}</code> Verified)</h3>
-              <span class="pnn-badge is-surr">CAD-Grounded STEP AP214 &middot; 49/49 Tests Passing</span>
+              <h3>MGX V1.2 <code>VR_NVL144</code> &amp; 3D FVM-CHT Verification (<code>{COOLOPS_VER}</code>)</h3>
+              <span class="pnn-badge is-surr">CAD STEP AP214 · 60-Pt 3D FVM-CHT &middot; 53/53 Tests Passing</span>
             </div>
-            <p style="font-size:.82rem;color:var(--ink-2);margin:0 0 .8rem;line-height:1.52">Built directly from official <code>MGX1-2_FANLESS_HPM_FULL_ASM.stp</code> &amp; <code>VR_NVL144</code> 2D drawings (<code>mgx_cad_twin.py</code>), coupling 18 vertical tray bays (<code>155-2361-000</code>), twin <code>UQD08</code> rack-manifold ports (<code>&plusmn;201.0 mm</code>), <code>8&times; MQD-03</code> compute drops (<code>Y = +70.57, -103.43, -138.43, -312.43 mm</code>), <code>4&times; MQDB-03</code> ConnectX-9/busbar drops, bidirectional CoWoS-L interposer cross-talk (<code>R_lat = 0.28 K/kW</code>), saddle-node Jacobian fold CBF (<code>||J<sup>-1</sup>||</code>), and true post-trip Kirchhoff <code>N+1</code> header redistribution.</p>
+            <p style="font-size:.82rem;color:var(--ink-2);margin:0 0 .8rem;line-height:1.52">Built from official <code>MGX1-2_FANLESS_HPM_FULL_ASM.stp</code> &amp; <code>VR_NVL144</code> 2D drawings (<code>mgx_cad_twin.py</code>) and upgraded in <code>v1.2.0</code> via 3-grid ASME V&amp;V 20 verification (<code>14,400</code> &rarr; <code>45,360</code> &rarr; <code>145,800</code> 3D FVM-CHT cells) plus 60-case multi-parameter LHS + extreme stress sweeps (<code>850–2550 W</code>, PG25 vs. Water, Copper thickness, TIM delamination, <code>MQD-03</code> fouling, <code>U/Z</code> plenum skew, Die-1/Die-2 asymmetry, HBM4 KV-cache share). Note: pre-hardware simulated verification (<code>physical_facility_validated = false</code>).</p>
             <div class="rlvr-table-wrap">
               <table class="rlvr-table">
                 <thead>
                   <tr>
-                    <th>MGX V1.2 / First-Principles Verification Check</th>
+                    <th>MGX V1.2 / 3D FVM-CHT Verification Check</th>
                     <th>CAD / Boundary Provenance</th>
                     <th class="num">Measured Outcome</th>
                     <th class="num">Residual / Guard</th>
@@ -1042,10 +1042,22 @@ assert verify_certificate(econ["certificate"])[0]"""
                 </thead>
                 <tbody>
                   <tr class="co-row-win">
-                    <td><strong>Nominal 18-Tray VR_NVL144 Full-Rack Twin</strong></td>
-                    <td><code>150 LPM PG25</code> &middot; <code>T_sup = 24.0 °C</code> &middot; CoWoS <code>0.28 K/kW</code></td>
-                    <td class="num rlvr-gold"><strong>T_j 72.00 °C / HBM4 73.58 °C</strong></td>
-                    <td class="num rlvr-good">PUE 1.1713 &middot; <code>&lt;1e-12</code> 1st Law</td>
+                    <td><strong>3D Reverse-Engineered Blind Stress Generalization (<code>12</code> Corners)</strong></td>
+                    <td>Disjoint from 36 Train + 12 Cal &middot; <code>67,200</code>-cell 3D FVM-CHT plant (<code>37–117 °C</code> span)</td>
+                    <td class="num rlvr-gold"><strong>GPU MAE 0.996 °C &middot; HBM 0.846 °C</strong></td>
+                    <td class="num rlvr-good">dP 0.296 kPa &middot; <code>5.8 &mu;s/case</code></td>
+                  </tr>
+                  <tr class="co-row-win">
+                    <td><strong>Zero-Peeking Closed-Loop 3D Plant Control (2550 W Compound Fault)</strong></td>
+                    <td><code>0.46</code> Drop#3 Foul + <code>0.45</code> TIM Void + <code>0.32</code> Skew on real 67.2k-cell PDE plant</td>
+                    <td class="num rlvr-gold"><strong>CoolOps 75.85 °C (5/5 SAFE)</strong> vs. 92.36 °C PI</td>
+                    <td class="num rlvr-good">ASHRAE 105.40 °C &middot; 22 °C 86.63 °C</td>
+                  </tr>
+                  <tr>
+                    <td><strong>ASME V&amp;V 20 3-Grid Roache GCI Convergence (C++17 3D FVM-CHT)</strong></td>
+                    <td><code>40&times;36&times;8</code> &rarr; <code>60&times;54&times;12</code> &rarr; <code>90&times;81&times;18</code> (<code>145,800</code> cells, <code>r=1.5</code>)</td>
+                    <td class="num rlvr-gold"><strong>T_j GCI 1.68% &middot; &Delta;P GCI 0.12%</strong></td>
+                    <td class="num rlvr-good">First-Law err <code>&le; 1.73e-10</code></td>
                   </tr>
                   <tr>
                     <td><strong>Single MQD-03 Quick-Disconnect Fouling Localization</strong></td>
@@ -1054,22 +1066,10 @@ assert verify_certificate(econ["certificate"])[0]"""
                     <td class="num rlvr-good"><code>&lt;1e-11</code> Kirchhoff closure</td>
                   </tr>
                   <tr>
-                    <td><strong>120 s Sub-Second Steady-State Burst Equilibrium</strong></td>
-                    <td>3-node silicon-HBM4-coolant RK2 solver (<code>dt = 0.25 s</code>)</td>
-                    <td class="num rlvr-gold"><strong>Drift +0.0000 °C</strong> (<code>68.4543 °C</code> hold)</td>
-                    <td class="num rlvr-good"><code>&lt;1e-12</code> First-Law err</td>
-                  </tr>
-                  <tr>
-                    <td><strong>Separable TIM Pump-Out vs. Microchannel Fouling Observer</strong></td>
-                    <td>Noisy online stream (<code>&plusmn;0.2 LPM, &plusmn;0.5 kPa, &plusmn;0.1 °C</code>)</td>
-                    <td class="num rlvr-gold"><strong>Isolates TIM (+0.075 K/kW) + Foul (0.24)</strong></td>
-                    <td class="num rlvr-good">&lt;0.02 fouling &middot; &lt;0.015 K/kW</td>
-                  </tr>
-                  <tr>
-                    <td><strong>40-Thread Live Protocol &amp; API Throughput (Modbus + HTTP)</strong></td>
-                    <td>150 live Modbus-TCP wire polls + 200 <code>/v1/burst/simulate</code> calls</td>
-                    <td class="num rlvr-gold"><strong>Modbus P50 3.85 ms &middot; HTTP P50 8.69 ms</strong></td>
-                    <td class="num rlvr-good">0 errors &middot; <code>READ_ONLY</code></td>
+                    <td><strong>120 s Burst Equilibrium &amp; Separable TIM/Fouling Observer</strong></td>
+                    <td>3-node RK2 (<code>dt = 0.25 s</code>) + fluid-aware <code>_effective_dp_kpa</code> inversion</td>
+                    <td class="num rlvr-gold"><strong>Drift +0.0000 °C &middot; Infers Exact Foul (0.18)</strong></td>
+                    <td class="num rlvr-good">Het-UCB95 <code>91.7%</code> (&plusmn;2.47 °C)</td>
                   </tr>
                 </tbody>
               </table>
