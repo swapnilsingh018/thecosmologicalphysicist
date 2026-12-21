@@ -56,12 +56,26 @@
     window.addEventListener('hashchange', revealHashTarget, { passive: true });
     document.addEventListener('click', e => {
       const a = e.target.closest('a[href^="#"]');
-      if (!a) return;
-      const id = decodeURIComponent(a.getAttribute('href').slice(1));
-      const target = id ? document.getElementById(id) : null;
-      if (target) revealNearViewport(target);
+      if (a) {
+        const id = decodeURIComponent(a.getAttribute('href').slice(1));
+        const target = id ? document.getElementById(id) : null;
+        if (target) revealNearViewport(target);
+      }
+      if (e.target.closest('button, [role="tab"], summary')) {
+        requestAnimationFrame(() => revealNearViewport());
+      }
     }, { passive: true });
     if (location.hash) revealHashTarget();
+    window.addEventListener('resize', () => revealNearViewport(), { passive: true });
+    setTimeout(() => {
+      // Fail-safe sweep: ensure any reveal element at or above the current scroll position is never stuck at opacity: 0
+      const vhNow = window.innerHeight || 900;
+      revealItems.forEach(n => {
+        if (n.classList.contains('in')) return;
+        const r = n.getBoundingClientRect();
+        if (r.top <= vhNow * 1.15) markRevealed(n);
+      });
+    }, 900);
 
     const counters = document.querySelectorAll('.metrics dd:not([data-live]), .results dd, .card-metric');
     const cio = new IntersectionObserver(entries => entries.forEach(en => {
@@ -86,14 +100,15 @@
 
   const header = document.querySelector('.site-header');
   const toggle = document.querySelector('.menu-toggle');
+  const reactOwnsHeader = Boolean(header && header.dataset.reactManaged === 'true');
 
-  if (header && header.hasAttribute('data-transparent')) {
+  if (header && !reactOwnsHeader && header.hasAttribute('data-transparent')) {
     const solid = () => header.classList.toggle('is-solid', window.scrollY > 32);
     solid();
     window.addEventListener('scroll', solid, { passive: true });
   }
 
-  if (header && toggle) {
+  if (header && toggle && !reactOwnsHeader) {
     const label = toggle.querySelector('span');
     const set = open => {
       header.classList.toggle('is-open', open);
@@ -107,13 +122,14 @@
     window.matchMedia('(min-width: 1081px)').addEventListener('change', e => { if (e.matches) set(false); });
   }
 
-  /* Scroll progress hairline (rAF-throttled) */
+  /* Scroll progress hairline + reveal fallback (rAF-throttled) */
   let scrollQueued = false;
   const updateScroll = () => {
     scrollQueued = false;
     const doc = document.documentElement;
     const max = Math.max(1, doc.scrollHeight - window.innerHeight);
     doc.style.setProperty('--scroll', Math.min(1, Math.max(0, window.scrollY / max)).toFixed(4));
+    revealNearViewport();
   };
   updateScroll();
   window.addEventListener('scroll', () => {
@@ -219,14 +235,17 @@
   const initTheme = document.documentElement.dataset.theme || 'dark';
   syncIframes(initTheme);
   syncThemeMeta(initTheme);
-  document.querySelectorAll('[data-theme-toggle]').forEach(btn => btn.addEventListener('click', () => {
-    const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-    document.documentElement.dataset.theme = next;
-    syncIframes(next);
-    syncThemeMeta(next);
-    window.dispatchEvent(new CustomEvent('themechange', { detail: next }));
-    try { localStorage.setItem('theme', next); } catch (e) {}
-  }));
+  document.querySelectorAll('[data-theme-toggle]').forEach(btn => {
+    if (btn.closest('[data-react-managed="true"]')) return;
+    btn.addEventListener('click', () => {
+      const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+      document.documentElement.dataset.theme = next;
+      syncIframes(next);
+      syncThemeMeta(next);
+      window.dispatchEvent(new CustomEvent('themechange', { detail: next }));
+      try { localStorage.setItem('theme', next); } catch (e) {}
+    });
+  });
 
   /* Global accessible clipboard helper with aria-live="polite" announcements */
   const copyLive = (() => {

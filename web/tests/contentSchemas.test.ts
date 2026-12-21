@@ -99,15 +99,27 @@ describe('Zod Content Schemas, Canonical 44-Solver Registry & 101-Page Lossless 
       }
     }
 
-    // Zero .html suffixes in og:url across all 101 compiled pages
+    // Zero .html suffixes in og:url across all compiled pages, and legacy command-palette.js replaced by React island
     const pages = JSON.parse(
       fs.readFileSync(path.join(webRoot, 'src', 'generated', 'pages.json'), 'utf-8')
-    ) as Record<string, { headInner: string }>;
+    ) as Record<string, { headInner: string; usesSiteHeader: boolean }>;
     for (const [route, p] of Object.entries(pages)) {
       const ogUrl = p.headInner.match(/<meta\s+property="og:url"\s+content="([^"]*)"/i);
       if (ogUrl) {
         expect(ogUrl[1], `Legacy .html in og:url of ${route}`).not.toContain('.html');
       }
+      if (p.usesSiteHeader) {
+        expect(p.headInner, `Duplicate legacy command-palette.js on ${route}`).not.toContain('command-palette.js');
+      }
     }
+
+    // Verify hydrated React 19 islands in SiteShell and zero double-listener guard in site.js
+    const shell = fs.readFileSync(path.join(webRoot, 'src', 'layouts', 'SiteShell.astro'), 'utf-8');
+    expect(shell).toContain('<SiteHeader client:load');
+    expect(shell).toContain('<CommandPalette client:idle');
+
+    const siteJs = fs.readFileSync(path.resolve(webRoot, '..', 'assets', 'v3', 'site.js'), 'utf-8');
+    expect(siteJs).toContain('reactManaged');
+    expect(siteJs).toContain('revealNearViewport()');
   });
 });

@@ -130,13 +130,20 @@ for (const file of htmlFiles) {
 
   if (!mainMatch && !bodyMatch) continue;
 
-  // Preserve exact <head> metadata, stylesheets, page-specific <style>, JSON-LD, and simulation <script defer>
+  // Preserve exact <head> metadata, stylesheets, page-specific <style>, JSON-LD, and simulation <script defer>.
+  // Strip legacy command-palette.js on header pages because Astro mounts the native React 19 <CommandPalette /> island.
   let headInner = headMatch ? headMatch[1] : '';
   headInner = headInner
     .replace(/<meta\s+charset=[^>]*>/gi, '')
     .replace(/<meta\s+name="viewport"[^>]*>/gi, '')
     .replace(/<title[^>]*>[\s\S]*?<\/title>/gi, '')
     .replace(/<script>\s*try\{var t=localStorage\.getItem\("theme"\)[\s\S]*?<\/script>/gi, '');
+  if (usesSiteHeader) {
+    headInner = headInner.replace(
+      /<script\b[^>]*src="[^"]*command-palette\.js[^"]*"[^>]*><\/script>\s*/gi,
+      ''
+    );
+  }
 
   // Rewrite relative asset/page URLs inside head, main, body, and footer
   headInner = rewriteHtmlAttributes(headInner, relDir);

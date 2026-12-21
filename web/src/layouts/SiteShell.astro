@@ -1,5 +1,6 @@
 ---
 import SiteHeader from '../components/SiteHeader';
+import CommandPalette from '../components/CommandPalette';
 
 export interface CompiledPage {
   route: string;
@@ -66,7 +67,8 @@ const { page } = Astro.props;
     {page.usesSiteHeader ? (
       <>
         <a class="skip-link" href="#main">Skip to content</a>
-        <SiteHeader currentPath={page.route} transparent={page.headerTransparent} />
+        <SiteHeader client:load currentPath={page.route} transparent={page.headerTransparent} />
+        <CommandPalette client:idle searchIndex={page.searchIndex} />
         <main id="main">
           <Fragment set:html={page.mainHtml} />
         </main>
