@@ -407,7 +407,7 @@ assert verify_certificate(econ["certificate"])[0]"""
       :root[data-theme="light"] .co-kpis div,
       :root[data-theme="light"] .co-cad-kpis div {
         --ink:#f5f2ec; --ink-1:#f5f2ec; --ink-2:#cfc7ba; --ink-3:#9e9587;
-        --rule:rgba(245,242,236,.12); --rule-2:rgba(245,242,236,.24);
+        --on-ink:#08090b; --rule:rgba(245,242,236,.12); --rule-2:rgba(245,242,236,.24);
         --disk:#f4be57; --surface:#12100d; --surface-2:#191511;
         color:#f5f2ec;
       }

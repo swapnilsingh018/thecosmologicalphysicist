@@ -215,19 +215,21 @@
       ctx.fillText(`$${(yMax - (g / 4) * (yMax - yMin)).toFixed(3)}`, pL - 5, yy + 3);
     }
 
-    // Highlight throttling danger region (label anchored in lower-right pill away from rising cost curve)
+    // Highlight throttling danger region (badge anchored top-left inside cliff zone, clear of curve & pins)
     const thrStart = sweep.find((s) => s.thr < 0.995);
     if (thrStart) {
+      const cliffX = xOf(thrStart.tSup);
       ctx.fillStyle = "rgba(248,113,113,0.12)";
-      ctx.fillRect(xOf(thrStart.tSup), pT, pL + gw - xOf(thrStart.tSup), gh);
-      const lbl = "HBM4 THROTTLE CLIFF";
+      ctx.fillRect(cliffX, pT, pL + gw - cliffX, gh);
+      const lbl = "THROTTLE CLIFF";
       ctx.font = "9px 'JetBrains Mono', monospace";
       const lw = ctx.measureText(lbl).width + 8;
-      const lx = pL + gw - lw - 4, ly = pT + gh - 18;
-      ctx.fillStyle = "rgba(10,8,7,0.84)";
-      ctx.fillRect(lx, ly, lw, 14);
-      ctx.fillStyle = "#fca5a5"; ctx.textAlign = "right";
-      ctx.fillText(lbl, pL + gw - 8, ly + 10);
+      const lx = Math.max(pL + 4, Math.min(cliffX + 4, pL + gw - lw - 4));
+      const ly = pT + 4;
+      ctx.fillStyle = "rgba(10,8,7,0.86)";
+      ctx.fillRect(lx, ly, lw, 13);
+      ctx.fillStyle = "#fca5a5"; ctx.textAlign = "left";
+      ctx.fillText(lbl, lx + 4, ly + 10);
     }
 
     // Cost/PFLOP-hr gold curve
