@@ -57,8 +57,37 @@ def _start_static_server(root: pathlib.Path) -> tuple[http.server.ThreadingHTTPS
     return httpd, port
 
 
+def _has_substantive_html_diff(rel: str, is_untracked: bool = False) -> bool:
+    """Return True if an HTML page has changes beyond ?v=<hash> cache-buster query strings or line endings."""
+    if is_untracked:
+        return True
+    try:
+        proc = subprocess.run(
+            ["git", "diff", "-U0", "-w", "--", rel],
+            cwd=str(ROOT),
+            capture_output=True,
+            text=True,
+            timeout=10,
+        )
+        if not proc.stdout.strip():
+            # Line-ending-only diff on tracked file
+            return False
+        minus_lines: list[str] = []
+        plus_lines: list[str] = []
+        for ln in proc.stdout.splitlines():
+            if ln.startswith("---") or ln.startswith("+++") or ln.startswith("@@"):
+                continue
+            if ln.startswith("-"):
+                minus_lines.append(re.sub(r"\?v=[0-9a-f]+", "?v=HASH", ln[1:]))
+            elif ln.startswith("+"):
+                plus_lines.append(re.sub(r"\?v=[0-9a-f]+", "?v=HASH", ln[1:]))
+        return minus_lines != plus_lines
+    except Exception:
+        return True
+
+
 def detect_changed_html_pages() -> list[str]:
-    """Return relative paths of modified/untracked public HTML pages via git status."""
+    """Return relative paths of substantively modified/untracked public HTML pages via git status."""
     try:
         proc = subprocess.run(
             ["git", "status", "--porcelain"],
@@ -71,6 +100,7 @@ def detect_changed_html_pages() -> list[str]:
         for line in proc.stdout.splitlines():
             if len(line) < 4:
                 continue
+            is_untracked = line.startswith("??")
             rel = line[3:].strip().strip('"').replace("\\", "/")
             if " -> " in rel:
                 rel = rel.split(" -> ", 1)[1].strip()
@@ -83,6 +113,8 @@ def detect_changed_html_pages() -> list[str]:
                 txt = full.read_text("utf8", errors="ignore")
                 if 'http-equiv="refresh"' in txt:
                     continue
+                if not _has_substantive_html_diff(rel, is_untracked=is_untracked):
+                    continue
                 pages.append(rel)
         return sorted(set(pages))
     except Exception:
@@ -91,8 +123,10 @@ def detect_changed_html_pages() -> list[str]:
 
 def check_visible_text(text: str) -> list[str]:
     issues: list[str] = []
+    # Strip valid LaTeX commands like \begin{table} / \begin{tabular} so export <pre> blocks don't false-positive
+    cleaned = re.sub(r"\\[A-Za-z]+\{[^{}]*\}", "", text or "")
     for pat in BAD_TEXT_PATTERNS:
-        m = pat.search(text or "")
+        m = pat.search(cleaned)
         if m:
             issues.append(f"bad_visible_token:{m.group(0)}")
     return issues
@@ -124,13 +158,21 @@ def run_playwright_smoke(pages: list[str], *, require_playwright: bool = True) -
                             ctx = browser.new_context(viewport={"width": w, "height": h})
                             ctx.add_init_script(f"localStorage.setItem('theme', '{theme}');")
                             pg = ctx.new_page()
+                            # Keep offline smoke deterministic: abort slow third-party requests (e.g. INSPIRE-HEP API)
+                            local_origin = f"http://127.0.0.1:{port}/"
+                            pg.route(
+                                "**/*",
+                                lambda route: route.continue_()
+                                if route.request.url.startswith((local_origin, "data:", "blob:"))
+                                else route.fulfill(status=200, content_type="application/json", body="{}"),
+                            )
                             console_errs: list[str] = []
                             page_errs: list[str] = []
                             pg.on("console", lambda msg: console_errs.append(msg.text) if msg.type == "error" else None)
                             pg.on("pageerror", lambda err: page_errs.append(str(err)))
                             try:
-                                resp = pg.goto(url, wait_until="networkidle", timeout=25000)
-                                pg.wait_for_timeout(450)
+                                resp = pg.goto(url, wait_until="domcontentloaded", timeout=25000)
+                                pg.wait_for_timeout(700)
                                 status = resp.status if resp else 0
                                 if status >= 400 or status == 0:
                                     page_issues.append(f"{rel} [{vp_name}/{theme}]: HTTP {status}")

@@ -786,7 +786,14 @@ def run_autonomous_upgrade(*, max_turns: int = 28, dry_run: bool = False, run_pl
 
             arg_hint = str(targs.get("path") or targs.get("test_path") or targs.get("directory") or targs.get("pattern") or "")[:60]
             byte_note = f" ({obs['bytes']} B)" if (obs.get("ok") and "bytes" in obs) else ""
-            status_tag = f"ok{byte_note}" if obs.get("ok") else f"FAIL:{str(obs.get('error') or '')[:90]}"
+            if obs.get("ok"):
+                status_tag = f"ok{byte_note}"
+            else:
+                fail_detail = str(obs.get("error") or "").strip()
+                if not fail_detail and isinstance(obs.get("gates"), list):
+                    bad_gates = [f"{g.get('gate')}:{str(g.get('output') or '')[:60]}" for g in obs["gates"] if not g.get("ok")]
+                    fail_detail = "; ".join(bad_gates)
+                status_tag = f"FAIL:{fail_detail[:140]}"
             line = f"Turn {turn} ({prov}/{model}, {lat_s:.1f}s): {tname}({arg_hint}) -> {status_tag}"
             trace.append(line)
             _log_progress(line)

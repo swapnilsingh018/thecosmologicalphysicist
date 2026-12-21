@@ -118,6 +118,97 @@ def run_projection(fld: dict) -> dict:
     }
 
 
+def make_taylor_green(n: int = 24) -> dict:
+    dx = 1.0 / n
+    psi = [
+        [(1.0 / math.pi) * math.sin(math.pi * (i - 0.5) / n) * math.sin(math.pi * (j - 0.5) / n) for i in range(n + 2)]
+        for j in range(n + 2)
+    ]
+    l_int = max(dx, (n - 1) * dx)
+    k2 = (2.0 * math.pi) / l_int
+    amp = 0.08
+    t_mat, u_mat, v_mat, phi_exact = [], [], [], []
+    target_sum = 0.0
+    for j in range(n):
+        rt, ru, rv, rp = [], [], [], []
+        yc = (j + 0.5) * dx
+        yn = (j + 1.0) * dx
+        syc = yc - 0.5 * dx
+        syn = yn - 0.5 * dx
+        for i in range(n):
+            xc = (i + 0.5) * dx
+            xe = (i + 1.0) * dx
+            sxc = xc - 0.5 * dx
+            sxe = xe - 0.5 * dx
+            p_val = amp * math.sin(k2 * sxc) * math.sin(k2 * syc)
+            t_true = 45.0 + 18.0 * math.cos(2.0 * math.pi * xc) * math.cos(2.0 * math.pi * yc)
+            target_sum += t_true
+            u_true = (psi[j + 1][i + 1] - psi[j][i + 1]) / dx
+            v_true = -(psi[j + 1][i + 1] - psi[j + 1][i]) / dx
+            du = amp * k2 * math.cos(k2 * sxe) * math.sin(k2 * syc)
+            dv = amp * k2 * math.sin(k2 * sxc) * math.cos(k2 * syn)
+            rt.append(t_true - 2.4 * math.sin(math.pi * xc) * math.sin(math.pi * yc))
+            ru.append(u_true + du)
+            rv.append(v_true + dv)
+            rp.append(p_val)
+        t_mat.append(rt)
+        u_mat.append(ru)
+        v_mat.append(rv)
+        phi_exact.append(rp)
+    return {
+        "n": n,
+        "dx": dx,
+        "t_floor": 24.0,
+        "target_sum": target_sum,
+        "T": t_mat,
+        "u": u_mat,
+        "v": v_mat,
+        "phi_exact": phi_exact,
+    }
+
+
+def run_projection_with_diagnostics(fld: dict) -> dict:
+    ny, nx = len(fld["u"]), len(fld["u"][0])
+    dx = fld["dx"]
+    up = [row[:] for row in fld["u"]]
+    vp = [row[:] for row in fld["v"]]
+    phi = [[0.0] * nx for _ in range(ny)]
+    rhs = [[0.0] * nx for _ in range(ny)]
+    for j in range(1, ny - 1):
+        for i in range(1, nx - 1):
+            rhs[j][i] = (up[j][i] - up[j][i - 1]) / dx + (vp[j][i] - vp[j - 1][i]) / dx
+    h2 = dx * dx
+    omega = 1.72
+    max_iter = max(420, min(1800, ny * ny * 2))
+    for k in range(1, max_iter + 1):
+        for j in range(1, ny - 1):
+            for i in range(1, nx - 1):
+                gs = 0.25 * (phi[j][i + 1] + phi[j][i - 1] + phi[j + 1][i] + phi[j - 1][i] - h2 * rhs[j][i])
+                phi[j][i] = (1.0 - omega) * phi[j][i] + omega * gs
+        if k % 20 == 0:
+            res_inf = max(
+                abs((phi[j][i + 1] + phi[j][i - 1] + phi[j + 1][i] + phi[j - 1][i] - 4.0 * phi[j][i]) / h2 - rhs[j][i])
+                for j in range(1, ny - 1)
+                for i in range(1, nx - 1)
+            )
+            if res_inf < 1e-12 and k >= 60:
+                break
+    res_inf = max(
+        abs((phi[j][i + 1] + phi[j][i - 1] + phi[j + 1][i] + phi[j - 1][i] - 4.0 * phi[j][i]) / h2 - rhs[j][i])
+        for j in range(1, ny - 1)
+        for i in range(1, nx - 1)
+    )
+    for j in range(ny - 1):
+        for i in range(nx - 1):
+            up[j][i] -= (phi[j][i + 1] - phi[j][i]) / dx
+            vp[j][i] -= (phi[j + 1][i] - phi[j][i]) / dx
+    phi_l2 = math.sqrt(
+        sum((phi[j][i] - fld["phi_exact"][j][i]) ** 2 for j in range(1, ny - 1) for i in range(1, nx - 1))
+        / max(1, (ny - 2) * (nx - 2))
+    )
+    return {"post_div": mac_div_inf(up, vp, dx), "poisson_res": res_inf, "phi_l2": phi_l2}
+
+
 class TestPinnChecker(unittest.TestCase):
     def test_exact_streamfunction_is_divergence_free_limit(self) -> None:
         """Exact staggered MAC curl of streamfunction has zero discrete divergence."""
@@ -135,10 +226,26 @@ class TestPinnChecker(unittest.TestCase):
         self.assertLess(mhd["post_div"], 1e-10)
         self.assertLess(mhd["sum_err"], 1e-10)
 
-    def test_js_projection_parameters_present(self) -> None:
+    def test_taylor_green_helmholtz_hodge_and_second_order_convergence(self) -> None:
+        """Taylor-Green vortex projection achieves MAC div < 1e-10, Poisson residual < 1e-10, and O(h^2) order."""
+        rows = []
+        for n in (12, 16, 24, 32):
+            fld = make_taylor_green(n)
+            diag = run_projection_with_diagnostics(fld)
+            self.assertLess(diag["post_div"], 1e-10, f"MAC div too high at N={n}: {diag}")
+            self.assertLess(diag["poisson_res"], 1e-10, f"Poisson residual too high at N={n}: {diag}")
+            rows.append((1.0 / (n - 1), diag["phi_l2"]))
+        order_p = math.log(rows[1][1] / rows[-1][1]) / math.log(rows[1][0] / rows[-1][0])
+        self.assertGreater(order_p, 1.90, f"Expected O(h^2) convergence, got p={order_p:.3f}")
+        self.assertLess(order_p, 2.15, f"Expected O(h^2) convergence, got p={order_p:.3f}")
+
+    def test_js_projection_parameters_and_builder_module_present(self) -> None:
         src = JS_PATH.read_text(encoding="utf-8")
         self.assertIn("omega = 1.72", src)
         self.assertIn("macDivInf", src)
+        self.assertIn("makeTaylorGreenField", src)
+        self.assertIn("runTaylorGreenConvergence", src)
+        self.assertTrue((REPO_ROOT / "tools" / "site_pkg" / "tools" / "pinn_checker.py").exists())
 
 
 if __name__ == "__main__":

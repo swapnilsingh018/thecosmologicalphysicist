@@ -434,6 +434,9 @@ def _call_openai_compat(
             return text
         except Exception as exc:
             last_exc = exc
+            low = str(exc).lower()
+            if "free-models-per-day" in low or "free_daily_limit" in low or ("429" in low and "openrouter" in base_url):
+                break
             continue
     raise last_exc if last_exc else RuntimeError("All OpenAI-compatible fallback models failed")
 
@@ -638,6 +641,9 @@ def _call_openai_with_tools(
             return {"provider": provider_name, "model": m, "text": text, "tool_calls": tool_calls}
         except Exception as exc:
             last_exc = exc
+            low = str(exc).lower()
+            if "free-models-per-day" in low or "free_daily_limit" in low or ("429" in low and provider_name == "openrouter"):
+                break
             continue
     raise last_exc if last_exc else RuntimeError(f"All {provider_name} tool-calling models failed")
 
