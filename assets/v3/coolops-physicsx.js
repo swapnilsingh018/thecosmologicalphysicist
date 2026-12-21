@@ -352,14 +352,16 @@
 
     ctx.restore();
 
-    // Header labels above cold plate
+    // Header labels above cold plate (left/right aligned with maxWidth guards to prevent clipping)
     ctx.font = "700 10px monospace";
+    var halfW = Math.max(120, Math.floor(W * 0.48) - padX);
+    ctx.textAlign = "left";
     ctx.fillStyle = "#6ee7b7";
-    ctx.fillText("LEFT: COOLOPS CBF-CERTIFIED (T_j UCB95 = " + phys.ucb95.toFixed(1) + "°C)", padX, 20);
+    ctx.fillText("CBF-CERTIFIED (UCB95 = " + phys.ucb95.toFixed(1) + "°C)", padX, 20, halfW);
+    ctx.textAlign = "right";
     ctx.fillStyle = phys.tjUncon > 85 ? "#fca5a5" : "#f4be57";
-    var rightTxt = "RIGHT: UNCONSTRAINED BASELINE (T_j = " + phys.tjUncon.toFixed(1) + "°C)";
-    var tw = ctx.measureText(rightTxt).width;
-    ctx.fillText(rightTxt, Math.max(padX + 270, W - padX - tw), 20);
+    ctx.fillText("UNCONSTRAINED (T_j = " + phys.tjUncon.toFixed(1) + "°C)", W - padX, 20, halfW);
+    ctx.textAlign = "left";
 
     // Bottom manifold legend + thermal colorbar
     var legY = H - 11;
@@ -401,7 +403,7 @@
 
     ctx.font = "600 9.5px monospace";
     ctx.fillStyle = "#f4be57";
-    ctx.fillText("LIVE TELEMETRY OSCILLOSCOPE (UCB95 vs 85°C WALL)", padL, 13);
+    ctx.fillText("TELEMETRY OSCILLOSCOPE · UCB95 vs 85°C", padL, 13, Math.max(120, pW));
 
     [55, 70, 85].forEach(function (v) {
       var y = mapY(v);

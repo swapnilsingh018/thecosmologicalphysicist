@@ -9,6 +9,10 @@ on:
       - "tools/periastra_cron_wrangler.toml"
       - ".github/workflows/deploy-cron-worker.yml"
 
+concurrency:
+  group: periastra-exact-cron-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   deploy-worker:
     runs-on: ubuntu-latest

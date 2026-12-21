@@ -215,13 +215,19 @@
       ctx.fillText(`$${(yMax - (g / 4) * (yMax - yMin)).toFixed(3)}`, pL - 5, yy + 3);
     }
 
-    // Highlight throttling danger region
+    // Highlight throttling danger region (label anchored in lower-right pill away from rising cost curve)
     const thrStart = sweep.find((s) => s.thr < 0.995);
     if (thrStart) {
       ctx.fillStyle = "rgba(248,113,113,0.12)";
       ctx.fillRect(xOf(thrStart.tSup), pT, pL + gw - xOf(thrStart.tSup), gh);
-      ctx.fillStyle = "#f87171"; ctx.font = "9.5px 'JetBrains Mono', monospace"; ctx.textAlign = "right";
-      ctx.fillText("HBM4 THROTTLE CLIFF", pL + gw - 4, pT + 14);
+      const lbl = "HBM4 THROTTLE CLIFF";
+      ctx.font = "9px 'JetBrains Mono', monospace";
+      const lw = ctx.measureText(lbl).width + 8;
+      const lx = pL + gw - lw - 4, ly = pT + gh - 18;
+      ctx.fillStyle = "rgba(10,8,7,0.84)";
+      ctx.fillRect(lx, ly, lw, 14);
+      ctx.fillStyle = "#fca5a5"; ctx.textAlign = "right";
+      ctx.fillText(lbl, pL + gw - 8, ly + 10);
     }
 
     // Cost/PFLOP-hr gold curve
@@ -272,12 +278,17 @@
       ctx.fillText(`${Math.round(yMax - (g / 4) * (yMax - yMin))}C`, pL - 5, yy + 3);
     }
 
-    // 85 C HBM4 Wall
+    // 85 C HBM4 Wall (left-aligned badge away from right-end trajectory endpoints)
     const yW = yOf(P.wallH);
     ctx.save(); ctx.strokeStyle = "rgba(248,113,113,0.85)"; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(pL, yW); ctx.lineTo(pL + gw, yW); ctx.stroke();
-    ctx.fillStyle = "#f87171"; ctx.font = "9.5px 'JetBrains Mono', monospace"; ctx.textAlign = "right";
-    ctx.fillText("85 C HBM4 WALL", pL + gw - 4, yW - 4);
+    ctx.font = "9px 'JetBrains Mono', monospace"; ctx.textAlign = "left";
+    const wLbl = "85°C HBM4 WALL";
+    const wW = ctx.measureText(wLbl).width + 8;
+    ctx.fillStyle = "rgba(10,8,7,0.86)";
+    ctx.fillRect(pL + 5, yW - 16, wW, 13);
+    ctx.fillStyle = "#fca5a5";
+    ctx.fillText(wLbl, pL + 9, yW - 6);
     ctx.restore();
 
     const end = Math.max(1, Math.min(90, fIdx));

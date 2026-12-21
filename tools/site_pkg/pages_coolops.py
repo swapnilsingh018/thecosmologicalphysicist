@@ -395,6 +395,39 @@ assert verify_certificate(econ["certificate"])[0]"""
         color:#fff5dc !important;
         box-shadow:0 4px 14px rgba(166,74,18,.22);
       }
+      /* Preserve high-contrast light ink inside obsidian CoolOps instrument & ledger containers in Light Mode */
+      :root[data-theme="light"] .co-px-aura,
+      :root[data-theme="light"] .co-studio-card,
+      :root[data-theme="light"] .co-dyn-shell,
+      :root[data-theme="light"] .co-card,
+      :root[data-theme="light"] .co-ctrl,
+      :root[data-theme="light"] .co-ev-banner,
+      :root[data-theme="light"] .pnn-banner,
+      :root[data-theme="light"] .co-cert,
+      :root[data-theme="light"] .co-kpis div,
+      :root[data-theme="light"] .co-cad-kpis div {
+        --ink:#f5f2ec; --ink-1:#f5f2ec; --ink-2:#cfc7ba; --ink-3:#9e9587;
+        --rule:rgba(245,242,236,.12); --rule-2:rgba(245,242,236,.24);
+        --disk:#f4be57; --surface:#12100d; --surface-2:#191511;
+        color:#f5f2ec;
+      }
+      :root[data-theme="light"] .co-card h3,
+      :root[data-theme="light"] .co-card strong,
+      :root[data-theme="light"] .co-ctrl h3,
+      :root[data-theme="light"] .co-ctrl strong,
+      :root[data-theme="light"] .co-studio-card h3,
+      :root[data-theme="light"] .co-dyn-shell h3 { color:#fff5dc; }
+      :root[data-theme="light"] .co-card p,
+      :root[data-theme="light"] .co-card li,
+      :root[data-theme="light"] .co-ctrl p { color:#d6cec0; }
+      :root[data-theme="light"] .co-px-faults button,
+      :root[data-theme="light"] .co-fault-pills button,
+      :root[data-theme="light"] .co-dyn-tabs button,
+      :root[data-theme="light"] .co-cad-bar button { color:#d6cec0; }
+      :root[data-theme="light"] .co-px-faults button.is-active,
+      :root[data-theme="light"] .co-fault-pills button.is-active,
+      :root[data-theme="light"] .co-dyn-tabs button.is-active,
+      :root[data-theme="light"] .co-cad-bar button.is-active { color:#fff5dc; }
       .rlvr-sec { scroll-margin-top: 88px; }
     </style>"""
 

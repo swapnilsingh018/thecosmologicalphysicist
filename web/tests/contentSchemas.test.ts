@@ -121,5 +121,25 @@ describe('Zod Content Schemas, Canonical 44-Solver Registry & 101-Page Lossless 
     const siteJs = fs.readFileSync(path.resolve(webRoot, '..', 'assets', 'v3', 'site.js'), 'utf-8');
     expect(siteJs).toContain('reactManaged');
     expect(siteJs).toContain('revealNearViewport()');
+
+    // Dual-machine (Windows + macOS) hygiene: LF gitattributes, serialized CI concurrency, and Mac sync script
+    const repoRoot = path.resolve(webRoot, '..');
+    const gitattributes = fs.readFileSync(path.join(repoRoot, '.gitattributes'), 'utf-8');
+    expect(gitattributes).toContain('*.astro text eol=lf');
+    expect(gitattributes).toContain('*.tsx text eol=lf');
+    expect(gitattributes).toContain('*.html text eol=lf');
+    expect(gitattributes).toContain('*.sh text eol=lf');
+
+    const webCi = fs.readFileSync(path.join(repoRoot, '.github', 'workflows', 'web-framework-ci.yml'), 'utf-8');
+    expect(webCi).toContain('concurrency:');
+    expect(webCi).toContain('cancel-in-progress: false');
+
+    const cronCi = fs.readFileSync(path.join(repoRoot, '.github', 'workflows', 'deploy-cron-worker.yml'), 'utf-8');
+    expect(cronCi).toContain('concurrency:');
+    expect(cronCi).toContain('cancel-in-progress: false');
+
+    const macSync = fs.readFileSync(path.join(repoRoot, 'tools', 'mac_sync.sh'), 'utf-8');
+    expect(macSync).not.toContain('\r');
+    expect(macSync).toContain('git pull --rebase --autostash origin main');
   });
 });

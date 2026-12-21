@@ -134,6 +134,7 @@ body.nav-open { overflow: hidden; }
 .btn-primary:hover { background: linear-gradient(180deg, #f6cc89 0%, #dfa250 100%); border-color: #f6cc89; color: var(--on-ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .44), 0 10px 28px -10px color-mix(in srgb, var(--disk) 80%, transparent); transform: translateY(-1px); }
 :root[data-theme="light"] .btn-primary:hover { background: linear-gradient(180deg, #d16220 0%, #a5430f 100%); border-color: #a5430f; color: var(--on-ink); }
 :root[data-theme="light"] .hero .btn-primary:hover,
+:root[data-theme="light"] .rlvr-hero .btn-primary:hover,
 :root[data-theme="light"] .qc-hero .btn-primary:hover,
 :root[data-theme="light"] .qw-hero .btn-primary:hover,
 :root[data-theme="light"] .sol-hero .btn-primary:hover,
@@ -974,6 +975,7 @@ code { font-family: var(--sans); }
 }
 /* Dark islands inside the light theme: heroes, and the header while it floats over dark heroes. */
 :root[data-theme="light"] .hero,
+:root[data-theme="light"] .rlvr-hero,
 :root[data-theme="light"] .qc-hero,
 :root[data-theme="light"] .qw-hero,
 :root[data-theme="light"] .sol-hero,

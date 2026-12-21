@@ -34,9 +34,9 @@
   <link rel="apple-touch-icon" href="assets/apple-touch-icon.png?v=012c5be0">
   <link rel="preload" href="assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
-  <link rel="preload" href="assets/v3/site.css?v=f83d684c" as="style">
+  <link rel="preload" href="assets/v3/site.css?v=6958bf3d" as="style">
   <link rel="preload" href="assets/v3/cinema.css?v=68b3f381" as="style">
-  <link rel="stylesheet" href="assets/v3/site.css?v=f83d684c">
+  <link rel="stylesheet" href="assets/v3/site.css?v=6958bf3d">
   <link rel="stylesheet" href="assets/v3/kinetics.css?v=de326d41">
   <link rel="stylesheet" href="assets/v3/upgrades.css?v=cf7f5bf8">
   <link rel="stylesheet" href="assets/v3/cinema.css?v=68b3f381">
@@ -47,10 +47,10 @@
   <link rel="stylesheet" href="assets/v3/quantum-cfd.css?v=4b09a804">
   <link rel="stylesheet" href="assets/v3/rlvr.css?v=391c51d5">
   <script defer src="assets/v3/periastra-flow.js?v=c978d737"></script>
-  <script defer src="assets/v3/coolops.js?v=1d26f36a"></script>
+  <script defer src="assets/v3/coolops.js?v=1280b381"></script>
   <script defer src="assets/v3/coolops-cad3d.js?v=d1b701b5"></script>
   <script defer src="assets/v3/coolops-diligence.js?v=15b449c1"></script>
-  <script defer src="assets/v3/coolops-physicsx.js?v=eb305e40"></script>
+  <script defer src="assets/v3/coolops-physicsx.js?v=09b0f473"></script>
     <style>
       .co-grid { display:grid; grid-template-columns: minmax(0, 330px) minmax(0, 1fr); gap:1.5rem; align-items:start; }
       .co-grid > *, .co-ctrl, .co-stage > *, .co-card, .co-cert, .co-cad-grid > * { min-width:0; max-width:100%; }
@@ -208,6 +208,39 @@
         color:#fff5dc !important;
         box-shadow:0 4px 14px rgba(166,74,18,.22);
       }
+      /* Preserve high-contrast light ink inside obsidian CoolOps instrument & ledger containers in Light Mode */
+      :root[data-theme="light"] .co-px-aura,
+      :root[data-theme="light"] .co-studio-card,
+      :root[data-theme="light"] .co-dyn-shell,
+      :root[data-theme="light"] .co-card,
+      :root[data-theme="light"] .co-ctrl,
+      :root[data-theme="light"] .co-ev-banner,
+      :root[data-theme="light"] .pnn-banner,
+      :root[data-theme="light"] .co-cert,
+      :root[data-theme="light"] .co-kpis div,
+      :root[data-theme="light"] .co-cad-kpis div {
+        --ink:#f5f2ec; --ink-1:#f5f2ec; --ink-2:#cfc7ba; --ink-3:#9e9587;
+        --rule:rgba(245,242,236,.12); --rule-2:rgba(245,242,236,.24);
+        --disk:#f4be57; --surface:#12100d; --surface-2:#191511;
+        color:#f5f2ec;
+      }
+      :root[data-theme="light"] .co-card h3,
+      :root[data-theme="light"] .co-card strong,
+      :root[data-theme="light"] .co-ctrl h3,
+      :root[data-theme="light"] .co-ctrl strong,
+      :root[data-theme="light"] .co-studio-card h3,
+      :root[data-theme="light"] .co-dyn-shell h3 { color:#fff5dc; }
+      :root[data-theme="light"] .co-card p,
+      :root[data-theme="light"] .co-card li,
+      :root[data-theme="light"] .co-ctrl p { color:#d6cec0; }
+      :root[data-theme="light"] .co-px-faults button,
+      :root[data-theme="light"] .co-fault-pills button,
+      :root[data-theme="light"] .co-dyn-tabs button,
+      :root[data-theme="light"] .co-cad-bar button { color:#d6cec0; }
+      :root[data-theme="light"] .co-px-faults button.is-active,
+      :root[data-theme="light"] .co-fault-pills button.is-active,
+      :root[data-theme="light"] .co-dyn-tabs button.is-active,
+      :root[data-theme="light"] .co-cad-bar button.is-active { color:#fff5dc; }
       .rlvr-sec { scroll-margin-top: 88px; }
     </style>
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/coolops.html#software", "name": "Periastra CoolOps", "description": "Pre-hardware liquid-cooling AI data-center digital twin prototype (physical_facility_validated: false) with watertight 3D CAD, MAC-grid NS-CFD, SIL Modbus-TCP/Redfish stack, and a 7-stage terminal validation roadmap.", "url": "https://www.swapnilsingh.co.in/coolops.html", "applicationCategory": "ScientificApplication", "operatingSystem": "Linux, macOS, Windows", "softwareVersion": "1.2.0", "license": "https://opensource.org/licenses/Apache-2.0", "programmingLanguage": ["Python", "JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "sameAs": ["https://github.com/swapnilsingh018/periastra-coolops"], "downloadUrl": "https://github.com/swapnilsingh018/periastra-coolops"}]}</script>

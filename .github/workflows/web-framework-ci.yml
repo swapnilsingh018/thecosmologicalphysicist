@@ -25,6 +25,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: swapnilsingh-web-cloudflare-deploy-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   verify-and-deploy:
     runs-on: ubuntu-latest
