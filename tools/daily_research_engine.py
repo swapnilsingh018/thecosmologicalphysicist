@@ -572,6 +572,11 @@ def _strip_disallowed_style(text: str) -> str:
     }
     for bad, good in replacements.items():
         out = re.sub(rf"\b{re.escape(bad)}\b", good, out, flags=re.I)
+    # Title-case unknown 5+ letter ALL-CAPS arXiv code acronyms (e.g. PORTALS) that are not in REAL_ACRONYMS
+    out = verify_site_py.ALLCAPS_RE.sub(
+        lambda m: m.group(0) if m.group(0) in verify_site_py.REAL_ACRONYMS else m.group(0).capitalize(),
+        out,
+    )
     return " ".join(out.split())
 
 

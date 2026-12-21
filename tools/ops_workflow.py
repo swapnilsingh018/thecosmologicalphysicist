@@ -1077,11 +1077,13 @@ TOOL_MODULE_TO_PAGE: dict[str, str] = {
 }
 
 
-def _resolve_workbench_rel_url(reason: str) -> str:
-    url_match = re.search(r"(workbench/[a-z0-9\-]+\.html)", reason)
+def _extract_workbench_from_text(text: str) -> str | None:
+    if not text:
+        return None
+    url_match = re.search(r"(workbench/[a-z0-9\-]+\.html)", text)
     if url_match:
         return url_match.group(1)
-    mod_match = re.search(r"tools/site_pkg/tools/([a-z0-9_]+)\.py", reason)
+    mod_match = re.search(r"tools/site_pkg/tools/([a-z0-9_]+)\.py", text)
     if mod_match:
         mod = mod_match.group(1)
         if mod in TOOL_MODULE_TO_PAGE:
@@ -1089,6 +1091,51 @@ def _resolve_workbench_rel_url(reason: str) -> str:
         candidate = f"workbench/{mod.replace('_', '-')}.html"
         if (ROOT / candidate).exists():
             return candidate
+    js_match = re.search(r"assets/v3/tool-([a-z0-9\-]+)\.js", text)
+    if js_match:
+        candidate = f"workbench/{js_match.group(1)}.html"
+        if (ROOT / candidate).exists():
+            return candidate
+    return None
+
+
+def _resolve_workbench_rel_url(reason: str, item_id: str = "") -> str:
+    found = _extract_workbench_from_text(reason)
+    if found:
+        return found
+
+    # Cross-check tools/automation-backlog.md for the matching item_id (e.g. #65 -> pinn_checker.py)
+    if item_id:
+        backlog_path = ROOT / "tools" / "automation-backlog.md"
+        if backlog_path.exists():
+            needle = f"**{item_id.strip()}**"
+            for line in backlog_path.read_text(encoding="utf-8", errors="ignore").splitlines():
+                if needle in line:
+                    found = _extract_workbench_from_text(line)
+                    if found:
+                        return found
+                    break
+
+    # Token-overlap fallback against existing workbench/*.html slugs
+    wb_dir = ROOT / "workbench"
+    if wb_dir.exists() and reason:
+        low_tokens = set(re.findall(r"[a-z0-9]+", reason.lower()))
+        best_slug = ""
+        best_score = 0
+        for p in sorted(wb_dir.glob("*.html")):
+            parts = [t for t in p.stem.split("-") if len(t) >= 3]
+            if not parts:
+                continue
+            hits = sum(1 for t in parts if t in low_tokens)
+            if hits >= 2 and hits > best_score:
+                best_score = hits
+                best_slug = p.name
+            elif len(parts) == 1 and hits == 1 and best_score == 0:
+                best_score = 1
+                best_slug = p.name
+        if best_slug:
+            return f"workbench/{best_slug}"
+
     return "workbench.html"
 
 
@@ -1109,7 +1156,7 @@ def draft_brand_posts(ops_dir: pathlib.Path, count: int = 2, log_path: pathlib.P
             # Never overwrite human-decided posts on subsequent runs.
             continue
 
-        rel_url = _resolve_workbench_rel_url(entry["reason"])
+        rel_url = _resolve_workbench_rel_url(entry["reason"], item_id=entry["item"])
         full_url = f"{SITE_ORIGIN}/{rel_url}"
 
         # Clean summary sentence while avoiding style violations.

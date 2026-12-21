@@ -133,6 +133,13 @@ class TestPeriastraFrameworkIntegrity(unittest.TestCase):
         self.assertIn("≥", clean)
         self.assertIn("≈", clean)
 
+        bare = r"Ring R_q = \mathbb{Z}_q[X] and b = A·s + e \pmod q with O(n \log n)."
+        clean_bare = vg._clean_telegram_math(bare)
+        self.assertNotIn("\\", clean_bare)
+        self.assertIn("ℤ_q", clean_bare)
+        self.assertIn("(mod q)", clean_bare)
+        self.assertIn("log n", clean_bare)
+
     def test_skilltree_os_uses_canonical_rome_dates(self) -> None:
         js = (ROOT / "assets" / "v3" / "skilltree-os.js").read_text(encoding="utf-8")
         self.assertIn("timeZone: 'Europe/Rome'", js)

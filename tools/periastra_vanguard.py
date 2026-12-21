@@ -725,20 +725,46 @@ def _clean_telegram_math(text: str) -> str:
         (r"\\text\{([^}]*)\}", r"\1"),
         (r"\\mathrm\{([^}]*)\}", r"\1"),
         (r"\\mathbf\{([^}]*)\}", r"\1"),
+        (r"\\mathbb\{Z\}|\\mathbbZ\b", "ℤ"),
+        (r"\\mathbb\{R\}|\\mathbbR\b", "ℝ"),
+        (r"\\mathbb\{C\}|\\mathbbC\b", "ℂ"),
+        (r"\\mathbb\{N\}|\\mathbbN\b", "ℕ"),
+        (r"\\mathbb\{Q\}|\\mathbbQ\b", "ℚ"),
+        (r"\\mathbb\{F\}|\\mathbbF\b", "𝔽"),
+        (r"\\mathbb\{([^}]*)\}", r"\1"),
+        (r"\\pmod\{([^}]*)\}", r"(mod \1)"),
+        (r"\\pmod\s+([A-Za-z0-9_]+)", r"(mod \1)"),
+        (r"\\bmod\b|\\mod\b", "mod"),
+        (r"\\frac\{([^}]*)\}\{([^}]*)\}", r"(\1)/(\2)"),
+        (r"\\sqrt\{([^}]*)\}", r"√(\1)"),
+        (r"\\(log|ln|exp|sin|cos|tan|det|dim|min|max|lim|sup|inf)\b", r"\1"),
+        (r"\\rightarrow\b|\\to\b", "→"),
+        (r"\\leftrightarrow\b", "↔"),
+        (r"\\propto\b", "∝"),
+        (r"\\partial\b", "∂"),
+        (r"\\sum\b", "∑"),
+        (r"\\int\b", "∫"),
         (r"\^2\b|\^\{2\}", "²"),
         (r"\^3\b|\^\{3\}", "³"),
         (r"\^4\b|\^\{4\}", "⁴"),
         (r"\^\{-1\}", "⁻¹"),
         (r"_\{([^}]+)\}", r"_\1"),
     ]
-    def _clean_inline(m: re.Match[str]) -> str:
-        inner = m.group(1)
+    def _apply_replacements(inner: str) -> str:
         for pat, rep in replacements:
             inner = re.sub(pat, rep, inner)
+        return inner
+
+    def _clean_inline(m: re.Match[str]) -> str:
+        inner = _apply_replacements(m.group(1))
         inner = re.sub(r"[{}]", "", inner)
         return inner.strip()
+
     s = re.sub(r"\$\$([^$]+)\$\$", _clean_inline, s)
     s = re.sub(r"\$([^$\n]{1,120})\$", _clean_inline, s)
+    # Also clean any bare LaTeX commands emitted outside $...$ delimiters
+    if "\\" in s:
+        s = _apply_replacements(s)
     return s
 
 

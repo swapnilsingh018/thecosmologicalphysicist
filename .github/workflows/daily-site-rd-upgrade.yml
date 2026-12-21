@@ -1,9 +1,7 @@
 name: Daily Autonomous Site R&D Engineer
 
 on:
-  schedule:
-    # Off-minute cron (15:23 UTC / 16:23 CET) avoids GitHub Actions :00 UTC peak queue drops
-    - cron: "23 15 * * *"
+  # Dispatched at exact Rome time by Cloudflare Worker periastra-exact-cron (single source of truth; zero double-firing)
   workflow_dispatch:
     inputs:
       max_turns:

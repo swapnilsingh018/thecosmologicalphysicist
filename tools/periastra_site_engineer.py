@@ -804,6 +804,19 @@ def run_autonomous_upgrade(*, max_turns: int = 28, dry_run: bool = False, run_pl
                 result_line = fp["result_line"] or f"Completed {item['item_id']} and verified all 11 site gates."
                 tests_summary = fp["tests_summary"] or "11 CI gates passed"
 
+                # Preserve exact workbench module provenance in AUTOPILOT_LOG.md for downstream brand-post URL resolution
+                if "workbench/" not in result_line and "tools/site_pkg/tools/" not in result_line:
+                    tool_hint = next(
+                        (p for p in sorted(state["touched_files"]) if p.startswith("tools/site_pkg/tools/") and p.endswith(".py")),
+                        "",
+                    )
+                    if not tool_hint:
+                        m_hint = re.search(r"tools/site_pkg/tools/[a-z0-9_]+\.py", item.get("description") or "")
+                        if m_hint:
+                            tool_hint = m_hint.group(0)
+                    if tool_hint:
+                        result_line = f"{result_line.rstrip('.')} ({tool_hint})."
+
                 mark_backlog_done(item, result_line)
                 append_autopilot_log(item["item_id"], "shipped", tests_summary, result_line)
 

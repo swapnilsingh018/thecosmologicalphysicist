@@ -121,6 +121,19 @@ class TestDailySiteAutomations(unittest.TestCase):
             daily_research_engine._strip_disallowed_style("When $q_0 < 1$, the $m=1/n=1$ kink mode grows."),
             "When q_0 < 1, the m=1/n=1 kink mode grows.",
         )
+        # Unknown arXiv physics code acronyms (e.g. MIT PORTALS) normalize cleanly instead of blocking the daily run
+        portals_clean = daily_research_engine._strip_disallowed_style("Surrogate transport evaluated with PORTALS on tokamak profiles.")
+        self.assertEqual(daily_research_engine.audit_text_compliance(portals_clean), [])
+
+        # Backlog item #65 without explicit file path in summary still resolves to workbench/pinn-checker.html
+        import ops_workflow
+        self.assertEqual(
+            ops_workflow._resolve_workbench_rel_url(
+                "Upgraded 2D MAC PINN conservation inspector v2 with Taylor-Green vortex convergence study.",
+                item_id="#65",
+            ),
+            "workbench/pinn-checker.html",
+        )
 
         # Verify built HTML artifacts exist and carry the live RLVR leaderboard, SVG research notes & product strips
         self.assertTrue((ROOT / "research-notes.html").exists())

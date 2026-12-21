@@ -1,9 +1,7 @@
 name: Daily Research & Product Telemetry Engine
 
 on:
-  schedule:
-    # Off-minute cron (06:17 UTC / 07:17 CET) avoids GitHub Actions :00 UTC peak queue drops
-    - cron: "17 6 * * *"
+  # Dispatched at exact Rome time by Cloudflare Worker periastra-exact-cron (single source of truth; zero double-firing)
   workflow_dispatch:
     inputs:
       run_llm_bench:

@@ -1,9 +1,7 @@
 name: Weekly INSPIRE, PyPI & Site Sync (PR)
 
 on:
-  schedule:
-    # Off-minute cron: Sundays at 05:29 UTC (06:29 CET) avoids GitHub Actions :00 peak drops
-    - cron: "29 5 * * 0"
+  # Dispatched at exact Rome time by Cloudflare Worker periastra-exact-cron (single source of truth; zero double-firing)
   workflow_dispatch:
 
 permissions:

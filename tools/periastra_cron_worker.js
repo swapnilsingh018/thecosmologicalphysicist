@@ -1705,6 +1705,25 @@ function cronFieldMatches(field, value) {
   return field.split(',').some(part => Number(part.trim()) === value);
 }
 
+export function toRomeCetEquivalentDate(utcDate) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Rome',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false
+  }).formatToParts(utcDate);
+  const pick = (t) => Number((parts.find(p => p.type === t) || {}).value || 0);
+  let hr = pick('hour');
+  if (hr === 24) hr = 0;
+  // Every CRON_ROUTES key is expressed in winter CET (UTC+1), so subtracting 1h from Europe/Rome wall-clock
+  // preserves exact Florence local delivery time automatically across both winter CET (+1) and summer CEST (+2).
+  const cetEquivMs = Date.UTC(pick('year'), pick('month') - 1, pick('day'), hr, pick('minute')) - 3600000;
+  return new Date(cetEquivMs);
+}
+
 export function matchesCron(expr, utcDate) {
   const parts = String(expr || '').trim().split(/\s+/);
   if (parts.length !== 5) return false;
@@ -1716,6 +1735,10 @@ export function matchesCron(expr, utcDate) {
     cronFieldMatches(mon, utcDate.getUTCMonth() + 1) &&
     cronFieldMatches(dow, utcDate.getUTCDay())
   );
+}
+
+export function matchesRomeCron(expr, utcDate) {
+  return matchesCron(expr, toRomeCetEquivalentDate(utcDate));
 }
 
 export default {
@@ -1734,7 +1757,7 @@ export default {
       }
       const matched = [];
       for (const [expr, route] of Object.entries(CRON_ROUTES)) {
-        if (matchesCron(expr, fireDate)) {
+        if (matchesRomeCron(expr, fireDate)) {
           const res = await dispatchWorkflow(env, route);
           matched.push({ expr, ...res });
         }
