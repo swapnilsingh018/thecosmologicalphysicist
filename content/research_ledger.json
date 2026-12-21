@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-19T12:25:59Z",
+  "updated_utc": "2026-12-21T06:21:14Z",
   "covered_arxiv_ids": [
     "2611.08491",
     "2612.21690",
@@ -9,7 +9,8 @@
     "2612.27132",
     "2612.27141",
     "2612.28864",
-    "2612.29096"
+    "2612.29096",
+    "2612.30839"
   ],
   "covered_slugs": [
     "2026-12-15-pressure-driven-dosing-of-a-passive-scal",
@@ -20,9 +21,17 @@
     "2026-12-18-offline-rlvr-via-accuracy-projection",
     "2026-12-18-verifier-diversity-in-reinforcement",
     "2026-12-19-adjoint-cht-benchmarking-for-heat-sink",
-    "2026-12-19-adjoint-cht-validation-for-semi"
+    "2026-12-19-adjoint-cht-validation-for-semi",
+    "2026-12-21-non-gaussianity-from-inflationary-upward"
   ],
   "runs": [
+    {
+      "date": "2026-12-21",
+      "track": "cosmology_astro",
+      "arxiv_id": "2612.30839",
+      "slug": "2026-12-21-non-gaussianity-from-inflationary-upward",
+      "receipt_sha256": "08765ad1a4513cf2"
+    },
     {
       "date": "2026-12-19",
       "track": "cooling_cht",

@@ -1,6 +1,6 @@
 {
-  "updated_utc": "2026-12-19T12:05:42Z",
-  "date": "2026-12-19",
+  "updated_utc": "2026-12-21T06:17:23Z",
+  "date": "2026-12-21",
   "engines": {
     "periastra-rlvr": {
       "status": "pass",
@@ -10,9 +10,9 @@
       "cheats_zero_gated": 19,
       "cheats_tested": 19,
       "naive_fooled": 12,
-      "mean_verif_per_sec": 536.4,
-      "summary_metric": "9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (536 verif/s)",
-      "receipt_sha256": "10b57fcfd7cdbf5e"
+      "mean_verif_per_sec": 317.7,
+      "summary_metric": "9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (318 verif/s)",
+      "receipt_sha256": "08765ad1a4513cf2"
     },
     "periastra-guard": {
       "status": "pass",
@@ -28,11 +28,11 @@
       "version": "1.2.0",
       "physical_facility_validated": false,
       "advisory_mode": "READ_ONLY_ADVISORY",
-      "t_wall_max_c": 64.41,
-      "dp_kpa": 5.0,
-      "energy_closure_rel_err": 1.73e-10,
-      "summary_metric": "v1.2.0 3D FVM-CHT Reverse-Eng (physical_facility_validated=false); 145.8k-cell GCI 1.68%, blind GPU MAE 0.996 C, 5/5 SAFE plant control",
-      "receipt_sha256": "f7fdb53927b83837"
+      "t_wall_max_c": 76.53,
+      "dp_kpa": 5.58,
+      "energy_closure_rel_err": 1.624e-16,
+      "summary_metric": "v1.2.0 pre-hardware simulation (physical_facility_validated=false); 1400 W CHT T_max 76.53 C, dP 5.58 kPa, First-Law err 1.62e-16",
+      "receipt_sha256": "3d03ceada91f9145"
     },
     "periastra-adjoint-cht": {
       "status": "pass",
@@ -44,13 +44,13 @@
       "receipt_sha256": "213bd8b3e4c38363"
     }
   },
-  "overall_receipt_sha256": "f023c7791a0a5b83",
+  "overall_receipt_sha256": "a9ba257a4331fa48",
   "pypi_packages": [
     {
       "package": "periastra-coolops",
       "local_version": "1.2.0",
       "pypi_version": "1.1.0",
-      "status": "ready_to_publish"
+      "status": "version_drift"
     },
     {
       "package": "periastra-rlvr",
