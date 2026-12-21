@@ -27,7 +27,11 @@ export default defineConfig({
   integrations: [
     react(),
     sitemap({
-      filter: (page) => !page.includes('/os') && !page.includes('/private') && !page.includes('/404'),
+      filter: (page) =>
+        !page.includes('/os') &&
+        !page.includes('/private') &&
+        !page.includes('/coolops-vault') &&
+        !page.includes('/404'),
     }),
   ],
   redirects: {

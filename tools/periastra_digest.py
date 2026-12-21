@@ -468,6 +468,34 @@ def send_digest_to_owner(ops_dir: pathlib.Path, subject: str, report_md: str) ->
         return {"sent": False, "mode": "smtp_error", "to": addr, "error": periastra_notify.redact_secrets(exc)[:200]}
 
 
+def _is_cloud_pipeline_active(ops_dir: pathlib.Path) -> bool:
+    """Detect whether the 24/7 Cloud 6-Agent Pipeline is active so legacy local Windows waves do not triple-fire."""
+    import json
+    import urllib.request
+
+    hb = ops_dir / "periastra-cloud-ops" / "ops" / "last_cloud_heartbeat.json"
+    if hb.exists():
+        try:
+            data = json.loads(hb.read_text(encoding="utf-8"))
+            if data.get("agents_ok") and data.get("completed_utc"):
+                return True
+        except Exception:
+            pass
+    sec_path = ops_dir / "secrets.json"
+    if sec_path.exists():
+        try:
+            sec = json.loads(sec_path.read_text(encoding="utf-8"))
+            wurl = str(sec.get("CLOUDFLARE_WORKER_URL") or "").strip().rstrip("/")
+            if wurl.startswith("https://"):
+                req = urllib.request.Request(f"{wurl}/health", headers={"User-Agent": "Periastra-DigestGuard/1.0"})
+                with urllib.request.urlopen(req, timeout=6) as r:
+                    if r.status == 200 and json.loads(r.read().decode("utf-8")).get("ok"):
+                        return True
+        except Exception:
+            pass
+    return False
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Generate a thrice-daily 3-wave Periastra freelance & startup dispatch.")
     parser.add_argument("--ops-dir", type=pathlib.Path, default=ROOT / "ops")
@@ -476,8 +504,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--no-gmail", action="store_true", help="Skip live Gmail sync.")
     parser.add_argument("--full-sweep", action="store_true", help="Also execute all 42 free-LLM agents before reporting.")
     parser.add_argument("--email-self", action="store_true", help="Email this dispatch directly to Swapnil's own Gmail via SMTP.")
+    parser.add_argument("--force", action="store_true", help="Run locally even when the 24/7 cloud 6-agent pipeline is active.")
     parser.add_argument("--print-subject", action="store_true", help="Print only the dynamic subject line.")
     args = parser.parse_args(argv)
+    if args.email_self and not args.force and _is_cloud_pipeline_active(args.ops_dir):
+        print("24/7 Cloud 6-Agent Pipeline is active — skipping duplicate local Windows wave (pass --force to run locally).")
+        return 0
     res = generate_short_executive_digest(
         args.ops_dir,
         sync_gmail=not args.no_gmail,

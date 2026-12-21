@@ -71,11 +71,13 @@ describe('Zod Content Schemas, Canonical 44-Solver Registry & 101-Page Lossless 
     const webRoot = path.resolve(import.meta.dirname, '..');
     const robots = fs.readFileSync(path.join(webRoot, 'public', 'robots.txt'), 'utf-8');
     expect(robots).toContain('Disallow: /os');
+    expect(robots).toContain('Disallow: /coolops-vault');
     expect(robots).toContain('Sitemap: https://www.swapnilsingh.co.in/sitemap-index.xml');
 
     const headers = fs.readFileSync(path.join(webRoot, 'public', '_headers'), 'utf-8');
     expect(headers).toContain('X-Content-Type-Options: nosniff');
     expect(headers).toContain('X-Robots-Tag: noindex, nofollow');
+    expect(headers).toContain('/coolops-vault');
     expect(headers).toContain('/assets/private/*');
 
     expect(fs.existsSync(path.join(webRoot, 'public', 'CITATION.cff'))).toBe(true);

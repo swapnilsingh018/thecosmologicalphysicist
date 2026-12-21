@@ -4,6 +4,8 @@ Disallow: /os
 Disallow: /os.html
 Disallow: /private
 Disallow: /private.html
+Disallow: /coolops-vault
+Disallow: /coolops-vault.html
 
 User-agent: Googlebot
 Allow: /

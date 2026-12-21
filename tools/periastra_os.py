@@ -2049,8 +2049,24 @@ def create_dashboard_server(ops_dir: pathlib.Path, host: str = "127.0.0.1", port
 
 
 def serve_dashboard(ops_dir: pathlib.Path, host: str = "127.0.0.1", port: int = 8787, open_browser: bool = False) -> None:
-    server = create_dashboard_server(ops_dir, host=host, port=port)
+    import errno
+    import socket
+
     url = f"http://{host}:{port}/"
+    # Pre-check whether another instance is already listening (Windows SO_REUSEADDR allows double-bind without error)
+    try:
+        with socket.create_connection((host, port), timeout=0.4):
+            print(f"Periastra SkillTree OS Command Center already running at {url} — exiting cleanly.", flush=True)
+            return
+    except OSError:
+        pass
+    try:
+        server = create_dashboard_server(ops_dir, host=host, port=port)
+    except OSError as exc:
+        if exc.errno in (errno.EADDRINUSE, 10048, 48, 98):
+            print(f"Periastra SkillTree OS Command Center already running at {url} — exiting cleanly.", flush=True)
+            return
+        raise
     print(f"Periastra SkillTree OS Command Center live at {url} (Ctrl+C to stop)", flush=True)
     if open_browser:
         try:
