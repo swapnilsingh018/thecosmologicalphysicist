@@ -215,21 +215,12 @@
       ctx.fillText(`$${(yMax - (g / 4) * (yMax - yMin)).toFixed(3)}`, pL - 5, yy + 3);
     }
 
-    // Highlight throttling danger region (badge anchored top-left inside cliff zone, clear of curve & pins)
+    // Highlight throttling danger region (shaded band behind curve; label drawn after curve in empty mid-right zone)
     const thrStart = sweep.find((s) => s.thr < 0.995);
     if (thrStart) {
       const cliffX = xOf(thrStart.tSup);
       ctx.fillStyle = "rgba(248,113,113,0.12)";
       ctx.fillRect(cliffX, pT, pL + gw - cliffX, gh);
-      const lbl = "THROTTLE CLIFF";
-      ctx.font = "9px 'JetBrains Mono', monospace";
-      const lw = ctx.measureText(lbl).width + 8;
-      const lx = Math.max(pL + 4, Math.min(cliffX + 4, pL + gw - lw - 4));
-      const ly = pT + 4;
-      ctx.fillStyle = "rgba(10,8,7,0.86)";
-      ctx.fillRect(lx, ly, lw, 13);
-      ctx.fillStyle = "#fca5a5"; ctx.textAlign = "left";
-      ctx.fillText(lbl, lx + 4, ly + 10);
     }
 
     // Cost/PFLOP-hr gold curve
@@ -240,6 +231,18 @@
       if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
     });
     ctx.stroke();
+
+    if (thrStart) {
+      ctx.font = "8.5px 'JetBrains Mono', monospace";
+      ctx.textAlign = "right";
+      const rx = pL + gw - 5;
+      const midY = pT + gh * 0.56;
+      ctx.fillStyle = "rgba(10,8,7,0.82)";
+      ctx.fillRect(rx - 52, midY - 10, 55, 24);
+      ctx.fillStyle = "#fca5a5";
+      ctx.fillText("THROTTLE", rx, midY);
+      ctx.fillText("CLIFF", rx, midY + 10);
+    }
 
     // Pins for Legacy, Warm, Periastra Optimum (clamped inside bounds so labels never clip or overlap)
     const pin = (st, col, lbl, dy) => {

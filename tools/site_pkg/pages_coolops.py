@@ -406,10 +406,22 @@ assert verify_certificate(econ["certificate"])[0]"""
       :root[data-theme="light"] .co-cert,
       :root[data-theme="light"] .co-kpis div,
       :root[data-theme="light"] .co-cad-kpis div {
-        --ink:#f5f2ec; --ink-1:#f5f2ec; --ink-2:#cfc7ba; --ink-3:#9e9587;
+        --bg:#08090b; --ink:#f5f2ec; --ink-1:#f5f2ec; --ink-2:#cfc7ba; --ink-3:#9e9587;
         --on-ink:#08090b; --rule:rgba(245,242,236,.12); --rule-2:rgba(245,242,236,.24);
         --disk:#f4be57; --surface:#12100d; --surface-2:#191511;
         color:#f5f2ec;
+      }
+      :root[data-theme="light"] .co-px-aura .btn-primary,
+      :root[data-theme="light"] .co-ctrl .btn-primary,
+      :root[data-theme="light"] .co-studio-card .btn-primary,
+      :root[data-theme="light"] .co-dyn-shell .btn-primary {
+        background:#f5f2ec; border-color:#f5f2ec; color:#08090b;
+      }
+      :root[data-theme="light"] .co-px-aura .btn-primary:hover,
+      :root[data-theme="light"] .co-ctrl .btn-primary:hover,
+      :root[data-theme="light"] .co-studio-card .btn-primary:hover,
+      :root[data-theme="light"] .co-dyn-shell .btn-primary:hover {
+        background:#f4be57; border-color:#f4be57; color:#08090b;
       }
       :root[data-theme="light"] .co-card h3,
       :root[data-theme="light"] .co-card strong,
