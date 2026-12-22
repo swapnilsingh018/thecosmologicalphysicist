@@ -50,10 +50,10 @@ def build_home():
           <ul class="flagship-grid is-4">
             <li>
               <a class="flagship-item" href="coolops.html">
-                <span class="flagship-meta">AI Data-Center Cooling · Thermal Twin</span>
+                <span class="flagship-meta">Commercial v2.0 · Proprietary (Patent Pending)</span>
                 <span class="flagship-title-row"><strong>Periastra CoolOps</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
-                <span class="flagship-desc">Fail-closed liquid-cooling digital twin, 10-fault diagnosis, Modbus-TCP/Redfish adapters &amp; Stage 6 failover drills (pre-hardware).</span>
-                <span class="flagship-stat"><b>14 / 14</b> qual gates · <b>3.36 ms</b> P99 · <b>0 / 10k</b> unsafe writes</span>
+                <span class="flagship-desc">9-domain liquid-cooling digital twin, 3D hall workstation, Slurm/K8s admission &amp; fail-closed Modbus-TCP/Redfish OT interlock.</span>
+                <span class="flagship-stat"><b>0 / 35,040</b> EU ERA5 hrs · <b>0 / 2,000</b> false-safe · <b>0.338 ms</b> rollback</span>
               </a>
             </li>
             <li>
@@ -255,16 +255,16 @@ def build_services():
             <tbody>
               <tr data-cats="thermal">
                 <td data-label="Track &amp; License">
-                  <span class="arch-kicker">{COOLOPS_VER} · Pre-Hardware · Apache-2.0</span>
+                  <span class="arch-kicker">Commercial v2.0 · Proprietary · Patent Pending</span>
                   <strong><a href="coolops.html">Periastra CoolOps</a></strong>
                 </td>
-                <td data-label="Primary Buyer Problem">120–180 kW direct-liquid (PG25) AI cluster thermal twin, fault monitoring &amp; Stage 3/4 design-partner validation</td>
-                <td data-label="Verified Deliverables">Read-only shadow telemetry twin, STEP AP214 CAD (<code>149 + 120</code> solids), SIL Modbus-TCP/TLS Redfish &amp; SQLite WAL stack (<code>physical_facility_validated: false</code>)</td>
-                <td data-label="Verification Standard"><strong>0 overheating hrs</strong> across <code>259</code> simulated facilities (<code>43,512</code> hottest-wk hrs), <code>0.02%</code> energy balance, <code>0/600</code> fuzz 5xx; Stage 1 computational verification active</td>
-                <td data-label="Deployment &amp; Stack">Read-only shadow Python CLI, Modbus-TCP/Redfish ingest, OpenFOAM CHT</td>
+                <td data-label="Primary Buyer Problem">120–140 kW NVIDIA MGX liquid-cooled AI halls needing deterministic thermal-hydraulic safety and 40%+ cooling energy reduction</td>
+                <td data-label="Verified Deliverables">5-page interactive operations workstation, 9-domain multiphysics engine, isolated Modbus-TCP/Redfish OT stack &amp; SQLite WAL ledger (<code>physical_facility_validated: false</code>)</td>
+                <td data-label="Verification Standard"><strong>0 / 35,040</strong> EU ERA5 breaches (4 hubs), <strong>0 / 2,000</strong> false-safe CBF admissions, <strong>0.0116%</strong> 2D FVM GCI, <strong>0.338 ms</strong> readback rollback</td>
+                <td data-label="Deployment &amp; Stack">Isolated OT Linux/macOS jumpbox, zero third-party deps, Vertiv/CoolIT/Motivair/Redfish</td>
                 <td data-label="Scope &amp; Action">
-                  <span class="arch-tier">Stage 3/4 Design Partner · Read-Only</span>
-                  <div class="actions"><a class="btn btn-primary" href="contact.html?preset=coolops#inquire">Partner on Rig / Shadow →</a><a class="btn" href="coolops.html#terminal-stage">7-Stage Plan</a></div>
+                  <span class="arch-tier">14-Day Zero-Write Shadow Pilot · Mutual NDA</span>
+                  <div class="actions"><a class="btn btn-primary" href="coolops/deployment.html#pilot-request">Schedule Shadow Pilot →</a><a class="btn" href="coolops.html#terminal-stage">5-Pillar Proof</a></div>
                 </td>
               </tr>
               <tr data-cats="sciml thermal">
@@ -1763,11 +1763,11 @@ def build_404():
           <li>
             <a class="flagship-item" href="/coolops.html">
               <div>
-                <div class="flagship-meta">{COOLOPS_VER} · Pre-Hardware · Apache-2.0</div>
+                <div class="flagship-meta">Commercial v2.0 · Proprietary · Patent Pending</div>
                 <div class="flagship-title-row"><strong>Periastra CoolOps</strong><span class="flagship-arrow" aria-hidden="true">→</span></div>
-                <p class="flagship-desc">120–180 kW PG25 liquid-cooling simulation prototype, STEP CAD, SIL OT stack &amp; 7-stage terminal roadmap.</p>
+                <p class="flagship-desc">9-domain liquid-cooling multiphysics OS, 3D hall digital twin, Slurm/K8s admission &amp; 35,040-hr European verification.</p>
               </div>
-              <div class="flagship-stat"><b>0 overheat hrs</b> (259 sim facilities) · <b>0.02%</b> balance · <b>Stage 1</b> active</div>
+              <div class="flagship-stat"><b>0 / 35,040</b> EU ERA5 hrs · <b>0 / 2,000</b> false-safe · <b>0.338 ms</b> rollback</div>
             </a>
           </li>
           <li>

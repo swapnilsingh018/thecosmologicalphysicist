@@ -2104,7 +2104,11 @@
       if (eqEl) eqEl.textContent = sc.eq;
       if (invEl) invEl.textContent = sc.inv;
       if (trackEl) trackEl.textContent = sc.track;
-      if (launchEl && sc.href) { launchEl.href = sc.href; launchEl.textContent = `Open ${sc.label} →`; }
+      if (launchEl && sc.href) {
+        const cleanHref = window.location.protocol === 'file:' || sc.href.startsWith('/') ? sc.href : '/' + sc.href.replace(/\.html(?=[#?]|$)/i, '');
+        launchEl.href = cleanHref;
+        launchEl.textContent = `Open ${sc.label} →`;
+      }
       btns.forEach((b, k) => b.setAttribute('aria-pressed', k === activeIdx ? 'true' : 'false'));
     };
 

@@ -710,7 +710,11 @@
     cv.addEventListener('click', () => {
       if (!hoverNode) return;
       if (hoverNode.href) {
-        window.location.href = hoverNode.href;
+        let target = hoverNode.href;
+        if (window.location.protocol !== 'file:' && !/^https?:\/\//i.test(target) && !target.startsWith('/')) {
+          target = '/' + target.replace(/\.html(?=[#?]|$)/i, '');
+        }
+        window.location.href = target;
       } else if (hoverNode.tier === 1) {
         setDomain(activeDomain === hoverNode.domain ? 'all' : hoverNode.domain);
       } else if (hoverNode.tier === 0) {

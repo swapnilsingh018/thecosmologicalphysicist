@@ -147,7 +147,7 @@ def _page_shell(
   <meta name="twitter:title" content="{e(title)}">
   <meta name="twitter:description" content="{e(description)}">
   <meta name="twitter:image" content="{OG_IMG}">
-  <link rel="stylesheet" href="{asset_base}styles.css?v=20261222">
+  <link rel="stylesheet" href="{asset_base}styles.css?v=20261222b">
   <style>
     .vault-btn{{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:6px;background:linear-gradient(135deg,rgba(230,73,115,0.16),rgba(255,122,69,0.12));border:1px solid rgba(230,73,115,0.45);color:var(--text-primary);font-family:var(--font-serif);font-size:0.96rem;font-weight:700;white-space:nowrap;transition:all .18s ease}}
     .vault-btn:hover{{border-color:var(--crimson);color:var(--gold);transform:translateY(-1px)}}
@@ -270,7 +270,7 @@ def _page_shell(
     </div>
   </footer>
 {lightbox_html}
-  <script src="{asset_base}site.js?v=20261222"></script>
+  <script src="{asset_base}site.js?v=20261222b"></script>
 </body>
 </html>
 """
@@ -414,6 +414,44 @@ def _build_overview() -> None:
               <p id="showcaseCaption">Real-time 8-rack NVIDIA MGX liquid-cooled row streaming live from Modbus-TCP.</p>
             </div>
             <a href="coolops/platform.html" class="btn btn-outline btn-sm">Explore Full Platform Tour →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Interactive Fault-Injection & CBF Survival Sandbox -->
+    <section class="section section-divider" id="faultSandbox">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">Interactive Safety Evaluation · Deterministic CBF Barrier</div>
+          <h2>Stress-Test Five Real Data-Center Failure Modes Live.</h2>
+          <p>
+            Compare an unconstrained facility controller against Periastra CoolOps under five high-severity liquid-cooling faults. Every curve reflects our verified physical conservation barriers and fail-closed hardware interlocks.
+          </p>
+        </div>
+
+        <div class="pill-grid" role="tablist" aria-label="Fault injection scenarios">
+          <button type="button" class="scenario-btn active" data-fault-id="chiller_loss">1. Chiller Loss (180 s N-1)</button>
+          <button type="button" class="scenario-btn" data-fault-id="valve_slam">2. Valve Slam (Water-Hammer)</button>
+          <button type="button" class="scenario-btn" data-fault-id="sensor_drift">3. +5 °C Sensor Drift Attack</button>
+          <button type="button" class="scenario-btn" data-fault-id="fouling_burst">4. 25% Fouling + 140 kW Burst</button>
+          <button type="button" class="scenario-btn" data-fault-id="dew_trap">5. Florence 38.7 °C Dew Trap</button>
+        </div>
+
+        <div class="canvas-stage">
+          <div class="stage-header">
+            <span class="stage-title">Live Comparative Fault Trajectory (Fixed BMS vs. CoolOps CBF)</span>
+            <span class="stage-pill">Fail-Closed Verified</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="faultSandboxCanvas" width="1120" height="265" aria-label="Live fault injection comparative trajectory comparing fixed BMS against Periastra CoolOps CBF interlock"></canvas>
+          </div>
+          <p id="faultDesc" style="margin:14px 0 0 0;font-size:0.95rem;color:var(--text-secondary);"></p>
+          <div class="telemetry-strip">
+            <div class="telemetry-cell"><div class="t-k">Fixed BMS Outcome</div><div class="t-v" id="faultBmsVal" style="color:var(--crimson);">94.8 °C</div></div>
+            <div class="telemetry-cell"><div class="t-k">CoolOps CBF Outcome</div><div class="t-v" id="faultCoolopsVal" style="color:var(--jade);">79.4 °C</div></div>
+            <div class="telemetry-cell"><div class="t-k">Active Physics Barrier</div><div class="t-v" id="faultBarrierVal" style="color:var(--gold);">T_j ≤ 85 °C</div></div>
+            <div class="telemetry-cell"><div class="t-k">Supervisory Gate</div><div class="t-v" id="faultGateVal">Admitted</div></div>
           </div>
         </div>
       </div>
@@ -583,6 +621,28 @@ def _build_physics() -> None:
       </div>
     </section>
 
+    <!-- 6-Orders-of-Magnitude Interactive Length-Scale Navigator -->
+    <section class="section-tight section-divider">
+      <div class="container">
+        <div class="section-header" style="margin-bottom:24px;">
+          <div class="eyebrow">Multi-Scale Coupling · Six Orders of Magnitude</div>
+          <h2>Explore Every Length Scale From Interconnect to Plant.</h2>
+          <p>Select any physical scale below to inspect its governing PDE, dominant failure mode, cross-scale coupling interface, and verified conservation residual.</p>
+        </div>
+
+        <div class="scale-rail" role="tablist" aria-label="Physical length scales">
+          <button type="button" class="scale-node" data-scale-id="s_nm"><span class="sn-pow">10⁻⁷ m</span><span class="sn-name">Cu Interconnects</span></button>
+          <button type="button" class="scale-node active" data-scale-id="s_um"><span class="sn-pow">10⁻⁴ m</span><span class="sn-name">Microchannels</span></button>
+          <button type="button" class="scale-node" data-scale-id="s_cm"><span class="sn-pow">10⁻¹ m</span><span class="sn-name">2D Cold-Plate</span></button>
+          <button type="button" class="scale-node" data-scale-id="s_m"><span class="sn-pow">10⁰ m</span><span class="sn-name">MGX Rack Row</span></button>
+          <button type="button" class="scale-node" data-scale-id="s_10m"><span class="sn-pow">10¹ m</span><span class="sn-name">Header MOC</span></button>
+          <button type="button" class="scale-node" data-scale-id="s_100m"><span class="sn-pow">10² m</span><span class="sn-name">Chiller Plant</span></button>
+        </div>
+
+        <div class="card" id="scaleDetailPanel"></div>
+      </div>
+    </section>
+
     <!-- Interactive Physics Labs -->
     <section class="section-tight section-divider">
       <div class="container">
@@ -624,6 +684,28 @@ def _build_physics() -> None:
               PUE-only controllers push coolant temperatures as high as possible to trim chiller power. Coupling Arrhenius copper electromigration (Black 1969, <code>E_a = 0.70 eV</code>) with CoWoS-L interposer shear (Suhir 1986) identifies the true total-cost-of-ownership optimum <code>T_sup*</code>.
             </p>
           </div>
+        </div>
+
+        <!-- Interactive Lab 3: 1D MOC Water-Hammer & Polytropic N2 Accumulator -->
+        <div class="canvas-stage" style="margin-top:24px;">
+          <div class="stage-header">
+            <span class="stage-title">Interactive Lab · 1D MOC Water-Hammer PDE and N₂ Accumulator</span>
+            <span class="stage-pill">Wylie-Streeter CFL=1.0 + DVCM</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="mocLabCanvas" width="1120" height="230" aria-label="Interactive 1D Method of Characteristics water-hammer pressure surge waveform with polytropic N2 accumulator damping"></canvas>
+          </div>
+          <div class="stage-controls">
+            <div class="control-group">
+              <label for="mocCloseMs"><span>Emergency Valve Closure Time</span><output id="mocCloseMsOut">40 ms</output></label>
+              <input id="mocCloseMs" type="range" min="15" max="220" step="5" value="40" />
+            </div>
+            <div class="control-group">
+              <label for="mocAccumL"><span>Polytropic N₂ Accumulator Volume</span><output id="mocAccumLOut">12 L N₂</output></label>
+              <input id="mocAccumL" type="range" min="0" max="20" step="1" value="12" />
+            </div>
+          </div>
+          <div id="mocLabReadout" class="hero-trust-line" style="margin-top:12px;padding-top:12px;font-size:0.74rem;"></div>
         </div>
       </div>
     </section>
@@ -1112,6 +1194,69 @@ def _build_platform() -> None:
             </tbody>
           </table>
         </div>
+
+        <div class="section-header" style="margin-top:52px;margin-bottom:24px;">
+          <div class="eyebrow">Architectural Positioning · Technical Comparison</div>
+          <h2>CoolOps Versus Legacy BMS and Cloud ML.</h2>
+          <p>Why mission-critical European AI factories require deterministic first-principles safety barriers rather than fixed rules or black-box cloud policies.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Engineering Capability</th>
+                <th>Periastra CoolOps v2.0</th>
+                <th>Legacy BMS / DCIM</th>
+                <th>Black-Box Cloud ML</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>First-Law Energy Conservation</strong></td>
+                <td><span class="badge-pass">Exact (1.85e-16)</span></td>
+                <td class="mono">Not enforced</td>
+                <td class="mono">Soft loss penalty</td>
+              </tr>
+              <tr>
+                <td><strong>Boiling (DNBR) &amp; Cavitation Guard</strong></td>
+                <td><span class="badge-pass">Kandlikar + Keller-Miksis</span></td>
+                <td class="mono">Blind to microchannels</td>
+                <td class="mono">No physical wall</td>
+              </tr>
+              <tr>
+                <td><strong>1D Water-Hammer Surge Protection</strong></td>
+                <td><span class="badge-pass">MOC PDE + DVCM</span></td>
+                <td class="mono">Static relief valve only</td>
+                <td class="mono">None</td>
+              </tr>
+              <tr>
+                <td><strong>+5 °C Sensor Spoofing Refusal</strong></td>
+                <td><span class="badge-pass">200 / 200 (100%)</span></td>
+                <td class="mono">Follows biased sensor</td>
+                <td class="mono">Unbounded drift</td>
+              </tr>
+              <tr>
+                <td><strong>Hardware Readback Auto-Rollback</strong></td>
+                <td><span class="badge-pass">0.338 ms FC04 verify</span></td>
+                <td class="mono">Manual alarm ack</td>
+                <td class="mono">Cloud round-trip lag</td>
+              </tr>
+              <tr>
+                <td><strong>Silicon-TCO (EM &amp; Warpage) Coupling</strong></td>
+                <td><span class="badge-pass">Suhir + Black Pareto</span></td>
+                <td class="mono">PUE / fixed setpoint</td>
+                <td class="mono">PUE-only reward</td>
+              </tr>
+              <tr>
+                <td><strong>Runtime Cloud Telemetry Egress</strong></td>
+                <td><span class="badge-pass">Zero (Isolated OT)</span></td>
+                <td class="mono">On-premises</td>
+                <td class="mono">Requires SaaS upload</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>"""
 
@@ -1273,6 +1418,23 @@ def _build_validation() -> None:
             </div>
           </div>
         </div>
+
+        <!-- Interactive 2,000-Trial Monte Carlo Admission Envelope Visualizer -->
+        <div class="canvas-stage" style="margin-top:26px;">
+          <div class="stage-header">
+            <span class="stage-title">Monte Carlo CBF Admission Boundary (Ambient vs. Peak T_j,UCB95)</span>
+            <span class="stage-pill">0 / 2,000 False-Safe</span>
+          </div>
+          <div class="pill-grid" style="margin-bottom:12px;">
+            <button type="button" class="scenario-btn active" data-mc-filter="all">All 2,000 Trials</button>
+            <button type="button" class="scenario-btn" data-mc-filter="admitted">Admitted (1,385)</button>
+            <button type="button" class="scenario-btn" data-mc-filter="refused">Fail-Closed (615)</button>
+            <button type="button" class="scenario-btn" data-mc-filter="drift">+5 °C Drift Attacks (200)</button>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="mcCloudCanvas" width="1120" height="260" aria-label="2000-trial Monte Carlo CBF admission cloud showing zero false-safe admissions above the 85 C barrier"></canvas>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -1430,6 +1592,25 @@ def _build_deployment() -> None:
               <li>Automatic fail-closed reversion on any OT timeout or CBF margin warning.</li>
               <li>Tamper-evident SQLite WAL compliance export for EU EED and ISO 50001 reviews.</li>
             </ul>
+          </div>
+        </div>
+
+        <!-- Interactive 14-Day Shadow Pilot Value Estimator -->
+        <div class="card" style="margin-top:26px;border-color:var(--border-strong);">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
+            <div>
+              <span class="card-tag jade" style="margin-bottom:6px;">Shadow Pilot Value Estimator</span>
+              <h3 style="margin:0;">Quantify Your 14-Day Counterfactual Telemetry Dossier.</h3>
+            </div>
+            <div class="control-group" style="min-width:260px;">
+              <label for="paybackMw"><span>Facility Liquid-Cooled IT Scale</span><output id="paybackMwOut">10 MW IT</output></label>
+              <input id="paybackMw" type="range" min="1" max="100" step="1" value="10" />
+            </div>
+          </div>
+          <div class="telemetry-strip" style="grid-template-columns:repeat(3,1fr);">
+            <div class="telemetry-cell"><div class="t-k">14-Day Shadow Pilot Opportunity</div><div class="t-v" id="payback14d" style="color:var(--gold);">€12,849</div></div>
+            <div class="telemetry-cell"><div class="t-k">Projected Annual Savings (EU Median)</div><div class="t-v" id="paybackAnnual" style="color:var(--copper);">€335,000 / yr</div></div>
+            <div class="telemetry-cell"><div class="t-k">Annual Carbon Avoided</div><div class="t-v" id="paybackCo2" style="color:var(--jade);">455 t CO₂ / yr</div></div>
           </div>
         </div>
       </div>

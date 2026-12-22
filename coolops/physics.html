@@ -15,7 +15,7 @@
   <meta name="twitter:title" content="Multiphysics Architecture — Periastra CoolOps">
   <meta name="twitter:description" content="Detailed scientific explanation of the nine coupled multiphysics domains in Periastra CoolOps: Kandlikar boiling DNBR, 1D MOC water-hammer PDE, Keller-Miksis cavitation, Graetz microchannel CHT, 2D FVM, CoWoS-L Silicon TCO, and Bejan EGM.">
   <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png">
-  <link rel="stylesheet" href="../assets/coolops-v2/styles.css?v=20261222">
+  <link rel="stylesheet" href="../assets/coolops-v2/styles.css?v=20261222b">
   <style>
     .vault-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:6px;background:linear-gradient(135deg,rgba(230,73,115,0.16),rgba(255,122,69,0.12));border:1px solid rgba(230,73,115,0.45);color:var(--text-primary);font-family:var(--font-serif);font-size:0.96rem;font-weight:700;white-space:nowrap;transition:all .18s ease}
     .vault-btn:hover{border-color:var(--crimson);color:var(--gold);transform:translateY(-1px)}
@@ -99,6 +99,28 @@
       </div>
     </section>
 
+    <!-- 6-Orders-of-Magnitude Interactive Length-Scale Navigator -->
+    <section class="section-tight section-divider">
+      <div class="container">
+        <div class="section-header" style="margin-bottom:24px;">
+          <div class="eyebrow">Multi-Scale Coupling · Six Orders of Magnitude</div>
+          <h2>Explore Every Length Scale From Interconnect to Plant.</h2>
+          <p>Select any physical scale below to inspect its governing PDE, dominant failure mode, cross-scale coupling interface, and verified conservation residual.</p>
+        </div>
+
+        <div class="scale-rail" role="tablist" aria-label="Physical length scales">
+          <button type="button" class="scale-node" data-scale-id="s_nm"><span class="sn-pow">10⁻⁷ m</span><span class="sn-name">Cu Interconnects</span></button>
+          <button type="button" class="scale-node active" data-scale-id="s_um"><span class="sn-pow">10⁻⁴ m</span><span class="sn-name">Microchannels</span></button>
+          <button type="button" class="scale-node" data-scale-id="s_cm"><span class="sn-pow">10⁻¹ m</span><span class="sn-name">2D Cold-Plate</span></button>
+          <button type="button" class="scale-node" data-scale-id="s_m"><span class="sn-pow">10⁰ m</span><span class="sn-name">MGX Rack Row</span></button>
+          <button type="button" class="scale-node" data-scale-id="s_10m"><span class="sn-pow">10¹ m</span><span class="sn-name">Header MOC</span></button>
+          <button type="button" class="scale-node" data-scale-id="s_100m"><span class="sn-pow">10² m</span><span class="sn-name">Chiller Plant</span></button>
+        </div>
+
+        <div class="card" id="scaleDetailPanel"></div>
+      </div>
+    </section>
+
     <!-- Interactive Physics Labs -->
     <section class="section-tight section-divider">
       <div class="container">
@@ -140,6 +162,28 @@
               PUE-only controllers push coolant temperatures as high as possible to trim chiller power. Coupling Arrhenius copper electromigration (Black 1969, <code>E_a = 0.70 eV</code>) with CoWoS-L interposer shear (Suhir 1986) identifies the true total-cost-of-ownership optimum <code>T_sup*</code>.
             </p>
           </div>
+        </div>
+
+        <!-- Interactive Lab 3: 1D MOC Water-Hammer & Polytropic N2 Accumulator -->
+        <div class="canvas-stage" style="margin-top:24px;">
+          <div class="stage-header">
+            <span class="stage-title">Interactive Lab · 1D MOC Water-Hammer PDE and N₂ Accumulator</span>
+            <span class="stage-pill">Wylie-Streeter CFL=1.0 + DVCM</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="mocLabCanvas" width="1120" height="230" aria-label="Interactive 1D Method of Characteristics water-hammer pressure surge waveform with polytropic N2 accumulator damping"></canvas>
+          </div>
+          <div class="stage-controls">
+            <div class="control-group">
+              <label for="mocCloseMs"><span>Emergency Valve Closure Time</span><output id="mocCloseMsOut">40 ms</output></label>
+              <input id="mocCloseMs" type="range" min="15" max="220" step="5" value="40" />
+            </div>
+            <div class="control-group">
+              <label for="mocAccumL"><span>Polytropic N₂ Accumulator Volume</span><output id="mocAccumLOut">12 L N₂</output></label>
+              <input id="mocAccumL" type="range" min="0" max="20" step="1" value="12" />
+            </div>
+          </div>
+          <div id="mocLabReadout" class="hero-trust-line" style="margin-top:12px;padding-top:12px;font-size:0.74rem;"></div>
         </div>
       </div>
     </section>
@@ -490,6 +534,6 @@
       <div id="lightboxCaption" class="lightbox-caption"></div>
     </div>
   </div>
-  <script src="../assets/coolops-v2/site.js?v=20261222"></script>
+  <script src="../assets/coolops-v2/site.js?v=20261222b"></script>
 </body>
 </html>

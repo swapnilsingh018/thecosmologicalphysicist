@@ -1975,7 +1975,8 @@
       outInv.textContent = sel.inv;
       outTools.textContent = sel.tools;
       outLink.textContent = sel.link[0];
-      outLink.href = sel.link[1];
+      const rawLink = sel.link[1];
+      outLink.href = window.location.protocol === 'file:' || rawLink.startsWith('/') ? rawLink : '/' + rawLink.replace(/\.html(?=[#?]|$)/i, '');
     }
 
     trackBtns.forEach((b) => {

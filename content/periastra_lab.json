@@ -5,16 +5,16 @@
     {
       "id": "periastra-coolops",
       "wide": true,
-      "tag": "Flagship · Pre-Hardware Simulation Prototype · 7-Stage Terminal Roadmap",
+      "tag": "Flagship · Commercial v2.0 · Proprietary (Patent Pending)",
       "anim": "coolops",
-      "title": "Periastra CoolOps {COOLOPS_VER} — Liquid-Cooling Twin, CAD & Roadmap",
-      "summary": "Pre-hardware simulation prototype (physical_facility_validated: false; read-only default) with 0 overheating hours across 259 simulated facilities (43,512 hottest-week hours), 0.02% energy balance agreement, 0.95 fouling correlation, 0 server errors in 600 fuzzed API requests, watertight 149+120 STEP CAD, SIL Modbus-TCP/Redfish stack, and a 7-stage path to real-hardware validation.",
+      "title": "Periastra CoolOps v2.0 — 9-Domain Multiphysics Liquid-Cooling OS",
+      "summary": "Zero-dependency liquid-cooling multiphysics digital twin and fail-closed supervisory OS (physical_facility_validated: false; read-only default). Verified across 35,040 hours of 2025 European ERA5 climate telemetry (39.9%–44.5% cooling cut, 0 breaches), 2,000 Monte Carlo CBF trials (0 false-safe, 100% +5 C sensor-drift refusal), 0.0116% 2D FVM GCI, and 0.338 ms Modbus-TCP readback rollback.",
       "specs": [
-        ["Simulated Stress Test", "0 Overheat Hrs · 259 Facilities"],
-        ["Physics & Robustness", "0.02% Balance · 0/600 Fuzz 5xx"],
-        ["Validation Gate", "Stage 1 Active · Read-Only Default"]
+        ["EU ERA5 35,040-hr Proof", "0 Breaches · 40–45% Cooling Cut"],
+        ["Monte Carlo CBF Rigor", "0 / 2,000 False-Safe · 0.174 ms"],
+        ["OT Interlock & IP", "0.338 ms Rollback · Patent Pending"]
       ],
-      "cta": "Explore Control Room & 7-Stage Roadmap →",
+      "cta": "Open Periastra CoolOps Suite →",
       "href": "coolops.html"
     },
     {
@@ -272,15 +272,15 @@
           {
             "id": "b-coolops",
             "label": "Periastra CoolOps",
-            "fullLabel": "Periastra CoolOps {COOLOPS_VER} — Pre-Hardware Liquid-Cooling Twin & 7-Stage Roadmap",
-            "metric": "0 Overheat Hrs (259 Sim) · Stage 1",
+            "fullLabel": "Periastra CoolOps v2.0 — 9-Domain Multiphysics Liquid-Cooling OS (Patent Pending)",
+            "metric": "0 / 35,040 EU Hrs · 0.338 ms Rollback",
             "href": "coolops.html",
             "leaves": [
-              "PUE Paradox",
-              "2×2 Newton",
-              "180s N+1",
-              "TES TOU",
-              "SHA-256"
+              "Kandlikar CHF",
+              "1D MOC PDE",
+              "Keller-Miksis",
+              "Silicon TCO",
+              "CBF Interlock"
             ]
           },
           {

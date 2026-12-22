@@ -36,6 +36,13 @@ export default defineConfig({
   ],
   redirects: {
     ...generatedRedirects,
+    '/lab/coolops.html': '/coolops',
+    '/lab/coolops': '/coolops',
+    '/lab/fusion-mhd-ml.html': '/fusion-mhd-ml',
+    '/lab/quantum-cfd-ml.html': '/quantum-cfd-ml',
+    '/lab/workbench/hbm4-thermal.html': '/workbench/hbm4-thermal',
+    '/coolops/coolops.html': '/coolops',
+    '/coolops/index.html': '/coolops',
     '/sitemap.xml': '/sitemap-index.xml',
   },
 });

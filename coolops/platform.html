@@ -15,7 +15,7 @@
   <meta name="twitter:title" content="Platform, Workstation UI and OT Architecture — Periastra CoolOps">
   <meta name="twitter:description" content="Explore the Periastra CoolOps v2.0 operations workstation: 3D Isometric Hall Digital Twin, Pump H-Q Curves, ASHRAE Psychrometrics, Slurm/Kubernetes AI Scheduler, and Modbus-TCP FC16 Interlock.">
   <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png">
-  <link rel="stylesheet" href="../assets/coolops-v2/styles.css?v=20261222">
+  <link rel="stylesheet" href="../assets/coolops-v2/styles.css?v=20261222b">
   <style>
     .vault-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:6px;background:linear-gradient(135deg,rgba(230,73,115,0.16),rgba(255,122,69,0.12));border:1px solid rgba(230,73,115,0.45);color:var(--text-primary);font-family:var(--font-serif);font-size:0.96rem;font-weight:700;white-space:nowrap;transition:all .18s ease}
     .vault-btn:hover{border-color:var(--crimson);color:var(--gold);transform:translateY(-1px)}
@@ -278,6 +278,69 @@
             </tbody>
           </table>
         </div>
+
+        <div class="section-header" style="margin-top:52px;margin-bottom:24px;">
+          <div class="eyebrow">Architectural Positioning · Technical Comparison</div>
+          <h2>CoolOps Versus Legacy BMS and Cloud ML.</h2>
+          <p>Why mission-critical European AI factories require deterministic first-principles safety barriers rather than fixed rules or black-box cloud policies.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Engineering Capability</th>
+                <th>Periastra CoolOps v2.0</th>
+                <th>Legacy BMS / DCIM</th>
+                <th>Black-Box Cloud ML</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>First-Law Energy Conservation</strong></td>
+                <td><span class="badge-pass">Exact (1.85e-16)</span></td>
+                <td class="mono">Not enforced</td>
+                <td class="mono">Soft loss penalty</td>
+              </tr>
+              <tr>
+                <td><strong>Boiling (DNBR) &amp; Cavitation Guard</strong></td>
+                <td><span class="badge-pass">Kandlikar + Keller-Miksis</span></td>
+                <td class="mono">Blind to microchannels</td>
+                <td class="mono">No physical wall</td>
+              </tr>
+              <tr>
+                <td><strong>1D Water-Hammer Surge Protection</strong></td>
+                <td><span class="badge-pass">MOC PDE + DVCM</span></td>
+                <td class="mono">Static relief valve only</td>
+                <td class="mono">None</td>
+              </tr>
+              <tr>
+                <td><strong>+5 °C Sensor Spoofing Refusal</strong></td>
+                <td><span class="badge-pass">200 / 200 (100%)</span></td>
+                <td class="mono">Follows biased sensor</td>
+                <td class="mono">Unbounded drift</td>
+              </tr>
+              <tr>
+                <td><strong>Hardware Readback Auto-Rollback</strong></td>
+                <td><span class="badge-pass">0.338 ms FC04 verify</span></td>
+                <td class="mono">Manual alarm ack</td>
+                <td class="mono">Cloud round-trip lag</td>
+              </tr>
+              <tr>
+                <td><strong>Silicon-TCO (EM &amp; Warpage) Coupling</strong></td>
+                <td><span class="badge-pass">Suhir + Black Pareto</span></td>
+                <td class="mono">PUE / fixed setpoint</td>
+                <td class="mono">PUE-only reward</td>
+              </tr>
+              <tr>
+                <td><strong>Runtime Cloud Telemetry Egress</strong></td>
+                <td><span class="badge-pass">Zero (Isolated OT)</span></td>
+                <td class="mono">On-premises</td>
+                <td class="mono">Requires SaaS upload</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
       </div>
     </section>
   </main>
@@ -350,6 +413,6 @@
       <div id="lightboxCaption" class="lightbox-caption"></div>
     </div>
   </div>
-  <script src="../assets/coolops-v2/site.js?v=20261222"></script>
+  <script src="../assets/coolops-v2/site.js?v=20261222b"></script>
 </body>
 </html>

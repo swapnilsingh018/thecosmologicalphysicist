@@ -75,15 +75,15 @@
   var MODES = {
     coolops: {
       title: "AI Data Center Liquid Cooling · 8× NVL72 Cluster + 1.4 MW CDU Plant",
-      engine: "Periastra CoolOps v0.9.0",
-      closure: "1.4×10⁻¹⁶",
-      div: "3.6×10⁻¹⁴",
-      peakCert: "67.3 °C · PUE 1.07",
-      peakBase: "81.9 °C · PUE 1.19",
-      leftLabel: "PERIASTRA COOLOPS CERTIFIED · PUE 1.07",
-      rightLabel: "UNCOUPLED HVAC BASELINE · PUE 1.19",
-      href: "coolops.html#physicsx-cockpit",
-      cta: "Open Full CoolOps Cockpit →",
+      engine: "Periastra CoolOps v2.0",
+      closure: "1.85×10⁻¹⁶",
+      div: "0 / 35,040 Breaches",
+      peakCert: "70.1 °C · PUE 1.042",
+      peakBase: "85+ °C · PUE 1.071",
+      leftLabel: "PERIASTRA COOLOPS v2.0 · PUE 1.042",
+      rightLabel: "FIXED BMS BASELINE · PUE 1.071",
+      href: "/coolops#physicsx-cockpit",
+      cta: "Open Full CoolOps Suite →",
       unit: "°C",
       minV: 28.0,
       maxV: 85.0,
@@ -98,7 +98,7 @@
       peakBase: "Div Error 0.42",
       leftLabel: "GAUGECURL-FNO (||∇·u|| = 2.7×10⁻¹⁷)",
       rightLabel: "UNPROJECTED NEURAL PDE",
-      href: "fusion-mhd-ml.html",
+      href: "/fusion-mhd-ml",
       cta: "Open Fusion MHD Lab →",
       unit: "m/s",
       minV: 0.0,
@@ -114,7 +114,7 @@
       peakBase: "−5.7 K Underflow",
       leftLabel: "DYKSTRA POSITIVITY + 1ST LAW",
       rightLabel: "SOFT-PINN NEGATIVE-K UNDERFLOW",
-      href: "quantum-cfd-ml.html",
+      href: "/quantum-cfd-ml",
       cta: "Open Cryo-TPMS CFD →",
       unit: "K",
       minV: 18.0,
@@ -130,7 +130,7 @@
       peakBase: "Silent False Clear",
       leftLabel: "PERIASTRA Π_FVM EXACT FOLD",
       rightLabel: "UNPROJECTED SOFT-PINN",
-      href: "workbench/hbm4-thermal.html",
+      href: "/workbench/hbm4-thermal",
       cta: "Open HBM4 Fold Solver →",
       unit: "°C",
       minV: 30.0,
@@ -1008,7 +1008,11 @@
     if ($("#px-hud-base")) $("#px-hud-base").textContent = m.peakBase;
     var link = $("#px-hud-link");
     if (link) {
-      link.href = m.href;
+      var targetHref = m.href;
+      if (window.location.protocol === "file:" && targetHref.charAt(0) === "/") {
+        targetHref = targetHref.slice(1).replace(/(\/[^#?]+)(?=[#?]|$)/, "$1.html");
+      }
+      link.href = targetHref;
       link.textContent = m.cta;
     }
   }

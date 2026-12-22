@@ -102,7 +102,8 @@
         timeline: '2–4 weeks',
         summary
       });
-      briefLink.href = `contact.html?${qp.toString()}#inquire`;
+      const contactBase = window.location.protocol === 'file:' ? 'contact.html' : '/contact';
+      briefLink.href = `${contactBase}?${qp.toString()}#inquire`;
     }
   }
 

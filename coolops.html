@@ -15,7 +15,7 @@
   <meta name="twitter:title" content="Periastra CoolOps — Deterministic Multiphysics Control for Liquid-Cooled AI">
   <meta name="twitter:description" content="Periastra CoolOps v2.0 is a zero-dependency multiphysics digital twin and fail-closed supervisory OS for liquid-cooled NVIDIA MGX AI data centers, verified across 35,040 hours of European ERA5 telemetry.">
   <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png">
-  <link rel="stylesheet" href="assets/coolops-v2/styles.css?v=20261222">
+  <link rel="stylesheet" href="assets/coolops-v2/styles.css?v=20261222b">
   <style>
     .vault-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:6px;background:linear-gradient(135deg,rgba(230,73,115,0.16),rgba(255,122,69,0.12));border:1px solid rgba(230,73,115,0.45);color:var(--text-primary);font-family:var(--font-serif);font-size:0.96rem;font-weight:700;white-space:nowrap;transition:all .18s ease}
     .vault-btn:hover{border-color:var(--crimson);color:var(--gold);transform:translateY(-1px)}
@@ -202,6 +202,44 @@
               <p id="showcaseCaption">Real-time 8-rack NVIDIA MGX liquid-cooled row streaming live from Modbus-TCP.</p>
             </div>
             <a href="coolops/platform.html" class="btn btn-outline btn-sm">Explore Full Platform Tour →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Interactive Fault-Injection & CBF Survival Sandbox -->
+    <section class="section section-divider" id="faultSandbox">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">Interactive Safety Evaluation · Deterministic CBF Barrier</div>
+          <h2>Stress-Test Five Real Data-Center Failure Modes Live.</h2>
+          <p>
+            Compare an unconstrained facility controller against Periastra CoolOps under five high-severity liquid-cooling faults. Every curve reflects our verified physical conservation barriers and fail-closed hardware interlocks.
+          </p>
+        </div>
+
+        <div class="pill-grid" role="tablist" aria-label="Fault injection scenarios">
+          <button type="button" class="scenario-btn active" data-fault-id="chiller_loss">1. Chiller Loss (180 s N-1)</button>
+          <button type="button" class="scenario-btn" data-fault-id="valve_slam">2. Valve Slam (Water-Hammer)</button>
+          <button type="button" class="scenario-btn" data-fault-id="sensor_drift">3. +5 °C Sensor Drift Attack</button>
+          <button type="button" class="scenario-btn" data-fault-id="fouling_burst">4. 25% Fouling + 140 kW Burst</button>
+          <button type="button" class="scenario-btn" data-fault-id="dew_trap">5. Florence 38.7 °C Dew Trap</button>
+        </div>
+
+        <div class="canvas-stage">
+          <div class="stage-header">
+            <span class="stage-title">Live Comparative Fault Trajectory (Fixed BMS vs. CoolOps CBF)</span>
+            <span class="stage-pill">Fail-Closed Verified</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="faultSandboxCanvas" width="1120" height="265" aria-label="Live fault injection comparative trajectory comparing fixed BMS against Periastra CoolOps CBF interlock"></canvas>
+          </div>
+          <p id="faultDesc" style="margin:14px 0 0 0;font-size:0.95rem;color:var(--text-secondary);"></p>
+          <div class="telemetry-strip">
+            <div class="telemetry-cell"><div class="t-k">Fixed BMS Outcome</div><div class="t-v" id="faultBmsVal" style="color:var(--crimson);">94.8 °C</div></div>
+            <div class="telemetry-cell"><div class="t-k">CoolOps CBF Outcome</div><div class="t-v" id="faultCoolopsVal" style="color:var(--jade);">79.4 °C</div></div>
+            <div class="telemetry-cell"><div class="t-k">Active Physics Barrier</div><div class="t-v" id="faultBarrierVal" style="color:var(--gold);">T_j ≤ 85 °C</div></div>
+            <div class="telemetry-cell"><div class="t-k">Supervisory Gate</div><div class="t-v" id="faultGateVal">Admitted</div></div>
           </div>
         </div>
       </div>
@@ -425,6 +463,6 @@
       <div id="lightboxCaption" class="lightbox-caption"></div>
     </div>
   </div>
-  <script src="assets/coolops-v2/site.js?v=20261222"></script>
+  <script src="assets/coolops-v2/site.js?v=20261222b"></script>
 </body>
 </html>
