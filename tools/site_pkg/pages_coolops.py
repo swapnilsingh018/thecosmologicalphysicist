@@ -147,7 +147,7 @@ def _page_shell(
   <meta name="twitter:title" content="{e(title)}">
   <meta name="twitter:description" content="{e(description)}">
   <meta name="twitter:image" content="{OG_IMG}">
-  <link rel="stylesheet" href="{asset_base}styles.css?v=20261222b">
+  <link rel="stylesheet" href="{asset_base}styles.css?v=20261222r2">
   <style>
     .vault-btn{{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:6px;background:linear-gradient(135deg,rgba(230,73,115,0.16),rgba(255,122,69,0.12));border:1px solid rgba(230,73,115,0.45);color:var(--text-primary);font-family:var(--font-serif);font-size:0.96rem;font-weight:700;white-space:nowrap;transition:all .18s ease}}
     .vault-btn:hover{{border-color:var(--crimson);color:var(--gold);transform:translateY(-1px)}}
@@ -270,7 +270,7 @@ def _page_shell(
     </div>
   </footer>
 {lightbox_html}
-  <script src="{asset_base}site.js?v=20261222b"></script>
+  <script src="{asset_base}site.js?v=20261222r2"></script>
 </body>
 </html>
 """
@@ -401,10 +401,10 @@ def _build_overview() -> None:
           </div>
 
           <button type="button" class="screenshot-img-btn" id="showcaseLightboxBtn" data-lightbox
-                  data-src="assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png"
+                  data-src="assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png?v=20261222r2"
                   data-title="Live 3D Isometric Hall Digital Twin and P&ID Overview"
                   data-caption="Real-time 8-rack NVIDIA MGX liquid-cooled row with elevated thermal pills, animated 2D P&ID heat-exchanger loop, and five KPI radial gauges.">
-            <img id="showcaseImg" src="assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png" alt="Periastra CoolOps 3D Hall Digital Twin" />
+            <img id="showcaseImg" src="assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png?v=20261222r2" alt="Periastra CoolOps 3D Hall Digital Twin" />
             <span class="zoom-hint">Click to Zoom Full Screen</span>
           </button>
 
@@ -1010,7 +1010,7 @@ def _build_platform() -> None:
         <div class="kpi-strip" style="margin-top:28px;">
           <div class="kpi-card">
             <div class="kpi-label">Runtime Footprint</div>
-            <div class="kpi-value gold">&lt; 45 MB RAM</div>
+            <div class="kpi-value gold">~50 MB RAM</div>
             <div class="kpi-sub">Pure standard-library core with zero external runtime packages or cloud dependencies.</div>
           </div>
           <div class="kpi-card">
@@ -1054,10 +1054,10 @@ def _build_platform() -> None:
               <div class="chrome-url">Plant Overview · 3D Isometric Hall Digital Twin</div>
             </div>
             <button type="button" class="screenshot-img-btn" data-lightbox
-                    data-src="../assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png"
+                    data-src="../assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png?v=20261222r2"
                     data-title="3D Isometric Hall Digital Twin and Supervisory Interlock"
                     data-caption="Live 8-rack NVIDIA MGX digital twin streaming Modbus-TCP telemetry with radial KPI gauges and HMAC supervisory interlock.">
-              <img src="../assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png" alt="3D Isometric Hall Digital Twin" />
+              <img src="../assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png?v=20261222r2" alt="3D Isometric Hall Digital Twin" />
               <span class="zoom-hint">Zoom Full Screen</span>
             </button>
           </div>
@@ -1682,7 +1682,7 @@ def _build_deployment() -> None:
                 <tbody>
                   <tr><td><strong>Host OS</strong></td><td><code>Linux (Ubuntu/RHEL/Debian) · macOS · Docker</code></td></tr>
                   <tr><td><strong>Runtime Dependencies</strong></td><td><code style="color:var(--jade);">0 External Packages (Pure Stdlib Core)</code></td></tr>
-                  <tr><td><strong>Compute Footprint</strong></td><td><code>2 vCPU · &lt; 45 MB RAM · &lt; 100 MB Disk</code></td></tr>
+                  <tr><td><strong>Compute Footprint</strong></td><td><code>2 vCPU · ~50 MB RAM · &lt; 100 MB Disk</code></td></tr>
                   <tr><td><strong>Network Security</strong></td><td><code>100% Isolated OT VLAN · Local HTTPS/TLS</code></td></tr>
                   <tr><td><strong>Distribution Format</strong></td><td><code>Compiled Commercial Binary / Signed Release</code></td></tr>
                 </tbody>
