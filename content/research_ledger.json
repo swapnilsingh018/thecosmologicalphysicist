@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-21T06:21:14Z",
+  "updated_utc": "2026-12-22T06:22:30Z",
   "covered_arxiv_ids": [
     "2611.08491",
     "2612.21690",
@@ -10,7 +10,8 @@
     "2612.27141",
     "2612.28864",
     "2612.29096",
-    "2612.30839"
+    "2612.30839",
+    "2612.33735"
   ],
   "covered_slugs": [
     "2026-12-15-pressure-driven-dosing-of-a-passive-scal",
@@ -22,9 +23,17 @@
     "2026-12-18-verifier-diversity-in-reinforcement",
     "2026-12-19-adjoint-cht-benchmarking-for-heat-sink",
     "2026-12-19-adjoint-cht-validation-for-semi",
-    "2026-12-21-non-gaussianity-from-inflationary-upward"
+    "2026-12-21-non-gaussianity-from-inflationary-upward",
+    "2026-12-22-physics-informed-neural-operator-for-3"
   ],
   "runs": [
+    {
+      "date": "2026-12-22",
+      "track": "sciml_rlvr",
+      "arxiv_id": "2612.33735",
+      "slug": "2026-12-22-physics-informed-neural-operator-for-3",
+      "receipt_sha256": "400ca1decf732141"
+    },
     {
       "date": "2026-12-21",
       "track": "cosmology_astro",

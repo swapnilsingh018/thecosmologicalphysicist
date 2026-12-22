@@ -1,6 +1,30 @@
 {
-  "updated_utc": "2026-12-21T06:21:14Z",
+  "updated_utc": "2026-12-22T06:22:30Z",
   "dispatches": [
+    {
+      "slug": "2026-12-22-physics-informed-neural-operator-for-3",
+      "date": "2026-12-22",
+      "track_id": "sciml_rlvr",
+      "track_label": "Scientific AI and Physics RLVR",
+      "title": "Physics-informed neural operator for 3+1D viscous quark-gluon plasma",
+      "dek": "A time-conditioned neural operator surrogate accelerates 3+1D viscous hydrodynamic evolution of the quark-gluon plasma by enforcing energy conservation residuals in Milne coordinates.",
+      "arxiv_id": "2612.33735",
+      "arxiv_url": "https://arxiv.org/abs/2612.33735",
+      "paper_title": "Physics-Informed Neural Operator Surrogate for 3+1D Viscous Hydrodynamic Evolution of the Quark-Gluon Plasma",
+      "paper_authors": "Seungjun Lee, Björn Schenke, Chun Shen et al.",
+      "paper_published": "2026-12-20",
+      "problem": "Simulations of 3+1D viscous hydrodynamic evolution of the quark-gluon plasma require solving expensive partial differential equations, demanding about ten CPU core-hours per event. Global parameter scans require thousands of events, creating a computational bottleneck that standard 2+1D boost-invariant neural operators fail to resolve.",
+      "analysis": "Purely data-driven neural operators violate underlying conservation laws when extrapolating across complex spatiotemporal domains. The authors mitigate this by incorporating a physics-informed loss that penalizes the energy-conservation residual directly in Milne coordinates. This constraint stabilizes the autoregressive decoding and maintains physical consistency at the moving edge of the fireball.",
+      "verification_engine": "periastra-rlvr",
+      "verification_metric": "9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (539 verif/s)",
+      "verification_summary": "Executed local engine periastra-rlvr on 2026-12-22: 9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (539 verif/s). Verification digest SHA-256 prefix: 400ca1decf732141.",
+      "receipt_sha256": "400ca1decf732141",
+      "assumptions_and_limits": "The model is trained on 3D-Glauber plus Music simulations of Au+Au collisions at a single center-of-mass energy of 200 GeV. Generalization remains bounded by the simulated hydrodynamic parameter space and the explicit inclusion of shear and bulk stress components.",
+      "product_href": "rlvr.html",
+      "product_label": "Periastra RLVR Studio",
+      "workbench_href": "workbench/rlvr-auditor.html",
+      "workbench_label": "RLVR 5-Gate Invariance Suite"
+    },
     {
       "slug": "2026-12-21-non-gaussianity-from-inflationary-upward",
       "date": "2026-12-21",
