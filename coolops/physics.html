@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Multiphysics Architecture — Periastra CoolOps</title>
+  <meta name="description" content="Detailed scientific explanation of the nine coupled multiphysics domains in Periastra CoolOps: Kandlikar boiling DNBR, 1D MOC water-hammer PDE, Keller-Miksis cavitation, Graetz microchannel CHT, 2D FVM, CoWoS-L Silicon TCO, and Bejan EGM." />
+  <link rel="canonical" href="https://www.swapnilsingh.co.in/coolops/physics.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Multiphysics Architecture — Periastra CoolOps" />
+  <meta property="og:description" content="Detailed scientific explanation of the nine coupled multiphysics domains in Periastra CoolOps: Kandlikar boiling DNBR, 1D MOC water-hammer PDE, Keller-Miksis cavitation, Graetz microchannel CHT, 2D FVM, CoWoS-L Silicon TCO, and Bejan EGM." />
+  <meta property="og:url" content="https://www.swapnilsingh.co.in/coolops/physics.html" />
+  <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Multiphysics Architecture — Periastra CoolOps" />
+  <meta name="twitter:description" content="Detailed scientific explanation of the nine coupled multiphysics domains in Periastra CoolOps: Kandlikar boiling DNBR, 1D MOC water-hammer PDE, Keller-Miksis cavitation, Graetz microchannel CHT, 2D FVM, CoWoS-L Silicon TCO, and Bejan EGM." />
+  <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png" />
+  <link rel="stylesheet" href="../assets/coolops-v2/styles.css?v=20261222" />
+  <style>
+    .vault-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:6px;background:linear-gradient(135deg,rgba(230,73,115,0.16),rgba(255,122,69,0.12));border:1px solid rgba(230,73,115,0.45);color:var(--text-primary);font-family:var(--font-serif);font-size:0.96rem;font-weight:700;white-space:nowrap;transition:all .18s ease}
+    .vault-btn:hover{border-color:var(--crimson);color:var(--gold);transform:translateY(-1px)}
+    .vault-btn svg{width:15px;height:15px;stroke:var(--copper);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+    .vault-tag{font-family:var(--font-mono);font-size:0.68rem;color:var(--gold);padding:2px 7px;border-radius:4px;border:1px solid var(--border-subtle);background:var(--bg-inset)}
+    .site-return-bar{background:var(--bg-inset);border-bottom:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:0.71rem;color:var(--text-muted)}
+    .site-return-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:7px 28px;max-width:var(--max-width);margin:0 auto;flex-wrap:wrap}
+    .site-return-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+    .site-return-links a{color:var(--text-secondary)}
+    .site-return-links a:hover{color:var(--copper)}
+    .research-strip-wrap .essay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;list-style:none;padding:0;margin:18px 0 0 0}
+    .research-strip-wrap .essay-card a{display:block;height:100%;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:12px;padding:20px;color:var(--text-primary);transition:border-color .18s ease}
+    .research-strip-wrap .essay-card a:hover{border-color:var(--border-strong)}
+    .research-strip-wrap .essay-tag{display:block;font-family:var(--font-mono);font-size:.68rem;color:var(--copper);margin-bottom:8px;letter-spacing:.06em;text-transform:uppercase}
+    .research-strip-wrap .essay-card h3{font-size:1.12rem;margin:0 0 8px 0;color:var(--text-primary)}
+    .research-strip-wrap .essay-card p{font-size:.9rem;color:var(--text-secondary);margin:0 0 10px 0}
+    .research-strip-wrap .essay-meta{display:block;font-family:var(--font-mono);font-size:.68rem;color:var(--text-muted)}
+    .research-strip-wrap .sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
+    @media (max-width:860px){.research-strip-wrap .essay-grid{grid-template-columns:1fr}}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Multiphysics engineering laboratory developing deterministic thermal-fluid digital twins and verifiable control software."}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/coolops.html#software", "name": "Periastra CoolOps", "description": "Detailed scientific explanation of the nine coupled multiphysics domains in Periastra CoolOps: Kandlikar boiling DNBR, 1D MOC water-hammer PDE, Keller-Miksis cavitation, Graetz microchannel CHT, 2D FVM, CoWoS-L Silicon TCO, and Bejan EGM.", "url": "https://www.swapnilsingh.co.in/coolops/physics.html", "applicationCategory": "ScientificApplication", "operatingSystem": "Linux, macOS", "softwareVersion": "2.0.0 (public reference 1.2.0)", "programmingLanguage": ["Python", "JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}}, {"@type": "WebPage", "@id": "https://www.swapnilsingh.co.in/coolops/physics.html#webpage", "url": "https://www.swapnilsingh.co.in/coolops/physics.html", "name": "Multiphysics Architecture — Periastra CoolOps", "description": "Detailed scientific explanation of the nine coupled multiphysics domains in Periastra CoolOps: Kandlikar boiling DNBR, 1D MOC water-hammer PDE, Keller-Miksis cavitation, Graetz microchannel CHT, 2D FVM, CoWoS-L Silicon TCO, and Bejan EGM.", "isPartOf": {"@id": "https://www.swapnilsingh.co.in/#website"}, "about": {"@id": "https://www.swapnilsingh.co.in/coolops.html#software"}}]}</script>
+</head>
+<body data-asset-base="../assets/coolops-v2/">
+  <div class="site-return-bar">
+    <div class="site-return-inner">
+      <div class="site-return-links">
+        <a href="../index.html">← swapnilsingh.co.in</a>
+        <a href="../lab.html">Periastra Labs</a>
+        <a href="../workbench.html">Physics Workbench</a>
+        <a href="../diligence.html#stage3-pack">Stage 3 Protocol</a>
+      </div>
+      <div class="site-return-links">
+        <a href="../coolops-vault.html">Confidential Vault (AES-256)</a>
+        <a href="../contact.html?preset=coolops#inquire">Contact Founder</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand-lockup" href="../coolops.html" aria-label="Periastra CoolOps Home">
+        <svg class="brand-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="pGradPhys" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff7a45"/><stop offset="55%" stop-color="#f5be5b"/><stop offset="100%" stop-color="#e64973"/></linearGradient></defs><circle cx="32" cy="32" r="28" stroke="url(#pGradPhys)" stroke-width="1.8" stroke-opacity="0.72"/><ellipse cx="32" cy="32" rx="24" ry="10.5" transform="rotate(-28 32 32)" stroke="url(#pGradPhys)" stroke-width="2.2"/><ellipse cx="32" cy="32" rx="24" ry="10.5" transform="rotate(28 32 32)" stroke="#f5be5b" stroke-width="1.4" stroke-opacity="0.65"/><circle cx="32" cy="32" r="6.2" fill="url(#pGradPhys)"/><circle cx="51" cy="21" r="2.8" fill="#34d399"/></svg>
+        <div class="brand-text">
+          <div class="brand-title">Periastra <span>CoolOps</span></div>
+          <div class="brand-sub">Liquid-Cooling Control OS · v2.0</div>
+        </div>
+      </a>
+
+      <nav aria-label="CoolOps Navigation">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="../coolops.html">Overview</a></li>
+          <li><a href="../coolops/physics.html" class="active">Multiphysics</a></li>
+          <li><a href="../coolops/platform.html">Platform &amp; UI</a></li>
+          <li><a href="../coolops/validation.html">Validation</a></li>
+          <li><a href="../coolops/deployment.html">Shadow Pilot</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" class="theme-btn" type="button">Light Mode</button>
+        <a href="../coolops/deployment.html#pilot-request" class="btn btn-primary btn-sm">Request Pilot</a>
+        <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Toggle menu">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section-tight">
+      <div class="container">
+        <div class="eyebrow"><span class="dot"></span>First-Principles Scientific Foundation</div>
+        <h1>Electrons to Chiller: <span class="gradient-text">Nine Coupled Physics Domains</span>.</h1>
+        <p class="lead">
+          Direct-to-chip 120–140&nbsp;kW GPU racks span six orders of magnitude in length scale, from sub-micron copper interconnects and 250&nbsp;µm cold-plate microchannels to 40-meter stainless headers. Periastra CoolOps unifies continuum mechanics, thermo-fluidics, and reliability physics into a sub-millisecond supervisory kernel.
+        </p>
+
+        <div class="notice-banner" style="margin-top:18px;">
+          <div style="font-size:0.94rem;color:var(--text-secondary);">
+            <strong style="color:var(--gold);">Scientific Disclosure and IP Notice:</strong> The correlations below represent the peer-reviewed physical foundations inside Periastra CoolOps. Proprietary closed-loop Control Barrier Function (CBF) projection weights, adaptive EKF parameter identification, and supervisory synthesis remain confidential patent-pending technology disclosed strictly under Mutual NDA.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Interactive Physics Labs -->
+    <section class="section-tight section-divider">
+      <div class="container">
+        <div class="grid-2" style="align-items:start;">
+          <div class="canvas-stage">
+            <div class="stage-header">
+              <span class="stage-title">Interactive Lab · Boiling DNBR and Cavitation Envelope</span>
+              <span class="stage-pill">Kandlikar + Keller-Miksis</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="boilingLabCanvas" width="560" height="250" aria-label="Interactive Kandlikar DNBR boiling safety envelope curve versus die heat flux"></canvas>
+            </div>
+            <div class="stage-controls" style="grid-template-columns:repeat(3,1fr);">
+              <div class="control-group">
+                <label for="labHeatFlux"><span>Die Flux</span><output id="labHeatFluxOut">110 W/cm²</output></label>
+                <input id="labHeatFlux" type="range" min="40" max="185" step="5" value="110" />
+              </div>
+              <div class="control-group">
+                <label for="labPressure"><span>Pressure</span><output id="labPressureOut">2.20 bar</output></label>
+                <input id="labPressure" type="range" min="1.05" max="4.00" step="0.05" value="2.20" />
+              </div>
+              <div class="control-group">
+                <label for="labInletT"><span>Inlet T</span><output id="labInletTOut">30 °C</output></label>
+                <input id="labInletT" type="range" min="20" max="45" step="1" value="30" />
+              </div>
+            </div>
+            <div id="boilingLabReadout" class="hero-trust-line" style="margin-top:12px;padding-top:12px;font-size:0.72rem;"></div>
+          </div>
+
+          <div class="canvas-stage">
+            <div class="stage-header">
+              <span class="stage-title">Coupled Fleet Economics · Cooling vs. Silicon Wear</span>
+              <span class="stage-pill">Suhir + Black EM</span>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="tcoParetoCanvas" width="560" height="260" aria-label="Pareto tradeoff curve between cooling electricity cost and silicon electromigration wear"></canvas>
+            </div>
+            <p style="font-size:0.92rem;color:var(--text-secondary);margin:14px 0 0 0;">
+              PUE-only controllers push coolant temperatures as high as possible to trim chiller power. Coupling Arrhenius copper electromigration (Black 1969, <code>E_a = 0.70 eV</code>) with CoWoS-L interposer shear (Suhir 1986) identifies the true total-cost-of-ownership optimum <code>T_sup*</code>.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 9 Coupled Domain Cards -->
+    <section class="section section-divider">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">Domain-by-Domain Technical Architecture</div>
+          <h2>Complete 9-Domain Coupled Physics Stack.</h2>
+          <p>Each domain enforces exact physical conservation laws and outputs deterministic safety margins fed directly into the supervisory admission boundary.</p>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <span class="card-tag">Domain 01 · Two-Phase Boiling</span>
+            <h3>Bergles-Rohsenow ONB, Kandlikar CHF and Ledinegg</h3>
+            <p>
+              High-flux AI accelerators (&gt;100&nbsp;W/cm² localized chiplet hot spots) risk subcooled nucleate boiling inside microchannels. Uncontrolled vapor generation triggers Lockhart-Martinelli pressure spikes and Ledinegg flow maldistribution across parallel racks.
+            </p>
+            <div class="eq-box">
+              DNBR = q″<sub>CHF,Kandlikar</sub> / q″<sub>local</sub> ≥ 2.0 &nbsp;&nbsp;|&nbsp;&nbsp; ∂(ΔP<sub>channel</sub>) / ∂ṁ &gt; 0
+              <span class="eq-note">Regime: P ∈ [0.5, 6.0] bar abs · Water / PG25 · Verified DNBR = 2.67×, Ledinegg = +144.34 kPa/(kg/s)</span>
+            </div>
+            <ul class="feature-list">
+              <li>Predicts exact Onset of Nucleate Boiling superheat margin before bubble nucleation starts.</li>
+              <li>Enforces nuclear-grade Departure from Nucleate Boiling Ratio (<code>DNBR ≥ 2.0×</code>) as a hard barrier.</li>
+              <li>Certifies positive Ledinegg pressure-flow slope to eliminate excursive parallel-channel dryout.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="card-tag crimson">Domain 02 · Transient Hydraulic Surges</span>
+            <h3>1D Wylie-Streeter MOC Water-Hammer PDE and DVCM</h3>
+            <p>
+              Rapid emergency valve closure or pump trips in rigid headers generate Joukowsky pressure waves exceeding 1,000&nbsp;kPa, risking 600&nbsp;kPa cold-plate seal failure or sub-vapor column separation.
+            </p>
+            <div class="eq-box">
+              (∂H/∂t) + (a²/gA)(∂Q/∂x) = 0 &nbsp;&nbsp;|&nbsp;&nbsp; H<sub>node</sub> ≥ H<sub>vapor</sub> (DVCM Floor)
+              <span class="eq-note">CFL = 1.0 Method of Characteristics + Polytropic N₂ Accumulator · 98.6% surge attenuation (1,042.5 → 212.1 kPa)</span>
+            </div>
+            <ul class="feature-list">
+              <li>Discrete Vapor Cavity Model enforces the physical vapor-pressure floor (<code>P ≥ P_vap</code>).</li>
+              <li>Coupled polytropic <code>N₂</code> bladder accumulator model keeps peak surge strictly below 600&nbsp;kPa.</li>
+              <li>Grid-independent across 8 to 64 reaches (<code>0.0487%</code> peak pressure spread).</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="card-tag crimson">Domain 03 · Compressible Bubble Dynamics</span>
+            <h3>Wood Sound Speed and Keller-Miksis Cavitation</h3>
+            <p>
+              Dissolved air outgassing (Henry-van't Hoff law) collapses liquid wave speed from 1,480&nbsp;m/s to ~40&nbsp;m/s, while low pump suction pressure drives violent bubble collapse micro-jets against 316L stainless impellers.
+            </p>
+            <div class="eq-box">
+              (1 − Ṙ/c) R R̈ + (3/2)(1 − Ṙ/3c) Ṙ² = (1 + Ṙ/c)(P<sub>B</sub> − P<sub>∞</sub>)/ρ + (R/ρc)(dP<sub>B</sub>/dt)
+              <span class="eq-note">Keller-Miksis (1980) Compressible Collapse ODE · 316L Endurance Limit: 290 MPa · c_wood = 1,478.9 → 40.4 m/s</span>
+            </div>
+            <ul class="feature-list">
+              <li>Tracks acoustic wave speed degradation as a function of entrained gas void fraction.</li>
+              <li>Compares micro-jet impact pressure against the 290&nbsp;MPa 316L stainless endurance ceiling.</li>
+              <li>Enforces continuous suction NPSH margin (<code>P_suction &gt; P_vapor + 25 kPa</code>).</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="card-tag jade">Domain 04 · Developing Microchannel CHT</span>
+            <h3>32-Station Graetz Entry and Sieder-Tate Solver</h3>
+            <p>
+              Direct-to-chip cold plates use short rectangular microchannels (<code>D_h ≈ 150–1,000 µm</code>) where thermal boundary layers remain thermally developing, shifting silicon gradients by 5–9&nbsp;°C relative to constant-Nusselt approximations.
+            </p>
+            <div class="eq-box">
+              Nu(z*) = [Nu<sub>∞,Shah-London</sub><sup>n</sup> + (C · (z*)<sup>−1/3</sup>)<sup>n</sup>]<sup>1/n</sup> · (μ<sub>b</sub> / μ<sub>w</sub>)<sup>0.14</sup>
+              <span class="eq-note">Shah-London (1978) + Muzychka-Yovanovich (2004) + Sieder-Tate · First-Law Caloric Closure = 1.85 × 10⁻¹⁶</span>
+            </div>
+            <ul class="feature-list">
+              <li>Resolves axial developing Nusselt decay (<code>Nu_in = 8.97 → Nu_out = 6.37</code> across <code>75.7 mm</code>).</li>
+              <li>Variable-property specific heat and viscosity achieve machine-precision First-Law balance.</li>
+              <li>Zero wall-temperature drift across 16, 32, 64, and 128 axial stations (<code>0.00 °C</code> spread).</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Domain 05 · 2D Cold-Plate &amp; Manifold</span>
+            <h3>2D Finite-Volume CHT and Kirchhoff Rack Hydraulics</h3>
+            <p>
+              Resolves lateral copper heat spreading under asymmetric GPU and HBM4 heat maps and balances nonlinear Darcy-Weisbach plus quick-disconnect (<code>MQD-03</code>) resistance across 64 parallel liquid-cooled racks.
+            </p>
+            <div class="eq-box">
+              ∇ · (k ∇T) + q‴ = 0 &nbsp;&nbsp;|&nbsp;&nbsp; Σ<sub>loop</sub> ΔP<sub>i</sub>(Q<sub>i</sub>) = 0, &nbsp; Σ<sub>node</sub> Q<sub>i</sub> = 0
+              <span class="eq-note">2D FVM Roache GCI_fine = 0.0116% (p_obs = 1.85) · 64-Rack Kirchhoff KVL Error = 0.0 in 8.76 ms</span>
+            </div>
+            <ul class="feature-list">
+              <li>Interactive workstation cursor probe and cross-section thermal rake <code>T(x)</code> on live 2D FVM fields.</li>
+              <li>Quantifies parallel rack flow maldistribution ratios caused by header friction and fouling.</li>
+              <li>Identifies TIM degradation and Kern-Seaton microchannel fouling buildup in real time.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Domain 06 · Electro-Thermal Runaway</span>
+            <h3>Coupled Leakage Fold, Kapitza Resistance and HBM4</h3>
+            <p>
+              In advanced 3&nbsp;nm/2&nbsp;nm accelerators, subthreshold leakage grows exponentially with junction temperature, forming a nonlinear thermal-runaway fold singularity (<code>det(J) → 0</code>).
+            </p>
+            <div class="eq-box">
+              det(J) = 1 − R<sub>th,eff</sub> · (∂P<sub>leak</sub>/∂T<sub>j</sub>) &gt; 0 &nbsp;&nbsp;|&nbsp;&nbsp; k<sub>v,HBM4</sub> = 57.4 &gt; k<sub>l,HBM4</sub> = 17.9 W/m·K
+              <span class="eq-note">Anisotropic HBM4 TSV conduction + PDN Joule heating (+17.2% dynamic overhead) + Kapitza boundary drop</span>
+            </div>
+            <ul class="feature-list">
+              <li>Computes real-time fold-amplified uncertainty bounds (<code>T_j,UCB95</code>) and distance to bifurcation.</li>
+              <li>Models anisotropic vertical versus lateral conductivity inside stacked HBM4 memory cubes.</li>
+              <li>Certifies 180-second N-1 chiller-loss ride-through margin continuously at every poll cycle.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="card-tag">Domain 07 · Package Reliability &amp; TCO</span>
+            <h3>Suhir Warpage, Black Electromigration and Fatigue</h3>
+            <p>
+              Large-reticle CoWoS-L organic interposers experience CTE-mismatch shear stress under rapid AI load swings, while elevated steady temperatures accelerate copper electromigration and solder-bump fatigue.
+            </p>
+            <div class="eq-box">
+              MTTF<sub>EM</sub> ∝ J<sup>−n</sup> exp(E<sub>a</sub> / k<sub>B</sub> T<sub>j</sub>) &nbsp;&nbsp;|&nbsp;&nbsp; N<sub>f</sub> ∝ (ΔT<sub>cycle</sub>)<sup>−m</sup>
+              <span class="eq-note">Suhir (1986) Edge Shear + Black (1969, E_a = 0.70 eV) + Norris-Landzberg Fatigue · 2.5% CapEx Wear Calibration</span>
+            </div>
+            <ul class="feature-list">
+              <li>Balances hourly electricity OPEX (€/hr) against monetized GPU fleet acceleration of wear (€/hr).</li>
+              <li>Limits thermal cycling amplitude during bursty inference workloads via slew-clamped trajectories.</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="card-tag jade">Domain 08 · Second-Law Exergy &amp; Plant</span>
+            <h3>Gouy-Stodola Exergy, Bejan EGM and Psychrometrics</h3>
+            <p>
+              Minimizing total entropy generation across conduction, convective film resistance, fluid friction, and heat rejection establishes the thermodynamic efficiency floor of the full cooling chain.
+            </p>
+            <div class="eq-box">
+              Ẋ<sub>dest</sub> = T<sub>0</sub> · (Ṡ<sub>cond</sub> + Ṡ<sub>conv</sub> + Ṡ<sub>visc</sub> + Ṡ<sub>rej</sub>) &nbsp;&nbsp;|&nbsp;&nbsp; Be = Ṡ<sub>thermal</sub> / Ṡ<sub>total</sub>
+              <span class="eq-note">Bejan (1996) Feasible-Only EGM + ASHRAE Class A1 Psychrometrics · S_gen = 98.74 W/K, X_dest = 29.44 kW, Be = 0.9741</span>
+            </div>
+            <ul class="feature-list">
+              <li>Separates thermal versus hydraulic irreversibility via Bejan number to tune pump VFD speed.</li>
+              <li>Locks coolant supply temperature strictly above hall dew point (<code>T_supply ≥ T_dew + 2.0 °C</code>).</li>
+            </ul>
+          </article>
+        </div>
+
+        <article class="card" style="margin-top:24px;border-color:var(--border-strong);">
+          <span class="card-tag crimson">Domain 09 · Formal Safety Interlock</span>
+          <h3>Control Barrier Function Admission and Fail-Closed Supervision</h3>
+          <p>
+            Every optimization candidate must clear a multi-constraint safety certification barrier before any setpoint reaches a CDU. If sensor telemetry drifts, times out, or violates any thermal, boiling, cavitation, dew-point, or N-1 invariant, CoolOps fails closed immediately and yields control to the facility hardware BMS.
+          </p>
+          <div class="grid-3" style="margin-top:16px;">
+            <div style="background:var(--bg-inset);border:1px solid var(--border-subtle);border-radius:8px;padding:14px;">
+              <div class="mono" style="font-size:0.72rem;color:var(--jade);text-transform:uppercase;">Thermal &amp; Dew Barriers</div>
+              <p style="font-size:0.9rem;margin:6px 0 0 0;"><code>T_j,UCB95 ≤ 85 °C</code>, <code>T_sup ≥ T_dew + 2.0 °C</code>, and 180 s N-1 survival margin &gt; 0.</p>
+            </div>
+            <div style="background:var(--bg-inset);border:1px solid var(--border-subtle);border-radius:8px;padding:14px;">
+              <div class="mono" style="font-size:0.72rem;color:var(--copper);text-transform:uppercase;">Two-Phase &amp; Surge Barriers</div>
+              <p style="font-size:0.9rem;margin:6px 0 0 0;"><code>DNBR ≥ 2.0×</code>, positive Ledinegg slope, <code>P_peak &lt; 600 kPa</code>, <code>P_jet &lt; 290 MPa</code>.</p>
+            </div>
+            <div style="background:var(--bg-inset);border:1px solid var(--border-subtle);border-radius:8px;padding:14px;">
+              <div class="mono" style="font-size:0.72rem;color:var(--gold);text-transform:uppercase;">Sensor Drift Guard</div>
+              <p style="font-size:0.9rem;margin:6px 0 0 0;">Cross-checks caloric conservation against measured sensors; 200/200 refusal of +5 °C bias.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Live Workstation Physics Lab Captures -->
+    <section class="section section-divider">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">Live Engineering Console Captures</div>
+          <h2>Real-Time Physics Solvers in Action.</h2>
+          <p>Captured directly from the Periastra CoolOps Physics Lab executing on live Modbus-TCP telemetry. Click either image to zoom full screen.</p>
+        </div>
+
+        <div class="grid-2">
+          <div class="screenshot-shell">
+            <div class="screenshot-chrome">
+              <div class="chrome-dots"><span></span><span></span><span></span></div>
+              <div class="chrome-url">Physics Lab · 2D FVM Cold-Plate &amp; Bifurcation</div>
+            </div>
+            <button type="button" class="screenshot-img-btn" data-lightbox
+                    data-src="../assets/coolops-v2/screenshots/ui_04_physics_fvm_lab.png"
+                    data-title="2D Finite-Volume Cold-Plate Isotherms and Thermal Rake"
+                    data-caption="Live 2D FVM cold-plate thermal map, cross-section rake T(x), and coupled electro-thermal bifurcation diagram inside Periastra CoolOps v2.0.">
+              <img src="../assets/coolops-v2/screenshots/ui_04_physics_fvm_lab.png" alt="2D FVM Cold-Plate Isotherms and Bifurcation Lab" />
+              <span class="zoom-hint">Click to Zoom</span>
+            </button>
+            <div class="screenshot-caption-bar">
+              <div>
+                <h3>2D FVM Cold-Plate and Bifurcation Lab</h3>
+                <p>Live isotherms, cursor probe, cross-section rake <code>T(x)</code>, and electro-thermal fold monitor.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="screenshot-shell">
+            <div class="screenshot-chrome">
+              <div class="chrome-dots"><span></span><span></span><span></span></div>
+              <div class="chrome-url">Physics Lab · 1D MOC Water-Hammer, Cavitation &amp; Graetz</div>
+            </div>
+            <button type="button" class="screenshot-img-btn" data-lightbox
+                    data-src="../assets/coolops-v2/screenshots/ui_05_deep_hydraulics_moc.png"
+                    data-title="1D MOC Water-Hammer PDE, Keller-Miksis Cavitation and Graetz CHT"
+                    data-caption="Real-time pressure surge damping, compressible cavitation micro-jet envelope, 32-station Graetz Nusselt profile, and 3D-IC HBM4 diagnostics.">
+              <img src="../assets/coolops-v2/screenshots/ui_05_deep_hydraulics_moc.png" alt="Deep Hydraulics, Water-Hammer MOC and Cavitation Lab" />
+              <span class="zoom-hint">Click to Zoom</span>
+            </button>
+            <div class="screenshot-caption-bar">
+              <div>
+                <h3>Deep Hydraulics, Water-Hammer and Cavitation</h3>
+                <p>1D MOC surge waveforms, DVCM vapor guard, Keller-Miksis collapse pressure, and 32-station Graetz CHT.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6/6 Signed Physics Proof Certificate -->
+    <section class="section section-divider">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">Cryptographic Physics Certificate · SHA-256 522e7722…9533eb2c</div>
+          <h2>Six Automated First-Principles Verification Proofs.</h2>
+          <p>Every installation can re-verify its physics kernels on demand via <code>GET /v1/physics/verify</code> and embed the signed digest inside commissioning dossiers.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Verification Proof</th>
+                <th>Verified Quantitative Result (GB200 NVL72 · 120 kW)</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>graetz_microchannel_first_law</code></td>
+                <td>First-Law closure = <code>1.85e-16</code> · <code>Nu_in = 8.97 &gt; Nu_out = 6.37</code> · <code>L_th = 75.7 mm</code></td>
+                <td><span class="badge-pass" style="text-transform:uppercase;">Certified</span></td>
+              </tr>
+              <tr>
+                <td><code>moc_pde_dvcm_and_accumulator_damping</code></td>
+                <td>Undamped <code>1,042.5 kPa → 212.1 kPa</code> (98.6% attenuation) · DVCM floor <code>10.2 ≥ P_vap 10.2 kPa</code></td>
+                <td><span class="badge-pass" style="text-transform:uppercase;">Certified</span></td>
+              </tr>
+              <tr>
+                <td><code>keller_miksis_cavitation_monotonicity</code></td>
+                <td>Pressurized <code>c_wood = 1,478.9 m/s</code> vs cavitating <code>40.4 m/s</code> · Collapse <code>P_jet = 437.69 MPa</code></td>
+                <td><span class="badge-pass" style="text-transform:uppercase;">Certified</span></td>
+              </tr>
+              <tr>
+                <td><code>second_law_gouy_stodola_and_feasible_egm</code></td>
+                <td><code>S_gen = 98.74 W/K</code> · <code>X_dest = 29.44 kW</code> · <code>Be = 0.9741</code> · Feasible EGM <code>T_j = 61.8 °C</code></td>
+                <td><span class="badge-pass" style="text-transform:uppercase;">Certified</span></td>
+              </tr>
+              <tr>
+                <td><code>two_phase_dnbr_ledinegg_certification</code></td>
+                <td><code>DNBR = 2.67×</code> · ONB margin <code>+75.85 °C</code> · Ledinegg slope <code>+144.34 kPa/(kg/s)</code></td>
+                <td><span class="badge-pass" style="text-transform:uppercase;">Certified</span></td>
+              </tr>
+              <tr>
+                <td><code>subcontinuum_pdn_and_wue_bounds</code></td>
+                <td>PDN dynamic overhead <code>+17.2%</code> · HBM4 <code>k_v = 57.4 &gt; k_l = 17.9 W/m·K</code> · <code>WUE = 1.594 L/kWh</code></td>
+                <td><span class="badge-pass" style="text-transform:uppercase;">Certified</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand-lockup" style="margin-bottom:14px;">
+            <svg class="brand-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="pGradPhysFt" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff7a45"/><stop offset="55%" stop-color="#f5be5b"/><stop offset="100%" stop-color="#e64973"/></linearGradient></defs><circle cx="32" cy="32" r="28" stroke="url(#pGradPhysFt)" stroke-width="1.8" stroke-opacity="0.72"/><ellipse cx="32" cy="32" rx="24" ry="10.5" transform="rotate(-28 32 32)" stroke="url(#pGradPhysFt)" stroke-width="2.2"/><ellipse cx="32" cy="32" rx="24" ry="10.5" transform="rotate(28 32 32)" stroke="#f5be5b" stroke-width="1.4" stroke-opacity="0.65"/><circle cx="32" cy="32" r="6.2" fill="url(#pGradPhysFt)"/><circle cx="51" cy="21" r="2.8" fill="#34d399"/></svg>
+            <div class="brand-text">
+              <div class="brand-title">Periastra <span>CoolOps</span></div>
+              <div class="brand-sub">Periastra Labs · Florence, Italy</div>
+            </div>
+          </div>
+          <p style="color:var(--text-secondary);font-size:0.94rem;max-width:36ch;margin:0;">
+            First-principles multiphysics digital twins and deterministic fail-closed supervisory control for megawatt liquid-cooled AI compute.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>CoolOps Suite</h4>
+          <ul>
+            <li><a href="../coolops.html">Executive Overview</a></li>
+            <li><a href="../coolops/physics.html">9-Domain Multiphysics</a></li>
+            <li><a href="../coolops/platform.html">Workstation &amp; Protocols</a></li>
+            <li><a href="../coolops/validation.html">35,040-Hour Proof Pack</a></li>
+            <li><a href="../coolops/deployment.html">Shadow Pilot &amp; Licensing</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Site Ecosystem</h4>
+          <ul>
+            <li><a href="../coolops-vault.html">Confidential Vault (AES-256)</a></li>
+            <li><a href="../diligence.html#stage3-pack">Stage 3 Partner Protocol</a></li>
+            <li><a href="../workbench/bms-auditor.html">BMS Conservation Diagnostics</a></li>
+            <li><a href="../lab.html">Periastra Labs Hub</a></li>
+            <li><a href="../index.html">Swapnil Kumar Singh</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>IP &amp; Governance</h4>
+          <p style="color:var(--text-secondary);font-size:0.88rem;margin:0 0 10px 0;">
+            Proprietary supervisory barrier synthesis, adaptive estimator calibration, and closed-loop control code remain confidential intellectual property.
+          </p>
+          <p class="mono" style="font-size:0.72rem;color:var(--gold);margin:0;">
+            Proof Bundle SHA-256:<br/>577dbf54aefaa6d2…486efa07
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Periastra Labs · Swapnil Kumar Singh · Florence, Italy · Patent Filing Pending</span>
+        <span><code>physical_facility_validated: false</code> · Public Reference v1.2.0 · Commercial Console v2.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="lightboxModal" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <span id="lightboxTitle" class="lightbox-title">Workstation View</span>
+        <button id="lightboxClose" class="lightbox-close" type="button">Close [Esc]</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightboxImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" alt="Workstation Screenshot Preview" />
+      </div>
+      <div id="lightboxCaption" class="lightbox-caption"></div>
+    </div>
+  </div>
+  <script src="../assets/coolops-v2/site.js?v=20261222"></script>
+</body>
+</html>

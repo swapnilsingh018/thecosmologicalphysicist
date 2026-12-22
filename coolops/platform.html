@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Platform, Workstation UI and OT Architecture — Periastra CoolOps</title>
+  <meta name="description" content="Explore the Periastra CoolOps v2.0 operations workstation: 3D Isometric Hall Digital Twin, Pump H-Q Curves, ASHRAE Psychrometrics, Slurm/Kubernetes AI Scheduler, and Modbus-TCP FC16 Interlock." />
+  <link rel="canonical" href="https://www.swapnilsingh.co.in/coolops/platform.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Platform, Workstation UI and OT Architecture — Periastra CoolOps" />
+  <meta property="og:description" content="Explore the Periastra CoolOps v2.0 operations workstation: 3D Isometric Hall Digital Twin, Pump H-Q Curves, ASHRAE Psychrometrics, Slurm/Kubernetes AI Scheduler, and Modbus-TCP FC16 Interlock." />
+  <meta property="og:url" content="https://www.swapnilsingh.co.in/coolops/platform.html" />
+  <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Platform, Workstation UI and OT Architecture — Periastra CoolOps" />
+  <meta name="twitter:description" content="Explore the Periastra CoolOps v2.0 operations workstation: 3D Isometric Hall Digital Twin, Pump H-Q Curves, ASHRAE Psychrometrics, Slurm/Kubernetes AI Scheduler, and Modbus-TCP FC16 Interlock." />
+  <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png" />
+  <link rel="stylesheet" href="../assets/coolops-v2/styles.css?v=20261222" />
+  <style>
+    .vault-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:6px;background:linear-gradient(135deg,rgba(230,73,115,0.16),rgba(255,122,69,0.12));border:1px solid rgba(230,73,115,0.45);color:var(--text-primary);font-family:var(--font-serif);font-size:0.96rem;font-weight:700;white-space:nowrap;transition:all .18s ease}
+    .vault-btn:hover{border-color:var(--crimson);color:var(--gold);transform:translateY(-1px)}
+    .vault-btn svg{width:15px;height:15px;stroke:var(--copper);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+    .vault-tag{font-family:var(--font-mono);font-size:0.68rem;color:var(--gold);padding:2px 7px;border-radius:4px;border:1px solid var(--border-subtle);background:var(--bg-inset)}
+    .site-return-bar{background:var(--bg-inset);border-bottom:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:0.71rem;color:var(--text-muted)}
+    .site-return-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:7px 28px;max-width:var(--max-width);margin:0 auto;flex-wrap:wrap}
+    .site-return-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+    .site-return-links a{color:var(--text-secondary)}
+    .site-return-links a:hover{color:var(--copper)}
+    .research-strip-wrap .essay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;list-style:none;padding:0;margin:18px 0 0 0}
+    .research-strip-wrap .essay-card a{display:block;height:100%;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:12px;padding:20px;color:var(--text-primary);transition:border-color .18s ease}
+    .research-strip-wrap .essay-card a:hover{border-color:var(--border-strong)}
+    .research-strip-wrap .essay-tag{display:block;font-family:var(--font-mono);font-size:.68rem;color:var(--copper);margin-bottom:8px;letter-spacing:.06em;text-transform:uppercase}
+    .research-strip-wrap .essay-card h3{font-size:1.12rem;margin:0 0 8px 0;color:var(--text-primary)}
+    .research-strip-wrap .essay-card p{font-size:.9rem;color:var(--text-secondary);margin:0 0 10px 0}
+    .research-strip-wrap .essay-meta{display:block;font-family:var(--font-mono);font-size:.68rem;color:var(--text-muted)}
+    .research-strip-wrap .sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
+    @media (max-width:860px){.research-strip-wrap .essay-grid{grid-template-columns:1fr}}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Multiphysics engineering laboratory developing deterministic thermal-fluid digital twins and verifiable control software."}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/coolops.html#software", "name": "Periastra CoolOps", "description": "Explore the Periastra CoolOps v2.0 operations workstation: 3D Isometric Hall Digital Twin, Pump H-Q Curves, ASHRAE Psychrometrics, Slurm/Kubernetes AI Scheduler, and Modbus-TCP FC16 Interlock.", "url": "https://www.swapnilsingh.co.in/coolops/platform.html", "applicationCategory": "ScientificApplication", "operatingSystem": "Linux, macOS", "softwareVersion": "2.0.0 (public reference 1.2.0)", "programmingLanguage": ["Python", "JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}}, {"@type": "WebPage", "@id": "https://www.swapnilsingh.co.in/coolops/platform.html#webpage", "url": "https://www.swapnilsingh.co.in/coolops/platform.html", "name": "Platform, Workstation UI and OT Architecture — Periastra CoolOps", "description": "Explore the Periastra CoolOps v2.0 operations workstation: 3D Isometric Hall Digital Twin, Pump H-Q Curves, ASHRAE Psychrometrics, Slurm/Kubernetes AI Scheduler, and Modbus-TCP FC16 Interlock.", "isPartOf": {"@id": "https://www.swapnilsingh.co.in/#website"}, "about": {"@id": "https://www.swapnilsingh.co.in/coolops.html#software"}}]}</script>
+</head>
+<body data-asset-base="../assets/coolops-v2/">
+  <div class="site-return-bar">
+    <div class="site-return-inner">
+      <div class="site-return-links">
+        <a href="../index.html">← swapnilsingh.co.in</a>
+        <a href="../lab.html">Periastra Labs</a>
+        <a href="../workbench.html">Physics Workbench</a>
+        <a href="../diligence.html#stage3-pack">Stage 3 Protocol</a>
+      </div>
+      <div class="site-return-links">
+        <a href="../coolops-vault.html">Confidential Vault (AES-256)</a>
+        <a href="../contact.html?preset=coolops#inquire">Contact Founder</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand-lockup" href="../coolops.html" aria-label="Periastra CoolOps Home">
+        <svg class="brand-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="pGradPlat" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff7a45"/><stop offset="55%" stop-color="#f5be5b"/><stop offset="100%" stop-color="#e64973"/></linearGradient></defs><circle cx="32" cy="32" r="28" stroke="url(#pGradPlat)" stroke-width="1.8" stroke-opacity="0.72"/><ellipse cx="32" cy="32" rx="24" ry="10.5" transform="rotate(-28 32 32)" stroke="url(#pGradPlat)" stroke-width="2.2"/><ellipse cx="32" cy="32" rx="24" ry="10.5" transform="rotate(28 32 32)" stroke="#f5be5b" stroke-width="1.4" stroke-opacity="0.65"/><circle cx="32" cy="32" r="6.2" fill="url(#pGradPlat)"/><circle cx="51" cy="21" r="2.8" fill="#34d399"/></svg>
+        <div class="brand-text">
+          <div class="brand-title">Periastra <span>CoolOps</span></div>
+          <div class="brand-sub">Liquid-Cooling Control OS · v2.0</div>
+        </div>
+      </a>
+
+      <nav aria-label="CoolOps Navigation">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="../coolops.html">Overview</a></li>
+          <li><a href="../coolops/physics.html">Multiphysics</a></li>
+          <li><a href="../coolops/platform.html" class="active">Platform &amp; UI</a></li>
+          <li><a href="../coolops/validation.html">Validation</a></li>
+          <li><a href="../coolops/deployment.html">Shadow Pilot</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" class="theme-btn" type="button">Light Mode</button>
+        <a href="../coolops/deployment.html#pilot-request" class="btn btn-primary btn-sm">Request Pilot</a>
+        <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Toggle menu">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section-tight">
+      <div class="container">
+        <div class="eyebrow"><span class="dot"></span>Commercial Workstation and Isolated OT Operating System</div>
+        <h1>Engineered for <span class="gradient-text">Tier-IV Control Rooms</span>.</h1>
+        <p class="lead">
+          Periastra CoolOps ships as a self-contained, zero-dependency operating environment running inside isolated site OT networks—connecting directly to facility CDUs over Modbus-TCP and DMTF Redfish while delivering a high-refresh multiphysics console over local HTTPS.
+        </p>
+
+        <div class="kpi-strip" style="margin-top:28px;">
+          <div class="kpi-card">
+            <div class="kpi-label">Runtime Footprint</div>
+            <div class="kpi-value gold">&lt; 45 MB RAM</div>
+            <div class="kpi-sub">Pure standard-library core with zero external runtime packages or cloud dependencies.</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Telemetry Polling</div>
+            <div class="kpi-value jade">1.0–1.8 ms p95</div>
+            <div class="kpi-sub">Deterministic Modbus-TCP FC03/FC04 and DMTF Redfish polling with automatic watchdog failover.</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Event Ledger</div>
+            <div class="kpi-value copper">SQLite WAL</div>
+            <div class="kpi-sub">Tamper-evident SHA-256 hash-chained SQLite ledger recording every telemetry frame and actuation gate.</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">Operator Workflow</div>
+            <div class="kpi-value crimson">⌘K Palette</div>
+            <div class="kpi-sub">Direct keyboard command palette, transient playback scrubber, ISA-18.2 alarm shelving, and HTML dossiers.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider">
+      <div class="container" style="display:grid;gap:56px;">
+
+        <div class="grid-2" style="align-items:center;">
+          <div>
+            <span class="card-tag">01 · Operations Control Center</span>
+            <h2>3D Isometric Hall Twin and Animated P&amp;ID Loop.</h2>
+            <p style="color:var(--text-secondary);">
+              Monitor every cabinet in a megawatt liquid-cooled row simultaneously. Operators switch directly between the rotatable <strong>3D Hall Twin</strong> (with Thermal, Hydraulic, Power, and X-Ray layers) and the live animated <strong>2D P&amp;ID Heat-Exchanger Loop</strong>.
+            </p>
+            <ul class="feature-list">
+              <li>Five KPI cards with radial arc gauges and historical sparklines (<code>Peak T_j</code>, <code>Supply Setpoint</code>, <code>Pod IT &amp; PUE</code>, <code>180 s N-1 Margin</code>, <code>Compute Headroom</code>).</li>
+              <li>Click any NVIDIA MGX cabinet to inspect branch differential pressure, MQD-03 flow share, and HBM4 stack temperature.</li>
+              <li>Right-hand Supervisory Interlock displays live HMAC-SHA256 bounds, verified FC16 count, readback latency, and saved kWh.</li>
+            </ul>
+          </div>
+          <div class="screenshot-shell">
+            <div class="screenshot-chrome">
+              <div class="chrome-dots"><span></span><span></span><span></span></div>
+              <div class="chrome-url">Plant Overview · 3D Isometric Hall Digital Twin</div>
+            </div>
+            <button type="button" class="screenshot-img-btn" data-lightbox
+                    data-src="../assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png"
+                    data-title="3D Isometric Hall Digital Twin and Supervisory Interlock"
+                    data-caption="Live 8-rack NVIDIA MGX digital twin streaming Modbus-TCP telemetry with radial KPI gauges and HMAC supervisory interlock.">
+              <img src="../assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png" alt="3D Isometric Hall Digital Twin" />
+              <span class="zoom-hint">Zoom Full Screen</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-2" style="align-items:center;">
+          <div class="screenshot-shell">
+            <div class="screenshot-chrome">
+              <div class="chrome-dots"><span></span><span></span><span></span></div>
+              <div class="chrome-url">Plant Engineering · Pump Curve &amp; ASHRAE TC 9.9</div>
+            </div>
+            <button type="button" class="screenshot-img-btn" data-lightbox
+                    data-src="../assets/coolops-v2/screenshots/ui_02_hydraulics_psychro.png"
+                    data-title="Dynamic Affinity-Law Pump Curve and ASHRAE Psychrometric Chart"
+                    data-caption="Live VFD pump H-Q curve with efficiency envelope, system resistance intersection, ASHRAE Class A1 psychrometric envelope, and thermal cascade.">
+              <img src="../assets/coolops-v2/screenshots/ui_02_hydraulics_psychro.png" alt="Dynamic Pump H-Q Curve and ASHRAE Psychrometric Chart" />
+              <span class="zoom-hint">Zoom Full Screen</span>
+            </button>
+          </div>
+          <div>
+            <span class="card-tag jade">02 · Mechanical &amp; Psychrometric Guard</span>
+            <h2>Dynamic Pump Curves and ASHRAE Dew-Point Protection.</h2>
+            <p style="color:var(--text-secondary);">
+              Eliminate pump dead-heading, cavitation, and manifold condensation. CoolOps renders the live VFD affinity-law head-flow (<code>H–Q</code>) curve beside the site <strong>ASHRAE Class A1</strong> psychrometric chart and silicon-to-ambient thermal cascade.
+            </p>
+            <ul class="feature-list">
+              <li>Tracks exact operating point relative to Best Efficiency Point and quadratic system resistance curve.</li>
+              <li>Computes real-time hall dew point via Magnus-Tetens thermodynamics and locks supply temperature above <code>T_dew + 2.0 °C</code>.</li>
+              <li>Visualizes thermal drop from GPU junction through TIM, cold-plate, coolant rise, and CDU heat exchanger.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid-2" style="align-items:center;">
+          <div>
+            <span class="card-tag crimson">03 · Compute-Aware Cooling</span>
+            <h2>MW Campus Fleet and Slurm / Kubernetes Scheduler.</h2>
+            <p style="color:var(--text-secondary);">
+              Connect ML cluster orchestrators directly to facility mechanical limits. Before launching a 256-GPU or 2,048-GPU training job, schedulers query CoolOps (<code>POST /v1/scheduler/simulate-job</code>) to verify thermal admission across every liquid-cooled pod.
+            </p>
+            <ul class="feature-list">
+              <li>Aggregates campus IT load (MW), cooling overhead, site PUE, worst-pod junction temperature, minimum DNBR, exergy destruction, and WUE.</li>
+              <li>Pre-flight admission simulator predicts post-dispatch <code>T_j,UCB95</code>, N-1 survival margin, and CDU flow headroom before GPUs ramp.</li>
+              <li>Generates ready-to-paste Slurm <code>sbatch</code> flags and Kubernetes pod admission annotations with exact kilowatt caps.</li>
+            </ul>
+          </div>
+          <div class="screenshot-shell">
+            <div class="screenshot-chrome">
+              <div class="chrome-dots"><span></span><span></span><span></span></div>
+              <div class="chrome-url">Campus Fleet · Slurm / Kubernetes Admission Simulator</div>
+            </div>
+            <button type="button" class="screenshot-img-btn" data-lightbox
+                    data-src="../assets/coolops-v2/screenshots/ui_03_fleet_scheduler.png"
+                    data-title="MW Campus Fleet and Slurm / Kubernetes Thermal Admission Simulator"
+                    data-caption="Multi-pod campus aggregation and interactive pre-flight AI job thermal admission simulator.">
+              <img src="../assets/coolops-v2/screenshots/ui_03_fleet_scheduler.png" alt="MW Campus Fleet and AI Job Thermal Admission Simulator" />
+              <span class="zoom-hint">Zoom Full Screen</span>
+            </button>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <section class="section section-divider">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">IEC 61508 Safety Philosophy · Hardware BMS Sovereign</div>
+          <h2>Six-Gate Fail-Closed Supervisory Architecture.</h2>
+          <p>
+            CoolOps ships in strict <code>READ_ONLY_ADVISORY</code> mode by default. Enabling bounded closed-loop actuation requires explicit multi-layer authorization and passes every register write through six independent gates.
+          </p>
+        </div>
+
+        <div class="grid-3">
+          <div class="card">
+            <span class="card-tag">Gate 01 &amp; 02 · Identity</span>
+            <h3>RBAC Keys and HMAC-SHA256 Tokens</h3>
+            <p>All write endpoints require scoped role-based API credentials plus a short-lived, nonce-bound HMAC-SHA256 supervisory approval token minted for the exact target envelope.</p>
+          </div>
+          <div class="card">
+            <span class="card-tag jade">Gate 03 &amp; 04 · Physics</span>
+            <h3>CBF Certification and Slew Clamps</h3>
+            <p>Every candidate setpoint is verified by the 9-domain Control Barrier Function and constrained by hardware-locked minimum/maximum bounds and rate-of-change slew limits (°C/min).</p>
+          </div>
+          <div class="card">
+            <span class="card-tag crimson">Gate 05 &amp; 06 · Verification</span>
+            <h3>Live FC04 Readback and WAL Chain</h3>
+            <p>Immediately following a Modbus-TCP <code>FC16</code> write, CoolOps reads back the live register via <code>FC04</code>. Any mismatch triggers an automatic 0.338&nbsp;ms rollback and logs a SHA-256 WAL event.</p>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="margin-top:28px;">
+          <table>
+            <thead>
+              <tr>
+                <th>Vendor / Protocol</th>
+                <th>Transport and Function Codes</th>
+                <th>Built-In Register Profile</th>
+                <th>Default Mode</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Vertiv Liebert XDU</strong></td>
+                <td><code>Modbus-TCP (FC03 / FC04 / gated FC16)</code></td>
+                <td>Pre-mapped SI supply/return, ΔP, flow, VFD, dew</td>
+                <td><span class="badge-pass" style="text-transform:uppercase;">Read-Only Default</span></td>
+              </tr>
+              <tr>
+                <td><strong>CoolIT Systems CHx2000</strong></td>
+                <td><code>Modbus-TCP (FC03 / FC04 / gated FC16)</code></td>
+                <td>Pre-mapped manifold sensors and dual-pump telemetry</td>
+                <td><span class="badge-pass" style="text-transform:uppercase;">Read-Only Default</span></td>
+              </tr>
+              <tr>
+                <td><strong>Motivair MCDU Series</strong></td>
+                <td><code>Modbus-TCP (FC03 / FC04 / gated FC16)</code></td>
+                <td>Pre-mapped primary/secondary loop registers</td>
+                <td><span class="badge-pass" style="text-transform:uppercase;">Read-Only Default</span></td>
+              </tr>
+              <tr>
+                <td><strong>DMTF Redfish CDU / BMC</strong></td>
+                <td><code>HTTPS GET / PATCH (ThermalSubsystem)</code></td>
+                <td>Standardized CoolingUnit and ThermalMetrics schema</td>
+                <td><span class="badge-pass" style="text-transform:uppercase;">Read-Only Default</span></td>
+              </tr>
+              <tr>
+                <td><strong>Custom Site PLC / BMS</strong></td>
+                <td><code>JSON Register Map + Scale/Offset</code></td>
+                <td>Hot-swappable register definition with zero code changes</td>
+                <td><span class="badge-pass" style="text-transform:uppercase;">Read-Only Default</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand-lockup" style="margin-bottom:14px;">
+            <svg class="brand-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="pGradPlatFt" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff7a45"/><stop offset="55%" stop-color="#f5be5b"/><stop offset="100%" stop-color="#e64973"/></linearGradient></defs><circle cx="32" cy="32" r="28" stroke="url(#pGradPlatFt)" stroke-width="1.8" stroke-opacity="0.72"/><ellipse cx="32" cy="32" rx="24" ry="10.5" transform="rotate(-28 32 32)" stroke="url(#pGradPlatFt)" stroke-width="2.2"/><ellipse cx="32" cy="32" rx="24" ry="10.5" transform="rotate(28 32 32)" stroke="#f5be5b" stroke-width="1.4" stroke-opacity="0.65"/><circle cx="32" cy="32" r="6.2" fill="url(#pGradPlatFt)"/><circle cx="51" cy="21" r="2.8" fill="#34d399"/></svg>
+            <div class="brand-text">
+              <div class="brand-title">Periastra <span>CoolOps</span></div>
+              <div class="brand-sub">Periastra Labs · Florence, Italy</div>
+            </div>
+          </div>
+          <p style="color:var(--text-secondary);font-size:0.94rem;max-width:36ch;margin:0;">
+            First-principles multiphysics digital twins and deterministic fail-closed supervisory control for megawatt liquid-cooled AI compute.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>CoolOps Suite</h4>
+          <ul>
+            <li><a href="../coolops.html">Executive Overview</a></li>
+            <li><a href="../coolops/physics.html">9-Domain Multiphysics</a></li>
+            <li><a href="../coolops/platform.html">Workstation &amp; Protocols</a></li>
+            <li><a href="../coolops/validation.html">35,040-Hour Proof Pack</a></li>
+            <li><a href="../coolops/deployment.html">Shadow Pilot &amp; Licensing</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Site Ecosystem</h4>
+          <ul>
+            <li><a href="../coolops-vault.html">Confidential Vault (AES-256)</a></li>
+            <li><a href="../diligence.html#stage3-pack">Stage 3 Partner Protocol</a></li>
+            <li><a href="../workbench/bms-auditor.html">BMS Conservation Diagnostics</a></li>
+            <li><a href="../lab.html">Periastra Labs Hub</a></li>
+            <li><a href="../index.html">Swapnil Kumar Singh</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>IP &amp; Governance</h4>
+          <p style="color:var(--text-secondary);font-size:0.88rem;margin:0 0 10px 0;">
+            Proprietary supervisory barrier synthesis, adaptive estimator calibration, and closed-loop control code remain confidential intellectual property.
+          </p>
+          <p class="mono" style="font-size:0.72rem;color:var(--gold);margin:0;">
+            Proof Bundle SHA-256:<br/>577dbf54aefaa6d2…486efa07
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Periastra Labs · Swapnil Kumar Singh · Florence, Italy · Patent Filing Pending</span>
+        <span><code>physical_facility_validated: false</code> · Public Reference v1.2.0 · Commercial Console v2.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="lightboxModal" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <span id="lightboxTitle" class="lightbox-title">Workstation View</span>
+        <button id="lightboxClose" class="lightbox-close" type="button">Close [Esc]</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightboxImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" alt="Workstation Screenshot Preview" />
+      </div>
+      <div id="lightboxCaption" class="lightbox-caption"></div>
+    </div>
+  </div>
+  <script src="../assets/coolops-v2/site.js?v=20261222"></script>
+</body>
+</html>

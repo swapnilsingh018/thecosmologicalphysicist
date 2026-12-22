@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>35,040-Hour European Validation Proof — Periastra CoolOps</title>
+  <meta name="description" content="Empirical 5-pillar verification of Periastra CoolOps v2.0 across 35,040 hours of 2025 European ERA5 climate telemetry, 2,000 Monte Carlo CBF trials, Roache GCI convergence, and live Modbus-TCP fault drills." />
+  <link rel="canonical" href="https://www.swapnilsingh.co.in/coolops/validation.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="35,040-Hour European Validation Proof — Periastra CoolOps" />
+  <meta property="og:description" content="Empirical 5-pillar verification of Periastra CoolOps v2.0 across 35,040 hours of 2025 European ERA5 climate telemetry, 2,000 Monte Carlo CBF trials, Roache GCI convergence, and live Modbus-TCP fault drills." />
+  <meta property="og:url" content="https://www.swapnilsingh.co.in/coolops/validation.html" />
+  <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="35,040-Hour European Validation Proof — Periastra CoolOps" />
+  <meta name="twitter:description" content="Empirical 5-pillar verification of Periastra CoolOps v2.0 across 35,040 hours of 2025 European ERA5 climate telemetry, 2,000 Monte Carlo CBF trials, Roache GCI convergence, and live Modbus-TCP fault drills." />
+  <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png" />
+  <link rel="stylesheet" href="../assets/coolops-v2/styles.css?v=20261222" />
+  <style>
+    .vault-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:6px;background:linear-gradient(135deg,rgba(230,73,115,0.16),rgba(255,122,69,0.12));border:1px solid rgba(230,73,115,0.45);color:var(--text-primary);font-family:var(--font-serif);font-size:0.96rem;font-weight:700;white-space:nowrap;transition:all .18s ease}
+    .vault-btn:hover{border-color:var(--crimson);color:var(--gold);transform:translateY(-1px)}
+    .vault-btn svg{width:15px;height:15px;stroke:var(--copper);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+    .vault-tag{font-family:var(--font-mono);font-size:0.68rem;color:var(--gold);padding:2px 7px;border-radius:4px;border:1px solid var(--border-subtle);background:var(--bg-inset)}
+    .site-return-bar{background:var(--bg-inset);border-bottom:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:0.71rem;color:var(--text-muted)}
+    .site-return-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:7px 28px;max-width:var(--max-width);margin:0 auto;flex-wrap:wrap}
+    .site-return-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+    .site-return-links a{color:var(--text-secondary)}
+    .site-return-links a:hover{color:var(--copper)}
+    .research-strip-wrap .essay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;list-style:none;padding:0;margin:18px 0 0 0}
+    .research-strip-wrap .essay-card a{display:block;height:100%;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:12px;padding:20px;color:var(--text-primary);transition:border-color .18s ease}
+    .research-strip-wrap .essay-card a:hover{border-color:var(--border-strong)}
+    .research-strip-wrap .essay-tag{display:block;font-family:var(--font-mono);font-size:.68rem;color:var(--copper);margin-bottom:8px;letter-spacing:.06em;text-transform:uppercase}
+    .research-strip-wrap .essay-card h3{font-size:1.12rem;margin:0 0 8px 0;color:var(--text-primary)}
+    .research-strip-wrap .essay-card p{font-size:.9rem;color:var(--text-secondary);margin:0 0 10px 0}
+    .research-strip-wrap .essay-meta{display:block;font-family:var(--font-mono);font-size:.68rem;color:var(--text-muted)}
+    .research-strip-wrap .sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
+    @media (max-width:860px){.research-strip-wrap .essay-grid{grid-template-columns:1fr}}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Multiphysics engineering laboratory developing deterministic thermal-fluid digital twins and verifiable control software."}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/coolops.html#software", "name": "Periastra CoolOps", "description": "Empirical 5-pillar verification of Periastra CoolOps v2.0 across 35,040 hours of 2025 European ERA5 climate telemetry, 2,000 Monte Carlo CBF trials, Roache GCI convergence, and live Modbus-TCP fault drills.", "url": "https://www.swapnilsingh.co.in/coolops/validation.html", "applicationCategory": "ScientificApplication", "operatingSystem": "Linux, macOS", "softwareVersion": "2.0.0 (public reference 1.2.0)", "programmingLanguage": ["Python", "JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}}, {"@type": "WebPage", "@id": "https://www.swapnilsingh.co.in/coolops/validation.html#webpage", "url": "https://www.swapnilsingh.co.in/coolops/validation.html", "name": "35,040-Hour European Validation Proof — Periastra CoolOps", "description": "Empirical 5-pillar verification of Periastra CoolOps v2.0 across 35,040 hours of 2025 European ERA5 climate telemetry, 2,000 Monte Carlo CBF trials, Roache GCI convergence, and live Modbus-TCP fault drills.", "isPartOf": {"@id": "https://www.swapnilsingh.co.in/#website"}, "about": {"@id": "https://www.swapnilsingh.co.in/coolops.html#software"}}]}</script>
+</head>
+<body data-asset-base="../assets/coolops-v2/">
+  <div class="site-return-bar">
+    <div class="site-return-inner">
+      <div class="site-return-links">
+        <a href="../index.html">← swapnilsingh.co.in</a>
+        <a href="../lab.html">Periastra Labs</a>
+        <a href="../workbench.html">Physics Workbench</a>
+        <a href="../diligence.html#stage3-pack">Stage 3 Protocol</a>
+      </div>
+      <div class="site-return-links">
+        <a href="../coolops-vault.html">Confidential Vault (AES-256)</a>
+        <a href="../contact.html?preset=coolops#inquire">Contact Founder</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand-lockup" href="../coolops.html" aria-label="Periastra CoolOps Home">
+        <svg class="brand-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="pGradVal" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff7a45"/><stop offset="55%" stop-color="#f5be5b"/><stop offset="100%" stop-color="#e64973"/></linearGradient></defs><circle cx="32" cy="32" r="28" stroke="url(#pGradVal)" stroke-width="1.8" stroke-opacity="0.72"/><ellipse cx="32" cy="32" rx="24" ry="10.5" transform="rotate(-28 32 32)" stroke="url(#pGradVal)" stroke-width="2.2"/><ellipse cx="32" cy="32" rx="24" ry="10.5" transform="rotate(28 32 32)" stroke="#f5be5b" stroke-width="1.4" stroke-opacity="0.65"/><circle cx="32" cy="32" r="6.2" fill="url(#pGradVal)"/><circle cx="51" cy="21" r="2.8" fill="#34d399"/></svg>
+        <div class="brand-text">
+          <div class="brand-title">Periastra <span>CoolOps</span></div>
+          <div class="brand-sub">Liquid-Cooling Control OS · v2.0</div>
+        </div>
+      </a>
+
+      <nav aria-label="CoolOps Navigation">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="../coolops.html">Overview</a></li>
+          <li><a href="../coolops/physics.html">Multiphysics</a></li>
+          <li><a href="../coolops/platform.html">Platform &amp; UI</a></li>
+          <li><a href="../coolops/validation.html" class="active">Validation</a></li>
+          <li><a href="../coolops/deployment.html">Shadow Pilot</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" class="theme-btn" type="button">Light Mode</button>
+        <a href="../coolops/deployment.html#pilot-request" class="btn btn-primary btn-sm">Request Pilot</a>
+        <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Toggle menu">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section-tight">
+      <div class="container">
+        <div class="eyebrow"><span class="dot"></span>5-Pillar Verification Campaign · All 5 Pillars Passed</div>
+        <h1>Empirical Proof Before <span class="gradient-text">Physical Commissioning</span>.</h1>
+        <p class="lead">
+          Before connecting to any European data center, every CoolOps claim is backed by a deterministic, cryptographically signed 5-pillar verification bundle spanning real 2025 ERA5 climate archives, 2,000 Monte Carlo CBF safety trials, Roache grid convergence, and live TCP Modbus-TCP fault injection.
+        </p>
+
+        <div class="notice-banner jade" style="margin-top:20px;">
+          <div style="font-size:0.94rem;color:var(--text-secondary);">
+            <strong style="color:var(--jade);">Verification Scope Statement:</strong> This bundle reflects exhaustive Software-in-the-Loop (SIL) and live TCP protocol-loop verification (<code>physical_facility_validated: false</code> · <code>default_authority_mode: READ_ONLY_ADVISORY</code>). Stage-3 physical site commissioning executes in zero-write shadow mode directly against partner facility CDUs.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">Pillar 01 · 35,040 Facility-Hours of 2025 ERA5 Weather</div>
+          <h2>Four European Hubs (10&nbsp;MW IT · 83 Racks).</h2>
+          <p>Driven by complete 8,760-hour 2025 Open-Meteo ERA5 reanalysis archives for Florence, Milan, Bologna (Cineca), and Frankfurt. Select a city to inspect its verified 12-month PUE trajectory.</p>
+        </div>
+
+        <div class="tabs-bar">
+          <button type="button" class="tab-btn active" data-val-city="florence_it">Florence, Italy</button>
+          <button type="button" class="tab-btn" data-val-city="milan_it">Milan, Italy</button>
+          <button type="button" class="tab-btn" data-val-city="bologna_it">Bologna (Cineca), Italy</button>
+          <button type="button" class="tab-btn" data-val-city="frankfurt_de">Frankfurt, Germany</button>
+        </div>
+
+        <div class="canvas-stage" style="margin-bottom:26px;">
+          <div class="stage-header">
+            <span class="stage-title">Monthly Verified PUE Comparison (BMS vs. CoolOps)</span>
+            <span class="stage-pill">0 / 8,760 Breaches</span>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="valCityCanvas" width="1100" height="260" aria-label="Monthly 2025 ERA5 European data center PUE comparison chart"></canvas>
+          </div>
+          <p id="valCitySummary" style="margin:14px 0 0 0;font-size:0.96rem;color:var(--text-secondary);"></p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>European City (2025 ERA5)</th>
+                <th>BMS → CoolOps PUE</th>
+                <th>Cooling Cut</th>
+                <th>Annual Savings (10 MW)</th>
+                <th>5-Year Savings</th>
+                <th>CO₂ Avoided</th>
+                <th>Water Saved</th>
+                <th>Breaches</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Florence, Italy</strong></td>
+                <td class="mono">1.0712 → 1.0420</td>
+                <td class="mono" style="color:var(--jade);">-40.7%</td>
+                <td class="mono" style="color:var(--gold);font-weight:700;">€321,456/yr</td>
+                <td class="mono">€1,607,280</td>
+                <td class="mono">422.0 t/yr</td>
+                <td class="mono">12.04 ML/yr</td>
+                <td><span class="badge-pass">0 / 8,760</span></td>
+              </tr>
+              <tr>
+                <td><strong>Milan, Italy</strong></td>
+                <td class="mono">1.0684 → 1.0378</td>
+                <td class="mono" style="color:var(--jade);">-44.5%</td>
+                <td class="mono" style="color:var(--gold);font-weight:700;">€337,746/yr</td>
+                <td class="mono">€1,688,730</td>
+                <td class="mono">455.1 t/yr</td>
+                <td class="mono">12.78 ML/yr</td>
+                <td><span class="badge-pass">0 / 8,760</span></td>
+              </tr>
+              <tr>
+                <td><strong>Bologna (Cineca), Italy</strong></td>
+                <td class="mono">1.0769 → 1.0432</td>
+                <td class="mono" style="color:var(--jade);">-43.4%</td>
+                <td class="mono" style="color:var(--gold);font-weight:700;">€359,770/yr</td>
+                <td class="mono">€1,798,852</td>
+                <td class="mono">479.7 t/yr</td>
+                <td class="mono">13.25 ML/yr</td>
+                <td><span class="badge-pass">0 / 8,760</span></td>
+              </tr>
+              <tr>
+                <td><strong>Frankfurt, Germany</strong></td>
+                <td class="mono">1.0500 → 1.0300</td>
+                <td class="mono" style="color:var(--jade);">-39.9%</td>
+                <td class="mono" style="color:var(--gold);font-weight:700;">€295,828/yr</td>
+                <td class="mono">€1,479,142</td>
+                <td class="mono">465.1 t/yr</td>
+                <td class="mono">6.99 ML/yr</td>
+                <td><span class="badge-pass">0 / 8,760</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider">
+      <div class="container">
+        <div class="grid-2">
+          <div class="card">
+            <span class="card-tag">Pillar 02 · Adversarial Safety Stress Test</span>
+            <h3>2,000-Trial Monte Carlo CBF Verification</h3>
+            <p>
+              Randomized ambient waves, load spikes, fouling states, and sensor noise across 2,000 deterministic Monte Carlo scenarios (<code>seed=202604</code>), plus 200 dedicated <code>+5.0 °C</code> sensor-bias spoofing attacks.
+            </p>
+            <div class="table-wrap" style="margin-top:14px;">
+              <table>
+                <tbody>
+                  <tr><td>Admitted / Fail-Closed Split</td><td class="mono">1,385 admitted · 615 fail-closed</td></tr>
+                  <tr><td>False-Safe Admissions</td><td class="mono" style="color:var(--jade);font-weight:700;">0 / 2,000 (0.000%)</td></tr>
+                  <tr><td>Adversarial +5 °C Drift Refusal</td><td class="mono" style="color:var(--jade);font-weight:700;">200 / 200 (100.0%)</td></tr>
+                  <tr><td>Minimum Admitted Kandlikar DNBR</td><td class="mono">2.53× (wall ≥ 2.0×)</td></tr>
+                  <tr><td>Max First-Law Energy Residual</td><td class="mono">7.39 × 10⁻¹⁶</td></tr>
+                  <tr><td>CBF Decision Latency (p50 / p95 / p99)</td><td class="mono">0.174 / 2.487 / 2.628 ms</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="card">
+            <span class="card-tag crimson">Pillar 04 · Live Protocol &amp; Fault Injection</span>
+            <h3>Live TCP Modbus-TCP Loop and 5/5 Chaos Drills</h3>
+            <p>
+              End-to-end TCP Modbus-TCP supervisory loop executing authenticated <code>FC16</code> register writes, live <code>FC04</code> readback verification, 16-thread concurrent API saturation, and 5 destructive OT fault drills.
+            </p>
+            <div class="table-wrap" style="margin-top:14px;">
+              <table>
+                <tbody>
+                  <tr><td>Verified Live FC16 Write Cycles</td><td class="mono" style="color:var(--jade);font-weight:700;">120 / 120 (0 unsafe writes)</td></tr>
+                  <tr><td>FC16 Write + Readback Latency</td><td class="mono">p50 0.401 ms · p95 0.547 ms</td></tr>
+                  <tr><td>Readback-Mismatch Rollback Time</td><td class="mono" style="color:var(--gold);font-weight:700;">0.338 ms (Rolled Back)</td></tr>
+                  <tr><td>OT Chaos and Fault Drills Passed</td><td class="mono" style="color:var(--jade);font-weight:700;">5 / 5 Passed</td></tr>
+                  <tr><td>16-Thread Concurrent API Stress</td><td class="mono">160 / 160 HTTP 200 OK</td></tr>
+                  <tr><td>SQLite WAL SHA-256 Hash Chain</td><td class="mono" style="color:var(--jade);">Valid (125 chained events)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">Pillar 03 · ASME V&amp;V 20 Numerical Rigor</div>
+          <h2>Grid Convergence, Stability and 64-Rack Scaling.</h2>
+          <p>Every continuum PDE and hydraulic network solver is verified for mesh independence, temporal stability, and O(N) rack scaling in real time.</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Numerical Solver</th>
+                <th>Refinement Sweep Tested</th>
+                <th>Observed Convergence / Accuracy</th>
+                <th>Speed</th>
+                <th>Verdict</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>2D FVM Cold-Plate CHT</strong></td>
+                <td><code>16×6 → 32×12 → 64×24 mesh</code></td>
+                <td>Roache <code>GCI_fine = 0.0116%</code> · observed order <code>p = 1.85</code></td>
+                <td class="mono">Real-time</td>
+                <td><span class="badge-pass" style="text-transform:uppercase;">Converged</span></td>
+              </tr>
+              <tr>
+                <td><strong>Graetz Microchannel CHT</strong></td>
+                <td><code>16 → 32 → 64 → 128 stations</code></td>
+                <td>Wall spread = <code>0.00 °C</code> · First-Law err ≤ <code>3.73e-16</code></td>
+                <td class="mono">&lt; 1 ms</td>
+                <td><span class="badge-pass" style="text-transform:uppercase;">Converged</span></td>
+              </tr>
+              <tr>
+                <td><strong>1D MOC Water-Hammer PDE</strong></td>
+                <td><code>8 → 16 → 32 → 64 reaches</code></td>
+                <td>Peak damped surge spread = <code>0.0487%</code> (205.5 → 205.4 kPa)</td>
+                <td class="mono">&lt; 2 ms</td>
+                <td><span class="badge-pass" style="text-transform:uppercase;">Converged</span></td>
+              </tr>
+              <tr>
+                <td><strong>Crank-Nicolson Thermal ODE</strong></td>
+                <td><code>Δt = 2.0 s → 0.5 s → 0.1 s</code></td>
+                <td>Fine-dt peak diff = <code>0.0000 °C</code> (64.0184 °C)</td>
+                <td class="mono">&lt; 1 ms</td>
+                <td><span class="badge-pass" style="text-transform:uppercase;">Converged</span></td>
+              </tr>
+              <tr>
+                <td><strong>Kirchhoff Manifold Network</strong></td>
+                <td><code>8 → 16 → 32 → 64 parallel racks</code></td>
+                <td>KVL relative residual = <code>0.0</code> · First-Law ≤ <code>4.6e-16</code></td>
+                <td class="mono">8.76 ms (64 racks)</td>
+                <td><span class="badge-pass" style="text-transform:uppercase;">Scales O(N)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider">
+      <div class="container">
+        <div class="grid-2" style="align-items:center;">
+          <div>
+            <div class="eyebrow">Pillar 05 · Cryptographic Tamper Proofing</div>
+            <h2>Verify Our Results Offline in One Second.</h2>
+            <p style="color:var(--text-secondary);">
+              Every partner data-room package includes the standalone JSON proof bundle, executive HTML report, and a zero-dependency <code>verify_proof_bundle.py</code> verification script. Engineers validate both the physics certificate digest and the complete bundle SHA-256 hash offline without installing CoolOps.
+            </p>
+            <p style="margin-top:16px;">
+              <a href="deployment.html#pilot-request" class="btn btn-primary">Request Signed Validation Pack</a>
+            </p>
+          </div>
+          <div class="card">
+            <span class="card-tag jade">SHA-256 Cryptographic Digests</span>
+            <pre class="code-block">$ python3 verify_proof_bundle.py VALIDATION_PROOF_BUNDLE.json
+
+VERIFIED: proof_bundle_sha256 matches
+  577dbf54aefaa6d24734b5a7e309c315
+  5b2ee003004d8aa4a392c785486efa07
+
+Physics Certificate (6/6 Proofs):
+  522e7722ef853887e13706886089f278
+  45da57e3db98934332fe666c9533eb2c
+
+All 5 Pillars Passed: TRUE (5.79 s compute)</pre>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand-lockup" style="margin-bottom:14px;">
+            <svg class="brand-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="pGradValFt" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff7a45"/><stop offset="55%" stop-color="#f5be5b"/><stop offset="100%" stop-color="#e64973"/></linearGradient></defs><circle cx="32" cy="32" r="28" stroke="url(#pGradValFt)" stroke-width="1.8" stroke-opacity="0.72"/><ellipse cx="32" cy="32" rx="24" ry="10.5" transform="rotate(-28 32 32)" stroke="url(#pGradValFt)" stroke-width="2.2"/><ellipse cx="32" cy="32" rx="24" ry="10.5" transform="rotate(28 32 32)" stroke="#f5be5b" stroke-width="1.4" stroke-opacity="0.65"/><circle cx="32" cy="32" r="6.2" fill="url(#pGradValFt)"/><circle cx="51" cy="21" r="2.8" fill="#34d399"/></svg>
+            <div class="brand-text">
+              <div class="brand-title">Periastra <span>CoolOps</span></div>
+              <div class="brand-sub">Periastra Labs · Florence, Italy</div>
+            </div>
+          </div>
+          <p style="color:var(--text-secondary);font-size:0.94rem;max-width:36ch;margin:0;">
+            First-principles multiphysics digital twins and deterministic fail-closed supervisory control for megawatt liquid-cooled AI compute.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>CoolOps Suite</h4>
+          <ul>
+            <li><a href="../coolops.html">Executive Overview</a></li>
+            <li><a href="../coolops/physics.html">9-Domain Multiphysics</a></li>
+            <li><a href="../coolops/platform.html">Workstation &amp; Protocols</a></li>
+            <li><a href="../coolops/validation.html">35,040-Hour Proof Pack</a></li>
+            <li><a href="../coolops/deployment.html">Shadow Pilot &amp; Licensing</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Site Ecosystem</h4>
+          <ul>
+            <li><a href="../coolops-vault.html">Confidential Vault (AES-256)</a></li>
+            <li><a href="../diligence.html#stage3-pack">Stage 3 Partner Protocol</a></li>
+            <li><a href="../workbench/bms-auditor.html">BMS Conservation Diagnostics</a></li>
+            <li><a href="../lab.html">Periastra Labs Hub</a></li>
+            <li><a href="../index.html">Swapnil Kumar Singh</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>IP &amp; Governance</h4>
+          <p style="color:var(--text-secondary);font-size:0.88rem;margin:0 0 10px 0;">
+            Proprietary supervisory barrier synthesis, adaptive estimator calibration, and closed-loop control code remain confidential intellectual property.
+          </p>
+          <p class="mono" style="font-size:0.72rem;color:var(--gold);margin:0;">
+            Proof Bundle SHA-256:<br/>577dbf54aefaa6d2…486efa07
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Periastra Labs · Swapnil Kumar Singh · Florence, Italy · Patent Filing Pending</span>
+        <span><code>physical_facility_validated: false</code> · Public Reference v1.2.0 · Commercial Console v2.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/coolops-v2/site.js?v=20261222"></script>
+</body>
+</html>

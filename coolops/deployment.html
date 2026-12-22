@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zero-Risk Shadow Pilot and Licensing — Periastra CoolOps</title>
+  <meta name="description" content="Deploy Periastra CoolOps in a zero-write 14-day shadow commissioning pilot on live European data centers with Vertiv, CoolIT, Motivair, or Redfish CDUs." />
+  <link rel="canonical" href="https://www.swapnilsingh.co.in/coolops/deployment.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Zero-Risk Shadow Pilot and Licensing — Periastra CoolOps" />
+  <meta property="og:description" content="Deploy Periastra CoolOps in a zero-write 14-day shadow commissioning pilot on live European data centers with Vertiv, CoolIT, Motivair, or Redfish CDUs." />
+  <meta property="og:url" content="https://www.swapnilsingh.co.in/coolops/deployment.html" />
+  <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Zero-Risk Shadow Pilot and Licensing — Periastra CoolOps" />
+  <meta name="twitter:description" content="Deploy Periastra CoolOps in a zero-write 14-day shadow commissioning pilot on live European data centers with Vertiv, CoolIT, Motivair, or Redfish CDUs." />
+  <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png" />
+  <link rel="stylesheet" href="../assets/coolops-v2/styles.css?v=20261222" />
+  <style>
+    .vault-btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:6px;background:linear-gradient(135deg,rgba(230,73,115,0.16),rgba(255,122,69,0.12));border:1px solid rgba(230,73,115,0.45);color:var(--text-primary);font-family:var(--font-serif);font-size:0.96rem;font-weight:700;white-space:nowrap;transition:all .18s ease}
+    .vault-btn:hover{border-color:var(--crimson);color:var(--gold);transform:translateY(-1px)}
+    .vault-btn svg{width:15px;height:15px;stroke:var(--copper);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+    .vault-tag{font-family:var(--font-mono);font-size:0.68rem;color:var(--gold);padding:2px 7px;border-radius:4px;border:1px solid var(--border-subtle);background:var(--bg-inset)}
+    .site-return-bar{background:var(--bg-inset);border-bottom:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:0.71rem;color:var(--text-muted)}
+    .site-return-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:7px 28px;max-width:var(--max-width);margin:0 auto;flex-wrap:wrap}
+    .site-return-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+    .site-return-links a{color:var(--text-secondary)}
+    .site-return-links a:hover{color:var(--copper)}
+    .research-strip-wrap .essay-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;list-style:none;padding:0;margin:18px 0 0 0}
+    .research-strip-wrap .essay-card a{display:block;height:100%;background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:12px;padding:20px;color:var(--text-primary);transition:border-color .18s ease}
+    .research-strip-wrap .essay-card a:hover{border-color:var(--border-strong)}
+    .research-strip-wrap .essay-tag{display:block;font-family:var(--font-mono);font-size:.68rem;color:var(--copper);margin-bottom:8px;letter-spacing:.06em;text-transform:uppercase}
+    .research-strip-wrap .essay-card h3{font-size:1.12rem;margin:0 0 8px 0;color:var(--text-primary)}
+    .research-strip-wrap .essay-card p{font-size:.9rem;color:var(--text-secondary);margin:0 0 10px 0}
+    .research-strip-wrap .essay-meta{display:block;font-family:var(--font-mono);font-size:.68rem;color:var(--text-muted)}
+    .research-strip-wrap .sec-head{display:flex;justify-content:space-between;align-items:baseline;gap:14px;flex-wrap:wrap}
+    @media (max-width:860px){.research-strip-wrap .essay-grid{grid-template-columns:1fr}}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Multiphysics engineering laboratory developing deterministic thermal-fluid digital twins and verifiable control software."}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/coolops.html#software", "name": "Periastra CoolOps", "description": "Deploy Periastra CoolOps in a zero-write 14-day shadow commissioning pilot on live European data centers with Vertiv, CoolIT, Motivair, or Redfish CDUs.", "url": "https://www.swapnilsingh.co.in/coolops/deployment.html", "applicationCategory": "ScientificApplication", "operatingSystem": "Linux, macOS", "softwareVersion": "2.0.0 (public reference 1.2.0)", "programmingLanguage": ["Python", "JavaScript"], "author": {"@id": "https://www.swapnilsingh.co.in/#person"}, "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}}, {"@type": "WebPage", "@id": "https://www.swapnilsingh.co.in/coolops/deployment.html#webpage", "url": "https://www.swapnilsingh.co.in/coolops/deployment.html", "name": "Zero-Risk Shadow Pilot and Licensing — Periastra CoolOps", "description": "Deploy Periastra CoolOps in a zero-write 14-day shadow commissioning pilot on live European data centers with Vertiv, CoolIT, Motivair, or Redfish CDUs.", "isPartOf": {"@id": "https://www.swapnilsingh.co.in/#website"}, "about": {"@id": "https://www.swapnilsingh.co.in/coolops.html#software"}}]}</script>
+</head>
+<body data-asset-base="../assets/coolops-v2/">
+  <div class="site-return-bar">
+    <div class="site-return-inner">
+      <div class="site-return-links">
+        <a href="../index.html">← swapnilsingh.co.in</a>
+        <a href="../lab.html">Periastra Labs</a>
+        <a href="../workbench.html">Physics Workbench</a>
+        <a href="../diligence.html#stage3-pack">Stage 3 Protocol</a>
+      </div>
+      <div class="site-return-links">
+        <a href="../coolops-vault.html">Confidential Vault (AES-256)</a>
+        <a href="../contact.html?preset=coolops#inquire">Contact Founder</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container nav-inner">
+      <a class="brand-lockup" href="../coolops.html" aria-label="Periastra CoolOps Home">
+        <svg class="brand-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="pGradDep" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff7a45"/><stop offset="55%" stop-color="#f5be5b"/><stop offset="100%" stop-color="#e64973"/></linearGradient></defs><circle cx="32" cy="32" r="28" stroke="url(#pGradDep)" stroke-width="1.8" stroke-opacity="0.72"/><ellipse cx="32" cy="32" rx="24" ry="10.5" transform="rotate(-28 32 32)" stroke="url(#pGradDep)" stroke-width="2.2"/><ellipse cx="32" cy="32" rx="24" ry="10.5" transform="rotate(28 32 32)" stroke="#f5be5b" stroke-width="1.4" stroke-opacity="0.65"/><circle cx="32" cy="32" r="6.2" fill="url(#pGradDep)"/><circle cx="51" cy="21" r="2.8" fill="#34d399"/></svg>
+        <div class="brand-text">
+          <div class="brand-title">Periastra <span>CoolOps</span></div>
+          <div class="brand-sub">Liquid-Cooling Control OS · v2.0</div>
+        </div>
+      </a>
+
+      <nav aria-label="CoolOps Navigation">
+        <ul class="nav-links" id="navLinks">
+          <li><a href="../coolops.html">Overview</a></li>
+          <li><a href="../coolops/physics.html">Multiphysics</a></li>
+          <li><a href="../coolops/platform.html">Platform &amp; UI</a></li>
+          <li><a href="../coolops/validation.html">Validation</a></li>
+          <li><a href="../coolops/deployment.html" class="active">Shadow Pilot</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-actions">
+        <button id="themeToggle" class="theme-btn" type="button">Light Mode</button>
+        <a href="../coolops/deployment.html#pilot-request" class="btn btn-primary btn-sm">Request Pilot</a>
+        <button id="mobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Toggle menu">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="section-tight">
+      <div class="container">
+        <div class="eyebrow"><span class="dot"></span>Zero-Risk OT Onboarding · Hardware BMS Sovereign</div>
+        <h1>Three-Stage Path to <span class="gradient-text">Verified Production Savings</span>.</h1>
+        <p class="lead">
+          Mission-critical data centers never hand actuation keys to unverified software on Day 1. Periastra CoolOps is architected for zero-disruption commissioning, proving site-specific kilowatt and euro savings passively on live OT telemetry before a single setpoint register is written.
+        </p>
+      </div>
+    </section>
+
+    <section class="section section-divider">
+      <div class="container">
+        <div class="grid-3">
+          <div class="card">
+            <span class="card-tag">Stage 01 · Day 0</span>
+            <h3>Proof-Pack and Architecture Review</h3>
+            <p>
+              Facility thermal engineers and technical due-diligence teams inspect the cryptographically signed 5-pillar European validation bundle and run offline SHA-256 verification under Mutual NDA.
+            </p>
+            <ul class="feature-list">
+              <li>Zero hardware or network access required.</li>
+              <li>Custom site climate and tariff simulation modeled to your CDU fleet.</li>
+              <li>Complete IEC 61508 fail-closed security review.</li>
+            </ul>
+          </div>
+
+          <div class="card" style="border-color:var(--border-strong);">
+            <span class="card-tag jade">Stage 02 · Days 1–14 (Zero Writes)</span>
+            <h3>14-Day Read-Only Shadow Pilot</h3>
+            <p>
+              Deploy CoolOps onto a local isolated Linux or macOS jumpbox inside your site OT VLAN. Connect to existing CDUs via passive <code>Modbus-TCP FC03/FC04</code> or <code>Redfish GET</code> with <code>writes_issued = 0</code> strictly enforced.
+            </p>
+            <ul class="feature-list">
+              <li>Live 3D hall digital twin plus real-time fouling, boiling, and cavitation telemetry.</li>
+              <li>Counterfactual ledger quantifies exact site kW, euro, CO₂, and water opportunity.</li>
+              <li>Zero risk to live IT workloads or vendor CDU warranties.</li>
+            </ul>
+          </div>
+
+          <div class="card">
+            <span class="card-tag crimson">Stage 03 · Opt-In Production</span>
+            <h3>Bounded Closed-Loop Supervision</h3>
+            <p>
+              Following facility sign-off, activate bounded <code>FC16</code> supervisory control inside engineer-locked setpoint envelopes (e.g., ±2.5&nbsp;°C around BMS baseline). Hardware PLC watchdogs remain permanently sovereign.
+            </p>
+            <ul class="feature-list">
+              <li>HMAC-SHA256 approval tokens and 0.338&nbsp;ms readback-mismatch auto-rollback.</li>
+              <li>Automatic fail-closed reversion on any OT timeout or CBF margin warning.</li>
+              <li>Tamper-evident SQLite WAL compliance export for EU EED and ISO 50001 reviews.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider">
+      <div class="container">
+        <div class="grid-2" style="align-items:start;">
+          <div>
+            <div class="eyebrow">Isolated OT Jumpbox Requirements</div>
+            <h2>Deploys in Five Minutes With Zero Cloud Egress.</h2>
+            <p style="color:var(--text-secondary);">
+              CoolOps requires zero internet connectivity at runtime. No telemetry, rack heat maps, or AI cluster utilization ever leave your facility perimeter.
+            </p>
+            <div class="table-wrap" style="margin-top:16px;">
+              <table>
+                <tbody>
+                  <tr><td><strong>Host OS</strong></td><td><code>Linux (Ubuntu/RHEL/Debian) · macOS · Docker</code></td></tr>
+                  <tr><td><strong>Runtime Dependencies</strong></td><td><code style="color:var(--jade);">0 External Packages (Pure Stdlib Core)</code></td></tr>
+                  <tr><td><strong>Compute Footprint</strong></td><td><code>2 vCPU · &lt; 45 MB RAM · &lt; 100 MB Disk</code></td></tr>
+                  <tr><td><strong>Network Security</strong></td><td><code>100% Isolated OT VLAN · Local HTTPS/TLS</code></td></tr>
+                  <tr><td><strong>Distribution Format</strong></td><td><code>Compiled Commercial Binary / Signed Release</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div>
+            <div class="eyebrow">Commercial Licensing and Governance</div>
+            <h2>Enterprise Licensing Structure.</h2>
+            <div style="display:grid;gap:14px;margin-top:14px;">
+              <div class="card" style="padding:20px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                  <h3 style="margin:0;font-size:1.15rem;">01 · Shadow Commissioning Pilot</h3>
+                  <span class="badge-pass" style="text-transform:uppercase;">14–30 Days</span>
+                </div>
+                <p style="margin:8px 0 0 0;font-size:0.93rem;">Read-only OT deployment on one liquid-cooled pod plus custom site ROI and fouling dossier credited 100% toward annual licensing.</p>
+              </div>
+              <div class="card" style="padding:20px;border-color:var(--border-strong);">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                  <h3 style="margin:0;font-size:1.15rem;">02 · Production Hall License (1–10 MW)</h3>
+                  <span class="badge-notice" style="text-transform:uppercase;">Annual / MW</span>
+                </div>
+                <p style="margin:8px 0 0 0;font-size:0.93rem;">Full 9-domain multiphysics twin, bounded FC16 supervisory interlock, Slurm/Kubernetes thermal admission API, and 24/7 engineering support.</p>
+              </div>
+              <div class="card" style="padding:20px;">
+                <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;">
+                  <h3 style="margin:0;font-size:1.15rem;">03 · Hyperscale Campus and OEM Integration</h3>
+                  <span class="badge-notice" style="text-transform:uppercase;">10–100+ MW</span>
+                </div>
+                <p style="margin:8px 0 0 0;font-size:0.93rem;">Multi-site fleet orchestration, custom CDU OEM firmware integration, dedicated physics calibration, and source-escrow assurance.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider" id="pilot-request">
+      <div class="container">
+        <div class="section-header">
+          <div class="eyebrow">Confidential Engagement · Mutual NDA Protected</div>
+          <h2>Request a Shadow Pilot or Investor Briefing.</h2>
+          <p>
+            Configure your site profile below to generate a structured confidential engagement brief for Periastra Labs. All proprietary evaluations and telemetry exchanges operate under Mutual NDA.
+          </p>
+        </div>
+
+        <div class="grid-2" style="align-items:start;">
+          <form id="pilotBriefForm" class="card" style="display:grid;gap:16px;">
+            <div>
+              <label for="pfOrg" class="mono" style="display:block;font-size:0.72rem;color:var(--gold);margin-bottom:5px;text-transform:uppercase;">Organization / Facility / Fund Name</label>
+              <input id="pfOrg" type="text" placeholder="e.g., European AI Colocation Partner / Venture Fund" />
+            </div>
+
+            <div class="grid-2" style="gap:14px;">
+              <div>
+                <label for="pfRole" class="mono" style="display:block;font-size:0.72rem;color:var(--gold);margin-bottom:5px;text-transform:uppercase;">Engagement Track</label>
+                <select id="pfRole">
+                  <option>14-Day Zero-Write Shadow Pilot (Facility OT)</option>
+                  <option>Institutional Funding / Investor Data Room</option>
+                  <option>CDU / Hardware OEM Partnership</option>
+                  <option>Research and Supercomputing Center (HPC)</option>
+                </select>
+              </div>
+              <div>
+                <label for="pfMw" class="mono" style="display:block;font-size:0.72rem;color:var(--gold);margin-bottom:5px;text-transform:uppercase;">Target Liquid-Cooled Scale</label>
+                <select id="pfMw">
+                  <option>1 – 5 MW (Single Hall / HPC Cluster)</option>
+                  <option selected>10 – 25 MW (Regional AI Campus)</option>
+                  <option>50 – 100+ MW (Hyperscale AI Factory)</option>
+                  <option>Benchtop / Lab Validation Rig</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="grid-2" style="gap:14px;">
+              <div>
+                <label for="pfCdu" class="mono" style="display:block;font-size:0.72rem;color:var(--gold);margin-bottom:5px;text-transform:uppercase;">Primary CDU / OT Interface</label>
+                <select id="pfCdu">
+                  <option>Vertiv Liebert XDU (Modbus-TCP)</option>
+                  <option>CoolIT Systems CHx2000 (Modbus-TCP)</option>
+                  <option>Motivair MCDU Series (Modbus-TCP)</option>
+                  <option>DMTF Redfish ThermalSubsystem</option>
+                  <option>Mixed / Custom Facility BMS</option>
+                </select>
+              </div>
+              <div>
+                <label for="pfCity" class="mono" style="display:block;font-size:0.72rem;color:var(--gold);margin-bottom:5px;text-transform:uppercase;">Region / City</label>
+                <input id="pfCity" type="text" placeholder="e.g., Florence / Milan / Bologna / Frankfurt" />
+              </div>
+            </div>
+
+            <div>
+              <label for="pfNotes" class="mono" style="display:block;font-size:0.72rem;color:var(--gold);margin-bottom:5px;text-transform:uppercase;">Scope, Timeline and Questions</label>
+              <textarea id="pfNotes" rows="3" placeholder="Optional: rack density (kW), coolant medium (Water / PG25), preferred pilot window..."></textarea>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:12px;margin-top:4px;">
+              <a id="emailPilotBrief" href="mailto:swapnilsingh.ph@gmail.com" class="btn btn-primary">Open Confidential Email Brief</a>
+              <button id="copyPilotBrief" type="button" class="btn btn-outline">Copy Structured Brief</button>
+              <a href="../coolops-vault.html" class="vault-btn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                <span>Open Vault</span>
+              </a>
+            </div>
+          </form>
+
+          <div class="card">
+            <span class="card-tag jade">Live Generated Confidential Brief</span>
+            <pre id="pilotBriefPreview" class="code-block" style="margin-top:8px;min-height:290px;"></pre>
+            <p style="font-size:0.88rem;color:var(--text-muted);margin:12px 0 0 0;">
+              Direct founder contact: <a href="mailto:swapnilsingh.ph@gmail.com" class="mono">swapnilsingh.ph@gmail.com</a> · Based in Florence, Italy (EU). Source code and proprietary control artifacts are cryptographically escrowed and disclosed solely under signed Mutual NDA.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-col">
+          <div class="brand-lockup" style="margin-bottom:14px;">
+            <svg class="brand-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><linearGradient id="pGradDepFt" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse"><stop offset="0%" stop-color="#ff7a45"/><stop offset="55%" stop-color="#f5be5b"/><stop offset="100%" stop-color="#e64973"/></linearGradient></defs><circle cx="32" cy="32" r="28" stroke="url(#pGradDepFt)" stroke-width="1.8" stroke-opacity="0.72"/><ellipse cx="32" cy="32" rx="24" ry="10.5" transform="rotate(-28 32 32)" stroke="url(#pGradDepFt)" stroke-width="2.2"/><ellipse cx="32" cy="32" rx="24" ry="10.5" transform="rotate(28 32 32)" stroke="#f5be5b" stroke-width="1.4" stroke-opacity="0.65"/><circle cx="32" cy="32" r="6.2" fill="url(#pGradDepFt)"/><circle cx="51" cy="21" r="2.8" fill="#34d399"/></svg>
+            <div class="brand-text">
+              <div class="brand-title">Periastra <span>CoolOps</span></div>
+              <div class="brand-sub">Periastra Labs · Florence, Italy</div>
+            </div>
+          </div>
+          <p style="color:var(--text-secondary);font-size:0.94rem;max-width:36ch;margin:0;">
+            First-principles multiphysics digital twins and deterministic fail-closed supervisory control for megawatt liquid-cooled AI compute.
+          </p>
+        </div>
+
+        <div class="footer-col">
+          <h4>CoolOps Suite</h4>
+          <ul>
+            <li><a href="../coolops.html">Executive Overview</a></li>
+            <li><a href="../coolops/physics.html">9-Domain Multiphysics</a></li>
+            <li><a href="../coolops/platform.html">Workstation &amp; Protocols</a></li>
+            <li><a href="../coolops/validation.html">35,040-Hour Proof Pack</a></li>
+            <li><a href="../coolops/deployment.html">Shadow Pilot &amp; Licensing</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>Site Ecosystem</h4>
+          <ul>
+            <li><a href="../coolops-vault.html">Confidential Vault (AES-256)</a></li>
+            <li><a href="../diligence.html#stage3-pack">Stage 3 Partner Protocol</a></li>
+            <li><a href="../workbench/bms-auditor.html">BMS Conservation Diagnostics</a></li>
+            <li><a href="../lab.html">Periastra Labs Hub</a></li>
+            <li><a href="../index.html">Swapnil Kumar Singh</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4>IP &amp; Governance</h4>
+          <p style="color:var(--text-secondary);font-size:0.88rem;margin:0 0 10px 0;">
+            Proprietary supervisory barrier synthesis, adaptive estimator calibration, and closed-loop control code remain confidential intellectual property.
+          </p>
+          <p class="mono" style="font-size:0.72rem;color:var(--gold);margin:0;">
+            Proof Bundle SHA-256:<br/>577dbf54aefaa6d2…486efa07
+          </p>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Periastra Labs · Swapnil Kumar Singh · Florence, Italy · Patent Filing Pending</span>
+        <span><code>physical_facility_validated: false</code> · Public Reference v1.2.0 · Commercial Console v2.0</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/coolops-v2/site.js?v=20261222"></script>
+</body>
+</html>
