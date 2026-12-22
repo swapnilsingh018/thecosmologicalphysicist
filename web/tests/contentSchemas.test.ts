@@ -44,7 +44,11 @@ describe('Zod Content Schemas, Canonical 44-Solver Registry & 101-Page Lossless 
     expect(pages['/'].headInner).toContain('blackhole-gateway-v3.js');
     expect(pages['/studio'].headInner).toContain('periastra-studio.js');
     expect(pages['/studio'].mainHtml).toContain('st-shell');
-    expect(pages['/coolops'].headInner).toContain('coolops-cad3d.js');
+    expect(pages['/coolops'].headInner).toContain('assets/coolops-v2/styles.css');
+    expect(pages['/coolops/physics']).toBeDefined();
+    expect(pages['/coolops/platform']).toBeDefined();
+    expect(pages['/coolops/validation']).toBeDefined();
+    expect(pages['/coolops/deployment']).toBeDefined();
     expect(pages['/lawbench'].headInner).toContain('lawbench.js');
     expect(pages['/rlvr'].headInner).toContain('rlvr.js');
     expect(pages['/pnn'].headInner).toContain('pnn.js');

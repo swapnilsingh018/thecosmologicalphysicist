@@ -133,21 +133,21 @@ def _page_shell(
     html_doc = f"""<!DOCTYPE html>
 <html lang="en" data-theme="dark">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{e(title)}</title>
-  <meta name="description" content="{e(description)}" />
-  <link rel="canonical" href="{canonical}" />
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="{e(title)}" />
-  <meta property="og:description" content="{e(description)}" />
-  <meta property="og:url" content="{canonical}" />
-  <meta property="og:image" content="{OG_IMG}" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="{e(title)}" />
-  <meta name="twitter:description" content="{e(description)}" />
-  <meta name="twitter:image" content="{OG_IMG}" />
-  <link rel="stylesheet" href="{asset_base}styles.css?v=20261222" />
+  <meta name="description" content="{e(description)}">
+  <link rel="canonical" href="{canonical}">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="{e(title)}">
+  <meta property="og:description" content="{e(description)}">
+  <meta property="og:url" content="{canonical}">
+  <meta property="og:image" content="{OG_IMG}">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{e(title)}">
+  <meta name="twitter:description" content="{e(description)}">
+  <meta name="twitter:image" content="{OG_IMG}">
+  <link rel="stylesheet" href="{asset_base}styles.css?v=20261222">
   <style>
     .vault-btn{{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:6px;background:linear-gradient(135deg,rgba(230,73,115,0.16),rgba(255,122,69,0.12));border:1px solid rgba(230,73,115,0.45);color:var(--text-primary);font-family:var(--font-serif);font-size:0.96rem;font-weight:700;white-space:nowrap;transition:all .18s ease}}
     .vault-btn:hover{{border-color:var(--crimson);color:var(--gold);transform:translateY(-1px)}}
