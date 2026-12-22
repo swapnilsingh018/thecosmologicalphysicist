@@ -5,6 +5,7 @@ export default defineConfig({
     name: 'swapnilsingh-web',
     compatibilityDate: '2026-12-20',
     compatibilityFlags: ['nodejs_compat'],
+    domains: ['swapnilsingh.co.in', 'www.swapnilsingh.co.in'],
     observability: {
       enabled: true,
       traces: {
