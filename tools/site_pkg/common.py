@@ -1129,18 +1129,22 @@ REDIRECTS = {
     "engineering.html": "work.html#engineering", "consulting.html": "services.html",
     "sprints.html": "impact.html", "cv.html": "about.html",
     "ai-cooling-cfd.html": "impact.html#live-twin", "scientific-ai.html": "impact.html#frontier-evals",
+    "lab/coolops.html": "../coolops.html",
 }
 
 
 def build_redirects():
     for src, dst in REDIRECTS.items():
-        (ROOT / src).write_text(f"""<!doctype html>
+        out_path = ROOT / src
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        canon_dst = dst.lstrip("./")
+        out_path.write_text(f"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Moved | {e(NAME)}</title>
 <meta name="robots" content="noindex, follow"><meta name="description" content="This page has moved.">
-<meta http-equiv="refresh" content="0; url={dst}"><link rel="canonical" href="{SITE}{'' if dst == 'index.html' else dst}">
+<meta http-equiv="refresh" content="0; url={dst}"><link rel="canonical" href="{SITE}{'' if canon_dst == 'index.html' else canon_dst}">
 <script>location.replace({json.dumps(dst)} + location.hash);</script>
 <style>body{{background:#000;color:#ece7dd;font:18px Georgia,serif;padding:3rem}}a{{color:#e3a764}}</style></head>
-<body><p>This page has moved to <a href="{dst}">{dst.split('#')[0]}</a>.</p></body></html>
+<body><p>This page has moved to <a href="{dst}">{canon_dst.split('#')[0]}</a>.</p></body></html>
 """, "utf8", newline="\n")
 
 
