@@ -165,35 +165,35 @@
       {
         id: "plant3d",
         url: "https://coolops-jumpbox.site-ot.local:8091/cockpit#plant-overview",
-        src: base + "ui_01_plant_3d_twin.png",
+        src: base + "ui_01_plant_3d_twin.png?v=20261222r2",
         title: "Live 3D Isometric Hall Digital Twin and P&ID Overview",
         caption: "Real-time 8-rack NVIDIA MGX liquid-cooled row with elevated thermal labels, front GPU blade LEDs, animated 2D P&ID heat-exchanger loop, and five KPI radial gauges streaming live over Modbus-TCP."
       },
       {
         id: "hydraulics",
         url: "https://coolops-jumpbox.site-ot.local:8091/cockpit#hydraulics-psychrometrics",
-        src: base + "ui_02_hydraulics_psychro.png",
+        src: base + "ui_02_hydraulics_psychro.png?v=20261222r2",
         title: "Dynamic Pump Curve and ASHRAE Psychrometric Dew Guard",
         caption: "Live VFD affinity-law H-Q pump operating point with efficiency envelope and NPSH cavitation margin beside the real-time ASHRAE Class A1 psychrometric dew guard."
       },
       {
         id: "fleet",
         url: "https://coolops-jumpbox.site-ot.local:8091/cockpit#campus-fleet",
-        src: base + "ui_03_fleet_scheduler.png",
+        src: base + "ui_03_fleet_scheduler.png?v=20261222r2",
         title: "MW Campus Fleet and Slurm / Kubernetes Admission Simulator",
         caption: "Pre-flight thermal admission simulator evaluating multi-rack AI training dispatches against predicted junction UCB95 limits, CDU thermal headroom, and N-1 ride-through margins."
       },
       {
         id: "fvm",
         url: "https://coolops-jumpbox.site-ot.local:8091/cockpit#physics-fvm-lab",
-        src: base + "ui_04_physics_fvm_lab.png",
+        src: base + "ui_04_physics_fvm_lab.png?v=20261222r2",
         title: "2D FVM Cold-Plate Isotherms and Two-Phase Boiling Lab",
         caption: "Interactive 2D FVM conjugate heat-transfer field with cross-section thermal rake T(x), Bergles-Rohsenow ONB, Kandlikar CHF/DNBR, and 32-station Graetz developing flow diagnostics."
       },
       {
         id: "moc",
         url: "https://coolops-jumpbox.site-ot.local:8091/cockpit#deep-hydraulics-moc",
-        src: base + "ui_05_deep_hydraulics_moc.png",
+        src: base + "ui_05_deep_hydraulics_moc.png?v=20261222r2",
         title: "1D MOC Water-Hammer PDE, DVCM and Keller-Miksis Cavitation",
         caption: "Real-time pressure surge damping via polytropic N2 bladder accumulator (98.6% surge attenuation), vapor column separation guard, and compressible bubble collapse micro-jet diagnostics."
       }
