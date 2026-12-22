@@ -225,7 +225,8 @@
     });
   });
 
-  fetch("assets/v3/coolops-qualification-data.json")
+  const _ar = (document.documentElement.dataset.rootPrefix || (/^https?:$/i.test(location.protocol) ? '/' : ''));
+  fetch(_ar + "assets/v3/coolops-qualification-data.json")
     .then((r) => r.json())
     .then((d) => {
       qualData = d;

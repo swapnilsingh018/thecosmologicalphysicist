@@ -13,7 +13,8 @@
   const meta = $('[data-wb-meta]');
   const titleEl = $('[data-wb-title]'), noteEl = $('[data-wb-note]');
   const locked = [titleEl.textContent, noteEl.textContent];
-  const SRC = 'assets/private/workspace.bin';
+  const ASSET_ROOT = (document.documentElement.dataset.rootPrefix || (/^https?:$/i.test(location.protocol) ? '/' : ''));
+  const SRC = ASSET_ROOT + 'assets/private/workspace.bin';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const SVG = 'http://www.w3.org/2000/svg';
 

@@ -4,7 +4,8 @@
   const host = document.querySelector("[data-coolops-cad3d]");
   if (!host) return;
 
-  const dataUrl = host.getAttribute("data-cad-src") || "assets/v3/coolops-cad-3d-data.json";
+  const _ar = (document.documentElement.dataset.rootPrefix || (/^https?:$/i.test(location.protocol) ? '/' : ''));
+  const dataUrl = host.getAttribute("data-cad-src") || (_ar + "assets/v3/coolops-cad-3d-data.json");
   const cadCv = host.querySelector("#co-cad-cv");
   const cfdCv = host.querySelector("#co-cfd-cv");
   const hydCv = host.querySelector("#co-hyd-cv");

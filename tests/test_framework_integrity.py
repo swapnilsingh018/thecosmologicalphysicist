@@ -147,6 +147,31 @@ class TestPeriastraFrameworkIntegrity(unittest.TestCase):
         self.assertNotIn("new Date().getDate()", js)
         self.assertNotIn("new Date().getDay()", js)
 
+    def test_private_os_and_vaults_resolve_assets_from_root_prefix(self) -> None:
+        js = (ROOT / "assets" / "v3" / "skilltree-os.js").read_text(encoding="utf-8")
+        self.assertIn("const assetUrl =", js)
+        self.assertIn("assetUrl('assets/private/skilltree_os.bin')", js)
+        self.assertIn("assetUrl('assets/portrait-about.webp')", js)
+        self.assertIn("assetUrl(m.avatar)", js)
+        self.assertIn("assetUrl(av)", js)
+        self.assertIn("assetUrl(b.avatar)", js)
+        self.assertNotIn('src="assets/avatars/', js)
+        self.assertNotIn("const SRC = 'assets/private/skilltree_os.bin'", js)
+
+        for rel in (
+            "assets/v3/coolops-vault.js",
+            "assets/v3/private.js",
+            "assets/v3/gpu-datacenter.js",
+            "assets/v3/quantum-cfd.js",
+            "assets/v3/fusion-mhd.js",
+            "assets/v3/coolops-diligence.js",
+            "assets/v3/coolops-cad3d.js",
+            "assets/v3/lawbench.js",
+        ):
+            src = (ROOT / rel).read_text(encoding="utf-8")
+            self.assertNotRegex(src, r"""fetch\(\s*['"]assets/""", f"Bare relative fetch('assets/...') in {rel}")
+            self.assertNotRegex(src, r"""=\s*['"]assets/private/""", f"Bare relative assets/private/ path in {rel}")
+
     def test_cloud_repo_parity_and_workflow_contract(self) -> None:
         if not (CLOUD_DIR / ".github" / "workflows").exists():
             self.skipTest("Private cloud checkout not present in public CI runner")

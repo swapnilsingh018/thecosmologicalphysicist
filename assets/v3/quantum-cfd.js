@@ -2415,7 +2415,8 @@
       }
       if (statusEl) statusEl.textContent = 'Decrypting AES-256-GCM archive in local browser memory…';
       try {
-        const resp = await fetch('assets/private/reproducibles.bin', { cache: 'no-store' });
+        const _ar = (document.documentElement.dataset.rootPrefix || (/^https?:$/i.test(location.protocol) ? '/' : ''));
+        const resp = await fetch(_ar + 'assets/private/reproducibles.bin', { cache: 'no-store' });
         if (!resp.ok) {
           if (statusEl) {
             statusEl.textContent = resp.status === 404
@@ -2521,7 +2522,8 @@
   async function boot() {
     initReproduciblesVault(document.querySelector('[data-repro-vault]'));
     try {
-      const resp = await fetch('assets/v3/quantum-cfd-data.json');
+      const _ar = (document.documentElement.dataset.rootPrefix || (/^https?:$/i.test(location.protocol) ? '/' : ''));
+      const resp = await fetch(_ar + 'assets/v3/quantum-cfd-data.json');
       if (!resp.ok) return;
       const data = await resp.json();
       initPortalHero(document.querySelector('[data-q-portal-hero]'), data);

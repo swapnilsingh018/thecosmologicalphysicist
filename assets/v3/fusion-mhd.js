@@ -1700,7 +1700,8 @@
       if (!pw || pw.length < 10) { if (statusEl) statusEl.textContent = 'Use a password >= 10 chars.'; return; }
       if (statusEl) statusEl.textContent = 'Decrypting AES-256-GCM source archive in local browser memory…';
       try {
-        const resp = await fetch('assets/private/fusion_reproducibles.bin', { cache: 'no-store' });
+        const _ar = (document.documentElement.dataset.rootPrefix || (/^https?:$/i.test(location.protocol) ? '/' : ''));
+        const resp = await fetch(_ar + 'assets/private/fusion_reproducibles.bin', { cache: 'no-store' });
         if (!resp.ok) {
           if (statusEl) statusEl.textContent = resp.status === 404
             ? 'Encrypted fusion bundle is not published on this host.'
@@ -1761,7 +1762,8 @@
   async function boot() {
     initFusionVault(document.querySelector('[data-fm-vault]'));
     try {
-      const resp = await fetch('assets/v3/fusion-mhd-data.json');
+      const _ar = (document.documentElement.dataset.rootPrefix || (/^https?:$/i.test(location.protocol) ? '/' : ''));
+      const resp = await fetch(_ar + 'assets/v3/fusion-mhd-data.json');
       if (!resp.ok) return;
       const data = await resp.json();
       initHubFusionPreview(document.querySelector('[data-hub-fusion]'), data);

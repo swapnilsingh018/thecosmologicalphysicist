@@ -16,7 +16,8 @@
   const progEl = $('[data-cv-progress]');
   const lockBtn = $('[data-cv-lock]');
 
-  const VAULT_SRC = 'assets/private/coolops_vault.bin';
+  const ASSET_ROOT = (document.documentElement.dataset.rootPrefix || (/^https?:$/i.test(location.protocol) ? '/' : ''));
+  const VAULT_SRC = ASSET_ROOT + 'assets/private/coolops_vault.bin';
   let blobUrls = [];
   let idleHandle = null;
   let lastActivity = Date.now();

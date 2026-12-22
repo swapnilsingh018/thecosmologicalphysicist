@@ -1401,8 +1401,9 @@
   // =========================================================================
   // CLIENT HARDWARE TIMING HARNESS (Adaptive Auto-Batch Float64Array)
   // =========================================================================
-  const realUrl = root.dataset.realData || 'assets/v3/lawbench-real-data.json';
-  const bundleUrl = root.dataset.twinBundle || 'assets/v3/thermal-twin-bundle.json';
+  const _ar = (document.documentElement.dataset.rootPrefix || (/^https?:$/i.test(location.protocol) ? '/' : ''));
+  const realUrl = root.dataset.realData || (_ar + 'assets/v3/lawbench-real-data.json');
+  const bundleUrl = root.dataset.twinBundle || (_ar + 'assets/v3/thermal-twin-bundle.json');
   const cpuRunBtn = root.querySelector('[data-lb-cpu-run]');
   const cpuExportBtn = root.querySelector('[data-lb-cpu-export]');
   const cpuCanvas = root.querySelector('[data-lb-cpu-canvas]');

@@ -8,11 +8,25 @@
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({
     '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
   }[c]));
+  const ASSET_ROOT = (() => {
+    const pfx = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dataset && document.documentElement.dataset.rootPrefix) || '';
+    if (pfx) return pfx.endsWith('/') ? pfx : (pfx + '/');
+    if (typeof location !== 'undefined' && /^https?:$/i.test(location.protocol)) return '/';
+    return '';
+  })();
+  const assetUrl = u => {
+    const s = String(u == null ? '' : u).trim();
+    if (!s) return '';
+    if (/^(?:https?:|data:|blob:|\/(?!\/))/i.test(s)) return s;
+    if (/^(?:\.\/)?(?:assets|sows)\//i.test(s)) return ASSET_ROOT + s.replace(/^\.\//, '');
+    return s;
+  };
   const safeUrl = u => {
     const s = String(u == null ? '' : u).trim();
     if (!s) return '#';
     if (/^(?:https?:|mailto:)/i.test(s)) return esc(s);
-    if (/^(?:\/(?!\/)|assets\/|sows\/|[a-z0-9._-]+\.html(?:[?#]|$))/i.test(s)) return esc(s);
+    if (/^(?:\.\/)?(?:assets|sows)\//i.test(s)) return esc(assetUrl(s));
+    if (/^(?:\/(?!\/)|[a-z0-9._-]+\.html(?:[?#]|$))/i.test(s)) return esc(s);
     return '#';
   };
 
@@ -287,7 +301,7 @@
         return `
           <header class="st-eph-header st-pillar-ed-head">
             <div class="st-pillar-ed-left">
-              <img class="st-pillar-banner-av" src="${esc(m.avatar)}" alt="${esc(m.title)}">
+              <img class="st-pillar-banner-av" src="${esc(assetUrl(m.avatar))}" alt="${esc(m.title)}">
               <div style="min-width:0">
                 <div class="st-eph-eyebrow">${esc(m.code)} · ${esc(m.role)}</div>
                 <h2 class="st-eph-heading" style="margin:4px 0 4px">${esc(m.title)}</h2>
@@ -959,7 +973,7 @@
             <article class="st-exec-anchor" role="button" tabindex="0" data-open-pillar="scientist">
               <div>
                 <div class="st-exec-top">
-                  <img class="st-exec-av" src="assets/avatars/ephemeris.jpg" alt="Ephemeris">
+                  <img class="st-exec-av" src="${esc(assetUrl('assets/avatars/ephemeris.jpg'))}" alt="Ephemeris">
                   <div style="min-width:0">
                     <div class="st-exec-name">00 · Ephemeris</div>
                     <div class="st-exec-role">Chief of Staff</div>
@@ -985,7 +999,7 @@
                 <article class="st-exec-card ${acc}" role="button" tabindex="0" data-open-pillar="${tabKey}">
                   <div>
                     <div class="st-exec-top">
-                      <img class="st-exec-av" src="${av}" alt="${esc(name)}">
+                      <img class="st-exec-av" src="${esc(assetUrl(av))}" alt="${esc(name)}">
                       <div style="min-width:0">
                         <div class="st-exec-name">${esc(name)}</div>
                         <div class="st-exec-role">${esc(role)}</div>
@@ -1054,8 +1068,11 @@
 
         const portraitImg = new Image();
         let portraitReady = false;
-        portraitImg.onload = () => { portraitReady = true; };
-        portraitImg.src = 'assets/portrait-about.webp';
+        portraitImg.onload = () => {
+          portraitReady = true;
+          if (reduced) drawPillarMap();
+        };
+        portraitImg.src = assetUrl('assets/portrait-about.webp');
 
         // Preload all 6 bespoke executive avatar photos for the surrounding Observatory medallions
         const HUB_AVATARS = {
@@ -1069,8 +1086,11 @@
         const hubImgs = {};
         Object.entries(HUB_AVATARS).forEach(([k, src]) => {
           const im = new Image();
-          im.onload = () => { hubImgs[k] = im; };
-          im.src = src;
+          im.onload = () => {
+            hubImgs[k] = im;
+            if (reduced) drawPillarMap();
+          };
+          im.src = assetUrl(src);
         });
 
         // Strict geometry: all hubs & sub-pillars mathematically bounded inside [170..1230] x [62..648]
@@ -3771,8 +3791,8 @@
           { code: '06', name: 'Atlas', role: 'Chief Operating Officer', handle: '@periastra_swapnil_bot', avatar: 'assets/avatars/atlas.jpg', env: 'TELEGRAM_BOT_OPERATIONS', purpose: 'Chief Operating Officer — 7-bot fleet, 1D→3D R&D & CoolOps upgrades, Sun 20:00 CET ops report.', mode: 'dedicated_webhook', dedicated: false }
         ];
         const bots = ((STATE.pillar_bots && STATE.pillar_bots.length)
-          ? STATE.pillar_bots.map((b, i) => ({ ...fallbackBots[i], ...b, avatar: b.avatar || (fallbackBots[i] && fallbackBots[i].avatar) || '', role: b.role || (fallbackBots[i] && fallbackBots[i].role) || '', handle: b.handle || (fallbackBots[i] && fallbackBots[i].handle) || '' }))
-          : fallbackBots).map((b, i) => {
+          ? STATE.pillar_bots.map((b, i) => ({ ...fallbackBots[i], ...b, avatar: assetUrl(b.avatar || (fallbackBots[i] && fallbackBots[i].avatar) || ''), role: b.role || (fallbackBots[i] && fallbackBots[i].role) || '', handle: b.handle || (fallbackBots[i] && fallbackBots[i].handle) || '' }))
+          : fallbackBots.map(b => ({ ...b, avatar: assetUrl(b.avatar) }))).map((b, i) => {
             const keyOrder = ['scientist', 'finance', 'laboratory', 'mandates', 'communications', 'client_desk', 'operations'];
             const liveB = cloudSummaryState && cloudSummaryState.bots && cloudSummaryState.bots[keyOrder[i]];
             if (liveB) {
@@ -3889,7 +3909,7 @@
               ${bots.map(b => `
                 <div class="st-bot-card ${b.dedicated ? 'is-dedicated' : ''}">
                   <div class="st-bot-head">
-                    ${b.avatar ? `<img class="st-bot-avatar" src="${esc(b.avatar)}" alt="${esc(b.name)}" loading="lazy">` : ''}
+                    ${b.avatar ? `<img class="st-bot-avatar" src="${esc(assetUrl(b.avatar))}" alt="${esc(b.name)}" loading="lazy">` : ''}
                     <div style="min-width:0;flex:1">
                       <div class="st-bot-top">
                         <span>${esc(b.code)} · ${esc(b.name)}</span>
@@ -6651,7 +6671,7 @@
   const statusEl = document.querySelector('[data-os-status]');
   if (!form || !root) return;
 
-  const SRC = 'assets/private/skilltree_os.bin';
+  const SRC = assetUrl('assets/private/skilltree_os.bin');
   const pwInput = form.querySelector('input[type="password"]');
 
   async function decryptBlob(password, buf) {

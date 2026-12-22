@@ -6,7 +6,8 @@
 (() => {
   'use strict';
 
-  const DATA_URL = 'assets/v3/gpu-datacenter-data.json';
+  const ASSET_ROOT = (document.documentElement.dataset.rootPrefix || (/^https?:$/i.test(location.protocol) ? '/' : ''));
+  const DATA_URL = ASSET_ROOT + 'assets/v3/gpu-datacenter-data.json';
   let sharedDataPromise = null;
 
   function fetchDcData() {
@@ -1090,7 +1091,7 @@
       }
       if (statusEl) statusEl.textContent = 'Decrypting AES-256-GCM source archive in local browser memory…';
       try {
-        const resp = await fetch('assets/private/datacenter_reproducibles.bin', { cache: 'no-store' });
+        const resp = await fetch(ASSET_ROOT + 'assets/private/datacenter_reproducibles.bin', { cache: 'no-store' });
         if (!resp.ok) {
           if (statusEl) {
             statusEl.textContent =
