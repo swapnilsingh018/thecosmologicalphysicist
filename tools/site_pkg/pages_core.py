@@ -49,6 +49,14 @@ def build_home():
           </div>
           <ul class="flagship-grid is-4">
             <li>
+              <a class="flagship-item" href="traceproof.html">
+                <span class="flagship-meta">Commercial v2.1 · Local-First PCB OS</span>
+                <span class="flagship-title-row"><strong>Periastra TraceProof</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
+                <span class="flagship-desc">3D multi-layer PCB digital twin, return-path EMI, AC PDN with ngspice-47, causal S21/TDR/Eye &amp; constant-free Prager-Synge Gen-3 certifier.</span>
+                <span class="flagship-stat"><b>0.9 s</b> HackRF One · <b>+50 dB</b> auto-fix · <b>43.3&times;</b> Gen-3 speedup</span>
+              </a>
+            </li>
+            <li>
               <a class="flagship-item" href="coolops.html">
                 <span class="flagship-meta">Commercial v2.0 · Proprietary (Patent Pending)</span>
                 <span class="flagship-title-row"><strong>Periastra CoolOps</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
@@ -57,27 +65,19 @@ def build_home():
               </a>
             </li>
             <li>
-              <a class="flagship-item" href="pnn.html">
-                <span class="flagship-meta">Certified Hybrid PNN · Apache-2.0</span>
-                <span class="flagship-title-row"><strong>Periastra PNN</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
-                <span class="flagship-desc">Differentiable First-Law projection (&Pi;<sub>FVM</sub>) and split-conformal error bounds across 4 multiphysics domains.</span>
-                <span class="flagship-stat"><b>0 / 200</b> unsafe clears (vs 43 / 200 Soft-PINN) · <b>7.60&times;10<sup>&minus;15</sup></b> closure</span>
+              <a class="flagship-item" href="phyx-verifier.html">
+                <span class="flagship-meta">Enterprise v2.0 · 9-World RLVR OS</span>
+                <span class="flagship-title-row"><strong>Periastra PhyX-Verifier</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
+                <span class="flagship-desc">9 dual-solver physical-law worlds catching 100 percent of reward hackers in GRPO and TRL scientific post-training.</span>
+                <span class="flagship-stat"><b>9 / 9</b> hackers caught · <b>14 / 14</b> diligence gates · <b>1,866 ms</b></span>
               </a>
             </li>
             <li>
-              <a class="flagship-item" href="rlvr.html">
-                <span class="flagship-meta">PyPI Live · <code>pip install periastra-rlvr</code></span>
-                <span class="flagship-title-row"><strong>Periastra RLVR</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
-                <span class="flagship-desc">9 parametrically infinite Physics &amp; Industrial RLVR environments for TRL GRPO &amp; Prime Intellect verifiers.</span>
-                <span class="flagship-stat"><b>0 / 190 (0.0%)</b> red-team hacks vs <b>114 / 190</b> naive · <b>448 /s</b></span>
-              </a>
-            </li>
-            <li>
-              <a class="flagship-item" href="lawbench.html">
-                <span class="flagship-meta">Conservation Runtime · 646 FVM Runs</span>
-                <span class="flagship-title-row"><strong>Periastra Guard</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
-                <span class="flagship-desc">Double-precision orthogonal &amp; MAC curl projectors, OOD conformal escalation gates, and SHA-256 receipts.</span>
-                <span class="flagship-stat"><b>2.7&times;10<sup>&minus;17</sup></b> MAC div · <b>1.26&times;10<sup>&minus;13</sup>%</b> max thermal leak</span>
+              <a class="flagship-item" href="gridproof.html">
+                <span class="flagship-meta">Enterprise v7.0 · Grid-to-Silicon EMT OS</span>
+                <span class="flagship-title-row"><strong>Periastra GridProof</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
+                <span class="flagship-desc">345 kV IEEE 118-Bus EMT, 800VDC FDTD busway &amp; 300 MW AI rack load-step certification with Apple Metal GPU screening.</span>
+                <span class="flagship-stat"><b>343k /s</b> Metal sweeps · <b>0.0027%</b> ngspice parity · <b>47 / 47</b> pass</span>
               </a>
             </li>
           </ul>

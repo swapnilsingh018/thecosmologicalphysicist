@@ -3,6 +3,51 @@
   "descriptor": "Quantum & Multiphysics",
   "portals": [
     {
+      "id": "periastra-traceproof",
+      "wide": true,
+      "tag": "Flagship · Commercial v2.1 · Gen-3 Certified PCB OS",
+      "anim": "pnn",
+      "title": "Periastra TraceProof v2.1 — Local-First PCB EMI, PDN & Gen-3 Certifier OS",
+      "summary": "Local-first C++20 and Apple Metal GPU pre-compliance workstation ingesting real KiCad 8/9/10 and Altium IPC-2581 boards in under one second. Combines 3D exploded copper digital twins, return-path EMI, AC PDN impedance verified against Berkeley ngspice-47, causal Djordjevic-Sarkar S-parameters and PRBS-7 eye diagrams, and constant-free (C = 1.000) Prager-Synge error certification with 5.1x to 43.3x localized Schwarz repair speedup.",
+      "specs": [
+        ["Real-Board Speed", "0.85–1.04 s (4–5.5 MB PCBs)"],
+        ["Auto-Fix Proof", "-41.9 dB -> +8.1 dB EMI"],
+        ["Gen-3 Certifier", "43.3x Speedup · div 2.2e-16"]
+      ],
+      "cta": "Open TraceProof PCB OS →",
+      "href": "traceproof.html"
+    },
+    {
+      "id": "periastra-phyx-verifier",
+      "wide": true,
+      "tag": "Flagship · Enterprise v2.0 · 9-World RLVR OS",
+      "anim": "rlvr",
+      "title": "Periastra PhyX-Verifier v2.0 — Dual-Solver Physical-Law Oracles",
+      "summary": "Nine parametrically infinite continuous-physics worlds (Maxwell photonics, conjugate 2-phase Navier-Stokes, WBG SiC power, Port-Hamiltonian, Tokamak VDE, quantum Lindblad, compressible aero, 4C battery, rigid contact) eliminating reward hacking in GRPO and TRL post-training with 100 percent adversarial catch rate and 14/14 enterprise diligence gates.",
+      "specs": [
+        ["Anti-Hack Rate", "9/9 Caught (100.0%)"],
+        ["Naive Grader", "9/9 Fooled by Cheats"],
+        ["9-World Runtime", "1,866 ms on Apple M5"]
+      ],
+      "cta": "Open PhyX-Verifier OS →",
+      "href": "phyx-verifier.html"
+    },
+    {
+      "id": "periastra-gridproof",
+      "wide": true,
+      "tag": "Flagship · Enterprise v7.0 · Grid-to-Silicon EMT OS",
+      "anim": "mhd",
+      "title": "Periastra GridProof v7.0 — 345 kV EMT & 800VDC Substation Certification OS",
+      "summary": "Coupled 345 kV IEEE 118-Bus 3-phase EMT (354 nodes, 164 ms), 120 m FDTD 800VDC busway simulation (0.15 m resolution), and 300 MW AI cluster load-step protection with 343,000 contingencies/sec Apple Metal GPU screening and 0.0027 percent Berkeley ngspice-47 parity.",
+      "specs": [
+        ["Metal Screening", "343k Contingencies/sec"],
+        ["ngspice-47 Parity", "0.0027% Max Delta"],
+        ["Verification Gates", "47 / 47 Automated Pass"]
+      ],
+      "cta": "Open GridProof EMT OS →",
+      "href": "gridproof.html"
+    },
+    {
       "id": "periastra-coolops",
       "wide": true,
       "tag": "Flagship · Commercial v2.0 · Proprietary (Patent Pending)",

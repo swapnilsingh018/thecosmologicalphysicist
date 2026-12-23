@@ -8,6 +8,7 @@ from site_pkg.pages_core import (
 )
 from site_pkg.pages_coolops import build_coolops
 from site_pkg.pages_coolops_vault import build_coolops_vault
+from site_pkg.pages_periastra_suite import build_periastra_suite
 from site_pkg.pages_cryo_cfd import build_quantum_cfd_ml
 from site_pkg.pages_essays import build_essays
 from site_pkg.pages_research_notes import build_research_notes
@@ -103,6 +104,7 @@ def main():
     build_lawbench()
     build_coolops()
     build_coolops_vault()
+    build_periastra_suite()
     build_pnn()
     build_rlvr()
     build_quantum_worlds()
