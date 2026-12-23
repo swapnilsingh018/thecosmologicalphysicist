@@ -12,15 +12,31 @@ from .common import BUILT, ROOT, SITE, e
 LIGHTBOX_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E"
 
 
-def _logo_svg(grad_id: str) -> str:
+def _logo_svg(logo_file: str, product_name: str) -> str:
     return (
-        f'<img src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="Periastra Labs caustic-blade emblem" '
-        f'style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid rgba(245,190,91,0.45);display:block;flex-shrink:0"/>'
+        f'<img src="assets/periastra-suite/{logo_file}" alt="{e(product_name)} logo" '
+        f'style="width:40px;height:40px;border-radius:10px;display:block;flex-shrink:0"/>'
     )
 
 
-def _jsonld(rel_path: str, name: str, version: str, desc: str, og_img: str) -> str:
+def _jsonld(rel_path: str, name: str, version: str, desc: str, og_img: str, offers: list[dict] | None = None) -> str:
     page_url = f"{SITE}{rel_path}"
+    sw = {
+        "@type": "SoftwareApplication",
+        "@id": f"{page_url}#software",
+        "name": name,
+        "description": desc,
+        "url": page_url,
+        "applicationCategory": "ScientificApplication",
+        "operatingSystem": "macOS, Linux",
+        "softwareVersion": version,
+        "programmingLanguage": ["C++20", "Metal", "Python"],
+        "publisher": {"@id": f"{SITE}lab.html#org"},
+        "image": f"{SITE}{og_img}",
+        "screenshot": f"{SITE}{og_img}",
+    }
+    if offers:
+        sw["offers"] = offers
     graph = {
         "@context": "https://schema.org",
         "@graph": [
@@ -29,20 +45,9 @@ def _jsonld(rel_path: str, name: str, version: str, desc: str, og_img: str) -> s
                 "@id": f"{SITE}lab.html#org",
                 "name": "Periastra Labs",
                 "url": f"{SITE}lab.html",
+                "logo": f"{SITE}assets/periastra-suite/periastra-emblem-3d.jpg",
             },
-            {
-                "@type": "SoftwareApplication",
-                "@id": f"{page_url}#software",
-                "name": name,
-                "description": desc,
-                "url": page_url,
-                "applicationCategory": "ScientificApplication",
-                "operatingSystem": "macOS, Linux",
-                "softwareVersion": version,
-                "programmingLanguage": ["C++20", "Metal", "Python"],
-                "publisher": {"@id": f"{SITE}lab.html#org"},
-                "image": f"{SITE}{og_img}",
-            },
+            sw,
             {
                 "@type": "WebPage",
                 "@id": f"{page_url}#webpage",
@@ -64,8 +69,10 @@ def _suite_shell(
     version: str,
     active_key: str,
     og_img: str,
+    logo_file: str,
     body_html: str,
     extra_scripts: str = "",
+    offers: list[dict] | None = None,
 ) -> None:
     canonical = f"{SITE}{rel_path}"
     nav_items = [
@@ -87,12 +94,16 @@ def _suite_shell(
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{e(title)}</title>
   <meta name="description" content="{e(description)}">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
   <link rel="canonical" href="{canonical}">
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Periastra Labs">
   <meta property="og:title" content="{e(title)}">
   <meta property="og:description" content="{e(description)}">
   <meta property="og:url" content="{canonical}">
   <meta property="og:image" content="{SITE}{og_img}">
+  <meta property="og:image:width" content="2880">
+  <meta property="og:image:height" content="1800">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{e(title)}">
   <meta name="twitter:description" content="{e(description)}">
@@ -148,12 +159,12 @@ def _suite_shell(
     .pill-pass{{display:inline-block;padding:2px 8px;border-radius:4px;font-size:0.72rem;font-weight:700;background:rgba(52,211,153,0.14);color:var(--jade);border:1px solid rgba(52,211,153,0.4)}}
     .pill-warn{{display:inline-block;padding:2px 8px;border-radius:4px;font-size:0.72rem;font-weight:700;background:rgba(230,73,115,0.16);color:var(--crimson);border:1px solid rgba(230,73,115,0.4)}}
   </style>
-  {_jsonld(rel_path, product_name, version, description, og_img)}
+  {_jsonld(rel_path, product_name, version, description, og_img, offers=offers)}
 </head>
 <body>
   <div class="site-return-bar">
     <div class="site-return-inner">
-      <span>Periastra Labs · Gen-3 Certified Multi-Physics OS Suite · Florence, Italy</span>
+      <span>Periastra Labs</span>
       <div class="site-return-links">
         <a href="index.html">Swapnil Kumar Singh</a>
         <a href="lab.html">Periastra Labs</a>
@@ -166,7 +177,7 @@ def _suite_shell(
   <header class="site-header">
     <div class="nav-inner">
       <a href="lab.html" class="brand-lockup">
-        {_logo_svg("pGradSuite")}
+        {_logo_svg(logo_file, product_name)}
         <div class="brand-wordmark">
           <span class="brand-name">{e(product_name)}</span>
           <span class="brand-tag">Periastra Labs · {e(version)}</span>
@@ -524,8 +535,15 @@ def build_traceproof() -> None:
         "v2.1 · Gen-3 Certified PCB OS",
         "traceproof",
         "assets/periastra-suite/traceproof_01_3d_twin.png",
+        "logo-traceproof.svg",
         body,
         extra_scripts='  <script defer src="assets/periastra-suite/traceproof-hero3d.js?v=20261223r1"></script>',
+        offers=[
+            {"@type": "Offer", "name": "Maker 2-Layer", "price": "0", "priceCurrency": "USD"},
+            {"@type": "Offer", "name": "TraceProof Pro", "price": "49", "priceCurrency": "USD"},
+            {"@type": "Offer", "name": "Single-Board Pass", "price": "79", "priceCurrency": "USD"},
+            {"@type": "Offer", "name": "Team CI/CD", "price": "199", "priceCurrency": "USD"},
+        ],
     )
 
 
@@ -598,6 +616,7 @@ def build_phyx_verifier() -> None:
         "v2.0 · 9-World RLVR OS",
         "phyx",
         "assets/periastra-suite/phyx_verifier_01_os.png",
+        "logo-phyx.svg",
         body,
     )
 
@@ -666,6 +685,7 @@ def build_gridproof() -> None:
         "v7.0 · Enterprise EMT OS",
         "gridproof",
         "assets/periastra-suite/gridproof_01_os.png",
+        "logo-gridproof.svg",
         body,
     )
 

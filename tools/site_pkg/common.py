@@ -47,7 +47,7 @@ LINKS = [l for l in profile["links"] if l.get("href")]
 OG_DEFAULT = "assets/og-card.png"
 ME_LINKS = "".join(f'\n  <link rel="me" href="{e(l["href"])}">' for l in LINKS if "search" not in l["href"])
 MAIL_LINK = '<a class="email-big" href="mailto:' + EMAIL + '?subject={subject}">' + EMAIL + '</a>'
-BUILD_DATE = "2026-12-11"
+BUILD_DATE = "2026-12-23"
 
 
 def project_href(slug, prefix=""):

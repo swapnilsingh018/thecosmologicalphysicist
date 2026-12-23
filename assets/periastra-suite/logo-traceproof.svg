@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Periastra TraceProof PCB OS Logo">
+  <defs>
+    <linearGradient id="tpCu" x1="8" y1="8" x2="56" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff0d6"/><stop offset="45%" stop-color="#f5be5b"/><stop offset="100%" stop-color="#ff7a45"/>
+    </linearGradient>
+    <linearGradient id="tpEm" x1="20" y1="12" x2="54" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.15"/><stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="#0c0907" stroke="rgba(245,190,91,0.34)" stroke-width="1.4"/>
+  <!-- Sculpted differential microstrip trace pair routing around plated via -->
+  <path d="M12 44 L22 44 L28 38 L28 24 C28 18 33 14 39 14 L52 14" stroke="url(#tpCu)" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M12 50 L25 50 L34 41 L34 27 C34 23 37 21 41 21 L52 21" stroke="#a69582" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.72"/>
+  <!-- Calibrated H-field containment arc -->
+  <path d="M36 48 C46 48 52 41 52 31" stroke="url(#tpEm)" stroke-width="2.4" stroke-linecap="round"/>
+  <!-- Plated stitching via barrel -->
+  <circle cx="40" cy="36" r="7.2" fill="#080605" stroke="url(#tpCu)" stroke-width="2.2"/>
+  <circle cx="40" cy="36" r="2.8" fill="#34d399"/>
+</svg>

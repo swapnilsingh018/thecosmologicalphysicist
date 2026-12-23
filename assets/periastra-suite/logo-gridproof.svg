@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Periastra GridProof EMT OS Logo">
+  <defs>
+    <linearGradient id="gpArc" x1="8" y1="48" x2="56" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff7a45"/><stop offset="52%" stop-color="#f5be5b"/><stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="#0c0907" stroke="rgba(245,190,91,0.34)" stroke-width="1.4"/>
+  <!-- 3-Phase substation busbar rails -->
+  <line x1="12" y1="18" x2="52" y2="18" stroke="#7d7063" stroke-width="1.5" stroke-linecap="round"/>
+  <line x1="12" y1="46" x2="52" y2="46" stroke="#7d7063" stroke-width="1.5" stroke-linecap="round"/>
+  <!-- Travelling-wave EMT harmonic chevron & SiC breaker lock -->
+  <path d="M12 34 L21 34 L26 20 L33 44 L39 24 L44 34 L52 34" stroke="url(#gpArc)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="26" cy="20" r="2.6" fill="#f5be5b"/>
+  <circle cx="39" cy="24" r="2.8" fill="#34d399"/>
+</svg>

@@ -443,12 +443,12 @@
     var hoverIdx = 2;
 
     var POINTS = [
-      { name: "Gen-1 Cold FVM / FEM", gen: "g1", ms: 54800, errPct: 0.01, col: "#9ca3af", note: "Exact reference truth · 54.8 s – hours (blocks interactive sweeps)" },
-      { name: "Gen-2 Black-Box Surrogate", gen: "g2", ms: 0.45, errPct: 28.0, col: "#e64973", note: "Fast (~0.4 ms) · Uncertified OOD error up to 28–44% (silent failure)" },
-      { name: "TraceProof Gen-3 (EV BMS)", gen: "g3", ms: 1.27, errPct: 0.92, col: "#34d399", note: "43.3x faster than Gen-1 · Certified <=0.92% (C=1.0, div=2.2e-16)" },
-      { name: "TraceProof Gen-3 (HackRF One)", gen: "g3", ms: 2.05, errPct: 1.28, col: "#34d399", note: "9.5x faster on real 4.4 MB RF SDR PCB · 100% theorem containment" },
-      { name: "CoolOps v2.0 (10 MW Twin)", gen: "g3", ms: 8.4, errPct: 0.012, col: "#f5be5b", note: "0 / 35,040 EU ERA5 breaches · 0.338 ms Modbus-TCP rollback" },
-      { name: "GridProof v7.0 (Metal GPU)", gen: "g3", ms: 164, errPct: 0.0027, col: "#ff7a45", note: "354-node IEEE 118-Bus EMT · 0.0027% Berkeley ngspice-47 parity" }
+      { name: "Gen-1 Cold FVM / FEM", gen: "g1", ms: 54800, errPct: 0.01, dx: -10, dy: 3, align: "right", col: "#9ca3af", note: "Exact reference truth · 54.8 s – hours (blocks interactive sweeps)" },
+      { name: "Gen-2 Black-Box Surrogate", gen: "g2", ms: 0.45, errPct: 28.0, dx: 10, dy: 3, align: "left", col: "#e64973", note: "Fast (~0.4 ms) · Uncertified OOD error up to 28–44% (silent failure)" },
+      { name: "TraceProof Gen-3 (HackRF One)", gen: "g3", ms: 2.05, errPct: 1.28, dx: 12, dy: -8, align: "left", col: "#34d399", note: "9.5x faster on real 4.4 MB RF SDR PCB · 100% theorem containment" },
+      { name: "TraceProof Gen-3 (EV BMS)", gen: "g3", ms: 1.27, errPct: 0.92, dx: 12, dy: 14, align: "left", col: "#6ee7b7", note: "43.3x faster than Gen-1 · Certified <=0.92% (C=1.0, div=2.2e-16)" },
+      { name: "CoolOps v2.0 (10 MW Twin)", gen: "g3", ms: 8.4, errPct: 0.012, dx: 11, dy: 3, align: "left", col: "#f5be5b", note: "0 / 35,040 EU ERA5 breaches · 0.338 ms Modbus-TCP rollback" },
+      { name: "GridProof v7.0 (Metal GPU)", gen: "g3", ms: 164, errPct: 0.0027, dx: 11, dy: 3, align: "left", col: "#ff7a45", note: "354-node IEEE 118-Bus EMT · 0.0027% Berkeley ngspice-47 parity" }
     ];
 
     function draw() {
@@ -507,11 +507,16 @@
         ctx.beginPath(); ctx.arc(x, y, active ? 6.5 : 4.8, 0, Math.PI * 2);
         ctx.fillStyle = pt.col; ctx.fill();
         ctx.strokeStyle = "#080706"; ctx.lineWidth = 1.5; ctx.stroke();
+        var lx = x + (pt.dx || 10);
+        var ly = y + (pt.dy || 3);
+        if (Math.abs(pt.dy || 0) >= 8) {
+          ctx.strokeStyle = "rgba(245,190,91,0.32)"; ctx.lineWidth = 0.8;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(lx - 2, ly - 3); ctx.stroke();
+        }
         ctx.fillStyle = active ? "#fff6e6" : "#c8bba8";
         ctx.font = (active ? "700 " : "500 ") + "9.5px ui-monospace, monospace";
-        var lx = x > W - 180 ? x - 10 : x + 10;
-        ctx.textAlign = x > W - 180 ? "right" : "left";
-        ctx.fillText(pt.name, lx, y + 3);
+        ctx.textAlign = pt.align || "left";
+        ctx.fillText(pt.name, lx, ly);
       });
       ctx.textAlign = "left";
       if (tip && POINTS[hoverIdx]) {

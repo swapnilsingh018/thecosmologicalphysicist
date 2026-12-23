@@ -1,0 +1,19 @@
+# Periastra Labs
+
+> Certified Physical AI and local-first multi-physics operating systems engineered in Florence, Italy by Swapnil Kumar Singh. Every solver combines native C++20 and Apple Metal GPU execution with exact discrete conservation laws and constant-free (C = 1.000) Prager-Synge error certification.
+
+## Flagship Operating Systems
+
+- [Periastra Labs HQ](https://www.swapnilsingh.co.in/lab.html): Unified Gen-3 Certified Physical AI platform hub, interactive 5-regime 3D simulation stage, live Prager-Synge OOD certifier, Pareto envelope, and verification provenance ledger.
+- [Periastra TraceProof v2.1](https://www.swapnilsingh.co.in/traceproof.html): Local-first PCB pre-compliance EMI, AC PDN impedance (cross-checked against Berkeley ngspice-47), 2D Laplace trace impedance, wideband causal Djordjevic-Sarkar S-parameters and PRBS-7 eye diagrams, coupled DC IR-drop, and Gen-3 Prager-Synge error certification for KiCad 8/9/10 (.kicad_pcb) and Altium IPC-2581 boards. Solves real 4.4 MB HackRF One in 0.9 s; automated stitching-via fix improves EMI margin from -41.9 dB to +8.1 dB. Licensing: Free 2-Layer, $49/mo Pro, $79/board one-time, $199/mo Team CI/CD.
+- [Periastra CoolOps v2.0](https://www.swapnilsingh.co.in/coolops.html): 9-domain liquid-cooling multiphysics digital twin and fail-closed Control Barrier Function supervisory OS for 120-180 kW AI data-center racks. Verified across 35,040 hours of 2025 European ERA5 climate telemetry (0 breaches, 40-45% cooling cut) with 0.338 ms Modbus-TCP readback rollback.
+- [Periastra PhyX-Verifier v2.0](https://www.swapnilsingh.co.in/phyx-verifier.html): Nine dual-solver continuous-physics RLVR verification worlds (Maxwell photonics, 2-phase Navier-Stokes, WBG SiC power, Port-Hamiltonian, Tokamak VDE, quantum Lindblad, compressible aero, 4C battery, rigid contact) catching 9/9 adversarial reward hackers in GRPO and TRL post-training.
+- [Periastra GridProof v7.0](https://www.swapnilsingh.co.in/gridproof.html): Coupled 345 kV IEEE 118-Bus 3-phase EMT (354 nodes in 164 ms), 120 m FDTD 800VDC busway simulation (0.15 m resolution), and 300 MW AI cluster load-step certification with 343,000 contingencies/sec Apple Metal GPU screening and 0.0027% Berkeley ngspice-47 parity.
+
+## Core Scientific Infrastructure & Live Tools
+
+- [Periastra PNN](https://www.swapnilsingh.co.in/pnn.html): Differentiable First-Law conservation projection (Pi_FVM) and split-conformal bounds (0/200 unsafe clearances).
+- [Periastra RLVR](https://www.swapnilsingh.co.in/rlvr.html): Public scientific RLVR environments (pip install periastra-rlvr).
+- [Periastra Guard & LawBench](https://www.swapnilsingh.co.in/lawbench.html): Double-precision MAC curl and enthalpy projectors verified across 646 FVM runs.
+- [Periastra Studio IDE & 44 Live Tools](https://www.swapnilsingh.co.in/workbench.html): Client-side float64 physics and engineering calculators running with zero cloud uploads.
+- [Technical Due Diligence](https://www.swapnilsingh.co.in/diligence.html): Cryptographic SHA-256 verification ledger and commercial scoping.

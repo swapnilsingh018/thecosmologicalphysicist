@@ -1317,25 +1317,22 @@ def build_lab():
         <canvas id="pl-ambient-cv" class="pl-ambient-cv" aria-hidden="true"></canvas>
         <div class="wrap" style="position:relative;z-index:2">
           <div class="pl-brand-ribbon">
-            <img class="pl-emblem-sm" src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="Periastra Labs gravitational-caustic blade emblem" width="54" height="54"/>
-            <div class="pl-brand-meta">
-              <span class="pl-brand-name">Periastra Labs</span>
-              <span class="pl-brand-sub">Gen-3 Certified Physical AI · Sovereign Multi-Physics OS · Florence, Italy</span>
-            </div>
+            <img class="pl-emblem-sm" src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="Periastra Labs" width="40" height="40"/>
+            <span class="pl-brand-name">Periastra Labs</span>
           </div>
 
           <div class="px-hero-head">
-            <div>
+            <div style="min-width:0;flex:1">
               <h1 id="lab-h" class="px-h1">Where Intelligence <em>Obeys Physics.</em></h1>
-              <p class="px-lede">Real-time 3D multi-physics operating systems uniting neural speed with constant-free (C = 1.000) conservation certificates and automated hardware repair.</p>
+              <p class="px-lede">Native C++20 and GPU multi-physics operating systems with constant-free (C = 1.000) error certification and automated hardware repair.</p>
             </div>
             <div class="px-hero-cta">
               <div class="actions" style="margin:0">
-                <a class="btn btn-primary" href="traceproof.html">Explore TraceProof PCB OS</a>
+                <a class="btn btn-primary" href="traceproof.html">Explore TraceProof</a>
                 <a class="btn" href="studio.html">Studio IDE</a>
                 <a class="btn" href="workbench.html">{workbench_tool_count()} Live Tools</a>
               </div>
-              <a class="px-quiet-link" href="diligence.html">3-Minute Technical Due Diligence →</a>
+              <a class="px-quiet-link" href="diligence.html">Technical Due Diligence →</a>
             </div>
           </div>
 
@@ -1421,22 +1418,27 @@ def build_lab():
               <button type="button" class="pl-deck-zoom" id="plDeckZoom">Inspect 2880x1800 Capture</button>
             </div>
             <div class="pl-deck-info">
-              <span class="pl-deck-tag" id="plDeckTag">Commercial v2.1 · Local-First PCB Multi-Physics OS</span>
-              <h3 id="plDeckTitle">Periastra TraceProof v2.1</h3>
-              <p id="plDeckCopy">Ingests real KiCad 8/9/10 and Altium IPC-2581 boards offline in under one second. Combines a 3D exploded copper stackup twin, Metal GPU H-probe radiation, AC PDN impedance verified against ngspice-47, wideband causal Djordjevic-Sarkar S-parameters and PRBS-7 eye diagrams, and constant-free (C = 1.000) Prager-Synge error certification.</p>
+              <div class="pl-deck-head">
+                <img id="plDeckLogo" class="pl-prod-logo-lg" src="assets/periastra-suite/logo-traceproof.svg" alt="Periastra TraceProof logo" width="46" height="46"/>
+                <div>
+                  <span class="pl-deck-tag" id="plDeckTag">Commercial v2.1 · Local-First PCB Multi-Physics OS</span>
+                  <h3 id="plDeckTitle">Periastra TraceProof v2.1</h3>
+                </div>
+              </div>
+              <p id="plDeckCopy">Local C++20 and Apple Metal GPU pre-compliance workstation for real KiCad 8/9/10 and Altium IPC-2581 boards: 3D copper digital twin, return-path EMI, AC PDN verified against Berkeley ngspice-47, causal Djordjevic-Sarkar S-parameters and PRBS-7 eye diagrams, and constant-free (C = 1.000) Prager-Synge certification.</p>
               <dl class="pl-deck-stats" id="plDeckStats">
                 <div><dt>Real-Board Solve</dt><dd>0.9 s (4.4 MB)</dd></div>
                 <div><dt>Auto-Fix Gain</dt><dd>+50.0 dB EMI</dd></div>
                 <div><dt>Gen-3 Speedup</dt><dd>43.3x · div 2.2e-16</dd></div>
               </dl>
               <div class="pl-deck-cta">
-                <a id="plDeckLink" class="btn btn-primary" href="traceproof.html">Open TraceProof PCB OS →</a>
-                <a id="plDeckSecLink" class="btn" href="contact.html#inquire">License / Scope Deployment</a>
+                <a id="plDeckLink" class="btn btn-primary" href="traceproof.html">Open TraceProof OS →</a>
+                <a id="plDeckSecLink" class="btn" href="traceproof.html#pricing">View Licensing ($49/mo)</a>
               </div>
             </div>
           </div>
 
-          <!-- Complete 4-Product Commercial Cards -->
+          <!-- Complete 4-Product Commercial Cards (Each with Bespoke Product Logo) -->
           <div class="pl-prod-grid">
             <a class="pl-prod-card" href="traceproof.html">
               <div class="pl-prod-thumb">
@@ -1444,9 +1446,12 @@ def build_lab():
                 <span class="pl-prod-badge">v2.1 · Self-Serve</span>
               </div>
               <div class="pl-prod-body">
-                <h3>Periastra TraceProof</h3>
-                <p>Local-first KiCad and Altium IPC-2581 pre-compliance EMI, AC PDN, causal S21/TDR/Eye, and Gen-3 Prager-Synge certification.</p>
-                <div class="pl-prod-metrics"><span>0.9 s HackRF</span><span>+50 dB Fix</span><span>$49/mo Pro</span></div>
+                <div class="pl-prod-title-row">
+                  <img class="pl-prod-logo" src="assets/periastra-suite/logo-traceproof.svg" alt="TraceProof logo" width="32" height="32"/>
+                  <h3>Periastra TraceProof</h3>
+                </div>
+                <p>KiCad and Altium IPC-2581 pre-compliance EMI, AC PDN (ngspice-47), causal S21/TDR/Eye, and Gen-3 certification.</p>
+                <div class="pl-prod-metrics"><span>0.9 s HackRF</span><span>+50 dB Fix</span><span>$49/mo</span></div>
               </div>
             </a>
 
@@ -1456,9 +1461,12 @@ def build_lab():
                 <span class="pl-prod-badge">v2.0 · Patent Pending</span>
               </div>
               <div class="pl-prod-body">
-                <h3>Periastra CoolOps</h3>
-                <p>9-domain liquid-cooling digital twin, 3D hall cockpit, and fail-closed Modbus-TCP/Redfish supervisory barrier for AI racks.</p>
-                <div class="pl-prod-metrics"><span>0 / 35,040 Breaches</span><span>40–45% Energy Cut</span><span>0.338 ms Rollback</span></div>
+                <div class="pl-prod-title-row">
+                  <img class="pl-prod-logo" src="assets/periastra-suite/logo-coolops.svg" alt="CoolOps logo" width="32" height="32"/>
+                  <h3>Periastra CoolOps</h3>
+                </div>
+                <p>9-domain liquid-cooling digital twin and fail-closed Modbus-TCP/Redfish supervisory barrier for 120–180 kW AI racks.</p>
+                <div class="pl-prod-metrics"><span>0 / 35,040 Breaches</span><span>40–45% Cut</span><span>0.338 ms</span></div>
               </div>
             </a>
 
@@ -1468,9 +1476,12 @@ def build_lab():
                 <span class="pl-prod-badge">v2.0 · Enterprise</span>
               </div>
               <div class="pl-prod-body">
-                <h3>Periastra PhyX-Verifier</h3>
-                <p>9 dual-solver physical-law worlds catching 100 percent of reward hackers in GRPO and TRL scientific reinforcement learning.</p>
-                <div class="pl-prod-metrics"><span>9/9 Caught</span><span>14/14 Gates</span><span>1,866 ms M5</span></div>
+                <div class="pl-prod-title-row">
+                  <img class="pl-prod-logo" src="assets/periastra-suite/logo-phyx.svg" alt="PhyX-Verifier logo" width="32" height="32"/>
+                  <h3>Periastra PhyX-Verifier</h3>
+                </div>
+                <p>9 dual-solver physical-law worlds catching 100 percent of reward hackers in GRPO and TRL scientific post-training.</p>
+                <div class="pl-prod-metrics"><span>9/9 Caught</span><span>14/14 Gates</span><span>1,866 ms</span></div>
               </div>
             </a>
 
@@ -1480,9 +1491,12 @@ def build_lab():
                 <span class="pl-prod-badge">v7.0 · Enterprise</span>
               </div>
               <div class="pl-prod-body">
-                <h3>Periastra GridProof</h3>
-                <p>Coupled 345 kV IEEE 118-Bus EMT, 800VDC FDTD busway, and 300 MW AI cluster power certification on Apple Metal GPU.</p>
-                <div class="pl-prod-metrics"><span>343k /s Sweeps</span><span>0.0027% ngspice</span><span>47/47 Pass</span></div>
+                <div class="pl-prod-title-row">
+                  <img class="pl-prod-logo" src="assets/periastra-suite/logo-gridproof.svg" alt="GridProof logo" width="32" height="32"/>
+                  <h3>Periastra GridProof</h3>
+                </div>
+                <p>Coupled 345 kV IEEE 118-Bus EMT, 800VDC FDTD busway, and 300 MW AI cluster power certification on Metal GPU.</p>
+                <div class="pl-prod-metrics"><span>343k /s</span><span>0.0027% ngspice</span><span>47/47 Pass</span></div>
               </div>
             </a>
           </div>
@@ -1854,32 +1868,35 @@ def build_lab():
       (function () {{
         var DECK = {{
           traceproof: {{
+            logo: "assets/periastra-suite/logo-traceproof.svg",
             img: "assets/periastra-suite/traceproof_01_3d_twin.png",
             tag: "Commercial v2.1 · Local-First PCB Multi-Physics OS",
             title: "Periastra TraceProof v2.1",
-            copy: "Ingests real KiCad 8/9/10 and Altium IPC-2581 boards offline in under one second. Combines a 3D exploded copper stackup twin, Metal GPU H-probe radiation, AC PDN impedance verified against ngspice-47, wideband causal Djordjevic-Sarkar S-parameters and PRBS-7 eye diagrams, and constant-free (C = 1.000) Prager-Synge error certification.",
+            copy: "Local C++20 and Apple Metal GPU pre-compliance workstation for real KiCad 8/9/10 and Altium IPC-2581 boards: 3D copper digital twin, return-path EMI, AC PDN verified against Berkeley ngspice-47, causal Djordjevic-Sarkar S-parameters and PRBS-7 eye diagrams, and constant-free (C = 1.000) Prager-Synge certification.",
             stats: [["Real-Board Solve", "0.9 s (4.4 MB)"], ["Auto-Fix Gain", "+50.0 dB EMI"], ["Gen-3 Speedup", "43.3x · div 2.2e-16"]],
             href: "traceproof.html",
-            cta: "Open TraceProof PCB OS →",
+            cta: "Open TraceProof OS →",
             secHref: "traceproof.html#pricing",
             secCta: "View Licensing ($49/mo)"
           }},
           coolops: {{
+            logo: "assets/periastra-suite/logo-coolops.svg",
             img: "assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png",
             tag: "Commercial v2.0 · 9-Domain AI Data-Center Liquid-Cooling OS",
             title: "Periastra CoolOps v2.0",
             copy: "Deterministic 9-domain liquid-cooling digital twin and fail-closed control-barrier supervisory OS for 120–180 kW AI racks. Verified across 35,040 European ERA5 weather hours (0 thermal breaches, 40–45 percent cooling energy reduction) with 0.338 ms Modbus-TCP readback rollback.",
             stats: [["EU ERA5 Proof", "0 / 35,040 Breaches"], ["Cooling Cut", "40–45% Energy"], ["OT Interlock", "0.338 ms Rollback"]],
             href: "coolops.html",
-            cta: "Open CoolOps Suite →",
+            cta: "Open CoolOps OS →",
             secHref: "coolops/deployment.html#pilot-request",
             secCta: "Scope 14-Day Shadow Pilot"
           }},
           phyx: {{
+            logo: "assets/periastra-suite/logo-phyx.svg",
             img: "assets/periastra-suite/phyx_verifier_01_os.png",
             tag: "Enterprise v2.0 · 9-World Anti-Reward-Hacking RLVR OS",
             title: "Periastra PhyX-Verifier v2.0",
-            copy: "Nine parametrically infinite dual-solver physical-law worlds engineered to eliminate reward hacking in GRPO and TRL scientific post-training. Catches 9/9 adversarial physics cheats where single-solver verifiers are fooled, verified across 14/14 diligence gates in 1,866 ms on Apple M5.",
+            copy: "Nine parametrically infinite dual-solver physical-law worlds catching 9/9 adversarial physics reward hackers in GRPO and TRL post-training where single-solver graders are fooled, verified across 14/14 diligence gates in 1,866 ms on Apple M5.",
             stats: [["Anti-Hack Rate", "9 / 9 (100.0%)"], ["Naive Verifier", "9 / 9 Fooled"], ["Diligence Gates", "14 / 14 Pass"]],
             href: "phyx-verifier.html",
             cta: "Open PhyX-Verifier OS →",
@@ -1887,18 +1904,20 @@ def build_lab():
             secCta: "Inspect Public RLVR Suite"
           }},
           gridproof: {{
+            logo: "assets/periastra-suite/logo-gridproof.svg",
             img: "assets/periastra-suite/gridproof_01_os.png",
             tag: "Enterprise v7.0 · Grid-to-Silicon 345 kV EMT & 800VDC OS",
             title: "Periastra GridProof v7.0",
             copy: "Coupled 345 kV IEEE 118-Bus 3-phase EMT (354 nodes in 164 ms), 120 m FDTD 800VDC busway simulation at 0.15 m resolution, and 300 MW AI cluster load-step protection. Screens 100,000 contingencies in 291 ms (343k/s) on Apple Metal GPU with 0.0027 percent ngspice-47 parity.",
             stats: [["Metal GPU Rate", "343k /s Sweeps"], ["ngspice Parity", "0.0027% Max Delta"], ["Verification", "47 / 47 Pass"]],
             href: "gridproof.html",
-            cta: "Open GridProof EMT OS →",
+            cta: "Open GridProof OS →",
             secHref: "contact.html#inquire",
             secCta: "Scope Substation Pilot"
           }}
         }};
         var curKey = "traceproof";
+        var logoEl = document.getElementById("plDeckLogo");
         var img = document.getElementById("plDeckImg");
         var tag = document.getElementById("plDeckTag");
         var ttl = document.getElementById("plDeckTitle");
@@ -1917,6 +1936,7 @@ def build_lab():
               x.classList.toggle("is-active", on);
               x.setAttribute("aria-selected", on ? "true" : "false");
             }});
+            if (logoEl) {{ logoEl.src = d.logo; logoEl.alt = d.title + " logo"; }}
             img.src = d.img; img.alt = d.title + " live workstation capture";
             tag.textContent = d.tag; ttl.textContent = d.title; cpy.textContent = d.copy;
             sts.innerHTML = d.stats.map(function (s) {{ return "<div><dt>" + s[0] + "</dt><dd>" + s[1] + "</dd></div>"; }}).join("");
@@ -2044,15 +2064,19 @@ def build_lab():
     .pl-roi-stats dt { font-family: var(--font-mono); font-size: .64rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
     .pl-roi-stats dd { margin: .25rem 0 0; font-family: var(--font-mono); font-size: 1.05rem; color: var(--px-ink); font-weight: 700; }
     .pl-brand-ribbon {
-      display: inline-flex; align-items: center; gap: .95rem; margin-bottom: 1.5rem;
-      padding: .5rem 1.05rem .5rem .55rem; border-radius: 999px;
-      background: rgba(20, 15, 11, .78); border: 1px solid rgba(245, 190, 91, .28);
-      box-shadow: 0 8px 28px rgba(0, 0, 0, .42);
+      display: inline-flex; align-items: center; gap: .72rem; margin-bottom: 1.35rem;
+      padding: .36rem 1.05rem .36rem .42rem; border-radius: 999px;
+      background: rgba(18, 13, 10, .82); border: 1px solid rgba(245, 190, 91, .28);
+      box-shadow: 0 8px 26px rgba(0, 0, 0, .42);
     }
-    .pl-emblem-sm { width: 46px; height: 46px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255, 122, 69, .45); display: block; }
-    .pl-brand-meta { display: flex; flex-direction: column; line-height: 1.2; }
-    .pl-brand-name { font-size: .96rem; font-weight: 700; letter-spacing: .04em; color: var(--px-ink); text-transform: uppercase; }
-    .pl-brand-sub { font-family: var(--font-mono); font-size: .66rem; letter-spacing: .08em; color: var(--px-accent); margin-top: .16rem; }
+    .pl-emblem-sm { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(255, 122, 69, .45); display: block; }
+    .pl-brand-name { font-size: .9rem; font-weight: 700; letter-spacing: .12em; color: var(--px-ink); text-transform: uppercase; }
+    .pl-deck-head { display: flex; align-items: center; gap: .9rem; margin-bottom: .8rem; }
+    .pl-deck-head h3 { margin: 0; }
+    .pl-prod-logo-lg { width: 46px; height: 46px; border-radius: 10px; display: block; flex-shrink: 0; }
+    .pl-prod-title-row { display: flex; align-items: center; gap: .6rem; margin-bottom: .5rem; }
+    .pl-prod-title-row h3 { margin: 0; }
+    .pl-prod-logo { width: 30px; height: 30px; border-radius: 7px; display: block; flex-shrink: 0; }
 
     .px-kicker { font-family: var(--font-mono); font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--px-accent-soft); margin: 0 0 .8rem; }
     .px-hero-head {
@@ -2322,10 +2346,57 @@ def build_lab():
     .px-dir-col a:hover { color: var(--px-ink); }
     .px-dir-col a:hover span { color: var(--px-accent); transform: translateX(3px); }
   </style>"""
-    page("lab.html", body, title=f"Periastra Labs — Where Intelligence Obeys Physics | {NAME}",
-         description=f"Periastra Labs Gen-3 Certified Physical AI Operating Systems: TraceProof PCB OS, CoolOps AI Data-Center OS, PhyX-Verifier 9-World RLVR OS, GridProof EMT OS, and {workbench_tool_count()} live offline solvers.",
+    lab_seo = (
+        '\n  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">'
+        '\n  <meta name="keywords" content="Periastra Labs, TraceProof, CoolOps, PhyX-Verifier, GridProof, PCB EMI pre-compliance, KiCad EMI simulator, Altium IPC-2581, PDN impedance ngspice, Prager-Synge error certification, certified physical AI, liquid-cooled AI data centers, RLVR physics verifier, IEEE 118-Bus EMT">'
+        '\n  <script type="application/ld+json">'
+        + json.dumps({
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "Organization",
+                    "@id": f"{SITE}lab.html#periastra",
+                    "name": "Periastra Labs",
+                    "url": f"{SITE}lab.html",
+                    "logo": f"{SITE}assets/periastra-suite/periastra-emblem-3d.jpg",
+                    "founder": {"@type": "Person", "name": NAME, "url": SITE},
+                    "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"},
+                    "knowsAbout": [
+                        "PCB EMI Pre-Compliance", "KiCad and Altium IPC-2581 Field Solvers",
+                        "AC PDN Cavity Impedance", "Prager-Synge Error Certification",
+                        "Liquid-Cooled AI Data Centers", "Scientific RLVR Verification",
+                        "345 kV Electromagnetic Transients"
+                    ],
+                },
+                {
+                    "@type": "FAQPage",
+                    "mainEntity": [
+                        {
+                            "@type": "Question",
+                            "name": "How does Periastra TraceProof verify KiCad and Altium IPC-2581 PCBs before EMC testing?",
+                            "acceptedAnswer": {
+                                "@type": "Answer",
+                                "text": "Periastra TraceProof parses .kicad_pcb and IPC-2581 files locally in C++20 and Apple Metal GPU, solving return-path EMI, AC PDN cavity impedance cross-checked with Berkeley ngspice-47, 2D Laplace trace impedance, causal Djordjevic-Sarkar S-parameters and eye diagrams, coupled DC IR-drop, and constant-free Prager-Synge error certification in under one second."
+                            }
+                        },
+                        {
+                            "@type": "Question",
+                            "name": "How does Periastra Gen-3 Certified Physical AI differ from black-box neural PDE surrogates?",
+                            "acceptedAnswer": {
+                                "@type": "Answer",
+                                "text": "Periastra treats fast neural operators strictly as untrusted warm-starts, certifies constant-free (C = 1.000) Prager-Synge equilibrated-flux error bounds with discrete divergence below 1e-15, and repairs only flagged out-of-distribution cells via localized Schwarz subdomains, delivering 5x to 54x speedup with proven theorem containment."
+                            }
+                        }
+                    ]
+                }
+            ]
+        }, ensure_ascii=False)
+        + "</script>"
+    )
+    page("lab.html", body, title=f"Periastra Labs — Certified Physical AI & Multi-Physics OS | {NAME}",
+         description="Periastra Labs: TraceProof PCB EMI/PDN OS for KiCad & Altium IPC-2581, CoolOps AI Data-Center Cooling OS, PhyX-Verifier 9-World RLVR OS, and GridProof 345 kV EMT OS with constant-free Prager-Synge certification.",
          active="lab", og_image="assets/periastra-suite/periastra-emblem-3d.jpg",
-         extra=lab_css + '\n  <script defer src="assets/v3/periastra-lab-dynamics.js?v=' + v("assets/v3/periastra-lab-dynamics.js") + '"></script>\n  <script defer src="assets/v3/periastra-lab.js?v=' + v("assets/v3/periastra-lab.js") + '"></script>\n  <script defer src="assets/periastra-suite/lab-gen3-live.js?v=' + v("assets/periastra-suite/lab-gen3-live.js") + '"></script>' + ld_graph(website=True, service=True, org=True))
+         extra=lab_seo + lab_css + '\n  <script defer src="assets/v3/periastra-lab-dynamics.js?v=' + v("assets/v3/periastra-lab-dynamics.js") + '"></script>\n  <script defer src="assets/v3/periastra-lab.js?v=' + v("assets/v3/periastra-lab.js") + '"></script>\n  <script defer src="assets/periastra-suite/lab-gen3-live.js?v=' + v("assets/periastra-suite/lab-gen3-live.js") + '"></script>' + ld_graph(website=True, service=True, org=True))
 
 
 
