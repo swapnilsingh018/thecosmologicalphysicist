@@ -163,6 +163,7 @@
   var mouseU = -1, mouseV = -1;
   var animRunning = !(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
   var simT = 0;
+  var stressMul = 1.0;
   var lastFrameTs = 0;
   var fpsSmooth = 60;
 
@@ -1069,7 +1070,7 @@
       }
 
       // 3D Volumetric Metal GPU H-Probe Mesh
-      var nx = 20, ny = 14, lift = isBase ? 62 : 18;
+      var nx = 20, ny = 14, lift = (isBase ? 58 : 16) * (0.65 + 0.35 * stressMul);
       for (var r = 0; r < ny - 1; r++) {
         for (var c = 0; c < nx - 1; c++) {
           var u0 = c / (nx - 1), u1 = (c + 1) / (nx - 1), v0 = r / (ny - 1), v1 = (r + 1) / (ny - 1);
@@ -1077,7 +1078,7 @@
             var dx = (u - 0.50) / 0.16, dy = (v - 0.44) / 0.22;
             var lobe = Math.exp(-(dx * dx + dy * dy)) * (0.92 + 0.08 * Math.sin(t * 2.5));
             var base = 0.20 * Math.exp(-Math.pow((u - 0.5) / 0.45, 2) - Math.pow((v - 0.5) / 0.45, 2));
-            return isBase ? (base + 0.85 * lobe) : (0.32 * base + 0.16 * lobe);
+            return isBase ? Math.min(1.35, (base + 0.85 * lobe) * stressMul) : (0.32 * base + 0.16 * lobe);
           }
           var t00 = fval(u0, v0), t10 = fval(u1, v0), t11 = fval(u1, v1), t01 = fval(u0, v1);
           var tm = 0.25 * (t00 + t10 + t11 + t01);
@@ -1288,7 +1289,16 @@
     });
   });
 
-  // Play / Pause toggle
+  // Play / Pause toggle + Interactive Physics Load Stress Slider
+  var rngStress = $("#px-stress-rng");
+  var outStress = $("#px-stress-val");
+  if (rngStress) {
+    rngStress.addEventListener("input", function () {
+      stressMul = parseFloat(rngStress.value) / 100;
+      if (outStress) outStress.textContent = stressMul.toFixed(1) + "x";
+      if (!animRunning) renderHero();
+    });
+  }
   var btnToggle = $("#px-anim-toggle");
   if (btnToggle) {
     btnToggle.textContent = animRunning ? "Pause" : "Play";

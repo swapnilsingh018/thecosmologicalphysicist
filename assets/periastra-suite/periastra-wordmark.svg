@@ -1,26 +1,23 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 96" fill="none" role="img" aria-label="Periastra Labs Official Wordmark">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 96" fill="none" role="img" aria-label="Periastra Labs Official Futuristic Wordmark">
   <defs>
-    <linearGradient id="pwMetal" x1="8" y1="8" x2="88" y2="88" gradientUnits="userSpaceOnUse">
-      <stop offset="0%" stop-color="#ff7a45"/>
-      <stop offset="50%" stop-color="#f5be5b"/>
-      <stop offset="100%" stop-color="#e64973"/>
-    </linearGradient>
-    <radialGradient id="pwCore" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#fff6e6"/>
-      <stop offset="60%" stop-color="#f5be5b"/>
+    <linearGradient id="pwBlade" x1="10" y1="8" x2="88" y2="88" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff0d6"/>
+      <stop offset="40%" stop-color="#f5be5b"/>
       <stop offset="100%" stop-color="#ff7a45"/>
-    </radialGradient>
+    </linearGradient>
+    <linearGradient id="pwTi" x1="16" y1="86" x2="78" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2b2623"/>
+      <stop offset="60%" stop-color="#766b63"/>
+      <stop offset="100%" stop-color="#ddd1c3"/>
+    </linearGradient>
   </defs>
   <g transform="translate(4,4) scale(0.6875)">
-    <circle cx="64" cy="64" r="56" stroke="url(#pwMetal)" stroke-width="2.6" stroke-dasharray="238 26 68 20" stroke-linecap="round"/>
-    <ellipse cx="64" cy="64" rx="50" ry="20" transform="rotate(-32 64 64)" stroke="url(#pwMetal)" stroke-width="3.6"/>
-    <ellipse cx="64" cy="64" rx="50" ry="20" transform="rotate(32 64 64)" stroke="#f5be5b" stroke-width="2.2" stroke-opacity="0.72"/>
-    <path d="M64 38 L72 56 L90 64 L72 72 L64 90 L56 72 L38 64 L56 56 Z" fill="url(#pwCore)" fill-opacity="0.18" stroke="url(#pwMetal)" stroke-width="2"/>
-    <circle cx="64" cy="64" r="10.5" fill="url(#pwCore)"/>
-    <circle cx="64" cy="64" r="4.2" fill="#090706"/>
-    <circle cx="101" cy="39" r="6.2" fill="#090706" stroke="#34d399" stroke-width="2.4"/>
-    <circle cx="101" cy="39" r="2.8" fill="#34d399"/>
+    <path d="M30 112 L30 34 C30 18 46 12 68 12 C95 12 110 27 110 49 C110 73 91 86 64 86 L46 86 L46 72 L63 72 C82 72 93 63 93 49 C93 35 83 27 65 27 C51 27 45 33 45 45 L45 102 Z" fill="url(#pwTi)" stroke="url(#pwBlade)" stroke-width="2.6" stroke-linejoin="round"/>
+    <path d="M22 92 C36 62 56 30 96 20 C76 34 62 52 54 72 C48 87 40 100 28 112" stroke="url(#pwBlade)" stroke-width="3.6" stroke-linecap="round"/>
+    <path d="M74 22 C96 27 109 44 105 65 C103 75 96 83 87 88" stroke="#34d399" stroke-width="2.8" stroke-linecap="round"/>
+    <circle cx="67" cy="49" r="11" fill="#060505" stroke="#f5be5b" stroke-width="1.5"/>
+    <circle cx="104" cy="61" r="3.6" fill="#34d399"/>
   </g>
-  <text x="108" y="48" fill="#f6f0e6" font-family="Georgia, 'Times New Roman', serif" font-size="33" font-weight="700" letter-spacing="3.5">PERIASTRA</text>
-  <text x="110" y="72" fill="#f5be5b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.5" letter-spacing="3.2">CERTIFIED PHYSICAL AI · LABS</text>
+  <text x="106" y="48" fill="#f6f0e6" font-family="Georgia, 'Times New Roman', serif" font-size="34" font-weight="700" letter-spacing="4.2">PERIASTRA</text>
+  <text x="108" y="72" fill="#f5be5b" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11.2" letter-spacing="3.0">GEN-3 CERTIFIED PHYSICAL AI</text>
 </svg>

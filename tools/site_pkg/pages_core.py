@@ -1314,9 +1314,10 @@ def build_lab():
     body = f"""
     <div class="pl-shell" data-px-lab>
       <section class="px-lab-hero" aria-labelledby="lab-h">
-        <div class="wrap">
+        <canvas id="pl-ambient-cv" class="pl-ambient-cv" aria-hidden="true"></canvas>
+        <div class="wrap" style="position:relative;z-index:2">
           <div class="pl-brand-ribbon">
-            <img class="pl-emblem-sm" src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="Periastra Labs Periapsis-Flux company emblem" width="54" height="54"/>
+            <img class="pl-emblem-sm" src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="Periastra Labs gravitational-caustic blade emblem" width="54" height="54"/>
             <div class="pl-brand-meta">
               <span class="pl-brand-name">Periastra Labs</span>
               <span class="pl-brand-sub">Gen-3 Certified Physical AI · Sovereign Multi-Physics OS · Florence, Italy</span>
@@ -1326,7 +1327,7 @@ def build_lab():
           <div class="px-hero-head">
             <div>
               <h1 id="lab-h" class="px-h1">Where Intelligence <em>Obeys Physics.</em></h1>
-              <p class="px-lede">Not approximate. Not black-box. Every prediction mathematically certified to machine precision before a single watt, electron, or molecule enters the real world.</p>
+              <p class="px-lede">Real-time 3D multi-physics operating systems uniting neural speed with constant-free (C = 1.000) conservation certificates and automated hardware repair.</p>
             </div>
             <div class="px-hero-cta">
               <div class="actions" style="margin:0">
@@ -1348,6 +1349,7 @@ def build_lab():
                 <button type="button" data-px-mode="hbm4" aria-pressed="false">32-Hi HBM4</button>
               </div>
               <div class="px-stage-meta">
+                <label class="pl-stress-ctrl">Stress <input id="px-stress-rng" type="range" min="80" max="220" value="100"/> <span id="px-stress-val">1.0x</span></label>
                 <span class="px-dot" aria-hidden="true"></span>
                 <span id="px-fps-out" class="px-fps">Live</span>
                 <button type="button" id="px-anim-toggle" class="px-ghost-btn">Pause</button>
@@ -1374,8 +1376,8 @@ def build_lab():
 
           <nav class="px-jump" aria-label="Periastra Labs sections">
             <a href="#products">Operating Systems</a>
-            <a href="#gen3-thesis">Gen-3 Architecture</a>
-            <a href="#identity">Brand &amp; Motto</a>
+            <a href="#gen3-thesis">Live Gen-3 Lab</a>
+            <a href="#pareto-explorer">Speed vs. Accuracy</a>
             <a href="#platform">5-Layer Stack</a>
             <a href="#industries">Industries</a>
             <a href="#all-tools">{workbench_tool_count()} Live Tools</a>
@@ -1485,79 +1487,59 @@ def build_lab():
         </div>
       </section>
 
-      <!-- ==================== GEN-3 VS GEN-2 ARCHITECTURAL THESIS ==================== -->
+      <!-- ==================== INTERACTIVE LIVE GEN-3 PRAGER-SYNGE SIMULATOR ==================== -->
       <section class="px-sec" id="gen3-thesis" aria-labelledby="pl-gen3-h">
         <div class="wrap">
-          <p class="px-kicker">The Generation-3 Leap</p>
-          <h2 id="pl-gen3-h" class="px-h2">Beyond black-box surrogates: mathematical certification at neural speed.</h2>
-          <p class="px-lede" style="margin-bottom:2.2rem">First-generation solvers are exact yet slow. Second-generation deep physics surrogates are fast yet uncertified, silently hallucinating on unseen splits, vias, or boundary shifts. Periastra unites neural speed with constant-free (C = 1.000) Prager-Synge mathematical certificates and automatic localized repair.</p>
+          <div class="pl-sec-head">
+            <div>
+              <p class="px-kicker">Interactive Live Verification Engine</p>
+              <h2 id="pl-gen3-h" class="px-h2" style="margin-bottom:.55rem">Stress-test Gen-3 certification live.</h2>
+              <p class="px-lede">Click or drag anywhere inside the simulation to drop an unseen out-of-distribution thermal hotspot. Watch Gen-2 neural surrogates silently miss the spike while Periastra Prager-Synge (C = 1.000) flags the exact cells and repairs only the localized subdomain.</p>
+            </div>
+            <div class="pl-os-tabs">
+              <button type="button" id="plG3SplitBtn" class="is-active">Plane Split: Active</button>
+              <button type="button" id="plG3ViewBtn">View: 3D Surface</button>
+              <label class="pl-stress-ctrl" style="padding:.4rem .75rem;border:1px solid var(--px-line);border-radius:6px">Power <input id="plG3Pwr" type="range" min="55" max="145" value="100"/></label>
+            </div>
+          </div>
 
-          <ol class="pl-pipe">
-            <li><span>01 · Predict</span><strong>Neural Warm-Start</strong><p>Fast spectral or operator proposal generated in sub-millisecond time — treated strictly as untrusted.</p></li>
-            <li><span>02 · Certify</span><strong>Prager-Synge (C = 1.0)</strong><p>Equilibrated discrete flux reconstruction proves exact upper energy bounds with zero ground truth and div &lt; 10⁻¹⁵.</p></li>
-            <li><span>03 · Repair</span><strong>Localized Schwarz</strong><p>Only out-of-distribution cells exceeding tolerance are repaired on sparse subdomains — achieving 5x to 54x speedup.</p></li>
-            <li><span>04 · Enforce</span><strong>Fail-Closed Auto-Fix</strong><p>Synthesizes verified geometry patches or blocks unsafe OT setpoints with SHA-256 cryptographic receipts.</p></li>
-          </ol>
-
-          <div class="pl-cmp-wrap">
-            <table class="pl-cmp-tbl">
-              <thead>
-                <tr>
-                  <th>Generation</th>
-                  <th>Representative Class</th>
-                  <th>Runtime</th>
-                  <th>Error Certificate</th>
-                  <th>Conservation Closure</th>
-                  <th>Out-of-Distribution Safety</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <td><strong>Gen-1</strong></td>
-                  <td>Classical Cold-Start FVM / FEM</td>
-                  <td>54.8 ms – Hours</td>
-                  <td>Exact reference truth</td>
-                  <td>Machine precision</td>
-                  <td>Safe, too slow for interactive sweeps</td>
-                </tr>
-                <tr>
-                  <td><strong>Gen-2</strong></td>
-                  <td>Black-Box Neural Surrogates (LGM / FNO)</td>
-                  <td>~0.4 ms</td>
-                  <td>None (holdout statistics)</td>
-                  <td>Violated on unseen features</td>
-                  <td style="color:#fca5a5">Silent error (95.6 C vs 132.7 C peak)</td>
-                </tr>
-                <tr class="is-gen3">
-                  <td><strong>Gen-3</strong></td>
-                  <td><strong>Periastra Certified Hybrid OS</strong></td>
-                  <td><strong>1.27 ms (43.3x)</strong></td>
-                  <td><strong>&le;0.92% (C = 1.000, I_eff = 1.60)</strong></td>
-                  <td><strong>div = 2.2&times;10⁻¹⁶</strong></td>
-                  <td style="color:#6ee7b7"><strong>100% OOD caught &amp; locally repaired</strong></td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="pl-live-stage">
+            <canvas id="pl-gen3-cv" class="pl-gen3-cv" role="img" aria-label="Interactive 3-panel real-time simulation comparing Gen-2 black-box surrogate error, Periastra Prager-Synge error indicator, and Gen-3 localized Schwarz repair"></canvas>
+            <dl class="pl-live-kpis">
+              <div><dt>Gen-2 Silent OOD Miss</dt><dd id="plG3OutErr" style="color:#fca5a5">&minus;37.1 °C missed</dd></div>
+              <div><dt>Prager-Synge Flagged Domain</dt><dd id="plG3OutFlag" style="color:#f5be5b">6.30% cells</dd></div>
+              <div><dt>Gen-3 Repair Speedup</dt><dd id="plG3OutSpd" style="color:#6ee7b7">35.9x faster</dd></div>
+              <div><dt>Discrete Flux Closure</dt><dd id="plG3OutDiv" style="color:#6ee7b7">2.2&times;10⁻¹⁶</dd></div>
+            </dl>
           </div>
         </div>
       </section>
 
-      <!-- ==================== BRAND IDENTITY & MANIFESTO ==================== -->
-      <section class="px-sec" id="identity" aria-labelledby="pl-id-h">
+      <!-- ==================== INTERACTIVE INVESTOR PARETO EXPLORER & BRAND EMBLEM ==================== -->
+      <section class="px-sec" id="pareto-explorer" aria-labelledby="pl-par-h">
         <div class="wrap">
-          <div class="pl-id-grid">
-            <div class="pl-id-emblem">
-              <img src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="Periastra Labs brushed titanium and copper Periapsis-Flux 3D emblem" loading="lazy"/>
-            </div>
+          <div class="pl-par-grid">
             <div>
-              <p class="px-kicker">Brand Identity &amp; Scientific Ethos</p>
-              <h2 id="pl-id-h" class="px-h2" style="margin-bottom:1rem">Periastron: where curvature, flux, and precision peak.</h2>
-              <blockquote class="pl-motto">&ldquo;If a prediction breaks the laws of physics, it must never reach the real world.&rdquo;</blockquote>
-              <p class="px-lede" style="margin-bottom:1.4rem">Named for the <em>periastron</em> — the orbital point of closest approach to a star where physical laws are tested at their steepest gradient. The twin intersecting Keplerian blades represent coupled multi-physics fields, the notched titanium outer ring encodes calibrated conservation bounds (C = 1.000), and the emerald periapsis node marks mathematical sign-off.</p>
-              <div class="pl-id-downloads">
-                <a class="px-quiet-link" href="assets/periastra-suite/periastra-logo.svg">Download Vector Emblem (.SVG) →</a>
-                <a class="px-quiet-link" href="assets/periastra-suite/periastra-wordmark.svg">Download Official Wordmark (.SVG) →</a>
-                <a class="px-quiet-link" href="contact.html#inquire">Partner or Invest in Periastra Labs →</a>
+              <p class="px-kicker">Quantitative Speed vs. Accuracy Trade-Off</p>
+              <h2 id="pl-par-h" class="px-h2" style="margin-bottom:.75rem">Interactive Pareto envelope across real benchmarks.</h2>
+              <p class="px-lede" style="margin-bottom:1.25rem">Hover any point to inspect verified solve times against mathematically certified error bounds. Periastra occupies the lower-left zone that neither Gen-1 classical solvers nor Gen-2 uncertified neural surrogates can reach.</p>
+              <div class="pl-pareto-box">
+                <canvas id="pl-pareto-cv" role="img" aria-label="Interactive log-log scatter plot of solve runtime versus certified error bound comparing Gen-1 classical solvers, Gen-2 neural surrogates, and Periastra Gen-3 systems"></canvas>
+                <p id="pl-pareto-tip" class="pl-pareto-tip">Hover any benchmark node to inspect verified metrics.</p>
+              </div>
+            </div>
+
+            <div class="pl-emblem-card">
+              <img src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="Periastra Labs gravitational-caustic blade 3D company mark" loading="lazy"/>
+              <div class="pl-emblem-foot">
+                <div>
+                  <strong>Periastra Caustic-Blade Mark</strong>
+                  <span>Asymmetric gravitational-lens P-blade · C = 1.000 emerald cusp</span>
+                </div>
+                <div class="pl-emblem-links">
+                  <a class="px-quiet-link" href="assets/periastra-suite/periastra-logo.svg">SVG Mark →</a>
+                  <a class="px-quiet-link" href="assets/periastra-suite/periastra-wordmark.svg">Wordmark →</a>
+                </div>
               </div>
             </div>
           </div>
@@ -1813,7 +1795,39 @@ def build_lab():
     </script>"""
     lab_css = """
   <style>
-    .px-lab-hero { padding: 4.5rem 0 2.5rem; }
+    .px-lab-hero { padding: 4.5rem 0 2.5rem; position: relative; overflow: hidden; }
+    .pl-ambient-cv { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; opacity: .82; }
+    .pl-stress-ctrl { display: inline-flex; align-items: center; gap: .45rem; font-family: var(--font-mono); font-size: .68rem; color: var(--ink-2); }
+    .pl-stress-ctrl input[type=range] { width: 72px; accent-color: var(--px-accent); }
+    .pl-live-stage {
+      background: #080706; border: 1px solid rgba(245, 190, 91, .24); border-radius: 14px; padding: 14px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, .62);
+    }
+    .pl-gen3-cv { width: 100%; height: 320px; display: block; cursor: crosshair; border-radius: 8px; }
+    .pl-live-kpis {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem;
+      margin: 12px 0 0; padding: 12px 6px 2px; border-top: 1px solid rgba(245, 190, 91, .14);
+    }
+    @media (max-width: 720px) { .pl-live-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .pl-live-kpis dt { font-family: var(--font-mono); font-size: .64rem; text-transform: uppercase; letter-spacing: .09em; color: var(--ink-3); }
+    .pl-live-kpis dd { margin: .25rem 0 0; font-family: var(--font-mono); font-size: 1rem; font-weight: 700; }
+    .pl-par-grid { display: grid; grid-template-columns: 1.45fr .75fr; gap: 2rem; align-items: stretch; }
+    @media (max-width: 960px) { .pl-par-grid { grid-template-columns: 1fr; } }
+    .pl-pareto-box { background: #080706; border: 1px solid rgba(245, 190, 91, .22); border-radius: 12px; padding: 12px; }
+    .pl-pareto-box canvas { width: 100%; height: 265px; display: block; cursor: crosshair; }
+    .pl-pareto-tip { margin: 8px 4px 0; font-family: var(--font-mono); font-size: .74rem; color: #f5be5b; }
+    .pl-emblem-card {
+      background: #060505; border: 1px solid rgba(245, 190, 91, .28); border-radius: 14px; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 22px 60px rgba(0, 0, 0, .6);
+    }
+    .pl-emblem-card img { width: 100%; height: auto; display: block; }
+    .pl-emblem-foot {
+      padding: 12px 16px; border-top: 1px solid rgba(245, 190, 91, .16);
+      display: flex; flex-direction: column; gap: .5rem;
+    }
+    .pl-emblem-foot strong { display: block; font-size: .95rem; color: var(--px-ink); }
+    .pl-emblem-foot span { display: block; font-family: var(--font-mono); font-size: .68rem; color: var(--ink-3); }
+    .pl-emblem-links { display: flex; gap: 1rem; }
     .pl-brand-ribbon {
       display: inline-flex; align-items: center; gap: .95rem; margin-bottom: 1.5rem;
       padding: .5rem 1.05rem .5rem .55rem; border-radius: 999px;
@@ -2096,7 +2110,7 @@ def build_lab():
     page("lab.html", body, title=f"Periastra Labs — Where Intelligence Obeys Physics | {NAME}",
          description=f"Periastra Labs Gen-3 Certified Physical AI Operating Systems: TraceProof PCB OS, CoolOps AI Data-Center OS, PhyX-Verifier 9-World RLVR OS, GridProof EMT OS, and {workbench_tool_count()} live offline solvers.",
          active="lab", og_image="assets/periastra-suite/periastra-emblem-3d.jpg",
-         extra=lab_css + '\n  <script defer src="assets/v3/periastra-lab-dynamics.js?v=' + v("assets/v3/periastra-lab-dynamics.js") + '"></script>\n  <script defer src="assets/v3/periastra-lab.js?v=' + v("assets/v3/periastra-lab.js") + '"></script>' + ld_graph(website=True, service=True, org=True))
+         extra=lab_css + '\n  <script defer src="assets/v3/periastra-lab-dynamics.js?v=' + v("assets/v3/periastra-lab-dynamics.js") + '"></script>\n  <script defer src="assets/v3/periastra-lab.js?v=' + v("assets/v3/periastra-lab.js") + '"></script>\n  <script defer src="assets/periastra-suite/lab-gen3-live.js?v=' + v("assets/periastra-suite/lab-gen3-live.js") + '"></script>' + ld_graph(website=True, service=True, org=True))
 
 
 
