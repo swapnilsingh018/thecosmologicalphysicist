@@ -17,18 +17,29 @@
   // =========================================================================
   (function initSmoothUI() {
     var reveals = Array.prototype.slice.call(document.querySelectorAll(".pl-reveal"));
-    if (REDUCED_MOTION || !("IntersectionObserver" in window)) {
-      reveals.forEach(function (el) { el.classList.add("is-visible"); });
-    } else {
+    if (!REDUCED_MOTION && ("IntersectionObserver" in window)) {
       var io = new IntersectionObserver(function (entries) {
         entries.forEach(function (en) {
           if (en.isIntersecting) {
+            en.target.classList.remove("pl-pending");
             en.target.classList.add("is-visible");
             io.unobserve(en.target);
           }
         });
-      }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
-      reveals.forEach(function (el) { io.observe(el); });
+      }, { threshold: 0.04, rootMargin: "120px 0px 120px 0px" });
+      reveals.forEach(function (el) {
+        var r = el.getBoundingClientRect();
+        if (r.top > window.innerHeight + 60) {
+          el.classList.add("pl-pending");
+          io.observe(el);
+        } else {
+          el.classList.add("is-visible");
+        }
+      });
+      // Safety fallback: guarantee every interactive section is visible
+      setTimeout(function () {
+        reveals.forEach(function (el) { el.classList.remove("pl-pending"); el.classList.add("is-visible"); });
+      }, 1500);
     }
 
     // Animated tabular counters
@@ -468,7 +479,7 @@
       ctx.setLineDash([]);
       ctx.fillStyle = "rgba(110,231,183,0.82)";
       ctx.font = "600 9.5px ui-monospace, monospace";
-      ctx.fillText("PERIASTRA GEN-3 CERTIFIED ZONE (FAST + PROVEN)", pad.l + 8, toY(2.5) + 14);
+      ctx.fillText("PERIASTRA GEN-3 CERTIFIED ZONE", pad.l + 8, H - pad.b - 8);
 
       ctx.strokeStyle = "rgba(245,190,91,0.12)";
       ctx.fillStyle = "#9d9081";

@@ -1979,8 +1979,9 @@ def build_lab():
     .pl-emblem-foot span { display: block; font-family: var(--font-mono); font-size: .68rem; color: var(--ink-3); }
     .pl-emblem-links { display: flex; gap: 1rem; }
 
-    /* Silky Smooth Scroll Reveals, Sticky Sub-Nav & Proof Band */
-    .pl-reveal { opacity: 0; transform: translateY(18px); transition: opacity .68s cubic-bezier(.16,1,.3,1), transform .68s cubic-bezier(.16,1,.3,1); }
+    /* Silky Smooth Progressive Scroll Reveals, Sticky Sub-Nav & Proof Band */
+    .pl-reveal { opacity: 1; transform: translateY(0); transition: opacity .55s cubic-bezier(.16,1,.3,1), transform .55s cubic-bezier(.16,1,.3,1); }
+    .pl-reveal.pl-pending { opacity: 0; transform: translateY(14px); }
     .pl-reveal.is-visible { opacity: 1; transform: translateY(0); }
     .pl-sticky-nav {
       position: sticky; top: 58px; z-index: 30; backdrop-filter: blur(12px);
