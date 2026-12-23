@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" fill="none" role="img" aria-label="Periastra Labs Periapsis-Flux Company Emblem">
+  <defs>
+    <linearGradient id="pMetal" x1="14" y1="14" x2="114" y2="114" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff7a45"/>
+      <stop offset="48%" stop-color="#f5be5b"/>
+      <stop offset="100%" stop-color="#e64973"/>
+    </linearGradient>
+    <linearGradient id="pOrbit" x1="18" y1="98" x2="112" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f5be5b" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#ff7a45" stop-opacity="0.96"/>
+      <stop offset="100%" stop-color="#fff0d4"/>
+    </linearGradient>
+    <radialGradient id="pCore" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#fff6e6"/>
+      <stop offset="55%" stop-color="#f5be5b"/>
+      <stop offset="100%" stop-color="#ff7a45"/>
+    </radialGradient>
+  </defs>
+  <!-- Calibrated conservation boundary ring (C = 1.000 precision arcs) -->
+  <circle cx="64" cy="64" r="56" stroke="url(#pMetal)" stroke-width="2.2" stroke-dasharray="238 26 68 20" stroke-linecap="round" stroke-opacity="0.82"/>
+  <circle cx="64" cy="64" r="46" stroke="#f5be5b" stroke-width="0.9" stroke-opacity="0.26"/>
+  <!-- Cardinal calibration ticks -->
+  <line x1="64" y1="4" x2="64" y2="12" stroke="#f5be5b" stroke-width="1.8" stroke-linecap="round"/>
+  <line x1="64" y1="116" x2="64" y2="124" stroke="#ff7a45" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.7"/>
+  <line x1="4" y1="64" x2="12" y2="64" stroke="#f5be5b" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.7"/>
+  <line x1="116" y1="64" x2="124" y2="64" stroke="#e64973" stroke-width="1.8" stroke-linecap="round" stroke-opacity="0.7"/>
+  <!-- Twin Keplerian periapsis flux trajectories -->
+  <ellipse cx="64" cy="64" rx="50" ry="20" transform="rotate(-32 64 64)" stroke="url(#pOrbit)" stroke-width="3.2"/>
+  <ellipse cx="64" cy="64" rx="50" ry="20" transform="rotate(32 64 64)" stroke="url(#pMetal)" stroke-width="2.1" stroke-opacity="0.72"/>
+  <!-- Geometric diamond-star apsis core -->
+  <path d="M64 38 L72 56 L90 64 L72 72 L64 90 L56 72 L38 64 L56 56 Z" fill="url(#pCore)" fill-opacity="0.16" stroke="url(#pMetal)" stroke-width="1.8" stroke-linejoin="round"/>
+  <circle cx="64" cy="64" r="10.5" fill="url(#pCore)"/>
+  <circle cx="64" cy="64" r="4.2" fill="#090706"/>
+  <!-- Verified periapsis convergence node (C = 1.000 emerald lock) -->
+  <circle cx="101" cy="39" r="6.2" fill="#090706" stroke="#34d399" stroke-width="2.2"/>
+  <circle cx="101" cy="39" r="2.7" fill="#34d399"/>
+</svg>

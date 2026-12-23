@@ -73,6 +73,22 @@
 
   // ---------- Mode Metadata ----------
   var MODES = {
+    traceproof: {
+      title: "Gen-3 Certified PCB Multi-Physics · 3D Exploded Stackup + Metal GPU H-Probe",
+      engine: "Periastra TraceProof v2.1",
+      closure: "2.2×10⁻¹⁶",
+      div: "43.3× Gen-3 Speedup",
+      peakCert: "+8.1 dB PASS · 97 mΩ",
+      peakBase: "−41.9 dB FAIL · 4 Splits",
+      leftLabel: "TRACEPROOF GEN-3 AUTO-FIX (+8.1 dB · C = 1.000)",
+      rightLabel: "6 MM GND SPLIT BASELINE (−41.9 dB)",
+      href: "traceproof.html",
+      cta: "Open TraceProof PCB OS →",
+      unit: "dBµA/m",
+      minV: 82.0,
+      maxV: 164.0,
+      lut: LUT_THERMAL
+    },
     coolops: {
       title: "AI Data Center Liquid Cooling · 8× NVL72 Cluster + 1.4 MW CDU Plant",
       engine: "Periastra CoolOps v2.0",
@@ -141,7 +157,7 @@
 
   // ---------- Stage State ----------
   var cv = $("#px-hero-cv");
-  var activeMode = "coolops";
+  var activeMode = "traceproof";
   var splitFrac = 0.52;
   var draggingSplit = false;
   var mouseU = -1, mouseV = -1;
@@ -983,8 +999,112 @@
     }
   }
 
-  // ---------- Probe Sampler for All 4 Regimes ----------
+  // ---------- Regime 0: Periastra TraceProof v2.1 (3D Multi-Layer PCB + H-Probe Plume) ----------
+  function renderTraceProof(ctx, W, H, t, sx) {
+    function drawSide(isBase) {
+      var bw = 96, bh = 64;
+      var sc = Math.min(W * 0.42, H * 0.68) / bw;
+      var yaw = -0.58 + 0.06 * Math.sin(t * 0.35);
+      var pitch = 0.62;
+      var cy = Math.cos(yaw), sy = Math.sin(yaw);
+      var cp = Math.cos(pitch), sp = Math.sin(pitch);
+      function proj(xm, ym, z) {
+        var x0 = (xm - bw * 0.5) * sc, y0 = (ym - bh * 0.5) * sc;
+        return [W * 0.49 + (x0 * cy - y0 * sy), H * 0.59 + (x0 * sy + y0 * cy) * sp - z * cp];
+      }
+      var zB = -42, zP = -14, zG = 14, zF = 42, zH = 74;
+      function slab(z, fill, stroke, lbl) {
+        var p0 = proj(0, 0, z), p1 = proj(bw, 0, z), p2 = proj(bw, bh, z), p3 = proj(0, bh, z);
+        ctx.beginPath();
+        ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.lineTo(p2[0], p2[1]); ctx.lineTo(p3[0], p3[1]);
+        ctx.closePath();
+        ctx.fillStyle = fill; ctx.fill();
+        ctx.strokeStyle = stroke; ctx.lineWidth = 1.1; ctx.stroke();
+        ctx.fillStyle = "rgba(218,205,186,0.78)"; ctx.font = "600 9.5px ui-monospace, monospace";
+        ctx.textAlign = "right"; ctx.fillText(lbl, p0[0] - 10, p0[1] + 3); ctx.textAlign = "left";
+      }
+      slab(zB, "rgba(18,34,26,0.46)", "rgba(245,190,91,0.22)", "B.Cu");
+      slab(zP, "rgba(62,32,16,0.44)", "rgba(255,122,69,0.34)", "In2.PWR");
+      slab(zG, "rgba(16,44,34,0.62)", "rgba(52,211,153,0.46)", "In1.GND");
+
+      if (isBase) {
+        var s0 = proj(44, 6, zG), s1 = proj(52, 6, zG), s2 = proj(52, 52, zG), s3 = proj(44, 52, zG);
+        ctx.beginPath();
+        ctx.moveTo(s0[0], s0[1]); ctx.lineTo(s1[0], s1[1]); ctx.lineTo(s2[0], s2[1]); ctx.lineTo(s3[0], s3[1]);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(230,73,115,0.62)"; ctx.fill();
+      }
+
+      ctx.strokeStyle = "rgba(245,222,180,0.34)"; ctx.lineWidth = 1;
+      [[14, 16], [82, 16], [14, 38], [82, 38], [22, 52], [74, 52]].forEach(function (v) {
+        var a = proj(v[0], v[1], zB), b = proj(v[0], v[1], zF);
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+      });
+
+      slab(zF, "rgba(26,20,16,0.66)", "rgba(245,190,91,0.65)", "F.Cu");
+
+      var tracks = [[10, 16, 86, 16, 1], [10, 24, 86, 24, 1], [10, 32, 86, 32, 1], [10, 40, 86, 40, 1], [18, 50, 78, 50, 2]];
+      tracks.forEach(function (tr, i) {
+        var a = proj(tr[0], tr[1], zF + 0.5), b = proj(tr[2], tr[3], zF + 0.5);
+        ctx.strokeStyle = tr[4] === 1 ? "rgba(255,204,112,0.92)" : "rgba(255,122,69,0.82)";
+        ctx.lineWidth = tr[4] === 1 ? 1.7 : 1.1;
+        ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+        var u = ((t * 0.42) + i * 0.19) % 1.0;
+        var pt = proj(tr[0] + (tr[2] - tr[0]) * u, tr[1] + (tr[3] - tr[1]) * u, zF + 1.5);
+        ctx.fillStyle = tr[4] === 1 ? "#fff4cc" : "#ff9b6a";
+        ctx.beginPath(); ctx.arc(pt[0], pt[1], 2.2, 0, Math.PI * 2); ctx.fill();
+      });
+
+      if (!isBase) {
+        [[48, 16], [48, 28], [48, 40]].forEach(function (sv) {
+          var a = proj(sv[0], sv[1], zG), b = proj(sv[0], sv[1], zF + 5);
+          ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.8;
+          ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
+          ctx.fillStyle = "#6ee7b7"; ctx.beginPath(); ctx.arc(b[0], b[1], 3.4, 0, Math.PI * 2); ctx.fill();
+        });
+      } else {
+        var hs = proj(48, 28, zG);
+        ctx.strokeStyle = "#e64973"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(hs[0], hs[1], 9 + 4 * Math.sin(t * 4), 0, Math.PI * 2); ctx.stroke();
+      }
+
+      // 3D Volumetric Metal GPU H-Probe Mesh
+      var nx = 20, ny = 14, lift = isBase ? 62 : 18;
+      for (var r = 0; r < ny - 1; r++) {
+        for (var c = 0; c < nx - 1; c++) {
+          var u0 = c / (nx - 1), u1 = (c + 1) / (nx - 1), v0 = r / (ny - 1), v1 = (r + 1) / (ny - 1);
+          function fval(u, v) {
+            var dx = (u - 0.50) / 0.16, dy = (v - 0.44) / 0.22;
+            var lobe = Math.exp(-(dx * dx + dy * dy)) * (0.92 + 0.08 * Math.sin(t * 2.5));
+            var base = 0.20 * Math.exp(-Math.pow((u - 0.5) / 0.45, 2) - Math.pow((v - 0.5) / 0.45, 2));
+            return isBase ? (base + 0.85 * lobe) : (0.32 * base + 0.16 * lobe);
+          }
+          var t00 = fval(u0, v0), t10 = fval(u1, v0), t11 = fval(u1, v1), t01 = fval(u0, v1);
+          var tm = 0.25 * (t00 + t10 + t11 + t01);
+          var p00 = proj(u0 * bw, v0 * bh, zH + t00 * lift), p10 = proj(u1 * bw, v0 * bh, zH + t10 * lift);
+          var p11 = proj(u1 * bw, v1 * bh, zH + t11 * lift), p01 = proj(u0 * bw, v1 * bh, zH + t01 * lift);
+          ctx.beginPath();
+          ctx.moveTo(p00[0], p00[1]); ctx.lineTo(p10[0], p10[1]); ctx.lineTo(p11[0], p11[1]); ctx.lineTo(p01[0], p01[1]);
+          ctx.closePath();
+          ctx.fillStyle = isBase ? lutColor(LUT_THERMAL, Math.min(1, tm), 0.18 + 0.46 * tm) : ("rgba(52,211,153," + (0.12 + 0.32 * tm).toFixed(2) + ")");
+          ctx.strokeStyle = isBase ? ("rgba(245,190,91," + (0.16 + 0.34 * tm).toFixed(2) + ")") : "rgba(110,231,183,0.28)";
+          ctx.lineWidth = 0.65;
+          ctx.fill(); ctx.stroke();
+        }
+      }
+    }
+
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, sx, H); ctx.clip(); drawSide(false); ctx.restore();
+    ctx.save(); ctx.beginPath(); ctx.rect(sx, 0, W - sx, H); ctx.clip(); drawSide(true); ctx.restore();
+  }
+
+  // ---------- Probe Sampler for All 5 Regimes ----------
   function sampleProbe(mode, u, v, t, isBase) {
+    if (mode === "traceproof") {
+      var dx = (u - 0.50) / 0.18, dy = (v - 0.46) / 0.24;
+      var pk = Math.exp(-(dx * dx + dy * dy));
+      return isBase ? Math.min(1, 0.22 + 0.78 * pk) : Math.min(1, 0.08 + 0.16 * pk);
+    }
     if (mode === "coolops") return dcField.tempNorm(u, v, t, isBase);
     if (mode === "mhd") {
       var wj = Math.exp(-Math.pow((v - 0.14) / 0.08, 2)) + Math.exp(-Math.pow((v - 0.86) / 0.08, 2));
@@ -1036,7 +1156,8 @@
     drawStudioBackdrop(ctx, W, H);
 
     // 2. Render bespoke 3D/2.5D hardware-coupled multiphysics regime
-    if (activeMode === "coolops") renderCoolOps(ctx, W, H, simT, sx);
+    if (activeMode === "traceproof") renderTraceProof(ctx, W, H, simT, sx);
+    else if (activeMode === "coolops") renderCoolOps(ctx, W, H, simT, sx);
     else if (activeMode === "mhd") renderMhd(ctx, W, H, simT, sx);
     else if (activeMode === "cryo") renderCryo(ctx, W, H, simT, sx);
     else renderHbm4(ctx, W, H, simT, sx);
