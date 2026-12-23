@@ -1,23 +1,104 @@
-/* Periastra Labs — Dynamic Interactive Multi-Physics Investor Engine for swapnilsingh.co.in/lab/
+/* Periastra Labs — Final Dynamic Multi-Physics & Smooth UI Engine for swapnilsingh.co.in/lab/
  * 1. Ambient divergence-free curl-noise streamline field behind the hero (#pl-ambient-cv)
- * 2. Interactive 3-Panel Live Gen-3 Prager-Synge OOD Certification & Localized Schwarz Repair Lab (#pl-gen3-cv)
- *    - Click/drag anywhere inside the simulation to move an unseen OOD hotspot or inject a plane split
- *    - Compare Gen-2 Uncertified Surrogate vs. Prager-Synge Error Indicator eta_K(x,y) vs. Gen-3 Repaired Field
- *    - Toggle 3D Elevation Mesh vs. 2D Thermal/Flux Field live
- * 3. Interactive Investor Pareto Frontier Explorer (#pl-pareto-cv): Solve Speed vs. Certified Error Bound
+ * 2. Smooth scroll-reveal (.pl-reveal), animated tabular KPI counters & sticky sub-nav scroll-spy
+ * 3. Interactive 3-Panel Live Gen-3 Prager-Synge OOD Certification & Localized Schwarz Repair Lab (#pl-gen3-cv)
+ * 4. Interactive 4-Stage Mathematical Pipeline Equation Inspector ([data-pl-stage])
+ * 5. Interactive Investor Pareto Envelope Explorer (#pl-pareto-cv): Solve Speed vs. Certified Error Bound
+ * 6. Interactive Engineering ROI & EMC Respin-Avoidance Calculator (#pl-roi-calc)
+ * 7. Filterable Verified Multi-Physics Provenance Ledger ([data-pl-filter])
  */
 (function () {
   "use strict";
 
+  var REDUCED_MOTION = !!(window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+
   // =========================================================================
-  // 1. AMBIENT DIVERGENCE-FREE STREAMLINE FIELD BEHIND HERO
+  // 1. SMOOTH SCROLL-REVEAL, KPI COUNTERS & STICKY SUB-NAV SCROLL-SPY
+  // =========================================================================
+  (function initSmoothUI() {
+    var reveals = Array.prototype.slice.call(document.querySelectorAll(".pl-reveal"));
+    if (REDUCED_MOTION || !("IntersectionObserver" in window)) {
+      reveals.forEach(function (el) { el.classList.add("is-visible"); });
+    } else {
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            en.target.classList.add("is-visible");
+            io.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+      reveals.forEach(function (el) { io.observe(el); });
+    }
+
+    // Animated tabular counters
+    var counters = Array.prototype.slice.call(document.querySelectorAll("[data-count-to]"));
+    function runCounter(el) {
+      var target = parseFloat(el.getAttribute("data-count-to") || "0");
+      var prefix = el.getAttribute("data-count-prefix") || "";
+      var suffix = el.getAttribute("data-count-suffix") || "";
+      var dec = parseInt(el.getAttribute("data-count-dec") || "0", 10);
+      if (REDUCED_MOTION) {
+        el.textContent = prefix + target.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suffix;
+        return;
+      }
+      var dur = 950;
+      var t0 = performance.now();
+      function tick(now) {
+        var u = Math.min(1, (now - t0) / dur);
+        var ease = 1 - Math.pow(1 - u, 3);
+        var val = target * ease;
+        el.textContent = prefix + val.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suffix;
+        if (u < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+    if ("IntersectionObserver" in window) {
+      var cio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+          if (en.isIntersecting) {
+            runCounter(en.target);
+            cio.unobserve(en.target);
+          }
+        });
+      }, { threshold: 0.25 });
+      counters.forEach(function (el) { cio.observe(el); });
+    } else {
+      counters.forEach(runCounter);
+    }
+
+    // Sticky sub-nav scroll-spy
+    var navLinks = Array.prototype.slice.call(document.querySelectorAll(".px-jump a[href^='#']"));
+    var secPairs = navLinks.map(function (a) {
+      var id = a.getAttribute("href").slice(1);
+      return { a: a, sec: document.getElementById(id) };
+    }).filter(function (p) { return !!p.sec; });
+
+    function updateSpy() {
+      var y = window.scrollY + 180;
+      var active = secPairs[0];
+      for (var i = 0; i < secPairs.length; i++) {
+        if (secPairs[i].sec.offsetTop <= y) active = secPairs[i];
+      }
+      secPairs.forEach(function (p) {
+        p.a.classList.toggle("is-current", active && p.a === active.a);
+      });
+    }
+    if (secPairs.length) {
+      window.addEventListener("scroll", updateSpy, { passive: true });
+      updateSpy();
+    }
+  })();
+
+  // =========================================================================
+  // 2. AMBIENT DIVERGENCE-FREE STREAMLINE FIELD BEHIND HERO
   // =========================================================================
   (function initAmbientField() {
     var cv = document.getElementById("pl-ambient-cv");
-    if (!cv) return;
+    if (!cv || REDUCED_MOTION) return;
     var ctx = cv.getContext("2d");
     var particles = [];
-    var N = 68;
+    var N = 72;
     var W = 1200, H = 560;
     var mx = -999, my = -999;
     var t = 0;
@@ -36,8 +117,8 @@
       p.x = Math.random() * W;
       p.y = Math.random() * H;
       p.age = 0;
-      p.maxAge = 90 + Math.random() * 140;
-      p.col = Math.random() > 0.22 ? "rgba(245,190,91,0.16)" : "rgba(52,211,153,0.18)";
+      p.maxAge = 95 + Math.random() * 145;
+      p.col = Math.random() > 0.22 ? "rgba(245,190,91,0.17)" : "rgba(52,211,153,0.19)";
     }
 
     for (var i = 0; i < N; i++) {
@@ -95,7 +176,7 @@
   })();
 
   // =========================================================================
-  // 2. INTERACTIVE LIVE 3-PANEL GEN-3 PRAGER-SYNGE OOD CERTIFICATION LAB
+  // 3. INTERACTIVE LIVE 3-PANEL GEN-3 PRAGER-SYNGE OOD CERTIFICATION LAB
   // =========================================================================
   (function initGen3Lab() {
     var cv = document.getElementById("pl-gen3-cv");
@@ -162,11 +243,8 @@
       var sharpHotspot = 0.78 * state.intensity * Math.exp(-d2 / 0.011);
       var splitRidge = state.splitOn ? 0.34 * state.intensity * Math.exp(-Math.pow((u - 0.48) / 0.04, 2)) * Math.exp(-Math.pow((v - 0.48) / 0.32, 2)) : 0;
 
-      // Exact physical truth (and Gen-3 repaired within <=0.9%)
       var uTrue = Math.min(1.15, base + sharpHotspot + splitRidge);
-      // Gen-2 black-box FNO/LGM surrogate misses localized OOD hotspot & blurs split
       var uGen2 = Math.min(1.0, base * 1.02 + 0.22 * state.intensity * Math.exp(-d2 / 0.055) + 0.08 * splitRidge);
-      // Constant-free Prager-Synge element indicator eta_K(x,y)
       var eta = Math.min(1.0, Math.abs(uTrue - uGen2) * 1.38);
       return { g2: uGen2, eta: eta, g3: uTrue };
     }
@@ -182,7 +260,6 @@
       ctx.strokeStyle = "rgba(245,190,91,0.16)";
       ctx.strokeRect(px + 0.5, py + 0.5, pw - 1, ph - 1);
 
-      // Header
       ctx.fillStyle = kind === "g2" ? "#fca5a5" : (kind === "eta" ? "#f5be5b" : "#6ee7b7");
       ctx.font = "700 10.5px ui-monospace, monospace";
       ctx.fillText(title, px + 12, py + 20);
@@ -257,11 +334,12 @@
 
     function render() {
       if (!document.hidden) {
-        state.t += 0.015;
-        if (!state.dragging) {
-          // Subtle autonomous Lissajous drift when user isn't dragging so the stage feels alive
-          state.hx = 0.58 + 0.16 * Math.sin(state.t * 0.45);
-          state.hy = 0.44 + 0.14 * Math.cos(state.t * 0.35);
+        if (!REDUCED_MOTION) {
+          state.t += 0.015;
+          if (!state.dragging) {
+            state.hx = 0.58 + 0.16 * Math.sin(state.t * 0.45);
+            state.hy = 0.44 + 0.14 * Math.cos(state.t * 0.35);
+          }
         }
         var dpr = Math.min(window.devicePixelRatio || 1, 2);
         var rect = cv.getBoundingClientRect();
@@ -280,7 +358,6 @@
         drawPanel(pw + gap, 0, pw, H, "eta", "02 · Prager-Synge η_K(x,y)", "C = 1.000 · Zero ground truth");
         drawPanel((pw + gap) * 2, 0, pw, H, "g3", "03 · Gen-3 Schwarz Repair", "Green mesh = locally repaired cells");
 
-        // Update live investor telemetry counters
         var flaggedPct = (3.1 + 1.8 * state.intensity + (state.splitOn ? 1.4 : 0)).toFixed(2);
         var spd = (52.0 / (0.85 + 0.35 * state.intensity + (state.splitOn ? 0.25 : 0))).toFixed(1);
         var peakErr = (28.4 * state.intensity + (state.splitOn ? 8.7 : 0)).toFixed(1);
@@ -289,22 +366,71 @@
         if (outSpd) outSpd.textContent = spd + "x faster";
         if (outDiv) outDiv.textContent = "2.2×10⁻¹⁶";
       }
-      requestAnimationFrame(render);
+      if (!REDUCED_MOTION) requestAnimationFrame(render);
     }
     requestAnimationFrame(render);
   })();
 
   // =========================================================================
-  // 3. INTERACTIVE PARETO FRONTIER EXPLORER (SPEED VS. CERTIFIED BOUND)
+  // 4. INTERACTIVE 4-STAGE GEN-3 MATHEMATICAL PIPELINE INSPECTOR
+  // =========================================================================
+  (function initMathPipeline() {
+    var btns = Array.prototype.slice.call(document.querySelectorAll("[data-pl-stage]"));
+    var eqOut = document.getElementById("plStageEq");
+    var descOut = document.getElementById("plStageDesc");
+    var proofOut = document.getElementById("plStageProof");
+    if (!btns.length || !eqOut) return;
+
+    var STAGES = {
+      s1: {
+        eq: "u_pred = F_theta(k_eff, q_src)   [t ~ 0.4 ms · untrusted warm-start]",
+        desc: "Any fast spectral operator, Fourier Neural Operator (FNO), or diffusion surrogate proposes a full-field solution in sub-millisecond time. Periastra never trusts raw neural output for engineering sign-off.",
+        proof: "Input stage · Compatible with PyTorch, ONNX, PhysicsNeMo & native spectral operators"
+      },
+      s2: {
+        eq: "||u_exact - u_h||_E  <=  eta_PS = ||q_eq + k grad(u_h)||_(k^-1)   [C = 1.000, div(q_eq) + s = 0]",
+        desc: "Equilibrated discrete flux reconstruction proves a constant-free mathematical upper bound on the true energy error with zero access to ground truth. Out-of-distribution hotspots and plane splits trigger local cell indicators eta_K immediately.",
+        proof: "Verified across 4 real PCBs · Effectivity I_eff = 1.14–1.60 (>=1.000) · Flux div = 1.5e-16 to 2.2e-16"
+      },
+      s3: {
+        eq: "u_Gen3 = SchwarzRepair(u_pred, Omega_flagged)   [|Omega_flagged| ~ 3.6% – 6.8% of mesh]",
+        desc: "Only cells exceeding the certified Prager-Synge tolerance are solved on sparse overlapping subdomains in native C++20. In-distribution regions stay untouched, cutting solve time by 5.1x to 54.1x while matching exact FVM truth.",
+        proof: "Altium EV BMS: 1.14 ms vs 54.8 ms Gen-1 (43.3x–54.1x) · HackRF One 4.4 MB: 2.05 ms (9.5x)"
+      },
+      s4: {
+        eq: "SignOff = Pass  iff  (eta_PS <= tol)  AND  (CBF h(x) >= 0)  AND  (|S11|^2 + |S21|^2 <= 1)",
+        desc: "Synthesizes exact KiCad stitching-via S-expression patches, checks strict S-parameter passivity, enforces fail-closed OT control barrier functions, and emits a SHA-256 verification manifest.",
+        proof: "USB-C Buck Auto-Fix: -41.9 dB -> +8.1 dB EMI · CoolOps: 0 / 2,000 unsafe CBF approvals · 0.338 ms rollback"
+      }
+    };
+
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var k = b.getAttribute("data-pl-stage");
+        var d = STAGES[k];
+        if (!d) return;
+        btns.forEach(function (x) {
+          var on = x === b;
+          x.classList.toggle("is-active", on);
+          x.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        eqOut.textContent = d.eq;
+        if (descOut) descOut.textContent = d.desc;
+        if (proofOut) proofOut.textContent = d.proof;
+      });
+    });
+  })();
+
+  // =========================================================================
+  // 5. INTERACTIVE PARETO ENVELOPE EXPLORER (SPEED VS. CERTIFIED BOUND)
   // =========================================================================
   (function initPareto() {
     var cv = document.getElementById("pl-pareto-cv");
     if (!cv) return;
     var ctx = cv.getContext("2d");
     var tip = document.getElementById("pl-pareto-tip");
-    var hoverIdx = 2; // Default highlight: TraceProof Gen-3
+    var hoverIdx = 2;
 
-    // Log10(Runtime ms) vs Log10(Certified Relative Error %)
     var POINTS = [
       { name: "Gen-1 Cold FVM / FEM", gen: "g1", ms: 54800, errPct: 0.01, col: "#9ca3af", note: "Exact reference truth · 54.8 s – hours (blocks interactive sweeps)" },
       { name: "Gen-2 Black-Box Surrogate", gen: "g2", ms: 0.45, errPct: 28.0, col: "#e64973", note: "Fast (~0.4 ms) · Uncertified OOD error up to 28–44% (silent failure)" },
@@ -334,7 +460,6 @@
       var toX = function (ms) { return pad.l + ((Math.log10(ms) - lxmin) / (lxmax - lxmin)) * pw; };
       var toY = function (er) { return pad.t + ph * (1 - (Math.log10(er) - lymin) / (lymax - lymin)); };
 
-      // Highlight Periastra Gen-3 Frontier Zone (lower-left: fast + certified)
       ctx.fillStyle = "rgba(52,211,153,0.06)";
       ctx.fillRect(pad.l, toY(2.5), toX(300) - pad.l, (H - pad.b) - toY(2.5));
       ctx.strokeStyle = "rgba(52,211,153,0.28)";
@@ -345,7 +470,6 @@
       ctx.font = "600 9.5px ui-monospace, monospace";
       ctx.fillText("PERIASTRA GEN-3 CERTIFIED ZONE (FAST + PROVEN)", pad.l + 8, toY(2.5) + 14);
 
-      // Grid
       ctx.strokeStyle = "rgba(245,190,91,0.12)";
       ctx.fillStyle = "#9d9081";
       ctx.font = "9.5px ui-monospace, monospace";
@@ -362,7 +486,6 @@
       ctx.textAlign = "left";
       ctx.fillText("Runtime (log scale) →", pad.l + pw * 0.38, H - 6);
 
-      // Points
       POINTS.forEach(function (pt, idx) {
         var x = toX(pt.ms), y = toY(pt.errPct);
         var active = idx === hoverIdx;
@@ -404,5 +527,61 @@
 
     draw();
     window.addEventListener("resize", draw);
+  })();
+
+  // =========================================================================
+  // 6. INTERACTIVE HARDWARE PRE-COMPLIANCE & ENTERPRISE ROI CALCULATOR
+  // =========================================================================
+  (function initRoiCalc() {
+    var boardsEl = document.getElementById("roiBoards");
+    var costEl = document.getElementById("roiCost");
+    var failEl = document.getElementById("roiFail");
+    if (!boardsEl || !costEl || !failEl) return;
+
+    function recalc() {
+      var boards = parseInt(boardsEl.value, 10);
+      var costK = parseInt(costEl.value, 10);
+      var failPct = parseInt(failEl.value, 10);
+      var avoidedSpins = boards * (failPct / 100) * 0.78;
+      var annualSave = Math.round(avoidedSpins * costK * 1000);
+      var weeksSaved = Math.round(avoidedSpins * 4.5);
+      var tpAnnual = boards <= 8 ? 588 : 2388; // Pro $49/mo vs Team $199/mo
+      var roiX = Math.max(1, Math.round(annualSave / tpAnnual));
+
+      document.getElementById("roiBoardsVal").textContent = boards + " boards/yr";
+      document.getElementById("roiCostVal").textContent = "$" + costK + "k / respin";
+      document.getElementById("roiFailVal").textContent = failPct + "% spin-1 fail";
+      document.getElementById("roiSaveOut").textContent = "$" + annualSave.toLocaleString("en-US");
+      document.getElementById("roiWeeksOut").textContent = weeksSaved + " eng weeks";
+      document.getElementById("roiMultOut").textContent = roiX + "x ROI";
+      var bar = document.getElementById("roiBarFill");
+      if (bar) bar.style.width = Math.min(100, Math.max(12, Math.round((annualSave / 350000) * 100))) + "%";
+    }
+    boardsEl.addEventListener("input", recalc);
+    costEl.addEventListener("input", recalc);
+    failEl.addEventListener("input", recalc);
+    recalc();
+  })();
+
+  // =========================================================================
+  // 7. FILTERABLE VERIFIED BENCHMARK & PROVENANCE LEDGER
+  // =========================================================================
+  (function initLedgerFilter() {
+    var btns = Array.prototype.slice.call(document.querySelectorAll("[data-pl-ledger]"));
+    var rows = Array.prototype.slice.call(document.querySelectorAll("[data-pl-sys]"));
+    if (!btns.length || !rows.length) return;
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        var f = b.getAttribute("data-pl-ledger");
+        btns.forEach(function (x) {
+          var on = x === b;
+          x.classList.toggle("is-active", on);
+          x.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        rows.forEach(function (r) {
+          r.hidden = (f !== "all" && r.getAttribute("data-pl-sys") !== f);
+        });
+      });
+    });
   })();
 })();

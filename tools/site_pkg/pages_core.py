@@ -1374,16 +1374,26 @@ def build_lab():
             </div>
           </div>
 
-          <nav class="px-jump" aria-label="Periastra Labs sections">
+          <nav class="px-jump pl-sticky-nav" aria-label="Periastra Labs sections">
             <a href="#products">Operating Systems</a>
             <a href="#gen3-thesis">Live Gen-3 Lab</a>
             <a href="#pareto-explorer">Speed vs. Accuracy</a>
+            <a href="#verification-ledger">Benchmarks</a>
+            <a href="#roi-calc">ROI Model</a>
             <a href="#platform">5-Layer Stack</a>
             <a href="#industries">Industries</a>
-            <a href="#all-tools">{workbench_tool_count()} Live Tools</a>
-            <a href="#connectome">Connectome</a>
+            <a href="#all-tools">{workbench_tool_count()} Tools</a>
             <a href="contact.html?preset=coolops#inquire">Deploy</a>
           </nav>
+
+          <!-- Animated Investor Telemetry Proof Strip -->
+          <div class="pl-proof-band pl-reveal">
+            <div><strong data-count-to="43.3" data-count-dec="1" data-count-suffix="x">43.3x</strong><span>Gen-3 Speedup (C = 1.000)</span></div>
+            <div><strong data-count-to="343000" data-count-suffix=" /s">343,000 /s</strong><span>Metal GPU EMT Sweeps</span></div>
+            <div><strong data-count-to="35040" data-count-suffix=" hrs">35,040 hrs</strong><span>EU ERA5 Zero-Breach Sim</span></div>
+            <div><strong data-count-to="0.0027" data-count-dec="4" data-count-suffix="%">0.0027%</strong><span>Berkeley ngspice-47 Delta</span></div>
+            <div><strong data-count-to="100" data-count-suffix="%">100%</strong><span>RLVR Anti-Hack Catch (9/9)</span></div>
+          </div>
         </div>
       </section>
 
@@ -1503,7 +1513,7 @@ def build_lab():
             </div>
           </div>
 
-          <div class="pl-live-stage">
+          <div class="pl-live-stage pl-reveal">
             <canvas id="pl-gen3-cv" class="pl-gen3-cv" role="img" aria-label="Interactive 3-panel real-time simulation comparing Gen-2 black-box surrogate error, Periastra Prager-Synge error indicator, and Gen-3 localized Schwarz repair"></canvas>
             <dl class="pl-live-kpis">
               <div><dt>Gen-2 Silent OOD Miss</dt><dd id="plG3OutErr" style="color:#fca5a5">&minus;37.1 °C missed</dd></div>
@@ -1511,6 +1521,21 @@ def build_lab():
               <div><dt>Gen-3 Repair Speedup</dt><dd id="plG3OutSpd" style="color:#6ee7b7">35.9x faster</dd></div>
               <div><dt>Discrete Flux Closure</dt><dd id="plG3OutDiv" style="color:#6ee7b7">2.2&times;10⁻¹⁶</dd></div>
             </dl>
+          </div>
+
+          <!-- Interactive 4-Stage Mathematical Pipeline Inspector -->
+          <div class="pl-math-box pl-reveal">
+            <div class="pl-stage-tabs" role="tablist" aria-label="Inspect 4-stage Gen-3 mathematical pipeline">
+              <button type="button" role="tab" class="is-active" data-pl-stage="s1" aria-selected="true"><span>01</span>Predict (Neural Warm-Start)</button>
+              <button type="button" role="tab" data-pl-stage="s2" aria-selected="false"><span>02</span>Certify (Prager-Synge C=1)</button>
+              <button type="button" role="tab" data-pl-stage="s3" aria-selected="false"><span>03</span>Repair (Localized Schwarz)</button>
+              <button type="button" role="tab" data-pl-stage="s4" aria-selected="false"><span>04</span>Enforce (Fail-Closed Sign-Off)</button>
+            </div>
+            <div class="pl-stage-detail">
+              <pre class="pl-eq-line" id="plStageEq">u_pred = F_theta(k_eff, q_src)   [t ~ 0.4 ms · untrusted warm-start]</pre>
+              <p id="plStageDesc">Any fast spectral operator, Fourier Neural Operator (FNO), or diffusion surrogate proposes a full-field solution in sub-millisecond time. Periastra never trusts raw neural output for engineering sign-off.</p>
+              <div class="pl-eq-proof" id="plStageProof">Input stage · Compatible with PyTorch, ONNX, PhysicsNeMo &amp; native spectral operators</div>
+            </div>
           </div>
         </div>
       </section>
@@ -1529,7 +1554,7 @@ def build_lab():
               </div>
             </div>
 
-            <div class="pl-emblem-card">
+            <div class="pl-emblem-card pl-reveal">
               <img src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="Periastra Labs gravitational-caustic blade 3D company mark" loading="lazy"/>
               <div class="pl-emblem-foot">
                 <div>
@@ -1540,6 +1565,131 @@ def build_lab():
                   <a class="px-quiet-link" href="assets/periastra-suite/periastra-logo.svg">SVG Mark →</a>
                   <a class="px-quiet-link" href="assets/periastra-suite/periastra-wordmark.svg">Wordmark →</a>
                 </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== FILTERABLE VERIFICATION PROVENANCE LEDGER ==================== -->
+      <section class="px-sec" id="verification-ledger" aria-labelledby="pl-led-h">
+        <div class="wrap">
+          <div class="pl-sec-head pl-reveal">
+            <div>
+              <p class="px-kicker">Measured Verification Provenance</p>
+              <h2 id="pl-led-h" class="px-h2" style="margin-bottom:.5rem">Every published figure traced to live runs.</h2>
+              <p class="px-lede">Filter verified native C++20, Apple Metal GPU, and external solver cross-checks across all four Periastra operating systems.</p>
+            </div>
+            <div class="pl-os-tabs" role="group" aria-label="Filter verification ledger by platform">
+              <button type="button" class="is-active" data-pl-ledger="all" aria-pressed="true">All Systems</button>
+              <button type="button" data-pl-ledger="traceproof" aria-pressed="false">TraceProof</button>
+              <button type="button" data-pl-ledger="coolops" aria-pressed="false">CoolOps</button>
+              <button type="button" data-pl-ledger="phyx" aria-pressed="false">PhyX-Verifier</button>
+              <button type="button" data-pl-ledger="gridproof" aria-pressed="false">GridProof</button>
+            </div>
+          </div>
+
+          <div class="pl-cmp-wrap pl-reveal">
+            <table class="pl-cmp-tbl">
+              <thead>
+                <tr>
+                  <th>Platform</th>
+                  <th>Real Benchmark Case</th>
+                  <th>Runtime</th>
+                  <th>Measured Physical Metric</th>
+                  <th>Conservation / External Parity</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr data-pl-sys="traceproof">
+                  <td><strong>TraceProof v2.1</strong></td>
+                  <td><code>hackrf_one.kicad_pcb</code> (4.4 MB · 3,817 tracks)</td>
+                  <td>926 ms</td>
+                  <td>PDN 110.5 m&Omega; · Gen-3 9.5x speedup</td>
+                  <td style="color:#6ee7b7">div 2.1e-16 · Metal vs CPU 0.00018 dB</td>
+                </tr>
+                <tr data-pl-sys="traceproof">
+                  <td><strong>TraceProof v2.1</strong></td>
+                  <td><code>periastra_usb_buck_4layer</code> (Before &rarr; Auto-Fix)</td>
+                  <td>980 ms</td>
+                  <td>EMI &minus;41.9 dB &rarr; +8.1 dB (+50.0 dB)</td>
+                  <td style="color:#6ee7b7">PDN 394.8 &rarr; 97.1 m&Omega; · Kirchhoff 2.9e-8</td>
+                </tr>
+                <tr data-pl-sys="traceproof">
+                  <td><strong>TraceProof v2.1</strong></td>
+                  <td><code>altium_ev_bms_ipc2581.xml</code> (IPC-2581 Rev B)</td>
+                  <td>1.27 ms (Gen-3)</td>
+                  <td>43.3x faster · Bound &le;0.92% (I_eff 1.60)</td>
+                  <td style="color:#6ee7b7">div 2.2e-16 · 100% QoI containment</td>
+                </tr>
+                <tr data-pl-sys="traceproof">
+                  <td><strong>TraceProof v2.1</strong></td>
+                  <td>10 Gbps Causal Channel (Djordjevic-Sarkar)</td>
+                  <td>0.84 ms</td>
+                  <td>IL &minus;4.01 dB · Eye 506.8 mV / 0.94 UI</td>
+                  <td style="color:#6ee7b7">Passivity max|S|&sup2; = 0.9895 &le; 1.000</td>
+                </tr>
+                <tr data-pl-sys="coolops">
+                  <td><strong>CoolOps v2.0</strong></td>
+                  <td>10 MW AI Cluster · 4 EU Cities (2025 ERA5)</td>
+                  <td>&lt; 9 ms / step</td>
+                  <td>40–45% cooling cut · &euro;296k–&euro;360k/yr sim</td>
+                  <td style="color:#6ee7b7">0 / 35,040 breaches · 1st-Law 1.85e-16</td>
+                </tr>
+                <tr data-pl-sys="coolops">
+                  <td><strong>CoolOps v2.0</strong></td>
+                  <td>Modbus-TCP Supervisory Interlock Stress</td>
+                  <td>0.338 ms rollback</td>
+                  <td>0 / 2,000 Monte Carlo unsafe approvals</td>
+                  <td style="color:#6ee7b7">100% +5 C sensor-drift refusal</td>
+                </tr>
+                <tr data-pl-sys="phyx">
+                  <td><strong>PhyX-Verifier v2.0</strong></td>
+                  <td>9-World Adversarial RLVR Foundry Suite</td>
+                  <td>1,866 ms total</td>
+                  <td>9 / 9 hackers zeroed vs 9 / 9 naive fooled</td>
+                  <td style="color:#6ee7b7">14 / 14 diligence gates · 18 / 18 pytest</td>
+                </tr>
+                <tr data-pl-sys="gridproof">
+                  <td><strong>GridProof v7.0</strong></td>
+                  <td>345 kV IEEE 118-Bus EMT + 120 m 800VDC FDTD</td>
+                  <td>164 ms EMT / 291 ms GPU</td>
+                  <td>343,000 contingencies/s · 0.15 m FDTD</td>
+                  <td style="color:#6ee7b7">0.0027% Berkeley ngspice-47 · 47/47 pass</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== INTERACTIVE ENGINEERING ROI CALCULATOR ==================== -->
+      <section class="px-sec" id="roi-calc" aria-labelledby="pl-roi-h">
+        <div class="wrap">
+          <div class="pl-roi-grid pl-reveal">
+            <div>
+              <p class="px-kicker">Commercial Value Simulator</p>
+              <h2 id="pl-roi-h" class="px-h2" style="margin-bottom:.7rem">Estimate annual EMC respin savings.</h2>
+              <p class="px-lede" style="margin-bottom:1.5rem">Model the financial and schedule impact of running local-first pre-compliance physics before booking an external EMC test chamber.</p>
+              <div class="pl-roi-sliders">
+                <label><span>Commercial Boards per Year</span><strong id="roiBoardsVal">8 boards/yr</strong><input id="roiBoards" type="range" min="2" max="40" value="8"/></label>
+                <label><span>Average Cost per Failed Spin</span><strong id="roiCostVal">$28k / respin</strong><input id="roiCost" type="range" min="10" max="75" value="28"/></label>
+                <label><span>Historical Spin-1 Fail Rate</span><strong id="roiFailVal">45% spin-1 fail</strong><input id="roiFail" type="range" min="20" max="70" value="45"/></label>
+              </div>
+            </div>
+            <div class="pl-roi-out">
+              <div class="pl-roi-big">
+                <span>Estimated Annual Respin Savings</span>
+                <strong id="roiSaveOut">$78,624</strong>
+                <div class="pl-roi-bar"><div id="roiBarFill" class="pl-roi-fill" style="width:45%"></div></div>
+              </div>
+              <dl class="pl-roi-stats">
+                <div><dt>Schedule Recovered</dt><dd id="roiWeeksOut">13 eng weeks</dd></div>
+                <div><dt>Payback Multiple</dt><dd id="roiMultOut">134x ROI</dd></div>
+              </dl>
+              <div class="pl-deck-cta">
+                <a class="btn btn-primary" href="traceproof.html#pricing">Start TraceProof ($49/mo) →</a>
+                <a class="btn" href="contact.html#inquire">Book Enterprise Pilot</a>
               </div>
             </div>
           </div>
@@ -1828,6 +1978,70 @@ def build_lab():
     .pl-emblem-foot strong { display: block; font-size: .95rem; color: var(--px-ink); }
     .pl-emblem-foot span { display: block; font-family: var(--font-mono); font-size: .68rem; color: var(--ink-3); }
     .pl-emblem-links { display: flex; gap: 1rem; }
+
+    /* Silky Smooth Scroll Reveals, Sticky Sub-Nav & Proof Band */
+    .pl-reveal { opacity: 0; transform: translateY(18px); transition: opacity .68s cubic-bezier(.16,1,.3,1), transform .68s cubic-bezier(.16,1,.3,1); }
+    .pl-reveal.is-visible { opacity: 1; transform: translateY(0); }
+    .pl-sticky-nav {
+      position: sticky; top: 58px; z-index: 30; backdrop-filter: blur(12px);
+      background: rgba(9, 7, 5, .78); border-radius: 999px; padding: .68rem 1.25rem !important;
+      border: 1px solid rgba(245, 190, 91, .16) !important; margin-top: 1.8rem !important;
+    }
+    .pl-sticky-nav a.is-current { color: var(--px-accent); }
+
+    .pl-proof-band {
+      display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem;
+      margin-top: 1.8rem; padding: 1.25rem 1.35rem; border-radius: 14px;
+      background: linear-gradient(145deg, rgba(22, 16, 12, .88), rgba(10, 8, 6, .92));
+      border: 1px solid rgba(245, 190, 91, .2);
+    }
+    @media (max-width: 960px) { .pl-proof-band { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .pl-proof-band strong { display: block; font-family: var(--font-mono); font-size: 1.45rem; color: var(--px-accent); font-variant-numeric: tabular-nums; }
+    .pl-proof-band span { display: block; font-family: var(--font-mono); font-size: .67rem; color: var(--ink-3); margin-top: .22rem; letter-spacing: .04em; text-transform: uppercase; }
+
+    /* Interactive 4-Stage Math Pipeline Inspector */
+    .pl-math-box {
+      margin-top: 1.5rem; border: 1px solid rgba(245, 190, 91, .2); border-radius: 12px;
+      background: rgba(14, 11, 9, .86); overflow: hidden;
+    }
+    .pl-stage-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid rgba(245, 190, 91, .14); }
+    @media (max-width: 820px) { .pl-stage-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .pl-stage-tabs button {
+      background: transparent; border: 0; border-right: 1px solid rgba(245, 190, 91, .1);
+      padding: .9rem 1rem; text-align: left; font-family: var(--font-mono); font-size: .74rem; color: var(--ink-3);
+      cursor: pointer; transition: background .16s ease, color .16s ease;
+    }
+    .pl-stage-tabs button span { color: var(--px-accent); margin-right: .5rem; }
+    .pl-stage-tabs button:hover { background: rgba(255, 122, 69, .08); color: var(--px-ink); }
+    .pl-stage-tabs button.is-active { background: rgba(255, 122, 69, .18); color: var(--px-ink); font-weight: 700; }
+    .pl-stage-detail { padding: 1.2rem 1.4rem; }
+    .pl-eq-line {
+      margin: 0 0 .85rem; padding: .8rem 1rem; border-radius: 7px; background: #070504;
+      border: 1px solid rgba(245, 190, 91, .18); color: #f5be5b; font-family: var(--font-mono);
+      font-size: .82rem; overflow-x: auto; white-space: pre-wrap;
+    }
+    .pl-stage-detail p { margin: 0 0 .65rem; font-size: .95rem; line-height: 1.6; color: var(--ink-2); max-width: 78ch; }
+    .pl-eq-proof { font-family: var(--font-mono); font-size: .72rem; color: #6ee7b7; }
+
+    /* Interactive ROI Simulator */
+    .pl-roi-grid {
+      display: grid; grid-template-columns: 1.15fr 1fr; gap: 2.2rem; align-items: center;
+      padding: 1.8rem; border-radius: 16px; border: 1px solid rgba(245, 190, 91, .22);
+      background: linear-gradient(155deg, rgba(20, 15, 11, .9), rgba(10, 8, 6, .95));
+    }
+    @media (max-width: 880px) { .pl-roi-grid { grid-template-columns: 1fr; } }
+    .pl-roi-sliders { display: flex; flex-direction: column; gap: 1rem; }
+    .pl-roi-sliders label { display: grid; grid-template-columns: 1fr auto; gap: .45rem 1rem; align-items: center; font-family: var(--font-mono); font-size: .76rem; color: var(--ink-2); }
+    .pl-roi-sliders strong { color: var(--px-accent); }
+    .pl-roi-sliders input[type=range] { grid-column: 1 / -1; width: 100%; accent-color: var(--px-accent); }
+    .pl-roi-out { background: #080706; border: 1px solid rgba(245, 190, 91, .18); border-radius: 12px; padding: 1.4rem; }
+    .pl-roi-big span { display: block; font-family: var(--font-mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .1em; color: var(--ink-3); }
+    .pl-roi-big strong { display: block; font-family: var(--font-mono); font-size: 2.3rem; color: #6ee7b7; margin: .35rem 0 .7rem; font-variant-numeric: tabular-nums; }
+    .pl-roi-bar { height: 7px; border-radius: 999px; background: rgba(245, 190, 91, .14); overflow: hidden; margin-bottom: 1.2rem; }
+    .pl-roi-fill { height: 100%; background: linear-gradient(90deg, #ff7a45, #f5be5b, #34d399); border-radius: 999px; transition: width .25s ease; }
+    .pl-roi-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 0 0 1.25rem; padding: .9rem 0; border-top: 1px solid var(--px-line); border-bottom: 1px solid var(--px-line); }
+    .pl-roi-stats dt { font-family: var(--font-mono); font-size: .64rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
+    .pl-roi-stats dd { margin: .25rem 0 0; font-family: var(--font-mono); font-size: 1.05rem; color: var(--px-ink); font-weight: 700; }
     .pl-brand-ribbon {
       display: inline-flex; align-items: center; gap: .95rem; margin-bottom: 1.5rem;
       padding: .5rem 1.05rem .5rem .55rem; border-radius: 999px;

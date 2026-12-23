@@ -14,16 +14,8 @@ LIGHTBOX_PLACEHOLDER = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 
 def _logo_svg(grad_id: str) -> str:
     return (
-        f'<svg class="brand-logo-svg" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">'
-        f'<defs><linearGradient id="{grad_id}" x1="6" y1="6" x2="58" y2="58" gradientUnits="userSpaceOnUse">'
-        f'<stop offset="0%" stop-color="#ff7a45"/><stop offset="55%" stop-color="#f5be5b"/><stop offset="100%" stop-color="#e64973"/>'
-        f'</linearGradient></defs>'
-        f'<circle cx="32" cy="32" r="28" stroke="url(#{grad_id})" stroke-width="1.8" stroke-opacity="0.72"/>'
-        f'<ellipse cx="32" cy="32" rx="24" ry="10.5" transform="rotate(-28 32 32)" stroke="url(#{grad_id})" stroke-width="2.2"/>'
-        f'<ellipse cx="32" cy="32" rx="24" ry="10.5" transform="rotate(28 32 32)" stroke="#f5be5b" stroke-width="1.4" stroke-opacity="0.65"/>'
-        f'<circle cx="32" cy="32" r="6.2" fill="url(#{grad_id})"/>'
-        f'<circle cx="51" cy="21" r="2.8" fill="#34d399"/>'
-        f'</svg>'
+        f'<img src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="Periastra Labs caustic-blade emblem" '
+        f'style="width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid rgba(245,190,91,0.45);display:block;flex-shrink:0"/>'
     )
 
 
