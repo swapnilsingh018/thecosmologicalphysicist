@@ -11,6 +11,62 @@
   form.querySelectorAll('button[type="submit"]').forEach(b => b.addEventListener('click', () => { via = b.dataset.via; clickedBtn = b; }));
 
   const PRESETS = {
+    'traceproof-pro': {
+      label: 'TraceProof Pro License ($49/mo)',
+      type: 'Solver, Mesh & Multiphysics Verification (1–2 wks)',
+      stack: 'Periastra TraceProof v2.1 (Local C++20/Metal), KiCad 8/9/10 / Altium IPC-2581, ngspice-47',
+      budget: 'TraceProof Pro ($49/mo)',
+      timeline: 'Immediate (within 2 weeks)',
+      nda: 'Not needed (100% local offline software)',
+      summary:
+        'Ordering Periastra TraceProof v2.1 Pro License ($49/month).\n\n' +
+        '1. Target workstation OS (macOS Apple Silicon / Linux x86_64):\n' +
+        '2. Primary EDA tool (KiCad 8/9/10, Altium IPC-2581, or OrCAD):\n' +
+        '3. Typical board layer count & target EMC standard (FCC Class B / EN 55032 / EN 55025):\n' +
+        '4. Billing email for Stripe checkout link / invoice:'
+    },
+    'traceproof-board': {
+      label: 'TraceProof Single-Board Pre-Compliance Pass ($79)',
+      type: 'Solver, Mesh & Multiphysics Verification (1–2 wks)',
+      stack: 'Periastra TraceProof v2.1, KiCad / Altium IPC-2581, ngspice-47',
+      budget: 'Single-Board Pass ($79)',
+      timeline: 'Immediate (within 2 weeks)',
+      nda: 'Yes — before sharing technical files',
+      summary:
+        'Ordering a Periastra TraceProof Single-Board Pre-Compliance Pass ($79 one-time).\n\n' +
+        '1. Board format (.kicad_pcb or IPC-2581 XML) & layer count:\n' +
+        '2. Target EMC standard (FCC Part 15 Class B / EN 55032 / EN 55025) & rail currents:\n' +
+        '3. Target tape-out / EMC chamber date:\n' +
+        '4. Billing email for Stripe link / invoice:'
+    },
+    'traceproof-team': {
+      label: 'TraceProof Team Hardware CI/CD ($199/mo)',
+      type: 'Solver, Mesh & Multiphysics Verification (1–2 wks)',
+      stack: 'Periastra TraceProof v2.1 CLI, GitHub Actions / GitLab CI, KiCad / Altium IPC-2581',
+      budget: 'Team CI/CD ($199/mo)',
+      timeline: 'Immediate (within 2 weeks)',
+      nda: 'Yes — before sharing technical files',
+      summary:
+        'Deploying Periastra TraceProof Team Hardware CI/CD ($199/month, up to 5 seats).\n\n' +
+        '1. Engineering team size & CI platform (GitHub Actions / GitLab CI / local runner):\n' +
+        '2. Primary EDA tools & typical board complexity (layers, SerDes/DDR/power rails):\n' +
+        '3. Required EMC/PDN sign-off gates:\n' +
+        '4. Billing contact for Stripe subscription / EU VAT invoice:'
+    },
+    'traceproof-sprint': {
+      label: 'Pre-Compliance EMC & PDN Rescue Sprint (€1,800 Fixed Fee)',
+      type: 'Solver, Mesh & Multiphysics Verification (1–2 wks)',
+      stack: 'Periastra TraceProof v2.1, Berkeley ngspice-47, 2D/3D Field Solvers, KiCad / Altium',
+      budget: '€1,800 Fixed-Fee Rescue Sprint (5 business days)',
+      timeline: 'Immediate (within 2 weeks)',
+      nda: 'Yes — before sharing technical files',
+      summary:
+        'Booking a 5-Day Pre-Compliance EMC, PDN & Signal-Integrity Rescue Sprint (€1,800 fixed fee).\n\n' +
+        '1. Product category (robotics, UAV, EV BMS, industrial IoT, medical, aerospace):\n' +
+        '2. Board format (.kicad_pcb or Altium IPC-2581) & layer count:\n' +
+        '3. Known risk areas (EMC chamber deadline, switching regulators, split grounds, high-speed SerDes/DDR):\n' +
+        '4. Desired NDA & kickoff date:'
+    },
     coolops: {
       label: 'CoolOps Stage 3 Lab Rig / Read-Only Shadow Site',
       type: 'Physics-Constrained Surrogate & Digital Twin (3–6 wks)',
