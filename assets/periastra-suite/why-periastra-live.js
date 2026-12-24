@@ -28,6 +28,17 @@
     }
   };
 
+  function routePath(p) {
+    if (!p || p.charAt(0) === "/" || /^https?:\/\//i.test(p)) return p;
+    if (window.location.protocol === "file:") return p;
+    var hashParts = p.split("#");
+    var baseAndQuery = hashParts[0].split("?");
+    var base = baseAndQuery[0].replace(/^\.\//, "").replace(/\.html$/i, "");
+    var query = baseAndQuery.length > 1 ? "?" + baseAndQuery.slice(1).join("?") : "";
+    var hash = hashParts.length > 1 ? "#" + hashParts.slice(1).join("#") : "";
+    return "/" + base + query + hash;
+  }
+
   function fmtMoney(v, sym) {
     return (sym || "€") + Math.round(v).toLocaleString("en-US");
   }
@@ -128,7 +139,7 @@
       k2L.textContent = "5-Year Cumulative Value"; k2V.textContent = fmtMoney(fiveYr, "€");
       k3L.textContent = "Hottest-Week Water Cut"; k3V.textContent = "-" + Math.round(d.wkSavedKl * s).toLocaleString("en-US") + "k L (" + d.wkPct + "%)";
       k4L.textContent = "Return Lift / HP COP Gain"; k4V.textContent = "+" + d.retLift.toFixed(1) + " °C (+" + d.copGain.toFixed(1) + "% COP)";
-      if (cta) { cta.href = "coolops/deployment.html#pilot-request"; cta.textContent = "Scope 14-Day Read-Only Shadow Pilot ->"; }
+      if (cta) { cta.href = routePath("coolops/deployment.html#pilot-request"); cta.textContent = "Scope 14-Day Read-Only Shadow Pilot ->"; }
       if (note) note.textContent = hub.name + " (2025 ERA5, peak " + hub.peakC + " °C): peak-hour evap ceiling " + (d.peakHr * s).toFixed(1) + " m3/hr. Verified 113/113 tests + 6/6 live Modbus/BACnet/Redfish FAT.";
       drawChart([
         { label: "Electricity", val: elec, col: "#ff7a45" },
@@ -155,7 +166,7 @@
       k2L.textContent = "Schedule Recovered"; k2V.textContent = weeks + " eng weeks";
       k3L.textContent = "Software Cost vs. Legacy"; k3V.textContent = fmtMoney(tpCost, "€") + " vs. €55k";
       k4L.textContent = "Real-Board Speed Proof"; k4V.textContent = "677 ms (34 MB 8L)";
-      if (cta) { cta.href = "contact.html?preset=traceproof-sprint#inquire"; cta.textContent = "Book Pre-Compliance Review ->"; }
+      if (cta) { cta.href = routePath("contact.html?preset=traceproof-sprint#inquire"); cta.textContent = "Book Pre-Compliance Review ->"; }
       if (note) note.textContent = "Verified on Antmicro 34 MB 8-layer Jetson Orin Baseboard (677 ms, Kirchhoff 1.45e-8) and OLIMEX ESP32-PoE (2.23 s) with Berkeley ngspice-47 PDN parity.";
       drawChart([
         { label: "Expected Respins", val: baselineLoss, col: "#e64973" },
@@ -177,7 +188,7 @@
       k2L.textContent = "Adversarial Hack Catch Rate"; k2V.textContent = "9 / 9 (100%)";
       k3L.textContent = "Naive Single-Solver Graders"; k3V.textContent = "9 / 9 Fooled";
       k4L.textContent = "Enterprise Diligence Gates"; k4V.textContent = "14 / 14 Pass (1.87 s)";
-      if (cta) { cta.href = "contact.html?preset=rlvr#inquire"; cta.textContent = "Scope 9-World RLVR Pilot ->"; }
+      if (cta) { cta.href = routePath("contact.html?preset=rlvr#inquire"); cta.textContent = "Scope 9-World RLVR Pilot ->"; }
       if (note) note.textContent = "Dual-solver physical-law worlds catch 9/9 reward hackers across GRPO/TRL pipelines (18/18 pytest suite verified).";
       drawChart([
         { label: "Total Compute", val: runs * runCost, col: "#94a3b8" },
@@ -196,7 +207,7 @@
       k2L.textContent = "Metal GPU Screening Rate"; k2V.textContent = "343,000 sweeps/s";
       k3L.textContent = "Berkeley ngspice-47 Parity"; k3V.textContent = "0.0027% max delta";
       k4L.textContent = "Automated Verification"; k4V.textContent = "47 / 47 Pass";
-      if (cta) { cta.href = "contact.html#inquire"; cta.textContent = "Scope Substation EMT Pilot ->"; }
+      if (cta) { cta.href = routePath("contact.html#inquire"); cta.textContent = "Scope Substation EMT Pilot ->"; }
       if (note) note.textContent = "354-node IEEE 118-Bus 3-phase EMT in 164 ms + 120 m FDTD 800VDC busway + IEEE C37.111 COMTRADE export.";
       drawChart([
         { label: "Annual Trip Risk", val: annualRisk, col: "#e64973" },

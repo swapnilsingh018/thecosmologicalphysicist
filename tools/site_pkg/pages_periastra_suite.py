@@ -76,12 +76,12 @@ def _suite_shell(
 ) -> None:
     canonical = f"{SITE}{rel_path}"
     nav_items = [
-        ("traceproof", "TraceProof PCB", "traceproof.html"),
-        ("coolops", "CoolOps AI-DC", "coolops.html"),
-        ("phyx", "PhyX-Verifier", "phyx-verifier.html"),
-        ("gridproof", "GridProof EMT", "gridproof.html"),
+        ("traceproof", "TraceProof", "traceproof.html"),
+        ("coolops", "CoolOps", "coolops.html"),
+        ("phyx", "PhyX", "phyx-verifier.html"),
+        ("gridproof", "GridProof", "gridproof.html"),
         ("why", "Why Periastra", "why-periastra.html"),
-        ("lab", "Periastra Hub", "lab.html"),
+        ("lab", "Lab Hub", "lab.html"),
     ]
     nav_li = "\n".join(
         f'          <li><a href="{href}"{" class=\"active\"" if k == active_key else ""}>{e(lbl)}</a></li>'
@@ -116,10 +116,14 @@ def _suite_shell(
     .site-return-links{{display:flex;align-items:center;gap:16px;flex-wrap:wrap}}
     .site-return-links a{{color:var(--text-secondary)}}
     .site-return-links a:hover{{color:var(--copper)}}
-    .site-header .nav-inner{{max-width:var(--max-width);margin:0 auto;padding:0 28px}}
-    .brand-wordmark{{display:flex;flex-direction:column;line-height:1.15}}
-    .brand-name{{font-size:1.05rem;font-weight:700;color:var(--text-primary);white-space:nowrap}}
-    .brand-tag{{font-family:var(--font-mono);font-size:0.68rem;color:var(--copper);margin-top:2px;white-space:nowrap}}
+    .site-header .nav-inner{{max-width:var(--max-width);margin:0 auto;padding:0 24px;gap:14px}}
+    .site-header .nav-links{{gap:16px}}
+    .site-header .nav-links a{{font-size:0.86rem;white-space:nowrap}}
+    .site-header .nav-actions{{gap:10px;flex-shrink:0}}
+    .site-header .nav-actions .btn{{padding:8px 14px;font-size:0.84rem;white-space:nowrap}}
+    .brand-wordmark{{display:flex;flex-direction:column;line-height:1.15;min-width:0}}
+    .brand-name{{font-size:1.0rem;font-weight:700;color:var(--text-primary);white-space:nowrap}}
+    .brand-tag{{font-family:var(--font-mono);font-size:0.66rem;color:var(--copper);margin-top:2px;white-space:nowrap}}
     .theme-toggle{{background:var(--bg-inset);color:var(--text-secondary);border:1px solid var(--border-subtle);border-radius:6px;padding:7px 12px;font-family:var(--font-mono);font-size:0.74rem;cursor:pointer;white-space:nowrap}}
     .theme-toggle:hover{{border-color:var(--border-strong);color:var(--gold)}}
     .btn.btn-secondary{{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border-strong);color:var(--gold);font-family:var(--font-serif);font-size:0.96rem;font-weight:700;text-decoration:none;transition:all .16s ease}}
@@ -977,7 +981,7 @@ def build_why_periastra() -> None:
         "assets/periastra-suite/periastra-emblem-3d.jpg",
         "periastra-logo.svg",
         body,
-        extra_scripts='  <script defer src="assets/periastra-suite/why-periastra-live.js?v=20261224r1"></script>',
+        extra_scripts='  <script defer src="assets/periastra-suite/why-periastra-live.js?v=20261224r2"></script>',
     )
 
 
