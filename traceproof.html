@@ -165,6 +165,71 @@
       </div>
     </section>
 
+    <section class="section section-divider" id="live-kicad-xray">
+      <div class="container">
+        <span class="eyebrow">Zero-Upload In-Browser KiCad X-Ray · 100% Local RAM</span>
+        <h2 class="section-title">Drop Your Own .kicad_pcb File Right Here.</h2>
+        <p class="section-lead">
+          No account, no installer, and zero cloud upload — your board stays strictly inside browser memory.
+          Drag any KiCad 6/7/8/9/10 layout below (or load a built-in board) to inspect copper segments, GND stitching-via density,
+          and long high-speed return-path nets in milliseconds.
+        </p>
+
+        <div class="tp-hero-grid" style="align-items:stretch;margin-top:18px">
+          <div class="tp-stage" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px">
+            <div id="kxDropZone" style="border:2px dashed var(--border-strong);border-radius:10px;padding:18px;text-align:center;background:var(--bg-inset);transition:border-color .15s ease">
+              <strong style="display:block;font-family:var(--font-mono);font-size:0.86rem;color:var(--gold)">Drag &amp; Drop Any .kicad_pcb File Here</strong>
+              <span style="display:block;font-size:0.82rem;color:var(--text-secondary);margin:6px 0 12px">Runs offline in local JS memory · 0 bytes leave your workstation</span>
+              <label class="btn btn-secondary" style="cursor:pointer;padding:8px 16px;font-size:0.84rem">
+                Choose .kicad_pcb File
+                <input id="kxFileInput" type="file" accept=".kicad_pcb" style="display:none"/>
+              </label>
+            </div>
+
+            <div>
+              <small style="display:block;font-family:var(--font-mono);font-size:0.68rem;text-transform:uppercase;color:var(--text-muted);margin-bottom:6px">Or Load Real-Style Sample Layouts</small>
+              <div class="tp-seg" style="flex-wrap:wrap">
+                <button type="button" class="active" data-kx-sample="orin">8L AI Carrier (Split Fault)</button>
+                <button type="button" data-kx-sample="poe">4L PoE (Missing GND Zone)</button>
+                <button type="button" data-kx-sample="clean">4L Stitched Reference</button>
+              </div>
+            </div>
+
+            <div class="tp-hud-grid" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+              <div class="tp-hud-cell"><small>Copper Segments</small><strong id="kxSegs">—</strong></div>
+              <div class="tp-hud-cell"><small>Vias (GND Share)</small><strong id="kxVias">—</strong></div>
+              <div class="tp-hud-cell"><small>GND Zones</small><strong id="kxZones">—</strong></div>
+              <div class="tp-hud-cell"><small>EMC Risk Score</small><strong id="kxRisk">—</strong></div>
+            </div>
+
+            <div style="background:var(--bg-inset);border-left:3px solid var(--copper);padding:10px 12px;border-radius:0 8px 8px 0;font-family:var(--font-mono);font-size:0.76rem;color:var(--text-primary)">
+              <strong id="kxVerdict">Loading sample layout...</strong>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:10px">
+              <a class="btn btn-primary" href="contact.html?preset=traceproof-sprint#inquire" style="flex:1;justify-content:center">Full C++20 + ngspice-47 Review (€0 If Nothing Found) -></a>
+            </div>
+          </div>
+
+          <div class="tp-stage" style="display:flex;flex-direction:column;justify-content:space-between;gap:10px">
+            <div class="tp-stage-bar" style="margin-bottom:0">
+              <strong id="kxBoardName" style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-secondary)">Initializing local parser...</strong>
+              <span class="pill-pass">0 Bytes Uploaded</span>
+            </div>
+            <div style="border-radius:8px;overflow:hidden;border:1px solid var(--border-subtle)">
+              <canvas id="kxCanvas" aria-label="Zero-upload in-browser 2D KiCad copper, high-speed net, and GND stitching via X-Ray preview" style="width:100%;height:280px;display:block"></canvas>
+            </div>
+            <div style="max-height:165px;overflow-y:auto">
+              <table class="data-tbl" style="font-size:0.78rem">
+                <thead><tr><th>Flagged High-Speed Net</th><th>Total Length</th><th>Action</th></tr></thead>
+                <tbody id="kxNetRows"><tr><td colspan="3">Scanning...</td></tr></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="benchmarks">
       <div class="container">
         <span class="eyebrow">Measured On Real Production Boards</span>
@@ -490,5 +555,6 @@
     })();
   </script>
   <script defer src="assets/periastra-suite/traceproof-hero3d.js?v=20261223r1"></script>
+  <script defer src="assets/periastra-suite/kicad-xray-live.js?v=20261225r1"></script>
 </body>
 </html>
