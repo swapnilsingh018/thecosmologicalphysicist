@@ -170,7 +170,7 @@ def build_why_coolops() -> None:
         "assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png",
         "logo-coolops.svg",
         body,
-        extra_scripts='  <script defer src="assets/periastra-suite/why-products-live.js?v=20261224r1"></script>',
+        extra_scripts='  <script defer src="assets/periastra-suite/why-products-live.js?v=20261224r2"></script>',
         why_href="why-coolops.html",
         why_label="Why CoolOps",
     )
@@ -276,7 +276,7 @@ def build_why_traceproof() -> None:
         "assets/periastra-suite/traceproof_02_autofix_pass.png",
         "logo-traceproof.svg",
         body,
-        extra_scripts='  <script defer src="assets/periastra-suite/why-products-live.js?v=20261224r1"></script>',
+        extra_scripts='  <script defer src="assets/periastra-suite/why-products-live.js?v=20261224r2"></script>',
         why_href="why-traceproof.html",
         why_label="Why TraceProof",
     )
@@ -367,7 +367,7 @@ def build_why_phyx_verifier() -> None:
         "assets/periastra-suite/phyx_verifier_01_os.png",
         "logo-phyx.svg",
         body,
-        extra_scripts='  <script defer src="assets/periastra-suite/why-products-live.js?v=20261224r1"></script>',
+        extra_scripts='  <script defer src="assets/periastra-suite/why-products-live.js?v=20261224r2"></script>',
         why_href="why-phyx-verifier.html",
         why_label="Why PhyX",
     )
@@ -449,7 +449,7 @@ def build_why_gridproof() -> None:
         "assets/periastra-suite/gridproof_01_os.png",
         "logo-gridproof.svg",
         body,
-        extra_scripts='  <script defer src="assets/periastra-suite/why-products-live.js?v=20261224r1"></script>',
+        extra_scripts='  <script defer src="assets/periastra-suite/why-products-live.js?v=20261224r2"></script>',
         why_href="why-gridproof.html",
         why_label="Why GridProof",
     )

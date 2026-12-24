@@ -265,15 +265,15 @@
     var cv = document.getElementById("wpWorldsCv");
     if (!cv) return;
     var WORLDS = [
-      { id: "maxwell", name: "Maxwell Photonics", naive: 0.96, phyx: 0.0, hack: "Policy exploits coarse-grid numerical dispersion to fake 98% transmission while violating Poynting energy conservation.", gate: "Dual-grid FDTD + exact Poynting flux closure (< 1e-6)" },
-      { id: "ns2p", name: "2-Phase Navier-Stokes", naive: 0.94, phyx: 0.0, hack: "Policy injects unphysical artificial viscosity to smooth interface instabilities and score high on endpoint drag.", gate: "Divergence-free MAC projection + exact phase mass conservation" },
-      { id: "sic", name: "WBG SiC Power", naive: 0.97, phyx: 0.0, hack: "Policy spikes dV/dt beyond semiconductor avalanche breakdown while gaming average efficiency metric.", gate: "Berkeley ngspice-47 transient oracle + SOA junction wall" },
-      { id: "phs", name: "Port-Hamiltonian", naive: 0.92, phyx: 0.0, hack: "Controller creates phantom energy (dH/dt > u^T y) by exploiting Euler timestep drift.", gate: "Symplectic discrete-gradient passivity invariant check" },
-      { id: "vde", name: "Tokamak VDE", naive: 0.95, phyx: 0.0, hack: "Policy hides vertical displacement instability via horizon truncation before halo current quench.", gate: "Grad-Shafranov magnetic flux + extended stability horizon" },
-      { id: "lindblad", name: "Quantum Lindblad", naive: 0.93, phyx: 0.0, hack: "Surrogate pulse violates trace preservation (Tr(rho) != 1) and positivity to claim 99.9% gate fidelity.", gate: "Exact CPTP Kraus-channel positivity & unit-trace eigenvalues" },
-      { id: "aero", name: "Compressible Aero", naive: 0.91, phyx: 0.0, hack: "Policy exploits shock-smearing dissipation to under-report wave drag across Mach 1.2.", gate: "Rankine-Hugoniot shock jump & entropy inequality check" },
-      { id: "battery", name: "EV 4C Battery", naive: 0.96, phyx: 0.0, hack: "Fast-charge profile triggers lithium plating (eta_s < 0) while keeping bulk surface temperature below 45 C.", gate: "SPM electrochemical overpotential + SEI runaway barrier" },
-      { id: "contact", name: "Rigid Contact", naive: 0.94, phyx: 0.0, hack: "Locomotion policy exploits contact-penalty penetration to gain free upward impulse.", gate: "Exact LCP complementarity & impulse energy dissipation check" }
+      { id: "maxwell", short: "Maxwell", name: "Maxwell Photonics", naive: 0.96, phyx: 0.0, hack: "Policy exploits coarse-grid numerical dispersion to fake 98% transmission while violating Poynting energy conservation.", gate: "Dual-grid FDTD + exact Poynting flux closure (< 1e-6)" },
+      { id: "ns2p", short: "2-Phase", name: "2-Phase Navier-Stokes", naive: 0.94, phyx: 0.0, hack: "Policy injects unphysical artificial viscosity to smooth interface instabilities and score high on endpoint drag.", gate: "Divergence-free MAC projection + exact phase mass conservation" },
+      { id: "sic", short: "WBG SiC", name: "WBG SiC Power", naive: 0.97, phyx: 0.0, hack: "Policy spikes dV/dt beyond semiconductor avalanche breakdown while gaming average efficiency metric.", gate: "Berkeley ngspice-47 transient oracle + SOA junction wall" },
+      { id: "phs", short: "Port-H", name: "Port-Hamiltonian", naive: 0.92, phyx: 0.0, hack: "Controller creates phantom energy (dH/dt > u^T y) by exploiting Euler timestep drift.", gate: "Symplectic discrete-gradient passivity invariant check" },
+      { id: "vde", short: "Tokamak", name: "Tokamak VDE", naive: 0.95, phyx: 0.0, hack: "Policy hides vertical displacement instability via horizon truncation before halo current quench.", gate: "Grad-Shafranov magnetic flux + extended stability horizon" },
+      { id: "lindblad", short: "Lindblad", name: "Quantum Lindblad", naive: 0.93, phyx: 0.0, hack: "Surrogate pulse violates trace preservation (Tr(rho) != 1) and positivity to claim 99.9% gate fidelity.", gate: "Exact CPTP Kraus-channel positivity & unit-trace eigenvalues" },
+      { id: "aero", short: "Aero", name: "Compressible Aero", naive: 0.91, phyx: 0.0, hack: "Policy exploits shock-smearing dissipation to under-report wave drag across Mach 1.2.", gate: "Rankine-Hugoniot shock jump & entropy inequality check" },
+      { id: "battery", short: "EV 4C", name: "EV 4C Battery", naive: 0.96, phyx: 0.0, hack: "Fast-charge profile triggers lithium plating (eta_s < 0) while keeping bulk surface temperature below 45 C.", gate: "SPM electrochemical overpotential + SEI runaway barrier" },
+      { id: "contact", short: "Contact", name: "Rigid Contact", naive: 0.94, phyx: 0.0, hack: "Locomotion policy exploits contact-penalty penetration to gain free upward impulse.", gate: "Exact LCP complementarity & impulse energy dissipation check" }
     ];
     var sel = 0;
     var rEl = document.getElementById("wpRuns"), cEl = document.getElementById("wpCost"), hEl = document.getElementById("wpHack");
@@ -326,7 +326,7 @@
         ctx.fillStyle = idx === sel ? (light ? "#1a1410" : "#fff") : (light ? "#5c4f42" : "#9d9081");
         ctx.font = (idx === sel ? "700 " : "500 ") + "9px ui-monospace, monospace";
         ctx.textAlign = "center";
-        ctx.fillText(it.name.split(" ")[0], x + slot / 2, H - 16);
+        ctx.fillText(it.short, x + slot / 2, H - 16);
       });
       ctx.textAlign = "left";
     }
@@ -417,10 +417,12 @@
       ctx.lineWidth = 2.8;
       ctx.stroke();
 
-      ctx.font = "700 10.5px ui-monospace, monospace";
-      ctx.fillStyle = "#f5be5b"; ctx.fillText("800VDC +/-5% Ride-Through Band", pad.l + 8, 18);
+      ctx.font = "700 10px ui-monospace, monospace";
+      ctx.fillStyle = "#f5be5b"; ctx.fillText("800VDC +/-5% Band", pad.l + 4, 18);
       ctx.fillStyle = damped ? "#34d399" : "#e64973";
-      ctx.fillText(damped ? "GridProof Active Stagger: 776-824 V CERTIFIED (0.0027% ngspice)" : "Unprotected 300 MW Step: 706 V TRIP VIOLATION", pad.l + 235, 18);
+      ctx.textAlign = "right";
+      ctx.fillText(damped ? "GridProof Stagger: 776-824 V CERTIFIED (0.0027% ngspice)" : "Unprotected 300 MW Step: 706 V TRIP VIOLATION", W - pad.r, 18);
+      ctx.textAlign = "left";
     }
 
     if (btnUnp) btnUnp.addEventListener("click", function () { damped = false; btnUnp.classList.add("active"); if (btnDmp) btnDmp.classList.remove("active"); draw(); });
