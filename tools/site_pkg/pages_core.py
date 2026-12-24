@@ -1333,8 +1333,8 @@ def build_lab():
             <div class="px-hero-cta">
               <div class="actions" style="margin:0">
                 <a class="btn btn-primary" href="traceproof.html">Explore TraceProof</a>
+                <a class="btn" href="why-periastra.html">Why Periastra?</a>
                 <a class="btn" href="studio.html">Studio IDE</a>
-                <a class="btn" href="workbench.html">{workbench_tool_count()} Live Tools</a>
               </div>
               <a class="px-quiet-link" href="diligence.html">Technical Due Diligence →</a>
             </div>
@@ -1902,8 +1902,8 @@ def build_lab():
             img: assetPath("assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png"),
             tag: "Commercial v2.0 · 9-Domain AI Data-Center Liquid-Cooling OS",
             title: "Periastra CoolOps v2.0",
-            copy: "Deterministic 9-domain liquid-cooling digital twin and fail-closed control-barrier supervisory OS for 120–180 kW AI racks. Verified across 35,040 European ERA5 weather hours (0 thermal breaches, 40–45 percent cooling energy reduction) with 0.338 ms Modbus-TCP readback rollback.",
-            stats: [["EU ERA5 Proof", "0 / 35,040 Breaches"], ["Cooling Cut", "40–45% Energy"], ["OT Interlock", "0.338 ms Rollback"]],
+            copy: "Deterministic 9-domain liquid-cooling digital twin and fail-closed control-barrier supervisory OS for 120–180 kW AI racks. Verified across 113/113 tests, 6/6 live Modbus-TCP + Ashrae 135 BACnet/IP + Redfish HIL FAT gates (0.10 ms spoof rollback, 0.24 ms watchdog handback), 35,040 EU ERA5 hours, and €378k–€544k/yr 4-stream value per 10 MW.",
+            stats: [["HIL FAT & Tests", "113/113 · 6/6 FAT"], ["Peak-Wk Water", "-32% to -41% Cut"], ["Full 4-Stream TCO", "€378k–€544k /yr"]],
             href: routePath("coolops.html"),
             cta: "Open CoolOps OS →",
             secHref: routePath("coolops/deployment.html#pilot-request"),

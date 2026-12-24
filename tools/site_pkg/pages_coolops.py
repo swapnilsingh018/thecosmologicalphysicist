@@ -108,6 +108,7 @@ def _page_shell(
         ("platform", "Platform & UI", f"{root_pre}coolops/platform.html"),
         ("validation", "Validation", f"{root_pre}coolops/validation.html"),
         ("deployment", "Shadow Pilot", f"{root_pre}coolops/deployment.html"),
+        ("why", "Why Periastra", f"{root_pre}why-periastra.html"),
     ]
     nav_li = "\n".join(
         f'          <li><a href="{href}"{" class=\"active\"" if k == active_key else ""}>{e(lbl)}</a></li>'
@@ -238,6 +239,7 @@ def _page_shell(
             <li><a href="{root_pre}coolops/platform.html">Workstation &amp; Protocols</a></li>
             <li><a href="{root_pre}coolops/validation.html">35,040-Hour Proof Pack</a></li>
             <li><a href="{root_pre}coolops/deployment.html">Shadow Pilot &amp; Licensing</a></li>
+            <li><a href="{root_pre}why-periastra.html">Why Periastra? (ROI &amp; FAT Proof)</a></li>
           </ul>
         </div>
 

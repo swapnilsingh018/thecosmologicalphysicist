@@ -80,6 +80,7 @@ def _suite_shell(
         ("coolops", "CoolOps AI-DC", "coolops.html"),
         ("phyx", "PhyX-Verifier", "phyx-verifier.html"),
         ("gridproof", "GridProof EMT", "gridproof.html"),
+        ("why", "Why Periastra", "why-periastra.html"),
         ("lab", "Periastra Hub", "lab.html"),
     ]
     nav_li = "\n".join(
@@ -332,6 +333,22 @@ def build_traceproof() -> None:
               </tr>
             </thead>
             <tbody>
+              <tr>
+                <td><strong>antmicro/jetson-orin-baseboard.kicad_pcb</strong> (34 MB 8L AI Carrier)</td>
+                <td>8L · 12,461 tracks · 1,345 vias · 800 nets</td>
+                <td>677 ms</td>
+                <td>Kirchhoff 1.45e-8</td>
+                <td>Z_diff 96.4 Ohm · ngspice-47</td>
+                <td><span class="pill-pass">Verified 677 ms · Client PDF</span></td>
+              </tr>
+              <tr>
+                <td><strong>Olimex ESP32-PoE Rev M2</strong> (2.7 MB 4L PoE)</td>
+                <td>4L · 2,528 tracks · 233 vias · 731 zones</td>
+                <td>2,231 ms</td>
+                <td>RMII / PoE flagged</td>
+                <td>+3.3VLAN 45.8 MHz peak</td>
+                <td><span class="pill-pass">Verified 2.23 s · Client PDF</span></td>
+              </tr>
               <tr>
                 <td><strong>hackrf_one.kicad_pcb</strong> (4.4 MB RF SDR)</td>
                 <td>4L · 3,817 tracks · 498 vias · 36 MLCCs</td>
@@ -706,7 +723,246 @@ def build_gridproof() -> None:
     )
 
 
+def build_why_periastra() -> None:
+    body = """
+    <section class="hero-section">
+      <div class="container">
+        <span class="badge-pill">Commercial Decision Workbench · 190 / 190 Automated Verification Gates Passed</span>
+        <h1>Why engineering teams choose Periastra over legacy solvers.</h1>
+        <p class="hero-subtitle">Legacy FEM and CFD suites cost €40k–€90k per seat and take hours per run. Black-box neural surrogates run fast but fail silently out of distribution. Periastra delivers sub-second native C++20 and GPU multiphysics with constant-free (C = 1.000) conservation proofs, zero cloud IP egress, and verifiable commissioning certificates.</p>
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" href="#why-roi-workbench">Simulate Your ROI</a>
+          <a class="btn btn-secondary" href="#proof-ledger">Inspect 190 Verified Tests</a>
+          <a class="btn btn-secondary" href="contact.html?preset=traceproof-sprint#inquire">Start Risk-Free Benchmark</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider" id="why-roi-workbench">
+      <div class="container">
+        <span class="eyebrow">Interactive Cost-of-Failure &amp; TCO Workbench</span>
+        <h2>Model verified economics across all four platforms.</h2>
+        <p>Select a platform below and adjust scale, failure rate, or European hub to inspect physics-grounded savings before committing budget.</p>
+
+        <div class="tp-seg" role="tablist" aria-label="Select Periastra platform for ROI simulation" style="margin:18px 0">
+          <button type="button" class="active" data-why-sys="coolops" aria-selected="true">01 · CoolOps AI-DC</button>
+          <button type="button" data-why-sys="traceproof" aria-selected="false">02 · TraceProof PCB</button>
+          <button type="button" data-why-sys="phyx" aria-selected="false">03 · PhyX-Verifier</button>
+          <button type="button" data-why-sys="gridproof" aria-selected="false">04 · GridProof EMT</button>
+        </div>
+
+        <div class="tp-hero-grid" style="align-items:stretch">
+          <div class="tp-stage" style="display:flex;flex-direction:column;justify-content:space-between;gap:14px">
+            <div data-why-ctrl="coolops">
+              <div class="tp-stage-bar">
+                <strong style="font-family:var(--font-mono);font-size:0.82rem;color:var(--copper)">2025 ERA5 8,760-Hr Cooling, Peak-Week Water &amp; EU EED Heat</strong>
+                <button type="button" id="wCoModeBtn" class="theme-toggle">Mode: Pure PUE + Water</button>
+              </div>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:10px 0 6px;color:var(--text-secondary)">Facility IT Load: <strong id="wCoMwOut" style="color:var(--copper)">10 MW IT</strong>
+                <input id="wCoMw" type="range" min="1" max="100" step="1" value="10" style="width:100%;margin-top:6px;accent-color:var(--copper)"/>
+              </label>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:12px 0 6px;color:var(--text-secondary)">European Climate Hub (Real 2025 ERA5 Weather)
+                <select id="wCoHub" style="width:100%;margin-top:6px;padding:8px 10px;border-radius:6px;background:var(--bg-inset);color:var(--text-primary);border:1px solid var(--border-subtle);font-family:var(--font-mono)">
+                  <option value="bologna">Bologna (Cineca), Italy — Peak 36.9 °C</option>
+                  <option value="milan">Milan, Italy — Peak 35.9 °C</option>
+                  <option value="florence">Florence, Italy — Peak 38.7 °C</option>
+                  <option value="frankfurt">Frankfurt, Germany — Peak 38.3 °C</option>
+                </select>
+              </label>
+            </div>
+
+            <div data-why-ctrl="traceproof" hidden>
+              <strong style="font-family:var(--font-mono);font-size:0.82rem;color:var(--copper);display:block;margin-bottom:10px">PCB EMC Respin &amp; Legacy License Economics</strong>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:10px 0;color:var(--text-secondary)">Boards taped out / year: <strong id="wTpBoardsOut" style="color:var(--copper)">8 boards/yr</strong>
+                <input id="wTpBoards" type="range" min="2" max="40" step="1" value="8" style="width:100%;margin-top:6px;accent-color:var(--copper)"/>
+              </label>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:10px 0;color:var(--text-secondary)">Cost per EMC chamber respin: <strong id="wTpCostOut" style="color:var(--copper)">€14k / respin</strong>
+                <input id="wTpCost" type="range" min="5" max="45" step="1" value="14" style="width:100%;margin-top:6px;accent-color:var(--copper)"/>
+              </label>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:10px 0;color:var(--text-secondary)">First-spin EMC failure rate: <strong id="wTpFailOut" style="color:var(--copper)">45% spin-1 fail</strong>
+                <input id="wTpFail" type="range" min="15" max="75" step="5" value="45" style="width:100%;margin-top:6px;accent-color:var(--copper)"/>
+              </label>
+            </div>
+
+            <div data-why-ctrl="phyx" hidden>
+              <strong style="font-family:var(--font-mono);font-size:0.82rem;color:var(--copper);display:block;margin-bottom:10px">RLVR Post-Training Anti-Reward-Hacking ROI</strong>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:10px 0;color:var(--text-secondary)">GRPO / RLVR runs / year: <strong id="wPxRunsOut" style="color:var(--copper)">12 runs/yr</strong>
+                <input id="wPxRuns" type="range" min="2" max="60" step="1" value="12" style="width:100%;margin-top:6px;accent-color:var(--copper)"/>
+              </label>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:10px 0;color:var(--text-secondary)">GPU compute cost per run: <strong id="wPxCostOut" style="color:var(--copper)">$45k / run</strong>
+                <input id="wPxCost" type="range" min="10" max="250" step="5" value="45" style="width:100%;margin-top:6px;accent-color:var(--copper)"/>
+              </label>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:10px 0;color:var(--text-secondary)">Runs corrupted by reward hacking: <strong id="wPxHackOut" style="color:var(--copper)">35% hacked</strong>
+                <input id="wPxHack" type="range" min="10" max="70" step="5" value="35" style="width:100%;margin-top:6px;accent-color:var(--copper)"/>
+              </label>
+            </div>
+
+            <div data-why-ctrl="gridproof" hidden>
+              <strong style="font-family:var(--font-mono);font-size:0.82rem;color:var(--copper);display:block;margin-bottom:10px">345 kV Substation &amp; 800VDC Busway Outage Mitigation</strong>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:10px 0;color:var(--text-secondary)">AI Campus Power Scale: <strong id="wGpMwOut" style="color:var(--copper)">150 MW campus</strong>
+                <input id="wGpMw" type="range" min="20" max="500" step="10" value="150" style="width:100%;margin-top:6px;accent-color:var(--copper)"/>
+              </label>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:10px 0;color:var(--text-secondary)">Unplanned trip cost / hour: <strong id="wGpOutOut" style="color:var(--copper)">$180k / trip hr</strong>
+                <input id="wGpOut" type="range" min="40" max="600" step="20" value="180" style="width:100%;margin-top:6px;accent-color:var(--copper)"/>
+              </label>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+              <div class="tp-hud-cell"><small id="whyK1Lbl">Total Annual Value</small><strong id="whyK1Val" style="color:var(--jade)">€543,942</strong></div>
+              <div class="tp-hud-cell"><small id="whyK2Lbl">5-Year Value</small><strong id="whyK2Val">€2,719,711</strong></div>
+              <div class="tp-hud-cell"><small id="whyK3Lbl">Hottest-Week Water Cut</small><strong id="whyK3Val">-845k L (36.9%)</strong></div>
+              <div class="tp-hud-cell"><small id="whyK4Lbl">Return Lift / COP</small><strong id="whyK4Val">+1.4 °C (+3.2%)</strong></div>
+            </div>
+            <div style="margin-top:4px">
+              <a id="whyCtaBtn" class="btn btn-primary" href="coolops/deployment.html#pilot-request" style="width:100%;justify-content:center">Scope 14-Day Read-Only Shadow Pilot -></a>
+            </div>
+          </div>
+
+          <div class="tp-stage" style="display:flex;flex-direction:column;justify-content:space-between">
+            <div class="tp-stage-bar">
+              <strong style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-primary)">Live Financial &amp; Risk Breakdown</strong>
+              <span class="pill-pass">Deterministic Physics Model</span>
+            </div>
+            <div style="border-radius:8px;overflow:hidden;border:1px solid var(--border-subtle)">
+              <canvas id="whyRoiCanvas" aria-label="Interactive Periastra ROI and cost-of-failure breakdown bar chart" style="width:100%;height:250px;display:block"></canvas>
+            </div>
+            <p id="whyChartNote" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary);margin:10px 0 0;line-height:1.55">Loading verified benchmark telemetry...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider">
+      <div class="container">
+        <span class="eyebrow">Head-to-Head Architecture Comparison</span>
+        <h2>Periastra Gen-3 vs. legacy suites and black-box AI.</h2>
+        <div class="tp-seg" style="margin:14px 0 18px">
+          <button type="button" class="active" data-why-filter="all">All Criteria</button>
+          <button type="button" data-why-filter="speed">Speed &amp; Scale</button>
+          <button type="button" data-why-filter="safety">Safety &amp; Proof</button>
+          <button type="button" data-why-filter="privacy">IP &amp; OT Control</button>
+          <button type="button" data-why-filter="cost">Commercial TCO</button>
+        </div>
+        <div style="overflow-x:auto">
+          <table class="data-tbl">
+            <thead>
+              <tr><th>Buyer Criterion</th><th>Legacy FEM / CFD Suites</th><th>Gen-2 Black-Box Neural AI</th><th>Periastra Labs Gen-3 OS</th></tr>
+            </thead>
+            <tbody>
+              <tr data-why-cat="speed"><td><strong>Real-Board Solve Speed</strong></td><td>20 min to 6 hours per sweep</td><td>&lt; 10 ms (uncertified guess)</td><td><span class="pill-pass">677 ms on 34 MB 8L PCB (43.3x Gen-3)</span></td></tr>
+              <tr data-why-cat="safety"><td><strong>Out-of-Distribution Error Proof</strong></td><td>Mesh-dependent (no fast bound)</td><td><span class="pill-warn">Silent 28%–44% error spikes</span></td><td><span class="pill-pass">Constant-free C = 1.000 Prager-Synge</span></td></tr>
+              <tr data-why-cat="safety"><td><strong>External Solver Cross-Check</strong></td><td>Single-vendor black box</td><td>None at runtime</td><td><span class="pill-pass">Berkeley ngspice-47 (0.0027% EMT parity)</span></td></tr>
+              <tr data-why-cat="privacy"><td><strong>IP Privacy &amp; Cloud Egress</strong></td><td>Floating license servers / cloud</td><td>Cloud GPU upload required</td><td><span class="pill-pass">100% local workstation · Zero cloud upload</span></td></tr>
+              <tr data-why-cat="privacy"><td><strong>Industrial OT Fail-Safe</strong></td><td>Offline design only</td><td>No hard control barrier</td><td><span class="pill-pass">Modbus-TCP + Ashrae 135 BACnet NULL (0.24 ms)</span></td></tr>
+              <tr data-why-cat="cost"><td><strong>Entry Cost &amp; Time to Proof</strong></td><td>€40k–€90k/yr + 6-week setup</td><td>Custom ML team ($500k+/yr)</td><td><span class="pill-pass">Free 24-hr Rev-A test · €1,000 fixed review</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider" id="proof-ledger">
+      <div class="container">
+        <span class="eyebrow">Cryptographically Signed Verification Ledger</span>
+        <h2>190 / 190 automated verification gates verified live.</h2>
+        <p>Every platform ships with deterministic regression suites, SHA-256 signed verification manifests, and printable HTML/PDF engineering sign-off reports. Simulation and hardware-in-the-loop (HIL) validation is complete; physical facility pilots are next.</p>
+        <div style="overflow-x:auto;margin-top:16px">
+          <table class="data-tbl">
+            <thead>
+              <tr><th>Platform</th><th>Automated Tests</th><th>Live Commissioning / Real-Hardware Proof</th><th>Commercial Entry Path</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Periastra CoolOps</strong></td>
+                <td><span class="pill-pass">113 / 113 Pass</span></td>
+                <td>6/6 live Modbus-TCP + Ashrae 135 BACnet/IP + Redfish HIL FAT (0.10 ms spoof rollback, 0.24 ms watchdog handback); 0/35,040 EU ERA5 breaches; €378k–€544k/yr 4-stream value per 10 MW</td>
+                <td><a href="coolops.html">Inspect CoolOps -></a></td>
+              </tr>
+              <tr>
+                <td><strong>Periastra TraceProof v2.1</strong></td>
+                <td><span class="pill-pass">12 / 12 Pass</span></td>
+                <td>Real 34 MB 8L Antmicro Jetson Orin Baseboard in 677 ms (Kirchhoff 1.45e-8); Olimex ESP32-PoE in 2.23 s; +50.0 dB EMI Auto-Fix; ngspice-47 PDN; Gen-3 C = 1.000; signed client PDF report</td>
+                <td><a href="traceproof.html">Inspect TraceProof -></a></td>
+              </tr>
+              <tr>
+                <td><strong>Periastra PhyX-Verifier v2.0</strong></td>
+                <td><span class="pill-pass">18 / 18 Pass</span></td>
+                <td>9/9 (100%) adversarial physics reward hackers caught vs. 9/9 naive single-solver verifiers fooled; 14/14 enterprise diligence gates in 1,866 ms on Apple M5</td>
+                <td><a href="phyx-verifier.html">Inspect PhyX-Verifier -></a></td>
+              </tr>
+              <tr>
+                <td><strong>Periastra GridProof v7.0</strong></td>
+                <td><span class="pill-pass">47 / 47 Pass</span></td>
+                <td>354-node IEEE 118-Bus 3-phase EMT in 164 ms; 343,000 sweeps/sec on Apple Metal GPU; 0.0027% Berkeley ngspice-47 parity; IEEE C37.111 Comtrade export</td>
+                <td><a href="gridproof.html">Inspect GridProof -></a></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider">
+      <div class="container">
+        <span class="eyebrow">Zero-Risk Procurement Path</span>
+        <h2>Prove it on your own files before buying.</h2>
+        <div class="tier-grid" style="grid-template-columns:repeat(3,minmax(0,1fr))">
+          <div class="tier-card">
+            <div>
+              <h3>01 · Free 24-Hr Proof</h3>
+              <div class="tier-price">€0</div>
+              <ul class="tier-list">
+                <li>Send an old or anonymized Rev-A KiCad/IPC-2581 board or 24-hr cooling CSV</li>
+                <li>100% local offline run under NDA</li>
+                <li>Receive a 1-page physics diagnostic in 24 hours</li>
+              </ul>
+            </div>
+            <a class="btn btn-secondary" href="contact.html#inquire">Request Free 24-Hr Test</a>
+          </div>
+          <div class="tier-card featured">
+            <div>
+              <h3>02 · Fixed-Fee Rescue</h3>
+              <div class="tier-price">€1,000–€1,800</div>
+              <ul class="tier-list">
+                <li>72-hour to 5-day pre-compliance PCB EMI/PDN sign-off or 14-day read-only CoolOps shadow pilot</li>
+                <li>Includes signed PDF report, ngspice cross-check, and exact fix patch</li>
+                <li>Zero fee if no actionable physics findings</li>
+              </ul>
+            </div>
+            <a class="btn btn-primary" href="contact.html?preset=traceproof-sprint#inquire">Book Fixed-Fee Sprint</a>
+          </div>
+          <div class="tier-card">
+            <div>
+              <h3>03 · Enterprise OS License</h3>
+              <div class="tier-price">Custom / Site</div>
+              <ul class="tier-list">
+                <li>Local workstation or on-prem OT jumpbox deployment (Modbus-TCP / BACnet/IP / Redfish)</li>
+                <li>Full SHA-256 verification ledger and CI/CD integration</li>
+                <li>Direct engineering support from Florence</li>
+              </ul>
+            </div>
+            <a class="btn btn-secondary" href="contact.html#inquire">Scope Site Deployment</a>
+          </div>
+        </div>
+      </div>
+    </section>
+    """
+    _suite_shell(
+        "why-periastra.html",
+        "Why Periastra? — Certified Multi-Physics ROI, Live Proof & Comparison | Periastra Labs",
+        "Interactive ROI calculator, legacy vs. Gen-3 comparison matrix, and 190/190 verified commissioning proof ledger across CoolOps, TraceProof, PhyX-Verifier, and GridProof.",
+        "Why Periastra?",
+        "190 / 190 Verified Commissioning Proof",
+        "why",
+        "assets/periastra-suite/periastra-emblem-3d.jpg",
+        "periastra-logo.svg",
+        body,
+        extra_scripts='  <script defer src="assets/periastra-suite/why-periastra-live.js?v=20261224r1"></script>',
+    )
+
+
 def build_periastra_suite() -> None:
     build_traceproof()
     build_phyx_verifier()
     build_gridproof()
+    build_why_periastra()
