@@ -87,27 +87,30 @@
   </div>
 
   <header class="site-header">
-    <div class="nav-inner">
-      <a href="lab.html" class="brand-lockup">
-        <img src="assets/periastra-suite/logo-traceproof.svg" alt="Periastra TraceProof logo" style="width:40px;height:40px;border-radius:10px;display:block;flex-shrink:0"/>
-        <div class="brand-wordmark">
-          <span class="brand-name">Periastra TraceProof</span>
-          <span class="brand-tag">Periastra Labs · v2.1 · Gen-3 Certified PCB OS</span>
-        </div>
-      </a>
-      <nav aria-label="Periastra OS Suite navigation">
-        <ul class="nav-links">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="lab.html" class="brand-lockup">
+          <img src="assets/periastra-suite/logo-traceproof.svg" alt="Periastra TraceProof logo" style="width:40px;height:40px;border-radius:10px;display:block;flex-shrink:0"/>
+          <div class="brand-wordmark">
+            <span class="brand-name">Periastra TraceProof</span>
+            <span class="brand-tag">Periastra Labs · v2.1 · Gen-3 Certified PCB OS</span>
+          </div>
+        </a>
+        <nav aria-label="Periastra OS Suite navigation">
+          <ul class="nav-links" id="suiteNavLinks">
           <li><a href="traceproof.html" class="active">TraceProof PCB</a></li>
           <li><a href="coolops.html">CoolOps AI-DC</a></li>
           <li><a href="phyx-verifier.html">PhyX-Verifier</a></li>
           <li><a href="gridproof.html">GridProof EMT</a></li>
           <li><a href="why-periastra.html">Why Periastra</a></li>
           <li><a href="lab.html">Periastra Hub</a></li>
-        </ul>
-      </nav>
-      <div class="nav-actions">
-        <button id="themeToggleBtn" class="theme-toggle" type="button">Light Mode</button>
-        <a class="btn btn-primary" href="contact.html#inquire">Request Access</a>
+          </ul>
+        </nav>
+        <div class="nav-actions">
+          <button id="themeToggleBtn" class="theme-toggle" type="button">Light Mode</button>
+          <a class="btn btn-primary" href="contact.html#inquire">Request Access</a>
+          <button id="suiteMobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Toggle menu">Menu</button>
+        </div>
       </div>
     </div>
   </header>
@@ -433,13 +436,30 @@
   <script>
     (function () {
       var root = document.documentElement;
+      try {
+        var savedTheme = localStorage.getItem("theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          root.setAttribute("data-theme", savedTheme);
+        }
+      } catch (_) {}
       var btn = document.getElementById("themeToggleBtn");
+      function syncThemeBtn() {
+        if (!btn) return;
+        btn.textContent = root.getAttribute("data-theme") === "light" ? "Dark Mode" : "Light Mode";
+      }
+      syncThemeBtn();
       if (btn) {
         btn.addEventListener("click", function () {
-          var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
           root.setAttribute("data-theme", next);
-          btn.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+          try { localStorage.setItem("theme", next); } catch (_) {}
+          syncThemeBtn();
         });
+      }
+      var mobBtn = document.getElementById("suiteMobileMenuBtn");
+      var mobNav = document.getElementById("suiteNavLinks");
+      if (mobBtn && mobNav) {
+        mobBtn.addEventListener("click", function () { mobNav.classList.toggle("open"); });
       }
       var modal = document.getElementById("lightboxModal");
       var imgEl = document.getElementById("lightboxImg");

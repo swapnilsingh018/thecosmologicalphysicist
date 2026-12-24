@@ -325,7 +325,8 @@
       if (deltaEl) deltaEl.textContent = d.delta;
       if (artifactEl) artifactEl.textContent = d.artifact;
       if (ctaEl) {
-        ctaEl.setAttribute('href', `contact.html?area=${encodeURIComponent(d.area)}&timeline=Within%202%20weeks&summary=${encodeURIComponent(d.summary)}#inquire`);
+        const cBase = window.location.protocol === 'file:' ? 'contact.html' : '/contact';
+        ctaEl.setAttribute('href', `${cBase}?area=${encodeURIComponent(d.area)}&timeline=Within%202%20weeks&summary=${encodeURIComponent(d.summary)}#inquire`);
       }
     }
 
@@ -521,7 +522,8 @@
 
       if (briefBtn) {
         const msg = `Exploring simulation & physics-surrogate workflow acceleration.\nCurrent team profile: €${(d.lic / 1000).toFixed(0)}k annual CAE licensing, ${d.itersQ} iterations/quarter (${d.hrs}h/run), ~€${(d.riskQ / 1000).toFixed(0)}k quarterly thermal/respin exposure.\nEstimated Year-1 operational margin uplift: €${Math.round(d.netSavings).toLocaleString('en-GB')} (${Math.round(d.hrsSaved)} hrs/yr reclaimed).`;
-        briefBtn.setAttribute('href', `contact.html?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=${encodeURIComponent(msg)}#inquire`);
+        const cBase = window.location.protocol === 'file:' ? 'contact.html' : '/contact';
+        briefBtn.setAttribute('href', `${cBase}?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=${encodeURIComponent(msg)}#inquire`);
       }
     }
 
@@ -691,7 +693,8 @@
       const cpBrief = root.querySelector('[data-cp-brief-link]');
       if (cpBrief) {
         const msg = `Cold-plate CHT / Liquid Cooling Twin target profile:\nAccelerator TDP: ${c.tdp} W | Flow: ${c.flow.toFixed(1)} L/min | Skew: ${c.skew.toFixed(2)}x | Fouling: ${(c.foul * 100).toFixed(0)}%\nPredicted Peak Tⱼ: ${c.tPeak.toFixed(1)} C | dP: ${c.dpKpa.toFixed(1)} kPa across ${c.racks} racks ($${c.annualDollar.toLocaleString('en-GB')}/yr yield/pump margin impact).`;
-        cpBrief.setAttribute('href', `contact.html?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=${encodeURIComponent(msg)}#inquire`);
+        const cBase = window.location.protocol === 'file:' ? 'contact.html' : '/contact';
+        cpBrief.setAttribute('href', `${cBase}?area=Simulation%20study%20(CFD%2C%20thermal%2C%20structural)&timeline=Within%202%20weeks&summary=${encodeURIComponent(msg)}#inquire`);
       }
     }
 
@@ -840,7 +843,8 @@
       const sciBrief = root.querySelector('[data-sciml-brief-link]');
       if (sciBrief) {
         const msg = `Physics-Constrained Surrogate / OpenFOAM Migration profile:\nOperating stretch: ${ext.toFixed(2)}x ID | Commercial CAE seats targeted: ${seats} (€${save.toLocaleString('en-GB')}/yr overhead)\nRequirement: POD conservation < 0.06% (${podLeak.toFixed(3)}%) with calibrated OOD Trust Gate escalation.`;
-        sciBrief.setAttribute('href', `contact.html?area=Scientific%20machine%20learning&timeline=1%E2%80%933%20months&summary=${encodeURIComponent(msg)}#inquire`);
+        const cBase = window.location.protocol === 'file:' ? 'contact.html' : '/contact';
+        sciBrief.setAttribute('href', `${cBase}?area=Scientific%20machine%20learning&timeline=1%E2%80%933%20months&summary=${encodeURIComponent(msg)}#inquire`);
       }
     }
 

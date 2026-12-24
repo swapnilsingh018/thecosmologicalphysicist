@@ -148,7 +148,7 @@ def _page_shell(
   <meta name="twitter:title" content="{e(title)}">
   <meta name="twitter:description" content="{e(description)}">
   <meta name="twitter:image" content="{OG_IMG}">
-  <link rel="stylesheet" href="{asset_base}styles.css?v=20261222r2">
+  <link rel="stylesheet" href="{asset_base}styles.css?v=20261224r1">
   <style>
     .vault-btn{{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:6px;background:linear-gradient(135deg,rgba(230,73,115,0.16),rgba(255,122,69,0.12));border:1px solid rgba(230,73,115,0.45);color:var(--text-primary);font-family:var(--font-serif);font-size:0.96rem;font-weight:700;white-space:nowrap;transition:all .18s ease}}
     .vault-btn:hover{{border-color:var(--crimson);color:var(--gold);transform:translateY(-1px)}}
@@ -272,7 +272,7 @@ def _page_shell(
     </div>
   </footer>
 {lightbox_html}
-  <script src="{asset_base}site.js?v=20261222r2"></script>
+  <script src="{asset_base}site.js?v=20261224r1"></script>
 </body>
 </html>
 """

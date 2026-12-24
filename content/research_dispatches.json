@@ -1,6 +1,30 @@
 {
-  "updated_utc": "2026-12-22T06:22:30Z",
+  "updated_utc": "2026-12-24T06:20:42Z",
   "dispatches": [
+    {
+      "slug": "2026-12-24-numerical-discretization-effects-on",
+      "date": "2026-12-24",
+      "track_id": "fusion_cryo_guard",
+      "track_label": "Fusion MHD and Conservation Surrogates",
+      "title": "Numerical discretization effects on ideal magnetohydrodynamic turbulence dissipation",
+      "dek": "High-order reconstruction codes extend resolved energy spectra to smaller spatial scales by reducing numerical dissipation relative to second-order finite-volume schemes.",
+      "arxiv_id": "2612.31861",
+      "arxiv_url": "https://arxiv.org/abs/2612.31861",
+      "paper_title": "The Effect of Numerical Discretization on Dissipation Scales in Ideal Magnetohydrodynamic Turbulence Simulations",
+      "paper_authors": "Carolyn Wendeln, Andrew Christlieb, Brian W. O'Shea et al.",
+      "paper_published": "2026-12-19",
+      "problem": "Numerical dissipation in lower-order schemes limits the resolution of turbulent energy cascades in ideal magnetohydrodynamic simulations. Wendeln et al. introduce the Spartha high-order weighted essentially non-oscillatory code to study these dissipation scales. They compare Spartha against the second-order finite-volume code AthenaPK using energy spectra and scale-wise energy budgets.",
+      "analysis": "Lower-order schemes introduce artificial truncation errors that mimic physical dissipation, dampening high-wavenumber fluctuations and polluting scale-wise energy transfer functions. High-order reconstruction preserves invariant properties across the inertial range without relying on excessive grid refinement. This reduction in numerical viscosity maintains strict adherence to conservation laws near steep gradients in turbulent astrophysical and fusion plasmas.",
+      "verification_engine": "periastra-guard",
+      "verification_metric": "First-Law residual 0.00e+00; 12x12 MAC max divergence 5.55e-17",
+      "verification_summary": "Executed local engine periastra-guard on 2026-12-24: First-Law residual 0.00e+00; 12x12 MAC max divergence 5.55e-17. Verification digest SHA-256 prefix: 1b4aa5fdd1e9c68a.",
+      "receipt_sha256": "1b4aa5fdd1e9c68a",
+      "assumptions_and_limits": "The analysis focuses strictly on forced, nearly isothermal magnetohydrodynamic turbulence in subsonic and nearly incompressible regimes. The findings apply to explicit Eulerian discretizations and do not evaluate fully kinetic plasma models or implicit time-stepping schemes.",
+      "product_href": "lawbench.html",
+      "product_label": "Periastra Guard and LawBench",
+      "workbench_href": "workbench/hts-quench.html",
+      "workbench_label": "HTS quench propagation solver"
+    },
     {
       "slug": "2026-12-22-physics-informed-neural-operator-for-3",
       "date": "2026-12-22",

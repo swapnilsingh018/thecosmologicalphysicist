@@ -85,6 +85,9 @@ describe('Zod Content Schemas, Canonical 44-Solver Registry & 101-Page Lossless 
     expect(headers).toContain('/assets/private/*');
 
     expect(fs.existsSync(path.join(webRoot, 'public', 'CITATION.cff'))).toBe(true);
+    const llmsTxt = fs.readFileSync(path.join(webRoot, 'public', 'llms.txt'), 'utf-8');
+    expect(llmsTxt).toContain('Periastra Labs');
+    expect(llmsTxt).not.toContain('.html');
 
     const astroCfg = fs.readFileSync(path.join(webRoot, 'astro.config.mjs'), 'utf-8');
     expect(astroCfg).toContain("'/sitemap.xml': '/sitemap-index.xml'");
