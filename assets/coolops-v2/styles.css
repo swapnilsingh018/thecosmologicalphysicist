@@ -47,7 +47,7 @@
   --bg-card: #fffcf7;
   --bg-card-hover: #fff8ee;
   --bg-inset: #efe4d3;
-  --bg-nav: rgba(250, 245, 237, 0.95);
+  --bg-nav: rgba(250, 245, 237, 0.98);
 
   --text-primary: #1a1410;
   --text-secondary: #4e4238;
@@ -144,6 +144,8 @@ img {
   top: 0;
   z-index: 900;
   background: var(--bg-nav);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-subtle);
 }
 

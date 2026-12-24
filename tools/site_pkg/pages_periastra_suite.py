@@ -108,16 +108,17 @@ def _suite_shell(
   <meta name="twitter:title" content="{e(title)}">
   <meta name="twitter:description" content="{e(description)}">
   <meta name="twitter:image" content="{SITE}{og_img}">
-  <link rel="stylesheet" href="assets/coolops-v2/styles.css?v=20261223r1">
+  <link rel="stylesheet" href="assets/coolops-v2/styles.css?v=20261224r1">
   <style>
     .site-return-bar{{background:var(--bg-inset);border-bottom:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:0.71rem;color:var(--text-muted)}}
     .site-return-inner{{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:7px 28px;max-width:var(--max-width);margin:0 auto;flex-wrap:wrap}}
     .site-return-links{{display:flex;align-items:center;gap:16px;flex-wrap:wrap}}
     .site-return-links a{{color:var(--text-secondary)}}
     .site-return-links a:hover{{color:var(--copper)}}
+    .site-header .nav-inner{{max-width:var(--max-width);margin:0 auto;padding:0 28px}}
     .brand-wordmark{{display:flex;flex-direction:column;line-height:1.15}}
-    .brand-name{{font-size:1.05rem;font-weight:700;color:var(--text-primary)}}
-    .brand-tag{{font-family:var(--font-mono);font-size:0.68rem;color:var(--copper);margin-top:2px}}
+    .brand-name{{font-size:1.05rem;font-weight:700;color:var(--text-primary);white-space:nowrap}}
+    .brand-tag{{font-family:var(--font-mono);font-size:0.68rem;color:var(--copper);margin-top:2px;white-space:nowrap}}
     .theme-toggle{{background:var(--bg-inset);color:var(--text-secondary);border:1px solid var(--border-subtle);border-radius:6px;padding:7px 12px;font-family:var(--font-mono);font-size:0.74rem;cursor:pointer;white-space:nowrap}}
     .theme-toggle:hover{{border-color:var(--border-strong);color:var(--gold)}}
     .btn.btn-secondary{{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border-strong);color:var(--gold);font-family:var(--font-serif);font-size:0.96rem;font-weight:700;text-decoration:none;transition:all .16s ease}}
@@ -241,7 +242,11 @@ def _suite_shell(
       document.querySelectorAll("[data-lightbox-src]").forEach(function (card) {{
         card.addEventListener("click", function () {{
           if (!modal || !imgEl) return;
-          imgEl.src = card.getAttribute("data-lightbox-src");
+          var rawSrc = card.getAttribute("data-lightbox-src") || "";
+          if (window.location.protocol !== "file:" && rawSrc && rawSrc.charAt(0) !== "/" && !/^https?:\\/\\//i.test(rawSrc)) {{
+            rawSrc = "/" + rawSrc.replace(/^\\.\\//, "");
+          }}
+          imgEl.src = rawSrc;
           if (titleEl) titleEl.textContent = card.getAttribute("data-lightbox-title") || "Workstation Capture";
           if (capEl) capEl.textContent = card.getAttribute("data-lightbox-cap") || "";
           modal.classList.add("open");

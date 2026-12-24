@@ -428,10 +428,82 @@
     .px-dir-col a span { font-family: var(--font-mono); font-size: .74rem; color: var(--ink-3); transition: transform .15s, color .15s; }
     .px-dir-col a:hover { color: var(--px-ink); }
     .px-dir-col a:hover span { color: var(--px-accent); transform: translateX(3px); }
+
+    /* Light Mode editorial surface overrides for Periastra Labs */
+    :root[data-theme="light"] .pl-ambient-cv { opacity: .45; }
+    :root[data-theme="light"] .pl-brand-ribbon {
+      background: rgba(255, 252, 247, .94); border-color: rgba(165, 92, 28, .28);
+      box-shadow: 0 6px 20px rgba(34, 24, 14, .08);
+    }
+    :root[data-theme="light"] .pl-sticky-nav {
+      background: rgba(251, 247, 240, .94); border-color: rgba(140, 110, 78, .22) !important;
+      box-shadow: 0 6px 18px rgba(34, 24, 14, .07);
+    }
+    :root[data-theme="light"] .pl-proof-band {
+      background: linear-gradient(145deg, #fffdf9, #f5ede0);
+      border-color: rgba(140, 110, 78, .24);
+      box-shadow: 0 10px 28px rgba(34, 24, 14, .06);
+    }
+    :root[data-theme="light"] .pl-os-tabs button {
+      background: #fffcf7; border-color: rgba(140, 110, 78, .26); color: #4a3f35;
+    }
+    :root[data-theme="light"] .pl-os-tabs button:hover {
+      background: #faf1e4; border-color: var(--px-accent); color: #1a1410;
+    }
+    :root[data-theme="light"] .pl-os-tabs button.is-active {
+      background: rgba(200, 75, 24, .12); border-color: #c84b18; color: #9c380e;
+    }
+    :root[data-theme="light"] .pl-deck {
+      background: #fffdf9; border-color: rgba(140, 110, 78, .26);
+      box-shadow: 0 16px 40px rgba(34, 24, 14, .08);
+    }
+    :root[data-theme="light"] .pl-deck-stats dd { color: #0f7653; }
+    :root[data-theme="light"] .pl-prod-card {
+      background: #fffdf9; border-color: rgba(140, 110, 78, .24);
+      box-shadow: 0 8px 24px rgba(34, 24, 14, .05);
+    }
+    :root[data-theme="light"] .pl-prod-metrics { color: #0f7653; }
+    :root[data-theme="light"] .pl-prod-metrics span {
+      background: rgba(15, 118, 83, .08); border-color: rgba(15, 118, 83, .24);
+    }
+    :root[data-theme="light"] .pl-core-strip a {
+      background: #fffcf7; border-color: rgba(140, 110, 78, .22);
+    }
+    :root[data-theme="light"] .pl-pipe li,
+    :root[data-theme="light"] .pl-math-box,
+    :root[data-theme="light"] .pl-cmp-wrap {
+      background: #fffdf9; border-color: rgba(140, 110, 78, .24);
+    }
+    :root[data-theme="light"] .pl-stage-tabs button {
+      border-right-color: rgba(140, 110, 78, .18); color: #54493e;
+    }
+    :root[data-theme="light"] .pl-stage-tabs button.is-active {
+      background: rgba(200, 75, 24, .11); color: #1a1410;
+    }
+    :root[data-theme="light"] .pl-eq-line {
+      background: #f5ede0; border-color: rgba(140, 110, 78, .28); color: #7c3510;
+    }
+    :root[data-theme="light"] .pl-eq-proof { color: #0f7653; }
+    :root[data-theme="light"] .pl-cmp-tbl th { background: #f5ede0; color: #5c4f42; }
+    :root[data-theme="light"] .pl-cmp-tbl tr.is-gen3 { background: rgba(15, 118, 83, .07); }
+    :root[data-theme="light"] .pl-roi-grid {
+      background: linear-gradient(155deg, #fffdf9, #f5ede0); border-color: rgba(140, 110, 78, .26);
+    }
+    :root[data-theme="light"] .pl-roi-out {
+      background: #fffcf7; border-color: rgba(140, 110, 78, .24);
+    }
+    :root[data-theme="light"] .pl-roi-big strong { color: #0f7653; }
+    :root[data-theme="light"] .pl-emblem-card {
+      background: #fffdf9; border-color: rgba(140, 110, 78, .28);
+      box-shadow: 0 16px 38px rgba(34, 24, 14, .09);
+    }
+    :root[data-theme="light"] .pl-emblem-foot { border-top-color: rgba(140, 110, 78, .2); }
+    :root[data-theme="light"] .pl-live-kpis dt { color: #c8bba8; }
+    :root[data-theme="light"] .pl-live-stage { box-shadow: 0 18px 44px rgba(34, 24, 14, .14); }
   </style>
-  <script defer src="assets/v3/periastra-lab-dynamics.js?v=1bc9ecbe"></script>
+  <script defer src="assets/v3/periastra-lab-dynamics.js?v=dd5d49f8"></script>
   <script defer src="assets/v3/periastra-lab.js?v=26b63850"></script>
-  <script defer src="assets/periastra-suite/lab-gen3-live.js?v=3f6d5b1f"></script>
+  <script defer src="assets/periastra-suite/lab-gen3-live.js?v=6e97b383"></script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Person", "@id": "https://www.swapnilsingh.co.in/#person", "name": "Swapnil Kumar Singh", "alternateName": ["S. K. Singh", "Swapnil Singh"], "url": "https://www.swapnilsingh.co.in/", "email": "mailto:swapnilsingh.ph@gmail.com", "jobTitle": "Computational Physicist & Multiphysics Engineer", "image": "https://www.swapnilsingh.co.in/assets/portrait-public-v27.jpg", "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "affiliation": {"@type": "CollegeOrUniversity", "name": "Università degli Studi di Firenze", "alternateName": "University of Florence", "url": "https://www.unifi.it/"}, "alumniOf": {"@type": "CollegeOrUniversity", "name": "BMS College of Engineering", "address": {"@type": "PostalAddress", "addressLocality": "Bengaluru", "addressCountry": "IN"}}, "knowsAbout": ["Theoretical cosmology", "Cosmic inflation", "String compactification", "Computational fluid dynamics", "Heat transfer", "Finite-element analysis", "Bayesian inference", "Markov chain Monte Carlo", "Scientific machine learning", "Multiphysics simulation"], "sameAs": ["https://inspirehep.net/authors/2052015", "https://orcid.org/0000-0003-1317-4563", "https://scholar.google.com/citations?user=GwOqRBIAAAAJ&hl=en", "https://github.com/swapnilsingh018", "https://www.linkedin.com/in/swapnilsingh018"], "identifier": [{"@type": "PropertyValue", "propertyID": "ORCID", "value": "0000-0003-1317-4563"}]}, {"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "parentOrganization": {"@id": "https://www.swapnilsingh.co.in/#person"}, "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins."}, {"@type": "WebSite", "@id": "https://www.swapnilsingh.co.in/#website", "url": "https://www.swapnilsingh.co.in/", "name": "Swapnil Kumar Singh", "publisher": {"@id": "https://www.swapnilsingh.co.in/#person"}, "inLanguage": "en"}, {"@type": "ProfessionalService", "@id": "https://www.swapnilsingh.co.in/#consulting", "name": "Swapnil Kumar Singh: computational physics, simulation and Bayesian inference", "url": "https://www.swapnilsingh.co.in/services.html", "email": "mailto:swapnilsingh.ph@gmail.com", "areaServed": "Worldwide", "founder": {"@id": "https://www.swapnilsingh.co.in/#person"}, "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"}, "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Services", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": "High-fidelity simulation", "description": "Multiphysics and CFD models with convergence studies and validation against measurements."}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Thermal and flow engineering", "description": "Heat transfer, cooling design, reacting flows and emissions."}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Structural analysis and design optimisation", "description": "Stress and fatigue analysis, and topology optimisation for lighter parts."}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Statistical inference", "description": "Bayesian estimation, MCMC and uncertainty quantification for correlated data."}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Machine learning for scientific and engineering data", "description": "Classification and regression validated on data the model has never seen."}}, {"@type": "Offer", "itemOffered": {"@type": "Service", "name": "Physics review and problem design", "description": "Graduate-level physics problems written, solved and verified for AI, education and research teams."}}]}}]}</script>
 </head>
 <body>
@@ -1028,53 +1100,67 @@
     <script id="pl-tree-data" type="application/json">{"core":{"id":"core","label":"Periastra","fullLabel":"Periastra Labs","note":"Quantum & Multiphysics Research Connectome"},"domains":[{"id":"thermal","label":"Thermal & Fluids","shortLabel":"Thermal","quadrant":"tl","note":"Coupled continuum heat transfer, porous media, aeroacoustics & conserved neural operators","branches":[{"id":"b-coldplate","label":"Cold-Plate","fullLabel":"Cold-Plate Conjugate Heat Transfer Twin","metric":"0.057% balance","href":"projects/thermal-digital-twin.html","leaves":["C++17 FVM","OpenFOAM","POD Balance","OOD Gate","MCMC Faults"]},{"id":"b-hbm","label":"DiffCool-3D","fullLabel":"DiffCool-3D · Stacked HBM Architecture","metric":"32-Hi · 71.8 °C","href":"gpu-datacenter-physics.html","leaves":["IFT Adjoint","TPMS Porous","Copper TSVs","Leakage"]},{"id":"b-aero","label":"Aeroacoustics","fullLabel":"Bio-Inspired Airfoil Aeroacoustics","metric":"−6 dB noise","href":"projects/bio-inspired-aeroacoustics.html","leaves":["Wind Tunnel","Serrations","LES Wake"]},{"id":"b-battery","label":"Battery PCM","fullLabel":"EV Battery Phase-Change Thermal Management","metric":"Phase-change CHT","href":"projects/battery-thermal-management.html","leaves":["Enthalpy","Runaway","Cell Array"]},{"id":"b-coolops","label":"Periastra CoolOps","fullLabel":"Periastra CoolOps v2.0 — 9-Domain Multiphysics Liquid-Cooling OS (Patent Pending)","metric":"0 / 35,040 EU Hrs · 0.338 ms Rollback","href":"coolops.html","leaves":["Kandlikar CHF","1D MOC PDE","Keller-Miksis","Silicon TCO","CBF Interlock"]},{"id":"b-pnn","label":"Periastra PNN","fullLabel":"Periastra PNN — Certified Flux-Exact Hybrid Physics Neural Network","metric":"7.2×10⁻¹⁵ · 0 Unsafe","href":"pnn.html","leaves":["Pi_FVM","Conformal","Auto-FVM","Active ML","SHA-256"]},{"id":"b-combust","label":"Combustion","fullLabel":"NH₃–H₂ Combustion & Orthotic FEA","metric":"−5.5% mass · >10⁶","href":"projects/ammonia-hydrogen-combustion.html","leaves":["NH₃–H₂ CFD","Orthotics","Dassault"]}]},{"id":"fusion","label":"Fusion & Cryogenics","shortLabel":"Fusion & Cryo","quadrant":"bl","note":"Extreme-temperature helium transport, tokamak liquid-metal MHD & deep-space power","branches":[{"id":"b-cryo","label":"Cryo-TPMS","fullLabel":"Cryo-TPMS CFD × PC-UFNO","metric":"18–100 K · 509×","href":"quantum-cfd-ml.html","leaves":["Multigrid","Debye T³","Kapitza","PC-UFNO","Gyroid"]},{"id":"b-mhd","label":"HELIX MHD","fullLabel":"HELIX-FCI Fusion Blanket MHD","metric":"10 T · ∇·J = 0","href":"fusion-mhd-ml.html","leaves":["10 T PbLi","GaugeCurl","Neutron DPA","Elasticity","5.8× Drag"]},{"id":"b-space","label":"Space Power","fullLabel":"Deep-Space Radioisotope Power","metric":"RTG & Radiators","href":"projects/deep-space-power.html","leaves":["Radiators","Brayton","Servicing"]},{"id":"b-guard","label":"Periastra Guard","fullLabel":"Periastra Guard & LawBench","metric":"10⁻¹⁷ Curl · OOD Gate","href":"lawbench.html","leaves":["MAC Curl","Dykstra","Conformal","SHA-256"]},{"id":"b-rlvr","label":"Periastra RLVR","fullLabel":"Periastra RLVR — Scientific AI Physics Verifiers","metric":"9 Envs · 0/190 Hack","href":"rlvr.html","leaves":["TRL GRPO","5-Gate IPT","HackBench","3D-HBM4","EV 4C"]}]},{"id":"quantum","label":"Quantum & Gravity","shortLabel":"Quantum","quadrant":"tr","note":"String compactifications, non-perturbative stability walls, deformed phase space & holography","branches":[{"id":"b-qworlds","label":"Quantum Worlds","fullLabel":"Quantum Worlds: QM to Quantum Gravity","metric":"QM → QFT → QG","href":"quantum-worlds.html","leaves":["Schrödinger","1-Loop RG","Kerr Metric","Page Curve"]},{"id":"b-kahler","label":"Kähler Wall","fullLabel":"The Kähler Stability Wall","metric":"arXiv:2611.08491","href":"research/kahler-stability-wall/","leaves":["Anti-D3","Fold Wall","6.4k Fluxes","Moduli"]},{"id":"b-gup","label":"Phase Space","fullLabel":"Covariant Quantum Phase Space (GUP)","metric":"Covariant GUP","href":"projects/quantum-phase-space.html","leaves":["Symplectic","Gauge GUP","Min Length"]},{"id":"b-spacetime","label":"Spacetime","fullLabel":"Emergent Spacetime Foundations","metric":"Emergent Metric","href":"projects/spacetime-foundations.html","leaves":["Holography","Vacuum","Causality"]}]},{"id":"cosmology","label":"Cosmology & Observables","shortLabel":"Cosmology","quadrant":"br","note":"Precision CMB/BAO/supernova inference, early-universe attractors & JWST machine learning","branches":[{"id":"b-inflation","label":"Inflation","fullLabel":"Inflation · ACT DR6 & DESI DR2","metric":"α-Attractors","href":"projects/inflation-act-desi.html","leaves":["ACT DR6","DESI DR2","Reheating","f(T) Gravity"]},{"id":"b-recollapse","label":"Recollapse","fullLabel":"Radiative Dark Energy & Recollapse","metric":"No-Scale SUGRA","href":"projects/recollapse.html","leaves":["SUGRA Decay","Turnaround","w(z) MCMC"]},{"id":"b-hubble","label":"Hubble H₀(z)","fullLabel":"Running Hubble H₀(z) Tomography","metric":"3,714 Supernovae","href":"projects/running-hubble.html","leaves":["3,714 SNe","Tomography","PBH Bounce"]},{"id":"b-lrd","label":"JWST LRDs","fullLabel":"JWST Little Red Dots Demographics","metric":"0.984 AUC · 455","href":"projects/little-red-dots.html","leaves":["0.984 AUC","LightGBM","PRIMER 176","455 LRDs"]},{"id":"b-wavedm","label":"Wave DM","fullLabel":"Ultralight Wave Dark Matter & Transients","metric":"FRB · SLSNe · ULDM","href":"projects/wave-dark-matter.html","leaves":["Boson Halo","FRB Lensing","SLSNe","Solar Radio"]}]}],"synapses":[["b-coldplate","b-cryo","Conservation-Exact FVM"],["b-coldplate","b-mhd","Global Flux Projection"],["b-cryo","b-mhd","Physics-Constrained FNO"],["b-hbm","b-cryo","TPMS Gyroid Lattices"],["b-coldplate","b-recollapse","Bayesian MCMC UQ"],["b-coldplate","b-hubble","Covariance Calibration"],["b-hbm","b-kahler","Stability & Saddle Walls"],["b-mhd","b-gup","Gauge & Curl Symmetries"],["b-kahler","b-recollapse","Supergravity Potentials"],["b-kahler","b-inflation","String Moduli Inflation"],["b-qworlds","b-spacetime","Black-Hole Horizons"],["b-qworlds","b-gup","Quantum Phase Geometry"],["b-lrd","b-wavedm","JWST Deep-Field ML"],["b-hubble","b-recollapse","Late-Time Dark Energy"],["b-aero","b-cryo","Multiscale Fluid Transport"],["b-battery","b-hbm","Thermal Runaway Control"],["b-space","b-mhd","High-Flux Energy Systems"],["b-inflation","b-hubble","Precision Cosmology"],["b-guard","b-coldplate","Exact Enthalpy Projection"],["b-guard","b-mhd","Exact Solenoidal Curl"],["b-guard","b-kahler","Saddle-Node Wall Margin"],["b-rlvr","b-guard","5-Gate Conservation Core"],["b-rlvr","b-hbm","3D-HBM4 Refresh Wall"],["b-rlvr","b-battery","EV 4C SEI Runaway"],["b-rlvr","b-qworlds","1-Loop RG Semigroup IPT"],["b-pnn","b-coldplate","2D CHT Hard Projection"],["b-pnn","b-hbm","3D-HBM4 Flux Closure"],["b-pnn","b-guard","Split-Conformal OOD Gate"],["b-coolops","b-hbm","JEDEC 2^(ΔT/10) Refresh"],["b-coolops","b-coldplate","Gnielinski CHT & Fouling"],["b-coolops","b-pnn","Certified Thermal Safety"]]}</script>
     <script>
       (function () {
+        var isFile = window.location.protocol === "file:";
+        var assetPrefix = isFile ? "" : "/";
+        function assetPath(p) {
+          if (!p || p.charAt(0) === "/" || /^https?:\/\//i.test(p)) return p;
+          return assetPrefix + p.replace(/^\.\//, "");
+        }
+        function routePath(p) {
+          if (!p || p.charAt(0) === "/" || /^https?:\/\//i.test(p)) return p;
+          if (isFile) return p;
+          var parts = p.split("#");
+          var base = parts[0].replace(/^\.\//, "").replace(/\.html$/i, "");
+          var hash = parts.length > 1 ? "#" + parts.slice(1).join("#") : "";
+          return "/" + base + hash;
+        }
         var DECK = {
           traceproof: {
-            logo: "assets/periastra-suite/logo-traceproof.svg",
-            img: "assets/periastra-suite/traceproof_01_3d_twin.png",
+            logo: assetPath("assets/periastra-suite/logo-traceproof.svg"),
+            img: assetPath("assets/periastra-suite/traceproof_01_3d_twin.png"),
             tag: "Commercial v2.1 · Local-First PCB Multi-Physics OS",
             title: "Periastra TraceProof v2.1",
             copy: "Local C++20 and Apple Metal GPU pre-compliance workstation for real KiCad 8/9/10 and Altium IPC-2581 boards: 3D copper digital twin, return-path EMI, AC PDN verified against Berkeley ngspice-47, causal Djordjevic-Sarkar S-parameters and PRBS-7 eye diagrams, and constant-free (C = 1.000) Prager-Synge certification.",
             stats: [["Real-Board Solve", "0.9 s (4.4 MB)"], ["Auto-Fix Gain", "+50.0 dB EMI"], ["Gen-3 Speedup", "43.3x · div 2.2e-16"]],
-            href: "traceproof.html",
+            href: routePath("traceproof.html"),
             cta: "Open TraceProof OS →",
-            secHref: "traceproof.html#pricing",
+            secHref: routePath("traceproof.html#pricing"),
             secCta: "View Licensing ($49/mo)"
           },
           coolops: {
-            logo: "assets/periastra-suite/logo-coolops.svg",
-            img: "assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png",
+            logo: assetPath("assets/periastra-suite/logo-coolops.svg"),
+            img: assetPath("assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png"),
             tag: "Commercial v2.0 · 9-Domain AI Data-Center Liquid-Cooling OS",
             title: "Periastra CoolOps v2.0",
             copy: "Deterministic 9-domain liquid-cooling digital twin and fail-closed control-barrier supervisory OS for 120–180 kW AI racks. Verified across 35,040 European ERA5 weather hours (0 thermal breaches, 40–45 percent cooling energy reduction) with 0.338 ms Modbus-TCP readback rollback.",
             stats: [["EU ERA5 Proof", "0 / 35,040 Breaches"], ["Cooling Cut", "40–45% Energy"], ["OT Interlock", "0.338 ms Rollback"]],
-            href: "coolops.html",
+            href: routePath("coolops.html"),
             cta: "Open CoolOps OS →",
-            secHref: "coolops/deployment.html#pilot-request",
+            secHref: routePath("coolops/deployment.html#pilot-request"),
             secCta: "Scope 14-Day Shadow Pilot"
           },
           phyx: {
-            logo: "assets/periastra-suite/logo-phyx.svg",
-            img: "assets/periastra-suite/phyx_verifier_01_os.png",
+            logo: assetPath("assets/periastra-suite/logo-phyx.svg"),
+            img: assetPath("assets/periastra-suite/phyx_verifier_01_os.png"),
             tag: "Enterprise v2.0 · 9-World Anti-Reward-Hacking RLVR OS",
             title: "Periastra PhyX-Verifier v2.0",
             copy: "Nine parametrically infinite dual-solver physical-law worlds catching 9/9 adversarial physics reward hackers in GRPO and TRL post-training where single-solver graders are fooled, verified across 14/14 diligence gates in 1,866 ms on Apple M5.",
             stats: [["Anti-Hack Rate", "9 / 9 (100.0%)"], ["Naive Verifier", "9 / 9 Fooled"], ["Diligence Gates", "14 / 14 Pass"]],
-            href: "phyx-verifier.html",
+            href: routePath("phyx-verifier.html"),
             cta: "Open PhyX-Verifier OS →",
-            secHref: "rlvr.html",
+            secHref: routePath("rlvr.html"),
             secCta: "Inspect Public RLVR Suite"
           },
           gridproof: {
-            logo: "assets/periastra-suite/logo-gridproof.svg",
-            img: "assets/periastra-suite/gridproof_01_os.png",
+            logo: assetPath("assets/periastra-suite/logo-gridproof.svg"),
+            img: assetPath("assets/periastra-suite/gridproof_01_os.png"),
             tag: "Enterprise v7.0 · Grid-to-Silicon 345 kV EMT & 800VDC OS",
             title: "Periastra GridProof v7.0",
             copy: "Coupled 345 kV IEEE 118-Bus 3-phase EMT (354 nodes in 164 ms), 120 m FDTD 800VDC busway simulation at 0.15 m resolution, and 300 MW AI cluster load-step protection. Screens 100,000 contingencies in 291 ms (343k/s) on Apple Metal GPU with 0.0027 percent ngspice-47 parity.",
             stats: [["Metal GPU Rate", "343k /s Sweeps"], ["ngspice Parity", "0.0027% Max Delta"], ["Verification", "47 / 47 Pass"]],
-            href: "gridproof.html",
+            href: routePath("gridproof.html"),
             cta: "Open GridProof OS →",
-            secHref: "contact.html#inquire",
+            secHref: routePath("contact.html#inquire"),
             secCta: "Scope Substation Pilot"
           }
         };

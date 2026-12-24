@@ -1242,6 +1242,10 @@ def build_contact():
               <label>Current Solver / Stack<input name="stack" type="text" placeholder="OpenFOAM, ANSYS, COMSOL, PyTorch/JAX, C++"></label>
               <label>Engagement Format<select name="budget">
                 <option value="">Select format</option>
+                <option>TraceProof Pro ($49/mo)</option>
+                <option>Single-Board Pass ($79)</option>
+                <option>Team CI/CD ($199/mo)</option>
+                <option>€1,800 Fixed-Fee Rescue Sprint (5 business days)</option>
                 <option>Academic Joint Paper / Grant</option>
                 <option>Diagnostic / Verification (1–2 wks)</option>
                 <option>Surrogate / Model Build (3–6 wks)</option>
@@ -1866,53 +1870,67 @@ def build_lab():
     <script id="pl-tree-data" type="application/json">{tree_json}</script>
     <script>
       (function () {{
+        var isFile = window.location.protocol === "file:";
+        var assetPrefix = isFile ? "" : "/";
+        function assetPath(p) {{
+          if (!p || p.charAt(0) === "/" || /^https?:\\/\\//i.test(p)) return p;
+          return assetPrefix + p.replace(/^\\.\\//, "");
+        }}
+        function routePath(p) {{
+          if (!p || p.charAt(0) === "/" || /^https?:\\/\\//i.test(p)) return p;
+          if (isFile) return p;
+          var parts = p.split("#");
+          var base = parts[0].replace(/^\\.\\//, "").replace(/\\.html$/i, "");
+          var hash = parts.length > 1 ? "#" + parts.slice(1).join("#") : "";
+          return "/" + base + hash;
+        }}
         var DECK = {{
           traceproof: {{
-            logo: "assets/periastra-suite/logo-traceproof.svg",
-            img: "assets/periastra-suite/traceproof_01_3d_twin.png",
+            logo: assetPath("assets/periastra-suite/logo-traceproof.svg"),
+            img: assetPath("assets/periastra-suite/traceproof_01_3d_twin.png"),
             tag: "Commercial v2.1 · Local-First PCB Multi-Physics OS",
             title: "Periastra TraceProof v2.1",
             copy: "Local C++20 and Apple Metal GPU pre-compliance workstation for real KiCad 8/9/10 and Altium IPC-2581 boards: 3D copper digital twin, return-path EMI, AC PDN verified against Berkeley ngspice-47, causal Djordjevic-Sarkar S-parameters and PRBS-7 eye diagrams, and constant-free (C = 1.000) Prager-Synge certification.",
             stats: [["Real-Board Solve", "0.9 s (4.4 MB)"], ["Auto-Fix Gain", "+50.0 dB EMI"], ["Gen-3 Speedup", "43.3x · div 2.2e-16"]],
-            href: "traceproof.html",
+            href: routePath("traceproof.html"),
             cta: "Open TraceProof OS →",
-            secHref: "traceproof.html#pricing",
+            secHref: routePath("traceproof.html#pricing"),
             secCta: "View Licensing ($49/mo)"
           }},
           coolops: {{
-            logo: "assets/periastra-suite/logo-coolops.svg",
-            img: "assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png",
+            logo: assetPath("assets/periastra-suite/logo-coolops.svg"),
+            img: assetPath("assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png"),
             tag: "Commercial v2.0 · 9-Domain AI Data-Center Liquid-Cooling OS",
             title: "Periastra CoolOps v2.0",
             copy: "Deterministic 9-domain liquid-cooling digital twin and fail-closed control-barrier supervisory OS for 120–180 kW AI racks. Verified across 35,040 European ERA5 weather hours (0 thermal breaches, 40–45 percent cooling energy reduction) with 0.338 ms Modbus-TCP readback rollback.",
             stats: [["EU ERA5 Proof", "0 / 35,040 Breaches"], ["Cooling Cut", "40–45% Energy"], ["OT Interlock", "0.338 ms Rollback"]],
-            href: "coolops.html",
+            href: routePath("coolops.html"),
             cta: "Open CoolOps OS →",
-            secHref: "coolops/deployment.html#pilot-request",
+            secHref: routePath("coolops/deployment.html#pilot-request"),
             secCta: "Scope 14-Day Shadow Pilot"
           }},
           phyx: {{
-            logo: "assets/periastra-suite/logo-phyx.svg",
-            img: "assets/periastra-suite/phyx_verifier_01_os.png",
+            logo: assetPath("assets/periastra-suite/logo-phyx.svg"),
+            img: assetPath("assets/periastra-suite/phyx_verifier_01_os.png"),
             tag: "Enterprise v2.0 · 9-World Anti-Reward-Hacking RLVR OS",
             title: "Periastra PhyX-Verifier v2.0",
             copy: "Nine parametrically infinite dual-solver physical-law worlds catching 9/9 adversarial physics reward hackers in GRPO and TRL post-training where single-solver graders are fooled, verified across 14/14 diligence gates in 1,866 ms on Apple M5.",
             stats: [["Anti-Hack Rate", "9 / 9 (100.0%)"], ["Naive Verifier", "9 / 9 Fooled"], ["Diligence Gates", "14 / 14 Pass"]],
-            href: "phyx-verifier.html",
+            href: routePath("phyx-verifier.html"),
             cta: "Open PhyX-Verifier OS →",
-            secHref: "rlvr.html",
+            secHref: routePath("rlvr.html"),
             secCta: "Inspect Public RLVR Suite"
           }},
           gridproof: {{
-            logo: "assets/periastra-suite/logo-gridproof.svg",
-            img: "assets/periastra-suite/gridproof_01_os.png",
+            logo: assetPath("assets/periastra-suite/logo-gridproof.svg"),
+            img: assetPath("assets/periastra-suite/gridproof_01_os.png"),
             tag: "Enterprise v7.0 · Grid-to-Silicon 345 kV EMT & 800VDC OS",
             title: "Periastra GridProof v7.0",
             copy: "Coupled 345 kV IEEE 118-Bus 3-phase EMT (354 nodes in 164 ms), 120 m FDTD 800VDC busway simulation at 0.15 m resolution, and 300 MW AI cluster load-step protection. Screens 100,000 contingencies in 291 ms (343k/s) on Apple Metal GPU with 0.0027 percent ngspice-47 parity.",
             stats: [["Metal GPU Rate", "343k /s Sweeps"], ["ngspice Parity", "0.0027% Max Delta"], ["Verification", "47 / 47 Pass"]],
-            href: "gridproof.html",
+            href: routePath("gridproof.html"),
             cta: "Open GridProof OS →",
-            secHref: "contact.html#inquire",
+            secHref: routePath("contact.html#inquire"),
             secCta: "Scope Substation Pilot"
           }}
         }};
@@ -2345,6 +2363,78 @@ def build_lab():
     .px-dir-col a span { font-family: var(--font-mono); font-size: .74rem; color: var(--ink-3); transition: transform .15s, color .15s; }
     .px-dir-col a:hover { color: var(--px-ink); }
     .px-dir-col a:hover span { color: var(--px-accent); transform: translateX(3px); }
+
+    /* Light Mode editorial surface overrides for Periastra Labs */
+    :root[data-theme="light"] .pl-ambient-cv { opacity: .45; }
+    :root[data-theme="light"] .pl-brand-ribbon {
+      background: rgba(255, 252, 247, .94); border-color: rgba(165, 92, 28, .28);
+      box-shadow: 0 6px 20px rgba(34, 24, 14, .08);
+    }
+    :root[data-theme="light"] .pl-sticky-nav {
+      background: rgba(251, 247, 240, .94); border-color: rgba(140, 110, 78, .22) !important;
+      box-shadow: 0 6px 18px rgba(34, 24, 14, .07);
+    }
+    :root[data-theme="light"] .pl-proof-band {
+      background: linear-gradient(145deg, #fffdf9, #f5ede0);
+      border-color: rgba(140, 110, 78, .24);
+      box-shadow: 0 10px 28px rgba(34, 24, 14, .06);
+    }
+    :root[data-theme="light"] .pl-os-tabs button {
+      background: #fffcf7; border-color: rgba(140, 110, 78, .26); color: #4a3f35;
+    }
+    :root[data-theme="light"] .pl-os-tabs button:hover {
+      background: #faf1e4; border-color: var(--px-accent); color: #1a1410;
+    }
+    :root[data-theme="light"] .pl-os-tabs button.is-active {
+      background: rgba(200, 75, 24, .12); border-color: #c84b18; color: #9c380e;
+    }
+    :root[data-theme="light"] .pl-deck {
+      background: #fffdf9; border-color: rgba(140, 110, 78, .26);
+      box-shadow: 0 16px 40px rgba(34, 24, 14, .08);
+    }
+    :root[data-theme="light"] .pl-deck-stats dd { color: #0f7653; }
+    :root[data-theme="light"] .pl-prod-card {
+      background: #fffdf9; border-color: rgba(140, 110, 78, .24);
+      box-shadow: 0 8px 24px rgba(34, 24, 14, .05);
+    }
+    :root[data-theme="light"] .pl-prod-metrics { color: #0f7653; }
+    :root[data-theme="light"] .pl-prod-metrics span {
+      background: rgba(15, 118, 83, .08); border-color: rgba(15, 118, 83, .24);
+    }
+    :root[data-theme="light"] .pl-core-strip a {
+      background: #fffcf7; border-color: rgba(140, 110, 78, .22);
+    }
+    :root[data-theme="light"] .pl-pipe li,
+    :root[data-theme="light"] .pl-math-box,
+    :root[data-theme="light"] .pl-cmp-wrap {
+      background: #fffdf9; border-color: rgba(140, 110, 78, .24);
+    }
+    :root[data-theme="light"] .pl-stage-tabs button {
+      border-right-color: rgba(140, 110, 78, .18); color: #54493e;
+    }
+    :root[data-theme="light"] .pl-stage-tabs button.is-active {
+      background: rgba(200, 75, 24, .11); color: #1a1410;
+    }
+    :root[data-theme="light"] .pl-eq-line {
+      background: #f5ede0; border-color: rgba(140, 110, 78, .28); color: #7c3510;
+    }
+    :root[data-theme="light"] .pl-eq-proof { color: #0f7653; }
+    :root[data-theme="light"] .pl-cmp-tbl th { background: #f5ede0; color: #5c4f42; }
+    :root[data-theme="light"] .pl-cmp-tbl tr.is-gen3 { background: rgba(15, 118, 83, .07); }
+    :root[data-theme="light"] .pl-roi-grid {
+      background: linear-gradient(155deg, #fffdf9, #f5ede0); border-color: rgba(140, 110, 78, .26);
+    }
+    :root[data-theme="light"] .pl-roi-out {
+      background: #fffcf7; border-color: rgba(140, 110, 78, .24);
+    }
+    :root[data-theme="light"] .pl-roi-big strong { color: #0f7653; }
+    :root[data-theme="light"] .pl-emblem-card {
+      background: #fffdf9; border-color: rgba(140, 110, 78, .28);
+      box-shadow: 0 16px 38px rgba(34, 24, 14, .09);
+    }
+    :root[data-theme="light"] .pl-emblem-foot { border-top-color: rgba(140, 110, 78, .2); }
+    :root[data-theme="light"] .pl-live-kpis dt { color: #c8bba8; }
+    :root[data-theme="light"] .pl-live-stage { box-shadow: 0 18px 44px rgba(34, 24, 14, .14); }
   </style>"""
     lab_seo = (
         '\n  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">'

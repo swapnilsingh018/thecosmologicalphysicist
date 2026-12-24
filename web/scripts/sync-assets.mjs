@@ -44,11 +44,13 @@ syncDir(
   true
 );
 
-// 2b. Sync academic citation metadata
-const citationSrc = path.join(repoRoot, 'CITATION.cff');
-const citationDst = path.join(webPublic, 'CITATION.cff');
-if (fs.existsSync(citationSrc)) {
-  fs.copyFileSync(citationSrc, citationDst);
+// 2b. Sync academic citation metadata and AI crawler llms.txt index
+for (const rootFile of ['CITATION.cff', 'llms.txt']) {
+  const srcFile = path.join(repoRoot, rootFile);
+  const dstFile = path.join(webPublic, rootFile);
+  if (fs.existsSync(srcFile)) {
+    fs.copyFileSync(srcFile, dstFile);
+  }
 }
 
 // 3. Rewrite web/public/assets/v3/search-index.json URLs cleanly to modern routes (no .html hop)

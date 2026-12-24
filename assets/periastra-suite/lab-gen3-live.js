@@ -124,12 +124,16 @@
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
+    function isLight() {
+      return document.documentElement.dataset.theme === "light";
+    }
+
     function resetP(p) {
       p.x = Math.random() * W;
       p.y = Math.random() * H;
       p.age = 0;
       p.maxAge = 95 + Math.random() * 145;
-      p.col = Math.random() > 0.22 ? "rgba(245,190,91,0.17)" : "rgba(52,211,153,0.19)";
+      p.tone = Math.random() > 0.22 ? 0 : 1;
     }
 
     for (var i = 0; i < N; i++) {
@@ -140,6 +144,9 @@
     }
     resize();
     window.addEventListener("resize", resize);
+    window.addEventListener("themechange", function () {
+      ctx.clearRect(0, 0, W, H);
+    });
     window.addEventListener("mousemove", function (ev) {
       var r = cv.getBoundingClientRect();
       mx = ev.clientX - r.left;
@@ -154,7 +161,8 @@
     function step() {
       if (!document.hidden) {
         t += 0.012;
-        ctx.fillStyle = "rgba(8,7,6,0.09)";
+        var light = isLight();
+        ctx.fillStyle = light ? "rgba(250,245,237,0.14)" : "rgba(8,7,6,0.09)";
         ctx.fillRect(0, 0, W, H);
         var eps = 1.5;
         for (var i = 0; i < N; i++) {
@@ -172,7 +180,9 @@
           p.x += vx;
           p.y += vy;
           p.age++;
-          ctx.strokeStyle = p.col;
+          ctx.strokeStyle = light
+            ? (p.tone === 0 ? "rgba(180,92,30,0.22)" : "rgba(15,118,83,0.20)")
+            : (p.tone === 0 ? "rgba(245,190,91,0.17)" : "rgba(52,211,153,0.19)");
           ctx.lineWidth = 1.05;
           ctx.beginPath();
           ctx.moveTo(ox, oy);

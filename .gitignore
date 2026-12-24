@@ -11,6 +11,7 @@ dist/
 web/public/assets/
 web/public/research/
 web/public/CITATION.cff
+web/public/llms.txt
 web/src/generated/
 .openai/
 
