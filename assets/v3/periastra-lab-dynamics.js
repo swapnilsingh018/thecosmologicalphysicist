@@ -82,7 +82,7 @@
       peakBase: "−41.9 dB FAIL · 4 Splits",
       leftLabel: "TRACEPROOF GEN-3 AUTO-FIX (+8.1 dB · C = 1.000)",
       rightLabel: "6 MM GND SPLIT BASELINE (−41.9 dB)",
-      href: "/traceproof",
+      href: (typeof window !== "undefined" && window.location.protocol === "file:") ? "traceproof.html" : "/traceproof",
       cta: "Open TraceProof PCB OS →",
       unit: "dBµA/m",
       minV: 82.0,

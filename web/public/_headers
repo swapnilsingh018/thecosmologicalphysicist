@@ -34,6 +34,12 @@
 /assets/v3/*
   Cache-Control: public, max-age=3600, stale-while-revalidate=86400
 
+/assets/coolops-v2/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
+/assets/periastra-suite/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+
 /assets/avatars/*
   Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 

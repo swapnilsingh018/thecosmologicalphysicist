@@ -2280,6 +2280,19 @@ def build_lab():
     .pl-id-downloads { display: flex; flex-wrap: wrap; gap: 1.4rem; }
 
     /* Lightbox Modal */
+    :root[data-theme="light"] .pl-live-stage,
+    :root[data-theme="light"] .pl-pareto-box,
+    :root[data-theme="light"] .px-stage-wrap {
+      --bg: #08090b;
+      --ink: #f5f2ec;
+      --ink-1: #f5f2ec;
+      --ink-2: #cfc7ba;
+      --ink-3: #a39a8c;
+      --on-ink: #08090b;
+      --px-ink: #f5f2ec;
+      --px-accent: #f5be5b;
+      color: #f5f2ec;
+    }
     .pl-lb {
       position: fixed; inset: 0; z-index: 9999; background: rgba(5, 4, 3, .88); backdrop-filter: blur(6px);
       display: flex; align-items: center; justify-content: center; padding: 24px;

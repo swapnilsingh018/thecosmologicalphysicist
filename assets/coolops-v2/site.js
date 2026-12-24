@@ -93,7 +93,7 @@
   }
 
   function initGlobalUI() {
-    const saved = localStorage.getItem("periastra_coolops_theme");
+    const saved = localStorage.getItem("theme") || localStorage.getItem("periastra_coolops_theme");
     if (saved === "light" || saved === "dark") {
       document.documentElement.setAttribute("data-theme", saved);
     }
@@ -109,7 +109,10 @@
       themeBtn.addEventListener("click", () => {
         const next = isLightTheme() ? "dark" : "light";
         document.documentElement.setAttribute("data-theme", next);
-        localStorage.setItem("periastra_coolops_theme", next);
+        try {
+          localStorage.setItem("theme", next);
+          localStorage.setItem("periastra_coolops_theme", next);
+        } catch (_) {}
         syncThemeLabel();
         window.dispatchEvent(new CustomEvent("periastra:themechange"));
       });
@@ -1362,7 +1365,7 @@
     render();
   }
 
-  document.addEventListener("DOMContentLoaded", () => {
+  function bootCoolOpsV2() {
     initScrollProgress();
     initGlobalUI();
     initScreenshotShowcase();
@@ -1377,5 +1380,11 @@
     initMonteCarloCanvas();
     initPilotPayback();
     initPilotForm();
-  });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", bootCoolOpsV2);
+  } else {
+    bootCoolOpsV2();
+  }
 })();

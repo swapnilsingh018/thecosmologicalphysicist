@@ -176,22 +176,25 @@ def _suite_shell(
   </div>
 
   <header class="site-header">
-    <div class="nav-inner">
-      <a href="lab.html" class="brand-lockup">
-        {_logo_svg(logo_file, product_name)}
-        <div class="brand-wordmark">
-          <span class="brand-name">{e(product_name)}</span>
-          <span class="brand-tag">Periastra Labs · {e(version)}</span>
-        </div>
-      </a>
-      <nav aria-label="Periastra OS Suite navigation">
-        <ul class="nav-links">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="lab.html" class="brand-lockup">
+          {_logo_svg(logo_file, product_name)}
+          <div class="brand-wordmark">
+            <span class="brand-name">{e(product_name)}</span>
+            <span class="brand-tag">Periastra Labs · {e(version)}</span>
+          </div>
+        </a>
+        <nav aria-label="Periastra OS Suite navigation">
+          <ul class="nav-links" id="suiteNavLinks">
 {nav_li}
-        </ul>
-      </nav>
-      <div class="nav-actions">
-        <button id="themeToggleBtn" class="theme-toggle" type="button">Light Mode</button>
-        <a class="btn btn-primary" href="contact.html#inquire">Request Access</a>
+          </ul>
+        </nav>
+        <div class="nav-actions">
+          <button id="themeToggleBtn" class="theme-toggle" type="button">Light Mode</button>
+          <a class="btn btn-primary" href="contact.html#inquire">Request Access</a>
+          <button id="suiteMobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Toggle menu">Menu</button>
+        </div>
       </div>
     </div>
   </header>
@@ -225,13 +228,30 @@ def _suite_shell(
   <script>
     (function () {{
       var root = document.documentElement;
+      try {{
+        var savedTheme = localStorage.getItem("theme");
+        if (savedTheme === "light" || savedTheme === "dark") {{
+          root.setAttribute("data-theme", savedTheme);
+        }}
+      }} catch (_) {{}}
       var btn = document.getElementById("themeToggleBtn");
+      function syncThemeBtn() {{
+        if (!btn) return;
+        btn.textContent = root.getAttribute("data-theme") === "light" ? "Dark Mode" : "Light Mode";
+      }}
+      syncThemeBtn();
       if (btn) {{
         btn.addEventListener("click", function () {{
-          var next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+          var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
           root.setAttribute("data-theme", next);
-          btn.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
+          try {{ localStorage.setItem("theme", next); }} catch (_) {{}}
+          syncThemeBtn();
         }});
+      }}
+      var mobBtn = document.getElementById("suiteMobileMenuBtn");
+      var mobNav = document.getElementById("suiteNavLinks");
+      if (mobBtn && mobNav) {{
+        mobBtn.addEventListener("click", function () {{ mobNav.classList.toggle("open"); }});
       }}
       var modal = document.getElementById("lightboxModal");
       var imgEl = document.getElementById("lightboxImg");
