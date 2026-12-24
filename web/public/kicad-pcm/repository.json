@@ -1,0 +1,17 @@
+{
+  "$schema": "https://gitlab.com/kicad/code/kicad/-/raw/master/kicad/pcm/schemas/pcm.v1.schema.json#/definitions/Repository",
+  "maintainer": {
+    "name": "Periastra Labs (Swapnil Kumar Singh)",
+    "contact": {
+      "web": "https://www.swapnilsingh.co.in/traceproof/",
+      "email": "swapnilsingh.ph@gmail.com"
+    }
+  },
+  "name": "Periastra Labs KiCad PCM Repository",
+  "packages": {
+    "sha256": "a5a412bdd47a4e120ee37abd257049862c4052c09f790d0fb4b2f7c635f3d8a3",
+    "update_time_utc": "2026-12-24 22:12:45",
+    "update_timestamp": 1798150365,
+    "url": "https://www.swapnilsingh.co.in/kicad-pcm/packages.json"
+  }
+}

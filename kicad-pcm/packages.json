@@ -1,0 +1,34 @@
+{
+  "packages": [
+    {
+      "$schema": "https://go.kicad.org/pcm/schemas/v1",
+      "name": "Periastra TraceProof Lite \u2014 Open-Source Return-Path & Decoupling Checker",
+      "description": "100% open-source (GPL-3.0) offline KiCad 8/9/10 return-path EMI checker: scans tracks for ground-zone gaps, high-speed net lengths, and decoupling via proximity with zero cloud uploads.",
+      "description_full": "Periastra TraceProof Lite is a pure-Python GPL-3.0 KiCad ActionPlugin that runs 100% offline inside KiCad 8/9/10 to catch common first-spin EMC mistakes before fabrication: high-speed traces lacking an adjacent ground reference zone, long unshielded clock/diff nets, and decoupling capacitor pads far from GND stitching vias. Emits a local HTML diagnostic report directly in your browser.",
+      "identifier": "com.periastra.traceproof-lite",
+      "type": "plugin",
+      "author": {
+        "name": "Swapnil Kumar Singh (Periastra Labs)",
+        "contact": {
+          "web": "https://www.swapnilsingh.co.in/why-traceproof/",
+          "email": "swapnilsingh.ph@gmail.com"
+        }
+      },
+      "license": "GPL-3.0",
+      "resources": {
+        "homepage": "https://www.swapnilsingh.co.in/why-traceproof/"
+      },
+      "versions": [
+        {
+          "version": "1.0.0",
+          "status": "stable",
+          "kicad_version": "8.0",
+          "download_sha256": "f240b1d748ed884e5ef6480f203228f05505009ea77102781e40fdc6274c937a",
+          "download_size": 4117,
+          "download_url": "https://www.swapnilsingh.co.in/kicad-pcm/periastra-traceproof-lite-1.0.0.zip",
+          "install_size": 8459
+        }
+      ]
+    }
+  ]
+}
