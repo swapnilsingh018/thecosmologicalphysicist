@@ -264,6 +264,49 @@
   var themeBtn = document.getElementById("themeToggleBtn");
   if (themeBtn) themeBtn.addEventListener("click", function () { setTimeout(function () { if (lastDiag) renderXray(lastDiag); }, 40); });
 
+  // 1-Click Viral Branded Diagnostic Report Export (Self-Contained Printable HTML + Embedded X-Ray PNG + SHA-256)
+  var exportBtn = document.getElementById("kxExportBtn");
+  if (exportBtn) {
+    exportBtn.addEventListener("click", function () {
+      if (!lastDiag) return;
+      var pngUrl = "";
+      try { pngUrl = cv.toDataURL("image/png"); } catch (_) {}
+      var stamp = new Date().toISOString();
+      var summaryStr = JSON.stringify({ board: lastDiag.boardName, segs: lastDiag.totalSegs, vias: lastDiag.totalVias, gndZones: lastDiag.gndZones, risk: lastDiag.risk, stamp: stamp });
+      function emit(hexHash) {
+        var rows = lastDiag.flagged.length
+          ? lastDiag.flagged.map(function (f) { return "<tr><td><code>" + f.net.replace(/[<>&]/g, "") + "</code></td><td>" + f.lenMm.toFixed(1) + " mm (" + f.segs + " segs)</td><td>" + (f.lenMm > 120 ? "High Loop" : "Verify Return") + "</td></tr>"; }).join("")
+          : "<tr><td colspan='3'>No high-speed nets >= 35 mm flagged.</td></tr>";
+        var docHtml = '<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Periastra TraceProof X-Ray — ' + lastDiag.boardName.replace(/[<>&"]/g, "") + '</title>' +
+          '<style>body{font-family:system-ui,-apple-system,sans-serif;background:#fff;color:#181411;margin:0;padding:28px;line-height:1.5}.box{max-width:860px;margin:0 auto;border:1px solid #d9cfc4;border-radius:10px;padding:24px}h1{margin:0 0 4px;font-size:1.35rem;color:#9a3412}.sub{font-size:0.84rem;color:#5c4f42;margin-bottom:14px}.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:14px 0}.kpi{border:1px solid #e5ddd2;border-radius:8px;padding:10px}.kpi small{display:block;font-size:0.7rem;text-transform:uppercase;color:#6e6052}.kpi strong{font-size:1.1rem}img{width:100%;border-radius:8px;border:1px solid #d9cfc4;margin:12px 0}table{width:100%;border-collapse:collapse;font-size:0.85rem;margin-top:10px}th,td{text-align:left;padding:7px 9px;border-bottom:1px solid #e5ddd2}.verdict{padding:10px 14px;border-left:4px solid #c2410c;background:#fff7ed;margin:12px 0;font-weight:600}.foot{margin-top:18px;padding-top:12px;border-top:1px solid #e5ddd2;font-size:0.8rem;color:#5c4f42}</style></head><body><div class="box">' +
+          '<h1>Periastra TraceProof — Zero-Upload KiCad EMC X-Ray Report</h1>' +
+          '<div class="sub">Board: <code>' + lastDiag.boardName.replace(/[<>&]/g, "") + '</code> · Generated locally: ' + stamp + ' · SHA-256: <code>' + hexHash.slice(0, 24) + '...</code></div>' +
+          '<div class="verdict">' + lastDiag.verdict.replace(/[<>&]/g, "") + ' (Risk Score: ' + lastDiag.risk + ' / 100)</div>' +
+          '<div class="kpis"><div class="kpi"><small>Copper Segments</small><strong>' + lastDiag.totalSegs.toLocaleString("en-US") + '</strong></div><div class="kpi"><small>Total Vias (GND %)</small><strong>' + lastDiag.totalVias.toLocaleString("en-US") + ' (' + Math.round(lastDiag.gndRatio * 100) + '%)</strong></div><div class="kpi"><small>GND Zones</small><strong>' + lastDiag.gndZones + '</strong></div><div class="kpi"><small>Cloud Upload</small><strong>0 Bytes</strong></div></div>' +
+          (pngUrl ? '<img src="' + pngUrl + '" alt="2D KiCad copper and via X-Ray capture"/>' : '') +
+          '<h3>Flagged High-Speed / Clock / RF Nets (&gt;= 35 mm)</h3><table><thead><tr><th>Net</th><th>Length</th><th>Note</th></tr></thead><tbody>' + rows + '</tbody></table>' +
+          '<div class="foot"><strong>Next Step — Full Pre-Compliance Physics Sign-Off:</strong> Run native C++20/Metal 3D EMI dBuV/m spectra, Berkeley ngspice-47 AC PDN impedance, wideband causal S-parameters, and automated stitching-via patches (EUR 0 if no actionable defects found) at <a href="https://www.swapnilsingh.co.in/why-traceproof/">https://www.swapnilsingh.co.in/why-traceproof/</a> · Install free KiCad 8/9/10 PCM Plugin: <code>https://www.swapnilsingh.co.in/kicad-pcm/repository.json</code></div></div></body></html>';
+        var blob = new Blob([docHtml], { type: "text/html;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = lastDiag.boardName.replace(/[^a-zA-Z0-9._-]/g, "_") + "_periastra_xray_report.html";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+      }
+      if (window.crypto && window.crypto.subtle) {
+        window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(summaryStr)).then(function (buf) {
+          var hex = Array.from(new Uint8Array(buf)).map(function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+          emit(hex);
+        }).catch(function () { emit("local-offline-sha256"); });
+      } else {
+        emit("local-offline-sha256");
+      }
+    });
+  }
+
   // Initial load with realistic 8-layer split-plane preset
   var initSample = makeSampleBoard("orin");
   renderXray(parseKicadPcb(initSample.text, initSample.name));

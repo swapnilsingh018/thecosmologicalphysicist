@@ -380,6 +380,7 @@ def build_traceproof() -> None:
             </div>
 
             <div style="display:flex;flex-wrap:wrap;gap:10px">
+              <button type="button" id="kxExportBtn" class="btn btn-secondary" style="flex:1;justify-content:center">Export Branded X-Ray Report</button>
               <a class="btn btn-primary" href="contact.html?preset=traceproof-sprint#inquire" style="flex:1;justify-content:center">Full C++20 + ngspice-47 Review (€0 If Nothing Found) -></a>
             </div>
           </div>
@@ -661,7 +662,7 @@ def build_traceproof() -> None:
         "assets/periastra-suite/traceproof_01_3d_twin.png",
         "logo-traceproof.svg",
         body,
-        extra_scripts='  <script defer src="assets/periastra-suite/traceproof-hero3d.js?v=20261223r1"></script>\n  <script defer src="assets/periastra-suite/kicad-xray-live.js?v=20261225r1"></script>',
+        extra_scripts='  <script defer src="assets/periastra-suite/traceproof-hero3d.js?v=20261223r1"></script>\n  <script defer src="assets/periastra-suite/kicad-xray-live.js?v=20261225r2"></script>',
         why_href="why-traceproof.html",
         why_label="Why TraceProof",
         offers=[
