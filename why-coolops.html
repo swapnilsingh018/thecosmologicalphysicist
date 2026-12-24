@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Why Periastra CoolOps? — Peak-Week Water, 6-Scenario OT FAT &amp; EED TCO</title>
+  <meta name="description" content="Why data-center operators and MEP engineers deploy Periastra CoolOps: live 24-hr heatwave water simulator, 6/6 Modbus/BACnet/Redfish HIL FAT proof, OpenFOAM 0.225 C MAE, and €378k-€544k/yr 4-stream value per 10 MW.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
+  <link rel="canonical" href="https://www.swapnilsingh.co.in/why-coolops.html">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Periastra Labs">
+  <meta property="og:title" content="Why Periastra CoolOps? — Peak-Week Water, 6-Scenario OT FAT &amp; EED TCO">
+  <meta property="og:description" content="Why data-center operators and MEP engineers deploy Periastra CoolOps: live 24-hr heatwave water simulator, 6/6 Modbus/BACnet/Redfish HIL FAT proof, OpenFOAM 0.225 C MAE, and €378k-€544k/yr 4-stream value per 10 MW.">
+  <meta property="og:url" content="https://www.swapnilsingh.co.in/why-coolops.html">
+  <meta property="og:image" content="https://www.swapnilsingh.co.in/assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png">
+  <meta property="og:image:width" content="2880">
+  <meta property="og:image:height" content="1800">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Why Periastra CoolOps? — Peak-Week Water, 6-Scenario OT FAT &amp; EED TCO">
+  <meta name="twitter:description" content="Why data-center operators and MEP engineers deploy Periastra CoolOps: live 24-hr heatwave water simulator, 6/6 Modbus/BACnet/Redfish HIL FAT proof, OpenFOAM 0.225 C MAE, and €378k-€544k/yr 4-stream value per 10 MW.">
+  <meta name="twitter:image" content="https://www.swapnilsingh.co.in/assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png">
+  <link rel="stylesheet" href="assets/coolops-v2/styles.css?v=20261224r1">
+  <style>
+    .site-return-bar{background:var(--bg-inset);border-bottom:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:0.71rem;color:var(--text-muted)}
+    .site-return-inner{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:7px 28px;max-width:var(--max-width);margin:0 auto;flex-wrap:wrap}
+    .site-return-links{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+    .site-return-links a{color:var(--text-secondary)}
+    .site-return-links a:hover{color:var(--copper)}
+    .site-header .nav-inner{max-width:var(--max-width);margin:0 auto;padding:0 24px;gap:14px}
+    .site-header .nav-links{gap:16px}
+    .site-header .nav-links a{font-size:0.86rem;white-space:nowrap}
+    .site-header .nav-actions{gap:10px;flex-shrink:0}
+    .site-header .nav-actions .btn{padding:8px 14px;font-size:0.84rem;white-space:nowrap}
+    .brand-wordmark{display:flex;flex-direction:column;line-height:1.15;min-width:0}
+    .brand-name{font-size:1.0rem;font-weight:700;color:var(--text-primary);white-space:nowrap}
+    .brand-tag{font-family:var(--font-mono);font-size:0.66rem;color:var(--copper);margin-top:2px;white-space:nowrap}
+    .theme-toggle{background:var(--bg-inset);color:var(--text-secondary);border:1px solid var(--border-subtle);border-radius:6px;padding:7px 12px;font-family:var(--font-mono);font-size:0.74rem;cursor:pointer;white-space:nowrap}
+    .theme-toggle:hover{border-color:var(--border-strong);color:var(--gold)}
+    .btn.btn-secondary{display:inline-flex;align-items:center;justify-content:center;padding:12px 20px;border-radius:8px;background:var(--bg-card);border:1px solid var(--border-strong);color:var(--gold);font-family:var(--font-serif);font-size:0.96rem;font-weight:700;text-decoration:none;transition:all .16s ease}
+    .btn.btn-secondary:hover{background:var(--bg-card-hover);border-color:var(--copper);color:var(--text-primary)}
+    .hero-cta-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:22px}
+    .tp-hero-grid{display:grid;grid-template-columns:1.02fr 1.18fr;gap:28px;align-items:center}
+    @media (max-width:980px){.tp-hero-grid{grid-template-columns:1fr}}
+    .tp-stage{background:var(--bg-card);border:1px solid var(--border-strong);border-radius:14px;padding:14px;box-shadow:var(--shadow-card)}
+    .tp-stage-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+    .tp-seg{display:inline-flex;border:1px solid var(--border-subtle);border-radius:6px;overflow:hidden}
+    .tp-seg button{background:transparent;color:var(--text-secondary);border:0;padding:6px 12px;font-family:var(--font-mono);font-size:0.74rem;cursor:pointer}
+    .tp-seg button.active{background:rgba(255,122,69,0.22);color:var(--gold);font-weight:700}
+    .tp-canvas-box{height:345px;border-radius:8px;overflow:hidden;border:1px solid var(--border-subtle);background:#070504}
+    .tp-canvas-box canvas{width:100%;height:100%;display:block;cursor:grab}
+    .tp-canvas-box canvas:active{cursor:grabbing}
+    .tp-hud-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+    .tp-hud-cell{background:var(--bg-inset);border:1px solid var(--border-subtle);border-radius:7px;padding:8px 10px}
+    .tp-hud-cell small{display:block;font-family:var(--font-mono);font-size:0.65rem;color:var(--text-muted);text-transform:uppercase}
+    .tp-hud-cell strong{font-family:var(--font-mono);font-size:0.86rem;color:var(--text-primary)}
+    .shot-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+    @media (max-width:900px){.shot-grid{grid-template-columns:1fr}}
+    .shot-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:12px;overflow:hidden;cursor:pointer;transition:transform .16s ease,border-color .16s ease}
+    .shot-card:hover{transform:translateY(-2px);border-color:var(--border-strong)}
+    .shot-card img{width:100%;height:auto;display:block}
+    .shot-meta{padding:13px 16px}
+    .shot-meta h3{margin:0 0 5px 0;font-size:1.06rem;color:var(--text-primary)}
+    .shot-meta p{margin:0;font-size:0.9rem;color:var(--text-secondary);line-height:1.5}
+    .tier-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+    @media (max-width:1020px){.tier-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media (max-width:600px){.tier-grid{grid-template-columns:1fr}}
+    .tier-card{background:var(--bg-card);border:1px solid var(--border-subtle);border-radius:12px;padding:20px;display:flex;flex-direction:column;justify-content:space-between}
+    .tier-card.featured{border-color:var(--border-strong);box-shadow:var(--shadow-glow)}
+    .tier-price{font-family:var(--font-mono);font-size:1.65rem;font-weight:700;color:var(--gold);margin:10px 0 6px 0}
+    .tier-list{list-style:none;padding:0;margin:12px 0 18px 0;font-size:0.9rem;color:var(--text-secondary);line-height:1.65}
+    .tier-list li::before{content:"• ";color:var(--copper)}
+    .data-tbl{width:100%;border-collapse:collapse;font-family:var(--font-mono);font-size:0.8rem}
+    .data-tbl th,.data-tbl td{padding:10px 12px;border-bottom:1px solid var(--border-subtle);text-align:left;vertical-align:top}
+    .data-tbl th{color:var(--text-muted);font-size:0.72rem;text-transform:uppercase;letter-spacing:0.06em;background:var(--bg-inset)}
+    .pill-pass{display:inline-block;padding:2px 8px;border-radius:4px;font-size:0.72rem;font-weight:700;background:rgba(52,211,153,0.14);color:var(--jade);border:1px solid rgba(52,211,153,0.4)}
+    .pill-warn{display:inline-block;padding:2px 8px;border-radius:4px;font-size:0.72rem;font-weight:700;background:rgba(230,73,115,0.16);color:var(--crimson);border:1px solid rgba(230,73,115,0.4)}
+  </style>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "Organization", "@id": "https://www.swapnilsingh.co.in/lab.html#org", "name": "Periastra Labs", "url": "https://www.swapnilsingh.co.in/lab.html", "logo": "https://www.swapnilsingh.co.in/assets/periastra-suite/periastra-emblem-3d.jpg"}, {"@type": "SoftwareApplication", "@id": "https://www.swapnilsingh.co.in/why-coolops.html#software", "name": "Why CoolOps?", "description": "Why data-center operators and MEP engineers deploy Periastra CoolOps: live 24-hr heatwave water simulator, 6/6 Modbus/BACnet/Redfish HIL FAT proof, OpenFOAM 0.225 C MAE, and €378k-€544k/yr 4-stream value per 10 MW.", "url": "https://www.swapnilsingh.co.in/why-coolops.html", "applicationCategory": "ScientificApplication", "operatingSystem": "macOS, Linux", "softwareVersion": "113 / 113 Verified · 6 / 6 Live OT FAT", "programmingLanguage": ["C++20", "Metal", "Python"], "publisher": {"@id": "https://www.swapnilsingh.co.in/lab.html#org"}, "image": "https://www.swapnilsingh.co.in/assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png", "screenshot": "https://www.swapnilsingh.co.in/assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png"}, {"@type": "WebPage", "@id": "https://www.swapnilsingh.co.in/why-coolops.html#webpage", "url": "https://www.swapnilsingh.co.in/why-coolops.html", "name": "Why CoolOps?", "description": "Why data-center operators and MEP engineers deploy Periastra CoolOps: live 24-hr heatwave water simulator, 6/6 Modbus/BACnet/Redfish HIL FAT proof, OpenFOAM 0.225 C MAE, and €378k-€544k/yr 4-stream value per 10 MW.", "about": {"@id": "https://www.swapnilsingh.co.in/why-coolops.html#software"}}]}</script>
+</head>
+<body>
+  <div class="site-return-bar">
+    <div class="site-return-inner">
+      <span>Periastra Labs</span>
+      <div class="site-return-links">
+        <a href="index.html">Swapnil Kumar Singh</a>
+        <a href="lab.html">Periastra Labs</a>
+        <a href="diligence.html">Verification Dossier</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </div>
+  </div>
+
+  <header class="site-header">
+    <div class="container">
+      <div class="nav-inner">
+        <a href="lab.html" class="brand-lockup">
+          <img src="assets/periastra-suite/logo-coolops.svg" alt="Why CoolOps? logo" style="width:40px;height:40px;border-radius:10px;display:block;flex-shrink:0"/>
+          <div class="brand-wordmark">
+            <span class="brand-name">Why CoolOps?</span>
+            <span class="brand-tag">Periastra Labs · 113 / 113 Verified · 6 / 6 Live OT FAT</span>
+          </div>
+        </a>
+        <nav aria-label="Periastra OS Suite navigation">
+          <ul class="nav-links" id="suiteNavLinks">
+          <li><a href="traceproof.html">TraceProof</a></li>
+          <li><a href="coolops.html">CoolOps</a></li>
+          <li><a href="phyx-verifier.html">PhyX</a></li>
+          <li><a href="gridproof.html">GridProof</a></li>
+          <li><a href="why-coolops.html" class="active">Why CoolOps</a></li>
+          <li><a href="lab.html">Lab Hub</a></li>
+          </ul>
+        </nav>
+        <div class="nav-actions">
+          <button id="themeToggleBtn" class="theme-toggle" type="button">Light Mode</button>
+          <a class="btn btn-primary" href="contact.html#inquire">Request Access</a>
+          <button id="suiteMobileMenuBtn" class="mobile-menu-btn" type="button" aria-label="Toggle menu">Menu</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+
+  <style>
+    .why-aura {
+      background:
+        radial-gradient(ellipse 68% 45% at 14% 0%, rgba(255, 122, 69, 0.16), transparent 62%),
+        radial-gradient(ellipse 58% 42% at 88% 8%, rgba(52, 211, 153, 0.14), transparent 58%);
+    }
+    .why-stat-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 22px;
+    }
+    @media (max-width: 900px) { .why-stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .why-stat {
+      background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 11px; padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .why-stat small { display: block; font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+    .why-stat strong { display: block; font-family: var(--font-mono); font-size: 1.28rem; margin-top: 4px; color: var(--jade); }
+    .why-stat span { display: block; font-size: 0.82rem; color: var(--text-secondary); margin-top: 2px; }
+    .why-grid { display: grid; grid-template-columns: 0.94fr 1.16fr; gap: 22px; align-items: stretch; margin-top: 20px; }
+    @media (max-width: 960px) { .why-grid { grid-template-columns: 1fr; } }
+    .why-panel {
+      background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 14px; padding: 18px;
+      box-shadow: var(--shadow-card); display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .why-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .why-kpi { background: var(--bg-inset); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px 12px; }
+    .why-kpi small { display: block; font-family: var(--font-mono); font-size: 0.66rem; text-transform: uppercase; color: var(--text-muted); }
+    .why-kpi strong { display: block; font-family: var(--font-mono); font-size: 1.04rem; margin-top: 3px; color: var(--text-primary); }
+    .why-world-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .why-world-pills button {
+      background: var(--bg-inset); color: var(--text-secondary); border: 1px solid var(--border-subtle);
+      border-radius: 6px; padding: 5px 9px; font-family: var(--font-mono); font-size: 0.72rem; cursor: pointer;
+    }
+    .why-world-pills button.active {
+      background: rgba(52, 211, 153, 0.16); color: var(--jade); border-color: var(--jade); font-weight: 700;
+    }
+    .why-proof-box {
+      background: var(--bg-inset); border-left: 3px solid var(--jade); border-radius: 0 8px 8px 0;
+      padding: 12px 14px; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.55;
+    }
+    .why-proof-box strong { color: var(--text-primary); }
+    .why-trust-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+    @media (max-width: 900px) { .why-trust-grid { grid-template-columns: 1fr; } }
+    .why-trust-card {
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 18px;
+    }
+    .why-trust-card h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--text-primary); }
+    .why-trust-card p { margin: 0; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.58; }
+  </style>
+
+    <section class="hero-section why-aura">
+      <div class="container">
+        <span class="badge-pill">Why Periastra CoolOps? · 113 / 113 Tests &amp; 6 / 6 Live OT FAT Passed</span>
+        <h1>Cool AI racks with physics instead of fear.</h1>
+        <p class="hero-subtitle">Most 120–180 kW liquid-cooled halls overcool coolant to 18–20 °C because operators cannot see inside cold plates or trust black-box AI. CoolOps runs a deterministic 9-domain digital twin with hard Control Barrier Functions, Ashrae 135 BACnet/IP fail-safe relinquishment, and 35,040 hours of European ERA5 proof. Software and hardware-in-the-loop verification is complete; only physical CDU hookup remains.</p>
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" href="coolops/deployment.html#pilot-request">Scope 14-Day Read-Only Pilot</a>
+          <a class="btn btn-secondary" href="#coolops-heatwave">Simulate Peak-Week Water &amp; TCO</a>
+          <a class="btn btn-secondary" href="coolops.html">Open CoolOps Technical Suite</a>
+        </div>
+        <div class="why-stat-strip">
+          <div class="why-stat"><small>Full 4-Stream Value (10 MW)</small><strong>€378k–€544k /yr</strong><span>€1.89M–€2.72M over 5 years</span></div>
+          <div class="why-stat"><small>Hottest-Week Water Cut</small><strong>-32.5% to -41.2%</strong><span>702k–884k L saved in peak week</span></div>
+          <div class="why-stat"><small>OpenFOAM CFD Accuracy</small><strong>0.225 °C MAE</strong><span>30-pt held-out LHS · 1.96% ΔP</span></div>
+          <div class="why-stat"><small>Live Multi-Protocol OT FAT</small><strong>6 / 6 Pass · 0.10 ms</strong><span>Modbus-TCP + BACnet + Redfish</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider" id="coolops-heatwave">
+      <div class="container">
+        <span class="eyebrow">Live 24-Hour Peak Heatwave Water &amp; 4-Stream TCO Simulator</span>
+        <h2>Towns live on the hottest week. Price that one.</h2>
+        <p>Watch how CoolOps extends dry-cooling hours overnight and in the morning during a real 2025 European heatwave week, cutting peak-week municipal water draw by 32.5%–41.2% while explicitly reporting the thermodynamic peak afternoon evaporative ceiling.</p>
+
+        <div class="why-grid">
+          <div class="why-panel">
+            <div>
+              <div class="tp-stage-bar">
+                <strong style="font-family:var(--font-mono);font-size:0.8rem;color:var(--copper)">2025 ERA5 Facility Parameters</strong>
+                <button type="button" id="wcModeBtn" class="theme-toggle">Mode: Pure PUE + Water</button>
+              </div>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:10px 0 6px;color:var(--text-secondary)">Facility IT Load: <strong id="wcMwLbl" style="color:var(--copper)">10 MW IT</strong>
+                <input id="wcMw" type="range" min="1" max="100" step="1" value="10" style="width:100%;margin-top:6px;accent-color:var(--copper)"/>
+              </label>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:12px 0 6px;color:var(--text-secondary)">European Climate Hub (Real 8,760-Hr ERA5)
+                <select id="wcHub" style="width:100%;margin-top:6px;padding:8px 10px;border-radius:6px;background:var(--bg-inset);color:var(--text-primary);border:1px solid var(--border-subtle);font-family:var(--font-mono)">
+                  <option value="bologna">Bologna (Cineca), Italy — Peak 36.9 °C</option>
+                  <option value="milan">Milan, Italy — Peak 35.9 °C</option>
+                  <option value="florence">Florence, Italy — Peak 38.7 °C</option>
+                  <option value="frankfurt">Frankfurt, Germany — Peak 38.3 °C</option>
+                </select>
+              </label>
+            </div>
+            <div class="why-kpis">
+              <div class="why-kpi"><small>Total Annual Value</small><strong id="wcTotalOut" style="color:var(--jade)">€543,942 /yr</strong></div>
+              <div class="why-kpi"><small>5-Year Cumulative Value</small><strong id="wcFiveYrOut">€2,719,711</strong></div>
+              <div class="why-kpi"><small>Hottest-Week Water Cut</small><strong id="wcWaterOut">-845k L (36.9%)</strong></div>
+              <div class="why-kpi"><small>EU EED Return Lift / COP</small><strong id="wcCopOut">+1.4 °C (+3.2% COP)</strong></div>
+            </div>
+            <div class="why-proof-box" id="wcBreakOut">Electricity €394,660 · Water €56,791 · EU ETS €37,887 · EED Heat-Pump €54,604</div>
+            <a class="btn btn-primary" href="coolops/deployment.html#pilot-request" style="justify-content:center">Book 14-Day Read-Only Shadow Pilot -></a>
+          </div>
+
+          <div class="why-panel">
+            <div class="tp-stage-bar">
+              <strong style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-primary)">Peak-Heatwave 24-Hour Evaporative Water Replay</strong>
+              <span class="pill-pass">0 / 35,040 Thermal Breaches</span>
+            </div>
+            <div style="border-radius:8px;overflow:hidden;border:1px solid var(--border-subtle)">
+              <canvas id="wcHeatwaveCv" aria-label="Animated 24-hour heatwave evaporative water draw comparison between fixed BMS and CoolOps" style="width:100%;height:290px;display:block"></canvas>
+            </div>
+            <div class="why-proof-box">
+              <strong>Why MEP engineers trust this curve:</strong> During cooler overnight and morning heatwave hours, floating coolant safely to 27–29 °C keeps dry coolers active and shaves 32%–41% off peak-week water volume. At the single hottest 38.7 °C afternoon hour, CoolOps reports the true ~19.5 m3/hr evaporative ceiling without hiding physics.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider">
+      <div class="container">
+        <span class="eyebrow">Live Multi-Protocol Hardware-in-the-Loop FAT Evidence</span>
+        <h2>Six real-packet commissioning gates verified before site arrival.</h2>
+        <p>Every gate below executes live over real TCP Modbus-TCP, UDP Ashrae 135 BACnet/IP, and HTTP Redfish sockets and emits a SHA-256 signed Factory Acceptance Test certificate.</p>
+        <div style="overflow-x:auto;margin-top:16px">
+          <table class="data-tbl">
+            <thead>
+              <tr><th>FAT Gate</th><th>Real-Time Failure / Protocol Scenario</th><th>Verified Physical &amp; OT Outcome</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>FAT-01</strong></td><td>Modbus-TCP FC04/FC16 + BACnet/IP Priority-8 + Redfish closed loop</td><td>0.00 °C readback delta across TCP/UDP/HTTP in 7.9 ms</td><td><span class="pill-pass">Pass</span></td></tr>
+              <tr><td><strong>FAT-02</strong></td><td>180 s no-recovery N+1 pump trip at 100% 180 kW AI load</td><td>CBF blocked unsafe 26.5 °C (85.52 °C) and clamped to 25.5 °C (83.50 °C UCB95)</td><td><span class="pill-pass">Pass</span></td></tr>
+              <tr><td><strong>FAT-03</strong></td><td>Adversarial frozen thermocouple spoof while GPU load spikes</td><td>First-law enthalpy check caught 45.9% mismatch; BACnet Priority-8 relinquished in 0.10 ms</td><td><span class="pill-pass">Pass</span></td></tr>
+              <tr><td><strong>FAT-04</strong></td><td>PLC network partition and dead-man watchdog timeout</td><td>Ashrae 135 NULL relinquish sent in 0.24 ms; native BMS Priority-16 (22.0 °C) resumed</td><td><span class="pill-pass">Pass</span></td></tr>
+              <tr><td><strong>FAT-05</strong></td><td>Flash 92% RH humid front (26.58 °C dew-point surge)</td><td>Unsafe 24.0 °C command blocked; 29.1 °C condensation-free floor enforced over BACnet</td><td><span class="pill-pass">Pass</span></td></tr>
+              <tr><td><strong>FAT-06</strong></td><td>IEC 62443 replay attack, forged 42 °C HMAC &amp; WAL chain</td><td>Replay and forged writes blocked; SHA-256 SQLite WAL chain verified intact</td><td><span class="pill-pass">Pass</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="why-trust-grid">
+          <div class="why-trust-card"><h3>External OpenFOAM CFD Validation</h3><p>30-point Latin Hypercube held-out comparison against OpenFOAM conjugate heat transfer: <strong>0.225 °C MAE</strong>, <strong>0.25 °C max error</strong>, and <strong>1.96% pressure-drop MAPE</strong>.</p></div>
+          <div class="why-trust-card"><h3>5,000-Cycle Zero-Leak Soak &amp; Chaos</h3><p>5,000 continuous observer + WAL + physics cycles verified bounded RSS memory and sub-5 ms p99 latency, plus 2,000 Monte Carlo CBF trials with <strong>0 unsafe admissions</strong>.</p></div>
+          <div class="why-trust-card"><h3>Read-Only Day-1 Shadow Commissioning</h3><p>Deploys strictly read-only on an on-prem jumpbox first (zero writes to your CDU). Operators verify shadow savings and alarms for 14 days before enabling bounded supervision.</p></div>
+        </div>
+      </div>
+    </section>
+    
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-bottom">
+        <span>Periastra Labs · Swapnil Kumar Singh · Florence, Italy</span>
+        <span><a href="lab.html">All Systems</a> · <a href="diligence.html">Technical Dossier</a> · <a href="contact.html#inquire">Commercial Licensing</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="lightboxModal" class="lightbox" role="dialog" aria-modal="true" aria-labelledby="lightboxTitle">
+    <div class="lightbox-inner">
+      <div class="lightbox-bar">
+        <span id="lightboxTitle" class="lightbox-title">Workstation View</span>
+        <button id="lightboxClose" class="lightbox-close" type="button">Close [Esc]</button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightboxImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='1' height='1'/%3E" alt="Periastra Workstation Capture" />
+      </div>
+      <div id="lightboxCaption" class="lightbox-caption"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var root = document.documentElement;
+      try {
+        var savedTheme = localStorage.getItem("theme");
+        if (savedTheme === "light" || savedTheme === "dark") {
+          root.setAttribute("data-theme", savedTheme);
+        }
+      } catch (_) {}
+      var btn = document.getElementById("themeToggleBtn");
+      function syncThemeBtn() {
+        if (!btn) return;
+        btn.textContent = root.getAttribute("data-theme") === "light" ? "Dark Mode" : "Light Mode";
+      }
+      syncThemeBtn();
+      if (btn) {
+        btn.addEventListener("click", function () {
+          var next = root.getAttribute("data-theme") === "light" ? "dark" : "light";
+          root.setAttribute("data-theme", next);
+          try { localStorage.setItem("theme", next); } catch (_) {}
+          syncThemeBtn();
+        });
+      }
+      var mobBtn = document.getElementById("suiteMobileMenuBtn");
+      var mobNav = document.getElementById("suiteNavLinks");
+      if (mobBtn && mobNav) {
+        mobBtn.addEventListener("click", function () { mobNav.classList.toggle("open"); });
+      }
+      var modal = document.getElementById("lightboxModal");
+      var imgEl = document.getElementById("lightboxImg");
+      var titleEl = document.getElementById("lightboxTitle");
+      var capEl = document.getElementById("lightboxCaption");
+      var closeBtn = document.getElementById("lightboxClose");
+      function closeLb() { if (modal) modal.classList.remove("open"); }
+      document.querySelectorAll("[data-lightbox-src]").forEach(function (card) {
+        card.addEventListener("click", function () {
+          if (!modal || !imgEl) return;
+          var rawSrc = card.getAttribute("data-lightbox-src") || "";
+          if (window.location.protocol !== "file:" && rawSrc && rawSrc.charAt(0) !== "/" && !/^https?:\/\//i.test(rawSrc)) {
+            rawSrc = "/" + rawSrc.replace(/^\.\//, "");
+          }
+          imgEl.src = rawSrc;
+          if (titleEl) titleEl.textContent = card.getAttribute("data-lightbox-title") || "Workstation Capture";
+          if (capEl) capEl.textContent = card.getAttribute("data-lightbox-cap") || "";
+          modal.classList.add("open");
+        });
+      });
+      if (closeBtn) closeBtn.addEventListener("click", closeLb);
+      if (modal) modal.addEventListener("click", function (ev) { if (ev.target === modal) closeLb(); });
+      window.addEventListener("keydown", function (ev) { if (ev.key === "Escape") closeLb(); });
+    })();
+  </script>
+  <script defer src="assets/periastra-suite/why-products-live.js?v=20261224r1"></script>
+</body>
+</html>

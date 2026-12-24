@@ -108,7 +108,7 @@ def _page_shell(
         ("platform", "Platform & UI", f"{root_pre}coolops/platform.html"),
         ("validation", "Validation", f"{root_pre}coolops/validation.html"),
         ("deployment", "Shadow Pilot", f"{root_pre}coolops/deployment.html"),
-        ("why", "Why Periastra", f"{root_pre}why-periastra.html"),
+        ("why", "Why CoolOps", f"{root_pre}why-coolops.html"),
     ]
     nav_li = "\n".join(
         f'          <li><a href="{href}"{" class=\"active\"" if k == active_key else ""}>{e(lbl)}</a></li>'
@@ -239,7 +239,7 @@ def _page_shell(
             <li><a href="{root_pre}coolops/platform.html">Workstation &amp; Protocols</a></li>
             <li><a href="{root_pre}coolops/validation.html">35,040-Hour Proof Pack</a></li>
             <li><a href="{root_pre}coolops/deployment.html">Shadow Pilot &amp; Licensing</a></li>
-            <li><a href="{root_pre}why-periastra.html">Why Periastra? (ROI &amp; FAT Proof)</a></li>
+            <li><a href="{root_pre}why-coolops.html">Why CoolOps? (Peak-Week &amp; FAT Proof)</a></li>
           </ul>
         </div>
 
@@ -309,12 +309,12 @@ def _build_overview() -> None:
 
           <div class="hero-cta-row">
             <a href="coolops/deployment.html#pilot-request" class="btn btn-primary">Schedule 14-Day Shadow Pilot</a>
+            <a href="why-coolops.html" class="btn btn-outline">Why CoolOps? (Live Water &amp; FAT Proof)</a>
             <a href="coolops-vault.html" class="vault-btn">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
               <span>Executive Vault</span>
               <span class="vault-tag">AES-256 · PDF &amp; Deck</span>
             </a>
-            <a href="coolops/validation.html" class="btn btn-outline">35,040-Hour Proof Pack</a>
           </div>
 
           <div class="hero-trust-line">

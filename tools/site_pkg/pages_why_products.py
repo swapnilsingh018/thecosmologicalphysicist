@@ -1,0 +1,462 @@
+"""Four dedicated, product-specific, vibrant interactive 'Why Buy?' decision pages:
+  - why-coolops.html       (AI Data-Center Liquid Cooling — Live 24-Hr Heatwave Water & 6-Scenario FAT Proof)
+  - why-traceproof.html    (Local-First PCB Pre-Compliance — Live EMI Spectrum Auto-Fix & 34 MB Board Proof)
+  - why-phyx-verifier.html (9-World Anti-Reward-Hacking RLVR — Interactive 9-World Exploit Explorer)
+  - why-gridproof.html     (Grid-to-Silicon 345 kV EMT & 800VDC — Live 300 MW Load-Step Waveform Proof)
+"""
+from __future__ import annotations
+
+from .pages_periastra_suite import _suite_shell
+
+VIBRANT_WHY_STYLE = """
+  <style>
+    .why-aura {
+      background:
+        radial-gradient(ellipse 68% 45% at 14% 0%, rgba(255, 122, 69, 0.16), transparent 62%),
+        radial-gradient(ellipse 58% 42% at 88% 8%, rgba(52, 211, 153, 0.14), transparent 58%);
+    }
+    .why-stat-strip {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-top: 22px;
+    }
+    @media (max-width: 900px) { .why-stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    .why-stat {
+      background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 11px; padding: 14px 16px;
+      box-shadow: var(--shadow-card);
+    }
+    .why-stat small { display: block; font-family: var(--font-mono); font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); }
+    .why-stat strong { display: block; font-family: var(--font-mono); font-size: 1.28rem; margin-top: 4px; color: var(--jade); }
+    .why-stat span { display: block; font-size: 0.82rem; color: var(--text-secondary); margin-top: 2px; }
+    .why-grid { display: grid; grid-template-columns: 0.94fr 1.16fr; gap: 22px; align-items: stretch; margin-top: 20px; }
+    @media (max-width: 960px) { .why-grid { grid-template-columns: 1fr; } }
+    .why-panel {
+      background: var(--bg-card); border: 1px solid var(--border-strong); border-radius: 14px; padding: 18px;
+      box-shadow: var(--shadow-card); display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+    }
+    .why-kpis { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .why-kpi { background: var(--bg-inset); border: 1px solid var(--border-subtle); border-radius: 8px; padding: 10px 12px; }
+    .why-kpi small { display: block; font-family: var(--font-mono); font-size: 0.66rem; text-transform: uppercase; color: var(--text-muted); }
+    .why-kpi strong { display: block; font-family: var(--font-mono); font-size: 1.04rem; margin-top: 3px; color: var(--text-primary); }
+    .why-world-pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .why-world-pills button {
+      background: var(--bg-inset); color: var(--text-secondary); border: 1px solid var(--border-subtle);
+      border-radius: 6px; padding: 5px 9px; font-family: var(--font-mono); font-size: 0.72rem; cursor: pointer;
+    }
+    .why-world-pills button.active {
+      background: rgba(52, 211, 153, 0.16); color: var(--jade); border-color: var(--jade); font-weight: 700;
+    }
+    .why-proof-box {
+      background: var(--bg-inset); border-left: 3px solid var(--jade); border-radius: 0 8px 8px 0;
+      padding: 12px 14px; font-size: 0.88rem; color: var(--text-secondary); line-height: 1.55;
+    }
+    .why-proof-box strong { color: var(--text-primary); }
+    .why-trust-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
+    @media (max-width: 900px) { .why-trust-grid { grid-template-columns: 1fr; } }
+    .why-trust-card {
+      background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 12px; padding: 18px;
+    }
+    .why-trust-card h3 { margin: 0 0 8px; font-size: 1.05rem; color: var(--text-primary); }
+    .why-trust-card p { margin: 0; font-size: 0.9rem; color: var(--text-secondary); line-height: 1.58; }
+  </style>
+"""
+
+
+def build_why_coolops() -> None:
+    body = VIBRANT_WHY_STYLE + """
+    <section class="hero-section why-aura">
+      <div class="container">
+        <span class="badge-pill">Why Periastra CoolOps? · 113 / 113 Tests &amp; 6 / 6 Live OT FAT Passed</span>
+        <h1>Cool AI racks with physics instead of fear.</h1>
+        <p class="hero-subtitle">Most 120–180 kW liquid-cooled halls overcool coolant to 18–20 °C because operators cannot see inside cold plates or trust black-box AI. CoolOps runs a deterministic 9-domain digital twin with hard Control Barrier Functions, Ashrae 135 BACnet/IP fail-safe relinquishment, and 35,040 hours of European ERA5 proof. Software and hardware-in-the-loop verification is complete; only physical CDU hookup remains.</p>
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" href="coolops/deployment.html#pilot-request">Scope 14-Day Read-Only Pilot</a>
+          <a class="btn btn-secondary" href="#coolops-heatwave">Simulate Peak-Week Water &amp; TCO</a>
+          <a class="btn btn-secondary" href="coolops.html">Open CoolOps Technical Suite</a>
+        </div>
+        <div class="why-stat-strip">
+          <div class="why-stat"><small>Full 4-Stream Value (10 MW)</small><strong>€378k–€544k /yr</strong><span>€1.89M–€2.72M over 5 years</span></div>
+          <div class="why-stat"><small>Hottest-Week Water Cut</small><strong>-32.5% to -41.2%</strong><span>702k–884k L saved in peak week</span></div>
+          <div class="why-stat"><small>OpenFOAM CFD Accuracy</small><strong>0.225 °C MAE</strong><span>30-pt held-out LHS · 1.96% ΔP</span></div>
+          <div class="why-stat"><small>Live Multi-Protocol OT FAT</small><strong>6 / 6 Pass · 0.10 ms</strong><span>Modbus-TCP + BACnet + Redfish</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider" id="coolops-heatwave">
+      <div class="container">
+        <span class="eyebrow">Live 24-Hour Peak Heatwave Water &amp; 4-Stream TCO Simulator</span>
+        <h2>Towns live on the hottest week. Price that one.</h2>
+        <p>Watch how CoolOps extends dry-cooling hours overnight and in the morning during a real 2025 European heatwave week, cutting peak-week municipal water draw by 32.5%–41.2% while explicitly reporting the thermodynamic peak afternoon evaporative ceiling.</p>
+
+        <div class="why-grid">
+          <div class="why-panel">
+            <div>
+              <div class="tp-stage-bar">
+                <strong style="font-family:var(--font-mono);font-size:0.8rem;color:var(--copper)">2025 ERA5 Facility Parameters</strong>
+                <button type="button" id="wcModeBtn" class="theme-toggle">Mode: Pure PUE + Water</button>
+              </div>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:10px 0 6px;color:var(--text-secondary)">Facility IT Load: <strong id="wcMwLbl" style="color:var(--copper)">10 MW IT</strong>
+                <input id="wcMw" type="range" min="1" max="100" step="1" value="10" style="width:100%;margin-top:6px;accent-color:var(--copper)"/>
+              </label>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:12px 0 6px;color:var(--text-secondary)">European Climate Hub (Real 8,760-Hr ERA5)
+                <select id="wcHub" style="width:100%;margin-top:6px;padding:8px 10px;border-radius:6px;background:var(--bg-inset);color:var(--text-primary);border:1px solid var(--border-subtle);font-family:var(--font-mono)">
+                  <option value="bologna">Bologna (Cineca), Italy — Peak 36.9 °C</option>
+                  <option value="milan">Milan, Italy — Peak 35.9 °C</option>
+                  <option value="florence">Florence, Italy — Peak 38.7 °C</option>
+                  <option value="frankfurt">Frankfurt, Germany — Peak 38.3 °C</option>
+                </select>
+              </label>
+            </div>
+            <div class="why-kpis">
+              <div class="why-kpi"><small>Total Annual Value</small><strong id="wcTotalOut" style="color:var(--jade)">€543,942 /yr</strong></div>
+              <div class="why-kpi"><small>5-Year Cumulative Value</small><strong id="wcFiveYrOut">€2,719,711</strong></div>
+              <div class="why-kpi"><small>Hottest-Week Water Cut</small><strong id="wcWaterOut">-845k L (36.9%)</strong></div>
+              <div class="why-kpi"><small>EU EED Return Lift / COP</small><strong id="wcCopOut">+1.4 °C (+3.2% COP)</strong></div>
+            </div>
+            <div class="why-proof-box" id="wcBreakOut">Electricity €394,660 · Water €56,791 · EU ETS €37,887 · EED Heat-Pump €54,604</div>
+            <a class="btn btn-primary" href="coolops/deployment.html#pilot-request" style="justify-content:center">Book 14-Day Read-Only Shadow Pilot -></a>
+          </div>
+
+          <div class="why-panel">
+            <div class="tp-stage-bar">
+              <strong style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-primary)">Peak-Heatwave 24-Hour Evaporative Water Replay</strong>
+              <span class="pill-pass">0 / 35,040 Thermal Breaches</span>
+            </div>
+            <div style="border-radius:8px;overflow:hidden;border:1px solid var(--border-subtle)">
+              <canvas id="wcHeatwaveCv" aria-label="Animated 24-hour heatwave evaporative water draw comparison between fixed BMS and CoolOps" style="width:100%;height:290px;display:block"></canvas>
+            </div>
+            <div class="why-proof-box">
+              <strong>Why MEP engineers trust this curve:</strong> During cooler overnight and morning heatwave hours, floating coolant safely to 27–29 °C keeps dry coolers active and shaves 32%–41% off peak-week water volume. At the single hottest 38.7 °C afternoon hour, CoolOps reports the true ~19.5 m3/hr evaporative ceiling without hiding physics.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider">
+      <div class="container">
+        <span class="eyebrow">Live Multi-Protocol Hardware-in-the-Loop FAT Evidence</span>
+        <h2>Six real-packet commissioning gates verified before site arrival.</h2>
+        <p>Every gate below executes live over real TCP Modbus-TCP, UDP Ashrae 135 BACnet/IP, and HTTP Redfish sockets and emits a SHA-256 signed Factory Acceptance Test certificate.</p>
+        <div style="overflow-x:auto;margin-top:16px">
+          <table class="data-tbl">
+            <thead>
+              <tr><th>FAT Gate</th><th>Real-Time Failure / Protocol Scenario</th><th>Verified Physical &amp; OT Outcome</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>FAT-01</strong></td><td>Modbus-TCP FC04/FC16 + BACnet/IP Priority-8 + Redfish closed loop</td><td>0.00 °C readback delta across TCP/UDP/HTTP in 7.9 ms</td><td><span class="pill-pass">Pass</span></td></tr>
+              <tr><td><strong>FAT-02</strong></td><td>180 s no-recovery N+1 pump trip at 100% 180 kW AI load</td><td>CBF blocked unsafe 26.5 °C (85.52 °C) and clamped to 25.5 °C (83.50 °C UCB95)</td><td><span class="pill-pass">Pass</span></td></tr>
+              <tr><td><strong>FAT-03</strong></td><td>Adversarial frozen thermocouple spoof while GPU load spikes</td><td>First-law enthalpy check caught 45.9% mismatch; BACnet Priority-8 relinquished in 0.10 ms</td><td><span class="pill-pass">Pass</span></td></tr>
+              <tr><td><strong>FAT-04</strong></td><td>PLC network partition and dead-man watchdog timeout</td><td>Ashrae 135 NULL relinquish sent in 0.24 ms; native BMS Priority-16 (22.0 °C) resumed</td><td><span class="pill-pass">Pass</span></td></tr>
+              <tr><td><strong>FAT-05</strong></td><td>Flash 92% RH humid front (26.58 °C dew-point surge)</td><td>Unsafe 24.0 °C command blocked; 29.1 °C condensation-free floor enforced over BACnet</td><td><span class="pill-pass">Pass</span></td></tr>
+              <tr><td><strong>FAT-06</strong></td><td>IEC 62443 replay attack, forged 42 °C HMAC &amp; WAL chain</td><td>Replay and forged writes blocked; SHA-256 SQLite WAL chain verified intact</td><td><span class="pill-pass">Pass</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="why-trust-grid">
+          <div class="why-trust-card"><h3>External OpenFOAM CFD Validation</h3><p>30-point Latin Hypercube held-out comparison against OpenFOAM conjugate heat transfer: <strong>0.225 °C MAE</strong>, <strong>0.25 °C max error</strong>, and <strong>1.96% pressure-drop MAPE</strong>.</p></div>
+          <div class="why-trust-card"><h3>5,000-Cycle Zero-Leak Soak &amp; Chaos</h3><p>5,000 continuous observer + WAL + physics cycles verified bounded RSS memory and sub-5 ms p99 latency, plus 2,000 Monte Carlo CBF trials with <strong>0 unsafe admissions</strong>.</p></div>
+          <div class="why-trust-card"><h3>Read-Only Day-1 Shadow Commissioning</h3><p>Deploys strictly read-only on an on-prem jumpbox first (zero writes to your CDU). Operators verify shadow savings and alarms for 14 days before enabling bounded supervision.</p></div>
+        </div>
+      </div>
+    </section>
+    """
+    _suite_shell(
+        "why-coolops.html",
+        "Why Periastra CoolOps? — Peak-Week Water, 6-Scenario OT FAT & EED TCO",
+        "Why data-center operators and MEP engineers deploy Periastra CoolOps: live 24-hr heatwave water simulator, 6/6 Modbus/BACnet/Redfish HIL FAT proof, OpenFOAM 0.225 C MAE, and €378k-€544k/yr 4-stream value per 10 MW.",
+        "Why CoolOps?",
+        "113 / 113 Verified · 6 / 6 Live OT FAT",
+        "why",
+        "assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png",
+        "logo-coolops.svg",
+        body,
+        extra_scripts='  <script defer src="assets/periastra-suite/why-products-live.js?v=20261224r1"></script>',
+        why_href="why-coolops.html",
+        why_label="Why CoolOps",
+    )
+
+
+def build_why_traceproof() -> None:
+    body = VIBRANT_WHY_STYLE + """
+    <section class="hero-section why-aura">
+      <div class="container">
+        <span class="badge-pill">Why Periastra TraceProof? · 14 / 14 Tests · 34 MB 8L PCB in 677 ms</span>
+        <h1>Stop paying €14,000 per failed EMC chamber spin.</h1>
+        <p class="hero-subtitle">Legacy SI/PI suites cost €40k–€70k per year and take hours to mesh. Cloud tools violate client NDA rules. TraceProof compiles locally in C++20 and Apple Metal GPU, ingests real KiCad 8/9/10 and Altium IPC-2581 boards in under one second, cross-checks AC PDN against Berkeley ngspice-47, and outputs exact stitching-via patches and signed client PDF reports.</p>
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" href="contact.html?preset=traceproof-sprint#inquire">Book €1,000 72-Hr Pre-Compliance Review</a>
+          <a class="btn btn-secondary" href="#tp-emi-live">Test Live EMI Auto-Fix Recovery</a>
+          <a class="btn btn-secondary" href="traceproof.html">Open TraceProof OS Page</a>
+        </div>
+        <div class="why-stat-strip">
+          <div class="why-stat"><small>34 MB 8-Layer Production PCB</small><strong>677 ms Solve</strong><span>Antmicro Jetson Orin · 12,461 tracks</span></div>
+          <div class="why-stat"><small>Verified Auto-Fix Recovery</small><strong>+50.0 dB EMI</strong><span>-41.9 dB Fail to +8.1 dB Pass</span></div>
+          <div class="why-stat"><small>Gen-3 Prager-Synge Speedup</small><strong>43.3x · C = 1.000</strong><span>div 2.2e-16 · 100% containment</span></div>
+          <div class="why-stat"><small>Causal S-Param Passivity</small><strong>16 / 16 Sweeps</strong><span>max |S11|^2+|S21|^2 &lt;= 1.000</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider" id="tp-emi-live">
+      <div class="container">
+        <span class="eyebrow">Live Radiated EMI Recovery &amp; Hardware Team ROI Simulator</span>
+        <h2>Catch split-plane radiation before copper goes to fab.</h2>
+        <p>Toggle between a 6 mm ground-plane return-path split (-41.9 dB fail) and TraceProof's automated stitching-via and low-ESL decoupling patch (+8.1 dB pass), then model your team's annual EMC respin avoidance.</p>
+
+        <div class="why-grid">
+          <div class="why-panel">
+            <div>
+              <strong style="font-family:var(--font-mono);font-size:0.8rem;color:var(--copper);display:block;margin-bottom:10px">Hardware Team Respin &amp; License Calculator</strong>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:10px 0;color:var(--text-secondary)">Boards taped out / year: <strong id="wtBoardsLbl" style="color:var(--copper)">8 boards/yr</strong>
+                <input id="wtBoards" type="range" min="2" max="40" step="1" value="8" style="width:100%;margin-top:6px;accent-color:var(--copper)"/>
+              </label>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:10px 0;color:var(--text-secondary)">Cost per EMC respin (fab + lab): <strong id="wtCostLbl" style="color:var(--copper)">€14k / respin</strong>
+                <input id="wtCost" type="range" min="5" max="45" step="1" value="14" style="width:100%;margin-top:6px;accent-color:var(--copper)"/>
+              </label>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:10px 0;color:var(--text-secondary)">First-spin EMC failure rate: <strong id="wtFailLbl" style="color:var(--copper)">45% spin-1 fail</strong>
+                <input id="wtFail" type="range" min="15" max="75" step="5" value="45" style="width:100%;margin-top:6px;accent-color:var(--copper)"/>
+              </label>
+            </div>
+            <div class="why-kpis">
+              <div class="why-kpi"><small>Avoided Respin Loss / Yr</small><strong id="wtSaveOut" style="color:var(--jade)">€39,312 /yr</strong></div>
+              <div class="why-kpi"><small>Schedule Recovered</small><strong id="wtWeeksOut">13 eng weeks</strong></div>
+              <div class="why-kpi"><small>vs. €55k Legacy Seat</small><strong id="wtSeatOut">€52,612 saved</strong></div>
+              <div class="why-kpi"><small>Estimated Payback</small><strong id="wtPaybackOut">22 days</strong></div>
+            </div>
+            <a class="btn btn-primary" href="contact.html?preset=traceproof-sprint#inquire" style="justify-content:center">Request Free 24-Hr Old-Board Diagnostic -></a>
+          </div>
+
+          <div class="why-panel">
+            <div class="tp-stage-bar">
+              <strong style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-primary)">30 MHz – 1 GHz Radiated EMI Envelope (3 m)</strong>
+              <div class="tp-seg">
+                <button type="button" id="wtBtnBefore" class="active">Baseline Split (-41.9 dB)</button>
+                <button type="button" id="wtBtnAfter">TraceProof Auto-Fix (+8.1 dB)</button>
+              </div>
+            </div>
+            <div style="border-radius:8px;overflow:hidden;border:1px solid var(--border-subtle)">
+              <canvas id="wtEmiCv" aria-label="Interactive radiated EMI spectrum comparing baseline split plane failure against TraceProof stitching-via auto-fix" style="width:100%;height:290px;display:block"></canvas>
+            </div>
+            <div class="why-proof-box">
+              <strong>Zero-upload IP protection:</strong> Every `.kicad_pcb` and Altium IPC-2581 XML file is parsed and solved locally on your machine. Export a signed HTML/PDF Client Pre-Compliance Sign-Off Report and ready-to-paste KiCad S-expression patch in seconds.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider">
+      <div class="container">
+        <span class="eyebrow">Real Production Board &amp; Concurrent Stress Verification</span>
+        <h2>Proven on real European production layouts, not toys.</h2>
+        <div style="overflow-x:auto;margin-top:16px">
+          <table class="data-tbl">
+            <thead>
+              <tr><th>Verified Real PCB</th><th>Complexity</th><th>Solve Time</th><th>Physics &amp; Conservation Evidence</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>Antmicro Jetson Orin Baseboard</strong></td><td>34 MB · 8L · 12,461 tracks · 1,345 vias</td><td><strong>677 ms</strong></td><td>Kirchhoff 1.45e-8 · Z_diff 96.4 Ohm · ngspice-47</td><td><span class="pill-pass">Verified</span></td></tr>
+              <tr><td><strong>Olimex ESP32-PoE Rev M2</strong></td><td>2.7 MB · 4L · 2,528 tracks · 731 zones</td><td><strong>2.23 s</strong></td><td>RMII/PoE return scan · +3.3VLAN 45.8 MHz · Client PDF</td><td><span class="pill-pass">Verified</span></td></tr>
+              <tr><td><strong>HackRF One RF SDR</strong></td><td>4.4 MB · 4L · 3,817 tracks · 36 MLCCs</td><td><strong>926 ms</strong></td><td>Gen-3 9.5x speedup · div 2.1e-16 · 100% containment</td><td><span class="pill-pass">Verified</span></td></tr>
+              <tr><td><strong>Altium EV BMS (IPC-2581)</strong></td><td>4L · Solid reference plane</td><td><strong>1.04 s</strong></td><td>Gen-3 43.3x speedup · &le;0.92% error · +24.3 dB pass</td><td><span class="pill-pass">Verified</span></td></tr>
+              <tr><td><strong>20-Thread Real-Time Studio Burst</strong></td><td>20 concurrent API + PDF + Gen-3 calls</td><td><strong>p95 &lt; 5 s</strong></td><td>16 extreme causal S-param sweeps passive (&lt;= 1.000) · Hostile fuzz rejected</td><td><span class="pill-pass">14 / 14 Pass</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+    """
+    _suite_shell(
+        "why-traceproof.html",
+        "Why Periastra TraceProof? — Sub-Second PCB EMI/PDN Proof & ROI",
+        "Why hardware teams and PCB bureaus choose Periastra TraceProof: 34 MB 8L Antmicro board solved in 677 ms, +50.0 dB EMI Auto-Fix, Berkeley ngspice-47 PDN parity, causal S-parameters, and signed client PDF reports.",
+        "Why TraceProof?",
+        "14 / 14 Verified · 34 MB 8L in 677 ms",
+        "why",
+        "assets/periastra-suite/traceproof_02_autofix_pass.png",
+        "logo-traceproof.svg",
+        body,
+        extra_scripts='  <script defer src="assets/periastra-suite/why-products-live.js?v=20261224r1"></script>',
+        why_href="why-traceproof.html",
+        why_label="Why TraceProof",
+    )
+
+
+def build_why_phyx_verifier() -> None:
+    body = VIBRANT_WHY_STYLE + """
+    <section class="hero-section why-aura">
+      <div class="container">
+        <span class="badge-pill">Why Periastra PhyX-Verifier? · 20 / 20 Tests · 9 / 9 Hackers Caught</span>
+        <h1>Stop spending GPU clusters training reward-hacking policies.</h1>
+        <p class="hero-subtitle">Single-solver RLVR graders get fooled 9 out of 9 times by policies that exploit coarse meshes, timestep drift, or non-causal numerical loopholes. PhyX-Verifier pairs independent dual solvers with exact physical conservation invariants across nine continuous-physics worlds, verified under 24-thread live GRPO stress.</p>
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" href="contact.html?preset=rlvr#inquire">Scope 9-World RLVR Integration</a>
+          <a class="btn btn-secondary" href="#phyx-explorer">Inspect All 9 Adversarial Exploits</a>
+          <a class="btn btn-secondary" href="phyx-verifier.html">Open PhyX-Verifier OS Page</a>
+        </div>
+        <div class="why-stat-strip">
+          <div class="why-stat"><small>Adversarial Catch Rate</small><strong>9 / 9 (100%)</strong><span>Zero reward assigned to every hack</span></div>
+          <div class="why-stat"><small>Naive Single-Solver Graders</small><strong style="color:var(--crimson)">9 / 9 Fooled</strong><span>Score 0.91–0.97 on broken physics</span></div>
+          <div class="why-stat"><small>Enterprise Diligence Gates</small><strong>14 / 14 Pass</strong><span>Completed in 1,866 ms on Apple M5</span></div>
+          <div class="why-stat"><small>Live Concurrent GRPO Burst</small><strong>24 / 24 Calls</strong><span>20 / 20 pytest suite deterministic</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider" id="phyx-explorer">
+      <div class="container">
+        <span class="eyebrow">Interactive 9-World Adversarial Exploit &amp; GPU Compute ROI Explorer</span>
+        <h2>Click any physics world to inspect the exploit.</h2>
+        <p>Every world below pits a real reward-hacking policy against both a naive single-solver grader and PhyX-Verifier's dual-solver conservation gate.</p>
+
+        <div class="why-grid">
+          <div class="why-panel">
+            <div>
+              <strong style="font-family:var(--font-mono);font-size:0.8rem;color:var(--copper);display:block;margin-bottom:10px">Post-Training GPU Compute-Waste Calculator</strong>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:10px 0;color:var(--text-secondary)">GRPO / RLVR training runs / yr: <strong id="wpRunsLbl" style="color:var(--copper)">12 runs/yr</strong>
+                <input id="wpRuns" type="range" min="2" max="60" step="1" value="12" style="width:100%;margin-top:6px;accent-color:var(--copper)"/>
+              </label>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:10px 0;color:var(--text-secondary)">GPU cluster cost / run: <strong id="wpCostLbl" style="color:var(--copper)">$45k / run</strong>
+                <input id="wpCost" type="range" min="10" max="250" step="5" value="45" style="width:100%;margin-top:6px;accent-color:var(--copper)"/>
+              </label>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:10px 0;color:var(--text-secondary)">Runs corrupted by reward hacking: <strong id="wpHackLbl" style="color:var(--copper)">35% hacked</strong>
+                <input id="wpHack" type="range" min="10" max="70" step="5" value="35" style="width:100%;margin-top:6px;accent-color:var(--copper)"/>
+              </label>
+            </div>
+            <div class="why-kpis">
+              <div class="why-kpi"><small>Avoided GPU Spend / Yr</small><strong id="wpSaveOut" style="color:var(--jade)">$179,550 /yr</strong></div>
+              <div class="why-kpi"><small>Compute Exposed to Hacks</small><strong id="wpWasteOut">$189,000 at risk</strong></div>
+              <div class="why-kpi"><small>Richardson Mesh Proof</small><strong>O(h^2) Verified</strong></div>
+              <div class="why-kpi"><small>Drop-In Framework API</small><strong>TRL / GRPO / Gym</strong></div>
+            </div>
+            <a class="btn btn-primary" href="contact.html?preset=rlvr#inquire" style="justify-content:center">Request 9-World Evaluation Bundle -></a>
+          </div>
+
+          <div class="why-panel">
+            <div class="why-world-pills">
+              <button type="button" class="active" data-wp-idx="0">1. Maxwell</button>
+              <button type="button" data-wp-idx="1">2. 2-Phase NS</button>
+              <button type="button" data-wp-idx="2">3. WBG SiC</button>
+              <button type="button" data-wp-idx="3">4. Port-Ham</button>
+              <button type="button" data-wp-idx="4">5. Tokamak</button>
+              <button type="button" data-wp-idx="5">6. Lindblad</button>
+              <button type="button" data-wp-idx="6">7. Aero</button>
+              <button type="button" data-wp-idx="7">8. EV 4C</button>
+              <button type="button" data-wp-idx="8">9. Contact</button>
+            </div>
+            <div style="border-radius:8px;overflow:hidden;border:1px solid var(--border-subtle)">
+              <canvas id="wpWorldsCv" aria-label="Bar chart comparing naive single-solver grader fooled scores against PhyX-Verifier zeroed scores across 9 physics worlds" style="width:100%;height:265px;display:block"></canvas>
+            </div>
+            <div class="why-proof-box">
+              <strong id="wpWorldTitle">Maxwell Photonics — Adversarial Exploit vs. Dual-Solver Gate</strong><br>
+              <span><strong>Exploit:</strong> <span id="wpHackDesc"></span></span><br>
+              <span><strong>PhyX Gate:</strong> <span id="wpGateDesc"></span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    """
+    _suite_shell(
+        "why-phyx-verifier.html",
+        "Why Periastra PhyX-Verifier? — 9-World Anti-Reward-Hacking RLVR Proof",
+        "Why AI post-training labs choose Periastra PhyX-Verifier: 9/9 adversarial physics reward hackers caught where naive single-solver graders are fooled 9/9 times, 14/14 diligence gates, and 20/20 verified tests.",
+        "Why PhyX-Verifier?",
+        "20 / 20 Verified · 9 / 9 Anti-Hack",
+        "why",
+        "assets/periastra-suite/phyx_verifier_01_os.png",
+        "logo-phyx.svg",
+        body,
+        extra_scripts='  <script defer src="assets/periastra-suite/why-products-live.js?v=20261224r1"></script>',
+        why_href="why-phyx-verifier.html",
+        why_label="Why PhyX",
+    )
+
+
+def build_why_gridproof() -> None:
+    body = VIBRANT_WHY_STYLE + """
+    <section class="hero-section why-aura">
+      <div class="container">
+        <span class="badge-pill">Why Periastra GridProof? · 48 / 48 Tests · 343,000 Metal GPU Sweeps/s</span>
+        <h1>Prevent 300 MW AI load-step trips before substation commissioning.</h1>
+        <p class="hero-subtitle">Synchronized AI training steps trigger 23 Hz subsynchronous resonance and 800VDC busway ringing that legacy offline EMT tools take days to screen. GridProof solves 354-node 3-phase IEEE 118-Bus EMT in 164 ms, screens 100,000 contingencies in 291 ms on Apple Metal GPU, matches Berkeley ngspice-47 to 0.0027%, and reads/exports IEEE C37.111 Comtrade and IEC 61850 Goose.</p>
+        <div class="hero-cta-row">
+          <a class="btn btn-primary" href="contact.html#inquire">Scope Substation EMT Pilot</a>
+          <a class="btn btn-secondary" href="#gp-wave-live">Inspect 300 MW Transient Damping</a>
+          <a class="btn btn-secondary" href="gridproof.html">Open GridProof OS Page</a>
+        </div>
+        <div class="why-stat-strip">
+          <div class="why-stat"><small>Metal GPU Screening Rate</small><strong>343,000 /sec</strong><span>100k contingencies in 291 ms</span></div>
+          <div class="why-stat"><small>Berkeley ngspice-47 Parity</small><strong>0.0027% Delta</strong><span>Nonlinear EMT verified exact</span></div>
+          <div class="why-stat"><small>IEEE 118-Bus 3-Phase EMT</small><strong>164 ms Solve</strong><span>354 nodes + 120 m 800VDC FDTD</span></div>
+          <div class="why-stat"><small>Substation OT &amp; Stress Suite</small><strong>48 / 48 Pass</strong><span>Comtrade + Goose + 20-thread burst</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider" id="gp-wave-live">
+      <div class="container">
+        <span class="eyebrow">Live 300 MW AI Load-Step &amp; 23 Hz Resonance Waveform Simulator</span>
+        <h2>Eliminate 800VDC ringing and substation relay trips.</h2>
+        <p>Switch between an unprotected 300 MW GPU cluster step (violating the 800VDC +/-5% ride-through band) and GridProof's active load-stagger damping, then calculate avoided outage exposure for your campus.</p>
+
+        <div class="why-grid">
+          <div class="why-panel">
+            <div>
+              <strong style="font-family:var(--font-mono);font-size:0.8rem;color:var(--copper);display:block;margin-bottom:10px">AI Campus Outage-Risk Mitigation Model</strong>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:10px 0;color:var(--text-secondary)">AI Campus Power Scale: <strong id="wgMwLbl" style="color:var(--copper)">150 MW campus</strong>
+                <input id="wgMw" type="range" min="20" max="500" step="10" value="150" style="width:100%;margin-top:6px;accent-color:var(--copper)"/>
+              </label>
+              <label style="display:block;font-family:var(--font-mono);font-size:0.78rem;margin:10px 0;color:var(--text-secondary)">Unplanned trip cost / hour: <strong id="wgOutLbl" style="color:var(--copper)">$180k / trip hr</strong>
+                <input id="wgOut" type="range" min="40" max="600" step="20" value="180" style="width:100%;margin-top:6px;accent-color:var(--copper)"/>
+              </label>
+            </div>
+            <div class="why-kpis">
+              <div class="why-kpi"><small>Annual Exposure Mitigated</small><strong id="wgMitOut" style="color:var(--jade)">$756,000 /yr</strong></div>
+              <div class="why-kpi"><small>Unmitigated Trip Risk</small><strong id="wgRiskOut">$945,000 exposure</strong></div>
+              <div class="why-kpi"><small>Substation Forensics</small><strong>IEEE C37.111</strong></div>
+              <div class="why-kpi"><small>OT Protocol Lab</small><strong>Modbus + Goose</strong></div>
+            </div>
+            <a class="btn btn-primary" href="contact.html#inquire" style="justify-content:center">Request Comtrade Forensic Sample -></a>
+          </div>
+
+          <div class="why-panel">
+            <div class="tp-stage-bar">
+              <strong style="font-family:var(--font-mono);font-size:0.8rem;color:var(--text-primary)">800VDC Busway Transient Response (23 Hz SSR Mode)</strong>
+              <div class="tp-seg">
+                <button type="button" id="wgBtnUnp">Unprotected Step (706 V Trip)</button>
+                <button type="button" id="wgBtnDmp" class="active">GridProof Damped (776–824 V)</button>
+              </div>
+            </div>
+            <div style="border-radius:8px;overflow:hidden;border:1px solid var(--border-subtle)">
+              <canvas id="wgWaveCv" aria-label="Animated 800VDC busway transient waveform showing unprotected 23 Hz ringing versus GridProof damped stability" style="width:100%;height:290px;display:block"></canvas>
+            </div>
+            <div class="why-proof-box">
+              <strong>Verified OT &amp; Solver Chain:</strong> Cross-checked to 0.0027% against Berkeley ngspice-47, verified on live read-only Modbus-TCP FC04 + C37.118.2 PMU + IEC 61850 Goose sockets, and stress-tested under 20-thread concurrent load (48/48 tests pass).
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    """
+    _suite_shell(
+        "why-gridproof.html",
+        "Why Periastra GridProof? — 345 kV EMT, 343k/s Metal GPU & ngspice Proof",
+        "Why utilities and hyperscale AI campuses deploy Periastra GridProof: 354-node IEEE 118-Bus EMT in 164 ms, 343,000 Metal GPU sweeps/sec, 0.0027% ngspice-47 parity, Comtrade forensics, and 48/48 verified tests.",
+        "Why GridProof?",
+        "48 / 48 Verified · 0.0027% ngspice Parity",
+        "why",
+        "assets/periastra-suite/gridproof_01_os.png",
+        "logo-gridproof.svg",
+        body,
+        extra_scripts='  <script defer src="assets/periastra-suite/why-products-live.js?v=20261224r1"></script>',
+        why_href="why-gridproof.html",
+        why_label="Why GridProof",
+    )
+
+
+def build_all_why_product_pages() -> None:
+    build_why_coolops()
+    build_why_traceproof()
+    build_why_phyx_verifier()
+    build_why_gridproof()

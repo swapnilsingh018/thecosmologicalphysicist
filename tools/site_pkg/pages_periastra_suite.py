@@ -73,6 +73,8 @@ def _suite_shell(
     body_html: str,
     extra_scripts: str = "",
     offers: list[dict] | None = None,
+    why_href: str = "why-periastra.html",
+    why_label: str = "Why Periastra",
 ) -> None:
     canonical = f"{SITE}{rel_path}"
     nav_items = [
@@ -80,7 +82,7 @@ def _suite_shell(
         ("coolops", "CoolOps", "coolops.html"),
         ("phyx", "PhyX", "phyx-verifier.html"),
         ("gridproof", "GridProof", "gridproof.html"),
-        ("why", "Why Periastra", "why-periastra.html"),
+        ("why", why_label, why_href),
         ("lab", "Lab Hub", "lab.html"),
     ]
     nav_li = "\n".join(
@@ -305,8 +307,8 @@ def build_traceproof() -> None:
             </p>
             <div class="hero-cta-row">
               <a class="btn btn-primary" href="#pricing">Licensing &amp; KiCad Plugin</a>
+              <a class="btn btn-secondary" href="why-traceproof.html">Why TraceProof? (EMI Proof &amp; ROI)</a>
               <a class="btn btn-secondary" href="#benchmarks">Verified Real-Board Data</a>
-              <a class="btn btn-secondary" href="#captures">Inspect 2880x1800 OS Views</a>
             </div>
           </div>
 
@@ -595,6 +597,8 @@ def build_traceproof() -> None:
         "logo-traceproof.svg",
         body,
         extra_scripts='  <script defer src="assets/periastra-suite/traceproof-hero3d.js?v=20261223r1"></script>',
+        why_href="why-traceproof.html",
+        why_label="Why TraceProof",
         offers=[
             {"@type": "Offer", "name": "Maker 2-Layer", "price": "0", "priceCurrency": "USD"},
             {"@type": "Offer", "name": "TraceProof Pro", "price": "49", "priceCurrency": "USD"},
@@ -617,8 +621,8 @@ def build_phyx_verifier() -> None:
         </p>
         <div class="hero-cta-row">
           <a class="btn btn-primary" href="contact.html#inquire">Request Enterprise Evaluation</a>
+          <a class="btn btn-secondary" href="why-phyx-verifier.html">Why PhyX-Verifier? (9-World Proof)</a>
           <a class="btn btn-secondary" href="rlvr.html">Open Public RLVR Suite</a>
-          <a class="btn btn-secondary" href="traceproof.html">Explore TraceProof PCB OS</a>
         </div>
       </div>
     </section>
@@ -629,7 +633,7 @@ def build_phyx_verifier() -> None:
           <img src="assets/periastra-suite/phyx_verifier_01_os.png" alt="Periastra PhyX-Verifier v2.0 9-World Anti-Reward-Hacking Foundry Scorecard" loading="lazy"/>
           <div class="shot-meta">
             <h3>9-World Anti-Reward-Hacking Foundry Scorecard (2880x1800 Live Capture)</h3>
-            <p>10,532 LOC native C++20/Metal verification stack · 9/9 worlds certified · 100.0 percent adversarial reward-hacker catch rate · 14/14 enterprise diligence gates · 18/18 automated tests.</p>
+            <p>10,532 LOC native C++20/Metal verification stack · 9/9 worlds certified · 100.0 percent adversarial reward-hacker catch rate · 14/14 enterprise diligence gates · 20/20 automated tests.</p>
           </div>
         </div>
       </div>
@@ -675,6 +679,8 @@ def build_phyx_verifier() -> None:
         "assets/periastra-suite/phyx_verifier_01_os.png",
         "logo-phyx.svg",
         body,
+        why_href="why-phyx-verifier.html",
+        why_label="Why PhyX",
     )
 
 
@@ -691,8 +697,8 @@ def build_gridproof() -> None:
         </p>
         <div class="hero-cta-row">
           <a class="btn btn-primary" href="contact.html#inquire">Scope Utility or AI Campus Pilot</a>
+          <a class="btn btn-secondary" href="why-gridproof.html">Why GridProof? (EMT Proof &amp; ROI)</a>
           <a class="btn btn-secondary" href="coolops.html">Inspect CoolOps Thermal OS</a>
-          <a class="btn btn-secondary" href="traceproof.html">Explore TraceProof PCB OS</a>
         </div>
       </div>
     </section>
@@ -703,7 +709,7 @@ def build_gridproof() -> None:
           <img src="assets/periastra-suite/gridproof_01_os.png" alt="Periastra GridProof v7.0 Grid-to-Silicon Digital Twin Workstation" loading="lazy"/>
           <div class="shot-meta">
             <h3>Live Grid-to-Silicon Digital Twin &amp; Binary Attestation (2880x1800 Live Capture)</h3>
-            <p>343k/s Apple Metal GPU contingency sweeps · 354-node 3-phase IEEE 118-Bus CSR LU (164 ms) · 0.0027 percent ngspice-47 parity · 0.15 m FDTD 800VDC busway resolution · 47/47 verified gates.</p>
+            <p>343k/s Apple Metal GPU contingency sweeps · 354-node 3-phase IEEE 118-Bus CSR LU (164 ms) · 0.0027 percent ngspice-47 parity · 0.15 m FDTD 800VDC busway resolution · 48/48 verified gates.</p>
           </div>
         </div>
       </div>
@@ -744,6 +750,8 @@ def build_gridproof() -> None:
         "assets/periastra-suite/gridproof_01_os.png",
         "logo-gridproof.svg",
         body,
+        why_href="why-gridproof.html",
+        why_label="Why GridProof",
     )
 
 
@@ -751,13 +759,71 @@ def build_why_periastra() -> None:
     body = """
     <section class="hero-section">
       <div class="container">
-        <span class="badge-pill">Commercial Decision Workbench · 190 / 190 Automated Verification Gates Passed</span>
+        <span class="badge-pill">Commercial Decision Workbench · 195 / 195 Automated Verification Gates Passed</span>
         <h1>Why engineering teams choose Periastra over legacy solvers.</h1>
         <p class="hero-subtitle">Legacy FEM and CFD suites cost €40k–€90k per seat and take hours per run. Black-box neural surrogates run fast but fail silently out of distribution. Periastra delivers sub-second native C++20 and GPU multiphysics with constant-free (C = 1.000) conservation proofs, zero cloud IP egress, and verifiable commissioning certificates.</p>
         <div class="hero-cta-row">
-          <a class="btn btn-primary" href="#why-roi-workbench">Simulate Your ROI</a>
-          <a class="btn btn-secondary" href="#proof-ledger">Inspect 190 Verified Tests</a>
-          <a class="btn btn-secondary" href="contact.html?preset=traceproof-sprint#inquire">Start Risk-Free Benchmark</a>
+          <a class="btn btn-primary" href="#product-why-hub">Open Product-Specific Proofs</a>
+          <a class="btn btn-secondary" href="#why-roi-workbench">Simulate Suite ROI</a>
+          <a class="btn btn-secondary" href="#proof-ledger">Inspect 195 Verified Tests</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-divider" id="product-why-hub">
+      <div class="container">
+        <span class="eyebrow">Dedicated Product Proof &amp; ROI Workbenches</span>
+        <h2>Choose your platform for deep live physics proof.</h2>
+        <p>Each Periastra operating system has its own dedicated interactive decision page with live real-time physics simulations, external solver cross-checks, and verified deployment stress evidence.</p>
+        <div class="tier-grid" style="margin-top:18px">
+          <div class="tier-card featured">
+            <div>
+              <h3>Why CoolOps?</h3>
+              <div class="tier-price">€378k–€544k/yr</div>
+              <ul class="tier-list">
+                <li>Live 24-hr heatwave peak-week water replay (-32.5% to -41.2%)</li>
+                <li>6/6 Modbus-TCP + Ashrae 135 BACnet + Redfish live OT FAT</li>
+                <li>113/113 tests · 0.225 °C OpenFOAM CFD MAE</li>
+              </ul>
+            </div>
+            <a class="btn btn-primary" href="why-coolops.html">Open Why CoolOps -></a>
+          </div>
+          <div class="tier-card featured">
+            <div>
+              <h3>Why TraceProof?</h3>
+              <div class="tier-price">677 ms · +50 dB</div>
+              <ul class="tier-list">
+                <li>Live 30 MHz–1 GHz EMI split-plane Auto-Fix toggle</li>
+                <li>34 MB 8L Antmicro board solved locally · ngspice-47 PDN</li>
+                <li>14/14 tests · 20-thread burst · 16 causal S-param sweeps</li>
+              </ul>
+            </div>
+            <a class="btn btn-primary" href="why-traceproof.html">Open Why TraceProof -></a>
+          </div>
+          <div class="tier-card">
+            <div>
+              <h3>Why PhyX-Verifier?</h3>
+              <div class="tier-price">9 / 9 Caught</div>
+              <ul class="tier-list">
+                <li>Interactive 9-world adversarial exploit explorer</li>
+                <li>100% reward-hacker detection vs. 9/9 naive graders fooled</li>
+                <li>20/20 tests · 14/14 diligence gates · 24-call GRPO burst</li>
+              </ul>
+            </div>
+            <a class="btn btn-secondary" href="why-phyx-verifier.html">Open Why PhyX -></a>
+          </div>
+          <div class="tier-card">
+            <div>
+              <h3>Why GridProof?</h3>
+              <div class="tier-price">343,000 /sec</div>
+              <ul class="tier-list">
+                <li>Live 300 MW AI load-step 23 Hz resonance waveform toggle</li>
+                <li>0.0027% Berkeley ngspice-47 parity · Comtrade + Goose</li>
+                <li>48/48 tests · 20-thread substation OT stress burst</li>
+              </ul>
+            </div>
+            <a class="btn btn-secondary" href="why-gridproof.html">Open Why GridProof -></a>
+          </div>
         </div>
       </div>
     </section>
@@ -888,37 +954,37 @@ def build_why_periastra() -> None:
     <section class="section section-divider" id="proof-ledger">
       <div class="container">
         <span class="eyebrow">Cryptographically Signed Verification Ledger</span>
-        <h2>190 / 190 automated verification gates verified live.</h2>
-        <p>Every platform ships with deterministic regression suites, SHA-256 signed verification manifests, and printable HTML/PDF engineering sign-off reports. Simulation and hardware-in-the-loop (HIL) validation is complete; physical facility pilots are next.</p>
+        <h2>195 / 195 automated verification gates verified live.</h2>
+        <p>Every platform ships with deterministic regression suites, concurrent real-time deployment stress tests, SHA-256 signed verification manifests, and printable HTML/PDF engineering sign-off reports. Simulation and hardware-in-the-loop (HIL) validation is complete; physical facility pilots are next.</p>
         <div style="overflow-x:auto;margin-top:16px">
           <table class="data-tbl">
             <thead>
-              <tr><th>Platform</th><th>Automated Tests</th><th>Live Commissioning / Real-Hardware Proof</th><th>Commercial Entry Path</th></tr>
+              <tr><th>Platform</th><th>Automated Tests</th><th>Live Commissioning / Real-Hardware Proof</th><th>Dedicated Why Page</th></tr>
             </thead>
             <tbody>
               <tr>
                 <td><strong>Periastra CoolOps</strong></td>
                 <td><span class="pill-pass">113 / 113 Pass</span></td>
-                <td>6/6 live Modbus-TCP + Ashrae 135 BACnet/IP + Redfish HIL FAT (0.10 ms spoof rollback, 0.24 ms watchdog handback); 0/35,040 EU ERA5 breaches; €378k–€544k/yr 4-stream value per 10 MW</td>
-                <td><a href="coolops.html">Inspect CoolOps -></a></td>
+                <td>6/6 live Modbus-TCP + Ashrae 135 BACnet/IP + Redfish HIL FAT (0.10 ms spoof rollback, 0.24 ms watchdog handback); 5,000-cycle zero-leak soak; 0/35,040 EU ERA5 breaches; €378k–€544k/yr 4-stream value per 10 MW</td>
+                <td><a href="why-coolops.html">Why CoolOps -></a></td>
               </tr>
               <tr>
                 <td><strong>Periastra TraceProof v2.1</strong></td>
-                <td><span class="pill-pass">12 / 12 Pass</span></td>
-                <td>Real 34 MB 8L Antmicro Jetson Orin Baseboard in 677 ms (Kirchhoff 1.45e-8); Olimex ESP32-PoE in 2.23 s; +50.0 dB EMI Auto-Fix; ngspice-47 PDN; Gen-3 C = 1.000; signed client PDF report</td>
-                <td><a href="traceproof.html">Inspect TraceProof -></a></td>
+                <td><span class="pill-pass">14 / 14 Pass</span></td>
+                <td>Real 34 MB 8L Antmicro Jetson Orin Baseboard in 677 ms (Kirchhoff 1.45e-8); Olimex ESP32-PoE in 2.23 s; +50.0 dB EMI Auto-Fix; 20-thread live burst + 16 causal S-param sweeps; signed client PDF report</td>
+                <td><a href="why-traceproof.html">Why TraceProof -></a></td>
               </tr>
               <tr>
                 <td><strong>Periastra PhyX-Verifier v2.0</strong></td>
-                <td><span class="pill-pass">18 / 18 Pass</span></td>
-                <td>9/9 (100%) adversarial physics reward hackers caught vs. 9/9 naive single-solver verifiers fooled; 14/14 enterprise diligence gates in 1,866 ms on Apple M5</td>
-                <td><a href="phyx-verifier.html">Inspect PhyX-Verifier -></a></td>
+                <td><span class="pill-pass">20 / 20 Pass</span></td>
+                <td>9/9 (100%) adversarial physics reward hackers caught vs. 9/9 naive single-solver verifiers fooled; 24-call concurrent GRPO burst; deterministic 14/14 enterprise diligence gates in 1,866 ms on Apple M5</td>
+                <td><a href="why-phyx-verifier.html">Why PhyX -></a></td>
               </tr>
               <tr>
                 <td><strong>Periastra GridProof v7.0</strong></td>
-                <td><span class="pill-pass">47 / 47 Pass</span></td>
-                <td>354-node IEEE 118-Bus 3-phase EMT in 164 ms; 343,000 sweeps/sec on Apple Metal GPU; 0.0027% Berkeley ngspice-47 parity; IEEE C37.111 Comtrade export</td>
-                <td><a href="gridproof.html">Inspect GridProof -></a></td>
+                <td><span class="pill-pass">48 / 48 Pass</span></td>
+                <td>354-node IEEE 118-Bus 3-phase EMT in 164 ms; 343,000 sweeps/sec on Apple Metal GPU; 0.0027% Berkeley ngspice-47 parity; IEEE C37.111 Comtrade + 20-thread live substation burst</td>
+                <td><a href="why-gridproof.html">Why GridProof -></a></td>
               </tr>
             </tbody>
           </table>
@@ -974,9 +1040,9 @@ def build_why_periastra() -> None:
     _suite_shell(
         "why-periastra.html",
         "Why Periastra? — Certified Multi-Physics ROI, Live Proof & Comparison | Periastra Labs",
-        "Interactive ROI calculator, legacy vs. Gen-3 comparison matrix, and 190/190 verified commissioning proof ledger across CoolOps, TraceProof, PhyX-Verifier, and GridProof.",
+        "Interactive ROI calculator, legacy vs. Gen-3 comparison matrix, and 195/195 verified commissioning proof ledger across CoolOps, TraceProof, PhyX-Verifier, and GridProof.",
         "Why Periastra?",
-        "190 / 190 Verified Commissioning Proof",
+        "195 / 195 Verified Commissioning Proof",
         "why",
         "assets/periastra-suite/periastra-emblem-3d.jpg",
         "periastra-logo.svg",
