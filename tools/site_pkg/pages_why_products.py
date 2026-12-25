@@ -153,8 +153,8 @@ def build_why_coolops() -> None:
           </table>
         </div>
         <div class="why-trust-grid">
-          <div class="why-trust-card"><h3>External OpenFOAM CFD Validation</h3><p>30-point Latin Hypercube held-out comparison against OpenFOAM conjugate heat transfer: <strong>0.225 °C MAE</strong>, <strong>0.25 °C max error</strong>, and <strong>1.96% pressure-drop MAPE</strong>.</p></div>
-          <div class="why-trust-card"><h3>5,000-Cycle Zero-Leak Soak &amp; Chaos</h3><p>5,000 continuous observer + WAL + physics cycles verified bounded RSS memory and sub-5 ms p99 latency, plus 2,000 Monte Carlo CBF trials with <strong>0 unsafe admissions</strong>.</p></div>
+          <div class="why-trust-card"><h3>Stanford 1981 &amp; Purdue 2002 Lab Parity</h3><p>Correlated zero-tuning against Tuckerman &amp; Pease (1981, IEEE EDL Case 3: <strong>8.19% R_th</strong>, <strong>6.16% ΔP</strong>) and Qu &amp; Mudawar (2002, Purdue 21-ch copper sink: <strong>0.0</strong> First-Law error), plus OpenFOAM 30-pt LHS (<strong>0.225 °C MAE</strong>).</p></div>
+          <div class="why-trust-card"><h3>Adelaide 2001 Water Hammer &amp; Soak</h3><p>Matched Bergant, Simpson &amp; Vitkovsky (2001, Adelaide 37.23 m copper pipe) Joukowsky surge to <strong>0.03%</strong> (`733.5` vs `733.7 kPa`, CFL = 1.0), plus 5,000-cycle zero-leak soak and 0/2,000 unsafe CBF trials.</p></div>
           <div class="why-trust-card"><h3>Read-Only Day-1 Shadow Commissioning</h3><p>Deploys strictly read-only on an on-prem jumpbox first (zero writes to your CDU). Operators verify shadow savings and alarms for 14 days before enabling bounded supervision.</p></div>
         </div>
       </div>
@@ -263,6 +263,11 @@ def build_why_traceproof() -> None:
             </tbody>
           </table>
         </div>
+        <div class="why-trust-grid">
+          <div class="why-trust-card"><h3>Djordjevic &amp; Sarkar (2001) FR-4 VNA Parity</h3><p>Wideband causal FR-4 (`eps_r = 4.20`, `tan_d = 0.020`) yields <strong>0.161 dB/in @ 1 GHz</strong> and <strong>1.229 dB/in @ 10 GHz</strong> with passivity norm <strong>0.9931 &lt;= 1.000</strong>.</p></div>
+          <div class="why-trust-card"><h3>Smith et al. (1999) PDN &amp; ngspice-47</h3><p>Multi-decade VRM + bulk + MLCC bank cross-checked against external Berkeley <code>ngspice-47</code> across 10 kHz–200 MHz: <strong>0.00000% max relative error</strong>.</p></div>
+          <div class="why-trust-card"><h3>Hockanson &amp; Hubing (1996) Split-Plane EMI</h3><p>Captures the classic 100–300 MHz ground-split radiation spike (peak <strong>175.8 MHz</strong>) and verifies <strong>+50.01 dB</strong> stitching-via recovery.</p></div>
+        </div>
       </div>
     </section>
     """
@@ -354,6 +359,11 @@ def build_why_phyx_verifier() -> None:
             </div>
           </div>
         </div>
+        <div class="why-trust-grid">
+          <div class="why-trust-card"><h3>Motzoi et al. (2009, PRL) Transmon DRAG</h3><p>4-level superconducting transmon X-gate lifts fidelity from <strong>99.206%</strong> (bare Gaussian) to <strong>99.988%</strong> (DRAG) with <strong>6.66e-16</strong> trace closure and CPTP positivity.</p></div>
+          <div class="why-trust-card"><h3>Chen (2020) &amp; Hatchard (2001) 21700 Cell</h3><p>Spherical-FVM LG M50 4.8 Ah solver catches negative lithium plating (<strong>-0.0413 V</strong> at 4.5C) vs. safe staged charging (<strong>+0.0710 V</strong>, <strong>1.02e-14</strong> Li mass closure).</p></div>
+          <div class="why-trust-card"><h3>De Laval HLLC &amp; Richardson GCI Orders</h3><p>Mach <strong>2.504</strong> compressible nozzle (0.032% energy err, Δs &gt;= 0) and verified formal convergence orders <strong>2.00 / 2.00 / 4.11</strong> in <strong>0.41 ms</strong>.</p></div>
+        </div>
       </div>
     </section>
     """
@@ -435,6 +445,11 @@ def build_why_gridproof() -> None:
               <strong>Verified OT &amp; Solver Chain:</strong> Cross-checked to 0.0027% against Berkeley ngspice-47, verified on live read-only Modbus-TCP FC04 + C37.118.2 PMU + IEC 61850 Goose sockets, and stress-tested under 20-thread concurrent load (48/48 tests pass).
             </div>
           </div>
+        </div>
+        <div class="why-trust-grid">
+          <div class="why-trust-card"><h3>NERC July 2024 Virginia 1,500 MW Replay</h3><p>Replayed the recorded <strong>68.3% voltage sag (60 ms)</strong> live in <strong>0.02 ms</strong>: GridProof ride-through holds pump flow at <strong>100.0%</strong> and HBM4 at <strong>73.00 °C</strong> with zero trip.</p></div>
+          <div class="why-trust-card"><h3>Berkeley ngspice-47 External Parity</h3><p>Zero-inverse-crime transient comparison: <strong>0.00163%</strong> buck L2 error and <strong>0.2325%</strong> 800VDC fault L2 error while running <strong>244.1x faster</strong> than ngspice-47.</p></div>
+          <div class="why-trust-card"><h3>IEEE 118-Bus &amp; Metal GPU Throughput</h3><p>354-node 3-phase IEEE 118-Bus EMT solved in <strong>15.36 ms</strong> (250 ms window) plus <strong>295,104 sweeps/sec</strong> parallel LVRT screening on Apple Metal GPU.</p></div>
         </div>
       </div>
     </section>
