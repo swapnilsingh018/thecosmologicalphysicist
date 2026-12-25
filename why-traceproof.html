@@ -252,7 +252,7 @@
               <tr><td><strong>HackRF One RF SDR</strong></td><td>4.4 MB · 4L · 3,817 tracks · 36 MLCCs</td><td><strong>926 ms</strong></td><td>Gen-3 9.5x speedup · div 2.1e-16 · 100% containment</td><td><span class="pill-pass">Verified</span></td></tr>
               <tr><td><strong>Altium EV BMS (IPC-2581)</strong></td><td>4L · Solid reference plane</td><td><strong>1.04 s</strong></td><td>Gen-3 43.3x speedup · &le;0.92% error · +24.3 dB pass</td><td><span class="pill-pass">Verified</span></td></tr>
               <tr><td><strong>20-Thread Real-Time Studio Burst</strong></td><td>20 concurrent API + PDF + Gen-3 calls</td><td><strong>p95 &lt; 5 s</strong></td><td>16 extreme causal S-param sweeps passive (&lt;= 1.000) · Hostile fuzz rejected</td><td><span class="pill-pass">22 / 22 Pass</span></td></tr>
-              <tr><td><strong>v3.0 Real-Board Yee FDTD + Quantum</strong></td><td>Real In1.Cu mask (14.25% slots) + 1-110 GHz</td><td><strong>30.3 ms</strong></td><td>Reverse-mode adjoint FD err 1.33e-10 (-15.07 dB cut) · 1.92% ngspice-47 .SUBCKT (0.0% parity) · IEEE .s2p</td><td><span class="pill-pass">Verified</span></td></tr>
+              <tr><td><strong>v3.0 Real-Board Yee FDTD + Quantum</strong></td><td>Real In1.Cu mask (14.25% slots) + 1-110 GHz</td><td><strong>30.3 ms</strong></td><td>Reverse-mode adjoint FD err 1.33e-10 (-15.07 dB cut) · 1.92% ngspice-47 .subckt (0.0% parity) · IEEE .s2p</td><td><span class="pill-pass">Verified</span></td></tr>
             </tbody>
           </table>
         </div>
@@ -263,7 +263,7 @@
         </div>
         <div class="why-panel" style="margin-top:20px">
           <div class="tp-stage-bar">
-            <strong style="font-family:var(--font-mono);font-size:0.8rem;color:var(--copper)">TraceProof v3.0 · Quantum-to-Board Transport, Real-Board Yee FDTD Adjoint &amp; Passive SPICE</strong>
+            <strong style="font-family:var(--font-mono);font-size:0.8rem;color:var(--copper)">TraceProof v3.0 · Quantum-to-Board Transport, Real-Board Yee FDTD Adjoint &amp; Passive ngspice</strong>
             <span class="pill-pass">Adjoint FD err 1.33e-10 · ngspice-47 0.0%</span>
           </div>
           <img src="assets/periastra-suite/traceproof_03_quantum_fdtd_v3.png" alt="Periastra TraceProof v3.0 Workbench 7 live capture showing Yee FDTD wavefront, reverse-mode adjoint map, anomalous skin, Korhonen stress, and cavity spectrum" loading="lazy" style="width:100%;border-radius:8px;border:1px solid var(--border-subtle)"/>
