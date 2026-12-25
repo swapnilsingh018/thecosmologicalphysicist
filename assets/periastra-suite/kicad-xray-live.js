@@ -44,10 +44,12 @@
       lines.push("  (via (at " + vx.toFixed(2) + " " + vy.toFixed(2) + ") (size 0.6) (drill 0.3) (layers \"F.Cu\" \"B.Cu\") (net " + (isGnd ? 1 : ((v % 6) + 2)) + "))");
     }
     if (kind !== "poe") {
-      lines.push('  (zone (net 1) (net_name "GND") (layer "In1.GND"))');
+      // Split GND plane on right half (leaves x > 62 mm uncovered on split-fault preset!)
+      var xMaxZ = kind === "orin" ? 58 : (W - 4);
+      lines.push('  (zone (net 1) (net_name "GND") (layer "In1.GND") (polygon (pts (xy 4 4) (xy ' + xMaxZ + ' 4) (xy ' + xMaxZ + ' ' + (H - 4) + ') (xy 4 ' + (H - 4) + '))))');
     }
     if (kind === "clean") {
-      lines.push('  (zone (net 1) (net_name "GND") (layer "In2.GND"))');
+      lines.push('  (zone (net 1) (net_name "GND") (layer "In2.GND") (polygon (pts (xy 4 4) (xy ' + (W - 4) + ' 4) (xy ' + (W - 4) + ' ' + (H - 4) + ') (xy 4 ' + (H - 4) + '))))');
     }
     lines.push(")");
     return {
@@ -100,9 +102,52 @@
     }
 
     var gndZones = 0;
-    var zoneRe = /\(zone\b[\s\S]*?\(net_name\s+"([^"]*)"\)/g;
+    var gndPolys = [];
+    var zoneRe = /\(zone\b[\s\S]*?\(net_name\s+"([^"]*)"\)[\s\S]*?\(polygon\s*\(pts([\s\S]*?)\)\s*\)/g;
     while ((m = zoneRe.exec(rawText)) !== null) {
-      if (GND_RE.test(m[1])) gndZones++;
+      if (GND_RE.test(m[1])) {
+        gndZones++;
+        var pts = [];
+        var ptRe = /\(xy\s+([-\d.]+)\s+([-\d.]+)\)/g;
+        var pm;
+        while ((pm = ptRe.exec(m[2])) !== null) {
+          pts.push([parseFloat(pm[1]), parseFloat(pm[2])]);
+        }
+        if (pts.length >= 3) gndPolys.push(pts);
+      }
+    }
+    if (gndZones === 0) {
+      var zoneFallbackRe = /\(zone\b[\s\S]*?\(net_name\s+"([^"]*)"\)/g;
+      while ((m = zoneFallbackRe.exec(rawText)) !== null) {
+        if (GND_RE.test(m[1])) gndZones++;
+      }
+    }
+
+    function pointInPoly(px, py, poly) {
+      var inside = false;
+      for (var i = 0, j = poly.length - 1; i < poly.length; j = i++) {
+        var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+        if (((yi > py) !== (yj > py)) && (px < (xj - xi) * (py - yi) / ((yj - yi) || 1e-9) + xi)) {
+          inside = !inside;
+        }
+      }
+      return inside;
+    }
+
+    var unrefHsSegs = 0;
+    if (gndPolys.length > 0) {
+      segs.forEach(function (s) {
+        if (s[4] !== 1) return;
+        var mx = 0.5 * (s[0] + s[2]), my = 0.5 * (s[1] + s[3]);
+        var covered = false;
+        for (var k = 0; k < gndPolys.length; k++) {
+          if (pointInPoly(mx, my, gndPolys[k])) { covered = true; break; }
+        }
+        if (!covered) {
+          s[4] = 3; // geometrically outside any parsed GND zone polygon!
+          unrefHsSegs++;
+        }
+      });
     }
 
     var flagged = [];
@@ -114,17 +159,21 @@
     flagged.sort(function (a, b) { return b.lenMm - a.lenMm; });
 
     var gndRatio = totalVias > 0 ? gndVias / totalVias : 0;
-    var risk = 18;
-    if (gndZones === 0) risk += 38;
-    else if (gndZones === 1) risk += 12;
-    if (gndRatio < 0.15) risk += 28;
-    else if (gndRatio < 0.30) risk += 14;
-    risk += Math.min(28, flagged.length * 5);
+    var risk = 14;
+    if (gndZones === 0) risk += 42;
+    else if (unrefHsSegs > 0) risk += Math.min(34, 14 + unrefHsSegs);
+    if (gndRatio < 0.15) risk += 24;
+    else if (gndRatio < 0.30) risk += 12;
+    risk += Math.min(18, flagged.length * 3);
     risk = Math.max(5, Math.min(98, risk));
 
-    var verdict = risk >= 65
-      ? "HIGH EMC RISK — Missing GND reference or sparse stitching vias"
-      : (risk >= 38 ? "MODERATE RISK — Verify return-path continuity & AC PDN resonances" : "CLEAN BASELINE — Ready for full C++20/ngspice-47 pre-compliance sign-off");
+    var verdict = gndZones === 0
+      ? "HIGH RISK — No GND copper zone parsed; verify solid reference plane"
+      : (unrefHsSegs > 0
+        ? "GEOMETRIC SPLIT DETECTED — " + unrefHsSegs + " high-speed segments extend outside parsed GND zone polygons"
+        : (gndRatio < 0.15
+          ? "SPARSE STITCHING — Only " + Math.round(gndRatio * 100) + "% GND vias; verify layer-transition return vias"
+          : "PRE-SCAN CLEAN — Solid GND coverage parsed; run C++20/ngspice-47 for full PDN & 3D EMI"));
 
     return {
       boardName: boardName,
@@ -133,6 +182,8 @@
       totalVias: totalVias,
       gndVias: gndVias,
       gndZones: gndZones,
+      unrefHsSegs: unrefHsSegs,
+      gndPolys: gndPolys,
       gndRatio: gndRatio,
       flagged: flagged.slice(0, 8),
       risk: risk,
@@ -197,13 +248,30 @@
     ctx.fillRect(b.minX * scale + ox - 6, b.minY * scale + oy - 6, bw * scale + 12, bh * scale + 12);
     ctx.strokeRect(b.minX * scale + ox - 6, b.minY * scale + oy - 6, bw * scale + 12, bh * scale + 12);
 
-    // Copper segments (high-speed highlighted in coral/crimson)
+    // Parsed GND zone polygons rendered as translucent emerald copper pour
+    if (diag.gndPolys && diag.gndPolys.length) {
+      diag.gndPolys.forEach(function (poly) {
+        ctx.beginPath();
+        poly.forEach(function (pt, idx) {
+          var px = pt[0] * scale + ox, py = pt[1] * scale + oy;
+          if (idx === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        });
+        ctx.closePath();
+        ctx.fillStyle = light ? "rgba(16,185,129,0.12)" : "rgba(52,211,153,0.10)";
+        ctx.strokeStyle = "rgba(52,211,153,0.45)";
+        ctx.lineWidth = 1.1;
+        ctx.fill();
+        ctx.stroke();
+      });
+    }
+
+    // Copper segments (s[4] === 3 -> UNREFERENCED outside GND polygon in bright crimson!)
     diag.segs.forEach(function (s) {
       ctx.beginPath();
       ctx.moveTo(s[0] * scale + ox, s[1] * scale + oy);
       ctx.lineTo(s[2] * scale + ox, s[3] * scale + oy);
-      ctx.strokeStyle = s[4] === 1 ? "#ff6b52" : (s[4] === 2 ? "#34d399" : (light ? "rgba(90,78,66,0.35)" : "rgba(205,190,170,0.28)"));
-      ctx.lineWidth = s[4] === 1 ? 1.8 : 1.0;
+      ctx.strokeStyle = s[4] === 3 ? "#ff3b6b" : (s[4] === 1 ? "#ff8c52" : (s[4] === 2 ? "#34d399" : (light ? "rgba(90,78,66,0.35)" : "rgba(205,190,170,0.28)")));
+      ctx.lineWidth = s[4] === 3 ? 2.4 : (s[4] === 1 ? 1.5 : 1.0);
       ctx.stroke();
     });
 

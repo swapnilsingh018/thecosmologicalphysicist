@@ -662,7 +662,7 @@ def build_traceproof() -> None:
         "assets/periastra-suite/traceproof_01_3d_twin.png",
         "logo-traceproof.svg",
         body,
-        extra_scripts='  <script defer src="assets/periastra-suite/traceproof-hero3d.js?v=20261223r1"></script>\n  <script defer src="assets/periastra-suite/kicad-xray-live.js?v=20261225r2"></script>',
+        extra_scripts='  <script defer src="assets/periastra-suite/traceproof-hero3d.js?v=20261223r1"></script>\n  <script defer src="assets/periastra-suite/kicad-xray-live.js?v=20261225r3"></script>',
         why_href="why-traceproof.html",
         why_label="Why TraceProof",
         offers=[
