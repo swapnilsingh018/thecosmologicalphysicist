@@ -64,7 +64,7 @@ def build_why_coolops() -> None:
     body = VIBRANT_WHY_STYLE + """
     <section class="hero-section why-aura">
       <div class="container">
-        <span class="badge-pill">Why Periastra CoolOps? · 113 / 113 Tests &amp; 6 / 6 Live OT FAT Passed</span>
+        <span class="badge-pill">Why Periastra CoolOps v3.0? · 115 / 115 Tests &amp; 6 / 6 Live OT FAT Passed</span>
         <h1>Cool AI racks with physics instead of fear.</h1>
         <p class="hero-subtitle">Most 120–180 kW liquid-cooled halls overcool coolant to 18–20 °C because operators cannot see inside cold plates or trust black-box AI. CoolOps runs a deterministic 9-domain digital twin with hard Control Barrier Functions, Ashrae 135 BACnet/IP fail-safe relinquishment, and 35,040 hours of European ERA5 proof. Software and hardware-in-the-loop verification is complete; only physical CDU hookup remains.</p>
         <div class="hero-cta-row">
@@ -157,15 +157,23 @@ def build_why_coolops() -> None:
           <div class="why-trust-card"><h3>Adelaide 2001 Water Hammer &amp; Soak</h3><p>Matched Bergant, Simpson &amp; Vitkovsky (2001, Adelaide 37.23 m copper pipe) Joukowsky surge to <strong>0.03%</strong> (`733.5` vs `733.7 kPa`, CFL = 1.0), plus 5,000-cycle zero-leak soak and 0/2,000 unsafe CBF trials.</p></div>
           <div class="why-trust-card"><h3>Read-Only Day-1 Shadow Commissioning</h3><p>Deploys strictly read-only on an on-prem jumpbox first (zero writes to your CDU). Operators verify shadow savings and alarms for 14 days before enabling bounded supervision.</p></div>
         </div>
+        <div class="why-panel" style="margin-top:20px">
+          <div class="tp-stage-bar">
+            <strong style="font-family:var(--font-mono);font-size:0.8rem;color:var(--copper)">CoolOps v3.0 · Quantum-to-MW Phonon BTE, Kapitza &amp; Graded Cold-Plate Adjoint</strong>
+            <span class="pill-pass">1st-Law err 2.8e-16 · -5.83 °C Peak Tj</span>
+          </div>
+          <p style="font-size:0.86rem;color:var(--text-secondary);margin:0 0 12px">Unifies nanoscale Debye-Callaway silicon phonon Knudsen suppression (73.76 vs 123.4 W/mK, Kn=0.505), DMM Kapitza boundaries (47.65 nK·m2/W), and Polder-van Hove near-field TIM void boost (15.68x) with a 24-station spatially graded microchannel adjoint optimizer cutting peak GPU/HBM4 junction temperature by 5.83 °C (+€107,816/yr extra 10 MW hall value).</p>
+          <img src="assets/periastra-suite/coolops_04_quantum_adjoint_v3.png" alt="Periastra CoolOps v3.0 Quantum-to-MW Phonon BTE and 24-station graded microchannel adjoint workstation capture" loading="lazy" style="width:100%;border-radius:8px;border:1px solid var(--border-subtle)"/>
+        </div>
       </div>
     </section>
     """
     _suite_shell(
         "why-coolops.html",
         "Why Periastra CoolOps? — Peak-Week Water, 6-Scenario OT FAT & EED TCO",
-        "Why data-center operators and MEP engineers deploy Periastra CoolOps: live 24-hr heatwave water simulator, 6/6 Modbus/BACnet/Redfish HIL FAT proof, OpenFOAM 0.225 C MAE, and €378k-€544k/yr 4-stream value per 10 MW.",
+        "Why data-center operators and MEP engineers deploy Periastra CoolOps v3.0: live 24-hr heatwave water simulator, 6/6 Modbus/BACnet/Redfish HIL FAT proof, quantum BTE graded cold-plate adjoint, OpenFOAM 0.225 C MAE, and €378k-€544k/yr 4-stream value per 10 MW.",
         "Why CoolOps?",
-        "113 / 113 Verified · 6 / 6 Live OT FAT",
+        "115 / 115 Verified · 6 / 6 Live OT FAT",
         "why",
         "assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png",
         "logo-coolops.svg",
@@ -180,7 +188,7 @@ def build_why_traceproof() -> None:
     body = VIBRANT_WHY_STYLE + """
     <section class="hero-section why-aura">
       <div class="container">
-        <span class="badge-pill">Why Periastra TraceProof? · 14 / 14 Tests · 34 MB 8L PCB in 677 ms</span>
+        <span class="badge-pill">Why Periastra TraceProof v3.0? · 22 / 22 Tests · 34 MB 8L PCB in 677 ms</span>
         <h1>Stop paying €14,000 per failed EMC chamber spin.</h1>
         <p class="hero-subtitle">Legacy SI/PI suites cost €40k–€70k per year and take hours to mesh. Cloud tools violate client NDA rules. TraceProof compiles locally in C++20 and Apple Metal GPU, ingests real KiCad 8/9/10 and Altium IPC-2581 boards in under one second, cross-checks AC PDN against Berkeley ngspice-47, and outputs exact stitching-via patches and signed client PDF reports.</p>
         <div class="hero-cta-row">
@@ -259,7 +267,8 @@ def build_why_traceproof() -> None:
               <tr><td><strong>Olimex ESP32-PoE Rev M2</strong></td><td>2.7 MB · 4L · 2,528 tracks · 731 zones</td><td><strong>2.23 s</strong></td><td>RMII/PoE return scan · +3.3VLAN 45.8 MHz · Client PDF</td><td><span class="pill-pass">Verified</span></td></tr>
               <tr><td><strong>HackRF One RF SDR</strong></td><td>4.4 MB · 4L · 3,817 tracks · 36 MLCCs</td><td><strong>926 ms</strong></td><td>Gen-3 9.5x speedup · div 2.1e-16 · 100% containment</td><td><span class="pill-pass">Verified</span></td></tr>
               <tr><td><strong>Altium EV BMS (IPC-2581)</strong></td><td>4L · Solid reference plane</td><td><strong>1.04 s</strong></td><td>Gen-3 43.3x speedup · &le;0.92% error · +24.3 dB pass</td><td><span class="pill-pass">Verified</span></td></tr>
-              <tr><td><strong>20-Thread Real-Time Studio Burst</strong></td><td>20 concurrent API + PDF + Gen-3 calls</td><td><strong>p95 &lt; 5 s</strong></td><td>16 extreme causal S-param sweeps passive (&lt;= 1.000) · Hostile fuzz rejected</td><td><span class="pill-pass">14 / 14 Pass</span></td></tr>
+              <tr><td><strong>20-Thread Real-Time Studio Burst</strong></td><td>20 concurrent API + PDF + Gen-3 calls</td><td><strong>p95 &lt; 5 s</strong></td><td>16 extreme causal S-param sweeps passive (&lt;= 1.000) · Hostile fuzz rejected</td><td><span class="pill-pass">22 / 22 Pass</span></td></tr>
+              <tr><td><strong>v3.0 Real-Board Yee FDTD + Quantum</strong></td><td>Real In1.Cu mask (14.25% slots) + 1-110 GHz</td><td><strong>30.3 ms</strong></td><td>Reverse-mode adjoint FD err 1.33e-10 (-15.07 dB cut) · 1.92% ngspice-47 .SUBCKT (0.0% parity) · IEEE .s2p</td><td><span class="pill-pass">Verified</span></td></tr>
             </tbody>
           </table>
         </div>
@@ -268,15 +277,22 @@ def build_why_traceproof() -> None:
           <div class="why-trust-card"><h3>Smith et al. (1999) PDN &amp; ngspice-47</h3><p>Multi-decade VRM + bulk + MLCC bank cross-checked against external Berkeley <code>ngspice-47</code> across 10 kHz–200 MHz: <strong>0.00000% max relative error</strong>.</p></div>
           <div class="why-trust-card"><h3>Hockanson &amp; Hubing (1996) Split-Plane EMI</h3><p>Captures the classic 100–300 MHz ground-split radiation spike (peak <strong>175.8 MHz</strong>) and verifies <strong>+50.01 dB</strong> stitching-via recovery.</p></div>
         </div>
+        <div class="why-panel" style="margin-top:20px">
+          <div class="tp-stage-bar">
+            <strong style="font-family:var(--font-mono);font-size:0.8rem;color:var(--copper)">TraceProof v3.0 · Quantum-to-Board Transport, Real-Board Yee FDTD Adjoint &amp; Passive SPICE</strong>
+            <span class="pill-pass">Adjoint FD err 1.33e-10 · ngspice-47 0.0%</span>
+          </div>
+          <img src="assets/periastra-suite/traceproof_03_quantum_fdtd_v3.png" alt="Periastra TraceProof v3.0 Workbench 7 live capture showing Yee FDTD wavefront, reverse-mode adjoint map, anomalous skin, Korhonen stress, and cavity spectrum" loading="lazy" style="width:100%;border-radius:8px;border:1px solid var(--border-subtle)"/>
+        </div>
       </div>
     </section>
     """
     _suite_shell(
         "why-traceproof.html",
         "Why Periastra TraceProof? — Sub-Second PCB EMI/PDN Proof & ROI",
-        "Why hardware teams and PCB bureaus choose Periastra TraceProof: 34 MB 8L Antmicro board solved in 677 ms, +50.0 dB EMI Auto-Fix, Berkeley ngspice-47 PDN parity, causal S-parameters, and signed client PDF reports.",
+        "Why hardware teams and PCB bureaus choose Periastra TraceProof v3.0: 34 MB 8L Antmicro board solved in 677 ms, real-board Yee FDTD exact reverse-mode adjoint, +50.0 dB EMI Auto-Fix, Berkeley ngspice-47 PDN parity, IEEE Touchstone .s2p, and signed client PDF reports.",
         "Why TraceProof?",
-        "14 / 14 Verified · 34 MB 8L in 677 ms",
+        "22 / 22 Verified · 34 MB 8L in 677 ms",
         "why",
         "assets/periastra-suite/traceproof_02_autofix_pass.png",
         "logo-traceproof.svg",

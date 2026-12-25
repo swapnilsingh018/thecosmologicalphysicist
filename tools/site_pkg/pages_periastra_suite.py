@@ -301,9 +301,10 @@ def build_traceproof() -> None:
             <span class="eyebrow">Gen-3 Certified Physical AI · Local-First PCB OS</span>
             <h1 class="hero-title">Stop Failing EMC Pre-Compliance on Spin One.</h1>
             <p class="hero-subtitle">
-              Periastra TraceProof v2.1 ingests real KiCad 8/9/10 and Altium IPC-2581 board files 100 percent locally on your workstation.
-              Six native C++20 and Apple Metal GPU physics engines solve return-path EMI, AC PDN impedance (cross-checked against Berkeley ngspice-47),
-              2D Laplace impedance, wideband causal S-parameters, coupled DC thermal rise, and constant-free Prager-Synge error certification in under one second.
+              Periastra TraceProof v3.0 ingests real KiCad 8/9/10 and Altium IPC-2581 board files 100 percent locally on your workstation.
+              Seven native C++20 and Apple Metal GPU physics engines solve return-path EMI, AC PDN impedance (cross-checked against Berkeley ngspice-47),
+              2D Laplace impedance, wideband causal S-parameters and IEEE Touchstone .s2p, coupled DC thermal rise, Prager-Synge certification,
+              nanoscale quantum/Korhonen transport, and real-board Yee Maxwell FDTD reverse-mode adjoint via placement in milliseconds.
             </p>
             <div class="hero-cta-row">
               <a class="btn btn-primary" href="#pricing">Licensing &amp; KiCad Plugin</a>
@@ -529,12 +530,19 @@ def build_traceproof() -> None:
 
     <section class="section" id="captures">
       <div class="container">
-        <span class="eyebrow">Live 2880x1800 Workstation Captures</span>
-        <h2 class="section-title">Six Coupled Physics Workbenches in One Local OS</h2>
+        <span class="eyebrow">Live High-DPI Workstation Captures</span>
+        <h2 class="section-title">Seven Coupled Physics Workbenches in One Local OS</h2>
         <p class="section-lead">
-          Click any capture to inspect the full 2880x1800 high-DPI interface rendered live on Apple Silicon M5.
+          Click any capture to inspect the live interface rendered directly on Apple Silicon M5.
         </p>
         <div class="shot-grid">
+          <article class="shot-card" data-lightbox-src="assets/periastra-suite/traceproof_03_quantum_fdtd_v3.png" data-lightbox-title="TraceProof v3.0 Quantum-to-Board &amp; Yee Maxwell FDTD Adjoint" data-lightbox-cap="Workbench 7: Fuchs-Sondheimer + Reuter-Sondheimer anomalous skin (1-110 GHz), Korhonen 10-yr electromigration PDE, real-board Yee FDTD exact reverse-mode adjoint (1.33e-10 FD error, -15.07 dB EMI cut), complex-pole passive ngspice-47 .SUBCKT (1.92% fit, 0.0% parity), and IEEE Touchstone .s2p.">
+            <img src="assets/periastra-suite/traceproof_03_quantum_fdtd_v3.png" alt="Periastra TraceProof v3.0 Workbench 7 showing Yee Maxwell FDTD wavefront, reverse-mode adjoint map, anomalous skin, Korhonen stress, and cavity spectrum" loading="lazy"/>
+            <div class="shot-meta">
+              <h3>00 · Quantum Transport &amp; Yee FDTD Adjoint (v3.0)</h3>
+              <p>Real-board Yee FDTD reverse-mode adjoint (1.33e-10 FD error), Korhonen EM PDE, Reuter-Sondheimer skin, 1.92% passive ngspice-47 .SUBCKT, and IEEE Touchstone .s2p.</p>
+            </div>
+          </article>
           <article class="shot-card" data-lightbox-src="assets/periastra-suite/traceproof_01_3d_twin.png" data-lightbox-title="3D Exploded PCB Digital Twin &amp; Hubing EMI Envelope" data-lightbox-cap="Interactive 4-layer stackup with Metal GPU 3D Biot-Savart H-probe elevation surface, crimson GND split void detection, radial telemetry rings, and FCC Part 15 Class B radiated envelope.">
             <img src="assets/periastra-suite/traceproof_01_3d_twin.png" alt="Periastra TraceProof 3D Multi-Layer PCB Digital Twin showing GND split hotspot and Hubing EMI curve" loading="lazy"/>
             <div class="shot-meta">
@@ -1020,7 +1028,7 @@ def build_why_periastra() -> None:
     <section class="section section-divider" id="proof-ledger">
       <div class="container">
         <span class="eyebrow">Cryptographically Signed Verification Ledger</span>
-        <h2>195 / 195 automated verification gates verified live.</h2>
+        <h2>205 / 205 automated verification gates verified live.</h2>
         <p>Every platform ships with deterministic regression suites, concurrent real-time deployment stress tests, SHA-256 signed verification manifests, and printable HTML/PDF engineering sign-off reports. Simulation and hardware-in-the-loop (HIL) validation is complete; physical facility pilots are next.</p>
         <div style="overflow-x:auto;margin-top:16px">
           <table class="data-tbl">
@@ -1029,15 +1037,15 @@ def build_why_periastra() -> None:
             </thead>
             <tbody>
               <tr>
-                <td><strong>Periastra CoolOps</strong></td>
-                <td><span class="pill-pass">113 / 113 Pass</span></td>
-                <td>6/6 live Modbus-TCP + Ashrae 135 BACnet/IP + Redfish HIL FAT (0.10 ms spoof rollback, 0.24 ms watchdog handback); 5,000-cycle zero-leak soak; 0/35,040 EU ERA5 breaches; €378k–€544k/yr 4-stream value per 10 MW</td>
+                <td><strong>Periastra CoolOps v3.0</strong></td>
+                <td><span class="pill-pass">115 / 115 Pass</span></td>
+                <td>6/6 live Modbus-TCP + Ashrae 135 BACnet/IP + Redfish HIL FAT (0.10 ms spoof rollback); 24-station quantum BTE/Kapitza graded cold-plate adjoint (-5.83 C Tj, 2.8e-16 First-Law, +€107.8k/yr per 10 MW); OpenFOAM 0.225 C MAE</td>
                 <td><a href="why-coolops.html">Why CoolOps -></a></td>
               </tr>
               <tr>
-                <td><strong>Periastra TraceProof v2.1</strong></td>
-                <td><span class="pill-pass">14 / 14 Pass</span></td>
-                <td>Real 34 MB 8L Antmicro Jetson Orin Baseboard in 677 ms (Kirchhoff 1.45e-8); Olimex ESP32-PoE in 2.23 s; +50.0 dB EMI Auto-Fix; 20-thread live burst + 16 causal S-param sweeps; signed client PDF report</td>
+                <td><strong>Periastra TraceProof v3.0</strong></td>
+                <td><span class="pill-pass">22 / 22 Pass</span></td>
+                <td>34 MB 8L Antmicro PCB in 677 ms; C++20 quantum/anomalous-skin/Korhonen transport; real-board Yee FDTD reverse-mode adjoint (1.33e-10 FD err, -15.07 dB cut); 1.92% complex-pole passive ngspice-47 .SUBCKT (0.0% parity) + IEEE Touchstone .s2p</td>
                 <td><a href="why-traceproof.html">Why TraceProof -></a></td>
               </tr>
               <tr>
@@ -1106,9 +1114,9 @@ def build_why_periastra() -> None:
     _suite_shell(
         "why-periastra.html",
         "Why Periastra? — Certified Multi-Physics ROI, Live Proof & Comparison | Periastra Labs",
-        "Interactive ROI calculator, legacy vs. Gen-3 comparison matrix, and 195/195 verified commissioning proof ledger across CoolOps, TraceProof, PhyX-Verifier, and GridProof.",
+        "Interactive ROI calculator, legacy vs. Gen-3 comparison matrix, and 205/205 verified commissioning proof ledger across CoolOps v3.0, TraceProof v3.0, PhyX-Verifier, and GridProof.",
         "Why Periastra?",
-        "195 / 195 Verified Commissioning Proof",
+        "205 / 205 Verified Commissioning Proof",
         "why",
         "assets/periastra-suite/periastra-emblem-3d.jpg",
         "periastra-logo.svg",
