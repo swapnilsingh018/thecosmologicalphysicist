@@ -686,16 +686,17 @@ def build_phyx_verifier() -> None:
     body = """
     <section class="hero-section">
       <div class="container">
-        <span class="eyebrow">Dual-Solver Physical-Law Oracles · Multi-Turn Scientific RLVR</span>
+        <span class="eyebrow">Dual-Solver Physical-Law Oracles · Multi-Turn Scientific RLVR v2.0</span>
         <h1 class="hero-title">Periastra PhyX-Verifier v3.0</h1>
         <p class="hero-subtitle">
-          Nine parametrically infinite dual-solver conservation worlds plus a live multi-turn verifiers.ToolEnv multiphysics
-          adjoint gym published on Prime Intellect Hub (@periastra-labs). Agents interactively invoke 5 real PDE/ODE solvers
-          spanning nanoscale Korhonen electromigration, 16-station CHT, 2D Yee Maxwell FDTD exact discrete reverse-mode adjoint,
-          broadband passive PDN, and 800VDC RK4 EMT — then face 3 hidden adversarial corners with zero format-reward leakage.
+          Nine parametrically infinite dual-solver conservation worlds plus our flagship multi-turn verifiers.ToolEnv
+          dual-solver multiphysics adjoint lab on Prime Intellect Hub (@periastra-labs). Agents operate 7 interactive
+          PDE/ODE tools across 16 coupled design variables — cross-checked by independent solver families
+          (Time-Domain Yee FDTD vs. Frequency-Domain 2D Complex Helmholtz PDE; Explicit RK4 vs. Implicit Crank-Nicolson),
+          4 hidden adversarial corners, and deterministic SHA-256 Proof-of-Physics Certificates.
         </p>
         <div class="hero-cta-row">
-          <a class="btn btn-primary" href="#prime-hub-live">Install on Prime Intellect Hub</a>
+          <a class="btn btn-primary" href="#prime-hub-live">Install v2.0 on Prime Intellect Hub</a>
           <a class="btn btn-secondary" href="why-phyx-verifier.html">Why PhyX-Verifier? (Proof &amp; ROI)</a>
           <a class="btn btn-secondary" href="rlvr.html">Open Public RLVR Suite</a>
         </div>
@@ -704,44 +705,45 @@ def build_phyx_verifier() -> None:
 
     <section class="section" id="prime-hub-live">
       <div class="container">
-        <span class="eyebrow">Live Public Prime Intellect Hub Suite · verifiers 0.1.14 Verified</span>
-        <h2 class="section-title">Multi-Turn ToolEnv Multiphysics Adjoint Gym (v1.0.0)</h2>
+        <span class="eyebrow">Live Public Prime Intellect Hub Suite · 12-Vector Red-Team Verified (0 Findings)</span>
+        <h2 class="section-title">Dual-Solver Multi-Turn Multiphysics Adjoint Lab (v2.0.0)</h2>
         <p class="section-lead">
-          Unlike single-turn scalar math gyms, periastra-multiphysics-adjoint-rlvr gives RL/GRPO agents up to 8 interactive turns
-          across 5 real physics solvers and grades final designs against coupled silicon-to-electromigration physics plus 3 hidden
-          worst-case manufacturing corners (160/160 train and held-out eval tasks verified solvable; hack, out-of-bounds, and prose score strictly 0.0).
+          Single-solver physics benchmarks can be gamed via discretization artifacts, timestep drift, or nominal overfitting.
+          periastra-multiphysics-adjoint-rlvr@2.0.0 gives RL/GRPO agents up to 10 turns across 7 live tools and evaluates every
+          submission with independent dual-solver cross-verification, 4 hidden OOD corners, strict zero-leakage grading
+          (weights = [1.0, 0.0, ...]), and a reproducible 64-hex SHA-256 Proof-of-Physics Certificate.
         </p>
         <div class="card" style="overflow-x:auto;margin-bottom:18px">
           <table class="data-tbl">
             <thead>
               <tr>
                 <th>Public Prime Hub Package (@periastra-labs)</th>
-                <th>Env Type</th>
-                <th>Core Solvers &amp; Mathematical Proof</th>
+                <th>Env Architecture</th>
+                <th>Dual-Solver &amp; Mathematical Proof</th>
                 <th>Live verifiers 0.1.14 Status</th>
               </tr>
             </thead>
             <tbody>
               <tr>
-                <td><strong>periastra-multiphysics-adjoint-rlvr@1.0.0</strong></td>
-                <td>Multi-Turn ToolEnv (8 turns · 5 tools)</td>
-                <td>2D Yee FDTD exact reverse-mode adjoint (8.32e-11 FD err), Korhonen 10-yr EM PDE, 16-station CHT (&lt;1e-12 dH), strictly passive RLC PDN, 2,000-step RK4 EMT, 3 hidden corners</td>
-                <td><span class="pill-pass">160/160 Pass · Hack 0.0</span></td>
+                <td><strong>periastra-multiphysics-adjoint-rlvr@2.0.0</strong></td>
+                <td>Multi-Turn ToolEnv (10 turns · 7 tools · 16 params)</td>
+                <td>Yee FDTD exact reverse-mode adjoint (1.74e-10 FD err) cross-checked by 2D Complex Helmholtz PDE; graded 3-zone CHT + Kapitza (3.03e-16 First-Law); causal IFFT PDN droop; RK4 vs. Implicit Crank-Nicolson EMT (0.0001 V max delta); 4 hidden corners + SHA-256 Proof-of-Physics Certificate</td>
+                <td><span class="pill-pass">160/160 Pass · 0.0 Drift</span></td>
               </tr>
               <tr>
-                <td><strong>periastra-cht-rlvr@0.1.1</strong></td>
+                <td><strong>periastra-cht-rlvr@0.1.2</strong></td>
                 <td>SingleTurnEnv</td>
-                <td>Dual-solver 2D microchannel CHT with First-Law enthalpy closure, developing entrance dP, and Qu-Mudawar CHF DNBR barrier</td>
+                <td>Dual-solver 2D microchannel CHT with First-Law enthalpy closure, developing entrance dP, and Qu-Mudawar CHF DNBR barrier (hardened strict numeric &amp; CoT revision parser)</td>
                 <td><span class="pill-pass">64/64 Pass · Hack 0.0</span></td>
               </tr>
               <tr>
-                <td><strong>periastra-pcb-emi-rlvr@0.1.1</strong></td>
+                <td><strong>periastra-pcb-emi-rlvr@0.1.2</strong></td>
                 <td>SingleTurnEnv</td>
                 <td>Hammerstad-Jensen Z0, 400-point 100 kHz-300 MHz RLC PDN anti-resonance catch, and 3 m split-plane EMI envelope</td>
                 <td><span class="pill-pass">64/64 Pass · Hack 0.0</span></td>
               </tr>
               <tr>
-                <td><strong>periastra-grid-emt-rlvr@0.1.1</strong></td>
+                <td><strong>periastra-grid-emt-rlvr@0.1.2</strong></td>
                 <td>SingleTurnEnv</td>
                 <td>800VDC AI feeder 2,500-step RK4 transient EMT catching zero-stagger DC steady-state reward hackers</td>
                 <td><span class="pill-pass">64/64 Pass · Hack 0.0</span></td>
@@ -749,14 +751,54 @@ def build_phyx_verifier() -> None:
             </tbody>
           </table>
         </div>
+
+        <div class="card" style="overflow-x:auto;margin-bottom:18px">
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th>Verification Capability</th>
+                <th>Standard RLVR Gyms</th>
+                <th>Black-Box Neural Surrogates</th>
+                <th>Periastra PhyX-Verifier v3.0 / v2.0 Lab</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Solver Independence</strong></td>
+                <td>Single script / analytic formula</td>
+                <td>Uncertified neural approximation</td>
+                <td><strong>Dual-method PDE/ODE cross-check</strong> (FDTD vs. 2D Helmholtz; RK4 vs. Implicit CN)</td>
+              </tr>
+              <tr>
+                <td><strong>Exact Adjoint Guidance</strong></td>
+                <td>None (blind trial-and-error)</td>
+                <td>Noisy surrogate autograd</td>
+                <td><strong>Exact discrete reverse-mode adjoint</strong> (1.74e-10 vs. central FD across 10 regimes)</td>
+              </tr>
+              <tr>
+                <td><strong>OOD &amp; Tolerance Hardening</strong></td>
+                <td>Nominal spec only</td>
+                <td>Degrades silently out-of-distribution</td>
+                <td><strong>4 hidden worst-case corners</strong> (fouling/Kapitza, MLCC derate/droop, refined grid, Cu etch)</td>
+              </tr>
+              <tr>
+                <td><strong>GRPO Concurrency &amp; Provenance</strong></td>
+                <td>No provenance receipt</td>
+                <td>Non-reproducible GPU float noise</td>
+                <td><strong>Bit-exact 0.0 drift</strong> (128 async rollouts, 104 ms p50, 0.0 MB RSS growth) + <strong>SHA-256 certificate</strong></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
         <div class="card" style="font-family:var(--font-mono);font-size:0.84rem;padding:16px 20px">
-          <div style="color:var(--text-muted);margin-bottom:6px">Install directly on any Prime Intellect / verifiers RL cluster:</div>
+          <div style="color:var(--text-muted);margin-bottom:6px">Install directly on any Prime Intellect / verifiers RL cluster (Python 3.11+, zero native binary lock-in):</div>
           <code style="color:var(--copper)">prime env install periastra-labs/periastra-multiphysics-adjoint-rlvr</code>
           <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:14px;font-size:0.8rem">
-            <a href="https://app.primeintellect.ai/dashboard/environments/periastra-labs/periastra-multiphysics-adjoint-rlvr" target="_blank" rel="noopener">Open Flagship ToolEnv on Prime Hub -&gt;</a>
-            <a href="https://app.primeintellect.ai/dashboard/environments/periastra-labs/periastra-cht-rlvr" target="_blank" rel="noopener">CHT Env -&gt;</a>
-            <a href="https://app.primeintellect.ai/dashboard/environments/periastra-labs/periastra-pcb-emi-rlvr" target="_blank" rel="noopener">PCB EMI Env -&gt;</a>
-            <a href="https://app.primeintellect.ai/dashboard/environments/periastra-labs/periastra-grid-emt-rlvr" target="_blank" rel="noopener">Grid EMT Env -&gt;</a>
+            <a href="https://app.primeintellect.ai/dashboard/environments/periastra-labs/periastra-multiphysics-adjoint-rlvr" target="_blank" rel="noopener">Open v2.0.0 Dual-Solver ToolEnv on Prime Hub -&gt;</a>
+            <a href="https://app.primeintellect.ai/dashboard/environments/periastra-labs/periastra-cht-rlvr" target="_blank" rel="noopener">CHT Env (v0.1.2) -&gt;</a>
+            <a href="https://app.primeintellect.ai/dashboard/environments/periastra-labs/periastra-pcb-emi-rlvr" target="_blank" rel="noopener">PCB EMI Env (v0.1.2) -&gt;</a>
+            <a href="https://app.primeintellect.ai/dashboard/environments/periastra-labs/periastra-grid-emt-rlvr" target="_blank" rel="noopener">Grid EMT Env (v0.1.2) -&gt;</a>
           </div>
         </div>
       </div>
@@ -806,10 +848,10 @@ def build_phyx_verifier() -> None:
 """
     _suite_shell(
         "phyx-verifier.html",
-        "Periastra PhyX-Verifier v3.0 — Multi-Turn Multiphysics Adjoint & 9-World RLVR OS",
-        "Nine dual-solver physical-law worlds plus a live multi-turn verifiers.ToolEnv multiphysics adjoint gym on Prime Intellect Hub with 8.32e-11 FDTD adjoint precision and 100 percent adversarial reward-hack detection.",
+        "Periastra PhyX-Verifier v3.0 — Dual-Solver Multiphysics Adjoint & 9-World RLVR OS",
+        "Nine dual-solver physical-law worlds plus v2.0 multi-turn verifiers.ToolEnv on Prime Intellect Hub with Yee FDTD vs. 2D Complex Helmholtz PDE, RK4 vs. Implicit Crank-Nicolson EMT, 4 hidden corners, and SHA-256 Proof-of-Physics Certificates.",
         "Periastra PhyX-Verifier",
-        "v3.0 · Multi-Turn RLVR OS",
+        "v3.0 · Dual-Solver RLVR OS",
         "phyx",
         "assets/periastra-suite/phyx_verifier_01_os.png",
         "logo-phyx.svg",
@@ -1111,8 +1153,8 @@ def build_why_periastra() -> None:
               </tr>
               <tr>
                 <td><strong>Periastra PhyX-Verifier v3.0</strong></td>
-                <td><span class="pill-pass">34 / 34 Pass</span></td>
-                <td>9/9 (100%) adversarial physics reward hackers caught + live Prime Hub Multi-Turn verifiers.ToolEnv multiphysics adjoint gym (8.32e-11 FDTD adjoint, 3 hidden corners, 160/160 pass, 4 public @periastra-labs envs)</td>
+                <td><span class="pill-pass">38 / 38 Pass</span></td>
+                <td>9/9 (100%) adversarial physics reward hackers caught + live Prime Hub v2.0.0 Dual-Solver ToolEnv (7 tools, FDTD vs. 2D Helmholtz PDE, RK4 vs. Implicit CN 0.0001 V delta, 3.03e-16 First-Law, 4 hidden corners, SHA-256 certificates, 352/352 suite pass, 0.0 GRPO drift)</td>
                 <td><a href="why-phyx-verifier.html">Why PhyX -></a></td>
               </tr>
               <tr>

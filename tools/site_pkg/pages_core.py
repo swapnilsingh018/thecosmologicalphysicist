@@ -1476,16 +1476,16 @@ def build_lab():
 
             <a class="pl-prod-card" href="phyx-verifier.html">
               <div class="pl-prod-thumb">
-                <img src="assets/periastra-suite/phyx_verifier_01_os.png" alt="Periastra PhyX-Verifier v2.0 9-world anti-reward-hacking scorecard" loading="lazy"/>
-                <span class="pl-prod-badge">v2.0 · Enterprise</span>
+                <img src="assets/periastra-suite/phyx_verifier_01_os.png" alt="Periastra PhyX-Verifier v3.0 dual-solver anti-reward-hacking scorecard" loading="lazy"/>
+                <span class="pl-prod-badge">v3.0 · Dual-Solver RLVR</span>
               </div>
               <div class="pl-prod-body">
                 <div class="pl-prod-title-row">
                   <img class="pl-prod-logo" src="assets/periastra-suite/logo-phyx.svg" alt="PhyX-Verifier logo" width="32" height="32"/>
                   <h3>Periastra PhyX-Verifier</h3>
                 </div>
-                <p>9 dual-solver physical-law worlds catching 100 percent of reward hackers in GRPO and TRL scientific post-training.</p>
-                <div class="pl-prod-metrics"><span>9/9 Caught</span><span>14/14 Gates</span><span>1,866 ms</span></div>
+                <p>9 dual-solver physical-law worlds plus Prime Hub v2.0.0 7-tool multiphysics adjoint lab (FDTD vs. 2D Helmholtz, RK4 vs. Implicit CN, 4 hidden corners, SHA-256 certificates).</p>
+                <div class="pl-prod-metrics"><span>9/9 Caught</span><span>352/352 Hub Pass</span><span>0.0 GRPO Drift</span></div>
               </div>
             </a>
 
@@ -1899,11 +1899,11 @@ def build_lab():
           }},
           coolops: {{
             logo: assetPath("assets/periastra-suite/logo-coolops.svg"),
-            img: assetPath("assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png"),
-            tag: "Commercial v2.0 · 9-Domain AI Data-Center Liquid-Cooling OS",
-            title: "Periastra CoolOps v2.0",
-            copy: "Deterministic 9-domain liquid-cooling digital twin and fail-closed control-barrier supervisory OS for 120–180 kW AI racks. Verified across 113/113 tests, 6/6 live Modbus-TCP + Ashrae 135 BACnet/IP + Redfish HIL FAT gates (0.10 ms spoof rollback, 0.24 ms watchdog handback), 35,040 EU ERA5 hours, and €378k–€544k/yr 4-stream value per 10 MW.",
-            stats: [["HIL FAT & Tests", "113/113 · 6/6 FAT"], ["Peak-Wk Water", "-32% to -41% Cut"], ["Full 4-Stream TCO", "€378k–€544k /yr"]],
+            img: assetPath("assets/periastra-suite/coolops_04_quantum_adjoint_v3.png?v=20261225r2"),
+            tag: "Commercial v3.0 · Quantum-to-MW Liquid-Cooling Supervisory OS",
+            title: "Periastra CoolOps v3.0",
+            copy: "Deterministic 9-domain liquid-cooling digital twin, 24-station quantum BTE/Kapitza graded cold-plate adjoint (-5.83 C Tj, 2.8e-16 First-Law), and fail-closed control-barrier supervisory OS for 120–180 kW AI racks. Verified across 115/115 tests and 6/6 live Modbus-TCP + Ashrae 135 BACnet/IP + Redfish HIL FAT gates.",
+            stats: [["HIL FAT & Tests", "115/115 · 6/6 FAT"], ["Graded Adjoint", "-5.83 C · +€107.8k"], ["Full 4-Stream TCO", "€378k–€544k /yr"]],
             href: routePath("coolops.html"),
             cta: "Open CoolOps OS →",
             secHref: routePath("coolops/deployment.html#pilot-request"),
@@ -1912,14 +1912,14 @@ def build_lab():
           phyx: {{
             logo: assetPath("assets/periastra-suite/logo-phyx.svg"),
             img: assetPath("assets/periastra-suite/phyx_verifier_01_os.png"),
-            tag: "Enterprise v2.0 · 9-World Anti-Reward-Hacking RLVR OS",
-            title: "Periastra PhyX-Verifier v2.0",
-            copy: "Nine parametrically infinite dual-solver physical-law worlds catching 9/9 adversarial physics reward hackers in GRPO and TRL post-training where single-solver graders are fooled, verified across 14/14 diligence gates in 1,866 ms on Apple M5.",
-            stats: [["Anti-Hack Rate", "9 / 9 (100.0%)"], ["Naive Verifier", "9 / 9 Fooled"], ["Diligence Gates", "14 / 14 Pass"]],
+            tag: "Enterprise v3.0 · Dual-Solver RLVR OS & Prime Hub v2.0.0 Lab",
+            title: "Periastra PhyX-Verifier v3.0",
+            copy: "Nine parametrically infinite dual-solver conservation worlds catching 9/9 adversarial physics reward hackers plus our live Prime Intellect Hub v2.0.0 7-tool ToolEnv (Yee FDTD vs. 2D Complex Helmholtz PDE, RK4 vs. Implicit Crank-Nicolson 0.0001 V delta, 4 hidden corners, and SHA-256 Proof-of-Physics Certificates).",
+            stats: [["Anti-Hack Rate", "9 / 9 (100.0%)"], ["Prime Hub v2.0", "160 / 160 · 7 Tools"], ["GRPO Provenance", "0.0 Drift · SHA-256"]],
             href: routePath("phyx-verifier.html"),
             cta: "Open PhyX-Verifier OS →",
-            secHref: routePath("rlvr.html"),
-            secCta: "Inspect Public RLVR Suite"
+            secHref: "https://app.primeintellect.ai/dashboard/environments/periastra-labs/periastra-multiphysics-adjoint-rlvr",
+            secCta: "Install on Prime Hub"
           }},
           gridproof: {{
             logo: assetPath("assets/periastra-suite/logo-gridproof.svg"),
@@ -1927,7 +1927,7 @@ def build_lab():
             tag: "Enterprise v7.0 · Grid-to-Silicon 345 kV EMT & 800VDC OS",
             title: "Periastra GridProof v7.0",
             copy: "Coupled 345 kV IEEE 118-Bus 3-phase EMT (354 nodes in 164 ms), 120 m FDTD 800VDC busway simulation at 0.15 m resolution, and 300 MW AI cluster load-step protection. Screens 100,000 contingencies in 291 ms (343k/s) on Apple Metal GPU with 0.0027 percent ngspice-47 parity.",
-            stats: [["Metal GPU Rate", "343k /s Sweeps"], ["ngspice Parity", "0.0027% Max Delta"], ["Verification", "47 / 47 Pass"]],
+            stats: [["Metal GPU Rate", "343k /s Sweeps"], ["ngspice Parity", "0.0027% Max Delta"], ["Verification", "48 / 48 Pass"]],
             href: routePath("gridproof.html"),
             cta: "Open GridProof OS →",
             secHref: routePath("contact.html#inquire"),

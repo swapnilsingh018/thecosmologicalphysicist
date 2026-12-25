@@ -307,19 +307,19 @@ def build_why_phyx_verifier() -> None:
     body = VIBRANT_WHY_STYLE + """
     <section class="hero-section why-aura">
       <div class="container">
-        <span class="badge-pill">Why Periastra PhyX-Verifier v3.0? · 34 / 34 Tests · 4 Live Prime Hub Envs</span>
+        <span class="badge-pill">Why Periastra PhyX-Verifier v3.0? · 12-Vector Red-Team Verified · 4 Live Prime Hub Envs</span>
         <h1>Stop spending GPU clusters training reward-hacking policies.</h1>
-        <p class="hero-subtitle">Single-solver RLVR graders get fooled 9 out of 9 times by policies that exploit coarse meshes, timestep drift, or non-causal loopholes. PhyX-Verifier v3.0 pairs nine dual-solver conservation worlds with a live multi-turn verifiers.ToolEnv multiphysics adjoint gym on Prime Intellect Hub (5 live PDE/ODE tools, 3 hidden manufacturing corners, zero format-reward leakage).</p>
+        <p class="hero-subtitle">Single-solver RLVR graders get fooled 9 out of 9 times by policies that exploit coarse meshes, timestep drift, or non-causal loopholes. PhyX-Verifier v3.0 pairs nine dual-solver conservation worlds with our live v2.0.0 multi-turn verifiers.ToolEnv on Prime Intellect Hub (7 interactive PDE/ODE tools, independent Yee FDTD vs. 2D Complex Helmholtz PDE &amp; RK4 vs. Implicit Crank-Nicolson cross-verification, 4 hidden worst-case corners, and deterministic SHA-256 Proof-of-Physics Certificates).</p>
         <div class="hero-cta-row">
-          <a class="btn btn-primary" href="https://app.primeintellect.ai/dashboard/environments/periastra-labs/periastra-multiphysics-adjoint-rlvr" target="_blank" rel="noopener">Open Multi-Turn ToolEnv on Prime Hub</a>
+          <a class="btn btn-primary" href="https://app.primeintellect.ai/dashboard/environments/periastra-labs/periastra-multiphysics-adjoint-rlvr" target="_blank" rel="noopener">Open v2.0 Dual-Solver ToolEnv on Prime Hub</a>
           <a class="btn btn-secondary" href="#phyx-explorer">Inspect All 9 Adversarial Exploits</a>
           <a class="btn btn-secondary" href="phyx-verifier.html">Open PhyX-Verifier OS Page</a>
         </div>
         <div class="why-stat-strip">
           <div class="why-stat"><small>Adversarial Catch Rate</small><strong>9 / 9 (100%)</strong><span>Zero reward assigned to every hack</span></div>
-          <div class="why-stat"><small>Prime Hub Multi-Turn ToolEnv</small><strong>160 / 160 Pass</strong><span>5 live solvers · 3 hidden corners</span></div>
-          <div class="why-stat"><small>Exact Yee FDTD Adjoint Err</small><strong>8.32e-11 FD</strong><span>Verified live on verifiers 0.1.14</span></div>
-          <div class="why-stat"><small>Verified Automated Gates</small><strong>34 / 34 Pass</strong><span>20 core + 14 live verifiers tests</span></div>
+          <div class="why-stat"><small>Prime Hub v2.0 ToolEnv</small><strong>160 / 160 Pass</strong><span>7 live tools · 4 hidden corners</span></div>
+          <div class="why-stat"><small>Dual-Solver Precision</small><strong>1.74e-10 / 0.1 mV</strong><span>FDTD adjoint &amp; RK4 vs. Implicit CN</span></div>
+          <div class="why-stat"><small>Async GRPO Provenance</small><strong>0.0 Drift · SHA-256</strong><span>128 concurrent rollouts · 0 MB leak</span></div>
         </div>
       </div>
     </section>
@@ -376,7 +376,7 @@ def build_why_phyx_verifier() -> None:
           </div>
         </div>
         <div class="why-trust-grid">
-          <div class="why-trust-card"><h3>Live Prime Hub Multi-Turn ToolEnv (v1.0.0)</h3><p><strong>periastra-labs/periastra-multiphysics-adjoint-rlvr</strong> exposes 5 real tools (FDTD adjoint <strong>8.32e-11</strong>, Korhonen EM, CHT &lt;1e-12, passive PDN, RK4 EMT) and grades under 3 hidden corners with <strong>0.0</strong> hack/prose leakage.</p></div>
+          <div class="why-trust-card"><h3>Live Prime Hub v2.0 Dual-Solver ToolEnv</h3><p><strong>periastra-labs/periastra-multiphysics-adjoint-rlvr@2.0.0</strong> exposes 7 tools (Yee FDTD adjoint <strong>1.74e-10</strong> vs. 2D Helmholtz PDE, graded CHT <strong>3.03e-16</strong>, causal IFFT droop, RK4 vs. Implicit CN <strong>0.0001 V</strong>), 4 hidden corners, and <strong>SHA-256</strong> certificates.</p></div>
           <div class="why-trust-card"><h3>Motzoi (2009, PRL) &amp; Chen (2020) Lab Parity</h3><p>Transmon DRAG lifts fidelity from <strong>99.206%</strong> to <strong>99.988%</strong> (<strong>6.66e-16</strong> trace closure); LG M50 21700 cell catches 4.5C Li plating (<strong>-0.0413 V</strong>, <strong>1.02e-14</strong> mass closure).</p></div>
           <div class="why-trust-card"><h3>De Laval HLLC &amp; Richardson GCI Orders</h3><p>Mach <strong>2.504</strong> compressible nozzle (0.032% energy err, Δs &gt;= 0) and verified formal convergence orders <strong>2.00 / 2.00 / 4.11</strong> in <strong>0.41 ms</strong>.</p></div>
         </div>
@@ -385,10 +385,10 @@ def build_why_phyx_verifier() -> None:
     """
     _suite_shell(
         "why-phyx-verifier.html",
-        "Why Periastra PhyX-Verifier v3.0? — Multi-Turn Adjoint & 9-World RLVR Proof",
-        "Why AI post-training labs choose Periastra PhyX-Verifier v3.0: 9/9 adversarial physics reward hackers caught, live multi-turn verifiers.ToolEnv multiphysics adjoint gym on Prime Intellect Hub (160/160 verified), and 34/34 automated tests.",
+        "Why Periastra PhyX-Verifier v3.0? — Dual-Solver Multiphysics Adjoint & 9-World RLVR Proof",
+        "Why AI post-training labs choose Periastra PhyX-Verifier v3.0: 9/9 adversarial physics reward hackers caught, live v2.0.0 dual-solver verifiers.ToolEnv on Prime Intellect Hub (FDTD vs. 2D Helmholtz, RK4 vs. Implicit CN, 4 hidden corners, SHA-256 certificates, 352/352 verified).",
         "Why PhyX-Verifier?",
-        "34 / 34 Verified · 4 Live Prime Hub Envs",
+        "12-Vector Red-Team Verified · 4 Live Prime Hub Envs",
         "why",
         "assets/periastra-suite/phyx_verifier_01_os.png",
         "logo-phyx.svg",
