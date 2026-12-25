@@ -163,7 +163,7 @@ def build_why_coolops() -> None:
             <span class="pill-pass">1st-Law err 2.8e-16 · -5.83 °C Peak Tj</span>
           </div>
           <p style="font-size:0.86rem;color:var(--text-secondary);margin:0 0 12px">Unifies nanoscale Debye-Callaway silicon phonon Knudsen suppression (73.76 vs 123.4 W/mK, Kn=0.505), DMM Kapitza boundaries (47.65 nK·m2/W), and Polder-van Hove near-field TIM void boost (15.68x) with a 24-station spatially graded microchannel adjoint optimizer cutting peak GPU/HBM4 junction temperature by 5.83 °C (+€107,816/yr extra 10 MW hall value).</p>
-          <img src="assets/periastra-suite/coolops_04_quantum_adjoint_v3.png" alt="Periastra CoolOps v3.0 Quantum-to-MW Phonon BTE and 24-station graded microchannel adjoint workstation capture" loading="lazy" style="width:100%;border-radius:8px;border:1px solid var(--border-subtle)"/>
+          <img src="assets/periastra-suite/coolops_04_quantum_adjoint_v3.png?v=20261225r2" alt="Periastra CoolOps v3.0 Quantum-to-MW Phonon BTE and 24-station graded microchannel adjoint workstation capture" loading="lazy" style="width:100%;border-radius:8px;border:1px solid var(--border-subtle)"/>
         </div>
       </div>
     </section>
@@ -282,7 +282,7 @@ def build_why_traceproof() -> None:
             <strong style="font-family:var(--font-mono);font-size:0.8rem;color:var(--copper)">TraceProof v3.0 · Quantum-to-Board Transport, Real-Board Yee FDTD Adjoint &amp; Passive ngspice</strong>
             <span class="pill-pass">Adjoint FD err 1.33e-10 · ngspice-47 0.0%</span>
           </div>
-          <img src="assets/periastra-suite/traceproof_03_quantum_fdtd_v3.png" alt="Periastra TraceProof v3.0 Workbench 7 live capture showing Yee FDTD wavefront, reverse-mode adjoint map, anomalous skin, Korhonen stress, and cavity spectrum" loading="lazy" style="width:100%;border-radius:8px;border:1px solid var(--border-subtle)"/>
+          <img src="assets/periastra-suite/traceproof_03_quantum_fdtd_v3.png?v=20261225r2" alt="Periastra TraceProof v3.0 Workbench 7 live capture showing Yee FDTD wavefront, reverse-mode adjoint map, anomalous skin, Korhonen stress, and cavity spectrum" loading="lazy" style="width:100%;border-radius:8px;border:1px solid var(--border-subtle)"/>
         </div>
       </div>
     </section>
