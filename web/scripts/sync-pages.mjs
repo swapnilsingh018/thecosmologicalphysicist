@@ -62,10 +62,25 @@ function resolveInternalUrl(rawUrl, pageRelDir) {
 }
 
 function rewriteHtmlAttributes(html, pageRelDir) {
-  // Rewrite href, src, poster, and data-* asset/page attributes cleanly to root-absolute URLs
+  // Rewrite href, src, srcset, poster, and data-* asset/page attributes cleanly to root-absolute URLs
   let out = html.replace(
     /\b(href|src|data-search-index|data-lightbox-src|data-src|data-asset-base|data-bundle|data-real-data|data-twin-bundle|poster)="([^"]*)"/gi,
     (_full, attr, val) => `${attr}="${resolveInternalUrl(val, pageRelDir)}"`
+  );
+  out = out.replace(
+    /\bsrcset="([^"]*)"/gi,
+    (_full, val) => {
+      const rewritten = val
+        .split(',')
+        .map((part) => {
+          const bits = part.trim().split(/\s+/);
+          if (!bits[0]) return part;
+          bits[0] = resolveInternalUrl(bits[0], pageRelDir);
+          return bits.join(' ');
+        })
+        .join(', ');
+      return `srcset="${rewritten}"`;
+    }
   );
   // Rewrite CSS url(assets/...) or url(../assets/...)
   out = out.replace(

@@ -1833,20 +1833,21 @@ def build_lab():
         <div class="wrap">
           <div class="pl-team-head">
             <div>
-              <p class="px-kicker">Leadership</p>
+              <p class="px-kicker">Leadership &amp; Organizational Core</p>
               <h2 id="pl-team-h" class="px-h2" style="margin-bottom:0">Founding executive team.</h2>
             </div>
-            <span class="pl-team-loc">Periastra Labs · Florence, Italy</span>
+            <div class="pl-team-status">
+              <span class="pl-team-dot" aria-hidden="true"></span>
+              <span>Periastra Labs · Florence, Italy</span>
+            </div>
           </div>
 
-          <div class="pl-team-grid">
-            <article class="pl-team-card">
+          <div class="pl-team-grid" data-pl-team>
+            <article class="pl-team-card is-focused" data-team-card="exec" tabindex="0">
+              <div class="pl-team-glow" aria-hidden="true"></div>
               <div class="pl-team-top">
                 <div class="pl-team-avatar">
-                  <picture>
-                    <source srcset="assets/team/swapnil-singh.webp" type="image/webp"/>
-                    <img src="assets/team/swapnil-singh.jpg" alt="Swapnil Kumar Singh, Founder, Chief Executive Officer and Chief Physicist at Periastra Labs" width="76" height="76" loading="lazy"/>
-                  </picture>
+                  <img src="assets/team/swapnil-singh.jpg?v=20261225r3" alt="Swapnil Kumar Singh, Founder, Chief Executive Officer and Chief Physicist at Periastra Labs" width="78" height="78" decoding="async"/>
                 </div>
                 <div class="pl-team-id">
                   <span class="pl-team-idx">01 · Executive</span>
@@ -1855,18 +1856,22 @@ def build_lab():
                 </div>
               </div>
               <p class="pl-team-bio">Directs scientific vision, certified physical-AI architecture, multiphysics adjoint engines, and enterprise research partnerships.</p>
+              <div class="pl-team-tags">
+                <span>Chief Executive</span>
+                <span>Multiphysics Core</span>
+                <span>R&amp;D Strategy</span>
+              </div>
               <div class="pl-team-foot">
                 <a class="pl-team-mail" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
+                <button type="button" class="pl-team-copy" data-team-copy="swapnilsingh.ph@gmail.com" aria-label="Copy Swapnil Kumar Singh email">Copy</button>
               </div>
             </article>
 
-            <article class="pl-team-card">
+            <article class="pl-team-card" data-team-card="ops" tabindex="0">
+              <div class="pl-team-glow" aria-hidden="true"></div>
               <div class="pl-team-top">
                 <div class="pl-team-avatar">
-                  <picture>
-                    <source srcset="assets/team/rajesh-kumawat.webp" type="image/webp"/>
-                    <img src="assets/team/rajesh-kumawat.jpg" alt="Rajesh Kumar Kumawat, Head of Operations and Organizational Architecture at Periastra Labs" width="76" height="76" loading="lazy"/>
-                  </picture>
+                  <img src="assets/team/rajesh-kumawat.jpg?v=20261225r3" alt="Rajesh Kumar Kumawat, Head of Operations and Organizational Architecture at Periastra Labs" width="78" height="78" decoding="async"/>
                 </div>
                 <div class="pl-team-id">
                   <span class="pl-team-idx">02 · Operations</span>
@@ -1875,18 +1880,22 @@ def build_lab():
                 </div>
               </div>
               <p class="pl-team-bio">Directs company operations, organizational design, institutional governance, and commercial pilot delivery workflows.</p>
+              <div class="pl-team-tags">
+                <span>Operations</span>
+                <span>Org. Structure</span>
+                <span>Governance</span>
+              </div>
               <div class="pl-team-foot">
                 <a class="pl-team-mail" href="mailto:rajeshkumarkumawat202@gmail.com">rajeshkumarkumawat202@gmail.com</a>
+                <button type="button" class="pl-team-copy" data-team-copy="rajeshkumarkumawat202@gmail.com" aria-label="Copy Rajesh Kumar Kumawat email">Copy</button>
               </div>
             </article>
 
-            <article class="pl-team-card">
+            <article class="pl-team-card" data-team-card="tech" tabindex="0">
+              <div class="pl-team-glow" aria-hidden="true"></div>
               <div class="pl-team-top">
                 <div class="pl-team-avatar">
-                  <picture>
-                    <source srcset="assets/team/syed-taimoor-ali.webp" type="image/webp"/>
-                    <img src="assets/team/syed-taimoor-ali.jpg" alt="Syed Taimoor Nawaz Ali, Head of Technology and Systems Engineering at Periastra Labs" width="76" height="76" loading="lazy"/>
-                  </picture>
+                  <img src="assets/team/syed-taimoor-ali.jpg?v=20261225r3" alt="Syed Taimoor Nawaz Ali, Head of Technology and Systems Engineering at Periastra Labs" width="78" height="78" decoding="async"/>
                 </div>
                 <div class="pl-team-id">
                   <span class="pl-team-idx">03 · Technology</span>
@@ -1895,10 +1904,30 @@ def build_lab():
                 </div>
               </div>
               <p class="pl-team-bio">Directs core platform engineering, software performance optimization, systems reliability, and continuous technical improvement.</p>
+              <div class="pl-team-tags">
+                <span>Platform Tech</span>
+                <span>Optimization</span>
+                <span>Systems</span>
+              </div>
               <div class="pl-team-foot">
                 <a class="pl-team-mail" href="mailto:nsyedtaimoor@gmail.com">nsyedtaimoor@gmail.com</a>
+                <button type="button" class="pl-team-copy" data-team-copy="nsyedtaimoor@gmail.com" aria-label="Copy Syed Taimoor Nawaz Ali email">Copy</button>
               </div>
             </article>
+          </div>
+
+          <div class="pl-team-rail" role="tablist" aria-label="Periastra Labs organizational pillars">
+            <button type="button" class="pl-rail-node is-active" data-team-rail="exec">
+              <span>01</span><strong>Physics Vision &amp; Executive Mandate</strong>
+            </button>
+            <span class="pl-rail-link" aria-hidden="true"></span>
+            <button type="button" class="pl-rail-node" data-team-rail="ops">
+              <span>02</span><strong>Operations &amp; Organizational Structure</strong>
+            </button>
+            <span class="pl-rail-link" aria-hidden="true"></span>
+            <button type="button" class="pl-rail-node" data-team-rail="tech">
+              <span>03</span><strong>Technology &amp; Continuous Improvement</strong>
+            </button>
           </div>
         </div>
       </section>
@@ -2054,6 +2083,60 @@ def build_lab():
         if (cBtn) cBtn.addEventListener("click", closeLb);
         if (lb) lb.addEventListener("click", function (ev) {{ if (ev.target === lb) closeLb(); }});
         window.addEventListener("keydown", function (ev) {{ if (ev.key === "Escape") closeLb(); }});
+
+        // Dynamic Leadership cards: cursor spotlight + subtle 3D tilt + linked org rail + email copy
+        var teamCards = Array.from(document.querySelectorAll("[data-team-card]"));
+        var teamRail = Array.from(document.querySelectorAll("[data-team-rail]"));
+        function focusLeader(key) {{
+          teamCards.forEach(function (c) {{
+            c.classList.toggle("is-focused", c.getAttribute("data-team-card") === key);
+          }});
+          teamRail.forEach(function (r) {{
+            r.classList.toggle("is-active", r.getAttribute("data-team-rail") === key);
+          }});
+        }}
+        teamCards.forEach(function (card) {{
+          var key = card.getAttribute("data-team-card");
+          card.addEventListener("mouseenter", function () {{ focusLeader(key); }});
+          card.addEventListener("focusin", function () {{ focusLeader(key); }});
+          card.addEventListener("mousemove", function (ev) {{
+            var r = card.getBoundingClientRect();
+            var x = ((ev.clientX - r.left) / r.width) * 100;
+            var y = ((ev.clientY - r.top) / r.height) * 100;
+            card.style.setProperty("--mx", x.toFixed(1) + "%");
+            card.style.setProperty("--my", y.toFixed(1) + "%");
+            var rx = ((0.5 - (ev.clientY - r.top) / r.height) * 5.0).toFixed(2);
+            var ry = (((ev.clientX - r.left) / r.width - 0.5) * 6.0).toFixed(2);
+            card.style.transform = "perspective(760px) rotateX(" + rx + "deg) rotateY(" + ry + "deg) translateY(-3px)";
+          }});
+          card.addEventListener("mouseleave", function () {{
+            card.style.transform = "";
+          }});
+        }});
+        teamRail.forEach(function (btn) {{
+          btn.addEventListener("click", function () {{
+            var key = btn.getAttribute("data-team-rail");
+            focusLeader(key);
+            var target = document.querySelector('[data-team-card="' + key + '"]');
+            if (target) target.scrollIntoView({{ behavior: "smooth", block: "nearest" }});
+          }});
+        }});
+        document.querySelectorAll("[data-team-copy]").forEach(function (btn) {{
+          btn.addEventListener("click", function (ev) {{
+            ev.stopPropagation();
+            var val = btn.getAttribute("data-team-copy") || "";
+            if (navigator.clipboard && navigator.clipboard.writeText) {{
+              navigator.clipboard.writeText(val).catch(function () {{}});
+            }}
+            var prev = btn.textContent;
+            btn.textContent = "Copied";
+            btn.classList.add("is-copied");
+            setTimeout(function () {{
+              btn.textContent = prev;
+              btn.classList.remove("is-copied");
+            }}, 1400);
+          }});
+        }});
       }})();
     </script>"""
     lab_css = """
@@ -2523,76 +2606,146 @@ def build_lab():
     :root[data-theme="light"] .pl-emblem-foot { border-top-color: rgba(140, 110, 78, .2); }
     :root[data-theme="light"] .pl-live-kpis dt { color: #c8bba8; }
     :root[data-theme="light"] .pl-live-stage { box-shadow: 0 18px 44px rgba(34, 24, 14, .14); }
-    .pl-team-sec { padding-top: 2.6rem; padding-bottom: 2.6rem; }
+    .pl-team-sec { padding-top: 2.5rem; padding-bottom: 2.6rem; }
     .pl-team-head {
       display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem;
       flex-wrap: wrap; margin-bottom: 1.35rem;
     }
-    .pl-team-loc {
+    .pl-team-status {
+      display: inline-flex; align-items: center; gap: .5rem;
       font-family: var(--mono); font-size: .72rem; letter-spacing: .09em; text-transform: uppercase;
       color: var(--px-muted); border: 1px solid rgba(255, 255, 255, .1);
-      padding: .34rem .72rem; border-radius: 999px; background: rgba(255, 255, 255, .025);
+      padding: .36rem .78rem; border-radius: 999px; background: rgba(255, 255, 255, .025);
+    }
+    .pl-team-dot {
+      width: 7px; height: 7px; border-radius: 50%; background: #6ee7b7;
+      box-shadow: 0 0 0 0 rgba(110, 231, 183, .55);
+      animation: plTeamPulse 2.4s ease-out infinite;
+    }
+    @keyframes plTeamPulse {
+      0% { box-shadow: 0 0 0 0 rgba(110, 231, 183, .55); }
+      70% { box-shadow: 0 0 0 7px rgba(110, 231, 183, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(110, 231, 183, 0); }
     }
     .pl-team-grid {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem;
     }
     .pl-team-card {
-      position: relative; overflow: hidden; display: flex; flex-direction: column; gap: .78rem;
-      padding: 1.15rem 1.2rem 1.05rem; border-radius: 14px;
-      background: linear-gradient(155deg, rgba(255, 255, 255, .034), rgba(212, 162, 106, .024));
+      position: relative; overflow: hidden; display: flex; flex-direction: column; gap: .76rem;
+      padding: 1.15rem 1.2rem 1.02rem; border-radius: 14px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, .036), rgba(212, 162, 106, .024));
       border: 1px solid rgba(255, 255, 255, .085);
-      transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+      transition: transform .22s ease, border-color .24s ease, box-shadow .24s ease, background .24s ease;
+      will-change: transform;
     }
+    .pl-team-glow {
+      position: absolute; inset: 0; pointer-events: none; opacity: 0;
+      background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 28%), rgba(212, 162, 106, .16), transparent 72%);
+      transition: opacity .25s ease;
+    }
+    .pl-team-card:hover .pl-team-glow,
+    .pl-team-card.is-focused .pl-team-glow { opacity: 1; }
     .pl-team-card::before {
       content: ""; position: absolute; inset: 0 0 auto 0; height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(212, 162, 106, .48), transparent);
-      opacity: .55; transition: opacity .22s ease;
+      background: linear-gradient(90deg, transparent, rgba(212, 162, 106, .58), transparent);
+      opacity: .45; transition: opacity .24s ease;
     }
+    .pl-team-card.is-focused,
     .pl-team-card:hover {
-      transform: translateY(-3px); border-color: rgba(212, 162, 106, .46);
-      box-shadow: 0 14px 34px rgba(0, 0, 0, .34);
+      border-color: rgba(212, 162, 106, .48);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, .38), 0 0 0 1px rgba(212, 162, 106, .12);
     }
+    .pl-team-card.is-focused::before,
     .pl-team-card:hover::before { opacity: 1; }
-    .pl-team-top { display: flex; align-items: center; gap: .92rem; }
+    .pl-team-top { position: relative; z-index: 1; display: flex; align-items: center; gap: .92rem; }
     .pl-team-avatar {
-      flex: 0 0 74px; width: 74px; height: 74px; border-radius: 14px; overflow: hidden;
-      border: 1px solid rgba(212, 162, 106, .42);
-      box-shadow: 0 6px 18px rgba(0, 0, 0, .36), inset 0 0 0 1px rgba(255, 255, 255, .08);
+      flex: 0 0 76px; width: 76px; height: 76px; border-radius: 14px; overflow: hidden;
+      border: 1px solid rgba(212, 162, 106, .48);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, .42), inset 0 0 0 1px rgba(255, 255, 255, .1);
       background: #14151a;
     }
     .pl-team-avatar img {
       width: 100%; height: 100%; object-fit: cover; display: block;
-      transition: transform .32s ease;
+      transition: transform .35s cubic-bezier(.22, 1, .36, 1);
     }
-    .pl-team-card:hover .pl-team-avatar img { transform: scale(1.045); }
+    .pl-team-card:hover .pl-team-avatar img,
+    .pl-team-card.is-focused .pl-team-avatar img { transform: scale(1.055); }
     .pl-team-id { min-width: 0; }
     .pl-team-idx {
       display: block; font-family: var(--mono); font-size: .64rem; letter-spacing: .12em;
-      text-transform: uppercase; color: var(--px-accent); margin-bottom: .18rem;
+      text-transform: uppercase; color: var(--px-accent); margin-bottom: .16rem;
     }
     .pl-team-id h3 {
       margin: 0 0 .2rem; font-family: var(--serif); font-size: 1.18rem;
       font-weight: 500; line-height: 1.15; color: var(--px-ink);
     }
     .pl-team-role {
-      margin: 0; font-size: .78rem; line-height: 1.32; color: rgba(238, 224, 206, .84); font-weight: 500;
+      margin: 0; font-size: .77rem; line-height: 1.32; color: rgba(238, 224, 206, .86); font-weight: 500;
     }
     .pl-team-bio {
-      margin: 0; font-size: .81rem; line-height: 1.5; color: var(--px-muted); flex: 1;
+      position: relative; z-index: 1; margin: 0; font-size: .8rem; line-height: 1.5; color: var(--px-muted); flex: 1;
+    }
+    .pl-team-tags {
+      position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: .38rem;
+    }
+    .pl-team-tags span {
+      font-family: var(--mono); font-size: .64rem; letter-spacing: .04em;
+      color: rgba(238, 224, 206, .8); background: rgba(255, 255, 255, .04);
+      border: 1px solid rgba(255, 255, 255, .09); border-radius: 6px; padding: .18rem .48rem;
+      transition: border-color .2s ease, color .2s ease;
+    }
+    .pl-team-card.is-focused .pl-team-tags span,
+    .pl-team-card:hover .pl-team-tags span {
+      border-color: rgba(212, 162, 106, .34); color: var(--px-ink);
     }
     .pl-team-foot {
-      padding-top: .65rem; border-top: 1px solid rgba(255, 255, 255, .07);
-      display: flex; align-items: center; justify-content: space-between;
+      position: relative; z-index: 1; padding-top: .62rem; border-top: 1px solid rgba(255, 255, 255, .07);
+      display: flex; align-items: center; justify-content: space-between; gap: .5rem;
     }
     .pl-team-mail {
-      font-family: var(--mono); font-size: .71rem; color: var(--px-accent);
-      text-decoration: none; word-break: break-all; transition: opacity .18s ease;
+      font-family: var(--mono); font-size: .7rem; color: var(--px-accent);
+      text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+      transition: opacity .18s ease;
     }
     .pl-team-mail:hover { opacity: .82; text-decoration: underline; }
+    .pl-team-copy {
+      flex: 0 0 auto; font-family: var(--mono); font-size: .64rem; letter-spacing: .06em; text-transform: uppercase;
+      color: var(--px-muted); background: rgba(255, 255, 255, .04);
+      border: 1px solid rgba(255, 255, 255, .12); border-radius: 6px; padding: .22rem .5rem;
+      cursor: pointer; transition: border-color .18s ease, color .18s ease, background .18s ease;
+    }
+    .pl-team-copy:hover { border-color: var(--px-accent); color: var(--px-ink); }
+    .pl-team-copy.is-copied { border-color: #6ee7b7; color: #6ee7b7; background: rgba(110, 231, 183, .1); }
+    .pl-team-rail {
+      margin-top: .95rem; display: flex; align-items: center; gap: .6rem;
+      padding: .55rem .8rem; border-radius: 12px;
+      background: rgba(255, 255, 255, .02); border: 1px solid rgba(255, 255, 255, .07);
+    }
+    .pl-rail-node {
+      flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .48rem;
+      padding: .36rem .65rem; border-radius: 8px; border: 1px solid transparent;
+      background: transparent; color: var(--px-muted); cursor: pointer;
+      font-size: .74rem; transition: all .2s ease;
+    }
+    .pl-rail-node span {
+      font-family: var(--mono); font-size: .65rem; color: var(--px-accent);
+    }
+    .pl-rail-node strong { font-weight: 500; }
+    .pl-rail-node:hover { color: var(--px-ink); background: rgba(255, 255, 255, .035); }
+    .pl-rail-node.is-active {
+      color: var(--px-ink); background: rgba(212, 162, 106, .1);
+      border-color: rgba(212, 162, 106, .34);
+    }
+    .pl-rail-link {
+      flex: 0 0 22px; height: 1px;
+      background: linear-gradient(90deg, rgba(212, 162, 106, .2), rgba(212, 162, 106, .6), rgba(212, 162, 106, .2));
+    }
     @media (max-width: 960px) {
       .pl-team-grid { grid-template-columns: 1fr; }
+      .pl-team-rail { flex-direction: column; align-items: stretch; }
+      .pl-rail-link { display: none; }
     }
-    :root[data-theme="light"] .pl-team-loc {
+    :root[data-theme="light"] .pl-team-status {
       background: #fffcf7; border-color: rgba(140, 110, 78, .26); color: #5c4f42;
     }
     :root[data-theme="light"] .pl-team-card {
@@ -2600,13 +2753,26 @@ def build_lab():
       border-color: rgba(140, 110, 78, .24);
       box-shadow: 0 8px 24px rgba(34, 24, 14, .05);
     }
+    :root[data-theme="light"] .pl-team-card.is-focused,
     :root[data-theme="light"] .pl-team-card:hover {
       border-color: #c84b18; box-shadow: 0 14px 32px rgba(34, 24, 14, .1);
     }
     :root[data-theme="light"] .pl-team-id h3 { color: #1a1410; }
     :root[data-theme="light"] .pl-team-role { color: #3c3127; }
+    :root[data-theme="light"] .pl-team-tags span {
+      background: #f5ede0; border-color: rgba(140, 110, 78, .24); color: #4a3f35;
+    }
     :root[data-theme="light"] .pl-team-foot { border-top-color: rgba(140, 110, 78, .18); }
     :root[data-theme="light"] .pl-team-mail { color: #9c380e; }
+    :root[data-theme="light"] .pl-team-copy {
+      background: #fffcf7; border-color: rgba(140, 110, 78, .28); color: #5c4f42;
+    }
+    :root[data-theme="light"] .pl-team-rail {
+      background: #fffdf9; border-color: rgba(140, 110, 78, .22);
+    }
+    :root[data-theme="light"] .pl-rail-node.is-active {
+      background: rgba(200, 75, 24, .1); border-color: rgba(200, 75, 24, .34); color: #1a1410;
+    }
   </style>"""
     lab_seo = (
         '\n  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">'
