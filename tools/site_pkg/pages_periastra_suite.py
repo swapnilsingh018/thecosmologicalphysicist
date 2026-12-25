@@ -662,10 +662,10 @@ def build_traceproof() -> None:
 """
     _suite_shell(
         "traceproof.html",
-        "Periastra TraceProof v2.1 — Local-First PCB EMI, PDN & Gen-3 Physics OS",
-        "Local-first C++20 and Apple Metal GPU PCB pre-compliance engine for KiCad 8/9/10 and Altium IPC-2581: 3D return-path EMI, AC PDN with ngspice-47, causal S-parameters, TDR/Eye, and constant-free Prager-Synge certification.",
+        "Periastra TraceProof v3.0 — Quantum-to-Board PCB EMI, FDTD Adjoint & PDN OS",
+        "Local-first C++20 and Apple Metal GPU PCB pre-compliance engine for KiCad 8/9/10 and Altium IPC-2581: real-board Yee Maxwell FDTD reverse-mode adjoint, nanoscale Korhonen transport, AC PDN with ngspice-47, IEEE Touchstone .s2p, and Prager-Synge certification.",
         "Periastra TraceProof",
-        "v2.1 · Gen-3 Certified PCB OS",
+        "v3.0 · Quantum-to-Board PCB OS",
         "traceproof",
         "assets/periastra-suite/traceproof_01_3d_twin.png",
         "logo-traceproof.svg",
@@ -686,28 +686,89 @@ def build_phyx_verifier() -> None:
     body = """
     <section class="hero-section">
       <div class="container">
-        <span class="eyebrow">Dual-Solver Physical-Law Oracles · Scientific RLVR</span>
-        <h1 class="hero-title">Periastra PhyX-Verifier v2.0</h1>
+        <span class="eyebrow">Dual-Solver Physical-Law Oracles · Multi-Turn Scientific RLVR</span>
+        <h1 class="hero-title">Periastra PhyX-Verifier v3.0</h1>
         <p class="hero-subtitle">
-          Nine parametrically infinite continuous-physics verification worlds engineered to eliminate reward hacking in scientific
-          reinforcement learning (GRPO, TRL, and multi-turn engineering gyms). Every candidate solution is graded by independent dual solvers
-          under exact discrete conservation laws, out-of-distribution mesh shifts, and Apple Metal GPU falsification.
+          Nine parametrically infinite dual-solver conservation worlds plus a live multi-turn verifiers.ToolEnv multiphysics
+          adjoint gym published on Prime Intellect Hub (@periastra-labs). Agents interactively invoke 5 real PDE/ODE solvers
+          spanning nanoscale Korhonen electromigration, 16-station CHT, 2D Yee Maxwell FDTD exact discrete reverse-mode adjoint,
+          broadband passive PDN, and 800VDC RK4 EMT — then face 3 hidden adversarial corners with zero format-reward leakage.
         </p>
         <div class="hero-cta-row">
-          <a class="btn btn-primary" href="contact.html#inquire">Request Enterprise Evaluation</a>
-          <a class="btn btn-secondary" href="why-phyx-verifier.html">Why PhyX-Verifier? (9-World Proof)</a>
+          <a class="btn btn-primary" href="#prime-hub-live">Install on Prime Intellect Hub</a>
+          <a class="btn btn-secondary" href="why-phyx-verifier.html">Why PhyX-Verifier? (Proof &amp; ROI)</a>
           <a class="btn btn-secondary" href="rlvr.html">Open Public RLVR Suite</a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="prime-hub-live">
+      <div class="container">
+        <span class="eyebrow">Live Public Prime Intellect Hub Suite · verifiers 0.1.14 Verified</span>
+        <h2 class="section-title">Multi-Turn ToolEnv Multiphysics Adjoint Gym (v1.0.0)</h2>
+        <p class="section-lead">
+          Unlike single-turn scalar math gyms, periastra-multiphysics-adjoint-rlvr gives RL/GRPO agents up to 8 interactive turns
+          across 5 real physics solvers and grades final designs against coupled silicon-to-electromigration physics plus 3 hidden
+          worst-case manufacturing corners (160/160 train and held-out eval tasks verified solvable; hack, out-of-bounds, and prose score strictly 0.0).
+        </p>
+        <div class="card" style="overflow-x:auto;margin-bottom:18px">
+          <table class="data-tbl">
+            <thead>
+              <tr>
+                <th>Public Prime Hub Package (@periastra-labs)</th>
+                <th>Env Type</th>
+                <th>Core Solvers &amp; Mathematical Proof</th>
+                <th>Live verifiers 0.1.14 Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>periastra-multiphysics-adjoint-rlvr@1.0.0</strong></td>
+                <td>Multi-Turn ToolEnv (8 turns · 5 tools)</td>
+                <td>2D Yee FDTD exact reverse-mode adjoint (8.32e-11 FD err), Korhonen 10-yr EM PDE, 16-station CHT (&lt;1e-12 dH), strictly passive RLC PDN, 2,000-step RK4 EMT, 3 hidden corners</td>
+                <td><span class="pill-pass">160/160 Pass · Hack 0.0</span></td>
+              </tr>
+              <tr>
+                <td><strong>periastra-cht-rlvr@0.1.1</strong></td>
+                <td>SingleTurnEnv</td>
+                <td>Dual-solver 2D microchannel CHT with First-Law enthalpy closure, developing entrance dP, and Qu-Mudawar CHF DNBR barrier</td>
+                <td><span class="pill-pass">64/64 Pass · Hack 0.0</span></td>
+              </tr>
+              <tr>
+                <td><strong>periastra-pcb-emi-rlvr@0.1.1</strong></td>
+                <td>SingleTurnEnv</td>
+                <td>Hammerstad-Jensen Z0, 400-point 100 kHz-300 MHz RLC PDN anti-resonance catch, and 3 m split-plane EMI envelope</td>
+                <td><span class="pill-pass">64/64 Pass · Hack 0.0</span></td>
+              </tr>
+              <tr>
+                <td><strong>periastra-grid-emt-rlvr@0.1.1</strong></td>
+                <td>SingleTurnEnv</td>
+                <td>800VDC AI feeder 2,500-step RK4 transient EMT catching zero-stagger DC steady-state reward hackers</td>
+                <td><span class="pill-pass">64/64 Pass · Hack 0.0</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card" style="font-family:var(--font-mono);font-size:0.84rem;padding:16px 20px">
+          <div style="color:var(--text-muted);margin-bottom:6px">Install directly on any Prime Intellect / verifiers RL cluster:</div>
+          <code style="color:var(--copper)">prime env install periastra-labs/periastra-multiphysics-adjoint-rlvr</code>
+          <div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:14px;font-size:0.8rem">
+            <a href="https://app.primeintellect.ai/dashboard/environments/periastra-labs/periastra-multiphysics-adjoint-rlvr" target="_blank" rel="noopener">Open Flagship ToolEnv on Prime Hub -&gt;</a>
+            <a href="https://app.primeintellect.ai/dashboard/environments/periastra-labs/periastra-cht-rlvr" target="_blank" rel="noopener">CHT Env -&gt;</a>
+            <a href="https://app.primeintellect.ai/dashboard/environments/periastra-labs/periastra-pcb-emi-rlvr" target="_blank" rel="noopener">PCB EMI Env -&gt;</a>
+            <a href="https://app.primeintellect.ai/dashboard/environments/periastra-labs/periastra-grid-emt-rlvr" target="_blank" rel="noopener">Grid EMT Env -&gt;</a>
+          </div>
         </div>
       </div>
     </section>
 
     <section class="section">
       <div class="container">
-        <div class="shot-card" data-lightbox-src="assets/periastra-suite/phyx_verifier_01_os.png" data-lightbox-title="Periastra PhyX-Verifier v2.0 — 9-World Anti-Reward-Hacking Scorecard" data-lightbox-cap="Live 9-world benchmark completed in 1,866 ms on Apple M5: 9/9 true-physics designs certified, 9/9 adversarial reward hackers zeroed to 0.000 reward where 9/9 naive single-solver verifiers were fooled.">
-          <img src="assets/periastra-suite/phyx_verifier_01_os.png" alt="Periastra PhyX-Verifier v2.0 9-World Anti-Reward-Hacking Foundry Scorecard" loading="lazy"/>
+        <div class="shot-card" data-lightbox-src="assets/periastra-suite/phyx_verifier_01_os.png" data-lightbox-title="Periastra PhyX-Verifier v3.0 — 9-World Anti-Reward-Hacking Scorecard" data-lightbox-cap="Live 9-world benchmark completed in 1,866 ms on Apple M5: 9/9 true-physics designs certified, 9/9 adversarial reward hackers zeroed to 0.000 reward where 9/9 naive single-solver verifiers were fooled.">
+          <img src="assets/periastra-suite/phyx_verifier_01_os.png" alt="Periastra PhyX-Verifier v3.0 9-World Anti-Reward-Hacking Foundry Scorecard" loading="lazy"/>
           <div class="shot-meta">
             <h3>9-World Anti-Reward-Hacking Foundry Scorecard (2880x1800 Live Capture)</h3>
-            <p>10,532 LOC native C++20/Metal verification stack · 9/9 worlds certified · 100.0 percent adversarial reward-hacker catch rate · 14/14 enterprise diligence gates · 20/20 automated tests.</p>
+            <p>10,532 LOC native C++20/Metal verification stack plus 4 live Prime Hub RLVR packages · 9/9 worlds certified · 100.0 percent adversarial reward-hacker catch rate · 14/14 enterprise diligence gates · 34/34 automated tests.</p>
           </div>
         </div>
       </div>
@@ -745,10 +806,10 @@ def build_phyx_verifier() -> None:
 """
     _suite_shell(
         "phyx-verifier.html",
-        "Periastra PhyX-Verifier v2.0 — 9-World Anti-Reward-Hacking Physics OS",
-        "Nine dual-solver physical-law verification environments for scientific RLVR and GRPO training with 100 percent adversarial reward-hack detection and Apple Metal GPU falsification.",
+        "Periastra PhyX-Verifier v3.0 — Multi-Turn Multiphysics Adjoint & 9-World RLVR OS",
+        "Nine dual-solver physical-law worlds plus a live multi-turn verifiers.ToolEnv multiphysics adjoint gym on Prime Intellect Hub with 8.32e-11 FDTD adjoint precision and 100 percent adversarial reward-hack detection.",
         "Periastra PhyX-Verifier",
-        "v2.0 · 9-World RLVR OS",
+        "v3.0 · Multi-Turn RLVR OS",
         "phyx",
         "assets/periastra-suite/phyx_verifier_01_os.png",
         "logo-phyx.svg",
@@ -1028,7 +1089,7 @@ def build_why_periastra() -> None:
     <section class="section section-divider" id="proof-ledger">
       <div class="container">
         <span class="eyebrow">Cryptographically Signed Verification Ledger</span>
-        <h2>205 / 205 automated verification gates verified live.</h2>
+        <h2>219 / 219 automated verification gates verified live.</h2>
         <p>Every platform ships with deterministic regression suites, concurrent real-time deployment stress tests, SHA-256 signed verification manifests, and printable HTML/PDF engineering sign-off reports. Simulation and hardware-in-the-loop (HIL) validation is complete; physical facility pilots are next.</p>
         <div style="overflow-x:auto;margin-top:16px">
           <table class="data-tbl">
@@ -1049,9 +1110,9 @@ def build_why_periastra() -> None:
                 <td><a href="why-traceproof.html">Why TraceProof -></a></td>
               </tr>
               <tr>
-                <td><strong>Periastra PhyX-Verifier v2.0</strong></td>
-                <td><span class="pill-pass">20 / 20 Pass</span></td>
-                <td>9/9 (100%) adversarial physics reward hackers caught vs. 9/9 naive single-solver verifiers fooled; 24-call concurrent GRPO burst; deterministic 14/14 enterprise diligence gates in 1,866 ms on Apple M5</td>
+                <td><strong>Periastra PhyX-Verifier v3.0</strong></td>
+                <td><span class="pill-pass">34 / 34 Pass</span></td>
+                <td>9/9 (100%) adversarial physics reward hackers caught + live Prime Hub Multi-Turn verifiers.ToolEnv multiphysics adjoint gym (8.32e-11 FDTD adjoint, 3 hidden corners, 160/160 pass, 4 public @periastra-labs envs)</td>
                 <td><a href="why-phyx-verifier.html">Why PhyX -></a></td>
               </tr>
               <tr>
@@ -1114,9 +1175,9 @@ def build_why_periastra() -> None:
     _suite_shell(
         "why-periastra.html",
         "Why Periastra? — Certified Multi-Physics ROI, Live Proof & Comparison | Periastra Labs",
-        "Interactive ROI calculator, legacy vs. Gen-3 comparison matrix, and 205/205 verified commissioning proof ledger across CoolOps v3.0, TraceProof v3.0, PhyX-Verifier, and GridProof.",
+        "Interactive ROI calculator, legacy vs. Gen-3 comparison matrix, and 219/219 verified commissioning proof ledger across CoolOps v3.0, TraceProof v3.0, PhyX-Verifier v3.0, and GridProof.",
         "Why Periastra?",
-        "205 / 205 Verified Commissioning Proof",
+        "219 / 219 Verified Commissioning Proof",
         "why",
         "assets/periastra-suite/periastra-emblem-3d.jpg",
         "periastra-logo.svg",

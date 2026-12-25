@@ -307,19 +307,19 @@ def build_why_phyx_verifier() -> None:
     body = VIBRANT_WHY_STYLE + """
     <section class="hero-section why-aura">
       <div class="container">
-        <span class="badge-pill">Why Periastra PhyX-Verifier? · 20 / 20 Tests · 9 / 9 Hackers Caught</span>
+        <span class="badge-pill">Why Periastra PhyX-Verifier v3.0? · 34 / 34 Tests · 4 Live Prime Hub Envs</span>
         <h1>Stop spending GPU clusters training reward-hacking policies.</h1>
-        <p class="hero-subtitle">Single-solver RLVR graders get fooled 9 out of 9 times by policies that exploit coarse meshes, timestep drift, or non-causal numerical loopholes. PhyX-Verifier pairs independent dual solvers with exact physical conservation invariants across nine continuous-physics worlds, verified under 24-thread live GRPO stress.</p>
+        <p class="hero-subtitle">Single-solver RLVR graders get fooled 9 out of 9 times by policies that exploit coarse meshes, timestep drift, or non-causal loopholes. PhyX-Verifier v3.0 pairs nine dual-solver conservation worlds with a live multi-turn verifiers.ToolEnv multiphysics adjoint gym on Prime Intellect Hub (5 live PDE/ODE tools, 3 hidden manufacturing corners, zero format-reward leakage).</p>
         <div class="hero-cta-row">
-          <a class="btn btn-primary" href="contact.html?preset=rlvr#inquire">Scope 9-World RLVR Integration</a>
+          <a class="btn btn-primary" href="https://app.primeintellect.ai/dashboard/environments/periastra-labs/periastra-multiphysics-adjoint-rlvr" target="_blank" rel="noopener">Open Multi-Turn ToolEnv on Prime Hub</a>
           <a class="btn btn-secondary" href="#phyx-explorer">Inspect All 9 Adversarial Exploits</a>
           <a class="btn btn-secondary" href="phyx-verifier.html">Open PhyX-Verifier OS Page</a>
         </div>
         <div class="why-stat-strip">
           <div class="why-stat"><small>Adversarial Catch Rate</small><strong>9 / 9 (100%)</strong><span>Zero reward assigned to every hack</span></div>
-          <div class="why-stat"><small>Naive Single-Solver Graders</small><strong style="color:var(--crimson)">9 / 9 Fooled</strong><span>Score 0.91–0.97 on broken physics</span></div>
-          <div class="why-stat"><small>Enterprise Diligence Gates</small><strong>14 / 14 Pass</strong><span>Completed in 1,866 ms on Apple M5</span></div>
-          <div class="why-stat"><small>Live Concurrent GRPO Burst</small><strong>24 / 24 Calls</strong><span>20 / 20 pytest suite deterministic</span></div>
+          <div class="why-stat"><small>Prime Hub Multi-Turn ToolEnv</small><strong>160 / 160 Pass</strong><span>5 live solvers · 3 hidden corners</span></div>
+          <div class="why-stat"><small>Exact Yee FDTD Adjoint Err</small><strong>8.32e-11 FD</strong><span>Verified live on verifiers 0.1.14</span></div>
+          <div class="why-stat"><small>Verified Automated Gates</small><strong>34 / 34 Pass</strong><span>20 core + 14 live verifiers tests</span></div>
         </div>
       </div>
     </section>
@@ -376,8 +376,8 @@ def build_why_phyx_verifier() -> None:
           </div>
         </div>
         <div class="why-trust-grid">
-          <div class="why-trust-card"><h3>Motzoi et al. (2009, PRL) Transmon DRAG</h3><p>4-level superconducting transmon X-gate lifts fidelity from <strong>99.206%</strong> (bare Gaussian) to <strong>99.988%</strong> (DRAG) with <strong>6.66e-16</strong> trace closure and CPTP positivity.</p></div>
-          <div class="why-trust-card"><h3>Chen (2020) &amp; Hatchard (2001) 21700 Cell</h3><p>Spherical-FVM LG M50 4.8 Ah solver catches negative lithium plating (<strong>-0.0413 V</strong> at 4.5C) vs. safe staged charging (<strong>+0.0710 V</strong>, <strong>1.02e-14</strong> Li mass closure).</p></div>
+          <div class="why-trust-card"><h3>Live Prime Hub Multi-Turn ToolEnv (v1.0.0)</h3><p><strong>periastra-labs/periastra-multiphysics-adjoint-rlvr</strong> exposes 5 real tools (FDTD adjoint <strong>8.32e-11</strong>, Korhonen EM, CHT &lt;1e-12, passive PDN, RK4 EMT) and grades under 3 hidden corners with <strong>0.0</strong> hack/prose leakage.</p></div>
+          <div class="why-trust-card"><h3>Motzoi (2009, PRL) &amp; Chen (2020) Lab Parity</h3><p>Transmon DRAG lifts fidelity from <strong>99.206%</strong> to <strong>99.988%</strong> (<strong>6.66e-16</strong> trace closure); LG M50 21700 cell catches 4.5C Li plating (<strong>-0.0413 V</strong>, <strong>1.02e-14</strong> mass closure).</p></div>
           <div class="why-trust-card"><h3>De Laval HLLC &amp; Richardson GCI Orders</h3><p>Mach <strong>2.504</strong> compressible nozzle (0.032% energy err, Δs &gt;= 0) and verified formal convergence orders <strong>2.00 / 2.00 / 4.11</strong> in <strong>0.41 ms</strong>.</p></div>
         </div>
       </div>
@@ -385,10 +385,10 @@ def build_why_phyx_verifier() -> None:
     """
     _suite_shell(
         "why-phyx-verifier.html",
-        "Why Periastra PhyX-Verifier? — 9-World Anti-Reward-Hacking RLVR Proof",
-        "Why AI post-training labs choose Periastra PhyX-Verifier: 9/9 adversarial physics reward hackers caught where naive single-solver graders are fooled 9/9 times, 14/14 diligence gates, and 20/20 verified tests.",
+        "Why Periastra PhyX-Verifier v3.0? — Multi-Turn Adjoint & 9-World RLVR Proof",
+        "Why AI post-training labs choose Periastra PhyX-Verifier v3.0: 9/9 adversarial physics reward hackers caught, live multi-turn verifiers.ToolEnv multiphysics adjoint gym on Prime Intellect Hub (160/160 verified), and 34/34 automated tests.",
         "Why PhyX-Verifier?",
-        "20 / 20 Verified · 9 / 9 Anti-Hack",
+        "34 / 34 Verified · 4 Live Prime Hub Envs",
         "why",
         "assets/periastra-suite/phyx_verifier_01_os.png",
         "logo-phyx.svg",
