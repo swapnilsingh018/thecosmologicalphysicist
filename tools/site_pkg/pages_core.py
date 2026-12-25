@@ -1383,6 +1383,7 @@ def build_lab():
             <a href="#roi-calc">ROI Model</a>
             <a href="#platform">5-Layer Stack</a>
             <a href="#industries">Industries</a>
+            <a href="#leadership">Leadership</a>
             <a href="#all-tools">{workbench_tool_count()} Tools</a>
             <a href="contact.html?preset=coolops#inquire">Deploy</a>
           </nav>
@@ -1824,6 +1825,80 @@ def build_lab():
           <div class="px-vert-body" data-px-vert-panel="v4" role="tabpanel" hidden>
             <p class="px-vert-copy">Nine dual-solver RLVR physics environments for GRPO post-training, structure-preserving symplectic orbital propagators (<code>|&Delta;L/L_0| &lt; 10⁻¹⁴</code>), wind-tunnel aeroacoustics (&minus;6 dB), and Bayesian MCMC diagnostics.</p>
             <div class="px-links"><a href="phyx-verifier.html">PhyX-Verifier OS →</a><a href="rlvr.html">Periastra RLVR →</a><a href="workbench/kepler-symplectic.html">Symplectic Kepler Verifier →</a></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="px-sec pl-team-sec" id="leadership" aria-labelledby="pl-team-h">
+        <div class="wrap">
+          <div class="pl-team-head">
+            <div>
+              <p class="px-kicker">Leadership</p>
+              <h2 id="pl-team-h" class="px-h2" style="margin-bottom:0">Founding executive team.</h2>
+            </div>
+            <span class="pl-team-loc">Periastra Labs · Florence, Italy</span>
+          </div>
+
+          <div class="pl-team-grid">
+            <article class="pl-team-card">
+              <div class="pl-team-top">
+                <div class="pl-team-avatar">
+                  <picture>
+                    <source srcset="assets/team/swapnil-singh.webp" type="image/webp"/>
+                    <img src="assets/team/swapnil-singh.jpg" alt="Swapnil Kumar Singh, Founder, Chief Executive Officer and Chief Physicist at Periastra Labs" width="76" height="76" loading="lazy"/>
+                  </picture>
+                </div>
+                <div class="pl-team-id">
+                  <span class="pl-team-idx">01 · Executive</span>
+                  <h3>Swapnil Kumar Singh</h3>
+                  <p class="pl-team-role">Founder, Chief Executive Officer &amp; Chief Physicist</p>
+                </div>
+              </div>
+              <p class="pl-team-bio">Directs scientific vision, certified physical-AI architecture, multiphysics adjoint engines, and enterprise research partnerships.</p>
+              <div class="pl-team-foot">
+                <a class="pl-team-mail" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
+              </div>
+            </article>
+
+            <article class="pl-team-card">
+              <div class="pl-team-top">
+                <div class="pl-team-avatar">
+                  <picture>
+                    <source srcset="assets/team/rajesh-kumawat.webp" type="image/webp"/>
+                    <img src="assets/team/rajesh-kumawat.jpg" alt="Rajesh Kumar Kumawat, Head of Operations and Organizational Architecture at Periastra Labs" width="76" height="76" loading="lazy"/>
+                  </picture>
+                </div>
+                <div class="pl-team-id">
+                  <span class="pl-team-idx">02 · Operations</span>
+                  <h3>Rajesh Kumar Kumawat</h3>
+                  <p class="pl-team-role">Head of Operations &amp; Organizational Architecture</p>
+                </div>
+              </div>
+              <p class="pl-team-bio">Directs company operations, organizational design, institutional governance, and commercial pilot delivery workflows.</p>
+              <div class="pl-team-foot">
+                <a class="pl-team-mail" href="mailto:rajeshkumarkumawat202@gmail.com">rajeshkumarkumawat202@gmail.com</a>
+              </div>
+            </article>
+
+            <article class="pl-team-card">
+              <div class="pl-team-top">
+                <div class="pl-team-avatar">
+                  <picture>
+                    <source srcset="assets/team/syed-taimoor-ali.webp" type="image/webp"/>
+                    <img src="assets/team/syed-taimoor-ali.jpg" alt="Syed Taimoor Nawaz Ali, Head of Technology and Systems Engineering at Periastra Labs" width="76" height="76" loading="lazy"/>
+                  </picture>
+                </div>
+                <div class="pl-team-id">
+                  <span class="pl-team-idx">03 · Technology</span>
+                  <h3>Syed Taimoor Nawaz Ali</h3>
+                  <p class="pl-team-role">Head of Technology &amp; Systems Engineering</p>
+                </div>
+              </div>
+              <p class="pl-team-bio">Directs core platform engineering, software performance optimization, systems reliability, and continuous technical improvement.</p>
+              <div class="pl-team-foot">
+                <a class="pl-team-mail" href="mailto:nsyedtaimoor@gmail.com">nsyedtaimoor@gmail.com</a>
+              </div>
+            </article>
           </div>
         </div>
       </section>
@@ -2448,6 +2523,90 @@ def build_lab():
     :root[data-theme="light"] .pl-emblem-foot { border-top-color: rgba(140, 110, 78, .2); }
     :root[data-theme="light"] .pl-live-kpis dt { color: #c8bba8; }
     :root[data-theme="light"] .pl-live-stage { box-shadow: 0 18px 44px rgba(34, 24, 14, .14); }
+    .pl-team-sec { padding-top: 2.6rem; padding-bottom: 2.6rem; }
+    .pl-team-head {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem;
+      flex-wrap: wrap; margin-bottom: 1.35rem;
+    }
+    .pl-team-loc {
+      font-family: var(--mono); font-size: .72rem; letter-spacing: .09em; text-transform: uppercase;
+      color: var(--px-muted); border: 1px solid rgba(255, 255, 255, .1);
+      padding: .34rem .72rem; border-radius: 999px; background: rgba(255, 255, 255, .025);
+    }
+    .pl-team-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem;
+    }
+    .pl-team-card {
+      position: relative; overflow: hidden; display: flex; flex-direction: column; gap: .78rem;
+      padding: 1.15rem 1.2rem 1.05rem; border-radius: 14px;
+      background: linear-gradient(155deg, rgba(255, 255, 255, .034), rgba(212, 162, 106, .024));
+      border: 1px solid rgba(255, 255, 255, .085);
+      transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
+    }
+    .pl-team-card::before {
+      content: ""; position: absolute; inset: 0 0 auto 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(212, 162, 106, .48), transparent);
+      opacity: .55; transition: opacity .22s ease;
+    }
+    .pl-team-card:hover {
+      transform: translateY(-3px); border-color: rgba(212, 162, 106, .46);
+      box-shadow: 0 14px 34px rgba(0, 0, 0, .34);
+    }
+    .pl-team-card:hover::before { opacity: 1; }
+    .pl-team-top { display: flex; align-items: center; gap: .92rem; }
+    .pl-team-avatar {
+      flex: 0 0 74px; width: 74px; height: 74px; border-radius: 14px; overflow: hidden;
+      border: 1px solid rgba(212, 162, 106, .42);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, .36), inset 0 0 0 1px rgba(255, 255, 255, .08);
+      background: #14151a;
+    }
+    .pl-team-avatar img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform .32s ease;
+    }
+    .pl-team-card:hover .pl-team-avatar img { transform: scale(1.045); }
+    .pl-team-id { min-width: 0; }
+    .pl-team-idx {
+      display: block; font-family: var(--mono); font-size: .64rem; letter-spacing: .12em;
+      text-transform: uppercase; color: var(--px-accent); margin-bottom: .18rem;
+    }
+    .pl-team-id h3 {
+      margin: 0 0 .2rem; font-family: var(--serif); font-size: 1.18rem;
+      font-weight: 500; line-height: 1.15; color: var(--px-ink);
+    }
+    .pl-team-role {
+      margin: 0; font-size: .78rem; line-height: 1.32; color: rgba(238, 224, 206, .84); font-weight: 500;
+    }
+    .pl-team-bio {
+      margin: 0; font-size: .81rem; line-height: 1.5; color: var(--px-muted); flex: 1;
+    }
+    .pl-team-foot {
+      padding-top: .65rem; border-top: 1px solid rgba(255, 255, 255, .07);
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .pl-team-mail {
+      font-family: var(--mono); font-size: .71rem; color: var(--px-accent);
+      text-decoration: none; word-break: break-all; transition: opacity .18s ease;
+    }
+    .pl-team-mail:hover { opacity: .82; text-decoration: underline; }
+    @media (max-width: 960px) {
+      .pl-team-grid { grid-template-columns: 1fr; }
+    }
+    :root[data-theme="light"] .pl-team-loc {
+      background: #fffcf7; border-color: rgba(140, 110, 78, .26); color: #5c4f42;
+    }
+    :root[data-theme="light"] .pl-team-card {
+      background: linear-gradient(155deg, #fffdf9, #faf2e6);
+      border-color: rgba(140, 110, 78, .24);
+      box-shadow: 0 8px 24px rgba(34, 24, 14, .05);
+    }
+    :root[data-theme="light"] .pl-team-card:hover {
+      border-color: #c84b18; box-shadow: 0 14px 32px rgba(34, 24, 14, .1);
+    }
+    :root[data-theme="light"] .pl-team-id h3 { color: #1a1410; }
+    :root[data-theme="light"] .pl-team-role { color: #3c3127; }
+    :root[data-theme="light"] .pl-team-foot { border-top-color: rgba(140, 110, 78, .18); }
+    :root[data-theme="light"] .pl-team-mail { color: #9c380e; }
   </style>"""
     lab_seo = (
         '\n  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">'
@@ -2462,7 +2621,12 @@ def build_lab():
                     "name": "Periastra Labs",
                     "url": f"{SITE}lab.html",
                     "logo": f"{SITE}assets/periastra-suite/periastra-emblem-3d.jpg",
-                    "founder": {"@type": "Person", "name": NAME, "url": SITE},
+                    "founder": {"@type": "Person", "name": NAME, "jobTitle": "Founder, Chief Executive Officer & Chief Physicist", "email": "mailto:swapnilsingh.ph@gmail.com", "url": SITE},
+                    "member": [
+                        {"@type": "Person", "name": NAME, "jobTitle": "Founder, Chief Executive Officer & Chief Physicist", "email": "mailto:swapnilsingh.ph@gmail.com"},
+                        {"@type": "Person", "name": "Rajesh Kumar Kumawat", "jobTitle": "Head of Operations & Organizational Architecture", "email": "mailto:rajeshkumarkumawat202@gmail.com"},
+                        {"@type": "Person", "name": "Syed Taimoor Nawaz Ali", "jobTitle": "Head of Technology & Systems Engineering", "email": "mailto:nsyedtaimoor@gmail.com"},
+                    ],
                     "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"},
                     "knowsAbout": [
                         "PCB EMI Pre-Compliance", "KiCad and Altium IPC-2581 Field Solvers",
