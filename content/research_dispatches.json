@@ -1,6 +1,30 @@
 {
-  "updated_utc": "2026-12-24T06:20:42Z",
+  "updated_utc": "2026-12-26T06:19:05Z",
   "dispatches": [
+    {
+      "slug": "2026-12-26-group-advantage-invariance-policy",
+      "date": "2026-12-26",
+      "track_id": "sciml_rlvr",
+      "track_label": "Scientific AI and Physics RLVR",
+      "title": "Group advantage-invariance policy optimization for hybrid rewards",
+      "dek": "Hybrid reinforcement learning with verifiable rewards and continuous preference models suffers from rollout-level sign inversions and verifier suppression during multi-objective post-training.",
+      "arxiv_id": "2612.40728",
+      "arxiv_url": "https://arxiv.org/abs/2612.40728",
+      "paper_title": "Group Advantage-Invariance Policy Optimization",
+      "paper_authors": "Hao Li, Tianliang Lv, Xinran He et al.",
+      "paper_published": "2026-12-24",
+      "problem": "Combining discrete verifiable rewards with continuous preference scores creates variance imbalance and gradient interference. Symmetric reward aggregation lets preference updates override deterministic verifier signals as model pass rates rise during training.",
+      "analysis": "Direct reward summation couples distinct optimization objectives into a single scalar advantage estimator. This formulation fails to enforce hierarchical credit assignment between exact physical constraints and heuristic preferences. Gaipo decouples these terms by using the primary verifier to set the update sign while scaling magnitude via the preference model. This structure preserves strict conservation of correctness while modulating policy trajectories along continuous preference manifolds.",
+      "verification_engine": "periastra-rlvr",
+      "verification_metric": "9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (321 verif/s)",
+      "verification_summary": "Executed local engine periastra-rlvr on 2026-12-26: 9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (321 verif/s). Verification digest SHA-256 prefix: 6b15ce1fa86600db.",
+      "receipt_sha256": "6b15ce1fa86600db",
+      "assumptions_and_limits": "Evaluated on GLM-4.5-Air and Qwen3-32B across instruction-following benchmarks with deterministic verifiers and continuous PRMs. The method assumes verifiable correctness forms the primary objective hierarchy over auxiliary preference scaling.",
+      "product_href": "rlvr.html",
+      "product_label": "Periastra RLVR Studio",
+      "workbench_href": "workbench/rlvr-auditor.html",
+      "workbench_label": "RLVR 5-Gate Invariance Suite"
+    },
     {
       "slug": "2026-12-24-numerical-discretization-effects-on",
       "date": "2026-12-24",

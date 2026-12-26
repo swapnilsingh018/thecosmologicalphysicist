@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-24T06:20:42Z",
+  "updated_utc": "2026-12-26T06:19:05Z",
   "covered_arxiv_ids": [
     "2611.08491",
     "2612.21690",
@@ -12,7 +12,8 @@
     "2612.29096",
     "2612.30839",
     "2612.31861",
-    "2612.33735"
+    "2612.33735",
+    "2612.40728"
   ],
   "covered_slugs": [
     "2026-12-15-pressure-driven-dosing-of-a-passive-scal",
@@ -26,9 +27,17 @@
     "2026-12-19-adjoint-cht-validation-for-semi",
     "2026-12-21-non-gaussianity-from-inflationary-upward",
     "2026-12-22-physics-informed-neural-operator-for-3",
-    "2026-12-24-numerical-discretization-effects-on"
+    "2026-12-24-numerical-discretization-effects-on",
+    "2026-12-26-group-advantage-invariance-policy"
   ],
   "runs": [
+    {
+      "date": "2026-12-26",
+      "track": "sciml_rlvr",
+      "arxiv_id": "2612.40728",
+      "slug": "2026-12-26-group-advantage-invariance-policy",
+      "receipt_sha256": "6b15ce1fa86600db"
+    },
     {
       "date": "2026-12-24",
       "track": "fusion_cryo_guard",
