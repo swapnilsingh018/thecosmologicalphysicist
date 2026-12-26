@@ -14,12 +14,12 @@
     'traceproof-pro': {
       label: 'TraceProof Pro License ($49/mo)',
       type: 'Solver, Mesh & Multiphysics Verification (1–2 wks)',
-      stack: 'Periastra TraceProof v2.1 (Local C++20/Metal), KiCad 8/9/10 / Altium IPC-2581, ngspice-47',
+      stack: 'Periastra TraceProof v3.0 (Local C++20/Metal), KiCad 8/9/10 / Altium IPC-2581, ngspice-47',
       budget: 'TraceProof Pro ($49/mo)',
       timeline: 'Immediate (within 2 weeks)',
       nda: 'Not needed (100% local offline software)',
       summary:
-        'Ordering Periastra TraceProof v2.1 Pro License ($49/month).\n\n' +
+        'Ordering Periastra TraceProof v3.0 Pro License ($49/month).\n\n' +
         '1. Target workstation OS (macOS Apple Silicon / Linux x86_64):\n' +
         '2. Primary EDA tool (KiCad 8/9/10, Altium IPC-2581, or OrCAD):\n' +
         '3. Typical board layer count & target EMC standard (FCC Class B / EN 55032 / EN 55025):\n' +
@@ -28,7 +28,7 @@
     'traceproof-board': {
       label: 'TraceProof Single-Board Pre-Compliance Pass ($79)',
       type: 'Solver, Mesh & Multiphysics Verification (1–2 wks)',
-      stack: 'Periastra TraceProof v2.1, KiCad / Altium IPC-2581, ngspice-47',
+      stack: 'Periastra TraceProof v3.0, KiCad / Altium IPC-2581, ngspice-47',
       budget: 'Single-Board Pass ($79)',
       timeline: 'Immediate (within 2 weeks)',
       nda: 'Yes — before sharing technical files',
@@ -42,7 +42,7 @@
     'traceproof-team': {
       label: 'TraceProof Team Hardware CI/CD ($199/mo)',
       type: 'Solver, Mesh & Multiphysics Verification (1–2 wks)',
-      stack: 'Periastra TraceProof v2.1 CLI, GitHub Actions / GitLab CI, KiCad / Altium IPC-2581',
+      stack: 'Periastra TraceProof v3.0 CLI, GitHub Actions / GitLab CI, KiCad / Altium IPC-2581',
       budget: 'Team CI/CD ($199/mo)',
       timeline: 'Immediate (within 2 weeks)',
       nda: 'Yes — before sharing technical files',
@@ -56,7 +56,7 @@
     'traceproof-sprint': {
       label: 'Pre-Compliance EMC & PDN Rescue Sprint (€1,800 Fixed Fee)',
       type: 'Solver, Mesh & Multiphysics Verification (1–2 wks)',
-      stack: 'Periastra TraceProof v2.1, Berkeley ngspice-47, 2D/3D Field Solvers, KiCad / Altium',
+      stack: 'Periastra TraceProof v3.0, Berkeley ngspice-47, 2D/3D Field Solvers, KiCad / Altium',
       budget: '€1,800 Fixed-Fee Rescue Sprint (5 business days)',
       timeline: 'Immediate (within 2 weeks)',
       nda: 'Yes — before sharing technical files',

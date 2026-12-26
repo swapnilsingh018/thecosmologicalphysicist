@@ -75,7 +75,7 @@
   var MODES = {
     traceproof: {
       title: "Gen-3 Certified PCB Multi-Physics · 3D Exploded Stackup + Metal GPU H-Probe",
-      engine: "Periastra TraceProof v2.1",
+      engine: "Periastra TraceProof v3.0",
       closure: "2.2×10⁻¹⁶",
       div: "43.3× Gen-3 Speedup",
       peakCert: "+8.1 dB PASS · 97 mΩ",
@@ -91,12 +91,12 @@
     },
     coolops: {
       title: "AI Data Center Liquid Cooling · 8× NVL72 Cluster + 1.4 MW CDU Plant",
-      engine: "Periastra CoolOps v2.0",
+      engine: "Periastra CoolOps v3.0",
       closure: "1.85×10⁻¹⁶",
       div: "0 / 35,040 Breaches",
       peakCert: "70.1 °C · PUE 1.042",
       peakBase: "85+ °C · PUE 1.071",
-      leftLabel: "PERIASTRA COOLOPS v2.0 · PUE 1.042",
+      leftLabel: "PERIASTRA COOLOPS v3.0 · PUE 1.042",
       rightLabel: "FIXED BMS BASELINE · PUE 1.071",
       href: "/coolops#physicsx-cockpit",
       cta: "Open Full CoolOps Suite →",
@@ -1000,7 +1000,7 @@
     }
   }
 
-  // ---------- Regime 0: Periastra TraceProof v2.1 (3D Multi-Layer PCB + H-Probe Plume) ----------
+  // ---------- Regime 0: Periastra TraceProof v3.0 (3D Multi-Layer PCB + H-Probe Plume) ----------
   function renderTraceProof(ctx, W, H, t, sx) {
     function drawSide(isBase) {
       var bw = 96, bh = 64;
