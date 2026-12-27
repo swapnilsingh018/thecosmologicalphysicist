@@ -1,6 +1,30 @@
 {
-  "updated_utc": "2026-12-26T06:19:05Z",
+  "updated_utc": "2026-12-27T06:19:51Z",
   "dispatches": [
+    {
+      "slug": "2026-12-27-lagrangian-phase-change-and-conjugate",
+      "date": "2026-12-27",
+      "track_id": "cooling_cht",
+      "track_label": "Liquid Cooling and Adjoint CHT",
+      "title": "Lagrangian phase change and conjugate heat transfer",
+      "dek": "A hybrid smoothed particle hydrodynamics framework models liquid-vapour phase change with lumped vapour thermodynamics and conjugate wall heat transfer.",
+      "arxiv_id": "2612.40875",
+      "arxiv_url": "https://arxiv.org/abs/2612.40875",
+      "paper_title": "A liquid-resolved SPH framework with lumped vapour modelling for heat-flux-driven phase change and conjugate heat transfer",
+      "paper_authors": "Samuel Akatchi Ahizi, Miguel Alfonso Mendez",
+      "paper_published": "2026-12-24",
+      "problem": "Simulating slow heat-flux-driven phase change at deforming free surfaces requires stable coupling between fluid motion and thermal fields. The method combines weakly compressible smoothed particle hydrodynamics for the liquid with a lumped vapour model. An energy balance at the interface governs the phase-change mass transfer rate.",
+      "analysis": "Lagrangian particle formulations struggle with exact free-surface area estimation and mass redistribution during phase change. The authors compute surface area via local tangential particle density to mitigate geometric errors. Distributing mass uniformly across constant-mass particles while applying a sensible-energy source term enforces energy conservation across the interface.",
+      "verification_engine": "periastra-adjoint-cht",
+      "verification_metric": "8x8 filtered Darcy-Brinkman adjoint vs central FD max rel error 5.93e-09 (< 1e-5)",
+      "verification_summary": "Executed local engine periastra-adjoint-cht on 2026-12-27: 8x8 filtered Darcy-Brinkman adjoint vs central FD max rel error 5.93e-09 (< 1e-5). Verification digest SHA-256 prefix: 213bd8b3e4c38363.",
+      "receipt_sha256": "213bd8b3e4c38363",
+      "assumptions_and_limits": "The vapour phase is treated via a lumped thermodynamic model rather than fully resolved Navier-Stokes equations. The framework assumes slow phase-change rates driven by boundary heat flux within the scope of the validated benchmarks.",
+      "product_href": "coolops.html",
+      "product_label": "Periastra CoolOps Control Room",
+      "workbench_href": "workbench/adjoint-coldplate-topo.html",
+      "workbench_label": "Adjoint cold-plate topology solver"
+    },
     {
       "slug": "2026-12-26-group-advantage-invariance-policy",
       "date": "2026-12-26",
