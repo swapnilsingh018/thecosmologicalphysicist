@@ -267,7 +267,7 @@ def _page_shell(
 
       <div class="footer-bottom">
         <span>© 2026 Periastra Labs · Swapnil Kumar Singh · Florence, Italy · Patent Filing Pending</span>
-        <span><code>physical_facility_validated: false</code> · Public Reference {e(COOLOPS_VER)} · Commercial Console v3.0</span>
+        <span><code>physical_facility_validated: false</code> · Commercial Enterprise v3.0.0 (115/115 tests · 16/16 OpenFOAM v2406) · Public Open-Core Kernel {e(COOLOPS_VER)}</span>
       </div>
     </div>
   </footer>
@@ -301,7 +301,7 @@ def _build_overview() -> None:
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="eyebrow"><span class="dot"></span>Commercial Console v3.0 · Reference {e(COOLOPS_VER)} · Isolated OT Ready</div>
+          <div class="eyebrow"><span class="dot"></span>Commercial Enterprise v3.0.0 · 115 / 115 Tests · 16 / 16 OpenFOAM v2406 · Isolated OT Ready</div>
           <h1>Deterministic <span class="gradient-text">Multiphysics Control</span> for Liquid-Cooled AI.</h1>
           <p class="lead">
             As direct-to-chip AI racks reach 120–140&nbsp;kW, static building management systems over-cool facilities by 40% while remaining blind to microchannel dryout, water-hammer surges, and silicon electromigration. Periastra CoolOps couples first-principles continuum physics with a fail-closed supervisory layer for live Modbus-TCP and DMTF Redfish CDUs (<code>physical_facility_validated: false</code>; read-only default).
@@ -572,6 +572,42 @@ def _build_overview() -> None:
             <p>Boots in strict read-only advisory mode (<code>writes_issued = 0</code>) on isolated jumpboxes. Optional closed-loop FC16 requires RBAC, HMAC approval, and live FC04 readback.</p>
             <p><a href="coolops/deployment.html">Plan Site Commissioning →</a></p>
           </div>
+        </div>
+      </div>
+    </section>
+    <!-- Software Editions & Release Architecture -->
+    <section class="section-tight section-divider" id="editions">
+      <div class="container">
+        <div class="eyebrow">Release Governance &amp; Integration Scope</div>
+        <h2>Software Editions &amp; Version Architecture.</h2>
+        <p style="color:var(--text-secondary);max-width:780px;margin-bottom:18px;">
+          Periastra Labs maintains a strict separation between the full commercial enterprise release and the lightweight public reference kernel so engineering evaluators and infrastructure teams always know which version they are reviewing.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Edition</th>
+                <th>Version</th>
+                <th>Distribution</th>
+                <th>Included Capabilities &amp; Integration Interfaces</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Periastra CoolOps Commercial Enterprise</strong></td>
+                <td><code style="color:var(--jade);font-weight:700;">v3.0.0</code></td>
+                <td>Private Enterprise Repository (<code>periastra-coolops-enterprise</code>)</td>
+                <td>Full 9-domain multiphysics OS, Operations Console UI, Quantum-to-MW BTE/Kapitza 24-station cold-plate adjoint, all 16 independent 3D OpenFOAM v2406 case decks &amp; results, 6/6 live Modbus-TCP/BACnet-IP/Redfish OT FAT, <code>115 / 115</code> verification tests, clean-room <code>verify_all.py</code>, and System Integration Kit (Python SDK, OpenAPI 3.1 REST, Prometheus <code>/metrics</code>, Slurm prolog hook, Kubernetes YAML, Docker Compose, Linux/macOS/Windows installers).</td>
+              </tr>
+              <tr>
+                <td><strong>Periastra CoolOps Open-Core Reference</strong></td>
+                <td><code>{e(COOLOPS_VER)}</code></td>
+                <td>Public Website Repository (open inspection subset)</td>
+                <td>Lightweight public reference subset (<code>53</code> reference tests) published solely for open inspection of baseline conservation laws and calibration checks. Does not contain the commercial v3.0.0 supervisory OS, quantum adjoint engine, or enterprise integration kit.</td>
+              </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </section>
@@ -1684,11 +1720,12 @@ def _build_deployment() -> None:
             <div class="table-wrap" style="margin-top:16px;">
               <table>
                 <tbody>
-                  <tr><td><strong>Host OS</strong></td><td><code>Linux (Ubuntu/RHEL/Debian) · macOS · Docker</code></td></tr>
-                  <tr><td><strong>Runtime Dependencies</strong></td><td><code style="color:var(--jade);">0 External Packages (Pure Stdlib Core)</code></td></tr>
+                  <tr><td><strong>Host OS</strong></td><td><code>Linux (Ubuntu/RHEL/Debian) · macOS · Windows · Docker · Kubernetes</code></td></tr>
+                  <tr><td><strong>Runtime Dependencies</strong></td><td><code style="color:var(--jade);">0 External Packages (Pure Stdlib float64 Core)</code></td></tr>
+                  <tr><td><strong>System Integration Kit</strong></td><td><code>Python SDK · OpenAPI 3.1 REST · Prometheus /metrics · Modbus-TCP/Redfish · Slurm Prolog</code></td></tr>
                   <tr><td><strong>Compute Footprint</strong></td><td><code>2 vCPU · ~50 MB RAM · &lt; 100 MB Disk</code></td></tr>
-                  <tr><td><strong>Network Security</strong></td><td><code>100% Isolated OT VLAN · Local HTTPS/TLS</code></td></tr>
-                  <tr><td><strong>Distribution Format</strong></td><td><code>Compiled Commercial Binary / Signed Release</code></td></tr>
+                  <tr><td><strong>Network Security</strong></td><td><code>100% Isolated OT VLAN · Local HTTPS/TLS · READ_ONLY_ADVISORY Default</code></td></tr>
+                  <tr><td><strong>Verification &amp; Distribution</strong></td><td><code>Private Enterprise Repo v3.0.0 · 115/115 Tests · 16 OpenFOAM v2406 Case Decks · verify_all.py</code></td></tr>
                 </tbody>
               </table>
             </div>
