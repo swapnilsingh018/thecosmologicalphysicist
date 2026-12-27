@@ -50,7 +50,7 @@ def build_home():
           <ul class="flagship-grid is-4">
             <li>
               <a class="flagship-item" href="traceproof.html">
-                <span class="flagship-meta">Commercial v2.1 · Local-First PCB OS</span>
+                <span class="flagship-meta">Commercial v3.0 · Quantum &amp; FDTD PCB OS</span>
                 <span class="flagship-title-row"><strong>Periastra TraceProof</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
                 <span class="flagship-desc">3D multi-layer PCB digital twin, return-path EMI, AC PDN with ngspice-47, causal S21/TDR/Eye &amp; constant-free Prager-Synge Gen-3 certifier.</span>
                 <span class="flagship-stat"><b>0.9 s</b> HackRF One · <b>+50 dB</b> auto-fix · <b>43.3&times;</b> Gen-3 speedup</span>
@@ -58,7 +58,7 @@ def build_home():
             </li>
             <li>
               <a class="flagship-item" href="coolops.html">
-                <span class="flagship-meta">Commercial v2.0 · Proprietary (Patent Pending)</span>
+                <span class="flagship-meta">Commercial v3.0 · Proprietary (Patent Pending)</span>
                 <span class="flagship-title-row"><strong>Periastra CoolOps</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
                 <span class="flagship-desc">9-domain liquid-cooling digital twin, 3D hall workstation, Slurm/K8s admission &amp; fail-closed Modbus-TCP/Redfish OT interlock.</span>
                 <span class="flagship-stat"><b>0 / 35,040</b> EU ERA5 hrs · <b>0 / 2,000</b> false-safe · <b>0.338 ms</b> rollback</span>
@@ -66,7 +66,7 @@ def build_home():
             </li>
             <li>
               <a class="flagship-item" href="phyx-verifier.html">
-                <span class="flagship-meta">Enterprise v2.0 · 9-World RLVR OS</span>
+                <span class="flagship-meta">Enterprise v3.0 · 9-World RLVR OS</span>
                 <span class="flagship-title-row"><strong>Periastra PhyX-Verifier</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
                 <span class="flagship-desc">9 dual-solver physical-law worlds catching 100 percent of reward hackers in GRPO and TRL scientific post-training.</span>
                 <span class="flagship-stat"><b>9 / 9</b> hackers caught · <b>14 / 14</b> diligence gates · <b>1,866 ms</b></span>
@@ -255,7 +255,7 @@ def build_services():
             <tbody>
               <tr data-cats="thermal">
                 <td data-label="Track &amp; License">
-                  <span class="arch-kicker">Commercial v2.0 · Proprietary · Patent Pending</span>
+                  <span class="arch-kicker">Commercial v3.0 · Proprietary · Patent Pending</span>
                   <strong><a href="coolops.html">Periastra CoolOps</a></strong>
                 </td>
                 <td data-label="Primary Buyer Problem">120–140 kW NVIDIA MGX liquid-cooled AI halls needing deterministic thermal-hydraulic safety and 40%+ cooling energy reduction</td>
@@ -1363,7 +1363,7 @@ def build_lab():
 
             <div class="px-telemetry">
               <dl class="px-telem-cols">
-                <div><dt>Engine</dt><dd id="px-hud-engine">Periastra TraceProof v2.1</dd></div>
+                <div><dt>Engine</dt><dd id="px-hud-engine">Periastra TraceProof v3.0</dd></div>
                 <div><dt>Flux Closure</dt><dd id="px-hud-closure" style="color:#6ee7b7">2.2&times;10⁻¹⁶</dd></div>
                 <div><dt>Certified</dt><dd id="px-hud-cert" style="color:#6ee7b7">+8.1 dB · 97 m&Omega;</dd></div>
                 <div><dt>Baseline</dt><dd id="px-hud-base" style="color:#fca5a5">&minus;41.9 dB · 4 Splits</dd></div>
@@ -1408,7 +1408,7 @@ def build_lab():
               <h2 id="pl-prod-h" class="px-h2" style="margin-bottom:.6rem">Four native multi-physics platforms. One certified mathematical core.</h2>
               <p class="px-lede">Compiled in C++20 and Apple Metal GPU with external Berkeley ngspice-47 cross-verification, constant-free error certification, and zero cloud IP egress.</p>
             </div>
-            <div class="pl-os-tabs" role="tablist" aria-label="Inspect flagship Periastra operating systems">
+            <div class="pl-os-tabs" role="tablist" aria-label="Inspect core Periastra operating systems">
               <button type="button" role="tab" class="is-active" data-pl-os="traceproof" aria-selected="true">01 · TraceProof PCB</button>
               <button type="button" role="tab" data-pl-os="coolops" aria-selected="false">02 · CoolOps AI-DC</button>
               <button type="button" role="tab" data-pl-os="phyx" aria-selected="false">03 · PhyX-Verifier</button>
@@ -1419,15 +1419,15 @@ def build_lab():
           <!-- Interactive Featured OS Deck -->
           <div class="pl-deck">
             <div class="pl-deck-vis">
-              <img id="plDeckImg" src="assets/periastra-suite/traceproof_01_3d_twin.png" alt="Periastra TraceProof v2.1 3D multi-layer PCB digital twin workstation" width="1440" height="900"/>
+              <img id="plDeckImg" src="assets/periastra-suite/traceproof_01_3d_twin.png" alt="Periastra TraceProof v3.0 3D multi-layer PCB digital twin workstation" width="1440" height="900"/>
               <button type="button" class="pl-deck-zoom" id="plDeckZoom">Inspect 2880x1800 Capture</button>
             </div>
             <div class="pl-deck-info">
               <div class="pl-deck-head">
                 <img id="plDeckLogo" class="pl-prod-logo-lg" src="assets/periastra-suite/logo-traceproof.svg" alt="Periastra TraceProof logo" width="46" height="46"/>
                 <div>
-                  <span class="pl-deck-tag" id="plDeckTag">Commercial v2.1 · Local-First PCB Multi-Physics OS</span>
-                  <h3 id="plDeckTitle">Periastra TraceProof v2.1</h3>
+                  <span class="pl-deck-tag" id="plDeckTag">Commercial v3.0 · Quantum &amp; FDTD PCB Multi-Physics OS</span>
+                  <h3 id="plDeckTitle">Periastra TraceProof v3.0</h3>
                 </div>
               </div>
               <p id="plDeckCopy">Local C++20 and Apple Metal GPU pre-compliance workstation for real KiCad 8/9/10 and Altium IPC-2581 boards: 3D copper digital twin, return-path EMI, AC PDN verified against Berkeley ngspice-47, causal Djordjevic-Sarkar S-parameters and PRBS-7 eye diagrams, and constant-free (C = 1.000) Prager-Synge certification.</p>
@@ -1448,7 +1448,7 @@ def build_lab():
             <a class="pl-prod-card" href="traceproof.html">
               <div class="pl-prod-thumb">
                 <img src="assets/periastra-suite/traceproof_04_gen3_certifier.png" alt="Periastra TraceProof Gen-3 Prager-Synge 3D elevation certifier" loading="lazy"/>
-                <span class="pl-prod-badge">v2.1 · Self-Serve</span>
+                <span class="pl-prod-badge">v3.0 · Self-Serve</span>
               </div>
               <div class="pl-prod-body">
                 <div class="pl-prod-title-row">
@@ -1462,8 +1462,8 @@ def build_lab():
 
             <a class="pl-prod-card" href="coolops.html">
               <div class="pl-prod-thumb">
-                <img src="assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png" alt="Periastra CoolOps v2.0 3D liquid-cooled AI data center hall twin" loading="lazy"/>
-                <span class="pl-prod-badge">v2.0 · Patent Pending</span>
+                <img src="assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png" alt="Periastra CoolOps v3.0 3D liquid-cooled AI data center hall twin" loading="lazy"/>
+                <span class="pl-prod-badge">v3.0 · Patent Pending</span>
               </div>
               <div class="pl-prod-body">
                 <div class="pl-prod-title-row">
@@ -1621,49 +1621,49 @@ def build_lab():
               </thead>
               <tbody>
                 <tr data-pl-sys="traceproof">
-                  <td><strong>TraceProof v2.1</strong></td>
+                  <td><strong>TraceProof v3.0</strong></td>
                   <td><code>hackrf_one.kicad_pcb</code> (4.4 MB · 3,817 tracks)</td>
                   <td>926 ms</td>
                   <td>PDN 110.5 m&Omega; · Gen-3 9.5x speedup</td>
                   <td style="color:#6ee7b7">div 2.1e-16 · Metal vs CPU 0.00018 dB</td>
                 </tr>
                 <tr data-pl-sys="traceproof">
-                  <td><strong>TraceProof v2.1</strong></td>
+                  <td><strong>TraceProof v3.0</strong></td>
                   <td><code>periastra_usb_buck_4layer</code> (Before &rarr; Auto-Fix)</td>
                   <td>980 ms</td>
                   <td>EMI &minus;41.9 dB &rarr; +8.1 dB (+50.0 dB)</td>
                   <td style="color:#6ee7b7">PDN 394.8 &rarr; 97.1 m&Omega; · Kirchhoff 2.9e-8</td>
                 </tr>
                 <tr data-pl-sys="traceproof">
-                  <td><strong>TraceProof v2.1</strong></td>
+                  <td><strong>TraceProof v3.0</strong></td>
                   <td><code>altium_ev_bms_ipc2581.xml</code> (IPC-2581 Rev B)</td>
                   <td>1.27 ms (Gen-3)</td>
                   <td>43.3x faster · Bound &le;0.92% (I_eff 1.60)</td>
                   <td style="color:#6ee7b7">div 2.2e-16 · 100% QoI containment</td>
                 </tr>
                 <tr data-pl-sys="traceproof">
-                  <td><strong>TraceProof v2.1</strong></td>
+                  <td><strong>TraceProof v3.0</strong></td>
                   <td>10 Gbps Causal Channel (Djordjevic-Sarkar)</td>
                   <td>0.84 ms</td>
                   <td>IL &minus;4.01 dB · Eye 506.8 mV / 0.94 UI</td>
                   <td style="color:#6ee7b7">Passivity max|S|&sup2; = 0.9895 &le; 1.000</td>
                 </tr>
                 <tr data-pl-sys="coolops">
-                  <td><strong>CoolOps v2.0</strong></td>
+                  <td><strong>CoolOps v3.0</strong></td>
                   <td>10 MW AI Cluster · 4 EU Cities (2025 ERA5)</td>
                   <td>&lt; 9 ms / step</td>
                   <td>40–45% cooling cut · &euro;296k–&euro;360k/yr sim</td>
                   <td style="color:#6ee7b7">0 / 35,040 breaches · 1st-Law 1.85e-16</td>
                 </tr>
                 <tr data-pl-sys="coolops">
-                  <td><strong>CoolOps v2.0</strong></td>
+                  <td><strong>CoolOps v3.0</strong></td>
                   <td>Modbus-TCP Supervisory Interlock Stress</td>
                   <td>0.338 ms rollback</td>
                   <td>0 / 2,000 Monte Carlo unsafe approvals</td>
                   <td style="color:#6ee7b7">100% +5 C sensor-drift refusal</td>
                 </tr>
                 <tr data-pl-sys="phyx">
-                  <td><strong>PhyX-Verifier v2.0</strong></td>
+                  <td><strong>PhyX-Verifier v3.0</strong></td>
                   <td>9-World Adversarial RLVR Foundry Suite</td>
                   <td>1,866 ms total</td>
                   <td>9 / 9 hackers zeroed vs 9 / 9 naive fooled</td>
@@ -1972,7 +1972,7 @@ def build_lab():
       </section>
     </div>
 
-    <!-- High-DPI Capture Lightbox -->
+    <!-- Full-Resolution Capture Lightbox -->
     <div id="plLightbox" class="pl-lb" role="dialog" aria-modal="true" aria-labelledby="plLbTitle" hidden>
       <div class="pl-lb-inner">
         <div class="pl-lb-bar">
@@ -2004,8 +2004,8 @@ def build_lab():
           traceproof: {{
             logo: assetPath("assets/periastra-suite/logo-traceproof.svg"),
             img: assetPath("assets/periastra-suite/traceproof_01_3d_twin.png"),
-            tag: "Commercial v2.1 · Local-First PCB Multi-Physics OS",
-            title: "Periastra TraceProof v2.1",
+            tag: "Commercial v3.0 · Quantum &amp; FDTD PCB Multi-Physics OS",
+            title: "Periastra TraceProof v3.0",
             copy: "Local C++20 and Apple Metal GPU pre-compliance workstation for real KiCad 8/9/10 and Altium IPC-2581 boards: 3D copper digital twin, return-path EMI, AC PDN verified against Berkeley ngspice-47, causal Djordjevic-Sarkar S-parameters and PRBS-7 eye diagrams, and constant-free (C = 1.000) Prager-Synge certification.",
             stats: [["Real-Board Solve", "0.9 s (4.4 MB)"], ["Auto-Fix Gain", "+50.0 dB EMI"], ["Gen-3 Speedup", "43.3x · div 2.2e-16"]],
             href: routePath("traceproof.html"),
@@ -2018,8 +2018,8 @@ def build_lab():
             img: assetPath("assets/periastra-suite/coolops_04_quantum_adjoint_v3.png?v=20261225r2"),
             tag: "Commercial v3.0 · Quantum-to-MW Liquid-Cooling Supervisory OS",
             title: "Periastra CoolOps v3.0",
-            copy: "Deterministic 9-domain liquid-cooling digital twin, 24-station quantum BTE/Kapitza graded cold-plate adjoint (-5.83 C Tj, 2.8e-16 First-Law), and fail-closed control-barrier supervisory OS for 120–180 kW AI racks. Verified across 115/115 tests and 6/6 live Modbus-TCP + Ashrae 135 BACnet/IP + Redfish HIL FAT gates.",
-            stats: [["HIL FAT & Tests", "115/115 · 6/6 FAT"], ["Graded Adjoint", "-5.83 C · +€107.8k"], ["Full 4-Stream TCO", "€378k–€544k /yr"]],
+            copy: "Deterministic 9-domain liquid-cooling digital twin, 24-station quantum BTE/Kapitza graded cold-plate adjoint verified across 16 independent 3D OpenFOAM v2406 CHT runs (165k-cell 4-grid p=1.96–2.03, -1.86 °C Equal-ΔP, -2.62 °C Equal-Pump, -6.06 °C 2.4 kW Rubin-Ultra, -4.43 °C 3D transient N+1), and fail-closed CBF OS. Verified across 115/115 tests and 6/6 live Modbus-TCP + Ashrae 135 BACnet/IP + Redfish HIL FAT.",
+            stats: [["Tests & Live OT FAT", "115/115 · 6/6 FAT"], ["3D OpenFOAM v2406", "16/16 · 165k G4"], ["Full 4-Stream TCO", "€378k–€544k /yr"]],
             href: routePath("coolops.html"),
             cta: "Open CoolOps OS →",
             secHref: routePath("coolops/deployment.html#pilot-request"),
@@ -2980,7 +2980,7 @@ def build_404():
         <div class="flagship-strip-head">
           <div>
             <span class="flagship-eyebrow">Periastra Labs · Production Engines</span>
-            <h2>Jump to a Flagship Platform</h2>
+            <h2>Jump to a Core Platform</h2>
           </div>
           <a class="text-link" href="/lab.html">Explore Full Lab →</a>
         </div>
@@ -2988,7 +2988,7 @@ def build_404():
           <li>
             <a class="flagship-item" href="/coolops.html">
               <div>
-                <div class="flagship-meta">Commercial v2.0 · Proprietary · Patent Pending</div>
+                <div class="flagship-meta">Commercial v3.0 · Proprietary · Patent Pending</div>
                 <div class="flagship-title-row"><strong>Periastra CoolOps</strong><span class="flagship-arrow" aria-hidden="true">→</span></div>
                 <p class="flagship-desc">9-domain liquid-cooling multiphysics OS, 3D hall digital twin, Slurm/K8s admission &amp; 35,040-hr European verification.</p>
               </div>

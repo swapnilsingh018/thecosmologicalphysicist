@@ -148,7 +148,7 @@ def _page_shell(
   <meta name="twitter:title" content="{e(title)}">
   <meta name="twitter:description" content="{e(description)}">
   <meta name="twitter:image" content="{OG_IMG}">
-  <link rel="stylesheet" href="{asset_base}styles.css?v=20261224r1">
+  <link rel="stylesheet" href="{asset_base}styles.css?v=20261226r1">
   <style>
     .vault-btn{{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:6px;background:linear-gradient(135deg,rgba(230,73,115,0.16),rgba(255,122,69,0.12));border:1px solid rgba(230,73,115,0.45);color:var(--text-primary);font-family:var(--font-serif);font-size:0.96rem;font-weight:700;white-space:nowrap;transition:all .18s ease}}
     .vault-btn:hover{{border-color:var(--crimson);color:var(--gold);transform:translateY(-1px)}}
@@ -193,7 +193,7 @@ def _page_shell(
         {_logo_svg(grad_id)}
         <div class="brand-text">
           <div class="brand-title">Periastra <span>CoolOps</span></div>
-          <div class="brand-sub">Liquid-Cooling Control OS · v2.0</div>
+          <div class="brand-sub">Liquid-Cooling Control OS · v3.0</div>
         </div>
       </a>
 
@@ -267,7 +267,7 @@ def _page_shell(
 
       <div class="footer-bottom">
         <span>© 2026 Periastra Labs · Swapnil Kumar Singh · Florence, Italy · Patent Filing Pending</span>
-        <span><code>physical_facility_validated: false</code> · Public Reference {e(COOLOPS_VER)} · Commercial Console v2.0</span>
+        <span><code>physical_facility_validated: false</code> · Public Reference {e(COOLOPS_VER)} · Commercial Console v3.0</span>
       </div>
     </div>
   </footer>
@@ -301,7 +301,7 @@ def _build_overview() -> None:
     <section class="hero">
       <div class="container hero-grid">
         <div>
-          <div class="eyebrow"><span class="dot"></span>Commercial Console v2.0 · Reference {e(COOLOPS_VER)} · Isolated OT Ready</div>
+          <div class="eyebrow"><span class="dot"></span>Commercial Console v3.0 · Reference {e(COOLOPS_VER)} · Isolated OT Ready</div>
           <h1>Deterministic <span class="gradient-text">Multiphysics Control</span> for Liquid-Cooled AI.</h1>
           <p class="lead">
             As direct-to-chip AI racks reach 120–140&nbsp;kW, static building management systems over-cool facilities by 40% while remaining blind to microchannel dryout, water-hammer surges, and silicon electromigration. Periastra CoolOps couples first-principles continuum physics with a fail-closed supervisory layer for live Modbus-TCP and DMTF Redfish CDUs (<code>physical_facility_validated: false</code>; read-only default).
@@ -383,7 +383,7 @@ def _build_overview() -> None:
           <div class="eyebrow">Live Software · Captured at 1440×900</div>
           <h2>Inside the Periastra CoolOps Operations Workstation.</h2>
           <p>
-            Every screen below is captured directly from the live v2.0.0 workstation streaming telemetry over Modbus-TCP from an 8-rack liquid-cooled NVIDIA MGX pod. Switch modules below or click the viewport to inspect full resolution.
+            Every screen below is captured directly from the live CoolOps v3.0 workstation streaming telemetry over Modbus-TCP from an 8-rack liquid-cooled NVIDIA MGX pod. Switch modules below or click the viewport to inspect full resolution.
           </p>
         </div>
 
@@ -598,7 +598,7 @@ def _build_overview() -> None:
     _page_shell(
         "coolops.html",
         "Periastra CoolOps — Deterministic Multiphysics Control for Liquid-Cooled AI",
-        "Periastra CoolOps v2.0 is a zero-dependency multiphysics digital twin and fail-closed supervisory OS for liquid-cooled NVIDIA MGX AI data centers, verified across 35,040 hours of European ERA5 telemetry.",
+        "Periastra CoolOps v3.0 is a zero-dependency multiphysics digital twin and fail-closed supervisory OS for liquid-cooled NVIDIA MGX AI data centers, verified across 35,040 hours of European ERA5 telemetry.",
         "overview",
         body,
         include_lightbox=True,
@@ -899,7 +899,7 @@ def _build_physics() -> None:
             <button type="button" class="screenshot-img-btn" data-lightbox
                     data-src="../assets/coolops-v2/screenshots/ui_04_physics_fvm_lab.png"
                     data-title="2D Finite-Volume Cold-Plate Isotherms and Thermal Rake"
-                    data-caption="Live 2D FVM cold-plate thermal map, cross-section rake T(x), and coupled electro-thermal bifurcation diagram inside Periastra CoolOps v2.0.">
+                    data-caption="Live 2D FVM cold-plate thermal map, cross-section rake T(x), and coupled electro-thermal bifurcation diagram inside Periastra CoolOps v3.0.">
               <img src="../assets/coolops-v2/screenshots/ui_04_physics_fvm_lab.png" alt="2D FVM Cold-Plate Isotherms and Bifurcation Lab" />
               <span class="zoom-hint">Click to Zoom</span>
             </button>
@@ -1208,7 +1208,7 @@ def _build_platform() -> None:
             <thead>
               <tr>
                 <th>Engineering Capability</th>
-                <th>Periastra CoolOps v2.0</th>
+                <th>Periastra CoolOps v3.0</th>
                 <th>Legacy BMS / DCIM</th>
                 <th>Black-Box Cloud ML</th>
               </tr>
@@ -1265,7 +1265,7 @@ def _build_platform() -> None:
     _page_shell(
         "coolops/platform.html",
         "Platform, Workstation UI and OT Architecture — Periastra CoolOps",
-        "Explore the Periastra CoolOps v2.0 operations workstation: 3D Isometric Hall Digital Twin, Pump H-Q Curves, ASHRAE Psychrometrics, Slurm/Kubernetes AI Scheduler, and Modbus-TCP FC16 Interlock.",
+        "Explore the Periastra CoolOps v3.0 operations workstation: 3D Isometric Hall Digital Twin, Pump H-Q Curves, ASHRAE Psychrometrics, Slurm/Kubernetes AI Scheduler, and Modbus-TCP FC16 Interlock.",
         "platform",
         body,
         include_lightbox=True,
@@ -1276,11 +1276,13 @@ def _build_platform() -> None:
 def _build_validation() -> None:
     body = """    <section class="section-tight">
       <div class="container">
-        <div class="eyebrow"><span class="dot"></span>5-Pillar Verification Campaign · All 5 Pillars Passed</div>
+        <div class="eyebrow"><span class="dot"></span>6-Pillar Verification Campaign · All 6 Pillars Passed</div>
         <h1>Empirical Proof Before <span class="gradient-text">Physical Commissioning</span>.</h1>
         <p class="lead">
           Before connecting to any European data center, every CoolOps claim is backed by a deterministic, cryptographically signed 5-pillar verification bundle spanning real 2025 ERA5 climate archives, 2,000 Monte Carlo CBF safety trials, Roache grid convergence, and live TCP Modbus-TCP fault injection.
         </p>
+
+        <div class="notice-banner jade" style="margin-top:16px;"><div style="font-size:0.94rem;color:var(--text-secondary);"><strong style="color:var(--jade);">Pillar 06 · Independent 16-Case 3D OpenFOAM v2406 Proof (115/115 Tests · 6/6 OT FAT):</strong> 4-grid ASME V&amp;V 20 up to 165,312 cells (p = 1.96–2.03, 0.17% ROM graded ΔP parity, -4.25 °C equal-flow), -1.86 °C vs. Equal-ΔP narrow uniform, -2.62 °C vs. Equal-Pump boosted flow, -4.11 °C NIST variable-property water, -6.06 °C under 2,400 W Rubin-Ultra 32 °C overload, and -4.43 °C during a live 3D transient 50% N+1 pump trip. <a href="../why-coolops.html#openfoam-3d-proof" style="color:var(--gold);font-weight:700;">Inspect Full Figures &amp; Download 2.5 MB Reproducible Pack →</a></div></div>
 
         <div class="notice-banner jade" style="margin-top:20px;">
           <div style="font-size:0.94rem;color:var(--text-secondary);">
@@ -1440,10 +1442,10 @@ def _build_validation() -> None:
 
         <!-- Hyperscale Buyer Red-Team & SRE Soak Certification -->
         <div class="card" style="margin-top:26px;border-color:var(--border-strong);">
-          <span class="card-tag jade">Hyperscale Buyer Red-Team · 107 / 107 Passing</span>
+          <span class="card-tag jade">Hyperscale Buyer Red-Team · 115 / 115 Passing</span>
           <h3>Extended Dynamical, Cryptographic and SRE Torture Verification</h3>
           <p>
-            Beyond the five core European validation pillars, CoolOps v2.0.0 passes a dedicated 10-category hyperscale buyer stress suite with zero resource warnings.
+            Beyond the six core verification pillars, CoolOps v3.0.0 passes a dedicated 10-category hyperscale buyer stress suite (115 / 115 tests) with zero resource warnings.
           </p>
           <div class="table-wrap" style="margin-top:14px;">
             <table>
@@ -1587,7 +1589,7 @@ All 5 Pillars Passed: TRUE (5.79 s compute)</pre>
     _page_shell(
         "coolops/validation.html",
         "35,040-Hour European Validation Proof — Periastra CoolOps",
-        "Empirical 5-pillar verification of Periastra CoolOps v2.0 across 35,040 hours of 2025 European ERA5 climate telemetry, 2,000 Monte Carlo CBF trials, Roache GCI convergence, and live Modbus-TCP fault drills.",
+        "Empirical 5-pillar verification of Periastra CoolOps v3.0 across 35,040 hours of 2025 European ERA5 climate telemetry, 2,000 Monte Carlo CBF trials, Roache GCI convergence, and live Modbus-TCP fault drills.",
         "validation",
         body,
         include_lightbox=False,

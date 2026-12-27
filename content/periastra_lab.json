@@ -5,10 +5,10 @@
     {
       "id": "periastra-traceproof",
       "wide": true,
-      "tag": "Flagship · Commercial v2.1 · Gen-3 Certified PCB OS",
+      "tag": "Commercial v3.0 · Quantum & FDTD PCB OS",
       "anim": "pnn",
-      "title": "Periastra TraceProof v2.1 — Local-First PCB EMI, PDN & Gen-3 Certifier OS",
-      "summary": "Local-first C++20 and Apple Metal GPU pre-compliance workstation ingesting real KiCad 8/9/10 and Altium IPC-2581 boards in under one second. Combines 3D exploded copper digital twins, return-path EMI, AC PDN impedance verified against Berkeley ngspice-47, causal Djordjevic-Sarkar S-parameters and PRBS-7 eye diagrams, and constant-free (C = 1.000) Prager-Synge error certification with 5.1x to 43.3x localized Schwarz repair speedup.",
+      "title": "Periastra TraceProof v3.0 — Quantum-to-Board PCB EMI, PDN & FDTD Adjoint OS",
+      "summary": "Local-first C++20 and Apple Metal GPU pre-compliance workstation ingesting real KiCad 8/9/10 and Altium IPC-2581 boards in under one second. Combines 3D exploded copper digital twins, return-path EMI, AC PDN impedance verified against Berkeley ngspice-47, causal Djordjevic-Sarkar S-parameters and PRBS-7 eye diagrams, Fuchs-Sondheimer/Casimir/Korhonen transport, Yee FDTD adjoint, and constant-free (C = 1.000) Prager-Synge error certification.",
       "specs": [
         ["Real-Board Speed", "0.85–1.04 s (4–5.5 MB PCBs)"],
         ["Auto-Fix Proof", "-41.9 dB -> +8.1 dB EMI"],
@@ -20,10 +20,10 @@
     {
       "id": "periastra-phyx-verifier",
       "wide": true,
-      "tag": "Flagship · Enterprise v2.0 · 9-World RLVR OS",
+      "tag": "Enterprise v3.0 · 9-World RLVR OS",
       "anim": "rlvr",
-      "title": "Periastra PhyX-Verifier v2.0 — Dual-Solver Physical-Law Oracles",
-      "summary": "Nine parametrically infinite continuous-physics worlds (Maxwell photonics, conjugate 2-phase Navier-Stokes, WBG SiC power, Port-Hamiltonian, Tokamak VDE, quantum Lindblad, compressible aero, 4C battery, rigid contact) eliminating reward hacking in GRPO and TRL post-training with 100 percent adversarial catch rate and 14/14 enterprise diligence gates.",
+      "title": "Periastra PhyX-Verifier v3.0 — Dual-Solver Physical-Law Oracles",
+      "summary": "Nine parametrically infinite continuous-physics worlds plus Prime Hub v2.0.0 7-tool dual-solver multiphysics adjoint lab (Maxwell photonics, conjugate 2-phase Navier-Stokes, WBG SiC power, Port-Hamiltonian, Tokamak VDE, quantum Lindblad, compressible aero, 4C battery, rigid contact) eliminating reward hacking in GRPO and TRL post-training with 100 percent adversarial catch rate and 14/14 enterprise diligence gates.",
       "specs": [
         ["Anti-Hack Rate", "9/9 Caught (100.0%)"],
         ["Naive Grader", "9/9 Fooled by Cheats"],
@@ -35,7 +35,7 @@
     {
       "id": "periastra-gridproof",
       "wide": true,
-      "tag": "Flagship · Enterprise v7.0 · Grid-to-Silicon EMT OS",
+      "tag": "Enterprise v7.0 · Grid-to-Silicon EMT OS",
       "anim": "mhd",
       "title": "Periastra GridProof v7.0 — 345 kV EMT & 800VDC Substation Certification OS",
       "summary": "Coupled 345 kV IEEE 118-Bus 3-phase EMT (354 nodes, 164 ms), 120 m FDTD 800VDC busway simulation (0.15 m resolution), and 300 MW AI cluster load-step protection with 343,000 contingencies/sec Apple Metal GPU screening and 0.0027 percent Berkeley ngspice-47 parity.",
@@ -50,14 +50,14 @@
     {
       "id": "periastra-coolops",
       "wide": true,
-      "tag": "Flagship · Commercial v2.0 · Proprietary (Patent Pending)",
+      "tag": "Commercial v3.0 · Proprietary (Patent Pending)",
       "anim": "coolops",
-      "title": "Periastra CoolOps v2.0 — 9-Domain Multiphysics Liquid-Cooling OS",
-      "summary": "Zero-dependency liquid-cooling multiphysics digital twin and fail-closed supervisory OS (physical_facility_validated: false; read-only default). Verified across 35,040 hours of 2025 European ERA5 climate telemetry (39.9%–44.5% cooling cut, 0 breaches), 2,000 Monte Carlo CBF trials (0 false-safe, 100% +5 C sensor-drift refusal), 0.0116% 2D FVM GCI, and 0.338 ms Modbus-TCP readback rollback.",
+      "title": "Periastra CoolOps v3.0 — 9-Domain Multiphysics Liquid-Cooling OS",
+      "summary": "Zero-dependency liquid-cooling multiphysics digital twin, quantum-to-MW BTE/Kapitza 24-station adjoint cold-plate co-design verified by 16 independent 3D OpenFOAM v2406 CHT simulations (up to 165,312 cells, 2nd-order p = 1.96–2.03), and fail-closed supervisory OS (physical_facility_validated: false; read-only default). Verified across 115/115 tests, 6/6 live Modbus/BACnet/Redfish OT FAT, 35,040 hours of 2025 European ERA5 climate telemetry, and 2,000 Monte Carlo CBF trials.",
       "specs": [
-        ["EU ERA5 35,040-hr Proof", "0 Breaches · 40–45% Cooling Cut"],
-        ["Monte Carlo CBF Rigor", "0 / 2,000 False-Safe · 0.174 ms"],
-        ["OT Interlock & IP", "0.338 ms Rollback · Patent Pending"]
+        ["3D OpenFOAM v2406", "16/16 Cases · -4.25 °C · 165k G4"],
+        ["Verification Suite", "115 / 115 Tests · 6 / 6 OT FAT"],
+        ["EU ERA5 & Interlock", "0 / 35,040 Breaches · 0.338 ms"]
       ],
       "cta": "Open Periastra CoolOps Suite →",
       "href": "coolops.html"
@@ -65,7 +65,7 @@
     {
       "id": "periastra-pnn",
       "wide": true,
-      "tag": "Flagship · Certified Hybrid Physics Neural Network",
+      "tag": "Certified Hybrid Physics Neural Network",
       "anim": "pnn",
       "title": "Periastra PNN — Flux-Exact Certified Neural Surrogates",
       "summary": "Differentiable Hard Conservation Projection (Pi_FVM), Physics-Residual Split-Conformal Error Certificates, automatic exact-FVM fallback, and online active learning across 2D AI cold plates, 16-Hi 3D-HBM4 stacks, EV 4C batteries, and coupled nonlinear transient HTS fusion magnet quench PDEs.",
@@ -80,7 +80,7 @@
     {
       "id": "periastra-rlvr",
       "wide": true,
-      "tag": "Flagship · Anti-Gaming Physics RLVR",
+      "tag": "Anti-Gaming Physics RLVR",
       "anim": "rlvr",
       "title": "Periastra RLVR — Scientific AI Physics Verifiers",
       "summary": "9 parametrically infinite industrial & physics RLVR environments (3D-HBM4, EV 4C batteries, LEO Kepler orbits, CHT FVM, MAC MHD, Bayesian UQ) for TRL GRPO and Prime Intellect verifiers with 5-gate Physical IPT and SHA-256 receipts.",
@@ -95,7 +95,7 @@
     {
       "id": "periastra-guard",
       "wide": true,
-      "tag": "Flagship · Conservation-Law Runtime",
+      "tag": "Conservation-Law Runtime",
       "anim": "firewall",
       "title": "Periastra Guard & LawBench",
       "summary": "Verified across 646 C++ FVM and PyTorch cases: double-precision conservation projectors (2D MAC curl, Dykstra Debye enthalpy), split-conformal escalation gates, and SHA-256 verification certificates.",

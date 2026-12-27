@@ -9,8 +9,8 @@ def build_coolops_vault():
       <div class="wrap">
         <div class="cv-gate">
           <div class="cv-sec-badge">Zero-Knowledge Security &middot; PBKDF2-HMAC-SHA256 (600,000 rounds) + AES-256-GCM</div>
-          <h1>Periastra CoolOps Confidential Dossier</h1>
-          <p class="lede">Encrypted archive housing the 134-page Complete Technical Treatise PDF, 8-Slide Executive Acquisition Deck (PPT), 14-Page V&amp;V Simulation Report, full interactive physics &amp; software monograph, and live dynamical simulators.</p>
+          <h1>Periastra CoolOps v3.0 Confidential Dossier</h1>
+          <p class="lede">Encrypted archive housing the reworked v3.0.0 LaTeX Technical Treatise PDF, 11-Slide Executive Pitch Deck, 16-Case 3D OpenFOAM v2406 V&amp;V Report PDF (115/115 tests, 6/6 OT FAT), interactive monograph, and live dynamical simulators.</p>
           <form class="private-form" data-cv-form autocomplete="off">
             <label for="cv-pw">Vault Access Passphrase</label>
             <div class="cv-input-row">
@@ -22,8 +22,8 @@ def build_coolops_vault():
           <p class="private-request">Need an executive clearance passphrase? <a href="contact.html?area=CoolOps%20Confidential%20Vault&amp;timeline=Immediate&amp;summary=Requesting%20passphrase%20access%20for%20the%20encrypted%20Periastra%20CoolOps%20Technical%20Dossier%2C%20Treatise%20PDF%2C%20and%20Executive%20Deck.#inquire">Request authorization →</a> · Looking for public telemetry? <a href="coolops.html">Open CoolOps Control Room →</a></p>
           <div class="cv-specs-grid" aria-label="Contents protected inside encrypted vault">
             <article class="cv-spec-card">
-              <h3>134-Page Technical PDF &amp; PPT</h3>
-              <p>Direct inline viewing &amp; encrypted Blob download for Treatise, PPT Deck, and V&amp;V Report.</p>
+              <h3>v3.0.0 LaTeX PDFs &amp; 11-Slide Deck</h3>
+              <p>Direct inline viewing &amp; encrypted download for the reworked LaTeX Treatise, Pitch Deck, and 16-Case OpenFOAM V&amp;V Report.</p>
             </article>
             <article class="cv-spec-card">
               <h3>First-Principles Monograph</h3>
@@ -60,7 +60,7 @@ def build_coolops_vault():
       <div class="wrap">
         <div class="cv-layout">
           <aside class="cv-toc" aria-label="Confidential Monograph Contents">
-            <p class="cv-toc-title">Monograph Chapters (00–12)</p>
+            <p class="cv-toc-title">Monograph Chapters (00–13)</p>
             <div data-cv-toc></div>
           </aside>
           <div class="cv-book" data-cv-book></div>
@@ -77,7 +77,7 @@ def build_coolops_vault():
         "coolops-vault.html",
         body,
         title=f"Periastra CoolOps Confidential Vault | {NAME}",
-        description="Zero-knowledge encrypted Periastra CoolOps v1.2.0 executive dossier, technical treatise, pitch deck, and dynamical simulations.",
+        description="Zero-knowledge encrypted Periastra CoolOps v3.0.0 executive dossier, LaTeX technical treatise, 11-slide pitch deck, 16-case OpenFOAM V&V report, and dynamical simulations.",
         noindex=True,
         extra=extra,
     )

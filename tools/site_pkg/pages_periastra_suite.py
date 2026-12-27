@@ -111,15 +111,13 @@ def _suite_shell(
   <meta name="twitter:title" content="{e(title)}">
   <meta name="twitter:description" content="{e(description)}">
   <meta name="twitter:image" content="{SITE}{og_img}">
-  <link rel="stylesheet" href="assets/coolops-v2/styles.css?v=20261224r1">
+  <link rel="stylesheet" href="assets/coolops-v2/styles.css?v=20261226r1">
   <style>
     .site-return-bar{{background:var(--bg-inset);border-bottom:1px solid var(--border-subtle);font-family:var(--font-mono);font-size:0.71rem;color:var(--text-muted)}}
     .site-return-inner{{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:7px 28px;max-width:var(--max-width);margin:0 auto;flex-wrap:wrap}}
     .site-return-links{{display:flex;align-items:center;gap:16px;flex-wrap:wrap}}
     .site-return-links a{{color:var(--text-secondary)}}
     .site-return-links a:hover{{color:var(--copper)}}
-    .site-header .nav-inner{{max-width:var(--max-width);margin:0 auto;padding:0 24px;gap:14px}}
-    .site-header .nav-links{{gap:16px}}
     .site-header .nav-links a{{font-size:0.86rem;white-space:nowrap}}
     .site-header .nav-actions{{gap:10px;flex-shrink:0}}
     .site-header .nav-actions .btn{{padding:8px 14px;font-size:0.84rem;white-space:nowrap}}
@@ -530,7 +528,7 @@ def build_traceproof() -> None:
 
     <section class="section" id="captures">
       <div class="container">
-        <span class="eyebrow">Live High-DPI Workstation Captures</span>
+        <span class="eyebrow">Live Workstation Captures</span>
         <h2 class="section-title">Seven Coupled Physics Workbenches in One Local OS</h2>
         <p class="section-lead">
           Click any capture to inspect the live interface rendered directly on Apple Silicon M5.
@@ -686,17 +684,17 @@ def build_phyx_verifier() -> None:
     body = """
     <section class="hero-section">
       <div class="container">
-        <span class="eyebrow">Dual-Solver Physical-Law Oracles · Multi-Turn Scientific RLVR v2.0</span>
+        <span class="eyebrow">Enterprise v3.0 · Prime Hub Dual-Solver RLVR Package v2.0.0</span>
         <h1 class="hero-title">Periastra PhyX-Verifier v3.0</h1>
         <p class="hero-subtitle">
-          Nine parametrically infinite dual-solver conservation worlds plus our flagship multi-turn verifiers.ToolEnv
+          Nine parametrically infinite dual-solver conservation worlds plus our multi-turn verifiers.ToolEnv
           dual-solver multiphysics adjoint lab on Prime Intellect Hub (@periastra-labs). Agents operate 7 interactive
           PDE/ODE tools across 16 coupled design variables — cross-checked by independent solver families
           (Time-Domain Yee FDTD vs. Frequency-Domain 2D Complex Helmholtz PDE; Explicit RK4 vs. Implicit Crank-Nicolson),
           4 hidden adversarial corners, and deterministic SHA-256 Proof-of-Physics Certificates.
         </p>
         <div class="hero-cta-row">
-          <a class="btn btn-primary" href="#prime-hub-live">Install v2.0 on Prime Intellect Hub</a>
+          <a class="btn btn-primary" href="#prime-hub-live">Install Prime Hub v2.0.0</a>
           <a class="btn btn-secondary" href="why-phyx-verifier.html">Why PhyX-Verifier? (Proof &amp; ROI)</a>
           <a class="btn btn-secondary" href="rlvr.html">Open Public RLVR Suite</a>
         </div>
@@ -706,7 +704,7 @@ def build_phyx_verifier() -> None:
     <section class="section" id="prime-hub-live">
       <div class="container">
         <span class="eyebrow">Live Public Prime Intellect Hub Suite · 12-Vector Red-Team Verified (0 Findings)</span>
-        <h2 class="section-title">Dual-Solver Multi-Turn Multiphysics Adjoint Lab (v2.0.0)</h2>
+        <h2 class="section-title">Prime Intellect Hub Package v2.0.0 — Dual-Solver Multiphysics Adjoint Lab</h2>
         <p class="section-lead">
           Single-solver physics benchmarks can be gamed via discretization artifacts, timestep drift, or nominal overfitting.
           periastra-multiphysics-adjoint-rlvr@2.0.0 gives RL/GRPO agents up to 10 turns across 7 live tools and evaluates every
@@ -759,7 +757,7 @@ def build_phyx_verifier() -> None:
                 <th>Verification Capability</th>
                 <th>Standard RLVR Gyms</th>
                 <th>Black-Box Neural Surrogates</th>
-                <th>Periastra PhyX-Verifier v3.0 / v2.0 Lab</th>
+                <th>Periastra PhyX-Verifier v3.0 (Prime Hub v2.0.0)</th>
               </tr>
             </thead>
             <tbody>

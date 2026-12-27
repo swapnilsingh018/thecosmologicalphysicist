@@ -1822,11 +1822,11 @@ def build_diligence():
           <article class="dd-card">
             <div>
               <span class="dd-tag">AI data-center cooling · Pre-hardware (physical_facility_validated: false)</span>
-              <h2>Periastra CoolOps ({COOLOPS_VER} Stage 1–6 Engine)</h2>
-              <p>Zero-dependency liquid-cooling digital twin, 10-fault diagnosis, calibrated split-conformal CBF safety filter, read-only Modbus-TCP/Redfish adapters, zero-write Stage 3 <code>ShadowModeDaemon</code>, and 10/10 Stage 6 SIL failover drills. Stage 3 physical GPU/rig/site validation actively seeking design partners.</p>
+              <h2>Periastra CoolOps (v3.0.0 Multiphysics OS)</h2>
+              <p>Zero-dependency 9-domain liquid-cooling digital twin, Quantum-to-MW BTE/Kapitza 24-station adjoint cold-plate co-design verified by 16 independent 3D OpenFOAM v2406 CHT simulations (up to 165,312 cells, 2nd-order p = 1.96–2.03), 6/6 live Modbus/BACnet/Redfish OT FAT, zero-write Stage 3 <code>ShadowModeDaemon</code>, and fail-closed CBF interlock (public reference core {COOLOPS_VER}). Stage 3 physical GPU/rig/site validation actively seeking design partners.</p>
             </div>
             <div>
-              <p class="dd-meta">30/30 tests · 97.5% safety-module cov · 0/10 faults healthy · 99.04% 180s trip survival (200 sim plants) · interactive cockpit</p>
+              <p class="dd-meta">115/115 tests · 16/16 OpenFOAM v2406 · 6/6 live OT FAT · 0/35,040 EU ERA5 breaches · interactive cockpit</p>
               <div class="actions" style="margin-top:.6rem">
                 <a class="btn btn-primary" href="coolops.html#physicsx-cockpit">Interactive Cockpit</a>
                 <a class="btn" href="coolops.html#terminal-stage">7-Stage Roadmap</a>
