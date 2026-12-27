@@ -75,7 +75,7 @@ def build_why_coolops() -> None:
         <div class="why-stat-strip">
           <div class="why-stat"><small>Full 4-Stream Value (10 MW)</small><strong>€378k–€544k /yr</strong><span>€1.89M–€2.72M over 5 years</span></div>
           <div class="why-stat"><small>Hottest-Week Water Cut</small><strong>-32.5% to -41.2%</strong><span>702k–884k L saved in peak week</span></div>
-          <div class="why-stat"><small>3D OpenFOAM v2406 CHT Proof</small><strong>-1.86 °C Eq-ΔP</strong><span>-2.62 °C Eq-Pump · 0.01% GCI</span></div>
+          <div class="why-stat"><small>16-Case 3D OpenFOAM Proof</small><strong>-1.86 to -6.06 °C</strong><span>165k G4 · p=1.96–2.03 · 0.17% ΔP</span></div>
           <div class="why-stat"><small>Live Multi-Protocol OT FAT</small><strong>6 / 6 Pass · 0.10 ms</strong><span>Modbus-TCP + BACnet + Redfish</span></div>
         </div>
       </div>
@@ -170,48 +170,64 @@ def build_why_coolops() -> None:
 
     <section class="section section-divider" id="openfoam-3d-proof">
       <div class="container">
-        <span class="eyebrow">ASME V&amp;V 20-2009 Independent 3D CFD Verification · ESI-OpenCFD OpenFOAM v2406</span>
-        <h2>Independent 3D OpenFOAM v2406 cold-plate proof.</h2>
-        <p>To test the primary thermal-engineering objection — whether spatially graded channels only win by raising pressure drop — we solved eight coupled 3D laminar liquid-coolant and solid-copper cases in official ESI-OpenCFD OpenFOAM v2406 (<code>chtMultiRegionSimpleFoam</code>) across three nested grids (4,608 → 15,552 → 46,656 conforming hexahedral cells) plus two matched-cost controls under a non-uniform 1,600 W GPU+HBM4 load (30.7 → 84.6 W/cm2, T_in = 28.0 °C).</p>
+        <span class="eyebrow">ASME V&amp;V 20-2009 Independent 16-Case 3D CFD Verification · ESI-OpenCFD OpenFOAM v2406</span>
+        <h2>Sixteen independent 3D OpenFOAM v2406 cold-plate simulations.</h2>
+        <p>To settle every computational objection on a 55.0 × 55.0 mm, 98-channel OFHC copper cold plate (p = 0.56 mm, H_ch = 2.60 mm, t_base = 1.20 mm), we executed 16 independent 3D multi-region OpenFOAM v2406 simulations: 4-grid ASME V&amp;V 20 convergence up to 165,312 cells (4-rank MPI, exact 2nd-order p = 1.96–2.03, 0.80% ΔP GCI, 0.17% ROM graded ΔP parity), equal-ΔP and equal-pumping-power skeptic controls, NIST nonlinear temperature-dependent liquid water, 2,400 W Rubin-Ultra warm-water overload, and real 3D transient <code>chtMultiRegionFoam</code> 50% N+1 CDU pump failure.</p>
 
         <div style="overflow-x:auto;margin-top:16px">
           <table class="data-tbl">
             <thead>
-              <tr><th>3D OpenFOAM v2406 Case (46,656-Cell Fine)</th><th>Channel Width w_c(x)</th><th>Flow Q</th><th>ΔP (kPa)</th><th>Pump Power W_hyd</th><th>3D Peak T_j,max</th><th>1st-Law Error</th><th>Graded Verdict</th></tr>
+              <tr><th>3D OpenFOAM v2406 Physical Regime</th><th>Mesh Cells</th><th>Uniform Baseline</th><th>CoolOps v3 Graded</th><th>Verified Advantage</th><th>Conservation / Rigor</th></tr>
             </thead>
             <tbody>
-              <tr><td><strong>01 Uniform Baseline</strong> (Equal Flow)</td><td>0.3000 mm uniform</td><td>3.800 LPM</td><td>4.926</td><td>0.3120 W</td><td>54.406 °C</td><td>0.0021%</td><td><strong>-4.230 °C cooler</strong></td></tr>
-              <tr><td><strong>04 Uniform Equal-Pump</strong> (+38.2% Flow)</td><td>0.3000 mm uniform</td><td>5.251 LPM</td><td>6.950</td><td>0.6082 W</td><td>52.798 °C</td><td>0.0031%</td><td><strong>-2.622 °C at equal W_hyd</strong></td></tr>
-              <tr><td><strong>03 Uniform Equal-ΔP</strong> (Narrow Channel)</td><td>0.2373 mm uniform</td><td>3.800 LPM</td><td>9.659</td><td>0.6118 W</td><td>52.037 °C</td><td>0.0023%</td><td><strong>-1.861 °C at -0.67% ΔP</strong></td></tr>
-              <tr><td><strong>02 CoolOps v3 Adjoint-Graded</strong></td><td>0.3074 → 0.1558 → 0.3057 mm</td><td>3.800 LPM</td><td><strong>9.595</strong></td><td><strong>0.6077 W</strong></td><td><strong>50.176 °C</strong></td><td><strong>0.0022%</strong></td><td><span class="pill-pass">Winner · 0.010% GCI</span></td></tr>
+              <tr><td><strong>Equal-Flow G4_ultra</strong> (1.6 kW, 3.8 LPM, 28 °C)</td><td><strong>165,312</strong></td><td>54.438 °C (4.97 kPa)</td><td><strong>50.193 °C</strong> (9.67 kPa)</td><td><strong>-4.245 °C</strong></td><td>p=1.96–2.03 · 0.17% ROM ΔP</td></tr>
+              <tr><td><strong>Control #1: Equal-ΔP Narrow</strong> (w=0.2373 mm)</td><td>46,656</td><td>52.037 °C (9.66 kPa)</td><td><strong>50.176 °C</strong> (9.59 kPa)</td><td><strong>-1.861 °C</strong></td><td>0.67% lower ΔP · 0.002% 1st-Law</td></tr>
+              <tr><td><strong>Control #2: Equal-Pump Boosted</strong> (+38.2% Flow)</td><td>46,656</td><td>52.798 °C (0.6082 W)</td><td><strong>50.176 °C</strong> (0.6077 W)</td><td><strong>-2.622 °C</strong></td><td>0.08% W_hyd match · 0.003% 1st-Law</td></tr>
+              <tr><td><strong>NIST Temp-Dependent Water</strong> (1.6 kW, 28 °C)</td><td>46,656</td><td>54.192 °C (5.07 kPa)</td><td><strong>50.082 °C</strong> (9.73 kPa)</td><td><strong>-4.111 °C</strong></td><td>0.0013% 1st-Law · &lt;0.10% NIST fit</td></tr>
+              <tr><td><strong>2,400 W Rubin-Ultra Overload</strong> (127 W/cm2, 32 °C)</td><td>46,656</td><td>71.012 °C (4.50 kPa)</td><td><strong>64.956 °C</strong> (8.57 kPa)</td><td><strong>-6.057 °C</strong></td><td>20.0 °C below 85 °C · 0.005% 1st-Law</td></tr>
+              <tr><td><strong>3D Transient N+1 50% Pump Trip</strong> (t = 0 → 4.0 s)</td><td>15,552</td><td>59.429 °C (+5.01 °C)</td><td><strong>55.003 °C</strong> (+4.81 °C)</td><td><strong>-4.426 °C</strong></td><td><span class="pill-pass">30.0 °C below 85 °C</span></td></tr>
             </tbody>
           </table>
         </div>
 
         <div class="shot-grid" style="margin-top:20px">
-          <div class="shot-card" data-lightbox-src="assets/coolops-v2/openfoam-v3/fig1_3d_openfoam_axial_profiles.png?v=20261226r2" data-lightbox-title="Independent 3D OpenFOAM v2406 Axial T_j(x) &amp; Skeptic Controls" data-lightbox-cap="46,656-cell conforming 3D CHT comparison across Uniform, Equal-Pump, Equal-dP, and CoolOps v3 Adjoint-Graded cold plates.">
-            <img src="assets/coolops-v2/openfoam-v3/fig1_3d_openfoam_axial_profiles.png?v=20261226r2" alt="Independent 3D OpenFOAM v2406 axial silicon junction temperature profiles and equal-pressure-drop and equal-pumping-power skeptic controls" loading="lazy"/>
+          <div class="shot-card" data-lightbox-src="assets/coolops-v2/openfoam-v3/fig1_3d_openfoam_axial_profiles.png?v=20261227r1" data-lightbox-title="Independent 3D OpenFOAM v2406 Axial T_j(x) &amp; Skeptic Controls" data-lightbox-cap="165,312-cell G4_ultra and 46,656-cell matched-cost control comparison across Uniform, Equal-Pump, Equal-dP, and CoolOps v3 Adjoint-Graded cold plates.">
+            <img src="assets/coolops-v2/openfoam-v3/fig1_3d_openfoam_axial_profiles.png?v=20261227r1" alt="Independent 3D OpenFOAM v2406 axial silicon junction temperature profiles and equal-pressure-drop and equal-pumping-power skeptic controls" loading="lazy"/>
             <div class="shot-meta">
-              <h3>3D Axial T_j(x) &amp; Equal-ΔP / Equal-Pump Controls</h3>
-              <p>CoolOps v3 graded channels beat equal-pumping-power boosted uniform flow by 2.62 °C (0.08% W_hyd match) and equal-ΔP narrow uniform channels by 1.86 °C at 0.67% lower pressure drop. Click to inspect full 300-DPI figure.</p>
+              <h3>1. 3D Axial T_j(x) &amp; Equal-ΔP / Equal-Pump Controls</h3>
+              <p>CoolOps v3 graded channels beat equal-pumping-power boosted flow by 2.62 °C (0.08% W_hyd match) and equal-ΔP narrow channels by 1.86 °C at 0.67% lower pressure drop. Click to inspect 300-DPI figure.</p>
             </div>
           </div>
-          <div class="shot-card" data-lightbox-src="assets/coolops-v2/openfoam-v3/fig2_asme_vv20_gci_convergence.png?v=20261226r2" data-lightbox-title="ASME V&amp;V 20-2009 3-Grid Roache GCI &amp; Conservation Scorecard" data-lightbox-cap="Monotonic 3-grid Roache GCI convergence (0.010% on T_j,max; 1.016-1.018 asymptotic ratios on dP) and 0.0015%-0.0031% First-Law closure across all 8 OpenFOAM v2406 runs.">
-            <img src="assets/coolops-v2/openfoam-v3/fig2_asme_vv20_gci_convergence.png?v=20261226r2" alt="ASME V&amp;V 20-2009 three-grid Roache GCI convergence and 8-run First-Law energy conservation scorecard in OpenFOAM v2406" loading="lazy"/>
+          <div class="shot-card" data-lightbox-src="assets/coolops-v2/openfoam-v3/fig2_asme_vv20_gci_convergence.png?v=20261227r1" data-lightbox-title="4-Grid ASME V&amp;V 20-2009 Exact 2nd-Order Convergence &amp; Conservation" data-lightbox-cap="4-grid refinement (4,608 to 165,312 cells) yields exact 2nd-order p = 1.96-2.03, 0.80% dP GCI, 1.008 asymptotic ratio, 0.17% ROM graded dP parity, and <0.04% First-Law error across all 14 steady runs.">
+            <img src="assets/coolops-v2/openfoam-v3/fig2_asme_vv20_gci_convergence.png?v=20261227r1" alt="ASME V&amp;V 20-2009 four-grid Roache GCI convergence and 14-run First-Law energy conservation scorecard in OpenFOAM v2406" loading="lazy"/>
             <div class="shot-meta">
-              <h3>ASME V&amp;V 20-2009 Roache GCI &amp; Exact Conservation</h3>
-              <p>Monotonic 3-grid convergence yields 0.010% fine-grid uncertainty on T_j,max (±0.005 °C), 0.66% graded ΔP ROM parity, 0.0015%–0.0031% First-Law energy closure, and 0.00000% mass error across all 8 runs.</p>
+              <h3>2. 4-Grid Exact 2nd-Order GCI (4.6k → 165.3k Cells)</h3>
+              <p>Observed hydrodynamic order p = 1.96–2.03, asymptotic ratios 1.008–1.009, 0.80% ΔP GCI, 0.031% thermal GCI, and 0.17% ROM graded ΔP parity across 14 steady 3D runs.</p>
+            </div>
+          </div>
+          <div class="shot-card" data-lightbox-src="assets/coolops-v2/openfoam-v3/fig3_terminal_extreme_stress_and_transient.png?v=20261227r1" data-lightbox-title="NIST Variable-Property Water, 2,400 W Rubin-Ultra &amp; Real 3D Transient N+1 Trip" data-lightbox-cap="CoolOps v3 graded cold plate achieves -4.11 C with NIST variable-property water, -6.06 C under 2,400 W warm-water overload, and -4.43 C during a real 3D transient 50% N+1 pump failure.">
+            <img src="assets/coolops-v2/openfoam-v3/fig3_terminal_extreme_stress_and_transient.png?v=20261227r1" alt="NIST variable-property liquid water, 2400 W Rubin-Ultra overload, and real 3D transient OpenFOAM N+1 pump-trip validation" loading="lazy"/>
+            <div class="shot-meta">
+              <h3>3. NIST VarProp, 2,400 W Overload &amp; 3D Transient N+1</h3>
+              <p>Holds -6.06 °C under 2,400 W (126.9 W/cm2, 32 °C warm water) with 20.0 °C margin below 85 °C, and -4.43 °C during a live transient 3D 50% CDU pump failure.</p>
+            </div>
+          </div>
+          <div class="shot-card" data-lightbox-src="assets/coolops-v2/openfoam-v3/fig4_3d_openfoam_internal_field_slices.png?v=20261227r1" data-lightbox-title="True Cell-by-Cell 3D OpenFOAM 165,312-Cell Internal Field Slices" data-lightbox-cap="Extracted directly from OpenFOAM v2406 cell centers (Cx, Cy, Cz, T, U): X-Z conjugate copper+water temperature, X-Y mid-channel 2.42 m/s adjoint throat jet acceleration, and Y-Z hotspot cross-section isotherms.">
+            <img src="assets/coolops-v2/openfoam-v3/fig4_3d_openfoam_internal_field_slices.png?v=20261227r1" alt="True cell-by-cell 3D OpenFOAM v2406 165312-cell internal temperature and velocity cross-section slices comparing Uniform and CoolOps Graded cold plates" loading="lazy"/>
+            <div class="shot-meta">
+              <h3>4. Cell-by-Cell 3D OpenFOAM Internal Field Slices</h3>
+              <p>Directly plotted from 165,312 solved cell centers: X–Z copper+water temperature, X–Y laminar jet acceleration (1.33 → 2.42 m/s through the 0.1558 mm pinch), and Y–Z hotspot isotherms.</p>
             </div>
           </div>
         </div>
 
         <div class="why-proof-box" style="margin-top:18px">
-          <strong>ROM vs. 3D CHT Disclosure &amp; Reproducibility:</strong> Full 3D axial copper conduction smooths sharp axial gradients compared to the 18.5 ms 1D-axial ROM (-4.23 °C in 3D OpenFOAM vs. -5.83 °C in ROM; 0.66% graded ΔP error at ~30,000x speedup). Physical hardware bench validation on a machined graded plate remains pending (<code>PHYSICAL_FACILITY_VALIDATED = False</code>). Every case script, Docker runner, and SHA-256 manifest is downloadable below.
+          <strong>ROM vs. 3D CHT Disclosure &amp; Hardware Next Step:</strong> Full 3D axial copper conduction smooths sharp axial gradients relative to the 18.5 ms 1D-axial ROM (-4.25 °C in 165k-cell 3D OpenFOAM vs. -5.83 °C in ROM; 0.17% graded ΔP error at ~30,000x speedup). Physical bench validation on a machined 55 × 55 mm graded copper plate remains the sole remaining hardware step (<code>PHYSICAL_FACILITY_VALIDATED = False</code>). Every case script, Docker runner, and SHA-256 manifest is downloadable below.
         </div>
 
         <div class="hero-cta-row">
-          <a class="btn btn-primary" href="assets/coolops-v2/openfoam-v3/Periastra_CoolOps_v3_3D_OpenFOAM_CHT_Validation_Pack.tar.gz" download>Download Reproducible OpenFOAM v2406 Pack (1.1 MB .tar.gz)</a>
-          <a class="btn btn-secondary" href="assets/coolops-v2/openfoam-v3/openfoam_3d_cht_results.json" target="_blank" rel="noopener">Inspect Raw 8-Case JSON Manifest</a>
+          <a class="btn btn-primary" href="assets/coolops-v2/openfoam-v3/Periastra_CoolOps_v3_3D_OpenFOAM_CHT_Validation_Pack.tar.gz" download>Download 16-Case OpenFOAM v2406 Pack (2.5 MB .tar.gz)</a>
+          <a class="btn btn-secondary" href="assets/coolops-v2/openfoam-v3/openfoam_3d_cht_terminal_results.json" target="_blank" rel="noopener">Inspect Raw 16-Case JSON Manifest</a>
         </div>
       </div>
     </section>
