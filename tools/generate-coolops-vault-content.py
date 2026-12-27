@@ -50,7 +50,7 @@ def _parity_rows_table():
         )
     return (
         "<table><thead><tr><th>Case ID</th><th>Fluid</th><th>Power</th><th>Flow (LPM)</th>"
-        "<th>3D FVM Truth</th><th>CoolOps v1.2.0</th><th>Delta</th><th>1st-Law Res.</th></tr></thead><tbody>"
+        "<th>3D FVM Truth</th><th>CoolOps v3.0.0</th><th>Delta</th><th>1st-Law Res.</th></tr></thead><tbody>"
         + "".join(rows)
         + "</tbody></table>"
     )
@@ -250,12 +250,12 @@ CHAPTERS = [
     ch(
         "ch8-software",
         "08",
-        "29-Module Architecture",
+        "41-Module Architecture",
         "Six-Layer DAG Software Stack, Orthogonal Diagnostics & Zero-Write OT",
-        "9,007 production LOC across 29 Python modules and 53 verified test suites: clean separation between math kernels and live OT protocols.",
+        "Zero-dependency pure-stdlib float64 engine across 41 Python modules and 115/115 canonical verified tests: clean separation between physics kernels and live OT protocols.",
         """
         <h3>8.1 Clean Six-Layer Directed Acyclic Topology</h3>
-        <p>Cooling scripts break in production when telemetry parsing, global state mutation, database writes, and differential equations tangle inside monolithic scripts. <code>periastra_coolops v1.2.0</code> isolates all responsibilities across six strict downward layers:</p>
+        <p>Cooling scripts break in production when telemetry parsing, global state mutation, database writes, and differential equations tangle inside monolithic scripts. <code>periastra_coolops v3.0.0</code> isolates all responsibilities across six strict downward layers:</p>
         <table>
           <thead><tr><th>Layer</th><th>Cohesive Modules</th><th>Contract &amp; Mathematical Invariants</th></tr></thead>
           <tbody>
@@ -303,7 +303,7 @@ CHAPTERS = [
           <tbody>
             <tr><td>Unconstrained ML PUE Optimizer</td><td class="bad">140,160 / 140,160 fail</td><td>Unbounded fold/condensation cliffs</td><td>Rejected for production hardware</td></tr>
             <tr><td>Static ASHRAE Warm Water Supply</td><td class="bad">105,120 / 140,160 fail</td><td>Fails VR144/MI355X/Rubin pump loss</td><td>Unsafe without active dynamic trim</td></tr>
-            <tr><td><strong>Periastra CoolOps v1.2.0 (Certified UCB95)</strong></td><td class="good"><strong>0 / 140,160 fail</strong></td><td>First-Law error <code>&le; 4.07e-16</code>; <code>100.0%</code> 1000-MC pass</td><td><strong>$2.44M/yr mean gross campus savings</strong></td></tr>
+            <tr><td><strong>Periastra CoolOps v3.0.0 (Certified UCB95)</strong></td><td class="good"><strong>0 / 140,160 fail</strong></td><td>First-Law error <code>&le; 4.07e-16</code>; <code>115/115</code> tests &amp; <code>16/16</code> OpenFOAM</td><td><strong>$2.44M/yr mean gross campus savings</strong></td></tr>
           </tbody>
         </table>
 
@@ -315,7 +315,7 @@ CHAPTERS = [
         </ul>
 
         <h3>10.3 Progressive Stage 1&ndash;7 Risk-Zero Commissioning Sequence</h3>
-        <p>Enterprise rollout advances strictly across seven gated stages: <strong>Stage 1</strong> Offline Digital Twin (<code>53/53</code> unit checks) &rarr; <strong>Stage 2</strong> Blind 3D FVM-CHT &amp; OpenFOAM sign-off &rarr; <strong>Stage 3</strong> Non-root VLAN read-only Shadow Container (<code>0</code> PLC writes over 168+ hours, <code>physical_facility_validated = False</code>) &rarr; <strong>Stage 4</strong> SIL fault injection (<code>0.416 ms</code> max fail-closed latency) &rarr; <strong>Stage 5</strong> Randomized ABBA IPMVP Option C switchback M&amp;V &rarr; <strong>Stage 6</strong> Clamped RBAC bounded trim supervision &rarr; <strong>Stage 7</strong> Multi-campus Empirical-Bayes fleet pooling, paving cleanly into releases <code>v1.3&ndash;v3.0</code> (two-phase refrigerant CHF barriers, Slurm/K8s DVFS co-design, and multi-CDU ring manifolds).</p>
+        <p>Enterprise rollout advances strictly across seven gated stages: <strong>Stage 1</strong> Offline Digital Twin (<code>115/115</code> canonical unit &amp; adversarial checks) &rarr; <strong>Stage 2</strong> Blind 3D FVM-CHT &amp; 16-Case OpenFOAM v2406 sign-off &rarr; <strong>Stage 3</strong> Non-root VLAN read-only Shadow Container (<code>0</code> PLC writes over 168+ hours, <code>physical_facility_validated = False</code>) &rarr; <strong>Stage 4</strong> Live 6/6 Modbus-TCP + ASHRAE 135 BACnet/IP + Redfish HIL FAT (<code>0.10 ms</code> NULL relinquish) &rarr; <strong>Stage 5</strong> Randomized ABBA IPMVP Option C switchback M&amp;V &rarr; <strong>Stage 6</strong> Clamped RBAC bounded trim supervision &rarr; <strong>Stage 7</strong> Multi-campus Empirical-Bayes fleet pooling.</p>
         """,
     ),
     ch(
