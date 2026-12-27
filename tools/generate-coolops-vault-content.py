@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Generates the confidential Periastra CoolOps v1.2.0 infinite-scrolling monograph dossier
-(from foundational intuition for non-physics clients through full 3D FVM-CHT derivations,
-Kirchhoff manifolds, v1.2.0 reverse engineering, 29-module architecture, and confidential economics)
+"""Generates the confidential Periastra CoolOps v3.0.0 infinite-scrolling monograph dossier
+(from foundational intuition for non-physics clients through Quantum-to-MW Phonon BTE/Kapitza,
+9-domain multiphysics, independent 16-case 3D OpenFOAM v2406 ASME V&V 20 proof, 41-module OT
+architecture, 115/115 canonical tests, 6/6 live OT FAT, and EU ERA5 4-stream economics)
 into content/private/coolops_dossier.json (git-ignored before AES-256-GCM encryption).
 """
 import json
@@ -88,10 +89,10 @@ CHAPTERS = [
         "ch0-vault",
         "00",
         "Executive Vault & Briefings",
-        "Confidential Document Room: 134-Page Treatise, Executive Deck & Verification Report",
+        "Confidential Document Room: v3.0.0 LaTeX Technical Treatise, 11-Slide Deck & 16-Case OpenFOAM V&V Report",
         "Decrypted exclusively in browser RAM via PBKDF2 (600,000 rounds) + AES-256-GCM. Download or inspect inline below.",
         """
-        <p class="vault-lede">Welcome to the confidential Periastra CoolOps technical due-diligence room prepared by <strong>Swapnil Kumar Singh</strong>. Unlike summary marketing collateral, this encrypted workspace unites all three flagship primary releases—the <strong>134-page Complete Technical Treatise</strong>, the <strong>8-slide Executive Acquisition & Investment Deck (PPT)</strong>, and the <strong>14-page Independent 3D FVM-CHT Simulation Verification Report</strong>—with an unbroken infinite-scrolling textbook monograph and four live physics simulators.</p>
+        <p class="vault-lede">Welcome to the confidential <strong>Periastra CoolOps v3.0.0</strong> technical due-diligence room prepared by <strong>Swapnil Kumar Singh</strong>. This encrypted workspace unites all three deeply reworked <strong>v3.0.0</strong> primary releases—the <strong>LaTeX-typeset Complete Technical Reference Monograph (v3.0.0)</strong>, the <strong>11-Slide Executive Acquisition &amp; Investment Deck (v3.0.0)</strong>, and the <strong>LaTeX-typeset Independent 16-Case 3D OpenFOAM v2406 Simulation Verification Report</strong>—alongside an interactive textbook monograph and four live physics simulators. Every test ledger is unified at the canonical <strong>115 / 115</strong> passing suite (<code>VERIFIED_TEST_COUNT = 115</code>) plus <strong>6 / 6</strong> live Modbus-TCP + ASHRAE 135 BACnet/IP + Redfish OT FAT.</p>
         <div class="vault-doc-bay" data-doc-bay></div>
         <div class="vault-callout">
           <strong>How to Read This Dossier:</strong> Non-physics clients, executives, and students can follow every narrative Intuition Box and manipulate the four dynamical simulators directly inline; control engineers, thermal architects, and physicists can follow every governing PDE, dimensionless scaling law, Jacobian stability matrix, conformal coverage proof, and hardware STEP coordinate from first principles to full-scale cluster deployment.
@@ -367,15 +368,43 @@ CHAPTERS = [
         </ul>
         """,
     ),
+    ch(
+        "ch13-v3-openfoam",
+        "13",
+        "v3.0.0 Quantum & OpenFOAM Proof",
+        "Quantum-to-Megawatt Adjoint & Independent 16-Case 3D OpenFOAM v2406 Proof",
+        "ASME V&V 20-2009 4-Grid MPI (165,312 cells, p = 1.96–2.03), Equal-ΔP & Equal-Pump Controls, NIST Water, 2,400 W Rubin-Ultra & Real 3D Transient N+1.",
+        """
+        <h3>13.1 Nanoscale Quantum Phonon BTE, DMM Kapitza &amp; 24-Station Adjoint Co-Design</h3>
+        <p>Release <strong>v3.0.0</strong> introduces <code>quantum_multiscale_adjoint.py</code>, bridging 11 orders of magnitude in <code>18.54 ms</code>: Debye&ndash;Callaway silicon phonon ballistic suppression (<code>k<sub>Si,eff</sub> = 73.76 W/mK</code> at <code>Kn = 0.5051</code>), Diffuse Mismatch Model Kapitza boundaries (<code>47.65 nK&middot;m&sup2;/W</code>), and Polder&ndash;van Hove evanescent near-field TIM void radiation (<code>15.68&times;</code> blackbody) coupled to an exact discrete 24-station adjoint graded microchannel optimizer (<code>w<sub>c</sub>: 0.3074 &rarr; 0.1558 &rarr; 0.3057 mm</code>, First-Law closure <code>2.84 &times; 10<sup>&minus;16</sup></code>).</p>
+
+        <h3>13.2 Complete 16-Case Independent 3D OpenFOAM v2406 Verification Ledger</h3>
+        <p>Every simulation was solved independently in official ESI-OpenCFD OpenFOAM v2406 (<code>chtMultiRegionSimpleFoam</code> steady and <code>chtMultiRegionFoam</code> transient) on a conforming 96-block hexahedral half-pitch unit cell (<code>55.0 &times; 55.0 mm</code>, 98 copper channels, <code>p = 0.56 mm</code>, <code>H<sub>ch</sub> = 2.60 mm</code>, <code>t<sub>base</sub> = 1.20 mm</code>, laminar <code>Re<sub>D</sub> &approx; 615&ndash;651</code>):</p>
+        <table>
+          <thead><tr><th>3D OpenFOAM v2406 Regime</th><th>Cells</th><th>Uniform T<sub>j,max</sub></th><th>CoolOps Graded T<sub>j,max</sub></th><th>Verified Win</th><th>Rigor / Closure</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Equal-Flow G4_ultra (4-rank MPI)</strong></td><td class="num"><strong>165,312</strong></td><td class="num">54.438 &deg;C</td><td class="num good"><strong>50.193 &deg;C</strong></td><td class="num good"><strong>&minus;4.245 &deg;C</strong></td><td>p = 1.96&ndash;2.03 · 0.17% ROM &Delta;P</td></tr>
+            <tr><td><strong>Control #1: Equal-&Delta;P Narrow (0.2373 mm)</strong></td><td class="num">46,656</td><td class="num">52.037 &deg;C</td><td class="num good"><strong>50.176 &deg;C</strong></td><td class="num good"><strong>&minus;1.861 &deg;C</strong></td><td>0.67% lower &Delta;P · 0.002% 1st-Law</td></tr>
+            <tr><td><strong>Control #2: Equal-Pump Boosted (+38.2%)</strong></td><td class="num">46,656</td><td class="num">52.798 &deg;C</td><td class="num good"><strong>50.176 &deg;C</strong></td><td class="num good"><strong>&minus;2.622 &deg;C</strong></td><td>0.08% W<sub>hyd</sub> match · 0.003% 1st-Law</td></tr>
+            <tr><td><strong>NIST Nonlinear Temp-Dependent Water</strong></td><td class="num">46,656</td><td class="num">54.192 &deg;C</td><td class="num good"><strong>50.082 &deg;C</strong></td><td class="num good"><strong>&minus;4.111 &deg;C</strong></td><td>0.0013&ndash;0.0014% 1st-Law closure</td></tr>
+            <tr><td><strong>2,400 W Rubin-Ultra Overload (32 &deg;C)</strong></td><td class="num">46,656</td><td class="num">71.012 &deg;C</td><td class="num good"><strong>64.956 &deg;C</strong></td><td class="num good"><strong>&minus;6.057 &deg;C</strong></td><td>20.0 &deg;C below 85 &deg;C · &minus;10.7% &Delta;P</td></tr>
+            <tr><td><strong>3D Transient N+1 50% Pump Trip (4.0 s)</strong></td><td class="num">15,552</td><td class="num">59.429 &deg;C</td><td class="num good"><strong>55.003 &deg;C</strong></td><td class="num good"><strong>&minus;4.426 &deg;C</strong></td><td>30.0 &deg;C below 85 &deg;C · 3D PIMPLE</td></tr>
+          </tbody>
+        </table>
+        <p><strong>Canonical Verification Status:</strong> <code>115 / 115</code> automated tests passing (<code>VERIFIED_TEST_COUNT = 115</code>), <code>6 / 6</code> live Modbus-TCP + ASHRAE 135 BACnet/IP UDP (<code>0.10 ms</code> NULL relinquish) + Redfish HIL FAT passed, <code>35,040 h</code> 2025 EU ERA5 (<code>&euro;378k&ndash;&euro;544k/yr</code> 4-stream value per 10 MW; <code>&minus;32.5% to &minus;41.2%</code> peak-week water cut). Physical hardware bench testing on a machined <code>55 &times; 55 mm</code> graded copper plate remains the sole remaining hardware step (<code>PHYSICAL_FACILITY_VALIDATED = False</code>).</p>
+        """,
+    ),
 ]
 
 payload = {
     "meta": {
         "product": "Periastra CoolOps",
-        "version": "1.2.0",
+        "version": "3.0.0",
+        "verified_test_count": 115,
+        "openfoam_3d_runs": 16,
         "author": "Swapnil Kumar Singh",
-        "generated_utc": "2026-12-20T15:25:00+01:00",
-        "classification": "CONFIDENTIAL · TECHNICAL DUE DILIGENCE & COMMERCIAL VAULT",
+        "generated_utc": "2026-12-27T01:20:00+01:00",
+        "classification": "CONFIDENTIAL · TECHNICAL DUE DILIGENCE & COMMERCIAL VAULT (v3.0.0)",
     },
     "chapters": CHAPTERS,
 }

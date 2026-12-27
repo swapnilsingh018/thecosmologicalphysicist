@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Encrypt Periastra CoolOps v1.2.0 confidential dossier, PDF treatise, PPT executive deck,
-// and verification report into assets/private/coolops_vault.bin using 600,000-round PBKDF2 + AES-256-GCM.
+// Encrypt Periastra CoolOps v3.0.0 confidential dossier, LaTeX PDF treatise, 11-slide PPT executive deck,
+// and LaTeX V&V verification report into assets/private/coolops_vault.bin using 600,000-round PBKDF2 + AES-256-GCM.
 //
 // Usage:
 //   COOLOPS_VAULT_PASSWORD='...' node tools/encrypt-coolops-vault.mjs
@@ -19,27 +19,27 @@ const OUT_FILE = join(OUT_DIR, 'coolops_vault.bin');
 const DOCS = [
   {
     id: 'treatise',
-    path: 'docs/Periastra_CoolOps_v1.2.0_Complete_Technical_Treatise.pdf',
-    title: 'Complete Technical Treatise (v1.2.0)',
-    subtitle: '134-Page Exhaustive Monograph: Thermodynamics, 3D FVM-CHT, MGX CAD & 29-Module Software',
-    badge: '134 PAGES · PDF',
-    filename: 'Periastra_CoolOps_v1.2.0_Complete_Technical_Treatise.pdf',
+    path: 'docs/Periastra_CoolOps_v3.0.0_Complete_Technical_Treatise.pdf',
+    title: 'Complete Technical Treatise (v3.0.0 · LaTeX PDF)',
+    subtitle: 'Quantum-to-MW BTE/Kapitza Adjoint, 9-Domain Multiphysics, 16-Case 3D OpenFOAM v2406 Proof, 115/115 Tests & 41-Module OT OS',
+    badge: 'v3.0.0 · LaTeX PDF',
+    filename: 'Periastra_CoolOps_v3.0.0_Complete_Technical_Treatise.pdf',
   },
   {
     id: 'deck',
-    path: 'docs/Periastra_CoolOps_v1.2.0_Executive_Pitch_Deck.pdf',
-    title: 'Executive Acquisition & Investor Deck (PPT)',
-    subtitle: '8-Slide Strategic Briefing: Commercial Economics, 140k-Hour Resilience & Acquisition Moat',
-    badge: '8 SLIDES · PPT DECK',
-    filename: 'Periastra_CoolOps_v1.2.0_Executive_Pitch_Deck.pdf',
+    path: 'docs/Periastra_CoolOps_v3.0.0_Executive_Pitch_Deck.pdf',
+    title: 'Executive Acquisition & Investor Deck (v3.0.0 · 11 Slides)',
+    subtitle: '11-Slide Institutional Briefing: 16-Case 3D OpenFOAM Proof, €378k–€544k/yr EU ERA5 Economics, 6/6 OT FAT & Team',
+    badge: '11 SLIDES · v3.0.0 DECK',
+    filename: 'Periastra_CoolOps_v3.0.0_Executive_Pitch_Deck.pdf',
   },
   {
     id: 'sim_report',
-    path: 'docs/Periastra_CoolOps_v1.2.0_Simulation_Verification_Report.pdf',
-    title: 'Independent Simulation Verification Report',
-    subtitle: '14-Page V&V 20 Roache GCI Audit, 60-Case Parity & Architectural Novelty Differentiation',
-    badge: '14 PAGES · V&V PDF',
-    filename: 'Periastra_CoolOps_v1.2.0_Simulation_Verification_Report.pdf',
+    path: 'docs/Periastra_CoolOps_v3.0.0_Simulation_Verification_Report.pdf',
+    title: 'Independent Simulation & V&V 20 Verification Report (v3.0.0 · LaTeX PDF)',
+    subtitle: '16-Case 3D OpenFOAM v2406 (165k G4 p=1.96-2.03, Equal-dP/Pump, NIST Water, 2.4kW, 3D Transient), 115/115 Tests & 6/6 OT FAT',
+    badge: '16-CASE V&V · LaTeX PDF',
+    filename: 'Periastra_CoolOps_v3.0.0_Simulation_Verification_Report.pdf',
   },
 ];
 
