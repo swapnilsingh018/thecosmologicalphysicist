@@ -1600,7 +1600,7 @@ def _build_validation() -> None:
           <p>CoolOps v3.0.0 ran directly from Row 1 with zero training across three SHA-256 verified public liquid-cooled supercomputer datasets: <strong>Cineca Marconi100</strong> (Bologna, 357 bins, <code>2.30 °C</code> GPU MAE &amp; <code>1.33 °C</code> HBM2 MAE), <strong>ORNL Exascale HPC</strong> (Oak Ridge, all 8,268 active 2023 hours + 49,677 First-Law rows, <code>1.23%</code> PG35 closure, <code>+2.25 °C</code> safe lift), and <strong>NREL / NLR ESIF</strong> (full 2024 year, 8,490 hours, <code>-22.5</code> to <code>+36.7 °C</code>). Every single step returned <code>SAFE_ADVISORY_ONLY</code> (<code>0</code> dew violations, <code>writes_issued = 0</code>).</p>
         </div>
 
-        <div class="card" id="realHpcLivePlayer" data-stream-url="../assets/coolops-v2/real-hpc-v3/real_hpc_replay_stream.json?v=20261228r1" style="margin-bottom:22px;">
+        <div class="card" id="realHpcLivePlayer" data-stream-url="../assets/coolops-v2/real-hpc-v3/real_hpc_replay_stream.json?v=20261228r2" style="margin-bottom:22px;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
             <span class="card-tag jade">Live Real-Time Telemetry Replay · Direct Zero-Shot Physics</span>
             <span id="rhStatusPill" class="badge-pass">Safe Advisory · writes=0</span>
@@ -1617,46 +1617,46 @@ def _build_validation() -> None:
             </div>
           </div>
           <div id="rhHeadline" class="mono" style="font-size:0.75rem;color:var(--text-secondary);margin-bottom:8px;">Loading real supercomputer telemetry stream…</div>
-          <div style="width:100%;border-radius:8px;overflow:hidden;border:1px solid var(--border-subtle);background:#FAF9F6;">
-            <canvas id="realHpcCanvas" aria-label="Real-time direct zero-shot CoolOps physics telemetry replay across Cineca Marconi100, ORNL Exascale HPC, and NREL ESIF" style="width:100%;height:310px;display:block;"></canvas>
+          <div style="width:100%;border-radius:10px;overflow:hidden;border:1px solid rgba(255,138,61,0.38);background:#070B14;box-shadow:0 12px 32px rgba(0,0,0,0.45),0 0 24px rgba(34,211,238,0.08);">
+            <canvas id="realHpcCanvas" aria-label="Real-time direct zero-shot CoolOps physics telemetry replay across Cineca Marconi100, ORNL Exascale HPC, and NREL ESIF" style="width:100%;height:340px;display:block;"></canvas>
           </div>
           <div style="display:flex;align-items:center;gap:12px;margin-top:10px;">
-            <input type="range" id="realHpcScrub" min="0" max="179" value="0" aria-label="Scrub real supercomputer timeline" style="flex:1;accent-color:#B45309;"/>
+            <input type="range" id="realHpcScrub" min="0" max="179" value="0" aria-label="Scrub real supercomputer timeline" style="flex:1;accent-color:#FF8A3D;"/>
             <span id="rhTimeLbl" class="mono" style="font-size:0.74rem;color:var(--text-muted);white-space:nowrap;">Frame 1/180</span>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:12px;">
-            <div style="padding:10px 12px;border-radius:6px;border:1px solid var(--border-subtle);background:var(--bg-inset);">
-              <div id="rhKpi1Lbl" class="mono" style="font-size:0.72rem;color:var(--text-muted);">Measured Rack Load</div>
-              <div id="rhKpi1Val" style="font-size:1.05rem;font-weight:700;color:var(--text-primary);margin-top:2px;">—</div>
+            <div style="padding:11px 13px;border-radius:8px;border:1px solid rgba(34,211,238,0.28);background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(7,11,20,0.95));">
+              <div id="rhKpi1Lbl" class="mono" style="font-size:0.72rem;color:#94A3B8;">Measured Rack Load</div>
+              <div id="rhKpi1Val" style="font-size:1.12rem;font-weight:700;color:#22D3EE;margin-top:3px;">—</div>
             </div>
-            <div style="padding:10px 12px;border-radius:6px;border:1px solid var(--border-subtle);background:var(--bg-inset);">
-              <div id="rhKpi2Lbl" class="mono" style="font-size:0.72rem;color:var(--text-muted);">Measured Silicon / Water</div>
-              <div id="rhKpi2Val" style="font-size:1.05rem;font-weight:700;color:var(--text-primary);margin-top:2px;">—</div>
+            <div style="padding:11px 13px;border-radius:8px;border:1px solid rgba(167,139,250,0.28);background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(7,11,20,0.95));">
+              <div id="rhKpi2Lbl" class="mono" style="font-size:0.72rem;color:#94A3B8;">Measured Silicon / Water</div>
+              <div id="rhKpi2Val" style="font-size:1.12rem;font-weight:700;color:#F8FAFC;margin-top:3px;">—</div>
             </div>
-            <div style="padding:10px 12px;border-radius:6px;border:1px solid var(--border-subtle);background:var(--bg-inset);">
-              <div id="rhKpi3Lbl" class="mono" style="font-size:0.72rem;color:var(--text-muted);">CoolOps Direct Physics</div>
-              <div id="rhKpi3Val" style="font-size:1.05rem;font-weight:700;color:var(--copper);margin-top:2px;">—</div>
+            <div style="padding:11px 13px;border-radius:8px;border:1px solid rgba(255,138,61,0.35);background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(7,11,20,0.95));">
+              <div id="rhKpi3Lbl" class="mono" style="font-size:0.72rem;color:#94A3B8;">CoolOps Direct Physics</div>
+              <div id="rhKpi3Val" style="font-size:1.12rem;font-weight:700;color:#FF8A3D;margin-top:3px;">—</div>
             </div>
-            <div style="padding:10px 12px;border-radius:6px;border:1px solid var(--border-subtle);background:var(--bg-inset);">
-              <div id="rhKpi4Lbl" class="mono" style="font-size:0.72rem;color:var(--text-muted);">Advisory / Pod PUE</div>
-              <div id="rhKpi4Val" style="font-size:1.05rem;font-weight:700;color:#10b981;margin-top:2px;">—</div>
+            <div style="padding:11px 13px;border-radius:8px;border:1px solid rgba(16,185,129,0.32);background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(7,11,20,0.95));">
+              <div id="rhKpi4Lbl" class="mono" style="font-size:0.72rem;color:#94A3B8;">Advisory / Pod PUE</div>
+              <div id="rhKpi4Val" style="font-size:1.12rem;font-weight:700;color:#10B981;margin-top:3px;">—</div>
             </div>
           </div>
         </div>
 
         <div class="grid-3" style="gap:16px;">
           <div class="card" style="padding:12px;">
-            <img src="../assets/coolops-v2/real-hpc-v3/fig1_marconi100_direct_zeroshot_silicon.png?v=20261228r1" alt="Cineca Marconi100 direct zero-shot V100 silicon validation" loading="lazy" style="width:100%;border-radius:6px;cursor:pointer;" data-lightbox-src="../assets/coolops-v2/real-hpc-v3/fig1_marconi100_direct_zeroshot_silicon.png?v=20261228r1" data-lightbox-title="Cineca Marconi100 — Direct Zero-Shot Silicon Parity" data-lightbox-cap="2.30 C GPU MAE and 1.33 C HBM2 MAE across 357 real Bologna 5-min timesteps with zero training."/>
+            <img src="../assets/coolops-v2/real-hpc-v3/fig1_marconi100_direct_zeroshot_silicon.png?v=20261228r2" alt="Cineca Marconi100 direct zero-shot V100 silicon validation" loading="lazy" style="width:100%;border-radius:6px;cursor:pointer;" data-lightbox-src="../assets/coolops-v2/real-hpc-v3/fig1_marconi100_direct_zeroshot_silicon.png?v=20261228r2" data-lightbox-title="Cineca Marconi100 — Direct Zero-Shot Silicon Parity" data-lightbox-cap="2.30 C GPU MAE and 1.33 C HBM2 MAE across 357 real Bologna 5-min timesteps with zero training."/>
             <h3 style="font-size:0.95rem;margin:10px 0 4px;">Cineca Marconi100 (Bologna)</h3>
             <p style="font-size:0.82rem;color:var(--text-secondary);margin:0;"><strong>2.30 °C</strong> GPU MAE · <strong>1.33 °C</strong> HBM2 MAE across 357 real timesteps (0 training, 0 flow meter).</p>
           </div>
           <div class="card" style="padding:12px;">
-            <img src="../assets/coolops-v2/real-hpc-v3/fig2_frontier_2023_full_year_replay.png?v=20261228r1" alt="Oak Ridge exascale 2023 full-year replay and First-Law conservation" loading="lazy" style="width:100%;border-radius:6px;cursor:pointer;" data-lightbox-src="../assets/coolops-v2/real-hpc-v3/fig2_frontier_2023_full_year_replay.png?v=20261228r1" data-lightbox-title="ORNL Exascale HPC 2023 — 8,268 Active Hours &amp; First-Law Proof" data-lightbox-cap="8,268/8,268 Safe Advisory (+2.25 C lift, -41.29% loop cooling) and 1.23% PG35 First-Law closure across 49,677 rows."/>
+            <img src="../assets/coolops-v2/real-hpc-v3/fig2_frontier_2023_full_year_replay.png?v=20261228r2" alt="Oak Ridge exascale 2023 full-year replay and First-Law conservation" loading="lazy" style="width:100%;border-radius:6px;cursor:pointer;" data-lightbox-src="../assets/coolops-v2/real-hpc-v3/fig2_frontier_2023_full_year_replay.png?v=20261228r2" data-lightbox-title="ORNL Exascale HPC 2023 — 8,268 Active Hours &amp; First-Law Proof" data-lightbox-cap="8,268/8,268 Safe Advisory (+2.25 C lift, -41.29% loop cooling) and 1.23% PG35 First-Law closure across 49,677 rows."/>
             <h3 style="font-size:0.95rem;margin:10px 0 4px;">ORNL Exascale HPC (2023)</h3>
             <p style="font-size:0.82rem;color:var(--text-secondary);margin:0;">All <strong>8,268</strong> active hours safe (<strong>8.27 ms/hr</strong>), <strong>1.23%</strong> PG35 First-Law closure on 49,677 rows.</p>
           </div>
           <div class="card" style="padding:12px;">
-            <img src="../assets/coolops-v2/real-hpc-v3/fig3_nrel_esif_2024_climate_and_scorecard.png?v=20261228r1" alt="NREL ESIF 2024 full-year replay and 17,115-step scorecard" loading="lazy" style="width:100%;border-radius:6px;cursor:pointer;" data-lightbox-src="../assets/coolops-v2/real-hpc-v3/fig3_nrel_esif_2024_climate_and_scorecard.png?v=20261228r1" data-lightbox-title="NREL ESIF 2024 &amp; Unified 17,115-Step Scorecard" data-lightbox-cap="8,490/8,490 Safe Advisory across -22.5 to +36.7 C Colorado climate, 0 dew violations, sub-9 ms latency."/>
+            <img src="../assets/coolops-v2/real-hpc-v3/fig3_nrel_esif_2024_climate_and_scorecard.png?v=20261228r2" alt="NREL ESIF 2024 full-year replay and 17,115-step scorecard" loading="lazy" style="width:100%;border-radius:6px;cursor:pointer;" data-lightbox-src="../assets/coolops-v2/real-hpc-v3/fig3_nrel_esif_2024_climate_and_scorecard.png?v=20261228r2" data-lightbox-title="NREL ESIF 2024 &amp; Unified 17,115-Step Scorecard" data-lightbox-cap="8,490/8,490 Safe Advisory across -22.5 to +36.7 C Colorado climate, 0 dew violations, sub-9 ms latency."/>
             <h3 style="font-size:0.95rem;margin:10px 0 4px;">NREL / NLR ESIF (2024)</h3>
             <p style="font-size:0.82rem;color:var(--text-secondary);margin:0;">All <strong>8,490</strong> consecutive 2024 hours safe (<strong>8.61 ms/hr</strong>), 0 dew violations across -22.5 to +36.7 °C.</p>
           </div>
@@ -1707,7 +1707,7 @@ All 5 Pillars Passed: TRUE (5.79 s compute)</pre>
         body,
         include_lightbox=True,
         grad_id="pGradVal",
-        extra_scripts='  <script defer src="../assets/coolops-v2/real-hpc-live.js?v=20261228r1"></script>\n',
+        extra_scripts='  <script defer src="../assets/coolops-v2/real-hpc-live.js?v=20261228r2"></script>\n',
     )
 
 

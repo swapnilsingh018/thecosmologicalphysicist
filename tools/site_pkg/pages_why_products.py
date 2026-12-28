@@ -238,7 +238,7 @@ def build_why_coolops() -> None:
         <h2>Replayed directly on three real public liquid-cooled supercomputers.</h2>
         <p>Beyond synthetic bursts and 3D OpenFOAM, Periastra CoolOps v3.0.0 runs directly from <strong>Row 1 with zero model training</strong> across three publicly archived liquid-cooled HPC facilities: <strong>Cineca Marconi100</strong> (Bologna, Italy · <code>DOI 10.5281/zenodo.7588815</code>), <strong>ORNL Exascale HPC</strong> (Oak Ridge, USA · <code>DOI 10.6084/m9.figshare.24391240.v4</code>, full 2023 year), and <strong>NREL / NLR ESIF</strong> (Golden, CO · <code>DOI 10.7799/3015212</code>, full 2024 year). Every single run stayed locked in <code>READ_ONLY_ADVISORY</code> (<code>writes_issued = 0</code>) with <strong>0 dew-point violations</strong> and <strong>&lt;9 ms/step</strong> runtime.</p>
 
-        <div class="why-panel" id="realHpcLivePlayer" data-stream-url="assets/coolops-v2/real-hpc-v3/real_hpc_replay_stream.json?v=20261228r1" style="margin-top:18px">
+        <div class="why-panel" id="realHpcLivePlayer" data-stream-url="assets/coolops-v2/real-hpc-v3/real_hpc_replay_stream.json?v=20261228r2" style="margin-top:18px">
           <div class="tp-stage-bar" style="flex-wrap:wrap;gap:10px">
             <strong style="font-family:var(--font-mono);font-size:0.8rem;color:var(--copper)">Live Real-Time Replay · CoolOps v3.0.0 Direct Zero-Shot Physics Stream</strong>
             <span id="rhStatusPill" class="pill-pass">Safe Advisory · writes=0</span>
@@ -255,29 +255,29 @@ def build_why_coolops() -> None:
             </div>
           </div>
           <div id="rhHeadline" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary);margin-bottom:8px">Loading real supercomputer telemetry stream…</div>
-          <div style="width:100%;border-radius:8px;overflow:hidden;border:1px solid var(--border-subtle);background:#FAF9F6">
-            <canvas id="realHpcCanvas" aria-label="Real-time direct zero-shot CoolOps physics telemetry replay across Cineca Marconi100, ORNL Exascale HPC, and NREL ESIF" style="width:100%;height:310px;display:block"></canvas>
+          <div style="width:100%;border-radius:10px;overflow:hidden;border:1px solid rgba(255,138,61,0.38);background:#070B14;box-shadow:0 12px 32px rgba(0,0,0,0.45),0 0 24px rgba(34,211,238,0.08)">
+            <canvas id="realHpcCanvas" aria-label="Real-time direct zero-shot CoolOps physics telemetry replay across Cineca Marconi100, ORNL Exascale HPC, and NREL ESIF" style="width:100%;height:340px;display:block"></canvas>
           </div>
           <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
-            <input type="range" id="realHpcScrub" min="0" max="179" value="0" aria-label="Scrub real supercomputer timeline" style="flex:1;accent-color:#B45309"/>
+            <input type="range" id="realHpcScrub" min="0" max="179" value="0" aria-label="Scrub real supercomputer timeline" style="flex:1;accent-color:#FF8A3D"/>
             <span id="rhTimeLbl" style="font-family:var(--font-mono);font-size:0.74rem;color:var(--text-muted);white-space:nowrap">Frame 1/180</span>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:12px">
-            <div style="padding:10px 12px;border-radius:6px;border:1px solid var(--border-subtle);background:var(--bg-inset)">
-              <div id="rhKpi1Lbl" style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-mono)">Measured Rack Load</div>
-              <div id="rhKpi1Val" style="font-size:1.05rem;font-weight:700;color:var(--text-primary);margin-top:2px">—</div>
+            <div style="padding:11px 13px;border-radius:8px;border:1px solid rgba(34,211,238,0.28);background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(7,11,20,0.95))">
+              <div id="rhKpi1Lbl" style="font-size:0.72rem;color:#94A3B8;font-family:var(--font-mono)">Measured Rack Load</div>
+              <div id="rhKpi1Val" style="font-size:1.12rem;font-weight:700;color:#22D3EE;margin-top:3px">—</div>
             </div>
-            <div style="padding:10px 12px;border-radius:6px;border:1px solid var(--border-subtle);background:var(--bg-inset)">
-              <div id="rhKpi2Lbl" style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-mono)">Measured Silicon / Water</div>
-              <div id="rhKpi2Val" style="font-size:1.05rem;font-weight:700;color:var(--text-primary);margin-top:2px">—</div>
+            <div style="padding:11px 13px;border-radius:8px;border:1px solid rgba(167,139,250,0.28);background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(7,11,20,0.95))">
+              <div id="rhKpi2Lbl" style="font-size:0.72rem;color:#94A3B8;font-family:var(--font-mono)">Measured Silicon / Water</div>
+              <div id="rhKpi2Val" style="font-size:1.12rem;font-weight:700;color:#F8FAFC;margin-top:3px">—</div>
             </div>
-            <div style="padding:10px 12px;border-radius:6px;border:1px solid var(--border-subtle);background:var(--bg-inset)">
-              <div id="rhKpi3Lbl" style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-mono)">CoolOps Direct Physics</div>
-              <div id="rhKpi3Val" style="font-size:1.05rem;font-weight:700;color:var(--copper);margin-top:2px">—</div>
+            <div style="padding:11px 13px;border-radius:8px;border:1px solid rgba(255,138,61,0.35);background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(7,11,20,0.95))">
+              <div id="rhKpi3Lbl" style="font-size:0.72rem;color:#94A3B8;font-family:var(--font-mono)">CoolOps Direct Physics</div>
+              <div id="rhKpi3Val" style="font-size:1.12rem;font-weight:700;color:#FF8A3D;margin-top:3px">—</div>
             </div>
-            <div style="padding:10px 12px;border-radius:6px;border:1px solid var(--border-subtle);background:var(--bg-inset)">
-              <div id="rhKpi4Lbl" style="font-size:0.72rem;color:var(--text-muted);font-family:var(--font-mono)">Advisory / Pod PUE</div>
-              <div id="rhKpi4Val" style="font-size:1.05rem;font-weight:700;color:#10b981;margin-top:2px">—</div>
+            <div style="padding:11px 13px;border-radius:8px;border:1px solid rgba(16,185,129,0.32);background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(7,11,20,0.95))">
+              <div id="rhKpi4Lbl" style="font-size:0.72rem;color:#94A3B8;font-family:var(--font-mono)">Advisory / Pod PUE</div>
+              <div id="rhKpi4Val" style="font-size:1.12rem;font-weight:700;color:#10B981;margin-top:3px">—</div>
             </div>
           </div>
         </div>
@@ -296,22 +296,22 @@ def build_why_coolops() -> None:
         </div>
 
         <div class="shot-grid" style="margin-top:20px">
-          <div class="shot-card" data-lightbox-src="assets/coolops-v2/real-hpc-v3/fig1_marconi100_direct_zeroshot_silicon.png?v=20261228r1" data-lightbox-title="Cineca Marconi100 (Bologna) — Direct Zero-Shot Physics vs. Real V100 Silicon" data-lightbox-cap="357 real 5-min timesteps across 36 active Bologna GPU nodes (144 NVIDIA V100 GPUs): 2.30 C GPU MAE and 1.33 C HBM2 MAE directly from Row 1 with zero training.">
-            <img src="assets/coolops-v2/real-hpc-v3/fig1_marconi100_direct_zeroshot_silicon.png?v=20261228r1" alt="Cineca Marconi100 Bologna real V100 GPU and HBM2 temperatures compared against CoolOps v3.0 direct zero-shot first-principles physics" loading="lazy"/>
+          <div class="shot-card" data-lightbox-src="assets/coolops-v2/real-hpc-v3/fig1_marconi100_direct_zeroshot_silicon.png?v=20261228r2" data-lightbox-title="Cineca Marconi100 (Bologna) — Direct Zero-Shot Physics vs. Real V100 Silicon" data-lightbox-cap="357 real 5-min timesteps across 36 active Bologna GPU nodes (144 NVIDIA V100 GPUs): 2.30 C GPU MAE and 1.33 C HBM2 MAE directly from Row 1 with zero training.">
+            <img src="assets/coolops-v2/real-hpc-v3/fig1_marconi100_direct_zeroshot_silicon.png?v=20261228r2" alt="Cineca Marconi100 Bologna real V100 GPU and HBM2 temperatures compared against CoolOps v3.0 direct zero-shot first-principles physics" loading="lazy"/>
             <div class="shot-meta">
               <h3>1. Cineca Marconi100 — Zero-Shot Silicon Parity</h3>
               <p>Tracks real Bologna V100 bursts (32 → 78 °C) from Row 1 with 2.30 °C GPU MAE and 1.33 °C HBM2 MAE — zero ML training and no flow meter. Click to enlarge.</p>
             </div>
           </div>
-          <div class="shot-card" data-lightbox-src="assets/coolops-v2/real-hpc-v3/fig2_frontier_2023_full_year_replay.png?v=20261228r1" data-lightbox-title="ORNL Exascale HPC 2023 — 8,268 Active Hours &amp; 49,677-Row First-Law Proof" data-lightbox-cap="Full-year 2023 Oak Ridge exascale telemetry replay: +2.25 C safe warm-water lift, -41.29% modeled loop cooling, 0 dew-point violations, and 1.23% PG35 First-Law closure across 49,677 rows.">
-            <img src="assets/coolops-v2/real-hpc-v3/fig2_frontier_2023_full_year_replay.png?v=20261228r1" alt="Oak Ridge exascale 2023 full-year coolant supply temperature optimization and 49,677-row First-Law waste-heat conservation proof" loading="lazy"/>
+          <div class="shot-card" data-lightbox-src="assets/coolops-v2/real-hpc-v3/fig2_frontier_2023_full_year_replay.png?v=20261228r2" data-lightbox-title="ORNL Exascale HPC 2023 — 8,268 Active Hours &amp; 49,677-Row First-Law Proof" data-lightbox-cap="Full-year 2023 Oak Ridge exascale telemetry replay: +2.25 C safe warm-water lift, -41.29% modeled loop cooling, 0 dew-point violations, and 1.23% PG35 First-Law closure across 49,677 rows.">
+            <img src="assets/coolops-v2/real-hpc-v3/fig2_frontier_2023_full_year_replay.png?v=20261228r2" alt="Oak Ridge exascale 2023 full-year coolant supply temperature optimization and 49,677-row First-Law waste-heat conservation proof" loading="lazy"/>
             <div class="shot-meta">
               <h3>2. ORNL Exascale 2023 — Full-Year &amp; First-Law</h3>
               <p>All 8,268 active 2023 hours safe (8.27 ms/hr) with +2.25 °C warm-water lift and 1.23% PG35 First-Law agreement across 49,677 real 10-min rows.</p>
             </div>
           </div>
-          <div class="shot-card" data-lightbox-src="assets/coolops-v2/real-hpc-v3/fig3_nrel_esif_2024_climate_and_scorecard.png?v=20261228r1" data-lightbox-title="NREL / NLR ESIF Full 2024 Year &amp; 17,115-Step Unified Scorecard" data-lightbox-cap="Full 2024 NREL ESIF replay (-22.5 to +36.7 C Colorado climate) plus unified 17,115-step runtime and safety scorecard across all three public supercomputer archives.">
-            <img src="assets/coolops-v2/real-hpc-v3/fig3_nrel_esif_2024_climate_and_scorecard.png?v=20261228r1" alt="NREL ESIF full 2024 outdoor climate replay and unified 17,115-step CoolOps v3.0 latency and safety scorecard" loading="lazy"/>
+          <div class="shot-card" data-lightbox-src="assets/coolops-v2/real-hpc-v3/fig3_nrel_esif_2024_climate_and_scorecard.png?v=20261228r2" data-lightbox-title="NREL / NLR ESIF Full 2024 Year &amp; 17,115-Step Unified Scorecard" data-lightbox-cap="Full 2024 NREL ESIF replay (-22.5 to +36.7 C Colorado climate) plus unified 17,115-step runtime and safety scorecard across all three public supercomputer archives.">
+            <img src="assets/coolops-v2/real-hpc-v3/fig3_nrel_esif_2024_climate_and_scorecard.png?v=20261228r2" alt="NREL ESIF full 2024 outdoor climate replay and unified 17,115-step CoolOps v3.0 latency and safety scorecard" loading="lazy"/>
             <div class="shot-meta">
               <h3>3. NREL ESIF 2024 &amp; 17,115-Step Unified Scorecard</h3>
               <p>Zero condensation across 8,490 consecutive Colorado hours (-22.5 to +36.7 °C) and sub-9 ms real-time CBF solve latency across all three archives.</p>
@@ -340,7 +340,7 @@ def build_why_coolops() -> None:
         "assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png",
         "logo-coolops.svg",
         body,
-        extra_scripts='  <script defer src="assets/periastra-suite/why-products-live.js?v=20261224r2"></script>\n  <script defer src="assets/coolops-v2/real-hpc-live.js?v=20261228r1"></script>',
+        extra_scripts='  <script defer src="assets/periastra-suite/why-products-live.js?v=20261224r2"></script>\n  <script defer src="assets/coolops-v2/real-hpc-live.js?v=20261228r2"></script>',
         why_href="why-coolops.html",
         why_label="Why CoolOps",
     )
