@@ -234,20 +234,22 @@ def build_why_coolops() -> None:
 
     <section class="section section-divider" id="real-hpc-proof">
       <div class="container">
-        <span class="eyebrow">Direct Zero-Shot First-Principles Validation · 17,115 Real Supercomputer Timesteps (Zero ML / Zero Training)</span>
-        <h2>Replayed directly on three real public liquid-cooled supercomputers.</h2>
-        <p>Beyond synthetic bursts and 3D OpenFOAM, Periastra CoolOps v3.0.0 runs directly from <strong>Row 1 with zero model training</strong> across three publicly archived liquid-cooled HPC facilities: <strong>Cineca Marconi100</strong> (Bologna, Italy · <code>DOI 10.5281/zenodo.7588815</code>), <strong>ORNL Exascale HPC</strong> (Oak Ridge, USA · <code>DOI 10.6084/m9.figshare.24391240.v4</code>, full 2023 year), and <strong>NREL / NLR ESIF</strong> (Golden, CO · <code>DOI 10.7799/3015212</code>, full 2024 year). Every single run stayed locked in <code>READ_ONLY_ADVISORY</code> (<code>writes_issued = 0</code>) with <strong>0 dew-point violations</strong> and <strong>&lt;9 ms/step</strong> runtime.</p>
+        <span class="eyebrow">Direct Zero-Shot First-Principles Validation · 5 Real Public HPC &amp; Lab Archives (Zero ML / Zero Training)</span>
+        <h2>Replayed directly on five real supercomputer and lab archives.</h2>
+        <p>Beyond synthetic bursts and 3D OpenFOAM, Periastra CoolOps v3.0.0 (<code>d7b86ef</code>) runs directly from <strong>Row 1 with zero model training</strong> across five SHA-256 verified public datasets: <strong>Cineca Marconi100</strong> (Bologna · <code>10.5281/zenodo.7588815</code>), <strong>ORNL Exascale HPC</strong> (Oak Ridge · <code>10.6084/m9.figshare.24391240.v4</code>, full 2023 year), <strong>NREL / NLR ESIF</strong> (Golden, CO · <code>10.7799/3015212</code>, full 2024 year), <strong>MIT Supercloud</strong> (100 ms <code>nvidia-smi</code> AI training bursts · <code>399,373</code> rows), and <strong>RISE Sweden / ZutaCore HyperCool</strong> two-phase direct-to-chip lab (<code>10.5281/zenodo.23237930</code> · <code>2,036</code> bench rows). Every single run stayed locked in <code>READ_ONLY_ADVISORY</code> (<code>writes_issued = 0</code>) with <strong>0 thermal/dew/Ledinegg breaches</strong>.</p>
 
-        <div class="why-panel" id="realHpcLivePlayer" data-stream-url="assets/coolops-v2/real-hpc-v3/real_hpc_replay_stream.json?v=20261228r2" style="margin-top:18px">
+        <div class="why-panel" id="realHpcLivePlayer" data-stream-url="assets/coolops-v2/real-hpc-v3/real_hpc_replay_stream.json?v=20261228r3" style="margin-top:18px">
           <div class="tp-stage-bar" style="flex-wrap:wrap;gap:10px">
-            <strong style="font-family:var(--font-mono);font-size:0.8rem;color:var(--copper)">Live Real-Time Replay · CoolOps v3.0.0 Direct Zero-Shot Physics Stream</strong>
+            <strong style="font-family:var(--font-mono);font-size:0.8rem;color:var(--copper)">Live Real-Time Replay · CoolOps v3.0.0 Direct Zero-Shot Physics Stream (5 Archives)</strong>
             <span id="rhStatusPill" class="pill-pass">Safe Advisory · writes=0</span>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin:10px 0 12px">
             <div style="display:flex;flex-wrap:wrap;gap:6px">
-              <button type="button" class="btn btn-secondary active" data-hpc-tab="marconi100" style="padding:6px 12px;font-size:0.8rem">1. Cineca Marconi100 (Bologna)</button>
-              <button type="button" class="btn btn-secondary" data-hpc-tab="frontier" style="padding:6px 12px;font-size:0.8rem">2. ORNL Exascale HPC (2023)</button>
-              <button type="button" class="btn btn-secondary" data-hpc-tab="nrel" style="padding:6px 12px;font-size:0.8rem">3. NREL / NLR ESIF (2024)</button>
+              <button type="button" class="btn btn-secondary active" data-hpc-tab="marconi100" style="padding:6px 11px;font-size:0.78rem">1. Cineca Marconi100</button>
+              <button type="button" class="btn btn-secondary" data-hpc-tab="frontier" style="padding:6px 11px;font-size:0.78rem">2. ORNL Exascale (2023)</button>
+              <button type="button" class="btn btn-secondary" data-hpc-tab="nrel" style="padding:6px 11px;font-size:0.78rem">3. NREL ESIF (2024)</button>
+              <button type="button" class="btn btn-secondary" data-hpc-tab="mit_supercloud" style="padding:6px 11px;font-size:0.78rem">4. MIT Supercloud 100 ms</button>
+              <button type="button" class="btn btn-secondary" data-hpc-tab="rise_zutacore" style="padding:6px 11px;font-size:0.78rem">5. RISE Two-Phase Lab</button>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
               <button type="button" id="realHpcPlayBtn" class="btn btn-primary" style="padding:6px 12px;font-size:0.8rem">Pause Live Replay</button>
@@ -256,7 +258,7 @@ def build_why_coolops() -> None:
           </div>
           <div id="rhHeadline" style="font-family:var(--font-mono);font-size:0.75rem;color:var(--text-secondary);margin-bottom:8px">Loading real supercomputer telemetry stream…</div>
           <div style="width:100%;border-radius:10px;overflow:hidden;border:1px solid rgba(255,138,61,0.38);background:#070B14;box-shadow:0 12px 32px rgba(0,0,0,0.45),0 0 24px rgba(34,211,238,0.08)">
-            <canvas id="realHpcCanvas" aria-label="Real-time direct zero-shot CoolOps physics telemetry replay across Cineca Marconi100, ORNL Exascale HPC, and NREL ESIF" style="width:100%;height:340px;display:block"></canvas>
+            <canvas id="realHpcCanvas" aria-label="Real-time direct zero-shot CoolOps physics telemetry replay across Cineca Marconi100, ORNL Exascale HPC, NREL ESIF, MIT Supercloud 100 ms, and RISE ZutaCore Two-Phase Lab" style="width:100%;height:340px;display:block"></canvas>
           </div>
           <div style="display:flex;align-items:center;gap:12px;margin-top:10px">
             <input type="range" id="realHpcScrub" min="0" max="179" value="0" aria-label="Scrub real supercomputer timeline" style="flex:1;accent-color:#FF8A3D"/>
@@ -285,46 +287,62 @@ def build_why_coolops() -> None:
         <div style="overflow-x:auto;margin-top:18px">
           <table class="data-tbl">
             <thead>
-              <tr><th>Public Supercomputer Archive</th><th>Real Steps Run</th><th>Direct Zero-Shot Accuracy / Closure</th><th>CoolOps Optimization Result</th><th>Safety &amp; Runtime</th></tr>
+              <tr><th>Public HPC / Lab Archive</th><th>Real Steps Run</th><th>Full Direct Zero-Shot Stats / Closure</th><th>CoolOps Optimization / Physics Result</th><th>Safety &amp; Runtime</th></tr>
             </thead>
             <tbody>
-              <tr><td><strong>Cineca Marconi100</strong><br/><code>10.5281/zenodo.7588815</code></td><td><strong>357 / 357</strong><br/>(36 nodes, 144 V100s)</td><td><strong>2.30 °C GPU MAE</strong> · <strong>1.33 °C HBM2 MAE</strong> (0 training, 0 flow meter)</td><td>Replayed pod PUE <strong>1.0253</strong> · T_sup 20.9–30.5 °C</td><td><span class="pill-pass">357/357 Pass</span> · 8.56 ms</td></tr>
-              <tr><td><strong>ORNL Exascale HPC (2023)</strong><br/><code>10.6084/m9.figshare.24391240</code></td><td><strong>8,268 / 8,268 hrs</strong><br/>(49,677 10-min rows)</td><td><strong>1.23%</strong> median First-Law closure on PG35 loop (0.76–27.7 MW)</td><td><strong>+2.25 °C</strong> safe lift (20.59 → 22.84 °C) · <strong>-41.29%</strong> loop cooling</td><td><span class="pill-pass">8,268/8,268 Pass</span> · 8.27 ms</td></tr>
-              <tr><td><strong>NREL / NLR ESIF (2024)</strong><br/><code>10.7799/3015212</code></td><td><strong>8,490 / 8,490 hrs</strong><br/>(-22.5 to +36.7 °C)</td><td>Full consecutive 2024 year (146–3,896 kW IT + Colorado weather)</td><td>Pod PUE <strong>1.0238</strong> (vs full-bldg 1.0850) · 10.8% ≥30 °C reuse</td><td><span class="pill-pass">8,490/8,490 Pass</span> · 8.61 ms</td></tr>
+              <tr><td><strong>Cineca Marconi100</strong><br/><code>10.5281/zenodo.7588815</code></td><td><strong>357 / 357</strong><br/>(36 nodes, 144 V100s)</td><td>GPU: <strong>2.30 °C MAE</strong> · 2.58 RMSE · 3.78 p95 · R² 0.944<br/>HBM2: <strong>1.33 °C MAE</strong> · 1.86 RMSE · R² 0.967 · 1st-Law 8.99e-16</td><td>Zero training, zero flow meter · T_sup 20.9–30.5 °C</td><td><span class="pill-pass">357/357 Pass</span> · 8.94 ms</td></tr>
+              <tr><td><strong>ORNL Exascale HPC (2023)</strong><br/><code>10.6084/m9.figshare.24391240</code></td><td><strong>8,268 / 8,268 hrs</strong><br/>(49,677 10-min rows)</td><td><strong>1.23%</strong> median PG35 First-Law closure across 49,677 real rows (0.76–27.7 MW)</td><td><strong>+2.25 °C</strong> lift · Hybrid-chiller replay: <strong>-44.6%</strong> net (Chiller -97.8% = +131.7%, Pump -23.6%, Fan -8.1%)*</td><td><span class="pill-pass">8,268/8,268 Pass</span> · 8.47 ms</td></tr>
+              <tr><td><strong>NREL / NLR ESIF (2024)</strong><br/><code>10.7799/3015212</code></td><td><strong>8,490 / 8,490 hrs</strong><br/>(-22.5 to +36.7 °C)</td><td>Standalone measured: <strong>2,668 kW</strong> IT, <strong>41.2 kW</strong> pump, <strong>1.84%</strong> liq. overhead, PUE <strong>1.085</strong> (1.036 win. / 1.093 sum.)</td><td>Pod PUE <strong>1.0212</strong> · 0 dew / 0 thermal violations across full Colorado year</td><td><span class="pill-pass">8,490/8,490 Pass</span> · 8.79 ms</td></tr>
+              <tr><td><strong>MIT Supercloud (100 ms AI)</strong><br/><code>dcc.mit.edu · AWS Open Data</code></td><td><strong>1,860 ODE steps</strong><br/>(399,373 100 ms rows)</td><td>V100 datasheet ODE (dt=0.1 s, 0 ML): <strong>R² 0.838</strong> · <strong>3.41 °C MAE</strong> · 1st-Law <strong>3.01e-12</strong></td><td>Solved 186 s burst (+159.3 W/s ramp) in <strong>11.02 ms</strong> (<strong>5.92 µs/step</strong>)</td><td><span class="pill-pass">62/62 Pass</span> · 8.71 ms</td></tr>
+              <tr><td><strong>RISE / ZutaCore Two-Phase Lab</strong><br/><code>10.5281/zenodo.23237930</code></td><td><strong>728 2-Phase + 1,308 Air</strong><br/>(18 CPUs · 25/35/45 °C)</td><td>Real lab CPU drop: <strong>-21.7 °C</strong> (25°), <strong>-17.6 °C</strong> (35°), <strong>-24.4 °C</strong> (45 °C inlet)</td><td>Domain 1 Kandlikar CHF <strong>209 W/cm²</strong> · min DNBR <strong>18.92</strong> · <strong>0/728</strong> Ledinegg</td><td><span class="pill-pass">728/728 Pass</span> · 27.5 µs</td></tr>
             </tbody>
           </table>
         </div>
 
         <div class="shot-grid" style="margin-top:20px">
-          <div class="shot-card" data-lightbox-src="assets/coolops-v2/real-hpc-v3/fig1_marconi100_direct_zeroshot_silicon.png?v=20261228r2" data-lightbox-title="Cineca Marconi100 (Bologna) — Direct Zero-Shot Physics vs. Real V100 Silicon" data-lightbox-cap="357 real 5-min timesteps across 36 active Bologna GPU nodes (144 NVIDIA V100 GPUs): 2.30 C GPU MAE and 1.33 C HBM2 MAE directly from Row 1 with zero training.">
-            <img src="assets/coolops-v2/real-hpc-v3/fig1_marconi100_direct_zeroshot_silicon.png?v=20261228r2" alt="Cineca Marconi100 Bologna real V100 GPU and HBM2 temperatures compared against CoolOps v3.0 direct zero-shot first-principles physics" loading="lazy"/>
+          <div class="shot-card" data-lightbox-src="assets/coolops-v2/real-hpc-v3/fig1_marconi100_direct_zeroshot_silicon.png?v=20261228r3" data-lightbox-title="Cineca Marconi100 (Bologna) — Direct Zero-Shot Physics vs. Real V100 Silicon" data-lightbox-cap="357 real 5-min timesteps across 36 active Bologna GPU nodes (144 NVIDIA V100 GPUs): 2.30 C GPU MAE (R2=0.944, p95=3.78 C) and 1.33 C HBM2 MAE (R2=0.967) directly from Row 1 with zero training.">
+            <img src="assets/coolops-v2/real-hpc-v3/fig1_marconi100_direct_zeroshot_silicon.png?v=20261228r3" alt="Cineca Marconi100 Bologna real V100 GPU and HBM2 temperatures compared against CoolOps v3.0 direct zero-shot first-principles physics" loading="lazy"/>
             <div class="shot-meta">
               <h3>1. Cineca Marconi100 — Zero-Shot Silicon Parity</h3>
-              <p>Tracks real Bologna V100 bursts (32 → 78 °C) from Row 1 with 2.30 °C GPU MAE and 1.33 °C HBM2 MAE — zero ML training and no flow meter. Click to enlarge.</p>
+              <p>Tracks real Bologna V100 bursts (32 → 78 °C) from Row 1: 2.30 °C GPU MAE (R²=0.944, p95=3.78 °C) and 1.33 °C HBM2 MAE (R²=0.967). Click to enlarge.</p>
             </div>
           </div>
-          <div class="shot-card" data-lightbox-src="assets/coolops-v2/real-hpc-v3/fig2_frontier_2023_full_year_replay.png?v=20261228r2" data-lightbox-title="ORNL Exascale HPC 2023 — 8,268 Active Hours &amp; 49,677-Row First-Law Proof" data-lightbox-cap="Full-year 2023 Oak Ridge exascale telemetry replay: +2.25 C safe warm-water lift, -41.29% modeled loop cooling, 0 dew-point violations, and 1.23% PG35 First-Law closure across 49,677 rows.">
-            <img src="assets/coolops-v2/real-hpc-v3/fig2_frontier_2023_full_year_replay.png?v=20261228r2" alt="Oak Ridge exascale 2023 full-year coolant supply temperature optimization and 49,677-row First-Law waste-heat conservation proof" loading="lazy"/>
+          <div class="shot-card" data-lightbox-src="assets/coolops-v2/real-hpc-v3/fig2_frontier_2023_full_year_replay.png?v=20261228r3" data-lightbox-title="ORNL Exascale HPC 2023 — 8,268 Active Hours &amp; Exact Pump-vs-Chiller Split" data-lightbox-cap="Full-year 2023 Oak Ridge exascale telemetry replay: +2.25 C safe warm-water lift, 1.23% PG35 First-Law closure across 49,677 rows, and exact 100% additive Pump-vs-Chiller-vs-Fan breakdown.">
+            <img src="assets/coolops-v2/real-hpc-v3/fig2_frontier_2023_full_year_replay.png?v=20261228r3" alt="Oak Ridge exascale 2023 full-year coolant supply temperature optimization and 49,677-row First-Law waste-heat conservation proof" loading="lazy"/>
             <div class="shot-meta">
-              <h3>2. ORNL Exascale 2023 — Full-Year &amp; First-Law</h3>
-              <p>All 8,268 active 2023 hours safe (8.27 ms/hr) with +2.25 °C warm-water lift and 1.23% PG35 First-Law agreement across 49,677 real 10-min rows.</p>
+              <h3>2. ORNL Exascale 2023 — Full-Year &amp; Pump/Chiller Split</h3>
+              <p>All 8,268 active hours safe (8.47 ms/hr), 1.23% PG35 First-Law closure on 49,677 rows, with exact 100% Chiller/Pump/Fan decomposition disclosed below.</p>
             </div>
           </div>
-          <div class="shot-card" data-lightbox-src="assets/coolops-v2/real-hpc-v3/fig3_nrel_esif_2024_climate_and_scorecard.png?v=20261228r2" data-lightbox-title="NREL / NLR ESIF Full 2024 Year &amp; 17,115-Step Unified Scorecard" data-lightbox-cap="Full 2024 NREL ESIF replay (-22.5 to +36.7 C Colorado climate) plus unified 17,115-step runtime and safety scorecard across all three public supercomputer archives.">
-            <img src="assets/coolops-v2/real-hpc-v3/fig3_nrel_esif_2024_climate_and_scorecard.png?v=20261228r2" alt="NREL ESIF full 2024 outdoor climate replay and unified 17,115-step CoolOps v3.0 latency and safety scorecard" loading="lazy"/>
+          <div class="shot-card" data-lightbox-src="assets/coolops-v2/real-hpc-v3/fig3_nrel_esif_2024_climate_and_scorecard.png?v=20261228r3" data-lightbox-title="NREL / NLR ESIF Full 2024 Year &amp; Standalone Facility Benchmark" data-lightbox-cap="Full 2024 NREL ESIF replay (-22.5 to +36.7 C Colorado climate): standalone measured PUE 1.085 (winter 1.036 vs summer 1.093), 1.84% liquid+pump overhead, 0/8,490 dew violations.">
+            <img src="assets/coolops-v2/real-hpc-v3/fig3_nrel_esif_2024_climate_and_scorecard.png?v=20261228r3" alt="NREL ESIF full 2024 outdoor climate replay and unified CoolOps v3.0 latency and safety scorecard" loading="lazy"/>
             <div class="shot-meta">
-              <h3>3. NREL ESIF 2024 &amp; 17,115-Step Unified Scorecard</h3>
-              <p>Zero condensation across 8,490 consecutive Colorado hours (-22.5 to +36.7 °C) and sub-9 ms real-time CBF solve latency across all three archives.</p>
+              <h3>3. NREL ESIF 2024 — Standalone Facility &amp; Climate</h3>
+              <p>Zero condensation across 8,490 consecutive Colorado hours (-22.5 to +36.7 °C); standalone measured liquid+pump overhead 1.84%, PUE 1.0850.</p>
+            </div>
+          </div>
+          <div class="shot-card" data-lightbox-src="assets/coolops-v2/real-hpc-v3/fig4_mit_supercloud_100ms_transient_ode.png?v=20261228r3" data-lightbox-title="MIT Supercloud 100 ms AI GPU Bursts — CoolOps Crank-Nicolson ODE" data-lightbox-cap="1,860 Crank-Nicolson ODE steps (dt=0.1 s) over a real +159.3 W/s AI training power burst solved in 11.02 ms (5.92 us/step), 3.01e-12 1st-Law error, R2=0.838 with zero ML fitting.">
+            <img src="assets/coolops-v2/real-hpc-v3/fig4_mit_supercloud_100ms_transient_ode.png?v=20261228r3" alt="MIT Supercloud 100 ms real AI GPU power burst compared against CoolOps v3.0 Crank-Nicolson transient ODE" loading="lazy"/>
+            <div class="shot-meta">
+              <h3>4. MIT Supercloud 100 ms — Fast Transient ODE</h3>
+              <p>Solves 1,860 100 ms steps across a +159.3 W/s real AI training burst in 11.02 ms (5.92 µs/step, 1st-Law 3.01e-12, R²=0.838, 0 ML).</p>
+            </div>
+          </div>
+          <div class="shot-card" data-lightbox-src="assets/coolops-v2/real-hpc-v3/fig5_rise_zutacore_twophase_lab.png?v=20261228r3" data-lightbox-title="RISE Sweden / ZutaCore HyperCool Two-Phase Lab — Domain 1 Boiling Gate" data-lightbox-cap="2,036 real laboratory rows (18 server CPUs at 25/35/45 C inlet): -24.4 C CPU drop at 45 C inlet, CoolOps Domain 1 Kandlikar CHF 209 W/cm2, min DNBR 18.92, 0/728 Ledinegg instabilities in 27.5 us/step.">
+            <img src="assets/coolops-v2/real-hpc-v3/fig5_rise_zutacore_twophase_lab.png?v=20261228r3" alt="RISE Sweden ZutaCore HyperCool two-phase direct-to-chip laboratory cooling drop and CoolOps Domain 1 Kandlikar DNBR verification" loading="lazy"/>
+            <div class="shot-meta">
+              <h3>5. RISE / ZutaCore Lab — Two-Phase Boiling Gate</h3>
+              <p>Verified across 2,036 real lab rows (-24.4 °C CPU drop at 45 °C inlet): Kandlikar CHF 209 W/cm², min DNBR 18.92, 0/728 Ledinegg instabilities (27.5 µs/step).</p>
             </div>
           </div>
         </div>
 
         <div class="why-proof-box" style="margin-top:18px">
-          <strong>Validation Scope &amp; Hardware Boundary:</strong> These are passive offline replays of public supercomputer archives (<code>writes_issued = 0</code>; <code>PHYSICAL_FACILITY_VALIDATED = False</code>). Full-building PUE (1.053 / 1.085) includes UPS and facility overhead beyond the liquid CDU loop (1.023 / 1.024). Live hardware sign-off remains gated on our Florence benchtop copper rig and Stage-3 14-day read-only CDU shadow pilots.
+          <strong>*Pump-vs-Chiller &amp; Hardware Boundary Disclosure:</strong> In the ORNL 2023 hybrid-chiller rack replay (19,382 → 10,739 kWh/rack-yr, -44.59% net), <strong>100%+ of net savings came from mechanical chiller trim elimination (-97.81%, +131.67% share)</strong> via +2.25 °C supply elevation, partially offset by higher pump flow (-23.55% share) and dry-cooler fan (-8.12% share). Real ORNL Exascale uses chiller-free cooling towers, so mechanical chiller savings apply strictly to chilled-water / hybrid-chiller AI plants. All five archives are passive offline replays (<code>writes_issued = 0</code>; <code>PHYSICAL_FACILITY_VALIDATED = False</code>); live hardware sign-off remains gated on physical benchtop testing and Stage-3 read-only CDU shadow pilots.
         </div>
 
         <div class="hero-cta-row">
-          <a class="btn btn-primary" href="assets/coolops-v2/real-hpc-v3/real_hpc_3dataset_validation_results.json" target="_blank" rel="noopener">Inspect SHA-256 Verified 3-Supercomputer JSON Results</a>
+          <a class="btn btn-primary" href="assets/coolops-v2/real-hpc-v3/real_hpc_5dataset_diligence_proof.json" target="_blank" rel="noopener">Inspect SHA-256 5-Dataset Diligence Proof JSON (d23b7585…)</a>
           <a class="btn btn-secondary" href="coolops/validation.html#real-hpc-proof">Open Full Validation Dossier</a>
         </div>
       </div>
@@ -333,14 +351,14 @@ def build_why_coolops() -> None:
     _suite_shell(
         "why-coolops.html",
         "Why Periastra CoolOps? — Peak-Week Water, 6-Scenario OT FAT & EED TCO",
-        "Why data-center operators and MEP engineers deploy Periastra CoolOps v3.0: live 24-hr heatwave water simulator, 6/6 Modbus/BACnet/Redfish HIL FAT proof, 17,115-step real supercomputer validation (Marconi100, ORNL Exascale, NREL), OpenFOAM v2406, and €378k-€544k/yr 4-stream value per 10 MW.",
+        "Why data-center operators and MEP engineers deploy Periastra CoolOps v3.0: live 24-hr heatwave water simulator, 6/6 Modbus/BACnet/Redfish HIL FAT proof, 5-archive real HPC and lab validation (Marconi100, ORNL Exascale, NREL ESIF, MIT Supercloud 100 ms, RISE ZutaCore Two-Phase), OpenFOAM v2406, and €378k-€544k/yr 4-stream value per 10 MW.",
         "Why CoolOps?",
         "115 / 115 Verified · 6 / 6 Live OT FAT",
         "why",
         "assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png",
         "logo-coolops.svg",
         body,
-        extra_scripts='  <script defer src="assets/periastra-suite/why-products-live.js?v=20261224r2"></script>\n  <script defer src="assets/coolops-v2/real-hpc-live.js?v=20261228r2"></script>',
+        extra_scripts='  <script defer src="assets/periastra-suite/why-products-live.js?v=20261224r2"></script>\n  <script defer src="assets/coolops-v2/real-hpc-live.js?v=20261228r3"></script>',
         why_href="why-coolops.html",
         why_label="Why CoolOps",
     )

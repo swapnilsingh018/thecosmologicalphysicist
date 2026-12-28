@@ -86,6 +86,24 @@
       setText(kpi3Val, frame.tsup_o.toFixed(1) + " °C (+" + (frame.tsup_o - frame.tsup_m).toFixed(1) + "°)");
       setText(kpi4Lbl, "Dew Floor / Modeled PUE");
       setText(kpi4Val, frame.tdew.toFixed(1) + " °C · " + frame.pue_o.toFixed(4));
+    } else if (activeKey === "mit_supercloud") {
+      setText(kpi1Lbl, "Measured V100 GPU Power");
+      setText(kpi1Val, frame.pwr.toFixed(1) + " W (" + frame.util.toFixed(0) + "% util)");
+      setText(kpi2Lbl, "Measured V100 Die Temp");
+      setText(kpi2Val, frame.meas.toFixed(1) + " °C");
+      setText(kpi3Lbl, "CoolOps ODE T_j (dt=0.1s)");
+      setText(kpi3Val, frame.pred.toFixed(1) + " °C (Δ " + Math.abs(frame.pred - frame.meas).toFixed(2) + "°)");
+      setText(kpi4Lbl, "ODE Speed / 1st-Law");
+      setText(kpi4Val, "5.92 µs/step · 3.01e-12");
+    } else if (activeKey === "rise_zutacore") {
+      setText(kpi1Lbl, "18-CPU Bench Power");
+      setText(kpi1Val, frame.pwr.toFixed(0) + " W (" + frame.flux.toFixed(1) + " W/cm²)");
+      setText(kpi2Lbl, "Two-Phase CPU / Vapor");
+      setText(kpi2Val, frame.cpu_c.toFixed(1) + " °C / " + frame.vap_c.toFixed(1) + " °C");
+      setText(kpi3Lbl, "Domain 1 Kandlikar DNBR");
+      setText(kpi3Val, frame.dnbr.toFixed(1) + "× CHF Margin");
+      setText(kpi4Lbl, "Ledinegg / Eval Time");
+      setText(kpi4Val, "0 Unstable · 27.5 µs");
     } else {
       setText(kpi1Lbl, "ESIF Facility IT Load");
       setText(kpi1Val, frame.mw.toFixed(2) + " MW");
@@ -130,6 +148,8 @@
     var yMin = 15, yMax = 90, yStep = 15, unit = "°C";
     if (activeKey === "frontier") { yMin = 4; yMax = 38; yStep = 6; }
     if (activeKey === "nrel") { yMin = -25; yMax = 40; yStep = 10; }
+    if (activeKey === "mit_supercloud") { yMin = 35; yMax = 88; yStep = 10; }
+    if (activeKey === "rise_zutacore") { yMin = 25; yMax = 75; yStep = 10; }
 
     function xPos(i) { return padL + (n <= 1 ? 0 : (i / (n - 1)) * plotW); }
     function yPos(v) { return padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH; }
@@ -150,8 +170,8 @@
     }
 
     // Background power-load bars along bottom 24% of plot
-    var pKey = activeKey === "marconi100" ? "pwr" : "mw";
-    var pMax = activeKey === "marconi100" ? 65 : (activeKey === "frontier" ? 30 : 4.2);
+    var pKey = (activeKey === "marconi100" || activeKey === "mit_supercloud" || activeKey === "rise_zutacore") ? "pwr" : "mw";
+    var pMax = activeKey === "marconi100" ? 65 : (activeKey === "mit_supercloud" ? 250 : (activeKey === "rise_zutacore" ? 2400 : (activeKey === "frontier" ? 30 : 4.2)));
     var barW = Math.max(1.5, plotW / n - 0.6);
     for (var b = 0; b <= cur; b++) {
       var bh = Math.max(2, (frames[b][pKey] / pMax) * (plotH * 0.24));
@@ -231,6 +251,25 @@
       plotSeries("tsup_m", "#22D3EE", 1.9, [], cur, false);
       plotSeries("tsup_o", "#FF8A3D", 2.4, [], cur, true);
       plotSeries("tdew", "#10B981", 1.6, [5, 3], cur, false);
+    } else if (activeKey === "mit_supercloud") {
+      var y83 = yPos(83);
+      ctx.save();
+      ctx.strokeStyle = "#FB7185";
+      ctx.lineWidth = 1.4;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath(); ctx.moveTo(padL, y83); ctx.lineTo(w - padR, y83); ctx.stroke();
+      ctx.fillStyle = "#FDA4AF"; ctx.textAlign = "right";
+      ctx.fillText("83 °C V100 Thermal Throttle Ceiling", w - padR - 4, y83 - 5);
+      ctx.restore();
+
+      plotSeries("meas", "rgba(34,211,238,0.18)", 1.3, [], n - 1, false);
+      plotSeries("meas", "#22D3EE", 2.3, [], cur, true);
+      plotSeries("pred", "#10B981", 2.3, [6, 3], cur, true);
+    } else if (activeKey === "rise_zutacore") {
+      fillBand("cpu_c", "vap_c", "rgba(34,211,238,0.22)", "rgba(34,211,238,0.04)", cur);
+      plotSeries("cpu_c", "rgba(34,211,238,0.18)", 1.3, [], n - 1, false);
+      plotSeries("cpu_c", "#22D3EE", 2.3, [], cur, true);
+      plotSeries("vap_c", "#FBBF24", 2.0, [5, 3], cur, false);
     } else {
       fillBand("tsup_o", "tdew", "rgba(16,185,129,0.20)", "rgba(16,185,129,0.03)", cur);
       plotSeries("tamb", "rgba(148,163,184,0.22)", 1.2, [], n - 1, false);
@@ -249,7 +288,9 @@
     ctx.lineWidth = 1.6;
     ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH); ctx.stroke();
 
-    var dotVal = activeKey === "marconi100" ? frames[cur].pred : frames[cur].tsup_o;
+    var dotVal = (activeKey === "marconi100" || activeKey === "mit_supercloud")
+      ? frames[cur].pred
+      : (activeKey === "rise_zutacore" ? frames[cur].cpu_c : frames[cur].tsup_o);
     var cy = yPos(dotVal);
     var haloR = 7 + 3 * Math.sin(pulsePhase);
     ctx.fillStyle = "rgba(255,138,61,0.28)";
@@ -267,6 +308,10 @@
       ? [["Measured V100 GPU", "#22D3EE"], ["CoolOps Zero-Shot T_j", "#FF8A3D"], ["Measured HBM2", "#A78BFA"], ["CoolOps Zero-Shot HBM2", "#10B981"]]
       : activeKey === "frontier"
       ? [["ORNL Measured T_sup", "#22D3EE"], ["CoolOps Advisory T_sup (+2.25 °C)", "#FF8A3D"], ["ASHRAE Dew Floor (0 Viol.)", "#10B981"]]
+      : activeKey === "mit_supercloud"
+      ? [["MIT 100 ms Measured V100", "#22D3EE"], ["CoolOps Crank-Nicolson ODE (dt=0.1s)", "#10B981"], ["83 °C V100 Limit", "#FB7185"]]
+      : activeKey === "rise_zutacore"
+      ? [["ZutaCore Two-Phase 18-CPU Mean", "#22D3EE"], ["Measured Vapor Temp (45 °C SP)", "#FBBF24"], ["Domain 1 DNBR ≥ 18.92 (0 Ledinegg)", "#10B981"]]
       : [["Golden, CO Outdoor Air", "#94A3B8"], ["CoolOps Advisory T_sup", "#FF8A3D"], ["ASHRAE Dew Floor (0 Viol.)", "#22D3EE"]];
 
     var lx = padL;

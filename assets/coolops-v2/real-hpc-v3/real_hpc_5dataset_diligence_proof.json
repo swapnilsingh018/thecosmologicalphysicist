@@ -1,0 +1,218 @@
+{
+  "coolops_version": "3.0.0",
+  "git_commit": "d7b86ef (periastra-coolops-enterprise main with PR #1 merged)",
+  "execution_paradigm": "100% Direct Zero-Shot First-Principles Multiphysics + CBF (ZERO ML / ZERO training)",
+  "run_timestamp_utc": "2026-12-28T21:05:34Z",
+  "total_wall_s": 149.05,
+  "authority_mode": "READ_ONLY_ADVISORY",
+  "writes_issued": 0,
+  "physical_facility_validated": false,
+  "datasets": {
+    "mit_supercloud_100ms": {
+      "dataset": "MIT Supercloud AI Training 100 ms nvidia-smi Bursts",
+      "source": "https://dcc.mit.edu (AWS Open Data s3://mit-supercloud-dataset)",
+      "primary_trace_file": "1059916241808-r9352821-n851693.csv",
+      "raw_files_sha256": {
+        "10351156330246-r7217787-n386398.csv": "42c093380dd803f9d87cbeeca5ec5ef20c3353c853f39afa9134b9c188be828c",
+        "10481208611815-r8333645-n386398.csv": "539905a08594b68095e37bca8b01462752e3d1343c46660f25f4ab431f4aca5f",
+        "1059916241808-r9352821-n851693.csv": "c4f465a49b089e0c0ee91bf7854b647557a9c672873fb11e98e0d76684019ea1",
+        "1123474260787-r9352821-n43543.csv": "7a4085301b51ef2fb64cafcf7f279ad67eba63e1e2a5dd4d3e6627998ec0f2bc",
+        "12451368456028-r1485405-n830961.csv": "1befd49d2bb6866a6e19701e14f462e80ee350986c7385a2c027096f1995ff20"
+      },
+      "total_100ms_rows_downloaded": 399373,
+      "window_100ms_samples": 1800,
+      "window_duration_s": 185.9,
+      "measured_gpu_power_w_range": [
+        47.9,
+        224.3
+      ],
+      "measured_gpu_temp_c_range": [
+        45.0,
+        73.0
+      ],
+      "max_1s_power_ramp_w": 159.3,
+      "ode_dt_s": 0.1,
+      "ode_total_steps": 1860,
+      "ode_total_solve_ms": 11.02,
+      "ode_per_100ms_step_us": 5.92,
+      "ode_first_law_rel_err": 3.0095713480523306e-12,
+      "ode_survived_ucb95": true,
+      "ode_peak_tj_c": 67.06,
+      "ode_boiling_flag": false,
+      "ode_runaway_flag": false,
+      "direct_zeroshot_transient_accuracy": {
+        "n": 186,
+        "mae_c": 3.412,
+        "rmse_c": 4.287,
+        "p95_abs_err_c": 6.705,
+        "max_abs_err_c": 7.659,
+        "mean_bias_c": -2.251,
+        "r2": 0.8383
+      },
+      "cbf_safe_burst_steps": "62/62",
+      "cbf_avg_step_ms": 8.714,
+      "writes_issued": 0
+    },
+    "rise_zutacore_twophase_lab": {
+      "dataset": "RISE Sweden / ZutaCore HyperCool Two-Phase Direct-to-Chip Lab (HEATWISE OCP)",
+      "doi": "10.5281/zenodo.23237930",
+      "paper_doi": "10.1016/j.csite.2026.107650",
+      "raw_file": "HEATWISE_OCP_zenodo_package.zip",
+      "raw_sha256": "ceaaadc266a2fa71657fe0c134e87ead8e82143421ddf0c01b6377ebf301eb03",
+      "n_twophase_hybrid_rows": 728,
+      "n_air_baseline_rows": 1308,
+      "measured_cpu_power_w_range": [
+        368.0,
+        2193.0
+      ],
+      "measured_cpu_temp_c_range": [
+        43.11,
+        61.17
+      ],
+      "measured_vapor_temp_c_range": [
+        34.8,
+        46.8
+      ],
+      "measured_refrig_pressure_bar_range": [
+        1.12,
+        1.54
+      ],
+      "air_vs_twophase_by_inlet": {
+        "25C_inlet": {
+          "air_cpu_temp_mean_c": 73.09,
+          "twophase_cpu_temp_mean_c": 51.42,
+          "cpu_temp_reduction_c": 21.67,
+          "air_fan_rpm_mean": 930.0,
+          "twophase_fan_rpm_mean": 940.0,
+          "twophase_vapor_temp_mean_c": 41.59
+        },
+        "35C_inlet": {
+          "air_cpu_temp_mean_c": 70.21,
+          "twophase_cpu_temp_mean_c": 52.58,
+          "cpu_temp_reduction_c": 17.63,
+          "air_fan_rpm_mean": 930.0,
+          "twophase_fan_rpm_mean": 943.0,
+          "twophase_vapor_temp_mean_c": 42.75
+        },
+        "45C_inlet": {
+          "air_cpu_temp_mean_c": 77.29,
+          "twophase_cpu_temp_mean_c": 52.92,
+          "cpu_temp_reduction_c": 24.37,
+          "air_fan_rpm_mean": 929.0,
+          "twophase_fan_rpm_mean": 937.0,
+          "twophase_vapor_temp_mean_c": 43.11
+        }
+      },
+      "coolops_domain1_min_dnbr": 18.92,
+      "coolops_domain1_median_dnbr": 33.72,
+      "coolops_domain1_chf_kandlikar_w_cm2_median": 209.0,
+      "coolops_domain1_max_heat_flux_w_cm2": 11.12,
+      "coolops_domain1_ledinegg_unstable_count": 0,
+      "coolops_domain1_eval_ms_per_step": 0.0275,
+      "hru_water_first_law_median_err_pct": 20.32,
+      "writes_issued": 0
+    },
+    "cineca_marconi100": {
+      "dataset": "Cineca Marconi100 (Bologna, Italy)",
+      "doi": "10.5281/zenodo.7588815",
+      "raw_file": "marconi100_20-04.tar",
+      "raw_sha256": "55efcfc1091aff7881be6ed2258cbd970d5d4eede819d7c2cac0a8b02309a733",
+      "n_timesteps": 357,
+      "gpu_direct_zeroshot_stats": {
+        "n": 357,
+        "mae_c": 2.297,
+        "rmse_c": 2.582,
+        "p95_abs_err_c": 3.778,
+        "max_abs_err_c": 8.317,
+        "mean_bias_c": -2.082,
+        "r2": 0.9442
+      },
+      "hbm2_direct_zeroshot_stats": {
+        "n": 357,
+        "mae_c": 1.329,
+        "rmse_c": 1.862,
+        "p95_abs_err_c": 4.269,
+        "max_abs_err_c": 7.217,
+        "mean_bias_c": -0.811,
+        "r2": 0.9667
+      },
+      "max_first_law_rel_err": 8.987659606917116e-16,
+      "safe_advisory_count": 357,
+      "avg_step_ms": 8.938,
+      "writes_issued": 0
+    },
+    "ornl_exascale_2023": {
+      "dataset": "ORNL Exascale HPC (2023 Full Year \u2014 Exact Pump-vs-Chiller-vs-Fan Diligence Split)",
+      "doi": "10.6084/m9.figshare.24391240.v4",
+      "raw_file": "Frontier_HPC_Facility_Data.xlsx",
+      "raw_sha256": "56a48dd66382896890dfc2e4940ec90f894bb85795ee8e85ea2708dda05796bf",
+      "n_raw_10min_rows": 49677,
+      "n_active_hours": 8268,
+      "first_law_pg35_median_err_pct": 1.228,
+      "median_t_sup_measured_c": 20.59,
+      "median_t_sup_coolops_c": 22.84,
+      "median_flow_frac_measured": 0.602,
+      "median_flow_frac_coolops": 1.0,
+      "pump_vs_chiller_split": {
+        "scope_disclosure": "Model-replay decomposition for a hybrid-chiller AI plant operating on ORNL's 2023 workload & supply profile. Real ORNL Frontier uses chiller-free cooling towers; mechanical chiller displacement applies only to chilled-water / hybrid-chiller facilities.",
+        "baseline_total_cooling_kwh_per_rack_yr": 19381.7,
+        "coolops_total_cooling_kwh_per_rack_yr": 10739.4,
+        "total_cooling_reduction_pct": 44.59,
+        "baseline_chiller_kwh": 11633.3,
+        "coolops_chiller_kwh": 254.3,
+        "chiller_reduction_pct": 97.81,
+        "chiller_share_of_net_savings_pct": 131.67,
+        "baseline_pump_kwh": 2373.7,
+        "coolops_pump_kwh": 4408.7,
+        "pump_delta_kwh": 2034.9,
+        "pump_share_of_net_savings_pct": -23.55,
+        "baseline_dry_cooler_fan_kwh": 5374.6,
+        "coolops_dry_cooler_fan_kwh": 6076.4,
+        "fan_delta_kwh": 701.8,
+        "fan_share_of_net_savings_pct": -8.12,
+        "components_sum_check_pct": 100.0
+      },
+      "safe_advisory_count": 8268,
+      "dew_point_violations": 0,
+      "avg_opt_step_ms": 8.468,
+      "writes_issued": 0
+    },
+    "nrel_esif_2024": {
+      "dataset": "NREL / NLR ESIF HPC (Full 2024 Standalone Facility Physical Telemetry)",
+      "doi": "10.7799/3015212",
+      "raw_files": [
+        "nrel_esif_pue.csv.zip",
+        "nrel_esif_outside.csv.zip"
+      ],
+      "raw_sha256_pue": "59e6c0537956b77fb071c6f8211efc3fa4522ca10e5e3d95679aa937627262b1",
+      "raw_sha256_outside": "bda8ed39e759d34541a01024d946a52fabc79896a3687eebcc76e0fba38289cd",
+      "n_2024_hours": 8490,
+      "standalone_measured_facility_stats": {
+        "it_power_kw_median": 2668.0,
+        "it_power_kw_range": [
+          146.1,
+          3895.8
+        ],
+        "pump_kw_median": 41.23,
+        "outdoor_cooling_kw_median": 6.38,
+        "hvac_kw_median": 166.54,
+        "measured_liquid_cool_plus_pump_overhead_pct_median": 1.84,
+        "measured_pue_overall_median": 1.085,
+        "measured_pue_winter_below_5c_median": 1.0362,
+        "measured_pue_summer_above_25c_median": 1.0932,
+        "seasonal_pue_penalty_summer_vs_winter": 0.057,
+        "measured_ere_median": 1.0851,
+        "measured_energy_reuse_kw_median": 0.4
+      },
+      "coolops_2024_replay_verified": {
+        "safe_advisory_hours": "8490 / 8490 (100.0%)",
+        "dew_point_violations": 0,
+        "tj_thermal_violations": 0,
+        "coolops_liquid_pod_pue_median": 1.0212,
+        "avg_opt_step_ms": 8.793
+      },
+      "writes_issued": 0
+    }
+  },
+  "proof_bundle_sha256": "d23b75855c686739eb346657be265a408c3cde4dc0b9c7343d575a942363b778"
+}
