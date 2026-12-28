@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-27T06:19:51Z",
+  "updated_utc": "2026-12-28T06:21:49Z",
   "covered_arxiv_ids": [
     "2611.08491",
     "2612.21690",
@@ -10,6 +10,7 @@
     "2612.27141",
     "2612.28864",
     "2612.29096",
+    "2612.30621",
     "2612.30839",
     "2612.31861",
     "2612.33735",
@@ -30,9 +31,17 @@
     "2026-12-22-physics-informed-neural-operator-for-3",
     "2026-12-24-numerical-discretization-effects-on",
     "2026-12-26-group-advantage-invariance-policy",
-    "2026-12-27-lagrangian-phase-change-and-conjugate"
+    "2026-12-27-lagrangian-phase-change-and-conjugate",
+    "2026-12-28-analytic-3d-toroidal-mhd-equilibria-with"
   ],
   "runs": [
+    {
+      "date": "2026-12-28",
+      "track": "fusion_cryo_guard",
+      "arxiv_id": "2612.30621",
+      "slug": "2026-12-28-analytic-3d-toroidal-mhd-equilibria-with",
+      "receipt_sha256": "1b4aa5fdd1e9c68a"
+    },
     {
       "date": "2026-12-27",
       "track": "cooling_cht",

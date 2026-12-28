@@ -1,6 +1,30 @@
 {
-  "updated_utc": "2026-12-27T06:19:51Z",
+  "updated_utc": "2026-12-28T06:21:49Z",
   "dispatches": [
+    {
+      "slug": "2026-12-28-analytic-3d-toroidal-mhd-equilibria-with",
+      "date": "2026-12-28",
+      "track_id": "fusion_cryo_guard",
+      "track_label": "Fusion MHD and Conservation Surrogates",
+      "title": "Analytic 3D toroidal MHD equilibria with non-parallel flow",
+      "dek": "We construct exact three-dimensional magnetohydrodynamic equilibria with isotropic pressure, nested toroidal magnetic surfaces, and incompressible flows non-parallel to the magnetic field.",
+      "arxiv_id": "2612.30621",
+      "arxiv_url": "https://arxiv.org/abs/2612.30621",
+      "paper_title": "Analytic three-dimensional toroidal MHD equilibria with non-parallel flow",
+      "paper_authors": "D. A. Kaltsas, A. Evangelias, A. Kuiroukidis et al.",
+      "paper_published": "2026-12-18",
+      "problem": "Numerical models of toroidal plasmas struggle to resolve steady states when flows are non-parallel to the magnetic field in three dimensions. Kaltsas et al. derive analytic 3D equilibria that extend recent families by Landreman and Issan. These solutions provide exact benchmarks for ideal magnetohydrodynamic codes.",
+      "analysis": "The authors construct exact three-dimensional magnetohydrodynamic equilibria featuring isotropic pressure and nested toroidal magnetic surfaces. Magnetic and velocity fields share a first integral whose level sets define common invariant surfaces. Resonance conditions reveal nonuniqueness in invariant surface families while pressure isosurfaces generally decouple from magnetic and stream surfaces.",
+      "verification_engine": "periastra-guard",
+      "verification_metric": "First-Law residual 0.00e+00; 12x12 MAC max divergence 5.55e-17",
+      "verification_summary": "Executed local engine periastra-guard on 2026-12-28: First-Law residual 0.00e+00; 12x12 MAC max divergence 5.55e-17. Verification digest SHA-256 prefix: 1b4aa5fdd1e9c68a.",
+      "receipt_sha256": "1b4aa5fdd1e9c68a",
+      "assumptions_and_limits": "The formulation assumes isotropic scalar pressure and steady-state incompressible flows. The analysis is restricted to idealized analytic toroidal geometries without direct inclusion of kinetic transport losses.",
+      "product_href": "lawbench.html",
+      "product_label": "Periastra Guard and LawBench",
+      "workbench_href": "workbench/hts-quench.html",
+      "workbench_label": "HTS quench propagation solver"
+    },
     {
       "slug": "2026-12-27-lagrangian-phase-change-and-conjugate",
       "date": "2026-12-27",
