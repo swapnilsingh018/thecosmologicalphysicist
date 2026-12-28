@@ -140,7 +140,7 @@
       k3L.textContent = "Hottest-Week Water Cut"; k3V.textContent = "-" + Math.round(d.wkSavedKl * s).toLocaleString("en-US") + "k L (" + d.wkPct + "%)";
       k4L.textContent = "Return Lift / HP COP Gain"; k4V.textContent = "+" + d.retLift.toFixed(1) + " °C (+" + d.copGain.toFixed(1) + "% COP)";
       if (cta) { cta.href = routePath("coolops/deployment.html#pilot-request"); cta.textContent = "Scope 14-Day Read-Only Shadow Pilot ->"; }
-      if (note) note.textContent = hub.name + " (2025 ERA5, peak " + hub.peakC + " °C): peak-hour evap ceiling " + (d.peakHr * s).toFixed(1) + " m3/hr. Verified 113/113 tests + 6/6 live Modbus/BACnet/Redfish FAT.";
+      if (note) note.textContent = hub.name + " (2025 ERA5, peak " + hub.peakC + " °C): peak-hour evap ceiling " + (d.peakHr * s).toFixed(1) + " m3/hr. Verified 115/115 tests + 6/6 live Modbus/BACnet/Redfish FAT.";
       drawChart([
         { label: "Electricity", val: elec, col: "#ff7a45" },
         { label: "Water/Sewer", val: water, col: "#38bdf8" },

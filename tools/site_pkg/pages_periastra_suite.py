@@ -937,7 +937,7 @@ def build_why_periastra() -> None:
     body = """
     <section class="hero-section">
       <div class="container">
-        <span class="badge-pill">Commercial Decision Workbench · 219 / 219 Automated Verification Gates Passed</span>
+        <span class="badge-pill">Commercial Decision Workbench · 223 / 223 Automated Verification Gates Passed</span>
         <h1>Why engineering teams choose Periastra over legacy solvers.</h1>
         <p class="hero-subtitle">Legacy FEM and CFD suites cost €40k–€90k per seat and take hours per run. Black-box neural surrogates run fast but fail silently out of distribution. Periastra delivers sub-second native C++20 and GPU multiphysics with constant-free (C = 1.000) conservation proofs, zero cloud IP egress, and verifiable commissioning certificates.</p>
         <div class="hero-cta-row">
@@ -1132,7 +1132,7 @@ def build_why_periastra() -> None:
     <section class="section section-divider" id="proof-ledger">
       <div class="container">
         <span class="eyebrow">Cryptographically Signed Verification Ledger</span>
-        <h2>219 / 219 automated verification gates verified live.</h2>
+        <h2>223 / 223 automated verification gates verified live.</h2>
         <p>Every platform ships with deterministic regression suites, concurrent real-time deployment stress tests, SHA-256 signed verification manifests, and printable HTML/PDF engineering sign-off reports. Simulation and hardware-in-the-loop (HIL) validation is complete; physical facility pilots are next.</p>
         <div style="overflow-x:auto;margin-top:16px">
           <table class="data-tbl">
@@ -1218,9 +1218,9 @@ def build_why_periastra() -> None:
     _suite_shell(
         "why-periastra.html",
         "Why Periastra? — Certified Multi-Physics ROI, Live Proof & Comparison | Periastra Labs",
-        "Interactive ROI calculator, legacy vs. Gen-3 comparison matrix, and 219/219 verified commissioning proof ledger across CoolOps v3.0, TraceProof v3.0, PhyX-Verifier v3.0, and GridProof.",
+        "Interactive ROI calculator, legacy vs. Gen-3 comparison matrix, and 223/223 verified commissioning proof ledger across CoolOps v3.0, TraceProof v3.0, PhyX-Verifier v3.0, and GridProof.",
         "Why Periastra?",
-        "219 / 219 Verified Commissioning Proof",
+        "223 / 223 Verified Commissioning Proof",
         "why",
         "assets/periastra-suite/periastra-emblem-3d.jpg",
         "periastra-logo.svg",

@@ -53,7 +53,7 @@ def _jsonld_script(page_url: str, page_title: str, page_desc: str) -> str:
                 "url": page_url,
                 "applicationCategory": "ScientificApplication",
                 "operatingSystem": "Linux, macOS",
-                "softwareVersion": f"3.0.0 (public reference {COOLOPS_VERSION})",
+                "softwareVersion": f"3.0.0 (public reference v{COOLOPS_VERSION.lstrip('v')})",
                 "programmingLanguage": ["Python", "JavaScript"],
                 "author": {"@id": f"{SITE}#person"},
                 "publisher": {"@id": f"{SITE}lab.html#org"},
@@ -1607,15 +1607,15 @@ def _build_validation() -> None:
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;">
             <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              <button type="button" class="btn btn-secondary active" data-hpc-tab="marconi100" style="padding:6px 11px;font-size:0.78rem;">1. Cineca Marconi100</button>
-              <button type="button" class="btn btn-secondary" data-hpc-tab="ornl_exascale" style="padding:6px 11px;font-size:0.78rem;">2. ORNL Exascale (2023)</button>
-              <button type="button" class="btn btn-secondary" data-hpc-tab="nrel_esif" style="padding:6px 11px;font-size:0.78rem;">3. NREL ESIF (2024)</button>
-              <button type="button" class="btn btn-secondary" data-hpc-tab="rise_zutacore" style="padding:6px 11px;font-size:0.78rem;">4. RISE Two-Phase Lab</button>
+              <button type="button" class="btn btn-outline active" data-hpc-tab="marconi100" style="padding:6px 11px;font-size:0.78rem;">1. Cineca Marconi100</button>
+              <button type="button" class="btn btn-outline" data-hpc-tab="ornl_exascale" style="padding:6px 11px;font-size:0.78rem;">2. ORNL Exascale (2023)</button>
+              <button type="button" class="btn btn-outline" data-hpc-tab="nrel_esif" style="padding:6px 11px;font-size:0.78rem;">3. NREL ESIF (2024)</button>
+              <button type="button" class="btn btn-outline" data-hpc-tab="rise_zutacore" style="padding:6px 11px;font-size:0.78rem;">4. RISE Two-Phase Lab</button>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;">
               <button type="button" id="realHpcPlantBtn" class="btn btn-outline" style="padding:6px 11px;font-size:0.78rem;max-width:100%;">Mode: Hybrid-Chiller ⇄ Chiller-Free</button>
               <button type="button" id="realHpcPlayBtn" class="btn btn-primary" style="padding:6px 12px;font-size:0.78rem;">Pause Live Replay</button>
-              <button type="button" id="realHpcSpeedBtn" class="btn btn-secondary" style="padding:6px 11px;font-size:0.78rem;">1× Speed</button>
+              <button type="button" id="realHpcSpeedBtn" class="btn btn-outline" style="padding:6px 11px;font-size:0.78rem;">1× Speed</button>
             </div>
           </div>
           <div id="rhPlantModeNote" class="mono" style="font-size:0.74rem;padding:8px 12px;border-radius:6px;background:var(--bg-inset);border:1px solid var(--border-subtle);color:var(--text-secondary);margin-bottom:10px;">Active Mode: Commercial Hybrid-Chiller Liquid AI Plant (plant_has_chiller=True) — CoolOps floats coolant warm to eliminate mechanical chiller trimming (-50% to -70% cooling, -3.6% to -10.2% net wall-plug).</div>
@@ -1689,7 +1689,7 @@ def _build_validation() -> None:
         </div>
 
         <p style="margin-top:16px;">
-          <a href="../assets/coolops-v2/real-hpc-v3/real_liquid_4archive_consistent_proof.json" target="_blank" rel="noopener" class="btn btn-secondary">Inspect Verified 4-Archive Pure Liquid Proof JSON (SHA-256: 560a1859…)</a>
+          <a href="../assets/coolops-v2/real-hpc-v3/real_liquid_4archive_consistent_proof.json" target="_blank" rel="noopener" class="btn btn-outline">Inspect Verified 4-Archive Pure Liquid Proof JSON (SHA-256: 560a1859…)</a>
         </p>
       </div>
     </section>
