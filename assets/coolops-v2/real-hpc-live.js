@@ -267,7 +267,7 @@
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
-    var padL = 54, padR = 22, padT = 36, padB = 36;
+    var padL = 54, padR = 34, padT = 36, padB = 36;
     var plotW = w - padL - padR;
     var plotH = h - padT - padB;
 
@@ -429,13 +429,13 @@
       lx += itemW;
     }
 
-    // X-axis ticks
+    // X-axis ticks (keep first and last labels strictly inside canvas bounds)
     ctx.fillStyle = p.axisText;
     ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
-    ctx.textAlign = "center";
     var ticks = 6;
     for (var t = 0; t <= ticks; t++) {
       var ti = Math.round((t / ticks) * (n - 1));
+      ctx.textAlign = t === 0 ? "left" : (t === ticks ? "right" : "center");
       ctx.fillText(frames[ti].lbl, xPos(ti), h - 11);
     }
 
