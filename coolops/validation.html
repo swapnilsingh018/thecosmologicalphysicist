@@ -368,90 +368,87 @@
     <section class="section section-divider" id="real-hpc-proof">
       <div class="container">
         <div class="section-header">
-          <div class="eyebrow">Pillar 04B · Real Public HPC &amp; Lab Telemetry Replay (5 Archives · Zero ML)</div>
-          <h2>Direct Zero-Shot Runs on Five Real Archives.</h2>
-          <p>CoolOps v3.0.0 (<code>d7b86ef</code>) ran directly from Row 1 with zero training across five SHA-256 verified public datasets: <strong>Cineca Marconi100</strong> (<code>2.30 °C</code> GPU MAE, R² <code>0.944</code>, <code>1.33 °C</code> HBM2 MAE), <strong>ORNL Exascale HPC</strong> (<code>8,268</code> active 2023 hrs, <code>1.23%</code> PG35 1st-Law, exact Pump/Chiller/Fan split), <strong>NREL / NLR ESIF</strong> (<code>8,490</code> 2024 hrs, standalone PUE <code>1.0850</code>, <code>1.84%</code> liquid overhead), <strong>MIT Supercloud</strong> (<code>1,860</code> 100 ms ODE steps in <code>11.02 ms</code>, <code>5.92 µs/step</code>, R² <code>0.838</code>), and <strong>RISE / ZutaCore Two-Phase Lab</strong> (<code>2,036</code> bench rows, <code>-24.4 °C</code> at 45 °C inlet, min DNBR <code>18.92</code>, <code>0/728</code> Ledinegg instabilities). All runs stayed locked in <code>READ_ONLY_ADVISORY</code> (<code>writes_issued = 0</code>).</p>
+          <div class="eyebrow">Pillar 04B · Pure Liquid-Cooled Facility Proof (4 Archives · 17,843 Real Steps · Zero ML)</div>
+          <h2>Consistent Proof on Four Liquid-Cooled Facilities.</h2>
+          <p>Executed on <code>periastra-coolops-enterprise</code> <code>v3.0.0</code> (<code>e08635e</code>) exclusively across <strong>4 pure liquid-cooled public archives</strong> (air-cooled traces excluded). Comparing a static liquid BMS (<code>20.0 °C</code>, <code>100%</code> flow) against CoolOps on the exact same rack, workload, and outdoor weather delivers strictly positive <strong>net wall-plug savings (<code>IT + Cooling</code>)</strong> in all <strong>8/8 cases</strong> (both Hybrid-Chiller and Chiller-Free modes) while preventing <strong>571 BMS dew-point &amp; N+1 failures</strong> (<code>writes_issued = 0</code>; <code>1.2–1.8 ms/step</code>).</p>
         </div>
 
-        <div class="card" id="realHpcLivePlayer" data-stream-url="../assets/coolops-v2/real-hpc-v3/real_hpc_replay_stream.json?v=20261228r3" style="margin-bottom:22px;">
+        <div class="card" id="realHpcLivePlayer" data-stream-url="../assets/coolops-v2/real-hpc-v3/real_hpc_replay_stream.json?v=20261228r4" style="margin-bottom:22px;">
           <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px;">
-            <span class="card-tag jade">Live Real-Time Telemetry Replay · Direct Zero-Shot Physics (5 Archives)</span>
+            <span class="card-tag jade">Live Theme-Matched Liquid Telemetry Replay · 4 Pure Liquid Archives</span>
             <span id="rhStatusPill" class="badge-pass">Safe Advisory · writes=0</span>
           </div>
           <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;margin-bottom:10px;">
             <div style="display:flex;flex-wrap:wrap;gap:6px;">
               <button type="button" class="btn btn-secondary active" data-hpc-tab="marconi100" style="padding:6px 11px;font-size:0.78rem;">1. Cineca Marconi100</button>
-              <button type="button" class="btn btn-secondary" data-hpc-tab="frontier" style="padding:6px 11px;font-size:0.78rem;">2. ORNL Exascale (2023)</button>
-              <button type="button" class="btn btn-secondary" data-hpc-tab="nrel" style="padding:6px 11px;font-size:0.78rem;">3. NREL ESIF (2024)</button>
-              <button type="button" class="btn btn-secondary" data-hpc-tab="mit_supercloud" style="padding:6px 11px;font-size:0.78rem;">4. MIT Supercloud 100 ms</button>
-              <button type="button" class="btn btn-secondary" data-hpc-tab="rise_zutacore" style="padding:6px 11px;font-size:0.78rem;">5. RISE Two-Phase Lab</button>
+              <button type="button" class="btn btn-secondary" data-hpc-tab="ornl_exascale" style="padding:6px 11px;font-size:0.78rem;">2. ORNL Exascale (2023)</button>
+              <button type="button" class="btn btn-secondary" data-hpc-tab="nrel_esif" style="padding:6px 11px;font-size:0.78rem;">3. NREL ESIF (2024)</button>
+              <button type="button" class="btn btn-secondary" data-hpc-tab="rise_zutacore" style="padding:6px 11px;font-size:0.78rem;">4. RISE Two-Phase Lab</button>
             </div>
             <div style="display:flex;flex-wrap:wrap;gap:6px;">
-              <button type="button" id="realHpcPlayBtn" class="btn btn-primary" style="padding:6px 12px;font-size:0.8rem;">Pause Live Replay</button>
-              <button type="button" id="realHpcSpeedBtn" class="btn btn-secondary" style="padding:6px 12px;font-size:0.8rem;">1× Speed</button>
+              <button type="button" id="realHpcPlantBtn" class="btn btn-outline" style="padding:6px 11px;font-size:0.78rem;">Plant: Hybrid-Chiller AI Colo (Switch -> Chiller-Free)</button>
+              <button type="button" id="realHpcPlayBtn" class="btn btn-primary" style="padding:6px 12px;font-size:0.78rem;">Pause Live Replay</button>
+              <button type="button" id="realHpcSpeedBtn" class="btn btn-secondary" style="padding:6px 11px;font-size:0.78rem;">1× Speed</button>
             </div>
           </div>
-          <div id="rhHeadline" class="mono" style="font-size:0.75rem;color:var(--text-secondary);margin-bottom:8px;">Loading real supercomputer telemetry stream…</div>
-          <div style="width:100%;border-radius:10px;overflow:hidden;border:1px solid rgba(255,138,61,0.38);background:#070B14;box-shadow:0 12px 32px rgba(0,0,0,0.45),0 0 24px rgba(34,211,238,0.08);">
-            <canvas id="realHpcCanvas" aria-label="Real-time direct zero-shot CoolOps physics telemetry replay across Cineca Marconi100, ORNL Exascale HPC, NREL ESIF, MIT Supercloud 100 ms, and RISE ZutaCore Two-Phase Lab" style="width:100%;height:340px;display:block;"></canvas>
+          <div id="rhPlantModeNote" class="mono" style="font-size:0.74rem;padding:8px 12px;border-radius:6px;background:var(--bg-inset);border:1px solid var(--border-subtle);color:var(--text-secondary);margin-bottom:10px;">Active Mode: Commercial Hybrid-Chiller Liquid AI Plant (plant_has_chiller=True) — CoolOps floats coolant warm to eliminate mechanical chiller trimming (-50% to -70% cooling, -3.6% to -10.2% net wall-plug).</div>
+          <div id="rhHeadline" class="mono" style="font-size:0.75rem;color:var(--text-secondary);margin-bottom:8px;">Loading real liquid-cooling telemetry stream…</div>
+          <div style="width:100%;border-radius:10px;overflow:hidden;border:1px solid var(--border-subtle);background:var(--bg-inset);">
+            <canvas id="realHpcCanvas" aria-label="Theme-matched real-time direct zero-shot CoolOps liquid-cooling replay across Cineca Marconi100, ORNL Exascale HPC, NREL ESIF, and RISE ZutaCore Two-Phase Lab" style="width:100%;height:340px;display:block;"></canvas>
           </div>
           <div style="display:flex;align-items:center;gap:12px;margin-top:10px;">
-            <input type="range" id="realHpcScrub" min="0" max="179" value="0" aria-label="Scrub real supercomputer timeline" style="flex:1;accent-color:#FF8A3D;"/>
+            <input type="range" id="realHpcScrub" min="0" max="179" value="0" aria-label="Scrub real liquid-cooled supercomputer timeline" style="flex:1;accent-color:var(--copper);"/>
             <span id="rhTimeLbl" class="mono" style="font-size:0.74rem;color:var(--text-muted);white-space:nowrap;">Frame 1/180</span>
           </div>
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin-top:12px;">
-            <div style="padding:11px 13px;border-radius:8px;border:1px solid rgba(34,211,238,0.28);background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(7,11,20,0.95));">
-              <div id="rhKpi1Lbl" class="mono" style="font-size:0.72rem;color:#94A3B8;">Measured Rack Load</div>
-              <div id="rhKpi1Val" style="font-size:1.12rem;font-weight:700;color:#22D3EE;margin-top:3px;">—</div>
+            <div style="padding:11px 13px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-inset);">
+              <div id="rhKpi1Lbl" class="mono" style="font-size:0.72rem;color:var(--text-muted);">Measured Rack IT Load</div>
+              <div id="rhKpi1Val" style="font-size:1.1rem;font-weight:700;color:var(--copper);margin-top:3px;">—</div>
             </div>
-            <div style="padding:11px 13px;border-radius:8px;border:1px solid rgba(167,139,250,0.28);background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(7,11,20,0.95));">
-              <div id="rhKpi2Lbl" class="mono" style="font-size:0.72rem;color:#94A3B8;">Measured Silicon / Water</div>
-              <div id="rhKpi2Val" style="font-size:1.12rem;font-weight:700;color:#F8FAFC;margin-top:3px;">—</div>
+            <div style="padding:11px 13px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-inset);">
+              <div id="rhKpi2Lbl" class="mono" style="font-size:0.72rem;color:var(--text-muted);">Measured Silicon / Water</div>
+              <div id="rhKpi2Val" style="font-size:1.1rem;font-weight:700;color:var(--text-primary);margin-top:3px;">—</div>
             </div>
-            <div style="padding:11px 13px;border-radius:8px;border:1px solid rgba(255,138,61,0.35);background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(7,11,20,0.95));">
-              <div id="rhKpi3Lbl" class="mono" style="font-size:0.72rem;color:#94A3B8;">CoolOps Direct Physics</div>
-              <div id="rhKpi3Val" style="font-size:1.12rem;font-weight:700;color:#FF8A3D;margin-top:3px;">—</div>
+            <div style="padding:11px 13px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-inset);">
+              <div id="rhKpi3Lbl" class="mono" style="font-size:0.72rem;color:var(--text-muted);">CoolOps Direct Physics</div>
+              <div id="rhKpi3Val" style="font-size:1.1rem;font-weight:700;color:var(--jade);margin-top:3px;">—</div>
             </div>
-            <div style="padding:11px 13px;border-radius:8px;border:1px solid rgba(16,185,129,0.32);background:linear-gradient(145deg,rgba(15,23,42,0.92),rgba(7,11,20,0.95));">
-              <div id="rhKpi4Lbl" class="mono" style="font-size:0.72rem;color:#94A3B8;">Advisory / Pod PUE</div>
-              <div id="rhKpi4Val" style="font-size:1.12rem;font-weight:700;color:#10B981;margin-top:3px;">—</div>
+            <div style="padding:11px 13px;border-radius:8px;border:1px solid var(--border-subtle);background:var(--bg-inset);">
+              <div id="rhKpi4Lbl" class="mono" style="font-size:0.72rem;color:var(--text-muted);">Live Wall-Plug Saved</div>
+              <div id="rhKpi4Val" style="font-size:1.1rem;font-weight:700;color:var(--jade);margin-top:3px;">—</div>
             </div>
           </div>
         </div>
 
-        <div class="grid-3" style="gap:16px;">
+        <div class="card" style="padding:14px;margin-bottom:16px;">
+          <img src="../assets/coolops-v2/real-hpc-v3/fig0_4archive_consistent_bms_vs_coolops.png?v=20261228r4" alt="Consistent 4-archive pure liquid-cooling comparison between Static BMS and CoolOps v3.0 across hybrid-chiller and chiller-free modes" loading="lazy" style="width:100%;border-radius:8px;cursor:pointer;" data-lightbox-src="../assets/coolops-v2/real-hpc-v3/fig0_4archive_consistent_bms_vs_coolops.png?v=20261228r4" data-lightbox-title="Consistent 4-Archive Pure Liquid-Cooling Proof" data-lightbox-cap="8/8 strictly positive net wall-plug savings (Hybrid-Chiller and Chiller-Free) and 571 BMS safety failures eliminated."/>
+        </div>
+
+        <div class="grid-2" style="gap:16px;">
           <div class="card" style="padding:12px;">
-            <img src="../assets/coolops-v2/real-hpc-v3/fig1_marconi100_direct_zeroshot_silicon.png?v=20261228r3" alt="Cineca Marconi100 direct zero-shot V100 silicon validation" loading="lazy" style="width:100%;border-radius:6px;cursor:pointer;" data-lightbox-src="../assets/coolops-v2/real-hpc-v3/fig1_marconi100_direct_zeroshot_silicon.png?v=20261228r3" data-lightbox-title="Cineca Marconi100 — Direct Zero-Shot Silicon Parity" data-lightbox-cap="2.30 C GPU MAE (R2=0.944, p95=3.78 C) and 1.33 C HBM2 MAE (R2=0.967) across 357 real Bologna 5-min timesteps with zero training."/>
+            <img src="../assets/coolops-v2/real-hpc-v3/fig1_marconi100_direct_zeroshot_silicon.png?v=20261228r4" alt="Cineca Marconi100 direct zero-shot V100 liquid silicon validation" loading="lazy" style="width:100%;border-radius:6px;cursor:pointer;" data-lightbox-src="../assets/coolops-v2/real-hpc-v3/fig1_marconi100_direct_zeroshot_silicon.png?v=20261228r4" data-lightbox-title="1. Cineca Marconi100 — Direct Zero-Shot Liquid Silicon Parity" data-lightbox-cap="2.30 C GPU MAE (R2=0.944) and 1.33 C HBM2 MAE (R2=0.967) across 357 Bologna steps; -4.33% hybrid / -1.04% chiller-free net wall-plug savings."/>
             <h3 style="font-size:0.95rem;margin:10px 0 4px;">1. Cineca Marconi100 (Bologna)</h3>
-            <p style="font-size:0.82rem;color:var(--text-secondary);margin:0;"><strong>2.30 °C</strong> GPU MAE (R² 0.944, p95 3.78 °C) · <strong>1.33 °C</strong> HBM2 MAE (R² 0.967) · 8.99e-16 1st-Law.</p>
+            <p style="font-size:0.82rem;color:var(--text-secondary);margin:0;"><strong>2.30 °C</strong> GPU MAE · <strong>1.33 °C</strong> HBM2 MAE · Net wall-plug <strong>-4.33%</strong> hybrid / <strong>-1.04%</strong> chiller-free.</p>
           </div>
           <div class="card" style="padding:12px;">
-            <img src="../assets/coolops-v2/real-hpc-v3/fig2_frontier_2023_full_year_replay.png?v=20261228r3" alt="Oak Ridge exascale 2023 full-year replay and First-Law conservation" loading="lazy" style="width:100%;border-radius:6px;cursor:pointer;" data-lightbox-src="../assets/coolops-v2/real-hpc-v3/fig2_frontier_2023_full_year_replay.png?v=20261228r3" data-lightbox-title="ORNL Exascale HPC 2023 — 8,268 Active Hours &amp; Pump/Chiller Split" data-lightbox-cap="8,268/8,268 Safe Advisory (+2.25 C lift), 1.23% PG35 First-Law closure on 49,677 rows, and exact Chiller/Pump/Fan split (hybrid-chiller replay scope disclosed)."/>
+            <img src="../assets/coolops-v2/real-hpc-v3/fig2_frontier_2023_full_year_replay.png?v=20261228r4" alt="Oak Ridge exascale 2023 full-year liquid replay and PG35 First-Law conservation" loading="lazy" style="width:100%;border-radius:6px;cursor:pointer;" data-lightbox-src="../assets/coolops-v2/real-hpc-v3/fig2_frontier_2023_full_year_replay.png?v=20261228r4" data-lightbox-title="2. ORNL Exascale HPC (2023) — 8,268 Active Hours &amp; 97 Failures Prevented" data-lightbox-cap="1.23% PG35 First-Law closure on 49,677 rows; prevents 84 dew &amp; 13 N+1 failures; -3.55% hybrid / -1.08% chiller-free net wall-plug savings."/>
             <h3 style="font-size:0.95rem;margin:10px 0 4px;">2. ORNL Exascale HPC (2023)</h3>
-            <p style="font-size:0.82rem;color:var(--text-secondary);margin:0;"><strong>8,268</strong> hrs safe (8.47 ms/hr) · 1.23% PG35 1st-Law · exact Chiller/Pump/Fan split (hybrid-chiller replay).</p>
+            <p style="font-size:0.82rem;color:var(--text-secondary);margin:0;"><strong>1.23%</strong> PG35 1st-Law · <strong>97 BMS fails -> 0</strong> · Net wall-plug <strong>-3.55%</strong> hybrid / <strong>-1.08%</strong> chiller-free.</p>
           </div>
           <div class="card" style="padding:12px;">
-            <img src="../assets/coolops-v2/real-hpc-v3/fig3_nrel_esif_2024_climate_and_scorecard.png?v=20261228r3" alt="NREL ESIF 2024 full-year replay and standalone facility scorecard" loading="lazy" style="width:100%;border-radius:6px;cursor:pointer;" data-lightbox-src="../assets/coolops-v2/real-hpc-v3/fig3_nrel_esif_2024_climate_and_scorecard.png?v=20261228r3" data-lightbox-title="NREL ESIF 2024 &amp; Standalone Facility Benchmark" data-lightbox-cap="8,490/8,490 Safe Advisory across -22.5 to +36.7 C Colorado climate, standalone PUE 1.0850 (winter 1.036 vs summer 1.093), 1.84% liquid+pump overhead."/>
+            <img src="../assets/coolops-v2/real-hpc-v3/fig3_nrel_esif_2024_climate_and_scorecard.png?v=20261228r4" alt="NREL ESIF 2024 full-year liquid replay and Colorado climate scorecard" loading="lazy" style="width:100%;border-radius:6px;cursor:pointer;" data-lightbox-src="../assets/coolops-v2/real-hpc-v3/fig3_nrel_esif_2024_climate_and_scorecard.png?v=20261228r4" data-lightbox-title="3. NREL ESIF (2024) — Colorado Climate &amp; Winter Silicon Leakage Cut" data-lightbox-cap="8,490 consecutive 2024 hours (-22.5 to +36.7 C): -3.76% hybrid-chiller and -2.74% chiller-free net wall-plug savings via -3.15% winter silicon leakage reduction."/>
             <h3 style="font-size:0.95rem;margin:10px 0 4px;">3. NREL / NLR ESIF (2024)</h3>
-            <p style="font-size:0.82rem;color:var(--text-secondary);margin:0;"><strong>8,490</strong> hrs safe (8.79 ms/hr) · standalone PUE 1.0850 (1.036 win. / 1.093 sum.) · 1.84% liq. overhead.</p>
-          </div>
-        </div>
-
-        <div class="grid-2" style="gap:16px;margin-top:16px;">
-          <div class="card" style="padding:12px;">
-            <img src="../assets/coolops-v2/real-hpc-v3/fig4_mit_supercloud_100ms_transient_ode.png?v=20261228r3" alt="MIT Supercloud 100 ms AI GPU power burst and CoolOps Crank-Nicolson ODE" loading="lazy" style="width:100%;border-radius:6px;cursor:pointer;" data-lightbox-src="../assets/coolops-v2/real-hpc-v3/fig4_mit_supercloud_100ms_transient_ode.png?v=20261228r3" data-lightbox-title="MIT Supercloud 100 ms AI GPU Bursts — Crank-Nicolson ODE" data-lightbox-cap="1,860 ODE steps (dt=0.1 s) over a +159.3 W/s real AI training spike solved in 11.02 ms (5.92 us/step), 3.01e-12 1st-Law error, R2=0.838."/>
-            <h3 style="font-size:0.95rem;margin:10px 0 4px;">4. MIT Supercloud (100 ms AI Bursts)</h3>
-            <p style="font-size:0.82rem;color:var(--text-secondary);margin:0;"><strong>1,860</strong> ODE steps (dt=0.1 s) in <strong>11.02 ms</strong> (5.92 µs/step) · R² 0.838 · MAE 3.41 °C · 3.01e-12 1st-Law.</p>
+            <p style="font-size:0.82rem;color:var(--text-secondary);margin:0;"><strong>8,490</strong> hrs safe · Net wall-plug <strong>-3.76%</strong> hybrid / <strong>-2.74%</strong> chiller-free ($268k/yr per 10 MW).</p>
           </div>
           <div class="card" style="padding:12px;">
-            <img src="../assets/coolops-v2/real-hpc-v3/fig5_rise_zutacore_twophase_lab.png?v=20261228r3" alt="RISE Sweden ZutaCore HyperCool two-phase cold-plate lab and CoolOps Domain 1 Kandlikar DNBR" loading="lazy" style="width:100%;border-radius:6px;cursor:pointer;" data-lightbox-src="../assets/coolops-v2/real-hpc-v3/fig5_rise_zutacore_twophase_lab.png?v=20261228r3" data-lightbox-title="RISE Sweden / ZutaCore Two-Phase Lab — Domain 1 Boiling Gate" data-lightbox-cap="2,036 real lab rows (-24.4 C CPU drop at 45 C inlet): CoolOps Domain 1 Kandlikar CHF 209 W/cm2, min DNBR 18.92, 0/728 Ledinegg instabilities in 27.5 us/step."/>
-            <h3 style="font-size:0.95rem;margin:10px 0 4px;">5. RISE / ZutaCore Two-Phase Lab</h3>
-            <p style="font-size:0.82rem;color:var(--text-secondary);margin:0;"><strong>-24.4 °C</strong> lab drop at 45 °C inlet · Kandlikar CHF 209 W/cm² · min DNBR <strong>18.92</strong> · <strong>0/728</strong> Ledinegg (27.5 µs).</p>
+            <img src="../assets/coolops-v2/real-hpc-v3/fig5_rise_zutacore_twophase_lab.png?v=20261228r4" alt="RISE Sweden ZutaCore HyperCool two-phase cold-plate lab and CoolOps Domain 1 Kandlikar DNBR" loading="lazy" style="width:100%;border-radius:6px;cursor:pointer;" data-lightbox-src="../assets/coolops-v2/real-hpc-v3/fig5_rise_zutacore_twophase_lab.png?v=20261228r4" data-lightbox-title="4. RISE Sweden / ZutaCore Two-Phase Lab — Domain 1 Boiling Gate" data-lightbox-cap="2,036 real lab rows (-24.4 C at 45 C inlet): Kandlikar CHF 209 W/cm2, min DNBR 18.92, 0 Ledinegg, 473 dew breaches prevented, -10.16% hybrid / -0.27% chiller-free."/>
+            <h3 style="font-size:0.95rem;margin:10px 0 4px;">4. RISE / ZutaCore Two-Phase Lab</h3>
+            <p style="font-size:0.82rem;color:var(--text-secondary);margin:0;"><strong>-24.4 °C</strong> at 45 °C inlet · min DNBR <strong>18.92</strong> · <strong>473 dew fails -> 0</strong> · <strong>-10.16%</strong> hybrid / <strong>-0.27%</strong> chiller-free.</p>
           </div>
         </div>
 
         <p style="margin-top:16px;">
-          <a href="../assets/coolops-v2/real-hpc-v3/real_hpc_5dataset_diligence_proof.json" target="_blank" rel="noopener" class="btn btn-secondary">Inspect Verified 5-Dataset Diligence Proof JSON (SHA-256: d23b7585…)</a>
+          <a href="../assets/coolops-v2/real-hpc-v3/real_liquid_4archive_consistent_proof.json" target="_blank" rel="noopener" class="btn btn-secondary">Inspect Verified 4-Archive Pure Liquid Proof JSON (SHA-256: 560a1859…)</a>
         </p>
       </div>
     </section>
@@ -558,6 +555,6 @@ All 5 Pillars Passed: TRUE (5.79 s compute)</pre>
     </div>
   </div>
   <script src="../assets/coolops-v2/site.js?v=20261224r1"></script>
-  <script defer src="../assets/coolops-v2/real-hpc-live.js?v=20261228r3"></script>
+  <script defer src="../assets/coolops-v2/real-hpc-live.js?v=20261228r4"></script>
 </body>
 </html>

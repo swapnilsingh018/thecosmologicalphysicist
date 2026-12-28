@@ -1,7 +1,11 @@
-/* Periastra CoolOps v3.0.0 — Vibrant Real-Time 3-Supercomputer Telemetry Oscilloscope
- * Streams verbatim physical telemetry from Cineca Marconi100 (Bologna),
- * ORNL Exascale HPC (2023 Full Year), and NREL / NLR ESIF (2024 Full Year)
- * through CoolOps v3.0.0 direct zero-shot first-principles physics (0 ML training).
+/* Periastra CoolOps v3.0.0 (e08635e) — Theme-Matched Dynamic 4-Archive Pure Liquid-Cooling Telemetry Player
+ * Streams verbatim physical telemetry from 4 pure liquid-cooled HPC & D2C lab archives:
+ *   1. Cineca Marconi100 (Bologna, Italy)
+ *   2. ORNL Exascale HPC (Full 2023 Year)
+ *   3. NREL / NLR ESIF HPC (Full 2024 Year)
+ *   4. RISE Sweden / ZutaCore HyperCool Two-Phase D2C Lab
+ * Supports live switching between Commercial Hybrid-Chiller (plant_has_chiller=True)
+ * and Chiller-Free Free-Cooling (plant_has_chiller=False), and syncs live with site Light/Dark theme.
  */
 (function () {
   "use strict";
@@ -14,6 +18,8 @@
   var ctx = canvas ? canvas.getContext("2d") : null;
   var playBtn = document.getElementById("realHpcPlayBtn");
   var speedBtn = document.getElementById("realHpcSpeedBtn");
+  var plantBtn = document.getElementById("realHpcPlantBtn");
+  var plantBanner = document.getElementById("rhPlantModeNote");
   var scrub = document.getElementById("realHpcScrub");
   var tabBtns = root.querySelectorAll("[data-hpc-tab]");
 
@@ -31,12 +37,68 @@
 
   var DATA = null;
   var activeKey = "marconi100";
+  var plantMode = "hybrid_chiller"; // "hybrid_chiller" | "chiller_free"
   var idx = 0;
   var playing = true;
   var speeds = [1, 3, 8];
   var speedIdx = 0;
   var lastTick = 0;
   var pulsePhase = 0;
+
+  function isLight() {
+    return document.documentElement.getAttribute("data-theme") === "light";
+  }
+
+  function palette() {
+    if (isLight()) {
+      return {
+        bg0: "#F8FAFC",
+        bg1: "#F1F5F9",
+        bg2: "#E2E8F0",
+        grid: "rgba(15,23,42,0.11)",
+        axisText: "#475569",
+        legendText: "#0F172A",
+        copper: "#C2410C",
+        copperGlow: "rgba(194,65,12,0.22)",
+        cyan: "#0284C7",
+        cyanGhost: "rgba(2,132,199,0.20)",
+        jade: "#047857",
+        jadeBandTop: "rgba(4,120,87,0.18)",
+        jadeBandBot: "rgba(4,120,87,0.03)",
+        violet: "#6D28D9",
+        gold: "#B45309",
+        crimson: "#BE123C",
+        barCur: "rgba(2,132,199,0.45)",
+        barPast: "rgba(100,116,139,0.15)",
+        dotStroke: "#0F172A",
+        tabBg: "rgba(194,65,12,0.12)",
+        tabText: "#7C2D12",
+      };
+    }
+    return {
+      bg0: "#121C33",
+      bg1: "#0B1120",
+      bg2: "#070B14",
+      grid: "rgba(148,163,184,0.14)",
+      axisText: "#94A3B8",
+      legendText: "#E2E8F0",
+      copper: "#FF8A3D",
+      copperGlow: "rgba(255,138,61,0.32)",
+      cyan: "#22D3EE",
+      cyanGhost: "rgba(34,211,238,0.18)",
+      jade: "#10B981",
+      jadeBandTop: "rgba(16,185,129,0.22)",
+      jadeBandBot: "rgba(16,185,129,0.03)",
+      violet: "#A78BFA",
+      gold: "#FBBF24",
+      crimson: "#FB7185",
+      barCur: "rgba(34,211,238,0.48)",
+      barPast: "rgba(167,139,250,0.14)",
+      dotStroke: "#FFFFFF",
+      tabBg: "linear-gradient(135deg, rgba(255,138,61,0.26), rgba(34,211,238,0.16))",
+      tabText: "#FFFFFF",
+    };
+  }
 
   function setText(el, txt) {
     if (el) el.textContent = txt;
@@ -46,83 +108,139 @@
     return DATA && DATA.datasets ? DATA.datasets[activeKey] : null;
   }
 
-  function styleTabs() {
-    for (var m = 0; m < tabBtns.length; m++) {
-      var isAct = tabBtns[m].getAttribute("data-hpc-tab") === activeKey;
-      tabBtns[m].classList.toggle("active", isAct);
-      tabBtns[m].style.borderColor = isAct ? "#FF8A3D" : "";
-      tabBtns[m].style.color = isAct ? "#FFFFFF" : "";
-      tabBtns[m].style.background = isAct
-        ? "linear-gradient(135deg, rgba(255,138,61,0.28), rgba(34,211,238,0.18))"
-        : "";
-      tabBtns[m].style.boxShadow = isAct ? "0 0 14px rgba(255,138,61,0.32)" : "";
+  function currentArchive() {
+    return DATA && DATA.archives ? DATA.archives[activeKey] : null;
+  }
+
+  function fmtSignedPct(val, invertSign) {
+    var v = invertSign ? -val : val;
+    return (v > 0 ? "+" : "") + v.toFixed(2) + "%";
+  }
+
+  function fmtUsd(val) {
+    if (val >= 1000000) return "$" + (val / 1000000).toFixed(2) + "M/yr";
+    return "$" + Math.round(val / 1000).toLocaleString() + "k/yr";
+  }
+
+  function syncConsistentTable() {
+    if (!DATA || !DATA.archives) return;
+    var modeKey = plantMode;
+    var keys = ["marconi100", "ornl_exascale", "nrel_esif", "rise_zutacore"];
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      var a = DATA.archives[k];
+      if (!a || !a[modeKey]) continue;
+      var m = a[modeKey];
+      var cCool = document.querySelector('[data-rh-cell="' + k + ':cool"]');
+      var cWall = document.querySelector('[data-rh-cell="' + k + ':wall"]');
+      var cUsd  = document.querySelector('[data-rh-cell="' + k + ':usd"]');
+      var cSafe = document.querySelector('[data-rh-cell="' + k + ':safe"]');
+      if (cCool) {
+        if (modeKey === "hybrid_chiller") {
+          cCool.textContent = "-" + m.cooling_energy_saved_pct.toFixed(1) + "% cooling (chiller -" + m.chiller_saved_pct.toFixed(1) + "%)";
+        } else {
+          cCool.textContent = "Pump " + (m.pump_saved_pct >= 0 ? "-" : "+") + Math.abs(m.pump_saved_pct).toFixed(1) + "% · IT leak " + (m.it_leakage_saved_pct >= 0 ? "-" : "+") + Math.abs(m.it_leakage_saved_pct).toFixed(2) + "%";
+        }
+      }
+      if (cWall) cWall.textContent = "-" + m.net_wall_plug_saved_pct.toFixed(2) + "% net";
+      if (cUsd)  cUsd.textContent = fmtUsd(m.annualized_10mw_usd_saved) + " (" + Math.round(m.annualized_10mw_mwh_saved).toLocaleString() + " MWh)";
+      if (cSafe) {
+        var bTot = m.bms_dew_breaches + m.bms_n1_failures + m.bms_tj_breaches;
+        cSafe.textContent = (bTot > 0 ? bTot + " BMS fails -> 0" : "0 breaches") + " · " + m.avg_step_ms.toFixed(2) + " ms";
+      }
+    }
+    if (plantBtn) {
+      plantBtn.textContent = modeKey === "hybrid_chiller"
+        ? "Plant: Hybrid-Chiller AI Colo (Switch -> Chiller-Free)"
+        : "Plant: Chiller-Free Free-Cooling (Switch -> Hybrid-Chiller)";
+    }
+    if (plantBanner) {
+      plantBanner.textContent = modeKey === "hybrid_chiller"
+        ? "Active Mode: Commercial Hybrid-Chiller Liquid AI Plant (plant_has_chiller=True) — CoolOps floats coolant warm to eliminate mechanical chiller trimming (-50% to -70% cooling, -3.6% to -10.2% net wall-plug)."
+        : "Active Mode: Chiller-Free Warm-Water / Cooling-Tower Plant (plant_has_chiller=False, 0 mechanical chiller) — CoolOps trims CDU pumps and lowers silicon leakage via free cooling (-0.27% to -2.74% net wall-plug, $39k-$268k/yr per 10 MW).";
     }
   }
 
-  function updateReadouts(ds, frame, frameIdx) {
-    if (!ds || !frame) return;
-    var displayName = activeKey === "frontier"
-      ? "ORNL Exascale HPC (2023 Full Year)"
-      : ds.name.replace("CINECA", "Cineca");
-    setText(headlineEl, displayName + " · DOI " + ds.doi + " — " + ds.headline);
-    setText(timeEl, frame.lbl + "  (" + (frameIdx + 1) + "/" + ds.frames.length + " live frames · " + ds.total_steps.toLocaleString() + " real steps)");
+  function styleTabs() {
+    var p = palette();
+    for (var m = 0; m < tabBtns.length; m++) {
+      var isAct = tabBtns[m].getAttribute("data-hpc-tab") === activeKey;
+      tabBtns[m].classList.toggle("active", isAct);
+      tabBtns[m].style.borderColor = isAct ? p.copper : "";
+      tabBtns[m].style.color = isAct ? p.tabText : "";
+      tabBtns[m].style.background = isAct ? p.tabBg : "";
+      tabBtns[m].style.boxShadow = isAct ? "0 0 12px " + p.copperGlow : "";
+    }
+  }
+
+  function updateReadouts(ds, arch, frame, frameIdx) {
+    if (!ds || !arch || !frame) return;
+    var m = arch[plantMode];
+    var isHyb = plantMode === "hybrid_chiller";
+    var tsupO = isHyb ? frame.h_tsup : frame.c_tsup;
+    var bWall = isHyb ? frame.h_b_wall : frame.c_b_wall;
+    var oWall = isHyb ? frame.h_o_wall : frame.c_o_wall;
+    var stepSavePct = bWall > 0 ? ((bWall - oWall) / bWall) * 100.0 : 0.0;
+
+    setText(
+      headlineEl,
+      ds.name + " · DOI " + ds.doi + " — " +
+      (isHyb ? "Hybrid-Chiller" : "Chiller-Free") +
+      " Net Wall-Plug -" + m.net_wall_plug_saved_pct.toFixed(2) + "% (" + fmtUsd(m.annualized_10mw_usd_saved) + " / 10 MW) · " + m.avg_step_ms.toFixed(2) + " ms/step"
+    );
+    setText(timeEl, frame.lbl + "  (" + (frameIdx + 1) + "/" + ds.frames.length + " live frames · " + ds.total_steps.toLocaleString() + " real liquid steps)");
     setText(statusEl, "Safe Advisory · writes=0");
 
     if (activeKey === "marconi100") {
       setText(kpi1Lbl, "Measured Rack IT Load");
-      setText(kpi1Val, frame.pwr.toFixed(1) + " kW");
-      setText(kpi2Lbl, "Measured V100 GPU Temp");
-      setText(kpi2Val, frame.meas.toFixed(1) + " °C");
-      setText(kpi3Lbl, "CoolOps Zero-Shot T_j");
-      setText(kpi3Val, frame.pred.toFixed(1) + " °C (Δ " + Math.abs(frame.pred - frame.meas).toFixed(2) + "°)");
-      setText(kpi4Lbl, "Advisory T_sup / Pod PUE");
-      setText(kpi4Val, frame.tsup.toFixed(1) + " °C · " + frame.pue.toFixed(4));
-    } else if (activeKey === "frontier") {
-      setText(kpi1Lbl, "Exascale Compute Load");
-      setText(kpi1Val, frame.mw.toFixed(2) + " MW");
-      setText(kpi2Lbl, "ORNL Measured T_sup");
-      setText(kpi2Val, frame.tsup_m.toFixed(1) + " °C");
+      setText(kpi1Val, frame.pwr.toFixed(1) + " kW (144 V100s)");
+      setText(kpi2Lbl, "Measured vs Zero-Shot T_j");
+      setText(kpi2Val, frame.meas.toFixed(1) + " vs " + frame.pred.toFixed(1) + " °C");
       setText(kpi3Lbl, "CoolOps Advisory T_sup");
-      setText(kpi3Val, frame.tsup_o.toFixed(1) + " °C (+" + (frame.tsup_o - frame.tsup_m).toFixed(1) + "°)");
-      setText(kpi4Lbl, "Dew Floor / Modeled PUE");
-      setText(kpi4Val, frame.tdew.toFixed(1) + " °C · " + frame.pue_o.toFixed(4));
-    } else if (activeKey === "mit_supercloud") {
-      setText(kpi1Lbl, "Measured V100 GPU Power");
-      setText(kpi1Val, frame.pwr.toFixed(1) + " W (" + frame.util.toFixed(0) + "% util)");
-      setText(kpi2Lbl, "Measured V100 Die Temp");
-      setText(kpi2Val, frame.meas.toFixed(1) + " °C");
-      setText(kpi3Lbl, "CoolOps ODE T_j (dt=0.1s)");
-      setText(kpi3Val, frame.pred.toFixed(1) + " °C (Δ " + Math.abs(frame.pred - frame.meas).toFixed(2) + "°)");
-      setText(kpi4Lbl, "ODE Speed / 1st-Law");
-      setText(kpi4Val, "5.92 µs/step · 3.01e-12");
-    } else if (activeKey === "rise_zutacore") {
-      setText(kpi1Lbl, "18-CPU Bench Power");
+      setText(kpi3Val, tsupO.toFixed(1) + " °C (BMS 20.0 °C)");
+      setText(kpi4Lbl, "Live Wall-Plug Saved");
+      setText(kpi4Val, fmtSignedPct(stepSavePct, true) + " (" + fmtUsd(m.annualized_10mw_usd_saved) + ")");
+    } else if (activeKey === "ornl_exascale") {
+      setText(kpi1Lbl, "Exascale Liquid IT Load");
+      setText(kpi1Val, frame.mw.toFixed(2) + " MW (PG35)");
+      setText(kpi2Lbl, "ORNL Measured vs Dew");
+      setText(kpi2Val, frame.tsup_m.toFixed(1) + " °C · Dew " + frame.t_dew.toFixed(1) + " °C");
+      setText(kpi3Lbl, "CoolOps Advisory T_sup");
+      setText(kpi3Val, tsupO.toFixed(1) + " °C (0 dew fails)");
+      setText(kpi4Lbl, "Live Wall-Plug Saved");
+      setText(kpi4Val, fmtSignedPct(stepSavePct, true) + " (" + fmtUsd(m.annualized_10mw_usd_saved) + ")");
+    } else if (activeKey === "nrel_esif") {
+      setText(kpi1Lbl, "ESIF Liquid IT Load");
+      setText(kpi1Val, frame.mw.toFixed(2) + " MW (Golden, CO)");
+      setText(kpi2Lbl, "Outdoor Air / Dew Floor");
+      setText(kpi2Val, frame.tamb.toFixed(1) + " °C / " + frame.t_dew.toFixed(1) + " °C");
+      setText(kpi3Lbl, "CoolOps Advisory T_sup");
+      setText(kpi3Val, tsupO.toFixed(1) + " °C (BMS 20.0 °C)");
+      setText(kpi4Lbl, "Live Wall-Plug Saved");
+      setText(kpi4Val, fmtSignedPct(stepSavePct, true) + " (" + fmtUsd(m.annualized_10mw_usd_saved) + ")");
+    } else {
+      setText(kpi1Lbl, "18-CPU Two-Phase Load");
       setText(kpi1Val, frame.pwr.toFixed(0) + " W (" + frame.flux.toFixed(1) + " W/cm²)");
       setText(kpi2Lbl, "Two-Phase CPU / Vapor");
       setText(kpi2Val, frame.cpu_c.toFixed(1) + " °C / " + frame.vap_c.toFixed(1) + " °C");
       setText(kpi3Lbl, "Domain 1 Kandlikar DNBR");
-      setText(kpi3Val, frame.dnbr.toFixed(1) + "× CHF Margin");
-      setText(kpi4Lbl, "Ledinegg / Eval Time");
-      setText(kpi4Val, "0 Unstable · 27.5 µs");
-    } else {
-      setText(kpi1Lbl, "ESIF Facility IT Load");
-      setText(kpi1Val, frame.mw.toFixed(2) + " MW");
-      setText(kpi2Lbl, "Golden, CO Outdoor Air");
-      setText(kpi2Val, frame.tamb.toFixed(1) + " °C");
-      setText(kpi3Lbl, "CoolOps Advisory T_sup");
-      setText(kpi3Val, frame.tsup_o.toFixed(1) + " °C");
-      setText(kpi4Lbl, "Dew Floor / Modeled PUE");
-      setText(kpi4Val, frame.tdew.toFixed(1) + " °C · " + frame.pue_o.toFixed(4));
+      setText(kpi3Val, frame.dnbr.toFixed(1) + "× CHF (0 Ledinegg)");
+      setText(kpi4Lbl, "CoolOps T_sup / Wall-Plug");
+      setText(kpi4Val, tsupO.toFixed(1) + " °C · " + fmtSignedPct(stepSavePct, true));
     }
   }
 
   function draw() {
     var ds = currentDataset();
-    if (!ds || !ctx || !canvas) return;
+    var arch = currentArchive();
+    if (!ds || !arch || !ctx || !canvas) return;
     var frames = ds.frames;
     if (!frames || !frames.length) return;
     var n = frames.length;
     var cur = Math.max(0, Math.min(n - 1, idx));
+    var p = palette();
+    var isHyb = plantMode === "hybrid_chiller";
+    var tsupKey = isHyb ? "h_tsup" : "c_tsup";
 
     var dpr = Math.min(window.devicePixelRatio || 1, 2);
     var w = canvas.clientWidth || 860;
@@ -133,65 +251,59 @@
     }
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    // Rich dark-obsidian radial telemetry backdrop
     var bgGrad = ctx.createRadialGradient(w * 0.55, h * 0.15, 20, w * 0.5, h * 0.5, w * 0.85);
-    bgGrad.addColorStop(0, "#121C33");
-    bgGrad.addColorStop(0.55, "#0B1120");
-    bgGrad.addColorStop(1, "#070B14");
+    bgGrad.addColorStop(0, p.bg0);
+    bgGrad.addColorStop(0.55, p.bg1);
+    bgGrad.addColorStop(1, p.bg2);
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, w, h);
 
-    var padL = 54, padR = 22, padT = 34, padB = 36;
+    var padL = 54, padR = 22, padT = 36, padB = 36;
     var plotW = w - padL - padR;
     var plotH = h - padT - padB;
 
-    var yMin = 15, yMax = 90, yStep = 15, unit = "°C";
-    if (activeKey === "frontier") { yMin = 4; yMax = 38; yStep = 6; }
-    if (activeKey === "nrel") { yMin = -25; yMax = 40; yStep = 10; }
-    if (activeKey === "mit_supercloud") { yMin = 35; yMax = 88; yStep = 10; }
-    if (activeKey === "rise_zutacore") { yMin = 25; yMax = 75; yStep = 10; }
+    var yMin = 10, yMax = 90, yStep = 15, unit = "°C";
+    if (activeKey === "ornl_exascale") { yMin = 4; yMax = 38; yStep = 6; }
+    if (activeKey === "nrel_esif") { yMin = -25; yMax = 40; yStep = 10; }
+    if (activeKey === "rise_zutacore") { yMin = 15; yMax = 72; yStep = 10; }
 
     function xPos(i) { return padL + (n <= 1 ? 0 : (i / (n - 1)) * plotW); }
     function yPos(v) { return padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH; }
 
-    // Luminous subtle grid
-    ctx.strokeStyle = "rgba(148,163,184,0.14)";
+    // Grid
+    ctx.strokeStyle = p.grid;
     ctx.lineWidth = 1;
     ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
-    ctx.fillStyle = "#94A3B8";
+    ctx.fillStyle = p.axisText;
     for (var yv = yMin; yv <= yMax + 0.01; yv += yStep) {
       var yp = yPos(yv);
-      ctx.beginPath();
-      ctx.moveTo(padL, yp);
-      ctx.lineTo(w - padR, yp);
-      ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(padL, yp); ctx.lineTo(w - padR, yp); ctx.stroke();
       ctx.textAlign = "right";
       ctx.fillText(Math.round(yv) + unit, padL - 8, yp + 4);
     }
 
-    // Background power-load bars along bottom 24% of plot
-    var pKey = (activeKey === "marconi100" || activeKey === "mit_supercloud" || activeKey === "rise_zutacore") ? "pwr" : "mw";
-    var pMax = activeKey === "marconi100" ? 65 : (activeKey === "mit_supercloud" ? 250 : (activeKey === "rise_zutacore" ? 2400 : (activeKey === "frontier" ? 30 : 4.2)));
+    // Power bars along bottom 22%
+    var pKey = (activeKey === "marconi100" || activeKey === "rise_zutacore") ? "pwr" : "mw";
+    var pMax = activeKey === "marconi100" ? 65 : (activeKey === "rise_zutacore" ? 2400 : (activeKey === "ornl_exascale" ? 30 : 4.2));
     var barW = Math.max(1.5, plotW / n - 0.6);
     for (var b = 0; b <= cur; b++) {
-      var bh = Math.max(2, (frames[b][pKey] / pMax) * (plotH * 0.24));
-      ctx.fillStyle = b === cur ? "rgba(34,211,238,0.48)" : "rgba(167,139,250,0.14)";
+      var bh = Math.max(2, (frames[b][pKey] / pMax) * (plotH * 0.22));
+      ctx.fillStyle = b === cur ? p.barCur : p.barPast;
       ctx.fillRect(xPos(b) - barW / 2, padT + plotH - bh, barW, bh);
     }
 
-    function fillBand(keyTop, keyBot, colorTop, colorBot, limit) {
+    function fillBand(keyTop, keyBot, limit) {
       var end = Math.min(n - 1, limit);
       if (end < 1) return;
       ctx.save();
       var grad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
-      grad.addColorStop(0, colorTop);
-      grad.addColorStop(1, colorBot);
+      grad.addColorStop(0, p.jadeBandTop);
+      grad.addColorStop(1, p.jadeBandBot);
       ctx.fillStyle = grad;
       ctx.beginPath();
       for (var i = 0; i <= end; i++) {
         var px = xPos(i), py = yPos(frames[i][keyTop]);
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       for (var j = end; j >= 0; j--) {
         ctx.lineTo(xPos(j), yPos(frames[j][keyBot]));
@@ -210,123 +322,101 @@
       ctx.lineJoin = "round";
       ctx.lineCap = "round";
       ctx.setLineDash(dash || []);
-      if (glow) {
-        ctx.shadowColor = color;
-        ctx.shadowBlur = 10;
-      }
+      if (glow && !isLight()) { ctx.shadowColor = color; ctx.shadowBlur = 9; }
       ctx.beginPath();
       for (var i = 0; i <= end; i++) {
-        var px = xPos(i);
-        var py = yPos(frames[i][key]);
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+        var px = xPos(i), py = yPos(frames[i][key]);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
       }
       ctx.stroke();
       ctx.restore();
     }
 
-    if (activeKey === "marconi100") {
-      // 85 C thermal ceiling with crimson glow
-      var y85 = yPos(85);
+    function drawRefLine(val, color, label) {
+      var yvLine = yPos(val);
       ctx.save();
-      ctx.strokeStyle = "#FB7185";
-      ctx.shadowColor = "#FB7185";
-      ctx.shadowBlur = 6;
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 1.3;
       ctx.setLineDash([6, 4]);
-      ctx.beginPath(); ctx.moveTo(padL, y85); ctx.lineTo(w - padR, y85); ctx.stroke();
-      ctx.shadowBlur = 0;
-      ctx.fillStyle = "#FDA4AF"; ctx.textAlign = "right";
-      ctx.fillText("85 °C CBF Thermal Barrier", w - padR - 4, y85 - 5);
+      ctx.beginPath(); ctx.moveTo(padL, yvLine); ctx.lineTo(w - padR, yvLine); ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.textAlign = "right";
+      ctx.font = "600 10.5px ui-monospace, SFMono-Regular, Menlo, monospace";
+      ctx.fillText(label, w - padR - 4, yvLine - 5);
       ctx.restore();
-
-      plotSeries("meas", "rgba(34,211,238,0.16)", 1.3, [], n - 1, false);
-      plotSeries("meas", "#22D3EE", 2.2, [], cur, true);
-      plotSeries("pred", "#FF8A3D", 2.2, [6, 3], cur, true);
-      plotSeries("hbm_m", "#A78BFA", 1.6, [], cur, false);
-      plotSeries("hbm_p", "#10B981", 1.7, [3, 3], cur, false);
-    } else if (activeKey === "frontier") {
-      fillBand("tsup_o", "tdew", "rgba(16,185,129,0.22)", "rgba(16,185,129,0.03)", cur);
-      plotSeries("tsup_m", "rgba(34,211,238,0.18)", 1.3, [], n - 1, false);
-      plotSeries("tsup_m", "#22D3EE", 1.9, [], cur, false);
-      plotSeries("tsup_o", "#FF8A3D", 2.4, [], cur, true);
-      plotSeries("tdew", "#10B981", 1.6, [5, 3], cur, false);
-    } else if (activeKey === "mit_supercloud") {
-      var y83 = yPos(83);
-      ctx.save();
-      ctx.strokeStyle = "#FB7185";
-      ctx.lineWidth = 1.4;
-      ctx.setLineDash([6, 4]);
-      ctx.beginPath(); ctx.moveTo(padL, y83); ctx.lineTo(w - padR, y83); ctx.stroke();
-      ctx.fillStyle = "#FDA4AF"; ctx.textAlign = "right";
-      ctx.fillText("83 °C V100 Thermal Throttle Ceiling", w - padR - 4, y83 - 5);
-      ctx.restore();
-
-      plotSeries("meas", "rgba(34,211,238,0.18)", 1.3, [], n - 1, false);
-      plotSeries("meas", "#22D3EE", 2.3, [], cur, true);
-      plotSeries("pred", "#10B981", 2.3, [6, 3], cur, true);
-    } else if (activeKey === "rise_zutacore") {
-      fillBand("cpu_c", "vap_c", "rgba(34,211,238,0.22)", "rgba(34,211,238,0.04)", cur);
-      plotSeries("cpu_c", "rgba(34,211,238,0.18)", 1.3, [], n - 1, false);
-      plotSeries("cpu_c", "#22D3EE", 2.3, [], cur, true);
-      plotSeries("vap_c", "#FBBF24", 2.0, [5, 3], cur, false);
-    } else {
-      fillBand("tsup_o", "tdew", "rgba(16,185,129,0.20)", "rgba(16,185,129,0.03)", cur);
-      plotSeries("tamb", "rgba(148,163,184,0.22)", 1.2, [], n - 1, false);
-      plotSeries("tamb", "#94A3B8", 1.5, [], cur, false);
-      plotSeries("tdew", "#22D3EE", 1.6, [5, 3], cur, false);
-      plotSeries("tsup_o", "#FF8A3D", 2.4, [], cur, true);
     }
 
-    // Live vertical beam + pulsing neon beacon
+    if (activeKey === "marconi100") {
+      drawRefLine(85, p.crimson, "85 °C CBF Thermal Barrier");
+      plotSeries("meas", p.cyanGhost, 1.2, [], n - 1, false);
+      plotSeries("meas", p.cyan, 2.2, [], cur, true);
+      plotSeries("pred", p.copper, 2.2, [6, 3], cur, true);
+      plotSeries("hbm_m", p.violet, 1.5, [], cur, false);
+      plotSeries(tsupKey, p.jade, 1.8, [], cur, false);
+    } else if (activeKey === "ornl_exascale") {
+      drawRefLine(20.0, p.crimson, "Static BMS Fixed 20.0 °C (84 dew fails)");
+      fillBand(tsupKey, "t_dew", cur);
+      plotSeries("tsup_m", p.cyanGhost, 1.2, [], n - 1, false);
+      plotSeries("tsup_m", p.cyan, 1.8, [], cur, false);
+      plotSeries(tsupKey, p.copper, 2.4, [], cur, true);
+      plotSeries("t_dew", p.jade, 1.6, [5, 3], cur, false);
+    } else if (activeKey === "nrel_esif") {
+      drawRefLine(20.0, p.crimson, "Static BMS Fixed 20.0 °C");
+      fillBand(tsupKey, "t_dew", cur);
+      plotSeries("tamb", "rgba(148,163,184,0.28)", 1.3, [], n - 1, false);
+      plotSeries("tamb", p.axisText, 1.5, [], cur, false);
+      plotSeries("t_dew", p.cyan, 1.6, [5, 3], cur, false);
+      plotSeries(tsupKey, p.copper, 2.4, [], cur, true);
+    } else {
+      drawRefLine(20.0, p.crimson, "Static BMS 20.0 °C (473 dew fails)");
+      fillBand("cpu_c", "vap_c", cur);
+      plotSeries("cpu_c", p.cyanGhost, 1.2, [], n - 1, false);
+      plotSeries("cpu_c", p.cyan, 2.2, [], cur, true);
+      plotSeries("vap_c", p.gold, 1.9, [5, 3], cur, false);
+      plotSeries(tsupKey, p.copper, 2.2, [], cur, true);
+    }
+
+    // Live vertical beam + beacon
     var cx = xPos(cur);
     ctx.save();
-    var beamGrad = ctx.createLinearGradient(0, padT, 0, padT + plotH);
-    beamGrad.addColorStop(0, "rgba(255,138,61,0.65)");
-    beamGrad.addColorStop(1, "rgba(34,211,238,0.18)");
-    ctx.strokeStyle = beamGrad;
-    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = p.copper;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 1.4;
     ctx.beginPath(); ctx.moveTo(cx, padT); ctx.lineTo(cx, padT + plotH); ctx.stroke();
+    ctx.globalAlpha = 1.0;
 
-    var dotVal = (activeKey === "marconi100" || activeKey === "mit_supercloud")
-      ? frames[cur].pred
-      : (activeKey === "rise_zutacore" ? frames[cur].cpu_c : frames[cur].tsup_o);
+    var dotVal = activeKey === "marconi100" ? frames[cur].pred : frames[cur][tsupKey];
     var cy = yPos(dotVal);
-    var haloR = 7 + 3 * Math.sin(pulsePhase);
-    ctx.fillStyle = "rgba(255,138,61,0.28)";
-    ctx.beginPath(); ctx.arc(cx, cy, haloR, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = "#FF8A3D";
-    ctx.shadowColor = "#FF8A3D";
-    ctx.shadowBlur = 12;
-    ctx.beginPath(); ctx.arc(cx, cy, 4.8, 0, Math.PI * 2); ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = "#FFFFFF"; ctx.lineWidth = 1.8; ctx.stroke();
+    ctx.fillStyle = p.copperGlow;
+    ctx.beginPath(); ctx.arc(cx, cy, 7 + 2.5 * Math.sin(pulsePhase), 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = p.copper;
+    ctx.beginPath(); ctx.arc(cx, cy, 4.6, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = p.dotStroke; ctx.lineWidth = 1.6; ctx.stroke();
     ctx.restore();
 
-    // Vibrant top legend bar
+    // Legend bar
+    var modeLbl = isHyb ? "Hybrid-Chiller" : "Chiller-Free";
     var legends = activeKey === "marconi100"
-      ? [["Measured V100 GPU", "#22D3EE"], ["CoolOps Zero-Shot T_j", "#FF8A3D"], ["Measured HBM2", "#A78BFA"], ["CoolOps Zero-Shot HBM2", "#10B981"]]
-      : activeKey === "frontier"
-      ? [["ORNL Measured T_sup", "#22D3EE"], ["CoolOps Advisory T_sup (+2.25 °C)", "#FF8A3D"], ["ASHRAE Dew Floor (0 Viol.)", "#10B981"]]
-      : activeKey === "mit_supercloud"
-      ? [["MIT 100 ms Measured V100", "#22D3EE"], ["CoolOps Crank-Nicolson ODE (dt=0.1s)", "#10B981"], ["83 °C V100 Limit", "#FB7185"]]
-      : activeKey === "rise_zutacore"
-      ? [["ZutaCore Two-Phase 18-CPU Mean", "#22D3EE"], ["Measured Vapor Temp (45 °C SP)", "#FBBF24"], ["Domain 1 DNBR ≥ 18.92 (0 Ledinegg)", "#10B981"]]
-      : [["Golden, CO Outdoor Air", "#94A3B8"], ["CoolOps Advisory T_sup", "#FF8A3D"], ["ASHRAE Dew Floor (0 Viol.)", "#22D3EE"]];
+      ? [["Measured V100 GPU", p.cyan], ["CoolOps Zero-Shot T_j", p.copper], ["Measured HBM2", p.violet], ["CoolOps T_sup (" + modeLbl + ")", p.jade]]
+      : activeKey === "ornl_exascale"
+      ? [["ORNL Measured T_sup", p.cyan], ["CoolOps T_sup (" + modeLbl + ")", p.copper], ["ASHRAE Dew Floor (0 Fails)", p.jade]]
+      : activeKey === "nrel_esif"
+      ? [["Golden, CO Outdoor Air", p.axisText], ["CoolOps T_sup (" + modeLbl + ")", p.copper], ["ASHRAE Dew Floor", p.cyan]]
+      : [["ZutaCore 2-Phase 18-CPU", p.cyan], ["Vapor Temp (45 °C SP)", p.gold], ["CoolOps T_sup (" + modeLbl + ")", p.copper]];
 
     var lx = padL;
     ctx.font = "600 11px system-ui, -apple-system, sans-serif";
     ctx.textAlign = "left";
     for (var j = 0; j < legends.length; j++) {
       ctx.fillStyle = legends[j][1];
-      ctx.fillRect(lx, 12, 13, 3.5);
-      ctx.fillStyle = "#E2E8F0";
-      ctx.fillText(legends[j][0], lx + 18, 17);
-      lx += ctx.measureText(legends[j][0]).width + 32;
+      ctx.fillRect(lx, 13, 13, 3.5);
+      ctx.fillStyle = p.legendText;
+      ctx.fillText(legends[j][0], lx + 18, 18);
+      lx += ctx.measureText(legends[j][0]).width + 30;
     }
 
-    // X-axis labels
-    ctx.fillStyle = "#94A3B8";
+    // X-axis ticks
+    ctx.fillStyle = p.axisText;
     ctx.font = "11px ui-monospace, SFMono-Regular, Menlo, monospace";
     ctx.textAlign = "center";
     var ticks = 6;
@@ -339,7 +429,7 @@
       scrub.max = String(n - 1);
       scrub.value = String(cur);
     }
-    updateReadouts(ds, frames[cur], cur);
+    updateReadouts(ds, arch, frames[cur], cur);
   }
 
   function loop(ts) {
@@ -363,6 +453,14 @@
       activeKey = key;
       idx = 0;
       styleTabs();
+      draw();
+    });
+  }
+
+  if (plantBtn) {
+    plantBtn.addEventListener("click", function () {
+      plantMode = plantMode === "hybrid_chiller" ? "chiller_free" : "hybrid_chiller";
+      syncConsistentTable();
       draw();
     });
   }
@@ -391,6 +489,16 @@
   }
 
   window.addEventListener("resize", draw);
+  window.addEventListener("periastra:themechange", function () {
+    styleTabs();
+    draw();
+  });
+  if (typeof MutationObserver !== "undefined") {
+    new MutationObserver(function () {
+      styleTabs();
+      draw();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
 
   fetch(streamUrl)
     .then(function (r) { return r.json(); })
@@ -398,10 +506,11 @@
       DATA = d;
       idx = 0;
       styleTabs();
+      syncConsistentTable();
       draw();
       window.requestAnimationFrame(loop);
     })
     .catch(function (err) {
-      setText(headlineEl, "Real HPC stream unavailable offline: " + err);
+      setText(headlineEl, "Real liquid-cooling stream unavailable offline: " + err);
     });
 })();
