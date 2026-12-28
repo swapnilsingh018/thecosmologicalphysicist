@@ -13,7 +13,16 @@
   var root = document.getElementById("realHpcLivePlayer");
   if (!root) return;
 
-  var streamUrl = root.getAttribute("data-stream-url") || "assets/coolops-v2/real-hpc-v3/real_hpc_replay_stream.json";
+  function resolveStreamUrl(raw) {
+    var fallback = "/assets/coolops-v2/real-hpc-v3/real_hpc_replay_stream.json?v=20261228r4";
+    if (!raw) return window.location.protocol === "file:" ? "assets/coolops-v2/real-hpc-v3/real_hpc_replay_stream.json" : fallback;
+    if (window.location.protocol === "file:") return raw;
+    if (raw.indexOf("http://") === 0 || raw.indexOf("https://") === 0 || raw.indexOf("/") === 0) return raw;
+    var clean = raw.replace(/^(\.\.\/)+/, "");
+    return clean.indexOf("assets/") === 0 ? "/" + clean : raw;
+  }
+
+  var streamUrl = resolveStreamUrl(root.getAttribute("data-stream-url"));
   var canvas = document.getElementById("realHpcCanvas");
   var ctx = canvas ? canvas.getContext("2d") : null;
   var playBtn = document.getElementById("realHpcPlayBtn");

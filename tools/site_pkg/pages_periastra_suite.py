@@ -961,7 +961,7 @@ def build_why_periastra() -> None:
               <ul class="tier-list">
                 <li>Live 24-hr heatwave peak-week water replay (-32.5% to -41.2%)</li>
                 <li>6/6 Modbus-TCP + Ashrae 135 BACnet + Redfish live OT FAT</li>
-                <li>113/113 tests · 0.225 °C OpenFOAM CFD MAE</li>
+                <li>115/115 tests · 0.225 °C OpenFOAM CFD MAE</li>
               </ul>
             </div>
             <a class="btn btn-primary" href="why-coolops.html">Open Why CoolOps -></a>

@@ -53,7 +53,7 @@ def _jsonld_script(page_url: str, page_title: str, page_desc: str) -> str:
                 "url": page_url,
                 "applicationCategory": "ScientificApplication",
                 "operatingSystem": "Linux, macOS",
-                "softwareVersion": f"2.0.0 (public reference {COOLOPS_VERSION})",
+                "softwareVersion": f"3.0.0 (public reference {COOLOPS_VERSION})",
                 "programmingLanguage": ["Python", "JavaScript"],
                 "author": {"@id": f"{SITE}#person"},
                 "publisher": {"@id": f"{SITE}lab.html#org"},
@@ -1647,6 +1647,20 @@ def _build_validation() -> None:
           </div>
         </div>
 
+        <div style="overflow-x:auto;margin:0 0 18px;">
+          <table class="data-tbl" style="width:100%;border-collapse:collapse;font-size:0.84rem;">
+            <thead>
+              <tr><th>Pure Liquid Archive</th><th>Physics Fidelity (Zero ML)</th><th>Subsystem Cut (Toggle Mode Above)</th><th>Net Wall-Plug (IT+Cool)</th><th>10 MW Annual Value</th><th>BMS Fails Prevented &amp; Speed</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><strong>1. Cineca Marconi100</strong><br/><code>10.5281/zenodo.7588815</code> · 357</td><td>GPU <strong>2.30 °C</strong> MAE (R² 0.944)<br/>HBM2 <strong>1.33 °C</strong> · 8.99e-16 1st-Law</td><td data-rh-cell="marconi100:cool">-69.5% cooling (chiller -94.9%)</td><td><strong data-rh-cell="marconi100:wall" style="color:var(--jade);">-4.33% net</strong></td><td data-rh-cell="marconi100:usd">$656k/yr (4,098 MWh)</td><td><span class="badge-pass" data-rh-cell="marconi100:safe">0 breaches · 1.78 ms</span></td></tr>
+              <tr><td><strong>2. ORNL Exascale (2023)</strong><br/><code>10.6084/m9.figshare.24391240</code> · 8,268 hrs</td><td><strong>1.23%</strong> PG35 1st-Law closure<br/>across 49,677 10-min rows</td><td data-rh-cell="ornl_exascale:cool">-68.7% cooling (chiller -98.8%)</td><td><strong data-rh-cell="ornl_exascale:wall" style="color:var(--jade);">-3.55% net</strong></td><td data-rh-cell="ornl_exascale:usd">$335k/yr (3,347 MWh)</td><td><span class="badge-pass" data-rh-cell="ornl_exascale:safe">97 BMS fails -> 0 · 1.84 ms</span></td></tr>
+              <tr><td><strong>3. NREL / NLR ESIF (2024)</strong><br/><code>10.7799/3015212</code> · 8,490 hrs</td><td>Standalone PUE <strong>1.085</strong> (1.036 win. / 1.093 sum.) · 1.84% liq. overhead</td><td data-rh-cell="nrel_esif:cool">-51.5% cooling (chiller -83.3%)</td><td><strong data-rh-cell="nrel_esif:wall" style="color:var(--jade);">-3.76% net</strong></td><td data-rh-cell="nrel_esif:usd">$385k/yr (3,503 MWh)</td><td><span class="badge-pass" data-rh-cell="nrel_esif:safe">1 BMS fails -> 0 · 1.75 ms</span></td></tr>
+              <tr><td><strong>4. RISE / ZutaCore 2-Phase Lab</strong><br/><code>10.5281/zenodo.23237930</code> · 728+1,308</td><td>Lab <strong>-24.4 °C</strong> at 45 °C · CHF 209 W/cm² · min DNBR <strong>18.92</strong> · 0 Ledinegg</td><td data-rh-cell="rise_zutacore:cool">-50.0% cooling (chiller -52.9%)</td><td><strong data-rh-cell="rise_zutacore:wall" style="color:var(--jade);">-10.16% net</strong></td><td data-rh-cell="rise_zutacore:usd">$1.83M/yr (11,464 MWh)</td><td><span class="badge-pass" data-rh-cell="rise_zutacore:safe">473 BMS fails -> 0 · 1.50 ms</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+
         <div class="card" style="padding:14px;margin-bottom:16px;">
           <img src="../assets/coolops-v2/real-hpc-v3/fig0_4archive_consistent_bms_vs_coolops.png?v=20261228r4" alt="Consistent 4-archive pure liquid-cooling comparison between Static BMS and CoolOps v3.0 across hybrid-chiller and chiller-free modes" loading="lazy" style="width:100%;border-radius:8px;cursor:pointer;" data-lightbox-src="../assets/coolops-v2/real-hpc-v3/fig0_4archive_consistent_bms_vs_coolops.png?v=20261228r4" data-lightbox-title="Consistent 4-Archive Pure Liquid-Cooling Proof" data-lightbox-cap="8/8 strictly positive net wall-plug savings (Hybrid-Chiller and Chiller-Free) and 571 BMS safety failures eliminated."/>
         </div>
@@ -1713,13 +1727,13 @@ All 5 Pillars Passed: TRUE (5.79 s compute)</pre>
 
     _page_shell(
         "coolops/validation.html",
-        "35,040-Hour European & 3-Supercomputer Validation Proof — Periastra CoolOps",
-        "Empirical verification of Periastra CoolOps v3.0 across 17,115 real supercomputer timesteps (Cineca Marconi100, ORNL Exascale HPC, NREL ESIF), 35,040 European ERA5 hours, 2,000 Monte Carlo CBF trials, Roache GCI, and live OT drills.",
+        "35,040-Hour European & 4-Archive Liquid-Cooling Proof — Periastra CoolOps",
+        "Empirical verification of Periastra CoolOps v3.0 across 4 pure liquid-cooled archives (17,843 real steps: Cineca Marconi100, ORNL Exascale HPC, NREL ESIF, RISE ZutaCore Two-Phase Lab), 35,040 European ERA5 hours, 16 3D OpenFOAM v2406 cases, 2,000 Monte Carlo CBF trials, and 6/6 live OT FAT drills.",
         "validation",
         body,
         include_lightbox=True,
         grad_id="pGradVal",
-        extra_scripts='  <script defer src="../assets/coolops-v2/real-hpc-live.js?v=20261228r5"></script>\n',
+        extra_scripts='  <script defer src="../assets/coolops-v2/real-hpc-live.js?v=20261229r1"></script>\n',
     )
 
 
