@@ -151,8 +151,8 @@
     }
     if (plantBtn) {
       plantBtn.textContent = modeKey === "hybrid_chiller"
-        ? "Plant: Hybrid-Chiller AI Colo (Switch -> Chiller-Free)"
-        : "Plant: Chiller-Free Free-Cooling (Switch -> Hybrid-Chiller)";
+        ? "Mode: Hybrid-Chiller ⇄ Chiller-Free"
+        : "Mode: Chiller-Free ⇄ Hybrid-Chiller";
     }
     if (plantBanner) {
       plantBanner.textContent = modeKey === "hybrid_chiller"
@@ -394,25 +394,30 @@
     ctx.strokeStyle = p.dotStroke; ctx.lineWidth = 1.6; ctx.stroke();
     ctx.restore();
 
-    // Legend bar
-    var modeLbl = isHyb ? "Hybrid-Chiller" : "Chiller-Free";
+    // Legend bar (auto-wraps cleanly on narrow mobile viewports)
+    var modeLbl = isHyb ? "Hybrid" : "Chiller-Free";
     var legends = activeKey === "marconi100"
-      ? [["Measured V100 GPU", p.cyan], ["CoolOps Zero-Shot T_j", p.copper], ["Measured HBM2", p.violet], ["CoolOps T_sup (" + modeLbl + ")", p.jade]]
+      ? [["Measured V100", p.cyan], ["CoolOps T_j", p.copper], ["HBM2", p.violet], ["T_sup (" + modeLbl + ")", p.jade]]
       : activeKey === "ornl_exascale"
-      ? [["ORNL Measured T_sup", p.cyan], ["CoolOps T_sup (" + modeLbl + ")", p.copper], ["ASHRAE Dew Floor (0 Fails)", p.jade]]
+      ? [["ORNL T_sup", p.cyan], ["CoolOps (" + modeLbl + ")", p.copper], ["Dew Floor", p.jade]]
       : activeKey === "nrel_esif"
-      ? [["Golden, CO Outdoor Air", p.axisText], ["CoolOps T_sup (" + modeLbl + ")", p.copper], ["ASHRAE Dew Floor", p.cyan]]
-      : [["ZutaCore 2-Phase 18-CPU", p.cyan], ["Vapor Temp (45 °C SP)", p.gold], ["CoolOps T_sup (" + modeLbl + ")", p.copper]];
+      ? [["Outdoor Air", p.axisText], ["CoolOps (" + modeLbl + ")", p.copper], ["Dew Floor", p.cyan]]
+      : [["2-Phase CPU", p.cyan], ["Vapor (45°C)", p.gold], ["CoolOps (" + modeLbl + ")", p.copper]];
 
-    var lx = padL;
-    ctx.font = "600 11px system-ui, -apple-system, sans-serif";
+    var lx = padL, ly = 13;
+    ctx.font = "600 10.5px system-ui, -apple-system, sans-serif";
     ctx.textAlign = "left";
     for (var j = 0; j < legends.length; j++) {
+      var itemW = ctx.measureText(legends[j][0]).width + 26;
+      if (lx + itemW > w - padR && lx > padL) {
+        lx = padL;
+        ly += 14;
+      }
       ctx.fillStyle = legends[j][1];
-      ctx.fillRect(lx, 13, 13, 3.5);
+      ctx.fillRect(lx, ly, 12, 3.2);
       ctx.fillStyle = p.legendText;
-      ctx.fillText(legends[j][0], lx + 18, 18);
-      lx += ctx.measureText(legends[j][0]).width + 30;
+      ctx.fillText(legends[j][0], lx + 16, ly + 4.5);
+      lx += itemW;
     }
 
     // X-axis ticks
