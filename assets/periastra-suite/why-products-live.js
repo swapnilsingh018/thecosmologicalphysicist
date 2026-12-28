@@ -124,29 +124,39 @@
       ctx.fillStyle = grad;
       ctx.fill();
 
+      var crimCol = light ? "#ba2550" : "#e64973";
+      var jadeCol = light ? "#127a54" : "#34d399";
       // BMS line (crimson)
-      ctx.strokeStyle = "#e64973"; ctx.lineWidth = 2.4; ctx.beginPath();
+      ctx.strokeStyle = crimCol; ctx.lineWidth = 2.4; ctx.beginPath();
       bmsPts.forEach(function (p, k) { if (k === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
       ctx.stroke();
 
-      // CoolOps line (emerald)
-      ctx.strokeStyle = "#34d399"; ctx.lineWidth = 2.8; ctx.beginPath();
+      // CoolOps line (jade)
+      ctx.strokeStyle = jadeCol; ctx.lineWidth = 2.8; ctx.beginPath();
       optPts.forEach(function (p, k) { if (k === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); });
       ctx.stroke();
 
       // Animated live time cursor
       var curHr = Math.floor(phase) % 24;
       var cx = bmsPts[curHr][0];
-      ctx.strokeStyle = "rgba(245,190,91,0.45)"; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2;
+      ctx.strokeStyle = light ? "rgba(154,104,20,0.45)" : "rgba(245,190,91,0.45)"; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.2;
       ctx.beginPath(); ctx.moveTo(cx, pad.t); ctx.lineTo(cx, H - pad.b); ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = "#34d399"; ctx.beginPath(); ctx.arc(optPts[curHr][0], optPts[curHr][1], 5, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#e64973"; ctx.beginPath(); ctx.arc(bmsPts[curHr][0], bmsPts[curHr][1], 4.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = jadeCol; ctx.beginPath(); ctx.arc(optPts[curHr][0], optPts[curHr][1], 5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = crimCol; ctx.beginPath(); ctx.arc(bmsPts[curHr][0], bmsPts[curHr][1], 4.5, 0, Math.PI * 2); ctx.fill();
 
-      // Legend
-      ctx.font = "700 10.5px ui-monospace, monospace";
-      ctx.fillStyle = "#e64973"; ctx.fillText("Fixed 20 C BMS Water Draw", pad.l + 8, 18);
-      ctx.fillStyle = "#34d399"; ctx.fillText("CoolOps CBF-Optimal (Dry-Cooling Extended)", pad.l + 195, 18);
+      // Legend (auto-wraps cleanly on narrow mobile screens)
+      ctx.font = "700 10px ui-monospace, monospace";
+      var leg1 = "Fixed 20 C BMS Water";
+      var leg2 = "CoolOps CBF-Optimal (Dry-Cool Extended)";
+      ctx.fillStyle = crimCol; ctx.fillText(leg1, pad.l + 4, 15);
+      var w1 = ctx.measureText(leg1).width + 18;
+      ctx.fillStyle = jadeCol;
+      if (pad.l + 4 + w1 + ctx.measureText(leg2).width > W - pad.r) {
+        ctx.fillText(leg2, pad.l + 4, 27);
+      } else {
+        ctx.fillText(leg2, pad.l + 4 + w1, 15);
+      }
     }
 
     if (mwEl) mwEl.addEventListener("input", draw);
@@ -157,6 +167,7 @@
       draw();
     });
     window.addEventListener("resize", draw);
+    window.addEventListener("periastra:themechange", draw);
     setInterval(function () { if (!document.hidden) { phase += 0.35; draw(); } }, 180);
     draw();
   })();
