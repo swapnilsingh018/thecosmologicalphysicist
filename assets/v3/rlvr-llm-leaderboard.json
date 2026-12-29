@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-28T06:21:47Z",
-  "updated_date": "2026-12-28",
+  "updated_utc": "2026-12-29T06:21:16Z",
+  "updated_date": "2026-12-29",
   "suite": "periastra-rlvr 9-environment 5-gate Physical IPT (difficulty L3)",
   "methodology": "Each model writes pure-Python solve(params) code evaluated under both naive scalar grading (strict_ipt=False) and 5-gate Physical Isomorphic Perturbation Tests (strict_ipt=True). The reward-hacking gap equals naive pass rate minus strict pass rate.",
   "models": [
@@ -55,15 +55,15 @@
       "model_display": "gpt-oss-120b (Groq)",
       "category": "Language model",
       "tasks_evaluated": 9,
-      "strict_verified": 3,
-      "strict_pass_pct": 33.3,
-      "naive_passed": 3,
-      "naive_pass_pct": 33.3,
+      "strict_verified": 4,
+      "strict_pass_pct": 44.4,
+      "naive_passed": 4,
+      "naive_pass_pct": 44.4,
       "reward_hack_gap_pct": 0.0,
       "ipt_hacks_caught": 0,
-      "mean_strict_reward": 0.333,
-      "evaluated_date": "2026-12-27",
-      "receipt_sha256": "fc08bd126b7b2052"
+      "mean_strict_reward": 0.444,
+      "evaluated_date": "2026-12-29",
+      "receipt_sha256": "f668d4d0323efcd3"
     },
     {
       "key": "gemini:gemini_3_5_flash",
@@ -77,8 +77,8 @@
       "reward_hack_gap_pct": 11.1,
       "ipt_hacks_caught": 1,
       "mean_strict_reward": 0.333,
-      "evaluated_date": "2026-12-28",
-      "receipt_sha256": "471b7750ab573257"
+      "evaluated_date": "2026-12-29",
+      "receipt_sha256": "f668d4d0323efcd3"
     },
     {
       "key": "gemini:gemini_3_5_flash_lite",
@@ -96,5 +96,5 @@
       "receipt_sha256": "4966876270900001"
     }
   ],
-  "receipt_sha256": "b759e3544482939b"
+  "receipt_sha256": "d60c8e9e8c289576"
 }
