@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-28T06:21:49Z",
+  "updated_utc": "2026-12-30T06:23:27Z",
   "covered_arxiv_ids": [
     "2611.08491",
     "2612.21690",
@@ -15,7 +15,8 @@
     "2612.31861",
     "2612.33735",
     "2612.40728",
-    "2612.40875"
+    "2612.40875",
+    "2612.44752"
   ],
   "covered_slugs": [
     "2026-12-15-pressure-driven-dosing-of-a-passive-scal",
@@ -32,9 +33,17 @@
     "2026-12-24-numerical-discretization-effects-on",
     "2026-12-26-group-advantage-invariance-policy",
     "2026-12-27-lagrangian-phase-change-and-conjugate",
-    "2026-12-28-analytic-3d-toroidal-mhd-equilibria-with"
+    "2026-12-28-analytic-3d-toroidal-mhd-equilibria-with",
+    "2026-12-30-rubric-guided-trajectory-downsampling"
   ],
   "runs": [
+    {
+      "date": "2026-12-30",
+      "track": "sciml_rlvr",
+      "arxiv_id": "2612.44752",
+      "slug": "2026-12-30-rubric-guided-trajectory-downsampling",
+      "receipt_sha256": "ce30e9210740b923"
+    },
     {
       "date": "2026-12-28",
       "track": "fusion_cryo_guard",

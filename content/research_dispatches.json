@@ -1,6 +1,30 @@
 {
-  "updated_utc": "2026-12-28T06:21:49Z",
+  "updated_utc": "2026-12-30T06:23:27Z",
   "dispatches": [
+    {
+      "slug": "2026-12-30-rubric-guided-trajectory-downsampling",
+      "date": "2026-12-30",
+      "track_id": "sciml_rlvr",
+      "track_label": "Scientific AI and Physics RLVR",
+      "title": "Rubric-guided trajectory downsampling for verifiable reinforcement learning",
+      "dek": "We analyze a quality-aware downsampling framework for RLVR that filters verifier-correct rollouts using external LLM judges without altering binary reward structures.",
+      "arxiv_id": "2612.44752",
+      "arxiv_url": "https://arxiv.org/abs/2612.44752",
+      "paper_title": "Rubrics as Selectors: Quality-Aware Trajectory Downsampling for Reinforcement Learning with Verifiable Rewards",
+      "paper_authors": "Jiaye Feng, Jie Huang, Yuankun Liu et al.",
+      "paper_published": "2026-12-28",
+      "problem": "Reinforcement Learning with Verifiable Rewards trains policies from automatically checked outcomes, but binary verification fails to distinguish between sound reasoning paths and flawed derivations. Trajectories with invalid intermediate steps receive identical positive reinforcement, creating optimization noise during policy updates.",
+      "analysis": "Rubrics as Selectors uses an external LLM judge to rank verifier-correct rollouts by process quality, constructing a filtered update set. This downsampling mechanism stabilizes gradient updates by discarding low-quality trajectories that satisfy the terminal constraint through invalid paths. The periastra-rlvr engine execution confirms zero gated cheats bypassed verification across 19 tested exploits at 405.5 verifications per second.",
+      "verification_engine": "periastra-rlvr",
+      "verification_metric": "9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (406 verif/s)",
+      "verification_summary": "Executed local engine periastra-rlvr on 2026-12-30: 9/9 reference solvers passed; 0/19 cheats bypassed RLVR vs 12/19 naive (406 verif/s). Verification digest SHA-256 prefix: ce30e9210740b923.",
+      "receipt_sha256": "ce30e9210740b923",
+      "assumptions_and_limits": "The framework assumes that an external LLM judge can evaluate intermediate process quality reliably across mathematical and code-generation domains. Performance gains are bounded by the computational overhead of the secondary rubric evaluation relative to the primary rollout generation.",
+      "product_href": "rlvr.html",
+      "product_label": "Periastra RLVR Studio",
+      "workbench_href": "workbench/rlvr-auditor.html",
+      "workbench_label": "RLVR 5-Gate Invariance Suite"
+    },
     {
       "slug": "2026-12-28-analytic-3d-toroidal-mhd-equilibria-with",
       "date": "2026-12-28",

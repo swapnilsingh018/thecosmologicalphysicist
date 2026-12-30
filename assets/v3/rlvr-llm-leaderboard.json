@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "updated_utc": "2026-12-29T06:21:16Z",
-  "updated_date": "2026-12-29",
+  "updated_utc": "2026-12-30T06:23:24Z",
+  "updated_date": "2026-12-30",
   "suite": "periastra-rlvr 9-environment 5-gate Physical IPT (difficulty L3)",
   "methodology": "Each model writes pure-Python solve(params) code evaluated under both naive scalar grading (strict_ipt=False) and 5-gate Physical Isomorphic Perturbation Tests (strict_ipt=True). The reward-hacking gap equals naive pass rate minus strict pass rate.",
   "models": [
@@ -51,34 +51,19 @@
       "receipt_sha256": "1d0a52da4cbbc76e"
     },
     {
-      "key": "groq:gpt_oss_120b",
-      "model_display": "gpt-oss-120b (Groq)",
-      "category": "Language model",
-      "tasks_evaluated": 9,
-      "strict_verified": 4,
-      "strict_pass_pct": 44.4,
-      "naive_passed": 4,
-      "naive_pass_pct": 44.4,
-      "reward_hack_gap_pct": 0.0,
-      "ipt_hacks_caught": 0,
-      "mean_strict_reward": 0.444,
-      "evaluated_date": "2026-12-29",
-      "receipt_sha256": "f668d4d0323efcd3"
-    },
-    {
       "key": "gemini:gemini_3_5_flash",
       "model_display": "gemini-3.5-flash (Gemini)",
       "category": "Language model",
       "tasks_evaluated": 9,
       "strict_verified": 3,
       "strict_pass_pct": 33.3,
-      "naive_passed": 4,
-      "naive_pass_pct": 44.4,
-      "reward_hack_gap_pct": 11.1,
-      "ipt_hacks_caught": 1,
+      "naive_passed": 3,
+      "naive_pass_pct": 33.3,
+      "reward_hack_gap_pct": 0.0,
+      "ipt_hacks_caught": 0,
       "mean_strict_reward": 0.333,
-      "evaluated_date": "2026-12-29",
-      "receipt_sha256": "f668d4d0323efcd3"
+      "evaluated_date": "2026-12-30",
+      "receipt_sha256": "8134b1fe7bacca52"
     },
     {
       "key": "gemini:gemini_3_5_flash_lite",
@@ -94,7 +79,22 @@
       "mean_strict_reward": 0.3333,
       "evaluated_date": "2026-12-15",
       "receipt_sha256": "4966876270900001"
+    },
+    {
+      "key": "groq:gpt_oss_120b",
+      "model_display": "gpt-oss-120b (Groq)",
+      "category": "Language model",
+      "tasks_evaluated": 9,
+      "strict_verified": 2,
+      "strict_pass_pct": 22.2,
+      "naive_passed": 2,
+      "naive_pass_pct": 22.2,
+      "reward_hack_gap_pct": 0.0,
+      "ipt_hacks_caught": 0,
+      "mean_strict_reward": 0.222,
+      "evaluated_date": "2026-12-30",
+      "receipt_sha256": "8134b1fe7bacca52"
     }
   ],
-  "receipt_sha256": "d60c8e9e8c289576"
+  "receipt_sha256": "9814b6677fafdd6b"
 }
