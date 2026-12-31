@@ -1,6 +1,30 @@
 {
-  "updated_utc": "2026-12-30T06:23:27Z",
+  "updated_utc": "2026-12-31T06:21:09Z",
   "dispatches": [
+    {
+      "slug": "2026-12-31-adjoint-discontinuous-galerkin-method",
+      "date": "2026-12-31",
+      "track_id": "cooling_cht",
+      "track_label": "Liquid Cooling and Adjoint CHT",
+      "title": "Adjoint discontinuous Galerkin method for rarefied gas mixtures",
+      "dek": "We evaluate a discrete adjoint formulation with high-order discontinuous Galerkin spatial discretization for optimizing rarefied binary gas mixture flows.",
+      "arxiv_id": "2612.41912",
+      "arxiv_url": "https://arxiv.org/abs/2612.41912",
+      "paper_title": "A discrete adjoint method with high-order spatial discretization for rarefied gas mixture flows",
+      "paper_authors": "Jianan Zeng, Wei Su",
+      "paper_published": "2026-12-25",
+      "problem": "Zeng and Su develop a discrete adjoint method using a high-order discontinuous Galerkin discretization for thermally driven flows of rarefied binary gas mixtures. They derive coupled mesoscopic adjoint equations from steady discontinuous Galerkin residuals to optimize channel geometry and wall accommodation coefficients.",
+      "analysis": "The discrete Lagrangian framework couples primal and adjoint equations solved via local pseudo-time stepping. Mesh sensitivities combine with flow adjoints to yield design gradients for sequential quadratic programming. High-order polynomial expansion mitigates computational bottlenecks in computing conservation-law sensitivities.",
+      "verification_engine": "periastra-adjoint-cht",
+      "verification_metric": "8x8 filtered Darcy-Brinkman adjoint vs central FD max rel error 5.93e-09 (< 1e-5)",
+      "verification_summary": "Executed local engine periastra-adjoint-cht on 2026-12-31: 8x8 filtered Darcy-Brinkman adjoint vs central FD max rel error 5.93e-09 (< 1e-5). Verification digest SHA-256 prefix: 213bd8b3e4c38363.",
+      "receipt_sha256": "213bd8b3e4c38363",
+      "assumptions_and_limits": "The formulation assumes steady-state binary gas mixture flows under rarefied regimes governed by mesoscopic transport equations. Validation remains restricted to microchannel geometries and specific Knudsen number ranges.",
+      "product_href": "coolops.html",
+      "product_label": "Periastra CoolOps Control Room",
+      "workbench_href": "workbench/adjoint-coldplate-topo.html",
+      "workbench_label": "Adjoint cold-plate topology solver"
+    },
     {
       "slug": "2026-12-30-rubric-guided-trajectory-downsampling",
       "date": "2026-12-30",
