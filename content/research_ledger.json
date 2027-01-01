@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-12-31T06:21:09Z",
+  "updated_utc": "2027-01-01T06:20:05Z",
   "covered_arxiv_ids": [
     "2611.08491",
     "2612.21690",
@@ -17,7 +17,8 @@
     "2612.40728",
     "2612.40875",
     "2612.41912",
-    "2612.44752"
+    "2612.44752",
+    "2612.50327"
   ],
   "covered_slugs": [
     "2026-12-15-pressure-driven-dosing-of-a-passive-scal",
@@ -36,9 +37,17 @@
     "2026-12-27-lagrangian-phase-change-and-conjugate",
     "2026-12-28-analytic-3d-toroidal-mhd-equilibria-with",
     "2026-12-30-rubric-guided-trajectory-downsampling",
-    "2026-12-31-adjoint-discontinuous-galerkin-method"
+    "2026-12-31-adjoint-discontinuous-galerkin-method",
+    "2027-01-01-topology-optimized-integrated-silicon"
   ],
   "runs": [
+    {
+      "date": "2027-01-01",
+      "track": "cooling_cht",
+      "arxiv_id": "2612.50327",
+      "slug": "2027-01-01-topology-optimized-integrated-silicon",
+      "receipt_sha256": "213bd8b3e4c38363"
+    },
     {
       "date": "2026-12-31",
       "track": "cooling_cht",

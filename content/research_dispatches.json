@@ -1,6 +1,30 @@
 {
-  "updated_utc": "2026-12-31T06:21:09Z",
+  "updated_utc": "2027-01-01T06:20:05Z",
   "dispatches": [
+    {
+      "slug": "2027-01-01-topology-optimized-integrated-silicon",
+      "date": "2027-01-01",
+      "track_id": "cooling_cht",
+      "track_label": "Liquid Cooling and Adjoint CHT",
+      "title": "Topology Optimized Integrated Silicon Nitride Mode Converters",
+      "dek": "Verification note on arXiv:2612.50327 cross-checked with periastra-adjoint-cht (213bd8b3e4c38363).",
+      "arxiv_id": "2612.50327",
+      "arxiv_url": "https://arxiv.org/abs/2612.50327",
+      "paper_title": "Topology Optimized Integrated Silicon Nitride Mode Converters in Visible Range",
+      "paper_authors": "Qiyuan Sheng, Humeyra Caglayan",
+      "paper_published": "2026-12-31",
+      "problem": "Recent preprint arXiv:2612.50327 (Qiyuan Sheng, Humeyra Caglayan, 2026-12-31) examines We present two compact silicon nitride (SiN) mode converters designed using adjoint-based topology optimization for \\mathrm{TE}_0-to-\\mathrm{TE}_1 and \\mathrm{TE}_0-to-\\mathrm{TE}_2 mode conversion. The design regions measure 10 \\times 4~μ\\mathrm{m}^2 and 10 \\times 5~μ\\mathrm{m}^2, respectively, with simulated conversion efficiencies exceeding -0.85~\\mathrm{dB} and.",
+      "analysis": "In liquid cooling and adjoint cht, surrogate accuracy alone does not ensure physical admissibility outside the training distribution. Explicit conservation checks, perturbation invariance, and independent reference limits remain required before engineering deployment.",
+      "verification_engine": "periastra-adjoint-cht",
+      "verification_metric": "8x8 filtered Darcy-Brinkman adjoint vs central FD max rel error 5.93e-09 (< 1e-5)",
+      "verification_summary": "Executed local engine periastra-adjoint-cht on 2027-01-01: 8x8 filtered Darcy-Brinkman adjoint vs central FD max rel error 5.93e-09 (< 1e-5). Verification digest SHA-256 prefix: 213bd8b3e4c38363.",
+      "receipt_sha256": "213bd8b3e4c38363",
+      "assumptions_and_limits": "This note cross-checks the governing numerical invariants using the local zero-dependency periastra-adjoint-cht test suite rather than reproducing the authors' full dataset or hardware cluster. CoolOps results remain pre-hardware simulation checks (physical_facility_validated: false).",
+      "product_href": "coolops.html",
+      "product_label": "Periastra CoolOps Control Room",
+      "workbench_href": "workbench/adjoint-coldplate-topo.html",
+      "workbench_label": "Adjoint cold-plate topology solver"
+    },
     {
       "slug": "2026-12-31-adjoint-discontinuous-galerkin-method",
       "date": "2026-12-31",
