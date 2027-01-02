@@ -61,6 +61,49 @@
     }
   };
 
+  const WORKSPACES = [
+    {
+      id: 'command',
+      code: '01 · Command',
+      name: 'Helios',
+      role: 'Executive Command',
+      emblem: 'assets/periastra-suite/emblem-os-helios-3d.jpg',
+      desc: 'Top founder priorities, quick workspace launchpad, 6 industry sub-companies & calm focus timer.'
+    },
+    {
+      id: 'planner',
+      code: '02 · Planner',
+      name: 'Chronos',
+      role: 'Milestones & Scratchpad',
+      emblem: 'assets/periastra-suite/emblem-os-chronos-3d.jpg',
+      desc: 'Clean Now / This Week / Backlog / Done board & freeform founder scratchpad without rigid clock tags.'
+    },
+    {
+      id: 'divisions',
+      code: '03 · Org & IP',
+      name: 'Vanguard',
+      role: 'Org Architecture & IP Vault',
+      emblem: 'assets/periastra-suite/emblem-os-vanguard-3d.jpg',
+      desc: 'Periastra Labs parent hierarchy, 6 sub-companies, Month-1 execution pod, flagship software suites & patent vault.'
+    },
+    {
+      id: 'outreach',
+      code: '04 · Pilots',
+      name: 'Meridian',
+      role: 'Outreach & Pilot Desk',
+      emblem: 'assets/periastra-suite/emblem-os-meridian-3d.jpg',
+      desc: 'Live Google Sheets hub, founder warm threads, pilot stages & 1-click outreach templates.'
+    },
+    {
+      id: 'playbooks',
+      code: '05 · Vault',
+      name: 'Lyceum',
+      role: 'Playbooks & Knowledge',
+      emblem: 'assets/periastra-suite/emblem-os-lyceum-3d.jpg',
+      desc: 'Searchable technical playbooks, brand voice, governance memos & editable founder notes.'
+    }
+  ];
+
   const DIVISIONS = [
     {
       id: 'aether',
@@ -526,12 +569,33 @@
       return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
     }
 
+    function wsBannerHtml(id, rightPill = '') {
+      const ws = WORKSPACES.find(w => w.id === id);
+      if (!ws) return '';
+      return `
+        <section class="pos-ws-banner">
+          <div class="pos-ws-left">
+            <div class="pos-ws-logo">
+              <img src="${esc(assetUrl(ws.emblem))}" alt="${esc(ws.name)}">
+            </div>
+            <div style="min-width:0">
+              <div class="pos-ws-code">${esc(ws.code)} · ${esc(ws.role)}</div>
+              <h3 class="pos-ws-name">${esc(ws.name)}</h3>
+              <p class="pos-ws-desc">${esc(ws.desc)}</p>
+            </div>
+          </div>
+          ${rightPill ? `<span class="pos-badge is-gold">${esc(rightPill)}</span>` : ''}
+        </section>
+      `;
+    }
+
     function renderCommandTab(host) {
       const planner = loadPlanner();
       const openPriorities = planner.priorities.filter(p => !p.done);
       const doneCount = planner.priorities.filter(p => p.done).length;
 
       host.innerHTML = `
+        ${wsBannerHtml('command', `${openPriorities.length} open priorities`)}
         <div class="pos-grid-2">
           <section class="pos-panel">
             <div class="pos-panel-head">
@@ -752,6 +816,7 @@
       };
 
       host.innerHTML = `
+        ${wsBannerHtml('planner', `${planner.board_tasks.length} board items`)}
         <section class="pos-panel">
           <div class="pos-panel-head">
             <div>
@@ -874,6 +939,56 @@
     function renderDivisionsIpTab(host) {
       const lab = loadLab();
       host.innerHTML = `
+        ${wsBannerHtml('divisions', 'Parent + 6 Divisions')}
+        <section class="pos-panel">
+          <div class="pos-panel-head">
+            <div>
+              <h3 class="pos-panel-title">Periastra Labs — Organizational Structure &amp; Month-1 Pod</h3>
+              <p class="pos-panel-sub">Parent IP apex over 6 industry sub-companies · Month-1 focus on Periastra Atlas / CoolOps Enterprise</p>
+            </div>
+            <a class="pos-btn is-xs" href="https://docs.google.com/spreadsheets/d/1Cxswr7Dj9y8ZfUoBppqy4MbXmUSVLQCGYTif4qkEMEs/edit" target="_blank" rel="noopener noreferrer">Open Month-1 Sheet →</a>
+          </div>
+          <div class="pos-org-apex">
+            <div style="display:flex;align-items:center;gap:12px">
+              <div class="pos-emblem-stage"><img src="${esc(assetUrl('assets/periastra-suite/periastra-emblem-3d.jpg'))}" alt="Periastra Labs"></div>
+              <div>
+                <div class="pos-ws-code">Parent Company Apex · 100% Core IP Ownership</div>
+                <strong style="font-size:1rem">Periastra Labs — Swapnil Kumar Singh</strong>
+                <div style="font-size:0.78rem;color:var(--pos-ink2);margin-top:2px">Founder, CEO &amp; Chief Physicist · Owns UIBM/EPO patents, core multiphysics solvers, final strategy &amp; enterprise closing across all 6 divisions.</div>
+              </div>
+            </div>
+            <span class="pos-badge is-gold">6 Sub-Companies</span>
+          </div>
+          <div class="pos-org-pods">
+            <article class="pos-org-pod">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <h4>Periastra Atlas — CoolOps v3.1.0 Engineering</h4>
+                <span class="pos-badge is-green">Syed Taimoor Nawaz Ali</span>
+              </div>
+              <div style="font-family:var(--pos-mono);font-size:0.71rem;color:var(--pos-ink3)">Month-1 Track (Jan 4 – Jan 31) · periastra-coolops-enterprise</div>
+              <ul>
+                <li><strong>W1:</strong> Server declarative route-table, bounded ThreadPoolExecutor, HttpOnly RBAC &amp; modular Cockpit UI.</li>
+                <li><strong>W2:</strong> 4 new CDU OEMs (Schneider, STULZ, Boyd, nVent — 7 total) + pure-stdlib OPC-UA bridge.</li>
+                <li><strong>W3:</strong> &lt;80 MB Alpine Docker, Grafana dashboard JSON, Helm chart &amp; Slurm DEB/RPM.</li>
+                <li><strong>W4:</strong> 10k wire fuzzer, CycloneDX SBOM, 100 MW scaling (&lt;15 ms p99), 72h soak &amp; v3.1.0 tag.</li>
+              </ul>
+            </article>
+            <article class="pos-org-pod">
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+                <h4>Periastra Atlas — GTM, Data Room &amp; Programs</h4>
+                <span class="pos-badge is-gold">Rajesh Kumar Kumawat</span>
+              </div>
+              <div style="font-family:var(--pos-mono);font-size:0.71rem;color:var(--pos-ink3)">Month-1 Track (Jan 4 – Jan 31) · Q1 OS Sheet &amp; Live Tracker</div>
+              <ul>
+                <li><strong>W1:</strong> Dispatch 32 staged v3/incubator drafts, upgrade direct leads &amp; close Data Room / legal PDFs.</li>
+                <li><strong>W2:</strong> Wave 2 outreach, UniFi IUF + Italian incubator calls &amp; 3 Commercialista + 3 Patent quotes.</li>
+                <li><strong>W3:</strong> &lt;4h Deal Desk NDA/SOW flow, imec.istart + NVIDIA Inception + EU grant packs &amp; 15 partners.</li>
+                <li><strong>W4:</strong> Close 2+ signed NDAs &amp; 1st site CSV/LOI, submit imec.istart (pre-Feb 1) &amp; Month-1 KPI close.</li>
+              </ul>
+            </article>
+          </div>
+        </section>
+
         <section class="pos-panel">
           <div class="pos-panel-head">
             <div>
@@ -1037,6 +1152,7 @@
       const activeTpl = data.templates.find(t => t.id === selectedTplId) || data.templates[0];
 
       host.innerHTML = `
+        ${wsBannerHtml('outreach', `${data.threads.length} warm threads`)}
         <section class="pos-panel">
           <div class="pos-panel-head">
             <div>
@@ -1219,6 +1335,7 @@
       const active = items.find(i => i.id === selectedNoteId) || items[0] || null;
 
       host.innerHTML = `
+        ${wsBannerHtml('playbooks', `${items.length} documents`)}
         <section class="pos-panel">
           <div class="pos-panel-head">
             <div>
@@ -1381,11 +1498,13 @@
 
             <div class="pos-nav-row">
               <nav class="pos-nav" aria-label="Founder Workspaces">
-                <button type="button" class="pos-nav-btn" data-pos-tab="command"><span class="pos-nav-idx">01</span>Command</button>
-                <button type="button" class="pos-nav-btn" data-pos-tab="planner"><span class="pos-nav-idx">02</span>Planner</button>
-                <button type="button" class="pos-nav-btn" data-pos-tab="divisions"><span class="pos-nav-idx">03</span>Divisions &amp; IP</button>
-                <button type="button" class="pos-nav-btn" data-pos-tab="outreach"><span class="pos-nav-idx">04</span>Outreach &amp; Pilots</button>
-                <button type="button" class="pos-nav-btn" data-pos-tab="playbooks"><span class="pos-nav-idx">05</span>Playbooks &amp; Notes</button>
+                ${WORKSPACES.map(w => `
+                  <button type="button" class="pos-nav-btn" data-pos-tab="${esc(w.id)}">
+                    <span class="pos-nav-emblem"><img src="${esc(assetUrl(w.emblem))}" alt=""></span>
+                    <span>${esc(w.name)}</span>
+                    <span class="pos-nav-sub">${esc(w.code.split('·')[1].trim())}</span>
+                  </button>
+                `).join('')}
               </nav>
               <div class="pos-toast" data-pos-toast>${esc(toastMsg)}</div>
             </div>
