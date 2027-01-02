@@ -1,7 +1,8 @@
 {
   "parent": {
     "name": "Periastra Labs",
-    "logo": "assets/periastra-suite/periastra-logo.svg",
+    "logo": "assets/periastra-suite/periastra-emblem-3d.jpg",
+    "svg": "assets/periastra-suite/periastra-logo.svg",
     "wordmark": "assets/periastra-suite/periastra-wordmark.svg",
     "tagline": "Certified Multi-Physics Operating Systems & Physical-AI Divisions"
   },
@@ -12,7 +13,8 @@
       "name": "Periastra Aether",
       "short": "Aether",
       "industry": "Core Physical-AI, Verification & Quantum",
-      "logo": "assets/periastra-suite/logo-aether.svg",
+      "logo": "assets/periastra-suite/emblem-aether-3d.jpg",
+      "svg": "assets/periastra-suite/logo-aether.svg",
       "accent": "#38bdf8",
       "summary": "The foundational mathematical core powering every Periastra division: dual-solver anti-reward-hacking RLVR oracles, hard conservation-projected neural operators, OOD trust gates, and quantum-to-spacetime numerical engines.",
       "metrics": [
@@ -36,7 +38,8 @@
       "name": "Periastra Zenith",
       "short": "Zenith",
       "industry": "Aerospace, Space Systems & Defense",
-      "logo": "assets/periastra-suite/logo-zenith.svg",
+      "logo": "assets/periastra-suite/emblem-zenith-3d.jpg",
+      "svg": "assets/periastra-suite/logo-zenith.svg",
       "accent": "#ff7a45",
       "summary": "Structure-preserving orbital mechanics, compressible shock and aeroacoustics CFD, detailed-kinetics propulsion modeling, and mission-critical avionics EMI pre-compliance built for zero-margin flight envelopes.",
       "metrics": [
@@ -59,7 +62,8 @@
       "name": "Periastra Atlas",
       "short": "Atlas",
       "industry": "Semiconductors & AI Infrastructure",
-      "logo": "assets/periastra-suite/logo-atlas.svg",
+      "logo": "assets/periastra-suite/emblem-atlas-3d.jpg",
+      "svg": "assets/periastra-suite/logo-atlas.svg",
       "accent": "#f5be5b",
       "summary": "End-to-end physical operating systems for AI hardware and hyperscale compute: sub-second KiCad/Altium PCB EMI & PDN certification, 120–180 kW liquid-cooling digital twins, 32-Hi HBM4 co-design, and 18 K cryo-TPMS manifolds.",
       "metrics": [
@@ -82,7 +86,8 @@
       "name": "Periastra Pulsar",
       "short": "Pulsar",
       "industry": "Energy, Power Grids & Fusion",
-      "logo": "assets/periastra-suite/logo-pulsar.svg",
+      "logo": "assets/periastra-suite/emblem-pulsar-3d.jpg",
+      "svg": "assets/periastra-suite/logo-pulsar.svg",
       "accent": "#e64973",
       "summary": "Electromagnetic transients and high-field magnetohydrodynamics for 300 MW AI substations and fusion reactors: 345 kV IEEE 118-Bus EMT, 800VDC FDTD busways, 10 T PbLi fusion blankets, and 20 T REBCO HTS quench protection.",
       "metrics": [
@@ -105,7 +110,8 @@
       "name": "Periastra Ephemeris",
       "short": "Ephemeris",
       "industry": "Automotive & Mobility",
-      "logo": "assets/periastra-suite/logo-ephemeris.svg",
+      "logo": "assets/periastra-suite/emblem-ephemeris-3d.jpg",
+      "svg": "assets/periastra-suite/logo-ephemeris.svg",
       "accent": "#2dd4bf",
       "summary": "Fast-charge EV battery thermal runaway prevention, phase-change pack cooling, wide-bandgap SiC traction inverter electro-thermals, and real-time vehicle aerodynamic CFD surrogates with strict energy-conservation bounds.",
       "metrics": [
@@ -128,7 +134,8 @@
       "name": "Periastra Aurum",
       "short": "Aurum",
       "industry": "Industrial Optimization & Manufacturing",
-      "logo": "assets/periastra-suite/logo-aurum.svg",
+      "logo": "assets/periastra-suite/emblem-aurum-3d.jpg",
+      "svg": "assets/periastra-suite/logo-aurum.svg",
       "accent": "#d49b54",
       "summary": "Discrete adjoint topology optimization, Darcy-Brinkman heat-exchanger co-design, Stefan phase-change process simulation, structural FEA/fatigue, and Bayesian MCMC uncertainty quantification returning CAD-ready optimal hardware.",
       "metrics": [

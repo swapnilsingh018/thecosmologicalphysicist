@@ -12,11 +12,14 @@ def build_home():
     affil_list = " · ".join(["NAOJ", "Sapienza", "ENEA", "NTHU", "University of Warsaw", "Dassault Systèmes", "University of Florence"])
     div_home_cards = "".join(
         f'<li><a class="flagship-div-card" href="lab.html#div-{e(d["id"])}">'
-        f'<span class="flagship-div-top">'
-        f'<img src="{e(d["logo"])}" alt="{e(d["name"])} logo" width="30" height="30" loading="lazy"/>'
-        f'<span><small>Div {e(d["code"])}</small><strong>{e(d["name"])}</strong></span>'
+        f'<span class="flagship-div-stage">'
+        f'<img src="{e(d["logo"])}" alt="{e(d["name"])} 3D emblem" width="160" height="160" decoding="async"/>'
+        f'<small>Div {e(d["code"])}</small>'
         f'</span>'
+        f'<span class="flagship-div-body">'
+        f'<strong>{e(d["name"])}</strong>'
         f'<span class="flagship-div-ind">{e(d["industry"])}</span>'
+        f'</span>'
         f'</a></li>'
         for d in DIVISIONS
     )
@@ -94,7 +97,7 @@ def build_home():
           <div class="flagship-divisions" aria-label="Periastra Labs six industry divisions">
             <div class="flagship-div-head">
               <span class="flagship-div-label">
-                <img src="assets/periastra-suite/periastra-logo.svg" alt="Periastra Labs" width="20" height="20"/>
+                <img src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="Periastra Labs 3D emblem" width="28" height="28" decoding="async"/>
                 <span>Periastra Labs · Six Specialized Industry Divisions</span>
               </span>
               <a class="text-link" href="lab.html#divisions">Explore all 6 divisions &amp; software →</a>
@@ -1349,13 +1352,15 @@ def build_lab():
         )
         division_cards.append(
             f'<article class="pl-div-card" id="div-{e(d["id"])}" style="--div-accent:{e(d["accent"])}">'
-            f'<div class="pl-div-head">'
-            f'<img class="pl-div-logo" src="{e(d["logo"])}" alt="{e(d["name"])} logo" width="46" height="46" loading="lazy"/>'
+            f'<div class="pl-div-stage">'
+            f'<span class="pl-div-stage-code">Div {e(d["code"])} · Sub-Company</span>'
+            f'<img class="pl-div-3d" src="{e(d["logo"])}" alt="{e(d["name"])} 3D emblem" width="220" height="220" decoding="async"/>'
+            f'</div>'
+            f'<div class="pl-div-inner">'
             f'<div class="pl-div-id">'
-            f'<span class="pl-div-code">Division {e(d["code"])} · Sub-Company</span>'
             f'<h3>{e(d["name"])}</h3>'
             f'<p class="pl-div-ind">{e(d["industry"])}</p>'
-            f'</div></div>'
+            f'</div>'
             f'<p class="pl-div-sum">{e(d["summary"])}</p>'
             f'<dl class="pl-div-metrics">{metrics_html}</dl>'
             f'<div class="pl-div-sw-wrap">'
@@ -1363,11 +1368,15 @@ def build_lab():
             f'<div class="pl-div-sw-list">{sw_html}</div>'
             f'</div>'
             f'<div class="pl-div-foot"><a class="px-quiet-link" href="{e(d["cta_href"])}">{e(d["cta_label"])}</a></div>'
+            f'</div>'
             f'</article>'
         )
         is_first = idx_d == 0
         division_tabs.append(
-            f'<button type="button" role="tab"{" class=\"is-active\"" if is_first else ""} data-px-vert="d-{e(d["id"])}" aria-selected="{"true" if is_first else "false"}">{e(d["code"])} · {e(d["short"])}</button>'
+            f'<button type="button" role="tab"{" class=\"is-active\"" if is_first else ""} data-px-vert="d-{e(d["id"])}" aria-selected="{"true" if is_first else "false"}">'
+            f'<img class="pl-tab-emblem" src="{e(d["logo"])}" alt="" width="22" height="22" aria-hidden="true" decoding="async"/>'
+            f'<span>{e(d["code"])} · {e(d["short"])}</span>'
+            f'</button>'
         )
         sw_links = "".join(
             f'<a href="{e(s["href"])}">{e(s["name"])} →</a>'
@@ -1376,7 +1385,7 @@ def build_lab():
         division_panels.append(
             f'<div class="px-vert-body" data-px-vert-panel="d-{e(d["id"])}" role="tabpanel"{"" if is_first else " hidden"}>'
             f'<div class="pl-vert-div-head">'
-            f'<img src="{e(d["logo"])}" alt="{e(d["name"])}" width="40" height="40" loading="lazy"/>'
+            f'<img src="{e(d["logo"])}" alt="{e(d["name"])} 3D emblem" width="68" height="68" decoding="async"/>'
             f'<div><strong>{e(d["name"])}</strong><span>{e(d["industry"])}</span></div>'
             f'</div>'
             f'<p class="px-vert-copy">{e(d["summary"])}</p>'
@@ -1393,7 +1402,7 @@ def build_lab():
         <canvas id="pl-ambient-cv" class="pl-ambient-cv" aria-hidden="true"></canvas>
         <div class="wrap" style="position:relative;z-index:2">
           <div class="pl-brand-ribbon">
-            <img class="pl-emblem-sm" src="assets/periastra-suite/periastra-logo.svg" alt="Periastra Labs" width="40" height="40"/>
+            <img class="pl-emblem-sm" src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="Periastra Labs 3D emblem" width="42" height="42" decoding="async"/>
             <span class="pl-brand-name">Periastra Labs</span>
             <span class="pl-brand-sub">6 Industry Divisions</span>
           </div>
@@ -1476,18 +1485,24 @@ def build_lab():
       <!-- ==================== SIX SUB-COMPANY DIVISIONS OF PERIASTRA LABS ==================== -->
       <section class="px-sec" id="divisions" aria-labelledby="pl-div-h">
         <div class="wrap">
-          <div class="pl-div-apex pl-reveal">
+          <div class="pl-div-apex">
             <div class="pl-div-apex-brand">
-              <img src="assets/periastra-suite/periastra-logo.svg" alt="Periastra Labs parent company logo" width="54" height="54"/>
-              <div>
-                <p class="px-kicker" style="margin-bottom:.25rem">Periastra Labs · Company Architecture</p>
+              <div class="pl-div-apex-seal">
+                <img src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="Periastra Labs 3D emblem" width="84" height="84" decoding="async"/>
+              </div>
+              <div style="min-width:0;flex:1">
+                <p class="px-kicker" style="margin-bottom:.3rem">Periastra Labs · Parent Company Architecture</p>
                 <h2 id="pl-div-h" class="px-h2" style="margin:0">Six Specialized Industry Divisions. One Certified Mathematical Core.</h2>
+                <p class="px-lede" style="margin:.65rem 0 0;max-width:74ch">Periastra Labs organizes its operating systems, verified solvers, and domain research into six dedicated sub-companies — Aether, Zenith, Atlas, Pulsar, Ephemeris, and Aurum — each engineered for its target physical industry.</p>
               </div>
             </div>
-            <p class="px-lede" style="margin:.85rem 0 0;max-width:74ch">Periastra Labs organizes its operating systems, verified solvers, and domain research into six dedicated sub-companies — Aether, Zenith, Atlas, Pulsar, Ephemeris, and Aurum — each engineered for its target physical industry.</p>
+            <div class="pl-div-tree-bar" aria-hidden="true">
+              <span class="pl-div-tree-stem"></span>
+              <span class="pl-div-tree-rail"></span>
+            </div>
           </div>
 
-          <div class="pl-div-grid pl-reveal">
+          <div class="pl-div-grid">
             {divisions_grid_html}
           </div>
         </div>
@@ -2520,7 +2535,7 @@ def build_lab():
     .pl-core-strip strong { font-size: .95rem; color: var(--px-ink); }
     .pl-core-strip span { font-family: var(--font-mono); font-size: .7rem; color: var(--ink-3); }
 
-    /* Six Sub-Company Divisions Grid */
+    /* Six Sub-Company Divisions Grid (3D Emblem Studio Stage) */
     .pl-brand-sub {
       padding: .16rem .5rem; border-radius: 999px;
       border: 1px solid rgba(245, 190, 91, .32); background: rgba(245, 190, 91, .09);
@@ -2528,39 +2543,67 @@ def build_lab():
       text-transform: uppercase; color: var(--px-accent);
     }
     .pl-div-apex {
-      padding: 1.45rem 1.65rem; border-radius: 14px; margin-bottom: 1.65rem;
-      background: linear-gradient(155deg, rgba(18, 14, 11, .94), rgba(10, 8, 6, .98));
-      border: 1px solid rgba(245, 190, 91, .28);
+      padding: 1.65rem 1.85rem 1.35rem; border-radius: 16px; margin-bottom: 1.85rem;
+      background: radial-gradient(circle at 8% 35%, rgba(245, 190, 91, .12), transparent 42%),
+                  linear-gradient(155deg, rgba(16, 12, 10, .96), rgba(7, 6, 5, .98));
+      border: 1px solid rgba(245, 190, 91, .32);
+      box-shadow: 0 20px 48px rgba(0, 0, 0, .42);
     }
-    .pl-div-apex-brand { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
-    .pl-div-apex-brand img { width: 54px; height: 54px; flex: 0 0 auto; display: block; }
+    .pl-div-apex-brand { display: flex; align-items: center; gap: 1.35rem; flex-wrap: wrap; }
+    .pl-div-apex-seal {
+      width: 88px; height: 88px; border-radius: 18px; overflow: hidden; flex: 0 0 auto;
+      background: #000; border: 1.5px solid rgba(245, 190, 91, .48);
+      box-shadow: 0 0 28px rgba(245, 190, 91, .16), 0 8px 22px rgba(0, 0, 0, .55);
+    }
+    .pl-div-apex-seal img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .pl-div-tree-bar { display: flex; flex-direction: column; align-items: center; margin-top: 1.15rem; }
+    .pl-div-tree-stem { width: 1px; height: 14px; background: linear-gradient(180deg, rgba(245, 190, 91, .6), rgba(52, 211, 153, .4)); }
+    .pl-div-tree-rail { width: 78%; height: 1px; background: linear-gradient(90deg, transparent, rgba(245, 190, 91, .45), rgba(52, 211, 153, .45), transparent); }
     .pl-div-grid {
-      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem;
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.35rem;
     }
     @media (max-width: 1080px) { .pl-div-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 680px) { .pl-div-grid { grid-template-columns: 1fr; } }
     .pl-div-card {
-      display: flex; flex-direction: column; gap: .9rem;
-      padding: 1.25rem 1.25rem 1.15rem; border-radius: 13px;
-      background: rgba(15, 12, 10, .86); border: 1px solid var(--px-line);
+      display: flex; flex-direction: column; overflow: hidden;
+      border-radius: 15px; background: rgba(13, 10, 8, .92);
+      border: 1px solid var(--px-line);
       border-top: 2px solid var(--div-accent, var(--px-accent));
-      transition: transform .16s ease, border-color .16s ease;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, .34);
+      transition: transform .22s ease, border-color .22s ease, box-shadow .22s ease;
     }
-    .pl-div-card:hover { transform: translateY(-2px); border-color: var(--div-accent, var(--px-accent)); }
-    .pl-div-head { display: flex; align-items: flex-start; gap: .85rem; }
-    .pl-div-logo { width: 46px; height: 46px; border-radius: 10px; flex: 0 0 auto; display: block; }
+    .pl-div-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--div-accent, var(--px-accent));
+      box-shadow: 0 22px 46px rgba(0, 0, 0, .52);
+    }
+    .pl-div-stage {
+      position: relative; height: 186px; display: flex; align-items: center; justify-content: center;
+      background: radial-gradient(circle at 50% 55%, rgba(245, 190, 91, .11), #000 68%);
+      border-bottom: 1px solid var(--px-line-soft); overflow: hidden;
+    }
+    .pl-div-stage-code {
+      position: absolute; top: 12px; left: 12px; z-index: 2;
+      padding: .2rem .55rem; border-radius: 999px;
+      background: rgba(8, 6, 5, .82); border: 1px solid rgba(245, 190, 91, .34);
+      font-family: var(--font-mono); font-size: .62rem; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--px-accent); backdrop-filter: blur(6px);
+    }
+    .pl-div-3d {
+      width: 174px; height: 174px; object-fit: contain; display: block;
+      mix-blend-mode: lighten;
+      transition: transform .35s cubic-bezier(.22, 1, .36, 1);
+    }
+    .pl-div-card:hover .pl-div-3d { transform: scale(1.06); }
+    .pl-div-inner { padding: 1.15rem 1.25rem 1.2rem; display: flex; flex-direction: column; gap: .85rem; flex: 1; }
     .pl-div-id { min-width: 0; }
-    .pl-div-code {
-      display: block; font-family: var(--font-mono); font-size: .64rem;
-      letter-spacing: .08em; text-transform: uppercase; color: var(--px-accent); margin-bottom: .15rem;
-    }
-    .pl-div-id h3 { margin: 0; font-size: 1.18rem; line-height: 1.2; color: var(--px-ink); font-weight: 600; }
-    .pl-div-ind { margin: .2rem 0 0; font-size: .8rem; color: var(--ink-2); }
-    .pl-div-sum { margin: 0; font-size: .87rem; line-height: 1.55; color: var(--ink-2); }
+    .pl-div-id h3 { margin: 0; font-size: 1.25rem; line-height: 1.18; color: var(--px-ink); font-weight: 600; letter-spacing: -.01em; }
+    .pl-div-ind { margin: .25rem 0 0; font-family: var(--font-mono); font-size: .72rem; letter-spacing: .03em; color: var(--px-accent); }
+    .pl-div-sum { margin: 0; font-size: .87rem; line-height: 1.56; color: var(--ink-2); }
     .pl-div-metrics {
       display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem;
-      margin: 0; padding: .65rem .7rem; border-radius: 8px;
-      background: rgba(9, 7, 5, .7); border: 1px solid var(--px-line-soft);
+      margin: 0; padding: .65rem .72rem; border-radius: 9px;
+      background: rgba(7, 5, 4, .78); border: 1px solid var(--px-line-soft);
     }
     .pl-div-metrics dt {
       font-family: var(--font-mono); font-size: .58rem; text-transform: uppercase;
@@ -2570,26 +2613,28 @@ def build_lab():
       margin: .18rem 0 0; font-family: var(--font-mono); font-size: .74rem;
       font-weight: 600; color: #6ee7b7;
     }
-    .pl-div-sw-wrap { display: flex; flex-direction: column; gap: .45rem; flex: 1; }
+    .pl-div-sw-wrap { display: flex; flex-direction: column; gap: .48rem; flex: 1; }
     .pl-div-sw-label {
       font-family: var(--font-mono); font-size: .62rem; letter-spacing: .08em;
       text-transform: uppercase; color: var(--ink-3);
     }
-    .pl-div-sw-list { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .pl-div-sw-list { display: flex; flex-wrap: wrap; gap: .42rem; }
     .pl-div-sw-pill {
       display: inline-flex; align-items: center; gap: .38rem;
-      padding: .28rem .55rem; border-radius: 6px; text-decoration: none;
-      background: rgba(255, 255, 255, .03); border: 1px solid var(--px-line-soft);
+      padding: .3rem .58rem; border-radius: 6px; text-decoration: none;
+      background: rgba(255, 255, 255, .035); border: 1px solid var(--px-line-soft);
       transition: border-color .15s ease, background .15s ease;
     }
-    .pl-div-sw-pill:hover { border-color: var(--px-accent); background: rgba(245, 190, 91, .08); }
+    .pl-div-sw-pill:hover { border-color: var(--px-accent); background: rgba(245, 190, 91, .10); }
     .pl-div-sw-pill strong { font-size: .75rem; color: var(--px-ink); font-weight: 600; }
     .pl-div-sw-pill span { font-family: var(--font-mono); font-size: .6rem; color: var(--ink-3); }
-    .pl-div-foot { padding-top: .55rem; border-top: 1px solid var(--px-line-soft); }
-    .pl-vert-div-head { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; }
-    .pl-vert-div-head img { width: 40px; height: 40px; border-radius: 9px; flex: 0 0 auto; }
-    .pl-vert-div-head strong { display: block; font-size: 1.08rem; color: var(--px-ink); }
-    .pl-vert-div-head span { display: block; font-family: var(--font-mono); font-size: .7rem; color: var(--px-accent); }
+    .pl-div-foot { padding-top: .6rem; border-top: 1px solid var(--px-line-soft); }
+    .px-underline-tabs button { display: inline-flex; align-items: center; gap: .48rem; }
+    .pl-tab-emblem { width: 22px; height: 22px; border-radius: 6px; object-fit: cover; border: 1px solid rgba(245, 190, 91, .35); background: #000; flex: 0 0 auto; }
+    .pl-vert-div-head { display: flex; align-items: center; gap: 1rem; margin-bottom: .85rem; }
+    .pl-vert-div-head img { width: 68px; height: 68px; border-radius: 14px; object-fit: cover; background: #000; border: 1.5px solid rgba(245, 190, 91, .4); box-shadow: 0 8px 22px rgba(0, 0, 0, .4); flex: 0 0 auto; }
+    .pl-vert-div-head strong { display: block; font-size: 1.18rem; color: var(--px-ink); }
+    .pl-vert-div-head span { display: block; font-family: var(--font-mono); font-size: .74rem; color: var(--px-accent); margin-top: .15rem; }
 
     /* Gen-3 Pipeline & Comparison Table */
     .pl-pipe {
@@ -2766,12 +2811,20 @@ def build_lab():
     }
     :root[data-theme="light"] .pl-div-apex {
       background: linear-gradient(155deg, #fffdf9, #f5ede0); border-color: rgba(140, 110, 78, .28);
-      box-shadow: 0 12px 30px rgba(34, 24, 14, .06);
+      box-shadow: 0 14px 34px rgba(34, 24, 14, .08);
     }
     :root[data-theme="light"] .pl-div-card {
-      background: #fffdf9; border-color: rgba(140, 110, 78, .24);
-      box-shadow: 0 8px 24px rgba(34, 24, 14, .05);
+      background: #fffdf9; border-color: rgba(140, 110, 78, .26);
+      box-shadow: 0 10px 28px rgba(34, 24, 14, .07);
     }
+    :root[data-theme="light"] .pl-div-stage {
+      background: radial-gradient(circle at 50% 55%, rgba(245, 190, 91, .16), #050404 70%);
+      border-bottom-color: rgba(140, 110, 78, .24);
+    }
+    :root[data-theme="light"] .pl-div-stage-code {
+      color: #f5be5b; background: rgba(10, 8, 6, .88); border-color: rgba(245, 190, 91, .45);
+    }
+    :root[data-theme="light"] .pl-div-ind { color: #9c380e; }
     :root[data-theme="light"] .pl-div-metrics {
       background: #f6efe3; border-color: rgba(140, 110, 78, .22);
     }

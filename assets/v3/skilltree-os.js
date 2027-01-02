@@ -284,13 +284,13 @@
       const wbSolvers = Number(STATE.workbench_tool_count || (STATE.scoreboard && STATE.scoreboard.workbench_tools) || 44);
 
       const PILLAR_META = {
-        scientist: { code: '01 · OPS', title: 'Schedule', role: 'Daily Run-of-Show', handle: '', avatar: 'assets/periastra-suite/logo-ephemeris.svg', desc: 'Weekly timetable, 07:00 Run-of-Show, meetings & daily output pulse.', sched: 'Daily schedule & output' },
-        finance:   { code: '02 · OPS', title: 'Treasury', role: 'Capital & Ledger', handle: '', avatar: 'assets/periastra-suite/logo-aurum.svg', desc: 'Cash flow, payouts, expenses, tax reserve & 90-day forecast.', sched: 'Cash flow & capital' },
-        webip:     { code: '03 · OPS', title: 'R&D & IP', role: 'Solvers & Repositories', handle: '', avatar: 'assets/periastra-suite/logo-aether.svg', desc: `${wbSolvers} numerical solvers, R&D upgrades, arXiv briefs & IP ledger.`, sched: 'Solvers, research & IP' },
-        pipeline:  { code: '04 · OPS', title: 'Opportunities', role: 'Mandate & Grant Tracker', handle: '', avatar: 'assets/periastra-suite/periastra-logo.svg', desc: 'Deep-tech contract pipeline, grants & technical scope tracking.', sched: 'Mandates & pipeline' },
-        marketing: { code: '05 · OPS', title: 'Publications', role: 'Research & Technical Voice', handle: '', avatar: 'assets/periastra-suite/logo-pulsar.svg', desc: 'Technical dispatches, manuscripts, citations & scientific authority.', sched: 'Voice, essays & reach' },
-        brief:     { code: '06 · OPS', title: 'Client Desk', role: 'Pilot Scopes & Follow-Ups', handle: '', avatar: 'assets/periastra-suite/logo-zenith.svg', desc: '1-page PoV briefs, technical contacts & pilot delivery follow-ups.', sched: 'Client desk & scopes' },
-        map:       { code: '07 · OPS', title: 'Systems', role: 'Infrastructure & Telemetry', handle: '', avatar: 'assets/periastra-suite/logo-atlas.svg', desc: 'Deployment status, model mesh & verification telemetry.', sched: 'Systems & telemetry' },
+        scientist: { code: '01 · OPS', title: 'Schedule', role: 'Daily Run-of-Show', handle: '', avatar: 'assets/periastra-suite/emblem-ephemeris-3d.jpg', desc: 'Weekly timetable, 07:00 Run-of-Show, meetings & daily output pulse.', sched: 'Daily schedule & output' },
+        finance:   { code: '02 · OPS', title: 'Treasury', role: 'Capital & Ledger', handle: '', avatar: 'assets/periastra-suite/emblem-aurum-3d.jpg', desc: 'Cash flow, payouts, expenses, tax reserve & 90-day forecast.', sched: 'Cash flow & capital' },
+        webip:     { code: '03 · OPS', title: 'R&D & IP', role: 'Solvers & Repositories', handle: '', avatar: 'assets/periastra-suite/emblem-aether-3d.jpg', desc: `${wbSolvers} numerical solvers, R&D upgrades, arXiv briefs & IP ledger.`, sched: 'Solvers, research & IP' },
+        pipeline:  { code: '04 · OPS', title: 'Opportunities', role: 'Mandate & Grant Tracker', handle: '', avatar: 'assets/periastra-suite/periastra-emblem-3d.jpg', desc: 'Deep-tech contract pipeline, grants & technical scope tracking.', sched: 'Mandates & pipeline' },
+        marketing: { code: '05 · OPS', title: 'Publications', role: 'Research & Technical Voice', handle: '', avatar: 'assets/periastra-suite/emblem-pulsar-3d.jpg', desc: 'Technical dispatches, manuscripts, citations & scientific authority.', sched: 'Voice, essays & reach' },
+        brief:     { code: '06 · OPS', title: 'Client Desk', role: 'Pilot Scopes & Follow-Ups', handle: '', avatar: 'assets/periastra-suite/emblem-zenith-3d.jpg', desc: '1-page PoV briefs, technical contacts & pilot delivery follow-ups.', sched: 'Client desk & scopes' },
+        map:       { code: '07 · OPS', title: 'Systems', role: 'Infrastructure & Telemetry', handle: '', avatar: 'assets/periastra-suite/emblem-atlas-3d.jpg', desc: 'Deployment status, model mesh & verification telemetry.', sched: 'Systems & telemetry' },
         playbooks: { code: 'MANUALS', title: 'Playbooks', role: 'Operating Manual', handle: '', avatar: '', desc: 'Documented workflow specifications.', sched: 'Specifications' }
       };
 
