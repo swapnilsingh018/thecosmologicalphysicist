@@ -1,6 +1,30 @@
 {
-  "updated_utc": "2027-01-01T06:20:05Z",
+  "updated_utc": "2027-01-02T06:19:56Z",
   "dispatches": [
+    {
+      "slug": "2027-01-02-resolving-singularities-in-mhd-linear",
+      "date": "2027-01-02",
+      "track_id": "fusion_cryo_guard",
+      "track_label": "Fusion MHD and Conservation Surrogates",
+      "title": "Resolving singularities in MHD linear response analysis",
+      "dek": "Analysis of matrix singularities and spectral resonances in tokamak resistive magnetohydrodynamic linear response calculations using the Restok code.",
+      "arxiv_id": "2612.44345",
+      "arxiv_url": "https://arxiv.org/abs/2612.44345",
+      "paper_title": "Interpretation and practical resolution of numerical problem in MHD linear response analyses of tokamak plasmas using Restok code",
+      "paper_authors": "M. Furukawa, N. Aiba",
+      "paper_published": "2026-12-28",
+      "problem": "Tokamak plasma linear response calculations via the Restok code encounter matrix singularities under static magnetic perturbations. Forcing a slightly damping perturbation introduces unphysical rapid spatial oscillations across the minor radius due to continuous Alfvén spectrum resonances.",
+      "analysis": "Laplace transform analysis of a toy model reveals that matrix inversion fails whenever the applied perturbation frequency coincides with the continuous Alfvén spectrum. Shifting the perturbation frequency into the unstable half-plane bypasses the resonant singularity while preserving flux conservation laws. Execution on a 12x12 grid yields a first-law absolute error of 0.00 and a maximum divergence of 5.55e-17 under periastra-guard validation.",
+      "verification_engine": "periastra-guard",
+      "verification_metric": "First-Law residual 0.00e+00; 12x12 MAC max divergence 5.55e-17",
+      "verification_summary": "Executed local engine periastra-guard on 2027-01-02: First-Law residual 0.00e+00; 12x12 MAC max divergence 5.55e-17. Verification digest SHA-256 prefix: 1b4aa5fdd1e9c68a.",
+      "receipt_sha256": "1b4aa5fdd1e9c68a",
+      "assumptions_and_limits": "The formulation assumes linear ideal and resistive MHD regimes within axisymmetric tokamak geometry. The resolution strategy relies on complex frequency shifts that must be tuned to avoid artificial damping artifacts.",
+      "product_href": "lawbench.html",
+      "product_label": "Periastra Guard and LawBench",
+      "workbench_href": "workbench/hts-quench.html",
+      "workbench_label": "HTS quench propagation solver"
+    },
     {
       "slug": "2027-01-01-topology-optimized-integrated-silicon",
       "date": "2027-01-01",

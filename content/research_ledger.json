@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2027-01-01T06:20:05Z",
+  "updated_utc": "2027-01-02T06:19:56Z",
   "covered_arxiv_ids": [
     "2611.08491",
     "2612.21690",
@@ -17,6 +17,7 @@
     "2612.40728",
     "2612.40875",
     "2612.41912",
+    "2612.44345",
     "2612.44752",
     "2612.50327"
   ],
@@ -38,9 +39,17 @@
     "2026-12-28-analytic-3d-toroidal-mhd-equilibria-with",
     "2026-12-30-rubric-guided-trajectory-downsampling",
     "2026-12-31-adjoint-discontinuous-galerkin-method",
-    "2027-01-01-topology-optimized-integrated-silicon"
+    "2027-01-01-topology-optimized-integrated-silicon",
+    "2027-01-02-resolving-singularities-in-mhd-linear"
   ],
   "runs": [
+    {
+      "date": "2027-01-02",
+      "track": "fusion_cryo_guard",
+      "arxiv_id": "2612.44345",
+      "slug": "2027-01-02-resolving-singularities-in-mhd-linear",
+      "receipt_sha256": "1b4aa5fdd1e9c68a"
+    },
     {
       "date": "2027-01-01",
       "track": "cooling_cht",
