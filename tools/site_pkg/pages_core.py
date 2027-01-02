@@ -1339,10 +1339,35 @@ def build_lab():
             f'</a></li>'
         )
 
-    org_tree_json = json.dumps(divisions_cfg, ensure_ascii=False, separators=(",", ":"))
-    org_tree_pills = '<button type="button" class="pl-ct-pill is-active" data-ctree-focus="all" aria-pressed="true">All 6 Branches</button>' + "".join(
-        f'<button type="button" class="pl-ct-pill" data-ctree-focus="{e(d["id"])}" aria-pressed="false" style="--pill-c:{e(d["accent"])}"><span>{e(d["code"])}</span>{e(d["short"])}</button>'
-        for d in DIVISIONS
+    org_branch_cards = "".join(
+        f'<a class="pl-ht-node" href="#div-{e(d["id"])}" data-ht-idx="{idx_d}" style="--ht-c:{e(d["accent"])}">'
+        f'<span class="pl-ht-num">{e(d["code"])}</span>'
+        f'<span class="pl-ht-logo"><img src="{e(d["logo"])}" alt="{e(d["name"])} 3D emblem" width="56" height="56" decoding="async"/></span>'
+        f'<strong class="pl-ht-name">{e(d["name"])}</strong>'
+        f'<span class="pl-ht-sector">{e(d["industry"])}</span>'
+        f'</a>'
+        for idx_d, d in enumerate(DIVISIONS)
+    )
+    # Six precision orthogonal-fillet SVG paths from top center (600, 0) to each of the 6 card centers:
+    # Column centers in a 1200-unit viewBox: 100, 300, 500, 700, 900, 1100
+    _ht_xs = [100, 300, 500, 700, 900, 1100]
+    _ht_paths = []
+    for _i, _x in enumerate(_ht_xs):
+        _c = DIVISIONS[_i]["accent"]
+        if _x < 600:
+            _d = f"M 600 0 L 600 32 Q 600 44 588 44 L {_x + 12} 44 Q {_x} 44 {_x} 56 L {_x} 88"
+        else:
+            _d = f"M 600 0 L 600 32 Q 600 44 612 44 L {_x - 12} 44 Q {_x} 44 {_x} 56 L {_x} 88"
+        _ht_paths.append(
+            f'<path class="pl-ht-wire" data-ht-wire="{_i}" d="{_d}" style="--ht-c:{e(_c)}"/>'
+            f'<path class="pl-ht-pulse" data-ht-pulse="{_i}" d="{_d}" style="--ht-c:{e(_c)};--ht-delay:{_i * 0.45:.2f}s"/>'
+            f'<circle class="pl-ht-dot" data-ht-dot="{_i}" cx="{_x}" cy="86" r="2.6" style="--ht-c:{e(_c)}"/>'
+        )
+    org_tree_svg = (
+        '<svg class="pl-ht-svg" viewBox="0 0 1200 88" preserveAspectRatio="none" aria-hidden="true">'
+        + "".join(_ht_paths)
+        + '<circle class="pl-ht-apex-dot" cx="600" cy="44" r="3.2"/>'
+        + '</svg>'
     )
 
     division_cards = []
@@ -1504,38 +1529,31 @@ def build_lab():
         </div>
       </section>
 
-      <!-- ==================== DYNAMIC GRAPHICAL COMPANY ARCHITECTURE TREE & 6 DIVISIONS ==================== -->
+      <!-- ==================== CORPORATE ARCHITECTURE TREE & 6 DIVISIONS ==================== -->
       <section class="px-sec" id="divisions" aria-labelledby="pl-div-h">
         <div class="wrap">
-          <div class="pl-div-apex" id="company-tree">
-            <div class="pl-div-apex-brand">
-              <div class="pl-div-apex-seal">
-                <img src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="Periastra Labs 3D emblem" width="84" height="84" decoding="async"/>
-              </div>
-              <div style="min-width:0;flex:1">
-                <p class="px-kicker" style="margin-bottom:.3rem">Periastra Labs · Interactive Organizational Architecture</p>
-                <h2 id="pl-div-h" class="px-h2" style="margin:0">One Certified Core. Six Industry Divisions. Live Graphical Tree.</h2>
-                <p class="px-lede" style="margin:.65rem 0 0;max-width:78ch">Explore the complete Periastra Labs hierarchy dynamically: click or hover any branch — from the Periastra Labs parent core down to Aether, Vanguard, Atlas, Helios, Meridian, Aurum, and every verified software engine.</p>
-              </div>
-            </div>
+          <div class="pl-ht-head" id="company-tree">
+            <p class="px-kicker" style="margin-bottom:.35rem">Periastra Labs · Company Architecture</p>
+            <h2 id="pl-div-h" class="px-h2" style="margin:0 auto;text-align:center">One Parent Core. Six Specialized Divisions.</h2>
           </div>
 
-          <div class="pl-ct-shell" id="plCompanyTree">
-            <div class="pl-ct-toolbar">
-              <div class="pl-ct-pills" role="group" aria-label="Spotlight Periastra Labs division branch">
-                {org_tree_pills}
+          <div class="pl-ht-wrap" data-pl-ht>
+            <div class="pl-ht-parent">
+              <div class="pl-ht-parent-logo">
+                <img src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="Periastra Labs 3D emblem" width="60" height="60" decoding="async"/>
               </div>
-              <div class="pl-ct-modes" role="group" aria-label="Switch organizational tree visualization mode">
-                <button type="button" class="pl-ct-mode is-active" data-ctree-mode="tree" aria-pressed="true">Tree Hierarchy</button>
-                <button type="button" class="pl-ct-mode" data-ctree-mode="orbit" aria-pressed="false">Orbital Constellation</button>
-                <button type="button" class="pl-ct-mode" data-ctree-pause>Pause Motion</button>
+              <div class="pl-ht-parent-meta">
+                <span class="pl-ht-parent-tag">Parent Company</span>
+                <h3>Periastra Labs</h3>
+                <p>Certified Multi-Physics AI Operating Systems</p>
               </div>
             </div>
-            <div class="pl-ct-stage">
-              <canvas width="1200" height="570" role="img" aria-label="Dynamic interactive graphical organizational tree of Periastra Labs branching into its six industry sub-companies — Aether, Vanguard, Atlas, Helios, Meridian, and Aurum — and their 25 verified multiphysics software engines"></canvas>
-              <div class="pl-ct-tip" data-ctree-tip hidden></div>
+
+            {org_tree_svg}
+
+            <div class="pl-ht-row" role="navigation" aria-label="Periastra Labs six specialized divisions">
+              {org_branch_cards}
             </div>
-            <div class="pl-ct-inspector" data-ctree-inspector aria-live="polite"></div>
           </div>
 
           <div class="pl-div-grid">
@@ -2067,7 +2085,6 @@ def build_lab():
       </div>
     </div>
 
-    <script id="pl-org-tree-data" type="application/json">{org_tree_json}</script>
     <script id="pl-tree-data" type="application/json">{tree_json}</script>
     <script>
       (function () {{
@@ -2180,6 +2197,26 @@ def build_lab():
         if (cBtn) cBtn.addEventListener("click", closeLb);
         if (lb) lb.addEventListener("click", function (ev) {{ if (ev.target === lb) closeLb(); }});
         window.addEventListener("keydown", function (ev) {{ if (ev.key === "Escape") closeLb(); }});
+
+        // Subtle branch highlight on Fortune-100 holding tree hover/focus
+        var htWrap = document.querySelector("[data-pl-ht]");
+        if (htWrap) {{
+          var htNodes = htWrap.querySelectorAll("[data-ht-idx]");
+          function setHtActive(idx) {{
+            htWrap.classList.toggle("is-hovering", idx !== null);
+            htWrap.querySelectorAll("[data-ht-wire],[data-ht-dot],[data-ht-pulse]").forEach(function (el) {{
+              var k = el.getAttribute("data-ht-wire") || el.getAttribute("data-ht-dot") || el.getAttribute("data-ht-pulse");
+              el.classList.toggle("is-lit", idx !== null && k === String(idx));
+            }});
+          }}
+          htNodes.forEach(function (node) {{
+            var i = node.getAttribute("data-ht-idx");
+            node.addEventListener("mouseenter", function () {{ setHtActive(i); }});
+            node.addEventListener("focus", function () {{ setHtActive(i); }});
+            node.addEventListener("mouseleave", function () {{ setHtActive(null); }});
+            node.addEventListener("blur", function () {{ setHtActive(null); }});
+          }});
+        }}
       }})();
     </script>"""
     lab_css = """
@@ -2852,96 +2889,142 @@ def build_lab():
     :root[data-theme="light"] .pl-live-kpis dt { color: #c8bba8; }
     :root[data-theme="light"] .pl-live-stage { box-shadow: 0 18px 44px rgba(34, 24, 14, .14); }
 
-    /* Dynamic Interactive Graphical Company Architecture Tree */
-    .pl-ct-shell {
-      margin: 1.5rem 0 2.2rem; border-radius: 18px; overflow: hidden;
-      background: linear-gradient(160deg, rgba(16, 20, 34, .92), rgba(7, 9, 14, .96));
-      border: 1px solid rgba(56, 189, 248, .22);
-      box-shadow: 0 24px 64px rgba(0, 0, 0, .52);
+    /* Executive Holding-Company Architecture Tree (Parent -> 6 Divisions, Zero Clutter) */
+    .pl-ht-head { text-align: center; margin-bottom: 1.75rem; }
+    .pl-ht-wrap {
+      margin: 0 0 2.6rem; padding: 2rem 1.5rem 1.6rem; border-radius: 16px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, .024) 0%, rgba(255, 255, 255, .008) 100%);
+      border: 1px solid rgba(255, 255, 255, .085);
     }
-    .pl-ct-toolbar {
-      display: flex; align-items: center; justify-content: space-between; gap: .75rem;
-      flex-wrap: wrap; padding: .85rem 1.1rem;
-      border-bottom: 1px solid rgba(255, 255, 255, .08);
-      background: rgba(255, 255, 255, .02);
+    .pl-ht-parent {
+      width: fit-content; max-width: 100%; margin: 0 auto;
+      display: flex; align-items: center; gap: .95rem;
+      padding: .85rem 1.45rem .85rem 1rem; border-radius: 14px;
+      background: rgba(10, 10, 13, .92);
+      border: 1px solid rgba(255, 255, 255, .14);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .06);
     }
-    .pl-ct-pills, .pl-ct-modes { display: flex; align-items: center; flex-wrap: wrap; gap: .42rem; }
-    .pl-ct-pill, .pl-ct-mode {
-      display: inline-flex; align-items: center; gap: .38rem;
-      padding: .34rem .72rem; border-radius: 999px; cursor: pointer;
-      font-family: var(--font-mono); font-size: .68rem; letter-spacing: .04em;
-      color: var(--px-muted); background: rgba(255, 255, 255, .035);
-      border: 1px solid rgba(255, 255, 255, .1); transition: all .2s ease;
+    .pl-ht-parent-logo {
+      flex: 0 0 56px; width: 56px; height: 56px; border-radius: 12px; overflow: hidden;
+      background: #000000; border: 1px solid rgba(255, 255, 255, .12);
+      display: flex; align-items: center; justify-content: center;
     }
-    .pl-ct-pill span { color: var(--pill-c, var(--px-accent)); font-weight: 700; }
-    .pl-ct-pill:hover, .pl-ct-mode:hover { color: var(--px-ink); border-color: rgba(56, 189, 248, .42); }
-    .pl-ct-pill.is-active, .pl-ct-mode.is-active {
-      color: #ffffff; background: rgba(56, 189, 248, .16);
-      border-color: var(--pill-c, #38bdf8);
-      box-shadow: 0 0 18px rgba(56, 189, 248, .18);
+    .pl-ht-parent-logo img { width: 54px; height: 54px; object-fit: contain; display: block; }
+    .pl-ht-parent-meta { min-width: 0; }
+    .pl-ht-parent-tag {
+      display: block; font-family: var(--font-mono); font-size: .62rem;
+      letter-spacing: .12em; text-transform: uppercase; color: var(--px-accent);
     }
-    .pl-ct-stage { position: relative; width: 100%; overflow: hidden; }
-    .pl-ct-stage canvas { width: 100%; display: block; }
-    .pl-ct-tip {
-      position: absolute; pointer-events: none; z-index: 6;
-      padding: .45rem .72rem; border-radius: 9px; max-width: 220px;
-      background: rgba(8, 10, 16, .94); border: 1px solid rgba(56, 189, 248, .42);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, .55);
+    .pl-ht-parent-meta h3 {
+      margin: .1rem 0 .12rem; font-family: var(--serif); font-size: 1.32rem;
+      font-weight: 500; letter-spacing: .01em; color: var(--px-ink); line-height: 1.1;
     }
-    .pl-ct-tip strong { display: block; font-size: .78rem; color: #ffffff; }
-    .pl-ct-tip span { display: block; font-family: var(--font-mono); font-size: .64rem; color: #94a3b8; margin-top: 2px; }
-    .pl-ct-inspector {
-      padding: 1.15rem 1.25rem; border-top: 1px solid rgba(255, 255, 255, .08);
-      background: rgba(255, 255, 255, .02); display: flex; flex-direction: column; gap: .85rem;
+    .pl-ht-parent-meta p {
+      margin: 0; font-size: .78rem; color: var(--px-muted); line-height: 1.3;
     }
-    .pl-ct-insp-head { display: flex; align-items: flex-start; gap: .95rem; }
-    .pl-ct-insp-head img {
-      flex: 0 0 54px; width: 54px; height: 54px; border-radius: 12px;
-      background: #000000; border: 1px solid rgba(56, 189, 248, .32); object-fit: contain;
+    .pl-ht-svg {
+      display: block; width: 100%; height: 84px; overflow: visible;
     }
-    .pl-ct-kicker {
-      display: block; font-family: var(--font-mono); font-size: .66rem;
-      letter-spacing: .09em; text-transform: uppercase; color: #38bdf8;
+    .pl-ht-wire {
+      fill: none; stroke: rgba(255, 255, 255, .16); stroke-width: 1.25;
+      vector-effect: non-scaling-stroke;
+      transition: stroke .24s ease, stroke-opacity .24s ease, stroke-width .24s ease;
     }
-    .pl-ct-insp-head h3 { margin: .15rem 0 .25rem; font-family: var(--serif); font-size: 1.25rem; color: var(--px-ink); }
-    .pl-ct-insp-head p { margin: 0; font-size: .84rem; line-height: 1.5; color: var(--px-muted); max-width: 82ch; }
-    .pl-ct-insp-metrics {
-      display: flex; flex-wrap: wrap; gap: .75rem 1.6rem; margin: 0;
-      padding: .65rem .9rem; border-radius: 10px; background: rgba(255, 255, 255, .028);
-      border: 1px solid rgba(255, 255, 255, .07);
+    .pl-ht-pulse {
+      fill: none; stroke: var(--ht-c, #e4b468); stroke-width: 1.6;
+      vector-effect: non-scaling-stroke;
+      stroke-dasharray: 28 760; stroke-dashoffset: 788;
+      stroke-opacity: .52;
+      animation: plHtFlow 4.2s cubic-bezier(.4, 0, .2, 1) infinite;
+      animation-delay: var(--ht-delay, 0s);
+      transition: stroke-opacity .24s ease;
     }
-    .pl-ct-insp-metrics dt { font-family: var(--font-mono); font-size: .62rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
-    .pl-ct-insp-metrics dd { margin: .15rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: var(--px-ink); }
-    .pl-ct-insp-sw { display: flex; flex-wrap: wrap; gap: .45rem; }
-    .pl-ct-sw-pill {
-      display: inline-flex; align-items: center; gap: .42rem; text-decoration: none;
-      padding: .3rem .65rem; border-radius: 8px;
-      background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .1);
-      font-size: .74rem; color: var(--px-ink); transition: border-color .18s ease, transform .18s ease;
+    @keyframes plHtFlow {
+      0% { stroke-dashoffset: 788; }
+      100% { stroke-dashoffset: 0; }
     }
-    .pl-ct-sw-pill span { font-family: var(--font-mono); font-size: .62rem; color: var(--px-muted); }
-    .pl-ct-sw-pill:hover { border-color: #38bdf8; transform: translateY(-1px); }
-    .pl-ct-insp-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
-    :root[data-theme="light"] .pl-ct-shell {
-      background: #fffdf9; border-color: rgba(140, 110, 78, .28);
-      box-shadow: 0 18px 44px rgba(34, 24, 14, .1);
+    .pl-ht-dot {
+      fill: rgba(255, 255, 255, .36);
+      transition: fill .22s ease, r .22s ease;
     }
-    :root[data-theme="light"] .pl-ct-toolbar,
-    :root[data-theme="light"] .pl-ct-inspector {
-      background: #faf4ea; border-color: rgba(140, 110, 78, .2);
+    .pl-ht-apex-dot { fill: var(--px-accent); }
+    .pl-ht-wrap.is-hovering .pl-ht-wire { stroke-opacity: .35; }
+    .pl-ht-wrap.is-hovering .pl-ht-pulse { stroke-opacity: .12; }
+    .pl-ht-wire.is-lit { stroke: var(--ht-c, #e4b468); stroke-opacity: 1 !important; stroke-width: 2; }
+    .pl-ht-pulse.is-lit { stroke-opacity: .95 !important; }
+    .pl-ht-dot.is-lit { fill: var(--ht-c, #e4b468); }
+    .pl-ht-row {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .8rem;
     }
-    :root[data-theme="light"] .pl-ct-pill,
-    :root[data-theme="light"] .pl-ct-mode,
-    :root[data-theme="light"] .pl-ct-sw-pill {
-      background: #ffffff; border-color: rgba(140, 110, 78, .25); color: #3a3026;
+    .pl-ht-node {
+      position: relative; display: flex; flex-direction: column; align-items: center;
+      text-align: center; text-decoration: none;
+      padding: 1.05rem .72rem .95rem; border-radius: 13px;
+      background: rgba(11, 11, 14, .88);
+      border: 1px solid rgba(255, 255, 255, .09);
+      transition: transform .22s cubic-bezier(.16, 1, .3, 1), border-color .22s ease, box-shadow .22s ease, background .22s ease;
     }
-    :root[data-theme="light"] .pl-ct-pill.is-active,
-    :root[data-theme="light"] .pl-ct-mode.is-active {
-      background: #1a1410; color: #ffffff; border-color: #1a1410;
+    .pl-ht-node::before {
+      content: ""; position: absolute; inset: 0 18% auto 18%; height: 1.5px;
+      background: var(--ht-c, var(--px-accent)); opacity: .45; border-radius: 99px;
+      transition: opacity .22s ease, inset .22s ease;
     }
-    :root[data-theme="light"] .pl-ct-insp-head h3 { color: #1a1410; }
-    :root[data-theme="light"] .pl-ct-insp-metrics { background: #ffffff; border-color: rgba(140, 110, 78, .2); }
-    :root[data-theme="light"] .pl-ct-insp-metrics dd { color: #1a1410; }
+    .pl-ht-node:hover, .pl-ht-node:focus-visible {
+      transform: translateY(-4px); outline: none;
+      border-color: var(--ht-c, rgba(255, 255, 255, .3));
+      background: rgba(16, 16, 21, .96);
+      box-shadow: 0 16px 34px rgba(0, 0, 0, .44);
+    }
+    .pl-ht-node:hover::before, .pl-ht-node:focus-visible::before { opacity: 1; inset: 0 10% auto 10%; }
+    .pl-ht-num {
+      font-family: var(--font-mono); font-size: .6rem; letter-spacing: .12em;
+      color: var(--px-muted); margin-bottom: .5rem;
+    }
+    .pl-ht-logo {
+      width: 56px; height: 56px; border-radius: 12px; overflow: hidden;
+      background: #000000; border: 1px solid rgba(255, 255, 255, .08);
+      display: flex; align-items: center; justify-content: center; margin-bottom: .62rem;
+    }
+    .pl-ht-logo img { width: 52px; height: 52px; object-fit: contain; display: block; }
+    .pl-ht-name {
+      font-family: var(--serif); font-size: .95rem; font-weight: 500;
+      color: var(--px-ink); line-height: 1.2; margin-bottom: .28rem;
+    }
+    .pl-ht-sector {
+      font-size: .69rem; line-height: 1.35; color: var(--px-muted);
+    }
+    @media (max-width: 1020px) {
+      .pl-ht-svg { display: none; }
+      .pl-ht-parent { margin-bottom: 1.25rem; }
+      .pl-ht-row { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+    @media (max-width: 600px) {
+      .pl-ht-wrap { padding: 1.25rem .9rem; }
+      .pl-ht-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .pl-ht-pulse { animation: none; stroke-opacity: 0; }
+    }
+    :root[data-theme="light"] .pl-ht-wrap {
+      background: linear-gradient(180deg, #fffdf9 0%, #f8f2e8 100%);
+      border-color: rgba(140, 110, 78, .22);
+    }
+    :root[data-theme="light"] .pl-ht-parent {
+      background: #ffffff; border-color: rgba(140, 110, 78, .28);
+      box-shadow: 0 10px 28px rgba(34, 24, 14, .08);
+    }
+    :root[data-theme="light"] .pl-ht-parent-meta h3 { color: #1a1410; }
+    :root[data-theme="light"] .pl-ht-wire { stroke: rgba(120, 95, 68, .28); }
+    :root[data-theme="light"] .pl-ht-dot { fill: rgba(120, 95, 68, .48); }
+    :root[data-theme="light"] .pl-ht-node {
+      background: #ffffff; border-color: rgba(140, 110, 78, .22);
+      box-shadow: 0 6px 18px rgba(34, 24, 14, .04);
+    }
+    :root[data-theme="light"] .pl-ht-node:hover {
+      background: #fffdf9; box-shadow: 0 14px 28px rgba(34, 24, 14, .1);
+    }
+    :root[data-theme="light"] .pl-ht-name { color: #1a1410; }
+    :root[data-theme="light"] .pl-ht-sector { color: #5c4f42; }
   </style>"""
     lab_seo = (
         '\n  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">'
@@ -2994,7 +3077,7 @@ def build_lab():
     page("lab.html", body, title="Periastra Labs — Certified Physical AI, Multi-Physics OS & Six Industry Divisions",
          description="Periastra Labs: Certified Physical AI across six divisions (Aether, Vanguard, Atlas, Helios, Meridian, Aurum) — CoolOps AI Data-Center Cooling OS, TraceProof PCB EMI/PDN OS, PhyX-Verifier 9-World RLVR OS, and GridProof 345 kV EMT OS.",
          active="lab", og_image="assets/periastra-suite/periastra-emblem-3d.jpg",
-         extra=lab_seo + lab_css + '\n  <script defer src="assets/periastra-suite/company-tree-live.js?v=' + v("assets/periastra-suite/company-tree-live.js") + '"></script>\n  <script defer src="assets/v3/periastra-lab-dynamics.js?v=' + v("assets/v3/periastra-lab-dynamics.js") + '"></script>\n  <script defer src="assets/v3/periastra-lab.js?v=' + v("assets/v3/periastra-lab.js") + '"></script>\n  <script defer src="assets/periastra-suite/lab-gen3-live.js?v=' + v("assets/periastra-suite/lab-gen3-live.js") + '"></script>' + ld_graph(website=True, service=True, org=True))
+         extra=lab_seo + lab_css + '\n  <script defer src="assets/v3/periastra-lab-dynamics.js?v=' + v("assets/v3/periastra-lab-dynamics.js") + '"></script>\n  <script defer src="assets/v3/periastra-lab.js?v=' + v("assets/v3/periastra-lab.js") + '"></script>\n  <script defer src="assets/periastra-suite/lab-gen3-live.js?v=' + v("assets/periastra-suite/lab-gen3-live.js") + '"></script>' + ld_graph(website=True, service=True, org=True))
 
 
 
