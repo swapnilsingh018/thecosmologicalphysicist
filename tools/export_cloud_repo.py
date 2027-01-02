@@ -170,7 +170,7 @@ Go to https://github.com/new → Name: `periastra-cloud-ops` → select **Privat
 
 ### Step 2: Push this folder from PowerShell
 ```powershell
-Set-Location "C:\\Users\\swapn\\OneDrive\\Documents\\Research Projects\\ECTP\\Vaccum energy PII\\thecosmologicalphysicist\\ops\\periastra-cloud-ops"
+Set-Location "C:\\Users\\swapn\\.gemini\\antigravity\\scratch\\Periastra Labs\\00-company-hq\\website\\thecosmologicalphysicist\\ops\\periastra-cloud-ops"
 git init -b main
 git add .
 git commit -m "Initial Periastra Path A 24x7 Cloud 6-Agent Ops"

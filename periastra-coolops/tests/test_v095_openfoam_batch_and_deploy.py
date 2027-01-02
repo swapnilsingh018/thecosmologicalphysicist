@@ -91,15 +91,18 @@ class TestStage2bOpenFOAMBatchAndDeployKit(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             rc = cli_main(["shadow-deploy-kit", "--out-dir", tmp, "--site-id", "DC_US_EAST_01", "--poll-interval", "5.0"])
             self.assertEqual(rc, 0)
-            cfg = json.load(open(os.path.join(tmp, "shadow_config.json"), encoding="utf-8"))
+            with open(os.path.join(tmp, "shadow_config.json"), encoding="utf-8") as fh:
+                cfg = json.load(fh)
             self.assertEqual(cfg["authority_mode"], "READ_ONLY_ADVISORY")
             self.assertFalse(cfg["physical_facility_validated"])
             self.assertFalse(cfg["ot_writes_permitted"])
             self.assertEqual(cfg["protocols"]["modbus_tcp"]["allowed_function_codes"], [3, 4])
-            compose = open(os.path.join(tmp, "docker-compose.shadow.yml"), encoding="utf-8").read()
+            with open(os.path.join(tmp, "docker-compose.shadow.yml"), encoding="utf-8") as fh:
+                compose = fh.read()
             self.assertIn("read_only: true", compose)
             self.assertIn("READ_ONLY_ADVISORY", compose)
-            systemd = open(os.path.join(tmp, "periastra-coolops-shadow.service"), encoding="utf-8").read()
+            with open(os.path.join(tmp, "periastra-coolops-shadow.service"), encoding="utf-8") as fh:
+                systemd = fh.read()
             self.assertIn("ProtectSystem=strict", systemd)
             self.assertIn("NoNewPrivileges=true", systemd)
             with self.assertRaises(ValueError):

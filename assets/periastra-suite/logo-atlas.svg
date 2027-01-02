@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Periastra Atlas — Semiconductors & AI Infrastructure Logo">
+  <defs>
+    <linearGradient id="atSi" x1="12" y1="12" x2="52" y2="52" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff0d6"/><stop offset="50%" stop-color="#f5be5b"/><stop offset="100%" stop-color="#ff7a45"/>
+    </linearGradient>
+    <linearGradient id="atCool" x1="12" y1="48" x2="52" y2="18" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="#0c0907" stroke="rgba(245,190,91,0.36)" stroke-width="1.4"/>
+  <!-- Base liquid-cooling manifold plane -->
+  <polygon points="32,37 51,45 32,53 13,45" fill="rgba(56,189,248,0.10)" stroke="url(#atCool)" stroke-width="2.0" stroke-linejoin="round"/>
+  <!-- Middle interposer / TSV bridge tier -->
+  <polygon points="32,25 51,33 32,41 13,33" fill="rgba(245,190,91,0.08)" stroke="#a69582" stroke-width="1.7" stroke-linejoin="round"/>
+  <!-- Top 3D-HBM / AI silicon monolith die -->
+  <polygon points="32,12 51,20 32,28 13,20" fill="#120e0b" stroke="url(#atSi)" stroke-width="2.3" stroke-linejoin="round"/>
+  <!-- Vertical copper TSV thermal spine -->
+  <line x1="32" y1="20" x2="32" y2="45" stroke="url(#atSi)" stroke-width="2.0" stroke-linecap="round"/>
+  <circle cx="32" cy="20" r="2.8" fill="#34d399"/>
+</svg>

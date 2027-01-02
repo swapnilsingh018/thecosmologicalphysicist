@@ -125,6 +125,12 @@ def check_visible_text(text: str) -> list[str]:
     issues: list[str] = []
     # Strip valid LaTeX commands like \begin{table} / \begin{tabular} so export <pre> blocks don't false-positive
     cleaned = re.sub(r"\\[A-Za-z]+\{[^{}]*\}", "", text or "")
+    # Strip intentional IEEE-754 safety/documentation phrases while still catching broken numeric outputs (e.g. "Residual: NaN", "NaN C")
+    cleaned = re.sub(
+        r"\b(?:Wire|Modbus)\s+NaN\b|\bNaN\s*(?:/\s*Inf\b|Fail-Safe\b|Comparison\s+Bypass\b|injection\b)",
+        "",
+        cleaned,
+    )
     for pat in BAD_TEXT_PATTERNS:
         m = pat.search(cleaned)
         if m:

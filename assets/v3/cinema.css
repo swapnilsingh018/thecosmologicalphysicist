@@ -2343,6 +2343,98 @@ pre,
   border: 1px solid var(--rule);
   border-radius: var(--r-sm);
 }
+.flagship-divisions {
+  margin-top: 1.15rem;
+  padding-top: 1.05rem;
+  border-top: 1px solid var(--rule);
+}
+.flagship-div-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem 1rem;
+  margin-bottom: .8rem;
+}
+.flagship-div-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font: 600 .72rem/1.3 var(--mono);
+  letter-spacing: .09em;
+  text-transform: uppercase;
+  color: var(--disk);
+}
+.flagship-div-label img {
+  width: 20px;
+  height: 20px;
+  display: block;
+}
+.flagship-div-grid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: .65rem;
+}
+.flagship-div-card {
+  display: flex;
+  flex-direction: column;
+  gap: .45rem;
+  padding: .75rem .8rem;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--r-sm);
+  text-decoration: none;
+  color: var(--ink);
+  transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+}
+.flagship-div-card:hover {
+  border-color: var(--disk);
+  background: var(--surface-2);
+  color: var(--ink);
+  transform: translateY(-1px);
+}
+.flagship-div-top {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+}
+.flagship-div-top img {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  flex: 0 0 auto;
+}
+.flagship-div-top strong {
+  font-family: var(--display);
+  font-size: .92rem;
+  line-height: 1.15;
+  color: var(--ink);
+  display: block;
+}
+.flagship-div-top small {
+  font: 500 .63rem/1.2 var(--mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--disk);
+  display: block;
+}
+.flagship-div-ind {
+  font-size: .74rem;
+  line-height: 1.35;
+  color: var(--ink-2);
+}
+@media (max-width: 1080px) {
+  .flagship-div-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 620px) {
+  .flagship-div-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 400px) {
+  .flagship-div-grid { grid-template-columns: 1fr; }
+}
 .flagship-title-row {
   display: flex;
   align-items: baseline;

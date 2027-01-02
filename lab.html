@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-root-prefix="" data-search-index="assets/v3/search-index.json?v=9ae1ed2c">
+<html lang="en" data-root-prefix="" data-search-index="assets/v3/search-index.json?v=9004f75f">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -36,11 +36,11 @@
   <link rel="preload" href="assets/fonts/lm-roman-10.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="assets/fonts/crimson-pro.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="assets/v3/site.css?v=6958bf3d" as="style">
-  <link rel="preload" href="assets/v3/cinema.css?v=68b3f381" as="style">
+  <link rel="preload" href="assets/v3/cinema.css?v=419cef40" as="style">
   <link rel="stylesheet" href="assets/v3/site.css?v=6958bf3d">
   <link rel="stylesheet" href="assets/v3/kinetics.css?v=de326d41">
   <link rel="stylesheet" href="assets/v3/upgrades.css?v=cf7f5bf8">
-  <link rel="stylesheet" href="assets/v3/cinema.css?v=68b3f381">
+  <link rel="stylesheet" href="assets/v3/cinema.css?v=419cef40">
   <script defer src="assets/v3/site.js?v=339149c7"></script>
   <script defer src="assets/v3/kinetics.js?v=100203cc"></script>
   <script defer src="assets/v3/command-palette.js?v=5d1dd913"></script>
@@ -310,6 +310,77 @@
     .pl-core-strip strong { font-size: .95rem; color: var(--px-ink); }
     .pl-core-strip span { font-family: var(--font-mono); font-size: .7rem; color: var(--ink-3); }
 
+    /* Six Sub-Company Divisions Grid */
+    .pl-brand-sub {
+      padding: .16rem .5rem; border-radius: 999px;
+      border: 1px solid rgba(245, 190, 91, .32); background: rgba(245, 190, 91, .09);
+      font-family: var(--font-mono); font-size: .64rem; letter-spacing: .07em;
+      text-transform: uppercase; color: var(--px-accent);
+    }
+    .pl-div-apex {
+      padding: 1.45rem 1.65rem; border-radius: 14px; margin-bottom: 1.65rem;
+      background: linear-gradient(155deg, rgba(18, 14, 11, .94), rgba(10, 8, 6, .98));
+      border: 1px solid rgba(245, 190, 91, .28);
+    }
+    .pl-div-apex-brand { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .pl-div-apex-brand img { width: 54px; height: 54px; flex: 0 0 auto; display: block; }
+    .pl-div-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem;
+    }
+    @media (max-width: 1080px) { .pl-div-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .pl-div-grid { grid-template-columns: 1fr; } }
+    .pl-div-card {
+      display: flex; flex-direction: column; gap: .9rem;
+      padding: 1.25rem 1.25rem 1.15rem; border-radius: 13px;
+      background: rgba(15, 12, 10, .86); border: 1px solid var(--px-line);
+      border-top: 2px solid var(--div-accent, var(--px-accent));
+      transition: transform .16s ease, border-color .16s ease;
+    }
+    .pl-div-card:hover { transform: translateY(-2px); border-color: var(--div-accent, var(--px-accent)); }
+    .pl-div-head { display: flex; align-items: flex-start; gap: .85rem; }
+    .pl-div-logo { width: 46px; height: 46px; border-radius: 10px; flex: 0 0 auto; display: block; }
+    .pl-div-id { min-width: 0; }
+    .pl-div-code {
+      display: block; font-family: var(--font-mono); font-size: .64rem;
+      letter-spacing: .08em; text-transform: uppercase; color: var(--px-accent); margin-bottom: .15rem;
+    }
+    .pl-div-id h3 { margin: 0; font-size: 1.18rem; line-height: 1.2; color: var(--px-ink); font-weight: 600; }
+    .pl-div-ind { margin: .2rem 0 0; font-size: .8rem; color: var(--ink-2); }
+    .pl-div-sum { margin: 0; font-size: .87rem; line-height: 1.55; color: var(--ink-2); }
+    .pl-div-metrics {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem;
+      margin: 0; padding: .65rem .7rem; border-radius: 8px;
+      background: rgba(9, 7, 5, .7); border: 1px solid var(--px-line-soft);
+    }
+    .pl-div-metrics dt {
+      font-family: var(--font-mono); font-size: .58rem; text-transform: uppercase;
+      letter-spacing: .05em; color: var(--ink-3);
+    }
+    .pl-div-metrics dd {
+      margin: .18rem 0 0; font-family: var(--font-mono); font-size: .74rem;
+      font-weight: 600; color: #6ee7b7;
+    }
+    .pl-div-sw-wrap { display: flex; flex-direction: column; gap: .45rem; flex: 1; }
+    .pl-div-sw-label {
+      font-family: var(--font-mono); font-size: .62rem; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--ink-3);
+    }
+    .pl-div-sw-list { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .pl-div-sw-pill {
+      display: inline-flex; align-items: center; gap: .38rem;
+      padding: .28rem .55rem; border-radius: 6px; text-decoration: none;
+      background: rgba(255, 255, 255, .03); border: 1px solid var(--px-line-soft);
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .pl-div-sw-pill:hover { border-color: var(--px-accent); background: rgba(245, 190, 91, .08); }
+    .pl-div-sw-pill strong { font-size: .75rem; color: var(--px-ink); font-weight: 600; }
+    .pl-div-sw-pill span { font-family: var(--font-mono); font-size: .6rem; color: var(--ink-3); }
+    .pl-div-foot { padding-top: .55rem; border-top: 1px solid var(--px-line-soft); }
+    .pl-vert-div-head { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; }
+    .pl-vert-div-head img { width: 40px; height: 40px; border-radius: 9px; flex: 0 0 auto; }
+    .pl-vert-div-head strong { display: block; font-size: 1.08rem; color: var(--px-ink); }
+    .pl-vert-div-head span { display: block; font-family: var(--font-mono); font-size: .7rem; color: var(--px-accent); }
+
     /* Gen-3 Pipeline & Comparison Table */
     .pl-pipe {
       list-style: none; padding: 0; margin: 0 0 2rem;
@@ -482,6 +553,24 @@
     }
     :root[data-theme="light"] .pl-core-strip a {
       background: #fffcf7; border-color: rgba(140, 110, 78, .22);
+    }
+    :root[data-theme="light"] .pl-div-apex {
+      background: linear-gradient(155deg, #fffdf9, #f5ede0); border-color: rgba(140, 110, 78, .28);
+      box-shadow: 0 12px 30px rgba(34, 24, 14, .06);
+    }
+    :root[data-theme="light"] .pl-div-card {
+      background: #fffdf9; border-color: rgba(140, 110, 78, .24);
+      box-shadow: 0 8px 24px rgba(34, 24, 14, .05);
+    }
+    :root[data-theme="light"] .pl-div-metrics {
+      background: #f6efe3; border-color: rgba(140, 110, 78, .22);
+    }
+    :root[data-theme="light"] .pl-div-metrics dd { color: #0f7653; }
+    :root[data-theme="light"] .pl-div-sw-pill {
+      background: #faf4ea; border-color: rgba(140, 110, 78, .24);
+    }
+    :root[data-theme="light"] .pl-div-sw-pill:hover {
+      background: #f4e6d0; border-color: #c84b18;
     }
     :root[data-theme="light"] .pl-pipe li,
     :root[data-theme="light"] .pl-math-box,
@@ -746,8 +835,9 @@
         <canvas id="pl-ambient-cv" class="pl-ambient-cv" aria-hidden="true"></canvas>
         <div class="wrap" style="position:relative;z-index:2">
           <div class="pl-brand-ribbon">
-            <img class="pl-emblem-sm" src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="Periastra Labs" width="40" height="40"/>
+            <img class="pl-emblem-sm" src="assets/periastra-suite/periastra-logo.svg" alt="Periastra Labs" width="40" height="40"/>
             <span class="pl-brand-name">Periastra Labs</span>
+            <span class="pl-brand-sub">6 Industry Divisions</span>
           </div>
 
           <div class="px-hero-head">
@@ -801,6 +891,7 @@
           </div>
 
           <nav class="px-jump pl-sticky-nav" aria-label="Periastra Labs sections">
+            <a href="#divisions">6 Divisions</a>
             <a href="#products">Operating Systems</a>
             <a href="#gen3-thesis">Live Gen-3 Lab</a>
             <a href="#pareto-explorer">Speed vs. Accuracy</a>
@@ -820,6 +911,26 @@
             <div><strong data-count-to="35040" data-count-suffix=" hrs">35,040 hrs</strong><span>EU ERA5 Zero-Breach Sim</span></div>
             <div><strong data-count-to="0.0027" data-count-dec="4" data-count-suffix="%">0.0027%</strong><span>Berkeley ngspice-47 Delta</span></div>
             <div><strong data-count-to="100" data-count-suffix="%">100%</strong><span>RLVR Anti-Hack Catch (9/9)</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SIX SUB-COMPANY DIVISIONS OF PERIASTRA LABS ==================== -->
+      <section class="px-sec" id="divisions" aria-labelledby="pl-div-h">
+        <div class="wrap">
+          <div class="pl-div-apex pl-reveal">
+            <div class="pl-div-apex-brand">
+              <img src="assets/periastra-suite/periastra-logo.svg" alt="Periastra Labs parent company logo" width="54" height="54"/>
+              <div>
+                <p class="px-kicker" style="margin-bottom:.25rem">Periastra Labs · Company Architecture</p>
+                <h2 id="pl-div-h" class="px-h2" style="margin:0">Six Specialized Industry Divisions. One Certified Mathematical Core.</h2>
+              </div>
+            </div>
+            <p class="px-lede" style="margin:.85rem 0 0;max-width:74ch">Periastra Labs organizes its operating systems, verified solvers, and domain research into six dedicated sub-companies — Aether, Zenith, Atlas, Pulsar, Ephemeris, and Aurum — each engineered for its target physical industry.</p>
+          </div>
+
+          <div class="pl-div-grid pl-reveal">
+            <article class="pl-div-card" id="div-aether" style="--div-accent:#38bdf8"><div class="pl-div-head"><img class="pl-div-logo" src="assets/periastra-suite/logo-aether.svg" alt="Periastra Aether logo" width="46" height="46" loading="lazy"/><div class="pl-div-id"><span class="pl-div-code">Division 01 · Sub-Company</span><h3>Periastra Aether</h3><p class="pl-div-ind">Core Physical-AI, Verification &amp; Quantum</p></div></div><p class="pl-div-sum">The foundational mathematical core powering every Periastra division: dual-solver anti-reward-hacking RLVR oracles, hard conservation-projected neural operators, OOD trust gates, and quantum-to-spacetime numerical engines.</p><dl class="pl-div-metrics"><div><dt>RLVR Anti-Hack</dt><dd>9 / 9 Caught</dd></div><div><dt>1st-Law Closure</dt><dd>2.2e-16</dd></div><div><dt>Unsafe Clears</dt><dd>0 / 200</dd></div></dl><div class="pl-div-sw-wrap"><span class="pl-div-sw-label">Software &amp; Engines</span><div class="pl-div-sw-list"><a class="pl-div-sw-pill" href="phyx-verifier.html"><strong>PhyX-Verifier v3.0</strong><span>Enterprise OS</span></a><a class="pl-div-sw-pill" href="pnn.html"><strong>Periastra PNN</strong><span>Core Engine</span></a><a class="pl-div-sw-pill" href="rlvr.html"><strong>Periastra RLVR</strong><span>Open PyPI</span></a><a class="pl-div-sw-pill" href="lawbench.html"><strong>Periastra Guard &amp; LawBench</strong><span>Runtime</span></a><a class="pl-div-sw-pill" href="quantum-worlds.html"><strong>Quantum Worlds</strong><span>Research</span></a></div></div><div class="pl-div-foot"><a class="px-quiet-link" href="phyx-verifier.html">Explore PhyX-Verifier OS →</a></div></article><article class="pl-div-card" id="div-zenith" style="--div-accent:#ff7a45"><div class="pl-div-head"><img class="pl-div-logo" src="assets/periastra-suite/logo-zenith.svg" alt="Periastra Zenith logo" width="46" height="46" loading="lazy"/><div class="pl-div-id"><span class="pl-div-code">Division 02 · Sub-Company</span><h3>Periastra Zenith</h3><p class="pl-div-ind">Aerospace, Space Systems &amp; Defense</p></div></div><p class="pl-div-sum">Structure-preserving orbital mechanics, compressible shock and aeroacoustics CFD, detailed-kinetics propulsion modeling, and mission-critical avionics EMI pre-compliance built for zero-margin flight envelopes.</p><dl class="pl-div-metrics"><div><dt>Orbital |dL/L0|</dt><dd>&lt; 1e-14</dd></div><div><dt>Aeroacoustics</dt><dd>-6 dB Validated</dd></div><div><dt>Shock Parity</dt><dd>Toro Exact</dd></div></dl><div class="pl-div-sw-wrap"><span class="pl-div-sw-label">Software &amp; Engines</span><div class="pl-div-sw-list"><a class="pl-div-sw-pill" href="workbench/kepler-symplectic.html"><strong>Symplectic Kepler Verifier</strong><span>Orbital Solver</span></a><a class="pl-div-sw-pill" href="workbench/shock-tube-sod.html"><strong>Sod Shock-Tube Riemann</strong><span>Compressible CFD</span></a><a class="pl-div-sw-pill" href="workbench/kerr-shadow-raytracer.html"><strong>Kerr Geodesic Raytracer</strong><span>Relativistic</span></a><a class="pl-div-sw-pill" href="projects/bio-inspired-aeroacoustics.html"><strong>Bio-Inspired Aeroacoustics</strong><span>Wind-Tunnel</span></a></div></div><div class="pl-div-foot"><a class="px-quiet-link" href="workbench.html">Open Aerospace Workbenches →</a></div></article><article class="pl-div-card" id="div-atlas" style="--div-accent:#f5be5b"><div class="pl-div-head"><img class="pl-div-logo" src="assets/periastra-suite/logo-atlas.svg" alt="Periastra Atlas logo" width="46" height="46" loading="lazy"/><div class="pl-div-id"><span class="pl-div-code">Division 03 · Sub-Company</span><h3>Periastra Atlas</h3><p class="pl-div-ind">Semiconductors &amp; AI Infrastructure</p></div></div><p class="pl-div-sum">End-to-end physical operating systems for AI hardware and hyperscale compute: sub-second KiCad/Altium PCB EMI &amp; PDN certification, 120–180 kW liquid-cooling digital twins, 32-Hi HBM4 co-design, and 18 K cryo-TPMS manifolds.</p><dl class="pl-div-metrics"><div><dt>PCB Auto-Fix</dt><dd>+50.0 dB EMI</dd></div><div><dt>EU ERA5 Sim</dt><dd>0 / 35,040 Breaches</dd></div><div><dt>HBM4 Peak Tj</dt><dd>71.8 C</dd></div></dl><div class="pl-div-sw-wrap"><span class="pl-div-sw-label">Software &amp; Engines</span><div class="pl-div-sw-list"><a class="pl-div-sw-pill" href="coolops.html"><strong>Periastra CoolOps v3.0</strong><span>Commercial OS</span></a><a class="pl-div-sw-pill" href="traceproof.html"><strong>Periastra TraceProof v3.0</strong><span>Commercial OS</span></a><a class="pl-div-sw-pill" href="gpu-datacenter-physics.html"><strong>DiffCool-3D (HBM4)</strong><span>3D Thermal Twin</span></a><a class="pl-div-sw-pill" href="quantum-cfd-ml.html"><strong>Cryo-TPMS CFD</strong><span>18 K Microfluidics</span></a></div></div><div class="pl-div-foot"><a class="px-quiet-link" href="coolops.html">Explore CoolOps &amp; TraceProof →</a></div></article><article class="pl-div-card" id="div-pulsar" style="--div-accent:#e64973"><div class="pl-div-head"><img class="pl-div-logo" src="assets/periastra-suite/logo-pulsar.svg" alt="Periastra Pulsar logo" width="46" height="46" loading="lazy"/><div class="pl-div-id"><span class="pl-div-code">Division 04 · Sub-Company</span><h3>Periastra Pulsar</h3><p class="pl-div-ind">Energy, Power Grids &amp; Fusion</p></div></div><p class="pl-div-sum">Electromagnetic transients and high-field magnetohydrodynamics for 300 MW AI substations and fusion reactors: 345 kV IEEE 118-Bus EMT, 800VDC FDTD busways, 10 T PbLi fusion blankets, and 20 T REBCO HTS quench protection.</p><dl class="pl-div-metrics"><div><dt>Metal GPU EMT</dt><dd>343k /sec</dd></div><div><dt>ngspice Parity</dt><dd>0.0027% Delta</dd></div><div><dt>MAC MHD Div</dt><dd>2.7e-17</dd></div></dl><div class="pl-div-sw-wrap"><span class="pl-div-sw-label">Software &amp; Engines</span><div class="pl-div-sw-list"><a class="pl-div-sw-pill" href="gridproof.html"><strong>Periastra GridProof v7.0</strong><span>Enterprise OS</span></a><a class="pl-div-sw-pill" href="fusion-mhd-ml.html"><strong>HELIX-FCI Fusion MHD</strong><span>10 T Blanket</span></a><a class="pl-div-sw-pill" href="workbench/hts-quench.html"><strong>HTS Magnet Quench</strong><span>20 T REBCO</span></a><a class="pl-div-sw-pill" href="workbench/hartmann-mhd.html"><strong>Hartmann MHD Solver</strong><span>Magnetofluidics</span></a></div></div><div class="pl-div-foot"><a class="px-quiet-link" href="gridproof.html">Open GridProof EMT OS →</a></div></article><article class="pl-div-card" id="div-ephemeris" style="--div-accent:#2dd4bf"><div class="pl-div-head"><img class="pl-div-logo" src="assets/periastra-suite/logo-ephemeris.svg" alt="Periastra Ephemeris logo" width="46" height="46" loading="lazy"/><div class="pl-div-id"><span class="pl-div-code">Division 05 · Sub-Company</span><h3>Periastra Ephemeris</h3><p class="pl-div-ind">Automotive &amp; Mobility</p></div></div><p class="pl-div-sum">Fast-charge EV battery thermal runaway prevention, phase-change pack cooling, wide-bandgap SiC traction inverter electro-thermals, and real-time vehicle aerodynamic CFD surrogates with strict energy-conservation bounds.</p><dl class="pl-div-metrics"><div><dt>4C RK4 Closure</dt><dd>6.6e-11 J</dd></div><div><dt>BMS Verification</dt><dd>1st-Law Exact</dd></div><div><dt>Cavity Re=400</dt><dd>div 1.1e-14</dd></div></dl><div class="pl-div-sw-wrap"><span class="pl-div-sw-label">Software &amp; Engines</span><div class="pl-div-sw-list"><a class="pl-div-sw-pill" href="workbench/ev-4c-runaway.html"><strong>EV 4C Runaway Solver</strong><span>Battery Safety</span></a><a class="pl-div-sw-pill" href="workbench/bms-auditor.html"><strong>BMS Conservation Verifier</strong><span>Diagnostics</span></a><a class="pl-div-sw-pill" href="workbench/navier-stokes-cavity.html"><strong>Navier-Stokes CFD</strong><span>Aero &amp; Flow</span></a><a class="pl-div-sw-pill" href="projects/battery-thermal-management.html"><strong>Battery Thermal Study</strong><span>Pack Cooling</span></a></div></div><div class="pl-div-foot"><a class="px-quiet-link" href="workbench/ev-4c-runaway.html">Launch EV 4C Runaway Lab →</a></div></article><article class="pl-div-card" id="div-aurum" style="--div-accent:#d49b54"><div class="pl-div-head"><img class="pl-div-logo" src="assets/periastra-suite/logo-aurum.svg" alt="Periastra Aurum logo" width="46" height="46" loading="lazy"/><div class="pl-div-id"><span class="pl-div-code">Division 06 · Sub-Company</span><h3>Periastra Aurum</h3><p class="pl-div-ind">Industrial Optimization &amp; Manufacturing</p></div></div><p class="pl-div-sum">Discrete adjoint topology optimization, Darcy-Brinkman heat-exchanger co-design, Stefan phase-change process simulation, structural FEA/fatigue, and Bayesian MCMC uncertainty quantification returning CAD-ready optimal hardware.</p><dl class="pl-div-metrics"><div><dt>Adjoint FD Err</dt><dd>&lt; 1e-5</dd></div><div><dt>Roache 3-Grid GCI</dt><dd>0.037%</dd></div><div><dt>Mass Cut (FEA)</dt><dd>-5.5% · &gt;1e6 cyc</dd></div></dl><div class="pl-div-sw-wrap"><span class="pl-div-sw-label">Software &amp; Engines</span><div class="pl-div-sw-list"><a class="pl-div-sw-pill" href="workbench/adjoint-coldplate-topo.html"><strong>Adjoint Cold-Plate Topo</strong><span>Discrete Adjoint</span></a><a class="pl-div-sw-pill" href="workbench/cfd-gci.html"><strong>Roache CFD GCI</strong><span>Mesh Verification</span></a><a class="pl-div-sw-pill" href="workbench/stefan-phase-change.html"><strong>Stefan Phase-Change</strong><span>Materials/Process</span></a><a class="pl-div-sw-pill" href="workbench/conformal-calibrator.html"><strong>Conformal UQ &amp; MCMC</strong><span>Certified UQ</span></a></div></div><div class="pl-div-foot"><a class="px-quiet-link" href="workbench/adjoint-coldplate-topo.html">Open Adjoint Topology Studio →</a></div></article>
           </div>
         </div>
       </section>
@@ -873,7 +984,7 @@
             <a class="pl-prod-card" href="traceproof.html">
               <div class="pl-prod-thumb">
                 <img src="assets/periastra-suite/traceproof_04_gen3_certifier.png" alt="Periastra TraceProof Gen-3 Prager-Synge 3D elevation certifier" loading="lazy"/>
-                <span class="pl-prod-badge">v3.0 · Self-Serve</span>
+                <span class="pl-prod-badge">Periastra Atlas · v3.0</span>
               </div>
               <div class="pl-prod-body">
                 <div class="pl-prod-title-row">
@@ -888,7 +999,7 @@
             <a class="pl-prod-card" href="coolops.html">
               <div class="pl-prod-thumb">
                 <img src="assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png" alt="Periastra CoolOps v3.0 3D liquid-cooled AI data center hall twin" loading="lazy"/>
-                <span class="pl-prod-badge">v3.0 · Patent Pending</span>
+                <span class="pl-prod-badge">Periastra Atlas · v3.0</span>
               </div>
               <div class="pl-prod-body">
                 <div class="pl-prod-title-row">
@@ -903,7 +1014,7 @@
             <a class="pl-prod-card" href="phyx-verifier.html">
               <div class="pl-prod-thumb">
                 <img src="assets/periastra-suite/phyx_verifier_01_os.png" alt="Periastra PhyX-Verifier v3.0 dual-solver anti-reward-hacking scorecard" loading="lazy"/>
-                <span class="pl-prod-badge">v3.0 · Dual-Solver RLVR</span>
+                <span class="pl-prod-badge">Periastra Aether · v3.0</span>
               </div>
               <div class="pl-prod-body">
                 <div class="pl-prod-title-row">
@@ -918,7 +1029,7 @@
             <a class="pl-prod-card" href="gridproof.html">
               <div class="pl-prod-thumb">
                 <img src="assets/periastra-suite/gridproof_01_os.png" alt="Periastra GridProof v7.0 live grid-to-silicon EMT digital twin" loading="lazy"/>
-                <span class="pl-prod-badge">v7.0 · Enterprise</span>
+                <span class="pl-prod-badge">Periastra Pulsar · v7.0</span>
               </div>
               <div class="pl-prod-body">
                 <div class="pl-prod-title-row">
@@ -1255,41 +1366,14 @@
 
       <section class="px-sec" id="industries" aria-labelledby="px-ind-h">
         <div class="wrap">
-          <p class="px-kicker">Industries</p>
+          <p class="px-kicker">Industry Verticals · Sub-Company Index</p>
           <h2 id="px-ind-h" class="px-h2">Built for safety-critical physical systems.</h2>
 
-          <div class="px-underline-tabs" role="tablist" aria-label="Select industrial vertical">
-            <button type="button" role="tab" class="is-active" data-px-vert="v0" aria-selected="true">Semiconductors &amp; PCBs</button>
-            <button type="button" role="tab" data-px-vert="v1" aria-selected="false">AI Data Centers &amp; Cooling</button>
-            <button type="button" role="tab" data-px-vert="v5" aria-selected="false">Power Grids &amp; 800VDC</button>
-            <button type="button" role="tab" data-px-vert="v2" aria-selected="false">Fusion &amp; Cryogenics</button>
-            <button type="button" role="tab" data-px-vert="v4" aria-selected="false">Aerospace &amp; Scientific AI</button>
+          <div class="px-underline-tabs" role="tablist" aria-label="Select Periastra Labs division">
+            <button type="button" role="tab" class="is-active" data-px-vert="d-aether" aria-selected="true">01 · Aether</button><button type="button" role="tab" data-px-vert="d-zenith" aria-selected="false">02 · Zenith</button><button type="button" role="tab" data-px-vert="d-atlas" aria-selected="false">03 · Atlas</button><button type="button" role="tab" data-px-vert="d-pulsar" aria-selected="false">04 · Pulsar</button><button type="button" role="tab" data-px-vert="d-ephemeris" aria-selected="false">05 · Ephemeris</button><button type="button" role="tab" data-px-vert="d-aurum" aria-selected="false">06 · Aurum</button>
           </div>
 
-          <div class="px-vert-body" data-px-vert-panel="v0" role="tabpanel">
-            <p class="px-vert-copy">Sub-second local-first KiCad and Altium IPC-2581 pre-compliance EMI, AC PDN cavity impedance with Berkeley ngspice-47 parity, causal Djordjevic-Sarkar S-parameters and PRBS-7 eye diagrams, and automated stitching-via synthesis.</p>
-            <div class="px-links"><a href="traceproof.html">TraceProof PCB OS →</a><a href="traceproof.html#benchmarks">Real-Board Benchmarks →</a><a href="traceproof.html#pricing">Commercial Licensing →</a></div>
-          </div>
-
-          <div class="px-vert-body" data-px-vert-panel="v1" role="tabpanel" hidden>
-            <p class="px-vert-copy">Direct-to-chip 120–180 kW liquid cooling, microchannel Pareto optimization, manifold hydraulic balancing, ASHRAE psychrometrics, and 32-Hi HBM4 Saddle-Node Thermal Runaway prevention.</p>
-            <div class="px-links"><a href="coolops.html">CoolOps Cockpit →</a><a href="workbench/coldplate-pareto.html">Cold-Plate Pareto →</a><a href="workbench/dlc-sizer.html">AI-DC N+1 Sizer →</a><a href="workbench/hbm4-thermal.html">HBM4 Fold Solver →</a></div>
-          </div>
-
-          <div class="px-vert-body" data-px-vert-panel="v5" role="tabpanel" hidden>
-            <p class="px-vert-copy">Coupled 345 kV IEEE 118-Bus 3-phase electromagnetic transients, 120 m FDTD 800VDC busways, SiC solid-state breakers, and 300 MW AI cluster load-step protection at 343,000 contingencies per second.</p>
-            <div class="px-links"><a href="gridproof.html">GridProof EMT OS →</a><a href="workbench/ev-4c-runaway.html">EV 4C Runaway Simulator →</a></div>
-          </div>
-
-          <div class="px-vert-body" data-px-vert-panel="v2" role="tabpanel" hidden>
-            <p class="px-vert-copy">20 T REBCO fusion magnet quench MIITS protection, divergence-free poloidal liquid-metal MHD surrogates (<code>||&nabla;&middot;u|| = 2.7&times;10⁻¹⁷</code>), and 18 K cryogenic gyroid TPMS heat exchangers.</p>
-            <div class="px-links"><a href="fusion-mhd-ml.html">HELIX-FCI Fusion MHD →</a><a href="quantum-cfd-ml.html">Cryo-TPMS CFD →</a><a href="workbench/hts-quench.html">HTS Quench Simulator →</a></div>
-          </div>
-
-          <div class="px-vert-body" data-px-vert-panel="v4" role="tabpanel" hidden>
-            <p class="px-vert-copy">Nine dual-solver RLVR physics environments for GRPO post-training, structure-preserving symplectic orbital propagators (<code>|&Delta;L/L_0| &lt; 10⁻¹⁴</code>), wind-tunnel aeroacoustics (&minus;6 dB), and Bayesian MCMC diagnostics.</p>
-            <div class="px-links"><a href="phyx-verifier.html">PhyX-Verifier OS →</a><a href="rlvr.html">Periastra RLVR →</a><a href="workbench/kepler-symplectic.html">Symplectic Kepler Verifier →</a></div>
-          </div>
+          <div class="px-vert-body" data-px-vert-panel="d-aether" role="tabpanel"><div class="pl-vert-div-head"><img src="assets/periastra-suite/logo-aether.svg" alt="Periastra Aether" width="40" height="40" loading="lazy"/><div><strong>Periastra Aether</strong><span>Core Physical-AI, Verification &amp; Quantum</span></div></div><p class="px-vert-copy">The foundational mathematical core powering every Periastra division: dual-solver anti-reward-hacking RLVR oracles, hard conservation-projected neural operators, OOD trust gates, and quantum-to-spacetime numerical engines.</p><div class="px-links"><a href="phyx-verifier.html">PhyX-Verifier v3.0 →</a><a href="pnn.html">Periastra PNN →</a><a href="rlvr.html">Periastra RLVR →</a><a href="lawbench.html">Periastra Guard &amp; LawBench →</a><a href="quantum-worlds.html">Quantum Worlds →</a></div></div><div class="px-vert-body" data-px-vert-panel="d-zenith" role="tabpanel" hidden><div class="pl-vert-div-head"><img src="assets/periastra-suite/logo-zenith.svg" alt="Periastra Zenith" width="40" height="40" loading="lazy"/><div><strong>Periastra Zenith</strong><span>Aerospace, Space Systems &amp; Defense</span></div></div><p class="px-vert-copy">Structure-preserving orbital mechanics, compressible shock and aeroacoustics CFD, detailed-kinetics propulsion modeling, and mission-critical avionics EMI pre-compliance built for zero-margin flight envelopes.</p><div class="px-links"><a href="workbench/kepler-symplectic.html">Symplectic Kepler Verifier →</a><a href="workbench/shock-tube-sod.html">Sod Shock-Tube Riemann →</a><a href="workbench/kerr-shadow-raytracer.html">Kerr Geodesic Raytracer →</a><a href="projects/bio-inspired-aeroacoustics.html">Bio-Inspired Aeroacoustics →</a></div></div><div class="px-vert-body" data-px-vert-panel="d-atlas" role="tabpanel" hidden><div class="pl-vert-div-head"><img src="assets/periastra-suite/logo-atlas.svg" alt="Periastra Atlas" width="40" height="40" loading="lazy"/><div><strong>Periastra Atlas</strong><span>Semiconductors &amp; AI Infrastructure</span></div></div><p class="px-vert-copy">End-to-end physical operating systems for AI hardware and hyperscale compute: sub-second KiCad/Altium PCB EMI &amp; PDN certification, 120–180 kW liquid-cooling digital twins, 32-Hi HBM4 co-design, and 18 K cryo-TPMS manifolds.</p><div class="px-links"><a href="coolops.html">Periastra CoolOps v3.0 →</a><a href="traceproof.html">Periastra TraceProof v3.0 →</a><a href="gpu-datacenter-physics.html">DiffCool-3D (HBM4) →</a><a href="quantum-cfd-ml.html">Cryo-TPMS CFD →</a></div></div><div class="px-vert-body" data-px-vert-panel="d-pulsar" role="tabpanel" hidden><div class="pl-vert-div-head"><img src="assets/periastra-suite/logo-pulsar.svg" alt="Periastra Pulsar" width="40" height="40" loading="lazy"/><div><strong>Periastra Pulsar</strong><span>Energy, Power Grids &amp; Fusion</span></div></div><p class="px-vert-copy">Electromagnetic transients and high-field magnetohydrodynamics for 300 MW AI substations and fusion reactors: 345 kV IEEE 118-Bus EMT, 800VDC FDTD busways, 10 T PbLi fusion blankets, and 20 T REBCO HTS quench protection.</p><div class="px-links"><a href="gridproof.html">Periastra GridProof v7.0 →</a><a href="fusion-mhd-ml.html">HELIX-FCI Fusion MHD →</a><a href="workbench/hts-quench.html">HTS Magnet Quench →</a><a href="workbench/hartmann-mhd.html">Hartmann MHD Solver →</a></div></div><div class="px-vert-body" data-px-vert-panel="d-ephemeris" role="tabpanel" hidden><div class="pl-vert-div-head"><img src="assets/periastra-suite/logo-ephemeris.svg" alt="Periastra Ephemeris" width="40" height="40" loading="lazy"/><div><strong>Periastra Ephemeris</strong><span>Automotive &amp; Mobility</span></div></div><p class="px-vert-copy">Fast-charge EV battery thermal runaway prevention, phase-change pack cooling, wide-bandgap SiC traction inverter electro-thermals, and real-time vehicle aerodynamic CFD surrogates with strict energy-conservation bounds.</p><div class="px-links"><a href="workbench/ev-4c-runaway.html">EV 4C Runaway Solver →</a><a href="workbench/bms-auditor.html">BMS Conservation Verifier →</a><a href="workbench/navier-stokes-cavity.html">Navier-Stokes CFD →</a><a href="projects/battery-thermal-management.html">Battery Thermal Study →</a></div></div><div class="px-vert-body" data-px-vert-panel="d-aurum" role="tabpanel" hidden><div class="pl-vert-div-head"><img src="assets/periastra-suite/logo-aurum.svg" alt="Periastra Aurum" width="40" height="40" loading="lazy"/><div><strong>Periastra Aurum</strong><span>Industrial Optimization &amp; Manufacturing</span></div></div><p class="px-vert-copy">Discrete adjoint topology optimization, Darcy-Brinkman heat-exchanger co-design, Stefan phase-change process simulation, structural FEA/fatigue, and Bayesian MCMC uncertainty quantification returning CAD-ready optimal hardware.</p><div class="px-links"><a href="workbench/adjoint-coldplate-topo.html">Adjoint Cold-Plate Topo →</a><a href="workbench/cfd-gci.html">Roache CFD GCI →</a><a href="workbench/stefan-phase-change.html">Stefan Phase-Change →</a><a href="workbench/conformal-calibrator.html">Conformal UQ &amp; MCMC →</a></div></div>
         </div>
       </section>
 

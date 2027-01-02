@@ -284,14 +284,14 @@
       const wbSolvers = Number(STATE.workbench_tool_count || (STATE.scoreboard && STATE.scoreboard.workbench_tools) || 44);
 
       const PILLAR_META = {
-        scientist: { code: '00 · CORE', title: 'Ephemeris', role: 'Chief of Staff', handle: '@swapnil_ephemeris_bot', avatar: 'assets/avatars/ephemeris.jpg', desc: 'Weekly timetable, 07:00 Run-of-Show, meetings & daily output pulse.', sched: 'Daily schedule & output' },
-        finance:   { code: '01 · PILLAR', title: 'Aurum', role: 'Chief Financial Officer', handle: '@swapnil_aurum_bot', avatar: 'assets/avatars/aurum.jpg', desc: 'Daily cash flow, payouts, expenses, tax reserve & 90-day forecast.', sched: 'Cash flow & capital' },
-        webip:     { code: '02 · PILLAR', title: 'Aether', role: 'Principal R&D Director', handle: '@swapnil_aether_bot', avatar: 'assets/avatars/aether.jpg', desc: `${wbSolvers} numerical solvers, daily R&D upgrades, arXiv briefs & IP ledger.`, sched: 'Solvers, research & IP' },
-        pipeline:  { code: '03 · PILLAR', title: 'Parallax', role: 'Head of Deal Intelligence', handle: '@swapnil_parallax_bot', avatar: 'assets/avatars/parallax.jpg', desc: '3-wave deep-tech contract radar, grants & high-fit mandate scoring.', sched: 'Mandates & deal radar' },
-        marketing: { code: '04 · PILLAR', title: 'Pulsar', role: 'Director of Communications', handle: '@swapnil_pulsar_bot', avatar: 'assets/avatars/pulsar.jpg', desc: 'Technical dispatches, manuscripts, citations & scientific authority.', sched: 'Voice, essays & reach' },
-        brief:     { code: '05 · PILLAR', title: 'Zenith', role: 'Managing Partner, Client Desk', handle: '@swapnil_zenith_bot', avatar: 'assets/avatars/zenith.jpg', desc: '1-page PoV briefs, verified decision-makers & Day-4/9 follow-ups.', sched: 'Client desk & closing' },
-        map:       { code: '06 · PILLAR', title: 'Atlas', role: 'Chief Operating Officer', handle: '@periastra_swapnil_bot', avatar: 'assets/avatars/atlas.jpg', desc: '48-agent cloud fleet, model failover mesh & 24/7 telemetry.', sched: 'Cloud fleet & telemetry' },
-        playbooks: { code: 'MANUALS', title: 'Playbooks', role: 'Operating Manual', handle: '', avatar: '', desc: '48 documented workflow specifications.', sched: '48 Specifications' }
+        scientist: { code: '01 · OPS', title: 'Schedule', role: 'Daily Run-of-Show', handle: '', avatar: 'assets/periastra-suite/logo-ephemeris.svg', desc: 'Weekly timetable, 07:00 Run-of-Show, meetings & daily output pulse.', sched: 'Daily schedule & output' },
+        finance:   { code: '02 · OPS', title: 'Treasury', role: 'Capital & Ledger', handle: '', avatar: 'assets/periastra-suite/logo-aurum.svg', desc: 'Cash flow, payouts, expenses, tax reserve & 90-day forecast.', sched: 'Cash flow & capital' },
+        webip:     { code: '03 · OPS', title: 'R&D & IP', role: 'Solvers & Repositories', handle: '', avatar: 'assets/periastra-suite/logo-aether.svg', desc: `${wbSolvers} numerical solvers, R&D upgrades, arXiv briefs & IP ledger.`, sched: 'Solvers, research & IP' },
+        pipeline:  { code: '04 · OPS', title: 'Opportunities', role: 'Mandate & Grant Tracker', handle: '', avatar: 'assets/periastra-suite/periastra-logo.svg', desc: 'Deep-tech contract pipeline, grants & technical scope tracking.', sched: 'Mandates & pipeline' },
+        marketing: { code: '05 · OPS', title: 'Publications', role: 'Research & Technical Voice', handle: '', avatar: 'assets/periastra-suite/logo-pulsar.svg', desc: 'Technical dispatches, manuscripts, citations & scientific authority.', sched: 'Voice, essays & reach' },
+        brief:     { code: '06 · OPS', title: 'Client Desk', role: 'Pilot Scopes & Follow-Ups', handle: '', avatar: 'assets/periastra-suite/logo-zenith.svg', desc: '1-page PoV briefs, technical contacts & pilot delivery follow-ups.', sched: 'Client desk & scopes' },
+        map:       { code: '07 · OPS', title: 'Systems', role: 'Infrastructure & Telemetry', handle: '', avatar: 'assets/periastra-suite/logo-atlas.svg', desc: 'Deployment status, model mesh & verification telemetry.', sched: 'Systems & telemetry' },
+        playbooks: { code: 'MANUALS', title: 'Playbooks', role: 'Operating Manual', handle: '', avatar: '', desc: 'Documented workflow specifications.', sched: 'Specifications' }
       };
 
       const pillarBannerHtml = (key, livePill) => {
@@ -356,13 +356,13 @@
             <nav class="st-pillar-nav" aria-label="Periastra Pillars" data-st-tabs ${activeTab === 'pillars' ? 'hidden' : ''}>
               <div class="st-pillar-nav-group">
                 <button type="button" class="st-back-btn" data-back-deck>← Map</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'scientist' ? 'is-active' : ''}" data-tab="scientist">Ephemeris</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'finance' ? 'is-active' : ''}" data-tab="finance">Aurum</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'webip' ? 'is-active' : ''}" data-tab="webip">Aether</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'pipeline' ? 'is-active' : ''}" data-tab="pipeline">Parallax</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'marketing' ? 'is-active' : ''}" data-tab="marketing">Pulsar</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'brief' ? 'is-active' : ''}" data-tab="brief">Zenith</button>
-                <button type="button" class="st-pnav-btn ${activeTab === 'map' ? 'is-active' : ''}" data-tab="map">Atlas</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'scientist' ? 'is-active' : ''}" data-tab="scientist">Schedule</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'finance' ? 'is-active' : ''}" data-tab="finance">Treasury</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'webip' ? 'is-active' : ''}" data-tab="webip">R&amp;D &amp; IP</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'pipeline' ? 'is-active' : ''}" data-tab="pipeline">Opportunities</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'marketing' ? 'is-active' : ''}" data-tab="marketing">Publications</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'brief' ? 'is-active' : ''}" data-tab="brief">Client Desk</button>
+                <button type="button" class="st-pnav-btn ${activeTab === 'map' ? 'is-active' : ''}" data-tab="map">Systems</button>
               </div>
               <span class="st-pillar-sched" data-subpillar-sched>${curPillar ? esc(curPillar.sched) : ''}</span>
             </nav>

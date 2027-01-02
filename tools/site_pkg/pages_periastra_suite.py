@@ -286,7 +286,7 @@ def _suite_shell(
 </body>
 </html>
 """
-    (ROOT / rel_path).write_text(doc, encoding="utf-8")
+    (ROOT / rel_path).write_text(doc, encoding="utf-8", newline="\n")
     BUILT.append((rel_path, False))
 
 

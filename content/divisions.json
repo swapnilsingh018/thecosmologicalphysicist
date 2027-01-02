@@ -1,0 +1,149 @@
+{
+  "parent": {
+    "name": "Periastra Labs",
+    "logo": "assets/periastra-suite/periastra-logo.svg",
+    "wordmark": "assets/periastra-suite/periastra-wordmark.svg",
+    "tagline": "Certified Multi-Physics Operating Systems & Physical-AI Divisions"
+  },
+  "divisions": [
+    {
+      "id": "aether",
+      "code": "01",
+      "name": "Periastra Aether",
+      "short": "Aether",
+      "industry": "Core Physical-AI, Verification & Quantum",
+      "logo": "assets/periastra-suite/logo-aether.svg",
+      "accent": "#38bdf8",
+      "summary": "The foundational mathematical core powering every Periastra division: dual-solver anti-reward-hacking RLVR oracles, hard conservation-projected neural operators, OOD trust gates, and quantum-to-spacetime numerical engines.",
+      "metrics": [
+        ["RLVR Anti-Hack", "9 / 9 Caught"],
+        ["1st-Law Closure", "2.2e-16"],
+        ["Unsafe Clears", "0 / 200"]
+      ],
+      "software": [
+        { "name": "PhyX-Verifier v3.0", "href": "phyx-verifier.html", "kind": "Enterprise OS" },
+        { "name": "Periastra PNN", "href": "pnn.html", "kind": "Core Engine" },
+        { "name": "Periastra RLVR", "href": "rlvr.html", "kind": "Open PyPI" },
+        { "name": "Periastra Guard & LawBench", "href": "lawbench.html", "kind": "Runtime" },
+        { "name": "Quantum Worlds", "href": "quantum-worlds.html", "kind": "Research" }
+      ],
+      "cta_label": "Explore PhyX-Verifier OS →",
+      "cta_href": "phyx-verifier.html"
+    },
+    {
+      "id": "zenith",
+      "code": "02",
+      "name": "Periastra Zenith",
+      "short": "Zenith",
+      "industry": "Aerospace, Space Systems & Defense",
+      "logo": "assets/periastra-suite/logo-zenith.svg",
+      "accent": "#ff7a45",
+      "summary": "Structure-preserving orbital mechanics, compressible shock and aeroacoustics CFD, detailed-kinetics propulsion modeling, and mission-critical avionics EMI pre-compliance built for zero-margin flight envelopes.",
+      "metrics": [
+        ["Orbital |dL/L0|", "< 1e-14"],
+        ["Aeroacoustics", "-6 dB Validated"],
+        ["Shock Parity", "Toro Exact"]
+      ],
+      "software": [
+        { "name": "Symplectic Kepler Verifier", "href": "workbench/kepler-symplectic.html", "kind": "Orbital Solver" },
+        { "name": "Sod Shock-Tube Riemann", "href": "workbench/shock-tube-sod.html", "kind": "Compressible CFD" },
+        { "name": "Kerr Geodesic Raytracer", "href": "workbench/kerr-shadow-raytracer.html", "kind": "Relativistic" },
+        { "name": "Bio-Inspired Aeroacoustics", "href": "projects/bio-inspired-aeroacoustics.html", "kind": "Wind-Tunnel" }
+      ],
+      "cta_label": "Open Aerospace Workbenches →",
+      "cta_href": "workbench.html"
+    },
+    {
+      "id": "atlas",
+      "code": "03",
+      "name": "Periastra Atlas",
+      "short": "Atlas",
+      "industry": "Semiconductors & AI Infrastructure",
+      "logo": "assets/periastra-suite/logo-atlas.svg",
+      "accent": "#f5be5b",
+      "summary": "End-to-end physical operating systems for AI hardware and hyperscale compute: sub-second KiCad/Altium PCB EMI & PDN certification, 120–180 kW liquid-cooling digital twins, 32-Hi HBM4 co-design, and 18 K cryo-TPMS manifolds.",
+      "metrics": [
+        ["PCB Auto-Fix", "+50.0 dB EMI"],
+        ["EU ERA5 Sim", "0 / 35,040 Breaches"],
+        ["HBM4 Peak Tj", "71.8 C"]
+      ],
+      "software": [
+        { "name": "Periastra CoolOps v3.0", "href": "coolops.html", "kind": "Commercial OS" },
+        { "name": "Periastra TraceProof v3.0", "href": "traceproof.html", "kind": "Commercial OS" },
+        { "name": "DiffCool-3D (HBM4)", "href": "gpu-datacenter-physics.html", "kind": "3D Thermal Twin" },
+        { "name": "Cryo-TPMS CFD", "href": "quantum-cfd-ml.html", "kind": "18 K Microfluidics" }
+      ],
+      "cta_label": "Explore CoolOps & TraceProof →",
+      "cta_href": "coolops.html"
+    },
+    {
+      "id": "pulsar",
+      "code": "04",
+      "name": "Periastra Pulsar",
+      "short": "Pulsar",
+      "industry": "Energy, Power Grids & Fusion",
+      "logo": "assets/periastra-suite/logo-pulsar.svg",
+      "accent": "#e64973",
+      "summary": "Electromagnetic transients and high-field magnetohydrodynamics for 300 MW AI substations and fusion reactors: 345 kV IEEE 118-Bus EMT, 800VDC FDTD busways, 10 T PbLi fusion blankets, and 20 T REBCO HTS quench protection.",
+      "metrics": [
+        ["Metal GPU EMT", "343k /sec"],
+        ["ngspice Parity", "0.0027% Delta"],
+        ["MAC MHD Div", "2.7e-17"]
+      ],
+      "software": [
+        { "name": "Periastra GridProof v7.0", "href": "gridproof.html", "kind": "Enterprise OS" },
+        { "name": "HELIX-FCI Fusion MHD", "href": "fusion-mhd-ml.html", "kind": "10 T Blanket" },
+        { "name": "HTS Magnet Quench", "href": "workbench/hts-quench.html", "kind": "20 T REBCO" },
+        { "name": "Hartmann MHD Solver", "href": "workbench/hartmann-mhd.html", "kind": "Magnetofluidics" }
+      ],
+      "cta_label": "Open GridProof EMT OS →",
+      "cta_href": "gridproof.html"
+    },
+    {
+      "id": "ephemeris",
+      "code": "05",
+      "name": "Periastra Ephemeris",
+      "short": "Ephemeris",
+      "industry": "Automotive & Mobility",
+      "logo": "assets/periastra-suite/logo-ephemeris.svg",
+      "accent": "#2dd4bf",
+      "summary": "Fast-charge EV battery thermal runaway prevention, phase-change pack cooling, wide-bandgap SiC traction inverter electro-thermals, and real-time vehicle aerodynamic CFD surrogates with strict energy-conservation bounds.",
+      "metrics": [
+        ["4C RK4 Closure", "6.6e-11 J"],
+        ["BMS Verification", "1st-Law Exact"],
+        ["Cavity Re=400", "div 1.1e-14"]
+      ],
+      "software": [
+        { "name": "EV 4C Runaway Solver", "href": "workbench/ev-4c-runaway.html", "kind": "Battery Safety" },
+        { "name": "BMS Conservation Verifier", "href": "workbench/bms-auditor.html", "kind": "Diagnostics" },
+        { "name": "Navier-Stokes CFD", "href": "workbench/navier-stokes-cavity.html", "kind": "Aero & Flow" },
+        { "name": "Battery Thermal Study", "href": "projects/battery-thermal-management.html", "kind": "Pack Cooling" }
+      ],
+      "cta_label": "Launch EV 4C Runaway Lab →",
+      "cta_href": "workbench/ev-4c-runaway.html"
+    },
+    {
+      "id": "aurum",
+      "code": "06",
+      "name": "Periastra Aurum",
+      "short": "Aurum",
+      "industry": "Industrial Optimization & Manufacturing",
+      "logo": "assets/periastra-suite/logo-aurum.svg",
+      "accent": "#d49b54",
+      "summary": "Discrete adjoint topology optimization, Darcy-Brinkman heat-exchanger co-design, Stefan phase-change process simulation, structural FEA/fatigue, and Bayesian MCMC uncertainty quantification returning CAD-ready optimal hardware.",
+      "metrics": [
+        ["Adjoint FD Err", "< 1e-5"],
+        ["Roache 3-Grid GCI", "0.037%"],
+        ["Mass Cut (FEA)", "-5.5% · >1e6 cyc"]
+      ],
+      "software": [
+        { "name": "Adjoint Cold-Plate Topo", "href": "workbench/adjoint-coldplate-topo.html", "kind": "Discrete Adjoint" },
+        { "name": "Roache CFD GCI", "href": "workbench/cfd-gci.html", "kind": "Mesh Verification" },
+        { "name": "Stefan Phase-Change", "href": "workbench/stefan-phase-change.html", "kind": "Materials/Process" },
+        { "name": "Conformal UQ & MCMC", "href": "workbench/conformal-calibrator.html", "kind": "Certified UQ" }
+      ],
+      "cta_label": "Open Adjoint Topology Studio →",
+      "cta_href": "workbench/adjoint-coldplate-topo.html"
+    }
+  ]
+}

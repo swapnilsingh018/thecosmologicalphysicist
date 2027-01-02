@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Periastra Zenith — Aerospace, Space Systems & Defense Logo">
+  <defs>
+    <linearGradient id="zeApex" x1="16" y1="54" x2="48" y2="10" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff7a45"/><stop offset="52%" stop-color="#f5be5b"/><stop offset="100%" stop-color="#fff0d6"/>
+    </linearGradient>
+    <linearGradient id="zeArc" x1="10" y1="42" x2="54" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34d399" stop-opacity="0.15"/><stop offset="55%" stop-color="#34d399"/><stop offset="100%" stop-color="#a7f3d0"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="#0c0907" stroke="rgba(245,190,91,0.36)" stroke-width="1.4"/>
+  <!-- Celestial orbital horizon arc -->
+  <path d="M11 43 C21 29 43 27 53 35" stroke="url(#zeArc)" stroke-width="2.2" stroke-linecap="round"/>
+  <!-- Swept hypersonic delta apex wing -->
+  <path d="M32 12 L48 48 L36 42 L32 49 L28 42 L16 48 Z" fill="#120e0b" stroke="url(#zeApex)" stroke-width="2.3" stroke-linejoin="round"/>
+  <!-- Centerline Mach shock ridge -->
+  <path d="M32 16 L32 40" stroke="url(#zeApex)" stroke-width="1.8" stroke-linecap="round"/>
+  <circle cx="32" cy="12" r="2.7" fill="#34d399"/>
+</svg>

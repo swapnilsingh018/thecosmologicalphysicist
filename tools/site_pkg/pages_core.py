@@ -10,6 +10,16 @@ def build_home():
         for h in top_honours
     )
     affil_list = " · ".join(["NAOJ", "Sapienza", "ENEA", "NTHU", "University of Warsaw", "Dassault Systèmes", "University of Florence"])
+    div_home_cards = "".join(
+        f'<li><a class="flagship-div-card" href="lab.html#div-{e(d["id"])}">'
+        f'<span class="flagship-div-top">'
+        f'<img src="{e(d["logo"])}" alt="{e(d["name"])} logo" width="30" height="30" loading="lazy"/>'
+        f'<span><small>Div {e(d["code"])}</small><strong>{e(d["name"])}</strong></span>'
+        f'</span>'
+        f'<span class="flagship-div-ind">{e(d["industry"])}</span>'
+        f'</a></li>'
+        for d in DIVISIONS
+    )
 
     body = f"""
     <section class="cinema-hero" aria-labelledby="hero-h">
@@ -50,7 +60,7 @@ def build_home():
           <ul class="flagship-grid is-4">
             <li>
               <a class="flagship-item" href="traceproof.html">
-                <span class="flagship-meta">Commercial v3.0 · Quantum &amp; FDTD PCB OS</span>
+                <span class="flagship-meta">Periastra Atlas · Commercial v3.0 · PCB OS</span>
                 <span class="flagship-title-row"><strong>Periastra TraceProof</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
                 <span class="flagship-desc">3D multi-layer PCB digital twin, return-path EMI, AC PDN with ngspice-47, causal S21/TDR/Eye &amp; constant-free Prager-Synge Gen-3 certifier.</span>
                 <span class="flagship-stat"><b>0.9 s</b> HackRF One · <b>+50 dB</b> auto-fix · <b>43.3&times;</b> Gen-3 speedup</span>
@@ -58,7 +68,7 @@ def build_home():
             </li>
             <li>
               <a class="flagship-item" href="coolops.html">
-                <span class="flagship-meta">Commercial v3.0 · Proprietary (Patent Pending)</span>
+                <span class="flagship-meta">Periastra Atlas · Commercial v3.0 · Liquid-Cooling OS</span>
                 <span class="flagship-title-row"><strong>Periastra CoolOps</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
                 <span class="flagship-desc">9-domain liquid-cooling digital twin, 3D hall workstation, Slurm/K8s admission &amp; fail-closed Modbus-TCP/Redfish OT interlock.</span>
                 <span class="flagship-stat"><b>0 / 35,040</b> EU ERA5 hrs · <b>0 / 2,000</b> false-safe · <b>0.338 ms</b> rollback</span>
@@ -66,7 +76,7 @@ def build_home():
             </li>
             <li>
               <a class="flagship-item" href="phyx-verifier.html">
-                <span class="flagship-meta">Enterprise v3.0 · 9-World RLVR OS</span>
+                <span class="flagship-meta">Periastra Aether · Enterprise v3.0 · 9-World RLVR OS</span>
                 <span class="flagship-title-row"><strong>Periastra PhyX-Verifier</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
                 <span class="flagship-desc">9 dual-solver physical-law worlds catching 100 percent of reward hackers in GRPO and TRL scientific post-training.</span>
                 <span class="flagship-stat"><b>9 / 9</b> hackers caught · <b>14 / 14</b> diligence gates · <b>1,866 ms</b></span>
@@ -74,13 +84,23 @@ def build_home():
             </li>
             <li>
               <a class="flagship-item" href="gridproof.html">
-                <span class="flagship-meta">Enterprise v7.0 · Grid-to-Silicon EMT OS</span>
+                <span class="flagship-meta">Periastra Pulsar · Enterprise v7.0 · Grid-to-Silicon EMT OS</span>
                 <span class="flagship-title-row"><strong>Periastra GridProof</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
                 <span class="flagship-desc">345 kV IEEE 118-Bus EMT, 800VDC FDTD busway &amp; 300 MW AI rack load-step certification with Apple Metal GPU screening.</span>
                 <span class="flagship-stat"><b>343k /s</b> Metal sweeps · <b>0.0027%</b> ngspice parity · <b>47 / 47</b> pass</span>
               </a>
             </li>
           </ul>
+          <div class="flagship-divisions" aria-label="Periastra Labs six industry divisions">
+            <div class="flagship-div-head">
+              <span class="flagship-div-label">
+                <img src="assets/periastra-suite/periastra-logo.svg" alt="Periastra Labs" width="20" height="20"/>
+                <span>Periastra Labs · Six Specialized Industry Divisions</span>
+              </span>
+              <a class="text-link" href="lab.html#divisions">Explore all 6 divisions &amp; software →</a>
+            </div>
+            <ul class="flagship-div-grid">{div_home_cards}</ul>
+          </div>
           {engagement_trust_strip()}
         </div>
       </div>
@@ -1315,14 +1335,67 @@ def build_lab():
             f'</a></li>'
         )
 
+    division_cards = []
+    division_tabs = []
+    division_panels = []
+    for idx_d, d in enumerate(DIVISIONS):
+        metrics_html = "".join(
+            f'<div><dt>{e(mk)}</dt><dd>{e(mv)}</dd></div>'
+            for mk, mv in d.get("metrics", [])
+        )
+        sw_html = "".join(
+            f'<a class="pl-div-sw-pill" href="{e(s["href"])}"><strong>{e(s["name"])}</strong><span>{e(s["kind"])}</span></a>'
+            for s in d.get("software", [])
+        )
+        division_cards.append(
+            f'<article class="pl-div-card" id="div-{e(d["id"])}" style="--div-accent:{e(d["accent"])}">'
+            f'<div class="pl-div-head">'
+            f'<img class="pl-div-logo" src="{e(d["logo"])}" alt="{e(d["name"])} logo" width="46" height="46" loading="lazy"/>'
+            f'<div class="pl-div-id">'
+            f'<span class="pl-div-code">Division {e(d["code"])} · Sub-Company</span>'
+            f'<h3>{e(d["name"])}</h3>'
+            f'<p class="pl-div-ind">{e(d["industry"])}</p>'
+            f'</div></div>'
+            f'<p class="pl-div-sum">{e(d["summary"])}</p>'
+            f'<dl class="pl-div-metrics">{metrics_html}</dl>'
+            f'<div class="pl-div-sw-wrap">'
+            f'<span class="pl-div-sw-label">Software &amp; Engines</span>'
+            f'<div class="pl-div-sw-list">{sw_html}</div>'
+            f'</div>'
+            f'<div class="pl-div-foot"><a class="px-quiet-link" href="{e(d["cta_href"])}">{e(d["cta_label"])}</a></div>'
+            f'</article>'
+        )
+        is_first = idx_d == 0
+        division_tabs.append(
+            f'<button type="button" role="tab"{" class=\"is-active\"" if is_first else ""} data-px-vert="d-{e(d["id"])}" aria-selected="{"true" if is_first else "false"}">{e(d["code"])} · {e(d["short"])}</button>'
+        )
+        sw_links = "".join(
+            f'<a href="{e(s["href"])}">{e(s["name"])} →</a>'
+            for s in d.get("software", [])
+        )
+        division_panels.append(
+            f'<div class="px-vert-body" data-px-vert-panel="d-{e(d["id"])}" role="tabpanel"{"" if is_first else " hidden"}>'
+            f'<div class="pl-vert-div-head">'
+            f'<img src="{e(d["logo"])}" alt="{e(d["name"])}" width="40" height="40" loading="lazy"/>'
+            f'<div><strong>{e(d["name"])}</strong><span>{e(d["industry"])}</span></div>'
+            f'</div>'
+            f'<p class="px-vert-copy">{e(d["summary"])}</p>'
+            f'<div class="px-links">{sw_links}</div>'
+            f'</div>'
+        )
+    divisions_grid_html = "".join(division_cards)
+    division_tabs_html = "".join(division_tabs)
+    division_panels_html = "".join(division_panels)
+
     body = f"""
     <div class="pl-shell" data-px-lab>
       <section class="px-lab-hero" aria-labelledby="lab-h">
         <canvas id="pl-ambient-cv" class="pl-ambient-cv" aria-hidden="true"></canvas>
         <div class="wrap" style="position:relative;z-index:2">
           <div class="pl-brand-ribbon">
-            <img class="pl-emblem-sm" src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="Periastra Labs" width="40" height="40"/>
+            <img class="pl-emblem-sm" src="assets/periastra-suite/periastra-logo.svg" alt="Periastra Labs" width="40" height="40"/>
             <span class="pl-brand-name">Periastra Labs</span>
+            <span class="pl-brand-sub">6 Industry Divisions</span>
           </div>
 
           <div class="px-hero-head">
@@ -1376,6 +1449,7 @@ def build_lab():
           </div>
 
           <nav class="px-jump pl-sticky-nav" aria-label="Periastra Labs sections">
+            <a href="#divisions">6 Divisions</a>
             <a href="#products">Operating Systems</a>
             <a href="#gen3-thesis">Live Gen-3 Lab</a>
             <a href="#pareto-explorer">Speed vs. Accuracy</a>
@@ -1395,6 +1469,26 @@ def build_lab():
             <div><strong data-count-to="35040" data-count-suffix=" hrs">35,040 hrs</strong><span>EU ERA5 Zero-Breach Sim</span></div>
             <div><strong data-count-to="0.0027" data-count-dec="4" data-count-suffix="%">0.0027%</strong><span>Berkeley ngspice-47 Delta</span></div>
             <div><strong data-count-to="100" data-count-suffix="%">100%</strong><span>RLVR Anti-Hack Catch (9/9)</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== SIX SUB-COMPANY DIVISIONS OF PERIASTRA LABS ==================== -->
+      <section class="px-sec" id="divisions" aria-labelledby="pl-div-h">
+        <div class="wrap">
+          <div class="pl-div-apex pl-reveal">
+            <div class="pl-div-apex-brand">
+              <img src="assets/periastra-suite/periastra-logo.svg" alt="Periastra Labs parent company logo" width="54" height="54"/>
+              <div>
+                <p class="px-kicker" style="margin-bottom:.25rem">Periastra Labs · Company Architecture</p>
+                <h2 id="pl-div-h" class="px-h2" style="margin:0">Six Specialized Industry Divisions. One Certified Mathematical Core.</h2>
+              </div>
+            </div>
+            <p class="px-lede" style="margin:.85rem 0 0;max-width:74ch">Periastra Labs organizes its operating systems, verified solvers, and domain research into six dedicated sub-companies — Aether, Zenith, Atlas, Pulsar, Ephemeris, and Aurum — each engineered for its target physical industry.</p>
+          </div>
+
+          <div class="pl-div-grid pl-reveal">
+            {divisions_grid_html}
           </div>
         </div>
       </section>
@@ -1448,7 +1542,7 @@ def build_lab():
             <a class="pl-prod-card" href="traceproof.html">
               <div class="pl-prod-thumb">
                 <img src="assets/periastra-suite/traceproof_04_gen3_certifier.png" alt="Periastra TraceProof Gen-3 Prager-Synge 3D elevation certifier" loading="lazy"/>
-                <span class="pl-prod-badge">v3.0 · Self-Serve</span>
+                <span class="pl-prod-badge">Periastra Atlas · v3.0</span>
               </div>
               <div class="pl-prod-body">
                 <div class="pl-prod-title-row">
@@ -1463,7 +1557,7 @@ def build_lab():
             <a class="pl-prod-card" href="coolops.html">
               <div class="pl-prod-thumb">
                 <img src="assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png" alt="Periastra CoolOps v3.0 3D liquid-cooled AI data center hall twin" loading="lazy"/>
-                <span class="pl-prod-badge">v3.0 · Patent Pending</span>
+                <span class="pl-prod-badge">Periastra Atlas · v3.0</span>
               </div>
               <div class="pl-prod-body">
                 <div class="pl-prod-title-row">
@@ -1478,7 +1572,7 @@ def build_lab():
             <a class="pl-prod-card" href="phyx-verifier.html">
               <div class="pl-prod-thumb">
                 <img src="assets/periastra-suite/phyx_verifier_01_os.png" alt="Periastra PhyX-Verifier v3.0 dual-solver anti-reward-hacking scorecard" loading="lazy"/>
-                <span class="pl-prod-badge">v3.0 · Dual-Solver RLVR</span>
+                <span class="pl-prod-badge">Periastra Aether · v3.0</span>
               </div>
               <div class="pl-prod-body">
                 <div class="pl-prod-title-row">
@@ -1493,7 +1587,7 @@ def build_lab():
             <a class="pl-prod-card" href="gridproof.html">
               <div class="pl-prod-thumb">
                 <img src="assets/periastra-suite/gridproof_01_os.png" alt="Periastra GridProof v7.0 live grid-to-silicon EMT digital twin" loading="lazy"/>
-                <span class="pl-prod-badge">v7.0 · Enterprise</span>
+                <span class="pl-prod-badge">Periastra Pulsar · v7.0</span>
               </div>
               <div class="pl-prod-body">
                 <div class="pl-prod-title-row">
@@ -1830,41 +1924,14 @@ def build_lab():
 
       <section class="px-sec" id="industries" aria-labelledby="px-ind-h">
         <div class="wrap">
-          <p class="px-kicker">Industries</p>
+          <p class="px-kicker">Industry Verticals · Sub-Company Index</p>
           <h2 id="px-ind-h" class="px-h2">Built for safety-critical physical systems.</h2>
 
-          <div class="px-underline-tabs" role="tablist" aria-label="Select industrial vertical">
-            <button type="button" role="tab" class="is-active" data-px-vert="v0" aria-selected="true">Semiconductors &amp; PCBs</button>
-            <button type="button" role="tab" data-px-vert="v1" aria-selected="false">AI Data Centers &amp; Cooling</button>
-            <button type="button" role="tab" data-px-vert="v5" aria-selected="false">Power Grids &amp; 800VDC</button>
-            <button type="button" role="tab" data-px-vert="v2" aria-selected="false">Fusion &amp; Cryogenics</button>
-            <button type="button" role="tab" data-px-vert="v4" aria-selected="false">Aerospace &amp; Scientific AI</button>
+          <div class="px-underline-tabs" role="tablist" aria-label="Select Periastra Labs division">
+            {division_tabs_html}
           </div>
 
-          <div class="px-vert-body" data-px-vert-panel="v0" role="tabpanel">
-            <p class="px-vert-copy">Sub-second local-first KiCad and Altium IPC-2581 pre-compliance EMI, AC PDN cavity impedance with Berkeley ngspice-47 parity, causal Djordjevic-Sarkar S-parameters and PRBS-7 eye diagrams, and automated stitching-via synthesis.</p>
-            <div class="px-links"><a href="traceproof.html">TraceProof PCB OS →</a><a href="traceproof.html#benchmarks">Real-Board Benchmarks →</a><a href="traceproof.html#pricing">Commercial Licensing →</a></div>
-          </div>
-
-          <div class="px-vert-body" data-px-vert-panel="v1" role="tabpanel" hidden>
-            <p class="px-vert-copy">Direct-to-chip 120–180 kW liquid cooling, microchannel Pareto optimization, manifold hydraulic balancing, ASHRAE psychrometrics, and 32-Hi HBM4 Saddle-Node Thermal Runaway prevention.</p>
-            <div class="px-links"><a href="coolops.html">CoolOps Cockpit →</a><a href="workbench/coldplate-pareto.html">Cold-Plate Pareto →</a><a href="workbench/dlc-sizer.html">AI-DC N+1 Sizer →</a><a href="workbench/hbm4-thermal.html">HBM4 Fold Solver →</a></div>
-          </div>
-
-          <div class="px-vert-body" data-px-vert-panel="v5" role="tabpanel" hidden>
-            <p class="px-vert-copy">Coupled 345 kV IEEE 118-Bus 3-phase electromagnetic transients, 120 m FDTD 800VDC busways, SiC solid-state breakers, and 300 MW AI cluster load-step protection at 343,000 contingencies per second.</p>
-            <div class="px-links"><a href="gridproof.html">GridProof EMT OS →</a><a href="workbench/ev-4c-runaway.html">EV 4C Runaway Simulator →</a></div>
-          </div>
-
-          <div class="px-vert-body" data-px-vert-panel="v2" role="tabpanel" hidden>
-            <p class="px-vert-copy">20 T REBCO fusion magnet quench MIITS protection, divergence-free poloidal liquid-metal MHD surrogates (<code>||&nabla;&middot;u|| = 2.7&times;10⁻¹⁷</code>), and 18 K cryogenic gyroid TPMS heat exchangers.</p>
-            <div class="px-links"><a href="fusion-mhd-ml.html">HELIX-FCI Fusion MHD →</a><a href="quantum-cfd-ml.html">Cryo-TPMS CFD →</a><a href="workbench/hts-quench.html">HTS Quench Simulator →</a></div>
-          </div>
-
-          <div class="px-vert-body" data-px-vert-panel="v4" role="tabpanel" hidden>
-            <p class="px-vert-copy">Nine dual-solver RLVR physics environments for GRPO post-training, structure-preserving symplectic orbital propagators (<code>|&Delta;L/L_0| &lt; 10⁻¹⁴</code>), wind-tunnel aeroacoustics (&minus;6 dB), and Bayesian MCMC diagnostics.</p>
-            <div class="px-links"><a href="phyx-verifier.html">PhyX-Verifier OS →</a><a href="rlvr.html">Periastra RLVR →</a><a href="workbench/kepler-symplectic.html">Symplectic Kepler Verifier →</a></div>
-          </div>
+          {division_panels_html}
         </div>
       </section>
 
@@ -2453,6 +2520,77 @@ def build_lab():
     .pl-core-strip strong { font-size: .95rem; color: var(--px-ink); }
     .pl-core-strip span { font-family: var(--font-mono); font-size: .7rem; color: var(--ink-3); }
 
+    /* Six Sub-Company Divisions Grid */
+    .pl-brand-sub {
+      padding: .16rem .5rem; border-radius: 999px;
+      border: 1px solid rgba(245, 190, 91, .32); background: rgba(245, 190, 91, .09);
+      font-family: var(--font-mono); font-size: .64rem; letter-spacing: .07em;
+      text-transform: uppercase; color: var(--px-accent);
+    }
+    .pl-div-apex {
+      padding: 1.45rem 1.65rem; border-radius: 14px; margin-bottom: 1.65rem;
+      background: linear-gradient(155deg, rgba(18, 14, 11, .94), rgba(10, 8, 6, .98));
+      border: 1px solid rgba(245, 190, 91, .28);
+    }
+    .pl-div-apex-brand { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; }
+    .pl-div-apex-brand img { width: 54px; height: 54px; flex: 0 0 auto; display: block; }
+    .pl-div-grid {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem;
+    }
+    @media (max-width: 1080px) { .pl-div-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+    @media (max-width: 680px) { .pl-div-grid { grid-template-columns: 1fr; } }
+    .pl-div-card {
+      display: flex; flex-direction: column; gap: .9rem;
+      padding: 1.25rem 1.25rem 1.15rem; border-radius: 13px;
+      background: rgba(15, 12, 10, .86); border: 1px solid var(--px-line);
+      border-top: 2px solid var(--div-accent, var(--px-accent));
+      transition: transform .16s ease, border-color .16s ease;
+    }
+    .pl-div-card:hover { transform: translateY(-2px); border-color: var(--div-accent, var(--px-accent)); }
+    .pl-div-head { display: flex; align-items: flex-start; gap: .85rem; }
+    .pl-div-logo { width: 46px; height: 46px; border-radius: 10px; flex: 0 0 auto; display: block; }
+    .pl-div-id { min-width: 0; }
+    .pl-div-code {
+      display: block; font-family: var(--font-mono); font-size: .64rem;
+      letter-spacing: .08em; text-transform: uppercase; color: var(--px-accent); margin-bottom: .15rem;
+    }
+    .pl-div-id h3 { margin: 0; font-size: 1.18rem; line-height: 1.2; color: var(--px-ink); font-weight: 600; }
+    .pl-div-ind { margin: .2rem 0 0; font-size: .8rem; color: var(--ink-2); }
+    .pl-div-sum { margin: 0; font-size: .87rem; line-height: 1.55; color: var(--ink-2); }
+    .pl-div-metrics {
+      display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem;
+      margin: 0; padding: .65rem .7rem; border-radius: 8px;
+      background: rgba(9, 7, 5, .7); border: 1px solid var(--px-line-soft);
+    }
+    .pl-div-metrics dt {
+      font-family: var(--font-mono); font-size: .58rem; text-transform: uppercase;
+      letter-spacing: .05em; color: var(--ink-3);
+    }
+    .pl-div-metrics dd {
+      margin: .18rem 0 0; font-family: var(--font-mono); font-size: .74rem;
+      font-weight: 600; color: #6ee7b7;
+    }
+    .pl-div-sw-wrap { display: flex; flex-direction: column; gap: .45rem; flex: 1; }
+    .pl-div-sw-label {
+      font-family: var(--font-mono); font-size: .62rem; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--ink-3);
+    }
+    .pl-div-sw-list { display: flex; flex-wrap: wrap; gap: .4rem; }
+    .pl-div-sw-pill {
+      display: inline-flex; align-items: center; gap: .38rem;
+      padding: .28rem .55rem; border-radius: 6px; text-decoration: none;
+      background: rgba(255, 255, 255, .03); border: 1px solid var(--px-line-soft);
+      transition: border-color .15s ease, background .15s ease;
+    }
+    .pl-div-sw-pill:hover { border-color: var(--px-accent); background: rgba(245, 190, 91, .08); }
+    .pl-div-sw-pill strong { font-size: .75rem; color: var(--px-ink); font-weight: 600; }
+    .pl-div-sw-pill span { font-family: var(--font-mono); font-size: .6rem; color: var(--ink-3); }
+    .pl-div-foot { padding-top: .55rem; border-top: 1px solid var(--px-line-soft); }
+    .pl-vert-div-head { display: flex; align-items: center; gap: .75rem; margin-bottom: .75rem; }
+    .pl-vert-div-head img { width: 40px; height: 40px; border-radius: 9px; flex: 0 0 auto; }
+    .pl-vert-div-head strong { display: block; font-size: 1.08rem; color: var(--px-ink); }
+    .pl-vert-div-head span { display: block; font-family: var(--font-mono); font-size: .7rem; color: var(--px-accent); }
+
     /* Gen-3 Pipeline & Comparison Table */
     .pl-pipe {
       list-style: none; padding: 0; margin: 0 0 2rem;
@@ -2625,6 +2763,24 @@ def build_lab():
     }
     :root[data-theme="light"] .pl-core-strip a {
       background: #fffcf7; border-color: rgba(140, 110, 78, .22);
+    }
+    :root[data-theme="light"] .pl-div-apex {
+      background: linear-gradient(155deg, #fffdf9, #f5ede0); border-color: rgba(140, 110, 78, .28);
+      box-shadow: 0 12px 30px rgba(34, 24, 14, .06);
+    }
+    :root[data-theme="light"] .pl-div-card {
+      background: #fffdf9; border-color: rgba(140, 110, 78, .24);
+      box-shadow: 0 8px 24px rgba(34, 24, 14, .05);
+    }
+    :root[data-theme="light"] .pl-div-metrics {
+      background: #f6efe3; border-color: rgba(140, 110, 78, .22);
+    }
+    :root[data-theme="light"] .pl-div-metrics dd { color: #0f7653; }
+    :root[data-theme="light"] .pl-div-sw-pill {
+      background: #faf4ea; border-color: rgba(140, 110, 78, .24);
+    }
+    :root[data-theme="light"] .pl-div-sw-pill:hover {
+      background: #f4e6d0; border-color: #c84b18;
     }
     :root[data-theme="light"] .pl-pipe li,
     :root[data-theme="light"] .pl-math-box,

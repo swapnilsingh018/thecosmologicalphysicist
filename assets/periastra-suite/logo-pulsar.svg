@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Periastra Pulsar — Energy, Power Grids & Fusion Logo">
+  <defs>
+    <linearGradient id="puBeam" x1="12" y1="52" x2="52" y2="12" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#e64973"/><stop offset="50%" stop-color="#f5be5b"/><stop offset="100%" stop-color="#fff0d6"/>
+    </linearGradient>
+    <linearGradient id="puMag" x1="10" y1="16" x2="54" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#f5be5b"/><stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="#0c0907" stroke="rgba(245,190,91,0.36)" stroke-width="1.4"/>
+  <!-- Magnetic dipole & tokamak flux shells -->
+  <path d="M26 26 C11 16 11 48 26 38" stroke="url(#puMag)" stroke-width="2.1" stroke-linecap="round"/>
+  <path d="M38 26 C53 16 53 48 38 38" stroke="url(#puMag)" stroke-width="2.1" stroke-linecap="round"/>
+  <!-- Relativistic pulsar beam / HV transmission axis -->
+  <line x1="16" y1="48" x2="48" y2="16" stroke="url(#puBeam)" stroke-width="2.9" stroke-linecap="round"/>
+  <!-- Compact plasma core -->
+  <circle cx="32" cy="32" r="7.2" fill="#080605" stroke="url(#puBeam)" stroke-width="2.2"/>
+  <circle cx="32" cy="32" r="2.8" fill="#34d399"/>
+</svg>

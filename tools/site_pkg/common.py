@@ -34,6 +34,8 @@ profile = json.loads((ROOT / "content/profile.json").read_text("utf8"))
 pubs = json.loads((ROOT / "content/publications.json").read_text("utf8"))
 proj = json.loads((ROOT / "content/projects.json").read_text("utf8"))
 consulting = json.loads((ROOT / "content/consulting.json").read_text("utf8"))
+divisions_cfg = json.loads((ROOT / "content/divisions.json").read_text("utf8"))
+DIVISIONS = divisions_cfg["divisions"]
 FIELDS = {f["id"]: f for f in proj["fields"]}
 PROJECTS = proj["projects"]
 BY_SLUG = {p["slug"]: p for p in PROJECTS}
@@ -653,7 +655,18 @@ def build_search_index():
         {"group": "Core Pages", "title": "Commercial Impact & Quantified Client Case Matrix", "sub": "Verified outcomes across liquid-cooled datacenters, 32-Hi HBM4, fusion MHD, cryogenic CFD, and RLVR post-training", "tag": "Impact", "href": "impact.html", "keywords": "impact commercial roi case matrix profit speedup thermal hbm4 datacenter fusion cryo"},
         {"group": "Core Pages", "title": "Work — 25 Engineering, Data & Theory Case Studies", "sub": "Full archive of wind tunnel, combustion, battery, C++17 FVM digital twin, JWST ML & theoretical physics projects", "tag": "Work", "href": "work.html", "keywords": "work projects case studies engineering aerodynamics combustion battery mcmc astronomy"},
         {"group": "Core Pages", "title": "All Research Work & Publication Ledger", "sub": "All 25 studies across physics, cosmology, astrophysics, engineering & multiphysics + 33 papers and talks", "tag": "Research", "href": "research.html", "keywords": "research all work studies papers publications cosmology engineering multiphysics"},
-        {"group": "Core Pages", "title": "Periastra Labs — Quantum & Multiphysics Directory", "sub": "Extensible workbench and directory across Thermal & Fluids, Fusion & Cryogenics, Quantum & Cosmology, and Verification", "tag": "Periastra", "href": "lab.html", "keywords": "periastra labs quantum multiphysics engineering simulator cold plate cryo fusion hbm kahler recollapse mcmc"},
+        {"group": "Core Pages", "title": "Periastra Labs — Six Sub-Company Divisions & Multiphysics HQ", "sub": "Periastra Aether, Zenith, Atlas, Pulsar, Ephemeris & Aurum — certified physics operating systems across six industries", "tag": "Periastra", "href": "lab.html", "keywords": "periastra labs aether zenith atlas pulsar ephemeris aurum divisions sub companies multiphysics"},
+        *[
+            {
+                "group": "Periastra Divisions",
+                "title": f"{d['name']} — {d['industry']}",
+                "sub": d["summary"],
+                "tag": f"Div {d['code']}",
+                "href": f"lab.html#div-{d['id']}",
+                "keywords": f"periastra {d['id']} {d['short'].lower()} {d['industry'].lower()} " + " ".join(s["name"].lower() for s in d["software"]),
+            }
+            for d in DIVISIONS
+        ],
         {"group": "Core Pages", "title": "About Swapnil Kumar Singh", "sub": "University of Florence physicist & Founder of Periastra Labs: fellowships, grants & technical stack", "tag": "About", "href": "about.html", "keywords": "about bio fellowships teep frsa kothari florence periastra founder"},
         {"group": "Core Pages", "title": "Contact, Collaborations & Preconfigured Technical Briefs", "sub": "Prefilled project scoping templates (CoolOps, PNN, RLVR, Guard, CFD Audit, Research), NDA & 1-day CET response", "tag": "Contact", "href": "contact.html#inquire", "keywords": "contact collaborate advisory audit surrogate nda brief scope hire"},
         {"group": "Scoping Presets", "title": "Scope: CoolOps Stage 3 Lab Rig / Read-Only Shadow Site", "sub": "Prefill read-only shadow telemetry or cold-plate rig validation partnership brief (physical_facility_validated: false)", "tag": "Design Partner", "href": "contact.html?preset=coolops#inquire", "keywords": "scope coolops pilot datacenter shadow telemetry rig modbus redfish liquid cooling"},
@@ -1137,6 +1150,7 @@ REDIRECTS = {
     "engineering.html": "work.html#engineering", "consulting.html": "services.html",
     "sprints.html": "impact.html", "cv.html": "about.html",
     "ai-cooling-cfd.html": "impact.html#live-twin", "scientific-ai.html": "impact.html#frontier-evals",
+    "lab/index.html": "../lab.html",
     "lab/coolops.html": "../coolops.html",
     "lab/traceproof.html": "../traceproof.html",
     "lab/why-periastra.html": "../why-periastra.html",

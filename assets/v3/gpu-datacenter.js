@@ -422,8 +422,8 @@
     let angle = 0.68;
     let rafId = 0;
 
-    function frame(ts) {
-      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    function frame(ts, once = false) {
+      const dt = once ? 0 : Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
       angle += dt * 0.24;
 
@@ -481,8 +481,12 @@
       ctx.fillStyle = light ? 'rgba(25,24,21,0.78)' : 'rgba(236,231,221,0.85)';
       ctx.fillText('20-Hi -> 32-Hi · T_mem 71.8 °C · -83.9% Leak', 12, h - 12);
 
-      rafId = requestAnimationFrame(frame);
+      if (!once) {
+        rafId = requestAnimationFrame(frame);
+      }
     }
+
+    frame(performance.now(), true);
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -829,8 +833,8 @@
     let lastTs = performance.now();
     let rafId = 0;
 
-    function renderFrame(ts) {
-      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    function renderFrame(ts, once = false) {
+      const dt = once ? 0 : Math.min(0.05, (ts - lastTs) / 1000);
       lastTs = ts;
 
       if (state.autoOrbit) state.targetYaw += dt * 0.22;
@@ -1018,16 +1022,20 @@
       drawTrajectoryChart(ts * 0.001);
       drawScaleChart();
 
-      rafId = requestAnimationFrame(renderFrame);
+      if (!once) {
+        rafId = requestAnimationFrame(renderFrame);
+      }
     }
 
     fetchDcData().then((d) => {
       if (d && d.pareto && d.pareto.fields_20x20) {
         data = d;
         updateKPIs();
+        if (!rafId) renderFrame(performance.now(), true);
       }
     });
     updateKPIs();
+    renderFrame(performance.now(), true);
 
     const observer = new IntersectionObserver(
       (entries) => {

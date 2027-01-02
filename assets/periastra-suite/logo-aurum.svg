@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none" role="img" aria-label="Periastra Aurum — Industrial Optimization & Manufacturing Logo">
+  <defs>
+    <linearGradient id="auGold" x1="10" y1="10" x2="54" y2="54" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#fff4db"/><stop offset="48%" stop-color="#f5be5b"/><stop offset="100%" stop-color="#d97706"/>
+    </linearGradient>
+    <linearGradient id="auTruss" x1="14" y1="50" x2="50" y2="14" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#8c6239"/><stop offset="55%" stop-color="#f5be5b"/><stop offset="100%" stop-color="#fff0d6"/>
+    </linearGradient>
+  </defs>
+  <rect x="3" y="3" width="58" height="58" rx="14" fill="#0c0907" stroke="rgba(245,190,91,0.38)" stroke-width="1.4"/>
+  <!-- Golden-ratio adjoint structural hexagon & optimal truss web -->
+  <polygon points="32,10 51,21 51,43 32,54 13,43 13,21" fill="rgba(245,190,91,0.05)" stroke="url(#auGold)" stroke-width="2.2" stroke-linejoin="round"/>
+  <polygon points="32,19 43,39 21,39" fill="#0b0806" stroke="url(#auTruss)" stroke-width="2.1" stroke-linejoin="round"/>
+  <line x1="32" y1="10" x2="32" y2="19" stroke="url(#auGold)" stroke-width="1.7"/>
+  <line x1="13" y1="43" x2="21" y2="39" stroke="url(#auGold)" stroke-width="1.7"/>
+  <line x1="51" y1="43" x2="43" y2="39" stroke="url(#auGold)" stroke-width="1.7"/>
+  <circle cx="32" cy="32" r="3.1" fill="#34d399"/>
+</svg>
