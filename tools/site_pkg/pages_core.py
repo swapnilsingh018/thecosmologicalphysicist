@@ -87,7 +87,7 @@ def build_home():
             </li>
             <li>
               <a class="flagship-item" href="gridproof.html">
-                <span class="flagship-meta">Periastra Pulsar · Enterprise v7.0 · Grid-to-Silicon EMT OS</span>
+                <span class="flagship-meta">Periastra Helios · Enterprise v7.0 · Grid-to-Silicon EMT OS</span>
                 <span class="flagship-title-row"><strong>Periastra GridProof</strong><span class="flagship-arrow" aria-hidden="true">→</span></span>
                 <span class="flagship-desc">345 kV IEEE 118-Bus EMT, 800VDC FDTD busway &amp; 300 MW AI rack load-step certification with Apple Metal GPU screening.</span>
                 <span class="flagship-stat"><b>343k /s</b> Metal sweeps · <b>0.0027%</b> ngspice parity · <b>47 / 47</b> pass</span>
@@ -1508,7 +1508,7 @@ def build_lab():
               <div style="min-width:0;flex:1">
                 <p class="px-kicker" style="margin-bottom:.3rem">Periastra Labs · Parent Company Architecture</p>
                 <h2 id="pl-div-h" class="px-h2" style="margin:0">Six Specialized Industry Divisions. One Certified Mathematical Core.</h2>
-                <p class="px-lede" style="margin:.65rem 0 0;max-width:74ch">Periastra Labs organizes its operating systems, verified solvers, and domain research into six dedicated sub-companies — Aether, Zenith, Atlas, Pulsar, Ephemeris, and Aurum — each engineered for its target physical industry.</p>
+                <p class="px-lede" style="margin:.65rem 0 0;max-width:74ch">Periastra Labs organizes its operating systems, verified solvers, and domain research into six dedicated sub-companies — Aether, Vanguard, Atlas, Helios, Meridian, and Aurum — each engineered for its target physical industry.</p>
               </div>
             </div>
             <div class="pl-div-tree-bar" aria-hidden="true">
@@ -1617,7 +1617,7 @@ def build_lab():
             <a class="pl-prod-card" href="gridproof.html">
               <div class="pl-prod-thumb">
                 <img src="assets/periastra-suite/gridproof_01_os.png" alt="Periastra GridProof v7.0 live grid-to-silicon EMT digital twin" loading="lazy"/>
-                <span class="pl-prod-badge">Periastra Pulsar · v7.0</span>
+                <span class="pl-prod-badge">Periastra Helios · v7.0</span>
               </div>
               <div class="pl-prod-body">
                 <div class="pl-prod-title-row">

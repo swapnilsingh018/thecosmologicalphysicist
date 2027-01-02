@@ -65,33 +65,33 @@
     {
       id: 'command',
       code: '01 · Command',
-      name: 'Helios',
+      name: 'Zenith',
       role: 'Executive Command',
-      emblem: 'assets/periastra-suite/emblem-os-helios-3d.jpg',
+      emblem: 'assets/periastra-suite/emblem-os-zenith-3d.jpg',
       desc: 'Top founder priorities, quick workspace launchpad, 6 industry sub-companies & calm focus timer.'
     },
     {
       id: 'planner',
       code: '02 · Planner',
-      name: 'Chronos',
+      name: 'Ephemeris',
       role: 'Milestones & Scratchpad',
-      emblem: 'assets/periastra-suite/emblem-os-chronos-3d.jpg',
+      emblem: 'assets/periastra-suite/emblem-os-ephemeris-3d.jpg',
       desc: 'Clean Now / This Week / Backlog / Done board & freeform founder scratchpad without rigid clock tags.'
     },
     {
       id: 'divisions',
       code: '03 · Org & IP',
-      name: 'Vanguard',
+      name: 'Chronos',
       role: 'Org Architecture & IP Vault',
-      emblem: 'assets/periastra-suite/emblem-os-vanguard-3d.jpg',
+      emblem: 'assets/periastra-suite/emblem-os-chronos-3d.jpg',
       desc: 'Periastra Labs parent hierarchy, 6 sub-companies, Month-1 execution pod, flagship software suites & patent vault.'
     },
     {
       id: 'outreach',
       code: '04 · Pilots',
-      name: 'Meridian',
+      name: 'Pulsar',
       role: 'Outreach & Pilot Desk',
-      emblem: 'assets/periastra-suite/emblem-os-meridian-3d.jpg',
+      emblem: 'assets/periastra-suite/emblem-os-pulsar-3d.jpg',
       desc: 'Live Google Sheets hub, founder warm threads, pilot stages & 1-click outreach templates.'
     },
     {
@@ -115,10 +115,10 @@
       extra: { label: 'PNN Engine', href: 'pnn.html' }
     },
     {
-      id: 'zenith',
-      name: 'Periastra Zenith',
+      id: 'vanguard',
+      name: 'Periastra Vanguard',
       industry: 'Aerospace, Space Systems & Defense',
-      emblem: 'assets/periastra-suite/emblem-zenith-3d.jpg',
+      emblem: 'assets/periastra-suite/emblem-vanguard-3d.jpg',
       software: 'Symplectic Orbital · Compressible Shock CFD',
       page: 'workbench.html',
       extra: { label: 'Aeroacoustics', href: 'projects/bio-inspired-aeroacoustics.html' }
@@ -133,19 +133,19 @@
       extra: { label: 'TraceProof', href: 'traceproof.html' }
     },
     {
-      id: 'pulsar',
-      name: 'Periastra Pulsar',
+      id: 'helios',
+      name: 'Periastra Helios',
       industry: 'Energy, Power Grids & Fusion',
-      emblem: 'assets/periastra-suite/emblem-pulsar-3d.jpg',
+      emblem: 'assets/periastra-suite/emblem-helios-3d.jpg',
       software: 'GridProof v7.0 · HELIX-FCI MHD · HTS Quench',
       page: 'gridproof.html',
       extra: { label: 'Fusion MHD', href: 'fusion-mhd-ml.html' }
     },
     {
-      id: 'ephemeris',
-      name: 'Periastra Ephemeris',
+      id: 'meridian',
+      name: 'Periastra Meridian',
       industry: 'Automotive, EV Batteries & Mobility',
-      emblem: 'assets/periastra-suite/emblem-ephemeris-3d.jpg',
+      emblem: 'assets/periastra-suite/emblem-meridian-3d.jpg',
       software: 'EV 4C Runaway · BMS Conservation · Aero CFD',
       page: 'workbench/ev-4c-runaway.html',
       extra: { label: 'Battery Study', href: 'projects/battery-thermal-management.html' }
@@ -165,7 +165,7 @@
     { name: 'Periastra CoolOps v3.0', division: 'Periastra Atlas', repo: 'periastra-coolops-enterprise (Private)', tests: '115/115 + 16 OpenFOAM', href: 'coolops.html', status: 'Production v3.0' },
     { name: 'Periastra TraceProof v3.0', division: 'Periastra Atlas', repo: 'periastra-traceproof-enterprise (Private)', tests: '22/22 + ngspice-47 0.0%', href: 'traceproof.html', status: 'Production v3.0' },
     { name: 'Periastra PhyX-Verifier v3.0', division: 'Periastra Aether', repo: 'periastra-phyx-verifier-enterprise (Private)', tests: '20/20 + 9/9 Catch', href: 'phyx-verifier.html', status: 'Production v3.0' },
-    { name: 'Periastra GridProof v7.0', division: 'Periastra Pulsar', repo: 'periastra-gridproof-enterprise (Private)', tests: '48/48 + 343k/s EMT', href: 'gridproof.html', status: 'Production v7.0' },
+    { name: 'Periastra GridProof v7.0', division: 'Periastra Helios', repo: 'periastra-gridproof-enterprise (Private)', tests: '48/48 + 343k/s EMT', href: 'gridproof.html', status: 'Production v7.0' },
     { name: 'Periastra PNN & Guard', division: 'Periastra Aether', repo: 'periastra-pnn / periastra-rlvr (Public)', tests: 'Flux-Exact + LawBench', href: 'pnn.html', status: 'Active Core' }
   ];
 
@@ -182,7 +182,7 @@
     { id: 'ip_coolops', title: 'CoolOps Coupled Multiphysics + CBF Supervisory Control', filing: 'UIBM / EPO Filing Prep', division: 'Atlas', status: 'In Progress' },
     { id: 'ip_phyx', title: 'Dual-Solver Anti-Reward-Hacking RLVR Verification Oracle', filing: 'arXiv + Prime Hub v2.0', division: 'Aether', status: 'Live' },
     { id: 'ip_traceproof', title: 'Sub-Second 3D FDTD Adjoint PCB EMI & PDN Synthesis', filing: 'Proprietary Enterprise Core', division: 'Atlas', status: 'Live' },
-    { id: 'ip_gridproof', title: 'Metal GPU EMT & 800VDC AI Substation Transient Guard', filing: 'Proprietary Enterprise Core', division: 'Pulsar', status: 'Live' }
+    { id: 'ip_gridproof', title: 'Metal GPU EMT & 800VDC AI Substation Transient Guard', filing: 'Proprietary Enterprise Core', division: 'Helios', status: 'Live' }
   ];
 
   const DEFAULT_TEMPLATES = [
@@ -611,9 +611,9 @@
                 <option value="Periastra HQ">Periastra HQ</option>
                 <option value="Atlas">Atlas</option>
                 <option value="Aether">Aether</option>
-                <option value="Zenith">Zenith</option>
-                <option value="Pulsar">Pulsar</option>
-                <option value="Ephemeris">Ephemeris</option>
+                <option value="Vanguard">Vanguard</option>
+                <option value="Helios">Helios</option>
+                <option value="Meridian">Meridian</option>
                 <option value="Aurum">Aurum</option>
               </select>
               <select class="pos-select" name="priority">
@@ -871,8 +871,8 @@
           `<label>Task Title<input class="pos-input" name="title" required placeholder="e.g. Finalize CoolOps Stage 3 pilot review"></label>
            <label>Division
              <select class="pos-select" name="division">
-               <option>Periastra HQ</option><option>Periastra Aether</option><option>Periastra Zenith</option>
-               <option>Periastra Atlas</option><option>Periastra Pulsar</option><option>Periastra Ephemeris</option><option>Periastra Aurum</option>
+               <option>Periastra HQ</option><option>Periastra Aether</option><option>Periastra Vanguard</option>
+               <option>Periastra Atlas</option><option>Periastra Helios</option><option>Periastra Meridian</option><option>Periastra Aurum</option>
              </select>
            </label>
            <label>Column
