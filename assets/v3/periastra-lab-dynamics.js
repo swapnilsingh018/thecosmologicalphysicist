@@ -1308,18 +1308,28 @@
     });
   }
 
-  // 5-Layer Architecture Rail
+  // 5-Layer Architecture Rail & Interactive Isometric Stack SVG
+  function activateStackLayer(id) {
+    $$("[data-px-stack]").forEach(function (b) {
+      var on = b.getAttribute("data-px-stack") === id;
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    $$("[data-px-stack-panel]").forEach(function (p) {
+      p.hidden = p.getAttribute("data-px-stack-panel") !== id;
+    });
+    $$("[data-px-stack-node]").forEach(function (n) {
+      n.classList.toggle("is-active", n.getAttribute("data-px-stack-node") === id);
+    });
+  }
   $$("[data-px-stack]").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      var id = btn.getAttribute("data-px-stack");
-      $$("[data-px-stack]").forEach(function (b) {
-        var on = b === btn;
-        b.classList.toggle("is-active", on);
-        b.setAttribute("aria-selected", on ? "true" : "false");
-      });
-      $$("[data-px-stack-panel]").forEach(function (p) {
-        p.hidden = p.getAttribute("data-px-stack-panel") !== id;
-      });
+      activateStackLayer(btn.getAttribute("data-px-stack"));
+    });
+  });
+  $$("[data-px-stack-node]").forEach(function (node) {
+    node.addEventListener("click", function () {
+      activateStackLayer(node.getAttribute("data-px-stack-node"));
     });
   });
 

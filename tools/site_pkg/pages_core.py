@@ -1382,14 +1382,29 @@ def build_lab():
             f'<a href="{e(s["href"])}">{e(s["name"])} →</a>'
             for s in d.get("software", [])
         )
+        vert_metrics_html = "".join(
+            f'<div><dt>{e(mk)}</dt><dd>{e(mv)}</dd></div>'
+            for mk, mv in d.get("metrics", [])
+        )
+        vis_src = d.get("visual", d["logo"])
+        vis_cap = d.get("visual_caption", d["industry"])
         division_panels.append(
             f'<div class="px-vert-body" data-px-vert-panel="d-{e(d["id"])}" role="tabpanel"{"" if is_first else " hidden"}>'
+            f'<div class="pl-vert-grid">'
+            f'<div class="pl-vert-left">'
             f'<div class="pl-vert-div-head">'
             f'<img src="{e(d["logo"])}" alt="{e(d["name"])} 3D emblem" width="68" height="68" decoding="async"/>'
             f'<div><strong>{e(d["name"])}</strong><span>{e(d["industry"])}</span></div>'
             f'</div>'
             f'<p class="px-vert-copy">{e(d["summary"])}</p>'
+            f'<dl class="pl-div-metrics pl-vert-metrics">{vert_metrics_html}</dl>'
             f'<div class="px-links">{sw_links}</div>'
+            f'</div>'
+            f'<figure class="pl-vert-visual">'
+            f'<img src="{e(vis_src)}" alt="{e(d["name"])} engineering visualization" width="1280" height="720" loading="lazy" decoding="async"/>'
+            f'<figcaption><span>{e(d["name"])}</span><span>{e(vis_cap)}</span></figcaption>'
+            f'</figure>'
+            f'</div>'
             f'</div>'
         )
     divisions_grid_html = "".join(division_cards)
@@ -1460,11 +1475,11 @@ def build_lab():
           <nav class="px-jump pl-sticky-nav" aria-label="Periastra Labs sections">
             <a href="#divisions">6 Divisions</a>
             <a href="#products">Operating Systems</a>
-            <a href="#gen3-thesis">Live Gen-3 Lab</a>
-            <a href="#pareto-explorer">Speed vs. Accuracy</a>
+            <a href="#gen3-thesis">Gen-3 Lab</a>
+            <a href="#pareto-explorer">Pareto</a>
             <a href="#verification-ledger">Benchmarks</a>
-            <a href="#roi-calc">ROI Model</a>
-            <a href="#platform">5-Layer Stack</a>
+            <a href="#roi-calc">ROI</a>
+            <a href="#platform">Architecture</a>
             <a href="#industries">Industries</a>
             <a href="#leadership">Leadership</a>
             <a href="#all-tools">{workbench_tool_count()} Tools</a>
@@ -1617,10 +1632,10 @@ def build_lab():
 
           <!-- Core Mathematical Infrastructure Strip -->
           <div class="pl-core-strip">
-            <a href="pnn.html"><strong>Periastra PNN (&Pi;<sub>FVM</sub>)</strong><span>Flux-exact neural surrogates · 0/200 unsafe clears</span></a>
-            <a href="rlvr.html"><strong>Periastra RLVR</strong><span>PyPI open verifiers · 0/190 red-team bypass</span></a>
-            <a href="lawbench.html"><strong>Periastra Guard</strong><span>MAC curl &amp; Debye projectors · 2.7e-17 div</span></a>
-            <a href="studio.html"><strong>Periastra Studio IDE</strong><span>{workbench_tool_count()} browser float64 solvers · zero upload</span></a>
+            <a href="pnn.html"><img src="assets/periastra-suite/emblem-aether-3d.jpg" alt="" width="34" height="34" aria-hidden="true" decoding="async"/><div><strong>Periastra PNN (&Pi;<sub>FVM</sub>)</strong><span>Flux-exact neural surrogates · 0/200 unsafe clears</span></div></a>
+            <a href="rlvr.html"><img src="assets/periastra-suite/emblem-aether-3d.jpg" alt="" width="34" height="34" aria-hidden="true" decoding="async"/><div><strong>Periastra RLVR</strong><span>PyPI open verifiers · 0/190 red-team bypass</span></div></a>
+            <a href="lawbench.html"><img src="assets/periastra-suite/emblem-aether-3d.jpg" alt="" width="34" height="34" aria-hidden="true" decoding="async"/><div><strong>Periastra Guard</strong><span>MAC curl &amp; Debye projectors · 2.7e-17 div</span></div></a>
+            <a href="studio.html"><img src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="" width="34" height="34" aria-hidden="true" decoding="async"/><div><strong>Periastra Studio IDE</strong><span>{workbench_tool_count()} browser float64 solvers · zero upload</span></div></a>
           </div>
         </div>
       </section>
@@ -1932,6 +1947,48 @@ def build_lab():
                 </dl>
                 <div class="px-links"><a href="diligence.html">Due-Diligence Room →</a><a href="workbench.html">All {workbench_tool_count()} Live Tools →</a></div>
               </div>
+            </div>
+
+            <div class="pl-stack-diagram" aria-label="Interactive 5-layer isometric physics-AI architecture diagram">
+              <svg viewBox="0 0 380 400" fill="none" role="img" aria-label="Five-layer Periastra architecture from exact FVM and CAD up to offline sovereign deployment">
+                <defs>
+                  <linearGradient id="stAct" x1="40" y1="0" x2="340" y2="400" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#f5be5b"/><stop offset="100%" stop-color="#34d399"/>
+                  </linearGradient>
+                  <linearGradient id="stSpine" x1="190" y1="24" x2="190" y2="376" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#34d399" stop-opacity="0.8"/><stop offset="100%" stop-color="#f5be5b" stop-opacity="0.85"/>
+                  </linearGradient>
+                </defs>
+                <!-- Central vertical conservation spine -->
+                <line x1="190" y1="24" x2="190" y2="376" stroke="url(#stSpine)" stroke-width="1.6" stroke-dasharray="4 4"/>
+                <!-- Painter's order: Layer 01 (Foundation, bottom) -> Layer 05 (Sovereign, top) -->
+                <g class="pl-iso-layer is-active" data-px-stack-node="l1">
+                  <polygon points="190,312 346,348 190,384 34,348" class="pl-iso-face"/>
+                  <text x="190" y="344" text-anchor="middle" class="pl-iso-num">01 · Foundation</text>
+                  <text x="190" y="359" text-anchor="middle" class="pl-iso-lbl">Exact FVM, MAC &amp; ISO STEP CAD</text>
+                </g>
+                <g class="pl-iso-layer" data-px-stack-node="l2">
+                  <polygon points="190,238 346,274 190,310 34,274" class="pl-iso-face"/>
+                  <text x="190" y="270" text-anchor="middle" class="pl-iso-num">02 · Surrogate</text>
+                  <text x="190" y="285" text-anchor="middle" class="pl-iso-lbl">Hard-Projected PNN &amp; Prager-Synge</text>
+                </g>
+                <g class="pl-iso-layer" data-px-stack-node="l3">
+                  <polygon points="190,164 346,200 190,236 34,200" class="pl-iso-face"/>
+                  <text x="190" y="196" text-anchor="middle" class="pl-iso-num">03 · Oracles</text>
+                  <text x="190" y="211" text-anchor="middle" class="pl-iso-lbl">Dual-Solver Anti-Gaming RLVR</text>
+                </g>
+                <g class="pl-iso-layer" data-px-stack-node="l4">
+                  <polygon points="190,90 346,126 190,162 34,126" class="pl-iso-face"/>
+                  <text x="190" y="122" text-anchor="middle" class="pl-iso-num">04 · Interlock</text>
+                  <text x="190" y="137" text-anchor="middle" class="pl-iso-lbl">Fail-Closed OT / PLC Control</text>
+                </g>
+                <g class="pl-iso-layer" data-px-stack-node="l5">
+                  <polygon points="190,16 346,52 190,88 34,52" class="pl-iso-face"/>
+                  <text x="190" y="48" text-anchor="middle" class="pl-iso-num">05 · Sovereign</text>
+                  <text x="190" y="63" text-anchor="middle" class="pl-iso-lbl">Offline On-Premise &amp; SHA-256</text>
+                </g>
+              </svg>
+              <span class="pl-stack-hint">Click any layer in the isometric stack to inspect</span>
             </div>
           </div>
         </div>
@@ -2314,9 +2371,14 @@ def build_lab():
     .pl-reveal.is-visible { opacity: 1; transform: translateY(0); }
     .pl-sticky-nav {
       position: sticky; top: 58px; z-index: 30; backdrop-filter: blur(12px);
-      background: rgba(9, 7, 5, .78); border-radius: 999px; padding: .68rem 1.25rem !important;
-      border: 1px solid rgba(245, 190, 91, .16) !important; margin-top: 1.8rem !important;
+      background: rgba(9, 7, 5, .78); border-radius: 999px; padding: .62rem 1.15rem !important;
+      border: 1px solid rgba(245, 190, 91, .16) !important; margin-top: 1.65rem !important;
+      display: flex !important; flex-wrap: nowrap !important; align-items: center;
+      justify-content: space-between; gap: .75rem 1.05rem !important;
+      overflow-x: auto; scrollbar-width: none;
     }
+    .pl-sticky-nav::-webkit-scrollbar { display: none; }
+    .pl-sticky-nav a { white-space: nowrap; flex: 0 0 auto; font-size: .68rem !important; }
     .pl-sticky-nav a.is-current { color: var(--px-accent); }
 
     .pl-proof-band {
@@ -2527,11 +2589,16 @@ def build_lab():
     @media (max-width: 900px) { .pl-core-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     @media (max-width: 520px) { .pl-core-strip { grid-template-columns: 1fr; } }
     .pl-core-strip a {
-      display: flex; flex-direction: column; gap: .25rem; padding: .85rem 1rem; border-radius: 8px;
-      border: 1px solid var(--px-line-soft); background: rgba(15, 12, 9, .55); text-decoration: none;
-      transition: border-color .16s ease;
+      display: flex; align-items: center; gap: .75rem; padding: .85rem .95rem; border-radius: 10px;
+      border: 1px solid var(--px-line-soft); background: rgba(15, 12, 9, .62); text-decoration: none;
+      transition: border-color .16s ease, transform .16s ease;
     }
-    .pl-core-strip a:hover { border-color: var(--px-accent); }
+    .pl-core-strip a:hover { border-color: var(--px-accent); transform: translateY(-1px); }
+    .pl-core-strip a img {
+      width: 34px; height: 34px; border-radius: 8px; object-fit: cover; flex: 0 0 auto;
+      background: #000; border: 1px solid rgba(245, 190, 91, .35);
+    }
+    .pl-core-strip a > div { display: flex; flex-direction: column; gap: .18rem; min-width: 0; }
     .pl-core-strip strong { font-size: .95rem; color: var(--px-ink); }
     .pl-core-strip span { font-family: var(--font-mono); font-size: .7rem; color: var(--ink-3); }
 
@@ -2635,6 +2702,62 @@ def build_lab():
     .pl-vert-div-head img { width: 68px; height: 68px; border-radius: 14px; object-fit: cover; background: #000; border: 1.5px solid rgba(245, 190, 91, .4); box-shadow: 0 8px 22px rgba(0, 0, 0, .4); flex: 0 0 auto; }
     .pl-vert-div-head strong { display: block; font-size: 1.18rem; color: var(--px-ink); }
     .pl-vert-div-head span { display: block; font-family: var(--font-mono); font-size: .74rem; color: var(--px-accent); margin-top: .15rem; }
+    .pl-vert-grid {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 2.25rem; align-items: center;
+    }
+    @media (max-width: 960px) { .pl-vert-grid { grid-template-columns: 1fr; gap: 1.5rem; } }
+    .pl-vert-left { display: flex; flex-direction: column; gap: .95rem; }
+    .pl-vert-left .px-vert-copy { margin: 0; }
+    .pl-vert-metrics { max-width: 460px; }
+    .pl-vert-visual {
+      margin: 0; border-radius: 14px; overflow: hidden;
+      background: #050404; border: 1px solid rgba(245, 190, 91, .28);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, .52);
+    }
+    .pl-vert-visual img {
+      width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; display: block;
+    }
+    .pl-vert-visual figcaption {
+      display: flex; flex-wrap: wrap; justify-content: space-between; gap: .4rem 1rem;
+      padding: .68rem 1rem; background: rgba(10, 8, 6, .95);
+      border-top: 1px solid var(--px-line-soft);
+      font-family: var(--font-mono); font-size: .66rem; color: var(--ink-2);
+    }
+    .pl-vert-visual figcaption span:first-child { color: var(--px-accent); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+
+    /* Interactive 5-Layer Isometric Stack Diagram */
+    .pl-stack-diagram {
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 1.1rem 1rem .9rem; border-radius: 14px;
+      background: radial-gradient(circle at 50% 50%, rgba(245, 190, 91, .08), rgba(8, 6, 5, .92) 72%);
+      border: 1px solid var(--px-line);
+    }
+    .pl-stack-diagram svg { width: 100%; max-width: 340px; height: auto; display: block; }
+    .pl-iso-layer { cursor: pointer; transition: transform .22s ease; }
+    .pl-iso-layer:hover { transform: translateY(-3px); }
+    .pl-iso-face {
+      fill: rgba(16, 13, 10, .92); stroke: rgba(245, 190, 91, .28); stroke-width: 1.3;
+      transition: fill .2s ease, stroke .2s ease, stroke-width .2s ease;
+    }
+    .pl-iso-layer:hover .pl-iso-face { stroke: rgba(245, 190, 91, .75); fill: rgba(28, 21, 15, .95); }
+    .pl-iso-layer.is-active .pl-iso-face {
+      fill: rgba(34, 24, 15, .96); stroke: url(#stAct); stroke-width: 2.4;
+      filter: drop-shadow(0 0 12px rgba(245, 190, 91, .25));
+    }
+    .pl-iso-num {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px;
+      letter-spacing: 1.2px; text-transform: uppercase; fill: #a69582; font-weight: 600;
+    }
+    .pl-iso-lbl {
+      font-family: system-ui, -apple-system, sans-serif; font-size: 10.5px;
+      fill: #d8cfc3; font-weight: 500;
+    }
+    .pl-iso-layer.is-active .pl-iso-num { fill: #34d399; }
+    .pl-iso-layer.is-active .pl-iso-lbl { fill: #fff6e8; font-weight: 600; }
+    .pl-stack-hint {
+      margin-top: .35rem; font-family: var(--font-mono); font-size: .62rem;
+      letter-spacing: .05em; color: var(--ink-3); text-align: center;
+    }
 
     /* Gen-3 Pipeline & Comparison Table */
     .pl-pipe {
@@ -2705,9 +2828,10 @@ def build_lab():
     .pl-lb-inner img { width: 100%; height: auto; display: block; max-height: 82vh; object-fit: contain; background: #070504; }
 
     /* Spacious Sections */
-    .px-sec { padding: 5rem 0; border-top: 1px solid var(--px-line); }
-    .px-split { display: grid; grid-template-columns: minmax(0, 320px) minmax(0, 1fr); gap: 3.5rem; align-items: start; }
-    @media (max-width: 860px) { .px-split { grid-template-columns: minmax(0, 1fr); gap: 2rem; } }
+    .px-sec { padding: 4.5rem 0; border-top: 1px solid var(--px-line); scroll-margin-top: 84px; }
+    .px-split { display: grid; grid-template-columns: minmax(0, 270px) minmax(0, 1fr) minmax(0, 340px); gap: 2.25rem; align-items: start; }
+    @media (max-width: 1120px) { .px-split { grid-template-columns: minmax(0, 260px) minmax(0, 1fr); } .pl-stack-diagram { grid-column: 1 / -1; } }
+    @media (max-width: 820px) { .px-split { grid-template-columns: minmax(0, 1fr); gap: 1.75rem; } }
     .px-rail { display: flex; flex-direction: column; }
     .px-rail button {
       display: flex; align-items: baseline; gap: .9rem; text-align: left;
@@ -2825,6 +2949,14 @@ def build_lab():
       color: #f5be5b; background: rgba(10, 8, 6, .88); border-color: rgba(245, 190, 91, .45);
     }
     :root[data-theme="light"] .pl-div-ind { color: #9c380e; }
+    :root[data-theme="light"] .pl-stack-diagram {
+      background: linear-gradient(155deg, #fffdf9, #f5ede0); border-color: rgba(140, 110, 78, .26);
+    }
+    :root[data-theme="light"] .pl-iso-face { fill: #fffdf9; stroke: rgba(140, 110, 78, .35); }
+    :root[data-theme="light"] .pl-iso-layer.is-active .pl-iso-face { fill: #18130f; stroke: url(#stAct); }
+    :root[data-theme="light"] .pl-iso-lbl { fill: #2c241d; }
+    :root[data-theme="light"] .pl-iso-layer.is-active .pl-iso-lbl { fill: #fff6e8; }
+    :root[data-theme="light"] .pl-vert-visual { border-color: rgba(140, 110, 78, .32); box-shadow: 0 16px 38px rgba(34, 24, 14, .12); }
     :root[data-theme="light"] .pl-div-metrics {
       background: #f6efe3; border-color: rgba(140, 110, 78, .22);
     }

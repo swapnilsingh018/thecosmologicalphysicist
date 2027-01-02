@@ -457,7 +457,7 @@
       { name: "Gen-2 Black-Box Surrogate", gen: "g2", ms: 0.45, errPct: 28.0, dx: 10, dy: 3, align: "left", col: "#e64973", note: "Fast (~0.4 ms) · Uncertified OOD error up to 28–44% (silent failure)" },
       { name: "TraceProof Gen-3 (HackRF One)", gen: "g3", ms: 2.05, errPct: 1.28, dx: 12, dy: -8, align: "left", col: "#34d399", note: "9.5x faster on real 4.4 MB RF SDR PCB · 100% theorem containment" },
       { name: "TraceProof Gen-3 (EV BMS)", gen: "g3", ms: 1.27, errPct: 0.92, dx: 12, dy: 14, align: "left", col: "#6ee7b7", note: "43.3x faster than Gen-1 · Certified <=0.92% (C=1.0, div=2.2e-16)" },
-      { name: "CoolOps v2.0 (10 MW Twin)", gen: "g3", ms: 8.4, errPct: 0.012, dx: 11, dy: 3, align: "left", col: "#f5be5b", note: "0 / 35,040 EU ERA5 breaches · 0.338 ms Modbus-TCP rollback" },
+      { name: "CoolOps v3.0 (10 MW Twin)", gen: "g3", ms: 8.4, errPct: 0.012, dx: 11, dy: 3, align: "left", col: "#f5be5b", note: "0 / 35,040 EU ERA5 breaches · 0.338 ms Modbus-TCP rollback" },
       { name: "GridProof v7.0 (Metal GPU)", gen: "g3", ms: 164, errPct: 0.0027, dx: 11, dy: 3, align: "left", col: "#ff7a45", note: "354-node IEEE 118-Bus EMT · 0.0027% Berkeley ngspice-47 parity" }
     ];
 
