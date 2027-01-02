@@ -1340,33 +1340,30 @@ def build_lab():
         )
 
     org_branch_cards = "".join(
-        f'<a class="pl-ht-node" href="#div-{e(d["id"])}" data-ht-idx="{idx_d}" style="--ht-c:{e(d["accent"])}">'
-        f'<span class="pl-ht-num">{e(d["code"])}</span>'
-        f'<span class="pl-ht-logo"><img src="{e(d["logo"])}" alt="{e(d["name"])} 3D emblem" width="56" height="56" decoding="async"/></span>'
+        f'<a class="pl-ht-node" href="#div-{e(d["id"])}" data-ht-idx="{idx_d}">'
+        f'<span class="pl-ht-logo"><img src="{e(d["logo"])}" alt="{e(d["name"])} 3D emblem" width="58" height="58" decoding="async"/></span>'
         f'<strong class="pl-ht-name">{e(d["name"])}</strong>'
         f'<span class="pl-ht-sector">{e(d["industry"])}</span>'
         f'</a>'
         for idx_d, d in enumerate(DIVISIONS)
     )
-    # Six precision orthogonal-fillet SVG paths from top center (600, 0) to each of the 6 card centers:
-    # Column centers in a 1200-unit viewBox: 100, 300, 500, 700, 900, 1100
+    # Six precision orthogonal-fillet SVG paths from top center (600, 0) to each of the 6 company cards
     _ht_xs = [100, 300, 500, 700, 900, 1100]
     _ht_paths = []
     for _i, _x in enumerate(_ht_xs):
-        _c = DIVISIONS[_i]["accent"]
         if _x < 600:
             _d = f"M 600 0 L 600 32 Q 600 44 588 44 L {_x + 12} 44 Q {_x} 44 {_x} 56 L {_x} 88"
         else:
             _d = f"M 600 0 L 600 32 Q 600 44 612 44 L {_x - 12} 44 Q {_x} 44 {_x} 56 L {_x} 88"
         _ht_paths.append(
-            f'<path class="pl-ht-wire" data-ht-wire="{_i}" d="{_d}" style="--ht-c:{e(_c)}"/>'
-            f'<path class="pl-ht-pulse" data-ht-pulse="{_i}" d="{_d}" style="--ht-c:{e(_c)};--ht-delay:{_i * 0.45:.2f}s"/>'
-            f'<circle class="pl-ht-dot" data-ht-dot="{_i}" cx="{_x}" cy="86" r="2.6" style="--ht-c:{e(_c)}"/>'
+            f'<path class="pl-ht-wire" data-ht-wire="{_i}" d="{_d}"/>'
+            f'<path class="pl-ht-pulse" data-ht-pulse="{_i}" d="{_d}" style="--ht-delay:{_i * 0.45:.2f}s"/>'
+            f'<circle class="pl-ht-dot" data-ht-dot="{_i}" cx="{_x}" cy="86" r="2.6"/>'
         )
     org_tree_svg = (
         '<svg class="pl-ht-svg" viewBox="0 0 1200 88" preserveAspectRatio="none" aria-hidden="true">'
         + "".join(_ht_paths)
-        + '<circle class="pl-ht-apex-dot" cx="600" cy="44" r="3.2"/>'
+        + '<circle class="pl-ht-apex-dot" cx="600" cy="44" r="3.4"/>'
         + '</svg>'
     )
 
@@ -2889,34 +2886,34 @@ def build_lab():
     :root[data-theme="light"] .pl-live-kpis dt { color: #c8bba8; }
     :root[data-theme="light"] .pl-live-stage { box-shadow: 0 18px 44px rgba(34, 24, 14, .14); }
 
-    /* Executive Holding-Company Architecture Tree (Parent -> 6 Divisions, Zero Clutter) */
+    /* Executive Holding-Company Architecture Tree (Parent -> 6 Sub-Companies · Unified Champagne-Gold) */
     .pl-ht-head { text-align: center; margin-bottom: 1.75rem; }
     .pl-ht-wrap {
-      margin: 0 0 2.6rem; padding: 2rem 1.5rem 1.6rem; border-radius: 16px;
-      background: linear-gradient(180deg, rgba(255, 255, 255, .024) 0%, rgba(255, 255, 255, .008) 100%);
-      border: 1px solid rgba(255, 255, 255, .085);
+      margin: 0 0 2.6rem; padding: 2.1rem 1.5rem 1.75rem; border-radius: 16px;
+      background: linear-gradient(180deg, rgba(212, 162, 106, .045) 0%, rgba(212, 162, 106, .012) 100%);
+      border: 1px solid rgba(212, 162, 106, .22);
     }
     .pl-ht-parent {
       width: fit-content; max-width: 100%; margin: 0 auto;
       display: flex; align-items: center; gap: .95rem;
-      padding: .85rem 1.45rem .85rem 1rem; border-radius: 14px;
-      background: rgba(10, 10, 13, .92);
-      border: 1px solid rgba(255, 255, 255, .14);
-      box-shadow: 0 14px 36px rgba(0, 0, 0, .42), inset 0 1px 0 rgba(255, 255, 255, .06);
+      padding: .9rem 1.55rem .9rem 1.05rem; border-radius: 14px;
+      background: linear-gradient(155deg, rgba(20, 16, 12, .96), rgba(10, 8, 7, .98));
+      border: 1px solid rgba(228, 180, 104, .42);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, .46), 0 0 24px rgba(212, 162, 106, .08), inset 0 1px 0 rgba(245, 190, 91, .16);
     }
     .pl-ht-parent-logo {
-      flex: 0 0 56px; width: 56px; height: 56px; border-radius: 12px; overflow: hidden;
-      background: #000000; border: 1px solid rgba(255, 255, 255, .12);
+      flex: 0 0 58px; width: 58px; height: 58px; border-radius: 12px; overflow: hidden;
+      background: #000000; border: 1px solid rgba(228, 180, 104, .34);
       display: flex; align-items: center; justify-content: center;
     }
     .pl-ht-parent-logo img { width: 54px; height: 54px; object-fit: contain; display: block; }
     .pl-ht-parent-meta { min-width: 0; }
     .pl-ht-parent-tag {
       display: block; font-family: var(--font-mono); font-size: .62rem;
-      letter-spacing: .12em; text-transform: uppercase; color: var(--px-accent);
+      letter-spacing: .12em; text-transform: uppercase; color: #e4b468;
     }
     .pl-ht-parent-meta h3 {
-      margin: .1rem 0 .12rem; font-family: var(--serif); font-size: 1.32rem;
+      margin: .1rem 0 .12rem; font-family: var(--serif); font-size: 1.34rem;
       font-weight: 500; letter-spacing: .01em; color: var(--px-ink); line-height: 1.1;
     }
     .pl-ht-parent-meta p {
@@ -2926,15 +2923,15 @@ def build_lab():
       display: block; width: 100%; height: 84px; overflow: visible;
     }
     .pl-ht-wire {
-      fill: none; stroke: rgba(255, 255, 255, .16); stroke-width: 1.25;
+      fill: none; stroke: rgba(212, 162, 106, .3); stroke-width: 1.25;
       vector-effect: non-scaling-stroke;
       transition: stroke .24s ease, stroke-opacity .24s ease, stroke-width .24s ease;
     }
     .pl-ht-pulse {
-      fill: none; stroke: var(--ht-c, #e4b468); stroke-width: 1.6;
+      fill: none; stroke: #f0c47a; stroke-width: 1.75;
       vector-effect: non-scaling-stroke;
       stroke-dasharray: 28 760; stroke-dashoffset: 788;
-      stroke-opacity: .52;
+      stroke-opacity: .62;
       animation: plHtFlow 4.2s cubic-bezier(.4, 0, .2, 1) infinite;
       animation-delay: var(--ht-delay, 0s);
       transition: stroke-opacity .24s ease;
@@ -2944,51 +2941,48 @@ def build_lab():
       100% { stroke-dashoffset: 0; }
     }
     .pl-ht-dot {
-      fill: rgba(255, 255, 255, .36);
-      transition: fill .22s ease, r .22s ease;
+      fill: rgba(228, 180, 104, .58);
+      transition: fill .22s ease;
     }
-    .pl-ht-apex-dot { fill: var(--px-accent); }
-    .pl-ht-wrap.is-hovering .pl-ht-wire { stroke-opacity: .35; }
+    .pl-ht-apex-dot { fill: #e4b468; }
+    .pl-ht-wrap.is-hovering .pl-ht-wire { stroke-opacity: .28; }
     .pl-ht-wrap.is-hovering .pl-ht-pulse { stroke-opacity: .12; }
-    .pl-ht-wire.is-lit { stroke: var(--ht-c, #e4b468); stroke-opacity: 1 !important; stroke-width: 2; }
+    .pl-ht-wire.is-lit { stroke: #e4b468; stroke-opacity: 1 !important; stroke-width: 2; }
     .pl-ht-pulse.is-lit { stroke-opacity: .95 !important; }
-    .pl-ht-dot.is-lit { fill: var(--ht-c, #e4b468); }
+    .pl-ht-dot.is-lit { fill: #f5be5b; }
     .pl-ht-row {
       display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .8rem;
     }
     .pl-ht-node {
       position: relative; display: flex; flex-direction: column; align-items: center;
       text-align: center; text-decoration: none;
-      padding: 1.05rem .72rem .95rem; border-radius: 13px;
-      background: rgba(11, 11, 14, .88);
-      border: 1px solid rgba(255, 255, 255, .09);
+      padding: 1.15rem .72rem 1.05rem; border-radius: 13px;
+      background: linear-gradient(160deg, rgba(18, 15, 11, .92), rgba(10, 9, 8, .96));
+      border: 1px solid rgba(212, 162, 106, .2);
       transition: transform .22s cubic-bezier(.16, 1, .3, 1), border-color .22s ease, box-shadow .22s ease, background .22s ease;
     }
     .pl-ht-node::before {
-      content: ""; position: absolute; inset: 0 18% auto 18%; height: 1.5px;
-      background: var(--ht-c, var(--px-accent)); opacity: .45; border-radius: 99px;
+      content: ""; position: absolute; inset: 0 22% auto 22%; height: 1.5px;
+      background: linear-gradient(90deg, transparent, #e4b468, transparent);
+      opacity: .55; border-radius: 99px;
       transition: opacity .22s ease, inset .22s ease;
     }
     .pl-ht-node:hover, .pl-ht-node:focus-visible {
       transform: translateY(-4px); outline: none;
-      border-color: var(--ht-c, rgba(255, 255, 255, .3));
-      background: rgba(16, 16, 21, .96);
-      box-shadow: 0 16px 34px rgba(0, 0, 0, .44);
+      border-color: rgba(240, 196, 122, .68);
+      background: linear-gradient(160deg, rgba(26, 21, 14, .96), rgba(14, 11, 8, .98));
+      box-shadow: 0 16px 34px rgba(0, 0, 0, .48), 0 0 22px rgba(212, 162, 106, .12);
     }
-    .pl-ht-node:hover::before, .pl-ht-node:focus-visible::before { opacity: 1; inset: 0 10% auto 10%; }
-    .pl-ht-num {
-      font-family: var(--font-mono); font-size: .6rem; letter-spacing: .12em;
-      color: var(--px-muted); margin-bottom: .5rem;
-    }
+    .pl-ht-node:hover::before, .pl-ht-node:focus-visible::before { opacity: 1; inset: 0 8% auto 8%; }
     .pl-ht-logo {
-      width: 56px; height: 56px; border-radius: 12px; overflow: hidden;
-      background: #000000; border: 1px solid rgba(255, 255, 255, .08);
-      display: flex; align-items: center; justify-content: center; margin-bottom: .62rem;
+      width: 58px; height: 58px; border-radius: 12px; overflow: hidden;
+      background: #000000; border: 1px solid rgba(212, 162, 106, .24);
+      display: flex; align-items: center; justify-content: center; margin-bottom: .7rem;
     }
-    .pl-ht-logo img { width: 52px; height: 52px; object-fit: contain; display: block; }
+    .pl-ht-logo img { width: 54px; height: 54px; object-fit: contain; display: block; }
     .pl-ht-name {
-      font-family: var(--serif); font-size: .95rem; font-weight: 500;
-      color: var(--px-ink); line-height: 1.2; margin-bottom: .28rem;
+      font-family: var(--serif); font-size: .96rem; font-weight: 500;
+      color: var(--px-ink); line-height: 1.2; margin-bottom: .3rem;
     }
     .pl-ht-sector {
       font-size: .69rem; line-height: 1.35; color: var(--px-muted);
@@ -3006,22 +3000,27 @@ def build_lab():
       .pl-ht-pulse { animation: none; stroke-opacity: 0; }
     }
     :root[data-theme="light"] .pl-ht-wrap {
-      background: linear-gradient(180deg, #fffdf9 0%, #f8f2e8 100%);
-      border-color: rgba(140, 110, 78, .22);
+      background: linear-gradient(180deg, #fffdf9 0%, #f8f1e4 100%);
+      border-color: rgba(168, 122, 64, .28);
     }
     :root[data-theme="light"] .pl-ht-parent {
-      background: #ffffff; border-color: rgba(140, 110, 78, .28);
+      background: #ffffff; border-color: rgba(168, 122, 64, .44);
       box-shadow: 0 10px 28px rgba(34, 24, 14, .08);
     }
+    :root[data-theme="light"] .pl-ht-parent-tag { color: #9c5b18; }
     :root[data-theme="light"] .pl-ht-parent-meta h3 { color: #1a1410; }
-    :root[data-theme="light"] .pl-ht-wire { stroke: rgba(120, 95, 68, .28); }
-    :root[data-theme="light"] .pl-ht-dot { fill: rgba(120, 95, 68, .48); }
+    :root[data-theme="light"] .pl-ht-wire { stroke: rgba(168, 122, 64, .38); }
+    :root[data-theme="light"] .pl-ht-pulse { stroke: #b86e1c; }
+    :root[data-theme="light"] .pl-ht-wire.is-lit { stroke: #b86e1c; }
+    :root[data-theme="light"] .pl-ht-dot { fill: rgba(168, 122, 64, .65); }
+    :root[data-theme="light"] .pl-ht-apex-dot { fill: #b86e1c; }
     :root[data-theme="light"] .pl-ht-node {
-      background: #ffffff; border-color: rgba(140, 110, 78, .22);
+      background: #ffffff; border-color: rgba(168, 122, 64, .26);
       box-shadow: 0 6px 18px rgba(34, 24, 14, .04);
     }
     :root[data-theme="light"] .pl-ht-node:hover {
-      background: #fffdf9; box-shadow: 0 14px 28px rgba(34, 24, 14, .1);
+      background: #fffdf9; border-color: #b86e1c;
+      box-shadow: 0 14px 28px rgba(34, 24, 14, .1);
     }
     :root[data-theme="light"] .pl-ht-name { color: #1a1410; }
     :root[data-theme="light"] .pl-ht-sector { color: #5c4f42; }
