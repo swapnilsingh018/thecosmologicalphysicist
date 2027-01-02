@@ -4,7 +4,8 @@
     "logo": "assets/periastra-suite/periastra-emblem-3d.jpg",
     "svg": "assets/periastra-suite/periastra-logo.svg",
     "wordmark": "assets/periastra-suite/periastra-wordmark.svg",
-    "tagline": "Certified Multi-Physics Operating Systems & Physical-AI Divisions"
+    "tagline": "Certified Multi-Physics Operating Systems & Physical-AI Divisions",
+    "gradient": ["#3B82F6", "#06B6D4", "#F5B942"]
   },
   "divisions": [
     {
@@ -17,7 +18,8 @@
       "svg": "assets/periastra-suite/logo-aether.svg",
       "visual": "assets/periastra-suite/phyx_verifier_01_os.png",
       "visual_caption": "PhyX-Verifier v3.0 · 9-World Dual-Solver Physics Scorecard · 100% Adversarial Catch",
-      "accent": "#38bdf8",
+      "accent": "#a78bfa",
+      "gradient": ["#8B5CF6", "#D946EF", "#22D3EE"],
       "summary": "The foundational mathematical core powering every Periastra division: dual-solver anti-reward-hacking RLVR oracles, hard conservation-projected neural operators, OOD trust gates, and quantum-to-spacetime numerical engines.",
       "metrics": [
         ["RLVR Anti-Hack", "9 / 9 Caught"],
@@ -45,6 +47,7 @@
       "visual": "assets/periastra-suite/industry-zenith-aero.jpg",
       "visual_caption": "Compressible Hypersonic Delta CFD · Rankine-Hugoniot Shock Parity · |dL/L0| < 1e-14",
       "accent": "#ff7a45",
+      "gradient": ["#38BDF8", "#2563EB", "#F59E0B"],
       "summary": "Structure-preserving orbital mechanics, compressible shock and aeroacoustics CFD, detailed-kinetics propulsion modeling, and mission-critical avionics EMI pre-compliance built for zero-margin flight envelopes.",
       "metrics": [
         ["Orbital |dL/L0|", "< 1e-14"],
@@ -70,7 +73,8 @@
       "svg": "assets/periastra-suite/logo-atlas.svg",
       "visual": "assets/coolops-v2/screenshots/ui_01_plant_3d_twin.png",
       "visual_caption": "Periastra CoolOps v3.0 · 10 MW Direct-to-Chip Liquid-Cooled AI Hall Digital Twin",
-      "accent": "#f5be5b",
+      "accent": "#38bdf8",
+      "gradient": ["#3B82F6", "#06B6D4", "#F59E0B"],
       "summary": "End-to-end physical operating systems for AI hardware and hyperscale compute: sub-second KiCad/Altium PCB EMI & PDN certification, 120–180 kW liquid-cooling digital twins, 32-Hi HBM4 co-design, and 18 K cryo-TPMS manifolds.",
       "metrics": [
         ["PCB Auto-Fix", "+50.0 dB EMI"],
@@ -96,7 +100,8 @@
       "svg": "assets/periastra-suite/logo-pulsar.svg",
       "visual": "assets/periastra-suite/industry-pulsar-fusion.jpg",
       "visual_caption": "HELIX-FCI 10 T Tokamak Blanket MHD · 20 T REBCO Quench · 343k/s Metal GPU EMT",
-      "accent": "#e64973",
+      "accent": "#f43f5e",
+      "gradient": ["#FDE047", "#F97316", "#A855F7"],
       "summary": "Electromagnetic transients and high-field magnetohydrodynamics for 300 MW AI substations and fusion reactors: 345 kV IEEE 118-Bus EMT, 800VDC FDTD busways, 10 T PbLi fusion blankets, and 20 T REBCO HTS quench protection.",
       "metrics": [
         ["Metal GPU EMT", "343k /sec"],
@@ -123,6 +128,7 @@
       "visual": "assets/periastra-suite/industry-ephemeris-mobility.jpg",
       "visual_caption": "EV 4C Thermal Runaway & Liquid-Cooled Pack Dynamics · 6.6e-11 J Energy Closure",
       "accent": "#2dd4bf",
+      "gradient": ["#10B981", "#22D3EE", "#FBBF24"],
       "summary": "Fast-charge EV battery thermal runaway prevention, phase-change pack cooling, wide-bandgap SiC traction inverter electro-thermals, and real-time vehicle aerodynamic CFD surrogates with strict energy-conservation bounds.",
       "metrics": [
         ["4C RK4 Closure", "6.6e-11 J"],
@@ -148,7 +154,8 @@
       "svg": "assets/periastra-suite/logo-aurum.svg",
       "visual": "assets/periastra-suite/industry-aurum-industrial.jpg",
       "visual_caption": "Discrete Adjoint Topology & Gyroid Heat-Exchanger Co-Design · < 1e-5 FD Gradient Parity",
-      "accent": "#d49b54",
+      "accent": "#f59e0b",
+      "gradient": ["#EA580C", "#F59E0B", "#FB7185"],
       "summary": "Discrete adjoint topology optimization, Darcy-Brinkman heat-exchanger co-design, Stefan phase-change process simulation, structural FEA/fatigue, and Bayesian MCMC uncertainty quantification returning CAD-ready optimal hardware.",
       "metrics": [
         ["Adjoint FD Err", "< 1e-5"],

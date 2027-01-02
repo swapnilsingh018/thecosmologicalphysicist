@@ -162,11 +162,12 @@ def build_home():
 
     {cta_band("Research Collaborations & Technical Engineering Advisory", "Open to joint cosmology and multiphysics research, doctoral/postdoctoral exchange, and focused solver-verification or surrogate sprints from Florence (CET).")}"""
     extra = (
+        '\n  <meta name="keywords" content="Periastra Labs, Swapnil Kumar Singh, Periastra CoolOps, Periastra TraceProof, Periastra PhyX-Verifier, Periastra GridProof, Periastra Aether, Periastra Vanguard, Periastra Atlas, Periastra Helios, Periastra Meridian, Periastra Aurum, certified physical AI, multiphysics operating systems, CFD digital twin, PCB EMI pre-compliance, AI data center liquid cooling">'
         '\n  <script defer src="assets/blackhole-gateway-v3.js?v=' + v("assets/blackhole-gateway-v3.js") + '"></script>'
         '\n  <script defer src="assets/v3/twin.js?v=' + v("assets/v3/twin.js") + '"></script>'
-        + ld_graph(website=True, service=True, articles=[x for x in pubs["articles"] if x.get("selected")] + [ALL_PUBS["kahler-wall"]])
+        + ld_graph(website=True, service=True, org=True, articles=[x for x in pubs["articles"] if x.get("selected")] + [ALL_PUBS["kahler-wall"]])
     )
-    page("index.html", body, title=f"{NAME} | {profile['title']}", description=profile["lede"], transparent=True, extra=extra)
+    page("index.html", body, title=f"{NAME} · Periastra Labs | {profile['title']}", description=f"Periastra Labs & {NAME}: certified multi-physics operating systems (CoolOps, TraceProof, PhyX-Verifier, GridProof) across six specialized divisions — Aether, Vanguard, Atlas, Helios, Meridian & Aurum.", transparent=True, extra=extra)
 
 
 def build_services():
@@ -1338,6 +1339,12 @@ def build_lab():
             f'</a></li>'
         )
 
+    org_tree_json = json.dumps(divisions_cfg, ensure_ascii=False, separators=(",", ":"))
+    org_tree_pills = '<button type="button" class="pl-ct-pill is-active" data-ctree-focus="all" aria-pressed="true">All 6 Branches</button>' + "".join(
+        f'<button type="button" class="pl-ct-pill" data-ctree-focus="{e(d["id"])}" aria-pressed="false" style="--pill-c:{e(d["accent"])}"><span>{e(d["code"])}</span>{e(d["short"])}</button>'
+        for d in DIVISIONS
+    )
+
     division_cards = []
     division_tabs = []
     division_panels = []
@@ -1473,6 +1480,7 @@ def build_lab():
           </div>
 
           <nav class="px-jump pl-sticky-nav" aria-label="Periastra Labs sections">
+            <a href="#company-tree">Org Tree</a>
             <a href="#divisions">6 Divisions</a>
             <a href="#products">Operating Systems</a>
             <a href="#gen3-thesis">Gen-3 Lab</a>
@@ -1481,7 +1489,6 @@ def build_lab():
             <a href="#roi-calc">ROI</a>
             <a href="#platform">Architecture</a>
             <a href="#industries">Industries</a>
-            <a href="#leadership">Leadership</a>
             <a href="#all-tools">{workbench_tool_count()} Tools</a>
             <a href="contact.html?preset=coolops#inquire">Deploy</a>
           </nav>
@@ -1497,24 +1504,38 @@ def build_lab():
         </div>
       </section>
 
-      <!-- ==================== SIX SUB-COMPANY DIVISIONS OF PERIASTRA LABS ==================== -->
+      <!-- ==================== DYNAMIC GRAPHICAL COMPANY ARCHITECTURE TREE & 6 DIVISIONS ==================== -->
       <section class="px-sec" id="divisions" aria-labelledby="pl-div-h">
         <div class="wrap">
-          <div class="pl-div-apex">
+          <div class="pl-div-apex" id="company-tree">
             <div class="pl-div-apex-brand">
               <div class="pl-div-apex-seal">
                 <img src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="Periastra Labs 3D emblem" width="84" height="84" decoding="async"/>
               </div>
               <div style="min-width:0;flex:1">
-                <p class="px-kicker" style="margin-bottom:.3rem">Periastra Labs · Parent Company Architecture</p>
-                <h2 id="pl-div-h" class="px-h2" style="margin:0">Six Specialized Industry Divisions. One Certified Mathematical Core.</h2>
-                <p class="px-lede" style="margin:.65rem 0 0;max-width:74ch">Periastra Labs organizes its operating systems, verified solvers, and domain research into six dedicated sub-companies — Aether, Vanguard, Atlas, Helios, Meridian, and Aurum — each engineered for its target physical industry.</p>
+                <p class="px-kicker" style="margin-bottom:.3rem">Periastra Labs · Interactive Organizational Architecture</p>
+                <h2 id="pl-div-h" class="px-h2" style="margin:0">One Certified Core. Six Industry Divisions. Live Graphical Tree.</h2>
+                <p class="px-lede" style="margin:.65rem 0 0;max-width:78ch">Explore the complete Periastra Labs hierarchy dynamically: click or hover any branch — from the Periastra Labs parent core down to Aether, Vanguard, Atlas, Helios, Meridian, Aurum, and every verified software engine.</p>
               </div>
             </div>
-            <div class="pl-div-tree-bar" aria-hidden="true">
-              <span class="pl-div-tree-stem"></span>
-              <span class="pl-div-tree-rail"></span>
+          </div>
+
+          <div class="pl-ct-shell" id="plCompanyTree">
+            <div class="pl-ct-toolbar">
+              <div class="pl-ct-pills" role="group" aria-label="Spotlight Periastra Labs division branch">
+                {org_tree_pills}
+              </div>
+              <div class="pl-ct-modes" role="group" aria-label="Switch organizational tree visualization mode">
+                <button type="button" class="pl-ct-mode is-active" data-ctree-mode="tree" aria-pressed="true">Tree Hierarchy</button>
+                <button type="button" class="pl-ct-mode" data-ctree-mode="orbit" aria-pressed="false">Orbital Constellation</button>
+                <button type="button" class="pl-ct-mode" data-ctree-pause>Pause Motion</button>
+              </div>
             </div>
+            <div class="pl-ct-stage">
+              <canvas width="1200" height="570" role="img" aria-label="Dynamic interactive graphical organizational tree of Periastra Labs branching into its six industry sub-companies — Aether, Vanguard, Atlas, Helios, Meridian, and Aurum — and their 25 verified multiphysics software engines"></canvas>
+              <div class="pl-ct-tip" data-ctree-tip hidden></div>
+            </div>
+            <div class="pl-ct-inspector" data-ctree-inspector aria-live="polite"></div>
           </div>
 
           <div class="pl-div-grid">
@@ -1698,15 +1719,15 @@ def build_lab():
             </div>
 
             <div class="pl-emblem-card pl-reveal">
-              <img src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="Periastra Labs gravitational-caustic blade 3D company mark" loading="lazy"/>
+              <img src="assets/periastra-suite/periastra-emblem-3d.jpg" alt="Periastra Labs Periapsis Orbital-Slingshot 3D emblem" loading="lazy"/>
               <div class="pl-emblem-foot">
                 <div>
-                  <strong>Periastra Caustic-Blade Mark</strong>
-                  <span>Asymmetric gravitational-lens P-blade · C = 1.000 emerald cusp</span>
+                  <strong>Periastra Orbital-Slingshot Mark</strong>
+                  <span>Swept 3D hyperbolic periapsis trajectories · Spectral indigo-to-amber core</span>
                 </div>
                 <div class="pl-emblem-links">
-                  <a class="px-quiet-link" href="assets/periastra-suite/periastra-logo.svg">SVG Mark →</a>
-                  <a class="px-quiet-link" href="assets/periastra-suite/periastra-wordmark.svg">Wordmark →</a>
+                  <a class="px-quiet-link" href="#company-tree">Inspect Org Tree →</a>
+                  <a class="px-quiet-link" href="#divisions">6 Divisions →</a>
                 </div>
               </div>
             </div>
@@ -2007,121 +2028,6 @@ def build_lab():
         </div>
       </section>
 
-      <section class="px-sec pl-team-sec" id="leadership" aria-labelledby="pl-team-h">
-        <div class="wrap">
-          <div class="pl-team-head">
-            <div>
-              <p class="px-kicker">Leadership &amp; Organizational Core</p>
-              <h2 id="pl-team-h" class="px-h2" style="margin-bottom:0">Founding executive team.</h2>
-            </div>
-            <div class="pl-team-status">
-              <span class="pl-team-dot" aria-hidden="true"></span>
-              <span>Periastra Labs · Florence, Italy</span>
-            </div>
-          </div>
-
-          <div class="pl-org-tree" data-pl-team>
-            <div class="pl-org-apex">
-              <article class="pl-team-card pl-team-ceo is-focused" data-team-card="exec" tabindex="0">
-                <div class="pl-team-glow" aria-hidden="true"></div>
-                <div class="pl-team-top">
-                  <div class="pl-team-avatar pl-team-avatar-lg">
-                    <img src="assets/team/swapnil-singh.jpg?v=20261225r3" alt="Swapnil Kumar Singh, Founder, Chief Executive Officer and Chief Physicist at Periastra Labs" width="84" height="84" decoding="async"/>
-                  </div>
-                  <div class="pl-team-id">
-                    <span class="pl-team-idx">01 · Executive Apex</span>
-                    <h3>Swapnil Kumar Singh</h3>
-                    <p class="pl-team-role">Founder, Chief Executive Officer &amp; Chief Physicist</p>
-                  </div>
-                </div>
-                <p class="pl-team-bio">Directs scientific vision, certified physical-AI architecture, multiphysics adjoint engines, and enterprise research partnerships.</p>
-                <div class="pl-team-tags">
-                  <span>Chief Executive</span>
-                  <span>Multiphysics Core</span>
-                  <span>R&amp;D Strategy</span>
-                </div>
-                <div class="pl-team-foot">
-                  <a class="pl-team-mail" href="mailto:swapnilsingh.ph@gmail.com">swapnilsingh.ph@gmail.com</a>
-                  <button type="button" class="pl-team-copy" data-team-copy="swapnilsingh.ph@gmail.com" aria-label="Copy Swapnil Kumar Singh email">Copy</button>
-                </div>
-              </article>
-            </div>
-
-            <div class="pl-org-branch" aria-hidden="true">
-              <span class="pl-org-stem"></span>
-              <span class="pl-org-hub"></span>
-              <span class="pl-org-bar"></span>
-              <span class="pl-org-drop pl-org-drop-l"></span>
-              <span class="pl-org-drop pl-org-drop-r"></span>
-            </div>
-
-            <div class="pl-org-tier2">
-              <article class="pl-team-card" data-team-card="ops" tabindex="0">
-                <div class="pl-team-glow" aria-hidden="true"></div>
-                <div class="pl-team-top">
-                  <div class="pl-team-avatar">
-                    <img src="assets/team/rajesh-kumawat.jpg?v=20261225r3" alt="Rajesh Kumar Kumawat, Head of Operations and Organizational Architecture at Periastra Labs" width="76" height="76" decoding="async"/>
-                  </div>
-                  <div class="pl-team-id">
-                    <span class="pl-team-idx">02 · Operations</span>
-                    <h3>Rajesh Kumar Kumawat</h3>
-                    <p class="pl-team-role">Head of Operations &amp; Organizational Architecture</p>
-                  </div>
-                </div>
-                <p class="pl-team-bio">Directs company operations, organizational design, institutional governance, and commercial pilot delivery workflows.</p>
-                <div class="pl-team-tags">
-                  <span>Operations</span>
-                  <span>Org. Structure</span>
-                  <span>Governance</span>
-                </div>
-                <div class="pl-team-foot">
-                  <a class="pl-team-mail" href="mailto:rajeshkumarkumawat202@gmail.com">rajeshkumarkumawat202@gmail.com</a>
-                  <button type="button" class="pl-team-copy" data-team-copy="rajeshkumarkumawat202@gmail.com" aria-label="Copy Rajesh Kumar Kumawat email">Copy</button>
-                </div>
-              </article>
-
-              <article class="pl-team-card" data-team-card="tech" tabindex="0">
-                <div class="pl-team-glow" aria-hidden="true"></div>
-                <div class="pl-team-top">
-                  <div class="pl-team-avatar">
-                    <img src="assets/team/syed-taimoor-ali.jpg?v=20261225r3" alt="Syed Taimoor Nawaz Ali, Head of Technology and Systems Engineering at Periastra Labs" width="76" height="76" decoding="async"/>
-                  </div>
-                  <div class="pl-team-id">
-                    <span class="pl-team-idx">03 · Technology</span>
-                    <h3>Syed Taimoor Nawaz Ali</h3>
-                    <p class="pl-team-role">Head of Technology &amp; Systems Engineering</p>
-                  </div>
-                </div>
-                <p class="pl-team-bio">Directs core platform engineering, software performance optimization, systems reliability, and continuous technical improvement.</p>
-                <div class="pl-team-tags">
-                  <span>Platform Tech</span>
-                  <span>Optimization</span>
-                  <span>Systems</span>
-                </div>
-                <div class="pl-team-foot">
-                  <a class="pl-team-mail" href="mailto:nsyedtaimoor@gmail.com">nsyedtaimoor@gmail.com</a>
-                  <button type="button" class="pl-team-copy" data-team-copy="nsyedtaimoor@gmail.com" aria-label="Copy Syed Taimoor Nawaz Ali email">Copy</button>
-                </div>
-              </article>
-            </div>
-          </div>
-
-          <div class="pl-team-rail" role="tablist" aria-label="Periastra Labs organizational pillars">
-            <button type="button" class="pl-rail-node is-active" data-team-rail="exec">
-              <span>01</span><strong>Physics Vision &amp; Executive Mandate</strong>
-            </button>
-            <span class="pl-rail-link" aria-hidden="true"></span>
-            <button type="button" class="pl-rail-node" data-team-rail="ops">
-              <span>02</span><strong>Operations &amp; Organizational Structure</strong>
-            </button>
-            <span class="pl-rail-link" aria-hidden="true"></span>
-            <button type="button" class="pl-rail-node" data-team-rail="tech">
-              <span>03</span><strong>Technology &amp; Continuous Improvement</strong>
-            </button>
-          </div>
-        </div>
-      </section>
-
       {workbench_directory_band("all-tools")}
 
       <section class="pl-tree-sec" id="connectome" aria-label="Periastra Labs neural research tree">
@@ -2161,6 +2067,7 @@ def build_lab():
       </div>
     </div>
 
+    <script id="pl-org-tree-data" type="application/json">{org_tree_json}</script>
     <script id="pl-tree-data" type="application/json">{tree_json}</script>
     <script>
       (function () {{
@@ -2273,60 +2180,6 @@ def build_lab():
         if (cBtn) cBtn.addEventListener("click", closeLb);
         if (lb) lb.addEventListener("click", function (ev) {{ if (ev.target === lb) closeLb(); }});
         window.addEventListener("keydown", function (ev) {{ if (ev.key === "Escape") closeLb(); }});
-
-        // Dynamic Leadership cards: cursor spotlight + subtle 3D tilt + linked org rail + email copy
-        var teamCards = Array.from(document.querySelectorAll("[data-team-card]"));
-        var teamRail = Array.from(document.querySelectorAll("[data-team-rail]"));
-        function focusLeader(key) {{
-          teamCards.forEach(function (c) {{
-            c.classList.toggle("is-focused", c.getAttribute("data-team-card") === key);
-          }});
-          teamRail.forEach(function (r) {{
-            r.classList.toggle("is-active", r.getAttribute("data-team-rail") === key);
-          }});
-        }}
-        teamCards.forEach(function (card) {{
-          var key = card.getAttribute("data-team-card");
-          card.addEventListener("mouseenter", function () {{ focusLeader(key); }});
-          card.addEventListener("focusin", function () {{ focusLeader(key); }});
-          card.addEventListener("mousemove", function (ev) {{
-            var r = card.getBoundingClientRect();
-            var x = ((ev.clientX - r.left) / r.width) * 100;
-            var y = ((ev.clientY - r.top) / r.height) * 100;
-            card.style.setProperty("--mx", x.toFixed(1) + "%");
-            card.style.setProperty("--my", y.toFixed(1) + "%");
-            var rx = ((0.5 - (ev.clientY - r.top) / r.height) * 5.0).toFixed(2);
-            var ry = (((ev.clientX - r.left) / r.width - 0.5) * 6.0).toFixed(2);
-            card.style.transform = "perspective(760px) rotateX(" + rx + "deg) rotateY(" + ry + "deg) translateY(-3px)";
-          }});
-          card.addEventListener("mouseleave", function () {{
-            card.style.transform = "";
-          }});
-        }});
-        teamRail.forEach(function (btn) {{
-          btn.addEventListener("click", function () {{
-            var key = btn.getAttribute("data-team-rail");
-            focusLeader(key);
-            var target = document.querySelector('[data-team-card="' + key + '"]');
-            if (target) target.scrollIntoView({{ behavior: "smooth", block: "nearest" }});
-          }});
-        }});
-        document.querySelectorAll("[data-team-copy]").forEach(function (btn) {{
-          btn.addEventListener("click", function (ev) {{
-            ev.stopPropagation();
-            var val = btn.getAttribute("data-team-copy") || "";
-            if (navigator.clipboard && navigator.clipboard.writeText) {{
-              navigator.clipboard.writeText(val).catch(function () {{}});
-            }}
-            var prev = btn.textContent;
-            btn.textContent = "Copied";
-            btn.classList.add("is-copied");
-            setTimeout(function () {{
-              btn.textContent = prev;
-              btn.classList.remove("is-copied");
-            }}, 1400);
-          }});
-        }});
       }})();
     </script>"""
     lab_css = """
@@ -2998,246 +2851,124 @@ def build_lab():
     :root[data-theme="light"] .pl-emblem-foot { border-top-color: rgba(140, 110, 78, .2); }
     :root[data-theme="light"] .pl-live-kpis dt { color: #c8bba8; }
     :root[data-theme="light"] .pl-live-stage { box-shadow: 0 18px 44px rgba(34, 24, 14, .14); }
-    .pl-team-sec { padding-top: 2.5rem; padding-bottom: 2.6rem; }
-    .pl-team-head {
-      display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem;
-      flex-wrap: wrap; margin-bottom: 1.35rem;
+
+    /* Dynamic Interactive Graphical Company Architecture Tree */
+    .pl-ct-shell {
+      margin: 1.5rem 0 2.2rem; border-radius: 18px; overflow: hidden;
+      background: linear-gradient(160deg, rgba(16, 20, 34, .92), rgba(7, 9, 14, .96));
+      border: 1px solid rgba(56, 189, 248, .22);
+      box-shadow: 0 24px 64px rgba(0, 0, 0, .52);
     }
-    .pl-team-status {
-      display: inline-flex; align-items: center; gap: .5rem;
-      font-family: var(--mono); font-size: .72rem; letter-spacing: .09em; text-transform: uppercase;
-      color: var(--px-muted); border: 1px solid rgba(255, 255, 255, .1);
-      padding: .36rem .78rem; border-radius: 999px; background: rgba(255, 255, 255, .025);
+    .pl-ct-toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: .75rem;
+      flex-wrap: wrap; padding: .85rem 1.1rem;
+      border-bottom: 1px solid rgba(255, 255, 255, .08);
+      background: rgba(255, 255, 255, .02);
     }
-    .pl-team-dot {
-      width: 7px; height: 7px; border-radius: 50%; background: #6ee7b7;
-      box-shadow: 0 0 0 0 rgba(110, 231, 183, .55);
-      animation: plTeamPulse 2.4s ease-out infinite;
+    .pl-ct-pills, .pl-ct-modes { display: flex; align-items: center; flex-wrap: wrap; gap: .42rem; }
+    .pl-ct-pill, .pl-ct-mode {
+      display: inline-flex; align-items: center; gap: .38rem;
+      padding: .34rem .72rem; border-radius: 999px; cursor: pointer;
+      font-family: var(--font-mono); font-size: .68rem; letter-spacing: .04em;
+      color: var(--px-muted); background: rgba(255, 255, 255, .035);
+      border: 1px solid rgba(255, 255, 255, .1); transition: all .2s ease;
     }
-    @keyframes plTeamPulse {
-      0% { box-shadow: 0 0 0 0 rgba(110, 231, 183, .55); }
-      70% { box-shadow: 0 0 0 7px rgba(110, 231, 183, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(110, 231, 183, 0); }
+    .pl-ct-pill span { color: var(--pill-c, var(--px-accent)); font-weight: 700; }
+    .pl-ct-pill:hover, .pl-ct-mode:hover { color: var(--px-ink); border-color: rgba(56, 189, 248, .42); }
+    .pl-ct-pill.is-active, .pl-ct-mode.is-active {
+      color: #ffffff; background: rgba(56, 189, 248, .16);
+      border-color: var(--pill-c, #38bdf8);
+      box-shadow: 0 0 18px rgba(56, 189, 248, .18);
     }
-    .pl-org-tree {
-      max-width: 920px; margin: 0 auto;
+    .pl-ct-stage { position: relative; width: 100%; overflow: hidden; }
+    .pl-ct-stage canvas { width: 100%; display: block; }
+    .pl-ct-tip {
+      position: absolute; pointer-events: none; z-index: 6;
+      padding: .45rem .72rem; border-radius: 9px; max-width: 220px;
+      background: rgba(8, 10, 16, .94); border: 1px solid rgba(56, 189, 248, .42);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, .55);
     }
-    .pl-org-apex {
-      display: flex; justify-content: center;
+    .pl-ct-tip strong { display: block; font-size: .78rem; color: #ffffff; }
+    .pl-ct-tip span { display: block; font-family: var(--font-mono); font-size: .64rem; color: #94a3b8; margin-top: 2px; }
+    .pl-ct-inspector {
+      padding: 1.15rem 1.25rem; border-top: 1px solid rgba(255, 255, 255, .08);
+      background: rgba(255, 255, 255, .02); display: flex; flex-direction: column; gap: .85rem;
     }
-    .pl-team-ceo {
-      width: 100%; max-width: 470px;
+    .pl-ct-insp-head { display: flex; align-items: flex-start; gap: .95rem; }
+    .pl-ct-insp-head img {
+      flex: 0 0 54px; width: 54px; height: 54px; border-radius: 12px;
+      background: #000000; border: 1px solid rgba(56, 189, 248, .32); object-fit: contain;
     }
-    .pl-org-branch {
-      position: relative; height: 42px; width: 100%; max-width: 920px; margin: 0 auto;
+    .pl-ct-kicker {
+      display: block; font-family: var(--font-mono); font-size: .66rem;
+      letter-spacing: .09em; text-transform: uppercase; color: #38bdf8;
     }
-    .pl-org-stem {
-      position: absolute; left: 50%; top: 0; width: 1px; height: 21px;
-      transform: translateX(-50%);
-      background: linear-gradient(180deg, rgba(212, 162, 106, .75), rgba(212, 162, 106, .35));
+    .pl-ct-insp-head h3 { margin: .15rem 0 .25rem; font-family: var(--serif); font-size: 1.25rem; color: var(--px-ink); }
+    .pl-ct-insp-head p { margin: 0; font-size: .84rem; line-height: 1.5; color: var(--px-muted); max-width: 82ch; }
+    .pl-ct-insp-metrics {
+      display: flex; flex-wrap: wrap; gap: .75rem 1.6rem; margin: 0;
+      padding: .65rem .9rem; border-radius: 10px; background: rgba(255, 255, 255, .028);
+      border: 1px solid rgba(255, 255, 255, .07);
     }
-    .pl-org-hub {
-      position: absolute; left: 50%; top: 21px; width: 7px; height: 7px; border-radius: 50%;
-      transform: translate(-50%, -50%);
-      background: var(--px-accent); box-shadow: 0 0 12px rgba(212, 162, 106, .7);
+    .pl-ct-insp-metrics dt { font-family: var(--font-mono); font-size: .62rem; text-transform: uppercase; letter-spacing: .08em; color: var(--ink-3); }
+    .pl-ct-insp-metrics dd { margin: .15rem 0 0; font-family: var(--font-mono); font-size: .86rem; font-weight: 700; color: var(--px-ink); }
+    .pl-ct-insp-sw { display: flex; flex-wrap: wrap; gap: .45rem; }
+    .pl-ct-sw-pill {
+      display: inline-flex; align-items: center; gap: .42rem; text-decoration: none;
+      padding: .3rem .65rem; border-radius: 8px;
+      background: rgba(255, 255, 255, .04); border: 1px solid rgba(255, 255, 255, .1);
+      font-size: .74rem; color: var(--px-ink); transition: border-color .18s ease, transform .18s ease;
     }
-    .pl-org-bar {
-      position: absolute; left: 25%; right: 25%; top: 21px; height: 1px;
-      background: linear-gradient(90deg, rgba(212, 162, 106, .35), rgba(212, 162, 106, .72), rgba(212, 162, 106, .35));
+    .pl-ct-sw-pill span { font-family: var(--font-mono); font-size: .62rem; color: var(--px-muted); }
+    .pl-ct-sw-pill:hover { border-color: #38bdf8; transform: translateY(-1px); }
+    .pl-ct-insp-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+    :root[data-theme="light"] .pl-ct-shell {
+      background: #fffdf9; border-color: rgba(140, 110, 78, .28);
+      box-shadow: 0 18px 44px rgba(34, 24, 14, .1);
     }
-    .pl-org-drop {
-      position: absolute; top: 21px; width: 1px; height: 21px;
-      background: linear-gradient(180deg, rgba(212, 162, 106, .45), rgba(212, 162, 106, .78));
+    :root[data-theme="light"] .pl-ct-toolbar,
+    :root[data-theme="light"] .pl-ct-inspector {
+      background: #faf4ea; border-color: rgba(140, 110, 78, .2);
     }
-    .pl-org-drop-l { left: 25%; }
-    .pl-org-drop-r { right: 25%; }
-    .pl-org-tier2 {
-      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.15rem;
+    :root[data-theme="light"] .pl-ct-pill,
+    :root[data-theme="light"] .pl-ct-mode,
+    :root[data-theme="light"] .pl-ct-sw-pill {
+      background: #ffffff; border-color: rgba(140, 110, 78, .25); color: #3a3026;
     }
-    .pl-team-card {
-      position: relative; overflow: hidden; display: flex; flex-direction: column; gap: .68rem;
-      padding: 1.05rem 1.2rem .95rem; border-radius: 16px;
-      background: linear-gradient(155deg, rgba(255, 255, 255, .036), rgba(212, 162, 106, .026));
-      border: 1px solid rgba(255, 255, 255, .085);
-      transition: transform .22s ease, border-color .24s ease, box-shadow .24s ease, background .24s ease;
-      will-change: transform;
+    :root[data-theme="light"] .pl-ct-pill.is-active,
+    :root[data-theme="light"] .pl-ct-mode.is-active {
+      background: #1a1410; color: #ffffff; border-color: #1a1410;
     }
-    .pl-team-glow {
-      position: absolute; inset: 0; pointer-events: none; opacity: 0;
-      background: radial-gradient(240px circle at var(--mx, 50%) var(--my, 28%), rgba(212, 162, 106, .16), transparent 72%);
-      transition: opacity .25s ease;
-    }
-    .pl-team-card:hover .pl-team-glow,
-    .pl-team-card.is-focused .pl-team-glow { opacity: 1; }
-    .pl-team-card::before {
-      content: ""; position: absolute; inset: 0 0 auto 0; height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(212, 162, 106, .6), transparent);
-      opacity: .45; transition: opacity .24s ease;
-    }
-    .pl-team-card.is-focused,
-    .pl-team-card:hover {
-      border-color: rgba(212, 162, 106, .52);
-      box-shadow: 0 16px 36px rgba(0, 0, 0, .38), 0 0 0 1px rgba(212, 162, 106, .14);
-    }
-    .pl-team-card.is-focused::before,
-    .pl-team-card:hover::before { opacity: 1; }
-    .pl-team-top { position: relative; z-index: 1; display: flex; align-items: center; gap: .95rem; }
-    .pl-team-avatar {
-      flex: 0 0 76px; width: 76px; height: 76px; border-radius: 50%; overflow: hidden;
-      padding: 2px;
-      background: linear-gradient(135deg, rgba(212, 162, 106, .85), rgba(212, 162, 106, .18));
-      box-shadow: 0 8px 22px rgba(0, 0, 0, .44);
-    }
-    .pl-team-avatar-lg {
-      flex: 0 0 84px; width: 84px; height: 84px;
-      background: linear-gradient(135deg, rgba(236, 185, 118, .98), rgba(212, 162, 106, .28));
-      box-shadow: 0 10px 26px rgba(0, 0, 0, .48), 0 0 18px rgba(212, 162, 106, .2);
-    }
-    .pl-team-avatar img {
-      width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block;
-      background: #14151a;
-      transition: transform .35s cubic-bezier(.22, 1, .36, 1);
-    }
-    .pl-team-card:hover .pl-team-avatar img,
-    .pl-team-card.is-focused .pl-team-avatar img { transform: scale(1.06); }
-    .pl-team-id { min-width: 0; }
-    .pl-team-idx {
-      display: block; font-family: var(--mono); font-size: .64rem; letter-spacing: .12em;
-      text-transform: uppercase; color: var(--px-accent); margin-bottom: .16rem;
-    }
-    .pl-team-id h3 {
-      margin: 0 0 .2rem; font-family: var(--serif); font-size: 1.18rem;
-      font-weight: 500; line-height: 1.15; color: var(--px-ink);
-    }
-    .pl-team-role {
-      margin: 0; font-size: .77rem; line-height: 1.32; color: rgba(238, 224, 206, .86); font-weight: 500;
-    }
-    .pl-team-bio {
-      position: relative; z-index: 1; margin: 0; font-size: .8rem; line-height: 1.5; color: var(--px-muted); flex: 1;
-    }
-    .pl-team-tags {
-      position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: .38rem;
-    }
-    .pl-team-tags span {
-      font-family: var(--mono); font-size: .64rem; letter-spacing: .04em;
-      color: rgba(238, 224, 206, .8); background: rgba(255, 255, 255, .04);
-      border: 1px solid rgba(255, 255, 255, .09); border-radius: 6px; padding: .18rem .48rem;
-      transition: border-color .2s ease, color .2s ease;
-    }
-    .pl-team-card.is-focused .pl-team-tags span,
-    .pl-team-card:hover .pl-team-tags span {
-      border-color: rgba(212, 162, 106, .34); color: var(--px-ink);
-    }
-    .pl-team-foot {
-      position: relative; z-index: 1; padding-top: .62rem; border-top: 1px solid rgba(255, 255, 255, .07);
-      display: flex; align-items: center; justify-content: space-between; gap: .5rem;
-    }
-    .pl-team-mail {
-      font-family: var(--mono); font-size: .7rem; color: var(--px-accent);
-      text-decoration: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-      transition: opacity .18s ease;
-    }
-    .pl-team-mail:hover { opacity: .82; text-decoration: underline; }
-    .pl-team-copy {
-      flex: 0 0 auto; font-family: var(--mono); font-size: .64rem; letter-spacing: .06em; text-transform: uppercase;
-      color: var(--px-muted); background: rgba(255, 255, 255, .04);
-      border: 1px solid rgba(255, 255, 255, .12); border-radius: 6px; padding: .22rem .5rem;
-      cursor: pointer; transition: border-color .18s ease, color .18s ease, background .18s ease;
-    }
-    .pl-team-copy:hover { border-color: var(--px-accent); color: var(--px-ink); }
-    .pl-team-copy.is-copied { border-color: #6ee7b7; color: #6ee7b7; background: rgba(110, 231, 183, .1); }
-    .pl-team-rail {
-      margin-top: .95rem; display: flex; align-items: center; gap: .6rem;
-      padding: .55rem .8rem; border-radius: 12px;
-      background: rgba(255, 255, 255, .02); border: 1px solid rgba(255, 255, 255, .07);
-    }
-    .pl-rail-node {
-      flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .48rem;
-      padding: .36rem .65rem; border-radius: 8px; border: 1px solid transparent;
-      background: transparent; color: var(--px-muted); cursor: pointer;
-      font-size: .74rem; transition: all .2s ease;
-    }
-    .pl-rail-node span {
-      font-family: var(--mono); font-size: .65rem; color: var(--px-accent);
-    }
-    .pl-rail-node strong { font-weight: 500; }
-    .pl-rail-node:hover { color: var(--px-ink); background: rgba(255, 255, 255, .035); }
-    .pl-rail-node.is-active {
-      color: var(--px-ink); background: rgba(212, 162, 106, .1);
-      border-color: rgba(212, 162, 106, .34);
-    }
-    .pl-rail-link {
-      flex: 0 0 22px; height: 1px;
-      background: linear-gradient(90deg, rgba(212, 162, 106, .2), rgba(212, 162, 106, .6), rgba(212, 162, 106, .2));
-    }
-    @media (max-width: 820px) {
-      .pl-org-tier2 { grid-template-columns: 1fr; }
-      .pl-org-bar, .pl-org-drop { display: none; }
-      .pl-org-branch { height: 28px; }
-      .pl-org-stem { height: 28px; }
-      .pl-org-hub { top: 14px; }
-      .pl-team-rail { flex-direction: column; align-items: stretch; }
-      .pl-rail-link { display: none; }
-    }
-    :root[data-theme="light"] .pl-team-status {
-      background: #fffcf7; border-color: rgba(140, 110, 78, .26); color: #5c4f42;
-    }
-    :root[data-theme="light"] .pl-team-card {
-      background: linear-gradient(155deg, #fffdf9, #faf2e6);
-      border-color: rgba(140, 110, 78, .24);
-      box-shadow: 0 8px 24px rgba(34, 24, 14, .05);
-    }
-    :root[data-theme="light"] .pl-team-card.is-focused,
-    :root[data-theme="light"] .pl-team-card:hover {
-      border-color: #c84b18; box-shadow: 0 14px 32px rgba(34, 24, 14, .1);
-    }
-    :root[data-theme="light"] .pl-team-id h3 { color: #1a1410; }
-    :root[data-theme="light"] .pl-team-role { color: #3c3127; }
-    :root[data-theme="light"] .pl-team-tags span {
-      background: #f5ede0; border-color: rgba(140, 110, 78, .24); color: #4a3f35;
-    }
-    :root[data-theme="light"] .pl-team-foot { border-top-color: rgba(140, 110, 78, .18); }
-    :root[data-theme="light"] .pl-team-mail { color: #9c380e; }
-    :root[data-theme="light"] .pl-team-copy {
-      background: #fffcf7; border-color: rgba(140, 110, 78, .28); color: #5c4f42;
-    }
-    :root[data-theme="light"] .pl-team-rail {
-      background: #fffdf9; border-color: rgba(140, 110, 78, .22);
-    }
-    :root[data-theme="light"] .pl-rail-node.is-active {
-      background: rgba(200, 75, 24, .1); border-color: rgba(200, 75, 24, .34); color: #1a1410;
-    }
+    :root[data-theme="light"] .pl-ct-insp-head h3 { color: #1a1410; }
+    :root[data-theme="light"] .pl-ct-insp-metrics { background: #ffffff; border-color: rgba(140, 110, 78, .2); }
+    :root[data-theme="light"] .pl-ct-insp-metrics dd { color: #1a1410; }
   </style>"""
     lab_seo = (
         '\n  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">'
-        '\n  <meta name="keywords" content="Periastra Labs, TraceProof, CoolOps, PhyX-Verifier, GridProof, PCB EMI pre-compliance, KiCad EMI simulator, Altium IPC-2581, PDN impedance ngspice, Prager-Synge error certification, certified physical AI, liquid-cooled AI data centers, RLVR physics verifier, IEEE 118-Bus EMT">'
+        '\n  <meta name="keywords" content="Periastra Labs, Periastra Aether, Periastra Vanguard, Periastra Atlas, Periastra Helios, Periastra Meridian, Periastra Aurum, Periastra CoolOps, Periastra TraceProof, Periastra PhyX-Verifier, Periastra GridProof, Periastra PNN, Periastra RLVR, PCB EMI pre-compliance, KiCad EMI simulator, Altium IPC-2581, PDN impedance ngspice, Prager-Synge error certification, certified physical AI, liquid-cooled AI data centers, RLVR physics verifier, IEEE 118-Bus EMT">'
         '\n  <script type="application/ld+json">'
         + json.dumps({
             "@context": "https://schema.org",
             "@graph": [
                 {
-                    "@type": "Organization",
-                    "@id": f"{SITE}lab.html#periastra",
-                    "name": "Periastra Labs",
-                    "url": f"{SITE}lab.html",
-                    "logo": f"{SITE}assets/periastra-suite/periastra-emblem-3d.jpg",
-                    "founder": {"@type": "Person", "name": NAME, "jobTitle": "Founder, Chief Executive Officer & Chief Physicist", "email": "mailto:swapnilsingh.ph@gmail.com", "url": SITE},
-                    "member": [
-                        {"@type": "Person", "name": NAME, "jobTitle": "Founder, Chief Executive Officer & Chief Physicist", "email": "mailto:swapnilsingh.ph@gmail.com"},
-                        {"@type": "Person", "name": "Rajesh Kumar Kumawat", "jobTitle": "Head of Operations & Organizational Architecture", "email": "mailto:rajeshkumarkumawat202@gmail.com"},
-                        {"@type": "Person", "name": "Syed Taimoor Nawaz Ali", "jobTitle": "Head of Technology & Systems Engineering", "email": "mailto:nsyedtaimoor@gmail.com"},
-                    ],
-                    "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"},
-                    "knowsAbout": [
-                        "PCB EMI Pre-Compliance", "KiCad and Altium IPC-2581 Field Solvers",
-                        "AC PDN Cavity Impedance", "Prager-Synge Error Certification",
-                        "Liquid-Cooled AI Data Centers", "Scientific RLVR Verification",
-                        "345 kV Electromagnetic Transients"
-                    ],
-                },
-                {
                     "@type": "FAQPage",
                     "mainEntity": [
+                        {
+                            "@type": "Question",
+                            "name": "What are the six divisions of Periastra Labs?",
+                            "acceptedAnswer": {
+                                "@type": "Answer",
+                                "text": "Periastra Labs organizes its certified multi-physics operating systems across six specialized divisions: Periastra Aether (Core Physical-AI, Formal Verification & Quantum), Periastra Vanguard (Aerospace, Space Systems & Defense), Periastra Atlas (Semiconductors & AI Infrastructure — home to CoolOps and TraceProof), Periastra Helios (Energy, Power Grids & Fusion — home to GridProof), Periastra Meridian (Automotive & EV Mobility), and Periastra Aurum (Industrial Optimization & Generative Manufacturing)."
+                            }
+                        },
+                        {
+                            "@type": "Question",
+                            "name": "How does Periastra CoolOps manage liquid-cooled AI data centers?",
+                            "acceptedAnswer": {
+                                "@type": "Answer",
+                                "text": "Periastra CoolOps v3.0 is a local-first 9-domain multiphysics liquid-cooling digital twin and fail-closed Control Barrier Function supervisory OS for 120–180 kW AI racks, verified across 115/115 tests, 16 independent 3D OpenFOAM v2406 CHT simulations, 6/6 live Modbus-TCP/BACnet/Redfish HIL FAT scenarios, and 35,040 European ERA5 climate hours with zero thermal breaches."
+                            }
+                        },
                         {
                             "@type": "Question",
                             "name": "How does Periastra TraceProof verify KiCad and Altium IPC-2581 PCBs before EMC testing?",
@@ -3260,10 +2991,10 @@ def build_lab():
         }, ensure_ascii=False)
         + "</script>"
     )
-    page("lab.html", body, title=f"Periastra Labs — Certified Physical AI & Multi-Physics OS | {NAME}",
-         description="Periastra Labs: TraceProof PCB EMI/PDN OS for KiCad & Altium IPC-2581, CoolOps AI Data-Center Cooling OS, PhyX-Verifier 9-World RLVR OS, and GridProof 345 kV EMT OS with constant-free Prager-Synge certification.",
+    page("lab.html", body, title="Periastra Labs — Certified Physical AI, Multi-Physics OS & Six Industry Divisions",
+         description="Periastra Labs: Certified Physical AI across six divisions (Aether, Vanguard, Atlas, Helios, Meridian, Aurum) — CoolOps AI Data-Center Cooling OS, TraceProof PCB EMI/PDN OS, PhyX-Verifier 9-World RLVR OS, and GridProof 345 kV EMT OS.",
          active="lab", og_image="assets/periastra-suite/periastra-emblem-3d.jpg",
-         extra=lab_seo + lab_css + '\n  <script defer src="assets/v3/periastra-lab-dynamics.js?v=' + v("assets/v3/periastra-lab-dynamics.js") + '"></script>\n  <script defer src="assets/v3/periastra-lab.js?v=' + v("assets/v3/periastra-lab.js") + '"></script>\n  <script defer src="assets/periastra-suite/lab-gen3-live.js?v=' + v("assets/periastra-suite/lab-gen3-live.js") + '"></script>' + ld_graph(website=True, service=True, org=True))
+         extra=lab_seo + lab_css + '\n  <script defer src="assets/periastra-suite/company-tree-live.js?v=' + v("assets/periastra-suite/company-tree-live.js") + '"></script>\n  <script defer src="assets/v3/periastra-lab-dynamics.js?v=' + v("assets/v3/periastra-lab-dynamics.js") + '"></script>\n  <script defer src="assets/v3/periastra-lab.js?v=' + v("assets/v3/periastra-lab.js") + '"></script>\n  <script defer src="assets/periastra-suite/lab-gen3-live.js?v=' + v("assets/periastra-suite/lab-gen3-live.js") + '"></script>' + ld_graph(website=True, service=True, org=True))
 
 
 

@@ -221,14 +221,45 @@ def _ld_article(a):
 
 
 def _ld_org():
+    sub_orgs = [
+        {
+            "@type": "Organization",
+            "@id": f"{SITE}lab.html#div-{d['id']}",
+            "name": d["name"],
+            "url": f"{SITE}lab.html#div-{d['id']}",
+            "logo": f"{SITE}{d['logo']}",
+            "description": f"{d['industry']}: {d['summary']}",
+            "parentOrganization": {"@id": SITE + "lab.html#org"},
+        }
+        for d in DIVISIONS
+    ]
     return {
         "@type": "Organization",
         "@id": SITE + "lab.html#org",
         "name": "Periastra Labs",
+        "alternateName": ["Periastra", "Periastra Labs Multi-Physics OS"],
         "url": SITE + "lab.html",
+        "logo": SITE + "assets/periastra-suite/periastra-emblem-3d.jpg",
+        "image": SITE + "assets/periastra-suite/periastra-emblem-3d.jpg",
         "founder": {"@id": SITE + "#person"},
-        "parentOrganization": {"@id": SITE + "#person"},
-        "description": "Quantum & Multiphysics Engineering lab building certified physics neural networks, anti-reward-hacking RLVR verifiers, conservation-law runtimes, and industrial digital twins.",
+        "address": {"@type": "PostalAddress", "addressLocality": "Florence", "addressCountry": "IT"},
+        "sameAs": [
+            "https://www.linkedin.com/company/periastra-labs/",
+            "https://github.com/swapnilsingh018",
+        ],
+        "description": "Certified Physical AI and local-first multi-physics operating systems across six specialized divisions — Periastra Aether, Vanguard, Atlas, Helios, Meridian, and Aurum — building CoolOps, TraceProof, PhyX-Verifier, GridProof, Periastra PNN, and Periastra RLVR.",
+        "knowsAbout": [
+            "Certified Physical AI",
+            "Periastra CoolOps AI Data-Center Liquid Cooling",
+            "Periastra TraceProof KiCad and Altium PCB EMI Pre-Compliance",
+            "Periastra PhyX-Verifier Scientific RLVR",
+            "Periastra GridProof 345 kV EMT and 800VDC Substation Simulation",
+            "Prager-Synge Error Certification",
+            "Physics-Constrained Neural Networks",
+            "Fusion Magnetohydrodynamics",
+            "Discrete Adjoint Topology Optimization",
+        ],
+        "subOrganization": sub_orgs,
     }
 
 
@@ -259,7 +290,20 @@ def ld_graph(*, person=True, website=False, service=False, org=False, articles=(
     g = []
     if person: g.append(_ld_person())
     if org or software: g.append(_ld_org())
-    if website: g.append({"@type": "WebSite", "@id": SITE + "#website", "url": SITE, "name": NAME, "publisher": {"@id": SITE + "#person"}, "inLanguage": "en"})
+    if website: g.append({
+        "@type": "WebSite",
+        "@id": SITE + "#website",
+        "url": SITE,
+        "name": "Periastra Labs · " + NAME,
+        "alternateName": ["Periastra Labs", NAME],
+        "publisher": {"@id": SITE + "#person"},
+        "inLanguage": "en",
+        "potentialAction": {
+            "@type": "SearchAction",
+            "target": SITE + "workbench.html?q={search_term_string}",
+            "query-input": "required name=search_term_string",
+        },
+    })
     if service: g.append(_ld_service())
     g += [_ld_article(a) for a in articles]
     g += [_ld_software(sw) for sw in software]
@@ -1179,7 +1223,7 @@ def build_redirects():
 
 
 def build_sitemap():
-    pri = {"index.html": ("weekly", "1.0"), "why-periastra.html": ("weekly", "0.99"), "why-coolops.html": ("weekly", "0.99"), "why-traceproof.html": ("weekly", "0.99"), "why-phyx-verifier.html": ("weekly", "0.99"), "why-gridproof.html": ("weekly", "0.99"), "studio.html": ("weekly", "0.99"), "workbench.html": ("weekly", "0.98"), "workbench/cfd-gci.html": ("weekly", "0.95"), "workbench/openfoam-log.html": ("weekly", "0.95"), "workbench/openfoam-generator.html": ("weekly", "0.95"), "workbench/bms-auditor.html": ("weekly", "0.95"), "workbench/coldplate-designer.html": ("weekly", "0.95"), "workbench/dlc-sizer.html": ("weekly", "0.95"), "workbench/rlvr-auditor.html": ("weekly", "0.95"), "workbench/pinn-checker.html": ("weekly", "0.95"), "workbench/conformal-calibrator.html": ("weekly", "0.95"), "workbench/hbm4-thermal.html": ("weekly", "0.95"), "workbench/hts-quench.html": ("weekly", "0.95"), "workbench/ev-4c-runaway.html": ("weekly", "0.95"), "workbench/kepler-symplectic.html": ("weekly", "0.95"), "workbench/psychrometric-chart.html": ("weekly", "0.95"), "workbench/coldplate-pareto.html": ("weekly", "0.95"), "workbench/mcmc-diagnostics.html": ("weekly", "0.95"), "workbench/pipe-network-dp.html": ("weekly", "0.95"), "workbench/pue-water-tco.html": ("weekly", "0.95"), "workbench/buffer-tank-sizer.html": ("weekly", "0.95"), "workbench/cdu-hx-ntu.html": ("weekly", "0.95"), "workbench/pump-curve-vfd.html": ("weekly", "0.95"), "workbench/thermal-tim-stackup.html": ("weekly", "0.95"), "workbench/heat-equation-cn.html": ("weekly", "0.95"), "workbench/fvm-upwind-peclet.html": ("weekly", "0.95"), "workbench/stefan-phase-change.html": ("weekly", "0.95"), "workbench/natural-convection-ra.html": ("weekly", "0.95"), "workbench/lbm-poiseuille-d2q9.html": ("weekly", "0.95"), "workbench/schrodinger-splitstep.html": ("weekly", "0.95"), "workbench/shock-tube-sod.html": ("weekly", "0.95"), "workbench/fem-euler-bernoulli.html": ("weekly", "0.95"), "workbench/adjoint-coldplate-topo.html": ("weekly", "0.98"), "workbench/kerr-shadow-raytracer.html": ("weekly", "0.98"), "workbench/hbm4-bifurcation-lab.html": ("weekly", "0.98"), "workbench/neural-pde-ood.html": ("weekly", "0.95"), "workbench/cosmo-tensions.html": ("weekly", "0.95"), "workbench/navier-stokes-cavity.html": ("weekly", "0.95"), "workbench/two-phase-chf.html": ("weekly", "0.95"), "diligence.html": ("weekly", "0.98"), "traceproof.html": ("weekly", "0.99"), "phyx-verifier.html": ("weekly", "0.98"), "gridproof.html": ("weekly", "0.98"), "coolops.html": ("weekly", "0.99"), "pnn.html": ("weekly", "0.99"), "rlvr.html": ("weekly", "0.99"), "lawbench.html": ("weekly", "0.98"), "lab.html": ("weekly", "0.95"), "services.html": ("weekly", "0.95"), "impact.html": ("weekly", "0.95"),
+    pri = {"index.html": ("weekly", "1.0"), "why-periastra.html": ("weekly", "0.99"), "why-coolops.html": ("weekly", "0.99"), "why-traceproof.html": ("weekly", "0.99"), "why-phyx-verifier.html": ("weekly", "0.99"), "why-gridproof.html": ("weekly", "0.99"), "studio.html": ("weekly", "0.99"), "workbench.html": ("weekly", "0.98"), "workbench/cfd-gci.html": ("weekly", "0.95"), "workbench/openfoam-log.html": ("weekly", "0.95"), "workbench/openfoam-generator.html": ("weekly", "0.95"), "workbench/bms-auditor.html": ("weekly", "0.95"), "workbench/coldplate-designer.html": ("weekly", "0.95"), "workbench/dlc-sizer.html": ("weekly", "0.95"), "workbench/rlvr-auditor.html": ("weekly", "0.95"), "workbench/pinn-checker.html": ("weekly", "0.95"), "workbench/conformal-calibrator.html": ("weekly", "0.95"), "workbench/hbm4-thermal.html": ("weekly", "0.95"), "workbench/hts-quench.html": ("weekly", "0.95"), "workbench/ev-4c-runaway.html": ("weekly", "0.95"), "workbench/kepler-symplectic.html": ("weekly", "0.95"), "workbench/psychrometric-chart.html": ("weekly", "0.95"), "workbench/coldplate-pareto.html": ("weekly", "0.95"), "workbench/mcmc-diagnostics.html": ("weekly", "0.95"), "workbench/pipe-network-dp.html": ("weekly", "0.95"), "workbench/pue-water-tco.html": ("weekly", "0.95"), "workbench/buffer-tank-sizer.html": ("weekly", "0.95"), "workbench/cdu-hx-ntu.html": ("weekly", "0.95"), "workbench/pump-curve-vfd.html": ("weekly", "0.95"), "workbench/thermal-tim-stackup.html": ("weekly", "0.95"), "workbench/heat-equation-cn.html": ("weekly", "0.95"), "workbench/fvm-upwind-peclet.html": ("weekly", "0.95"), "workbench/stefan-phase-change.html": ("weekly", "0.95"), "workbench/natural-convection-ra.html": ("weekly", "0.95"), "workbench/lbm-poiseuille-d2q9.html": ("weekly", "0.95"), "workbench/schrodinger-splitstep.html": ("weekly", "0.95"), "workbench/shock-tube-sod.html": ("weekly", "0.95"), "workbench/fem-euler-bernoulli.html": ("weekly", "0.95"), "workbench/adjoint-coldplate-topo.html": ("weekly", "0.98"), "workbench/kerr-shadow-raytracer.html": ("weekly", "0.98"), "workbench/hbm4-bifurcation-lab.html": ("weekly", "0.98"), "workbench/neural-pde-ood.html": ("weekly", "0.95"), "workbench/cosmo-tensions.html": ("weekly", "0.95"), "workbench/navier-stokes-cavity.html": ("weekly", "0.95"), "workbench/two-phase-chf.html": ("weekly", "0.95"), "diligence.html": ("weekly", "0.98"), "traceproof.html": ("weekly", "0.99"), "phyx-verifier.html": ("weekly", "0.98"), "gridproof.html": ("weekly", "0.98"), "coolops.html": ("weekly", "0.99"), "pnn.html": ("weekly", "0.99"), "rlvr.html": ("weekly", "0.99"), "lawbench.html": ("weekly", "0.98"), "lab.html": ("weekly", "1.0"), "services.html": ("weekly", "0.95"), "impact.html": ("weekly", "0.95"),
            "quantum-lab.html": ("weekly", "0.95"), "gpu-datacenter-physics.html": ("weekly", "0.95"),
            "quantum-cfd-ml.html": ("weekly", "0.95"), "fusion-mhd-ml.html": ("weekly", "0.95"),
            "research.html": ("monthly", "0.9"), "quantum-worlds.html": ("monthly", "0.9"),
@@ -1206,6 +1250,7 @@ def build_sitemap():
         body += f"  <url><loc>{SITE}{'' if u == 'index.html' else u}</loc><lastmod>{BUILD_DATE}</lastmod><changefreq>{cf}</changefreq><priority>{pr}</priority></url>\n"
     (ROOT / "sitemap.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{body}</urlset>\n', "utf8", newline="\n")
     bots = ["Googlebot", "Bingbot", "OAI-SearchBot", "GPTBot", "ClaudeBot", "PerplexityBot"]
-    robots = "User-agent: *\nAllow: /\n\n" + "".join(f"User-agent: {b}\nAllow: /\n\n" for b in bots) + f"Sitemap: {SITE}sitemap.xml\n"
+    private_disallow = "Disallow: /os.html\nDisallow: /dashboard.html\nDisallow: /private.html\n"
+    robots = f"User-agent: *\nAllow: /\n{private_disallow}\n" + "".join(f"User-agent: {b}\nAllow: /\n{private_disallow}\n" for b in bots) + f"Sitemap: {SITE}sitemap.xml\n"
     (ROOT / "robots.txt").write_text(robots, "utf8", newline="\n")
 
