@@ -3297,8 +3297,8 @@ def build_private():
 def build_os():
     body = """
     <section class="page-head private-head" data-os-locked><div class="wrap">
-      <h1>Operations console</h1>
-      <p class="lede">Private workspace for internal scheduling, verification records, and workflow management. Public research and tools are at <a href="lab.html">Periastra Labs</a>.</p>
+      <h1>Private Founder OS</h1>
+      <p class="lede">Encrypted founder workspace for Periastra Labs divisions, planning, IP tracking, and playbooks. Public research and platforms are at <a href="lab.html">Periastra Labs</a>.</p>
       <form class="private-form" data-os-form autocomplete="off">
         <label for="os-pw">Passphrase</label>
         <div class="private-row"><input id="os-pw" type="password" required minlength="10" autocomplete="current-password"><button class="btn btn-primary" type="submit">Open console</button></div>
@@ -3313,8 +3313,8 @@ def build_os():
     page(
         "os.html",
         body,
-        title=f"Operations console | {NAME}",
-        description="Private operations console for Swapnil Kumar Singh.",
+        title=f"Private Founder OS | {NAME}",
+        description="Private founder workspace for Swapnil Kumar Singh.",
         noindex=True,
         extra=extra,
     )
